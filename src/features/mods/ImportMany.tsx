@@ -11,6 +11,7 @@ import { formatBytes, gameVersionName } from '../../lib/format';
 import { strings } from '../../lib/strings';
 import { autoKey } from '../instances/icons/installIcon';
 import { gameLabel } from '../instances/loaderLabel';
+import { onPhone } from '../instances/onPhone';
 import own from './ImportDialog.module.css';
 import type { Row } from './importRows';
 
@@ -51,10 +52,20 @@ export function ManyList({
 }) {
   const t = strings.mods.bringIn;
   const chosen = rows.filter((r) => r.on).length;
+  // Builds already brought in stay out of "all".
+  const open = rows.filter((r) => r.state !== 'done').length;
   const all = useRef<HTMLInputElement>(null);
   useEffect(() => {
-    if (all.current !== null) all.current.indeterminate = chosen > 0 && chosen < rows.length;
-  }, [chosen, rows.length]);
+    if (all.current !== null) all.current.indeterminate = chosen > 0 && chosen < open;
+  }, [chosen, open]);
+  // On a phone it stands under the name, which keeps the row's width.
+  const phone = onPhone();
+  const mark = (row: Row) =>
+    row.state === 'done' ? (
+      <Tag tone="success">{t.added}</Tag>
+    ) : row.had ? (
+      <Tag tone="neutral">{t.had}</Tag>
+    ) : null;
   const lacking = rows.some((r) => r.on && r.game === '');
 
   return (
@@ -73,10 +84,10 @@ export function ManyList({
           <input
             ref={all}
             type="checkbox"
-            checked={chosen === rows.length}
+            checked={chosen === open}
             onChange={() => {
-              const on = chosen < rows.length;
-              onRows(rows.map((r) => ({ ...r, on })));
+              const on = chosen < open;
+              onRows(rows.map((r) => (r.state === 'done' ? r : { ...r, on })));
             }}
           />
           {t.all}
@@ -92,6 +103,7 @@ export function ManyList({
               <input
                 type="checkbox"
                 checked={row.on}
+                disabled={row.state === 'done'}
                 onChange={() => {
                   onRows(rows.map((r) => (r === row ? { ...r, on: !r.on } : r)));
                 }}
@@ -116,6 +128,9 @@ export function ManyList({
                     · <bdi>{formatBytes(row.found.bytes)}</bdi>
                   </span>
                   {row.found.shared && <span className={own.small}>{t.shared}</span>}
+                  {phone && row.found.game !== null && mark(row) !== null && (
+                    <span data-mark>{mark(row)}</span>
+                  )}
                 </span>
               </span>
             </label>
@@ -139,7 +154,7 @@ export function ManyList({
                 ))}
               </select>
             ) : (
-              row.had && <Tag tone="neutral">{t.had}</Tag>
+              !phone && mark(row)
             )}
           </li>
         ))}

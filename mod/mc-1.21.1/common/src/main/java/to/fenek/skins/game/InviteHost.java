@@ -65,7 +65,7 @@ public final class InviteHost implements Host {
         MinecraftServer game = (MinecraftServer) server;
         game.execute(() -> {
             game.getPlayerList().saveAll();
-            game.saveAllChunks(true, true, false);
+            game.saveAllChunks(true, true, true);
             done.run();
         });
     }

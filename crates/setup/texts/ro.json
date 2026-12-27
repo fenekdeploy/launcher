@@ -222,6 +222,7 @@
   "un.failed_code": "Dezinstalarea nu a putut fi finalizată. Cod de eroare: {code}. Închide Launcherul și încearcă din nou.",
   "un.failed_plain": "Dezinstalarea nu a putut fi finalizată. Închide Launcherul și încearcă din nou.",
   "un.failed_title": "Launcherul nu a putut fi dezinstalat",
+  "un.game_accounts": "Administratorul nu a permis ștergerea conturilor Windows ascunse care îți protejau fișierele de moduri. Acestea au rămas pe computer, dar nu mai sunt folosite.",
   "un.game_before": " Salvează și ieși din Minecraft înainte de dezinstalare. Vom închide noi Launcherul.",
   "un.game_bold": "Un joc rulează.",
   "un.game_wait": " Salvează și ieși din Minecraft, iar dezinstalarea va continua automat. Vom închide noi Launcherul.",

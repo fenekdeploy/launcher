@@ -47,7 +47,7 @@ import { FolderShareCard } from './FolderShareCard';
 import { parseFolderShare } from '../../lib/folderShare';
 import { parseServerShare } from '../../lib/serverShare';
 import { parseProjectShare } from '../../lib/projectShare';
-import { parseWorldAsk, parseWorldInvite, parseWorldOpen } from './worldInvite';
+import { parseWorldAsk, parseWorldCall, parseWorldInvite, parseWorldOpen } from './worldInvite';
 import { WorldOpenCard } from './WorldOpenCard';
 import { ShotCard } from './ShotCard';
 import { ShotPicker } from './ShotPicker';
@@ -92,6 +92,25 @@ function merge(list: ChatMessage[], more: ChatMessage[]): ChatMessage[] {
   const byId = new Map(list.map((m) => [m.id, m]));
   for (const message of more) byId.set(message.id, message);
   return [...byId.values()].sort((a, b) => a.id - b.id);
+}
+
+/**
+ * What the chat shows once its newest page came. The page is the truth for what was shown
+ * when it was asked for (`known`): a message removed meanwhile goes, but not one older than
+ * a full page; what came while it was asked for stays. When more than a page was missed,
+ * the older messages go too, so "earlier" asks for the ones between.
+ */
+function withNewest(
+  current: ChatMessage[],
+  known: ReadonlySet<number>,
+  page: ChatMessage[],
+): ChatMessage[] {
+  const from = page.length >= PAGE ? Math.min(...page.map((m) => m.id)) : 0;
+  const missed = from > 0 && !current.some((m) => known.has(m.id) && m.id >= from);
+  return merge(
+    current.filter((m) => !known.has(m.id) || (m.id < from && !missed)),
+    page,
+  );
 }
 
 /** A question asked before a step that cannot be taken back. */
@@ -193,7 +212,6 @@ export function ChatView({
 
   useEffect(() => {
     let live = true;
-    const remembered = new Set((rememberedChat(room.id) ?? []).map((m) => m.id));
     const stop = onFriendsMessage((message) => {
       if (live && message.room === room.id) setMessages((current) => merge(current, [message]));
     });
@@ -223,29 +241,6 @@ export function ChatView({
         current.map((m) => (marked.has(m.id) ? { ...m, suspect: true } : m)),
       );
     });
-    ipc
-      .friendsMessages(room.id, null)
-      .then((page) => {
-        if (!live) return;
-        answered.current = true;
-        // The page is the truth for what was shown from memory (a message removed
-        // meanwhile goes), but for what is older than a full page; what came while it
-        // was asked for stays.
-        const from = page.length >= PAGE ? Math.min(...page.map((m) => m.id)) : 0;
-        setMessages((current) =>
-          merge(
-            current.filter((m) => !remembered.has(m.id) || m.id < from),
-            page,
-          ),
-        );
-        setMore(page.length >= PAGE);
-      })
-      .catch((e: unknown) => {
-        if (live) setError(problemText(friendsProblem(e)));
-      })
-      .finally(() => {
-        if (live) setLoading(false);
-      });
     // Someone fetched a screenshot sent here: mine says it reached them.
     const stopShotGot = onShotGot((got) => {
       if (!live || got.room !== room.id) return;
@@ -286,6 +281,40 @@ export function ChatView({
       stopReaction();
     };
   }, [room.id]);
+
+  // The newest messages: when the chat opens, and again after the live connection was
+  // lost, since nothing tells what came, changed or went meanwhile.
+  const shown = useRef(messages);
+  useEffect(() => {
+    shown.current = messages;
+  }, [messages]);
+  useEffect(() => {
+    if (!view.connected && answered.current) return;
+    let live = true;
+    const known = new Set(shown.current.map((m) => m.id));
+    const again = answered.current;
+    ipc
+      .friendsMessages(room.id, null)
+      .then((page) => {
+        if (!live) return;
+        answered.current = true;
+        setMessages((current) => withNewest(current, known, page));
+        // Read again, a full page says nothing of what is older than what is shown.
+        const joined = page.length >= PAGE && page.some((m) => known.has(m.id));
+        if (!again || !joined) setMore(page.length >= PAGE);
+        if (!again) setError(null);
+      })
+      .catch((e: unknown) => {
+        // What is shown stays; the next connection asks again.
+        if (live && !again) setError(problemText(friendsProblem(e)));
+      })
+      .finally(() => {
+        if (live) setLoading(false);
+      });
+    return () => {
+      live = false;
+    };
+  }, [room.id, view.connected]);
 
   // Once the chat has answered, what is shown is what it shows at once next time.
   useEffect(() => {
@@ -475,10 +504,13 @@ export function ChatView({
       return code === null ? [] : [[m.id, code] as const];
     }),
   );
-  const worldOpens = new Map(
+  const worldOpens = new Map<number, { about: 'open' | 'call'; room: string }>(
     messages.flatMap((m) => {
-      const id = parseWorldOpen(m.body);
-      return id === null ? [] : [[m.id, id] as const];
+      const open = parseWorldOpen(m.body);
+      const call = parseWorldCall(m.body);
+      const room = open ?? call;
+      const about = open === null ? ('call' as const) : ('open' as const);
+      return room === null ? [] : [[m.id, { about, room }] as const];
     }),
   );
 
@@ -1287,7 +1319,8 @@ export function ChatView({
                     />
                   ) : worldOpen !== undefined ? (
                     <WorldOpenCard
-                      room={worldOpen}
+                      about={worldOpen.about}
+                      room={worldOpen.room}
                       from={sender}
                       mine={mine}
                       onOpen={game.openWorld}
@@ -1369,7 +1402,6 @@ export function ChatView({
                   invite === undefined &&
                   worldCode === undefined &&
                   worldOpen === undefined &&
-                  worldAsk === undefined &&
                   (message.deviceCode === true ? (
                     <p className={[styles.linkWarning, styles.secretWarning].join(' ')}>
                       <Icon name="shield" size={14} />

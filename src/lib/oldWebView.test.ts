@@ -37,8 +37,19 @@ describe('the old WebView stand-ins', () => {
     without(Object, 'hasOwn');
     without(Object, 'fromEntries');
     without(Promise, 'allSettled');
+    without(String.prototype, 'trimStart');
+    without(String.prototype, 'trimEnd');
+    without(Element.prototype, 'toggleAttribute');
     without(Object.getPrototypeOf(crypto) as object, 'randomUUID');
     addMissing();
+    const box = document.createElement('div');
+    const toggled = [
+      box.toggleAttribute('hidden'),
+      box.hasAttribute('hidden'),
+      box.toggleAttribute('hidden', true),
+      box.toggleAttribute('hidden'),
+      box.hasAttribute('hidden'),
+    ];
     // Everything is read with the stand-ins alone, then the built-ins come back before
     // the checks: the test runner itself needs them.
     let refused = false;
@@ -62,6 +73,9 @@ describe('the old WebView stand-ins', () => {
       own: Object.hasOwn({ a: 1 }, 'a'),
       inherited: Object.hasOwn(Object.create({ a: 1 }) as object, 'a'),
       entries: Object.fromEntries([['a', 1]]),
+      start: ' \u00a0a b '.trimStart(),
+      end: ' a b \t\n'.trimEnd(),
+      toggled,
     };
     for (const { on, name, was } of taken.splice(0).reverse()) {
       Object.defineProperty(on, name, was);
@@ -79,6 +93,9 @@ describe('the old WebView stand-ins', () => {
       own: true,
       inherited: false,
       entries: { a: 1 },
+      start: 'a b ',
+      end: ' a b',
+      toggled: [true, true, true, false, false],
     });
     expect(refused).toBe(true);
     await expect(settled).resolves.toEqual([
@@ -87,5 +104,38 @@ describe('the old WebView stand-ins', () => {
     ]);
     expect(ids[0]).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
     expect(ids[1]).not.toBe(ids[0]);
+  });
+});
+
+describe('the old WebView fallbacks of Intl', () => {
+  it('say times and lists in the catalog words without the built-ins', async () => {
+    const { relativeFormat } = await import('./time');
+    const { joinList, listOf } = await import('./strings');
+    without(Intl, 'RelativeTimeFormat');
+    without(Intl, 'ListFormat');
+    const time = relativeFormat('en');
+    const got = [
+      time.format(0, 'second'),
+      time.format(-1, 'day'),
+      time.format(-5, 'minute'),
+      time.format(-1, 'hour'),
+      time.format(2, 'day'),
+      time.format(1, 'day'),
+      joinList(['Kira', 'Tim', 'Alex']),
+      listOf(['4 mods', '12 configs']),
+    ];
+    for (const { on, name, was } of taken.splice(0).reverse()) {
+      Object.defineProperty(on, name, was);
+    }
+    expect(got).toEqual([
+      'now',
+      'yesterday',
+      '5 minutes ago',
+      '1 hour ago',
+      'in 2 days',
+      'tomorrow',
+      'Kira, Tim, Alex',
+      '4 mods, 12 configs',
+    ]);
   });
 });

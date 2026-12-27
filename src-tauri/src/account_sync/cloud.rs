@@ -609,7 +609,7 @@ impl Cloud {
             .into_iter()
             .find(|file| file.name == name && google_id_ok(&file.id))
             .map(|file| file.id)
-            .ok_or(CloudProblem::Junk)
+            .ok_or(CloudProblem::Missing)
     }
 }
 
@@ -660,6 +660,32 @@ impl Blobs for Cloud {
         })
     }
 
+    fn remove<'a>(&'a self, name: &'a str) -> Boxed<'a, Result<(), CloudProblem>> {
+        Box::pin(async move {
+            if !is_cloud_name(name) {
+                return Err(CloudProblem::Junk);
+            }
+            let target = match self.provider {
+                Provider::OneDrive => graph(&format!(":/{name}:")),
+                Provider::Google => match self.google_id(name).await {
+                    Ok(id) => google(&format!("/drive/v3/files/{id}")),
+                    Err(CloudProblem::Missing) => return Ok(()),
+                    Err(problem) => return Err(problem),
+                },
+            };
+            let answer = self.authorized(self.request("DELETE", target)).await?;
+            if ok(&answer) || answer.status == 404 {
+                self.ids
+                    .lock()
+                    .unwrap_or_else(|e| e.into_inner())
+                    .remove(name);
+                Ok(())
+            } else {
+                Err(problem_of(answer.status, &answer.body))
+            }
+        })
+    }
+
     fn get<'a>(
         &'a self,
         name: &'a str,
@@ -692,7 +718,7 @@ impl Blobs for Cloud {
                     CloudProblem::Junk
                 } else {
                     match answer.status {
-                        404 => CloudProblem::Junk,
+                        404 => CloudProblem::Missing,
                         status => problem_of(status, &answer.body),
                     }
                 });
@@ -869,6 +895,11 @@ mod tests {
                             serde_json::json!({"value": value, "@odata.nextLink": next}),
                         );
                     }
+                    if request.method == "DELETE" {
+                        let name = rest.trim_start_matches(":/").trim_end_matches(':');
+                        let gone = self.files.lock().unwrap().remove(name).is_some();
+                        return json(if gone { 204 } else { 404 }, serde_json::json!({}));
+                    }
                     let (name, verb) = rest
                         .strip_prefix(":/")
                         .and_then(|r| r.split_once(":/"))
@@ -956,6 +987,14 @@ mod tests {
                                 )),
                                 body: Vec::new(),
                             }
+                        }
+                        ("DELETE", file) => {
+                            let id = file.strip_prefix("/drive/v3/files/").unwrap();
+                            let name = self.name_of_id(id);
+                            let gone = name
+                                .and_then(|n| self.files.lock().unwrap().remove(&n))
+                                .is_some();
+                            json(if gone { 204 } else { 404 }, serde_json::json!({}))
                         }
                         ("GET", files) => {
                             assert_eq!(Self::query(url, "alt").as_deref(), Some("media"));
@@ -1077,6 +1116,28 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn only_the_named_file_of_ours_is_removed() {
+        for provider in [Provider::OneDrive, Provider::Google] {
+            let dir = tempfile::tempdir().unwrap();
+            let fake = Fake::new(10);
+            let (cloud, fake) = make(&fake, provider);
+            let (path, _) = file(dir.path(), 10);
+            for n in [1, 2] {
+                cloud.put(&name(n), &path).await.unwrap();
+            }
+            cloud.remove(&name(1)).await.unwrap();
+            assert!(!fake.files.lock().unwrap().contains_key(&name(1)));
+            assert!(fake.files.lock().unwrap().contains_key(&name(2)));
+            // One already gone (another device removed it) is no failure.
+            cloud.remove(&name(1)).await.unwrap();
+            // A name that is not the launcher's own never leaves here.
+            for bad in ["notes.txt", "../o-1", ""] {
+                assert_eq!(cloud.remove(bad).await, Err(CloudProblem::Junk), "{bad}");
+            }
+        }
+    }
+
+    #[tokio::test]
     async fn the_folder_says_what_it_holds() {
         let dir = tempfile::tempdir().unwrap();
         let fake = Fake::new(2);
@@ -1172,7 +1233,7 @@ mod tests {
             assert!(!into.exists(), "what was too big is not kept");
             assert_eq!(
                 cloud.get(&name(3), &into, 10).await,
-                Err(CloudProblem::Junk)
+                Err(CloudProblem::Missing)
             );
         }
     }

@@ -841,6 +841,16 @@ pub fn roll_back(root: &DataRoot, id: WorldId) -> LauncherResult<bool> {
         } else {
             store.restore_into(&snapshot, &save)?;
         }
+    } else {
+        // A world never played before the update: what its failed first start
+        // wrote with the new mods goes, and the earlier mods start it afresh.
+        let save = safety::save_dir(root, id);
+        match std::fs::symlink_metadata(&save) {
+            Ok(meta) if meta.is_dir() => std::fs::remove_dir_all(&save),
+            Ok(_) => std::fs::remove_file(&save),
+            Err(_) => Ok(()),
+        }
+        .map_err(|e| LauncherError::from_io(&e, "Putting the world back"))?;
     }
     put_back(root, &world, &pending)?;
     let earlier = world.generations.remove(at);
@@ -888,12 +898,13 @@ pub fn bring_back(root: &DataRoot, world: &mut WorldFile, backup: &str) {
 }
 
 /// Keeps the generations a backup or a pending update needs, and only
-/// their files and archives in `pack/`.
+/// their files and archives in `pack/`. While a backup can't be read, nothing
+/// goes: its generation may be among them.
 pub fn tidy(root: &DataRoot, world: &mut WorldFile) {
-    let backups: HashSet<String> = safety::list(root, world.id)
-        .into_iter()
-        .map(|b| b.id)
-        .collect();
+    let Some(backups) = safety::list_whole(root, world.id) else {
+        return;
+    };
+    let backups: HashSet<String> = backups.into_iter().collect();
     world
         .backup_generations
         .retain(|id, _| backups.contains(id));

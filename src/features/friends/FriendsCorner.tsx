@@ -568,6 +568,11 @@ function FriendsSheet({
   const [packing, setPacking] = useState<{ title: string; version: ModsVersion } | null>(null);
   // How the install a Fenek card opened ends: told to the card once.
   const installEnd = useRef<((end: InstallEnd | Promise<InstallEnd>) => void) | null>(null);
+  // One install at a time: the one opened before it ends as closed.
+  const nextInstall = (resolve: (end: InstallEnd | Promise<InstallEnd>) => void) => {
+    installEnd.current?.('closed');
+    installEnd.current = resolve;
+  };
   const chosenInstance = game.instances.find((i) => i.id === settings.selectedInstanceId) ?? null;
   const openProject = (link: SiteLink) => {
     if (game.openProject !== undefined) game.openProject(link);
@@ -847,7 +852,8 @@ function FriendsSheet({
                         if (pack === undefined) return 'nofit';
                         return new Promise((resolve) => {
                           // Done once the pack made its installation; closed, nothing happened.
-                          installEnd.current = resolve;
+                          nextInstall(resolve);
+                          setAdding(null);
                           setPacking({ title: project.title, version: pack });
                         });
                       },
@@ -866,7 +872,8 @@ function FriendsSheet({
                         if (chosen === undefined) return 'nofit';
                         return new Promise((resolve) => {
                           // Queued, it ends when the job does; closed first, nothing happened.
-                          installEnd.current = resolve;
+                          nextInstall(resolve);
+                          setPacking(null);
                           setAdding({
                             instance,
                             versionId: chosen.id,
@@ -1047,6 +1054,7 @@ function FriendsSheet({
       )}
       {adding !== null && (
         <AddDialog
+          key={adding.versionId}
           target={adding}
           onQueued={(over) => {
             installEnd.current?.(over.then((done) => (done ? 'done' : 'failed')));

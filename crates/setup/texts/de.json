@@ -222,6 +222,7 @@
   "un.failed_code": "Die Deinstallation konnte nicht abgeschlossen werden. Fehlercode: {code}. Schließe den Launcher und versuch es erneut.",
   "un.failed_plain": "Die Deinstallation konnte nicht abgeschlossen werden. Schließe den Launcher und versuch es erneut.",
   "un.failed_title": "Der Launcher konnte nicht deinstalliert werden",
+  "un.game_accounts": "Ein Administrator hat nicht erlaubt, die versteckten Windows-Konten zu entfernen, die deine Dateien vor Mods geschützt haben. Sie sind noch auf diesem Computer, werden aber nicht mehr verwendet.",
   "un.game_before": " Speichere und beende Minecraft vor der Deinstallation. Den Launcher schließen wir für dich.",
   "un.game_bold": "Ein Spiel läuft.",
   "un.game_wait": " Speichere und beende Minecraft. Die Deinstallation geht dann automatisch weiter. Den Launcher schließen wir für dich.",

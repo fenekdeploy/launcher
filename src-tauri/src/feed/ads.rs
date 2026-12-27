@@ -417,8 +417,9 @@ const MAX_FRESH_KEYS: usize = 8;
 pub struct ServerAds {
     client: PublicClient,
     fresh: Mutex<std::collections::HashMap<String, (Instant, Vec<ServerAd>)>>,
-    /// Every ad handed to the interface since start: only these count.
-    known: Mutex<HashSet<String>>,
+    /// The ads handed to the interface since start, the last handed at the end: only
+    /// these count.
+    known: Mutex<Vec<String>>,
 }
 
 fn ads_file(root: &DataRoot, place: &str, lang: Lang) -> PathBuf {
@@ -437,21 +438,21 @@ impl ServerAds {
         Ok(Self {
             client: PublicClient::new(SourcePolicy::ServerAds, app_version)?,
             fresh: Mutex::new(std::collections::HashMap::new()),
-            known: Mutex::new(HashSet::new()),
+            known: Mutex::new(Vec::new()),
         })
     }
 
     /// Whether the interface was given this ad.
     pub fn known(&self, id: &str) -> bool {
-        lock(&self.known).contains(id)
+        lock(&self.known).iter().any(|k| k == id)
     }
 
     fn remember(&self, ads: &[ServerAd]) {
         let mut known = lock(&self.known);
-        if known.len() + ads.len() > MAX_KNOWN {
-            known.clear();
-        }
+        known.retain(|id| !ads.iter().any(|ad| ad.id == *id));
         known.extend(ads.iter().map(|ad| ad.id.clone()));
+        let extra = known.len().saturating_sub(MAX_KNOWN);
+        known.drain(..extra);
     }
 
     /// The status, the body and its content type.
@@ -594,6 +595,20 @@ mod tests {
         let mut ad = good();
         ad[key] = value;
         ad
+    }
+
+    #[test]
+    fn a_long_day_forgets_the_oldest_ads_only() {
+        let ads = ServerAds::new("1.0.0").unwrap();
+        let shown = |id: usize| ad(&with("id", json!(id.to_string())), NOW).unwrap().0;
+        for id in 1..=MAX_KNOWN {
+            ads.remember(&[shown(id)]);
+        }
+        // The first is shown again, then one more comes: only the second goes.
+        ads.remember(&[shown(1)]);
+        ads.remember(&[shown(MAX_KNOWN + 1)]);
+        assert!(ads.known("1") && !ads.known("2") && ads.known("3"));
+        assert!(ads.known(&(MAX_KNOWN + 1).to_string()));
     }
 
     #[test]

@@ -272,28 +272,29 @@
           "windowOver": "Selle video arvestusperiood on lõppenud.",
           "notJoined": "Liitu esmalt programmiga.",
           "review": "Kontrollime selle video vaatamisi. Väljamakse on seni peatatud.",
-          "checking": "Kontrollime peagi."
+          "checking": "Kontrollime peagi.",
+          "forwarded": "See on edastatud koopia. Saatke algse postituse link."
         },
         "done": {
           "notAVideo": "See pole YouTube’i, VK Video, Rutube’i või Twitchi video, Twitchi klipi, VK postituse ega avaliku Telegrami kanali postituse link.",
-          "later": "TikToki hakkame arvestama mõnes tulevases uuenduses.",
+          "later": "TikToki videote vaatamisi hakkame arvestama mõnes tulevases uuenduses.",
           "taken": "See video on juba teiselt kontolt lisatud.",
           "tooMany": "Praegune piir on 10 videot päevas ja 50 korraga.",
           "wait": "Saad uuesti kontrollida pärast {time}.",
-          "notReady": "Seda platvormi ei saa veel kontrollida.",
+          "notReady": "Selle platvormi videoid ei saa me veel kontrollida.",
           "platform": "Platvorm ei vastanud. Proovi hiljem uuesti.",
-          "missing": "Seda videot pole sinu loendis või selle vaatamisi juba arvestatakse.",
+          "missing": "Seda videot pole teie loendis või selle vaatamisi juba arvestatakse.",
           "closed": "See konto ei saa programmis osaleda.",
           "notJoined": "Liitu esmalt programmiga.",
           "blocked": "See konto on programmis blokeeritud.",
           "unreachable": "Teenus ei vastanud. Proovi hiljem uuesti."
         },
-        "level": "Hind ×{times}",
+        "level": "Tasu ×{times}",
         "levelLanguage": "keel: {language}",
         "levelClicks": "{count, plural, one {# klõps} other {# klõpsu}}",
         "levelInstalls": "{count, plural, one {# paigaldus} other {# paigaldust}}",
         "levelPlays": "{count, plural, one {# esmakäivitus} other {# esmakäivitust}}",
-        "levelBase": "vaatajate asukoht pole veel teada: baashind"
+        "levelBase": "kuni vaatajate asukoht pole teada, kehtib baastasu"
       },
       "link": {
         "title": "Link kirjeldusse",
@@ -359,7 +360,9 @@
       "installInto": "Lisa: {name}",
       "neededBy": "Vajalik modidele: {names}",
       "blocksIn": "Selle plokid on neis maailmades: {worlds}",
-      "memoryWords": "Muutmälu RAM kuhjamälu Xmx"
+      "memoryWords": "Muutmälu RAM kuhjamälu Xmx",
+      "memoryAuto": "Automaatne",
+      "worldsUnchecked": "Kõiki maailmu ei kontrollitud: neis võib olla selle modi plokke"
     },
     "feed": {
       "title": "Uudised",
@@ -872,7 +875,8 @@
         "email_taken": "See e-posti aadress on juba seotud teise kontoga.",
         "password_needed": "E-posti aadressi muutmiseks sisestage konto parool.",
         "second_factor": "Kontol on sisse lülitatud kaheastmeline kinnitamine. Seda muudatust saab teha veebisaidil konto turbesätetes.",
-        "email_no_mail": "Kirjad ei jõua sellele aadressile. Kontrollige, mis on kirjutatud märgi @ järele."
+        "email_no_mail": "Kirjad ei jõua sellele aadressile. Kontrollige, mis on kirjutatud märgi @ järele.",
+        "email_not_confirmed": "Kinnitage esmalt e-posti aadress ja proovige siis uuesti."
       },
       "skins": {
         "skin": "Välimus",
@@ -890,7 +894,7 @@
         },
         "before": "Enne",
         "stageLabel": "3D-tegelane. Pööramiseks lohista või kasuta nooleklahve, suumimiseks kasuta hiireratast. Vaate lähtestamiseks tee topeltklõps.",
-        "flat": "3D pole selles arvutis saadaval, seega näidatakse tasapinnalist vaadet.",
+        "flat": "3D pole selles arvutis saadaval, seega näidatakse tegelast 2D-vaates.",
         "flatSkinFront": "Välimus eest",
         "flatSkinBack": "Välimus tagant",
         "flatCape": "Keep tagant",
@@ -946,7 +950,7 @@
         "play": "Esita",
         "notes": {
           "merged": "Järjestikused ühesugused kaadrid ühendati: {from} → {to}.",
-          "everyNth": "Failis on {from} kaadrit, rohkem kui mäng näitab. Alles jäeti iga {step, selectordinal, one {#.} other {#.}} kaader (kokku {to}) ja iga allesjäänud kaader kestab sama kaua kui selle asendatud kaadrid kokku.",
+          "everyNth": "Failis on {from} kaadrit, rohkem kui mäng näidata suudab. Alles jäeti iga {step, selectordinal, one {#.} other {#.}} kaader (kokku {to}) ja iga allesjäänud kaader kestab sama kaua kui kõik selle asendatud kaadrid kokku.",
           "clamped": "Kaader {frame} kestis {was} ms; mäng näitab seda {now} ms.",
           "converted": "Vorming {format} teisendati PNG-ks.",
           "cropped": "Tühjad servad eemaldati: {from} → {to}.",
@@ -955,7 +959,8 @@
           "leftover": "Allservast lõigati poolik kaader ära: {from} → {to}.",
           "holes": "Põhikihis täideti {count, plural, one {# tühi piksel} other {# tühja pikslit}} naaberpikslite värviga, sest mängus paistaksid tühjad pikslid mustana.",
           "solidLayer": "Ühevärviline teine kiht eemaldati, sest mängus kataks see kogu välimuse.",
-          "compressed": "Fail salvestati uuesti ilma liigsete andmeteta, et see oleks väiksem."
+          "compressed": "Fail salvestati uuesti ilma liigsete andmeteta, et see oleks väiksem.",
+          "glowLost": "Helendus kadus, sest välimuse suurust tuli muuta. Selle saab redaktoris uuesti joonistada."
         },
         "picked": {
           "titleSkin": "Uus välimus",
@@ -967,7 +972,7 @@
           "weight": "{kb, number} KB / {max, number} KB",
           "fromGif": "GIF muudeti kaadriribaks, kaadrite kestused võeti failist.",
           "fromApng": "APNG muudeti kaadriribaks, kaadrite kestused võeti failist.",
-          "moreClamped": "Veel {count, plural, one {# kaadri} other {# kaadri}} kestus muudeti vahemikku 50–10000 ms.",
+          "moreClamped": "Veel {count, plural, one {# kaadri} other {# kaadri}} kestust muudeti nii, et see jääks vahemikku 50–10 000 ms.",
           "guessSlim": "Faili järgi tundub, et käed on peenikesed.",
           "guessClassic": "Faili järgi tundub, et käed on tavalised.",
           "frames": "Kaadrid",
@@ -995,7 +1000,7 @@
           "too_large": "Fail on liiga suur: välimus võib olla kuni 2 MB, keep kuni 1 MB ning GIF- või APNG-fail kuni 8 MB.",
           "too_many_frames": "Animatsioon on liiga pikk: lubatud on kuni 32 kaadrit.",
           "rate_limited": "Liiga palju üleslaadimisi: tunnis saab üles laadida kuni 10 faili. Proovi hiljem uuesti.",
-          "uploads_blocked": "Üleslaadimine on blokeeritud, sest selle konto pilt rikkus reegleid. Garderoobi esemeid saad endiselt kanda.",
+          "uploads_blocked": "Üleslaadimine on blokeeritud, sest selle konto pilt rikkus reegleid. Garderoobi esemeid saab endiselt kanda.",
           "invalid": "Vali fail uuesti.",
           "not_saved": "Pilti ei saanud sinna salvestada. Vali teine kaust.",
           "not_found": "Selle kasutajanimega mängija ei kanna käivitaja välimust ega keepi.",
@@ -1004,20 +1009,21 @@
           "bad_name": "Nimi võib olla kuni 32 märki pikk ega tohi sisaldada nähtamatuid ega juhtmärke.",
           "gone": "Seda pole enam garderoobis: see eemaldati teises arvutis.",
           "already_sent": "See on juba kataloogis või ootab kontrollimist.",
-          "too_many_waiting": "20 sinu saadetud tööd ootavad juba kontrollimist. Oota, kuni moderaatorid on need üle vaadanud.",
+          "too_many_waiting": "Juba 20 teie saadetud pilti ootab kontrollimist. Oodake, kuni moderaatorid on need üle vaadanud.",
           "not_own": "Selle pildi on kataloogi juba lisanud teine autor. Ainult tema saab selle saata.",
           "server": "Välimuste serveris läks midagi valesti. Proovi hiljem uuesti.",
           "looks_like_cape": "See paistab olevat keep. Laadi see üles keepide vahekaardil.",
           "looks_like_skin": "See paistab olevat välimus. Laadi see üles välimuste vahekaardil.",
-          "locked": "See kaunistus pole veel avatud, seega ei saa sa seda kanda. Proovida saad ikka."
+          "locked": "See kaunistus pole veel avatud, seega ei saa sa seda kanda. Proovida saad ikka.",
+          "banned": "Moderaatorid eemaldasid selle pildi, sest see rikkus reegleid. Seda ei saa uuesti üles laadida. Valige teine pilt."
         },
         "check": {
           "skinWaiting": "Sinu välimust kontrollitakse. Teised mängijad näevad seda pärast kontrolli, tavaliselt minuti jooksul.",
           "capeWaiting": "Sinu keepi kontrollitakse. Teised mängijad näevad seda pärast kontrolli, tavaliselt minuti jooksul.",
           "skinHeld": "Sinu välimus ootab moderaatori otsust. Seni näed seda ainult sina.",
           "capeHeld": "Sinu keep ootab moderaatori otsust. Seni näed seda ainult sina.",
-          "blockedUntil": "Üleslaadimine on blokeeritud kuni {when}, sest selle konto pilt rikkus reegleid. Garderoobi esemeid saad endiselt kanda.",
-          "blockedForever": "Üleslaadimine on blokeeritud, sest selle konto pildid rikkusid reegleid. Edasise otsustab meeskond. Garderoobi esemeid saad endiselt kanda."
+          "blockedUntil": "Üleslaadimine on blokeeritud kuni {when}, sest selle konto pilt rikkus reegleid. Garderoobi esemeid saab endiselt kanda.",
+          "blockedForever": "Üleslaadimine on blokeeritud, sest selle konto pildid rikkusid reegleid. Edasise otsustab meeskond. Garderoobi esemeid saab endiselt kanda."
         },
         "wardrobe": {
           "account": "Käivitaja konto: {nick}",
@@ -1095,7 +1101,7 @@
             "cape": "Proovid keepi „{cape}”",
             "both": "Proovid välimust „{skin}” ja keepi „{cape}”",
             "set": "Proovid komplekti „{name}”",
-            "text": "See on praegu ainult proovimine: teised mängijad näevad endiselt seda, mida kannad. Kui vajutad „Pane selga”, jõuab muudatus juba käimasolevasse mängu 6 minuti jooksul.",
+            "text": "Praegu alles proovite seda selga: teised mängijad näevad endiselt seda, mida kannate. Kui mäng juba käib, jõustub muudatus 6 minuti jooksul pärast nupu „Pane selga“ vajutamist.",
             "noSkin": "Selles komplektis pole välimust, seega võetakse praegune välimus maha.",
             "noCape": "Selles komplektis pole keepi, seega võetakse praegune keep seljast.",
             "cancel": "Tühista",
@@ -1126,7 +1132,7 @@
           "nickHint": "3–16 ladina tähte, numbrit või märki _.",
           "what": "Mida võtta",
           "take": "Võta",
-          "hint": "See, mida teine käivitaja mängija praegu kannab. Saad seda selga proovida ning siis salvestada või kandma hakata. Salvestamine või selga panemine läheb kirja üleslaadimisena."
+          "hint": "Saate selga proovida seda, mida teine käivitaja kasutaja praegu kannab, ning seejärel selle salvestada või selga panna. Salvestamine või selga panemine läheb kirja üleslaadimisena."
         },
         "tryOn": {
           "tryOn": "Proovi: {name}",
@@ -1251,7 +1257,7 @@
             "blink": "Pilgutab",
             "glow": "Helendavad silmad"
           },
-          "modOnly": "HD-d ja animatsiooni näevad käivitaja modiga mängijad. Teised näevad liikumatut 64×64 välimust.",
+          "modOnly": "HD-kvaliteeti ja animatsiooni näevad käivitaja modiga mängijad. Teised näevad välimust tavasuuruses (64 pikslit) ja ilma animatsioonita.",
           "colors": "Põhivärvid",
           "colorsAi": "Valib tehisaru",
           "colorsHint": "kuni kolm",
@@ -1553,8 +1559,8 @@
             "wave": "Laine",
             "pulse": "Pulseerimine"
           },
-          "modOnlyCape": "HD-kvaliteeti ja keebi animatsiooni näevad käivitaja modiga mängijad. Teised näevad seda keepi 64-pikslisena ja liikumatult.",
-          "modOnlySet": "HD-kvaliteeti ja animatsiooni näevad käivitaja modiga mängijad. Teised näevad välimust ja keepi 64-pikslisena ja liikumatult.",
+          "modOnlyCape": "HD-kvaliteeti ja keebi animatsiooni näevad käivitaja modiga mängijad. Teised näevad seda keepi tavasuuruses (64 pikslit) ja ilma animatsioonita.",
+          "modOnlySet": "HD-kvaliteeti ja animatsiooni näevad käivitaja modiga mängijad. Teised näevad välimust ja keepi tavasuuruses (64 pikslit) ja ilma animatsioonita.",
           "emptyCape": "Kirjeldage keepi või vajutage „Juhuslik“ — variandid ilmuvad siia.",
           "emptySet": "Kirjeldage välimust ja keepi või vajutage „Juhuslik“ — sobivad komplektid ilmuvad siia.",
           "matchCape": "Leia sobiv keep",
@@ -1597,7 +1603,99 @@
           },
           "capeOutlineOn": "Sees",
           "capeOutlineOff": "Väljas",
-          "sizeTip": "64 × 64 on Minecrafti tavaline välimuse vorming. HD-välimusi suurusega 128 ja 256 px ning animatsioone näevad mängus kõik, kes kasutavad Feneki välimuste modi."
+          "sizeTip": "64 × 64 on Minecrafti tavaline välimuse vorming. HD-välimusi suurusega 128 ja 256 px ning animatsioone näevad mängus kõik, kes kasutavad Feneki välimuste modi.",
+          "capeNames": {
+            "background": {
+              "solid": "Ühevärviline",
+              "stripes": "Triibud",
+              "bands": "Laiad triibud",
+              "diagonal": "Diagonaal",
+              "chevrons": "Kalasabamuster",
+              "checks": "Ruudud",
+              "scales": "Soomused",
+              "dots": "Täpid",
+              "stars": "Tähed",
+              "steps": "Trepiastmed",
+              "halves": "Kaks poolt",
+              "feathers": "Suled",
+              "bricks": "Tellised",
+              "drape": "Voldid",
+              "rough": "Kare kangas"
+            },
+            "shape": {
+              "none": "Puudub",
+              "half_top": "Ülemine pool",
+              "half_bottom": "Alumine pool",
+              "half_left": "Vasak pool",
+              "half_right": "Parem pool",
+              "stripe_top": "Triip ülal",
+              "stripe_bottom": "Triip all",
+              "stripe_left": "Triip vasakul",
+              "stripe_right": "Triip paremal",
+              "stripe_center": "Pikitriip",
+              "stripe_middle": "Ristitriip",
+              "cross": "Rist",
+              "saltire": "Kaldrist",
+              "diagonal_left": "Vasak diagonaal",
+              "diagonal_right": "Parem diagonaal",
+              "triangle_bottom": "Kolmnurk all",
+              "triangle_top": "Kolmnurk ülal",
+              "rhombus": "Romb",
+              "circle": "Ring",
+              "corners": "Nurgad",
+              "gradient_top": "Hajutus ülalt",
+              "gradient_bottom": "Hajutus alt",
+              "hills": "Künkad",
+              "waves": "Lained",
+              "pinstripes": "Peened triibud",
+              "rays": "Kiired"
+            },
+            "border": {
+              "none": "Puudub",
+              "thin": "Peenike",
+              "double": "Topelt",
+              "corners": "Nurgad",
+              "teeth": "Sakid",
+              "hem": "Palistus"
+            },
+            "emblem": {
+              "none": "Puudub",
+              "sun": "Päike",
+              "moon": "Kuu",
+              "star": "Täht",
+              "leaf": "Leht",
+              "flame": "Leek",
+              "drop": "Tilk",
+              "wave": "Laine",
+              "snowflake": "Lumehelves",
+              "lightning": "Välk",
+              "heart": "Süda",
+              "paw": "Käpp",
+              "crown": "Kroon",
+              "sword": "Mõõk",
+              "shield": "Kilp",
+              "anchor": "Ankur",
+              "tree": "Puu",
+              "pine": "Kuusk",
+              "mountain": "Mägi",
+              "flower": "Lill",
+              "mushroom": "Seen",
+              "feather": "Sulg",
+              "eye": "Silm",
+              "gem": "Vääriskivi",
+              "key": "Võti",
+              "skull": "Kolju",
+              "bird": "Lind",
+              "fish": "Kala",
+              "cat": "Kass",
+              "note": "Noot",
+              "gear": "Hammasratas",
+              "bat": "Nahkhiir",
+              "ghost": "Kummitus",
+              "pumpkin": "Kõrvits",
+              "gift": "Kingitus"
+            }
+          }
         },
         "editor": {
           "title": "Välimuse redaktor",
@@ -1771,7 +1869,8 @@
             "hint": "Helendavad pikslid on pimedas näha nagu ämbliku silmad. Pliiatsiga saad määrata piksli helenduse tugevuse vahemikus 1–15 ja kustutuskummiga helenduse eemaldada. Piksli värv jääb samaks. Helendust näevad mängijad, kellel on käivitaja mod. Siinne tegelane näitab sinu välimust öösel.",
             "count": "{n, plural, one {# piksel helendab} other {# pikslit helendab}}",
             "none": "Miski ei helenda veel.",
-            "clear": "Kustuta helendus"
+            "clear": "Kustuta helendus",
+            "tooMuch": "Helenduses on liiga palju pisidetaile ja see ei mahu faili, seega salvestatakse välimus ilma helenduseta. Muutke helendus lihtsamaks või eemaldage osa kaadreid."
           }
         },
         "minecraft": {
@@ -1796,7 +1895,7 @@
           "capeOff": "Keep on Minecraftis seljast võetud.",
           "capeRule": "Minecraftis saab kasutada ainult neid keepe, mille Mojang on kontole andnud. Oma keepi sinna üles laadida ei saa. Käivitaja keebid jäävad oma vahelehele.",
           "noCapes": "Sellel kontol pole Minecrafti keepe.",
-          "historyHint": "Selles arvutis hoitakse alles viimased 10 välimust, mida see konto Minecraftis kandis.",
+          "historyHint": "Selles arvutis hoitakse alles viimased 10 välimust, mida olete selle kontoga Minecraftis kandnud.",
           "changed": "Välimust muudeti lehel minecraft.net või teises käivitajas.",
           "changedOk": "Selge",
           "noAccount": "Et kasutada välimusi Minecraftis endas, lisage jaotises „Kontod” Microsofti konto, millel on Minecraft.",
@@ -2569,7 +2668,9 @@
         "mods": "Selles paigalduses pole selle maailma mode, nii et koopiast kaovad nende plokid ja esemed.",
         "copying": "Maailma kopeerimine…",
         "play": "Mängi",
-        "cancel": "Loobu"
+        "cancel": "Loobu",
+        "notReady": "Veel paigaldamata või vajab parandamist",
+        "busy": "Praegu hõivatud"
       },
       "gameArguments": "Minecrafti argumendid",
       "gameArgumentsHint": "Need lisatakse mängu enda argumentide järele. Näiteks --quickPlaySingleplayer \"My World\" avab kohe selle maailma. Jutumärgid hoiavad tühikutega teksti ühe väärtusena. Mängija, kaustad, akna suuruse ja täisekraanirežiimi määrab käivitaja.",
@@ -2671,7 +2772,8 @@
           "deleted": "Maailm „{name}” on kustutatud.",
           "deletedNoCopy": "Maailm „{name}” on kustutatud ilma varukoopiata.",
           "undo": "Taasta",
-          "restored": "Maailm „{name}” on taastatud."
+          "restored": "Maailm „{name}” on taastatud.",
+          "leftFiles": "Teine programm kasutab mõnda selle faili. Käivitaja eemaldab need hiljem ise."
         },
         "rename": {
           "title": "Nimeta „{name}” ümber",
@@ -2704,7 +2806,7 @@
           "cheatsHint": "Lubab kasutada käske /gamemode, /time, /tp ja teisi. Edusamme saab endiselt teha.",
           "hardcore": "Raske katsumuse maailm: raskusaste on alati „Raske” ja mäng lukustab selle.",
           "inUse": "See maailm on mängus avatud. Reeglite muutmiseks sulge see.",
-          "written": "Maailma salvestatud. Mäng rakendab muudatused maailma järgmisel avamisel.",
+          "written": "Muudatused salvestatud. Need jõustuvad maailma järgmisel avamisel.",
           "undo": "Võta tagasi",
           "titleRules": "Maailma reeglid",
           "mode": "Mängija režiim",
@@ -2750,9 +2852,11 @@
       "phoneRendererAuto": "Automaatne",
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
-      "phoneRendererHint": "Automaatrežiim valib Minecrafti versioonil 1.17 ja uuematel põhinevatele modipakkidele MobileGluesi ning versioonil 1.16 ja vanematel põhinevatele modipakkidele GL4ES-i. Muutke seda ainult siis, kui mängu või mõne modi graafikas on vigu.",
-      "phoneRendererWarnMobileglues": "MobileGlues ei toeta OpenGL 2.1 fikseeritud funktsioone, mistõttu võib Minecrafti versioonis 1.16 ja vanemates ekraan tühjaks jääda. Kasutage GL4ES-i või automaatrežiimi.",
-      "memoryUnit": "MiB"
+      "phoneRendererHint": "Automaatrežiim valib Minecrafti versioonil 1.17 ja uuematel põhinevatele modipakkidele MobileGluesi ning versioonil 1.16 ja vanematel põhinevatele modipakkidele GL4ES-i. Muutke seda ainult siis, kui mängus või mõnes modis esineb renderdusvigu.",
+      "phoneRendererWarnMobileglues": "MobileGlues ei toeta vana OpenGL 2.1, mistõttu võib Minecrafti versioonis 1.16 ja vanemates ekraan tühjaks jääda. Valige GL4ES või „Automaatne“.",
+      "memoryUnit": "MiB",
+      "memoryOutside": "Selles arvutis peab maksimaalne mälu olema {min, number, ::group-off} kuni {max, number, ::group-off} MiB.",
+      "memoryWhole": "Sisestage maksimaalne mälumaht täisarvuna MiB-des."
     },
     "memory": {
       "recommended": "Soovitatav: {mib, number, ::group-off} MiB ({reason}).",
@@ -3094,7 +3198,7 @@
         "stoppedText": "Kõik modid on taastatud endisel kujul.",
         "notBack": "Mõnda faili ei saanud taastada: {files}. Kontrolli modide kausta.",
         "close": "Sulge",
-        "unfinished": "Süüdlase otsing on pooleli ja osa mode on endiselt välja lülitatud.",
+        "unfinished": "Süüdlase otsing on pooleli ja osa mode võib olla endiselt välja lülitatud.",
         "resume": "Jätka",
         "putBack": "Taasta modid",
         "damaged": "Otsingu salvestis on kahjustatud ja käivitaja ei saa mode ise taastada. Väljalülitatud modide failinimede lõpus on .disabled. Saad need uuesti sisse lülitada vahekaardil „Modid“.",
@@ -3207,7 +3311,12 @@
       "memorySaveFix": "Vajutage „Vähenda mälukasutust“, et paigaldada mod {mod}. See mod vähendab mängu mälukasutust ega muuda teie maailma. Kui mäng ikka sulgub, vähendage renderduskaugust või eemaldage osa modidest.",
       "memorySaved": "Mod {mod} on lisatud. Mäng kasutab nüüd vähem mälu. Käivitage mäng uuesti. Modi saate eemaldada modide loendist.",
       "moreShort": "Lähemalt",
-      "playAgain": "Mängi uuesti"
+      "playAgain": "Mängi uuesti",
+      "labymodGuard": {
+        "title": "LabyMod peatati turvalisuse huvides",
+        "cause": "LabyModi failid on muutunud või kahjustatud, mistõttu käivitaja ei lubanud neid käivitada.",
+        "fix": "Vajutage „Taasta“ ja käivitaja laadib need failid uuesti alla."
+      }
     },
     "reports": {
       "offer": "Saada aruanne arendajatele",
@@ -3244,7 +3353,8 @@
       "brokenBody": "Käivitaja aknas tekkis viga, kuid ülejäänud käivitaja töötab endiselt. Proovi uuesti, laadi aken uuesti või saada aruanne.",
       "tryAgain": "Proovi uuesti",
       "reload": "Laadi aken uuesti",
-      "offerShort": "Saada aruanne"
+      "offerShort": "Saada aruanne",
+      "refused": "Teenus ei võtnud aruannet vastu ja see ei jõudnud meieni. Kui viga kordub, kirjutage meile."
     },
     "logShare": {
       "action": "Jaga logi linki",
@@ -3411,7 +3521,10 @@
         },
         "details": "Täpsemalt (valikuline)",
         "detailsExample": "Näiteks: keegi küsib vestluses sinu konto parooli"
-      }
+      },
+      "logsWait": "Logide otsimine veel käib. Oodake veidi või eemaldage märge, et saata ilma logideta.",
+      "logsFailed": "Logisid ei leitud. Vajutage uuesti „Saada“ või eemaldage märge, et saata ilma logideta.",
+      "refused": "Teenus ei võtnud tagasisidet vastu, seega jäi see saatmata. Teie tekst on endiselt siin. Eemaldage mõned failid ja proovige uuesti."
     },
     "deleteInstance": {
       "delete": "Kustuta paigaldus",
@@ -3600,8 +3713,9 @@
       "step2": "Vali majutusteenuse juhtpaneelil Java {java} ja käivitusfail {start}. Arvutis käivita start.bat (Windows) või start.sh.",
       "step3": "Ava port 25565. Sõbrad saavad liituda sama paigalduse ja samade modidega.",
       "unavailable": "Seda paigaldust ei saa serverina kasutada: {reason}",
-      "readme": "{name}: Minecrafti server\n\nMinecraft {minecraft}{loader}\n\nKäivitamine\n\nJuhtpaneeliga majutusteenuses: laadi üles kõik selle paki failid, seejärel vali Java {java} ja käivitusfail {start}.\n\nOma arvutis: paigalda Java {java}, seejärel käivita start.bat (Windows) või start.sh (Linux, macOS). Server kasutab {memory} GB mälu, nagu skriptides määratud.\n\nPort\n\nServer kuulab porti 25565 (TCP). Ava see oma ruuteris või majutusteenuse tulemüüris.\n\nMinecrafti EULA\n\nServer töötab ainult siis, kui Minecrafti EULA-ga on failis eula.txt nõustutud: https://aka.ms/MinecraftEULA\n\nKes saab liituda\n\nFailides whitelist.json ja ops.json on mängijad kirjas nende litsentsitud Minecrafti konto järgi. Failides white-list.txt ja ops.txt olevad kasutajanimed otsib server esimesel käivitamisel ise üles.\n\nSõbrad\n\nSõbrad saavad liituda, kasutades käivitajas sama paigaldust samade modidega.\n\nSee pakk sisaldab Mojangi ja modide autorite faile ning on mõeldud ainult sinu serveri jaoks. Ära jaga seda avalikult.",
-      "sideNeeded": "vajalik teisele modile"
+      "readme": "{name}: Minecrafti server\n\nMinecraft {minecraft}{loader}\n\nKäivitamine\n\nJuhtpaneeliga majutusteenuses: laadige üles kõik selle paki failid, seejärel valige Java {java} ja käivitusfail {start}.\n\nOma arvutis: paigaldage Java {java}, seejärel käivitage start.bat (Windows) või start.sh (Linux, macOS). Server kasutab {memory} GB mälu, nagu skriptides määratud.\n\nPort\n\nServer kuulab porti 25565 (TCP). Avage see oma ruuteris või majutusteenuse tulemüüris.\n\nMinecrafti EULA\n\nServer töötab ainult siis, kui Minecrafti EULA-ga on failis eula.txt nõustutud: https://aka.ms/MinecraftEULA\n\nKes saab liituda\n\nFailides whitelist.json ja ops.json on mängijad kirjas nende litsentsitud Minecrafti konto järgi. Failides white-list.txt ja ops.txt olevad kasutajanimed otsib server esimesel käivitamisel ise üles.\n\nSõbrad\n\nSõbrad saavad liituda, kasutades käivitajas sama paigaldust samade modidega.\n\nSee pakk sisaldab Mojangi ja modide autorite faile ning on mõeldud ainult teie serveri jaoks. Ärge jagage seda avalikult.",
+      "sideNeeded": "vajalik teisele modile",
+      "readmeFriends": "Sõprade asjad\n\nIga sõbra esemed, edusammud ja statistika on selles maailmas salvestatud failidesse, mille nimedeks on allolevas loendis toodud tunnused. Teie serveris saab sõber oma Minecrafti litsentsi järgi uue tunnuse. Et sõber oma asjad tagasi saaks:\n\n1. Paluge sõbral üks kord ilma teisteta serverisse siseneda, seejärel peatage server. Kausta world/players/data uusim fail kuulub talle ja selle nimi ongi uus tunnus.\n2. Kustutage kaustadest world/players/data, world/players/advancements ja world/players/stats uue tunnusega failid ning andke nende nimed sõbra vanadele failidele.\n\n{friends}"
     },
     "toPhone": {
       "action": "Saada telefoni",
@@ -5198,7 +5312,8 @@
           "zone": "Vali kaust või zip"
         },
         "downloading": "Modide allalaadimine",
-        "fitsLess": "Näita vähem"
+        "fitsLess": "Näita vähem",
+        "added": "Lisatud"
       },
       "pack": {
         "install": "Paigalda",
@@ -5355,7 +5470,7 @@
         "exportFormat": "Millise käivitaja jaoks?",
         "exportModrinth": "Modrinth, Prism ja teised",
         "exportCurseforge": "CurseForge'i rakendus",
-        "exportHint": "Kataloogile teadaolevad Modrinthi modid salvestatakse linkidena. Kõik muu kopeeritakse faili. Väljalülitatud failid, logid ja sinu serveriloend jäetakse välja.",
+        "exportHint": "Kataloogile teadaolevad Modrinthi modid salvestatakse linkidena. Kõik muu kopeeritakse faili. Väljalülitatud failid, logid ja teie serveriloend jäetakse välja.",
         "exportHintCurseforge": "Sõber avab faili CurseForge'is valikuga „Import”. Rakendus laadib CurseForge'i modid ise alla ja kõik muu kopeeritakse faili. Väljalülitatud failid, logid ja sinu serveriloend jäetakse välja.",
         "exportWorlds": "Kaasa maailmad",
         "exportOptions": "Kaasa mängu seaded (options.txt)",
@@ -5364,7 +5479,7 @@
         "exported": "Salvestatud: {name}. Modrinthi linke: {linked}; kaasatud faile: {bundled} ({size}).",
         "exportedCurseforge": "Salvestatud: {name}. CurseForge'i mode: {linked}; kaasatud faile: {bundled} ({size}).",
         "neededBy": "Seda vajavad järgmised modid: {names}. Ilma selleta need ei käivitu.",
-        "inWorlds": "Selle modi plokke on järgmistes maailmades: {worlds}. Ilma selle modita kaovad need järgmisel maailma salvestamisel.",
+        "inWorlds": "Selle modi plokke on järgmistes maailmades: {worlds}. Ilma selle modita kaovad need plokid, kui mäng need maailmad järgmine kord salvestab.",
         "turnOffAnyway": "Lülita ikkagi välja",
         "alsoRemove": "Eemalda ka ainult sellele vajalikud: {names}",
         "checkingNeeds": "Sõltuvuste kontrollimine…",
@@ -5447,13 +5562,15 @@
         "bulkSaveFavs": "Salvesta valitud kausta",
         "bulkConfirmRemove": "Eemalda ({count})",
         "bulkRemoveQuestion": "{count, plural, one {Kas eemaldada paigaldusest # valitud fail? Enne tehakse maailmadest varukoopia.} other {Kas eemaldada paigaldusest # valitud faili? Enne tehakse maailmadest üks ühine varukoopia.}}",
-        "bulkNeededBy": "Mõnda neist vajavad teised sisselülitatud modid: {names}. Ilma vajalike modideta need ei käivitu.",
-        "bulkInWorlds": "Nende modide plokke leidub maailmades: {worlds}. Ilma nendeta kaovad plokid järgmisel korral, kui mäng maailma salvestab.",
+        "bulkNeededBy": "Mõnda valitud faili vajavad teised sisselülitatud modid: {names}. Ilma nende failideta need modid ei käivitu.",
+        "bulkInWorlds": "Nende modide plokke leidub maailmades: {worlds}. Ilma nende modideta kaovad need plokid, kui mäng need maailmad järgmine kord salvestab.",
         "bulkAlsoRemove": "Eemalda ka teegid, mida vajasid ainult need modid: {names}",
         "bulkCheckingNeeds": "Sõltuvuste kontrollimine…",
         "fromFriend": "Saatja: {nick}",
         "heldTip": "Kontrollime veel seda sõbra faili. Kontrolli lõpuni töötab see paigaldus liivakastis ilma internetiühenduseta.",
-        "launcherMod": "Käivitaja lisab ise mängu Fenek Skinsi ja hoiab selle ajakohasena. See lüliti vastab paigalduse sättele „Käivitaja välimused”."
+        "launcherMod": "Käivitaja lisab ise mängu Fenek Skinsi ja hoiab selle ajakohasena. See lüliti vastab paigalduse sättele „Käivitaja välimused”.",
+        "worldsUnchecked": "Käivitaja ei jõudnud kõiki maailmu kontrollida. Kui mõnes neist on selle modi plokke, kaovad need, kui mäng selle maailma järgmine kord salvestab.",
+        "bulkWorldsUnchecked": "Käivitaja ei jõudnud kõiki maailmu kontrollida. Kui mõnes neist on nende modide plokke, kaovad need, kui mäng selle maailma järgmine kord salvestab."
       },
       "catalog": {
         "requestsGroup": "Sinu kataloogitaotlused",
@@ -5840,7 +5957,7 @@
         "packLead": "Modipakk algab paigaldusest: käivitaja loob selle kausta põhjal. Seejärel saad selle avaldada või failina salvestada.",
         "pairsFinding": "Parima versiooni otsimine…",
         "pairsTitle": "Mänguversioon ja modilaadur",
-        "pairsHint": "{count, plural, one {Arvestatud kaustas oleva # modi, ressursipaki või shader'i põhjal.} other {Arvestatud kaustas oleva # modi, ressursipaki ja shader'i põhjal.}}",
+        "pairsHint": "{count, plural, one {Arvestatud kaustas oleva # modi, ressursipaki või shaderi põhjal.} other {Arvestatud kaustas olevate # modi, ressursipaki ja shaderi põhjal.}}",
         "pairName": "{target} · {count}/{total}",
         "pairBest": "parim sobivus",
         "pairLacks": "Puudub: {names}",
@@ -5857,7 +5974,8 @@
         "moveDown": "Liiguta alla",
         "dragHint": "Järjestuse muutmiseks lohista",
         "copyLink": "Kopeeri link",
-        "helpTip": "Koondage modid kaustadesse, paigaldage kõik sobivad ühe klõpsuga, jagage kaustu 8-märgilise koodiga või importige avalik Modrinthi kollektsioon."
+        "helpTip": "Koondage modid kaustadesse, paigaldage kõik sobivad ühe klõpsuga, jagage kaustu 8-märgilise koodiga või importige avalik Modrinthi kollektsioon.",
+        "folderFull": "Täis"
       },
       "ownShare": {
         "button": "Jaga",
@@ -6088,7 +6206,8 @@
         "findingEmbeddedProgram": "Sisseehitatud programm või skript ({entry})",
         "findingDisguisedExecutable": "Teiseks failiks maskeeritud peidetud programm ({entry})",
         "findingNativeLibrary": "Süsteemi omateek ({entry})",
-        "findingUnreadableNested": "Loetamatu arhiiv teise arhiivi sees ({entry})"
+        "findingUnreadableNested": "Loetamatu arhiiv teise arhiivi sees ({entry})",
+        "findingHiddenEntries": "Kontrolli eest peidetud failid ({entry})"
       },
       "packYours": {
         "yourMods": "Sinu modid",
@@ -6409,7 +6528,7 @@
         "not_found": "Seda tuba pole enam olemas.",
         "forbidden": "Seda saab teha ainult toa omanik või haldur.",
         "banned": "Sul on selles toas mängukeeld.",
-        "nick_unfit": "Sinu käivitaja kasutajanimi ei sobi Minecrafti nimeks. Muuda seda jaotises „Kontod“ nii, et selles oleks 3–16 ladina tähte, numbrit või alakriipsu.",
+        "nick_unfit": "Teie käivitaja kasutajanimi ei sobi Minecrafti nimeks. Muutke seda jaotises „Kontod“ nii, et selles oleks 3–16 ladina tähte, numbrit või alakriipsu.",
         "invite_invalid": "See kutsekood on vale, juba kasutatud või aegunud.",
         "not_member": "Sa ei ole selle toa liige.",
         "limit": "Piir on täis: lubatud on kuni kümme tuba, seadet või avatud kutset.",
@@ -6421,7 +6540,7 @@
         "ticket_invalid": "Sissepääsuluba aegus. Proovi uuesti.",
         "wrong_session": "Võõrustaja avas maailma uuesti. Liitu uuesti.",
         "room_full": "Maailm on täis.",
-        "already_connected": "Sinu kontoga juba mängitakse selles toas.",
+        "already_connected": "Teie kontoga juba mängitakse selles toas.",
         "device": "Meie maailmade server ei võtnud seda arvutit vastu. Proovi uuesti.",
         "refused": "Meie maailmade server lükkas päringu tagasi.",
         "solo_bind": "Mäng ei saanud maailma sõpradele avada. Mine tagasi menüüsse ja sisene uuesti maailma.",
@@ -6441,7 +6560,8 @@
         "solo_harmful_mods": "Mõned selle paigalduse modid on blokeeritud, sest need on pahatahtlikud.",
         "handoff_active": "Seda maailma antakse praegu teisele liikmele üle. Oodake, kuni üleandmine lõpeb, või tühistage see.",
         "hosting_active": "Maailm on praegu avatud. Enne majutamise üleandmist sulgege see.",
-        "no_files_yet": "Sellel maailmal pole veel faile. Need ilmuvad, kui keegi selles esimest korda mängib."
+        "no_files_yet": "Sellel maailmal pole veel faile. Need ilmuvad, kui keegi selles esimest korda mängib.",
+        "clock": "Selle seadme kell on vale. Seadke õige kuupäev ja kellaaeg ning proovige uuesti."
       },
       "import": {
         "open": "Impordi maailm",
@@ -6748,14 +6868,7 @@
         "again": "Kontrolli uuesti",
         "copy": "Kopeeri aruanne",
         "copied": "Aruanne kopeeritud",
-        "copyHint": "Aruanne ei sisalda aadresse ega kasutajanimesid.",
-        "fra": "Frankfurt",
-        "ams": "Amsterdam",
-        "ist": "İstanbul",
-        "gru": "São Paulo",
-        "hkg": "Hongkong",
-        "del": "Delhi",
-        "dme": "Moskva"
+        "copyHint": "Aruanne ei sisalda aadresse ega kasutajanimesid."
       },
       "solo": {
         "invite": "Kutsu sõpru",
@@ -6788,7 +6901,8 @@
         "phoneWeakHint": "Server ja mäng töötavad selles telefonis koos liiga aeglaselt. Sõbrad saavad sind hoopis oma maailma kutsuda.",
         "harmfulTitle": "Need modid on pahavarana blokeeritud",
         "harmfulHint": "Eemaldage need paigaldusest enne maailma sõpradele avamist.",
-        "openAnyway": "Ava ikkagi"
+        "openAnyway": "Ava ikkagi",
+        "tooManyInvites": "Sellesse maailma on juba saadetud 20 kutset. Rohkem praegu saata ei saa. Iga kutse kehtib ööpäeva, proovige hiljem uuesti."
       },
       "openCount": "Avatud · {online}/{max}",
       "playingCount": "{online}/{max}",
@@ -7572,7 +7686,8 @@
       "approvalFor": "„{name}” jaoks laaditakse mahupõhise ühenduse kaudu alla {files, plural, one {# fail} other {# faili}}.",
       "monthUsed": "Sel kuul kasutatud: {used}.",
       "monthUsedOfLimit": "Sel kuul kasutatud: {used} / {limit}.",
-      "showQuestion": "Näita küsimust"
+      "showQuestion": "Näita küsimust",
+      "wholeNumber": "Sisestage täisarv alates 0-st, näiteks 500."
     },
     "network": {
       "offline": "Võrguta",
@@ -8515,7 +8630,9 @@
       "saveRecoveryCode": "Salvesta taastekood"
     },
     "dates": {
-      "dayTime": "{day}, {time}"
+      "dayTime": "{day}, {time}",
+      "past": "{unit, select, second {{n, plural, =0 {praegu} one {# sekund tagasi} other {# sekundit tagasi}}} minute {{n, plural, =0 {sel minutil} one {# minut tagasi} other {# minutit tagasi}}} hour {{n, plural, =0 {sel tunnil} one {# tund tagasi} other {# tundi tagasi}}} day {{n, plural, =0 {täna} =1 {eile} =2 {üleeile} one {# päev tagasi} other {# päeva tagasi}}} week {{n, plural, =0 {sel nädalal} =1 {eelmisel nädalal} one {# nädal tagasi} other {# nädalat tagasi}}} month {{n, plural, =0 {sel kuul} =1 {eelmisel kuul} one {# kuu tagasi} other {# kuud tagasi}}} other {{n, plural, =0 {sel aastal} =1 {eelmisel aastal} one {# aasta tagasi} other {# aastat tagasi}}}}",
+      "future": "{unit, select, second {{n, plural, one {# sekundi pärast} other {# sekundi pärast}}} minute {{n, plural, one {# minuti pärast} other {# minuti pärast}}} hour {{n, plural, one {# tunni pärast} other {# tunni pärast}}} day {{n, plural, =1 {homme} =2 {ülehomme} one {# päeva pärast} other {# päeva pärast}}} week {{n, plural, =1 {järgmisel nädalal} one {# nädala pärast} other {# nädala pärast}}} month {{n, plural, =1 {järgmisel kuul} one {# kuu pärast} other {# kuu pärast}}} other {{n, plural, =1 {järgmisel aastal} one {# aasta pärast} other {# aasta pärast}}}}"
     },
     "installIcons": {
       "title": "Ikoon",
@@ -9691,7 +9808,7 @@
       "cancel": "Tühista",
       "problem": {
         "signed_out": "Sünkroonimise jätkamiseks logi uuesti oma käivitaja kontole sisse.",
-        "forgotten": "See seade eemaldati teise seadme kaudu. Selle uuesti lisamiseks lülita sünkroonimine sisse.",
+        "forgotten": "See seade eemaldati teise seadme kaudu sünkroonimisest. Selle uuesti lisamiseks lülitage sünkroonimine sisse.",
         "full": "Sinu kontoga on juba seotud suurim lubatud arv seadmeid. Unusta mõni seade, mida sa enam ei kasuta.",
         "later": "Sünkroonimisserveriga ei saadud ühendust. Käivitaja proovib ise uuesti.",
         "refused": "Sünkroonimisserver ei võtnud päringut vastu. Proovi hiljem uuesti."
@@ -9723,7 +9840,8 @@
         "cloud_signed_out": "Maailmade sünkroonimise jätkamiseks ühendage {cloud} uuesti.",
         "cloud_full": "Pilves {cloud} on ruum otsas. Vabastage seal ruumi, et maailmu saaks jälle sünkroonida.",
         "in_onedrive": "Teie maailmad on OneDrive’is. Nende sünkroonimiseks ühendage OneDrive ka selles seadmes.",
-        "in_google": "Teie maailmad on Google Drive’is. Nende sünkroonimiseks ühendage Google Drive ka selles seadmes."
+        "in_google": "Teie maailmad on Google Drive’is. Nende sünkroonimiseks ühendage Google Drive ka selles seadmes.",
+        "other_account": "Osa maailmu pole sellel {cloud} kontol. Ilmselt on teises seadmes ühendatud teine konto. Ühendage see ka siin."
       },
       "pickText": "Käivitaja näeb pilves ainult oma kausta, mitte teie teisi faile.",
       "pickOneDriveAccount": "Teie Microsofti konto, nagu Minecraftis",
@@ -9764,7 +9882,8 @@
         "move": "Maailmade teisaldamine pilve {cloud}"
       },
       "worldsTip": "Üksikmängumaailmu sünkroonitakse sinu Google Drive’i või OneDrive’i eraldi rakendusekausta kaudu. Selleks peab paigalduste sünkroonimine olema sisse lülitatud.",
-      "devicesTip": "Ühe Feneki kontoga saad sünkroonida kuni 20 seadet. Vana seadme ühenduse saad igal ajal katkestada nupuga „Unusta“."
+      "devicesTip": "Ühe Feneki kontoga saad sünkroonida kuni 20 seadet. Vana seadme ühenduse saad igal ajal katkestada nupuga „Unusta“.",
+      "cloudOther": "Ühenda teine konto"
     },
     "helpTip": "Selgitus",
     "helpTipFor": "Selgitus: {name}",
@@ -9864,7 +9983,7 @@
         "size": "Suurus",
         "seen": "Nähtav",
         "add": "Lisa",
-        "blocked": "Siin jääb nupp ette ja läheb endisele kohale tagasi",
+        "blocked": "Siia ei saa nuppu panna. See läheb endisele kohale tagasi",
         "libraryHint": "Puudutage nuppu, et see ekraanile lisada. Rohelised on juba ekraanil",
         "addKey": "Lisa klahv",
         "layouts": "Paigutused",
@@ -9890,7 +10009,7 @@
         "rightHanded": "Paremale käele",
         "wizardSize": "Kui suured nupud?",
         "sizeSmall": "Väikesed",
-        "sizeUsual": "Tavalised",
+        "sizeUsual": "Keskmised",
         "sizeLarge": "Suured",
         "skip": "Jäta vahele",
         "next": "Edasi",
@@ -9900,8 +10019,8 @@
         "stuck": "Mäng ei vasta",
         "stop": "Peata",
         "filesDamaged": "Rakenduses olevad mängufailid on vigased või puuduvad. Paigaldage rakendus uuesti.",
-        "javaStartFailed": "Javat ei õnnestunud mängu protsessis käivitada.",
-        "toolJavaStartFailed": "Javat ei õnnestunud paigaldaja protsessis käivitada.",
+        "javaStartFailed": "Mängu jaoks ei õnnestunud Javat käivitada.",
+        "toolJavaStartFailed": "Paigaldajal ei õnnestunud Javat käivitada.",
         "keysMouse": "Hiir",
         "keysKeys": "Klahvid",
         "mouseLeft": "Vasakklõps",
@@ -9914,7 +10033,12 @@
         "modeHold": "Hoia all",
         "modeToggle": "Sisse ja välja",
         "modeOnce": "Üks kord",
-        "keyLabel": "Silt"
+        "keyLabel": "Silt",
+        "keyWhere": "Kus näidata",
+        "whereGame": "Mängus",
+        "whereMenus": "Menüüdes",
+        "whereBoth": "Mõlemas",
+        "keyTogether": "Vajutatavad klahvid"
       },
       "phoneControls": {
         "pause": "Paus",
@@ -10481,7 +10605,7 @@
     "A demo player name must be 3 to 16 Latin letters, digits or underscores.": "Demomängija nimi peab koosnema 3–16 ladina tähest, numbrist või alakriipsust.",
     "Couldn’t reach a download source. Check your internet connection and try again.": "Allalaadimisallikaga ei saadud ühendust. Kontrolli internetiühendust ja proovi uuesti.",
     "A download was redirected to an address the launcher doesn’t trust.": "Allalaadimine suunati aadressile, mida käivitaja ei usalda.",
-    "A file changed while the server pack was being made. Try again.": "Serveripaki loomise ajal muutus üks fail. Proovi uuesti.",
+    "A file changed while the server pack was being made. Try again.": "Serveripaki loomise ajal muutus üks fail. Proovige uuesti.",
     "A file check stopped unexpectedly.": "Failide kontroll katkes ootamatult.",
     "Couldn’t read a file. Add it again.": "Faili ei õnnestunud lugeda. Lisa see uuesti.",
     "A file in the world has a name that can’t go into a server pack.": "Ühe maailmafaili nimi ei sobi serveripakki.",
@@ -10571,7 +10695,6 @@
     "Babric has no server here because Mojang doesn’t release a server for Beta 1.7.3.": "Babricul pole siin serverit, sest Mojang ei väljasta Beta 1.7.3 jaoks serverit.",
     "Building the game jar stopped unexpectedly.": "Mängu jar-faili koostamine katkes ootamatult.",
     "Building the game jar with its jar mods": "Mängu jar-faili koostamine koos jar-modidega",
-    "Changing the video settings": "Videoseadete muutmine",
     "Checking RTX Remix stopped unexpectedly.": "RTX Remixi kontroll katkes ootamatult.",
     "Checking the RTX Remix files": "RTX Remixi failide kontrollimine",
     "Checking the server": "Serveri kontrollimine",
@@ -10614,7 +10737,7 @@
     "Creating the installation folder": "Paigalduse kausta loomine",
     "Creating the launcher data folder": "Käivitaja andmekausta loomine",
     "Creating the new data folder": "Uue andmekausta loomine",
-    "Creating the server pack": "Serveri modipaki loomine",
+    "Creating the server pack": "Serveripaki loomine",
     "Deleting a screenshot": "Kuvatõmmise kustutamine",
     "Deleting the file": "Faili kustutamine",
     "Deleting the installation": "Paigalduse kustutamine",
@@ -10777,7 +10900,6 @@
     "Resetting the traffic statistics": "Andmeliikluse statistika nullimine",
     "Restoring the backup": "Varukoopia taastamine",
     "Restoring files from before the update": "Uuenduseelsete failide taastamine",
-    "Restoring the video settings": "Videoseadete taastamine",
     "Launching through another program isn’t available on this system.": "Selles süsteemis ei saa teise programmi kaudu käivitada.",
     "Saving Minecraft details": "Minecrafti andmete salvestamine",
     "Saving account details": "Konto andmete salvestamine",
@@ -10802,13 +10924,13 @@
     "Saving the list of log links": "Logilinkide loendi salvestamine",
     "Saving the report": "Aruande salvestamine",
     "Saving the review": "Arvustuse salvestamine",
-    "Saving the server pack": "Serveri modipaki salvestamine",
+    "Saving the server pack": "Serveripaki salvestamine",
     "Saving the sync device ID": "Sünkroonimisseadme ID salvestamine",
     "Saving the world": "Maailma salvestamine",
     "Saving the world’s player data": "Maailma mängijate salvestamine",
     "Saving where the installation came from": "Paigalduse päritoluandmete salvestamine",
     "Saving your reviews": "Sinu arvustuste salvestamine",
-    "Server packs aren’t available for this Minecraft version yet.": "Selle Minecrafti versiooni jaoks pole serveri modipakid veel saadaval.",
+    "Server packs aren’t available for this Minecraft version yet.": "Selle Minecrafti versiooni jaoks pole serveripakid veel saadaval.",
     "Servers with a mod loader aren’t available here.": "Modilaaduriga serverid pole siin saadaval.",
     "Settings are read-only because they were written by a newer launcher version or could not be read.": "Seadeid saab ainult lugeda, sest need on salvestatud käivitaja uuema versiooniga või neid ei õnnestunud lugeda.",
     "Couldn’t read your settings, so the defaults are being used. Changes won’t be saved until you restart the launcher.": "Seadeid ei õnnestunud lugeda, seega kasutatakse vaikeseadeid. Muudatusi ei salvestata enne, kui oled käivitaja taaskäivitanud.",
@@ -11039,7 +11161,7 @@
     "The server file does not match Mojang's checksum.": "Serverifaili kontrollsumma ei vasta Mojangi omale.",
     "Couldn’t read the server list.": "Serverite loendit ei õnnestunud lugeda.",
     "Couldn’t save the server list.": "Serverite loendit ei õnnestunud salvestada.",
-    "Couldn’t save the server pack.": "Serveri modipakki ei õnnestunud salvestada.",
+    "Couldn’t save the server pack.": "Serveripakki ei õnnestunud salvestada.",
     "The server pack would be too large.": "Serveri modipakk tuleks liiga suur.",
     "The server pack would have too many files.": "Serveri modipakis oleks liiga palju faile.",
     "The server started but isn’t responding.": "Server käivitus, kuid ei vasta.",
@@ -11344,7 +11466,7 @@
     "You’ve made too many collections in a short time. Try again in an hour.": "Lühikese aja jooksul on loodud liiga palju kogumikke. Proovi tunni aja pärast uuesti.",
     "Too many files to update at once.": "Korraga uuendamiseks on liiga palju faile.",
     "Too many files were removed.": "Eemaldatud on liiga palju faile.",
-    "Too many files: 5 pictures and 12 text files at most.": "Liiga palju faile: lubatud on kuni 5 pilti ja 12 tekstifaili.",
+    "Too many files: 5 pictures and 13 text files at most.": "Liiga palju faile: lubatud on kuni 5 pilti ja 13 tekstifaili.",
     "Too many players.": "Liiga palju mängijaid.",
     "Too many projects at once.": "Liiga palju projekte korraga.",
     "Too many requests to the catalog in a short time. Try again later.": "Lühikese aja jooksul on kataloogile saadetud liiga palju päringuid. Proovi hiljem uuesti.",
@@ -11355,7 +11477,7 @@
     "Turning portable mode off": "Kaasaskantava režiimi väljalülitamine",
     "Turning portable mode on": "Kaasaskantava režiimi sisselülitamine",
     "Two custom themes can’t have the same ID.": "Kahel kohandatud teemal ei saa olla sama ID.",
-    "Two files in the server pack have the same name. Rename one of them in the installation.": "Serveri modipaki kahel failil on sama nimi. Muuda paigalduses ühe faili nime.",
+    "Two files in the server pack have the same name. Rename one of them in the installation.": "Serveri modipaki kahel failil on sama nimi. Muutke paigalduses ühe neist failidest nime.",
     "Two labels can’t have the same name.": "Kahel sildil ei saa olla sama nimi.",
     "Enter a name for the world.": "Sisesta maailma nimi.",
     "the Java runtime catalog": "Java versioonide kataloog",
@@ -11398,8 +11520,8 @@
     "Your account has already published 5 new modpacks today. Try again tomorrow.": "Sinu kontolt on täna juba 5 uut modipakki avaldatud. Proovi homme uuesti.",
     "Your modpacks take up 2 GB in the catalog, which is the most one account can use.": "Sinu modipakid võtavad kataloogis 2 GB ruumi. See on ühe konto piirang.",
     "We couldn’t remove your saved sign-in from the system password store. Try signing out again.": "Salvestatud sisselogimisandmeid ei saanud süsteemi paroolihoidlast eemaldada. Proovi uuesti välja logida.",
-    "Your sign-in has expired or been revoked. Please sign in again.": "Sinu sisselogimine on aegunud või tühistatud. Logi uuesti sisse.",
-    "Your sign-in has expired. Please sign in again.": "Sinu sisselogimine on aegunud. Logi uuesti sisse.",
+    "Your sign-in has expired or been revoked. Please sign in again.": "Teie sisselogimine on aegunud või tühistatud. Logige uuesti sisse.",
+    "Your sign-in has expired. Please sign in again.": "Teie sisselogimine on aegunud. Logige uuesti sisse.",
     "{context}: something went wrong with a file.": "{context}: failitoiming ebaõnnestus.",
     "{context}: your antivirus blocked the file. Add the launcher’s data folder to its exceptions and try again.": "{context}: viirusetõrje blokeeris faili. Lisa käivitaja andmekaust viirusetõrje erandite hulka ja proovi uuesti.",
     "{context}: your disk is full. Free up some space and try again.": "{context}: ketas on täis. Vabasta ruumi ja proovi uuesti.",
@@ -11555,7 +11677,7 @@
     "Couldn’t open the system’s storage settings.": "Süsteemi salvestusruumi sätteid ei õnnestunud avada.",
     "Only Windows lets the launcher empty its bin.": "Käivitaja saab prügikasti tühjendada ainult Windowsis.",
     "A backup can’t hold this many files.": "Varukoopiasse ei mahu nii palju faile.",
-    "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "Paigalduses on fail, mille nime ei saa varukoopiast taastada, seetõttu jäi paigaldus kustutamata.",
+    "A file in this installation has a name that can’t be restored, so the installation wasn’t deleted.": "Paigalduses on fail, mille nime ei saa varukoopiast taastada, seetõttu jäi paigaldus kustutamata.",
     "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Selle paigalduse eelmine kustutamine jäi pooleli ja selle failid on veel kasutuses. Taaskäivitage käivitaja ja proovige uuesti.",
     "This file is too large to share.": "See fail on jagamiseks liiga suur.",
     "This server's game version isn't known yet.": "Selle serveri mänguversioon pole veel teada.",
@@ -11563,6 +11685,35 @@
     "Handoff failed: the world’s settings are too big.": "Majutamise üleandmine ebaõnnestus: maailma seaded on liiga mahukad.",
     "Hosting was stopped while the world started.": "Majutamine peatati maailma käivitumise ajal.",
     "Java can’t read this folder’s path, so games wouldn’t start from it. Choose a folder whose path has only Latin letters and digits, without “!”.": "Java ei saa selle kausta teed lugeda, seega ei saa sealt mänge käivitada. Valige kaust, mille tees on ainult ladina tähed ja numbrid ning pole märki „!“.",
-    "This world hasn’t been played yet, so it has no files.": "Selles maailmas pole veel mängitud, seega pole sellel veel faile."
+    "This world hasn’t been played yet, so it has no files.": "Selles maailmas pole veel mängitud, seega pole sellel veel faile.",
+    "A download ended early. Check the internet connection and try again.": "Allalaadimine katkes. Kontrollige internetiühendust ja proovige uuesti.",
+    "A download source sent the wrong part of the file.": "Allalaadimisallikas saatis vale failiosa.",
+    "A download source was very slow. Check the internet connection and try again.": "Allalaadimisallikas vastas liiga aeglaselt. Kontrollige internetiühendust ja proovige uuesti.",
+    "A download stopped receiving data. Check the internet connection and try again.": "Allalaadimisel ei tulnud enam andmeid. Kontrollige internetiühendust ja proovige uuesti.",
+    "A download stopped unexpectedly.": "Allalaadimine katkes ootamatult.",
+    "A downloaded file did not have its expected size.": "Allalaaditud faili suurus ei vasta oodatule.",
+    "A downloaded file did not match its expected checksum.": "Allalaaditud faili kontrollsumma ei vasta oodatule.",
+    "A friend’s mod that was still being checked may have added or changed files in the mods folder, so those files were removed. Press Play again to start.": "Sõbra mod, mille kontroll oli veel pooleli, võis modide kaustas faile lisada või muuta, mistõttu need failid eemaldati. Käivitamiseks vajutage uuesti „Mängi“.",
+    "A game file path cannot be passed to LabyMod.": "Mängufaili teed ei saa LabyModile edastada.",
+    "A planned file location is not safe.": "Faili jaoks valitud asukoht pole turvaline.",
+    "A runtime task stopped unexpectedly.": "Javaga seotud toiming katkes ootamatult.",
+    "Checking a game file failed": "Mängufaili kontrollimine ebaõnnestus",
+    "Copying a game file stopped unexpectedly.": "Mängufaili kopeerimine katkes ootamatult.",
+    "Couldn’t calculate the installation’s size.": "Paigalduse suurust ei õnnestunud arvutada.",
+    "Couldn’t save the details of the installed Java.": "Paigaldatud Java andmeid ei õnnestunud salvestada.",
+    "Installing the Java runtime failed": "Java paigaldamine ebaõnnestus",
+    "Metadata lists the same file with different sizes or hashes.": "Versiooni metaandmetes on sama fail kirjas erinevate suuruste või kontrollsummadega.",
+    "Modpacks with this loader can’t be shared yet. You can share ones with Fabric, Quilt, Forge, NeoForge or no loader.": "Selle modilaaduriga modipakke ei saa veel jagada. Jagada saab modipakke, mis kasutavad Fabricut, Quilti, Forge'i või NeoForge'i või on ilma modilaadurita.",
+    "Saving a download failed": "Allalaadimise salvestamine ebaõnnestus",
+    "Some of these files couldn’t be deleted, so the game didn’t start. Close the programs that use them and try again.": "Mõnda faili ei õnnestunud kustutada, mistõttu mäng ei käivitunud. Sulgege neid kasutavad programmid ja proovige uuesti.",
+    "The Java runtime path has no parent folder.": "Java käituskeskkonna teel puudub ülemkaust.",
+    "The installation was cancelled.": "Paigaldamine tühistati.",
+    "The launch stopped unexpectedly.": "Käivitamine katkes ootamatult.",
+    "The launcher couldn’t turn some mods back on after the search for the culprit. Close any program that’s using the mods folder and try again.": "Käivitaja ei saanud pärast vea põhjustaja otsimist mõnda modi uuesti sisse lülitada. Sulgege programmid, mis kasutavad kausta mods, ja proovige uuesti.",
+    "The runtime location is invalid.": "Java asukoht on vigane.",
+    "There is not enough free disk space for the download.": "Allalaadimiseks pole kettal piisavalt vaba ruumi.",
+    "Too many native libraries for LabyMod.": "LabyModi jaoks on liiga palju omateeke.",
+    "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "Selle toa modipakki ei saa paigaldada, sest selles on mode, mida pole selle nimekirjas. Paluge omanikul maailm uuesti modidega avada.",
+    "Your device’s clock is wrong. Set the right date and time, then try again.": "Selle seadme kell on vale. Määrake õige kuupäev ja kellaaeg ning proovige uuesti."
   }
 }

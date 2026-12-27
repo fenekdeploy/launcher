@@ -150,6 +150,25 @@ function takesArrows(element: HTMLElement): boolean {
   return element.closest(ARROW_WIDGETS) !== null;
 }
 
+/**
+ * Whether a tab or a choice of a row has no neighbour of its group that way: across the
+ * group (left from a column of tabs) or past its end. Its arrows would go round the group
+ * or change the choice, so the pad's move leaves it for the screen instead.
+ */
+function atGroupEdge(element: HTMLElement, direction: Direction): boolean {
+  const role = element.getAttribute('role');
+  if (role !== 'tab' && role !== 'radio') return false;
+  if (element instanceof HTMLInputElement) return false;
+  const group = element.closest(role === 'tab' ? '[role="tablist"]' : '[role="radiogroup"]');
+  if (group === null) return false;
+  const items = [...group.querySelectorAll<HTMLElement>(`[role="${role}"]`)].filter(
+    (item) =>
+      !(item instanceof HTMLButtonElement && item.disabled) &&
+      item.getAttribute('aria-disabled') !== 'true',
+  );
+  return nearest(element, direction, items) === null;
+}
+
 /** Sends a key as if pressed; true when something took it (prevented its default). */
 function key(target: HTMLElement | Document, name: string, alt = false) {
   const event = new KeyboardEvent('keydown', {
@@ -199,7 +218,13 @@ export function runPadAction(action: PadAction, handlers: PadHandlers): boolean 
       // A control that takes the arrows itself (a menu, a list, tabs, the search's rows)
       // moves as with the keys; one that does not, or a key it lets pass, leaves the
       // move to the screen.
-      if (current !== null && takesArrows(current) && key(current, ARROWS[action])) return true;
+      if (
+        current !== null &&
+        takesArrows(current) &&
+        !atGroupEdge(current, action) &&
+        key(current, ARROWS[action])
+      )
+        return true;
       const scope = focusScope();
       // Nothing in the scope has the focus yet, or a box around its controls has it (a
       // dialog that took the focus itself): its first control takes it.
@@ -229,9 +254,19 @@ export function runPadAction(action: PadAction, handlers: PadHandlers): boolean 
         if (first !== undefined) show(first);
         return true;
       }
-      // A field with rows under it (the search): its chosen row, as Enter.
+      // An open list of choices: its highlighted choice, as Enter.
+      if (
+        current.getAttribute('role') === 'combobox' &&
+        current.getAttribute('aria-expanded') === 'true' &&
+        !(current instanceof HTMLInputElement) &&
+        key(current, 'Enter')
+      )
+        return true;
+      // A field with rows under it (the search): its chosen row, as Enter, once something
+      // is typed; an empty one takes the keyboard below, to type in.
       if (
         current instanceof HTMLInputElement &&
+        current.value !== '' &&
         (current.getAttribute('role') === 'combobox' ||
           current.hasAttribute('aria-activedescendant')) &&
         key(current, 'Enter')
@@ -298,6 +333,8 @@ export function runPadAction(action: PadAction, handlers: PadHandlers): boolean 
         key(current, action === 'moveUp' ? 'ArrowUp' : 'ArrowDown', true)
       );
     case 'play':
+      // Under a dialog the launch bar waits, as its hint says.
+      if (topModal() !== null) return false;
       document.querySelector<HTMLElement>('[data-pad-play]:not([disabled])')?.click();
       return true;
     case 'view':
@@ -345,7 +382,9 @@ export function useGamepadMode(handlers: PadHandlers) {
           counted = true;
           void ipc.statsPadMode().catch(() => undefined);
         }
-        // The first press shows where the focus is; it does nothing else.
+        // The first press shows where the focus is; it does nothing else, nor does View
+        // held for it when it is let go.
+        if (memory.view !== null) memory.view.used = true;
         if (active() === null) {
           const first = focusables(focusScope())[0];
           if (first !== undefined) show(first);

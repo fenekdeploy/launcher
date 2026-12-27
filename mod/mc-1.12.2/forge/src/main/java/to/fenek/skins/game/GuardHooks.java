@@ -63,7 +63,7 @@ public final class GuardHooks {
             return;
         }
         long place = Guard.legacyPlace(at[0], at[1], at[2]);
-        if (guard.stoppedBlock(level, place)) {
+        if (guard.stoppedBlock(level, place) && guard.sameBlock(level, place, blockId(entity))) {
             return;
         }
         try {

@@ -73,6 +73,29 @@ fn parse_limited<T: DeserializeOwned>(path: &Path, max_bytes: u64) -> Result<T, 
     }
 }
 
+/// Why the document at `path` must not be written over now: it is there but could not be
+/// read this time (held by another program, a read error) or it is of a newer launcher.
+/// A reader that took such a file for none would otherwise save an empty one over it.
+pub fn kept_from_writing(path: &Path, max_bytes: u64) -> Option<io::Error> {
+    let metadata = match fs::metadata(path) {
+        Err(error) if error.kind() == io::ErrorKind::NotFound => return None,
+        Err(error) => return Some(error),
+        Ok(metadata) => metadata,
+    };
+    if !metadata.is_file() || metadata.len() > max_bytes {
+        return None;
+    }
+    let bytes = match fs::read(path) {
+        Err(error) => return Some(error),
+        Ok(bytes) => bytes,
+    };
+    let newer = serde_json::from_slice::<Value>(&bytes)
+        .ok()
+        .and_then(|v| v.get("schemaVersion").and_then(Value::as_u64))
+        .is_some_and(|found| found > SCHEMA_VERSION);
+    newer.then(|| io::Error::other("the document is of a newer version"))
+}
+
 /// A document read without touching it ([`peek_limited`]).
 #[derive(Debug)]
 pub enum Peeked<T> {
@@ -329,5 +352,25 @@ mod tests {
         assert!(
             matches!(load::<Doc>(&path, Some(&backup)).unwrap(), Loaded::Valid(d) if d.name == "backup")
         );
+    }
+
+    #[test]
+    fn a_document_not_read_this_time_is_kept_from_writing() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("doc.json");
+        assert!(kept_from_writing(&path, 1024).is_none());
+        fs::write(&path, br#"{"schemaVersion":1,"name":"now"}"#).unwrap();
+        assert!(kept_from_writing(&path, 1024).is_none());
+        fs::write(&path, br#"{"schemaVersion":2,"name":"future"}"#).unwrap();
+        assert!(kept_from_writing(&path, 1024).is_some());
+        // A corrupt one was moved aside by its reader: writing anew is right.
+        fs::write(&path, b"{ not json").unwrap();
+        assert!(kept_from_writing(&path, 1024).is_none());
+        #[cfg(unix)]
+        {
+            let looped = dir.path().join("looped.json");
+            std::os::unix::fs::symlink(&looped, &looped).unwrap();
+            assert!(kept_from_writing(&looped, 1024).is_some());
+        }
     }
 }

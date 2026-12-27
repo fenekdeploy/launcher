@@ -222,6 +222,7 @@
   "un.failed_code": "Kunde inte slutföra avinstallationen. Felkod: {code}. Stäng launchern och försök igen.",
   "un.failed_plain": "Kunde inte slutföra avinstallationen. Stäng launchern och försök igen.",
   "un.failed_title": "Kunde inte avinstallera launchern",
+  "un.game_accounts": "En administratör tillät inte att de dolda Windows-konton som skyddade dina filer från moddar togs bort. De finns kvar på datorn men används inte längre.",
   "un.game_before": " Spara och avsluta Minecraft innan du avinstallerar. Vi stänger launchern åt dig.",
   "un.game_bold": "Ett spel körs.",
   "un.game_wait": " Spara och avsluta Minecraft så fortsätter avinstallationen. Vi stänger launchern åt dig.",

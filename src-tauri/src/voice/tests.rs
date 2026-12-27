@@ -10,7 +10,7 @@ use std::time::Duration;
 use iroh::{Endpoint, EndpointAddr, EndpointId, SecretKey};
 use serde_json::json;
 
-use super::call::{key_text, peers_of, seated};
+use super::call::{key_text, peers_of, seated, seated_with};
 use super::capture::{Activation, Shaping};
 use super::codec::FRAME;
 use super::codec::tests::voice;
@@ -174,6 +174,10 @@ fn a_calls_view_is_read_with_care() {
     assert_eq!(peers, HashMap::from([(key(2), "friend".to_owned())]));
     assert!(seated(&call, "me"));
     assert!(!seated(&call, "someone"));
+    // Only a view with this join's own endpoint counts as made after it.
+    assert!(seated_with(&call, "me", &key_text(key(1))));
+    assert!(!seated_with(&call, "me", &key_text(key(9))));
+    assert!(!seated_with(&call, "someone", &key_text(key(1))));
     assert!(peers_of(&json!({ "seats": "all" }), "me").is_empty());
     assert!(peers_of(&json!(null), "me").is_empty());
 }

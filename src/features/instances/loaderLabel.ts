@@ -206,11 +206,11 @@ export const MOD_LOADER_KINDS: LoaderKind[] = LOADER_KINDS.filter((kind) => kind
  */
 export function loaderVersionLabel(loader: LoaderChoice, gameVersion: string): string {
   if (loader.kind === 'optifine') {
-    const prefix = `${gameVersion}_`;
-    const edition = loader.version.startsWith(prefix)
-      ? loader.version.slice(prefix.length)
-      : loader.version;
-    return edition.replaceAll('_', ' ');
+    // OptiFine writes 1.8 and 1.9 as 1.8.0 and 1.9.0.
+    const prefix = [`${gameVersion}_`, `${gameVersion}.0_`].find((p) =>
+      loader.version.startsWith(p),
+    );
+    return loader.version.slice(prefix?.length ?? 0).replaceAll('_', ' ');
   }
   const prefix = `${gameVersion}-`;
   return loader.version.startsWith(prefix) ? loader.version.slice(prefix.length) : loader.version;

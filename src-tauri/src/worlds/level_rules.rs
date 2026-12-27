@@ -210,6 +210,10 @@ pub struct Earlier {
     pub values: Values,
     /// When the launcher kept them, milliseconds since 1970.
     pub at: i64,
+    /// The seed of the world they were kept from: another world made later
+    /// under the same folder name is not offered them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub world: Option<i64>,
 }
 
 /// What the details show of a world's rules, and what of them can change.
@@ -1096,6 +1100,40 @@ fn fresh(earlier: &Earlier, now: DateTime<Utc>) -> bool {
     earlier.at <= now + 60_000 && now - earlier.at < KEEP_COPY.num_milliseconds()
 }
 
+/// The seed of the world in `dir`, as `level.dat` or, from 26.1, its world
+/// generation file has it.
+pub fn world_seed(dir: &Path) -> Option<i64> {
+    let number = |tag: Option<&map::nbt::Tag<'_>>| match tag? {
+        map::nbt::Tag::Number(n) => Some(*n),
+        _ => None,
+    };
+    let level = map::level(dir)?;
+    let root = map::nbt::parse(&level, &["Data"])?;
+    let data = root.get("Data")?;
+    number(data.get("WorldGenSettings").and_then(|w| w.get("seed")))
+        .or_else(|| number(data.get("RandomSeed")))
+        .or_else(|| {
+            let bytes = map::world_gen(dir)?;
+            let root = map::nbt::parse(&bytes, &["data"])?;
+            number(root.get("data")?.get("seed"))
+        })
+}
+
+/// The kept rules of the world in `dir` while they are fresh: none when they
+/// were kept from another world of the same folder name.
+pub fn earlier_of(copies: &Path, key: &str, dir: &Path, now: DateTime<Utc>) -> Option<Earlier> {
+    let kept = earlier(copies, key, now)?;
+    match kept.world {
+        Some(seed) if world_seed(dir) != Some(seed) => None,
+        _ => Some(kept),
+    }
+}
+
+/// Forgets a world's copy: the world itself is gone.
+pub fn forget(copies: &Path, key: &str) {
+    remove_copy(&copies.join(key));
+}
+
 /// The kept rules of a world's copy while it is fresh.
 pub fn earlier(copies: &Path, key: &str, now: DateTime<Utc>) -> Option<Earlier> {
     let path = copies.join(key).join("rules.json");
@@ -1110,13 +1148,13 @@ pub fn earlier(copies: &Path, key: &str, now: DateTime<Utc>) -> Option<Earlier> 
 /// Keeps the world's files and `values` before the first change, unless a fresh
 /// copy is there; written beside and moved in whole.
 fn keep_first(
-    copies: &Path,
-    key: &str,
+    place: Place<'_>,
     loaded: &Loaded,
     values: Values,
     now: DateTime<Utc>,
 ) -> std::io::Result<()> {
-    if earlier(copies, key, now).is_some() {
+    let (copies, key) = (place.copies, place.key);
+    if earlier_of(copies, key, place.dir, now).is_some() {
         return Ok(());
     }
     fs::create_dir_all(copies)?;
@@ -1134,6 +1172,7 @@ fn keep_first(
         let earlier = Earlier {
             values,
             at: now.timestamp_millis(),
+            world: world_seed(place.dir),
         };
         fs::write(temp.join("rules.json"), serde_json::to_vec(&earlier)?)?;
         remove_copy(&target);
@@ -1300,7 +1339,7 @@ pub fn set(
         || plan.options.is_some()
         || plan.rules.is_some()
     {
-        keep_first(place.copies, place.key, &loaded, before.values, now)
+        keep_first(place, &loaded, before.values, now)
             .map_err(|e| LauncherError::from_io(&e, "Changing the world's rules"))?;
         if let (Some(bytes), Some(path), Some(before)) =
             (&plan.player, &loaded.player_path, &loaded.player_packed)
@@ -1331,7 +1370,7 @@ pub fn set(
         layout: before.layout,
         values: after,
         in_use: false,
-        earlier: earlier(place.copies, place.key, now),
+        earlier: earlier_of(place.copies, place.key, place.dir, now),
     })
 }
 

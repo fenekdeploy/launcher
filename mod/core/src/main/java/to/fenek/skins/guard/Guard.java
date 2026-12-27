@@ -2,6 +2,7 @@ package to.fenek.skins.guard;
 
 import java.io.IOException;
 import java.io.OutputStream;
+import java.lang.ref.WeakReference;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -55,8 +56,10 @@ public final class Guard {
     private static volatile Guard instance;
 
     private final Path file;
-    /** Asked for every entity and block entity each tick: no lock to read. */
+    /** Asked for every entity each tick: no lock to read. */
     private final Set<Object> keys = ConcurrentHashMap.newKeySet();
+    /** The places of stopped block entities, each with the id of what was stopped there. */
+    private final Map<Place, String> blocks = new ConcurrentHashMap<>();
     /** Item stacks, held weakly: a stack thrown away is forgotten with it. */
     private final Set<Object> items = Collections.newSetFromMap(new WeakHashMap<Object, Boolean>());
     /** Whether any item was stopped, so a tick without one takes no lock. */
@@ -118,34 +121,49 @@ public final class Guard {
         return get() != null;
     }
 
-    /**
-     * Whether this entity or block entity was stopped. {@code key} is what the game layer
-     * names it by: an entity's UUID, a block entity's dimension and position as a word.
-     */
+    /** Whether the entity with this UUID was stopped. */
     public boolean stopped(Object key) {
         return key != null && !keys.isEmpty() && keys.contains(key);
     }
 
     /**
-     * Whether the block entity at this place was stopped: the dimension as the game names
-     * it (its resource key) and the position as a number.
+     * Whether a block entity was stopped at this place: the game's own object of the
+     * dimension, which a world opened later has anew, and the position as a number. Asked
+     * for every block entity each tick; one stopped is then checked by {@link #sameBlock}.
      */
-    public boolean stoppedBlock(Object dimension, long pos) {
-        return anyBlock && keys.contains(new Place(dimension, pos));
+    public boolean stoppedBlock(Object level, long pos) {
+        return anyBlock && level != null && blocks.containsKey(new Place(level, pos));
+    }
+
+    /**
+     * Whether what stands at a stopped place is still what was stopped there, by its id:
+     * another block put in its place ticks again.
+     */
+    public boolean sameBlock(Object level, long pos, String id) {
+        Place place = new Place(level, pos);
+        String was = blocks.get(place);
+        if (was == null || was.equals(String.valueOf(id))) {
+            return was != null;
+        }
+        blocks.remove(place);
+        return false;
     }
 
     /** The key a block entity is stopped by, for {@link #stop}. */
-    public static Object place(Object dimension, long pos) {
-        return new Place(dimension, pos);
+    public static Object place(Object level, long pos) {
+        return new Place(level, pos);
     }
 
+    /** A place in one opened world, which it does not keep in memory once closed. */
     private static final class Place {
-        final Object dimension;
+        final WeakReference<Object> level;
         final long pos;
+        private final int hash;
 
-        Place(Object dimension, long pos) {
-            this.dimension = dimension;
+        Place(Object level, long pos) {
+            this.level = new WeakReference<>(level);
             this.pos = pos;
+            this.hash = Long.hashCode(pos) * 31 + System.identityHashCode(level);
         }
 
         @Override
@@ -154,12 +172,13 @@ public final class Guard {
                 return false;
             }
             Place place = (Place) other;
-            return pos == place.pos && (dimension == null ? place.dimension == null : dimension.equals(place.dimension));
+            Object mine = level.get();
+            return this == place || pos == place.pos && mine != null && mine == place.level.get();
         }
 
         @Override
         public int hashCode() {
-            return Long.hashCode(pos) * 31 + (dimension == null ? 0 : dimension.hashCode());
+            return hash;
         }
     }
 
@@ -177,7 +196,7 @@ public final class Guard {
      * Stops a thing whose tick threw: false when the guard is full, and the game layer
      * then lets the error crash the game as without the guard.
      *
-     * @param key   the entity's UUID or the block entity's word; for an item the stack
+     * @param key   the entity's UUID or the block entity's {@link #place}; for an item the stack
      * @param id    its registry id ({@code alexsmobs:crow})
      * @param dimension the dimension it is in ({@code minecraft:the_nether}), or null
      */
@@ -191,7 +210,8 @@ public final class Guard {
         if (line == null && lines.size() >= MOST) {
             return false;
         }
-        boolean added = kind == Kind.ITEM ? items.add(key) : keys.add(key);
+        boolean added = kind == Kind.ITEM ? items.add(key)
+                : key instanceof Place ? blocks.put((Place) key, String.valueOf(id)) == null : keys.add(key);
         if (!added) {
             return true;
         }

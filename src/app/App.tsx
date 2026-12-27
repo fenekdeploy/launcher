@@ -405,6 +405,7 @@ export function App() {
     setServerRequest(null);
     setWorldsCreate(null);
     setWorldsInvite(null);
+    setWorldsRoom(null);
     // Worlds opened by the player: the dialog that asked is given up.
     if (next === 'worlds') setModsWanted(null);
     const remembered = rememberedView(next);
@@ -421,6 +422,14 @@ export function App() {
   const navigate = (next: View) => {
     leaveGuarded(() => {
       navigateNow(next);
+    });
+  };
+  /** Goes to `next`, then asks it for something (a project, a form, a server): after the
+   * question about changes not saved, since going clears every such request. */
+  const navigateThen = (next: View, then: () => void) => {
+    leaveGuarded(() => {
+      navigateNow(next);
+      then();
     });
   };
   /** Settings → Privacy, from the line about the statistics. */
@@ -509,11 +518,14 @@ export function App() {
       crash === null
         ? null
         : () => {
-            markCrashShown(crash.runId);
-            void chooseInstallation(crash.instanceId);
-            if (view !== 'home') navigate('home');
-            setRevealCrash({ runId: crash.runId, at: Date.now() });
-            setCrashSheet({ runId: crash.runId, install: false });
+            // Settings typed but not saved are asked about first.
+            leaveGuarded(() => {
+              markCrashShown(crash.runId);
+              void chooseInstallation(crash.instanceId);
+              if (view !== 'home') navigate('home');
+              setRevealCrash({ runId: crash.runId, at: Date.now() });
+              setCrashSheet({ runId: crash.runId, install: false });
+            });
           };
   });
   useEffect(() => {
@@ -696,8 +708,9 @@ export function App() {
     // with it chosen, as the feed's Install opens it. Creating stays a press.
     openVersion.current = (version) => {
       leaveGuarded(() => {
-        navigate('home');
-        setCreateRequest({ version, loader: null, at: Date.now() });
+        navigateThen('home', () => {
+          setCreateRequest({ version, loader: null, at: Date.now() });
+        });
       });
     };
     // An installation's shortcut or Steam tile: its page, and its game when the
@@ -745,10 +758,11 @@ export function App() {
         navigate('settings');
         return;
       }
-      navigate('home');
-      if (screen === 'new-installation')
-        setCreateRequest({ version: null, loader: null, at: Date.now() });
-      else if (screen === 'installation-settings') setSettingsRequest(Date.now());
+      navigateThen('home', () => {
+        if (screen === 'new-installation')
+          setCreateRequest({ version: null, loader: null, at: Date.now() });
+        else if (screen === 'installation-settings') setSettingsRequest(Date.now());
+      });
     };
     openScreen.current = (screen) => {
       // Every step after the question, if settings are not saved yet.
@@ -760,32 +774,39 @@ export function App() {
     // server opened in the catalog, found there by its address.
     // A link to play opens it with the play it asks.
     openServer.current = (server, play) => {
-      navigate('servers');
       if (server.kind === 'ad') {
-        setServerRequest({ id: server.id, at: Date.now() });
+        navigateThen('servers', () => {
+          setServerRequest({ id: server.id, at: Date.now() });
+        });
         return;
       }
       ipc
         .monitorServer(server.id)
         .then(({ server: found }) => {
-          setServerRequest({
-            id: null,
-            listing: { id: found.id, address: found.address, play },
-            at: Date.now(),
+          navigateThen('servers', () => {
+            setServerRequest({
+              id: null,
+              listing: { id: found.id, address: found.address, play },
+              at: Date.now(),
+            });
           });
         })
-        .catch(() => undefined);
+        .catch(() => {
+          navigate('servers');
+        });
     };
     // A pack's code: its dialog in Mods shows the pack; installing stays a press.
     openShare.current = (code, from) => {
-      navigate('mods');
-      setModsShare({ code, from: from ?? null, at: Date.now() });
+      navigateThen('mods', () => {
+        setModsShare({ code, from: from ?? null, at: Date.now() });
+      });
     };
     openLink.current = (link) => {
-      navigate('mods');
-      if (modsInstance === null) setModsInstance(snapshot?.settings.selectedInstanceId ?? null);
-      setModsSection(link.kind);
-      setModsProject({ id: link.slug, at: Date.now(), linked: true });
+      navigateThen('mods', () => {
+        if (modsInstance === null) setModsInstance(snapshot?.settings.selectedInstanceId ?? null);
+        setModsSection(link.kind);
+        setModsProject({ id: link.slug, at: Date.now(), linked: true });
+      });
     };
   });
   const linksOpen = snapshot !== null && !welcome;
@@ -827,8 +848,9 @@ export function App() {
   const openGameShot = useRef<(shot: GameShot) => void>(() => undefined);
   useEffect(() => {
     openGameShot.current = (shot) => {
-      navigate('screenshots');
-      setGalleryRequest({ id: shot.instanceId, shot: shot.file, friend: true, at: Date.now() });
+      navigateThen('screenshots', () => {
+        setGalleryRequest({ id: shot.instanceId, shot: shot.file, friend: true, at: Date.now() });
+      });
     };
   });
   useEffect(() => {
@@ -877,18 +899,21 @@ export function App() {
         navigate(viewShown('feed', settings) ? 'feed' : 'home');
         return;
       case 'pack':
-        navigate('mods');
-        setModsSection('modpack');
-        if (next.projectId !== undefined) setModsProject({ id: next.projectId, at: Date.now() });
+        navigateThen('mods', () => {
+          setModsSection('modpack');
+          if (next.projectId !== undefined) setModsProject({ id: next.projectId, at: Date.now() });
+        });
         return;
       case 'bringIn':
         // After navigate, which clears the request.
-        navigate('home');
-        setCreateRequest({ version: null, loader: null, bringIn: true, at: Date.now() });
+        navigateThen('home', () => {
+          setCreateRequest({ version: null, loader: null, bringIn: true, at: Date.now() });
+        });
         return;
       case 'create':
-        navigate('home');
-        setCreateRequest({ version: null, loader: null, at: Date.now() });
+        navigateThen('home', () => {
+          setCreateRequest({ version: null, loader: null, at: Date.now() });
+        });
         return;
     }
   };
@@ -930,11 +955,12 @@ export function App() {
         return;
       case 'newInstallation':
         // After navigate, which clears the request.
-        navigate('home');
-        setCreateRequest({
-          version: target.version ?? null,
-          loader: target.loader,
-          at: Date.now(),
+        navigateThen('home', () => {
+          setCreateRequest({
+            version: target.version ?? null,
+            loader: target.loader,
+            at: Date.now(),
+          });
         });
         return;
       case 'installation': {
@@ -953,16 +979,18 @@ export function App() {
         return;
       }
       case 'installedMod':
-        navigate('mods');
-        setModsInstance(target.instanceId);
-        setModsSection('installed');
-        if (target.projectId !== null) setModsProject({ id: target.projectId, at: Date.now() });
+        navigateThen('mods', () => {
+          setModsInstance(target.instanceId);
+          setModsSection('installed');
+          if (target.projectId !== null) setModsProject({ id: target.projectId, at: Date.now() });
+        });
         return;
       case 'catalogMod':
-        navigate('mods');
-        if (modsInstance === null) setModsInstance(snapshot?.settings.selectedInstanceId ?? null);
-        setModsSection(target.section ?? 'mod');
-        setModsProject({ id: target.projectId, at: Date.now() });
+        navigateThen('mods', () => {
+          if (modsInstance === null) setModsInstance(snapshot?.settings.selectedInstanceId ?? null);
+          setModsSection(target.section ?? 'mod');
+          setModsProject({ id: target.projectId, at: Date.now() });
+        });
         return;
     }
   };
@@ -1098,6 +1126,9 @@ export function App() {
         missing: () => {
           recordVisitRef.current('account');
           setView('account');
+          // Out from under the big screen and the console, where Accounts would not show.
+          setBigScreen(false);
+          setConsoleScreen(false);
           setVisits((count) => count + 1);
         },
       }),
@@ -1107,13 +1138,18 @@ export function App() {
   useEffect(
     () =>
       onOpenReview((prefill) => {
-        setReview({ prefill, at: Date.now() });
         // The welcome has no rail and takes the whole window: the review opens over it.
-        if (welcomeShown.current) setWelcomeReview(true);
-        else {
+        if (welcomeShown.current) {
+          setReview({ prefill, at: Date.now() });
+          setWelcomeReview(true);
+          return;
+        }
+        // Settings not saved yet ask first.
+        leaveGuarded(() => {
+          setReview({ prefill, at: Date.now() });
           recordVisitRef.current('reviews');
           setView('reviews');
-        }
+        });
       }),
     [],
   );
@@ -1389,16 +1425,18 @@ export function App() {
                       }}
                       onOpenReviews={openReviewsMine}
                       onOpenServer={(server, address) => {
-                        navigate('servers');
-                        setServerRequest(
-                          server.kind === 'ad'
-                            ? { id: server.id, at: Date.now() }
-                            : { id: null, listing: { id: server.id, address }, at: Date.now() },
-                        );
+                        navigateThen('servers', () => {
+                          setServerRequest(
+                            server.kind === 'ad'
+                              ? { id: server.id, at: Date.now() }
+                              : { id: null, listing: { id: server.id, address }, at: Date.now() },
+                          );
+                        });
                       }}
                       onOpenWorld={(id) => {
-                        setWorldsRoom({ id, at: Date.now() });
-                        navigate('worlds');
+                        navigateThen('worlds', () => {
+                          setWorldsRoom({ id, at: Date.now() });
+                        });
                       }}
                       onOpenAccounts={() => {
                         navigate('account');
@@ -1410,8 +1448,9 @@ export function App() {
                       onPlayInstallation={playInstallation}
                       onNewInstallation={(version = null, loader = null, bringIn = false) => {
                         // After navigate, which clears the request.
-                        navigate('home');
-                        setCreateRequest({ version, loader, bringIn, at: Date.now() });
+                        navigateThen('home', () => {
+                          setCreateRequest({ version, loader, bringIn, at: Date.now() });
+                        });
                       }}
                     />
                   )}
@@ -1600,11 +1639,12 @@ export function App() {
                               }
                             }}
                             onInstallVersion={(versionId) => {
-                              navigate('home');
-                              setCreateRequest({
-                                version: versionId,
-                                loader: null,
-                                at: Date.now(),
+                              navigateThen('home', () => {
+                                setCreateRequest({
+                                  version: versionId,
+                                  loader: null,
+                                  at: Date.now(),
+                                });
                               });
                             }}
                             onOpenMods={(instanceId) => {
@@ -1613,17 +1653,17 @@ export function App() {
                               navigate('mods');
                             }}
                             onOpenWaits={(instanceId) => {
-                              navigate('mods');
-                              if (instanceId !== null) setModsInstance(instanceId);
-                              setModsSection('favourites');
-                              setModsFolder({ id: 'waiting', at: Date.now() });
+                              navigateThen('mods', () => {
+                                if (instanceId !== null) setModsInstance(instanceId);
+                                setModsSection('favourites');
+                                setModsFolder({ id: 'waiting', at: Date.now() });
+                              });
                             }}
-                            onPlay={(instanceId) => {
-                              setLaunchRequest({ instanceId, at: Date.now() });
-                            }}
+                            onPlay={playInstallation}
                             onOpenWorld={(id) => {
-                              setWorldsRoom({ id, at: Date.now() });
-                              navigate('worlds');
+                              navigateThen('worlds', () => {
+                                setWorldsRoom({ id, at: Date.now() });
+                              });
                             }}
                             onOpenAccounts={() => {
                               navigate('account');
@@ -1632,19 +1672,22 @@ export function App() {
                               navigate('backups');
                             }}
                             onOpenScreenshot={(instanceId, file) => {
-                              navigate('screenshots');
-                              setGalleryRequest({ id: instanceId, shot: file, at: Date.now() });
+                              navigateThen('screenshots', () => {
+                                setGalleryRequest({ id: instanceId, shot: file, at: Date.now() });
+                              });
                             }}
                             onOpenScreenshots={() => {
                               navigate('screenshots');
                             }}
                             onOpenServers={(id) => {
-                              navigate('servers');
-                              setServerRequest({ id, at: Date.now() });
+                              navigateThen('servers', () => {
+                                setServerRequest({ id, at: Date.now() });
+                              });
                             }}
                             onOpenProject={(id) => {
-                              setModsProject({ id, at: Date.now() });
-                              navigate('mods');
+                              navigateThen('mods', () => {
+                                setModsProject({ id, at: Date.now() });
+                              });
                             }}
                             onOpenModsCatalog={(instanceId) => {
                               if (instanceId !== null) setModsInstance(instanceId);
@@ -1652,11 +1695,12 @@ export function App() {
                               navigate('mods');
                             }}
                             onOpenMonitorServer={(id, address) => {
-                              navigate('servers');
-                              setServerRequest({
-                                id: null,
-                                listing: { id, address },
-                                at: Date.now(),
+                              navigateThen('servers', () => {
+                                setServerRequest({
+                                  id: null,
+                                  listing: { id, address },
+                                  at: Date.now(),
+                                });
                               });
                             }}
                             onOpenFeedSettings={() => {
@@ -1668,12 +1712,13 @@ export function App() {
                               // Our news's buttons: each a screen of the launcher.
                               switch (action.kind) {
                                 case 'rtx':
-                                  navigate('home');
-                                  setCreateRequest({
-                                    version: null,
-                                    loader: null,
-                                    rtx: true,
-                                    at: Date.now(),
+                                  navigateThen('home', () => {
+                                    setCreateRequest({
+                                      version: null,
+                                      loader: null,
+                                      rtx: true,
+                                      at: Date.now(),
+                                    });
                                   });
                                   break;
                                 case 'newInstall':
@@ -1692,11 +1737,12 @@ export function App() {
                                   openLink.current({ kind: 'modpack', slug: action.project });
                                   break;
                                 case 'version':
-                                  navigate('home');
-                                  setCreateRequest({
-                                    version: action.id,
-                                    loader: null,
-                                    at: Date.now(),
+                                  navigateThen('home', () => {
+                                    setCreateRequest({
+                                      version: action.id,
+                                      loader: null,
+                                      at: Date.now(),
+                                    });
                                   });
                                   break;
                                 case 'article':
@@ -1753,18 +1799,20 @@ export function App() {
                               quickPlay={quickPlay}
                               onPlay={playInstallation}
                               onOpenPacks={(projectId) => {
-                                navigate('mods');
-                                setModsSection('modpack');
-                                if (projectId !== undefined) {
-                                  setModsProject({ id: projectId, at: Date.now() });
-                                }
+                                navigateThen('mods', () => {
+                                  setModsSection('modpack');
+                                  if (projectId !== undefined) {
+                                    setModsProject({ id: projectId, at: Date.now() });
+                                  }
+                                });
                               }}
                               onOpenBackups={() => {
                                 navigate('backups');
                               }}
                               onOpenScreenshots={(instanceId) => {
-                                navigate('screenshots');
-                                setGalleryRequest({ id: instanceId, at: Date.now() });
+                                navigateThen('screenshots', () => {
+                                  setGalleryRequest({ id: instanceId, at: Date.now() });
+                                });
                               }}
                               onOpenContent={(instanceId) => {
                                 setModsInstance(instanceId);
@@ -1772,15 +1820,17 @@ export function App() {
                                 navigate('mods');
                               }}
                               onShareWorld={(instanceId, folder) => {
-                                navigate('mods');
-                                setModsInstance(instanceId);
-                                setModsShareFile({ path: `saves/${folder}`, at: Date.now() });
+                                navigateThen('mods', () => {
+                                  setModsInstance(instanceId);
+                                  setModsShareFile({ path: `saves/${folder}`, at: Date.now() });
+                                });
                               }}
                               onOpenPack={(instanceId, projectId) => {
-                                navigate('mods');
-                                setModsInstance(instanceId);
-                                setModsSection('modpack');
-                                setModsProject({ id: projectId, at: Date.now() });
+                                navigateThen('mods', () => {
+                                  setModsInstance(instanceId);
+                                  setModsSection('modpack');
+                                  setModsProject({ id: projectId, at: Date.now() });
+                                });
                               }}
                             />
                             {!state.snapshot.settings.feed.enabled && (
@@ -1823,11 +1873,12 @@ export function App() {
                               const known = state.snapshot.instances.map((i) => i.id);
                               if (way === 'create') {
                                 // After navigate, which clears the request.
-                                navigate('home');
-                                setCreateRequest({
-                                  version: null,
-                                  loader: 'fabric',
-                                  at: Date.now(),
+                                navigateThen('home', () => {
+                                  setCreateRequest({
+                                    version: null,
+                                    loader: 'fabric',
+                                    at: Date.now(),
+                                  });
                                 });
                               } else {
                                 navigate('mods');
@@ -1870,16 +1921,18 @@ export function App() {
                             snapshot={state.snapshot}
                             onCreate={() => {
                               // After navigate, which clears the request.
-                              navigate('home');
-                              setCreateRequest({ version: null, loader: null, at: Date.now() });
+                              navigateThen('home', () => {
+                                setCreateRequest({ version: null, loader: null, at: Date.now() });
+                              });
                             }}
                             onBringIn={() => {
-                              navigate('home');
-                              setCreateRequest({
-                                version: null,
-                                loader: null,
-                                bringIn: true,
-                                at: Date.now(),
+                              navigateThen('home', () => {
+                                setCreateRequest({
+                                  version: null,
+                                  loader: null,
+                                  bringIn: true,
+                                  at: Date.now(),
+                                });
                               });
                             }}
                             onOpenInstallation={(id) => {
@@ -1896,16 +1949,18 @@ export function App() {
                             initialShot={galleryRequest?.shot}
                             initialFriend={galleryRequest?.friend}
                             onCreate={() => {
-                              navigate('home');
-                              setCreateRequest({ version: null, loader: null, at: Date.now() });
+                              navigateThen('home', () => {
+                                setCreateRequest({ version: null, loader: null, at: Date.now() });
+                              });
                             }}
                             onBringIn={() => {
-                              navigate('home');
-                              setCreateRequest({
-                                version: null,
-                                loader: null,
-                                bringIn: true,
-                                at: Date.now(),
+                              navigateThen('home', () => {
+                                setCreateRequest({
+                                  version: null,
+                                  loader: null,
+                                  bringIn: true,
+                                  at: Date.now(),
+                                });
                               });
                             }}
                             onOpenInstallation={(id) => {
@@ -1986,8 +2041,9 @@ export function App() {
                         // From any screen, and from the phone's console over it.
                         void chooseInstallation(instance.id).then((ok) => {
                           if (!ok) return;
-                          navigate('home');
-                          setSettingsRequest(Date.now());
+                          navigateThen('home', () => {
+                            setSettingsRequest(Date.now());
+                          });
                         });
                       }}
                       onOpenBackups={() => {
@@ -2135,9 +2191,10 @@ export function App() {
           <OpenedSheet
             instances={snapshot.instances}
             onOpenPack={(projectId) => {
-              navigate('mods');
-              setModsSection('modpack');
-              setModsProject({ id: projectId, at: Date.now() });
+              navigateThen('mods', () => {
+                setModsSection('modpack');
+                setModsProject({ id: projectId, at: Date.now() });
+              });
             }}
             onOpenSkins={() => {
               navigate('skins');

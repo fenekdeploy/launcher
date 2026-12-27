@@ -168,7 +168,7 @@ pub fn lab_play_world(
     let threads = std::thread::available_parallelism().map_or(0, usize::from);
     let tier = crate::smooth::device_tier(state.physical_mib(), threads);
     write_world(&game.join("saves").join(WORLD), spawn_chunk_radius, newest)
-        .and_then(|()| crate::smooth::first_options(&game, tier))
+        .and_then(|()| crate::smooth::first_options(&game, tier, false))
         .and_then(|_| keep_frames(&game, TRIES.load(Ordering::Relaxed)))
         .map_err(|e| LauncherError::from_io(&e, "Opening the world for the game"))
 }

@@ -222,6 +222,7 @@
   "un.failed_code": "Tidak dapat menyelesaikan penyahpasangan. Kod ralat: {code}. Tutup pelancar dan cuba lagi.",
   "un.failed_plain": "Tidak dapat menyelesaikan penyahpasangan. Tutup pelancar dan cuba lagi.",
   "un.failed_title": "Gagal menyahpasang pelancar",
+  "un.game_accounts": "Pentadbir tidak membenarkan akaun Windows tersembunyi yang melindungi fail anda daripada mod dipadamkan. Akaun ini masih ada pada komputer ini, tetapi tidak lagi digunakan.",
   "un.game_before": " Simpan dan keluar daripada Minecraft sebelum menyahpasang. Kami akan menutup pelancar untuk anda.",
   "un.game_bold": "Permainan sedang berjalan.",
   "un.game_wait": " Simpan dan keluar daripada Minecraft untuk meneruskan penyahpasangan. Kami akan menutup pelancar untuk anda.",

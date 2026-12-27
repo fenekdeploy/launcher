@@ -5,8 +5,9 @@
 //!
 //! The game connects (`Connecting to host, port`); it is on the server once
 //! the chat shows something, or after two minutes without a refusal. A
-//! refusal before that is counted with its reason; one after it, or a
-//! connection to another server, ends the time on the server.
+//! refusal before that is counted with its reason, and the next connection to
+//! the same server is a new try; one after it, or a connection to another
+//! server, ends the time on the server.
 
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -42,7 +43,7 @@ const ENDED: [&str; 4] = [
 ];
 
 pub fn read(line: &str) -> Seen {
-    if crate::launch::server::connecting_to(line).is_some() {
+    if crate::launch::server::connecting_to(line, false).is_some() {
         return Seen::Connecting;
     }
     let start: String = line.chars().take(READ_CHARS).collect();
@@ -76,6 +77,8 @@ fn reason(text: &str) -> &'static str {
 
 #[derive(Debug, Default)]
 struct Track {
+    /// The first server the game connected to: the one the run is for.
+    server: Option<String>,
     connected: Option<Instant>,
     joined: bool,
     refused: bool,
@@ -190,7 +193,18 @@ impl AdRun {
             }
             let settled = track.joined || track.refused;
             match (seen, track.connected) {
-                (Seen::Connecting, None) => track.connected = Some(now),
+                (Seen::Connecting, None) => {
+                    track.server = crate::launch::server::connecting_to(text, false);
+                    track.connected = Some(now);
+                }
+                // The same server again after a refusal: this try may get in.
+                (Seen::Connecting, Some(_))
+                    if track.refused
+                        && track.server == crate::launch::server::connecting_to(text, false) =>
+                {
+                    track.refused = false;
+                    track.connected = Some(now);
+                }
                 // Another server: the time on this one ends.
                 (Seen::Connecting, Some(_)) if track.joined && track.left.is_none() => {
                     track.left = Some(now);

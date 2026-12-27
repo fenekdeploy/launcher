@@ -7,7 +7,9 @@
 use std::time::Duration;
 
 use iroh::dns::DnsResolver;
-use iroh::endpoint::{IdleTimeout, QuicTransportConfig, VarInt, presets};
+use iroh::endpoint::{
+    Connection, ConnectionError, IdleTimeout, QuicTransportConfig, VarInt, presets,
+};
 use iroh::{Endpoint, RelayMode, SecretKey};
 
 use super::frame::ALPN;
@@ -47,6 +49,27 @@ pub(crate) fn resolver() -> DnsResolver {
 
 fn internal() -> LauncherError {
     LauncherError::internal("Couldn’t set up the tunnel.")
+}
+
+/// The code a side closes a connection with when it lost the other one and means to go
+/// on over a new connection.
+pub const LOST: u32 = 3;
+
+/// Whether the other side ended the connection on purpose. One that went silent, or was
+/// closed with [`LOST`], may be made again.
+pub fn hung_up(connection: &Connection) -> bool {
+    match connection.close_reason() {
+        Some(ConnectionError::ApplicationClosed(close)) => {
+            close.error_code != VarInt::from_u32(LOST)
+        }
+        Some(ConnectionError::ConnectionClosed(_)) => true,
+        _ => false,
+    }
+}
+
+/// The pause before try `tried` (from 0) at making a lost connection again.
+pub fn again_in(tried: u32) -> Duration {
+    Duration::from_secs(1 << tried.min(3))
 }
 
 /// Where an endpoint may reach peers.

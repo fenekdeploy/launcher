@@ -8,10 +8,12 @@
 //! step (the session ends, the world is backed up).
 
 use std::collections::VecDeque;
+use std::sync::{Mutex, PoisonError};
 
 use serde::Serialize;
 
 use crate::error::{LauncherError, LauncherResult};
+use crate::storage::paths::WorldId;
 
 /// Lines kept for the console.
 pub const KEPT: usize = 500;
@@ -33,6 +35,36 @@ pub struct ConsoleLines {
     pub lines: Vec<ConsoleLine>,
     /// The number of the newest line, to ask after next time.
     pub last: u64,
+}
+
+/// Worlds whose last console waits for a report.
+const ENDED_KEPT: usize = 4;
+
+/// The last lines of servers that ended by themselves or hung, by world, newest last: for
+/// the player's own report about it. In memory only, like every console.
+static ENDED: Mutex<Vec<(WorldId, String)>> = Mutex::new(Vec::new());
+
+/// Keeps the console of `world`'s server, which ended badly, in place of its earlier one.
+pub fn keep_ended(world: WorldId, console: &Console) {
+    let text = console
+        .lines
+        .iter()
+        .map(String::as_str)
+        .collect::<Vec<_>>()
+        .join("\n");
+    let mut ended = ENDED.lock().unwrap_or_else(PoisonError::into_inner);
+    ended.retain(|(id, _)| *id != world);
+    if ended.len() == ENDED_KEPT {
+        ended.remove(0);
+    }
+    ended.push((world, text));
+}
+
+/// The last lines of `world`'s server that ended badly since the launcher started.
+pub fn of_ended(world: WorldId) -> Option<String> {
+    let ended = ENDED.lock().unwrap_or_else(PoisonError::into_inner);
+    let (_, text) = ended.iter().find(|(id, _)| *id == world)?;
+    Some(text.clone())
 }
 
 #[derive(Debug, Default)]

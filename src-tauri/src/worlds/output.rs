@@ -27,6 +27,9 @@ pub enum Event {
     /// `Saved the game` (`Saved the world` before 1.13, `System chat: Saved
     /// the game` since 26.x): `save-all` finished.
     Saved,
+    /// `Automatic saving is now disabled` or `Saving is already turned off`
+    /// (`Turned off world auto-saving` before 1.13): `save-off` took effect.
+    SavesOff,
     /// `Can't keep up! Is the server overloaded? Running …ms or … ticks behind`.
     Behind,
     /// `Name has made the advancement [Title]`, `… has reached the goal […]` or
@@ -161,6 +164,14 @@ pub fn classify(line: &str) -> Option<Event> {
     ) {
         return Some(Event::Saved);
     }
+    if matches!(
+        message.strip_prefix("System chat: ").unwrap_or(message),
+        "Automatic saving is now disabled"
+            | "Saving is already turned off"
+            | "Turned off world auto-saving"
+    ) {
+        return Some(Event::SavesOff);
+    }
     if behind_in(message).is_some() {
         return Some(Event::Behind);
     }
@@ -263,6 +274,14 @@ mod tests {
         assert_eq!(
             classify("[06:41:52] [Server thread/INFO]: System chat: Saved the game"),
             Some(Event::Saved)
+        );
+        assert_eq!(
+            classify("[03:00:00] [Server thread/INFO]: Automatic saving is now disabled"),
+            Some(Event::SavesOff)
+        );
+        assert_eq!(
+            classify("[06:41:52] [Server thread/INFO]: System chat: Saving is already turned off"),
+            Some(Event::SavesOff)
         );
         for line in [
             "[03:00:00] [Server thread/INFO]: <Notch> System chat: Saved the game",

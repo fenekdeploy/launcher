@@ -42,9 +42,19 @@ fn re(pattern: &str) -> Regex {
     Regex::new(pattern).expect("scrub pattern")
 }
 
-/// `[CHAT] …` lines and the `<Name> text` chat of older versions.
-static CHAT: LazyLock<Regex> =
-    LazyLock::new(|| re(r"\[CHAT\]|\]: <[A-Za-z0-9_]{1,16}> |^<[A-Za-z0-9_]{1,16}> "));
+/// `[CHAT] …` lines, and the server's own copy of a message, `<Name> text` or `[Not
+/// Secure] …` after any log's prefix (also `[thread/LEVEL] logger: `, as the launcher
+/// folds the game's output), its `/me`, and the private messages
+/// and passwords in commands that a server prints.
+static CHAT: LazyLock<Regex> = LazyLock::new(|| {
+    re(concat!(
+        r"\[CHAT\]",
+        r"|(?:^|\]: |^(?:\[[^\]]*\] ?){1,4}(?:[\w.$/-]{1,100}: |\([^)\s]{1,60}\) ))",
+        r"(?:\[Not Secure\] |<[A-Za-z0-9_]{1,16}> )",
+        r"|Server thread/INFO\][^<]{0,120}?: \* [A-Za-z0-9_]{1,16} ",
+        r"|(?i:issued server command: /(?:\w+:)?(?:msg|tell|w|whisper|m|pm|dm|r|reply|me|say|teammsg|tm|login|l|log|register|reg|unregister|changepassword|changepass|cp)\b)",
+    ))
+});
 /// The player name the game prints itself.
 static PLAYER: LazyLock<Regex> = LazyLock::new(|| {
     re(r"(Setting user: |--username[ =,]+|\buser(?:name)?[=:] ?|Player name: )([A-Za-z0-9_]{1,16})")
@@ -52,17 +62,41 @@ static PLAYER: LazyLock<Regex> = LazyLock::new(|| {
 static UUID: LazyLock<Regex> = LazyLock::new(|| {
     re(r"(?i)\b[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}\b")
 });
-static IPV4: LazyLock<Regex> =
-    LazyLock::new(|| re(r"(^|[^\w.])((?:\d{1,3}\.){3}\d{1,3})(:\d{1,5})?($|[^\w.])"));
+/// Candidates only: what stands beside one is looked at where it is replaced, so two
+/// addresses with one character between them (`a/b`) both count.
+static IPV4: LazyLock<Regex> = LazyLock::new(|| re(r"((?:\d{1,3}\.){3}\d{1,3})(:\d{1,5})?"));
 /// Candidates only; [`std::net::Ipv6Addr`] decides, so `12:00:03` is a time.
 static IPV6: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?i)\[?[0-9a-f]{0,4}:[0-9a-f:]*:[0-9a-f]{0,4}\]?"));
 /// "Connecting to play.example.net, 25565", `--server`, quick play.
 static SERVER: LazyLock<Regex> = LazyLock::new(|| {
     re(
-        r"(Connecting to |--server[ =,]+|--quickPlayMultiplayer[ =,]+|Joining server |Server address: )([^\s,]+)",
+        r"(Connecting to |--server[ =,]+|--quickPlayMultiplayer[ =,]+|Joining server |Server address: |Can't ping )([^\s,]+)",
     )
 });
+/// A host by its error (`UnknownHostException: play.example.net`) and one beside the
+/// address found for it (`play.example.net/<ip>:25565`), read once addresses are hidden.
+static HOST_ERROR: LazyLock<Regex> = LazyLock::new(|| re(r"(UnknownHostException: )([^\s:,<]+)"));
+static HOST_OF_IP: LazyLock<Regex> =
+    LazyLock::new(|| re(r"([A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)+)\.?/<ip>"));
+/// The game's own services: that one of them was not found says why, and names no one.
+const GAME_HOSTS: &[&str] = &[
+    "mojang.com",
+    "minecraft.net",
+    "minecraftservices.com",
+    "microsoft.com",
+    "microsoftonline.com",
+    "live.com",
+    "xboxlive.com",
+];
+
+fn game_host(host: &str) -> bool {
+    let host = host.trim_end_matches('.').to_ascii_lowercase();
+    GAME_HOSTS.iter().any(|own| {
+        host.strip_suffix(own)
+            .is_some_and(|rest| rest.is_empty() || rest.ends_with('.'))
+    })
+}
 static WORLD_PATH: LazyLock<Regex> = LazyLock::new(|| re(r"(saves[/\\])([^/\\\r\n]+)"));
 static WORLD_NAME: LazyLock<Regex> = LazyLock::new(|| {
     re(r#"(Preparing level "|ServerLevel\[|--quickPlaySingleplayer[ =,]+|level ')([^"\]']+)"#)
@@ -72,9 +106,9 @@ static WORLD_NAME: LazyLock<Regex> = LazyLock::new(|| {
 /// `C:\\Users\\x` (JSON), another letter case, `/home/x`, `/Users/x`, and an
 /// Android app folder (the logs service's rule, services/logs check.rs). The
 /// name runs to the next separator, spaces included: `C:/Users/Ana Maria/`.
-static HOME: LazyLock<Regex> = LazyLock::new(|| {
+pub(crate) static HOME: LazyLock<Regex> = LazyLock::new(|| {
     re(
-        r#"(?i)([A-Z]:[\\/]+(?:Users|Documents and Settings)[\\/]+|/Users/|/home/|/storage/emulated/\d+/Android/data/)([^\\/:"'<>\r\n]+)"#,
+        r#"(?i)([A-Z]:[\\/]+(?:Users|Documents and Settings)[\\/]+|/Users/|/home/|/storage/emulated/\d+/Android/data/)([^\\/:"'<>\r\n]+(?:(?:'|\\u0027)\w[^\\/:"'<>\r\n]*)*)"#,
     )
 });
 
@@ -151,9 +185,26 @@ fn line(text: &str, cx: &Context<'_>, counts: &mut Counts) -> String {
     }
     let ips = IPV4
         .replace_all(&out, |c: &regex::Captures<'_>| {
-            if valid_ipv4(&c[2]) {
+            let whole = c.get(0).map_or(0..0, |m| m.range());
+            let mut after = out[whole.end..].chars();
+            let next = after.next();
+            // A full stop that ends a sentence is no part of a longer number.
+            let ends = match next {
+                Some('.') => !after.next().is_some_and(char::is_alphanumeric),
+                Some(n) => !(n.is_alphanumeric() || n == '_'),
+                None => true,
+            };
+            let starts = !out[..whole.start]
+                .chars()
+                .next_back()
+                .is_some_and(|b| b.is_alphanumeric() || matches!(b, '_' | '.'));
+            if starts
+                && ends
+                && valid_ipv4(&c[1])
+                && !crash_analyze::scrub::is_a_version(&out[..whole.start], &out[whole.end..])
+            {
                 counts.addresses += 1;
-                format!("{}<ip>{}", &c[1], &c[4])
+                "<ip>".to_owned()
             } else {
                 c[0].to_owned()
             }
@@ -163,7 +214,13 @@ fn line(text: &str, cx: &Context<'_>, counts: &mut Counts) -> String {
     let ips = IPV6
         .replace_all(&out, |c: &regex::Captures<'_>| {
             let bare = c[0].trim_start_matches('[').trim_end_matches(']');
-            match bare.parse::<std::net::Ipv6Addr>() {
+            // Java 8 writes a port right after an address of all eight groups.
+            let address = bare.parse::<std::net::Ipv6Addr>().or_else(|e| {
+                bare.rsplit_once(':')
+                    .filter(|(_, port)| port.bytes().all(|b| b.is_ascii_digit()))
+                    .map_or(Err(e), |(address, _)| address.parse())
+            });
+            match address {
                 Ok(ip) if !ip.is_loopback() && !ip.is_unspecified() => {
                     counts.addresses += 1;
                     "<ip>".to_owned()
@@ -173,6 +230,22 @@ fn line(text: &str, cx: &Context<'_>, counts: &mut Counts) -> String {
         })
         .into_owned();
     out = ips;
+    for (pattern, kept) in [
+        (&HOST_ERROR, "${1}<server>"),
+        (&HOST_OF_IP, "<server>/<ip>"),
+    ] {
+        out = pattern
+            .replace_all(&out, |c: &regex::Captures<'_>| {
+                if game_host(&c[c.len() - 1]) {
+                    return c[0].to_owned();
+                }
+                counts.addresses += 1;
+                let mut hidden = String::new();
+                c.expand(kept, &mut hidden);
+                hidden
+            })
+            .into_owned();
+    }
     if WORLD_PATH.is_match(&out) || WORLD_NAME.is_match(&out) {
         counts.worlds += 1;
         out = WORLD_PATH.replace_all(&out, "${1}<world>").into_owned();
@@ -209,6 +282,68 @@ mod tests {
             names: vec!["Alex_Tester".into(), "Bo".into()],
             home: Some(Path::new("/home/jurgen")),
             data_root: root,
+        }
+    }
+
+    #[test]
+    fn a_servers_own_copy_of_the_chat_goes_too() {
+        let root = Path::new("/data");
+        for chat in [
+            "[Server thread/INFO] net.minecraft.server.MinecraftServer: <Guest_1> where do you live",
+            "[12:00:02] [Server thread/INFO]: [Not Secure] <Guest_1> hello",
+            "[Server thread/INFO] net.minecraft.server.MinecraftServer: [Not Secure] [Guest_1] hi",
+            "[12:00:02] [Server thread/INFO] (Minecraft) <Guest_1> hello",
+            "[12:00:02 INFO]: <Guest_1> hello",
+            "[12:00:02] [Server thread/INFO]: * Guest_1 waves at Bob",
+            "[12:00:02 INFO]: Guest_1 issued server command: /msg Bob my number is",
+            "[12:00:02 INFO]: Guest_1 issued server command: /login FakePassword",
+            "<Guest_1> hello",
+        ] {
+            assert_eq!(text(chat, &cx(root)).0, "[chat line removed]", "{chat}");
+        }
+        for kept in [
+            "[Render thread/ERROR] net.minecraft.Util: No such method <init> in Foo",
+            "java.lang.NoSuchMethodError: <init> at a.B",
+            "[main/INFO] mod.Loader: Loading 5 mods: * sodium 0.6",
+            "[12:00:02 INFO]: Guest issued server command: /gamemode creative",
+        ] {
+            assert_eq!(text(kept, &cx(root)).1.chat_lines, 0, "{kept}");
+        }
+    }
+
+    #[test]
+    fn a_servers_address_goes_in_every_form() {
+        let root = Path::new("/data");
+        for (line, hidden) in [
+            (
+                "refused: 203.0.113.9/203.0.113.9:25565",
+                "refused: <ip>/<ip>",
+            ),
+            ("lost 203.0.113.9.", "lost <ip>."),
+            ("play.example.net/203.0.113.9:25565", "<server>/<ip>"),
+            (
+                "Can't ping play.example.net: Timed out",
+                "Can't ping <server> Timed out",
+            ),
+            (
+                "java.net.UnknownHostException: play.example.net: Name or service not known",
+                "java.net.UnknownHostException: <server>: Name or service not known",
+            ),
+        ] {
+            assert_eq!(text(line, &cx(root)).0, hidden);
+        }
+        let (out, counts) = text("to /2001:db8:0:0:0:0:0:1:25565 refused", &cx(root));
+        assert!(!out.contains("2001") && out.contains("<ip>"), "{out}");
+        assert_eq!(counts.addresses, 1);
+        // Versions and the game's own services say why, and name no one.
+        for kept in [
+            "Forge 14.23.5.2859 on 1.12.2",
+            "Java is version 17.0.8.1",
+            "Loading jei-1.20.1-forge-15.2.0.27.jar",
+            "java.net.UnknownHostException: sessionserver.mojang.com",
+            "localhost/127.0.0.1:25565",
+        ] {
+            assert_eq!(text(kept, &cx(root)).0, kept);
         }
     }
 
@@ -283,6 +418,27 @@ Hello dummyacct, D:\Documents and Settings\DummyAcct\x
         assert!(out.contains("/C:/Users/<user>/AppData"), "{out}");
         assert!(out.contains("mods/a.jar"), "{out}");
         assert!(counts.names >= 8, "{counts:?}");
+    }
+
+    #[test]
+    fn a_home_folder_goes_whole() {
+        let home = Path::new("/home/other");
+        let cx = Context {
+            names: Vec::new(),
+            home: Some(home),
+            data_root: Path::new("/home/other/launcher"),
+        };
+        let input = r#"at C:\Users\Dana O'Testova\AppData\Roaming\x
+file:/C:/Users/Dana%20O'Testova/x/c.jar
+{"path":"C:\\Users\\Dana O\u0027Testova\\x\\d.jar"}
+/home/dana.o'testova/x and '/home/dana' or 'C:/Users/Dana', give up
+"#;
+        let (out, _) = text(input, &cx);
+        assert!(!out.to_lowercase().contains("testova"), "{out}");
+        assert!(
+            out.contains("'/home/<user>' or 'C:/Users/<user>', give up"),
+            "{out}"
+        );
     }
 
     #[test]

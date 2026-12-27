@@ -810,14 +810,17 @@ fn profile_names(profile: &Value) -> LauncherResult<(String, String)> {
         .get("id")
         .and_then(Value::as_str)
         .ok_or_else(|| unsupported("loader id"))?;
-    // The id names the client jar at launch (Forge's ignore list matches it).
-    SafeName::parse(id).map_err(|_| unsupported("loader id"))?;
+    // The id names the client jar at launch (Forge's ignore list matches it). Fabric
+    // Loader up to 0.10.6 has a `+` in its version (`0.10.6+build.214`), which no file of
+    // ours has in its name: a dash stands there.
+    let id = id.replace('+', "-");
+    SafeName::parse(&id).map_err(|_| unsupported("loader id"))?;
     let main_class = profile
         .get("mainClass")
         .and_then(Value::as_str)
         .filter(|m| valid_main_class(m))
         .ok_or_else(|| unsupported("loader mainClass"))?;
-    Ok((id.to_owned(), main_class.to_owned()))
+    Ok((id, main_class.to_owned()))
 }
 
 /// Legacy Fabric's LWJGL 2 replaces Mojang's, natives included, and its
@@ -995,6 +998,7 @@ impl Resolver<'_> {
         } else {
             super::meta::loader_versions(self.loaders, kind, game).await?
         };
+        let versions = super::refused::offered(kind, game, versions);
         let picked = if latest {
             versions.first()
         } else {
@@ -1836,7 +1840,10 @@ fn labymod_natives(list: &[Value]) -> LauncherResult<Vec<Value>> {
             out.push(entry.clone());
             continue;
         };
-        if map.len() <= 1 {
+        // One system's natives stay as they are, unless their name is still to be filled
+        // in (1.8.9's twitch-external-platform, Windows only).
+        let unnamed = |c: &Value| c.as_str().is_some_and(|c| c.contains("${arch}"));
+        if map.len() <= 1 && !map.values().any(unnamed) {
             out.push(entry.clone());
             continue;
         }
@@ -2185,6 +2192,57 @@ fn strings(value: Option<&Value>) -> LauncherResult<Vec<String>> {
     }
 }
 
+/// Gives the server's side its own name for a file that a step both sides run writes
+/// under one coordinate and without a declared hash: Forge's `MERGED_MAPPINGS` (1.17 to
+/// 1.20) holds each side's own names, and both sides record its size and hash, so a
+/// world's server and the installation would break each other in the shared Maven tree.
+/// Steps name such a file only through its `data` key.
+fn keep_server_files_apart(install_profile: &Value, data: &mut BTreeMap<String, String>) {
+    let steps = install_profile.get("processors").and_then(Value::as_array);
+    for step in steps.into_iter().flatten() {
+        let declared = step
+            .get("outputs")
+            .and_then(Value::as_object)
+            .is_some_and(|o| !o.is_empty());
+        let one_side = step
+            .get("sides")
+            .and_then(Value::as_array)
+            .is_some_and(|s| !s.is_empty());
+        let Some(args) = step.get("args").and_then(Value::as_array) else {
+            continue;
+        };
+        if declared || one_side {
+            continue;
+        }
+        for pair in args.windows(2) {
+            let key = (pair[0].as_str() == Some("--output"))
+                .then(|| pair[1].as_str()?.strip_prefix('{')?.strip_suffix('}'))
+                .flatten();
+            let Some((key, value)) = key.and_then(|k| Some((k, data.get_mut(k)?))) else {
+                continue;
+            };
+            // Read from the profile, not from `data`: a key two steps write is renamed once.
+            let both = &install_profile["data"][key];
+            if both["client"] != both["server"] || both["server"].as_str() != Some(value) {
+                continue;
+            }
+            let Some(inner) = value.strip_prefix('[').and_then(|v| v.strip_suffix(']')) else {
+                continue;
+            };
+            let (name, extension) = match inner.split_once('@') {
+                Some((name, extension)) => (name, format!("@{extension}")),
+                None => (inner, String::new()),
+            };
+            let joint = if name.split(':').count() > 3 {
+                '-'
+            } else {
+                ':'
+            };
+            *value = format!("[{name}{joint}server{extension}]");
+        }
+    }
+}
+
 impl InstallerContents {
     pub fn read(bytes: &[u8], kind: LoaderKind) -> LauncherResult<Self> {
         Self::read_side(bytes, kind, InstallSide::Client)
@@ -2207,7 +2265,10 @@ impl InstallerContents {
         ) {
             return Self::legacy(&mut zip, install.clone(), info.clone(), side);
         }
-        let spec = install_profile.get("spec").and_then(Value::as_u64);
+        // NeoForge of late November 2024 (21.3.38 to 21.4.0) writes the number as text.
+        let spec = install_profile
+            .get("spec")
+            .and_then(|spec| spec.as_u64().or_else(|| spec.as_str()?.parse().ok()));
         let json_name = install_profile.get("json").and_then(Value::as_str);
         let (Some(spec), Some(json_name)) = (spec, json_name) else {
             return Err(old_installer(kind));
@@ -2239,6 +2300,9 @@ impl InstallerContents {
                     _ => return Err(unsupported("install profile data")),
                 }
             }
+        }
+        if side == InstallSide::Server {
+            keep_server_files_apart(&install_profile, &mut data);
         }
         let mut processors = Vec::new();
         for processor in install_profile
@@ -2502,6 +2566,52 @@ mod cleanroom_tests;
 mod tests {
     use super::*;
 
+    /// Fabric Loader up to 0.10.6 names its builds with a `+`, and none of them could be
+    /// installed on any game version.
+    #[test]
+    fn a_profile_id_with_a_plus_is_taken() {
+        let profile = |id: &str| serde_json::json!({ "id": id, "inheritsFrom": "1.16.3", "mainClass": "net.fabricmc.loader.launch.knot.KnotClient" });
+        let (id, _) =
+            profile_identity(&profile("fabric-loader-0.10.6+build.214-1.16.3"), "1.16.3").unwrap();
+        assert_eq!(id, "fabric-loader-0.10.6-build.214-1.16.3");
+        for bad in ["../x", "a/b", "", "a%2Fb"] {
+            assert!(profile_identity(&profile(bad), "1.16.3").is_err(), "{bad}");
+        }
+    }
+
+    /// 1.8.9's profile has natives for Windows alone, named with `${arch}`: the entry
+    /// was passed on as it came and refused the whole LabyMod build on every system.
+    #[test]
+    fn labymod_natives_of_one_system_get_their_name() {
+        let file = serde_json::json!({ "url": "https://libraries.minecraft.net/x.jar", "sha1": "a".repeat(40), "size": 1 });
+        let twitch = serde_json::json!({
+            "name": "tv.twitch:twitch-external-platform:4.5",
+            "natives": { "windows": "natives-windows-${arch}" },
+            "rules": [{ "action": "allow", "os": { "name": "windows" } }],
+            "downloads": { "classifiers": { "natives-windows-32": file, "natives-windows-64": file } },
+        });
+        let named = serde_json::json!({
+            "name": "a:b:1",
+            "natives": { "linux": "natives-linux" },
+            "downloads": { "classifiers": { "natives-linux": file } },
+        });
+        let out = labymod_natives(&[twitch, named.clone()]).unwrap();
+        assert_eq!(out.len(), 2);
+        assert_eq!(
+            out[0]["natives"],
+            serde_json::json!({ "windows": "natives-windows-64" })
+        );
+        assert_eq!(
+            out[0]["downloads"]["classifiers"]
+                .as_object()
+                .unwrap()
+                .keys()
+                .collect::<Vec<_>>(),
+            ["natives-windows-64"]
+        );
+        assert_eq!(out[1], named);
+    }
+
     #[test]
     fn old_profiles_take_their_libraries_from_where_the_files_are() {
         assert_eq!(legacy_library_base("a:b:1", None), MOJANG_LIBRARIES);
@@ -2711,6 +2821,49 @@ mod tests {
             .unwrap();
         zip.write_all(universal).unwrap();
         zip.finish().unwrap().into_inner()
+    }
+
+    #[test]
+    fn a_server_keeps_its_own_copy_of_a_file_both_sides_write() {
+        // The shape of Forge 1.20.1-47.3.0's profile.
+        let profile = serde_json::json!({
+            "data": {
+                "MERGED_MAPPINGS": {
+                    "client": "[de.oceanlabs.mcp:mcp_config:1.20.1:mappings-merged@txt]",
+                    "server": "[de.oceanlabs.mcp:mcp_config:1.20.1:mappings-merged@txt]",
+                },
+                "PLAIN": { "client": "[a:b:1]", "server": "[a:b:1]" },
+                "MC_SRG": { "client": "[net.minecraft:client:1:srg]", "server": "[net.minecraft:server:1:srg]" },
+                "DECLARED": { "client": "[a:c:1:x]", "server": "[a:c:1:x]" },
+                "READ": { "client": "[a:d:1:x]", "server": "[a:d:1:x]" },
+            },
+            "processors": [
+                { "args": ["--right", "{READ}", "--output", "{MERGED_MAPPINGS}"] },
+                { "args": ["--again", "--output", "{MERGED_MAPPINGS}"] },
+                { "args": ["--output", "{PLAIN}"] },
+                { "args": ["--output", "{MC_SRG}"] },
+                { "args": ["--output", "{DECLARED}"], "outputs": { "{DECLARED}": "'00'" } },
+                { "args": ["--output"] },
+            ],
+        });
+        let mut data: BTreeMap<String, String> = profile["data"]
+            .as_object()
+            .unwrap()
+            .iter()
+            .map(|(k, v)| (k.clone(), v["server"].as_str().unwrap().to_owned()))
+            .collect();
+        keep_server_files_apart(&profile, &mut data);
+        assert_eq!(
+            data["MERGED_MAPPINGS"],
+            "[de.oceanlabs.mcp:mcp_config:1.20.1:mappings-merged-server@txt]"
+        );
+        assert_eq!(data["PLAIN"], "[a:b:1:server]");
+        assert_eq!(data["MC_SRG"], "[net.minecraft:server:1:srg]");
+        assert_eq!(data["DECLARED"], "[a:c:1:x]");
+        assert_eq!(data["READ"], "[a:d:1:x]");
+        for value in data.values() {
+            Coordinate::parse(value.trim_matches(['[', ']'])).unwrap();
+        }
     }
 
     #[test]
@@ -3000,6 +3153,39 @@ mod tests {
             zip.write_all(body.as_bytes()).unwrap();
         }
         zip.finish().unwrap().into_inner()
+    }
+
+    /// NeoForge 21.3.38 to 21.3.56 and 21.4.0 write `"spec": "1"`.
+    #[test]
+    fn an_installer_may_write_its_format_as_text() {
+        use std::io::{Read as _, Write as _};
+        let mut zip = zip::ZipArchive::new(Cursor::new(modern_installer("Main", "Main"))).unwrap();
+        for (spec, taken) in [
+            ("\"1\"", true),
+            ("\"2\"", false),
+            ("\"one\"", false),
+            ("[1]", false),
+        ] {
+            let mut out = zip::ZipWriter::new(Cursor::new(Vec::new()));
+            for index in 0..zip.len() {
+                let mut file = zip.by_index(index).unwrap();
+                let mut body = String::new();
+                file.read_to_string(&mut body).unwrap();
+                out.start_file(
+                    file.name().unwrap().into_owned(),
+                    zip::write::SimpleFileOptions::default(),
+                )
+                .unwrap();
+                out.write_all(
+                    body.replace("\"spec\":1", &format!("\"spec\":{spec}"))
+                        .as_bytes(),
+                )
+                .unwrap();
+            }
+            let bytes = out.finish().unwrap().into_inner();
+            let read = InstallerContents::read(&bytes, LoaderKind::NeoForge);
+            assert_eq!(read.is_ok(), taken, "{spec}");
+        }
     }
 
     #[test]

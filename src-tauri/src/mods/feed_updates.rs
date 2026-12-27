@@ -461,6 +461,10 @@ async fn pack_offer<C: Catalog>(
         .map(clip)
         .filter(|i| i.starts_with("https://"));
     if let Some(code) = installed.share.as_deref().and_then(super::share::read_code) {
+        // "Do not get updates" (stage 5): neither asked for nor offered.
+        if installed.unfollowed {
+            return None;
+        }
         let lead = match leads.get(&code) {
             Some(lead) => lead.clone(),
             None => catalog.lead(&code).await.ok()?,

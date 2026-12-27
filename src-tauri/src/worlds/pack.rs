@@ -845,7 +845,9 @@ async fn look_up<C: Catalog>(
     let hashes: Vec<String> = jars.iter().map(|c| c.sha256.clone()).collect();
     for chunk in hashes.chunks(200) {
         for f in catalog.lookup(chunk).await? {
-            known.insert(f.hash.to_ascii_lowercase(), f);
+            if !f.held {
+                known.insert(f.hash.to_ascii_lowercase(), f);
+            }
         }
     }
     let missing: Vec<String> = jars
@@ -1563,7 +1565,10 @@ fn place(
     }
     let store = root.world_pack_dir(owner);
     let mods_dir = dest.join("mods");
-    if fs::symlink_metadata(&mods_dir).is_ok_and(|m| !m.is_dir()) {
+    // Never through a link put in place of the folder or of its mods folder.
+    if fs::symlink_metadata(dest).is_ok_and(|m| !m.is_dir())
+        || fs::symlink_metadata(&mods_dir).is_ok_and(|m| !m.is_dir())
+    {
         return Err(damaged());
     }
     fs::create_dir_all(&mods_dir).map_err(|e| disk(&e))?;
@@ -1702,7 +1707,10 @@ pub async fn check_catalog<C: Catalog>(
     let mut known = HashSet::new();
     for chunk in hashes.chunks(200) {
         for f in catalog.lookup(chunk).await? {
-            known.insert(f.hash.to_ascii_lowercase());
+            // Only a file the catalog serves: one held for a check is refused.
+            if !f.held {
+                known.insert(f.hash.to_ascii_lowercase());
+            }
         }
     }
     let refused: Vec<String> = pack

@@ -103,6 +103,35 @@ describe('LaunchBar', () => {
     }
   });
 
+  it('leads to the crash search when its mods could not be put back', async () => {
+    mockIPC((cmd) => {
+      if (cmd === 'launch_game') {
+        // eslint-disable-next-line @typescript-eslint/only-throw-error -- mirrors the IPC error envelope
+        throw {
+          code: 'INSTANCE_BUSY',
+          message:
+            'The launcher couldn’t turn some mods back on after the search for the culprit. Close any program that’s using the mods folder and try again.',
+          retryable: true,
+          diagnosticId: 'd',
+          safeDetails: { crashSearch: 'held' },
+        };
+      }
+      return null;
+    });
+    const open = vi.fn();
+    render(
+      <LaunchBar
+        snapshot={chosen([instanceFixture({ health: 'ready' })])}
+        onOpenInstallations={open}
+      />,
+    );
+    fireEvent.click(within(bar()).getByRole('button', { name: 'Play' }));
+    expect(await within(bar()).findByRole('alert')).toHaveTextContent(
+      'couldn’t turn some mods back on',
+    );
+    expect(open).toHaveBeenCalledTimes(1);
+  });
+
   it('starts without the sandbox only when the player presses it', async () => {
     const calls: { cmd: string; args: unknown }[] = [];
     mockIPC((cmd, args) => {

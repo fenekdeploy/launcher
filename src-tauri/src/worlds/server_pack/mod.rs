@@ -110,6 +110,8 @@ pub struct Choices {
     pub access: Access,
     pub players: Vec<Player>,
     pub readme: String,
+    /// The read-me's part for [`left_behind`] players.
+    pub readme_friends: String,
 }
 
 /// Files and bytes one pack holds at most, its world included.
@@ -132,35 +134,83 @@ pub fn java_need(java_major: u16, loader: Option<&LoaderChoice>) -> JavaNeed {
     }
 }
 
-/// A player file of a world with friends kept by the offline UUID of `nick`:
-/// `playerdata/<uuid>.dat`, `advancements/<uuid>.json`, `stats/<uuid>.json`.
-pub fn player_files(offline: Uuid) -> [String; 3] {
-    let id = offline.hyphenated().to_string();
-    [
-        format!("playerdata/{id}.dat"),
-        format!("advancements/{id}.json"),
-        format!("stats/{id}.json"),
-    ]
+/// The folders a world keeps a player's files in, by suffix: the save's own
+/// folders before 26.1, `players/` since (as `worlds::players` reads them).
+const PLAYER_FOLDERS: [(&str, &str); 6] = [
+    ("playerdata", ".dat"),
+    ("advancements", ".json"),
+    ("stats", ".json"),
+    ("players/data", ".dat"),
+    ("players/advancements", ".json"),
+    ("players/stats", ".json"),
+];
+
+/// A player's files of a world with friends kept by `id`, in both layouts:
+/// inventory and place first, then advancements and statistics, before 26.1
+/// and since.
+pub fn player_files(id: Uuid) -> [String; 6] {
+    let id = id.hyphenated().to_string();
+    PLAYER_FOLDERS.map(|(folder, suffix)| format!("{folder}/{id}{suffix}"))
 }
 
-/// Where the player files of `players` go: under the license UUID where it is
-/// known, else `players/<nick>.dat` for the server to move at its first start
-/// (only the inventory and place: its advancements and statistics stay).
-pub fn renamed_player_files(players: &[Player]) -> Vec<(String, String)> {
+/// The player whose world it is: the nick their files are under, and the
+/// Microsoft account that gets them.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Owner {
+    pub nick: Nick,
+    pub license: Nick,
+    pub uuid: Uuid,
+}
+
+/// Where the player files of the owner and of `players` go. The owner's go under
+/// their license UUID, whatever their nick is. Without a known owner, so do those
+/// of each account under its own name. A friend's license is not known: a world
+/// before 26.1 gives the inventory and place as `players/<nick>.dat` for the
+/// server to move at its first start (its advancements and statistics stay); a
+/// newer world's `players/` is the game's own, so there the files stay under the
+/// offline UUID.
+pub fn renamed_player_files(owner: Option<&Owner>, players: &[Player]) -> Vec<(String, String)> {
     let mut out = Vec::new();
+    if let Some(owner) = owner {
+        let from = player_files(owner.nick.offline_uuid());
+        out.extend(from.into_iter().zip(player_files(owner.uuid)));
+    }
     for player in players {
-        let [data, advancements, stats] = player_files(player.name.offline_uuid());
+        // Files under a license's name are a friend's who has that nick here; by
+        // name the server would give them to the owner, over the owner's own.
+        if owner.is_some_and(|o| {
+            player.uuid.is_some() || player.name.same(&o.nick) || player.name.same(&o.license)
+        }) {
+            continue;
+        }
+        let from = player_files(player.name.offline_uuid());
         match player.uuid {
-            Some(uuid) => {
-                let [to_data, to_advancements, to_stats] = player_files(uuid);
-                out.push((data, to_data));
-                out.push((advancements, to_advancements));
-                out.push((stats, to_stats));
+            Some(uuid) => out.extend(from.into_iter().zip(player_files(uuid))),
+            None => {
+                let [data, ..] = from;
+                out.push((data, format!("players/{}.dat", player.name.as_str())));
             }
-            None => out.push((data, format!("players/{}.dat", player.name.as_str()))),
         }
     }
     out
+}
+
+/// The listed players whose files in a world since 26.1 stay under their offline
+/// UUID, because their license is not known: `<nick>: <UUID>` lines for the
+/// read-me, which says how to move them. `paths` are the world's files in the pack.
+fn left_behind(paths: &BTreeSet<String>, players: &[Player]) -> Vec<String> {
+    players
+        .iter()
+        .filter(|p| p.uuid.is_none())
+        .filter_map(|p| {
+            let id = p.name.offline_uuid();
+            let [_, _, _, since @ ..] = player_files(id);
+            since
+                .iter()
+                .any(|file| paths.contains(&format!("world/{file}")))
+                .then(|| format!("{}: {}", p.name.as_str(), id.hyphenated()))
+        })
+        .collect()
 }
 
 /// A mod's or setting's name in the pack: as in the installation, its
@@ -285,18 +335,30 @@ pub fn entries(
     }
     if let Some(save) = &contents.save {
         let (files, _) = super::safety::files_of(&save.dir)?;
-        for (relative, full, _) in files {
-            if relative == "session.lock" {
+        let files: Vec<_> = files
+            .into_iter()
+            .map(|(relative, full, _)| (relative.replace('\\', "/"), full))
+            .collect();
+        let there: BTreeSet<&str> = files
+            .iter()
+            .map(|(relative, _)| relative.as_str())
+            .collect();
+        // An offline server keeps the offline UUIDs the files have.
+        let renamed: Vec<&(String, String)> = save
+            .renamed
+            .iter()
+            .filter(|(from, _)| choices.access.online() && there.contains(from.as_str()))
+            .collect();
+        for (relative, full) in &files {
+            // A single-player save brought here has files under the license from
+            // before: what was played in this world since takes their place.
+            if relative == "session.lock" || renamed.iter().any(|(_, to)| to == relative) {
                 continue;
             }
-            let relative = relative.replace('\\', "/");
-            // An offline server keeps the offline UUIDs the files have.
-            let named = save
-                .renamed
+            let named = renamed
                 .iter()
-                .filter(|_| choices.access.online())
-                .find(|(from, _)| *from == relative)
-                .map_or(relative, |(_, to)| to.clone());
+                .find(|(from, _)| from == relative)
+                .map_or(relative, |(_, to)| to);
             entries.push(Entry::file(
                 format!("world/{named}"),
                 full.path().to_path_buf(),
@@ -335,10 +397,20 @@ pub fn entries(
         entries.push(Entry::script("run.sh", sh));
         entries.push(Entry::script("run.bat", bat));
     }
-    entries.push(Entry::bytes(
-        README,
-        texts::readme(&choices.readme, java.major)?,
-    ));
+    let mut readme = choices.readme.clone();
+    if choices.access.online() {
+        let world = entries.iter().map(|e| e.path.clone()).collect();
+        let friends = left_behind(&world, &choices.players);
+        if !friends.is_empty() {
+            readme.push_str("\n\n");
+            readme.push_str(
+                &choices
+                    .readme_friends
+                    .replace("{friends}", &friends.join("\n")),
+            );
+        }
+    }
+    entries.push(Entry::bytes(README, texts::readme(&readme, java.major)?));
 
     let mut paths = BTreeSet::new();
     for entry in &entries {

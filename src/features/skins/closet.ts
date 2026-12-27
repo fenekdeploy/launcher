@@ -2,7 +2,6 @@
 // and what trying something on changes. The core checks every answer of the service;
 // these keep the screen safe from anything else.
 import {
-  type BasedOn,
   type Closet,
   type SkinCheck,
   type SkinKind,
@@ -15,6 +14,9 @@ import {
 } from '../../lib/contracts';
 import { numberLocale, strings } from '../../lib/strings';
 import { type Texture, frameHeight } from './textures';
+import { basedOnOf } from './basedOn';
+
+export { basedOnOf };
 
 /** The wardrobe's tabs: skins, capes and sets. */
 export type WardrobeTab = SkinKind | 'set';
@@ -78,44 +80,6 @@ export function isWornTexture(value: unknown): value is WornTexture {
     frameMs.length <= 32 &&
     frameMs.every((ms) => typeof ms === 'number' && Number.isFinite(ms))
   );
-}
-
-const isPlain = (value: unknown): value is string =>
-  typeof value === 'string' &&
-  value.trim() !== '' &&
-  charCount(value) <= 80 &&
-  // eslint-disable-next-line no-control-regex
-  !/[\u0000-\u001f\u007f-\u009f\u061c\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/.test(value);
-
-/** What a remix is based on (stage 4), as the core passes it on: a catalog ID,
- * plain texts, a licence's short name. None (undefined) reads as null. */
-export function basedOnOf(value: unknown): BasedOn | null | undefined {
-  if (value === null || value === undefined) return null;
-  if (!isRecord(value)) return undefined;
-  const { id, title, author, credit, license } = value;
-  const textOrNull = (v: unknown): v is string | null | undefined =>
-    v === null || v === undefined || isPlain(v);
-  if (
-    typeof id !== 'string' ||
-    !/^[0-9a-f]{12}$/.test(id) ||
-    !isPlain(title) ||
-    !textOrNull(author) ||
-    !textOrNull(credit) ||
-    !(
-      license === null ||
-      license === undefined ||
-      (typeof license === 'string' && /^[A-Za-z0-9.-]{1,24}$/.test(license))
-    )
-  ) {
-    return undefined;
-  }
-  return {
-    id,
-    title,
-    author: author ?? null,
-    credit: credit ?? null,
-    license: license ?? null,
-  };
 }
 
 function isPiece(value: unknown): value is WornTexture | null {
@@ -362,8 +326,9 @@ export function textureOf(
 
 /** Characters a wardrobe name never holds: control, invisible and direction ones
  * (the service's rule). */
-// eslint-disable-next-line no-control-regex
-const HIDDEN = /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/;
+const HIDDEN =
+  // eslint-disable-next-line no-control-regex
+  /[\u0000-\u001f\u007f-\u009f\u00ad\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff\ufff9-\ufffb]/;
 
 /** A name as typed, as the service keeps it: trimmed, up to 32 characters, without
  * control, invisible or direction characters; null when it cannot be one. */

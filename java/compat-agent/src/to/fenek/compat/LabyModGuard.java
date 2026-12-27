@@ -74,7 +74,7 @@ public final class LabyModGuard implements ClassFileTransformer {
      */
     private static final String[] STARTUP_PROPERTIES = {
         "java.library.path", "jna.library.path", "jna.platform.library.path", "jna.boot.library.path",
-        "user.dir", "user.name", "user.home",
+        "user.dir", "user.name", "user.home", "sun.boot.library.path",
     };
 
     private static final Map<String, String> STARTUP = new ConcurrentHashMap<>();
@@ -135,6 +135,7 @@ public final class LabyModGuard implements ClassFileTransformer {
         for (String property : STARTUP_PROPERTIES) {
             STARTUP.put(property, System.getProperty(property, ""));
         }
+        readJavaLibraries();
         active = guard;
         inst.addTransformer(guard);
         System.out.println(ON);
@@ -683,6 +684,13 @@ public final class LabyModGuard implements ClassFileTransformer {
         }
     }
 
+    /** Called through the bridge in JNA before it opens a library it unpacked; none is fine. */
+    public static void checkUnpacked(File file) {
+        if (file != null) {
+            checkNative(file.getPath());
+        }
+    }
+
     /** A property as the game started with it and as it is now, each value once. */
     private static List<String> values(String property) {
         List<String> out = new ArrayList<>();
@@ -873,7 +881,7 @@ public final class LabyModGuard implements ClassFileTransformer {
     /**
      * Called through each bridge before a library loads by name: every file of that name
      * in {@code java.library.path}, as the game started with it and as it is now, must be
-     * pinned, and one must be there.
+     * pinned, and one must be there or be Java's own.
      */
     public static void checkLibrary(String name) {
         String file = System.mapLibraryName(name);
@@ -886,9 +894,60 @@ public final class LabyModGuard implements ClassFileTransformer {
                 found = true;
             }
         }
-        if (!found) {
+        if (!found && !javasOwn(file)) {
             throw new UnsatisfiedLinkError("not in the launcher's library folder: " + Agent.safe(file));
         }
+    }
+
+    /** A bigger library of Java's is never asked for by name (JavaFX's web engine). */
+    private static final long MAX_JAVA_LIBRARY = 8L * 1024 * 1024;
+
+    /** Java's own libraries (as {@code jawt}, which JNA asks for) by file, before the game. */
+    private static final Map<String, String> JAVA_LIBRARIES = new ConcurrentHashMap<>();
+
+    /** Reads the sums of the libraries beside Java's own, before any code of the game runs. */
+    private static void readJavaLibraries() {
+        for (String dir : System.getProperty("sun.boot.library.path", "")
+                .split(java.util.regex.Pattern.quote(File.pathSeparator))) {
+            File[] files = dir.isEmpty() ? null : new File(dir).listFiles();
+            if (files == null) {
+                continue;
+            }
+            String ending = System.mapLibraryName("").replaceFirst("^lib", "");
+            for (File f : files) {
+                if (f.getName().endsWith(ending) && f.isFile() && f.length() <= MAX_JAVA_LIBRARY) {
+                    try {
+                        JAVA_LIBRARIES.put(f.getPath(), sha256(f));
+                    } catch (IOException e) {
+                        // Left out: such a library is refused like any other.
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Whether a file of that name is in Java's own folders, as it was when the game started,
+     * and none was put there or changed since.
+     */
+    private static boolean javasOwn(String file) {
+        boolean found = false;
+        for (String dir : STARTUP.get("sun.boot.library.path")
+                .split(java.util.regex.Pattern.quote(File.pathSeparator))) {
+            File f = new File(dir, file);
+            if (dir.isEmpty() || !f.isFile()) {
+                continue;
+            }
+            try {
+                if (!sha256(f).equals(JAVA_LIBRARIES.get(f.getPath()))) {
+                    return false;
+                }
+            } catch (IOException e) {
+                return false;
+            }
+            found = true;
+        }
+        return found;
     }
 
     /** The jar or folder a class comes from, as a canonical path, or {@code null}. */
@@ -926,8 +985,17 @@ public final class LabyModGuard implements ClassFileTransformer {
             byte[] bytes) {
         // The JVM never hands a hidden class to a transformer: its bytes are checked by the
         // bridges of defineHiddenClass (checkHidden) before it is made.
-        if (name == null || redefined != null || loader == null) {
+        if (redefined != null || loader == null) {
             return null;
+        }
+        // defineClass takes a null name for an ordinary class too: its bytes hold the name.
+        if (name == null) {
+            try {
+                ClassFile read = new ClassFile(bytes);
+                name = read.className(read.thisClass);
+            } catch (Throwable e) {
+                return refuse("unread class");
+            }
         }
         String from = origin(domain);
         boolean ours = from != null && from.startsWith(root);

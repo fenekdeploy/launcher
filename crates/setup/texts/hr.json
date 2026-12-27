@@ -222,6 +222,7 @@
   "un.failed_code": "Deinstalaciju nije bilo moguće dovršiti. Kod pogreške: {code}. Zatvorite pokretač i pokušajte ponovno.",
   "un.failed_plain": "Deinstalaciju nije bilo moguće dovršiti. Zatvorite pokretač i pokušajte ponovno.",
   "un.failed_title": "Pokretač nije moguće deinstalirati",
+  "un.game_accounts": "Administrator nije dopustio uklanjanje skrivenih računa sustava Windows koji su štitili tvoje datoteke od modova. Još su na ovom računalu, ali više se ne koriste.",
   "un.game_before": " Spremi igru i izađi iz Minecrafta prije deinstalacije. Mi ćemo zatvoriti pokretač.",
   "un.game_bold": "Igra je pokrenuta.",
   "un.game_wait": " Spremi igru i izađi iz Minecrafta pa će se deinstalacija nastaviti. Mi ćemo zatvoriti pokretač.",

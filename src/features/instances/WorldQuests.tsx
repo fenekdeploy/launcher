@@ -10,7 +10,7 @@ import { PickList } from '../../components/PickList';
 import { Tag } from '../../components/Tag';
 import type { PlayerQuests, QuestItem, WorldQuests as Quests } from '../../lib/contracts';
 import { ipc } from '../../lib/ipc';
-import { language, strings } from '../../lib/strings';
+import { joinList, language, strings } from '../../lib/strings';
 import { PlayerHead } from '../friends/People';
 import { usePlayerHeads } from '../skins/usePlayerHeads';
 import { QuestMap } from './QuestMap';
@@ -375,7 +375,7 @@ export interface Who {
 /** Nicks as a list in the interface's language: "Kira, Tim and Alex". */
 function names(nicks: string[]): string {
   try {
-    return new Intl.ListFormat(language(), { type: 'conjunction' }).format(nicks);
+    return joinList(nicks, language());
   } catch {
     return nicks.join(', ');
   }

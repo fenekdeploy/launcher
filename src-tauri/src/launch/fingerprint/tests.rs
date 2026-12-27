@@ -83,6 +83,7 @@ fn take_now(game: &Path, instance: &InstanceFile, previous: Option<&Fingerprint>
             launcher: "1.0.0",
             instance,
             heap_mib: 4096,
+            placed: Vec::new(),
         },
         game,
         previous,
@@ -390,6 +391,7 @@ fn a_good_game_becomes_the_last_good_record_and_a_crash_is_compared_with_it() {
         launcher: "1.0.0",
         instance: &instance,
         heap_mib: 4096,
+        placed: Vec::new(),
     };
     let first_run = root.run_dir(instance.id, uuid::Uuid::new_v4());
     before_launch(&root, &setup, &first_run);
@@ -423,6 +425,7 @@ fn configs_a_good_game_wrote_are_no_change_at_the_next_start() {
         launcher: "1.0.0",
         instance: &instance,
         heap_mib: 4096,
+        placed: Vec::new(),
     };
     let good = root.run_dir(instance.id, uuid::Uuid::new_v4());
     before_launch(&root, &setup, &good);
@@ -453,6 +456,7 @@ fn the_launchers_own_skins_mod_is_no_change() {
         launcher: "1.0.0",
         instance: &instance,
         heap_mib: 4096,
+        placed: Vec::new(),
     };
     let good = root.run_dir(instance.id, uuid::Uuid::new_v4());
     before_launch(&root, &setup, &good);
@@ -469,4 +473,25 @@ fn the_launchers_own_skins_mod_is_no_change() {
     let (changes, start) = changes_for(&root, instance.id, &next).unwrap();
     assert_eq!(changes.items, []);
     assert!(start.mods.is_empty());
+}
+
+#[test]
+fn a_mod_the_launcher_placed_is_no_change_of_the_players() {
+    let (_dir, game) = game_folder();
+    let instance = instance();
+    fabric_jar(&game.join("mods/own.jar"), "own", "1.0", "a.b");
+    fabric_jar(&game.join("mods/placed.jar"), "placed", "1.0", "a.c");
+    let print = take(
+        &Setup {
+            launcher: "1.0.0",
+            instance: &instance,
+            heap_mib: 4096,
+            placed: vec!["placed.jar".to_owned()],
+        },
+        &game,
+        None,
+        &crate::mods::content::ContentLock::default(),
+    );
+    let ids: Vec<_> = print.mods.iter().map(|m| m.id.as_deref()).collect();
+    assert_eq!(ids, [Some("own")]);
 }

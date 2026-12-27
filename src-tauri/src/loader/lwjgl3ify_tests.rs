@@ -163,12 +163,13 @@ fn a_release_profile_is_read_into_the_launchers_terms() {
 }
 
 #[test]
-fn only_releases_from_3_0_27_before_4_are_installed() {
-    for good in ["3.0.27", "3.0.42", "3.1.0", "3.12.100"] {
+fn only_releases_from_3_0_28_before_4_are_installed() {
+    for good in ["3.0.28", "3.0.42", "3.1.0", "3.12.100"] {
         assert!(supported(good), "{good}");
     }
     for bad in [
         "3.0.26",
+        "3.0.27",
         "3.0.19",
         "2.1.18",
         "4.0.0",
@@ -190,10 +191,10 @@ fn only_releases_from_3_0_27_before_4_are_installed() {
 fn the_release_list_keeps_only_releases_it_installs() {
     let xml = br#"<?xml version="1.0"?><metadata><versioning><versions>
         <version>2.1.18</version><version>3.0.0-beta.1</version>
-        <version>3.0.26</version><version>3.0.27</version><version> 3.1.0 </version><version>3.1.0</version>
+        <version>3.0.26</version><version>3.0.27</version><version>3.0.28</version><version> 3.1.0 </version><version>3.1.0</version>
         <version>../../evil</version><version>3.2.0<x/></version>
         <version>3.0.42"><script></version><version>3.0.20"""#;
-    assert_eq!(versions(xml), ["3.0.27", "3.1.0"]);
+    assert_eq!(versions(xml), ["3.0.28", "3.1.0"]);
     assert!(versions(b"").is_empty());
     assert!(versions(&[0xff, 0xfe, b'<']).is_empty());
 }

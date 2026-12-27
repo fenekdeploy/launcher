@@ -3,7 +3,14 @@ import type { ComponentProps } from 'react';
 import { emit } from '@tauri-apps/api/event';
 import { mockIPC } from '@tauri-apps/api/mocks';
 import { describe, expect, it, vi } from 'vitest';
-import type { InstanceSummary, LocalWorld, WorldsRoom, WorldsState } from '../../lib/contracts';
+import type {
+  AppSnapshot,
+  InstanceSummary,
+  LocalWorld,
+  OperationResult,
+  WorldsRoom,
+  WorldsState,
+} from '../../lib/contracts';
 import { accountFixture, instanceFixture, snapshotFixture } from '../../test/fixtures';
 import { onShowChat } from '../friends/showChat';
 import { asked as askedWorlds } from './askedWorlds';
@@ -123,6 +130,7 @@ function setup(
   signedIn = true,
   props: Omit<ComponentProps<typeof WorldsView>, 'snapshot'> = {},
   instances?: InstanceSummary[],
+  snap: Partial<AppSnapshot> = {},
 ) {
   const calls: Call[] = [];
   mockIPC(
@@ -173,13 +181,24 @@ function setup(
         }
       : {},
   );
-  render(
+  const view = (now: Partial<AppSnapshot>) => (
     <WorldsView
-      snapshot={snapshotFixture({ account, ...(instances !== undefined ? { instances } : {}) })}
+      snapshot={snapshotFixture({
+        account,
+        ...(instances !== undefined ? { instances } : {}),
+        ...now,
+      })}
       {...props}
-    />,
+    />
   );
-  return { calls };
+  const { rerender } = render(view(snap));
+  return {
+    calls,
+    /** The launcher's state moves on. */
+    now: (next: Partial<AppSnapshot>) => {
+      rerender(view(next));
+    },
+  };
 }
 
 type Call = { cmd: string; args: Record<string, unknown> };
@@ -708,6 +727,35 @@ describe('WorldsView', () => {
     await waitFor(() => {
       expect(title).toHaveFocus();
     });
+  });
+
+  it('sends an invite code once however often the form is sent', async () => {
+    const { calls } = setup({
+      worlds_preview: () => ({
+        room: OTHER,
+        name: 'Friend world',
+        ownerNick: 'Guest_One',
+        members: 3,
+        minecraft: '1.21.1',
+        mods: null,
+        hosting: false,
+      }),
+      worlds_redeem: () => new Promise(() => {}),
+    });
+    await screen.findByText('Our base');
+    fireEvent.click(screen.getByRole('button', { name: 'Join with code' }));
+    const dialog = within(screen.getByRole('dialog'));
+    const field = dialog.getByLabelText('Invite code or link');
+    const form = field.closest('form') as HTMLFormElement;
+    fireEvent.change(field, { target: { value: 'a-code' } });
+    fireEvent.submit(form);
+    fireEvent.submit(form);
+    fireEvent.click(await dialog.findByRole('button', { name: 'Join room' }));
+    // Enter in the field while the room is joined asks nothing again.
+    fireEvent.submit(form);
+    fireEvent.click(dialog.getByRole('button', { name: 'Join room' }));
+    expect(called(calls, 'worlds_preview')).toHaveLength(1);
+    expect(called(calls, 'worlds_redeem')).toHaveLength(1);
   });
 
   it('creates a world only with the EULA accepted', async () => {
@@ -2772,6 +2820,63 @@ describe('WorldsView', () => {
     expect(await panel.findByText(/^Everything’s downloaded/)).toBeInTheDocument();
     expect(panel.queryByRole('button', { name: 'Download now' })).toBeNull();
     expect(called(calls, 'worlds_play')).toHaveLength(0);
+  });
+
+  it('shows the install of a closed world’s mods, and why it failed', async () => {
+    const closed = { ...theirs, hosting: false, online: 0 };
+    const failed = (operationId: string, message: string): OperationResult => ({
+      operationId,
+      instanceId: 'inst-2',
+      kind: 'install',
+      outcome: 'failed',
+      error: { code: 'INVALID_INPUT', message, retryable: false, diagnosticId: 'd-1' },
+      finishedAt: '2026-12-25T00:00:00Z',
+      downloadedFiles: 0,
+      networkBytes: 0,
+      reusedFiles: 0,
+    });
+    const old = failed('op-0', 'An older failure.');
+    const { calls, now } = setup(
+      {
+        worlds_rooms: () => [mine, closed],
+        worlds_room: () => ({ room: closed, members: [] }),
+        worlds_prepared: () => false,
+      },
+      true,
+      {},
+      [instanceFixture({ id: 'inst-2', worldRoom: OTHER })],
+      { recentOperations: [old] },
+    );
+    fireEvent.click(
+      within((await screen.findByText('Friend world')).closest('li') as HTMLElement).getByRole(
+        'button',
+        { name: 'Details' },
+      ),
+    );
+    const panel = within(await screen.findByRole('region', { name: 'Get ready early' }));
+    // What failed before the page opened is not told again.
+    expect(screen.queryByText('An older failure.')).toBeNull();
+    const before = called(calls, 'worlds_prepared').length;
+
+    now({
+      recentOperations: [old],
+      activeOperation: {
+        operationId: 'op-1',
+        instanceId: 'inst-2',
+        kind: 'install',
+      },
+    });
+    expect(panel.getByRole('progressbar')).toBeInTheDocument();
+    expect(panel.queryByRole('button', { name: 'Download now' })).toBeNull();
+
+    now({ recentOperations: [failed('op-1', 'The pack was refused.'), old] });
+    expect(await panel.findByText('The pack was refused.')).toBeInTheDocument();
+    expect(panel.getByRole('button', { name: 'Download now' })).toBeInTheDocument();
+    expect(panel.queryByRole('progressbar')).toBeNull();
+    // Asked again once the install is over.
+    await waitFor(() => {
+      expect(called(calls, 'worlds_prepared').length).toBeGreaterThan(before);
+    });
   });
 
   it('shows Download ahead done when the room’s installation holds what it plays', async () => {

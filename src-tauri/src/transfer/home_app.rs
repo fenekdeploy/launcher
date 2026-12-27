@@ -18,7 +18,7 @@ use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager, Runtime};
 use tokio::sync::oneshot;
 
-use super::app::{HomeAt, HomeRun, TakeEvent, TakeRun, Transfers, device_name};
+use super::app::{HomeAt, HomeRun, TakeEvent, Transfers, device_name};
 use super::home::{self, Asked, Computer, HomePhase, Role, Told};
 use super::link::home_network;
 use super::manifest::{self, Source};
@@ -30,6 +30,7 @@ use crate::download::CancelToken;
 use crate::error::{ErrorCode, LauncherError, LauncherResult};
 use crate::state::AppState;
 use crate::state::dto::InstanceSummary;
+use crate::storage::models::OperationKind;
 use crate::storage::paths::InstanceId;
 use crate::sync::lock;
 use crate::tunnel::endpoint::{Reach, bind_for};
@@ -135,9 +136,15 @@ pub async fn start_if_paired<R: Runtime>(app: AppHandle<R>) {
     let Some(root) = app.state::<AppState>().data_root() else {
         return;
     };
+    prune_store(root.path().join(BACK_STORE)).await;
     if Phones::path(root.path()).exists() && !Phones::load(root.path()).phones.is_empty() {
         let _ = ensure_home(&app).await;
     }
+}
+
+/// Removes what a transfer that never finished left in `store` ([`take::prune`]).
+async fn prune_store(store: std::path::PathBuf) {
+    let _ = tokio::task::spawn_blocking(move || take::prune(&store, take::STORE_KEEP)).await;
 }
 
 /// Listens for remembered phones at home, once; where it listens.
@@ -291,7 +298,7 @@ fn computer<R: Runtime>(app: &AppHandle<R>) -> Computer {
                     // One permit from the backup to the last rename: no game may
                     // start on the world while it is swapped.
                     let Ok(permit) = state.activity().try_acquire(
-                        crate::storage::models::OperationKind::Restore,
+                        OperationKind::Restore,
                         Some(id),
                         uuid::Uuid::new_v4().to_string(),
                     ) else {
@@ -322,6 +329,7 @@ fn computer<R: Runtime>(app: &AppHandle<R>) -> Computer {
                             }
                         }
                         let store = root.path().join(BACK_STORE);
+                        prune_store(store.clone()).await;
                         home::receive_world(session, &game, &world, &store, &cancel, tell).await
                     }
                     .await;
@@ -446,6 +454,7 @@ impl Transfers {
         state: &AppState,
         id: InstanceId,
     ) -> LauncherResult<UpdateOffer> {
+        state.activity().ensure_instance_idle(id)?;
         self.stop_taking();
         let pair = Self::pair_of(state, id)?;
         let root = state.require_data_root()?;
@@ -456,14 +465,7 @@ impl Transfers {
         )
         .await?;
         let cancel = CancelToken::new();
-        *lock(&self.take) = Some(TakeRun {
-            cancel: cancel.clone(),
-            endpoint: endpoint.clone(),
-            session: None,
-            sources: Default::default(),
-            relay: false,
-            update: None,
-        });
+        let run_id = self.begin_taking(&cancel, &endpoint);
         let console = state.console();
         let name = device_name();
         let session = tokio::select! {
@@ -473,7 +475,7 @@ impl Transfers {
         let session = match session {
             Ok(session) => session,
             Err(problem) => {
-                self.stop_taking();
+                self.end_taking(run_id);
                 console.info("Updating from a computer did not start");
                 return Err(home_error(problem));
             }
@@ -494,7 +496,7 @@ impl Transfers {
             nothing: update.nothing(),
         };
         match lock(&self.take).as_mut() {
-            Some(run) if !run.cancel.is_cancelled() => {
+            Some(run) if run.run == run_id && !run.cancel.is_cancelled() => {
                 run.session = Some(session);
                 run.update = Some((id, update, pair));
             }
@@ -511,15 +513,21 @@ impl Transfers {
         emit: Arc<dyn Fn(TakeEvent) + Send + Sync>,
     ) -> LauncherResult<InstanceSummary> {
         let gone = || LauncherError::invalid_input("Search for the computer again.");
-        let (session, cancel, (id, update, mut pair)) = {
+        let (run_id, session, cancel, (id, update, mut pair)) = {
             let mut run = lock(&self.take);
             let run = run.as_mut().ok_or_else(gone)?;
             (
+                run.run,
                 run.session.take().ok_or_else(gone)?,
                 run.cancel.clone(),
                 run.update.take().ok_or_else(gone)?,
             )
         };
+        // The game may have started since the search.
+        if let Err(running) = state.activity().ensure_instance_idle(id) {
+            self.end_taking(run_id);
+            return Err(running);
+        }
         let root = state.require_data_root()?;
         let console = state.console();
         let store = root.path().join(take::STORE);
@@ -536,12 +544,12 @@ impl Transfers {
             {
                 Ok(manifest) => manifest,
                 Err(problem) => {
-                    self.stop_taking();
+                    self.end_taking(run_id);
                     console.info("Updating from a computer stopped");
                     return Err(home_error(problem));
                 }
             };
-        self.stop_taking();
+        self.end_taking(run_id);
         let harmful = if crate::mods::online(state).is_ok() {
             mods.harmful()
                 .await
@@ -557,13 +565,20 @@ impl Transfers {
             .filter(|f| !f.path.starts_with("saves/"))
             .cloned()
             .collect();
-        tokio::task::spawn_blocking(move || {
+        // No game of this installation starts while its files are replaced; what came
+        // stays in the store for the next try when one runs already.
+        let permit = state.activity().hold_instance(OperationKind::Restore, id)?;
+        state.announce_runs();
+        let applied = tokio::task::spawn_blocking(move || {
             home::apply_update(&update, &manifest, &dir, &store, &harmful)?;
             pair.save(&dir).map_err(|_| Problem::Disk)
         })
-        .await
-        .map_err(|_| LauncherError::internal("A file operation stopped unexpectedly."))?
-        .map_err(home_error)?;
+        .await;
+        drop(permit);
+        state.announce_runs();
+        applied
+            .map_err(|_| LauncherError::internal("A file operation stopped unexpectedly."))?
+            .map_err(home_error)?;
         console.info("Updated an installation from a computer");
         crate::stats::transfer(state, crate::stats::TransferStep::Updated);
         let instance = state
@@ -599,6 +614,23 @@ impl Transfers {
         world: String,
         emit: Arc<dyn Fn(TakeEvent) + Send + Sync>,
     ) -> LauncherResult<()> {
+        // Held until the world is sent: a game started meanwhile would change the files
+        // under their sums.
+        let permit = state.activity().hold_instance(OperationKind::Backup, id)?;
+        state.announce_runs();
+        let given = self.give_back_held(state, id, world, emit).await;
+        drop(permit);
+        state.announce_runs();
+        given
+    }
+
+    async fn give_back_held(
+        &self,
+        state: &AppState,
+        id: InstanceId,
+        world: String,
+        emit: Arc<dyn Fn(TakeEvent) + Send + Sync>,
+    ) -> LauncherResult<()> {
         self.stop_taking();
         let pair = Self::pair_of(state, id)?;
         let root = state.require_data_root()?;
@@ -612,14 +644,7 @@ impl Transfers {
         )
         .await?;
         let cancel = CancelToken::new();
-        *lock(&self.take) = Some(TakeRun {
-            cancel: cancel.clone(),
-            endpoint: endpoint.clone(),
-            session: None,
-            sources: Default::default(),
-            relay: false,
-            update: None,
-        });
+        let run_id = self.begin_taking(&cancel, &endpoint);
         let summing = cancel.clone();
         let offer = {
             let world = world.clone();
@@ -640,7 +665,7 @@ impl Transfers {
             .map_err(|_| LauncherError::internal("A file operation stopped unexpectedly."))??
         };
         if offer.manifest.worlds().len() != 1 {
-            self.stop_taking();
+            self.end_taking(run_id);
             return Err(LauncherError::invalid_input("This world isn’t here."));
         }
         let tell: give::Tell = Arc::new(move |giving: give::Giving| {
@@ -662,7 +687,7 @@ impl Transfers {
             tell,
         )
         .await;
-        self.stop_taking();
+        self.end_taking(run_id);
         match given {
             Ok(()) => {
                 console.info("Gave a world back to a computer");
@@ -727,9 +752,18 @@ fn home_error(problem: Problem) -> LauncherError {
     }
 }
 
+/// Whether the computer answered that it does not keep this phone's token.
+fn forgotten(problem: &Problem) -> bool {
+    matches!(problem, Problem::Refused(super::wire::Refusal::Secret))
+}
+
 /// The phone tries its computer for worlds that waited for the home network,
 /// every minute while the launcher is open.
 pub async fn homeward<R: Runtime>(app: AppHandle<R>) {
+    // Before the first take, which reads the same store.
+    if let Some(root) = app.state::<AppState>().data_root() {
+        prune_store(root.path().join(take::STORE)).await;
+    }
     let mut every = tokio::time::interval(HOMEWARD_EVERY);
     loop {
         every.tick().await;
@@ -744,21 +778,23 @@ pub async fn homeward<R: Runtime>(app: AppHandle<R>) {
             .filter(|(_, pair)| !pair.waiting.is_empty())
             .collect();
         for (id, pair) in waiting {
-            if lock(&transfers(&app).take).is_some() {
+            if !take_waiting(&app, id, pair).await {
                 break;
             }
-            take_waiting(&app, id, pair).await;
         }
     }
 }
 
 /// Takes the waiting worlds of one installation from its computer, if it is
-/// at home now.
-async fn take_waiting<R: Runtime>(app: &AppHandle<R>, id: InstanceId, mut pair: FromComputer) {
+/// at home now. False when another transfer has the slot: the rest waits for the next try.
+async fn take_waiting<R: Runtime>(app: &AppHandle<R>, id: InstanceId, pair: FromComputer) -> bool {
     let me = transfers(app);
+    if lock(&me.take).is_some() {
+        return false;
+    }
     let state = app.state::<AppState>();
     let Some(root) = state.data_root() else {
-        return;
+        return true;
     };
     let Ok(endpoint) = bind_for(
         Reach::Network(RelayMode::Disabled),
@@ -767,20 +803,44 @@ async fn take_waiting<R: Runtime>(app: &AppHandle<R>, id: InstanceId, mut pair: 
     )
     .await
     else {
-        return;
+        return true;
     };
     let cancel = CancelToken::new();
-    *lock(&me.take) = Some(TakeRun {
-        cancel: cancel.clone(),
-        endpoint: endpoint.clone(),
-        session: None,
-        sources: Default::default(),
-        relay: false,
-        update: None,
-    });
-    let Ok(session) = home::open_home(&endpoint, &pair, &device_name()).await else {
-        me.stop_taking();
-        return;
+    let Some(run_id) = me.begin_taking_if_free(&cancel, &endpoint) else {
+        endpoint.close().await;
+        return false;
+    };
+    let name = device_name();
+    let session = tokio::select! {
+        () = cancel.cancelled() => Err(Problem::Stopped),
+        session = home::open_home(&endpoint, &pair, &name) => session,
+    };
+    let session = match session {
+        Ok(session) => session,
+        Err(problem) => {
+            me.end_taking(run_id);
+            if forgotten(&problem) {
+                // The computer forgot this phone: only a new code helps, so nothing
+                // waits any more and the minute's tries end.
+                let _ = me.stop_waiting(&state, id);
+                state
+                    .console()
+                    .info("A computer forgot this phone: its worlds wait no more");
+                say(
+                    app,
+                    HomeEvent {
+                        instance_id: id,
+                        role: "taking",
+                        device: pair.computer.clone(),
+                        world: None,
+                        phase: "failed",
+                        bytes: 0,
+                        total_bytes: 0,
+                    },
+                );
+            }
+            return true;
+        }
     };
     let console = state.console();
     let saves = root.game_dir(id).join("saves");
@@ -828,9 +888,20 @@ async fn take_waiting<R: Runtime>(app: &AppHandle<R>, id: InstanceId, mut pair: 
     let store = root.path().join(take::STORE);
     let sums: Vec<String> = wanted.keys().cloned().collect();
     let result = take::fetch_wanted(session, wanted, &store, &cancel, tell, None).await;
-    me.stop_taking();
-    let placed = match result {
-        Ok(manifest) => {
+    me.end_taking(run_id);
+    // Much may have changed while the files came: the installation removed, its worlds no
+    // longer waited for, the data being moved. Its own game may run: a new world folder
+    // beside it changes nothing the game reads. If it closes meanwhile, the installation
+    // is still held until the worlds are in.
+    let hold = state
+        .activity()
+        .hold_beside_game(OperationKind::Restore, id)
+        .ok();
+    let dir = root.instance_dir(id);
+    let now = FromComputer::load(&dir)
+        .filter(|now| hold.is_some() && state.instance(id).is_some() && !now.waiting.is_empty());
+    let placed = match (result, &now) {
+        (Ok(manifest), Some(_)) => {
             let (store, saves, coming) = (store.clone(), saves.clone(), coming.clone());
             tokio::task::spawn_blocking(move || {
                 let none = HashMap::new();
@@ -841,11 +912,11 @@ async fn take_waiting<R: Runtime>(app: &AppHandle<R>, id: InstanceId, mut pair: 
             .await
             .unwrap_or(false)
         }
-        Err(_) => false,
+        _ => false,
     };
-    if placed {
-        pair.waiting.clear();
-        let _ = pair.save(&root.instance_dir(id));
+    if let (true, Some(mut now)) = (placed, now) {
+        now.waiting.clear();
+        let _ = now.save(&dir);
         // Only these files: the store may hold a half-taken installation.
         for sha in &sums {
             let _ = std::fs::remove_file(store.join(sha));
@@ -855,6 +926,7 @@ async fn take_waiting<R: Runtime>(app: &AppHandle<R>, id: InstanceId, mut pair: 
     } else {
         console.info("Taking waiting worlds stopped");
     }
+    drop(hold);
     say(
         app,
         HomeEvent {
@@ -867,6 +939,7 @@ async fn take_waiting<R: Runtime>(app: &AppHandle<R>, id: InstanceId, mut pair: 
             total_bytes: 0,
         },
     );
+    true
 }
 
 #[cfg(test)]

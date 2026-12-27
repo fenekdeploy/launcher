@@ -151,6 +151,16 @@ pub fn make_shared(
     *instance != before
 }
 
+/// The launcher set this installation's memory itself (RTX Remix, a pack's launch fix):
+/// it keeps that amount as its own and no longer follows the shared memory.
+pub fn own_memory(instance: &mut InstanceFile, heap_mib: u32) {
+    instance.max_heap_mib = heap_mib;
+    instance.memory_auto = false;
+    if let Some(shared) = instance.shared.as_mut() {
+        shared.memory = false;
+    }
+}
+
 /// Whether the installation keeps its own value of `which`.
 pub fn is_own(instance: &InstanceFile, which: SharedSetting) -> bool {
     let shared = instance.shared.unwrap_or_default();

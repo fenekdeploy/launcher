@@ -79,6 +79,11 @@ class GuardTest {
         assertFalse(guard.stoppedBlock(overworld, 43L));
         assertFalse(guard.stoppedBlock("nether key", 42L));
         assertFalse(guard.stoppedBlock(null, 42L));
+        // The same place in a world opened later, or another block put there, ticks.
+        assertFalse(guard.stoppedBlock(new String("overworld key"), 42L));
+        assertTrue(guard.sameBlock(overworld, 42L, "minecraft:brewing_stand"));
+        assertFalse(guard.sameBlock(overworld, 42L, "minecraft:furnace"));
+        assertFalse(guard.stoppedBlock(overworld, 42L));
     }
 
     @Test

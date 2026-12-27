@@ -711,6 +711,8 @@ export function GalleryView({
       : null,
   );
   const [viewing, setViewing] = useState(initialInstance != null && initialShot !== undefined);
+  // The shot whose window of friends the game asked for: once, not on every return to it.
+  const [friendFor, setFriendFor] = useState(initialFriend ? initialShot : undefined);
   // The viewer opened from the trash button: it asks at once.
   const [asking, setAsking] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -1225,6 +1227,7 @@ export function GalleryView({
           deleteError={remove.error}
           onMove={(next) => {
             setMessage(null);
+            setFriendFor(undefined);
             if (!remove.pending) remove.reset();
             const shot = shots[next];
             if (shot !== undefined) setSelected({ instanceId: instance.id, file: shot.file });
@@ -1234,9 +1237,10 @@ export function GalleryView({
             setMessage(null);
             setAsking(false);
             setViewing(false);
+            setFriendFor(undefined);
           }}
           onDelete={(shot) => deleteShot(instance.id, shot)}
-          friendFor={initialFriend && instance.id === initialInstance ? initialShot : undefined}
+          friendFor={instance.id === initialInstance ? friendFor : undefined}
         />
       )}
     </Screen>

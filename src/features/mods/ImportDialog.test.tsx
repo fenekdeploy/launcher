@@ -66,6 +66,8 @@ function setup(answers: Answers = {}, existing: InstanceSummary[] = []) {
           return {
             instances: [instance],
             operations: [{ operationId: 'op-import', queued: false }],
+            left: [],
+            error: null,
           };
         default:
           return null;
@@ -274,6 +276,8 @@ describe('ImportDialog', () => {
             { operationId: 'op-1', queued: false },
             { operationId: 'op-2', queued: true },
           ],
+          left: [],
+          error: null,
         }),
       },
       [instanceFixture({ displayName: 'old ', versionId: '1.8.9' })],
@@ -349,6 +353,8 @@ describe('ImportDialog', () => {
             { operationId: 'op-0', queued: false },
             { operationId: 'op-1', queued: true },
           ],
+          left: [],
+          error: null,
         };
       },
     });
@@ -362,6 +368,43 @@ describe('ImportDialog', () => {
     });
     expect(onDone).toHaveBeenCalledWith('i-1');
     expect(named('mods_enqueue_import', calls)).toHaveLength(2);
+  });
+
+  it('marks the builds brought in when a later one fails, and tries only the rest again', async () => {
+    const { calls, onDone, onClose } = setup({
+      mods_import_pick: () => ({
+        found: [prism(0, 'One', '1.20.1'), prism(1, 'Two', '1.21.1')],
+        skipped: 0,
+      }),
+      mods_enqueue_import: () =>
+        named('mods_enqueue_import', calls).length === 1
+          ? {
+              instances: [instanceFixture({ id: 'i-0' })],
+              operations: [{ operationId: 'op-0', queued: false }],
+              left: [1],
+              error: { code: 'NETWORK_ERROR', message: 'The network is down.' },
+            }
+          : {
+              instances: [instanceFixture({ id: 'i-1' })],
+              operations: [{ operationId: 'op-1', queued: false }],
+              left: [],
+              error: null,
+            },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Choose a folder…' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Import 2 modpacks' }));
+    expect(await screen.findByText('Added')).toBeVisible();
+    expect(screen.getByRole('checkbox', { name: /One/ })).toBeDisabled();
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Import 1 modpack' }));
+    await waitFor(() => {
+      expect(onClose).toHaveBeenCalled();
+    });
+    const again = named('mods_enqueue_import', calls)[1]?.args.request as {
+      payload: { builds: { key: number }[] };
+    };
+    expect(again.payload.builds.map((b) => b.key)).toEqual([1]);
+    expect(onDone).toHaveBeenCalledWith('i-1');
   });
 
   it('lists the official launcher profiles, the latest release by what it is', async () => {

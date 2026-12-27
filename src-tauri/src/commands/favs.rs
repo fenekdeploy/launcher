@@ -275,6 +275,12 @@ pub async fn mods_fav_cards<R: Runtime>(
         .client
         .fav_cards(&projects, target.as_ref())
         .await?;
+    // A player's project the parent hid is not offered from a folder either.
+    if crate::mods::players_hidden() {
+        cards
+            .cards
+            .retain(|card| !card.hit.sources.iter().any(|s| s == "own"));
+    }
     if let (Some(id), Some((root, _))) = (instance_id, place) {
         let installed = installed_now(&root, id).await?;
         favs::mark_installed(&mut cards, &installed);
@@ -365,6 +371,25 @@ pub async fn mods_create_fav_instance<R: Runtime>(
     made
 }
 
+/// Refuses picks with a player's project the parent hid, however the folder
+/// came: its cards leave them out, and a pick is checked again with the catalog.
+async fn refuse_hidden_picks(
+    client: &crate::mods::Client,
+    picks: &[crate::mods::mood::MoodPick],
+) -> LauncherResult<()> {
+    if !crate::mods::players_hidden() {
+        return Ok(());
+    }
+    let ids: Vec<String> = picks.iter().map(|p| p.project_id.clone()).collect();
+    let cards = client.fav_cards(&ids, None).await?;
+    crate::mods::refuse_hidden_player(
+        cards
+            .cards
+            .iter()
+            .flat_map(|card| card.hit.sources.iter().map(String::as_str)),
+    )
+}
+
 fn picks_of(picks: Vec<FavPick>) -> LauncherResult<Vec<crate::mods::mood::MoodPick>> {
     let bad = || LauncherError::invalid_input("These versions can’t be installed.");
     if picks.is_empty() || picks.len() > MAX_INSTALL {
@@ -443,6 +468,7 @@ pub async fn mods_fav_plan<R: Runtime>(
     let (root, instance) = content::instance_of(&state, id)?;
     let target = content::Target::of(&instance);
     let mods = mods(&app);
+    refuse_hidden_picks(&mods.client, &picks).await?;
     let (files, local) = {
         let (mods, root) = (Arc::clone(&mods), root.clone());
         tauri::async_runtime::spawn_blocking(move || {
@@ -601,6 +627,7 @@ pub(crate) async fn fav_install<R: Runtime>(
     crate::mods::online(&state)?;
     let (root, instance) = content::instance_of(&state, id)?;
     let target = content::Target::of(&instance);
+    refuse_hidden_picks(&mods.client, &picks).await?;
     let result = mood_work_with_phase(
         app,
         &mods,

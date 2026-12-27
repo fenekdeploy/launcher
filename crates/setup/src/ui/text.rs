@@ -375,6 +375,7 @@ impl Reader<'_> {
             done_title: c.word("un.done_title"),
             erased: c.word("un.erased"),
             steam_open: c.word("un.steam_open"),
+            game_accounts: c.word("un.game_accounts"),
             failed_title: c.word("un.failed_title"),
             not_installed: c.word("un.not_installed"),
             why: [c.word("un.why.0"), c.word("un.why.1")],
@@ -918,6 +919,8 @@ pub struct UnWords {
     pub erased: &'static str,
     /// Tiles of ours stayed in Steam because it was open.
     pub steam_open: &'static str,
+    /// The mod sandbox's hidden accounts stayed.
+    pub game_accounts: &'static str,
     pub failed_title: &'static str,
     pub not_installed: &'static str,
     /// "Why are you uninstalling?" in bold, then "It is optional".

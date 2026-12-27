@@ -1292,6 +1292,10 @@ describe('CrashHelp', () => {
         details: { module: 'CoreFoundation', signal: 'SIGSEGV' },
       });
       expect(window.title, tag).not.toBe(native.title);
+
+      // LabyMod stopped by the launcher's guard: why, not that files are incomplete.
+      const guard = crashText({ kind: 'broken_installation', details: { area: 'labymod_guard' } });
+      expect(guard.title, tag).toContain('LabyMod');
       expect(window.fix, tag).not.toMatch(/\{|\bnone\b/);
     }
     setLanguage('en');

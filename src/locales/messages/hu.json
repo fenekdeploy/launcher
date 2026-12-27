@@ -272,15 +272,16 @@
           "windowOver": "Ennek a videónak az elszámolási időszaka lezárult.",
           "notJoined": "Előbb csatlakozz a programhoz.",
           "review": "Ellenőrizzük a videó megtekintéseit. A videóért járó összeg kifizetését egyelőre szüneteltetjük.",
-          "checking": "Hamarosan ellenőrizzük."
+          "checking": "Hamarosan ellenőrizzük.",
+          "forwarded": "Ez egy továbbított másolat. Inkább az eredeti bejegyzés linkjét küldd el."
         },
         "done": {
           "notAVideo": "Ez nem YouTube-, VK Video-, Rutube- vagy Twitch-videó, Twitch-klip, VK-bejegyzés vagy nyilvános Telegram-csatornán közzétett bejegyzés linkje.",
-          "later": "A TikTok megtekintéseit egy későbbi frissítéstől kezdjük számolni.",
+          "later": "A TikTok-videók megtekintéseit egy későbbi frissítéstől kezdjük számolni.",
           "taken": "Ezt a videót egy másik fiókból már hozzáadták.",
           "tooMany": "Egyelőre ez a korlát: napi 10 videó, egyszerre legfeljebb 50.",
           "wait": "{time} után ellenőrizheted újra.",
-          "notReady": "Ezt a platformot még nem tudjuk ellenőrizni.",
+          "notReady": "Ezen a platformon még nem tudjuk ellenőrizni a videókat.",
           "platform": "A platform nem válaszolt. Próbáld újra később.",
           "missing": "Ez a videó nincs a listádon, vagy már számoljuk a megtekintéseit.",
           "closed": "Ezzel a fiókkal nem vehetsz részt a programban.",
@@ -293,7 +294,7 @@
         "levelClicks": "{count, plural, one {# kattintás} other {# kattintás}}",
         "levelInstalls": "{count, plural, one {# telepítés} other {# telepítés}}",
         "levelPlays": "{count, plural, one {# első játékindítás} other {# első játékindítás}}",
-        "levelBase": "a nézők tartózkodási helye még nem ismert: alapdíj"
+        "levelBase": "amíg nem tudjuk, honnan vannak a nézőid, alapdíj jár"
       },
       "link": {
         "title": "Link a leírásokhoz",
@@ -359,7 +360,9 @@
       "installInto": "Hozzáadás: {name}",
       "neededBy": "Ezeknek a modoknak kell: {names}",
       "blocksIn": "A blokkjai ezekben a világokban vannak: {worlds}",
-      "memoryWords": "RAM memória heap Xmx"
+      "memoryWords": "RAM memória heap Xmx",
+      "memoryAuto": "Automatikus",
+      "worldsUnchecked": "Néhány világot még nem ellenőriztünk, ezekben is lehetnek blokkjai"
     },
     "feed": {
       "title": "Hírfolyam",
@@ -872,7 +875,8 @@
         "email_taken": "Ez az e-mail-cím már egy másik fiókhoz tartozik.",
         "password_needed": "Az e-mail-cím módosításához adja meg a fiók jelszavát.",
         "second_factor": "A fiókodban be van kapcsolva a kétlépcsős azonosítás, ezért ezt a módosítást a weboldalon, a fiókod biztonsági beállításaiban végezheted el.",
-        "email_no_mail": "Erre a címre nem érkeznek meg a levelek. Ellenőrizd a @ utáni részt."
+        "email_no_mail": "Erre a címre nem érkeznek meg a levelek. Ellenőrizd a @ utáni részt.",
+        "email_not_confirmed": "Előbb erősítsd meg az e-mail-címedet, majd próbáld újra."
       },
       "skins": {
         "skin": "Kinézet",
@@ -890,7 +894,7 @@
         },
         "before": "Előtte",
         "stageLabel": "3D-s karakter. Húzással vagy a nyílbillentyűkkel forgathatod, az egérgörgővel nagyíthatod és kicsinyítheted, dupla kattintással visszaállíthatod a nézetet.",
-        "flat": "Ezen a gépen nem érhető el a 3D, ezért síkbeli nézet látható.",
+        "flat": "Ezen a gépen nem érhető el a 3D, ezért a karakter 2D-ben látható.",
         "flatSkinFront": "Kinézet elölről",
         "flatSkinBack": "Kinézet hátulról",
         "flatCape": "Köpeny hátulról",
@@ -946,16 +950,17 @@
         "play": "Lejátszás",
         "notes": {
           "merged": "Az egymás utáni azonos képkockákat összevontuk: {from} képkockából {to} lett.",
-          "everyNth": "A fájlban {from} képkocka van, több, mint amennyit a játék megjelenít. Csak minden {step, selectordinal, one {#.} other {#.}} képkockát tartottuk meg ({to}), és mindegyik annyi ideig látszik, mint az általa helyettesített képkockák összesen.",
+          "everyNth": "A fájlban {from} képkocka van, több, mint amennyit a játék meg tud jeleníteni. Csak minden {step, selectordinal, one {#.} other {#.}} képkockát tartottuk meg, így {to} maradt. Mindegyik annyi ideig látszik, mint az általa helyettesített képkockák összesen.",
           "clamped": "A(z) {frame}. képkocka időtartama {was} ms volt; a játék {now} ms-ig jeleníti meg.",
           "converted": "Átalakítva {format} formátumból PNG-be.",
           "cropped": "Az üres széleket levágtuk: {from} helyett {to}.",
           "scaled": "A méretet a játék által támogatott méretre állítottuk: {from} helyett {to}.",
           "capeCanvas": "Az OptiFine-elrendezésű köpenyt {to} méretű vászonra helyeztük (eredetileg {from} volt).",
           "leftover": "Az alsó, hiányos képkockát levágtuk: {from} helyett {to}.",
-          "holes": "Az alapréteg {count, plural, one {# üres pixelét} other {# üres pixelét}} a szomszédos pixelek színével töltöttük ki, mert a játékban feketén jelennének meg.",
+          "holes": "Az alapréteg {count, plural, one {# üres pixelét} other {# üres pixelét}} a szomszédos pixelek színével töltöttük ki, mert a játékban {count, plural, one {feketén jelenne meg} other {feketén jelennének meg}}.",
           "solidLayer": "Az egyszínű második réteget eltávolítottuk, mert a játékban teljesen elfedné a kinézetet.",
-          "compressed": "A fájlt újramentettük a felesleges adatok nélkül, hogy kisebb legyen."
+          "compressed": "A fájlt újramentettük a felesleges adatok nélkül, hogy kisebb legyen.",
+          "glowLost": "A világítás eltűnt, mert át kellett méretezni a kinézetet. A szerkesztőben újra megrajzolhatod."
         },
         "picked": {
           "titleSkin": "Új kinézet",
@@ -1009,7 +1014,8 @@
           "server": "Hiba történt a kinézetszerveren. Próbáld újra később.",
           "looks_like_cape": "Ez köpenynek tűnik. A Köpenyek lapon töltsd fel.",
           "looks_like_skin": "Ez kinézetnek tűnik. A Kinézetek lapon töltsd fel.",
-          "locked": "Ezt a kiegészítőt még nem oldottad fel, ezért nem viselheted. Felpróbálni azért felpróbálhatod."
+          "locked": "Ezt a kiegészítőt még nem oldottad fel, ezért nem viselheted. Felpróbálni azért felpróbálhatod.",
+          "banned": "Ezt a képet a moderátorok eltávolították, mert megsértette a szabályokat. Nem töltheted fel újra, válassz másikat."
         },
         "check": {
           "skinWaiting": "A kinézeted ellenőrzés alatt áll. Más játékosok az ellenőrzés után látják majd, általában egy percen belül.",
@@ -1095,7 +1101,7 @@
             "cape": "Köpenypróba: „{cape}”",
             "both": "Próba: „{skin}” és a(z) „{cape}” köpeny",
             "set": "Összeállítás próbája: „{name}”",
-            "text": "Ez még csak próba: más játékosok továbbra is azt látják, amit viselsz. A „Felvétel” megnyomása után a már futó játékban 6 percen belül változik meg.",
+            "text": "Ez még csak próba: más játékosok továbbra is azt látják, amit viselsz. A „Felvétel” megnyomása után a már futó játékban 6 percen belül változik meg a megjelenésed.",
             "noSkin": "Ebben az összeállításban nincs kinézet, ezért a most viselt kinézetedet levesszük.",
             "noCape": "Ebben az összeállításban nincs köpeny, ezért a most viselt köpenyedet levesszük.",
             "cancel": "Mégse",
@@ -1126,7 +1132,7 @@
           "nickHint": "3–16 karakter: latin betűk, számok és _.",
           "what": "Mit szeretnél átvenni?",
           "take": "Átvétel",
-          "hint": "Amit a Launcher egy másik játékosa visel. Felpróbálhatod, majd elmentheted vagy felveheted. A mentés és a felvétel feltöltésnek számít."
+          "hint": "Felpróbálhatod, amit a Launcher egy másik játékosa éppen visel, majd elmentheted vagy felveheted. A mentés és a felvétel feltöltésnek számít."
         },
         "tryOn": {
           "tryOn": "{name} felpróbálása",
@@ -1251,7 +1257,7 @@
             "blink": "Pislogás",
             "glow": "Világító szemek"
           },
-          "modOnly": "A HD-t és az animációt a Launcher modját használó játékosok látják. Mások ezt a kinézetet 64×64-es méretben, mozgás nélkül látják.",
+          "modOnly": "A HD felbontást és az animációt a Launcher modját használó játékosok látják. A többiek normál méretben (64 pixel), animáció nélkül látják ezt a kinézetet.",
           "colors": "Fő színek",
           "colorsAi": "Az MI választ",
           "colorsHint": "legfeljebb három",
@@ -1553,8 +1559,8 @@
             "wave": "Hullámzás",
             "pulse": "Pulzálás"
           },
-          "modOnlyCape": "A HD felbontást és a köpeny animációját csak a Launcher modját használó játékosok látják. A többiek 64-es felbontásban, mozgás nélkül látják a köpenyt.",
-          "modOnlySet": "A HD felbontást és az animációt csak a Launcher modját használó játékosok látják. A többiek 64-es felbontásban, mozgás nélkül látják a kinézetet és a köpenyt.",
+          "modOnlyCape": "A HD felbontást és a köpeny animációját a Launcher modját használó játékosok látják. A többiek normál méretben (64 pixel), animáció nélkül látják ezt a köpenyt.",
+          "modOnlySet": "A HD felbontást és az animációt a Launcher modját használó játékosok látják. A többiek normál méretben (64 pixel), animáció nélkül látják a kinézetet és a köpenyt.",
           "emptyCape": "Írj le egy köpenyt, vagy nyomd meg a „Véletlen” gombot, és itt megjelennek a változatok.",
           "emptySet": "Írj le egy kinézetet és egy köpenyt, vagy nyomd meg a „Véletlen” gombot, és itt megjelennek az összeillő szettek.",
           "matchCape": "Hozzáillő köpeny",
@@ -1597,7 +1603,99 @@
           },
           "capeOutlineOn": "Be",
           "capeOutlineOff": "Ki",
-          "sizeTip": "A 64 × 64 a Minecraft klasszikus kinézetformátuma. A 128 és 256 pixeles HD-kinézeteket és az animációkat mindenki látja a játékban, aki a Fenek kinézetmodját használja."
+          "sizeTip": "A 64 × 64 a Minecraft klasszikus kinézetformátuma. A 128 és 256 pixeles HD-kinézeteket és az animációkat mindenki látja a játékban, aki a Fenek kinézetmodját használja.",
+          "capeNames": {
+            "background": {
+              "solid": "Egyszínű",
+              "stripes": "Csíkok",
+              "bands": "Széles csíkok",
+              "diagonal": "Átlós",
+              "chevrons": "Halszálka",
+              "checks": "Kockás",
+              "scales": "Pikkelyek",
+              "dots": "Pöttyök",
+              "stars": "Csillagok",
+              "steps": "Lépcsők",
+              "halves": "Két fél",
+              "feathers": "Tollak",
+              "bricks": "Téglák",
+              "drape": "Redők",
+              "rough": "Durva szövet"
+            },
+            "shape": {
+              "none": "Nincs",
+              "half_top": "Felső fél",
+              "half_bottom": "Alsó fél",
+              "half_left": "Bal fél",
+              "half_right": "Jobb fél",
+              "stripe_top": "Csík fent",
+              "stripe_bottom": "Csík lent",
+              "stripe_left": "Csík balra",
+              "stripe_right": "Csík jobbra",
+              "stripe_center": "Hosszanti csík",
+              "stripe_middle": "Keresztcsík",
+              "cross": "Kereszt",
+              "saltire": "Átlós kereszt",
+              "diagonal_left": "Bal átló",
+              "diagonal_right": "Jobb átló",
+              "triangle_bottom": "Háromszög lent",
+              "triangle_top": "Háromszög fent",
+              "rhombus": "Rombusz",
+              "circle": "Kör",
+              "corners": "Sarkok",
+              "gradient_top": "Átmenet fentről",
+              "gradient_bottom": "Átmenet lentről",
+              "hills": "Dombok",
+              "waves": "Hullámok",
+              "pinstripes": "Vékony csíkok",
+              "rays": "Sugarak"
+            },
+            "border": {
+              "none": "Nincs",
+              "thin": "Vékony",
+              "double": "Dupla",
+              "corners": "Sarkok",
+              "teeth": "Fogazott",
+              "hem": "Szegély"
+            },
+            "emblem": {
+              "none": "Nincs",
+              "sun": "Nap",
+              "moon": "Hold",
+              "star": "Csillag",
+              "leaf": "Levél",
+              "flame": "Láng",
+              "drop": "Csepp",
+              "wave": "Hullám",
+              "snowflake": "Hópehely",
+              "lightning": "Villám",
+              "heart": "Szív",
+              "paw": "Mancs",
+              "crown": "Korona",
+              "sword": "Kard",
+              "shield": "Pajzs",
+              "anchor": "Horgony",
+              "tree": "Fa",
+              "pine": "Fenyő",
+              "mountain": "Hegy",
+              "flower": "Virág",
+              "mushroom": "Gomba",
+              "feather": "Toll",
+              "eye": "Szem",
+              "gem": "Drágakő",
+              "key": "Kulcs",
+              "skull": "Koponya",
+              "bird": "Madár",
+              "fish": "Hal",
+              "cat": "Macska",
+              "note": "Hangjegy",
+              "gear": "Fogaskerék",
+              "bat": "Denevér",
+              "ghost": "Szellem",
+              "pumpkin": "Tök",
+              "gift": "Ajándék"
+            }
+          }
         },
         "editor": {
           "title": "Kinézetszerkesztő",
@@ -1757,7 +1855,7 @@
             "legacy": "Ez egy régi, 64×32-es kinézet volt. Most 64×64-es, a bal kart és lábat a jobbról másoltuk át.",
             "shrunk": "Ez a kinézet nagyobb volt, ezért 256 pixel szélesre kicsinyítettük.",
             "animated": "Animáció megnyitva, {n} képkockával.",
-            "thinned": "A fájlban {from} képkocka volt, ebből {to} képkockát nyitottunk meg. A többi kimaradt, az idejüket a szomszédos képkockák kapták meg.",
+            "thinned": "A fájlban {from} képkocka volt, ebből {to} képkockát nyitottunk meg. A többit kihagytuk, és az időtartamukat hozzáadtuk a szomszédos képkockákéhoz.",
             "firstOnly": "Ez a böngésző nem tudja beolvasni az animáció képkockáit, ezért csak az első nyílt meg.",
             "bad": "Ez nem kinézet. Egy 64, 128 vagy 256 pixel széles négyzetes kép kell, vagy egy legfeljebb 32 ilyen képkockából álló képsáv."
           },
@@ -1771,7 +1869,8 @@
             "hint": "A világító pixelek sötétben is látszanak, akárcsak a pók szeme. A ceruzával 1 és 15 között állíthatod be, milyen erősen világítson egy pixel, a radírral pedig kikapcsolhatod a világítását. A pixel színe közben nem változik. A világítást azok a játékosok látják, akik használják a Launcher modját. Az itt látható figura az éjszakai kinézetedet mutatja.",
             "count": "{n, plural, one {# pixel világít} other {# pixel világít}}",
             "none": "Még semmi sem világít.",
-            "clear": "Mind kikapcsolása"
+            "clear": "Mind kikapcsolása",
+            "tooMuch": "A világítás túl sok apró részletet tartalmaz, így nem fér bele a fájlba. A kinézetet nélküle mentjük. Egyszerűsítsd a világítást, vagy törölj néhány képkockát."
           }
         },
         "minecraft": {
@@ -1796,7 +1895,7 @@
           "capeOff": "Köpeny levéve a Minecraftban.",
           "capeRule": "A Minecraftban csak a Mojangtól kapott köpenyek használhatók, sajátot nem tölthetsz fel. A Launcher köpenyei a saját lapjukon maradnak.",
           "noCapes": "Ennek a fióknak nincs Minecraft-köpenye.",
-          "historyHint": "A fiók Minecraftban viselt legutóbbi 10 kinézetét ezen a számítógépen tároljuk.",
+          "historyHint": "Ezen a számítógépen tároljuk azt a 10 kinézetet, amelyet legutóbb viseltél a Minecraftban ezzel a fiókkal.",
           "changed": "A kinézetet megváltoztatták a minecraft.net oldalon vagy egy másik Launcherben.",
           "changedOk": "Értem",
           "noAccount": "Adjon hozzá egy Minecrafttal rendelkező Microsoft-fiókot a „Fiókok” résznél, hogy magában a Minecraftban is felvehessen kinézeteket.",
@@ -2569,7 +2668,9 @@
         "mods": "Abban a telepítésben nincsenek meg a világ modjai, így a hozzájuk tartozó blokkok és tárgyak hiányozni fognak a másolatból.",
         "copying": "Világ másolása…",
         "play": "Játék",
-        "cancel": "Mégse"
+        "cancel": "Mégse",
+        "notReady": "Még nincs telepítve, vagy javításra szorul",
+        "busy": "Most foglalt"
       },
       "gameArguments": "Minecraft-argumentumok",
       "gameArgumentsHint": "Ezek a játék saját argumentumai után kerülnek be. Például a --quickPlaySingleplayer \"My World\" rögtön megnyitja a megadott világot. Ha egy értékben szóköz van, tedd idézőjelek közé. A játékost, a mappákat, az ablakméretet és a teljes képernyős módot a Launcher állítja be.",
@@ -2671,7 +2772,8 @@
           "deleted": "A(z) „{name}” világ törölve.",
           "deletedNoCopy": "A(z) „{name}” világ biztonsági mentés nélkül törölve.",
           "undo": "Visszaállítás",
-          "restored": "A(z) „{name}” világ visszaállítva."
+          "restored": "A(z) „{name}” világ visszaállítva.",
+          "leftFiles": "Néhány fájlját egy másik program használja. A Launcher később automatikusan törli őket."
         },
         "rename": {
           "title": "„{name}” átnevezése",
@@ -2704,7 +2806,7 @@
           "cheatsHint": "Használhatók a /gamemode, /time, /tp és más parancsok. A mérföldkövek továbbra is teljesíthetők.",
           "hardcore": "Extrém világ: a nehézség mindig Nehéz, és a játék zárolja.",
           "inUse": "Ez a világ most meg van nyitva a játékban. Zárd be a szabályai módosításához.",
-          "written": "Mentve a világba. A játék a világ következő megnyitásakor alkalmazza a változtatásokat.",
+          "written": "Változtatások mentve. A játék a világ következő megnyitásakor alkalmazza őket.",
           "undo": "Visszavonás",
           "titleRules": "Világ szabályai",
           "mode": "Játékos játékmódja",
@@ -2750,9 +2852,11 @@
       "phoneRendererAuto": "Automatikus",
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
-      "phoneRendererHint": "Az Automatikus beállítás az 1.17-es és újabb verziókhoz MobileGlues-t, az 1.16-os és régebbi modcsomagokhoz GL4ES-t választ. Csak akkor módosítsa, ha a játékban vagy egy modban megjelenítési hibákat tapasztal.",
-      "phoneRendererWarnMobileglues": "A MobileGlues nem támogatja az OpenGL 2.1 rögzített funkcióit, ezért a Minecraft 1.16-os és régebbi verzióiban üres maradhat a képernyő. Válassza a GL4ES-t vagy az Automatikus beállítást.",
-      "memoryUnit": "MiB"
+      "phoneRendererHint": "Az Automatikus beállítás a Minecraft 1.17-es és újabb verzióihoz MobileGlues-t, az 1.16-os és régebbi verziókhoz GL4ES-t választ. Csak akkor módosítsd, ha a játékban vagy egy modban megjelenítési hibákat tapasztalsz.",
+      "phoneRendererWarnMobileglues": "A MobileGlues nem támogatja a régi OpenGL 2.1-et, ezért a Minecraft 1.16-os és régebbi verzióiban üres maradhat a képernyő. Válaszd a GL4ES-t vagy az Automatikus beállítást.",
+      "memoryUnit": "MiB",
+      "memoryOutside": "Ezen a gépen a maximális memória csak {min, number, ::group-off} és {max, number, ::group-off} MiB között lehet.",
+      "memoryWhole": "A maximális memóriát egész számmal add meg, MiB-ban."
     },
     "memory": {
       "recommended": "Ajánlott: {mib, number, ::group-off} MiB. Ehhez: {reason}.",
@@ -3094,7 +3198,7 @@
         "stoppedText": "Minden mod visszaállt az eredeti állapotába.",
         "notBack": "Néhány fájlt nem sikerült visszaállítani: {files}. Ellenőrizd a modok mappáját.",
         "close": "Bezárás",
-        "unfinished": "A hibás mod keresése még nem fejeződött be, és néhány mod továbbra is ki van kapcsolva.",
+        "unfinished": "A hibás mod keresése még nem fejeződött be, és néhány mod még ki lehet kapcsolva.",
         "resume": "Folytatás",
         "putBack": "Modok visszaállítása",
         "damaged": "A keresés mentett adatai sérültek, ezért a Launcher nem tudja automatikusan visszaállítani a modokat. A kikapcsolt modok fájlneve .disabled végződésű. Újra bekapcsolhatod őket a Modok lapon.",
@@ -3207,7 +3311,12 @@
       "memorySaveFix": "Kattintson a „Memóriahasználat csökkentése” gombra a(z) {mod} mod telepítéséhez. Ezzel a játék kevesebb memóriát használ, a világ pedig nem változik. Ha a játék továbbra is bezárul, csökkentse a látótávolságot, vagy távolítson el néhány modot.",
       "memorySaved": "A(z) {mod} mod hozzáadva. A játék mostantól kevesebb memóriát használ. Indítsa újra. A modot a modok listájában távolíthatja el.",
       "moreShort": "Bővebben",
-      "playAgain": "Újra játszom"
+      "playAgain": "Újra játszom",
+      "labymodGuard": {
+        "title": "A védelem leállította a LabyModot",
+        "cause": "A LabyMod fájljai megváltoztak vagy megsérültek, ezért a Launcher nem engedte futtatni őket.",
+        "fix": "Kattints a Javítás gombra, és a Launcher újra letölti ezeket a fájlokat."
+      }
     },
     "reports": {
       "offer": "Jelentés küldése a fejlesztőknek",
@@ -3244,7 +3353,8 @@
       "brokenBody": "Hiba történt a Launcher ablakában, de a többi része továbbra is működik. Próbálja újra, töltse újra az ablakot, vagy küldjön jelentést.",
       "tryAgain": "Újra",
       "reload": "Ablak újratöltése",
-      "offerShort": "Jelentés küldése"
+      "offerShort": "Jelentés küldése",
+      "refused": "A szolgáltatás nem fogadta el a jelentést, így nem jutott el hozzánk. Ha újra előfordul a hiba, írj nekünk."
     },
     "logShare": {
       "action": "Naplólink megosztása",
@@ -3411,7 +3521,10 @@
         },
         "details": "Részletek (nem kötelező)",
         "detailsExample": "Például: valaki a csevegésben a fiók jelszavát kéri"
-      }
+      },
+      "logsWait": "Még keressük a naplókat. Várj egy kicsit, vagy vedd ki a pipát, ha nélkülük szeretnéd elküldeni a visszajelzést.",
+      "logsFailed": "Nem találtuk a naplókat. Kattints újra a Küldés gombra, vagy vedd ki a pipát, ha nélkülük szeretnéd elküldeni a visszajelzést.",
+      "refused": "A szolgáltatás nem tudta fogadni a visszajelzésedet, így nem küldtük el. Az üzeneted itt maradt. Távolíts el néhány fájlt, és próbáld újra."
     },
     "deleteInstance": {
       "delete": "Telepítés törlése",
@@ -3601,7 +3714,8 @@
       "step3": "Nyisd meg a 25565-ös portot. A barátaid ugyanazzal a telepítéssel és ugyanazokkal a modokkal csatlakozhatnak.",
       "unavailable": "Ebből a telepítésből nem készíthető szerver: {reason}",
       "readme": "{name}: Minecraft-szerver\n\nMinecraft {minecraft}{loader}\n\nIndítás\n\nKezelőpaneles tárhelyszolgáltatónál: töltsd fel a csomag összes fájlját, majd válaszd a Java {java} verziót, indítófájlnak pedig ezt: {start}.\n\nSaját számítógépen: telepítsd a Java {java} verziót, majd futtasd a start.bat (Windows) vagy a start.sh (Linux, macOS) fájlt. A szerver {memory} GB memóriát használ, az indítóparancsfájlok beállítása szerint.\n\nPort\n\nA szerver a 25565-ös porton (TCP) figyel. Nyisd meg ezt a routereden vagy a tárhelyszolgáltató tűzfalában.\n\nMinecraft EULA\n\nA szerver csak akkor fut, ha elfogadod a Minecraft EULA-t az eula.txt fájlban: https://aka.ms/MinecraftEULA\n\nKi csatlakozhat?\n\nA whitelist.json és az ops.json a játékosokat a licenccel rendelkező Minecraft-fiókjuk alapján tartja nyilván. A white-list.txt és az ops.txt fájlban megadott játékosneveket a szerver az első indításkor maga keresi meg.\n\nBarátok\n\nA barátaid a Launcherben ugyanazzal a telepítéssel és ugyanazokkal a modokkal csatlakozhatnak.\n\nEz a csomag a Mojang és a modkészítők fájljait tartalmazza, és csak saját szerverhez használható. Ne oszd meg nyilvánosan.",
-      "sideNeeded": "egy másik modnak kell"
+      "sideNeeded": "egy másik modnak kell",
+      "readmeFriends": "Barátaid tárgyai\n\nEbben a világban minden barátod eszköztárát, előrelépéseit és statisztikáit külön fájlok tárolják. A fájlok neve a barátod alábbi listában szereplő azonosítója. A szervereden minden barátod új azonosítót kap a Minecraft-licence alapján. Így adhatod vissza a tárgyait:\n\n1. Kérd meg a barátodat, hogy egyszer csatlakozzon a szerverhez, amikor más nincs fent, majd állítsd le a szervert. A world/players/data mappában a legújabb fájl az övé, a fájl neve pedig az új azonosítója.\n2. A world/players/data, world/players/advancements és world/players/stats mappákban töröld az új azonosítóval elnevezett fájlokat, és nevezd át a barátod régi fájljait a törölt fájlok nevére.\n\n{friends}"
     },
     "toPhone": {
       "action": "Telefonra",
@@ -5198,7 +5312,8 @@
           "zone": "Válassz mappát vagy zipet"
         },
         "downloading": "Modok letöltése",
-        "fitsLess": "Kevesebb"
+        "fitsLess": "Kevesebb",
+        "added": "Hozzáadva"
       },
       "pack": {
         "install": "Telepítés",
@@ -5365,7 +5480,7 @@
         "exported": "Mentve: {name}. Modrinth-hivatkozások: {linked}; mellékelt fájlok: {bundled} ({size}).",
         "exportedCurseforge": "Mentve: {name}. CurseForge-modok: {linked}; mellékelt fájlok: {bundled} ({size}).",
         "neededBy": "Ezeknek a modoknak szükségük van rá: {names}. Nélküle nem indulnak el.",
-        "inWorlds": "A blokkjai ezekben a világokban találhatók meg: {worlds}. A mod nélkül a blokkok eltűnnek, amikor a játék legközelebb menti a világot.",
+        "inWorlds": "A blokkjai ezekben a világokban találhatók meg: {worlds}. A mod nélkül a blokkok eltűnnek, amikor a játék legközelebb menti ezeket a világokat.",
         "turnOffAnyway": "Kikapcsolás mégis",
         "alsoRemove": "Azok eltávolítása is, amelyek csak ehhez kellettek: {names}",
         "checkingNeeds": "Függőségek ellenőrzése…",
@@ -5447,13 +5562,15 @@
         "bulkSaveFavs": "Kijelöltek mentése mappába",
         "bulkConfirmRemove": "Eltávolítás ({count})",
         "bulkRemoveQuestion": "{count, plural, one {Eltávolítja a kijelölt # fájlt a telepítésből? Előtte biztonsági mentés készül a világokról.} other {Eltávolítja a kijelölt # fájlt a telepítésből? Előtte egy közös biztonsági mentés készül a világokról.}}",
-        "bulkNeededBy": "Néhányra más bekapcsolt modoknak is szükségük van: {names}. Nélkülük ezek nem indulnak el.",
-        "bulkInWorlds": "Ezekben a világokban vannak blokkok ezekből a modokból: {worlds}. A modok nélkül ezek a blokkok eltűnnek, amikor a játék legközelebb menti a világot.",
+        "bulkNeededBy": "Néhány kijelölt fájlra ezeknek a bekapcsolt modoknak is szükségük van: {names}. A fájlok nélkül ezek a modok nem indulnak el.",
+        "bulkInWorlds": "Ezekben a világokban vannak blokkok ezekből a modokból: {worlds}. A modok nélkül ezek a blokkok eltűnnek, amikor a játék legközelebb menti ezeket a világokat.",
         "bulkAlsoRemove": "A csak ezekhez a modokhoz szükséges programkönyvtárak eltávolítása is: {names}",
         "bulkCheckingNeeds": "Függőségek ellenőrzése…",
         "fromFriend": "Tőle: {nick}",
         "heldTip": "Még ellenőrizzük a barátodtól kapott fájlt. Addig ez a telepítés elkülönített környezetben, internet nélkül fut.",
-        "launcherMod": "A Launcher automatikusan hozzáadja a Fenek Skins modot a játékhoz, és naprakészen tartja. Ez a kapcsoló a telepítés „Launcher-kinézetek” beállítása."
+        "launcherMod": "A Launcher automatikusan hozzáadja a Fenek Skins modot a játékhoz, és naprakészen tartja. Ez a kapcsoló a telepítés „Launcher-kinézetek” beállítása.",
+        "worldsUnchecked": "A Launcher nem tudta időben ellenőrizni az összes világot. Ha valamelyikben vannak blokkok ebből a modból, azok eltűnnek, amikor a játék legközelebb menti az adott világot.",
+        "bulkWorldsUnchecked": "A Launcher nem tudta időben ellenőrizni az összes világot. Ha valamelyikben vannak blokkok ezekből a modokból, azok eltűnnek, amikor a játék legközelebb menti az adott világot."
       },
       "catalog": {
         "requestsGroup": "Kéréseid a katalógushoz",
@@ -5857,7 +5974,8 @@
         "moveDown": "Le",
         "dragHint": "Húzd el a sorrend módosításához",
         "copyLink": "Hivatkozás másolása",
-        "helpTip": "Rendezd mappákba a modokat, telepítsd az összes kompatibilis elemet egy kattintással, oszd meg a mappákat 8 karakteres kóddal, vagy importálj nyilvános Modrinth-gyűjteményt."
+        "helpTip": "Rendezd mappákba a modokat, telepítsd az összes kompatibilis elemet egy kattintással, oszd meg a mappákat 8 karakteres kóddal, vagy importálj nyilvános Modrinth-gyűjteményt.",
+        "folderFull": "Megtelt"
       },
       "ownShare": {
         "button": "Megosztás",
@@ -6088,7 +6206,8 @@
         "findingEmbeddedProgram": "Beépített program vagy szkript ({entry})",
         "findingDisguisedExecutable": "Más fájlnak álcázott rejtett program ({entry})",
         "findingNativeLibrary": "Natív rendszerkönyvtár ({entry})",
-        "findingUnreadableNested": "Olvashatatlan beágyazott archívum ({entry})"
+        "findingUnreadableNested": "Olvashatatlan beágyazott archívum ({entry})",
+        "findingHiddenEntries": "Az ellenőrzés elől elrejtett fájlok ({entry})"
       },
       "packYours": {
         "yourMods": "Saját modjaid",
@@ -6441,7 +6560,8 @@
         "solo_harmful_mods": "A telepítésben néhány mod le van tiltva, mert kártékony.",
         "handoff_active": "A világ átadása egy másik tagnak folyamatban van. Várja meg, amíg befejeződik, vagy szakítsa meg.",
         "hosting_active": "A világ most meg van nyitva. Zárja be, mielőtt átadja a futtatását.",
-        "no_files_yet": "Ehhez a világhoz még nincsenek fájlok. Akkor jelennek meg, ha valaki először játszik benne."
+        "no_files_yet": "Ehhez a világhoz még nincsenek fájlok. Akkor jelennek meg, ha valaki először játszik benne.",
+        "clock": "Az eszközöd órája rosszul van beállítva. Állítsd be a helyes dátumot és időt, majd próbáld újra."
       },
       "import": {
         "open": "Világ importálása",
@@ -6748,14 +6868,7 @@
         "again": "Új teszt",
         "copy": "Jelentés másolása",
         "copied": "Jelentés másolva",
-        "copyHint": "A jelentés nem tartalmaz címeket vagy játékosneveket.",
-        "fra": "Frankfurt",
-        "ams": "Amszterdam",
-        "ist": "Isztambul",
-        "gru": "São Paulo",
-        "hkg": "Hongkong",
-        "del": "Delhi",
-        "dme": "Moszkva"
+        "copyHint": "A jelentés nem tartalmaz címeket vagy játékosneveket."
       },
       "solo": {
         "invite": "Barátok meghívása",
@@ -6771,7 +6884,7 @@
         "sharedTitle": "A(z) „{world}” világ nyitva áll a barátoknak",
         "players": "{count, plural, =0 {Még nem csatlakozott egy barátod sem} one {# játékos: {names}} other {# játékos: {names}}}",
         "copy": "A világ biztonsági mentése: {time}",
-        "close": "Lezárás a barátok elől",
+        "close": "Megosztás leállítása",
         "opening": "Világ mentése és biztonsági mentés készítése…",
         "offTitle": "A meghíváshoz a Launcher modja kell",
         "offHint": "A mod ki van kapcsolva a Beállításokban. Ha bekapcsolod, a játék következő indításától működik.",
@@ -6788,7 +6901,8 @@
         "phoneWeakHint": "A szerver és a játék együtt túl lassan fut ezen a telefonon. A barátaid viszont meghívhatnak a saját világukba.",
         "harmfulTitle": "Ezek a modok kártékonyság miatt le vannak tiltva",
         "harmfulHint": "Távolítsd el őket a telepítésből, mielőtt megnyitod a világot a barátaidnak.",
-        "openAnyway": "Megnyitás mégis"
+        "openAnyway": "Megnyitás mégis",
+        "tooManyInvites": "Ehhez a világhoz már 20 érvényes meghívó van, egyelőre nem küldhetsz többet. Mindegyik egy napig érvényes, próbáld újra később."
       },
       "openCount": "Nyitva · {online} / {max}",
       "playingCount": "{online} / {max}",
@@ -7572,7 +7686,8 @@
       "approvalFor": "{files, plural, one {# fájl} other {# fájl}} lesz letöltve forgalmi díjas kapcsolaton ehhez: „{name}”.",
       "monthUsed": "Ebben a hónapban felhasználva: {used}.",
       "monthUsedOfLimit": "Ebben a hónapban felhasználva: {used} / {limit}.",
-      "showQuestion": "Kérdés megjelenítése"
+      "showQuestion": "Kérdés megjelenítése",
+      "wholeNumber": "Adj meg egy 0 vagy annál nagyobb egész számot, például 500-at."
     },
     "network": {
       "offline": "Offline",
@@ -8515,7 +8630,9 @@
       "saveRecoveryCode": "Helyreállítási kód mentése"
     },
     "dates": {
-      "dayTime": "{day}, {time}"
+      "dayTime": "{day}, {time}",
+      "past": "{unit, select, second {{n, plural, =0 {most} one {# másodperce} other {# másodperce}}} minute {{n, plural, =0 {ebben a percben} one {# perce} other {# perce}}} hour {{n, plural, =0 {ebben az órában} one {# órája} other {# órája}}} day {{n, plural, =0 {ma} =1 {tegnap} =2 {tegnapelőtt} one {# napja} other {# napja}}} week {{n, plural, =0 {ezen a héten} =1 {múlt héten} one {# hete} other {# hete}}} month {{n, plural, =0 {ebben a hónapban} =1 {múlt hónapban} one {# hónapja} other {# hónapja}}} other {{n, plural, =0 {idén} =1 {tavaly} one {# éve} other {# éve}}}}",
+      "future": "{unit, select, second {{n, plural, one {# másodperc múlva} other {# másodperc múlva}}} minute {{n, plural, one {# perc múlva} other {# perc múlva}}} hour {{n, plural, one {# óra múlva} other {# óra múlva}}} day {{n, plural, =1 {holnap} =2 {holnapután} one {# nap múlva} other {# nap múlva}}} week {{n, plural, =1 {jövő héten} one {# hét múlva} other {# hét múlva}}} month {{n, plural, =1 {jövő hónapban} one {# hónap múlva} other {# hónap múlva}}} other {{n, plural, =1 {jövőre} one {# év múlva} other {# év múlva}}}}"
     },
     "installIcons": {
       "title": "Ikon",
@@ -9691,7 +9808,7 @@
       "cancel": "Mégse",
       "problem": {
         "signed_out": "A szinkronizálás folytatásához jelentkezz be újra a Launcher-fiókodba.",
-        "forgotten": "Ezt az eszközt egy másik eszközről eltávolították. Az újbóli hozzáadáshoz kapcsold be a szinkronizálást.",
+        "forgotten": "Ezt az eszközt egy másik eszközről eltávolították a szinkronizálásból. Az újbóli hozzáadáshoz kapcsold be a szinkronizálást.",
         "full": "A fiókodhoz már nem kapcsolható több eszköz. Felejts el egy olyan eszközt, amelyet már nem használsz.",
         "later": "A szinkronizálási szerver nem érhető el. A Launcher magától újrapróbálkozik.",
         "refused": "A szinkronizálási szerver nem fogadta el a kérést. Próbáld újra később."
@@ -9723,7 +9840,8 @@
         "cloud_signed_out": "{cloud}: csatlakoztasd újra, hogy a világaid továbbra is szinkronizálódjanak.",
         "cloud_full": "{cloud}: megtelt a tárhelyed. Szabadíts fel helyet, hogy a világaid újra szinkronizálódjanak.",
         "in_onedrive": "A világaid a OneDrive-on vannak. A szinkronizálásukhoz csatlakoztasd a OneDrive-ot ezen az eszközön is.",
-        "in_google": "A világaid a Google Drive-on vannak. A szinkronizálásukhoz csatlakoztasd a Google Drive-ot ezen az eszközön is."
+        "in_google": "A világaid a Google Drive-on vannak. A szinkronizálásukhoz csatlakoztasd a Google Drive-ot ezen az eszközön is.",
+        "other_account": "Néhány világ nincs meg ebben a {cloud}-fiókban. Egy másik eszközödön valószínűleg másik fiókot használsz: kapcsold össze itt is azt a fiókot."
       },
       "pickText": "A Launcher csak a saját mappáját látja a felhőtárhelyen, a többi fájlodat nem.",
       "pickOneDriveAccount": "A Microsoft-fiókod, mint a Minecraftban",
@@ -9764,7 +9882,8 @@
         "move": "Világok áthelyezése ide: {cloud}"
       },
       "worldsTip": "Az egyjátékos világok a saját Google Drive- vagy OneDrive-tárhelyed külön alkalmazásmappáján keresztül szinkronizálódnak. Ehhez a telepítések szinkronizálását is be kell kapcsolnod.",
-      "devicesTip": "Egy Fenek-fiókkal legfeljebb 20 eszközt szinkronizálhatsz. Egy régi eszközt bármikor leválaszthatsz az „Elfelejtés” gombbal."
+      "devicesTip": "Egy Fenek-fiókkal legfeljebb 20 eszközt szinkronizálhatsz. Egy régi eszközt bármikor leválaszthatsz az „Elfelejtés” gombbal.",
+      "cloudOther": "Másik fiók összekapcsolása"
     },
     "helpTip": "Magyarázat",
     "helpTipFor": "Magyarázat: {name}",
@@ -9864,14 +9983,14 @@
         "size": "Méret",
         "seen": "Látható",
         "add": "Hozzáadás",
-        "blocked": "Itt útban van: a gomb visszakerül a helyére",
+        "blocked": "Ide nem teheted a gombot. Visszakerül a helyére",
         "libraryHint": "Érintsen meg egy gombot, hogy megjelenjen a képernyőn. A zöldek már ott vannak",
         "addKey": "Billentyű hozzáadása",
         "layouts": "Kiosztások",
         "reset": "Alaphelyzet",
-        "hint": "Húzza a gombot az ujjával. A módosításához érintse meg",
+        "hint": "Húzd a gombot az ujjaddal az áthelyezéshez. A módosításához érintsd meg",
         "presetUsual": "Szokásos",
-        "presetBedrock": "Mint a Bedrockban",
+        "presetBedrock": "Bedrock-stílus",
         "presetFights": "Harc",
         "presetBuilding": "Építés",
         "presetLarge": "Nagy gombok",
@@ -9881,16 +10000,16 @@
         "keptForAll": "A saját kiosztás nélküli telepítések ezzel indulnak",
         "copyCode": "Kiosztáskód másolása",
         "pasteCode": "Kiosztáskód beillesztése",
-        "copied": "Kód másolva: küldje el egy barátjának",
+        "copied": "Kód másolva! Küldd el egy barátodnak",
         "notCode": "A vágólapon nincs kiosztáskód",
         "undo": "Visszavonás",
         "library": "Gombok",
-        "wizardMove": "Mivel szeretne mozogni?",
-        "wizardHand": "Melyik kézhez?",
+        "wizardMove": "Hogyan szeretnél mozogni?",
+        "wizardHand": "Melyik kezedet használod?",
         "rightHanded": "Jobb kézhez",
         "wizardSize": "Mekkorák legyenek a gombok?",
         "sizeSmall": "Kicsik",
-        "sizeUsual": "Szokásosak",
+        "sizeUsual": "Közepesek",
         "sizeLarge": "Nagyok",
         "skip": "Kihagyás",
         "next": "Tovább",
@@ -9900,13 +10019,13 @@
         "stuck": "A játék nem válaszol",
         "stop": "Leállítás",
         "filesDamaged": "Az alkalmazásban lévő játékfájlok sérültek vagy hiányoznak. Telepítse újra az alkalmazást.",
-        "javaStartFailed": "Nem sikerült elindítani a Javát a játék folyamatában.",
-        "toolJavaStartFailed": "Nem sikerült elindítani a Javát a telepítő folyamatában.",
+        "javaStartFailed": "A játéknak nem sikerült elindítania a Javát.",
+        "toolJavaStartFailed": "A telepítőnek nem sikerült elindítania a Javát.",
         "keysMouse": "Egér",
         "keysKeys": "Billentyűk",
         "mouseLeft": "Bal kattintás",
         "mouseRight": "Jobb kattintás",
-        "mouseMiddle": "Középső kattintás",
+        "mouseMiddle": "Középső egérgomb",
         "wheelUp": "Görgetés fel",
         "wheelDown": "Görgetés le",
         "keySpace": "Szóköz",
@@ -9914,7 +10033,12 @@
         "modeHold": "Nyomva tartás",
         "modeToggle": "Be- és kikapcsolás",
         "modeOnce": "Egyszer",
-        "keyLabel": "Felirat"
+        "keyLabel": "Felirat",
+        "keyWhere": "Hol jelenjen meg?",
+        "whereGame": "Játékban",
+        "whereMenus": "Menükben",
+        "whereBoth": "Mindkettőben",
+        "keyTogether": "Lenyomott billentyűk"
       },
       "phoneControls": {
         "pause": "Szünet",
@@ -10571,7 +10695,6 @@
     "Babric has no server here because Mojang doesn’t release a server for Beta 1.7.3.": "A Babrichoz itt nincs szerver, mert a Mojang nem ad ki szervert a Beta 1.7.3-hoz.",
     "Building the game jar stopped unexpectedly.": "A játék jar-fájljának összeállítása váratlanul megszakadt.",
     "Building the game jar with its jar mods": "A játék jar-fájljának összeállítása a jar-modokkal",
-    "Changing the video settings": "Videobeállítások módosítása",
     "Checking RTX Remix stopped unexpectedly.": "Az RTX Remix ellenőrzése váratlanul leállt.",
     "Checking the RTX Remix files": "Az RTX Remix fájljainak ellenőrzése",
     "Checking the server": "Szerver ellenőrzése",
@@ -10779,7 +10902,6 @@
     "Resetting the traffic statistics": "Adatforgalmi statisztikák nullázása",
     "Restoring the backup": "Biztonsági mentés visszaállítása",
     "Restoring files from before the update": "Fájlok frissítés előtti állapotának visszaállítása",
-    "Restoring the video settings": "Videobeállítások visszaállítása",
     "Launching through another program isn’t available on this system.": "Ezen a rendszeren nem lehet másik programon keresztül indítani.",
     "Saving Minecraft details": "A Minecraft adatainak mentése",
     "Saving account details": "A fiók adatainak mentése",
@@ -11346,7 +11468,7 @@
     "You’ve made too many collections in a short time. Try again in an hour.": "Túl sok gyűjtemény rövid idő alatt. Próbáld újra egy óra múlva.",
     "Too many files to update at once.": "Túl sok fájlt próbálsz egyszerre frissíteni.",
     "Too many files were removed.": "Túl sok fájl lett eltávolítva.",
-    "Too many files: 5 pictures and 12 text files at most.": "Túl sok fájl: legfeljebb 5 kép és 12 szövegfájl lehet.",
+    "Too many files: 5 pictures and 13 text files at most.": "Túl sok fájl: legfeljebb 5 kép és 13 szövegfájl lehet.",
     "Too many players.": "Túl sok játékos.",
     "Too many projects at once.": "Túl sok projekt egyszerre.",
     "Too many requests to the catalog in a short time. Try again later.": "Túl sok kérés érkezett a katalógushoz rövid idő alatt. Próbáld újra később.",
@@ -11357,7 +11479,7 @@
     "Turning portable mode off": "Hordozható mód kikapcsolása",
     "Turning portable mode on": "Hordozható mód bekapcsolása",
     "Two custom themes can’t have the same ID.": "Két egyéni témának nem lehet azonos azonosítója.",
-    "Two files in the server pack have the same name. Rename one of them in the installation.": "A szerver modcsomagjában két fájlnak ugyanaz a neve. Nevezd át az egyiket a telepítésben.",
+    "Two files in the server pack have the same name. Rename one of them in the installation.": "A szervercsomagban két fájlnak ugyanaz a neve. Nevezd át az egyiket a telepítésben.",
     "Two labels can’t have the same name.": "Két címkének nem lehet ugyanaz a neve.",
     "Enter a name for the world.": "Adj nevet a világnak.",
     "the Java runtime catalog": "a Java-verziók katalógusa",
@@ -11474,7 +11596,7 @@
     "Couldn’t save the world files on this computer.": "Nem sikerült menteni a világ fájljait erre a számítógépre.",
     "Couldn’t save the world.": "Nem sikerült menteni a világot.",
     "Host handoff isn’t available on a phone.": "Telefonon nem adható át a házigazda szerepe.",
-    "Invalid host handoff endpoint.": "Érvénytelen cím a kiszolgálás átadásához.",
+    "Invalid host handoff endpoint.": "Érvénytelen cím a házigazdaszerep átadásához.",
     "Only worlds hosted by the launcher can be handed off.": "Csak a Launcheren keresztül indított világok üzemeltetését adhatod át.",
     "Reading the world folder": "A világ mappájának beolvasása",
     "The connection to the host dropped during the world handoff. Try accepting again to resume.": "A világ átadása közben megszakadt a kapcsolat a házigazdával. A folytatáshoz próbálja meg újra elfogadni.",
@@ -11555,7 +11677,7 @@
     "Couldn’t open the system’s storage settings.": "Nem sikerült megnyitni a rendszer tárterület-beállításait.",
     "Only Windows lets the launcher empty its bin.": "A Launcher csak Windowson tudja kiüríteni a Lomtárat.",
     "A backup can’t hold this many files.": "Egy biztonsági mentésbe nem fér ennyi fájl.",
-    "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "A telepítés egyik fájljának neve nem állítható vissza a biztonsági mentésből, ezért a telepítés nem lett törölve.",
+    "A file in this installation has a name that can’t be restored, so the installation wasn’t deleted.": "A telepítés egyik fájljának neve nem állítható vissza a biztonsági mentésből, ezért a telepítés nem lett törölve.",
     "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "A telepítés korábbi törlése nem fejeződött be, és a fájljai még használatban vannak. Indítsd újra a Launchert, majd próbáld újra.",
     "This file is too large to share.": "Ez a fájl túl nagy a megosztáshoz.",
     "This server's game version isn't known yet.": "A szerver játékverziója még nem ismert.",
@@ -11563,6 +11685,35 @@
     "Handoff failed: the world’s settings are too big.": "Nem sikerült átadni a házigazda szerepét: a világ beállításai túl nagy méretűek.",
     "Hosting was stopped while the world started.": "A világ indítása közben leállították a megosztást.",
     "Java can’t read this folder’s path, so games wouldn’t start from it. Choose a folder whose path has only Latin letters and digits, without “!”.": "A Java nem tudja olvasni ennek a mappának az elérési útját, ezért a játékok nem indulnának el belőle. Válasszon olyan mappát, amelynek elérési útja csak latin betűket és számjegyeket tartalmaz, „!” nélkül.",
-    "This world hasn’t been played yet, so it has no files.": "Ebben a világban még nem játszott senki, ezért még nincsenek fájljai."
+    "This world hasn’t been played yet, so it has no files.": "Ebben a világban még nem játszott senki, ezért még nincsenek fájljai.",
+    "A download ended early. Check the internet connection and try again.": "Egy letöltés megszakadt. Ellenőrizd az internetkapcsolatot, majd próbáld újra.",
+    "A download source sent the wrong part of the file.": "Egy letöltési forrás nem a fájl kért részét küldte el.",
+    "A download source was very slow. Check the internet connection and try again.": "Egy letöltési forrás túl lassan válaszolt. Ellenőrizd az internetkapcsolatot, majd próbáld újra.",
+    "A download stopped receiving data. Check the internet connection and try again.": "Egy letöltésnél leállt az adatok fogadása. Ellenőrizd az internetkapcsolatot, majd próbáld újra.",
+    "A download stopped unexpectedly.": "Egy letöltés váratlanul leállt.",
+    "A downloaded file did not have its expected size.": "Egy letöltött fájl mérete eltér a várttól.",
+    "A downloaded file did not match its expected checksum.": "Egy letöltött fájl ellenőrzőösszege nem egyezik a várttal.",
+    "A friend’s mod that was still being checked may have added or changed files in the mods folder, so those files were removed. Press Play again to start.": "Egy barátod még ellenőrzés alatt álló modja fájlokat adhatott hozzá vagy módosíthatott a modok mappájában, ezért ezeket a fájlokat eltávolítottuk. Az indításhoz kattints újra a Játék gombra.",
+    "A game file path cannot be passed to LabyMod.": "Egy játékfájl elérési útja nem adható át a LabyModnak.",
+    "A planned file location is not safe.": "Egy fájl tervezett helye nem biztonságos.",
+    "A runtime task stopped unexpectedly.": "Egy Javával kapcsolatos művelet váratlanul megszakadt.",
+    "Checking a game file failed": "Nem sikerült ellenőrizni egy játékfájlt",
+    "Copying a game file stopped unexpectedly.": "Egy játékfájl másolása váratlanul leállt.",
+    "Couldn’t calculate the installation’s size.": "Nem sikerült kiszámítani a telepítés méretét.",
+    "Couldn’t save the details of the installed Java.": "Nem sikerült menteni a telepített Java adatait.",
+    "Installing the Java runtime failed": "Nem sikerült telepíteni a Javát",
+    "Metadata lists the same file with different sizes or hashes.": "A verzió metaadataiban ugyanaz a fájl eltérő méretekkel vagy ellenőrzőösszegekkel szerepel.",
+    "Modpacks with this loader can’t be shared yet. You can share ones with Fabric, Quilt, Forge, NeoForge or no loader.": "Ezzel a modbetöltővel még nem oszthatsz meg modcsomagot. Fabric, Quilt, Forge vagy NeoForge modbetöltővel, illetve modbetöltő nélkül készített modcsomagokat oszthatsz meg.",
+    "Saving a download failed": "Nem sikerült menteni a letöltést",
+    "Some of these files couldn’t be deleted, so the game didn’t start. Close the programs that use them and try again.": "Néhány fájlt nem sikerült törölni, ezért a játék nem indult el. Zárd be az ezeket használó programokat, és próbáld újra.",
+    "The Java runtime path has no parent folder.": "A Java-futtatókörnyezet elérési útjának nincs szülőmappája.",
+    "The installation was cancelled.": "A telepítés megszakítva.",
+    "The launch stopped unexpectedly.": "Az indítás váratlanul megszakadt.",
+    "The launcher couldn’t turn some mods back on after the search for the culprit. Close any program that’s using the mods folder and try again.": "A Launcher nem tudott néhány modot újra bekapcsolni a hibás mod keresése után. Zárj be minden programot, amely a mods mappát használja, és próbáld újra.",
+    "The runtime location is invalid.": "Érvénytelen a Java elérési útja.",
+    "There is not enough free disk space for the download.": "Nincs elég szabad hely a lemezen a letöltéshez.",
+    "Too many native libraries for LabyMod.": "Túl sok natív programkönyvtár van a LabyModhoz.",
+    "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "Nem telepítheted a szoba modcsomagját, mert olyan modok is vannak benne, amelyek nem szerepelnek a listáján. Kérd meg a tulajdonost, hogy nyissa meg újra a világot modokkal.",
+    "Your device’s clock is wrong. Set the right date and time, then try again.": "Az eszközöd órája rosszul jár. Állítsd be a helyes dátumot és időt, majd próbáld újra."
   }
 }

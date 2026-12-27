@@ -14,6 +14,7 @@ import type {
   UserData,
 } from '../../../lib/contracts';
 import { describeIpcError, ipc } from '../../../lib/ipc';
+import { fitName } from '../duplicateName';
 import { strings } from '../../../lib/strings';
 import { PICTURE_FILE_BYTES, squarePng } from '../icons/squarePicture';
 import instanceStyles from '../Instances.module.css';
@@ -21,7 +22,7 @@ import { onPhone } from '../onPhone';
 import { PlayElsewhere } from '../PlayElsewhere';
 import { SaveDatapacks } from './SaveDatapacks';
 import { SaveInfo } from './SaveInfo';
-import { SaveRename } from './SaveRename';
+import { SAVE_NAME_CHARS, SaveRename } from './SaveRename';
 import { SaveRow } from './SaveRow';
 import styles from './Saves.module.css';
 
@@ -137,11 +138,12 @@ export function InstanceSaves({
         return null;
       }
       setWithoutCopy(null);
+      const left = result.leftFiles === true ? ` ${t.remove.leftFiles}` : '';
       return result.backupId === null
-        ? { tone: 'info', text: t.remove.deletedNoCopy({ name: world.name }) }
+        ? { tone: 'info', text: t.remove.deletedNoCopy({ name: world.name }) + left }
         : {
             tone: 'info',
-            text: t.remove.deleted({ name: world.name }),
+            text: t.remove.deleted({ name: world.name }) + left,
             undo: { backupId: result.backupId, name: world.name },
           };
     });
@@ -184,7 +186,8 @@ export function InstanceSaves({
       label: t.menu.copy,
       onSelect: () => {
         void change(async () => {
-          const name = t.copyName({ name: world.name });
+          // The added words stay; a long name is cut to make room for them.
+          const name = fitName(t.copyName({ name: world.name }), world.name, SAVE_NAME_CHARS);
           await ipc.saveDuplicate(instanceId, world.folder, name);
           return { tone: 'info', text: t.copied({ name }) };
         });

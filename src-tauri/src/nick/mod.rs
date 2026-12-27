@@ -321,10 +321,9 @@ impl Nick {
             self.host.count("suggested");
         }
         // The profile is there: the sign-in is checked again and saved. When
-        // that check fails now, the next check (the window, a sign-in) finds it.
-        if let Err(problem) = self.host.created().await {
-            return Err(token_problem(problem));
-        }
+        // that check fails now, the nick is made all the same, and the next check
+        // (the launcher back in front, a sign-in) finds it.
+        let _ = self.host.created().await;
         Ok(View {
             profile_id: Some(profile.id),
             current: Some(profile.name),

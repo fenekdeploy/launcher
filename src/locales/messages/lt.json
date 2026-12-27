@@ -272,15 +272,16 @@
           "windowOver": "Šio vaizdo įrašo peržiūrų skaičiavimo laikotarpis baigėsi.",
           "notJoined": "Pirmiausia prisijunk prie programos.",
           "review": "Tikriname šio vaizdo įrašo peržiūras. Išmoka už jį kol kas sustabdyta.",
-          "checking": "Netrukus patikrinsime."
+          "checking": "Netrukus patikrinsime.",
+          "forwarded": "Tai persiųsta kopija. Atsiųsk nuorodą į pradinį įrašą."
         },
         "done": {
           "notAVideo": "Tai nėra nuoroda į YouTube, VK Video, Rutube ar Twitch vaizdo įrašą, Twitch klipą, VK įrašą arba viešo Telegram kanalo įrašą.",
           "later": "TikTok peržiūras pradėsime skaičiuoti po vieno iš būsimų atnaujinimų.",
-          "taken": "Šis vaizdo įrašas jau pateiktas iš kitos paskyros.",
+          "taken": "Šis vaizdo įrašas jau pridėtas iš kitos paskyros.",
           "tooMany": "Kol kas galima pateikti ne daugiau kaip 10 vaizdo įrašų per dieną ir turėti 50 skaičiuojamų vienu metu.",
           "wait": "Vėl galėsi tikrinti po {time}.",
-          "notReady": "Šios platformos kol kas negalime patikrinti.",
+          "notReady": "Šios platformos vaizdo įrašų kol kas negalime patikrinti.",
           "platform": "Platforma neatsakė. Bandyk vėliau.",
           "missing": "Šio vaizdo įrašo nėra tavo sąraše arba jo peržiūros jau skaičiuojamos.",
           "closed": "Ši paskyra negali dalyvauti programoje.",
@@ -288,12 +289,12 @@
           "blocked": "Ši paskyra užblokuota programoje.",
           "unreachable": "Paslauga neatsakė. Bandyk vėliau."
         },
-        "level": "Kaina ×{times}",
+        "level": "Atlygis ×{times}",
         "levelLanguage": "kalba: {language}",
         "levelClicks": "{count, plural, one {# paspaudimas} few {# paspaudimai} many {# paspaudimo} other {# paspaudimų}}",
         "levelInstalls": "{count, plural, one {# įdiegimas} few {# įdiegimai} many {# įdiegimo} other {# įdiegimų}}",
         "levelPlays": "{count, plural, one {# pirmas paleidimas} few {# pirmi paleidimai} many {# pirmo paleidimo} other {# pirmų paleidimų}}",
-        "levelBase": "iš kur žiūrovai, dar nežinoma: bazinė kaina"
+        "levelBase": "kol nežinome, iš kur tavo žiūrovai, taikomas bazinis atlygis"
       },
       "link": {
         "title": "Nuoroda aprašymui",
@@ -359,7 +360,9 @@
       "installInto": "Pridėti į {name}",
       "neededBy": "Reikalingas modams: {names}",
       "blocksIn": "Jo blokų yra šiuose pasauliuose: {worlds}",
-      "memoryWords": "RAM operatyvioji atmintis heap Xmx"
+      "memoryWords": "RAM operatyvioji atmintis heap Xmx",
+      "memoryAuto": "Automatiškai",
+      "worldsUnchecked": "Kai kurie pasauliai nepatikrinti: juose gali būti šio modo blokų"
     },
     "feed": {
       "title": "Naujienos",
@@ -872,7 +875,8 @@
         "email_taken": "Šis el. pašto adresas jau susietas su kita paskyra.",
         "password_needed": "Norėdamas pakeisti el. pašto adresą, įvesk paskyros slaptažodį.",
         "second_factor": "Tavo paskyroje įjungtas patvirtinimas dviem veiksmais, todėl šį pakeitimą atlik svetainėje, paskyros saugumo nustatymuose.",
-        "email_no_mail": "Laiškai šiuo adresu nepasiekia gavėjo. Patikrink, kas parašyta po @."
+        "email_no_mail": "Laiškai šiuo adresu nepasiekia gavėjo. Patikrink, kas parašyta po @.",
+        "email_not_confirmed": "Pirmiausia patvirtink savo el. pašto adresą, tada bandyk dar kartą."
       },
       "skins": {
         "skin": "Išvaizda",
@@ -890,7 +894,7 @@
         },
         "before": "Prieš",
         "stageLabel": "3D veikėjas. Vilkite pele arba spauskite rodyklių klavišus, kad pasuktumėte, pelės ratuku keiskite mastelį, dukart spustelėkite, kad atkurtumėte pradinį vaizdą.",
-        "flat": "Šiame kompiuteryje 3D vaizdas nepasiekiamas, todėl rodomas plokščias vaizdas.",
+        "flat": "Šiame kompiuteryje 3D vaizdas nepasiekiamas, todėl rodomas dvimatis veikėjo vaizdas.",
         "flatSkinFront": "Išvaizda iš priekio",
         "flatSkinBack": "Išvaizda iš nugaros",
         "flatCape": "Apsiaustas iš nugaros",
@@ -937,7 +941,7 @@
         "pictureSaved": "Išsaugota: {name}",
         "download": "Atsisiųsti",
         "downloadModel": "Modelio vaizdas",
-        "downloadModelHint": "Veikėjo paveikslėlis su dabartine poza",
+        "downloadModelHint": "Paveikslėlis, kuriame veikėjas pavaizduotas dabartine poza",
         "downloadSkin": "Originalas",
         "downloadSkinHint": "Pats išvaizdos failas, be pakeitimų",
         "downloadCape": "Apsiausto originalas",
@@ -953,9 +957,10 @@
           "scaled": "Dydis pakeistas į žaidimo palaikomą: buvo {from}, dabar {to}.",
           "capeCanvas": "„OptiFine“ išdėstymo apsiaustas perkeltas į {to} dydžio drobę (buvo {from}).",
           "leftover": "Apačioje nukirptas nepilnas kadras: buvo {from}, liko {to}.",
-          "holes": "{count, plural, one {# tuščias pagrindinio sluoksnio pikselis užpildytas} few {# tušti pagrindinio sluoksnio pikseliai užpildyti} many {# tuščio pagrindinio sluoksnio pikselio užpildyta} other {# tuščių pagrindinio sluoksnio pikselių užpildyta}} gretimų pikselių spalvomis, kad žaidime neliktų juodų vietų.",
+          "holes": "{count, plural, one {# tuščias pagrindinio sluoksnio pikselis užpildytas} few {# tušti pagrindinio sluoksnio pikseliai užpildyti} many {# tuščio pagrindinio sluoksnio pikselio užpildyta} other {# tuščių pagrindinio sluoksnio pikselių užpildyta}} gretimų pikselių spalvomis, nes žaidime šios vietos būtų juodos.",
           "solidLayer": "Pašalintas viena spalva užpildytas antras sluoksnis: žaidime jis visiškai uždengtų išvaizdą.",
-          "compressed": "Failas išsaugotas iš naujo be nereikalingų duomenų, kad užimtų mažiau vietos."
+          "compressed": "Failas išsaugotas iš naujo be nereikalingų duomenų, kad užimtų mažiau vietos.",
+          "glowLost": "Švytėjimas dingo, nes reikėjo pakeisti išvaizdos dydį. Gali jį iš naujo nupiešti redaktoriuje."
         },
         "picked": {
           "titleSkin": "Nauja išvaizda",
@@ -967,7 +972,7 @@
           "weight": "{kb, number} KB iš {max, number} KB",
           "fromGif": "GIF paverstas kadrų juosta, kadrų trukmės paimtos iš failo.",
           "fromApng": "APNG paverstas kadrų juosta, kadrų trukmės paimtos iš failo.",
-          "moreClamped": "Dar {count, plural, one {# kadro trukmė pritaikyta} few {# kadrų trukmės pritaikytos} many {# kadro trukmė pritaikyta} other {# kadrų trukmės pritaikytos}} 50–10000 ms riboms.",
+          "moreClamped": "Dar {count, plural, one {# kadro} few {# kadrų} many {# kadro} other {# kadrų}} trukmė pakoreguota, kad būtų nuo 50 iki 10000 ms.",
           "guessSlim": "Atrodo, kad faile rankos plonos.",
           "guessClassic": "Atrodo, kad faile rankos įprastos.",
           "frames": "Kadrai",
@@ -995,7 +1000,7 @@
           "too_large": "Failas per didelis: išvaizda gali užimti iki 2 MB, apsiaustas – iki 1 MB, o GIF ar APNG failas – iki 8 MB.",
           "too_many_frames": "Animacija per ilga: joje gali būti iki 32 kadrų.",
           "rate_limited": "Per daug įkėlimų: per valandą galima įkelti iki 10 kartų. Bandykite vėliau.",
-          "uploads_blocked": "Įkėlimas užblokuotas, nes šios paskyros paveikslėlis pažeidė taisykles. Vis dar galite dėvėti tai, kas yra garderobe.",
+          "uploads_blocked": "Įkėlimas užblokuotas, nes šios paskyros paveikslėlis pažeidė taisykles. Vis dar gali dėvėti tai, kas yra garderobe.",
           "invalid": "Pasirinkite failą dar kartą.",
           "not_saved": "Nepavyko ten išsaugoti paveikslėlio. Pasirinkite kitą aplanką.",
           "not_found": "Niekas tokiu slapyvardžiu nedėvi paleidiklio išvaizdos ar apsiausto.",
@@ -1004,20 +1009,21 @@
           "bad_name": "Pavadinimas gali būti iki 32 simbolių, be nematomų ar valdymo simbolių.",
           "gone": "Garderobe to nebėra: pašalinta kitame kompiuteryje.",
           "already_sent": "Tai jau yra kataloge arba laukia patikros.",
-          "too_many_waiting": "Jau 20 jūsų pateiktų darbų laukia patikros. Palaukite, kol moderatoriai juos patikrins.",
+          "too_many_waiting": "Jau 20 tavo pateiktų paveikslėlių laukia patikros. Palauk, kol moderatoriai juos patikrins.",
           "not_own": "Šį paveikslėlį į katalogą jau įtraukė kitas autorius. Jį siųsti gali tik tas autorius.",
           "server": "Išvaizdų serveryje įvyko klaida. Bandykite vėliau.",
           "looks_like_cape": "Panašu, kad tai apsiaustas. Įkelkite jį apsiaustų kortelėje.",
           "looks_like_skin": "Panašu, kad tai išvaizda. Įkelkite ją išvaizdų kortelėje.",
-          "locked": "Šis papuošimas dar neatrakintas, todėl jo dėvėti negali. Bet gali pasimatuoti."
+          "locked": "Šis papuošimas dar neatrakintas, todėl jo dėvėti negali. Bet gali pasimatuoti.",
+          "banned": "Moderatoriai pašalino šį paveikslėlį dėl taisyklių pažeidimo, todėl jo įkelti negalima. Pasirink kitą."
         },
         "check": {
           "skinWaiting": "Jūsų išvaizda tikrinama. Kiti žaidėjai ją pamatys po patikros, paprastai per minutę.",
           "capeWaiting": "Jūsų apsiaustas tikrinamas. Kiti žaidėjai jį pamatys po patikros, paprastai per minutę.",
           "skinHeld": "Jūsų išvaizda laukia moderatoriaus sprendimo. Kol kas ją matote tik jūs.",
           "capeHeld": "Jūsų apsiaustas laukia moderatoriaus sprendimo. Kol kas jį matote tik jūs.",
-          "blockedUntil": "Įkėlimas užblokuotas iki {when}, nes šios paskyros paveikslėlis pažeidė taisykles. Vis dar galite dėvėti tai, kas yra garderobe.",
-          "blockedForever": "Įkėlimas užblokuotas, nes šios paskyros paveikslėliai pažeidė taisykles. Kas bus toliau, nuspręs komanda. Vis dar galite dėvėti tai, kas yra garderobe."
+          "blockedUntil": "Įkėlimas užblokuotas iki {when}, nes šios paskyros paveikslėlis pažeidė taisykles. Vis dar gali dėvėti tai, kas yra garderobe.",
+          "blockedForever": "Įkėlimas užblokuotas, nes šios paskyros paveikslėliai pažeidė taisykles. Kas bus toliau, nuspręs komanda. Vis dar gali dėvėti tai, kas yra garderobe."
         },
         "wardrobe": {
           "account": "Paleidiklio paskyra: {nick}",
@@ -1095,7 +1101,7 @@
             "cape": "Matuojatės apsiaustą „{cape}“",
             "both": "Matuojatės „{skin}“ ir apsiaustą „{cape}“",
             "set": "Matuojatės rinkinį „{name}“",
-            "text": "Kol kas tik matuojatės: kiti žaidėjai vis dar mato tai, ką dėvite. Paspaudus „Dėvėti“, jau vykstančiame žaidime vaizdas pasikeis per 6 minutes.",
+            "text": "Kol kas tik matuojiesi: kiti žaidėjai vis dar mato tai, ką dėvi. Paspaudus „Dėvėti“, jau paleistame žaidime viskas pasikeis per 6 minutes.",
             "noSkin": "Šiame rinkinyje nėra išvaizdos, todėl dabartinė išvaizda bus nuimta.",
             "noCape": "Šiame rinkinyje nėra apsiausto, todėl dabartinis apsiaustas bus nuimtas.",
             "cancel": "Atšaukti",
@@ -1126,7 +1132,7 @@
           "nickHint": "3–16 lotyniškų raidžių, skaitmenų ir _.",
           "what": "Ką paimti",
           "take": "Paimti",
-          "hint": "Tai, ką dabar dėvi kitas paleidiklio žaidėjas. Galite pasimatuoti, tada išsaugoti arba užsidėti. Išsaugojimas ar užsidėjimas skaičiuojamas kaip įkėlimas."
+          "hint": "Tai, ką dabar dėvi kitas žaidėjas, naudojantis šį paleidiklį. Gali pasimatuoti, tada išsaugoti arba užsidėti. Išsaugojimas ar užsidėjimas skaičiuojamas kaip įkėlimas."
         },
         "tryOn": {
           "tryOn": "Pasimatuoti „{name}“",
@@ -1251,7 +1257,7 @@
             "blink": "Mirksi",
             "glow": "Švytinčios akys"
           },
-          "modOnly": "HD ir animaciją mato žaidėjai su paleidiklio modu. Visi kiti mato nejudančią 64×64 išvaizdą.",
+          "modOnly": "HD ir animaciją mato žaidėjai su paleidiklio modu. Visi kiti mato įprasto dydžio (64 pikselių) išvaizdą be animacijos.",
           "colors": "Pagrindinės spalvos",
           "colorsAi": "Parenka DI",
           "colorsHint": "iki trijų",
@@ -1553,8 +1559,8 @@
             "wave": "Banga",
             "pulse": "Pulsavimas"
           },
-          "modOnlyCape": "HD ir apsiausto animaciją mato žaidėjai su paleidiklio modu. Kiti matys nejudantį 64 pikselių apsiaustą.",
-          "modOnlySet": "HD ir animaciją mato žaidėjai su paleidiklio modu. Kiti matys nejudančius 64 pikselių išvaizdą ir apsiaustą.",
+          "modOnlyCape": "HD ir apsiausto animaciją mato žaidėjai su paleidiklio modu. Visi kiti mato įprasto dydžio (64 pikselių) apsiaustą be animacijos.",
+          "modOnlySet": "HD ir animaciją mato žaidėjai su paleidiklio modu. Visi kiti mato įprasto dydžio (64 pikselių) išvaizdą ir apsiaustą be animacijos.",
           "emptyCape": "Aprašykite apsiaustą arba spauskite „Atsitiktinis“ – čia pasirodys variantai.",
           "emptySet": "Aprašykite išvaizdą ir apsiaustą arba spauskite „Atsitiktinis“ – čia pasirodys derantys rinkiniai.",
           "matchCape": "Priderinti apsiaustą",
@@ -1597,7 +1603,99 @@
           },
           "capeOutlineOn": "Yra",
           "capeOutlineOff": "Nėra",
-          "sizeTip": "64 × 64 – įprastas Minecraft išvaizdos formatas. HD 128 ir 256 px išvaizdas bei animacijas žaidime mato visi, kas naudoja Fenek išvaizdų modą."
+          "sizeTip": "64 × 64 – įprastas Minecraft išvaizdos formatas. HD 128 ir 256 px išvaizdas bei animacijas žaidime mato visi, kas naudoja Fenek išvaizdų modą.",
+          "capeNames": {
+            "background": {
+              "solid": "Be rašto",
+              "stripes": "Juostos",
+              "bands": "Plačios juostos",
+              "diagonal": "Įstrižai",
+              "chevrons": "Eglutė",
+              "checks": "Langeliai",
+              "scales": "Žvynai",
+              "dots": "Taškai",
+              "stars": "Žvaigždės",
+              "steps": "Laipteliai",
+              "halves": "Dvi pusės",
+              "feathers": "Plunksnos",
+              "bricks": "Plytos",
+              "drape": "Klostės",
+              "rough": "Šiurkštus audinys"
+            },
+            "shape": {
+              "none": "Nėra",
+              "half_top": "Viršutinė pusė",
+              "half_bottom": "Apatinė pusė",
+              "half_left": "Kairė pusė",
+              "half_right": "Dešinė pusė",
+              "stripe_top": "Juosta viršuje",
+              "stripe_bottom": "Juosta apačioje",
+              "stripe_left": "Juosta kairėje",
+              "stripe_right": "Juosta dešinėje",
+              "stripe_center": "Išilginė juosta",
+              "stripe_middle": "Skersinė juosta",
+              "cross": "Kryžius",
+              "saltire": "Įstrižas kryžius",
+              "diagonal_left": "Kairė įstrižainė",
+              "diagonal_right": "Dešinė įstrižainė",
+              "triangle_bottom": "Trikampis apačioje",
+              "triangle_top": "Trikampis viršuje",
+              "rhombus": "Rombas",
+              "circle": "Skritulys",
+              "corners": "Kampai",
+              "gradient_top": "Perėjimas iš viršaus",
+              "gradient_bottom": "Perėjimas iš apačios",
+              "hills": "Kalvos",
+              "waves": "Bangos",
+              "pinstripes": "Plonos juostelės",
+              "rays": "Spinduliai"
+            },
+            "border": {
+              "none": "Nėra",
+              "thin": "Plonas",
+              "double": "Dvigubas",
+              "corners": "Kampai",
+              "teeth": "Dantukai",
+              "hem": "Palenkimas"
+            },
+            "emblem": {
+              "none": "Nėra",
+              "sun": "Saulė",
+              "moon": "Mėnulis",
+              "star": "Žvaigždė",
+              "leaf": "Lapas",
+              "flame": "Liepsna",
+              "drop": "Lašas",
+              "wave": "Banga",
+              "snowflake": "Snaigė",
+              "lightning": "Žaibas",
+              "heart": "Širdis",
+              "paw": "Letena",
+              "crown": "Karūna",
+              "sword": "Kardas",
+              "shield": "Skydas",
+              "anchor": "Inkaras",
+              "tree": "Medis",
+              "pine": "Eglė",
+              "mountain": "Kalnas",
+              "flower": "Gėlė",
+              "mushroom": "Grybas",
+              "feather": "Plunksna",
+              "eye": "Akis",
+              "gem": "Brangakmenis",
+              "key": "Raktas",
+              "skull": "Kaukolė",
+              "bird": "Paukštis",
+              "fish": "Žuvis",
+              "cat": "Katė",
+              "note": "Nata",
+              "gear": "Krumpliaratis",
+              "bat": "Šikšnosparnis",
+              "ghost": "Vaiduoklis",
+              "pumpkin": "Moliūgas",
+              "gift": "Dovana"
+            }
+          }
         },
         "editor": {
           "title": "Išvaizdų rengyklė",
@@ -1757,7 +1855,7 @@
             "legacy": "Tai buvo sena 64×32 išvaizda. Ji pakeista į 64×64, o kairė ranka ir koja nukopijuotos iš dešiniųjų.",
             "shrunk": "Ši išvaizda buvo didesnė, tad jos plotis sumažintas iki 256.",
             "animated": "Animacija atverta. Kadrų: {n}.",
-            "thinned": "Faile buvo {from} kadrų. Atverta kadrų: {to}. Kiti praleisti, o jų rodymo laikas pridėtas prie gretimų kadrų rodymo laiko.",
+            "thinned": "Kadrų faile: {from}. Atverta tik {to}. Kiti praleisti, o jų rodymo laikas pridėtas prie gretimų kadrų rodymo laiko.",
             "firstOnly": "Ši naršyklė negali nuskaityti animacijos kadrų, tad atvertas tik pirmas kadras.",
             "bad": "Tai ne išvaizda. Reikia kvadratinio 64, 128 arba 256 pikselių pločio paveikslėlio arba iki 32 tokių kadrų juostos."
           },
@@ -1771,7 +1869,8 @@
             "hint": "Švytintys pikseliai matomi tamsoje, kaip voro akys. Pieštuku nustatomas pikselio švytėjimo ryškumas nuo 1 iki 15, o trintuku švytėjimas išjungiamas. Pikselio spalva nesikeičia. Švytėjimą mato žaidėjai su paleidiklio modu, o čia rodomas veikėjas su tavo išvaizda naktį.",
             "count": "{n, plural, one {Švyti # pikselis} few {Švyti # pikseliai} many {Švyti # pikselio} other {Švyti # pikselių}}",
             "none": "Kol kas niekas nešvyti.",
-            "clear": "Išjungti viską"
+            "clear": "Išjungti viską",
+            "tooMuch": "Švytėjime per daug smulkių detalių, todėl jis netelpa į failą. Išvaizda bus išsaugota be jo. Supaprastink švytėjimą arba pašalink dalį kadrų."
           }
         },
         "minecraft": {
@@ -1796,7 +1895,7 @@
           "capeOff": "Minecraft apsiaustas nuimtas.",
           "capeRule": "Minecraft galima naudoti tik apsiaustus, kuriuos paskyrai suteikė Mojang. Savo apsiausto ten įkelti negalima. Paleidiklio apsiaustai lieka atskirame skirtuke.",
           "noCapes": "Ši paskyra neturi Minecraft apsiaustų.",
-          "historyHint": "Šiame kompiuteryje saugoma 10 paskutinių išvaizdų, kurias ši paskyra naudojo Minecraft.",
+          "historyHint": "Šiame kompiuteryje saugoma 10 paskutinių išvaizdų, kurias dėvėjai žaisdamas Minecraft su šia paskyra.",
           "changed": "Išvaizda pakeista svetainėje minecraft.net arba kitame paleidiklyje.",
           "changedOk": "Aišku",
           "noAccount": "Skiltyje „Paskyros“ pridėkite Microsoft paskyrą su Minecraft, kad galėtumėte naudoti išvaizdas pačiame Minecraft.",
@@ -2569,7 +2668,9 @@
         "mods": "Toje įdiegtyje nėra šio pasaulio modų, todėl kopijoje trūks jų blokų ir daiktų.",
         "copying": "Kopijuojamas pasaulis…",
         "play": "Žaisti",
-        "cancel": "Atšaukti"
+        "cancel": "Atšaukti",
+        "notReady": "Dar neįdiegta arba reikia taisyti",
+        "busy": "Šiuo metu naudojama"
       },
       "gameArguments": "Minecraft argumentai",
       "gameArgumentsHint": "Pridedami po paties žaidimo argumentų. Pavyzdžiui, --quickPlaySingleplayer \"My World\" iškart atveria tą pasaulį. Jei reikšmėje yra tarpų, rašyk ją kabutėse. Žaidėją, aplankus, lango dydį ir viso ekrano režimą nustato pats paleidiklis.",
@@ -2671,7 +2772,8 @@
           "deleted": "Pasaulis „{name}“ ištrintas.",
           "deletedNoCopy": "Pasaulis „{name}“ ištrintas be atsarginės kopijos.",
           "undo": "Atkurti",
-          "restored": "Pasaulis „{name}“ atkurtas."
+          "restored": "Pasaulis „{name}“ atkurtas.",
+          "leftFiles": "Kai kuriuos šio pasaulio failus naudoja kita programa. Paleidiklis juos vėliau pašalins pats."
         },
         "rename": {
           "title": "Pervadinti „{name}“",
@@ -2704,7 +2806,7 @@
           "cheatsHint": "Leidžia naudoti /gamemode, /time, /tp ir kitas komandas. Pasiekimus ir toliau gali pelnyti.",
           "hardcore": "Atšiaurusis pasaulis: sudėtingumas visada sunkus, o žaidimas neleidžia jo pakeisti.",
           "inUse": "Šis pasaulis dabar atvertas žaidime. Užverk jį, kad galėtum pakeisti taisykles.",
-          "written": "Išsaugota pasaulyje. Pakeitimai įsigalios kitą kartą jį atvėrus.",
+          "written": "Pakeitimai išsaugoti. Jie įsigalios kitą kartą atvėrus pasaulį.",
           "undo": "Anuliuoti",
           "titleRules": "Pasaulio taisyklės",
           "mode": "Žaidėjo režimas",
@@ -2750,9 +2852,11 @@
       "phoneRendererAuto": "Automatiškai",
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
-      "phoneRendererHint": "Pasirinkus „Automatiškai“, modų paketams su Minecraft 1.17 ir naujesnėmis versijomis parenkamas MobileGlues, o su 1.16 ir senesnėmis – GL4ES. Keisk tik jei žaidimo ar modo vaizdas rodomas su klaidomis.",
-      "phoneRendererWarnMobileglues": "MobileGlues nepalaiko OpenGL 2.1 fiksuotųjų funkcijų, todėl Minecraft 1.16 ir senesnėse versijose ekranas gali likti tuščias. Rinkis GL4ES arba „Automatiškai“.",
-      "memoryUnit": "MiB"
+      "phoneRendererHint": "Pasirinkus „Automatiškai“, Minecraft 1.17 ir naujesnėms versijoms parenkamas MobileGlues, o 1.16 ir senesnėms – GL4ES. Keisk tik jei žaidimo ar modo vaizdas rodomas su klaidomis.",
+      "phoneRendererWarnMobileglues": "MobileGlues nepalaiko senojo OpenGL 2.1, todėl Minecraft 1.16 ir senesnėse versijose ekranas gali likti tuščias. Rinkis GL4ES arba „Automatiškai“.",
+      "memoryUnit": "MiB",
+      "memoryOutside": "Šiame kompiuteryje didžiausias atminties kiekis turi būti nuo {min, number, ::group-off} iki {max, number, ::group-off} MiB.",
+      "memoryWhole": "Įvesk didžiausią atminties kiekį (MiB). Skaičius turi būti sveikasis."
     },
     "memory": {
       "recommended": "Rekomenduojama {mib, number, ::group-off} MiB: {reason}.",
@@ -3093,7 +3197,7 @@
         "stoppedText": "Visi modai grąžinti į ankstesnę būseną.",
         "notBack": "Nepavyko atkurti kai kurių failų: {files}. Patikrink modų aplanką.",
         "close": "Uždaryti",
-        "unfinished": "Kaltininko paieška nebaigta, o dalis modų vis dar išjungti.",
+        "unfinished": "Kaltininko paieška nebaigta, o kai kurie modai vis dar gali būti išjungti.",
         "resume": "Tęsti",
         "putBack": "Atkurti modus",
         "damaged": "Paieškos įrašas sugadintas, todėl paleidiklis negali pats atkurti modų būsenos. Išjungtų modų failų pavadinimai baigiasi .disabled. Gali juos vėl įjungti kortelėje „Modai“.",
@@ -3207,7 +3311,12 @@
       "memorySaveFix": "Paspausk „Naudoti mažiau atminties“, kad įdiegtum {mod}. Šis modas sumažina žaidimo atminties naudojimą nekeisdamas tavo pasaulio. Jei žaidimas vis tiek užsidaro, sumažink atvaizdavimo atstumą arba pašalink dalį modų.",
       "memorySaved": "Pridėtas modas {mod}. Dabar žaidimas naudos mažiau atminties. Paleisk jį iš naujo. Modą gali pašalinti modų sąraše.",
       "moreShort": "Sužinoti daugiau",
-      "playAgain": "Žaisti vėl"
+      "playAgain": "Žaisti vėl",
+      "labymodGuard": {
+        "title": "LabyMod sustabdytas dėl saugumo",
+        "cause": "LabyMod failai buvo pakeisti arba sugadinti, todėl paleidiklis neleido jų paleisti.",
+        "fix": "Paspausk „Taisyti“, ir paleidiklis šiuos failus atsisiųs iš naujo."
+      }
     },
     "reports": {
       "offer": "Siųsti ataskaitą kūrėjams",
@@ -3244,7 +3353,8 @@
       "brokenBody": "Paleidiklio lange įvyko klaida, bet kitos paleidiklio funkcijos vis dar veikia. Bandyk dar kartą, įkelk langą iš naujo arba siųsk ataskaitą.",
       "tryAgain": "Bandyti dar kartą",
       "reload": "Įkelti langą iš naujo",
-      "offerShort": "Siųsti ataskaitą"
+      "offerShort": "Siųsti ataskaitą",
+      "refused": "Paslauga nepriėmė ataskaitos, todėl jos negavome. Jei klaida pasikartos, parašyk mums."
     },
     "logShare": {
       "action": "Dalintis žurnalo nuoroda",
@@ -3411,7 +3521,10 @@
         },
         "details": "Plačiau (nebūtina)",
         "detailsExample": "Pavyzdžiui: pokalbyje kažkas prašo tavo paskyros slaptažodžio"
-      }
+      },
+      "logsWait": "Vis dar ieškome tavo žurnalų. Šiek tiek palauk arba nuimk varnelę, kad išsiųstum be jų.",
+      "logsFailed": "Nepavyko rasti tavo žurnalų. Dar kartą spausk „Siųsti“ arba nuimk varnelę, kad išsiųstum be jų.",
+      "refused": "Paslauga nepriėmė tavo atsiliepimo, todėl jis neišsiųstas. Tavo žinutė liko čia. Pašalink dalį failų ir bandyk dar kartą."
     },
     "deleteInstance": {
       "delete": "Ištrinti įdiegtį",
@@ -3600,8 +3713,9 @@
       "step2": "Prieglobos paslaugos valdymo skydelyje pasirink Java {java} ir paleidimo failą {start}. Kompiuteryje paleisk start.bat (Windows) arba start.sh.",
       "step3": "Atverk 25565 prievadą. Draugai turi jungtis naudodami tokią pačią įdiegtį su tais pačiais modais.",
       "unavailable": "Iš šios įdiegties nepavyks sukurti serverio: {reason}",
-      "readme": "{name}: Minecraft serveris\n\nMinecraft {minecraft}{loader}\n\nKaip paleisti\n\nPrieglobos paslaugoje su valdymo skydeliu: įkelk visus šio paketo failus, tada pasirink Java {java} ir paleidimo failą {start}.\n\nSavo kompiuteryje: įdiek Java {java}, tada paleisk start.bat (Windows) arba start.sh (Linux, macOS). Serveris naudoja {memory} GB atminties, kaip nustatyta scenarijuose.\n\nPrievadas\n\nServeris naudoja 25565 prievadą (TCP). Atverk jį maršrutizatoriuje arba prieglobos paslaugos užkardoje.\n\nMinecraft EULA\n\nServeris veikia tik sutikus su Minecraft EULA faile eula.txt: https://aka.ms/MinecraftEULA\n\nKas gali prisijungti\n\nFailuose whitelist.json ir ops.json žaidėjai nurodyti pagal jų Minecraft paskyras su licencija. Slapyvardžius iš white-list.txt ir ops.txt serveris suras pats pirmą kartą paleistas.\n\nDraugai\n\nDraugai turi jungtis naudodami tokią pačią įdiegtį paleidiklyje su tais pačiais modais.\n\nŠiame pakete yra Mojang ir modų autorių failų. Jis skirtas tik tavo serveriui. Viešai jo neplatink.",
-      "sideNeeded": "reikalingas kitam modui"
+      "readme": "{name}: Minecraft serveris\n\nMinecraft {minecraft}{loader}\n\nKaip paleisti\n\nJei naudojiesi prieglobos paslauga su valdymo skydeliu, įkelk visus šio paketo failus, tada pasirink Java {java} ir paleidimo failą {start}.\n\nSavo kompiuteryje: įdiek Java {java}, tada paleisk start.bat (Windows) arba start.sh (Linux, macOS). Serveris naudoja {memory} GB atminties, kaip nustatyta scenarijuose.\n\nPrievadas\n\nServeris naudoja 25565 prievadą (TCP). Atverk jį maršrutizatoriuje arba prieglobos paslaugos užkardoje.\n\nMinecraft EULA\n\nServeris veikia tik sutikus su Minecraft EULA faile eula.txt: https://aka.ms/MinecraftEULA\n\nKas gali prisijungti\n\nFailuose whitelist.json ir ops.json žaidėjai nurodyti pagal jų Minecraft paskyras su licencija. Slapyvardžius iš white-list.txt ir ops.txt serveris suras pats pirmą kartą paleistas.\n\nDraugai\n\nDraugai turi jungtis naudodami tokią pačią įdiegtį paleidiklyje su tais pačiais modais.\n\nŠiame pakete yra Mojang ir modų autorių failų. Jis skirtas tik tavo serveriui. Viešai jo neplatink.",
+      "sideNeeded": "reikalingas kitam modui",
+      "readmeFriends": "Draugų daiktai\n\nKiekvieno draugo inventorius, pasiekimai ir statistika šiame pasaulyje saugomi failuose, pavadintuose pagal toliau nurodytą ID. Tavo serveryje draugas gaus naują ID pagal savo Minecraft licenciją. Kad grąžintum draugui jo daiktus:\n\n1. Paprašyk draugo vieną kartą prisijungti prie serverio be kitų žaidėjų, tada sustabdyk serverį. Naujausias failas aplanke world/players/data yra jo, o failo pavadinimas – naujasis ID.\n2. Aplankuose world/players/data, world/players/advancements ir world/players/stats ištrink failus su naujuoju ID, o seniesiems draugo failams suteik ištrintų failų pavadinimus.\n\n{friends}"
     },
     "toPhone": {
       "action": "Į telefoną",
@@ -5198,7 +5312,8 @@
           "zone": "Pasirinkite aplanką arba zip"
         },
         "downloading": "Atsisiunčiami modai",
-        "fitsLess": "Rodyti mažiau"
+        "fitsLess": "Rodyti mažiau",
+        "added": "Pridėta"
       },
       "pack": {
         "install": "Įdiegti",
@@ -5356,7 +5471,7 @@
         "exportFormat": "Kuriam paleidikliui?",
         "exportModrinth": "Modrinth, Prism ir kiti",
         "exportCurseforge": "CurseForge programėlė",
-        "exportHint": "Modai, kuriuos katalogas atpažįsta iš Modrinth, išsaugomi kaip nuorodos, o visa kita nukopijuojama į failą. Išjungti failai, žurnalai ir tavo serverių sąrašas neįtraukiami.",
+        "exportHint": "Kataloge esančių modų iš Modrinth išsaugomos tik nuorodos, o visa kita nukopijuojama į failą. Išjungti failai, žurnalai ir tavo serverių sąrašas neįtraukiami.",
         "exportHintCurseforge": "Draugas atveria failą CurseForge programėlėje per „Import“. Programėlė pati atsisiunčia modus iš CurseForge, o visa kita nukopijuojama į failą. Išjungti failai, žurnalai ir tavo serverių sąrašas neįtraukiami.",
         "exportWorlds": "Įtraukti pasaulius",
         "exportOptions": "Įtraukti žaidimo nustatymus (options.txt)",
@@ -5365,7 +5480,7 @@
         "exported": "Išsaugota: {name}. Nuorodų į Modrinth: {linked}; failų viduje: {bundled} ({size}).",
         "exportedCurseforge": "Išsaugota: {name}. Modų iš CurseForge: {linked}; failų viduje: {bundled} ({size}).",
         "neededBy": "Šio modo reikia šiems modams: {names}. Be jo jie nepasileis.",
-        "inWorlds": "Šio modo blokų yra šiuose pasauliuose: {worlds}. Be šio modo jie išnyks, kai žaidimas kitą kartą išsaugos pasaulį.",
+        "inWorlds": "Šio modo blokų yra šiuose pasauliuose: {worlds}. Be šio modo jie išnyks, kai žaidimas kitą kartą išsaugos tuos pasaulius.",
         "turnOffAnyway": "Vis tiek išjungti",
         "alsoRemove": "Taip pat pašalinti tai, ko reikėjo tik jam: {names}",
         "checkingNeeds": "Tikrinama, kam jo reikia…",
@@ -5447,13 +5562,15 @@
         "bulkSaveFavs": "Išsaugoti pasirinktus aplanke",
         "bulkConfirmRemove": "Pašalinti ({count})",
         "bulkRemoveQuestion": "{count, plural, one {Pašalinti # pasirinktą failą iš įdiegties? Prieš pašalinant bus sukurta pasaulių atsarginė kopija.} few {Pašalinti # pasirinktus failus iš įdiegties? Prieš pašalinant bus sukurta viena bendra pasaulių atsarginė kopija.} many {Pašalinti # pasirinkto failo iš įdiegties? Prieš pašalinant bus sukurta viena bendra pasaulių atsarginė kopija.} other {Pašalinti # pasirinktų failų iš įdiegties? Prieš pašalinant bus sukurta viena bendra pasaulių atsarginė kopija.}}",
-        "bulkNeededBy": "Kai kurių iš jų reikia kitiems įjungtiems modams: {names}. Be jų šie modai nepasileis.",
-        "bulkInWorlds": "Šių modų blokų yra pasauliuose: {worlds}. Be šių modų blokai dings, kai žaidimas kitą kartą išsaugos pasaulį.",
+        "bulkNeededBy": "Kai kurių pasirinktų failų reikia šiems įjungtiems modams: {names}. Be šių failų modai nepasileis.",
+        "bulkInWorlds": "Šių modų blokų yra šiuose pasauliuose: {worlds}. Be šių modų blokai dings, kai žaidimas kitą kartą išsaugos tuos pasaulius.",
         "bulkAlsoRemove": "Taip pat pašalinti bibliotekas, kurių reikėjo tik šiems modams: {names}",
         "bulkCheckingNeeds": "Tikrinamos priklausomybės…",
         "fromFriend": "Nuo {nick}",
         "heldTip": "Dar tikriname šį draugo failą. Kol tikrinimas nesibaigs, ši įdiegtis veiks izoliuotoje aplinkoje be interneto.",
-        "launcherMod": "Paleidiklis pats prideda Fenek Skins į žaidimą ir jį atnaujina. Šis jungiklis valdo įdiegties nuostatą „Paleidiklio išvaizdos“."
+        "launcherMod": "Paleidiklis pats prideda Fenek Skins į žaidimą ir jį atnaujina. Šis jungiklis valdo įdiegties nuostatą „Paleidiklio išvaizdos“.",
+        "worldsUnchecked": "Paleidiklis nespėjo patikrinti visų pasaulių. Jei kuriame nors yra šio modo blokų, jie išnyks, kai žaidimas kitą kartą išsaugos tą pasaulį.",
+        "bulkWorldsUnchecked": "Paleidiklis nespėjo patikrinti visų pasaulių. Jei kuriame nors yra šių modų blokų, jie išnyks, kai žaidimas kitą kartą išsaugos tą pasaulį."
       },
       "catalog": {
         "requestsGroup": "Tavo užklausos katalogui",
@@ -5857,7 +5974,8 @@
         "pairsHint": "{count, plural, one {Skaičiuojama iš # aplanke esančio modo, resursų paketo ar šeiderio.} few {Skaičiuojama iš # aplanke esančių modų, resursų paketų ir šeiderių.} many {Skaičiuojama iš # aplanke esančio modo, resursų paketo ar šeiderio.} other {Skaičiuojama iš # aplanke esančių modų, resursų paketų ir šeiderių.}}",
         "pairLacksMore": "{count, plural, one {Trūksta {names} ir dar # projekto} few {Trūksta {names} ir dar # projektų} many {Trūksta {names} ir dar # projekto} other {Trūksta {names} ir dar # projektų}}",
         "pairLacksCount": "{count, plural, one {# projektas neturi versijos} few {# projektai neturi versijos} many {# projekto neturi versijos} other {# projektų neturi versijos}}",
-        "helpTip": "Rūšiuok modus į aplankus, vienu spustelėjimu įdiek visus tinkamus, dalinkis aplankais naudodamas 8 simbolių kodą arba importuok viešą Modrinth kolekciją."
+        "helpTip": "Rūšiuok modus į aplankus, vienu spustelėjimu įdiek visus tinkamus, dalinkis aplankais naudodamas 8 simbolių kodą arba importuok viešą Modrinth kolekciją.",
+        "folderFull": "Pilnas"
       },
       "ownShare": {
         "button": "Dalintis",
@@ -6088,7 +6206,8 @@
         "findingEmbeddedProgram": "Įtaisytoji programa arba scenarijus ({entry})",
         "findingDisguisedExecutable": "Programa, paslėpta po kito failo priedanga ({entry})",
         "findingNativeLibrary": "Sistemos biblioteka ({entry})",
-        "findingUnreadableNested": "Neperskaitomas vidinis archyvas ({entry})"
+        "findingUnreadableNested": "Neperskaitomas vidinis archyvas ({entry})",
+        "findingHiddenEntries": "Nuo patikros paslėpti failai ({entry})"
       },
       "packYours": {
         "yourMods": "Tavo modai",
@@ -6409,7 +6528,7 @@
         "not_found": "Šio kambario nebėra.",
         "forbidden": "Tai gali padaryti tik kambario savininkas arba valdytojas.",
         "banned": "Jums uždrausta prisijungti prie šio kambario.",
-        "nick_unfit": "Jūsų paleidiklio slapyvardis netinka kaip Minecraft žaidėjo vardas. Skiltyje „Paskyros“ pakeiskite jį į slapyvardį iš 3–16 lotyniškų raidžių, skaitmenų ar apatinių brūkšnių.",
+        "nick_unfit": "Tavo paleidiklio slapyvardis netinka kaip Minecraft žaidėjo vardas. Skiltyje „Paskyros“ pakeisk jį į slapyvardį iš 3–16 lotyniškų raidžių, skaitmenų ar apatinių brūkšnių.",
         "invite_invalid": "Šis kvietimo kodas neteisingas, jau panaudotas arba nebegalioja.",
         "not_member": "Nesate šio kambario narys.",
         "limit": "Pasiekėte ribą: galima turėti ne daugiau kaip dešimt kambarių, įrenginių ar galiojančių kvietimų.",
@@ -6421,7 +6540,7 @@
         "ticket_invalid": "Leidimas prisijungti nebegalioja. Bandykite dar kartą.",
         "wrong_session": "Pasaulio šeimininkas atvėrė pasaulį iš naujo. Prisijunkite dar kartą.",
         "room_full": "Pasaulyje nebėra vietų.",
-        "already_connected": "Su jūsų paskyra jau žaidžiama šiame kambaryje.",
+        "already_connected": "Su tavo paskyra jau žaidžiama šiame kambaryje.",
         "device": "Mūsų pasaulių serveris nepriėmė šio kompiuterio. Bandykite dar kartą.",
         "refused": "Mūsų pasaulių serveris atmetė užklausą.",
         "solo_bind": "Žaidimui nepavyko atverti pasaulio draugams. Grįžkite į meniu ir vėl įeikite į pasaulį.",
@@ -6441,7 +6560,8 @@
         "solo_harmful_mods": "Kai kurie šios įdiegties modai užblokuoti kaip kenkėjiški.",
         "handoff_active": "Šis pasaulis šiuo metu perduodamas kitam nariui. Palaukite, kol perdavimas bus baigtas, arba jį atšaukite.",
         "hosting_active": "Pasaulis šiuo metu atvertas. Prieš perduodami jo prieglobą, jį uždarykite.",
-        "no_files_yet": "Šis pasaulis dar neturi failų. Jie atsiras, kai kas nors jame pirmą kartą pažais."
+        "no_files_yet": "Šis pasaulis dar neturi failų. Jie atsiras, kai kas nors jame pirmą kartą pažais.",
+        "clock": "Tavo įrenginio laikrodis rodo neteisingą laiką. Nustatyk teisingą datą ir laiką, tada bandyk dar kartą."
       },
       "import": {
         "open": "Importuoti pasaulį",
@@ -6748,14 +6868,7 @@
         "again": "Tikrinti vėl",
         "copy": "Kopijuoti ataskaitą",
         "copied": "Ataskaita nukopijuota",
-        "copyHint": "Ataskaitoje nėra adresų ar slapyvardžių.",
-        "fra": "Frankfurtas",
-        "ams": "Amsterdamas",
-        "ist": "Stambulas",
-        "gru": "San Paulas",
-        "hkg": "Honkongas",
-        "del": "Delis",
-        "dme": "Maskva"
+        "copyHint": "Ataskaitoje nėra adresų ar slapyvardžių."
       },
       "solo": {
         "invite": "Pakviesti draugus",
@@ -6771,7 +6884,7 @@
         "sharedTitle": "Pasaulis „{world}“ atviras draugams",
         "players": "{count, plural, =0 {Draugai dar neprisijungė} one {# žaidėjas: {names}} few {# žaidėjai: {names}} many {# žaidėjo: {names}} other {# žaidėjų: {names}}}",
         "copy": "Pasaulio atsarginė kopija: {time}",
-        "close": "Užverti draugams",
+        "close": "Nebesidalyti",
         "opening": "Išsaugomas pasaulis ir kuriama atsarginė kopija…",
         "offTitle": "Draugams pakviesti reikia paleidiklio modo",
         "offHint": "Modas išjungtas nustatymuose. Įjunk jį – jis veiks kitą kartą paleidus žaidimą.",
@@ -6788,7 +6901,8 @@
         "phoneWeakHint": "Serveris ir žaidimas šiame telefone kartu veikia per lėtai. Verčiau paprašyk draugų pakviesti tave į jų pasaulį.",
         "harmfulTitle": "Šie modai užblokuoti kaip kenkėjiški",
         "harmfulHint": "Pašalinkite juos iš įdiegties prieš atverdami pasaulį draugams.",
-        "openAnyway": "Vis tiek atverti"
+        "openAnyway": "Vis tiek atverti",
+        "tooManyInvites": "Į šį pasaulį jau išsiųsta 20 dar galiojančių kvietimų. Kiekvienas galioja parą, tad pabandyk vėliau."
       },
       "openCount": "Atviras · {online} iš {max}",
       "playingCount": "{online} iš {max}",
@@ -7572,7 +7686,8 @@
       "approvalFor": "Naudojant apskaičiuotų duomenų ryšį „{name}“ {files, plural, one {bus atsisiųstas # failas} few {bus atsisiųsti # failai} many {bus atsisiųsta # failo} other {bus atsisiųsta # failų}}.",
       "monthUsed": "Šį mėnesį panaudota: {used}.",
       "monthUsedOfLimit": "Šį mėnesį panaudota: {used} iš {limit}.",
-      "showQuestion": "Rodyti klausimą"
+      "showQuestion": "Rodyti klausimą",
+      "wholeNumber": "Įvesk sveikąjį skaičių, ne mažesnį už 0, pavyzdžiui, 500."
     },
     "network": {
       "offline": "Be interneto",
@@ -8515,7 +8630,9 @@
       "saveRecoveryCode": "Įrašyti atkūrimo kodą"
     },
     "dates": {
-      "dayTime": "{day}, {time}"
+      "dayTime": "{day}, {time}",
+      "past": "{unit, select, second {{n, plural, =0 {dabar} one {prieš # sekundę} few {prieš # sekundes} many {prieš # sekundės} other {prieš # sekundžių}}} minute {{n, plural, =0 {šią minutę} one {prieš # minutę} few {prieš # minutes} many {prieš # minutės} other {prieš # minučių}}} hour {{n, plural, =0 {šią valandą} one {prieš # valandą} few {prieš # valandas} many {prieš # valandos} other {prieš # valandų}}} day {{n, plural, =0 {šiandien} =1 {vakar} =2 {užvakar} one {prieš # dieną} few {prieš # dienas} many {prieš # dienos} other {prieš # dienų}}} week {{n, plural, =0 {šią savaitę} =1 {praėjusią savaitę} one {prieš # savaitę} few {prieš # savaites} many {prieš # savaitės} other {prieš # savaičių}}} month {{n, plural, =0 {šį mėnesį} =1 {praėjusį mėnesį} one {prieš # mėnesį} few {prieš # mėnesius} many {prieš # mėnesio} other {prieš # mėnesių}}} other {{n, plural, =0 {šiemet} =1 {pernai} one {prieš # metus} few {prieš # metus} many {prieš # metų} other {prieš # metų}}}}",
+      "future": "{unit, select, second {{n, plural, one {po # sekundės} few {po # sekundžių} many {po # sekundės} other {po # sekundžių}}} minute {{n, plural, one {po # minutės} few {po # minučių} many {po # minutės} other {po # minučių}}} hour {{n, plural, one {po # valandos} few {po # valandų} many {po # valandos} other {po # valandų}}} day {{n, plural, =1 {rytoj} =2 {poryt} one {po # dienos} few {po # dienų} many {po # dienos} other {po # dienų}}} week {{n, plural, =1 {kitą savaitę} one {po # savaitės} few {po # savaičių} many {po # savaitės} other {po # savaičių}}} month {{n, plural, =1 {kitą mėnesį} one {po # mėnesio} few {po # mėnesių} many {po # mėnesio} other {po # mėnesių}}} other {{n, plural, =1 {kitąmet} one {po # metų} few {po # metų} many {po # metų} other {po # metų}}}}"
     },
     "installIcons": {
       "title": "Piktograma",
@@ -9594,7 +9711,7 @@
       "changePin": "Keisti PIN",
       "turnOff": "Išjungti",
       "wholeComputer": "Viso kompiuterio laiko ribojimas:",
-      "microsoftFamily": "Microsoft Family Safety",
+      "microsoftFamily": "„Microsoft“ šeimos narių apsauga",
       "pinNewTitle": "Tėvų PIN",
       "pinNew": "Naujas PIN, 4–6 skaitmenys",
       "pinAgain": "Įveskite dar kartą",
@@ -9691,7 +9808,7 @@
       "cancel": "Atšaukti",
       "problem": {
         "signed_out": "Kad sinchronizavimas tęstųsi, dar kartą prisijunkite prie paleidiklio paskyros.",
-        "forgotten": "Šis įrenginys buvo pamirštas naudojant kitą įrenginį. Įjunkite sinchronizavimą, kad vėl jį pridėtumėte.",
+        "forgotten": "Kitame įrenginyje šis įrenginys buvo pašalintas iš sinchronizuojamų įrenginių sąrašo. Įjunk sinchronizavimą, kad vėl jį pridėtum.",
         "full": "Prie paskyros jau prijungta tiek įrenginių, kiek leidžiama. Pamirškite įrenginį, kurio nebenaudojate.",
         "later": "Nepavyko pasiekti sinchronizavimo serverio. Paleidiklis pats bandys dar kartą.",
         "refused": "Sinchronizavimo serveris nepriėmė užklausos. Bandykite vėliau."
@@ -9723,7 +9840,8 @@
         "cloud_signed_out": "Vėl prijunkite saugyklą „{cloud}“, kad pasauliai būtų toliau sinchronizuojami.",
         "cloud_full": "Saugykloje „{cloud}“ nebeliko vietos. Atlaisvinkite vietos, kad pasauliai vėl būtų sinchronizuojami.",
         "in_onedrive": "Jūsų pasauliai saugomi „OneDrive“. Prijunkite „OneDrive“ ir šiame įrenginyje, kad pasauliai būtų toliau sinchronizuojami.",
-        "in_google": "Jūsų pasauliai saugomi „Google“ diske. Prijunkite „Google“ diską ir šiame įrenginyje, kad pasauliai būtų toliau sinchronizuojami."
+        "in_google": "Jūsų pasauliai saugomi „Google“ diske. Prijunkite „Google“ diską ir šiame įrenginyje, kad pasauliai būtų toliau sinchronizuojami.",
+        "other_account": "Šioje {cloud} paskyroje trūksta kai kurių pasaulių. Tikriausiai kitame įrenginyje prijungta kita paskyra. Prijunk ją ir čia."
       },
       "pickText": "Paleidiklis mato tik savo aplanką debesijos saugykloje, o ne visus jūsų failus.",
       "pickOneDriveAccount": "Jūsų „Microsoft“ paskyra, kaip ir Minecraft",
@@ -9764,7 +9882,8 @@
         "move": "Pasauliai perkeliami į {cloud}"
       },
       "worldsTip": "Vieno žaidėjo pasauliai sinchronizuojami per tavo „Google disko“ arba „OneDrive“ saugyklą, atskirame programos aplanke. Tam turi būti įjungtas įdiegčių sinchronizavimas.",
-      "devicesTip": "Su viena Fenek paskyra gali sinchronizuoti iki 20 įrenginių. Seną įrenginį gali bet kada atjungti mygtuku „Pamiršti“."
+      "devicesTip": "Su viena Fenek paskyra gali sinchronizuoti iki 20 įrenginių. Seną įrenginį gali bet kada atjungti mygtuku „Pamiršti“.",
+      "cloudOther": "Prijungti kitą paskyrą"
     },
     "helpTip": "Paaiškinimas",
     "helpTipFor": "Paaiškinimas: {name}",
@@ -9864,12 +9983,12 @@
         "size": "Dydis",
         "seen": "Matoma",
         "add": "Pridėti",
-        "blocked": "Ši vieta užimta: mygtukas grįš į savo vietą",
+        "blocked": "Čia mygtuko padėti negalima. Jis grįš į savo vietą",
         "libraryHint": "Paspauskite mygtuką, kad jis atsirastų ekrane. Žali mygtukai jau yra ekrane",
         "addKey": "Pridėti klavišą",
         "layouts": "Išdėstymai",
         "reset": "Atkurti",
-        "hint": "Vilkite mygtuką pirštu. Norėdami jį pakeisti, paspauskite",
+        "hint": "Vilk mygtuką, kad jį perkeltum. Paspausk, kad pakeistum",
         "presetUsual": "Įprastas",
         "presetBedrock": "Kaip Bedrock",
         "presetFights": "Kovai",
@@ -9878,19 +9997,19 @@
         "presetMinimal": "Mažiausiai mygtukų",
         "presetLeft": "Kairei rankai",
         "forAll": "Taikyti įdiegtims be savo išdėstymo",
-        "keptForAll": "Įdiegtys be savo išdėstymo naudos šį išdėstymą",
+        "keptForAll": "Šis išdėstymas bus naudojamas įdiegtyse, kurioms nenustatytas atskiras išdėstymas",
         "copyCode": "Kopijuoti išdėstymo kodą",
         "pasteCode": "Įklijuoti išdėstymo kodą",
-        "copied": "Kodas nukopijuotas: nusiųskite jį draugui",
+        "copied": "Kodas nukopijuotas! Nusiųsk jį draugui",
         "notCode": "Iškarpinėje nėra išdėstymo kodo",
         "undo": "Atšaukti",
         "library": "Mygtukai",
-        "wizardMove": "Kuo judėti?",
+        "wizardMove": "Kaip nori judėti?",
         "wizardHand": "Kuriai rankai?",
         "rightHanded": "Dešinei rankai",
         "wizardSize": "Kokio dydžio mygtukai?",
         "sizeSmall": "Maži",
-        "sizeUsual": "Įprasti",
+        "sizeUsual": "Vidutiniai",
         "sizeLarge": "Dideli",
         "skip": "Praleisti",
         "next": "Toliau",
@@ -9900,21 +10019,26 @@
         "stuck": "Žaidimas neatsako",
         "stop": "Stabdyti",
         "filesDamaged": "Programėlėje esantys žaidimo failai sugadinti arba jų trūksta. Įdiekite programėlę iš naujo.",
-        "javaStartFailed": "Nepavyko paleisti Java žaidimo procese.",
-        "toolJavaStartFailed": "Nepavyko paleisti Java diegimo programos procese.",
+        "javaStartFailed": "Nepavyko paleisti žaidimui reikalingos Java.",
+        "toolJavaStartFailed": "Diegimo programai nepavyko paleisti Java.",
         "keysMouse": "Pelė",
         "keysKeys": "Klavišai",
-        "mouseLeft": "Kairysis spustelėjimas",
-        "mouseRight": "Dešinysis spustelėjimas",
-        "mouseMiddle": "Vidurinis spustelėjimas",
+        "mouseLeft": "Kairysis mygtukas",
+        "mouseRight": "Dešinysis mygtukas",
+        "mouseMiddle": "Vidurinis mygtukas",
         "wheelUp": "Ratukas aukštyn",
         "wheelDown": "Ratukas žemyn",
         "keySpace": "Tarpas",
         "keyMode": "Kaip veikia",
         "modeHold": "Laikyti",
-        "modeToggle": "Įjungti ir išjungti",
+        "modeToggle": "Įjungti / išjungti",
         "modeOnce": "Vieną kartą",
-        "keyLabel": "Užrašas"
+        "keyLabel": "Užrašas",
+        "keyWhere": "Kur rodyti",
+        "whereGame": "Žaidime",
+        "whereMenus": "Meniu",
+        "whereBoth": "Visur",
+        "keyTogether": "Paspaudžiami klavišai"
       },
       "phoneControls": {
         "pause": "Pauzė",
@@ -10571,7 +10695,6 @@
     "Babric has no server here because Mojang doesn’t release a server for Beta 1.7.3.": "Čia nėra „Babric“ serverio, nes „Mojang“ neišleidžia „Beta 1.7.3“ serverio.",
     "Building the game jar stopped unexpectedly.": "Žaidimo jar failo kūrimas netikėtai nutrūko.",
     "Building the game jar with its jar mods": "Kuriamas žaidimo jar failas su jar modais",
-    "Changing the video settings": "Keičiami vaizdo nustatymai",
     "Checking RTX Remix stopped unexpectedly.": "„RTX Remix“ tikrinimas netikėtai nutrūko.",
     "Checking the RTX Remix files": "Tikrinami „RTX Remix“ failai",
     "Checking the server": "Tikrinamas serveris",
@@ -10779,7 +10902,6 @@
     "Resetting the traffic statistics": "Duomenų srauto statistikos išvalymas",
     "Restoring the backup": "Atkūrimas iš atsarginės kopijos",
     "Restoring files from before the update": "Iki atnaujinimo buvusių failų atkūrimas",
-    "Restoring the video settings": "Vaizdo nustatymų atkūrimas",
     "Launching through another program isn’t available on this system.": "Šioje sistemoje negalima paleisti per kitą programą.",
     "Saving Minecraft details": "Išsaugomi Minecraft duomenys",
     "Saving account details": "Išsaugomi paskyros duomenys",
@@ -11346,7 +11468,7 @@
     "You’ve made too many collections in a short time. Try again in an hour.": "Per daug kolekcijų per trumpą laiką. Bandykite dar kartą po valandos.",
     "Too many files to update at once.": "Per daug failų vienam atnaujinimui.",
     "Too many files were removed.": "Pašalinta per daug failų.",
-    "Too many files: 5 pictures and 12 text files at most.": "Per daug failų: galimi ne daugiau kaip 5 paveikslėliai ir 12 tekstinių failų.",
+    "Too many files: 5 pictures and 13 text files at most.": "Per daug failų: galimi ne daugiau kaip 5 paveikslėliai ir 13 tekstinių failų.",
     "Too many players.": "Per daug žaidėjų.",
     "Too many projects at once.": "Per daug projektų vienu metu.",
     "Too many requests to the catalog in a short time. Try again later.": "Per trumpą laiką katalogui išsiųsta per daug užklausų. Bandykite vėliau.",
@@ -11357,7 +11479,7 @@
     "Turning portable mode off": "Išjungiamas nešiojamasis režimas",
     "Turning portable mode on": "Įjungiamas nešiojamasis režimas",
     "Two custom themes can’t have the same ID.": "Dvi tinkintos temos negali turėti to paties ID.",
-    "Two files in the server pack have the same name. Rename one of them in the installation.": "Du serverio modų paketo failai turi tą patį pavadinimą. Pervadinkite vieną iš jų įdiegtyje.",
+    "Two files in the server pack have the same name. Rename one of them in the installation.": "Du serverio modų paketo failai turi tą patį pavadinimą. Pervadink vieną iš jų įdiegtyje.",
     "Two labels can’t have the same name.": "Dvi žymos negali turėti to paties pavadinimo.",
     "Enter a name for the world.": "Įveskite pasaulio pavadinimą.",
     "the Java runtime catalog": "Java versijų katalogas",
@@ -11474,7 +11596,7 @@
     "Couldn’t save the world files on this computer.": "Nepavyko išsaugoti pasaulio failų šiame kompiuteryje.",
     "Couldn’t save the world.": "Nepavyko išsaugoti pasaulio.",
     "Host handoff isn’t available on a phone.": "Telefone negalima perduoti prieglobos.",
-    "Invalid host handoff endpoint.": "Neteisingas prieglobos perdavimo adresas.",
+    "Invalid host handoff endpoint.": "Netinkamas adresas šeimininko vaidmeniui perduoti.",
     "Only worlds hosted by the launcher can be handed off.": "Perduoti prieglobą galima tik per paleidiklį paleistiems pasauliams.",
     "Reading the world folder": "Pasaulio aplanko skaitymas",
     "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Perduodant pasaulį nutrūko ryšys su jo šeimininku. Kad tęstum, pabandyk priimti pasaulį dar kartą.",
@@ -11555,7 +11677,7 @@
     "Couldn’t open the system’s storage settings.": "Nepavyko atidaryti sistemos saugyklos parametrų.",
     "Only Windows lets the launcher empty its bin.": "Paleidiklis gali ištuštinti šiukšlinę tik Windows sistemoje.",
     "A backup can’t hold this many files.": "Į atsarginę kopiją netelpa tiek failų.",
-    "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "Šioje įdiegtyje yra failas, kurio pavadinimo negalima atkurti iš atsarginės kopijos, todėl įdiegtis nepašalinta.",
+    "A file in this installation has a name that can’t be restored, so the installation wasn’t deleted.": "Šioje įdiegtyje yra failas, kurio pavadinimo negalima atkurti iš atsarginės kopijos, todėl įdiegtis nepašalinta.",
     "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Ankstesnis šios įdiegties šalinimas nebaigtas, o jos failai vis dar naudojami. Paleisk paleidiklį iš naujo ir bandyk dar kartą.",
     "This file is too large to share.": "Šis failas per didelis, kad galėtum juo pasidalyti.",
     "This server's game version isn't known yet.": "Šio serverio žaidimo versija dar nežinoma.",
@@ -11563,6 +11685,35 @@
     "Handoff failed: the world’s settings are too big.": "Nepavyko perduoti prieglobos: pasaulio nustatymai užima per daug vietos.",
     "Hosting was stopped while the world started.": "Priegloba sustabdyta, kol pasaulis buvo paleidžiamas.",
     "Java can’t read this folder’s path, so games wouldn’t start from it. Choose a folder whose path has only Latin letters and digits, without “!”.": "Java negali perskaityti šio aplanko kelio, todėl iš jo nepavyktų paleisti žaidimų. Pasirink aplanką, kurio kelyje būtų tik lotyniškos raidės ir skaitmenys, be „!“.",
-    "This world hasn’t been played yet, so it has no files.": "Šiame pasaulyje dar nežaista, todėl jis dar neturi failų."
+    "This world hasn’t been played yet, so it has no files.": "Šiame pasaulyje dar nežaista, todėl jis dar neturi failų.",
+    "A download ended early. Check the internet connection and try again.": "Atsisiuntimas nutrūko. Patikrink interneto ryšį ir bandyk dar kartą.",
+    "A download source sent the wrong part of the file.": "Atsisiuntimo šaltinis atsiuntė ne tą failo dalį.",
+    "A download source was very slow. Check the internet connection and try again.": "Atsisiuntimo šaltinis atsakė per lėtai. Patikrink interneto ryšį ir bandyk dar kartą.",
+    "A download stopped receiving data. Check the internet connection and try again.": "Atsisiunčiant nustojo plaukti duomenys. Patikrink interneto ryšį ir bandyk dar kartą.",
+    "A download stopped unexpectedly.": "Atsisiuntimas netikėtai nutrūko.",
+    "A downloaded file did not have its expected size.": "Atsisiųsto failo dydis neatitinka numatytojo.",
+    "A downloaded file did not match its expected checksum.": "Atsisiųsto failo kontrolinė suma neatitinka numatytosios.",
+    "A friend’s mod that was still being checked may have added or changed files in the mods folder, so those files were removed. Press Play again to start.": "Dar tikrinamas draugo modas galėjo pridėti arba pakeisti failų modų aplanke, todėl tie failai buvo pašalinti. Kad paleistum žaidimą, dar kartą paspausk „Žaisti“.",
+    "A game file path cannot be passed to LabyMod.": "Žaidimo failo kelio negalima perduoti „LabyMod“.",
+    "A planned file location is not safe.": "Failui parinkta nesaugi vieta.",
+    "A runtime task stopped unexpectedly.": "Darbas su „Java“ netikėtai nutrūko.",
+    "Checking a game file failed": "Nepavyko patikrinti žaidimo failo",
+    "Copying a game file stopped unexpectedly.": "Žaidimo failo kopijavimas netikėtai nutrūko.",
+    "Couldn’t calculate the installation’s size.": "Nepavyko apskaičiuoti įdiegties dydžio.",
+    "Couldn’t save the details of the installed Java.": "Nepavyko išsaugoti duomenų apie įdiegtą „Java“.",
+    "Installing the Java runtime failed": "Nepavyko įdiegti „Java“",
+    "Metadata lists the same file with different sizes or hashes.": "Versijos metaduomenyse tam pačiam failui nurodyti skirtingi dydžiai arba kontrolinės sumos.",
+    "Modpacks with this loader can’t be shared yet. You can share ones with Fabric, Quilt, Forge, NeoForge or no loader.": "Modų paketais su šiuo įkėlikliu dar negalima dalytis. Gali dalytis paketais su Fabric, Quilt, Forge, NeoForge arba be įkėliklio.",
+    "Saving a download failed": "Nepavyko išsaugoti atsisiųsto failo",
+    "Some of these files couldn’t be deleted, so the game didn’t start. Close the programs that use them and try again.": "Kai kurių failų nepavyko pašalinti, todėl žaidimas nepasileido. Uždaryk juos naudojančias programas ir bandyk dar kartą.",
+    "The Java runtime path has no parent folder.": "„Java“ vykdymo aplinkos kelias neturi pirminio aplanko.",
+    "The installation was cancelled.": "Diegimas atšauktas.",
+    "The launch stopped unexpectedly.": "Paleidimas netikėtai nutrūko.",
+    "The launcher couldn’t turn some mods back on after the search for the culprit. Close any program that’s using the mods folder and try again.": "Paleidikliui nepavyko vėl įjungti dalies modų baigus ieškoti kaltininko. Uždaryk programas, kurios naudoja aplanką mods, ir bandyk dar kartą.",
+    "The runtime location is invalid.": "Netinkamas kelias į „Java“.",
+    "There is not enough free disk space for the download.": "Atsisiuntimui nepakanka laisvos vietos diske.",
+    "Too many native libraries for LabyMod.": "Per daug savųjų bibliotekų, skirtų „LabyMod“.",
+    "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "Šio kambario modų paketo įdiegti negalima, nes jame yra į sąrašą neįtrauktų modų. Paprašyk savininko iš naujo atverti pasaulį su modais.",
+    "Your device’s clock is wrong. Set the right date and time, then try again.": "Tavo įrenginio laikrodis rodo neteisingą laiką. Nustatyk teisingą datą ir laiką ir bandyk dar kartą."
   }
 }

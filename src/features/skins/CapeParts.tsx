@@ -39,55 +39,14 @@ const CAPE_SECTIONS: readonly { key: CapeSection }[] = [
   { key: 'finish' },
 ];
 
+/** The parts chosen from tiles. */
+type CapePartField = 'background' | 'layer0' | 'layer1' | 'border' | 'emblem';
+
 const PLACES = ['top', 'middle', 'bottom'] as const;
 const LIGHTS = [0, 1, 2, 3] as const;
 
 function staticCapeTexture(src: string): Texture {
   return { src, kind: 'cape', slim: false, width: 64, height: 32, frames: 1, frameMs: [] };
-}
-
-function layerColorOf(recipe: CapeRecipe, idx: number): string {
-  const palette = [recipe.second, recipe.trim, recipe.mark];
-  return palette[idx % palette.length] ?? recipe.second;
-}
-
-/** Applies a part field change on the client to mirror `cape_make::set_part`. */
-function applyCapePart(recipe: CapeRecipe, field: string, value: string): CapeRecipe {
-  if (field === 'background') return { ...recipe, background: value };
-  if (field === 'border') {
-    const next = { ...recipe, border: value };
-    if (next.animation === 'shine' && next.emblem === 'none' && next.border === 'none') {
-      next.animation = 'none';
-    }
-    return next;
-  }
-  if (field === 'emblem') {
-    const next = { ...recipe, emblem: value };
-    if (
-      (next.animation === 'pulse' && next.emblem === 'none') ||
-      (next.animation === 'shine' && next.emblem === 'none' && next.border === 'none')
-    ) {
-      next.animation = 'none';
-    }
-    return next;
-  }
-  if (field === 'place') return { ...recipe, place: value };
-  if (field === 'layer0' || field === 'layer1') {
-    const idx = field === 'layer0' ? 0 : 1;
-    const layers = [...recipe.layers];
-    if (value === 'none') {
-      if (idx < layers.length) layers.splice(idx, 1);
-      return { ...recipe, layers };
-    }
-    const existing = layers[idx];
-    if (existing !== undefined) {
-      layers[idx] = { ...existing, shape: value };
-    } else if (idx <= layers.length && layers.length < 3) {
-      layers.push({ shape: value, color: layerColorOf(recipe, idx) });
-    }
-    return { ...recipe, layers };
-  }
-  return recipe;
 }
 
 function currentValueOf(recipe: CapeRecipe, field: string): string {
@@ -97,10 +56,6 @@ function currentValueOf(recipe: CapeRecipe, field: string): string {
   if (field === 'layer0') return recipe.layers[0]?.shape ?? 'none';
   if (field === 'layer1') return recipe.layers[1]?.shape ?? 'none';
   return 'none';
-}
-
-function labelForValue(value: string): string {
-  return value.replace(/_big$/, '').replace(/_/g, ' ');
 }
 
 export function CapeParts({
@@ -413,13 +368,19 @@ function CapePartGroup({
   recipe,
   onPick,
 }: {
-  field: string;
+  field: CapePartField;
   label: string;
   recipe: CapeRecipe;
   onPick: (next: CapeRecipe, preview: string) => void;
 }) {
   const kit = useCreateKit();
   const capeKit = kit.cape ?? null;
+  const c = kit.texts.create;
+  // Both shapes are chosen from one list.
+  const names = c.capeNames[field === 'layer0' || field === 'layer1' ? 'shape' : field] as Record<
+    string,
+    string | undefined
+  >;
   const [choices, setChoices] = useState<readonly SkinPartChoice[]>([]);
   const key = JSON.stringify(recipe);
   const groupId = useId();
@@ -442,9 +403,10 @@ function CapePartGroup({
   }, [capeKit, field, key]);
 
   const current = currentValueOf(recipe, field);
-  const valid = choices.filter((item): item is SkinPartChoice & { preview: string } => {
-    return item.preview !== null;
-  });
+  const valid = choices.filter(
+    (item): item is SkinPartChoice & { preview: string; recipe: CapeRecipe } =>
+      item.preview !== null && item.recipe !== undefined,
+  );
 
   if (valid.length === 0) return null;
 
@@ -453,26 +415,25 @@ function CapePartGroup({
       <div className={styles.partGroupHead}>
         <h4 id={groupId}>{label}</h4>
       </div>
-      <ul className={styles.partChoices}>
+      <ul className={styles.partTiles}>
         {valid.map((item) => {
           const on = current === item.value;
-          const name = labelForValue(item.value);
+          // A large emblem has its small one's name.
+          const name = names[item.value.replace(/_big$/, '')] ?? item.value;
           return (
             <li key={item.value}>
               <button
                 type="button"
-                className={styles.partChoice}
+                className={styles.partTile}
                 aria-pressed={on}
-                title={name}
-                aria-label={name}
                 onClick={() => {
-                  onPick(applyCapePart(recipe, field, item.value), item.preview);
+                  onPick(item.recipe, item.preview);
                 }}
               >
                 <span className={styles.capeTile} aria-hidden="true">
                   <SkinPreview label="" {...staticCapeTexture(item.preview)} small />
                 </span>
-                <span className={styles.partName}>{name}</span>
+                <span dir="auto">{name}</span>
               </button>
             </li>
           );

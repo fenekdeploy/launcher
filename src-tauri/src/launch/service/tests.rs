@@ -846,13 +846,17 @@ async fn a_game_that_outlived_its_launcher_is_counted_from_its_start() {
     let started = record.started_at.timestamp();
     // "Close the launcher" while the game plays: the time the reopened
     // launcher writes is the whole game's.
-    let entry = survivor_entry(&record, started + 1800);
+    let entry = survivor_entry(&record, started + 1800, 1800);
     assert_eq!(
         (entry.instance_id, entry.started_at, entry.seconds),
         (s.instance, started, 1800)
     );
-    // A clock moved back counts nothing, never a wrapped huge time.
-    assert_eq!(survivor_entry(&record, started - 100).seconds, 0);
+    // A clock moved back while it ran leaves its length.
+    assert_eq!(survivor_entry(&record, started - 100, 1800).seconds, 1800);
+    // Moved days ahead, the game counts back from its end, a day at most.
+    let ended = started + 3 * 86_400;
+    let entry = survivor_entry(&record, ended, 3 * 86_400);
+    assert_eq!((entry.started_at, entry.seconds), (ended - 86_400, 86_400));
 }
 
 #[tokio::test(flavor = "multi_thread")]
@@ -980,7 +984,8 @@ async fn a_friends_invite_starts_the_game_on_its_server_and_the_server_is_notice
     // own line when it joins a server.
     s.f.state
         .update_instance(s.instance, |i| {
-            i.game_arguments = "\"Connecting to Play.Example.com, 25570\"".into();
+            i.game_arguments =
+                "\"[12:00:00] [Render thread/INFO]: Connecting to Play.Example.com, 25570\"".into();
         })
         .unwrap();
     let run = service
@@ -1025,7 +1030,8 @@ async fn a_coded_address_joins_and_its_code_stays_out_of_the_output() {
     }
     s.f.state
         .update_instance(s.instance, |i| {
-            i.game_arguments = "\"Connecting to Play.Example.com, 25570\"".into();
+            i.game_arguments =
+                "\"[12:00:00] [Render thread/INFO]: Connecting to Play.Example.com, 25570\"".into();
         })
         .unwrap();
     let run = service
@@ -1443,4 +1449,70 @@ fn a_mac_lwjgl2_crash_before_the_window_starts_once_more() {
     assert!(!mac_window_crash(&run, RunState::Stopped, native));
     run.window_opened = true;
     assert!(!mac_window_crash(&run, RunState::Failed, native));
+}
+
+#[tokio::test]
+async fn a_walled_off_installation_keeps_to_its_own_settings_and_servers() {
+    let s = Setup::new().await;
+    let root = s.f.state.data_root().unwrap();
+    let id = s.instance;
+    assert!(super::shares_settings(
+        &root,
+        &s.f.state.instance(id).unwrap()
+    ));
+    if crate::sandbox::OFFERED {
+        s.f.state
+            .try_update_instance(id, |i| {
+                i.sandbox.on = true;
+                Ok(())
+            })
+            .unwrap();
+        assert!(!super::shares_settings(
+            &root,
+            &s.f.state.instance(id).unwrap()
+        ));
+        s.f.state
+            .try_update_instance(id, |i| {
+                i.sandbox.on = false;
+                Ok(())
+            })
+            .unwrap();
+    }
+    // A friend's file still being checked walls the game off whatever the player chose.
+    let mut lock = crate::mods::content::load_lock(&root, id);
+    lock.walled = Some(Default::default());
+    crate::mods::content::save_lock(&root, id, &lock).unwrap();
+    assert!(!super::shares_settings(
+        &root,
+        &s.f.state.instance(id).unwrap()
+    ));
+}
+
+#[test]
+fn a_game_that_never_came_names_a_listed_reason() {
+    let plain = || LauncherError::new(ErrorCode::GameSpawnFailed, "x");
+    let pid = |process: &str| {
+        plain()
+            .with_detail("step", "pid")
+            .with_detail("process", process)
+    };
+    for (error, word) in [
+        (plain(), "other"),
+        (plain().with_detail("ioKind", "NotFound"), "java"),
+        (
+            plain()
+                .with_detail("advancedLaunch", "preLaunch")
+                .with_detail("ioKind", "NotFound"),
+            "command",
+        ),
+        (plain().with_detail("step", "screen"), "screen"),
+        (plain().with_detail("step", "away"), "away"),
+        (pid("none"), "none"),
+        (pid("started"), "silent"),
+        (pid("unknown"), "unknown"),
+        (plain().with_detail("step", "junk"), "other"),
+    ] {
+        assert_eq!(launch_fail(&error), word);
+        assert!(crate::stats::usage::LAUNCH_FAILS.contains(&word));
+    }
 }

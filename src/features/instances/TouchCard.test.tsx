@@ -25,13 +25,13 @@ describe('TouchCard', () => {
     render(<TouchCard instance={instanceFixture({ id: 'i-1' })} />);
     expect(await screen.findByText(/This installation doesn’t have its own layout/)).toBeTruthy();
     expect(screen.getAllByRole('radio')).toHaveLength(7);
-    fireEvent.click(screen.getByRole('radio', { name: /Fights/ }));
-    expect(await screen.findByText(/Preset layout “.?Fights.?”\. This takes effect/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('radio', { name: /Combat/ }));
+    expect(await screen.findByText(/Preset layout “.?Combat.?”\. This takes effect/)).toBeTruthy();
     const set = calls.find(([cmd]) => cmd === 'set_touch_layout');
     expect(set?.[1]).toMatchObject({
       request: { payload: { instanceId: 'i-1', preset: 'fight' } },
     });
-    expect(screen.getByRole<HTMLInputElement>('radio', { name: /Fights/ }).checked).toBe(true);
+    expect(screen.getByRole<HTMLInputElement>('radio', { name: /Combat/ }).checked).toBe(true);
   });
 
   it('asks before a ready layout replaces the player’s own', async () => {
@@ -42,7 +42,7 @@ describe('TouchCard', () => {
         /Custom layout for this installation, edited in the game: .?Joystick and crosshair/,
       ),
     ).toBeTruthy();
-    fireEvent.click(screen.getByRole('radio', { name: /Fights/ }));
+    fireEvent.click(screen.getByRole('radio', { name: /Combat/ }));
     expect(screen.getByText(/Replace this installation’s custom layout/)).toBeTruthy();
     expect(calls.some(([cmd]) => cmd === 'set_touch_layout')).toBe(false);
     fireEvent.click(screen.getByRole('button', { name: 'Replace' }));

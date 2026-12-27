@@ -12,7 +12,8 @@ trap 'rm -rf "$t"' EXIT
 unset JAVA_TOOL_OPTIONS _JAVA_OPTIONS || true
 mkdir -p "$t/c" "$t/a" "$t/root/addons" "$t/root/assets"
 # JNA's stand-in sits in the core jar, where the game finds it.
-javac --release 8 -nowarn -d "$t/c" "$here/labymod/core/AssetLoader.java" "$here/labymod/jna/NativeLibrary.java"
+javac --release 8 -nowarn -d "$t/c" "$here/labymod/core/AssetLoader.java" "$here/labymod/jna/NativeLibrary.java" \
+  "$here/labymod/jna/Native.java"
 # The hidden class maker needs Java 17's API; the old class becomes a Java 1.4 class file
 # (major 48), which has no class constants.
 javac --release 17 -nowarn -d "$t/a" "$here/labymod/hidden/Maker.java"
@@ -103,6 +104,9 @@ has 'core ran'
 has 'addon ran'
 has '[launcher-labymod] refused: native lib.so'
 has 'native not loaded'
+has 'native error UnsatisfiedLinkError'
+has 'java library loaded'
+has 'unknown library UnsatisfiedLinkError'
 has '[launcher-labymod] refused: program'
 has 'program not started'
 has '[launcher-labymod] refused: native vlc'
@@ -110,6 +114,8 @@ has 'search path refused'
 has 'relative search path refused'
 hasnt 'search path added'
 has 'library opened'
+has 'unpacked UnsatisfiedLinkError'
+hasnt 'unpacked library opened'
 has '[launcher-labymod] refused: native old.so'
 has 'old native not loaded'
 has '[launcher-labymod] refused: hidden class'
@@ -385,6 +391,7 @@ has 'addon not loaded: ClassFormatError'
 { list; printf 'native\t%s\n' "$(sum "$t/root/lib.so")"; } > "$t/list2"
 run "$t/list2" pinned.jar
 hasnt '[launcher-labymod] refused: native lib.so'
+has 'unpacked library opened'
 
 { list; printf 'stub\tnet/labymod/core/main/AssetLoader\tgone\t()V\n'; } > "$t/list3"
 run "$t/list3" pinned.jar

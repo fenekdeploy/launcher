@@ -539,6 +539,15 @@ fn onboarding_steps_only_add_up_and_persist() {
     assert!(view.welcome_done && !view.checklist);
     assert_eq!(view.done, [OnboardingTask::Mod, OnboardingTask::Theme]);
     assert_eq!(view.hints_seen, [HintScreen::Skins]);
+    // What the launcher noted for itself is no setting: a reset keeps it.
+    state
+        .edit_settings(|s| {
+            s.update_seed = Some(42);
+            s.creator_code = Some("abc".into());
+            s.link_code = Some("yt".into());
+            s.last_version = Some("1.2.8".into());
+        })
+        .unwrap();
     // A reset of the settings does not bring the welcome or the hints back.
     state.reset_settings().unwrap();
     drop(state);
@@ -547,6 +556,11 @@ fn onboarding_steps_only_add_up_and_persist() {
     assert!(kept.welcome_done);
     assert_eq!(kept.done, [OnboardingTask::Mod, OnboardingTask::Theme]);
     assert_eq!(kept.hints_seen, [HintScreen::Skins]);
+    let noted = state.settings();
+    assert_eq!(noted.update_seed, Some(42));
+    assert_eq!(noted.creator_code.as_deref(), Some("abc"));
+    assert_eq!(noted.link_code.as_deref(), Some("yt"));
+    assert_eq!(noted.last_version.as_deref(), Some("1.2.8"));
     // Unknown fields and values are refused when the patch is read.
     for junk in [
         r#"{"onboarding":{"welcomeDone":"yes"}}"#,
@@ -1050,16 +1064,16 @@ fn busy_instance_cannot_be_reconfigured() {
         .try_acquire(OperationKind::Install, Some(created.id), "op-1")
         .unwrap();
     assert!(state.snapshot().instances[0].busy);
-    let error = state
-        .update_instance_settings(request(UpdateInstanceSettingsPayload {
+    let change = |fullscreen: Option<bool>, launcher_skins: Option<bool>| {
+        state.update_instance_settings(request(UpdateInstanceSettingsPayload {
             liteloader: None,
             instance_id: created.id,
-            max_heap_mib: 2048,
+            max_heap_mib: created.max_heap_mib,
             memory_auto: None,
-            resolution: Resolution::default(),
-            fullscreen: None,
+            resolution: created.resolution,
+            fullscreen,
             game_arguments: None,
-            launcher_skins: None,
+            launcher_skins,
             own_game_settings: None,
             graphics: None,
             open_console: None,
@@ -1071,11 +1085,21 @@ fn busy_instance_cannot_be_reconfigured() {
             retina: None,
             phone_resolution: None,
         }))
-        .unwrap_err();
+    };
+    let error = change(Some(!created.fullscreen), None).unwrap_err();
     assert_eq!(error.code, ErrorCode::InstanceBusy);
     assert_eq!(
         state.snapshot().active_operation.unwrap().operation_id,
         "op-1"
+    );
+    // The launcher's mod alone may change: it acts from the next start.
+    let changed = change(None, Some(!created.launcher_skins)).unwrap();
+    assert_eq!(changed.launcher_skins, !created.launcher_skins);
+    assert_eq!(
+        change(Some(!created.fullscreen), Some(created.launcher_skins))
+            .unwrap_err()
+            .code,
+        ErrorCode::InstanceBusy
     );
 }
 
@@ -1516,6 +1540,43 @@ fn offline_in_the_full_game_needs_an_owner_while_the_check_is_on() {
     assert!(!super::offline_allowed(true, false));
     assert!(super::offline_allowed(true, true));
     assert!(super::offline_allowed(false, false));
+}
+
+#[test]
+fn fabric_the_gamepad_put_into_a_room_without_mods_stays() {
+    let dir = tempfile::tempdir().unwrap();
+    let state = state_at(dir.path(), RecordingSink::default());
+    let room = "6f1d3b8e-2c4a-4f7e-9b1a-0c2d3e4f5a6b";
+    let made = state
+        .room_instance(room, "Our world", "1.21.1", None, 0)
+        .unwrap();
+    let fabric = crate::loader::LoaderChoice {
+        kind: crate::loader::LoaderKind::Fabric,
+        version: "0.17.2".into(),
+    };
+    state
+        .update_instance(made.id, |i| {
+            i.loader = Some(fabric.clone());
+            i.health = InstallationHealth::Ready;
+            i.gamepad = Some(crate::gamepad::GamepadRecord {
+                since: chrono::Utc::now(),
+                part: "controlify".into(),
+                there: false,
+                mods: Vec::new(),
+                loader_added: true,
+            });
+        })
+        .unwrap();
+    let again = state
+        .room_instance(room, "Our world", "1.21.1", None, 0)
+        .unwrap();
+    assert_eq!(again.loader.as_ref(), Some(&fabric));
+    assert_eq!(again.health, InstallationHealth::Ready);
+    // Another Minecraft: the installation follows the room, without the loader.
+    let moved = state
+        .room_instance(room, "Our world", "1.21.4", None, 0)
+        .unwrap();
+    assert!(moved.loader.is_none());
 }
 
 #[test]
@@ -2492,4 +2553,74 @@ fn phone_renderer_is_ignored_off_phone_and_syncs_with_zink() {
     file.set_phone_renderer(PhoneRendererChoice::Auto);
     assert!(!file.zink);
     assert_eq!(file.effective_phone_renderer(), PhoneRendererChoice::Auto);
+}
+
+#[test]
+fn an_amount_of_memory_from_a_bigger_computer_never_blocks_other_settings() {
+    let dir = tempfile::tempdir().unwrap();
+    let payload = |id, heap, fullscreen| UpdateInstanceSettingsPayload {
+        liteloader: None,
+        instance_id: id,
+        max_heap_mib: heap,
+        memory_auto: None,
+        resolution: Resolution::default(),
+        fullscreen,
+        game_arguments: None,
+        launcher_skins: None,
+        own_game_settings: None,
+        graphics: None,
+        open_console: None,
+        compat: None,
+        sandbox: None,
+        offline: None,
+        zink: None,
+        phone_renderer: None,
+        retina: None,
+        phone_resolution: None,
+    };
+    let id = {
+        let state = state_at(dir.path(), RecordingSink::default());
+        let id = create(&state, "Big", "1.21.1").unwrap().id;
+        state
+            .update_instance_settings(request(payload(id, 8192, None)))
+            .unwrap();
+        id
+    };
+    let small = MemoryPolicy::from_physical_bytes(4 * GIB);
+    assert!(small.as_ref().unwrap().validate_heap(8192).is_err());
+    let state = AppState::initialize(
+        DataRoot::new(dir.path().to_path_buf()),
+        "0.1.0",
+        small,
+        Box::new(RecordingSink::default()),
+    );
+    let kept = state
+        .update_instance_settings(request(payload(id, 8192, Some(true))))
+        .unwrap();
+    assert!(kept.fullscreen);
+    assert_eq!(kept.max_heap_mib, 8192);
+    // A new amount is still checked against this computer.
+    let error = state
+        .update_instance_settings(request(payload(id, 8000, None)))
+        .unwrap_err();
+    assert_eq!(error.code, ErrorCode::InvalidInput);
+}
+
+#[test]
+fn memory_the_launcher_set_for_rtx_stays_through_a_shared_change() {
+    let dir = tempfile::tempdir().unwrap();
+    let state = state_at(dir.path(), RecordingSink::default());
+    let id = create(&state, "Remix", "1.20.1").unwrap().id;
+    let mut instance = state.require_instance(id).unwrap();
+    crate::state::shared::own_memory(&mut instance, 2048);
+    assert!(crate::state::shared::is_own(
+        &instance,
+        crate::state::shared::SharedSetting::Memory
+    ));
+    let settings = crate::storage::models::Settings {
+        default_max_heap_mib: Some(4096),
+        ..crate::storage::models::Settings::default()
+    };
+    crate::state::shared::settle(&mut instance, &settings, None);
+    assert_eq!((instance.memory_auto, instance.max_heap_mib), (false, 2048));
 }

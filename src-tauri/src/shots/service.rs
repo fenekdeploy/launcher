@@ -4,10 +4,10 @@
 //! those get in. A friend's launcher fetches with a fresh key each time,
 //! checks what came (mod.rs) and keeps the copy it made in the cache.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::{HashMap, HashSet, VecDeque};
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use iroh::{Endpoint, EndpointAddr, EndpointId, SecretKey};
 use tauri::{AppHandle, Emitter, Manager, Runtime};
@@ -28,6 +28,11 @@ use crate::tunnel::endpoint::{Reach, bind_for};
 pub const READY_EVENT: &str = "shots://ready";
 /// How often the serving key is said again, and grants read.
 const SERVE_EVERY: Duration = Duration::from_secs(10);
+/// Asks for fresh grants that connections with unknown keys may cause within
+/// [`EXTRA_WITHIN`]: friends.lapi.sh takes 60 from an account in five minutes,
+/// and the launcher's own 30 must always fit.
+const EXTRA_ASKS: usize = 20;
+const EXTRA_WITHIN: Duration = Duration::from_secs(300);
 /// Friends' connections served at once.
 const MAX_CONNECTIONS: usize = 8;
 /// A connection to the sender must be up within this.
@@ -235,6 +240,9 @@ impl Shots {
                     waiting.insert(message);
                 }
             }
+            // The network or the server failed for a moment: a shot waited for
+            // is tried again.
+            Err(ShotProblem::Network | ShotProblem::Server | ShotProblem::TooMany) => {}
             _ => {
                 waiting.remove(&message);
             }
@@ -371,6 +379,28 @@ async fn refresh<R: Runtime>(
     *lock(grants) = fresh;
 }
 
+/// The asks unknown keys caused lately.
+#[derive(Default)]
+pub struct ExtraAsks(VecDeque<Instant>);
+
+impl ExtraAsks {
+    /// Whether one more may be made at `now`; counted when it may.
+    pub fn take(&mut self, now: Instant) -> bool {
+        while self
+            .0
+            .front()
+            .is_some_and(|at| now.duration_since(*at) >= EXTRA_WITHIN)
+        {
+            self.0.pop_front();
+        }
+        let free = self.0.len() < EXTRA_ASKS;
+        if free {
+            self.0.push_back(now);
+        }
+        free
+    }
+}
+
 async fn accept_loop<R: Runtime>(
     app: AppHandle<R>,
     endpoint: Endpoint,
@@ -378,12 +408,14 @@ async fn accept_loop<R: Runtime>(
 ) {
     let open = Arc::new(tokio::sync::Semaphore::new(MAX_CONNECTIONS));
     let key = hex::encode(endpoint.id().as_bytes());
+    let extra = Arc::new(Mutex::new(ExtraAsks::default()));
     while let Some(incoming) = endpoint.accept().await {
         let Ok(permit) = Arc::clone(&open).try_acquire_owned() else {
             incoming.refuse();
             continue;
         };
         let (app, grants, key) = (app.clone(), Arc::clone(&grants), key.clone());
+        let extra = Arc::clone(&extra);
         tokio::spawn(async move {
             let _permit = permit;
             let Ok(Ok(connection)) = tokio::time::timeout(DIAL_DEADLINE, incoming).await else {
@@ -394,8 +426,9 @@ async fn accept_loop<R: Runtime>(
                 connection.close(1u32.into(), b"not a shot");
                 return;
             }
-            // A friend who asked a moment ago may not be in the last grants.
-            if !lock(&grants).contains_key(&peer) {
+            // A friend who asked a moment ago may not be in the last grants. Past
+            // the bound it waits for the next regular ask, 10 seconds at most.
+            if !lock(&grants).contains_key(&peer) && lock(&extra).take(Instant::now()) {
                 refresh(&app, &key, &grants).await;
             }
             if !lock(&grants).contains_key(&peer) {

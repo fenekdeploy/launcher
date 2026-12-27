@@ -437,6 +437,36 @@ fn copies_after_crashes_never_push_out_the_last_good_ones() {
 }
 
 #[test]
+fn a_world_with_only_its_spare_level_or_an_odd_name_is_still_kept() {
+    let (_dir, state, id) = setup();
+    let game = state.data_root().unwrap().game_dir(id);
+    let spare = game.join("saves").join("Spare");
+    std::fs::create_dir_all(&spare).unwrap();
+    std::fs::write(spare.join("level.dat_old"), "old").unwrap();
+    let mut expected = vec!["Spare"];
+    if !cfg!(windows) {
+        let odd = game.join("saves").join("12:00 ");
+        std::fs::create_dir_all(&odd).unwrap();
+        std::fs::write(odd.join("level.dat"), "w").unwrap();
+        expected.insert(0, "12:00 ");
+    }
+    assert_eq!(user_data(&game).worlds, expected);
+    for name in &expected {
+        create(
+            &state,
+            id,
+            Scope::World {
+                name: (*name).to_owned(),
+            },
+            Reason::Manual,
+        )
+        .unwrap();
+    }
+    // The other parts of the launcher still take only the plain ones.
+    assert!(crate::backup::worlds(&game).is_empty());
+}
+
+#[test]
 fn user_data_counts_what_a_delete_would_lose() {
     let (_dir, state, id) = setup();
     assert_eq!(inspect(&state, id).unwrap(), UserData::default());
@@ -470,6 +500,102 @@ fn user_data_counts_what_a_delete_would_lose() {
     );
     // Five one-byte files, the hidden one, options and the world's two files.
     assert_eq!(found.bytes, 5 + 6 + 5 + 2 + 6);
+}
+
+#[test]
+fn own_jar_mods_come_back_with_a_deleted_installation() {
+    let (dir, state, id) = setup();
+    world(&state, id, "Kept", "k");
+    let root = state.data_root().unwrap();
+    let source = dir.path().join("OptiFine.zip");
+    {
+        use std::io::Write as _;
+        let mut zip = zip::ZipWriter::new(std::fs::File::create(&source).unwrap());
+        zip.start_file("a.class", zip::write::SimpleFileOptions::default())
+            .unwrap();
+        zip.write_all(b"x").unwrap();
+        zip.finish().unwrap();
+    }
+    let kept = crate::jar_mods::keep(&root, id, &source, "OptiFine.zip").unwrap();
+    state
+        .try_update_instance(id, |i| crate::jar_mods::add(&mut i.jar_mods, kept.clone()))
+        .unwrap();
+    let saved = delete_instance(&state, id, true).unwrap().unwrap();
+    assert!(!root.instance_dir(id).exists());
+    restore(&state, &saved.id, false).unwrap();
+    assert_eq!(
+        state.instance(id).unwrap().jar_mods,
+        std::slice::from_ref(&kept)
+    );
+    assert_eq!(
+        std::fs::read(crate::jar_mods::file_path(&root, id, &kept.sha1)).unwrap(),
+        std::fs::read(&source).unwrap()
+    );
+}
+
+#[test]
+fn a_friends_file_still_being_checked_comes_back_marked() {
+    let (_dir, state, id) = setup();
+    world(&state, id, "Kept", "k");
+    let root = state.data_root().unwrap();
+    let mods = root.game_dir(id).join("mods");
+    std::fs::create_dir_all(&mods).unwrap();
+    std::fs::write(mods.join("friend.jar"), b"jar").unwrap();
+    let mut lock = crate::mods::content::load_lock(&root, id);
+    lock.items.push(crate::mods::content::LockedItem {
+        path: "mods/friend.jar".to_owned(),
+        sha256: "00".repeat(32),
+        size: 3,
+        project_id: "p".to_owned(),
+        version_id: "v".to_owned(),
+        kind: "mod".to_owned(),
+        title: "Friend".to_owned(),
+        version_number: "1".to_owned(),
+        published: 0,
+        icon: None,
+        dependency: false,
+        requires: None,
+        installed_at: 0,
+        source: None,
+        from: None,
+        held_code: Some("ABCD1234".to_owned()),
+    });
+    crate::mods::content::save_lock(&root, id, &lock).unwrap();
+    assert!(crate::mods::held::in_installation(&root, id));
+    let saved = delete_instance(&state, id, true).unwrap().unwrap();
+    restore(&state, &saved.id, false).unwrap();
+    assert!(mods.join("friend.jar").is_file());
+    assert!(crate::mods::held::in_installation(&root, id));
+}
+
+/// A held file wrote a jar and was removed by hand: the wall left is in the backup too,
+/// so the jar does not play outside it once restored.
+#[test]
+fn the_wall_a_held_file_left_comes_back_with_a_backup() {
+    let (_dir, state, id) = setup();
+    world(&state, id, "Kept", "k");
+    let root = state.data_root().unwrap();
+    let mods = root.game_dir(id).join("mods");
+    std::fs::create_dir_all(&mods).unwrap();
+    std::fs::write(mods.join("own.jar"), b"own").unwrap();
+    let clean = create(&state, id, Scope::Installation, Reason::Manual).unwrap();
+    let mut lock = crate::mods::content::load_lock(&root, id);
+    lock.walled = Some(crate::mods::held::mods_print(&root.game_dir(id)).unwrap());
+    lock.walled_for = vec!["00".repeat(32)];
+    crate::mods::content::save_lock(&root, id, &lock).unwrap();
+    std::fs::write(mods.join("backdoor.jar"), b"x").unwrap();
+    let saved = delete_instance(&state, id, true).unwrap().unwrap();
+    restore(&state, &saved.id, false).unwrap();
+    assert!(mods.join("backdoor.jar").is_file());
+    let back = crate::mods::content::load_lock(&root, id);
+    assert_eq!(back.walled, lock.walled);
+    assert_eq!(back.walled_for, lock.walled_for);
+
+    // A backup from before the held file came in needs no wall, and loses nothing to it.
+    restore(&state, &clean.id, false).unwrap();
+    assert!(!mods.join("backdoor.jar").exists());
+    assert!(!crate::mods::held::in_installation(&root, id));
+    assert!(mods.join("own.jar").is_file());
 }
 
 #[test]

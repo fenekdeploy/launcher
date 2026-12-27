@@ -260,8 +260,11 @@ fn run_in(
         exit_signal.1.notify_all();
     };
     let (spawned, spawned_at) = (Instant::now(), SystemTime::now());
-    let (supervised, mut stdin) = child::spawn_with_stdin(command, sink, || {}, on_exit)
-        .map_err(|e| LauncherError::from_io(&e, "Starting the server check"))?;
+    let (supervised, mut stdin) =
+        child::spawn_with_stdin(command, sink, || {}, on_exit).map_err(|e| {
+            crate::sandbox::start_failed();
+            LauncherError::from_io(&e, "Starting the server check")
+        })?;
 
     let ready = wait_ready(&signal, spawned, cancel);
     let answered = ready.is_ok() && answers(port, &signal);

@@ -50,6 +50,10 @@ pub struct Target {
     pub asks: bool,
     /// The launcher's version that last ran, for the answer.
     pub version: String,
+    /// The network share the launcher keeps its data in, which `data` (the default
+    /// folder) is not ([`remove::network_data`]): nothing is erased, nothing asked,
+    /// and a game started from there is waited for.
+    pub network: Option<String>,
 }
 
 impl Target {
@@ -59,12 +63,14 @@ impl Target {
         let program = exe.parent()?.to_str()?.to_owned();
         let portable = Path::new(&program).join(remove::PORTABLE_MARKER).is_file();
         let data = data_of(&env, &program);
+        let network = network_of(&env, &program);
         let saved = reason::Saved::read(
             Path::new(&data),
             &crate::choices::places(&program, &env.config_dir()),
         );
         Some(Self {
-            asks: reason::asks(&saved),
+            asks: network.is_none() && reason::asks(&saved),
+            network,
             version: reason::version(saved.settings.text()),
             env,
             program,
@@ -78,13 +84,21 @@ impl Target {
         dir.join(NSIS_UNINSTALLER).is_file() || dir.join(LAUNCHER_EXE).is_file()
     }
 
+    /// The folder with the games, mods and worlds, as the window names it.
+    pub fn shown_data(&self) -> &str {
+        self.network.as_deref().unwrap_or(&self.data)
+    }
+
     /// Whether the games, mods and worlds may be erased: the box is offered only then.
     pub fn data_erasable(&self) -> bool {
-        remove::erasable_data(&self.env, &self.data, &Disk)
+        self.network.is_none() && remove::erasable_data(&self.env, &self.data, &Disk)
     }
 
     /// What "Remove everything" erases.
     pub fn erase_list(&self) -> Vec<String> {
+        if self.network.is_some() {
+            return Vec::new();
+        }
         remove::erase_list(&self.env, &self.data, self.portable, &Disk)
     }
 }
@@ -96,6 +110,15 @@ pub fn data_of(env: &Env, program: &str) -> String {
     remove::data_dir(env, program, portable, pointer.as_deref())
 }
 
+/// The network share the launcher installed in `program` keeps its data in, if it does.
+pub fn network_of(env: &Env, program: &str) -> Option<String> {
+    if Path::new(program).join(remove::PORTABLE_MARKER).is_file() {
+        return None;
+    }
+    let pointer = remove::small_file(Path::new(&remove::pointer_file(env)));
+    remove::network_data(pointer.as_deref())
+}
+
 /// Whether the game the launcher started still runs: the process its run record
 /// names, with the same program.
 pub fn game_running(data: &str) -> bool {
@@ -104,8 +127,15 @@ pub fn game_running(data: &str) -> bool {
         .as_deref()
         .and_then(remove::active_run)
         .is_some_and(|run| {
-            sys::process_image(run.pid)
-                .is_some_and(|image| image.eq_ignore_ascii_case(&run.executable))
+            sys::process_image(run.pid).is_some_and(|image| {
+                // The same file however its path was written (a short name, a
+                // `\\?\` prefix): canonical paths, as `sys::running` compares.
+                image.eq_ignore_ascii_case(&run.executable)
+                    || std::fs::canonicalize(&image)
+                        .ok()
+                        .zip(std::fs::canonicalize(&run.executable).ok())
+                        .is_some_and(|(a, b)| a == b)
+            })
         })
 }
 
@@ -115,6 +145,7 @@ pub fn game_running(data: &str) -> bool {
 pub fn game_running_for(target: &Target) -> bool {
     let default = target.env.default_data_dir();
     game_running(&target.data)
+        || target.network.as_deref().is_some_and(game_running)
         || (!target.portable
             && !crate::winpath::same(&default, &target.data)
             && game_running(&default))
@@ -166,6 +197,10 @@ pub fn remove_program(program: &str) -> Result<(), Failure> {
 
 /// How long the launcher's own run may take before it is stopped.
 const LEAVE_WAIT: Duration = Duration::from_secs(60);
+/// The same when it may ask for an administrator (the mod sandbox's accounts): Windows
+/// keeps that question open for two minutes, and the administrator's run takes up to 40
+/// seconds more. Stopped sooner, what stayed would never be said.
+const LEAVE_WAIT_ASKING: Duration = Duration::from_secs(60 + 120 + 40);
 
 /// Runs the launcher once as `launcher.exe --leave-computer` before the program
 /// goes: it takes away its start with Windows, its graphics card choices, its shortcuts
@@ -202,11 +237,12 @@ pub fn leave_computer(program: &str, quiet: bool) -> remove::Left {
         }
         text
     });
+    let wait = if quiet { LEAVE_WAIT } else { LEAVE_WAIT_ASKING };
     let started = std::time::Instant::now();
     loop {
         match child.try_wait() {
             Ok(Some(_)) => break,
-            Ok(None) if started.elapsed() < LEAVE_WAIT => {
+            Ok(None) if started.elapsed() < wait => {
                 std::thread::sleep(Duration::from_millis(200));
             }
             _ => {
@@ -224,7 +260,7 @@ pub fn leave_computer(program: &str, quiet: bool) -> remove::Left {
 /// deleted. Only in a folder that holds the launcher's data.
 pub fn leave_note(target: &Target, lang: crate::ui::text::Lang) {
     use crate::plan::{FolderState, Folders};
-    if Disk.state(&target.data) != FolderState::LauncherData {
+    if target.network.is_some() || Disk.state(&target.data) != FolderState::LauncherData {
         return;
     }
     let dir = Path::new(&target.data);

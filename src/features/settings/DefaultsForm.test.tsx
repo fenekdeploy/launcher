@@ -70,6 +70,36 @@ describe('DefaultsForm', () => {
     expect(await screen.findByText('Saved')).toBeVisible();
   });
 
+  it("refuses a fixed memory that is empty or off this computer's scale, and saves nothing", async () => {
+    const calls: { cmd: string; args: unknown }[] = [];
+    mockIPC((cmd, args) => {
+      calls.push({ cmd, args });
+      if (cmd === 'set_app_settings') return snapshotFixture().settings;
+      return null;
+    });
+    const snapshot = snapshotFixture();
+    const policy = snapshot.memory.policy;
+    if (policy === null) throw new Error('the fixture has a memory policy');
+    render(<DefaultsForm settings={snapshot.settings} memory={snapshot.memory} />);
+    fireEvent.click(screen.getByRole('radio', { name: 'The same for every installation' }));
+    const field = screen.getByRole('spinbutton', { name: 'Maximum memory (MiB)' });
+    const refusal = `On this computer, maximum memory must be between ${String(policy.minHeapMib)} and ${String(policy.maxHeapMib)} MiB.`;
+    for (const value of ['', '0', String(policy.maxHeapMib + 1)]) {
+      fireEvent.change(field, { target: { value } });
+      fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+      expect(await screen.findByText(refusal)).toBeVisible();
+    }
+    expect(calls.filter((c) => c.cmd === 'set_app_settings')).toEqual([]);
+    fireEvent.change(field, { target: { value: String(policy.minHeapMib) } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => {
+      expect(calls.find((c) => c.cmd === 'set_app_settings')?.args).toMatchObject({
+        request: { payload: { defaultMaxHeapMib: policy.minHeapMib } },
+      });
+    });
+    expect(screen.queryByText(refusal)).toBeNull();
+  });
+
   it('names the installations with their own values and makes them shared on Save', async () => {
     const calls: { cmd: string; args: unknown }[] = [];
     mockIPC((cmd, args) => {

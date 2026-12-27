@@ -299,6 +299,33 @@ fn the_guard_list_names_every_verified_jar_and_only_allowed_addons() {
 }
 
 #[test]
+fn assets_of_another_build_go_and_nothing_behind_a_link_does() {
+    let list = built_in();
+    let build = list.builds.first().unwrap();
+    let asset = build.assets.keys().next().unwrap();
+    let game = tempfile::tempdir().unwrap();
+    let assets = game.path().join(FOLDER).join("assets");
+    std::fs::create_dir_all(assets.join("shader")).unwrap();
+    let kept = assets.join(format!("{asset}.jar"));
+    std::fs::write(&kept, b"pinned").unwrap();
+    std::fs::write(assets.join("an-older-asset.jar"), b"old").unwrap();
+    clear_other_assets(game.path(), build);
+    assert!(kept.is_file());
+    assert!(!assets.join("an-older-asset.jar").exists());
+    assert!(assets.join("shader").is_dir());
+
+    #[cfg(unix)]
+    {
+        let outside = tempfile::tempdir().unwrap();
+        std::fs::write(outside.path().join("mine.txt"), b"mine").unwrap();
+        std::fs::remove_dir_all(&assets).unwrap();
+        std::os::unix::fs::symlink(outside.path(), &assets).unwrap();
+        clear_other_assets(game.path(), build);
+        assert!(outside.path().join("mine.txt").is_file());
+    }
+}
+
+#[test]
 fn bundled_addons_and_their_libraries_are_placed_unless_blocked() {
     let list = built_in();
     let (addons, libraries) = list.bundled();

@@ -463,6 +463,19 @@ fn video() -> Value {
 }
 
 #[tokio::test]
+async fn an_old_video_does_not_hide_the_cabinet() {
+    let (_dir, state, earn, fake, account) = setup(Some("a"));
+    let mut old = creator();
+    // Published in 2014.
+    old["videos"][0]["published"] = json!(1_400_000_000);
+    old["videos"][0]["windowEnd"] = json!(1_402_592_000);
+    fake.answer("/v1/me", 200, old);
+    let view = earn.view(&state, &account, true).await;
+    let cabinet = view.cabinet.expect("a cabinet");
+    assert_eq!(cabinet.videos[0].published, Some(1_400_000_000));
+}
+
+#[tokio::test]
 async fn the_cabinet_carries_videos_channels_and_the_link() {
     let (_dir, state, earn, fake, account) = setup(Some("a"));
     fake.answer("/v1/me", 200, creator());

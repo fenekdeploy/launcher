@@ -11,6 +11,9 @@ public final class Maker extends ClassLoader {
 
     public static void run() throws Exception {
         byte[] bytes = Files.readAllBytes(Paths.get(System.getProperty("test.made")));
-        new Maker().defineClass("made.Starter", bytes, 0, bytes.length).getMethod("run").invoke(null);
+        // Named, and with the null name defineClass takes for an ordinary class.
+        for (String name : new String[] {"made.Starter", null}) {
+            new Maker().defineClass(name, bytes, 0, bytes.length).getMethod("run").invoke(null);
+        }
     }
 }

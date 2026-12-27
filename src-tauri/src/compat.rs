@@ -157,13 +157,21 @@ const AGENT_JAR: &[u8] = include_bytes!("../../java/compat-agent/compat-agent.ja
 /// 2: the agent also takes `servers=<file>`, the game's closed servers.
 /// 4: and `world=<port>`, a hosted world server's gate.
 /// 5: and `low`, Java's write check at Low integrity.
-pub const COMPAT_AGENT_INTERFACE: u64 = 5;
+/// 6: and `spawn=<radius>,keep-rule`, which an older agent refuses as a wrong radius.
+pub const COMPAT_AGENT_INTERFACE: u64 = 6;
 /// The classes the launcher names, which a signed jar must hold.
 const AGENT_CLASSES: &[&str] = &[
     "to/fenek/compat/Agent.class",
     "to/fenek/compat/ClosedServers.class",
     "to/fenek/compat/WorldGate.class",
     "to/fenek/compat/LowWrites.class",
+    // Older signed jars know no `labymod=`, `spawn=`, `ticks=` and `flywheel`.
+    "to/fenek/compat/LabyModGuard.class",
+    "to/fenek/compat/SpawnChunks.class",
+    "to/fenek/compat/SpawnLand.class",
+    "to/fenek/compat/CatchUp.class",
+    "to/fenek/compat/FlywheelLevel.class",
+    "to/fenek/compat/LowFiles.class",
 ];
 
 /// The agent in use: the signed one from the update server while it holds and fits
@@ -453,16 +461,19 @@ pub fn low_writes_option(root: &DataRoot, sandbox: crate::sandbox::Record) -> Op
 }
 
 /// A new world's spawn chunks on a weak phone: `-javaagent:<agent>=spawn=<radius>`,
-/// which lowers the default of the game's rule `spawnChunkRadius` (`SpawnChunks.java`,
-/// `phone_pace::spawn_chunks`). `None` for a radius other than 0 or 1, or when the agent
-/// cannot be written or its path does not fit an option: the game keeps its own.
-pub fn spawn_chunks_option(root: &DataRoot, radius: u8) -> Option<String> {
+/// which lowers the default of the game's rule `spawnChunkRadius` or, in a game before the
+/// rule, the size fixed in its code (`SpawnChunks.java`, `SpawnLand.java`,
+/// `phone_pace::spawn_chunks`). `keep_rule` leaves the rule's default as it is. `None` for
+/// a radius other than 0 or 1, or when the agent cannot be written or its path does not
+/// fit an option: the game keeps its own.
+pub fn spawn_chunks_option(root: &DataRoot, radius: u8, keep_rule: bool) -> Option<String> {
     if radius > 1 {
         return None;
     }
     let jar = agent_jar(root).ok()?;
     let jar = agent_text(&jar)?;
-    Some(format!("-javaagent:{jar}=spawn={radius}"))
+    let rule = if keep_rule { ",keep-rule" } else { "" };
+    Some(format!("-javaagent:{jar}=spawn={radius}{rule}"))
 }
 
 /// How long a weak phone catches its world up before a frame:
@@ -483,6 +494,29 @@ pub fn flywheel_option(root: &DataRoot) -> Option<String> {
     let jar = agent_jar(root).ok()?;
     let jar = agent_text(&jar)?;
     Some(format!("-javaagent:{jar}=flywheel"))
+}
+
+/// Low file numbers for the window of a game with mods on Linux:
+/// `-javaagent:<agent>=low-files` (`LowFiles.java`). With over a thousand files open, as
+/// in a large pack, GLFW up to LWJGL 3.3.1 (Minecraft 1.13 to 1.20.1) ends the game as it
+/// opens its window. Only for a game whose libraries hold GLFW. `None` on another system,
+/// or when the agent cannot be written or its path does not fit an option.
+pub fn low_files_option(
+    root: &DataRoot,
+    libraries: &[crate::install::plan::PlannedArtifact],
+) -> Option<String> {
+    let glfw = libraries.iter().any(|library| {
+        library
+            .provenance
+            .as_deref()
+            .is_some_and(|name| name.starts_with("org.lwjgl:lwjgl-glfw:"))
+    });
+    if !cfg!(target_os = "linux") || !glfw {
+        return None;
+    }
+    let jar = agent_jar(root).ok()?;
+    let jar = agent_text(&jar)?;
+    Some(format!("-javaagent:{jar}=low-files"))
 }
 
 /// LabyMod's guard: `-javaagent:<agent>=labymod=<file>`, which keeps LabyMod to

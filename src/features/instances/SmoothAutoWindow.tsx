@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import { Button } from '../../components/Button';
 import { Dialog } from '../../components/Dialog';
 import dialog from '../../components/Dialog.module.css';
@@ -45,12 +45,28 @@ function waiting(instance: InstanceSummary): instance is InstanceSummary & {
  * a slow game, what happened and what it changed, with a way to put it all back.
  */
 export function SmoothAutoWindow({ instances }: { instances: InstanceSummary[] }) {
-  const instance = instances.find(waiting);
-  if (instance === undefined) return null;
-  return <Told key={instance.id} instance={instance} />;
+  // Closed after its answer could not be saved: gone until the launcher starts again.
+  const [hidden, setHidden] = useState<readonly string[]>([]);
+  const instance = instances.find((i) => waiting(i) && !hidden.includes(i.id));
+  if (instance === undefined || !waiting(instance)) return null;
+  return (
+    <Told
+      key={instance.id}
+      instance={instance}
+      onHide={() => {
+        setHidden((ids) => [...ids, instance.id]);
+      }}
+    />
+  );
 }
 
-function Told({ instance }: { instance: InstanceSummary & { smooth: SmoothRecord } }) {
+function Told({
+  instance,
+  onHide,
+}: {
+  instance: InstanceSummary & { smooth: SmoothRecord };
+  onHide: () => void;
+}) {
   const leadId = useId();
   const id = instance.id;
   const record = instance.smooth;
@@ -71,8 +87,12 @@ function Told({ instance }: { instance: InstanceSummary & { smooth: SmoothRecord
   const shown = record.need === 'gpu' && record.slow !== true ? 'spare' : record.need;
   const minutes = Math.round((record.trial?.need ?? 600) / 60);
   const scale = instance.retinaScale ?? null;
+  // The answer could not be saved: the error has been shown, and closing again lets
+  // the window go for this session instead of holding the launcher.
   const close = () => {
-    if (!pending) void told.run();
+    if (pending) return;
+    if (error !== null) onHide();
+    else void told.run();
   };
   return (
     <Dialog

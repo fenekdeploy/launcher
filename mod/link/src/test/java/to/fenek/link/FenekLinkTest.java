@@ -119,6 +119,15 @@ class FenekLinkTest {
     }
 
     @Test
+    void aVeryLongLineDoesNotStopTheReading() throws IOException {
+        String longText = new String(new char[200_000]).replace('\0', 'x');
+        String toml = "[[mods]]\nmodId=\"wordy\"\ndescription=\"" + longText + "\"\nversion=\"3.1\"\n";
+        ModJar m = ModJar.read(jar("wordy.jar", "META-INF/neoforge.mods.toml", toml, null), "neoforge");
+        assertEquals("wordy", m.id);
+        assertEquals("3.1", m.version);
+    }
+
+    @Test
     void sumsComeOutAsForTheWholeFile() throws IOException {
         Path fabric = jar("sum.jar", "fabric.mod.json", "{\"id\":\"sum\",\"version\":\"1\"}", null);
         byte[] bytes = Files.readAllBytes(fabric);

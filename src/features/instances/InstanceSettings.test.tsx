@@ -201,6 +201,44 @@ describe('InstanceSettings', () => {
     }
   });
 
+  it('takes a change made elsewhere while open and never writes it back', async () => {
+    const calls = backend();
+    const fixed = { ...fabric, memoryAuto: false, maxHeapMib: 4096 };
+    const { update } = show(fixed);
+    // The crash window raises the memory while the page is open.
+    update({ ...fixed, maxHeapMib: 6144 });
+    expect(screen.queryByText('1 change')).toBeNull();
+    fireEvent.click(
+      screen.getByRole('checkbox', { name: 'Open the console when the game starts' }),
+    );
+    expect(screen.getByText('1 change')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => {
+      expect(sent(calls, 'update_instance_settings')).toHaveLength(1);
+    });
+    expect(sent(calls, 'update_instance_settings')[0]).toMatchObject({
+      maxHeapMib: 6144,
+      openConsole: true,
+    });
+  });
+
+  it('shows no change once the core saved a value in its own form', async () => {
+    const calls = backend();
+    const argued = { ...fabric, gameArguments: '--fullscreen' };
+    const { update } = show(argued);
+    fireEvent.change(screen.getByLabelText('Minecraft arguments'), {
+      target: { value: '  --demo  ' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => {
+      expect(sent(calls, 'update_instance_settings')).toHaveLength(1);
+    });
+    update({ ...argued, gameArguments: '--demo' });
+    await waitFor(() => {
+      expect(screen.queryByText('1 change')).toBeNull();
+    });
+  });
+
   it('opens the console with the game when asked', async () => {
     const calls = backend();
     const { update } = show(fabric);
@@ -319,6 +357,21 @@ describe('InstanceSettings', () => {
           c.cmd !== 'set_unsaved_settings',
       ),
     ).toEqual([]);
+  });
+
+  it('offers no "is out" for a version older than the installed one', async () => {
+    backend((cmd) =>
+      cmd === 'list_loader_versions'
+        ? [
+            { id: '0.17.0', label: '0.17.0', stable: true, recommended: false },
+            { id: '0.16.10', label: '0.16.10', stable: true, recommended: true },
+          ]
+        : null,
+    );
+    show({ ...fabric, loader: { kind: 'fabric', version: '0.17.0' } });
+    const select = await screen.findByRole('combobox', { name: 'Fabric version' });
+    await within(select).findByRole('option', { name: /0\.16\.10/ });
+    expect(screen.queryByRole('button', { name: '0.16.10 is out' })).toBeNull();
   });
 
   it('installs another loader version after saving it, unless an install waits', async () => {
@@ -637,7 +690,7 @@ describe('InstanceSettings shared values', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Open' }));
       expect(screen.getByRole('radio', { name: 'Auto' })).toBeChecked();
       fireEvent.click(screen.getByRole('radio', { name: 'MobileGlues' }));
-      expect(screen.getByText(/MobileGlues lacks OpenGL 2\.1/)).toBeVisible();
+      expect(screen.getByText(/MobileGlues doesn’t support the older OpenGL 2\.1/)).toBeVisible();
       fireEvent.click(screen.getByRole('button', { name: 'Save' }));
       await waitFor(() => {
         expect(sent(calls, 'update_instance_settings').at(-1)).toMatchObject({

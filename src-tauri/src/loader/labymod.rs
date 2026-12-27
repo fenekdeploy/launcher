@@ -618,6 +618,34 @@ pub fn placed_name(name: &str) -> bool {
     false
 }
 
+/// Removes from LabyMod's asset folder in `game_dir` the files `build` does not name, such
+/// as an earlier build's: its guard stops the game for each. Folders stay, and a link in
+/// the way is never followed. A file that cannot go is left for the guard to name.
+pub fn clear_other_assets(game_dir: &std::path::Path, build: &Build) {
+    let way = format!("{FOLDER}/assets/x");
+    if !crate::sandbox::plain_way(game_dir, std::path::Path::new(&way)) {
+        return;
+    }
+    let Ok(entries) = std::fs::read_dir(game_dir.join(FOLDER).join("assets")) else {
+        return;
+    };
+    // Windows and macOS find a file whatever the case of its name.
+    let same = |a: &str, b: &str| {
+        a == b || (cfg!(any(windows, target_os = "macos")) && a.eq_ignore_ascii_case(b))
+    };
+    for entry in entries.flatten() {
+        let named = entry.file_name().to_str().is_some_and(|name| {
+            build
+                .assets
+                .keys()
+                .any(|asset| same(&format!("{asset}.jar"), name))
+        });
+        if !named && entry.file_type().is_ok_and(|t| !t.is_dir()) {
+            let _ = std::fs::remove_file(entry.path());
+        }
+    }
+}
+
 /// Whether an isolated library belongs on this computer: plain jars everywhere, natives
 /// only for this system and processor.
 pub fn here(path: &str) -> bool {

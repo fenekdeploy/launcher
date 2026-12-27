@@ -471,6 +471,30 @@ async fn a_run_from_an_ad_counts_its_join_refusal_and_minutes() {
     assert_eq!(counted.refused, BTreeMap::from([("version".to_owned(), 1)]));
     assert_eq!((counted.joined, counted.minutes), (1, 25));
 
+    // Turned away, then in on the second try: the refusal and the join both count,
+    // the minutes from the second try. Another server after it is no join.
+    let again = |second: &str, day: &str| {
+        let run = stats.ad_run(day);
+        run.line_at(&state, connect, t0);
+        run.line_at(
+            &state,
+            "[Render thread/WARN]: Client disconnected with reason: The server is full!",
+            t0 + minutes(1),
+        );
+        run.line_at(&state, second, t0 + minutes(5));
+        run.line_at(
+            &state,
+            "[Render thread/INFO]: [System] [CHAT] Welcome",
+            t0 + minutes(6),
+        );
+        run.ended_at(&state, t0 + minutes(20));
+        let counted = total(&state, "2026-10-22", day);
+        (counted.refused["full"], counted.joined, counted.minutes)
+    };
+    assert_eq!(again(connect, "8"), (1, 1, 15));
+    let other = "[12:05:01] [Render thread/INFO]: Connecting to other.example.net, 25565";
+    assert_eq!(again(other, "9"), (1, 0, 0));
+
     // Quiet, but two minutes without a refusal: in, 4 minutes, not played.
     let run = stats.ad_run("7");
     run.line_at(&state, connect, t0);
@@ -1360,6 +1384,9 @@ fn the_words_are_the_services() {
         ("METADATA_REASONS", &usage::METADATA_REASONS[..]),
         ("JAVA_CHECKS", &usage::JAVA_CHECKS[..]),
         ("LAUNCH_BUSY", &usage::LAUNCH_BUSY[..]),
+        ("LAUNCH_FAILS", &usage::LAUNCH_FAILS[..]),
+        ("INSTALL_DENIALS", &usage::INSTALL_DENIALS[..]),
+        ("LOADER_FAILS", &usage::LOADER_FAILS[..]),
         ("VERSION_KINDS", &usage::VERSION_KINDS[..]),
         ("TOUCH", &usage::TOUCH[..]),
         ("RESUMES", &usage::RESUMES[..]),
@@ -1382,7 +1409,6 @@ fn the_words_are_the_services() {
         ("WORLD_RTT", &usage::WORLD_RTT[..]),
         ("WORLD_JITTER", &usage::WORLD_JITTER[..]),
         ("WORLD_LOSS", &usage::WORLD_LOSS[..]),
-        ("WORLD_RELAY_CITIES", &usage::WORLD_RELAY_CITIES[..]),
     ] {
         assert_eq!(list(name), ours, "{name}");
     }
@@ -1440,6 +1466,9 @@ fn the_words_are_the_services() {
         ("METADATA_REASONS", &usage::METADATA_REASONS[..]),
         ("JAVA_CHECKS", &usage::JAVA_CHECKS[..]),
         ("LAUNCH_BUSY", &usage::LAUNCH_BUSY[..]),
+        ("LAUNCH_FAILS", &usage::LAUNCH_FAILS[..]),
+        ("INSTALL_DENIALS", &usage::INSTALL_DENIALS[..]),
+        ("LOADER_FAILS", &usage::LOADER_FAILS[..]),
         ("OSES", &usage::OSES[..]),
         ("VERSION_KINDS", &usage::VERSION_KINDS[..]),
         ("TOUCH", &usage::TOUCH[..]),
@@ -1469,7 +1498,6 @@ fn the_words_are_the_services() {
         ("WORLD_RTT", &usage::WORLD_RTT[..]),
         ("WORLD_JITTER", &usage::WORLD_JITTER[..]),
         ("WORLD_LOSS", &usage::WORLD_LOSS[..]),
-        ("WORLD_RELAY_CITIES", &usage::WORLD_RELAY_CITIES[..]),
         ("FENEK", &usage::FENEK[..]),
         ("FENEK_ACTS", &usage::FENEK_ACTS[..]),
         ("LOADERS", &usage::LOADERS[..]),
@@ -2201,6 +2229,22 @@ async fn an_installation_by_mood_counts_only_its_moods_key_and_numbers() {
     assert_eq!(usage::mood_blocks_word(6), Some("6"));
     assert_eq!(usage::mood_blocks_word(7), None);
     assert_eq!(usage::mood_blocks_word(usize::MAX), None);
+    // A relay in a city this launcher was never told of counts under its own code.
+    for key in [
+        "world_relay_city:scl",
+        "world_relay_city:nyc",
+        "world_relay_city_laggy:other",
+    ] {
+        assert_eq!(usage::event_cap(key), Some(50), "{key}");
+    }
+    for key in [
+        "world_relay_city:",
+        "world_relay_city:NYC",
+        "world_relay_city:nyc1",
+        "world_relay_city:a.b",
+    ] {
+        assert_eq!(usage::event_cap(key), None, "{key}");
+    }
     for key in ["mood:other", "mood_blocks:3", "mood_step:addon_declined"] {
         assert_eq!(usage::event_cap(key), Some(20), "{key}");
     }
@@ -2977,6 +3021,15 @@ fn a_path_behind_a_quote_or_bracket_is_cut_from_a_signature() {
     assert_eq!(
         usage::crash_signature("frontend:Failed (\"~/worlds/Secret\")"),
         "frontend:Failed <path>"
+    );
+    // Also in the middle of a word, and behind a tab.
+    assert_eq!(
+        usage::crash_signature("panic:called on NotFound(\"/home/SampleUser/Private\")"),
+        "panic:called on <path>"
+    );
+    assert_eq!(
+        usage::crash_signature("panic:no file\t/home/SampleUser/Private"),
+        "panic:no file <path>"
     );
     assert_eq!(
         usage::crash_signature("panic:src/state/mod.rs:42"),

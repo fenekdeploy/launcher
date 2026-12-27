@@ -272,28 +272,29 @@
           "windowOver": "Periudha e numërimit për këtë video ka përfunduar.",
           "notJoined": "Bashkohu fillimisht me programin.",
           "review": "Po kontrollojmë shikimet e kësaj videoje. Pagesa për të është pezull për momentin.",
-          "checking": "Do ta kontrollojmë së shpejti."
+          "checking": "Do ta kontrollojmë së shpejti.",
+          "forwarded": "Kjo është një kopje e përcjellë. Dërgoni lidhjen e postimit origjinal."
         },
         "done": {
           "notAVideo": "Kjo nuk është lidhje e një videoje në YouTube, VK Video, Rutube ose Twitch, e një klipi në Twitch, e një postimi në VK ose në një kanal publik Telegram.",
-          "later": "Do të fillojmë të numërojmë shikimet në TikTok në një përditësim të ardhshëm.",
+          "later": "Do të fillojmë të numërojmë shikimet e videove në TikTok në një përditësim të ardhshëm.",
           "taken": "Një llogari tjetër e ka shtuar tashmë këtë video.",
           "tooMany": "Ky është kufiri për momentin: 10 video në ditë dhe 50 njëkohësisht.",
           "wait": "Mund të kontrollosh sërish pas {time}.",
-          "notReady": "Kjo platformë ende nuk mund të kontrollohet.",
+          "notReady": "Ende nuk mund t’i kontrollojmë videot në këtë platformë.",
           "platform": "Platforma nuk u përgjigj. Provo sërish më vonë.",
-          "missing": "Kjo video nuk është në listën tënde ose tashmë po numërohet.",
-          "closed": "Programi është i mbyllur për këtë llogari.",
+          "missing": "Kjo video nuk është në listën tuaj ose tashmë po i numërojmë shikimet.",
+          "closed": "Kjo llogari nuk mund të marrë pjesë në program.",
           "notJoined": "Bashkohu fillimisht me programin.",
           "blocked": "Kjo llogari është e bllokuar në program.",
           "unreachable": "Shërbimi nuk u përgjigj. Provo sërish më vonë."
         },
-        "level": "Çmimi ×{times}",
+        "level": "Tarifa ×{times}",
         "levelLanguage": "gjuha: {language}",
         "levelClicks": "{count, plural, one {# klikim} other {# klikime}}",
         "levelInstalls": "{count, plural, one {# instalim} other {# instalime}}",
         "levelPlays": "{count, plural, one {# nisje e parë e lojës} other {# nisje të para të lojës}}",
-        "levelBase": "ende nuk dihet nga janë shikuesit: çmimi bazë"
+        "levelBase": "derisa të dimë nga janë shikuesit tuaj, zbatohet tarifa bazë"
       },
       "link": {
         "title": "Lidhje për përshkrime",
@@ -359,7 +360,9 @@
       "installInto": "Shto te {name}",
       "neededBy": "U duhet modeve: {names}",
       "blocksIn": "Blloqet e tij gjenden në këto botë: {worlds}",
-      "memoryWords": "RAM memorie operative heap Xmx"
+      "memoryWords": "RAM memorie operative heap Xmx",
+      "memoryAuto": "Auto",
+      "worldsUnchecked": "Disa botë nuk u kontrolluan dhe mund të kenë blloqet e tij"
     },
     "feed": {
       "title": "Lajme",
@@ -872,7 +875,8 @@
         "email_taken": "Kjo adresë emaili është e lidhur me një llogari tjetër.",
         "password_needed": "Për të ndryshuar emailin, shkruani fjalëkalimin e llogarisë.",
         "second_factor": "Llogaria ka të aktivizuar verifikimin me dy hapa. Ky ndryshim bëhet te cilësimet e sigurisë së llogarisë në faqen e internetit.",
-        "email_no_mail": "Mesazhet nuk mbërrijnë në këtë adresë emaili. Kontrolloni çfarë është shkruar pas @."
+        "email_no_mail": "Mesazhet nuk mbërrijnë në këtë adresë emaili. Kontrolloni çfarë është shkruar pas @.",
+        "email_not_confirmed": "Konfirmoni fillimisht emailin, pastaj provoni përsëri."
       },
       "skins": {
         "skin": "Pamje",
@@ -890,7 +894,7 @@
         },
         "before": "Para",
         "stageLabel": "Personazh 3D. Tërhiqe ose përdor tastet me shigjeta për ta rrotulluar, përdor rrotëzën e miut për ta afruar ose larguar dhe kliko dy herë për të rikthyer këndin fillestar.",
-        "flat": "3D nuk mbështetet në këtë kompjuter, ndaj shfaqet një figurë e sheshtë.",
+        "flat": "3D nuk mbështetet në këtë kompjuter, ndaj personazhi shfaqet në 2D.",
         "flatSkinFront": "Pamja nga përpara",
         "flatSkinBack": "Pamja nga prapa",
         "flatCape": "Pelerina nga prapa",
@@ -955,7 +959,8 @@
           "leftover": "U pre kuadri i paplotë në fund: nga {from} në {to}.",
           "holes": "{count, plural, one {U mbush # piksel bosh në shtresën bazë me ngjyrën e pikselëve pranë, sepse në lojë do të dukej i zi.} other {U mbushën # pikselë bosh në shtresën bazë me ngjyrat e pikselëve pranë, sepse në lojë do të dukeshin të zinj.}}",
           "solidLayer": "U hoq shtresa e dytë e mbushur me një ngjyrë të vetme: në lojë do ta mbulonte pamjen tërësisht me atë ngjyrë.",
-          "compressed": "Skedari u ruajt sërish pa të dhëna të tepërta, për të zënë më pak vend."
+          "compressed": "Skedari u ruajt sërish pa të dhëna të tepërta, për të zënë më pak vend.",
+          "glowLost": "Shkëlqimi humbi sepse u desh të ndryshonim madhësinë e pamjes. Mund ta vizatoni sërish në redaktues."
         },
         "picked": {
           "titleSkin": "Pamje e re",
@@ -995,7 +1000,7 @@
           "too_large": "Skedari është tepër i madh: pamjet mund të jenë deri në 2 MB, pelerinat deri në 1 MB dhe skedarët GIF ose APNG deri në 8 MB.",
           "too_many_frames": "Animacioni është tepër i gjatë: mund të ketë deri në 32 kuadro.",
           "rate_limited": "Tepër ngarkime: mund të ngarkosh deri në 10 në orë. Provo më vonë.",
-          "uploads_blocked": "Ngarkimet janë bllokuar sepse një figurë nga kjo llogari shkeli rregullat. Mund të veshësh ende gjëra nga garderoba.",
+          "uploads_blocked": "Ngarkimet janë bllokuar sepse një figurë nga kjo llogari shkeli rregullat. Mund të vishni ende gjëra nga garderoba.",
           "invalid": "Zgjidhe skedarin sërish.",
           "not_saved": "Figura nuk mund të ruhej aty. Zgjidh një dosje tjetër.",
           "not_found": "Askush me atë nofkë nuk mban pamje ose pelerinë të Launcher-it.",
@@ -1004,20 +1009,21 @@
           "bad_name": "Emri mund të ketë deri në 32 shenja, pa shenja të padukshme ose kontrolli.",
           "gone": "Kjo nuk është më në garderobë: është hequr nga një kompjuter tjetër.",
           "already_sent": "Kjo është tashmë në katalog ose po pret shqyrtimin.",
-          "too_many_waiting": "20 nga dërgesat e tua po presin tashmë shqyrtimin. Prit derisa moderatorët t'i kontrollojnë.",
+          "too_many_waiting": "Moderatorët nuk i kanë shqyrtuar ende 20 nga figurat tuaja. Prisni derisa t'i kontrollojnë.",
           "not_own": "Një autor tjetër e ka shtuar tashmë këtë figurë në katalog. Vetëm ai autor mund ta dërgojë.",
           "server": "Diçka shkoi keq në serverin e pamjeve. Provo më vonë.",
           "looks_like_cape": "Kjo duket si pelerinë. Ngarkoje te skeda e pelerinave.",
           "looks_like_skin": "Kjo duket si pamje. Ngarkoje te skeda e pamjeve.",
-          "locked": "Ky zbukurim ende nuk është zhbllokuar, ndaj nuk mund ta veshësh. Por mund ta provosh."
+          "locked": "Ky zbukurim ende nuk është zhbllokuar, ndaj nuk mund ta veshësh. Por mund ta provosh.",
+          "banned": "Moderatorët e hoqën këtë figurë sepse shkeli rregullat, ndaj nuk mund ta ngarkoni sërish. Zgjidhni një tjetër."
         },
         "check": {
           "skinWaiting": "Pamja jote po kontrollohet. Lojtarët e tjerë do ta shohin pas kontrollit, zakonisht brenda një minute.",
           "capeWaiting": "Pelerina jote po kontrollohet. Lojtarët e tjerë do ta shohin pas kontrollit, zakonisht brenda një minute.",
           "skinHeld": "Pamja jote po pret vendimin e një moderatori. Deri atëherë, vetëm ti mund ta shohësh.",
           "capeHeld": "Pelerina jote po pret vendimin e një moderatori. Deri atëherë, vetëm ti mund ta shohësh.",
-          "blockedUntil": "Ngarkimet janë bllokuar deri më {when}, sepse një figurë nga kjo llogari shkeli rregullat. Mund të veshësh ende gjëra nga garderoba.",
-          "blockedForever": "Ngarkimet janë bllokuar sepse figura nga kjo llogari shkelën rregullat. Ekipi do të vendosë çfarë ndodh më tej. Mund të veshësh ende gjëra nga garderoba."
+          "blockedUntil": "Ngarkimet janë bllokuar deri më {when}, sepse një figurë nga kjo llogari shkeli rregullat. Mund të vishni ende gjëra nga garderoba.",
+          "blockedForever": "Ngarkimet janë bllokuar sepse figura nga kjo llogari shkelën rregullat. Ekipi do të vendosë çfarë ndodh më tej. Mund të vishni ende gjëra nga garderoba."
         },
         "wardrobe": {
           "account": "Llogaria e Launcher-it: {nick}",
@@ -1126,7 +1132,7 @@
           "nickHint": "3–16 shkronja latine, shifra dhe _.",
           "what": "Çfarë të marrësh",
           "take": "Merre",
-          "hint": "Ajo që ka veshur një lojtar tjetër i Launcher-it. Mund ta provosh, pastaj ta ruash ose ta veshësh. Ruajtja ose veshja llogaritet si ngarkim."
+          "hint": "Ajo që ka veshur një lojtar tjetër i Launcher-it. Mund ta provoni, pastaj ta ruani ose ta vishni. Ruajtja ose veshja llogaritet si ngarkim."
         },
         "tryOn": {
           "tryOn": "Provo {name}",
@@ -1251,7 +1257,7 @@
             "blink": "Pulit sytë",
             "glow": "Sy që shkëlqejnë"
           },
-          "modOnly": "HD-në dhe animacionin i shohin lojtarët me modin e Launcher-it. Të tjerët e shohin këtë pamje në 64×64 pa lëvizje.",
+          "modOnly": "HD-në dhe animacionin i shohin lojtarët me modin e Launcher-it. Të tjerët e shohin këtë pamje në madhësinë standarde (64 pikselë) dhe pa animacion.",
           "colors": "Ngjyrat kryesore",
           "colorsAi": "Zgjedh IA-ja",
           "colorsHint": "deri në tri",
@@ -1553,8 +1559,8 @@
             "wave": "Valë",
             "pulse": "Pulsim"
           },
-          "modOnlyCape": "Lojtarët me modin e Launcher shohin HD dhe animacionin e pelerinës. Të tjerët e shohin këtë pelerinë në 64, pa lëvizje.",
-          "modOnlySet": "Lojtarët me modin e Launcher shohin HD dhe animacionet. Të tjerët i shohin pamjen dhe pelerinën në 64, pa lëvizje.",
+          "modOnlyCape": "HD-në dhe animacionin e pelerinës i shohin lojtarët me modin e Launcher-it. Të tjerët e shohin këtë pelerinë në madhësinë standarde (64 pikselë) dhe pa animacion.",
+          "modOnlySet": "HD-në dhe animacionin i shohin lojtarët me modin e Launcher-it. Të tjerët i shohin pamjen dhe pelerinën në madhësinë standarde (64 pikselë) dhe pa animacion.",
           "emptyCape": "Përshkruani një pelerinë ose shtypni “Rastësor” dhe variantet do të shfaqen këtu.",
           "emptySet": "Përshkruani një pamje dhe pelerinë ose shtypni “Rastësor” dhe kompletet e përshtatura do të shfaqen këtu.",
           "matchCape": "Gjej pelerinë",
@@ -1597,7 +1603,99 @@
           },
           "capeOutlineOn": "Po",
           "capeOutlineOff": "Jo",
-          "sizeTip": "64 × 64 është formati klasik i pamjeve në Minecraft. Pamjet HD me 128 dhe 256 px dhe animacionet i shohin në lojë të gjithë ata që përdorin modin e pamjeve Fenek."
+          "sizeTip": "64 × 64 është formati klasik i pamjeve në Minecraft. Pamjet HD me 128 dhe 256 px dhe animacionet i shohin në lojë të gjithë ata që përdorin modin e pamjeve Fenek.",
+          "capeNames": {
+            "background": {
+              "solid": "Pa motive",
+              "stripes": "Vija",
+              "bands": "Shirita",
+              "diagonal": "Diagonale",
+              "chevrons": "Zigzage",
+              "checks": "Katrorë",
+              "scales": "Luspa",
+              "dots": "Pika",
+              "stars": "Yje",
+              "steps": "Shkallë",
+              "halves": "Dy gjysma",
+              "feathers": "Pupla",
+              "bricks": "Tulla",
+              "drape": "Pala",
+              "rough": "Pëlhurë e ashpër"
+            },
+            "shape": {
+              "none": "Asnjë",
+              "half_top": "Gjysma e sipërme",
+              "half_bottom": "Gjysma e poshtme",
+              "half_left": "Gjysma e majtë",
+              "half_right": "Gjysma e djathtë",
+              "stripe_top": "Shirit sipër",
+              "stripe_bottom": "Shirit poshtë",
+              "stripe_left": "Shirit majtas",
+              "stripe_right": "Shirit djathtas",
+              "stripe_center": "Shirit për së gjati",
+              "stripe_middle": "Shirit tërthor",
+              "cross": "Kryq",
+              "saltire": "Kryq diagonal",
+              "diagonal_left": "Diagonale majtas",
+              "diagonal_right": "Diagonale djathtas",
+              "triangle_bottom": "Trekëndësh poshtë",
+              "triangle_top": "Trekëndësh sipër",
+              "rhombus": "Romb",
+              "circle": "Rreth",
+              "corners": "Kënde",
+              "gradient_top": "Zbehje nga sipër",
+              "gradient_bottom": "Zbehje nga poshtë",
+              "hills": "Kodra",
+              "waves": "Valë",
+              "pinstripes": "Vija të holla",
+              "rays": "Rreze"
+            },
+            "border": {
+              "none": "Asnjë",
+              "thin": "I hollë",
+              "double": "I dyfishtë",
+              "corners": "Kënde",
+              "teeth": "Dhëmbëza",
+              "hem": "Palosje"
+            },
+            "emblem": {
+              "none": "Asnjë",
+              "sun": "Diell",
+              "moon": "Hënë",
+              "star": "Yll",
+              "leaf": "Gjethe",
+              "flame": "Flakë",
+              "drop": "Pikë uji",
+              "wave": "Valë",
+              "snowflake": "Flok dëbore",
+              "lightning": "Rrufe",
+              "heart": "Zemër",
+              "paw": "Putër",
+              "crown": "Kurorë",
+              "sword": "Shpatë",
+              "shield": "Mburojë",
+              "anchor": "Spirancë",
+              "tree": "Pemë",
+              "pine": "Bredh",
+              "mountain": "Mal",
+              "flower": "Lule",
+              "mushroom": "Kërpudhë",
+              "feather": "Pupël",
+              "eye": "Sy",
+              "gem": "Gur i çmuar",
+              "key": "Çelës",
+              "skull": "Kafkë",
+              "bird": "Zog",
+              "fish": "Peshk",
+              "cat": "Mace",
+              "note": "Notë muzikore",
+              "gear": "Rrotë e dhëmbëzuar",
+              "bat": "Lakuriq nate",
+              "ghost": "Fantazmë",
+              "pumpkin": "Kungull",
+              "gift": "Dhuratë"
+            }
+          }
         },
         "editor": {
           "title": "Redaktuesi i pamjeve",
@@ -1757,7 +1855,7 @@
             "legacy": "Kjo ishte një pamje e vjetër 64×32. Tani është 64×64, me krahun e majtë të kopjuar nga i djathti dhe këmbën e majtë nga e djathta.",
             "shrunk": "Kjo pamje ishte më e madhe, ndaj gjerësia u zvogëlua në 256.",
             "animated": "Animacioni u hap me {n} kuadro.",
-            "thinned": "Skedari kishte {from} kuadro dhe u hapën {to}. Të tjerët u anashkaluan dhe koha e tyre iu shtua kuadrove ngjitur.",
+            "thinned": "Skedari kishte {from} kuadro dhe u hapën {to}. Kuadrot e tjera u anashkaluan dhe kohëzgjatja e tyre iu shtua asaj të kuadrove fqinje.",
             "firstOnly": "Ky shfletues nuk mund t’i lexojë kuadrot e animacionit, ndaj u hap vetëm i pari.",
             "bad": "Kjo nuk është pamje. Duhet një figurë katrore me gjerësi 64, 128 ose 256 pikselë, ose një shirit me deri në 32 kuadro të tillë."
           },
@@ -1771,7 +1869,8 @@
             "hint": "Pikselët që ndriçojnë duken në errësirë, si sytë e merimangës. Me lapsin cakton sa fort ndriçon një piksel, nga 1 deri në 15, ndërsa me gomën ia fik ndriçimin. Ngjyra e pikselit nuk ndryshon. Ndriçimin e shohin lojtarët që kanë modin e Launcher-it; figura këtu tregon pamjen tënde natën.",
             "count": "{n, plural, one {# piksel ndriçon} other {# pikselë ndriçojnë}}",
             "none": "Ende asgjë nuk ndriçon.",
-            "clear": "Fiki të gjitha"
+            "clear": "Fiki të gjitha",
+            "tooMuch": "Shkëlqimi ka tepër hollësi dhe nuk ka vend të mjaftueshëm për të në skedar, ndaj pamja do të ruhet pa të. Thjeshtojeni shkëlqimin ose hiqni disa kuadro."
           }
         },
         "minecraft": {
@@ -1796,7 +1895,7 @@
           "capeOff": "Pelerina u hoq në Minecraft.",
           "capeRule": "Në Minecraft mund të veshësh vetëm pelerinat që Mojang i ka dhënë llogarisë sate. Nuk mund të ngarkosh të tuat atje. Pelerinat e Launcher-it mbeten në skedën e tyre.",
           "noCapes": "Kjo llogari nuk ka pelerina Minecraft.",
-          "historyHint": "10 pamjet e fundit që kjo llogari ka veshur në Minecraft ruhen në këtë kompjuter.",
+          "historyHint": "Në këtë kompjuter ruhen 10 pamjet e fundit që keni veshur në Minecraft me këtë llogari.",
           "changed": "Pamja u ndryshua në minecraft.net ose në një Launcher tjetër.",
           "changedOk": "E kuptova",
           "noAccount": "Shtoni një llogari Microsoft që ka Minecraft te «Llogaritë» për të veshur pamje në vetë Minecraft.",
@@ -2569,7 +2668,9 @@
         "mods": "Ai instalim nuk i ka modet e kësaj bote, ndaj blloqet dhe sendet e tyre do të mungojnë në kopje.",
         "copying": "Po kopjohet bota…",
         "play": "Luaj",
-        "cancel": "Anulo"
+        "cancel": "Anulo",
+        "notReady": "Ende i painstaluar ose ka nevojë për riparim",
+        "busy": "Në përdorim tani"
       },
       "gameArguments": "Argumentet e Minecraft",
       "gameArgumentsHint": "Shtohen pas argumenteve të vetë lojës. Për shembull, --quickPlaySingleplayer \"My World\" hap menjëherë atë botë. Thonjëzat i mbajnë hapësirat brenda një vlere të vetme. Launcher-i cakton vetë lojtarin, dosjet, madhësinë e dritares dhe mënyrën e ekranit të plotë.",
@@ -2671,7 +2772,8 @@
           "deleted": "Bota «{name}» u fshi.",
           "deletedNoCopy": "Bota «{name}» u fshi pa kopje rezervë.",
           "undo": "Rikthe",
-          "restored": "Bota «{name}» u rikthye."
+          "restored": "Bota «{name}» u rikthye.",
+          "leftFiles": "Një program tjetër po përdor disa nga skedarët e saj. Launcher-i do t'i heqë vetë më vonë."
         },
         "rename": {
           "title": "Riemërto «{name}»",
@@ -2704,7 +2806,7 @@
           "cheatsHint": "Të lejon të përdorësh /gamemode, /time, /tp dhe komanda të tjera. Përparimet mund t'i arrish si më parë.",
           "hardcore": "Botë Hardcore: vështirësia është gjithmonë «E vështirë» dhe loja e kyç atë.",
           "inUse": "Kjo botë është e hapur në lojë. Mbylle për t'i ndryshuar rregullat.",
-          "written": "U ruajt në botë. Loja do t'i zbatojë ndryshimet herën tjetër që të hapet bota.",
+          "written": "Ndryshimet u ruajtën. Do të zbatohen herën tjetër që të hapet bota.",
           "undo": "Zhbëj",
           "titleRules": "Rregullat e botës",
           "mode": "Modaliteti i lojtarit",
@@ -2750,9 +2852,11 @@
       "phoneRendererAuto": "Auto",
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
-      "phoneRendererHint": "Auto zgjedh MobileGlues për 1.17+ dhe GL4ES për paketat e modeve me versionin 1.16 ose më të vjetër. Ndryshojeni vetëm nëse loja ose një mod ka gabime në shfaqjen e grafikës.",
-      "phoneRendererWarnMobileglues": "MobileGlues nuk i mbështet funksionet fikse të OpenGL 2.1, ndaj në Minecraft 1.16 dhe versionet më të vjetra ekrani mund të mbetet bosh. Zgjidhni GL4ES ose Auto.",
-      "memoryUnit": "MiB"
+      "phoneRendererHint": "Auto zgjedh MobileGlues për Minecraft 1.17 dhe versionet më të reja, ndërsa GL4ES për 1.16 dhe versionet më të vjetra. Ndryshojeni vetëm nëse loja ose një mod ka gabime në shfaqjen e grafikës.",
+      "phoneRendererWarnMobileglues": "MobileGlues nuk e mbështet OpenGL 2.1 të vjetër, ndaj në Minecraft 1.16 dhe versionet më të vjetra ekrani mund të mbetet bosh. Zgjidhni GL4ES ose Auto.",
+      "memoryUnit": "MiB",
+      "memoryOutside": "Në këtë kompjuter, memoria maksimale duhet të jetë nga {min, number, ::group-off} deri në {max, number, ::group-off} MiB.",
+      "memoryWhole": "Shënoni sasinë maksimale të memories në MiB me një numër të plotë."
     },
     "memory": {
       "recommended": "Rekomandohen {mib, number, ::group-off} MiB për {reason}.",
@@ -3094,7 +3198,7 @@
         "stoppedText": "Të gjitha modet u rikthyen siç ishin.",
         "notBack": "Disa skedarë nuk u rikthyen: {files}. Kontrollo dosjen e modeve.",
         "close": "Mbyll",
-        "unfinished": "Kërkimi i fajtorit nuk ka përfunduar dhe disa mode janë ende të çaktivizuara.",
+        "unfinished": "Kërkimi i fajtorit nuk ka përfunduar dhe disa mode mund të jenë ende të çaktivizuara.",
         "resume": "Vazhdo",
         "putBack": "Rikthe modet",
         "damaged": "Regjistri i kërkimit është dëmtuar, ndaj Launcher-i nuk mund t'i rikthejë vetë modet. Skedarët e modeve të çaktivizuara mbarojnë me .disabled. Mund t'i aktivizosh sërish te skeda «Modet».",
@@ -3207,7 +3311,12 @@
       "memorySaveFix": "Shtypni “Përdor më pak memorie” për të instaluar modin {mod}. Ky mod ul përdorimin e memories nga loja pa ndryshuar botën tuaj. Nëse loja vazhdon të mbyllet, ulni largësinë e renderimit ose hiqni disa mode.",
       "memorySaved": "U shtua modi {mod}. Loja tani do të përdorë më pak memorie. Niseni përsëri. Modin mund ta hiqni te lista e modeve.",
       "moreShort": "Më shumë",
-      "playAgain": "Luaj përsëri"
+      "playAgain": "Luaj përsëri",
+      "labymodGuard": {
+        "title": "LabyMod u ndal për sigurinë tuaj",
+        "cause": "Skedarët e LabyMod janë ndryshuar ose dëmtuar, ndaj Launcher-i nuk lejoi ekzekutimin e tyre.",
+        "fix": "Shtypni «Riparo» dhe Launcher-i do t’i shkarkojë sërish këta skedarë."
+      }
     },
     "reports": {
       "offer": "Dërgo raport te zhvilluesit",
@@ -3244,7 +3353,8 @@
       "brokenBody": "Ndodhi një gabim në dritaren e Launcher-it, por funksionet e tjera të tij ende punojnë. Provoni sërish, ringarkoni dritaren ose dërgoni një raport.",
       "tryAgain": "Provo sërish",
       "reload": "Ringarko dritaren",
-      "offerShort": "Dërgo raport"
+      "offerShort": "Dërgo raport",
+      "refused": "Shërbimi nuk e pranoi këtë raport, ndaj nuk na mbërriti. Nëse gabimi përsëritet, na shkruani."
     },
     "logShare": {
       "action": "Ndaj lidhjen e regjistrit",
@@ -3411,7 +3521,10 @@
         },
         "details": "Hollësi (opsionale)",
         "detailsExample": "Për shembull: dikush në bisedë kërkon fjalëkalimin e llogarisë"
-      }
+      },
+      "logsWait": "Regjistrat tuaj po kërkohen ende. Prisni pak ose hiqni shenjën nga kutia për ta dërguar përshtypjen pa ta.",
+      "logsFailed": "Regjistrat tuaj nuk u gjetën. Shtypni sërish «Dërgo» ose hiqni shenjën nga kutia për ta dërguar përshtypjen pa ta.",
+      "refused": "Shërbimi nuk e pranoi përshtypjen tuaj, ndaj ajo nuk u dërgua. Mesazhi juaj është ende këtu. Hiqni disa skedarë dhe provoni sërish."
     },
     "deleteInstance": {
       "delete": "Fshi instalimin",
@@ -3567,7 +3680,7 @@
       "clientOnly": "vetëm për lojën",
       "world": "Botë",
       "newWorld": "Botë e re",
-      "friendsWorld": "Bota kalon në server siç është ruajtur për herë të fundit. Sendet e shokëve të tu do të shfaqen kur të hyjnë për herë të parë.",
+      "friendsWorld": "Bota kalon në server siç është ruajtur për herë të fundit. Sendet e shokëve tuaj do të shfaqen kur të hyjnë për herë të parë.",
       "notPlayed": "Askush nuk ka luajtur ende në këtë botë, prandaj serveri do të krijojë një të re.",
       "memory": "Kujtesa e serverit",
       "memoryValue": "{gb} GB",
@@ -3600,8 +3713,9 @@
       "step2": "Në panelin e shërbimit të hostimit, zgjidh Java {java} dhe skedarin e nisjes {start}. Në kompjuter, ekzekuto start.bat (Windows) ose start.sh.",
       "step3": "Hap portën 25565. Shokët hyjnë duke përdorur të njëjtin instalim me të njëjtat mode.",
       "unavailable": "Nga ky instalim nuk mund të krijohet një server: {reason}",
-      "readme": "{name}: server Minecraft\n\nMinecraft {minecraft}{loader}\n\nSi ta nisësh\n\nNë një shërbim hostimi me panel kontrolli: ngarko të gjithë skedarët e kësaj pakete, pastaj zgjidh Java {java} dhe skedarin e nisjes {start}.\n\nNë kompjuterin tënd: instalo Java {java}, pastaj ekzekuto start.bat (Windows) ose start.sh (Linux, macOS). Serveri përdor {memory} GB kujtesë, siç është përcaktuar në skripte.\n\nPorta\n\nServeri pret lidhje në portën 25565 (TCP). Hape atë në ruter ose në murin mbrojtës të shërbimit të hostimit.\n\nEULA e Minecraft\n\nServeri punon vetëm pasi të pranohet EULA e Minecraft në eula.txt: https://aka.ms/MinecraftEULA\n\nKush mund të hyjë\n\nNë whitelist.json dhe ops.json, lojtarët renditen sipas llogarisë së tyre të licencuar të Minecraft. Serveri do t'i gjejë vetë nofkat nga white-list.txt dhe ops.txt në nisjen e parë.\n\nShokët\n\nShokët hyjnë duke përdorur të njëjtin instalim në Launcher, me të njëjtat mode.\n\nKjo paketë përmban skedarë nga Mojang dhe autorët e modeve dhe është vetëm për serverin tënd. Mos e shpërnda publikisht.",
-      "sideNeeded": "i duhet një modi tjetër"
+      "readme": "{name}: server Minecraft\n\nMinecraft {minecraft}{loader}\n\nSi ta nisni\n\nNë një shërbim hostimi me panel kontrolli: ngarkoni të gjithë skedarët e kësaj pakete, pastaj zgjidhni Java {java} dhe skedarin e nisjes {start}.\n\nNë kompjuterin tuaj: instaloni Java {java}, pastaj ekzekutoni start.bat (Windows) ose start.sh (Linux, macOS). Serveri përdor {memory} GB kujtesë, siç është përcaktuar në skripte.\n\nPorta\n\nServeri pret lidhje në portën 25565 (TCP). Hapeni atë në ruter ose në murin mbrojtës të shërbimit të hostimit.\n\nEULA e Minecraft\n\nServeri punon vetëm pasi të pranohet EULA e Minecraft në eula.txt: https://aka.ms/MinecraftEULA\n\nKush mund të hyjë\n\nNë whitelist.json dhe ops.json, lojtarët renditen sipas llogarisë së tyre të licencuar të Minecraft. Serveri do t'i gjejë vetë nofkat nga white-list.txt dhe ops.txt në nisjen e parë.\n\nShokët\n\nShokët hyjnë duke përdorur të njëjtin instalim në Launcher, me të njëjtat mode.\n\nKjo paketë përmban skedarë nga Mojang dhe autorët e modeve dhe është vetëm për serverin tuaj. Mos e shpërndani publikisht.",
+      "sideNeeded": "i duhet një modi tjetër",
+      "readmeFriends": "Sendet e shokëve\n\nNë këtë botë, inventari, arritjet dhe statistikat e çdo shoku ruhen në skedarë që kanë si emër ID-në nga lista më poshtë. Në serverin tuaj, shoku do të marrë një ID të re sipas licencës së tij të Minecraft. Për t'ia kthyer sendet:\n\n1. Kërkojini shokut të hyjë një herë në server pa lojtarët e tjerë, pastaj ndaloni serverin. Skedari më i ri në world/players/data është i tij dhe emri i skedarit është ID-ja e re.\n2. Në dosjet world/players/data, world/players/advancements dhe world/players/stats, fshini skedarët me ID-në e re dhe vendosuni skedarëve të vjetër të shokut emrat e skedarëve që fshitë.\n\n{friends}"
     },
     "toPhone": {
       "action": "Dërgo në telefon",
@@ -5198,7 +5312,8 @@
           "zone": "Zgjidh një dosje ose zip"
         },
         "downloading": "Po shkarkohen modet",
-        "fitsLess": "Shfaq më pak"
+        "fitsLess": "Shfaq më pak",
+        "added": "U shtua"
       },
       "pack": {
         "install": "Instalo",
@@ -5356,7 +5471,7 @@
         "exportFormat": "Për cilin Launcher?",
         "exportModrinth": "Modrinth, Prism dhe të tjerë",
         "exportCurseforge": "Aplikacioni CurseForge",
-        "exportHint": "Modet nga Modrinth që njeh katalogu ruhen si lidhje; gjithçka tjetër kopjohet në skedar. Skedarët e çaktivizuar, regjistrat dhe lista jote e serverëve nuk përfshihen.",
+        "exportHint": "Modet nga Modrinth që njeh katalogu ruhen si lidhje; gjithçka tjetër kopjohet në skedar. Skedarët e çaktivizuar, regjistrat dhe lista juaj e serverëve nuk përfshihen.",
         "exportHintCurseforge": "Shoku yt e hap skedarin në CurseForge përmes “Import”. Aplikacioni i shkarkon vetë modet nga CurseForge, ndërsa gjithçka tjetër kopjohet në skedar. Skedarët e çaktivizuar, regjistrat dhe lista jote e serverëve nuk përfshihen.",
         "exportWorlds": "Përfshi botët",
         "exportOptions": "Përfshi cilësimet e lojës (options.txt)",
@@ -5365,7 +5480,7 @@
         "exported": "U ruajt {name}. Lidhje me Modrinth: {linked}; skedarë brenda: {bundled} ({size}).",
         "exportedCurseforge": "U ruajt {name}. Mode nga CurseForge: {linked}; skedarë brenda: {bundled} ({size}).",
         "neededBy": "U duhet këtyre modeve: {names}. Pa të, ato nuk do të nisen.",
-        "inWorlds": "Blloqet e tij gjenden në këto botë: {worlds}. Pa të, ato do të zhduken herën tjetër që loja të ruajë botën.",
+        "inWorlds": "Blloqet e këtij modi gjenden në këto botë: {worlds}. Pa këtë mod, blloqet do të zhduken herën tjetër që loja t’i ruajë këto botë.",
         "turnOffAnyway": "Çaktivizo gjithsesi",
         "alsoRemove": "Hiq edhe ato që i duheshin vetëm atij: {names}",
         "checkingNeeds": "Duke kontrolluar kujt i duhet…",
@@ -5447,13 +5562,15 @@
         "bulkSaveFavs": "Ruaj të zgjedhurit në dosje",
         "bulkConfirmRemove": "Hiq ({count})",
         "bulkRemoveQuestion": "{count, plural, one { të hiqet nga instalimi # skedar i zgjedhur? Fillimisht do të krijohet një kopje rezervë e botëve.} other {Të hiqen nga instalimi # skedarë të zgjedhur? Fillimisht do të krijohet një kopje e vetme rezervë e botëve.}}",
-        "bulkNeededBy": "Disa prej tyre u duhen modeve të tjera aktive: {names}. Këto mode nuk do të nisen pa to.",
-        "bulkInWorlds": "Blloqe nga këto mode gjenden në botët: {worlds}. Nëse i heq modet, blloqet do të zhduken herën tjetër që loja ruan botën.",
+        "bulkNeededBy": "Disa nga skedarët e zgjedhur u duhen këtyre modeve aktive: {names}. Pa këta skedarë, modet nuk do të nisen.",
+        "bulkInWorlds": "Blloqe nga këto mode gjenden në këto botë: {worlds}. Pa këto mode, blloqet do të zhduken herën tjetër që loja t’i ruajë këto botë.",
         "bulkAlsoRemove": "Hiq edhe bibliotekat që u duheshin vetëm këtyre modeve: {names}",
         "bulkCheckingNeeds": "Duke kontrolluar varësitë…",
         "fromFriend": "Nga {nick}",
         "heldTip": "Po e kontrollojmë ende këtë skedar nga shoku yt. Deri në fund të kontrollit, ky instalim ekzekutohet në një mjedis të izoluar pa internet.",
-        "launcherMod": "Launcher shton vetë Fenek Skins në lojë dhe e mban të përditësuar. Ky çelës është cilësimi «Pamjet e Launcher» i instalimit."
+        "launcherMod": "Launcher shton vetë Fenek Skins në lojë dhe e mban të përditësuar. Ky çelës është cilësimi «Pamjet e Launcher» i instalimit.",
+        "worldsUnchecked": "Launcher nuk arriti t’i kontrollonte të gjitha botët në kohë. Nëse ndonjëra prej tyre ka blloqe të këtij modi, ato do të zhduken herën tjetër që loja ta ruajë atë botë.",
+        "bulkWorldsUnchecked": "Launcher nuk arriti t’i kontrollonte të gjitha botët në kohë. Nëse ndonjëra prej tyre ka blloqe nga këto mode, ato do të zhduken herën tjetër që loja ta ruajë atë botë."
       },
       "catalog": {
         "requestsGroup": "Kërkesat e tua për katalogun",
@@ -5857,7 +5974,8 @@
         "moveDown": "Poshtë",
         "dragHint": "Tërhiqe për të ndryshuar rendin",
         "copyLink": "Kopjo lidhjen",
-        "helpTip": "Organizoni modet në dosje, instaloni të gjithë të përshtatshmit me një klikim, ndani dosjet me një kod prej 8 karakteresh ose importoni një koleksion publik nga Modrinth."
+        "helpTip": "Organizoni modet në dosje, instaloni të gjithë të përshtatshmit me një klikim, ndani dosjet me një kod prej 8 karakteresh ose importoni një koleksion publik nga Modrinth.",
+        "folderFull": "Plot"
       },
       "ownShare": {
         "button": "Ndani",
@@ -6088,7 +6206,8 @@
         "findingEmbeddedProgram": "Program ose skript i integruar ({entry})",
         "findingDisguisedExecutable": "Program i fshehur që paraqitet si skedar tjetër ({entry})",
         "findingNativeLibrary": "Bibliotekë vendase e sistemit ({entry})",
-        "findingUnreadableNested": "Arkiv i palexueshëm brenda arkivit ({entry})"
+        "findingUnreadableNested": "Arkiv i palexueshëm brenda arkivit ({entry})",
+        "findingHiddenEntries": "Skedarë të fshehur nga kontrolli ({entry})"
       },
       "packYours": {
         "yourMods": "Modet e tua",
@@ -6409,7 +6528,7 @@
         "not_found": "Kjo dhomë nuk ekziston më.",
         "forbidden": "Këtë mund ta bëjë vetëm pronari ose një menaxher i dhomës.",
         "banned": "Të është bllokuar hyrja në këtë dhomë.",
-        "nick_unfit": "Nofka jote në Launcher nuk mund të përdoret si emër në Minecraft. Te «Llogaritë», ndryshoje në një nofkë me 3–16 shkronja latine, shifra ose nënvija.",
+        "nick_unfit": "Nofka juaj në Launcher nuk mund të përdoret si emër në Minecraft. Te «Llogaritë», ndryshojeni në një nofkë me 3–16 shkronja latine, shifra ose nënvija.",
         "invite_invalid": "Ky kod ftese është i gabuar, është përdorur tashmë ose ka skaduar.",
         "not_member": "Nuk je anëtar i kësaj dhome.",
         "limit": "Ke arritur kufirin: maksimumi dhjetë dhoma, pajisje ose ftesa të hapura.",
@@ -6421,7 +6540,7 @@
         "ticket_invalid": "Leja e hyrjes ka skaduar. Provo sërish.",
         "wrong_session": "Pritësi e hapi botën sërish. Hyr edhe një herë.",
         "room_full": "Bota është plot.",
-        "already_connected": "Llogaria jote po luan tashmë në këtë dhomë.",
+        "already_connected": "Dikush po luan tashmë në këtë dhomë me llogarinë tuaj.",
         "device": "Serveri ynë i botëve nuk e pranoi këtë kompjuter. Provo sërish.",
         "refused": "Serveri ynë i botëve e refuzoi kërkesën.",
         "solo_bind": "Loja nuk mundi ta hapte botën për miqtë. Kthehu në meny dhe hyr sërish në botë.",
@@ -6441,7 +6560,8 @@
         "solo_harmful_mods": "Disa mode në këtë instalim janë bllokuar si të dëmshme.",
         "handoff_active": "Kjo botë po i transferohet një anëtari tjetër. Prisni derisa të përfundojë transferimi ose anulojeni.",
         "hosting_active": "Bota është e hapur për momentin. Mbylleni para se t’ia kaloni dikujt tjetër mbajtjen e saj hapur.",
-        "no_files_yet": "Kjo botë ende nuk ka skedarë. Ata do të shfaqen pasi dikush të luajë në të për herë të parë."
+        "no_files_yet": "Kjo botë ende nuk ka skedarë. Ata do të shfaqen pasi dikush të luajë në të për herë të parë.",
+        "clock": "Ora e kësaj pajisjeje është e pasaktë. Vendosni datën dhe orën e saktë, pastaj provoni sërish."
       },
       "import": {
         "open": "Importo një botë",
@@ -6748,14 +6868,7 @@
         "again": "Kontrollo sërish",
         "copy": "Kopjo raportin",
         "copied": "Raporti u kopjua",
-        "copyHint": "Raporti nuk përmban adresa ose nofka.",
-        "fra": "Frankfurt",
-        "ams": "Amsterdam",
-        "ist": "Stamboll",
-        "gru": "São Paulo",
-        "hkg": "Hong Kong",
-        "del": "Delhi",
-        "dme": "Moskë"
+        "copyHint": "Raporti nuk përmban adresa ose nofka."
       },
       "solo": {
         "invite": "Fto miqtë",
@@ -6788,7 +6901,8 @@
         "phoneWeakHint": "Serveri dhe loja punojnë tepër ngadalë së bashku në këtë telefon. Miqtë mund të të ftojnë në botën e tyre.",
         "harmfulTitle": "Këto mode janë bllokuar si të dëmshme",
         "harmfulHint": "Hiqini nga instalimi para se ta hapni botën për miqtë.",
-        "openAnyway": "Hape prapëseprapë"
+        "openAnyway": "Hape prapëseprapë",
+        "tooManyInvites": "Për këtë botë ka tashmë 20 ftesa aktive dhe për momentin nuk mund të dërgohen të tjera. Secila vlen për 24 orë, ndaj provoni sërish më vonë."
       },
       "openCount": "Hapur · {online} nga {max}",
       "playingCount": "{online} nga {max}",
@@ -7572,7 +7686,8 @@
       "approvalFor": "{files, plural, one {Do të shkarkohet # skedar} other {Do të shkarkohen # skedarë}} për “{name}” përmes një lidhjeje me trafik të kufizuar.",
       "monthUsed": "Përdorur këtë muaj: {used}.",
       "monthUsedOfLimit": "Përdorur këtë muaj: {used} nga {limit}.",
-      "showQuestion": "Shfaq pyetjen"
+      "showQuestion": "Shfaq pyetjen",
+      "wholeNumber": "Shkruani një numër të plotë nga 0 e lart, për shembull 500."
     },
     "network": {
       "offline": "Pa internet",
@@ -8515,7 +8630,9 @@
       "saveRecoveryCode": "Ruaj kodin e rikuperimit"
     },
     "dates": {
-      "dayTime": "{day}, {time}"
+      "dayTime": "{day}, {time}",
+      "past": "{unit, select, second {{n, plural, =0 {tani} one {para # sekonde} other {para # sekondash}}} minute {{n, plural, =0 {këtë minutë} one {para # minute} other {para # minutash}}} hour {{n, plural, =0 {këtë orë} one {para # ore} other {para # orësh}}} day {{n, plural, =0 {sot} =1 {dje} =2 {pardje} one {para # dite} other {para # ditësh}}} week {{n, plural, =0 {këtë javë} =1 {javën e kaluar} one {para # jave} other {para # javësh}}} month {{n, plural, =0 {këtë muaj} =1 {muajin e kaluar} one {para # muaji} other {para # muajsh}}} other {{n, plural, =0 {këtë vit} =1 {vitin e kaluar} one {para # viti} other {para # vjetësh}}}}",
+      "future": "{unit, select, second {{n, plural, one {pas # sekonde} other {pas # sekondash}}} minute {{n, plural, one {pas # minute} other {pas # minutash}}} hour {{n, plural, one {pas # ore} other {pas # orësh}}} day {{n, plural, =1 {nesër} =2 {pasnesër} one {pas # dite} other {pas # ditësh}}} week {{n, plural, =1 {javën tjetër} one {pas # jave} other {pas # javësh}}} month {{n, plural, =1 {muajin tjetër} one {pas # muaji} other {pas # muajsh}}} other {{n, plural, =1 {vitin tjetër} one {pas # viti} other {pas # vjetësh}}}}"
     },
     "installIcons": {
       "title": "Ikona",
@@ -9691,7 +9808,7 @@
       "cancel": "Anulo",
       "problem": {
         "signed_out": "Hyr sërish në llogarinë tënde të Launcher-it që sinkronizimi të vazhdojë.",
-        "forgotten": "Kjo pajisje u hoq nga një pajisje tjetër. Aktivizo sinkronizimin për ta shtuar sërish.",
+        "forgotten": "Kjo pajisje u hoq nga sinkronizimi në një pajisje tjetër. Aktivizoni sinkronizimin për ta shtuar sërish.",
         "full": "Llogaria jote ka arritur kufirin e pajisjeve. Harro një pajisje që nuk e përdor më.",
         "later": "Nuk u arrit lidhja me serverin e sinkronizimit. Launcher-i do të provojë sërish vetë.",
         "refused": "Serveri i sinkronizimit nuk e pranoi kërkesën. Provo sërish më vonë."
@@ -9723,7 +9840,8 @@
         "cloud_signed_out": "Lidheni sërish {cloud} që sinkronizimi i botëve tuaja të vazhdojë.",
         "cloud_full": "Hapësira juaj në {cloud} është mbushur. Lironi pak vend atje që botët tuaja të sinkronizohen sërish.",
         "in_onedrive": "Botët tuaja janë në OneDrive. Lidheni OneDrive edhe në këtë pajisje që të vazhdojnë të sinkronizohen.",
-        "in_google": "Botët tuaja janë në Google Drive. Lidheni Google Drive edhe në këtë pajisje që të vazhdojnë të sinkronizohen."
+        "in_google": "Botët tuaja janë në Google Drive. Lidheni Google Drive edhe në këtë pajisje që të vazhdojnë të sinkronizohen.",
+        "other_account": "Disa botë mungojnë në këtë llogari të {cloud}. Me sa duket, një pajisje tjetër përdor një llogari tjetër: lidheni atë llogari edhe këtu."
       },
       "pickText": "Launcher-i sheh vetëm dosjen e vet në cloud, jo skedarët tuaj të tjerë.",
       "pickOneDriveAccount": "Llogaria juaj Microsoft, si në Minecraft",
@@ -9764,7 +9882,8 @@
         "move": "Po zhvendosen botët në {cloud}"
       },
       "worldsTip": "Botët e lojës me një lojtar sinkronizohen përmes dosjes së veçantë të aplikacionit në Google Drive ose OneDrive tuaj. Për këtë duhet të jetë aktivizuar sinkronizimi i instalimeve.",
-      "devicesTip": "Mund të sinkronizosh deri në 20 pajisje me një llogari Fenek. Mund ta shkëputësh një pajisje të vjetër kur të duash me butonin “Harro”."
+      "devicesTip": "Mund të sinkronizosh deri në 20 pajisje me një llogari Fenek. Mund ta shkëputësh një pajisje të vjetër kur të duash me butonin “Harro”.",
+      "cloudOther": "Lidh një llogari tjetër"
     },
     "helpTip": "Shpjegim",
     "helpTipFor": "Shpjegim: {name}",
@@ -9864,12 +9983,12 @@
         "size": "Madhësia",
         "seen": "E dukshme",
         "add": "Shto",
-        "blocked": "Këtu ka një pengesë: butoni do të kthehet në vend",
+        "blocked": "Butoni nuk mund të vendoset këtu. Do të kthehet në vendin e vet",
         "libraryHint": "Prekni një buton që ta shtoni në ekran. Të gjelbrit janë tashmë aty",
         "addKey": "Shto tast",
         "layouts": "Skemat",
         "reset": "Rivendos",
-        "hint": "Tërhiqeni butonin me gisht. Prekeni për ta ndryshuar",
+        "hint": "Tërhiqeni butonin me gisht për ta lëvizur. Prekeni për ta ndryshuar",
         "presetUsual": "E zakonshme",
         "presetBedrock": "Si në Bedrock",
         "presetFights": "Luftim",
@@ -9877,20 +9996,20 @@
         "presetLarge": "Butona të mëdhenj",
         "presetMinimal": "Sa më pak butona",
         "presetLeft": "Për dorën e majtë",
-        "forAll": "Përdoreni për instalimet pa skemë të vetën",
-        "keptForAll": "Instalimet pa skemë të vetën do të nisen me këtë skemë",
+        "forAll": "Përdoreni për instalimet pa skemë të tyren",
+        "keptForAll": "Instalimet pa skemë të tyren do të nisen me këtë skemë",
         "copyCode": "Kopjo kodin e skemës",
         "pasteCode": "Ngjit kodin e një skeme",
-        "copied": "Kodi u kopjua: dërgojani një miku",
+        "copied": "Kodi u kopjua! Dërgojani një miku",
         "notCode": "Në kujtesën e fragmenteve nuk ka kod skeme",
         "undo": "Zhbëj",
         "library": "Butonat",
-        "wizardMove": "Me çfarë do të ecni?",
+        "wizardMove": "Si e keni më të lehtë të lëvizni?",
         "wizardHand": "Për cilën dorë?",
         "rightHanded": "Për dorën e djathtë",
         "wizardSize": "Sa të mëdhenj duhet të jenë butonat?",
         "sizeSmall": "Të vegjël",
-        "sizeUsual": "Të zakonshëm",
+        "sizeUsual": "Mesatarë",
         "sizeLarge": "Të mëdhenj",
         "skip": "Anashkalo",
         "next": "Më tej",
@@ -9900,8 +10019,8 @@
         "stuck": "Loja nuk përgjigjet",
         "stop": "Ndalo",
         "filesDamaged": "Skedarët e lojës në aplikacion janë dëmtuar ose mungojnë. Riinstaloni aplikacionin.",
-        "javaStartFailed": "Java nuk u nis në procesin e lojës.",
-        "toolJavaStartFailed": "Java nuk u nis në procesin e instaluesit.",
+        "javaStartFailed": "Java nuk mund të nisej për lojën.",
+        "toolJavaStartFailed": "Instaluesi nuk arriti të niste Java.",
         "keysMouse": "Miu",
         "keysKeys": "Tastet",
         "mouseLeft": "Klik i majtë",
@@ -9914,7 +10033,12 @@
         "modeHold": "Mbaj shtypur",
         "modeToggle": "Aktivizo/çaktivizo",
         "modeOnce": "Një herë",
-        "keyLabel": "Etiketa"
+        "keyLabel": "Etiketa",
+        "keyWhere": "Ku të shfaqet",
+        "whereGame": "Në lojë",
+        "whereMenus": "Në meny",
+        "whereBoth": "Kudo",
+        "keyTogether": "Tastet që shtyp"
       },
       "phoneControls": {
         "pause": "Pauzë",
@@ -10481,10 +10605,10 @@
     "A demo player name must be 3 to 16 Latin letters, digits or underscores.": "Emri i lojtarit në demo duhet të ketë 3 deri në 16 shkronja latine, shifra ose nënvija.",
     "Couldn’t reach a download source. Check your internet connection and try again.": "Burimi i shkarkimit nuk është i arritshëm. Kontrollo lidhjen me internetin dhe provo sërish.",
     "A download was redirected to an address the launcher doesn’t trust.": "Shkarkimi u ridrejtua te një adresë që Launcher nuk e beson.",
-    "A file changed while the server pack was being made. Try again.": "Një skedar ndryshoi gjatë krijimit të paketës së modeve për serverin. Provo sërish.",
+    "A file changed while the server pack was being made. Try again.": "Një skedar ndryshoi gjatë krijimit të paketës së modeve për serverin. Provoni sërish.",
     "A file check stopped unexpectedly.": "Kontrolli i skedarëve u ndërpre papritur.",
     "Couldn’t read a file. Add it again.": "Skedari nuk mund të lexohej. Shtoje sërish.",
-    "A file in the world has a name that can’t go into a server pack.": "Një skedar i botës ka një emër që nuk lejohet në paketën e modeve për serverin.",
+    "A file in the world has a name that can’t go into a server pack.": "Një skedar i botës ka një emër që nuk lejohet në paketën për serverin.",
     "A file inside the launcher's data folder cannot be given to a command: packs and imports change the files there.": "Një skedar nga dosja e të dhënave të Launcher nuk mund t'i kalohet një komande: paketat e modeve dhe importet i ndryshojnë skedarët aty.",
     "A file operation stopped unexpectedly.": "Një veprim me skedarët u ndërpre papritur.",
     "A file with this name is already in the folder.": "Një skedar me këtë emër gjendet tashmë në dosje.",
@@ -10523,8 +10647,8 @@
     "A seed can be at most 64 characters, with no line breaks or spaces at the start or end.": "Fara e botës mund të ketë deri në 64 karaktere, pa ndarje rreshtash ose hapësira në fillim apo në fund.",
     "Couldn’t save a server list.": "Lista e serverëve nuk mund të ruhej.",
     "A server needs 2 to 16 GB of memory.": "Serverit i duhen 2 deri në 16 GB memorie.",
-    "A server pack needs Fabric, Quilt, Forge or NeoForge.": "Paketa e modeve për serverin kërkon Fabric, Quilt, Forge ose NeoForge.",
-    "A server pack's start file has an unexpected name.": "Skedari i nisjes së paketës së modeve për serverin ka një emër të papritur.",
+    "A server pack needs Fabric, Quilt, Forge or NeoForge.": "Paketa për serverin kërkon Fabric, Quilt, Forge ose NeoForge.",
+    "A server pack's start file has an unexpected name.": "Skedari i nisjes së paketës për serverin ka një emër të papritur.",
     "A step of the {loader} installer failed. You’ll find its output in the console window.": "Një hap i instaluesit të {loader} dështoi. Mesazhet e tij mund t'i shohësh në dritaren e konsolës.",
     "Write the theme’s colour as #rrggbb.": "Ngjyra e temës shkruhet si #rrggbb.",
     "A theme's name must be 1 to 32 characters, with no hidden or control characters.": "Emri i temës duhet të ketë 1 deri në 32 karaktere, pa karaktere të fshehura ose kontrolli.",
@@ -10571,7 +10695,6 @@
     "Babric has no server here because Mojang doesn’t release a server for Beta 1.7.3.": "Babric nuk ka server këtu sepse Mojang nuk publikon server për Beta 1.7.3.",
     "Building the game jar stopped unexpectedly.": "Krijimi i skedarit jar të lojës u ndërpre papritur.",
     "Building the game jar with its jar mods": "Krijimi i skedarit jar të lojës me modet e tij jar",
-    "Changing the video settings": "Ndryshimi i cilësimeve të videos",
     "Checking RTX Remix stopped unexpectedly.": "Kontrolli i RTX Remix u ndërpre papritur.",
     "Checking the RTX Remix files": "Kontrolli i skedarëve të RTX Remix",
     "Checking the server": "Kontrolli i serverit",
@@ -10779,7 +10902,6 @@
     "Resetting the traffic statistics": "Zerimi i statistikave të trafikut",
     "Restoring the backup": "Rikthimi i kopjes rezervë",
     "Restoring files from before the update": "Rikthimi i skedarëve si para përditësimit",
-    "Restoring the video settings": "Rikthimi i cilësimeve të videos",
     "Launching through another program isn’t available on this system.": "Nisja përmes një programi tjetër nuk mbështetet në këtë sistem.",
     "Saving Minecraft details": "Ruajtja e të dhënave të Minecraft",
     "Saving account details": "Ruajtja e të dhënave të llogarisë",
@@ -10804,13 +10926,13 @@
     "Saving the list of log links": "Ruajtja e listës së lidhjeve për regjistrat",
     "Saving the report": "Ruajtja e raportit",
     "Saving the review": "Ruajtja e vlerësimit",
-    "Saving the server pack": "Ruajtja e paketës së modeve të serverit",
+    "Saving the server pack": "Ruajtja e paketës për serverin",
     "Saving the sync device ID": "Ruajtja e ID-së së pajisjes për sinkronizim",
     "Saving the world": "Ruajtja e botës",
     "Saving the world’s player data": "Ruajtja e lojtarëve të botës",
     "Saving where the installation came from": "Ruajtja e të dhënave për prejardhjen e instalimit",
     "Saving your reviews": "Ruajtja e vlerësimeve të tua",
-    "Server packs aren’t available for this Minecraft version yet.": "Paketat e modeve për serverë nuk janë ende të disponueshme për këtë version të Minecraft.",
+    "Server packs aren’t available for this Minecraft version yet.": "Paketat për serverë nuk janë ende të disponueshme për këtë version të Minecraft.",
     "Servers with a mod loader aren’t available here.": "Serverët me ngarkues modesh nuk janë të disponueshëm këtu.",
     "Settings are read-only because they were written by a newer launcher version or could not be read.": "Cilësimet mund vetëm të lexohen, sepse janë ruajtur nga një version më i ri i Launcher-it ose nuk mund të lexohen.",
     "Couldn’t read your settings, so the defaults are being used. Changes won’t be saved until you restart the launcher.": "Cilësimet nuk u lexuan dot, ndaj po përdoren cilësimet e parazgjedhura. Ndryshimet nuk do të ruhen derisa të rinisësh Launcher-in.",
@@ -11042,8 +11164,8 @@
     "Couldn’t read the server list.": "Nuk u lexua dot lista e serverëve.",
     "Couldn’t save the server list.": "Nuk u ruajt dot lista e serverëve.",
     "Couldn’t save the server pack.": "Nuk u ruajt dot paketa e serverit.",
-    "The server pack would be too large.": "Paketa e modeve të serverit do të ishte tepër e madhe.",
-    "The server pack would have too many files.": "Paketa e modeve të serverit do të kishte tepër skedarë.",
+    "The server pack would be too large.": "Paketa për serverin do të ishte tepër e madhe.",
+    "The server pack would have too many files.": "Paketa për serverin do të kishte tepër skedarë.",
     "The server started but isn’t responding.": "Serveri u nis, por nuk përgjigjet.",
     "The server stopped while it was starting.": "Serveri u ndal gjatë nisjes.",
     "The server’s modpack has changed or isn’t ready yet. Try again in a moment.": "Paketa e serverit ka ndryshuar ose nuk është ende gati. Provo sërish pas pak.",
@@ -11189,7 +11311,7 @@
     "This file isn’t plain text. Only text files can be attached.": "Ky nuk është skedar teksti të thjeshtë. Mund të bashkëngjiten vetëm skedarë teksti.",
     "This file is too big to attach.": "Ky skedar është tepër i madh për t'u bashkëngjitur.",
     "This file was written by a newer launcher version (schema {schema}). It is kept unchanged and is read-only here; update the launcher to use it.": "Ky skedar është shkruar nga një version më i ri i Launcher-it (skema {schema}). Ai ruhet i pandryshuar dhe këtu mund vetëm të lexohet; përditëso Launcher-in për ta përdorur.",
-    "This folder already has too many server packs.": "Kjo dosje tashmë ka tepër paketa modesh për server.",
+    "This folder already has too many server packs.": "Kjo dosje tashmë ka tepër paketa për serverin.",
     "This folder can’t be turned into an installation.": "Nga kjo dosje nuk mund të krijohet një instalim.",
     "This folder has too many files with that name.": "Kjo dosje ka tepër skedarë me atë emër.",
     "This folder isn’t a Minecraft world.": "Kjo dosje nuk është botë Minecraft.",
@@ -11346,7 +11468,7 @@
     "You’ve made too many collections in a short time. Try again in an hour.": "Tepër koleksione brenda një kohe të shkurtër. Provo sërish pas një ore.",
     "Too many files to update at once.": "Ka tepër skedarë për t'u përditësuar njëherësh.",
     "Too many files were removed.": "Janë hequr tepër skedarë.",
-    "Too many files: 5 pictures and 12 text files at most.": "Tepër skedarë: lejohen deri në 5 figura dhe 12 skedarë teksti.",
+    "Too many files: 5 pictures and 13 text files at most.": "Tepër skedarë: lejohen deri në 5 figura dhe 13 skedarë teksti.",
     "Too many players.": "Ka tepër lojtarë.",
     "Too many projects at once.": "Tepër projekte njëherësh.",
     "Too many requests to the catalog in a short time. Try again later.": "Tepër kërkesa drejt katalogut brenda një kohe të shkurtër. Provo sërish më vonë.",
@@ -11357,7 +11479,7 @@
     "Turning portable mode off": "Duke çaktivizuar modalitetin portativ",
     "Turning portable mode on": "Duke aktivizuar modalitetin portativ",
     "Two custom themes can’t have the same ID.": "Dy tema të personalizuara nuk mund të kenë të njëjtën ID.",
-    "Two files in the server pack have the same name. Rename one of them in the installation.": "Dy skedarë të paketës së modeve të serverit kanë të njëjtin emër. Riemërto njërin prej tyre te instalimi.",
+    "Two files in the server pack have the same name. Rename one of them in the installation.": "Dy skedarë në paketën për serverin kanë të njëjtin emër. Riemërtoni njërin prej tyre te instalimi.",
     "Two labels can’t have the same name.": "Dy etiketa nuk mund të kenë të njëjtin emër.",
     "Enter a name for the world.": "Shkruaj një emër për botën.",
     "the Java runtime catalog": "katalogu i versioneve të Java",
@@ -11391,7 +11513,7 @@
     "You can keep between 1 and {max} automatic backups.": "Mund të ruash nga 1 deri në {max} kopje rezervë automatike.",
     "You can only search mods in an installation with a mod loader.": "Mund të kërkosh mode vetëm në një instalim me ngarkues modesh.",
     "You can’t switch accounts while a game is starting or running.": "Nuk mund ta ndryshosh llogarinë ndërsa loja po hapet ose është në punë.",
-    "You can’t sign out while a game is starting or running.": "Nuk mund të dalësh nga llogaria ndërsa loja po hapet ose është në punë.",
+    "You can’t sign out while a game is starting or running.": "Nuk mund të dilni nga llogaria ndërsa loja po hapet ose është e hapur.",
     "You’ve reached the limit of 20 folder codes. Delete one to share another folder.": "Ke 20 kode dosjesh, që është kufiri. Fshi një kod për të ndarë një dosje tjetër.",
     "You’ve made a lot of log links today. Try again tomorrow.": "Ke krijuar shumë lidhje për regjistrat sot. Provo përsëri nesër.",
     "You need the parent's PIN to change this.": "Për ta ndryshuar këtë, të duhet PIN-i i prindit.",
@@ -11400,8 +11522,8 @@
     "Your account has already published 5 new modpacks today. Try again tomorrow.": "Llogaria jote ka publikuar tashmë 5 paketa të reja modesh sot. Provo përsëri nesër.",
     "Your modpacks take up 2 GB in the catalog, which is the most one account can use.": "Paketat e tua të modeve zënë 2 GB në katalog, që është kufiri për një llogari.",
     "We couldn’t remove your saved sign-in from the system password store. Try signing out again.": "Hyrja jote e ruajtur nuk u hoq dot nga ruajtësi i fjalëkalimeve të sistemit. Provo të dalësh përsëri nga llogaria.",
-    "Your sign-in has expired or been revoked. Please sign in again.": "Hyrja jote ka skaduar ose është anuluar. Hyr përsëri.",
-    "Your sign-in has expired. Please sign in again.": "Hyrja jote ka skaduar. Hyr përsëri.",
+    "Your sign-in has expired or been revoked. Please sign in again.": "Hyrja juaj ka skaduar ose është anuluar. Hyni përsëri.",
+    "Your sign-in has expired. Please sign in again.": "Hyrja juaj ka skaduar. Hyni përsëri.",
     "{context}: something went wrong with a file.": "{context}: një veprim me skedarët dështoi.",
     "{context}: your antivirus blocked the file. Add the launcher’s data folder to its exceptions and try again.": "{context}: antivirusi bllokoi skedarin. Shto dosjen e të dhënave të Launcher-it te përjashtimet e antivirusit, pastaj provo përsëri.",
     "{context}: your disk is full. Free up some space and try again.": "{context}: disku është plot. Liro pak hapësirë dhe provo përsëri.",
@@ -11474,7 +11596,7 @@
     "Couldn’t save the world files on this computer.": "Nuk u ruajtën dot skedarët e botës në këtë kompjuter.",
     "Couldn’t save the world.": "Nuk u ruajt dot bota.",
     "Host handoff isn’t available on a phone.": "Kalimi i rolit të pritësit nuk është i disponueshëm në telefon.",
-    "Invalid host handoff endpoint.": "Adresë e pavlefshme për transferimin e hostimit.",
+    "Invalid host handoff endpoint.": "Adresë e pavlefshme për transferimin e rolit të hostit.",
     "Only worlds hosted by the launcher can be handed off.": "Mund t’ia kalosh dikujt tjetër hostimin vetëm për botët e nisura përmes Launcher-it.",
     "Reading the world folder": "Leximi i dosjes së botës",
     "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Lidhja me pritësin u ndërpre gjatë transferimit të botës. Provoni ta pranoni përsëri për të vazhduar.",
@@ -11555,7 +11677,7 @@
     "Couldn’t open the system’s storage settings.": "Nuk u hapën dot cilësimet e hapësirës së ruajtjes së sistemit.",
     "Only Windows lets the launcher empty its bin.": "Launcher-i mund ta zbrazë Koshin e riciklimit vetëm në Windows.",
     "A backup can’t hold this many files.": "Një kopje rezervë nuk mund të mbajë kaq shumë skedarë.",
-    "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "Një skedar në këtë instalim ka një emër që nuk mund të rikthehet nga kopja rezervë, prandaj instalimi nuk u fshi.",
+    "A file in this installation has a name that can’t be restored, so the installation wasn’t deleted.": "Një skedar në këtë instalim ka një emër që nuk mund të rikthehet nga kopja rezervë, prandaj instalimi nuk u fshi.",
     "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Fshirja e mëparshme e këtij instalimi nuk ka përfunduar dhe skedarët e tij janë ende në përdorim. Rinisni Launcher-in dhe provoni sërish.",
     "This file is too large to share.": "Ky skedar është tepër i madh për t’u ndarë me të tjerët.",
     "This server's game version isn't known yet.": "Versioni i lojës në këtë server ende nuk dihet.",
@@ -11563,6 +11685,35 @@
     "Handoff failed: the world’s settings are too big.": "Kalimi i rolit të pritësit dështoi: cilësimet e botës zënë shumë hapësirë.",
     "Hosting was stopped while the world started.": "Hostimi u ndal ndërsa bota po nisej.",
     "Java can’t read this folder’s path, so games wouldn’t start from it. Choose a folder whose path has only Latin letters and digits, without “!”.": "Java nuk mund ta lexojë shtegun e kësaj dosjeje, ndaj lojërat nuk do të nisen prej saj. Zgjidhni një dosje, shtegu i së cilës përmban vetëm shkronja latine dhe shifra, pa «!».",
-    "This world hasn’t been played yet, so it has no files.": "Në këtë botë nuk është luajtur ende, ndaj nuk ka skedarë."
+    "This world hasn’t been played yet, so it has no files.": "Në këtë botë nuk është luajtur ende, ndaj nuk ka skedarë.",
+    "A download ended early. Check the internet connection and try again.": "Shkarkimi u ndërpre. Kontrolloni lidhjen me internetin dhe provoni sërish.",
+    "A download source sent the wrong part of the file.": "Burimi i shkarkimit dërgoi pjesën e gabuar të skedarit.",
+    "A download source was very slow. Check the internet connection and try again.": "Burimi i shkarkimit po përgjigjej tepër ngadalë. Kontrolloni lidhjen me internetin dhe provoni sërish.",
+    "A download stopped receiving data. Check the internet connection and try again.": "Të dhënat e shkarkimit nuk po vinin më. Kontrolloni lidhjen me internetin dhe provoni sërish.",
+    "A download stopped unexpectedly.": "Shkarkimi u ndërpre papritur.",
+    "A downloaded file did not have its expected size.": "Një skedar i shkarkuar nuk kishte madhësinë e pritur.",
+    "A downloaded file did not match its expected checksum.": "Shuma e kontrollit e një skedari të shkarkuar nuk përputhej me atë të pritur.",
+    "A friend’s mod that was still being checked may have added or changed files in the mods folder, so those files were removed. Press Play again to start.": "Një mod i shokut që ishte ende duke u kontrolluar mund të ketë shtuar ose ndryshuar skedarë në dosjen e modeve, prandaj këta skedarë u fshinë. Shtypni sërish «Luaj» për të nisur lojën.",
+    "A game file path cannot be passed to LabyMod.": "Shtegu i një skedari të lojës nuk mund t'i kalohet LabyMod.",
+    "A planned file location is not safe.": "Vendndodhja e zgjedhur për skedarin nuk është e sigurt.",
+    "A runtime task stopped unexpectedly.": "Një veprim me Java u ndërpre papritur.",
+    "Checking a game file failed": "Nuk u kontrollua dot një skedar i lojës",
+    "Copying a game file stopped unexpectedly.": "Kopjimi i një skedari të lojës u ndërpre papritur.",
+    "Couldn’t calculate the installation’s size.": "Nuk u llogarit dot madhësia e instalimit.",
+    "Couldn’t save the details of the installed Java.": "Nuk u ruajtën dot të dhënat për Java-n e instaluar.",
+    "Installing the Java runtime failed": "Instalimi i Java dështoi",
+    "Metadata lists the same file with different sizes or hashes.": "Në metadatat e versionit, i njëjti skedar figuron me madhësi ose shuma kontrolli të ndryshme.",
+    "Modpacks with this loader can’t be shared yet. You can share ones with Fabric, Quilt, Forge, NeoForge or no loader.": "Paketat e modeve me këtë ngarkues nuk mund të ndahen ende. Mund të ndahen ato me Fabric, Quilt, Forge, NeoForge ose pa ngarkues.",
+    "Saving a download failed": "Shkarkimi nuk u ruajt dot",
+    "Some of these files couldn’t be deleted, so the game didn’t start. Close the programs that use them and try again.": "Disa nga këta skedarë nuk mund të fshiheshin, ndaj loja nuk u nis. Mbyllni programet që i përdorin dhe provoni përsëri.",
+    "The Java runtime path has no parent folder.": "Shtegu i Java-s nuk ka dosje mëmë.",
+    "The installation was cancelled.": "Instalimi u anulua.",
+    "The launch stopped unexpectedly.": "Nisja u ndërpre papritur.",
+    "The launcher couldn’t turn some mods back on after the search for the culprit. Close any program that’s using the mods folder and try again.": "Launcher-i nuk arriti t’i riaktivizonte disa mode pas kërkimit të modit që shkaktoi problemin. Mbyllni programet që përdorin dosjen mods dhe provoni përsëri.",
+    "The runtime location is invalid.": "Shtegu i Java-s është i pavlefshëm.",
+    "There is not enough free disk space for the download.": "Nuk ka hapësirë të mjaftueshme në disk për shkarkimin.",
+    "Too many native libraries for LabyMod.": "Ka tepër biblioteka native për LabyMod.",
+    "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "Paketa e modeve e kësaj dhome ka mode që nuk janë në listën e saj, ndaj nuk mund të instalohet. Kërkojini pronarit ta hapë sërish botën me mode.",
+    "Your device’s clock is wrong. Set the right date and time, then try again.": "Ora e pajisjes suaj nuk është e saktë. Vendosni datën dhe orën e saktë, pastaj provoni përsëri."
   }
 }

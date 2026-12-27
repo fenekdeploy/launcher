@@ -222,6 +222,7 @@
   "un.failed_code": "Không thể hoàn tất gỡ cài đặt. Mã lỗi: {code}. Hãy đóng trình khởi chạy rồi thử lại.",
   "un.failed_plain": "Không thể hoàn tất gỡ cài đặt. Hãy đóng trình khởi chạy rồi thử lại.",
   "un.failed_title": "Không gỡ được trình khởi chạy",
+  "un.game_accounts": "Các tài khoản Windows ẩn dùng để bảo vệ tệp của bạn khỏi mod vẫn còn trên máy tính vì quản trị viên không cho phép xóa. Các tài khoản này không còn được sử dụng.",
   "un.game_before": " Hãy lưu và thoát Minecraft trước khi gỡ cài đặt. Chúng tôi sẽ tự đóng trình khởi chạy.",
   "un.game_bold": "Trò chơi đang chạy.",
   "un.game_wait": " Hãy lưu và thoát Minecraft, quá trình gỡ cài đặt sẽ tự tiếp tục. Chúng tôi sẽ tự đóng trình khởi chạy.",

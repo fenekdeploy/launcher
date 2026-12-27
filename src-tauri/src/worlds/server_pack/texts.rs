@@ -128,6 +128,7 @@ JAVA="${{JAVA:-java}}"
 FOUND=$("$JAVA" -version 2>&1 | sed -n 's/.* version "\([^"]*\)".*/\1/p' | head -n 1)
 MAJOR=${{FOUND%%.*}}
 if [ "$MAJOR" = "1" ]; then MAJOR=$(echo "$FOUND" | cut -d. -f2); fi
+MAJOR=${{MAJOR%%[!0-9]*}}
 case "$MAJOR" in ''|*[!0-9]*) MAJOR=0 ;; esac
 if [ "$MAJOR" {test} {major} ]; then
   echo "This server needs {need}. Found: ${{FOUND:-no Java}}." >&2

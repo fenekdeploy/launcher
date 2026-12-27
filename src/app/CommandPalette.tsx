@@ -183,6 +183,7 @@ function QuickControl({
   enabled,
   installTo,
   heap,
+  auto,
   policy,
   memoryRef,
   onRun,
@@ -196,6 +197,8 @@ function QuickControl({
   enabled: boolean;
   installTo: InstanceSummary | null;
   heap: number;
+  /** The launcher chooses the memory before each launch: the scale shows its last pick. */
+  auto: boolean;
   policy: MemoryPolicy | null;
   memoryRef: RefObject<HTMLInputElement | null>;
   onRun: () => void;
@@ -275,7 +278,7 @@ function QuickControl({
         value={shown === max ? end : shown}
         tabIndex={-1}
         aria-labelledby={labelledBy}
-        aria-valuetext={heapLabel(shown)}
+        aria-valuetext={auto ? t.memoryAuto : heapLabel(shown)}
         onMouseDown={(event) => {
           // The scale is dragged: the row neither opens nor keeps it from the pointer.
           event.stopPropagation();
@@ -290,7 +293,7 @@ function QuickControl({
         }}
       />
       <span id={id} className={[styles.action, styles.value].join(' ')}>
-        {heapLabel(shown)}
+        {auto ? t.memoryAuto : heapLabel(shown)}
       </span>
     </>
   );
@@ -639,6 +642,10 @@ export function CommandPalette({ snapshot, macos, onClose, onChoose }: CommandPa
           setQuick(key, { kind: 'said', text: t.blocksIn({ worlds: worlds.join(', ') }) });
           return;
         }
+        if (needs.worldsUnchecked === true) {
+          setQuick(key, { kind: 'said', text: t.worldsUnchecked });
+          return;
+        }
       }
       await ipc.modsSetEnabled(quick.instanceId, quick.path, !on);
       setFlipped((previous) => new Map(previous).set(key, { path: quick.path, enabled: !on }));
@@ -725,6 +732,8 @@ export function CommandPalette({ snapshot, macos, onClose, onChoose }: CommandPa
         .updateInstanceSettings({
           instanceId: instance.id,
           maxHeapMib: mib,
+          // A number set by hand is the one the game gets: the automatic choice stops.
+          memoryAuto: false,
           resolution: instance.resolution,
         })
         .then(() => {
@@ -985,6 +994,12 @@ export function CommandPalette({ snapshot, macos, onClose, onChoose }: CommandPa
                                 quick.kind === 'memory' && chosen !== undefined
                                   ? (heaps.get(chosen.id) ?? chosen.maxHeapMib)
                                   : 0
+                              }
+                              auto={
+                                quick.kind === 'memory' &&
+                                chosen !== undefined &&
+                                chosen.memoryAuto &&
+                                !heaps.has(chosen.id)
                               }
                               policy={policy}
                               memoryRef={memoryRef}

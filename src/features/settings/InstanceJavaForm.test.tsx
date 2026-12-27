@@ -192,6 +192,12 @@ describe('InstanceJavaForm', () => {
     expect(screen.queryByText(/newer than Java 21/)).toBeNull();
   });
 
+  it('shows the source from Settings for an installation not installed yet', () => {
+    backend();
+    render(<InstanceJavaForm instance={instanceFixture()} defaultProvider="temurin" />);
+    expect(screen.getByRole('radio', { name: /Temurin/ })).toBeChecked();
+  });
+
   it('asks to install first before choosing an own Java', () => {
     backend();
     render(<InstanceJavaForm instance={instanceFixture()} />);

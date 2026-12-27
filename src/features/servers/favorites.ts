@@ -138,7 +138,10 @@ export function removeFavorite(server: SharedServer) {
   const one = read().find((favorite) => same(favorite.server, server));
   if (one === undefined) return;
   drop(server);
-  if (one.inGame === true) {
+  // Another bookmark of the same address (an ad and the catalog's row of one
+  // server) keeps the game's entry.
+  const shared = read().some((other) => gameKey(other.address) === gameKey(one.address));
+  if (one.inGame === true && !shared) {
     void removeGameServer(gameServerAt(one.address)?.address ?? one.address);
   }
 }

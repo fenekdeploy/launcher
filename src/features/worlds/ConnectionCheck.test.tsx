@@ -9,7 +9,7 @@ const ROOM = '6f1d3b8e-2c4a-4f7e-9b1a-0c2d3e4f5a6b';
 
 const FRA = { code: 'fra', name: 'Frankfurt', country: 'DE', lat: 50.11, lon: 8.68 };
 const AMS = { code: 'ams', name: 'Amsterdam', country: 'NL', lat: 52.37, lon: 4.9 };
-const GRU = { code: 'gru', name: 'Sao Paulo', country: 'BR', lat: -23.55, lon: -46.63 };
+const GRU = { code: 'gru', name: 'São Paulo', country: 'BR', lat: -23.55, lon: -46.63 };
 
 const RELAY = { udp: true, ipv6: false, portsVary: true, captive: false };
 

@@ -240,6 +240,7 @@ mod imp {
                     kind: read("type"),
                     online: read("online"),
                     status: read("status"),
+                    scope: read("scope"),
                 }
             })
             .collect();
@@ -271,6 +272,9 @@ struct Supply {
     kind: String,
     online: String,
     status: String,
+    /// `Device` for a battery in a mouse, keyboard, pad or headset: not what
+    /// powers the computer.
+    scope: String,
 }
 
 /// On battery when some battery discharges and no mains supply is online.
@@ -285,7 +289,10 @@ fn supplies_say(supplies: &[Supply]) -> Option<bool> {
     {
         return Some(false);
     }
-    let batteries: Vec<&Supply> = supplies.iter().filter(|s| s.kind == "Battery").collect();
+    let batteries: Vec<&Supply> = supplies
+        .iter()
+        .filter(|s| s.kind == "Battery" && s.scope != "Device")
+        .collect();
     if batteries.is_empty() {
         return Some(false);
     }
@@ -330,7 +337,17 @@ mod tests {
             kind: kind.to_owned(),
             online: online.to_owned(),
             status: status.to_owned(),
+            scope: String::new(),
         }
+    }
+
+    #[test]
+    fn a_wireless_mouse_battery_is_not_the_computers() {
+        let mouse = Supply {
+            scope: "Device".to_owned(),
+            ..supply("Battery", "", "Discharging")
+        };
+        assert_eq!(supplies_say(&[mouse]), Some(false));
     }
 
     #[test]

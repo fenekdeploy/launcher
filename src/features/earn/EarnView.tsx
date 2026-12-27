@@ -25,7 +25,7 @@ import type {
 } from '../../lib/contracts';
 import { ipc } from '../../lib/ipc';
 import { PAGE_SCROLL_ID } from '../../lib/pageScroll';
-import { isolate, numberLocale, strings } from '../../lib/strings';
+import { isolate, joinList, strings } from '../../lib/strings';
 import { shortWhen } from '../../lib/time';
 import { earnShown, loadEarn, putEarn, useEarn } from './earnStore';
 import { KINDS, kindName, oneRate, rateOf, topRate } from './kinds';
@@ -154,7 +154,7 @@ const PRESETS = [5000, 20_000, 100_000] as const;
 
 /** Each platform's price as one line: "YouTube $0.30, YouTube Shorts $0.10, … and Twitch $0.20". */
 function rateList(rules: EarnRules): string {
-  return new Intl.ListFormat(numberLocale(), { type: 'conjunction' }).format(
+  return joinList(
     KINDS.map((kind) =>
       isolate(`${kindName(kind)} ${isolate(usd(rateOf(rules, kind), { price: true }))}`),
     ),
@@ -361,7 +361,7 @@ function Welcome({
 
 function coinList(rules: EarnRules): string {
   const seen = [...new Set(rules.payouts.map((p) => p.coin))];
-  return new Intl.ListFormat(numberLocale(), { type: 'conjunction' }).format(seen);
+  return joinList(seen);
 }
 
 function RulesPage({

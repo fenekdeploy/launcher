@@ -59,6 +59,8 @@ pub struct Report {
     pub menu_entry: bool,
     /// The game's hidden accounts of the sandbox removed (Windows).
     pub game_accounts: u32,
+    /// Those that stay: no administrator let them go.
+    pub game_accounts_left: u32,
 }
 
 /// Where the launcher may have put things: the system's folders for this player.
@@ -104,7 +106,8 @@ pub fn leave(places: &Places) -> Report {
     }
     // Not from tests: Windows would ask for an administrator.
     if places.program.is_some() && !places.quiet && !cfg!(test) {
-        report.game_accounts = crate::sandbox::leave(places.data.as_deref());
+        (report.game_accounts, report.game_accounts_left) =
+            crate::sandbox::leave(places.data.as_deref());
     }
     report
 }
@@ -379,18 +382,16 @@ pub fn remove_command(flatpak: bool, tools: crate::app_menu::PackageTools) -> &'
 }
 
 /// Whether `data` may be erased as the launcher's data folder: it holds the launcher's
-/// data, is a real folder (no link), and is neither the home folder, a folder holding it,
-/// nor a top-level folder of the system.
-pub fn erasable_data(data: &Path, home: Option<&Path>) -> bool {
+/// data, is a real folder (no link), and is neither one of the player's own folders
+/// (`personal`: the home, Documents, the desktop), a folder holding one, nor a top-level
+/// folder of the system.
+pub fn erasable_data(data: &Path, personal: &[PathBuf]) -> bool {
     let real = std::fs::symlink_metadata(data).is_ok_and(|m| m.is_dir());
     let Ok(canonical) = data.canonicalize() else {
         return false;
     };
-    let home = home.and_then(|h| h.canonicalize().ok());
     real && canonical.components().count() > 2
-        && home
-            .as_deref()
-            .is_none_or(|home| !home.starts_with(&canonical))
+        && !crate::location::holds_personal(&canonical, personal)
         && crate::location::holds_launcher_data(&canonical)
 }
 
@@ -401,10 +402,10 @@ pub fn erase_list(
     data: &Path,
     portable: bool,
     own: &[PathBuf],
-    home: Option<&Path>,
+    personal: &[PathBuf],
 ) -> Vec<PathBuf> {
     let mut list = Vec::new();
-    if erasable_data(data, home) {
+    if erasable_data(data, personal) {
         list.push(data.to_owned());
         if portable
             && let Some(marker) = data
@@ -493,18 +494,32 @@ pub fn erase_after(pid: u32, list: &[PathBuf]) -> std::io::Result<()> {
 /// accounts' (`auth`), the launcher account's, the keys this device keeps for the
 /// accounts it may give back, the worlds' device key and the player's
 /// OneDrive or Google Drive sign-in for sync.
-pub fn forget_secrets(profiles: &[String]) -> u32 {
-    forget_in(&*crate::auth::vault::system_store(), profiles)
+pub fn forget_secrets(profiles: &[String], account: Option<&str>) -> u32 {
+    forget_in(&*crate::auth::vault::system_store(), profiles, account)
 }
 
-fn forget_in(store: &dyn crate::auth::vault::SecretStore, profiles: &[String]) -> u32 {
+fn forget_in(
+    store: &dyn crate::auth::vault::SecretStore,
+    profiles: &[String],
+    account: Option<&str>,
+) -> u32 {
+    use crate::account_sync::cloud::Provider;
+    use crate::account_sync::sign_in::{old_vault_key, vault_key};
+    let of_account = account.into_iter().flat_map(|id| {
+        [
+            crate::launcher_account::vault_key(id),
+            vault_key(Provider::OneDrive, id),
+            vault_key(Provider::Google, id),
+        ]
+    });
     let keys = profiles.iter().map(|p| format!("msa-refresh:{p}")).chain([
-        "launcher-account-refresh".to_owned(),
+        crate::launcher_account::OLD_VAULT_KEY.to_owned(),
         crate::launcher_account::known::KEPT_KEY.to_owned(),
         crate::worlds::service::DEVICE_KEY.to_owned(),
-        crate::account_sync::sign_in::ONEDRIVE_VAULT_KEY.to_owned(),
-        crate::account_sync::sign_in::GOOGLE_VAULT_KEY.to_owned(),
+        old_vault_key(Provider::OneDrive).to_owned(),
+        old_vault_key(Provider::Google).to_owned(),
     ]);
+    let keys = keys.chain(of_account);
     let mut gone = 0;
     for key in keys {
         if matches!(store.get(&key), Ok(Some(_))) && store.delete(&key).is_ok() {
@@ -551,15 +566,18 @@ mod tests {
         let ours = [
             "msa-refresh:p1",
             "launcher-account-refresh",
+            "launcher-account-refresh:acc-1",
             crate::launcher_account::known::KEPT_KEY,
             crate::worlds::service::DEVICE_KEY,
-            crate::account_sync::sign_in::ONEDRIVE_VAULT_KEY,
-            crate::account_sync::sign_in::GOOGLE_VAULT_KEY,
+            "cloud-refresh:onedrive",
+            "cloud-refresh:onedrive:acc-1",
+            "cloud-refresh:google",
+            "cloud-refresh:google:acc-1",
         ];
         for key in ours.iter().chain(&["someone-else"]) {
             store.put(key, &SecretString::new("x".to_owned())).unwrap();
         }
-        assert_eq!(forget_in(&store, &["p1".to_owned()]), 6);
+        assert_eq!(forget_in(&store, &["p1".to_owned()], Some("acc-1")), 9);
         for key in ours {
             assert!(matches!(store.get(key), Ok(None)), "{key}");
         }
@@ -592,10 +610,11 @@ mod tests {
             steam_open: 4,
             menu_entry: false,
             game_accounts: 0,
+            game_accounts_left: 3,
         };
         assert_eq!(
             serde_json::to_string(&report).unwrap(),
-            r#"{"autostart":true,"gpu":1,"shortcuts":2,"steamTiles":3,"steamOpen":4,"menuEntry":false,"gameAccounts":0}"#
+            r#"{"autostart":true,"gpu":1,"shortcuts":2,"steamTiles":3,"steamOpen":4,"menuEntry":false,"gameAccounts":0,"gameAccountsLeft":3}"#
         );
     }
 
@@ -687,6 +706,8 @@ mod tests {
         launcher_data(&data);
         // A data folder pointed at the home itself, or at a folder holding it.
         launcher_data(&home);
+        let documents = home.join("Documents");
+        let personal = [home.clone(), documents.clone()];
         let own = [
             home.join(".local/share").join(crate::location::OWN_FOLDER),
             home.join(".cache").join(IDENTIFIER),
@@ -697,23 +718,26 @@ mod tests {
         for path in &own[..3] {
             std::fs::create_dir_all(path).unwrap();
         }
-        let list = erase_list(&data, false, &own, Some(&home));
+        let list = erase_list(&data, false, &own, &personal);
         assert_eq!(list, vec![data.clone(), own[0].clone(), own[1].clone()]);
-        assert!(erase_list(&home, false, &[], Some(&home)).is_empty());
-        assert!(erase_list(&dir.path().join("home"), false, &[], Some(&home)).is_empty());
+        assert!(erase_list(&home, false, &[], &personal).is_empty());
+        assert!(erase_list(&dir.path().join("home"), false, &[], &personal).is_empty());
         // Not the launcher's data, a link to it, nothing: not erased.
-        let other = home.join("Documents");
+        let other = home.join("Other");
         std::fs::create_dir_all(&other).unwrap();
-        assert!(!erasable_data(&other, Some(&home)));
+        assert!(!erasable_data(&other, &personal));
         std::os::unix::fs::symlink(&data, home.join("link")).unwrap();
-        assert!(!erasable_data(&home.join("link"), Some(&home)));
-        assert!(!erasable_data(&home.join("missing"), Some(&home)));
-        assert!(!erasable_data(Path::new("/"), Some(&home)));
+        assert!(!erasable_data(&home.join("link"), &personal));
+        assert!(!erasable_data(&home.join("missing"), &personal));
+        assert!(!erasable_data(Path::new("/"), &personal));
+        // The player's own folder, though the launcher's data lies right in it.
+        launcher_data(&documents);
+        assert!(erase_list(&documents, false, &[], &personal).is_empty());
         // Portable: the marker beside goes too.
         let portable = dir.path().join("usb/launcher-data");
         launcher_data(&portable);
         assert_eq!(
-            erase_list(&portable, true, &[], Some(&home)),
+            erase_list(&portable, true, &[], &personal),
             vec![portable.clone(), dir.path().join("usb/portable.txt")]
         );
     }

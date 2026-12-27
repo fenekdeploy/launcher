@@ -222,6 +222,7 @@
   "un.failed_code": "Kunne ikke fullføre avinstallasjonen. Feilkode: {code}. Lukk launcheren og prøv igjen.",
   "un.failed_plain": "Kunne ikke fullføre avinstallasjonen. Lukk launcheren og prøv igjen.",
   "un.failed_title": "Kunne ikke avinstallere launcheren",
+  "un.game_accounts": "En administrator ga ikke tillatelse til å fjerne de skjulte Windows-kontoene som beskyttet filene dine mot modder. De er fortsatt på denne datamaskinen, men brukes ikke lenger.",
   "un.game_before": " Lagre og avslutt Minecraft før du avinstallerer. Vi lukker launcheren for deg.",
   "un.game_bold": "Et spill kjører.",
   "un.game_wait": " Lagre og avslutt Minecraft, så fortsetter avinstallasjonen. Vi lukker launcheren for deg.",

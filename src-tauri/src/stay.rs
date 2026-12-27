@@ -86,6 +86,9 @@ fn follow_screen(app: AppHandle<Wry>, stay: PluginHandle<Wry>) {
                 let _ = std::thread::Builder::new()
                     .name("stay-secrets".to_owned())
                     .spawn(crate::auth::phone::write_waiting);
+                let _ = std::thread::Builder::new()
+                    .name("phone-chip".to_owned())
+                    .spawn(crate::phone_mesa::remember_phone);
             }
         }
         Ok(())
@@ -133,13 +136,23 @@ pub fn tell(line: Option<&str>, channel: &str, microphone: bool) -> bool {
 /// Whether one of the app's own screens is in front (Android's process lifecycle, as
 /// `StayPlugin` follows it). False when the Kotlin side does not answer.
 pub fn in_front() -> bool {
-    #[derive(serde::Deserialize)]
-    struct Front {
-        front: bool,
-    }
-    STAY.get()
-        .and_then(|stay| stay.ask::<Front>("front", serde_json::json!({})).ok())
-        .is_some_and(|answer| answer.front)
+    front().is_some_and(|answer| answer.front)
+}
+
+/// Whether Android lets the app open another screen now: the launcher's own is still to be
+/// seen. [`in_front`] says so for 0.7 s after it is gone.
+pub fn visible() -> bool {
+    front().is_some_and(|answer| answer.visible)
+}
+
+#[derive(serde::Deserialize)]
+struct Front {
+    front: bool,
+    visible: bool,
+}
+
+fn front() -> Option<Front> {
+    STAY.get()?.ask("front", serde_json::json!({})).ok()
 }
 
 /// Whether the service could hold the microphone's foreground type for a call and does

@@ -463,48 +463,57 @@ pub fn begin(logs_dir: &Path, version: &str) -> Option<Failure> {
     // The system's own record of that end. On Android, querying ApplicationExitInfo is
     // a fast local Binder call and apps routinely exit in the background without a close
     // event, so resolve it synchronously here and surface a banner only when Android
-    // explicitly reports a crash, ANR or resource kill. On desktop (Windows wevtutil /
+    // explicitly reports a crash, ANR or a resource kill in sight. A phone's hang that
+    // never ended is asked about too: an ANR's trace names what held the main thread.
+    // On desktop (Windows wevtutil /
     // macOS .ips), keep the lookup off the startup path.
     if let (Some(failure), Some(last)) = (&mut unclean, last)
-        && failure.kind == FailureKind::UncleanExit
+        && (failure.kind == FailureKind::UncleanExit || cfg!(target_os = "android"))
     {
         #[cfg(target_os = "android")]
-        if (!failure.quiet || failure.cause.as_deref() == Some("ended"))
-            && let Some(found) = system::record_of(last.pid, last.started_at)
-        {
-            failure.system = Some(found.text.clone());
-            if let Some(cause) = &found.cause {
-                failure.cause = Some(cause.clone());
-            }
-            failure.quiet = found.quiet;
-            let _ = update(logs_dir, &failure.id, |f| {
-                f.system = Some(found.text);
-                if found.cause.is_some() {
-                    f.cause = found.cause;
-                }
-                f.quiet = found.quiet;
-            });
+        if let Some(found) = system::record_of(last.pid, last.started_at) {
+            take_system_record(failure, found.clone());
+            let _ = update(logs_dir, &failure.id, |f| take_system_record(f, found));
         }
+        // Also when the computer restarted since: the launcher may have crashed before.
         #[cfg(not(target_os = "android"))]
-        if !failure.quiet {
+        {
             let logs = logs_dir.to_path_buf();
             let id = failure.id.clone();
             let _ = std::thread::Builder::new()
                 .name("journal-system-record".into())
                 .spawn(move || {
                     if let Some(found) = system::record_of(last.pid, last.started_at) {
-                        let _ = update(&logs, &id, |f| {
-                            f.system = Some(found.text);
-                            if found.cause.is_some() {
-                                f.cause = found.cause;
-                            }
-                            f.quiet |= found.quiet;
-                        });
+                        let _ = update(&logs, &id, |f| take_system_record(f, found));
                     }
                 });
         }
     }
     unclean
+}
+
+/// Puts the system's own record of an unclean end into its failure. With one, a restart
+/// of the computer came after that end and did not cause it: it is offered and counted.
+fn take_system_record(failure: &mut Failure, found: system::Record) {
+    // A hang keeps where it was seen, and stays the launcher's own however the player or
+    // the phone ended it, unless the phone was out of memory: then nothing ran in time.
+    if failure.kind == FailureKind::Hang {
+        failure.quiet = found.cause.as_deref() == Some("low_memory");
+        failure.system = Some(found.text);
+        return;
+    }
+    let restart = failure.cause.as_deref() == Some("restart");
+    failure.system = Some(found.text);
+    if found.cause.is_some() {
+        failure.cause = found.cause;
+    } else if restart {
+        failure.cause = Some("ended".to_owned());
+    }
+    failure.quiet = found.quiet;
+    // As a quiet end it may already be settled without counting.
+    if restart && !failure.quiet {
+        failure.counted = STATS_OFF.load(Ordering::SeqCst);
+    }
 }
 
 /// Records made before the data folder was known move into it.
@@ -910,6 +919,19 @@ mod tests {
         assert_eq!(restart.cause.as_deref(), Some("restart"));
         assert!(restart.quiet, "nothing for the player to tell");
         assert_eq!(restart.signature(), "unclean_exit:restart");
+        // The system wrote down a crash before that restart: the launcher's own.
+        let mut crashed = restart;
+        crashed.counted = true;
+        take_system_record(
+            &mut crashed,
+            system::Record {
+                text: "Application Error".to_owned(),
+                cause: None,
+                quiet: false,
+            },
+        );
+        assert_eq!(crashed.signature(), "unclean_exit:ended");
+        assert!(!crashed.quiet && !crashed.counted);
         // The computer ran on since before the launcher's last sign of life.
         let earlier = started - chrono::Duration::days(1);
         let ended = unclean_record(dir.path(), &session(started, Some(alive)), Some(earlier));
@@ -944,6 +966,27 @@ mod tests {
         assert!(!dir.path().join(SESSION_FILE).exists());
         // The update did not go in: the old version starts again, with nothing to tell.
         assert_eq!(begin_session(dir.path(), "0.1.0").0, None);
+    }
+
+    #[test]
+    fn a_phones_record_of_a_hang_adds_its_words_and_keeps_its_place() {
+        let mut hang = Failure::new(FailureKind::Hang, "1.2.9", "silent".to_owned());
+        hang.place = Some("main".to_owned());
+        for (cause, quiet) in [("anr", false), ("user", false), ("low_memory", true)] {
+            let found = system::Record {
+                text: format!("Android exit: {cause}"),
+                cause: Some(cause.to_owned()),
+                quiet: true,
+            };
+            take_system_record(&mut hang, found);
+            assert_eq!(hang.quiet, quiet, "{cause}");
+            assert_eq!(hang.signature(), "hang:main");
+            assert!(
+                hang.system
+                    .as_deref()
+                    .is_some_and(|text| text.contains(cause))
+            );
+        }
     }
 
     #[test]

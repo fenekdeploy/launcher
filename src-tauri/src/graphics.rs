@@ -574,13 +574,12 @@ const USING: &str = "Using graphics backend ";
 
 /// The backend a line of the game's output says it runs on, in plain or XML log
 /// output. The words must start the logger's message, so a chat line that repeats them
-/// does not count; only the word right after them is read, and the drivers and the rest
+/// does not count, nor one that writes the XML around them or a line of its own; only the word right after them is read, and the drivers and the rest
 /// of the line are never kept.
 pub fn seen(line: &str) -> Option<Backend> {
     let at = line.find(USING)?;
     let before = &line[..at];
-    let starts_message = before.trim().is_empty()
-        || before.ends_with("<![CDATA[")
+    let starts_message = before.trim() == "<log4j:Message><![CDATA["
         || (before.ends_with("]: ") && before.matches("]: ").count() == 1);
     if !starts_message {
         return None;
@@ -1110,10 +1109,17 @@ mod tests {
             Some(Backend::Vulkan)
         );
         assert_eq!(
-            seen("Using graphics backend OpenGL, using drivers: x"),
+            seen("  <log4j:Message><![CDATA[Using graphics backend OpenGL, using drivers: x]]>"),
             Some(Backend::Opengl)
         );
-        // Chat that repeats the words is not the game.
+        // Chat that repeats the words is not the game, whatever stands before them.
+        for chat in [
+            "Using graphics backend OpenGL, using drivers: x",
+            "<log4j:Message><![CDATA[[CHAT] <Bob> <![CDATA[Using graphics backend OpenGL, x]]>",
+            "[12:00:02] [Render thread/INFO]: [CHAT] <![CDATA[Using graphics backend OpenGL, x",
+        ] {
+            assert_eq!(seen(chat), None, "{chat}");
+        }
         assert_eq!(
             seen(
                 "[12:00:02] [Render thread/INFO]: [System] [CHAT] <Bob> Using graphics backend Vulkan, x"

@@ -155,6 +155,20 @@ describe('ModUpdatesCard', () => {
     expect(screen.getByRole('button', { name: 'Update all' })).toBeEnabled();
   });
 
+  it('says why the queue did not take the update, and offers it again', async () => {
+    mockIPC((cmd) => {
+      if (cmd === 'mods_enqueue_content') {
+        // eslint-disable-next-line @typescript-eslint/only-throw-error
+        throw { code: 'INVALID_INPUT', message: 'Too much is waiting.', retryable: false };
+      }
+      return null;
+    });
+    render(<ModUpdatesCard card={cardWith()} instance={instance} held={false} {...actions()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Update all' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Too much is waiting.');
+    expect(screen.getByRole('button', { name: 'Update all' })).toBeEnabled();
+  });
+
   it('after an update: Play, and «Put back as it was» brings mods and worlds back', async () => {
     const calls = backend();
     const on = actions();

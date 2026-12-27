@@ -142,6 +142,18 @@ pub async fn watch<R: Runtime>(app: AppHandle<R>) {
     }
 }
 
+/// Takes the reminders to tell now out of the file, with those that started: told or
+/// started, they go, so none is told twice.
+fn take_due(root: &DataRoot, now: chrono::DateTime<chrono::Utc>) -> Vec<Reminder> {
+    let kept = list(root);
+    let count = kept.len();
+    let (tell, wait) = due(kept, now);
+    if wait.len() != count {
+        let _ = write(root, &wait);
+    }
+    tell
+}
+
 fn look<R: Runtime>(app: &AppHandle<R>) {
     let state = app.state::<AppState>();
     let settings = state.settings();
@@ -151,17 +163,8 @@ fn look<R: Runtime>(app: &AppHandle<R>) {
     let Some(root) = state.data_root() else {
         return;
     };
-    let kept = list(&root);
-    if kept.is_empty() {
-        return;
-    }
-    let count = kept.len();
     let now = chrono::Utc::now();
-    let (tell, wait) = due(kept, now);
-    if tell.len() + wait.len() != count {
-        // Told or started: they go, so none is told twice.
-        let _ = write(&root, &wait);
-    }
+    let tell = take_due(&root, now);
     use tauri_plugin_notification::NotificationExt as _;
     if !crate::lifecycle::can_notify() {
         return;
@@ -230,6 +233,21 @@ mod tests {
             wait.iter().map(|r| r.id.as_str()).collect::<Vec<_>>(),
             ["later"]
         );
+    }
+
+    #[test]
+    fn a_told_reminder_leaves_the_file() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = DataRoot::new(dir.path().to_path_buf()).unwrap();
+        let both = [
+            reminder("later", "2026-11-01T13:00:00Z"),
+            reminder("soon", "2026-11-01T12:09:00Z"),
+        ];
+        write(&root, &both).unwrap();
+        let now = at("2026-11-01T12:00:00Z");
+        assert_eq!(take_due(&root, now)[0].id, "soon");
+        assert!(take_due(&root, now).is_empty());
+        assert_eq!(list(&root)[0].id, "later");
     }
 
     #[test]

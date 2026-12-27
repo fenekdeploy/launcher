@@ -222,6 +222,7 @@
   "un.failed_code": "Het verwijderen kon niet worden voltooid. Foutcode: {code}. Sluit de Launcher en probeer het opnieuw.",
   "un.failed_plain": "Het verwijderen kon niet worden voltooid. Sluit de Launcher en probeer het opnieuw.",
   "un.failed_title": "Launcher verwijderen mislukt",
+  "un.game_accounts": "De beheerder heeft geen toestemming gegeven om de verborgen Windows-accounts te verwijderen die je bestanden tegen mods beschermden. Ze staan nog op deze computer, maar worden niet meer gebruikt.",
   "un.game_before": " Sla je spel op en sluit Minecraft af voordat je de Launcher verwijdert. Wij sluiten de Launcher voor je af.",
   "un.game_bold": "Er draait een game.",
   "un.game_wait": " Sla je spel op en sluit Minecraft af. Het verwijderen gaat dan vanzelf verder. Wij sluiten de Launcher voor je af.",

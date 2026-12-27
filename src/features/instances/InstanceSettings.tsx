@@ -248,7 +248,19 @@ export function InstanceSettings({
             ...loaderVersions.versions,
           ];
   const newest = listed?.find((v) => v.recommended) ?? listed?.find((v) => v.stable) ?? null;
-  const newer = loader !== null && newest !== null && newest.id !== loader.version ? newest : null;
+  // Offered only when it is really newer: listed before the installed one (the
+  // list runs newest first). One not listed, or older, is never offered: a
+  // newer Forge or a beta would be taken back to the recommended one.
+  const at = (id: string) => loaderVersions.versions?.findIndex((v) => v.id === id) ?? -1;
+  const newer =
+    loader !== null &&
+    newest !== null &&
+    newest.id !== loader.version &&
+    at(loader.version) >= 0 &&
+    at(newest.id) >= 0 &&
+    at(newest.id) < at(loader.version)
+      ? newest
+      : null;
   const swap = loaderVersions.other;
   // The game's resolution on a phone: the percent it launches with and its frame.
   const phone = onPhone();

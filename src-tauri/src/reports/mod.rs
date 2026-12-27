@@ -126,6 +126,8 @@ pub enum Delivery {
     Sent,
     /// Offline or the service is unreachable: it goes later by itself.
     Queued,
+    /// The service refused it for good: nobody will read it.
+    Refused,
 }
 
 /// One statistics event (stage 3); the service counts them per day.
@@ -254,18 +256,24 @@ pub(crate) fn gzip(bytes: &[u8]) -> Vec<u8> {
     gz.finish().unwrap_or_default()
 }
 
-/// The newest `max` bytes of a text, cut at a line start.
+/// The newest part of a text in at most `max` bytes, cut at a line start.
 pub(crate) fn newest(text: &str, max: usize) -> String {
     if text.len() <= max {
         return text.to_owned();
     }
-    let mut start = text.len() - max;
+    const LEFT_OUT: &str = "[… earlier lines left out]\n";
+    let header = if max >= LEFT_OUT.len() { LEFT_OUT } else { "" };
+    let mut start = text.len() - (max - header.len());
     while !text.is_char_boundary(start) {
         start += 1;
     }
     let rest = &text[start..];
-    let rest = rest.find('\n').map_or(rest, |i| &rest[i + 1..]);
-    format!("[… earlier lines left out]\n{rest}")
+    // One line longer than all the room keeps its end.
+    let rest = match rest.find('\n') {
+        Some(i) if i + 1 < rest.len() => &rest[i + 1..],
+        _ => rest,
+    };
+    format!("{header}{rest}")
 }
 
 /// The start and the end of a game's output: the start names Java, the
@@ -527,6 +535,11 @@ fn launch_facts(state: &AppState, instance: &crate::storage::models::InstanceFil
     })
 }
 
+/// Nicks taken from one of a world server's lists or its console at most.
+const MAX_NICKS: usize = 200;
+/// The longest signature the crash service takes (`services/crash/src/model.rs`).
+const MAX_SIGNATURE_BYTES: usize = 300;
+
 /// What a report about a hosted world's server holds, read from its folder.
 struct WorldReport {
     log: Option<String>,
@@ -539,14 +552,33 @@ struct WorldReport {
     game: GameInfo,
 }
 
-/// Reads the server folder of the world `world_id` (blocking): its log, its
-/// newest crash report and the snapshot of its threads taken when it hung.
+/// The players a world's server lets in or remembers (`whitelist.json`,
+/// `usercache.json`): its console names them in any words, not only as they come and go.
+fn server_nicks(dir: &Path) -> Vec<String> {
+    #[derive(Deserialize)]
+    struct Known {
+        name: String,
+    }
+    ["whitelist.json", "usercache.json"]
+        .iter()
+        .filter_map(|file| read_game_text(dir, Path::new(file)))
+        .filter_map(|text| serde_json::from_str::<Vec<Known>>(&text).ok())
+        .flat_map(|known| known.into_iter().take(MAX_NICKS))
+        .map(|k| k.name)
+        .filter(|n| {
+            (2..=16).contains(&n.len()) && n.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+        })
+        .collect()
+}
+
+/// Reads the server folder of the world `world_id` (blocking): the last lines of its
+/// console (the server writes no log of its own, `worlds::console`), its newest crash report and the snapshot of its threads taken when it hung.
 fn world_report(root: &DataRoot, world_id: &str) -> LauncherResult<WorldReport> {
     let missing = || LauncherError::invalid_input("This report does not exist.");
     let id: crate::storage::paths::WorldId = world_id.parse().map_err(|_| missing())?;
     let world = crate::worlds::world::load(root, id).map_err(|_| missing())?;
     let dir = root.world_server_dir(id);
-    let log = read_game_text(&dir, Path::new("logs/latest.log"));
+    let log = crate::worlds::console::of_ended(id);
     let newest_in = |folder: &str, ext: &str| -> Option<(std::time::SystemTime, PathBuf)> {
         fs::read_dir(dir.join(folder))
             .ok()?
@@ -588,7 +620,8 @@ fn world_report(root: &DataRoot, world_id: &str) -> LauncherResult<WorldReport> 
             )
         })
         .collect();
-    let guests = log.as_deref().map(log_nicks).unwrap_or_default();
+    let mut guests = log.as_deref().map(log_nicks).unwrap_or_default();
+    guests.extend(server_nicks(&dir));
     let game = GameInfo {
         version: world.minecraft.clone(),
         loader: world
@@ -631,7 +664,7 @@ fn log_nicks(log: &str) -> Vec<String> {
         .collect();
     found.sort();
     found.dedup();
-    found.truncate(200);
+    found.truncate(MAX_NICKS);
     found
 }
 
@@ -644,14 +677,16 @@ fn crash_signature(report: &str) -> String {
         .find_map(|l| l.strip_prefix("Description: "))
         .unwrap_or_default();
     let error = lines.find(|l| !l.is_empty()).unwrap_or_default();
-    let mut signature = format!("{description} | {error}");
-    if signature.len() > 300 {
-        let mut cut = 300;
-        while !signature.is_char_boundary(cut) {
-            cut -= 1;
-        }
-        signature.truncate(cut);
+    format!("{description} | {error}")
+}
+
+/// A signature as long as the service takes it: a longer one has the whole report refused.
+fn within_limit(mut signature: String) -> String {
+    let mut cut = signature.len().min(MAX_SIGNATURE_BYTES);
+    while !signature.is_char_boundary(cut) {
+        cut -= 1;
     }
+    signature.truncate(cut);
     signature
 }
 
@@ -1020,6 +1055,8 @@ impl Reports {
         };
         let preview = Preview {
             id: uuid::Uuid::new_v4().to_string(),
+            // After the scrubbing, whose marks can be longer than what they hide.
+            signature: within_limit(preview.signature),
             files,
             removed,
             ..preview
@@ -1056,6 +1093,47 @@ impl Reports {
             .ok_or_else(|| {
                 LauncherError::invalid_input("This report preview has expired. Open it again.")
             })?;
+        let (root, id) = match Self::save(state, &preview, files, note, home) {
+            Ok(saved) => saved,
+            Err(error) => {
+                // Nothing is saved: the window that shows it can send it again.
+                self.previews
+                    .lock()
+                    .unwrap_or_else(PoisonError::into_inner)
+                    .insert(preview_id.to_owned(), preview);
+                return Err(error);
+            }
+        };
+        // Saved is answered: without internet it goes later, and is not offered again.
+        if let Some(failure) = &preview.failure_id {
+            let _ = crate::journal::mark_reported(&root.logs_dir(), failure);
+        }
+        state.console().info(format!(
+            "Crash report about {} ({}) saved for sending",
+            preview.kind, preview.source
+        ));
+        let sent = if preview.source == "game" {
+            "sent_game"
+        } else {
+            "sent_launcher"
+        };
+        crate::stats::event(state, crate::stats::Area::Report, sent);
+        let delivery = self.deliver(state, &root, &id).await;
+        if delivery == Delivery::Queued {
+            self.wake.notify_one();
+        }
+        Ok(delivery)
+    }
+
+    /// Writes the chosen files of a preview to the outbox: the folder of data and the
+    /// report's own id.
+    fn save(
+        state: &AppState,
+        preview: &Preview,
+        files: &[String],
+        note: &str,
+        home: Option<&Path>,
+    ) -> LauncherResult<(DataRoot, String)> {
         let root = state.require_data_root()?;
         let cx = Self::context(state, &root, home);
         let note: String = note.chars().take(2000).collect();
@@ -1111,31 +1189,12 @@ impl Reports {
             &serde_json::to_vec(&pending).unwrap_or_default(),
         )
         .map_err(|e| LauncherError::from_io(&e, "Saving the report"))?;
-        // Saved is answered: without internet it goes later, and is not offered again.
-        if let Some(failure) = &preview.failure_id {
-            let _ = crate::journal::mark_reported(&root.logs_dir(), failure);
-        }
-        state.console().info(format!(
-            "Crash report about {} ({}) saved for sending",
-            preview.kind, preview.source
-        ));
-        let sent = if preview.source == "game" {
-            "sent_game"
-        } else {
-            "sent_launcher"
-        };
-        crate::stats::event(state, crate::stats::Area::Report, sent);
-        if self.deliver(state, &root, &id).await {
-            Ok(Delivery::Sent)
-        } else {
-            self.wake.notify_one();
-            Ok(Delivery::Queued)
-        }
+        Ok((root, id))
     }
 
-    /// Sends one outbox report now; true once the service has it or refused it
-    /// for good.
-    async fn deliver(&self, state: &AppState, root: &DataRoot, id: &str) -> bool {
+    /// Sends one outbox report now; it leaves the outbox once the service has it or
+    /// refused it for good.
+    async fn deliver(&self, state: &AppState, root: &DataRoot, id: &str) -> Delivery {
         let dir = outbox(root);
         let meta_path = dir.join(format!("{id}.meta.json"));
         let body_path = dir.join(format!("{id}.json.gz"));
@@ -1143,14 +1202,14 @@ impl Reports {
             .ok()
             .and_then(|b| serde_json::from_slice::<Pending>(&b).ok())
         else {
-            return false;
+            return Delivery::Queued;
         };
         let Ok(body) = fs::read(&body_path) else {
             let _ = fs::remove_file(&meta_path);
-            return false;
+            return Delivery::Queued;
         };
         if state.network() == crate::state::dto::NetworkStatus::Offline {
-            return false;
+            return Delivery::Queued;
         }
         // The work, again with what the service asks once if it asks more.
         let mut bits = meta.work_bits.unwrap_or(WORK_BITS).clamp(1, MAX_WORK_BITS);
@@ -1183,47 +1242,65 @@ impl Reports {
             }
         }
         let console = state.console();
-        let done = match result.map(|a| a.status) {
+        let limited = result.as_ref().is_ok_and(|a| a.status == 429);
+        let delivery = match result.map(|a| a.status) {
             Ok(201) => {
                 console.info("Crash report sent to the developers");
-                true
+                Delivery::Sent
             }
             Ok(status @ (400 | 413 | 415 | 422)) => {
                 console.warn(format!(
                     "The crash service refused a report (HTTP {status}); it was dropped"
                 ));
-                true
+                Delivery::Refused
             }
             Ok(409) => {
                 console.info("The crash service already has this report");
-                true
+                Delivery::Sent
             }
             Ok(status) => {
                 console.warn(format!(
                     "Sending a crash report failed (HTTP {status}); it is tried again later"
                 ));
-                false
+                Delivery::Queued
             }
             Err(error) => {
                 console.warn(format!(
                     "Sending a crash report failed ({error}); it is tried again later"
                 ));
-                false
+                Delivery::Queued
             }
         };
-        if done {
+        if delivery != Delivery::Queued {
             let _ = fs::remove_file(&body_path);
             let _ = fs::remove_file(&meta_path);
         } else {
             meta.attempts += 1;
             let minutes = 2i64.saturating_pow(meta.attempts.min(9)).min(360);
             meta.next = Utc::now() + chrono::Duration::minutes(minutes);
+            // The service has used the id up by the time it says "too many": under the
+            // same one the next try would read as already received, and be lost.
+            if limited {
+                let id = uuid::Uuid::new_v4().to_string();
+                let renamed = dir.join(format!("{id}.meta.json"));
+                let saved = crate::storage::atomic::write(
+                    &renamed,
+                    &serde_json::to_vec(&meta).unwrap_or_default(),
+                );
+                if saved.is_ok() {
+                    if fs::rename(&body_path, dir.join(format!("{id}.json.gz"))).is_ok() {
+                        let _ = fs::remove_file(&meta_path);
+                        return delivery;
+                    }
+                    let _ = fs::remove_file(&renamed);
+                }
+            }
             let _ = crate::storage::atomic::write(
                 &meta_path,
                 &serde_json::to_vec(&meta).unwrap_or_default(),
             );
         }
-        done
+        delivery
     }
 
     /// One pass of the uploader: due reports, then queued statistics.

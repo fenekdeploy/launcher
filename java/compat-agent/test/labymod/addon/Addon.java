@@ -14,6 +14,19 @@ public class Addon {
             System.out.println("native loaded");
         } catch (Throwable e) {
             System.out.println("native not loaded");
+            System.out.println("native error " + e.getClass().getSimpleName());
+        }
+        // A library of Java's own, as JNA asks for jawt.
+        try {
+            System.loadLibrary("prefs");
+            System.out.println("java library loaded");
+        } catch (Throwable e) {
+            System.out.println("java library not loaded: " + e);
+        }
+        try {
+            System.loadLibrary("nothing_of_java");
+        } catch (Throwable e) {
+            System.out.println("unknown library " + e.getClass().getSimpleName());
         }
         try {
             new ProcessBuilder("true").start().waitFor();

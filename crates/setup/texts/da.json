@@ -222,6 +222,7 @@
   "un.failed_code": "Kunne ikke fuldføre afinstallationen. Fejlkode: {code}. Luk launcheren, og prøv igen.",
   "un.failed_plain": "Kunne ikke fuldføre afinstallationen. Luk launcheren, og prøv igen.",
   "un.failed_title": "Kunne ikke afinstallere launcheren",
+  "un.game_accounts": "En administrator gav ikke tilladelse til at fjerne de skjulte Windows-konti, der beskyttede dine filer mod mods. De er stadig på computeren, men bruges ikke længere.",
   "un.game_before": " Gem og afslut Minecraft, før du afinstallerer. Vi lukker launcheren for dig.",
   "un.game_bold": "Et spil kører.",
   "un.game_wait": " Gem og afslut Minecraft, så fortsætter afinstallationen af sig selv. Vi lukker launcheren for dig.",

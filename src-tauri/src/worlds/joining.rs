@@ -238,14 +238,14 @@ impl PathAccum {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 struct VisitSummary {
     is_relay: bool,
     quality: &'static str,
     rtt: &'static str,
     jitter: &'static str,
     loss: &'static str,
-    city: &'static str,
+    city: String,
     is_laggy: bool,
 }
 
@@ -256,7 +256,7 @@ struct VisitMetrics {
     reconnects: u32,
     ever_direct: bool,
     fell_back_relay: bool,
-    relay_city: &'static str,
+    relay_city: String,
     flushed: bool,
 }
 
@@ -269,7 +269,7 @@ impl VisitMetrics {
             reconnects: 0,
             ever_direct: false,
             fell_back_relay: false,
-            relay_city: relays::city_bucket(relay_url),
+            relay_city: relays::city_code(relay_url),
             flushed: false,
         }
     }
@@ -278,7 +278,7 @@ impl VisitMetrics {
     /// connection fell back from a direct path to a relay.
     fn record(&mut self, path: Option<PathKind>, sample: Sample, relay_url: Option<&str>) -> bool {
         if relay_url.is_some() {
-            self.relay_city = relays::city_bucket(relay_url);
+            self.relay_city = relays::city_code(relay_url);
         }
         let mut fell_back_now = false;
         match path {
@@ -314,7 +314,7 @@ impl VisitMetrics {
         self.reconnects = self.reconnects.saturating_add(1);
         self.last_counters = None;
         if relay_url.is_some() {
-            self.relay_city = relays::city_bucket(relay_url);
+            self.relay_city = relays::city_code(relay_url);
         }
     }
 
@@ -354,7 +354,7 @@ impl VisitMetrics {
             rtt: rtt_bucket(p50),
             jitter: jitter_bucket(jitter),
             loss: loss_bucket(loss_pct),
-            city: self.relay_city,
+            city: self.relay_city.clone(),
             is_laggy,
         })
     }
@@ -447,9 +447,9 @@ impl Shared {
             count_area(crate::stats::Area::WorldRelayRtt, summary.rtt);
             count_area(crate::stats::Area::WorldRelayJitter, summary.jitter);
             count_area(crate::stats::Area::WorldRelayLoss, summary.loss);
-            count_area(crate::stats::Area::WorldRelayCity, summary.city);
+            count_area(crate::stats::Area::WorldRelayCity, &summary.city);
             if summary.is_laggy {
-                count_area(crate::stats::Area::WorldRelayCityLaggy, summary.city);
+                count_area(crate::stats::Area::WorldRelayCityLaggy, &summary.city);
             }
         } else {
             count_area(crate::stats::Area::WorldDirectRtt, summary.rtt);
@@ -988,41 +988,22 @@ mod tests {
     }
 
     #[test]
-    fn relay_urls_map_to_expected_city_buckets() {
-        assert_eq!(relays::city_bucket(Some("https://relay.lapi.sh")), "fra");
-        assert_eq!(
-            relays::city_bucket(Some("https://fra2.relay.lapi.sh/")),
-            "fra"
-        );
-        assert_eq!(
-            relays::city_bucket(Some("https://ist1.relay.lapi.sh")),
-            "ist"
-        );
-        assert_eq!(
-            relays::city_bucket(Some("https://gru1.relay.lapi.sh")),
-            "gru"
-        );
-        assert_eq!(
-            relays::city_bucket(Some("https://ams1.relay.lapi.sh")),
-            "ams"
-        );
-        assert_eq!(
-            relays::city_bucket(Some("https://hkg1.relay.lapi.sh")),
-            "hkg"
-        );
-        assert_eq!(
-            relays::city_bucket(Some("https://del1.relay.lapi.sh")),
-            "del"
-        );
-        assert_eq!(
-            relays::city_bucket(Some("https://dme1.relay.lapi.sh")),
-            "dme"
-        );
-        assert_eq!(
-            relays::city_bucket(Some("https://nyc1.relay.lapi.sh")),
-            "other"
-        );
-        assert_eq!(relays::city_bucket(None), "other");
+    fn a_relay_is_counted_by_the_city_its_name_says() {
+        for (url, city) in [
+            ("https://relay.lapi.sh", "fra"),
+            ("https://fra2.relay.lapi.sh/", "fra"),
+            ("https://ist1.relay.lapi.sh:443/", "ist"),
+            // A city this launcher was never told of.
+            ("https://nyc1.relay.lapi.sh", "nyc"),
+            ("https://frankfurt.relay.lapi.sh", "other"),
+            ("https://a.b1.relay.lapi.sh", "other"),
+            ("https://relay.example", "other"),
+            ("https://nyc1.relay.lapi.sh.example", "other"),
+            ("junk", "other"),
+        ] {
+            assert_eq!(relays::city_code(Some(url)), city, "{url}");
+        }
+        assert_eq!(relays::city_code(None), "other");
     }
 
     #[test]
@@ -1060,7 +1041,7 @@ mod tests {
                 rtt: "<50",
                 jitter: "<15",
                 loss: "<0.5",
-                city: "ist",
+                city: "ist".to_owned(),
                 is_laggy: false,
             }
         );

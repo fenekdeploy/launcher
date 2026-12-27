@@ -33,6 +33,11 @@ public final class ShotTransformer implements IClassTransformer {
     /** Where a click on the chat is taken: the screen (1.8 on) or the chat screen (1.7.10). */
     static final String CLICKS = "net.minecraft.client.gui.GuiChat";
     private static final List<String> PRINT = Arrays.asList("printChatMessage", "func_146227_a");
+    /**
+     * The method every line ends in, with its number: the answer to a Tab press comes to it
+     * directly, past {@code printChatMessage}.
+     */
+    private static final List<String> PRINT_NUMBERED = Arrays.asList("printChatMessageWithOptionalDeletion", "func_146234_a");
     private static final List<String> CLICK_EVENT = Arrays.asList("getClickEvent", "getChatClickEvent", "func_150235_h");
 
     @Override
@@ -53,25 +58,29 @@ public final class ShotTransformer implements IClassTransformer {
     }
 
     private static boolean chat(ClassNode node) {
+        boolean shot = false;
         // Forge 1.8.9's ASM has no generic types: its node.methods is a raw List.
         for (Object member : node.methods) {
             MethodNode method = (MethodNode) member;
             Type[] args = Type.getArgumentTypes(method.desc);
-            if (!PRINT.contains(method.name) || args.length != 1 || args[0].getSort() != Type.OBJECT
-                    || Type.getReturnType(method.desc) != Type.VOID_TYPE) {
+            if (args.length == 0 || args[0].getSort() != Type.OBJECT || Type.getReturnType(method.desc) != Type.VOID_TYPE) {
+                continue;
+            }
+            boolean numbered = PRINT_NUMBERED.contains(method.name) && args.length == 2 && args[1] == Type.INT_TYPE;
+            if (!numbered && !(PRINT.contains(method.name) && args.length == 1)) {
                 continue;
             }
             InsnList call = new InsnList();
             call.add(new VarInsnNode(Opcodes.ALOAD, 1));
             call.add(new VarInsnNode(Opcodes.ALOAD, 0));
-            call.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS, "shot", "(" + OBJECT + OBJECT + ")" + OBJECT, false));
+            call.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS, numbered ? "printed" : "shot", "(" + OBJECT + OBJECT + ")" + OBJECT, false));
             call.add(new TypeInsnNode(Opcodes.CHECKCAST, args[0].getInternalName()));
             call.add(new VarInsnNode(Opcodes.ASTORE, 1));
             method.instructions.insert(call);
             method.maxStack = Math.max(method.maxStack, 2);
-            return true;
+            shot |= !numbered;
         }
-        return false;
+        return shot;
     }
 
     private static boolean clicks(ClassNode node) {

@@ -88,9 +88,40 @@ pub fn sanitize(text: &str, home: Option<&Path>, data_root: &Path) -> String {
     out
 }
 
+/// A folder of a Windows computer in the other ways it is written: doubled backslashes
+/// (JSON, Java's escapes), forward slashes, letters of another case. None for others,
+/// which have one spelling.
+fn spellings(folder: &Path) -> Option<Regex> {
+    let folder = folder.to_str()?;
+    let bytes = folder.as_bytes();
+    if !(bytes.len() > 3 && bytes[0].is_ascii_alphabetic() && bytes[1] == b':') {
+        return None;
+    }
+    let parts: Vec<String> = folder
+        .split(['\\', '/'])
+        .filter(|p| !p.is_empty())
+        .map(regex::escape)
+        .collect();
+    Regex::new(&format!(r"(?i)\b{}", parts.join(r"[\\/]{1,4}"))).ok()
+}
+
+/// Free text for the export: [`sanitize`], and the home and data folders however they
+/// are written, with the user name of any other home folder.
+fn exported(text: &str, home: Option<&Path>, data_root: &Path) -> String {
+    let mut out = sanitize(text, home, data_root);
+    for (folder, mark) in [(Some(data_root), "<data>"), (home, "~")] {
+        if let Some(spelled) = folder.and_then(spellings) {
+            out = spelled.replace_all(&out, mark).into_owned();
+        }
+    }
+    crate::reports::scrub::HOME
+        .replace_all(&out, "${1}<user>")
+        .into_owned()
+}
+
 fn sanitize_value(value: &Value, home: Option<&Path>, root: &Path) -> Value {
     match value {
-        Value::String(s) => Value::String(sanitize(s, home, root)),
+        Value::String(s) => Value::String(exported(s, home, root)),
         Value::Array(items) => Value::Array(
             items
                 .iter()
@@ -267,14 +298,14 @@ pub fn build(
             } else {
                 raw.into_owned()
             };
-            let text = sanitize(&folded, home, data_root);
+            let text = exported(&folded, home, data_root);
             add(&format!("runs/{run_name}/{name}"), text.as_bytes())?;
         }
     }
     let logs = data_root.join("logs");
     if let Ok(bytes) = std::fs::read(logs.join(crate::journal::LOG_FILE)) {
         let tail = &bytes[bytes.len().saturating_sub(MAX_LOG_BYTES)..];
-        let text = sanitize(&String::from_utf8_lossy(tail), home, data_root);
+        let text = exported(&String::from_utf8_lossy(tail), home, data_root);
         add("launcher.log", text.as_bytes())?;
     }
     let mut seen_crashes = std::collections::HashSet::new();
@@ -333,6 +364,24 @@ mod tests {
         assert!(out.contains("<data>/shared/x.jar"));
         assert!(out.contains("~/Desktop"));
         assert!(out.contains("--accessToken <redacted>"));
+    }
+
+    #[test]
+    fn a_folder_goes_however_it_is_written() {
+        let home = Path::new(r"C:\Users\Jurgen B");
+        let root = Path::new(r"C:\Users\Jurgen B\AppData\Local\Launcher");
+        for text in [
+            r"at C:\Users\Jurgen B\Desktop\a.txt",
+            r"at C:\\Users\\Jurgen B\\AppData\\Local\\Launcher\\x.jar",
+            "at c:/users/jurgen b/Desktop",
+            "at file:/C:/Users/Jurgen B/AppData/Local/Launcher/shared",
+        ] {
+            let out = exported(text, Some(home), root);
+            assert!(!out.to_lowercase().contains("jurgen"), "{out}");
+        }
+        // Another user's home folder keeps no name either.
+        let out = exported("at /home/someone/.minecraft", None, Path::new("/nowhere"));
+        assert_eq!(out, "at /home/<user>/.minecraft");
     }
 
     #[test]

@@ -41,8 +41,8 @@ export async function updateEach(
     failed = view.failed;
     onStep(done, failed);
   });
-  if (last === null) return { failed: steps.length - done + failed };
-  if (last.state === 'failed') {
+  // Stopped or failed: the last step closes the count, so the tab leaves "Updating".
+  if (last === null || last.state === 'failed') {
     onStep(steps.length, steps.length - done + failed);
     return { failed: steps.length - done + failed };
   }

@@ -330,11 +330,15 @@ pub const LOG_CONFIG: &str = "launcher-log4j2.xml";
 /// message before any layout formats it (Mojang's fix for 1.7 to 1.11, whose
 /// Log4j 2.0-beta9 has nothing else); `{nolookups}` is the fix from Log4j 2.7
 /// on (1.12 to 1.16). Every Log4j 2 reads this file, back to 2.0-beta9.
+///
+/// A message's own line breaks start an indented line: a player's text with a
+/// break in it (a mob's name) never begins a line the launcher reads as the
+/// server's. `%replace` is in every Log4j 2 back to 2.0-beta9 too.
 const SERVER_LOG_CONFIG: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
 <Configuration status="WARN" packages="">
   <Appenders>
     <Console name="Console" target="SYSTEM_OUT">
-      <PatternLayout pattern="[%d{HH:mm:ss}] [%t/%level]: %msg{nolookups}%n"/>
+      <PatternLayout pattern="[%d{HH:mm:ss}] [%t/%level]: %replace{%msg{nolookups}}{\r?\n|\r}{&#10;  }%n"/>
     </Console>
   </Appenders>
   <Loggers>
@@ -682,6 +686,22 @@ mod tests {
                 assert!(text.lines().any(|l| l == "disableConfigWatcher = true"));
             }
         }
+    }
+
+    #[test]
+    fn a_message_never_begins_a_line_of_its_own() {
+        // What Log4j prints for a message with a line break in it, by the
+        // pattern's replacement (tried with 2.0-beta9, 2.8.1, 2.17.1, 2.24.1).
+        assert!(SERVER_LOG_CONFIG.contains(r"%replace{%msg{nolookups}}{\r?\n|\r}{&#10;  }%n"));
+        let forged =
+            "[12:00:00] [Server thread/INFO]: Notch[/10.0.0.1:1] logged in with entity id 1";
+        let printed = format!("[12:00:00] [Server thread/INFO]: Named entity x\n  {forged}\n");
+        let events: Vec<_> = printed
+            .lines()
+            .filter_map(super::super::output::classify)
+            .collect();
+        assert!(events.is_empty(), "{events:?}");
+        assert!(super::super::output::classify(forged).is_some());
     }
 
     #[test]

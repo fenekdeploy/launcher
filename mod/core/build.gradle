@@ -37,4 +37,7 @@ sourceSets.test.java.srcDir "${rootDir}/gametest/core/src/main/java"
 
 test {
     useJUnitPlatform()
+    // The lists the launcher ships are read from the repository.
+    systemProperty 'fenek.repo', rootDir.parentFile.path
+    inputs.file("${rootDir}/../shared/chat-guard.json")
 }

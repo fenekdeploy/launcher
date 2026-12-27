@@ -38,6 +38,9 @@ pub struct PartChoice {
     pub preview: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tile: Option<String>,
+    /// A cape's choice: the recipe the preview is drawn from.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub recipe: Option<cape::Recipe>,
 }
 
 /// A drawn PNG with what glows in the dark in it, if anything does.
@@ -84,6 +87,7 @@ pub fn choices(recipe: &Recipe, field: &str) -> Result<Vec<PartChoice>, SkinsPro
                 value,
                 preview,
                 tile,
+                recipe: None,
             }
         })
         .collect())
@@ -368,6 +372,7 @@ pub fn cape_choices(recipe: &cape::Recipe, field: &str) -> Result<Vec<PartChoice
             };
             PartChoice {
                 value,
+                recipe: preview.is_some().then_some(r),
                 preview,
                 tile: None,
             }
@@ -782,6 +787,29 @@ pub fn outcome_of(status: u16, value: &Value) -> Result<Outcome, SkinsProblem> {
 mod tests {
     use super::*;
 
+    /// "By parts" shows a cape's parts by name, so each has one in the catalog.
+    #[test]
+    fn every_part_of_a_cape_has_a_name() {
+        use skin_recipe::cape;
+        let text = include_str!("../../src/locales/messages/en.json");
+        let all: serde_json::Value = serde_json::from_str(text).unwrap();
+        let names = &all["ui"]["accounts"]["skins"]["create"]["capeNames"];
+        let check = |kind: &str, parts: &[&str]| {
+            for part in parts {
+                assert!(names[kind][part].is_string(), "{kind} {part}");
+            }
+        };
+        check("background", &cape::BACKGROUNDS);
+        check("shape", &cape::SHAPES);
+        check("shape", &["none"]);
+        check("border", &cape::BORDERS);
+        // A large emblem has its small one's name.
+        let emblems: Vec<&str> = cape::emblems()
+            .map(|e| e.trim_end_matches("_big"))
+            .collect();
+        check("emblem", &emblems);
+    }
+
     #[test]
     fn a_recipe_is_drawn_only_when_it_passes() {
         let r = make::random(1);
@@ -1110,5 +1138,24 @@ mod tests {
 
         let choices = cape_choices(&capes[0], "border").unwrap();
         assert_eq!(choices.len(), cape::BORDERS.len());
+        // What a tile shows is what picking it gives, a new layer's colour too.
+        let mut plain = capes[0].clone();
+        plain.layers.clear();
+        "solid".clone_into(&mut plain.background);
+        plain.main.clone_into(&mut plain.second);
+        let mut offered = 0;
+        for choice in cape_choices(&plain, "layer0").unwrap() {
+            assert_eq!(choice.preview.is_some(), choice.recipe.is_some());
+            let (Some(preview), Some(recipe)) = (choice.preview, choice.recipe) else {
+                continue;
+            };
+            let drawn = cape_draw(&recipe, Some(&CapeFinish::default())).unwrap();
+            assert_eq!(drawn.preview, preview);
+            if let Some(layer) = recipe.layers.first() {
+                assert_ne!(layer.color, plain.main);
+                offered += 1;
+            }
+        }
+        assert!(offered > 0);
     }
 }

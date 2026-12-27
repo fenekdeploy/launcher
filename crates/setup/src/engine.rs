@@ -43,6 +43,7 @@ pub fn environment() -> Option<Env> {
         appdata: sys::roaming_appdata()?,
         windir: sys::windows_dir().unwrap_or_else(|| r"C:\Windows".to_owned()),
         shared: sys::shared_folders(),
+        program_files: sys::program_files(),
         installed_dir: sys::installed_dir().filter(|d| still_there(d)),
         java_place,
     })
@@ -68,7 +69,7 @@ impl Folders for Disk {
         if !meta.is_dir() {
             return FolderState::Other;
         }
-        if path.join(LAUNCHER_EXE).is_file() {
+        if crate::moved::is_ours(path, sys::installed_dir().as_deref()) {
             return FolderState::Program;
         }
         if data_place::holds_launcher_data(path) {

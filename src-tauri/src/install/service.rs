@@ -154,10 +154,11 @@ impl LiveSource {
 
     /// Game versions a loader supports.
     pub async fn loader_game_versions(&self, kind: LoaderKind) -> LauncherResult<Vec<String>> {
-        match kind {
+        let games = match kind {
             LoaderKind::OptiFine => crate::loader::optifine::game_versions(&self.optifine).await,
             _ => meta::game_versions(&self.loaders, kind).await,
-        }
+        }?;
+        Ok(crate::loader::refused::offered_games(kind, games))
     }
 
     /// Versions of a loader for a game version, newest first.
@@ -166,12 +167,13 @@ impl LiveSource {
         kind: LoaderKind,
         game: &str,
     ) -> LauncherResult<Vec<meta::LoaderVersion>> {
-        match kind {
+        let builds = match kind {
             LoaderKind::OptiFine => {
                 crate::loader::optifine::loader_versions(&self.optifine, game).await
             }
             _ => meta::loader_versions(&self.loaders, kind, game).await,
-        }
+        }?;
+        Ok(crate::loader::refused::offered(kind, game, builds))
     }
 
     fn resolver(&self) -> Resolver<'_> {
@@ -1062,6 +1064,31 @@ fn java_check(error: &LauncherError) -> &'static str {
     }
 }
 
+/// What refused the install at `step`, as a word of `stats::usage::INSTALL_DENIALS`.
+fn install_denied(error: &LauncherError, step: &'static str) -> &'static str {
+    use crate::error::SafeValue;
+    let details = error.safe_details.as_ref();
+    match details.and_then(|d| d.get("antivirus")) {
+        Some(SafeValue::Text(word)) if word == "yes" => "antivirus",
+        // Only a Java that was not allowed to start says it is not known.
+        Some(_) => "java_start",
+        None => step,
+    }
+}
+
+/// How the mod loader's installer failed, as a word of `stats::usage::LOADER_FAILS`.
+fn loader_fail(error: &LauncherError) -> &'static str {
+    use crate::error::SafeValue;
+    match error.safe_details.as_ref().and_then(|d| d.get("installer")) {
+        Some(SafeValue::Text(word)) => crate::stats::usage::LOADER_FAILS
+            .iter()
+            .find(|known| *known == word)
+            .copied()
+            .unwrap_or("other"),
+        _ => "other",
+    }
+}
+
 /// A version's kind by its id, as a word of `stats::usage::VERSION_KINDS`: `release`
 /// for `1.21.11` or `26.4`, `old` for a beta, an alpha or an earlier build, and
 /// `snapshot` for every test build (`26.4.1-rc-2`, `1.21.11-pre-1`, `25w45a`).
@@ -1225,6 +1252,7 @@ impl Operation {
             self.check_cancel()?;
         }
         report.game_touched = true;
+        self.move_on_from_unpinned_labymod();
         let lock_state = reconcile::read_lock(&self.root.install_lock(self.instance_id))
             .map_err(|e| LauncherError::from_io(&e, "Reading the installation record"))?;
         match lock_state {
@@ -1244,6 +1272,52 @@ impl Operation {
         }
     }
 
+    /// An installation on a LabyMod build the list no longer pins moves to the newest
+    /// pinned build for its game, as LabyMod updates itself: the
+    /// installation record of the old build no longer matches, so the loader installs
+    /// anew instead of every start failing on files the list does not name.
+    fn move_on_from_unpinned_labymod(&mut self) {
+        let Some(choice) = self.loader.as_ref() else {
+            return;
+        };
+        if choice.kind != crate::loader::LoaderKind::LabyMod {
+            return;
+        }
+        let Ok(build) = crate::loader::labymod::build(&self.version_id, &choice.version) else {
+            return;
+        };
+        if build.version == choice.version {
+            return;
+        }
+        let newer = crate::loader::LoaderChoice {
+            kind: choice.kind,
+            version: build.version.clone(),
+        };
+        if self
+            .state()
+            .update_instance(self.instance_id, |i| i.loader = Some(newer.clone()))
+            .is_ok()
+        {
+            self.state().console().info(format!(
+                "LabyMod {} is no longer offered; the installation moves to LabyMod {}",
+                choice.version, build.version
+            ));
+            self.loader = Some(newer);
+        }
+    }
+
+    /// Whether a frozen plan's Java is still the one this installation would choose:
+    /// the same provider when one is chosen for it, the same major as the game and the
+    /// chosen Java ask for.
+    fn java_still_chosen(&self, plan: &FinalInstallPlan) -> bool {
+        let instance = self.state().instance(self.instance_id);
+        let provider = instance.as_ref().and_then(|i| i.java_provider);
+        let major = instance.as_ref().and_then(|i| i.java_major);
+        provider.is_none_or(|p| p == plan.runtime.key.provider)
+            && crate::install::plan::runtime_major(runtime_need(&plan.game.runtime, major).major)
+                == plan.runtime.key.major
+    }
+
     async fn install(&self, report: &mut RunReport) -> LauncherResult<()> {
         self.phase(InstallState::Resolving);
         let plan = match receipt::resumable_plan(&self.root, self.instance_id)? {
@@ -1252,7 +1326,8 @@ impl Operation {
                     && plan.game.loader.as_ref().map(|l| LoaderChoice {
                         kind: l.kind,
                         version: l.version.clone(),
-                    }) == self.loader =>
+                    }) == self.loader
+                    && self.java_still_chosen(&plan) =>
             {
                 plan
             }
@@ -1509,6 +1584,7 @@ impl Operation {
                 "The rebuilt Java doesn’t match the recorded one.",
             ));
         }
+        let mut renewed_lock: Option<InstallLock> = None;
         if let Some(locked) = &lock.loader {
             let (root, generated) = (self.root.clone(), locked.generated.clone());
             let intact = tokio::task::spawn_blocking(move || {
@@ -1518,8 +1594,29 @@ impl Operation {
             .map_err(|_| LauncherError::internal("A file check stopped unexpectedly."))?;
             if !intact {
                 // Rebuilt by the same installer from the same inputs.
-                self.prepare_loader(&game, &installed).await?;
-                if !processors::verify_generated(&self.root, &locked.generated) {
+                let rebuilt = self.prepare_loader(&game, &installed).await?;
+                if !processors::verify_generated(&self.root, &locked.generated)
+                    && locked.kind == crate::loader::LoaderKind::OptiFine
+                    && !rebuilt.is_empty()
+                    && processors::verify_generated(&self.root, &rebuilt)
+                {
+                    // OptiFine's patcher writes other bytes each time it runs (another
+                    // installation with the same OptiFine runs it too): the files it just
+                    // built from the same pinned inputs are the record now (the owner's yes,
+                    // 2026-12-24), not a reason to make a new installation.
+                    let mut renewed = lock.clone();
+                    if let Some(loader) = &mut renewed.loader {
+                        loader.generated = rebuilt;
+                    }
+                    document::save(&self.root.install_lock(self.instance_id), &renewed, None)
+                        .map_err(|e| {
+                            LauncherError::from_io(&e, "Saving the installation record")
+                        })?;
+                    renewed_lock = Some(renewed);
+                    self.state()
+                        .console()
+                        .info("OptiFine was built again; the installation keeps the new build");
+                } else if !processors::verify_generated(&self.root, &locked.generated) {
                     return Err(LauncherError::new(
                         ErrorCode::RepairRequired,
                         "The rebuilt mod loader files differ from the recorded ones. Create a \
@@ -1534,7 +1631,7 @@ impl Operation {
         if changed {
             self.check_cancel()?;
             // Commit point of the switch: the lock records the new runtime.
-            let mut switched = lock.clone();
+            let mut switched = renewed_lock.unwrap_or_else(|| lock.clone());
             switched.runtime = installed.locked();
             switched.validated_at = Utc::now();
             document::save(&self.root.install_lock(self.instance_id), &switched, None)
@@ -1863,20 +1960,31 @@ impl Operation {
                         crate::stats::note(state, &Note::Event { area, word });
                     }
                 }
+                let os = crate::stats::usage::this_os();
                 // Java that failed its check: why and where, so one system's antivirus
                 // or a slow first start shows apart from a wrong download.
                 if e.code == ErrorCode::RuntimeMismatch {
-                    let os = crate::stats::usage::OSES
-                        .iter()
-                        .find(|o| **o == std::env::consts::OS)
-                        .copied()
-                        .unwrap_or("other");
                     for (area, word) in [
                         (crate::stats::Area::JavaCheck, java_check(e)),
                         (crate::stats::Area::JavaCheckOs, os),
                     ] {
                         crate::stats::note(state, &Note::Event { area, word });
                     }
+                }
+                // What refused the install, or how a mod loader's installer failed.
+                let why = match e.code {
+                    ErrorCode::PermissionDenied => Some([
+                        (crate::stats::Area::InstallDenied, install_denied(e, step)),
+                        (crate::stats::Area::InstallDeniedOs, os),
+                    ]),
+                    ErrorCode::LoaderInstallFailed => Some([
+                        (crate::stats::Area::LoaderFail, loader_fail(e)),
+                        (crate::stats::Area::LoaderFailOs, os),
+                    ]),
+                    _ => None,
+                };
+                for (area, word) in why.into_iter().flatten() {
+                    crate::stats::note(state, &Note::Event { area, word });
                 }
                 crate::stats::note(
                     state,
@@ -1936,7 +2044,7 @@ impl InstallService {
         let runtime_dir = crate::runtime::package_dir(&root, &runtime);
         tokio::task::spawn_blocking(move || size::missing(&root, game, &runtime, &runtime_dir))
             .await
-            .map_err(|_| LauncherError::internal("Couldn’t count the installation’s size."))
+            .map_err(|_| LauncherError::internal("Couldn’t calculate the installation’s size."))
     }
 
     /// The free room a download keeps on top of its files (refused below it).

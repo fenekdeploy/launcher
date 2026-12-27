@@ -1,7 +1,9 @@
 //! The computer's side: waits for the phone of its QR code, asks the
 //! player, sends the list and then each file the phone asks for by its sum.
 //!
-//! - The code is good for [`Rules::wait`], one phone and one transfer. A
+//! - The code is good for [`Rules::wait`], one phone and one transfer. That phone, known
+//!   by its key, may come back within [`Rules::comeback`] of a lost connection and goes on
+//!   without a second question. A
 //!   wrong secret is answered and counted; at [`MAX_WRONG`] the endpoint is
 //!   given up and the window needs a new code.
 //! - Only the files of the [`Offer`] are served, by sum, never by a path the
@@ -14,10 +16,11 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
-use iroh::Endpoint;
-use iroh::endpoint::{Connection, RecvStream, SendStream};
+use iroh::endpoint::{Connection, Incoming, RecvStream, SendStream};
+use iroh::{Endpoint, EndpointId};
 use serde::Serialize;
 use tokio::io::{AsyncReadExt, AsyncSeekExt};
+use tokio::task::JoinSet;
 use tokio::time::{Instant, sleep_until, timeout};
 
 use super::link::{SECRET_BYTES, same_secret, secret_of};
@@ -29,13 +32,18 @@ use super::wire::{
 };
 use super::{OLDEST_VERSION, PROTOCOL_VERSION};
 use crate::download::CancelToken;
+use crate::tunnel::endpoint::{LOST, hung_up};
 
 /// Wrong secrets before the code is given up.
 pub const MAX_WRONG: u32 = 3;
 /// A phone has this long for its first frame.
 const HELLO_DEADLINE: Duration = Duration::from_secs(10);
+/// Connections whose first words are waited for at once while a lost phone is awaited.
+const GREETED_AT_ONCE: usize = 8;
 /// Between two reads of one file the phone waits at most this.
 const STALL: Duration = Duration::from_secs(30);
+/// How long a lost connection is waited for and tried again, on both sides.
+pub const COMEBACK: Duration = Duration::from_secs(10 * 60);
 /// How often the bar is told while files go.
 const TELL_EVERY: Duration = Duration::from_millis(250);
 
@@ -45,6 +53,8 @@ pub struct Rules {
     pub wait: Duration,
     /// How long the player has to answer "Give to the phone …?".
     pub ask: Duration,
+    /// How long the phone it goes to may be away after a lost connection.
+    pub comeback: Duration,
 }
 
 impl Default for Rules {
@@ -52,6 +62,7 @@ impl Default for Rules {
         Self {
             wait: Duration::from_secs(5 * 60),
             ask: Duration::from_secs(2 * 60),
+            comeback: COMEBACK,
         }
     }
 }
@@ -89,11 +100,14 @@ pub enum Given {
     Expired,
     /// Too many wrong secrets.
     WrongSecrets,
-    /// The phone went away half way.
+    /// The phone went away half way and did not come back.
     Dropped,
     /// The player closed the window.
     Stopped,
 }
+
+/// A phone's connection with its first stream.
+type Phone = (Connection, SendStream, RecvStream);
 
 async fn answer(send: &mut SendStream, answer: &Answer) {
     let _ = write_frame(send, answer, MAX_ANSWER).await;
@@ -114,6 +128,68 @@ pub(super) async fn refuse(connection: &Connection, mut send: SendStream, refusa
     // The phone reads the answer and hangs up; a phone that does not is cut.
     let _ = timeout(Duration::from_secs(2), connection.closed()).await;
     connection.close(1u32.into(), b"refused");
+}
+
+/// A new connection's first words; one that says none, or junk, is refused here.
+async fn greet(incoming: Incoming) -> Option<(Phone, Hello)> {
+    let connection = timeout(HELLO_DEADLINE, incoming).await.ok()?.ok()?;
+    let Ok(Ok((send, mut recv))) = timeout(HELLO_DEADLINE, connection.accept_bi()).await else {
+        connection.close(1u32.into(), b"no stream");
+        return None;
+    };
+    match timeout(HELLO_DEADLINE, read_frame::<Hello>(&mut recv, MAX_SMALL)).await {
+        Ok(Ok(hello)) if (OLDEST_VERSION..=PROTOCOL_VERSION).contains(&hello.protocol_version) => {
+            Some(((connection, send, recv), hello))
+        }
+        _ => {
+            refuse(&connection, send, Refusal::BadFrame).await;
+            None
+        }
+    }
+}
+
+/// Waits until the phone of `key` comes back with the code's secret; any other one is
+/// refused. Up to [`GREETED_AT_ONCE`] are heard at once, so a connection that says
+/// nothing does not keep the phone waiting. None once the endpoint is closed.
+async fn phone_back(
+    endpoint: &Endpoint,
+    secret: &[u8; SECRET_BYTES],
+    key: EndpointId,
+) -> Option<Phone> {
+    let mut greeted = JoinSet::new();
+    loop {
+        tokio::select! {
+            incoming = endpoint.accept(), if greeted.len() < GREETED_AT_ONCE => {
+                greeted.spawn(the_same_phone(incoming?, *secret, key));
+            }
+            Some(phone) = greeted.join_next() => {
+                if let Ok(Some(phone)) = phone {
+                    return Some(phone);
+                }
+            }
+        }
+    }
+}
+
+/// The connection, when the phone of `key` made it with the code's secret; another one is
+/// refused.
+async fn the_same_phone(
+    incoming: Incoming,
+    secret: [u8; SECRET_BYTES],
+    key: EndpointId,
+) -> Option<Phone> {
+    let ((connection, send, recv), hello) = greet(incoming).await?;
+    let right = secret_of(&hello.secret).is_some_and(|s| same_secret(&s, &secret));
+    if right && connection.remote_id() == key {
+        return Some((connection, send, recv));
+    }
+    let refusal = if right {
+        Refusal::Busy
+    } else {
+        Refusal::Secret
+    };
+    refuse(&connection, send, refusal).await;
+    None
 }
 
 /// Serves one transfer on `endpoint` (bound with [`super::ALPN`]).
@@ -160,23 +236,9 @@ pub async fn serve_paired(
                 None => return (Given::Stopped, None),
             },
         };
-        let Ok(Ok(connection)) = timeout(HELLO_DEADLINE, incoming).await else {
+        let Some(((connection, mut send, recv), hello)) = greet(incoming).await else {
             continue;
         };
-        let Ok(Ok((mut send, mut recv))) = timeout(HELLO_DEADLINE, connection.accept_bi()).await
-        else {
-            connection.close(1u32.into(), b"no stream");
-            continue;
-        };
-        let hello = timeout(HELLO_DEADLINE, read_frame::<Hello>(&mut recv, MAX_SMALL)).await;
-        let Ok(Ok(hello)) = hello else {
-            refuse(&connection, send, Refusal::BadFrame).await;
-            continue;
-        };
-        if !(OLDEST_VERSION..=PROTOCOL_VERSION).contains(&hello.protocol_version) {
-            refuse(&connection, send, Refusal::BadFrame).await;
-            continue;
-        }
         let right = secret_of(&hello.secret).is_some_and(|s| same_secret(&s, &secret));
         if !right {
             wrong += 1;
@@ -216,21 +278,107 @@ pub async fn serve_paired(
             },
         )
         .await;
-        let given = session(connection, send, recv, offer, tell, cancel).await;
+        let given = lasting(
+            endpoint,
+            &secret,
+            (connection, send, recv),
+            offer,
+            pair.clone(),
+            tell,
+            cancel,
+            rules.comeback,
+        )
+        .await;
         return (given, pair.map(|_| phone));
+    }
+}
+
+/// [`session`], and again with every connection the same phone comes back on within
+/// `comeback` of the last one's loss. One that comes while the old connection is not yet
+/// known to be lost takes its place.
+#[allow(clippy::too_many_arguments)]
+async fn lasting(
+    endpoint: &Endpoint,
+    secret: &[u8; SECRET_BYTES],
+    mut phone: Phone,
+    offer: Arc<Offer>,
+    pair: Option<PairOffer>,
+    tell: Tell,
+    cancel: CancelToken,
+    comeback: Duration,
+) -> Given {
+    let key = phone.0.remote_id();
+    // One count over all the connections: the bar never starts over.
+    let sent = Arc::new(AtomicU64::new(0));
+    loop {
+        let (connection, send, recv) = phone;
+        let old = connection.clone();
+        let back = phone_back(endpoint, secret, key);
+        tokio::pin!(back);
+        let session = serve_files(
+            connection,
+            send,
+            recv,
+            Arc::clone(&offer),
+            Arc::clone(&tell),
+            cancel.clone(),
+            Arc::clone(&sent),
+        );
+        let given = tokio::select! {
+            given = session => Err(given),
+            next = &mut back => Ok(next),
+        };
+        let next = match given {
+            Ok(next) => next,
+            Err(Given::Dropped) if !hung_up(&old) => tokio::select! {
+                () = cancel.cancelled() => return Given::Stopped,
+                next = timeout(comeback, &mut back) => match next {
+                    Ok(next) => next,
+                    Err(_) => return Given::Dropped,
+                },
+            },
+            Err(given) => return given,
+        };
+        old.close(LOST.into(), b"replaced");
+        let Some(mut next) = next else {
+            return Given::Stopped;
+        };
+        answer(
+            &mut next.1,
+            &Answer {
+                accepted: true,
+                refusal: None,
+                manifest: Some(offer.manifest.clone()),
+                pair: pair.clone(),
+            },
+        )
+        .await;
+        phone = next;
     }
 }
 
 /// After "Give": files on their own streams, the phone's words on the first.
 pub(super) async fn session(
     connection: Connection,
+    send: SendStream,
+    recv: RecvStream,
+    offer: Arc<Offer>,
+    tell: Tell,
+    cancel: CancelToken,
+) -> Given {
+    serve_files(connection, send, recv, offer, tell, cancel, Arc::default()).await
+}
+
+/// [`session`], adding the bytes that go to `sent`.
+async fn serve_files(
+    connection: Connection,
     mut send: SendStream,
     mut recv: RecvStream,
     offer: Arc<Offer>,
     tell: Tell,
     cancel: CancelToken,
+    sent: Arc<AtomicU64>,
 ) -> Given {
-    let sent = Arc::new(AtomicU64::new(0));
     let mut total = 0u64;
     let (words, mut heard) = tokio::sync::mpsc::channel(4);
     // Read on a task of its own: a frame read is not safe to stop half way.
@@ -260,7 +408,11 @@ pub(super) async fn session(
                     break Given::Done;
                 }
                 _ => {
-                    connection.close(1u32.into(), b"bad frame");
+                    // The words also end with the connection: a close now would hide
+                    // how it ended (`hung_up`).
+                    if connection.close_reason().is_none() {
+                        connection.close(1u32.into(), b"bad frame");
+                    }
                     break Given::Dropped;
                 }
             },

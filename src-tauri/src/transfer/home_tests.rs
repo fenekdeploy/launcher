@@ -496,6 +496,35 @@ async fn a_token_the_computer_does_not_keep_is_refused() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+async fn a_known_phone_ends_the_count_of_refused_tokens() {
+    let (_pc_dir, pc, id) = computer();
+    let home = at_home(Arc::new(pc), id, true).await;
+    let phone = phone_end().await;
+    let mut stranger = home.pair.clone();
+    stranger.token = fresh_token();
+    // More refusals than pause the computer, never that many in a row.
+    for round in 0..3 {
+        for _ in 0..home::MAX_WRONG / 2 {
+            let refused = home::open_home(&phone, &stranger, "Poco").await.err();
+            assert_eq!(refused, Some(Problem::Refused(Refusal::Secret)));
+        }
+        let opened = tokio::time::timeout(
+            Duration::from_secs(20),
+            home::open_home(&phone, &home.pair, "Poco"),
+        )
+        .await;
+        let session = opened
+            .expect("the computer paused")
+            .unwrap_or_else(|e| panic!("round {round}: {e:?}"));
+        drop(session);
+        // The computer serves one phone at a time: wait until this one is let go.
+        tokio::time::sleep(Duration::from_millis(300)).await;
+    }
+    phone.close().await;
+    home.close().await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
 async fn connections_that_never_say_hello_hold_only_a_few_places() {
     let (_pc_dir, pc, id) = computer();
     let home = at_home(Arc::new(pc), id, true).await;
@@ -559,6 +588,7 @@ fn short() -> Rules {
     Rules {
         wait: Duration::from_secs(20),
         ask: Duration::from_secs(5),
+        comeback: Duration::from_secs(20),
     }
 }
 

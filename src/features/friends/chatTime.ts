@@ -1,6 +1,7 @@
 // When a message was written, as the chat list and the messages say it, in the
 // interface language. Times are Unix seconds, as the friends server sends them.
 import { numberLocale } from '../../lib/strings';
+import { relativeFormat } from '../../lib/time';
 
 const DAY_MS = 86_400_000;
 
@@ -34,7 +35,7 @@ export function listTime(seconds: number, now = Date.now()): string {
   const days = daysBetween(date, today);
   if (days <= 0) return clock(date);
   if (days === 1) {
-    return new Intl.RelativeTimeFormat(numberLocale(), { numeric: 'auto' }).format(-1, 'day');
+    return relativeFormat().format(-1, 'day');
   }
   return date.toLocaleDateString(numberLocale(), {
     day: 'numeric',
@@ -62,7 +63,7 @@ export function messageTime(seconds: number, now = Date.now()): string {
 export function agoTime(seconds: number, now = Date.now()): string {
   const date = dateOf(seconds);
   if (date === null) return '';
-  const format = new Intl.RelativeTimeFormat(numberLocale(), { numeric: 'auto' });
+  const format = relativeFormat();
   const minutes = Math.max(0, Math.round((now - date.getTime()) / 60_000));
   if (minutes < 60) return format.format(-Math.max(1, minutes), 'minute');
   const hours = Math.round(minutes / 60);

@@ -10,7 +10,7 @@ use sha1::Digest as _;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpListener;
 
-use super::receipt::{JobReceipt, JobState, reconcile_jobs};
+use super::receipt::{JobReceipt, JobState, list, reconcile_jobs};
 use super::*;
 use crate::storage::models::OperationKind;
 
@@ -575,6 +575,22 @@ async fn stalled_transfers_time_out() {
 }
 
 #[tokio::test]
+async fn a_job_cancelled_before_it_starts_never_reports_success() {
+    let f = Fixture::new().await;
+    let executor = f.executor(fast_config());
+    let cancel = CancelToken::new();
+    cancel.cancel();
+    // With nothing left to check, the end of the checks races the cancel.
+    for _ in 0..50 {
+        let error = executor
+            .run(Uuid::new_v4(), Vec::new(), &cancel, &NoProgress)
+            .await
+            .unwrap_err();
+        assert_eq!(error.code, ErrorCode::OperationCancelled);
+    }
+}
+
+#[tokio::test]
 async fn cancel_keeps_verified_files_and_retry_reuses_them() {
     let f = Fixture::new().await;
     let small = content(10, 500);
@@ -898,6 +914,34 @@ fn receipts_record_one_terminal_outcome_and_interruptions() {
 }
 
 #[test]
+fn old_receipts_and_those_of_removed_installations_go() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = DataRoot::new(dir.path().to_path_buf()).unwrap();
+    let here = crate::storage::paths::InstanceId::generate();
+    let gone = crate::storage::paths::InstanceId::generate();
+    std::fs::create_dir_all(root.instance_dir(here)).unwrap();
+    let job = |instance, days: i64| {
+        let id = Uuid::new_v4();
+        let mut receipt =
+            JobReceipt::start(&root, id, OperationKind::Install, instance, None).unwrap();
+        receipt
+            .finish(&root, &Ok(DownloadReport::default()))
+            .unwrap();
+        receipt.created_at -= chrono::Duration::days(days);
+        crate::storage::document::save(&root.job_receipt(id), &receipt, None).unwrap();
+        id
+    };
+    let fresh = job(Some(here), 1);
+    let old = job(Some(here), 8);
+    let removed = job(Some(gone), 0);
+    let other = job(None, 2);
+    reconcile_jobs(&root).unwrap();
+    let left: Vec<Uuid> = list(&root).unwrap().iter().map(|r| r.job_id).collect();
+    assert!(left.contains(&fresh) && left.contains(&other));
+    assert!(!left.contains(&old) && !left.contains(&removed));
+}
+
+#[test]
 fn free_space_is_read_from_the_directory_itself() {
     let dir = tempfile::tempdir().unwrap();
     let available = super::available_space(dir.path()).expect("free space is known");
@@ -1036,6 +1080,40 @@ async fn mirror_first_falls_back_to_the_origin_and_origin_only_never_asks_the_mi
         "the origin has no b.jar"
     );
     assert_eq!(f.server.hits(&copy("/b.jar")), 0);
+}
+
+#[tokio::test]
+async fn cloudflare_errors_and_refusals_hand_the_file_to_the_other_source() {
+    use crate::mirror::DownloadSource;
+    let f = Fixture::new().await;
+    let body = content(9, 2000);
+    // A server down behind Cloudflare: 522 is asked again, then the mirror.
+    f.server.route("/cf.jar", |_| Reply::Status(522, vec![]));
+    f.server.serve(&copy("/cf.jar"), &body);
+    let routing = f.routing(DownloadSource::Automatic);
+    let cf = request_at(&f.server, "/cf.jar", &body, "cf");
+    f.run_with(&routing, vec![cf.clone()]).await.unwrap();
+    assert_eq!(std::fs::read(f.file(&cf)).unwrap(), body);
+    assert_eq!(f.server.hits("/cf.jar"), 2, "two tries at the origin");
+    // A mirror that refuses the file: the origin brings it, after one ask.
+    f.server.serve("/refused.jar", &body);
+    f.server
+        .route(&copy("/refused.jar"), |_| Reply::Status(403, vec![]));
+    let routing = f.routing(DownloadSource::MirrorFirst);
+    let refused = request_at(&f.server, "/refused.jar", &body, "refused");
+    f.run_with(&routing, vec![refused.clone()]).await.unwrap();
+    assert_eq!(std::fs::read(f.file(&refused)).unwrap(), body);
+    assert_eq!(f.server.hits(&copy("/refused.jar")), 1);
+    // An origin that asks to wait an hour: the mirror, not a failure.
+    f.server.route("/wait.jar", |_| {
+        Reply::Status(503, vec![("Retry-After", "3600".into())])
+    });
+    f.server.serve(&copy("/wait.jar"), &body);
+    let routing = f.routing(DownloadSource::Automatic);
+    let wait = request_at(&f.server, "/wait.jar", &body, "wait");
+    f.run_with(&routing, vec![wait.clone()]).await.unwrap();
+    assert_eq!(std::fs::read(f.file(&wait)).unwrap(), body);
+    assert_eq!(f.server.hits("/wait.jar"), 1);
 }
 
 #[tokio::test]

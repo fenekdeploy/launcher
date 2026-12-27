@@ -120,7 +120,7 @@ pub fn phone_risks<R: Read + Seek>(mut jar: R) -> PhoneRisks {
         jar_bytes: MAX_NESTED_TOTAL,
     };
     let mut state = ScanState::default();
-    if let Ok(mut zip) = zip::ZipArchive::new(jar) {
+    if let Ok(mut zip) = crate::archive::open(jar) {
         walk(&mut zip, 0, &mut budget, &mut state);
     }
     state.finish()
@@ -164,13 +164,13 @@ pub(crate) fn walk<R: Read + Seek>(
         let Ok(mut entry) = zip.by_index(i) else {
             continue;
         };
-        if entry.is_dir() {
+        if crate::is_folder(&entry) {
             continue;
         }
         let Some(name) = entry
             .name()
             .ok()
-            .map(|n| n.to_string())
+            .map(|n| crate::entry_name(&n).to_string())
             .filter(|n| n.len() <= MAX_NAME)
         else {
             continue;
@@ -211,7 +211,7 @@ pub(crate) fn walk<R: Read + Seek>(
                 _ => continue,
             }
             drop(entry);
-            if let Ok(mut inner) = zip::ZipArchive::new(Cursor::new(bytes)) {
+            if let Ok(mut inner) = crate::archive::open(Cursor::new(bytes)) {
                 walk(&mut inner, depth + 1, budget, state);
             }
         }

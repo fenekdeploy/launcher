@@ -995,6 +995,7 @@ fn junk_in_the_copies_is_never_read_as_rules() {
             game_rules: GameRules::default(),
         },
         at: (Utc::now() + chrono::Duration::days(3)).timestamp_millis(),
+        world: None,
     };
     fs::write(
         copies.path().join(&key).join("rules.json"),
@@ -1361,4 +1362,38 @@ fn a_world_from_before_a_rule_is_told_from_one_that_keeps_it() {
     put("old", vec![(rule, N::Text("2"))]);
     std::fs::write(game.path().join("saves/new/level.dat"), b"junk").unwrap();
     assert!(!every_world_has(game.path(), rule));
+}
+
+#[test]
+fn a_new_world_of_the_same_name_is_not_offered_the_old_rules() {
+    let game = tempfile::tempdir().unwrap();
+    let dir = world_in(
+        game.path(),
+        &level(classic(vec![("RandomSeed", N::Long(42))])),
+        None,
+    );
+    let copies = game.path().join("copies");
+    let key = copy_key("instance", "W");
+    let place = Place {
+        dir: &dir,
+        copies: &copies,
+        key: &key,
+    };
+    let now = Utc::now();
+    assert_eq!(world_seed(&dir), Some(42));
+    set(place, all(Difficulty::Hard, false, true), now).unwrap();
+    assert!(earlier_of(&copies, &key, &dir, now).is_some());
+    // Deleted, and another world made under the same folder name.
+    fs::remove_dir_all(&dir).unwrap();
+    world_in(
+        game.path(),
+        &level(classic(vec![("RandomSeed", N::Long(7))])),
+        None,
+    );
+    assert!(earlier_of(&copies, &key, &dir, now).is_none());
+    // Its first change keeps its own copy.
+    let after = set(place, all(Difficulty::Peaceful, false, true), now).unwrap();
+    assert_eq!(after.earlier.unwrap().world, Some(7));
+    forget(&copies, &key);
+    assert!(earlier(&copies, &key, now).is_none());
 }

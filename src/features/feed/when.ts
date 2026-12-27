@@ -1,4 +1,5 @@
 import { numberLocale } from '../../lib/strings';
+import { relativeFormat, type TimeUnit } from '../../lib/time';
 
 const made = new Map<string, unknown>();
 
@@ -17,14 +18,13 @@ function once<T>(kind: string, make: (locale: string) => T): T {
   return found;
 }
 
-const relative = () =>
-  once('relative', (locale) => new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }));
+const relative = () => once('relative', (locale) => relativeFormat(locale));
 const dates = (kind: string, options: Intl.DateTimeFormatOptions) =>
   once(kind, (locale) => new Intl.DateTimeFormat(locale, options));
 const numbers = (kind: string, options?: Intl.NumberFormatOptions) =>
   once(kind, (locale) => new Intl.NumberFormat(locale, options));
 
-const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
+const UNITS: [TimeUnit, number][] = [
   ['year', 365 * 24 * 3600],
   ['month', 30 * 24 * 3600],
   ['week', 7 * 24 * 3600],

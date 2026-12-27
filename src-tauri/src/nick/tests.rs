@@ -294,6 +294,8 @@ fn earlier_nicks_are_kept_bounded_and_checked() {
 
 struct FakeHost {
     waiting: Mutex<bool>,
+    /// The check after a nick is made fails.
+    unchecked: bool,
     accounts: Mutex<Vec<(String, String)>>,
     root: tempfile::TempDir,
     counted: Mutex<Vec<&'static str>>,
@@ -321,6 +323,9 @@ impl Host for Arc<FakeHost> {
     }
     fn created(&self) -> BoxFuture<'_, Result<(), TokenProblem>> {
         Box::pin(async move {
+            if self.unchecked {
+                return Err(TokenProblem::Network);
+            }
             *self.waiting.lock().unwrap() = false;
             Ok(())
         })
@@ -347,6 +352,7 @@ impl Host for Arc<FakeHost> {
 fn host(waiting: bool) -> Arc<FakeHost> {
     Arc::new(FakeHost {
         waiting: Mutex::new(waiting),
+        unchecked: false,
         accounts: Mutex::new(vec![(ID.to_owned(), "Old_Nick".to_owned())]),
         root: tempfile::tempdir().unwrap(),
         counted: Mutex::default(),
@@ -410,6 +416,21 @@ async fn a_waiting_sign_in_gets_its_nick_and_a_saved_one_changes_it() {
         nick.change("../x", "Abc", false).await,
         Err(Problem::NoAccount)
     );
+}
+
+#[tokio::test]
+async fn a_nick_made_counts_though_the_check_after_it_fails() {
+    let r = routes(&[(
+        "POST /minecraft/profile",
+        200,
+        json!({"id": ID, "name": "Swift_Fox"}),
+    )]);
+    let s = server(&r).await;
+    let mut h = host(true);
+    Arc::get_mut(&mut h).unwrap().unchecked = true;
+    let nick = Nick::new(Api::local(&s.base), Box::new(Arc::clone(&h)));
+    let made = nick.create("Swift_Fox", false).await.unwrap();
+    assert_eq!(made.current.as_deref(), Some("Swift_Fox"));
 }
 
 #[tokio::test]

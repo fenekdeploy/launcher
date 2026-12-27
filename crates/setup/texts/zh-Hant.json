@@ -222,6 +222,7 @@
   "un.failed_code": "無法完成解除安裝。錯誤碼：{code}。請關閉啟動器後再試一次。",
   "un.failed_plain": "無法完成解除安裝。請關閉啟動器後再試一次。",
   "un.failed_title": "無法解除安裝啟動器",
+  "un.game_accounts": "系統管理員未允許刪除用來保護你的檔案免受模組影響的隱藏 Windows 帳戶。這些帳戶仍留在這台電腦上，但已不再使用。",
   "un.game_before": " 請先儲存並退出 Minecraft，再解除安裝。我們會自動關閉啟動器。",
   "un.game_bold": "遊戲正在執行。",
   "un.game_wait": " 儲存並退出 Minecraft 後，就會繼續解除安裝。我們會自動關閉啟動器。",

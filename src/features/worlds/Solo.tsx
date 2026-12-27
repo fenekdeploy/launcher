@@ -10,13 +10,13 @@ import btn from '../../components/Button.module.css';
 import { Dot } from '../../components/StateDot';
 import type { InstanceSummary, WorldsSolo, WorldsState } from '../../lib/contracts';
 import { blockedByHarmful, blockedByMods, canInvite, phoneLimit, phoneTooWeak } from './soloState';
-import { ipc } from '../../lib/ipc';
+import { ipc, worldsProblemOf } from '../../lib/ipc';
 import { language, numberLocale, strings } from '../../lib/strings';
 import { sitePageUrl } from '../../lib/sitePage';
 import { ShareWithFriends } from '../friends/ShareWithFriends';
-import { worldInviteBody } from '../friends/worldInvite';
+import { worldCallBody, worldInviteBody } from '../friends/worldInvite';
 import { isolate } from '../mods/helpers';
-import { failedText } from './useWorlds';
+import { failedText, worldsErrorText } from './useWorlds';
 import { WorldIconFallback } from './WorldIconFallback';
 import styles from './Solo.module.css';
 import ws from './Worlds.module.css';
@@ -27,10 +27,23 @@ function downloadUrl(): string {
   return sitePageUrl(language(), 'download');
 }
 
-/** Opens the world for friends (once) and makes a one-time code for one friend. */
-async function inviteBody(manualMods = false): Promise<string> {
+/** The most uses an invite has, as the service allows. */
+const MAX_INVITE_USES = 10;
+
+/**
+ * Opens the world for friends (once) and makes a code for the chat's readers: one
+ * friend, or everyone in a group, up to what the service allows. A friend who is in the
+ * room already is called into it without a code.
+ */
+async function inviteBody(readers: number, manualMods = false, friend?: string): Promise<string> {
   const room = await ipc.worldsSoloOpen(manualMods);
-  const made = await ipc.worldsInvite(room, 24, 1);
+  if (friend !== undefined) {
+    const { members } = await ipc.worldsRoom(room);
+    if (members.some((m) => m.account === friend && m.state === 'active'))
+      return worldCallBody(room);
+  }
+  const uses = Math.min(MAX_INVITE_USES, Math.max(1, Math.floor(readers)));
+  const made = await ipc.worldsInvite(room, 24, uses);
   return worldInviteBody(made.code);
 }
 
@@ -68,7 +81,9 @@ export function SoloInvite({
         ' ',
       )}
       share={{
-        body: () => inviteBody(manualMods),
+        body: (readers, friend) => inviteBody(readers, manualMods, friend),
+        failedWhy: (error) =>
+          worldsProblemOf(error) === 'limit' ? t.tooManyInvites : worldsErrorText(error),
         url: downloadUrl(),
         name,
         detail: `Minecraft ${gameVersionName(instance.versionId)}`,

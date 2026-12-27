@@ -214,6 +214,47 @@ describe('SyncSettings', () => {
     expect(screen.queryByText(/OneDrive/)).toBeNull();
   });
 
+  it('offers another account of the cloud when worlds are not in this one', async () => {
+    const elsewhere: SyncView = {
+      ...worlds,
+      cloud: { provider: 'google', used: null, worlds: 1, list: [] },
+      cloudProblem: 'other_account',
+    };
+    const calls = mock({ sync_state: () => elsewhere, sync_cloud_connect: () => elsewhere });
+    render(<SyncSettings account={account} />);
+    expect(await screen.findByText(/aren’t in this Google Drive account/)).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Connect another account' }));
+    await waitFor(() => {
+      expect(calls.find((c) => c.cmd === 'sync_cloud_connect')?.args).toEqual({
+        provider: 'google',
+      });
+    });
+  });
+
+  it('names the connected cloud when a later step fails', async () => {
+    mock({
+      sync_state: () => ({
+        ...worlds,
+        cloud: {
+          provider: 'google',
+          used: null,
+          worlds: 1,
+          list: [
+            { key: 'k', name: 'Castle', install: 'Creative', bytes: 1, device: null, here: false },
+          ],
+        },
+      }),
+      sync_world_bring: () => {
+        // eslint-disable-next-line @typescript-eslint/only-throw-error -- the core refuses with the bare word
+        throw 'later';
+      },
+    });
+    render(<SyncSettings account={account} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Download' }));
+    expect(await screen.findByText(/Google Drive didn’t respond/)).toBeVisible();
+    expect(screen.queryByText(/OneDrive/)).toBeNull();
+  });
+
   it('says where the worlds are when another cloud holds them', async () => {
     mock({
       sync_state: () => ({

@@ -62,8 +62,14 @@ pub struct World {
     pub reported_players: Option<u64>,
     /// What the last renewal said of a restart, when it said it.
     pub reported_restarting: Option<bool>,
+    /// The last pings to the guests the host told.
+    pub reported_guests: Vec<Value>,
     /// The service is out of reach: renewals get no answer, other calls fail.
     pub stalled: bool,
+    /// Seconds the service's clock is ahead of this computer's.
+    pub clock: i64,
+    /// Every device proof is refused.
+    pub refuse_proofs: bool,
     pub calls: Vec<String>,
     /// The room's quest book: its SHA-256 and body.
     pub quest_book: Option<(String, Value)>,
@@ -163,8 +169,10 @@ pub async fn start(accounts: &[(&str, &str, bool)]) -> Fake {
                     return;
                 }
                 let (status, answer) = handle(&world, &base, &head, &body);
+                let date = (chrono::Utc::now() + chrono::TimeDelta::seconds(lock(&world).clock))
+                    .format("%a, %d %b %Y %H:%M:%S GMT");
                 let reply = format!(
-                    "HTTP/1.1 {status} X\r\ncontent-type: application/json\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{answer}",
+                    "HTTP/1.1 {status} X\r\ndate: {date}\r\ncontent-type: application/json\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{answer}",
                     answer.len()
                 );
                 let _ = socket.write_all(reply.as_bytes()).await;
@@ -220,8 +228,8 @@ fn proof_key(
         &iroh::Signature::from_bytes(&signature),
     )
     .ok()?;
-    let now = chrono::Utc::now().timestamp();
-    let fresh = (now - payload["iat"].as_i64()?).abs() <= 60;
+    let now = chrono::Utc::now().timestamp() + world.clock;
+    let fresh = !world.refuse_proofs && (now - payload["iat"].as_i64()?).abs() <= 60;
     let bound = payload["htm"] == method
         && payload["htu"] == url
         && payload["ath"] == B64.encode(Sha256::digest(token.as_bytes()));
@@ -351,6 +359,9 @@ fn handle(world: &Mutex<World>, base: &str, head: &str, body: &str) -> (u16, Str
                 "renew" => {
                     world.reported_players = body["players"].as_u64();
                     world.reported_restarting = body["restarting"].as_bool();
+                    if let Some(guests) = body["guests"].as_array() {
+                        world.reported_guests.clone_from(guests);
+                    }
                     let mut members: Vec<String> = world
                         .accounts
                         .values()

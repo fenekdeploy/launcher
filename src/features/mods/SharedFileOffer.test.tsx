@@ -66,6 +66,57 @@ describe("a player's own file behind a code", () => {
     });
   });
 
+  it("offers the installation of the file's own game version first", () => {
+    const newest = { ...fabric, id: 'newest', displayName: 'Newest', versionId: '26.4' };
+    const offered = (game: string) => {
+      const { unmount } = render(
+        <SharedFileOffer
+          share={{ ...share, game }}
+          file={file}
+          from={null}
+          instances={[fabric, newest]}
+          onInstalled={vi.fn()}
+        />,
+      );
+      const chosen = screen.getByLabelText<HTMLSelectElement>('Install into').value;
+      unmount();
+      return chosen;
+    };
+    expect(offered('26.4')).toBe('newest');
+    // None of that version: the first that runs the loader.
+    expect(offered('26.2')).toBe(fabric.id);
+  });
+
+  it('follows the installations as they come and go', async () => {
+    const installed: unknown[] = [];
+    mockIPC((cmd, args) => {
+      if (cmd === 'mods_install_shared') installed.push(args);
+      return null;
+    });
+    const other = { ...fabric, id: 'other', displayName: 'Other' };
+    const offer = (instances: (typeof fabric)[]) => (
+      <SharedFileOffer
+        share={share}
+        file={file}
+        from={null}
+        instances={instances}
+        onInstalled={vi.fn()}
+      />
+    );
+    const { rerender } = render(offer([]));
+    rerender(offer([fabric, other]));
+    const select = screen.getByLabelText<HTMLSelectElement>('Install into');
+    fireEvent.change(select, { target: { value: 'other' } });
+    expect(select.value).toBe('other');
+    rerender(offer([fabric]));
+    fireEvent.click(screen.getByRole('button', { name: 'Install' }));
+    await waitFor(() => {
+      expect(installed).toEqual([
+        { payload: { instanceId: fabric.id, code: 'FRSW-2345', from: '' } },
+      ]);
+    });
+  });
+
   it("asks for the parent's PIN when the parent chose so, then installs", async () => {
     let installs = 0;
     mockIPC((cmd) => {

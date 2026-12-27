@@ -125,6 +125,35 @@ fn try_offer(state: &AppState, id: InstanceId) -> crate::error::LauncherResult<O
 }
 
 #[test]
+fn folders_that_never_move_do_not_count_as_files() {
+    let (_dir, state, id) = computer();
+    let root = state.data_root().unwrap();
+    let game = root.game_dir(id);
+    let dir = root.instance_dir(id);
+    let source = Source {
+        name: "Pack",
+        computer: None,
+        game: "1.21.4",
+        loader: None,
+        dir: &dir,
+    };
+    let offer = |most| manifest::offer_in(&source, None, most, &CancelToken::new());
+    let most = 100;
+    let before = offer(most).unwrap().manifest.files;
+    for n in 0..=most {
+        write(&game.join(format!("screenshots/{n}.png")), b"x");
+        write(&game.join(format!("bluemap/web/{n}/tile.json")), b"x");
+        write(&game.join(format!("hs_err_pid{n}.log")), b"x");
+    }
+    assert_eq!(offer(most).unwrap().manifest.files, before);
+    // The folders that move still count.
+    for n in 0..=most {
+        write(&game.join(format!("config/many/{n}.unknown")), b"x");
+    }
+    assert!(offer(most).is_err());
+}
+
+#[test]
 fn a_huge_sparse_file_is_refused_without_reading_it() {
     let (_dir, state, id) = computer();
     let file = fs::File::create(
@@ -195,6 +224,7 @@ fn short() -> Rules {
     Rules {
         wait: Duration::from_secs(20),
         ask: Duration::from_secs(5),
+        comeback: Duration::from_secs(20),
     }
 }
 
@@ -411,6 +441,7 @@ async fn a_code_nobody_scans_runs_out() {
     let rules = Rules {
         wait: Duration::from_millis(300),
         ask: Duration::from_secs(1),
+        comeback: Duration::from_secs(1),
     };
     let given = give::serve(
         &pc_end,
@@ -948,4 +979,232 @@ async fn catalog_files_come_from_the_catalog_and_the_rest_from_the_computer() {
         );
         phone_end.close().await;
     }
+}
+
+/// Asks nothing twice: how often the player on the computer was asked.
+fn counting() -> (Ask, Arc<std::sync::atomic::AtomicU32>) {
+    let asked = Arc::new(std::sync::atomic::AtomicU32::new(0));
+    let count = Arc::clone(&asked);
+    let ask: Ask = Arc::new(move |_| {
+        count.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        Box::pin(async { true })
+    });
+    (ask, asked)
+}
+
+fn no_catalog() -> Option<take::Elsewhere> {
+    None
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_lost_connection_is_made_again_and_the_file_goes_on() {
+    let (_pc_dir, pc, id) = computer();
+    let big = vec![9u8; 40_000_000];
+    let game = pc.data_root().unwrap().game_dir(id);
+    write(&game.join("mods/big.jar"), &big);
+    let offer = Arc::new(offer_of(&pc, id));
+    let sum = entry(&offer, "mods/big.jar").sha256.clone();
+    let (pc_end, phone_end) = (endpoint(true).await, endpoint(false).await);
+    let secret = fresh_secret();
+    let link = link_to(&pc_end, secret);
+    let (ask, asked) = counting();
+    let giving = tokio::spawn(async move {
+        give::serve(
+            &pc_end,
+            secret,
+            offer,
+            ask,
+            quiet(),
+            CancelToken::new(),
+            short(),
+        )
+        .await
+    });
+
+    let dir = tempfile::tempdir().unwrap();
+    let store = dir.path().to_path_buf();
+    let session = take::connect(&phone_end, &link, None, "Phone")
+        .await
+        .unwrap();
+    // The connection goes once the big file has begun, as Wi-Fi does.
+    let (connection, part) = (
+        session.connection.clone(),
+        store.join(format!("{sum}.part")),
+    );
+    let cut = tokio::spawn(async move {
+        while !fs::metadata(&part).is_ok_and(|m| m.len() > 0) {
+            tokio::time::sleep(Duration::from_millis(1)).await;
+        }
+        connection.close(crate::tunnel::endpoint::LOST.into(), b"cut");
+    });
+    let way = take::Way {
+        endpoint: phone_end,
+        link,
+        relay: None,
+        phone: "Phone".into(),
+    };
+    take::fetch_lasting(
+        session,
+        &way,
+        &[],
+        &store,
+        &CancelToken::new(),
+        quiet(),
+        no_catalog,
+        Duration::from_secs(20),
+    )
+    .await
+    .unwrap();
+    cut.await.unwrap();
+    assert_eq!(giving.await.unwrap(), Given::Done);
+    assert_eq!(asked.load(std::sync::atomic::Ordering::SeqCst), 1);
+    assert_eq!(fs::read(store.join(&sum)).unwrap(), big);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn only_the_same_phone_comes_back_and_only_in_time() {
+    let (_pc_dir, pc, id) = computer();
+    let offer = Arc::new(offer_of(&pc, id));
+    let pc_end = endpoint(true).await;
+    let secret = fresh_secret();
+    let link = link_to(&pc_end, secret);
+    let (ask, asked) = counting();
+    let rules = Rules {
+        comeback: Duration::from_secs(3),
+        ..short()
+    };
+    let giving = tokio::spawn(async move {
+        give::serve(
+            &pc_end,
+            secret,
+            offer,
+            ask,
+            quiet(),
+            CancelToken::new(),
+            rules,
+        )
+        .await
+    });
+    let phone = endpoint(false).await;
+    let session = take::connect(&phone, &link, None, "Phone").await.unwrap();
+    session
+        .connection
+        .close(crate::tunnel::endpoint::LOST.into(), b"cut");
+    // Another phone with the code's secret, and one without it.
+    let other = endpoint(false).await;
+    assert_eq!(
+        take::connect(&other, &link, None, "Other").await.err(),
+        Some(Problem::Refused(Refusal::Busy))
+    );
+    let guess = Link {
+        secret: fresh_secret(),
+        ..link.clone()
+    };
+    assert_eq!(
+        take::connect(&other, &guess, None, "Other").await.err(),
+        Some(Problem::Refused(Refusal::Secret))
+    );
+    // Away for longer than the computer waits.
+    assert_eq!(giving.await.unwrap(), Given::Dropped);
+    assert_eq!(asked.load(std::sync::atomic::Ordering::SeqCst), 1);
+}
+
+/// Connections that say nothing are heard beside the phone, not before it.
+#[tokio::test(flavor = "multi_thread")]
+async fn silent_connections_do_not_keep_the_phone_from_coming_back() {
+    let (_pc_dir, pc, id) = computer();
+    let offer = Arc::new(offer_of(&pc, id));
+    let pc_end = endpoint(true).await;
+    let address = pc_end.addr();
+    let secret = fresh_secret();
+    let link = link_to(&pc_end, secret);
+    let (ask, _) = counting();
+    let giving = tokio::spawn(async move {
+        give::serve(
+            &pc_end,
+            secret,
+            offer,
+            ask,
+            quiet(),
+            CancelToken::new(),
+            short(),
+        )
+        .await
+    });
+    let phone = endpoint(false).await;
+    let session = take::connect(&phone, &link, None, "Phone").await.unwrap();
+    session
+        .connection
+        .close(crate::tunnel::endpoint::LOST.into(), b"cut");
+    let other = endpoint(false).await;
+    let mut silent = Vec::new();
+    for _ in 0..3 {
+        silent.push(other.connect(address.clone(), super::ALPN).await.unwrap());
+    }
+    // One of them alone would hold the computer for ten seconds.
+    let again = tokio::time::timeout(
+        Duration::from_secs(8),
+        take::connect(&phone, &link, None, "Phone"),
+    )
+    .await
+    .expect("the phone waits behind silent connections")
+    .unwrap();
+    again.connection.close(1u32.into(), b"enough");
+    assert_eq!(giving.await.unwrap(), Given::Dropped);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_side_that_hangs_up_is_not_waited_for() {
+    let (_pc_dir, pc, id) = computer();
+    let offer = Arc::new(offer_of(&pc, id));
+    const AWAY: Duration = Duration::from_secs(120);
+    let rules = Rules {
+        comeback: AWAY,
+        ..short()
+    };
+    let started = std::time::Instant::now();
+    for computer_stops in [false, true] {
+        let (pc_end, phone) = (endpoint(true).await, endpoint(false).await);
+        let secret = fresh_secret();
+        let link = link_to(&pc_end, secret);
+        let cancel = CancelToken::new();
+        let (stop, offer) = (cancel.clone(), Arc::clone(&offer));
+        let giving = tokio::spawn(async move {
+            let given = give::serve(&pc_end, secret, offer, yes(), quiet(), cancel, rules).await;
+            // As the launcher does: the phone hears that the computer hung up.
+            pc_end.close().await;
+            given
+        });
+        let session = take::connect(&phone, &link, None, "Phone").await.unwrap();
+        if computer_stops {
+            let closed = session.connection.clone();
+            stop.cancel();
+            closed.closed().await;
+            let way = take::Way {
+                endpoint: phone,
+                link,
+                relay: None,
+                phone: "Phone".into(),
+            };
+            let dir = tempfile::tempdir().unwrap();
+            let taken = take::fetch_lasting(
+                session,
+                &way,
+                &[],
+                dir.path(),
+                &CancelToken::new(),
+                quiet(),
+                no_catalog,
+                AWAY,
+            )
+            .await;
+            assert_eq!(taken.err(), Some(Problem::Dropped));
+            assert_eq!(giving.await.unwrap(), Given::Stopped);
+        } else {
+            session.connection.close(2u32.into(), b"stopped");
+            assert_eq!(giving.await.unwrap(), Given::Dropped);
+        }
+    }
+    // A busy computer may take its time; a wait for the other side would be longer.
+    assert!(started.elapsed() < AWAY);
 }

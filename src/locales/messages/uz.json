@@ -272,28 +272,29 @@
           "windowOver": "Bu videoning hisoblash davri tugagan.",
           "notJoined": "Avval dasturga qo‘shiling.",
           "review": "Bu video necha marta ko‘rilganini tekshiryapmiz. Unga to‘lov hozircha to‘xtatib turilgan.",
-          "checking": "Tez orada tekshiramiz."
+          "checking": "Tez orada tekshiramiz.",
+          "forwarded": "Bu boshqa joydan uzatilgan nusxa. Asl postning havolasini yuboring."
         },
         "done": {
           "notAVideo": "Bu YouTube, VK Video, Rutube yoki Twitch videosi, Twitch klipi, VK posti yoki ochiq Telegram kanalidagi post havolasi emas.",
-          "later": "TikTok videolarini keyingi yangilanishlardan birida hisoblay boshlaymiz.",
-          "taken": "Bu videoni boshqa akkaunt allaqachon qo‘shgan.",
+          "later": "TikTok videolarining ko‘rilishlarini keyingi yangilanishlardan birida hisoblay boshlaymiz.",
+          "taken": "Bu videoni boshqa akkauntdan allaqachon qo‘shishgan.",
           "tooMany": "Hozircha cheklov shunday: kuniga 10 ta, bir vaqtning o‘zida 50 ta video.",
           "wait": "{time} dan keyin qayta tekshirishingiz mumkin.",
-          "notReady": "Bu platformani hozircha tekshirib bo‘lmaydi.",
+          "notReady": "Bu platformadagi videolarni hozircha tekshira olmaymiz.",
           "platform": "Platforma javob bermadi. Keyinroq qayta urinib ko‘ring.",
-          "missing": "Bu video ro‘yxatingizda yo‘q yoki allaqachon hisoblanmoqda.",
+          "missing": "Bu video ro‘yxatingizda yo‘q yoki uning ko‘rilishlarini allaqachon hisoblayapmiz.",
           "closed": "Bu akkaunt dasturda qatnasha olmaydi.",
           "notJoined": "Avval dasturga qo‘shiling.",
           "blocked": "Bu akkaunt dasturda bloklangan.",
           "unreachable": "Xizmat javob bermadi. Keyinroq qayta urinib ko‘ring."
         },
-        "level": "Narx ×{times}",
+        "level": "To‘lov stavkasi ×{times}",
         "levelLanguage": "til: {language}",
         "levelClicks": "{count, plural, one {# ta havola bosilishi} other {# ta havola bosilishi}}",
         "levelInstalls": "{count, plural, one {# ta o‘rnatish} other {# ta o‘rnatish}}",
         "levelPlays": "{count, plural, one {# ta ilk ishga tushirish} other {# ta ilk ishga tushirish}}",
-        "levelBase": "tomoshabinlar qayerdanligi hali noma’lum: asosiy narx"
+        "levelBase": "Tomoshabinlar qayerdanligi hali noma’lum: bazaviy to‘lov stavkasi amal qiladi"
       },
       "link": {
         "title": "Tavsif uchun havola",
@@ -359,7 +360,9 @@
       "installInto": "{name}ga qo‘shish",
       "neededBy": "Şu Modlarga kerak: {names}",
       "blocksIn": "Uning bloklari shu olamlarda bor: {worlds}",
-      "memoryWords": "RAM tezkor xotira heap Xmx"
+      "memoryWords": "RAM tezkor xotira heap Xmx",
+      "memoryAuto": "Avto",
+      "worldsUnchecked": "Ayrim olamlar tekshirilmagan: ularda uning bloklari bo‘lishi mumkin"
     },
     "feed": {
       "title": "Lenta",
@@ -872,7 +875,8 @@
         "email_taken": "Bu pochta manzili allaqachon boshqa akkauntga bog‘langan.",
         "password_needed": "Pochta manzilini o‘zgartirish uchun akkaunt parolini kiriting.",
         "second_factor": "Akkauntingizda ikki bosqichli tasdiqlash yoqilgan. Bu o‘zgarishni saytdagi akkaunt xavfsizligi sozlamalarida kiriting.",
-        "email_no_mail": "Bu manzilga xat yetib bormaydi. @ belgisidan keyingi qismini tekshiring."
+        "email_no_mail": "Bu manzilga xat yetib bormaydi. @ belgisidan keyingi qismini tekshiring.",
+        "email_not_confirmed": "Avval pochta manzilingizni tasdiqlang, keyin qayta urinib ko‘ring."
       },
       "skins": {
         "skin": "Qiyofa",
@@ -890,7 +894,7 @@
         },
         "before": "Oldin",
         "stageLabel": "3D qahramon. Burish uchun sudrang yoki strelka tugmalarini bosing. Yaqinlashtirish yoki uzoqlashtirish uchun sichqoncha g‘ildiragini aylantiring, ko‘rinishni tiklash uchun ikki marta bosing.",
-        "flat": "Bu kompyuterda 3D ishlamaydi, shu sababli tekis tasvir ko‘rsatilgan.",
+        "flat": "Bu kompyuterda 3D ishlamaydi, shu sababli qahramon 2D ko‘rinishda ko‘rsatilgan.",
         "flatSkinFront": "Qiyofa old tomondan",
         "flatSkinBack": "Qiyofa orqa tomondan",
         "flatCape": "Plash orqa tomondan",
@@ -946,7 +950,7 @@
         "play": "Boshlash",
         "notes": {
           "merged": "Ketma-ket kelgan bir xil kadrlar birlashtirildi: {from} ta kadr o‘rniga {to} ta bo‘ldi.",
-          "everyNth": "Faylda {from} ta kadr bor, bu o‘yin ko‘rsata oladiganidan ko‘p: har {step, selectordinal, one {#-kadr} other {#-kadr}} saqlandi ({to} ta). Har bir saqlangan kadr o‘zi almashtirgan kadrlarning umumiy vaqti qadar davom etadi.",
+          "everyNth": "Faylda {from} ta kadr bor, bu o‘yin ko‘rsata oladiganidan ko‘p. Faqat har {step, selectordinal, one {#-kadr} other {#-kadr}} saqlandi, natijada {to} ta kadr qoldi. Har bir saqlangan kadr o‘zi almashtirgan kadrlarning umumiy vaqti qadar davom etadi.",
           "clamped": "{frame}-kadr {was} ms davom etardi; o‘yinda {now} ms ko‘rsatiladi.",
           "converted": "{format} formatidan PNG formatiga aylantirildi.",
           "cropped": "Bo‘sh chetlar kesildi: {from} o‘rniga {to} bo‘ldi.",
@@ -955,7 +959,8 @@
           "leftover": "Pastdagi to‘liq bo‘lmagan kadr kesib tashlandi: {from} o‘rniga {to} bo‘ldi.",
           "holes": "Asosiy qatlamdagi {count, plural, one {# ta bo‘sh piksel} other {# ta bo‘sh piksel}} yonidagi piksellar rangiga bo‘yaldi: o‘yinda ular qora bo‘lib ko‘rinardi.",
           "solidLayer": "Bir xil rangga to‘ldirilgan ikkinchi qatlam olib tashlandi: o‘yinda u qiyofani butunlay yopib qo‘yardi.",
-          "compressed": "Fayl hajmini kamaytirish uchun ortiqcha ma’lumotlarsiz qayta saqlandi."
+          "compressed": "Fayl hajmini kamaytirish uchun ortiqcha ma’lumotlarsiz qayta saqlandi.",
+          "glowLost": "Qiyofa o‘lchamini o‘zgartirishga to‘g‘ri kelgani uchun yaltirash yo‘qoldi. Uni muharrirda qayta chizishingiz mumkin."
         },
         "picked": {
           "titleSkin": "Yangi qiyofa",
@@ -995,7 +1000,7 @@
           "too_large": "Fayl juda katta: qiyofa 2 MB gacha, plash 1 MB gacha, GIF yoki APNG esa 8 MB gacha bo‘lishi mumkin.",
           "too_many_frames": "Animatsiya juda uzun: ko‘pi bilan 32 ta kadr bo‘lishi mumkin.",
           "rate_limited": "Juda ko‘p fayl yuklandi: soatiga ko‘pi bilan 10 ta yuklash mumkin. Keyinroq qayta urining.",
-          "uploads_blocked": "Bu akkauntdagi rasm qoidalarni buzgani uchun yuklash bloklangan. Garderobdagi narsalarni kiyish mumkin.",
+          "uploads_blocked": "Bu akkauntdagi rasm qoidalarni buzgani uchun yuklash bloklangan. Garderobdagi narsalarni hali ham kiyishingiz mumkin.",
           "invalid": "Faylni qayta tanlang.",
           "not_saved": "Rasmni bu yerga saqlab bo‘lmadi. Boshqa jildni tanlang.",
           "not_found": "Bunday nikli hech kim Launcher qiyofasi yoki plashini kiymagan.",
@@ -1004,20 +1009,21 @@
           "bad_name": "Nom 32 tagacha belgidan iborat bo‘lishi mumkin. Ko‘rinmas va boshqaruv belgilarini ishlatmang.",
           "gone": "Bu garderobda endi yo‘q: boshqa kompyuterda olib tashlangan.",
           "already_sent": "Bu allaqachon katalogda bor yoki tekshiruvni kutmoqda.",
-          "too_many_waiting": "Yuborganlaringizdan 20 tasi tekshiruvni kutmoqda. Moderatorlar ularni tekshirishini kuting.",
+          "too_many_waiting": "Yuborgan rasmlaringizdan 20 tasi tekshiruvni kutmoqda. Moderatorlar ularni tekshirib bo‘lishini kuting.",
           "not_own": "Bu rasmni katalogga boshqa muallif qo‘shgan. Uni faqat o‘sha muallif yubora oladi.",
           "server": "Qiyofalar serverida xatolik yuz berdi. Keyinroq qayta urining.",
           "looks_like_cape": "Bu plashga o‘xshaydi. Uni plashlar varag‘ida yuklang.",
           "looks_like_skin": "Bu qiyofaga o‘xshaydi. Uni qiyofalar varag‘ida yuklang.",
-          "locked": "Bu bezak hali ochilmagan, shuning uchun uni taqib bo‘lmaydi. Lekin taqib ko‘rish mumkin."
+          "locked": "Bu bezak hali ochilmagan, shuning uchun uni taqib bo‘lmaydi. Lekin taqib ko‘rish mumkin.",
+          "banned": "Bu rasm qoidalarni buzgani uchun moderatorlar uni olib tashlagan. Uni qayta yuklab bo‘lmaydi, boshqa rasm tanlang."
         },
         "check": {
           "skinWaiting": "Qiyofangiz tekshirilmoqda. Tekshiruvdan so‘ng, odatda bir daqiqa ichida, uni boshqa o‘yinchilar ham ko‘radi.",
           "capeWaiting": "Plashingiz tekshirilmoqda. Tekshiruvdan so‘ng, odatda bir daqiqa ichida, uni boshqa o‘yinchilar ham ko‘radi.",
           "skinHeld": "Qiyofangiz moderator qarorini kutmoqda. Hozircha uni faqat siz ko‘rasiz.",
           "capeHeld": "Plashingiz moderator qarorini kutmoqda. Hozircha uni faqat siz ko‘rasiz.",
-          "blockedUntil": "Bu akkauntdagi rasm qoidalarni buzgani uchun yuklash {when} gacha bloklangan. Garderobdagi narsalarni kiyish mumkin.",
-          "blockedForever": "Bu akkauntdagi rasmlar qoidalarni buzgani uchun yuklash bloklangan. Keyingi qarorni ma’muriyat qabul qiladi. Garderobdagi narsalarni kiyish mumkin."
+          "blockedUntil": "Bu akkauntdagi rasm qoidalarni buzgani uchun yuklash {when} gacha bloklangan. Garderobdagi narsalarni hali ham kiyishingiz mumkin.",
+          "blockedForever": "Bu akkauntdagi rasmlar qoidalarni buzgani uchun yuklash bloklangan. Keyingi qarorni ma’muriyat qabul qiladi. Garderobdagi narsalarni hali ham kiyishingiz mumkin."
         },
         "wardrobe": {
           "account": "Launcher akkaunti: {nick}",
@@ -1095,7 +1101,7 @@
             "cape": "“{cape}” plashini kiyib ko‘ryapsiz",
             "both": "“{skin}” va “{cape}” plashini kiyib ko‘ryapsiz",
             "set": "“{name}” to‘plamini kiyib ko‘ryapsiz",
-            "text": "Hozircha faqat kiyib ko‘ryapsiz: boshqa o‘yinchilar avval kiyganlaringizni ko‘radi. “Kiyish” bosilgach, davom etayotgan o‘yinda ko‘rinish 6 daqiqa ichida o‘zgaradi.",
+            "text": "Hozircha faqat kiyib ko‘ryapsiz: boshqa o‘yinchilar ustingizdagi narsalarni ko‘radi. Agar o‘yin ishga tushirilgan bo‘lsa, “Kiyish” bosilgach, ko‘rinish 6 daqiqa ichida o‘zgaradi.",
             "noSkin": "Bu to‘plamda qiyofa yo‘q, shuning uchun kiygan qiyofangiz yechiladi.",
             "noCape": "Bu to‘plamda plash yo‘q, shuning uchun kiygan plashingiz yechiladi.",
             "cancel": "Bekor qilish",
@@ -1251,7 +1257,7 @@
             "blink": "Ko‘z yumish",
             "glow": "Porloq ko‘zlar"
           },
-          "modOnly": "HD va animatsiyani Launcher modi bor o‘yinchilar ko‘radi. Qolganlar esa bu qiyofani 64×64 o‘lchamda, harakatsiz ko‘radi.",
+          "modOnly": "HD va animatsiyani Launcher modi bor o‘yinchilar ko‘radi. Qolganlar esa bu qiyofani odatiy o‘lchamda (64 piksel), animatsiyasiz ko‘radi.",
           "colors": "Asosiy ranglar",
           "colorsAi": "SI tanlasin",
           "colorsHint": "uchtagacha",
@@ -1553,8 +1559,8 @@
             "wave": "To‘lqin",
             "pulse": "Pulsatsiya"
           },
-          "modOnlyCape": "HD va plash animatsiyasini Launcher modi bor o‘yinchilar ko‘radi. Qolganlar bu plashni 64 o‘lchamda, harakatsiz ko‘radi.",
-          "modOnlySet": "HD va animatsiyani Launcher modi bor o‘yinchilar ko‘radi. Qolganlar qiyofa va plashni 64 o‘lchamda, harakatsiz ko‘radi.",
+          "modOnlyCape": "HD va plash animatsiyasini Launcher modi bor o‘yinchilar ko‘radi. Qolganlar bu plashni odatiy o‘lchamda (64 piksel), animatsiyasiz ko‘radi.",
+          "modOnlySet": "HD va animatsiyani Launcher modi bor o‘yinchilar ko‘radi. Qolganlar qiyofa va plashni odatiy o‘lchamda (64 piksel), animatsiyasiz ko‘radi.",
           "emptyCape": "Plashni tasvirlang yoki «Tasodifiy»ni bosing — variantlar shu yerda chiqadi.",
           "emptySet": "Qiyofa va plashni tasvirlang yoki «Tasodifiy»ni bosing — mos to‘plamlar shu yerda chiqadi.",
           "matchCape": "Mos plash tanlash",
@@ -1597,7 +1603,99 @@
           },
           "capeOutlineOn": "Bor",
           "capeOutlineOff": "Yo‘q",
-          "sizeTip": "64 × 64 — Minecraft qiyofasining oddiy formati. 128 va 256 pikselli HD qiyofalar va animatsiyalar o‘yinda Fenek qiyofalar modidan foydalanadigan barchaga ko‘rinadi."
+          "sizeTip": "64 × 64 — Minecraft qiyofasining oddiy formati. 128 va 256 pikselli HD qiyofalar va animatsiyalar o‘yinda Fenek qiyofalar modidan foydalanadigan barchaga ko‘rinadi.",
+          "capeNames": {
+            "background": {
+              "solid": "Sidirg‘a",
+              "stripes": "Yo‘llar",
+              "bands": "Keng yo‘llar",
+              "diagonal": "Qiya",
+              "chevrons": "Archasimon",
+              "checks": "Kataklar",
+              "scales": "Tangachalar",
+              "dots": "Nuqtalar",
+              "stars": "Yulduzlar",
+              "steps": "Zinapoyalar",
+              "halves": "Ikki teng qism",
+              "feathers": "Patlar",
+              "bricks": "G‘ishtlar",
+              "drape": "Burmalar",
+              "rough": "Dag‘al mato"
+            },
+            "shape": {
+              "none": "Yo‘q",
+              "half_top": "Yuqori yarmi",
+              "half_bottom": "Pastki yarmi",
+              "half_left": "Chap yarmi",
+              "half_right": "O‘ng yarmi",
+              "stripe_top": "Yuqorida yo‘l",
+              "stripe_bottom": "Pastda yo‘l",
+              "stripe_left": "Chapda yo‘l",
+              "stripe_right": "O‘ngda yo‘l",
+              "stripe_center": "Bo‘ylama yo‘l",
+              "stripe_middle": "Ko‘ndalang yo‘l",
+              "cross": "Xoch",
+              "saltire": "Qiya xoch",
+              "diagonal_left": "Chap diagonal",
+              "diagonal_right": "O‘ng diagonal",
+              "triangle_bottom": "Pastda uchburchak",
+              "triangle_top": "Yuqorida uchburchak",
+              "rhombus": "Romb",
+              "circle": "Doira",
+              "corners": "Burchaklar",
+              "gradient_top": "Yuqoridan so‘nish",
+              "gradient_bottom": "Pastdan so‘nish",
+              "hills": "Tepaliklar",
+              "waves": "To‘lqinlar",
+              "pinstripes": "Ingichka yo‘llar",
+              "rays": "Nurlar"
+            },
+            "border": {
+              "none": "Yo‘q",
+              "thin": "Ingichka",
+              "double": "Qo‘sh",
+              "corners": "Burchaklar",
+              "teeth": "Tishchalar",
+              "hem": "Buklama"
+            },
+            "emblem": {
+              "none": "Yo‘q",
+              "sun": "Quyosh",
+              "moon": "Oy",
+              "star": "Yulduz",
+              "leaf": "Barg",
+              "flame": "Alanga",
+              "drop": "Tomchi",
+              "wave": "To‘lqin",
+              "snowflake": "Qor parchasi",
+              "lightning": "Chaqmoq",
+              "heart": "Yurak",
+              "paw": "Panja",
+              "crown": "Toj",
+              "sword": "Qilich",
+              "shield": "Qalqon",
+              "anchor": "Langar",
+              "tree": "Daraxt",
+              "pine": "Archa",
+              "mountain": "Tog‘",
+              "flower": "Gul",
+              "mushroom": "Qo‘ziqorin",
+              "feather": "Pat",
+              "eye": "Ko‘z",
+              "gem": "Javohir",
+              "key": "Kalit",
+              "skull": "Bosh suyagi",
+              "bird": "Qush",
+              "fish": "Baliq",
+              "cat": "Mushuk",
+              "note": "Nota",
+              "gear": "Tishli g‘ildirak",
+              "bat": "Ko‘rshapalak",
+              "ghost": "Arvoh",
+              "pumpkin": "Qovoq",
+              "gift": "Sovg‘a"
+            }
+          }
         },
         "editor": {
           "title": "Qiyofa muharriri",
@@ -1753,7 +1851,7 @@
             "legacy": "Bu eski 64×32 qiyofa edi. U 64×64 qilindi, chap qo‘l va oyoq o‘ngidagilardan nusxalandi.",
             "shrunk": "Qiyofa kattaroq edi, eni 256 pikselga kichraytirildi.",
             "animated": "Animatsiya ochildi: {n} ta kadr.",
-            "thinned": "Faylda {from} ta kadr bor edi, {to} tasi ochildi. Qolganlari o‘tkazib yuborildi, ularning vaqti qo‘shni kadrlarga berildi.",
+            "thinned": "Faylda {from} ta kadr bor edi, {to} tasi ochildi. Qolganlari o‘tkazib yuborildi, ularning vaqti qo‘shni kadrlarga qo‘shildi.",
             "firstOnly": "Bu brauzer animatsiya kadrlarini öqiy olmaydi, şuning uçun faqat birinçi kadr oçildi.",
             "bad": "Bu qiyofa emas. Eni 64, 128 yoki 256 piksel bo‘lgan kvadrat rasm yoki shunday 32 tagacha kadrdan iborat tasma kerak."
           },
@@ -1771,7 +1869,8 @@
             "hint": "Yog‘du taratuvchi piksellar qorong‘ida o‘rgimchakning ko‘zlaridek ko‘rinadi. Qalam pikselning yorqinligini 1 dan 15 gacha belgilaydi, o‘chirg‘ich esa yog‘dusini o‘chiradi. Bunda pikselning rangi o‘zgarmaydi. Yog‘duni Launcher modi o‘rnatilgan o‘yinchilar ko‘radi. Bu yerdagi qahramon qiyofangiz tunda qanday ko‘rinishini ko‘rsatadi.",
             "count": "{n, plural, one {# ta piksel yog‘du taratmoqda} other {# ta piksel yog‘du taratmoqda}}",
             "none": "Hozircha hech narsa yog‘du taratmayapti.",
-            "clear": "Hammasini o‘chirish"
+            "clear": "Hammasini o‘chirish",
+            "tooMuch": "Yaltirashda mayda detallar juda ko‘p bo‘lgani uchun u faylga sig‘mayapti. Qiyofa yaltirashsiz saqlanadi. Yaltirashni soddalashtiring yoki ayrim kadrlarni olib tashlang."
           }
         },
         "minecraft": {
@@ -1796,7 +1895,7 @@
           "capeOff": "Minecraft’da plaş yeçildi.",
           "capeRule": "Minecraft’da faqat Mojang akkauntingizga bergan plashlarni kiyish mumkin. O‘z plashingizni u yerga yuklay olmaysiz. Launcher plashlari o‘z varaqasida qoladi.",
           "noCapes": "Bu akkauntda Minecraft plaşlari yöq.",
-          "historyHint": "Bu akkaunt Minecraft’da kiygan so‘nggi 10 ta qiyofa shu kompyuterda saqlanadi.",
+          "historyHint": "Bu akkauntda Minecraft’da kiygan so‘nggi 10 ta qiyofangiz shu kompyuterda saqlanadi.",
           "changed": "Qiyofa minecraft.net saytida yoki boşqa Launcher’da almaştirilgan.",
           "changedOk": "Tuşunarli",
           "noAccount": "Minecraft’ning o‘zida qiyofa kiyish uchun «Akkauntlar» bo‘limida Minecraft’i bor Microsoft akkauntini qo‘shing.",
@@ -2569,7 +2668,9 @@
         "mods": "U öyin nusxasida bu olamning modlari yöq, şuning uçun nusxada ularning blok va buyumlari yöqoladi.",
         "copying": "Olam nusxalanmoqda…",
         "play": "Öynash",
-        "cancel": "Bekor qiliş"
+        "cancel": "Bekor qiliş",
+        "notReady": "Hali o‘rnatilmagan yoki uni tuzatish kerak",
+        "busy": "Hozir band"
       },
       "gameArguments": "Minecraft argumentlari",
       "gameArgumentsHint": "Bular öyinning öz argumentlaridan keyin qöşiladi. Masalan, --quickPlaySingleplayer \"My World\" olamni darhol oçadi. Qöştirnoqlar böşliqli matnni bitta qiymat sifatida saqlaydi. Öyinçi, papkalar, oyna ölçami va töliq ekran rejimini Launcher belgilaydi.",
@@ -2671,7 +2772,8 @@
           "deleted": "«{name}» olami oʻchirildi.",
           "deletedNoCopy": "«{name}» olami zaxira nusxasisiz oʻchirildi.",
           "undo": "Tiklaş",
-          "restored": "«{name}» olami tiklandi."
+          "restored": "«{name}» olami tiklandi.",
+          "leftFiles": "Ayrim fayllaridan boshqa dastur foydalanyapti. Launcher ularni keyinroq o‘zi o‘chiradi."
         },
         "rename": {
           "title": "«{name}» nomini oʻzgartirish",
@@ -2704,7 +2806,7 @@
           "cheatsHint": "/gamemode, /time, /tp va boşqa buyruqlardan foydalanişga ruxsat beradi. Yutuqlarni ham oliş mumkin.",
           "hardcore": "Hardkor olam: qiyinlik doim «Qiyin» boʻladi va oʻyin uni qulflaydi.",
           "inUse": "Bu olam hozir öyinda oçiq. Qoidalarini özgartiriş uçun uni yoping.",
-          "written": "Olamga saqlandi. Keyingi safar olam oçilganda öyin özgarişlarni qöllaydi.",
+          "written": "O‘zgarishlar saqlandi. Ular olam keyingi safar ochilganda kuchga kiradi.",
           "undo": "Qaytariş",
           "titleRules": "Olam qoidalari",
           "mode": "Öyinçi rejimi",
@@ -2750,9 +2852,11 @@
       "phoneRendererAuto": "Avto",
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
-      "phoneRendererHint": "«Avto» Minecraft 1.17 va yangiroq versiyalardagi mod töplamlari uçun MobileGlues, 1.16 va eskiroqlari uçun GL4ES ni tanlaydi. Buni faqat öyin yoki mod tasvirni xato körsatsa özgartiring.",
-      "phoneRendererWarnMobileglues": "MobileGlues OpenGL 2.1 ning tayyor grafik funksiyalarini qöllab-quvvatlamaydi — Minecraft 1.16 va eskiroq versiyalarda ekran böş qolişi mumkin. GL4ES yoki «Avto»ni tanlang.",
-      "memoryUnit": "MiB"
+      "phoneRendererHint": "«Avto» Minecraft 1.17 va undan yangi versiyalarga mo‘ljallangan mod töplamlari uchun MobileGlues’ni, 1.16 va undan eski versiyalar uchun esa GL4ES’ni tanlaydi. Bu sozlamani faqat o‘yinda yoki modda tasvir noto‘g‘ri ko‘rinsa o‘zgartiring.",
+      "phoneRendererWarnMobileglues": "MobileGlues eski OpenGL 2.1 versiyasini qo‘llab-quvvatlamaydi, shuning uchun Minecraft 1.16 va undan eski versiyalarda ekran bo‘sh qolishi mumkin. GL4ES yoki «Avto»ni tanlang.",
+      "memoryUnit": "MiB",
+      "memoryOutside": "Bu kompyuterda xotiraning maksimal hajmi {min, number, ::group-off}–{max, number, ::group-off} MiB oralig‘ida bo‘lishi kerak.",
+      "memoryWhole": "Xotiraning maksimal hajmini MiB hisobida butun son bilan kiriting."
     },
     "memory": {
       "recommended": "Tavsiya: {mib, number, ::group-off} MiB — {reason}.",
@@ -3094,7 +3198,7 @@
         "stoppedText": "Barça modlar avvalgi holatiga qaytarildi.",
         "notBack": "Ayrim fayllar joyiga qaytmadi: {files}. Modlar jildini tekşiring.",
         "close": "Yopiş",
-        "unfinished": "Aybdorni qidiriş tugamagan, ayrim modlar hali ham öçirilgan.",
+        "unfinished": "Muammoga sabab bo‘lgan modni qidirish hali tugamagan. Ayrim modlar hali ham o‘chirib qo‘yilgan bo‘lishi mumkin.",
         "resume": "Davom ettiriş",
         "putBack": "Modlarni qaytariş",
         "damaged": "Qidiruv yozuvi buzilgan, şu sababli Launcher modlarni özi qaytara olmaydi. Öçirilgan modlarning fayl nomi .disabled bilan tugaydi. Ularni «Modlar» varaqasida qayta yoqişingiz mumkin.",
@@ -3207,7 +3311,12 @@
       "memorySaveFix": "«Xotira sarfini kamaytiriş» tugmasini bosing: Launcher {mod} modini qöşadi. Bu mod bilan öyin kamroq xotira işlatadi, olamingiz esa özgarmaydi. Öyin baribir yopilib qolsa, köriniş masofasini kamaytiring yoki ayrim modlarni olib taşlang.",
       "memorySaved": "{mod} modi qöşildi. Endi öyin kamroq xotira işlatadi. Uni qayta işga tuşiring. Modni modlar röyxatidan olib taşlaşingiz mumkin.",
       "moreShort": "Batafsil",
-      "playAgain": "Qayta öynaş"
+      "playAgain": "Qayta öynaş",
+      "labymodGuard": {
+        "title": "Himoya LabyMod’ni to‘xtatdi",
+        "cause": "LabyMod fayllari o‘zgargan yoki buzilgan, shuning uchun Launcher ularni ishga tushirmadi.",
+        "fix": "«Tiklash» tugmasini bosing, Launcher bu fayllarni qayta yuklab oladi."
+      }
     },
     "reports": {
       "offer": "Dasturchilarga hisobot yuboriş",
@@ -3244,7 +3353,8 @@
       "brokenBody": "Launcher oynasida xatolik yuz berdi, lekin Launcherning qolgan funksiyalari işlayapti. Qayta urinib köring, oynani qayta yuklang yoki hisobot yuboring.",
       "tryAgain": "Qayta uriniş",
       "reload": "Oynani qayta yuklaş",
-      "offerShort": "Hisobot yuboriş"
+      "offerShort": "Hisobot yuboriş",
+      "refused": "Xizmat bu hisobotni qabul qilmadi, shuning uchun u bizga yetib kelmadi. Xato takrorlansa, bizga yozing."
     },
     "logShare": {
       "action": "Jurnal havolasini ulashish",
@@ -3411,7 +3521,10 @@
         },
         "details": "Batafsil (ixtiyoriy)",
         "detailsExample": "Masalan: chatda akkaunt parolini so‘rashadi"
-      }
+      },
+      "logsWait": "Jurnallar hali qidirilmoqda. Biroz kuting yoki ularsiz yuborish uchun belgini olib tashlang.",
+      "logsFailed": "Jurnallar topilmadi. «Yuborish» tugmasini yana bosing yoki ularsiz yuborish uchun belgini olib tashlang.",
+      "refused": "Xizmat fikringizni qabul qilmadi, shuning uchun u yuborilmadi. Yozganlaringiz shu yerda saqlanib turibdi. Ortiqcha fayllarni olib tashlab, qayta urinib ko‘ring."
     },
     "deleteInstance": {
       "delete": "Öyin nusxasini öçiriş",
@@ -3559,7 +3672,7 @@
       "intro": "Xosting yoki boshqa kompyuterda işlatiş uçun öz serveringiz. Unga server, mod yuklagiç, modlarning server qismi va sozlamalari, işga tuşiriş skriptlari hamda yöriqnoma kiradi.",
       "game": "Minecraft {minecraft}",
       "gameLoader": "Minecraft {minecraft} · {loader} {version}",
-      "mods": "{all} ta moddan {on} tasi serverga qöşiladi, {client} tasi faqat öyin uçun.",
+      "mods": "{all} ta moddan {on} tasi serverga qo‘shiladi, {client} tasi faqat o‘yin uchun.",
       "modsList": "Modlar va sozlamalar",
       "sideJar": "modda körsatilgan",
       "sideCatalog": "katalogda körsatilgan",
@@ -3567,7 +3680,7 @@
       "clientOnly": "faqat öyin uçun",
       "world": "Olam",
       "newWorld": "Yangi olam",
-      "friendsWorld": "Olam oxirgi saqlangan holatida serverga köçiriladi. Döstlaringiz ilk bor kirganida buyumlari ham ular bilan birga paydo böladi.",
+      "friendsWorld": "Olam oxirgi saqlangan holatida serverga ko‘chiriladi. Do‘stlaringiz serverga ilk bor kirganida ularning buyumlari paydo bo‘ladi.",
       "notPlayed": "Bu olamda hali heç kim öynamagan, şuning uçun server yangi olam yaratadi.",
       "memory": "Server xotirasi",
       "memoryValue": "{gb} GB",
@@ -3600,8 +3713,9 @@
       "step2": "Xosting boşqaruv panelida Java {java} va {start} işga tuşiriş faylini tanlang. Kompyuterda start.bat (Windows) yoki start.sh faylini işga tuşiring.",
       "step3": "25565-portni oçing. Döstlaringiz aynan şu öyin nusxasi va bir xil modlar bilan kiradi.",
       "unavailable": "Bu öyin nusxasidan server yaratib bölmaydi: {reason}",
-      "readme": "{name}: Minecraft serveri\n\nMinecraft {minecraft}{loader}\n\nQanday işga tuşiriladi\n\nBoşqaruv paneli bor xostingda: töplamdagi barcha fayllarni yuklang, söng Java {java} va {start} işga tuşiriş faylini tanlang.\n\nÖz kompyuteringizda: Java {java} ni örnating, söng start.bat (Windows) yoki start.sh (Linux, macOS) faylini işga tuşiring. Server skriptlarda belgilanganidek {memory} GB xotiradan foydalanadi.\n\nPort\n\nServer 25565-port (TCP) orqali ulanişlarni qabul qiladi. Uni routerda yoki xostingning tarmoq ekranida oçing.\n\nMinecraft EULA\n\nServer faqat eula.txt faylida Minecraft EULA qabul qilingandan keyin işlaydi: https://aka.ms/MinecraftEULA\n\nKim kira oladi\n\nwhitelist.json va ops.json fayllarida öyinçilar litsenziyali Minecraft akkauntlari böyiça yozilgan. Server ilk bor işga tuşganda white-list.txt va ops.txt fayllaridagi niklarni özi topadi.\n\nDöstlar\n\nDöstlaringiz Launcher’dagi aynan şu öyin nusxasi va bir xil modlar bilan kiradi.\n\nBu töplamda Mojang va mod mualliflarining fayllari bor. U faqat öz serveringiz uçun möljallangan. Uni hammaga oçiq tarqatmang.",
-      "sideNeeded": "boshqa mod uchun kerak"
+      "readme": "{name}: Minecraft serveri\n\nMinecraft {minecraft}{loader}\n\nIshga tushirish tartibi\n\nBoshqaruv paneli bor xostingda: to‘plamdagi barcha fayllarni yuklang, so‘ng Java {java} va ishga tushirish uchun {start} faylini tanlang.\n\nO‘z kompyuteringizda: Java {java} versiyasini o‘rnating, so‘ng start.bat (Windows) yoki start.sh (Linux, macOS) faylini ishga tushiring. Server skriptlarda belgilanganidek {memory} GB xotiradan foydalanadi.\n\nPort\n\nServer 25565-port (TCP) orqali ulanishlarni qabul qiladi. Bu portni routerda yoki xostingning tarmoqlararo ekranida oching.\n\nMinecraft EULA\n\nServer faqat eula.txt faylida Minecraft EULA shartlari qabul qilingandan keyin ishlaydi: https://aka.ms/MinecraftEULA\n\nKim kira oladi\n\nwhitelist.json va ops.json fayllarida o‘yinchilarning litsenziyali Minecraft akkauntlari ko‘rsatilgan. Server ilk bor ishga tushganda white-list.txt va ops.txt fayllaridagi niklarni o‘zi topadi.\n\nDo‘stlar\n\nDo‘stlaringiz Launcher’dagi aynan shu öyin nusxasi va aynan shu modlar bilan kiradi.\n\nBu to‘plamda Mojang va mod mualliflarining fayllari bor. U faqat o‘z serveringiz uchun mo‘ljallangan. Uni ommaga tarqatmang.",
+      "sideNeeded": "boshqa mod uchun kerak",
+      "readmeFriends": "Do‘stlarning buyumlari\n\nBu olamda har bir do‘stingizning inventari, yutuqlari va statistikasi quyidagi ro‘yxatda ko‘rsatilgan raqam bilan nomlangan fayllarda saqlanadi. Serveringizda do‘stingizga Minecraft litsenziyasi asosida yangi raqam beriladi. Buyumlarini qaytarish uchun:\n\n1. Do‘stingiz serverga bir marta yolg‘iz kirsin, so‘ng serverni to‘xtating. world/players/data jildidagi eng yangi fayl unga tegishli bo‘ladi, fayl nomi esa yangi raqamdir.\n2. world/players/data, world/players/advancements va world/players/stats jildlaridagi yangi raqamli fayllarni o‘chiring va do‘stingizning eski fayllariga ularning nomlarini bering.\n\n{friends}"
     },
     "toPhone": {
       "action": "Telefonga",
@@ -5139,7 +5253,8 @@
           "hintSafe": "Biz faqat {launcher} papkasini o‘qiymiz va unda hech narsani o‘zgartirmaymiz."
         },
         "downloading": "Modlar yuklab olinmoqda",
-        "fitsLess": "Yig‘ish"
+        "fitsLess": "Yig‘ish",
+        "added": "Qo‘shildi"
       },
       "pack": {
         "install": "Örnatiş",
@@ -5297,7 +5412,7 @@
         "exportFormat": "Qaysi Launcher uchun?",
         "exportModrinth": "Modrinth, Prism va boshqalar",
         "exportCurseforge": "CurseForge ilovasi",
-        "exportHint": "Katalog taniydigan Modrinth Modlari havola sifatida saqlanadi, qolganlari faylga ko‘chiriladi. O‘chirib qo‘yilgan fayllar, jurnallar va Serverlar ro‘yxatingiz kiritilmaydi.",
+        "exportHint": "Katalogda mavjud bo‘lgan Modrinth modlari havola sifatida saqlanadi, qolganlari faylga ko‘chiriladi. O‘chirib qo‘yilgan fayllar, jurnallar va Serverlar ro‘yxatingiz kiritilmaydi.",
         "exportHintCurseforge": "Do‘stingiz faylni CurseForge’da “Import” orqali ochadi. Ilova CurseForge’dagi Modlarni o‘zi yuklab oladi, qolganlari faylga ko‘chiriladi. O‘chirib qo‘yilgan fayllar, jurnallar va Serverlar ro‘yxatingiz kiritilmaydi.",
         "exportWorlds": "Olamlarni qo‘shish",
         "exportOptions": "O‘yin sozlamalarini qo‘shish (options.txt)",
@@ -5306,7 +5421,7 @@
         "exported": "{name} saqlandi. Modrinth havolalari: {linked}; ichidagi fayllar: {bundled} ({size}).",
         "exportedCurseforge": "{name} saqlandi. CurseForge’dan Modlar: {linked}; ichidagi fayllar: {bundled} ({size}).",
         "neededBy": "U quyidagi Modlarga kerak: {names}. Usiz ular ishga tushmaydi.",
-        "inWorlds": "Uning bloklari bu Olamlarda bor: {worlds}. Usiz o‘yin Olamni keyingi safar saqlaganda bu bloklar yo‘qoladi.",
+        "inWorlds": "Bu Modning bloklari quyidagi Olamlarda bor: {worlds}. Bu Mod bo‘lmasa, o‘yin shu Olamlarni keyingi safar saqlaganda bloklar yo‘qoladi.",
         "turnOffAnyway": "Baribir o‘chirish",
         "alsoRemove": "Faqat unga kerak bo‘lganlarni ham o‘chirish: {names}",
         "checkingNeeds": "Qaysi Modlarga kerakligi tekshirilmoqda…",
@@ -5388,13 +5503,15 @@
         "bulkSaveFavs": "Tanlanganlarni papkaga saqlash",
         "bulkConfirmRemove": "O‘chirish ({count})",
         "bulkRemoveQuestion": "{count, plural, one {Tanlangan # ta fayl o‘yin nusxasidan o‘chirilsinmi? Avval olamlaringizning zaxira nusxasi yaratiladi.} other {Tanlangan # ta fayl o‘yin nusxasidan o‘chirilsinmi? Avval olamlaringizning bitta umumiy zaxira nusxasi yaratiladi.}}",
-        "bulkNeededBy": "Ulardan ayrimlari boshqa yoqilgan Modlarga kerak: {names}. Ularsiz bu Modlar ishga tushmaydi.",
-        "bulkInWorlds": "Bu Modlarning bloklari quyidagi Olamlarda bor: {worlds}. Modlar bo‘lmasa, o‘yin Olamni keyingi safar saqlaganda bu bloklar yo‘qoladi.",
+        "bulkNeededBy": "Tanlangan fayllarning ayrimlari quyidagi yoqilgan Modlarga kerak: {names}. Bu fayllarsiz Modlar ishga tushmaydi.",
+        "bulkInWorlds": "Bu Modlarning bloklari quyidagi Olamlarda bor: {worlds}. Bu Modlar bo‘lmasa, o‘yin shu Olamlarni keyingi safar saqlaganda bloklar yo‘qoladi.",
         "bulkAlsoRemove": "Faqat shu Modlarga kerak bo‘lgan kutubxonalarni ham o‘chirish: {names}",
         "bulkCheckingNeeds": "Bog‘liqliklar tekshirilmoqda…",
         "fromFriend": "{nick}dan",
         "heldTip": "Do‘stingizning bu faylini hali tekshiryapmiz. Tekshiruv tugaguncha bu o‘yin nusxasi internetsiz, himoyalangan muhitda ishlaydi.",
-        "launcherMod": "Launcher Fenek Skins’ni o‘yinga o‘zi qo‘shadi va yangilab turadi. Bu tugma o‘yin nusxasining «Launcher qiyofalari» sozlamasidir."
+        "launcherMod": "Launcher Fenek Skins’ni o‘yinga o‘zi qo‘shadi va yangilab turadi. Bu tugma o‘yin nusxasining «Launcher qiyofalari» sozlamasidir.",
+        "worldsUnchecked": "Launcher barcha Olamlarni tekshirishga ulgurmadi. Ularda bu Modning bloklari bo‘lsa, o‘yin shu Olamlarni keyingi safar saqlaganda bloklar yo‘qoladi.",
+        "bulkWorldsUnchecked": "Launcher barcha Olamlarni tekshirishga ulgurmadi. Ularda bu Modlarning bloklari bo‘lsa, o‘yin shu Olamlarni keyingi safar saqlaganda bloklar yo‘qoladi."
       },
       "catalog": {
         "requestsGroup": "Katalogga so‘rovlaringiz",
@@ -5798,7 +5915,8 @@
         "moveDown": "Pastga",
         "dragHint": "Tartibni o‘zgartirish uchun sudrang",
         "copyLink": "Havolani nusxalash",
-        "helpTip": "Modlarni papkalarga ajrating, moslarini bir bosishda o‘rnating, 8 belgili kod orqali papkalarni ulashing yoki Modrinth’dagi ochiq kolleksiyani import qiling."
+        "helpTip": "Modlarni papkalarga ajrating, moslarini bir bosishda o‘rnating, 8 belgili kod orqali papkalarni ulashing yoki Modrinth’dagi ochiq kolleksiyani import qiling.",
+        "folderFull": "To‘lgan"
       },
       "ownShare": {
         "button": "Ulashish",
@@ -6029,7 +6147,8 @@
         "findingEmbeddedProgram": "Ichki dastur yoki skript ({entry})",
         "findingDisguisedExecutable": "Boshqa fayl ko‘rinishida yashirilgan dastur ({entry})",
         "findingNativeLibrary": "Tizimning nativ kutubxonasi ({entry})",
-        "findingUnreadableNested": "Ichki arxivni o‘qib bo‘lmaydi ({entry})"
+        "findingUnreadableNested": "Ichki arxivni o‘qib bo‘lmaydi ({entry})",
+        "findingHiddenEntries": "Tekshiruvdan yashirilgan fayllar ({entry})"
       },
       "packYours": {
         "yourMods": "Modlaring",
@@ -6350,7 +6469,7 @@
         "not_found": "Bu xona endi yo‘q.",
         "forbidden": "Buni faqat xona egasi yoki boshqaruvchisi qila oladi.",
         "banned": "Bu xonaga kirishingiz taqiqlangan.",
-        "nick_unfit": "Launcher nikingizni Minecraft nomi sifatida ishlatib bo‘lmaydi. «Akkauntlar» bo‘limida uni 3–16 ta lotin harfi, raqam yoki pastki chiziqdan iborat nikka almashtiring.",
+        "nick_unfit": "Launcherdagi nikingizni Minecraftda o‘yinchi nomi sifatida ishlatib bo‘lmaydi. «Akkauntlar» bo‘limida uni 3–16 ta lotin harfi, raqam yoki pastki chiziqdan iborat nikka almashtiring.",
         "invite_invalid": "Taklif kodi xato, allaqachon ishlatilgan yoki muddati tugagan.",
         "not_member": "Siz bu xona a’zosi emassiz.",
         "limit": "Limitga yetdingiz: ko‘pi bilan o‘ntadan xona, qurilma yoki ochiq taklif bo‘lishi mumkin.",
@@ -6362,7 +6481,7 @@
         "ticket_invalid": "Kirish ruxsatining muddati tugadi. Qayta urinib ko‘ring.",
         "wrong_session": "Mezbon olamni qaytadan ochdi. Qaytadan kiring.",
         "room_full": "Olamda bo‘sh joy yo‘q.",
-        "already_connected": "Akkauntingiz bu xonada allaqachon o‘ynayapti.",
+        "already_connected": "Akkauntingizdan bu xonada allaqachon o‘ynashyapti.",
         "device": "Olamlar serverimiz bu kompyuterni qabul qilmadi. Qayta urinib ko‘ring.",
         "refused": "Olamlar serverimiz so‘rovni rad etdi.",
         "solo_bind": "O‘yin olamni do‘stlar uchun ocha olmadi. Menyuga qayting va olamga qaytadan kiring.",
@@ -6382,7 +6501,8 @@
         "solo_harmful_mods": "Bu öyin nusxasidagi ayrim modlar zararli deb topilib, bloklangan.",
         "handoff_active": "Bu olam hozir boshqa a’zoga o‘tkazilyapti. O‘tkazish tugashini kuting yoki uni bekor qiling.",
         "hosting_active": "Olam hozir ochiq. Mezbonlikni topshirishdan oldin uni yoping.",
-        "no_files_yet": "Bu olamning hali fayllari yo‘q. Unda ilk bor o‘ynalgandan keyin fayllar paydo bo‘ladi."
+        "no_files_yet": "Bu olamning hali fayllari yo‘q. Unda ilk bor o‘ynalgandan keyin fayllar paydo bo‘ladi.",
+        "clock": "Qurilmangizdagi soat noto‘g‘ri. Sana va vaqtni to‘g‘rilang va qayta urinib ko‘ring."
       },
       "import": {
         "open": "Olamni import qilish",
@@ -6689,14 +6809,7 @@
         "again": "Qayta tekshirish",
         "copy": "Hisobotni nusxalash",
         "copied": "Hisobot nusxalandi",
-        "copyHint": "Hisobotda manzillar va niklar yo‘q.",
-        "fra": "Frankfurt",
-        "ams": "Amsterdam",
-        "ist": "Istanbul",
-        "gru": "San-Paulu",
-        "hkg": "Gonkong",
-        "del": "Dehli",
-        "dme": "Moskva"
+        "copyHint": "Hisobotda manzillar va niklar yo‘q."
       },
       "solo": {
         "invite": "Döstlarni çaqiriş",
@@ -6712,7 +6825,7 @@
         "sharedTitle": "«{world}» olami döstlar uçun oçiq",
         "players": "{count, plural, =0 {Döstlar hali qöşilmadi} one {# öyinçi: {names}} other {# öyinçi: {names}}}",
         "copy": "Olamning zaxira nusxasi: {time}",
-        "close": "Döstlar uçun yopiş",
+        "close": "Do‘stlar uchun yopish",
         "opening": "Olam saqlanmoqda va nusxasi yaratilmoqda…",
         "offTitle": "Döstlarni çaqiriş uçun Launcher modi kerak",
         "offHint": "Mod Sozlamalarda öçirilgan. Uni yoqsangiz, öyin keyingi safar işga tuşirilganda işlaydi.",
@@ -6729,7 +6842,8 @@
         "phoneWeakTitle": "Bu telefon döstlar bilan öynaladigan olamni işlatolmaydi",
         "harmfulTitle": "Bu modlar zararli sifatida bloklangan",
         "harmfulHint": "Olamni do'stlaringiz uchun ochishdan oldin bu modlarni o'yin nusxasidan olib tashlang.",
-        "openAnyway": "Baribir ochish"
+        "openAnyway": "Baribir ochish",
+        "tooManyInvites": "Bu olamga yuborilgan 20 ta taklif hali amal qilmoqda. Hozircha boshqa taklif yuborib bo‘lmaydi. Har bir taklif bir sutka amal qiladi, keyinroq urinib ko‘ring."
       },
       "openCount": "Ochiq · {max} tadan {online} tasi",
       "playingCount": "{max} tadan {online} tasi",
@@ -7513,7 +7627,8 @@
       "approvalFor": "Limitli ulanish orqali «{name}» uchun {files, plural, one {# ta fayl} other {# ta fayl}} yuklab olinadi.",
       "monthUsed": "Bu oy sarflandi: {used}.",
       "monthUsedOfLimit": "Bu oy sarflandi: {limit} dan {used}.",
-      "showQuestion": "Savolni koʻrsatish"
+      "showQuestion": "Savolni koʻrsatish",
+      "wholeNumber": "0 yoki undan katta butun son kiriting, masalan, 500."
     },
     "network": {
       "offline": "Oflayn",
@@ -8345,7 +8460,9 @@
       "saveRecoveryCode": "Tiklash kodini saqlash"
     },
     "dates": {
-      "dayTime": "{day}, {time}"
+      "dayTime": "{day}, {time}",
+      "past": "{unit, select, second {{n, plural, =0 {hozir} one {# soniya oldin} other {# soniya oldin}}} minute {{n, plural, =0 {shu daqiqada} one {# daqiqa oldin} other {# daqiqa oldin}}} hour {{n, plural, =0 {shu soatda} one {# soat oldin} other {# soat oldin}}} day {{n, plural, =0 {bugun} =1 {kecha} =2 {kechadan oldingi kun} one {# kun oldin} other {# kun oldin}}} week {{n, plural, =0 {shu hafta} =1 {o‘tgan hafta} one {# hafta oldin} other {# hafta oldin}}} month {{n, plural, =0 {shu oy} =1 {o‘tgan oy} one {# oy oldin} other {# oy oldin}}} other {{n, plural, =0 {bu yil} =1 {o‘tgan yil} one {# yil oldin} other {# yil oldin}}}}",
+      "future": "{unit, select, second {{n, plural, one {# soniyadan keyin} other {# soniyadan keyin}}} minute {{n, plural, one {# daqiqadan keyin} other {# daqiqadan keyin}}} hour {{n, plural, one {# soatdan keyin} other {# soatdan keyin}}} day {{n, plural, =1 {ertaga} =2 {indinga} one {# kundan keyin} other {# kundan keyin}}} week {{n, plural, =1 {kelasi hafta} one {# haftadan keyin} other {# haftadan keyin}}} month {{n, plural, =1 {kelasi oy} one {# oydan keyin} other {# oydan keyin}}} other {{n, plural, =1 {kelasi yil} one {# yildan keyin} other {# yildan keyin}}}}"
     },
     "installIcons": {
       "title": "Belgi",
@@ -9145,7 +9262,7 @@
       },
       "hints": {
         "usual": "Joystik, chetida tez yugurish",
-        "bedrock": "Katta sakrash tugmasi, yugurish tugmasi yöq",
+        "bedrock": "Katta sakrash tugmasi, yugurish tugmasi yo‘q",
         "fight": "Nishon, yirik «Urish» va «Ishlatish» tugmalari",
         "build": "«Blokni olish» va «Qölni almashtirish» sakrash tugmasi ustida",
         "large": "Hammasi 1,3 baravar katta",
@@ -9521,7 +9638,7 @@
       "cancel": "Bekor qilish",
       "problem": {
         "signed_out": "Sinxronlash davom etishi uchun Launcher akkauntingizga qayta kiring.",
-        "forgotten": "Bu qurilma boshqa qurilmadan öchirildi. Uni qayta qöshish uchun sinxronlashni yoqing.",
+        "forgotten": "Bu qurilma boshqa qurilmada sinxronlashdan olib tashlangan. Uni qayta qo‘shish uchun sinxronlashni yoqing.",
         "full": "Akkauntga ulangan qurilmalar soni chegaraga yetdi. Endi ishlatmaydigan qurilmangizni unuting.",
         "later": "Sinxronlash serveriga ulanib bölmadi. Launcher özi yana urinib köradi.",
         "refused": "Sinxronlash serveri sörovni qabul qilmadi. Keyinroq urinib köring."
@@ -9553,7 +9670,8 @@
         "cloud_signed_out": "Olamlaringiz sinxronlanishda davom etishi uchun {cloud} xizmatini qayta ulang.",
         "cloud_full": "{cloud} bulutingizda joy qolmadi. Joy böshating, shunda olamlaringiz yana sinxronlana boshlaydi.",
         "in_onedrive": "Olamlaringiz OneDrive xizmatida saqlanadi. Ular sinxronlanishi uchun bu qurilmada ham OneDrive xizmatini ulang.",
-        "in_google": "Olamlaringiz Google Drive xizmatida saqlanadi. Ular sinxronlanishi uchun bu qurilmada ham Google Drive xizmatini ulang."
+        "in_google": "Olamlaringiz Google Drive xizmatida saqlanadi. Ular sinxronlanishi uchun bu qurilmada ham Google Drive xizmatini ulang.",
+        "other_account": "Ayrim olamlar bu {cloud} akkauntida yo‘q. Boshqa qurilmada boshqa akkaunt ulangan bo‘lsa kerak. O‘sha akkauntni bu yerda ham ulang."
       },
       "pickText": "Launcher bulutdagi faqat o‘z jildini ko‘ra oladi, boshqa fayllaringizni esa ko‘ra olmaydi.",
       "pickOneDriveAccount": "Minecraft’dagi kabi Microsoft akkauntingiz",
@@ -9594,7 +9712,8 @@
         "move": "Olamlar {cloud} bulutiga ko‘chirilmoqda"
       },
       "worldsTip": "Yakka oʻyin olamlari Google Drive yoki OneDrive hisobingizdagi ilovaga ajratilgan jild orqali sinxronlanadi. Buning uchun oʻyin nusxalarini sinxronlash ham yoqilgan boʻlishi kerak.",
-      "devicesTip": "Bitta Fenek akkauntiga 20 tagacha qurilma ulash mumkin. Eski qurilmani istalgan payt «Unutish» tugmasi bilan uzishingiz mumkin."
+      "devicesTip": "Bitta Fenek akkauntiga 20 tagacha qurilma ulash mumkin. Eski qurilmani istalgan payt «Unutish» tugmasi bilan uzishingiz mumkin.",
+      "cloudOther": "Boshqa akkauntni ulash"
     },
     "helpTip": "Izoh",
     "helpTipFor": "Izoh: {name}",
@@ -9864,7 +9983,7 @@
         "size": "O‘lcham",
         "seen": "Ko‘rinadi",
         "add": "Qo‘shish",
-        "blocked": "Bu yer band: tugma joyiga qaytadi",
+        "blocked": "Tugmani bu yerga qo‘yib bo‘lmaydi. U joyiga qaytadi",
         "libraryHint": "Tugmani bossangiz, u ekranda paydo bo‘ladi. Yashillari allaqachon ekranda",
         "addKey": "Klavish qo‘shish",
         "layouts": "Joylashuvlar",
@@ -9877,20 +9996,20 @@
         "presetLarge": "Yirik tugmalar",
         "presetMinimal": "Eng kam tugma",
         "presetLeft": "Chap qo‘l uchun",
-        "forAll": "O‘z boshqaruv sxemasi yo‘q o‘yin nusxalari uchun",
-        "keptForAll": "O‘z boshqaruv sxemasi yo‘q o‘yin nusxalari shu sxema bilan boshlanadi",
+        "forAll": "O‘z joylashuvi yo‘q öyin nusxalari uchun",
+        "keptForAll": "O‘z joylashuvi yo‘q öyin nusxalarida shu joylashuv ishlatiladi",
         "copyCode": "Joylashuv kodini nusxalash",
         "pasteCode": "Joylashuv kodini qo‘yish",
         "copied": "Kod nusxalandi: uni do‘stingizga yuboring",
         "notCode": "Almashish buferida joylashuv kodi yo‘q",
         "undo": "Bekor qilish",
         "library": "Tugmalar",
-        "wizardMove": "Nima bilan yurasiz?",
+        "wizardMove": "Qanday yurish sizga qulay?",
         "wizardHand": "Qaysi qo‘l uchun?",
         "rightHanded": "O‘ng qo‘l uchun",
         "wizardSize": "Tugmalar o‘lchami qanday bo‘lsin?",
         "sizeSmall": "Kichik",
-        "sizeUsual": "Oddiy",
+        "sizeUsual": "O‘rtacha",
         "sizeLarge": "Yirik",
         "skip": "O‘tkazish",
         "next": "Keyingi",
@@ -9900,21 +10019,26 @@
         "stuck": "O‘yin javob bermayapti",
         "stop": "To‘xtatish",
         "filesDamaged": "Ilovadagi o‘yin fayllari buzilgan yoki yo‘q. Ilovani qayta o‘rnating.",
-        "javaStartFailed": "O‘yin jarayonida Java ishga tushmadi.",
-        "toolJavaStartFailed": "O‘rnatuvchi jarayonida Java ishga tushmadi.",
+        "javaStartFailed": "O‘yin uchun Java ishga tushirilmadi.",
+        "toolJavaStartFailed": "O‘rnatuvchi Java’ni ishga tushira olmadi.",
         "keysMouse": "Sichqoncha",
         "keysKeys": "Klavishlar",
-        "mouseLeft": "Chap tugmani bosish",
-        "mouseRight": "O‘ng tugmani bosish",
-        "mouseMiddle": "O‘rta tugmani bosish",
+        "mouseLeft": "Chap tugma",
+        "mouseRight": "O‘ng tugma",
+        "mouseMiddle": "O‘rta tugma",
         "wheelUp": "G‘ildirak yuqoriga",
         "wheelDown": "G‘ildirak pastga",
         "keySpace": "Bo‘sh joy",
         "keyMode": "Ishlash usuli",
         "modeHold": "Bosib turish",
-        "modeToggle": "Yoqish va o‘chirish",
+        "modeToggle": "Yoqish/o‘chirish",
         "modeOnce": "Bir marta",
-        "keyLabel": "Yozuv"
+        "keyLabel": "Yozuv",
+        "keyWhere": "Qayerda ko‘rinsin",
+        "whereGame": "O‘yinda",
+        "whereMenus": "Menyularda",
+        "whereBoth": "Ikkalasida ham",
+        "keyTogether": "Bosiladigan klavishlar"
       },
       "phoneControls": {
         "pause": "Pauza",
@@ -10484,7 +10608,7 @@
     "A file changed while the server pack was being made. Try again.": "Server to‘plami yaratilayotganda fayl o‘zgardi. Qayta urinib ko‘ring.",
     "A file check stopped unexpectedly.": "Fayllar tekşiruvi kutilmaganda töxtadi.",
     "Couldn’t read a file. Add it again.": "Faylni öqib bölmadi. Uni qayta qöşing.",
-    "A file in the world has a name that can’t go into a server pack.": "Olamdagi fayl nomi server töplamiga qöşiş uçun yaroqsiz.",
+    "A file in the world has a name that can’t go into a server pack.": "Olamda nomi server to‘plamiga mos kelmaydigan fayl bor.",
     "A file operation stopped unexpectedly.": "Fayllar bilan amal kutilmaganda uzildi.",
     "A file with this name is already in the folder.": "Jildda bu nomli fayl allaqaçon bor.",
     "A folder with this name already exists.": "Bu nomli jild allaqaçon bor.",
@@ -10520,8 +10644,8 @@
     "A seed can be at most 64 characters, with no line breaks or spaces at the start or end.": "Sid köpi bilan 64 ta belgidan iborat bölişi kerak. Unda yangi qator, boşida va oxirida esa böş joy bölmasligi kerak.",
     "Couldn’t save a server list.": "Serverlar röyxatini saqlab bölmadi.",
     "A server needs 2 to 16 GB of memory.": "Serverga 2–16 GB xotira kerak.",
-    "A server pack needs Fabric, Quilt, Forge or NeoForge.": "Server töplami uçun Fabric, Quilt, Forge yoki NeoForge kerak.",
-    "A server pack's start file has an unexpected name.": "Server töplamini işga tuşiriş faylining nomi kutilganidan farq qiladi.",
+    "A server pack needs Fabric, Quilt, Forge or NeoForge.": "Server to‘plami uchun Fabric, Quilt, Forge yoki NeoForge kerak.",
+    "A server pack's start file has an unexpected name.": "Server to‘plamini ishga tushirish faylining nomi kutilganidan farq qiladi.",
     "A step of the {loader} installer failed. You’ll find its output in the console window.": "{loader} örnatgiçining bir bosqiçida xato yuz berdi. Uning natijasini konsol oynasida körişingiz mumkin.",
     "Write the theme’s colour as #rrggbb.": "Mavzu rangi #rrggbb şaklida yoziladi.",
     "Couldn’t make a thumbnail.": "Kiçik tasvirni yaratib bölmadi.",
@@ -10565,7 +10689,6 @@
     "Babric has no server here because Mojang doesn’t release a server for Beta 1.7.3.": "Bu yerda Babric serveri yöq: Mojang Beta 1.7.3 uçun server çiqarmaydi.",
     "Building the game jar stopped unexpectedly.": "Öyinning jar faylini yiğiş kutilmaganda töxtadi.",
     "Building the game jar with its jar mods": "Öyinning jar fayli jar-modlar bilan yiğilmoqda",
-    "Changing the video settings": "Video sozlamalarini özgartiriş",
     "Checking RTX Remix stopped unexpectedly.": "RTX Remix tekşiruvi kutilmaganda töxtadi.",
     "Checking the RTX Remix files": "RTX Remix fayllarini tekşiriş",
     "Checking the server": "Serverni tekşiriş",
@@ -10683,7 +10806,7 @@
     "Mojang’s Java build manifest doesn’t match its checksum.": "Mojang’ning Java talqini manifesti nazorat yiğindisiga mos kelmadi.",
     "Moving the advancements": "Yutuqlarni köçiriş",
     "Moving the advancements was interrupted.": "Yutuqlarni köçiriş uzilib qoldi.",
-    "Moving the data pack": "Ma’lumotlar töplamini köçiriş",
+    "Moving the data pack": "Datapakni ko‘chirish",
     "Moving the installation": "Öyin nusxasini köçiriş",
     "Moving to the phone stopped.": "Telefonga köçiriş töxtatildi.",
     "mod loader file": "mod yuklagiç fayli",
@@ -10771,7 +10894,6 @@
     "Resetting the traffic statistics": "Trafik statistikasini tozalaş",
     "Restoring the backup": "Zaxira nusxasini tiklaş",
     "Restoring files from before the update": "Fayllarni yangilanişdan oldingi holatiga qaytariş",
-    "Restoring the video settings": "Video sozlamalarini tiklaş",
     "Launching through another program isn’t available on this system.": "Bu tizimda boşqa dastur orqali işga tuşirib bölmaydi.",
     "Saving Minecraft details": "Minecraft ma’lumotlarini saqlaş",
     "Saving account details": "Akkaunt ma’lumotlarini saqlaş",
@@ -10796,13 +10918,13 @@
     "Saving the list of log links": "Jurnal havolalari röyxatini saqlaş",
     "Saving the report": "Hisobotni saqlaş",
     "Saving the review": "Fikrni saqlaş",
-    "Saving the server pack": "Server mod töplamini saqlaş",
+    "Saving the server pack": "Server to‘plamini saqlash",
     "Saving the sync device ID": "Sinxronlaş uçun qurilma identifikatorini saqlaş",
     "Saving the world": "Olamni saqlaş",
     "Saving the world’s player data": "Olam öyinçilarini saqlaş",
     "Saving where the installation came from": "Öyin nusxasi qayerdan köçirilganini saqlaş",
     "Saving your reviews": "Fikrlaringizni saqlaş",
-    "Server packs aren’t available for this Minecraft version yet.": "Minecraft’ning bu versiyasi uçun server mod töplamlari hali mavjud emas.",
+    "Server packs aren’t available for this Minecraft version yet.": "Minecraft’ning bu versiyasi uchun server to‘plamlari hali mavjud emas.",
     "Servers with a mod loader aren’t available here.": "Bu yerda mod yuklagiçli serverlar mavjud emas.",
     "Settings are read-only because they were written by a newer launcher version or could not be read.": "Sozlamalarni özgartirib bölmaydi: ular Launcher’ning yangiroq versiyasida saqlangan yoki ularni öqib bölmadi.",
     "Couldn’t read your settings, so the defaults are being used. Changes won’t be saved until you restart the launcher.": "Sozlamalarni öqib bölmadi, şuning uçun standart sozlamalar işlatilmoqda. Launcher’ni qayta işga tuşirmaguningizça özgarişlar saqlanmaydi.",
@@ -11032,8 +11154,8 @@
     "Couldn’t read the server list.": "Serverlar röyxatini öqib bölmadi.",
     "Couldn’t save the server list.": "Serverlar röyxatini saqlab bölmadi.",
     "Couldn’t save the server pack.": "Server to‘plamini saqlab bo‘lmadi.",
-    "The server pack would be too large.": "Server töplami haddan taşqari katta bölib ketadi.",
-    "The server pack would have too many files.": "Server töplamidagi fayllar soni haddan taşqari köp bölib ketadi.",
+    "The server pack would be too large.": "Server to‘plami haddan tashqari katta bo‘lib ketadi.",
+    "The server pack would have too many files.": "Server to‘plamida fayllar haddan tashqari ko‘p bo‘lib ketadi.",
     "The server started but isn’t responding.": "Server işga tuşdi, lekin javob bermayapti.",
     "The server stopped while it was starting.": "Server işga tuşayotganda töxtadi.",
     "The server’s modpack has changed or isn’t ready yet. Try again in a moment.": "Server töplami özgargan yoki hali tayyor emas. Birozdan keyin qayta urinib köring.",
@@ -11179,7 +11301,7 @@
     "This file isn’t plain text. Only text files can be attached.": "Bu oddiy matnli fayl emas. Faqat matnli fayllarni biriktiriş mumkin.",
     "This file is too big to attach.": "Bu fayl biriktiriş uçun juda katta.",
     "This file was written by a newer launcher version (schema {schema}). It is kept unchanged and is read-only here; update the launcher to use it.": "Bu fayl Launcher’ning yangiroq versiyasida yozilgan (sxema {schema}). U özgartirilmay saqlanadi va bu yerda uni faqat öqiş mumkin. Undan foydalaniş uçun Launcher’ni yangilang.",
-    "This folder already has too many server packs.": "Bu papkada server mod töplamlari allaqaçon juda köp.",
+    "This folder already has too many server packs.": "Bu papkada server to‘plamlari allaqachon juda ko‘p.",
     "This folder can’t be turned into an installation.": "Bu papkadan öyin nusxasini yaratib bölmaydi.",
     "This folder has too many files with that name.": "Bu papkada bu nomli fayllar juda köp.",
     "This folder isn’t a Minecraft world.": "Bu papka Minecraft olami emas.",
@@ -11336,7 +11458,7 @@
     "You’ve made too many collections in a short time. Try again in an hour.": "Qisqa vaqtda juda köp kolleksiya yaratildi. Bir soatdan keyin qayta urinib köring.",
     "Too many files to update at once.": "Bir yo‘la yangilaş uçun fayllar juda köp.",
     "Too many files were removed.": "Juda köp fayl olib taşlandi.",
-    "Too many files: 5 pictures and 12 text files at most.": "Fayllar juda köp: köpi bilan 5 ta rasm va 12 ta matnli fayl bölişi mumkin.",
+    "Too many files: 5 pictures and 13 text files at most.": "Fayllar juda köp: köpi bilan 5 ta rasm va 13 ta matnli fayl bölişi mumkin.",
     "Too many players.": "Öyinçilar juda köp.",
     "Too many projects at once.": "Bir vaqtning özida loyihalar juda köp.",
     "Too many requests to the catalog in a short time. Try again later.": "Qisqa vaqtda katalogga juda köp sörov yuborildi. Keyinroq qayta urinib köring.",
@@ -11347,7 +11469,7 @@
     "Turning portable mode off": "Köçma rejim öçirilmoqda",
     "Turning portable mode on": "Köçma rejim yoqilmoqda",
     "Two custom themes can’t have the same ID.": "Ikkita şaxsiy mavzuning IDsi bir xil bölişi mumkin emas.",
-    "Two files in the server pack have the same name. Rename one of them in the installation.": "Server mod töplamidagi ikkita faylning nomi bir xil. Öyin nusxasida ulardan birining nomini özgartiring.",
+    "Two files in the server pack have the same name. Rename one of them in the installation.": "Server to‘plamidagi ikkita faylning nomi bir xil. Öyin nusxasida ulardan birining nomini o‘zgartiring.",
     "Two labels can’t have the same name.": "Ikkita belgining nomi bir xil bölişi mumkin emas.",
     "Enter a name for the world.": "Olam nomini kiriting.",
     "the Java runtime catalog": "Java versiyalari katalogi",
@@ -11381,7 +11503,7 @@
     "You can keep between 1 and {max} automatic backups.": "1 tadan {max} tagacha avtomatik zaxira nusxasini saqlaş mumkin.",
     "You can only search mods in an installation with a mod loader.": "Modlarni faqat mod yuklagiçli öyin nusxasida qidiriş mumkin.",
     "You can’t switch accounts while a game is starting or running.": "Öyin işga tuşayotganda yoki işlayotganda akkauntni almaştirib bölmaydi.",
-    "You can’t sign out while a game is starting or running.": "Öyin işga tuşayotganda yoki işlayotganda akkauntdan çiqib bölmaydi.",
+    "You can’t sign out while a game is starting or running.": "O‘yin ishga tushayotganda yoki ishlayotganda akkauntdan chiqib bo‘lmaydi.",
     "You’ve reached the limit of 20 folder codes. Delete one to share another folder.": "Sizda 20 ta papka kodi bor — bu eng köp miqdor. Boshqa papkani ulashish uchun bittasini öçiring.",
     "You’ve made a lot of log links today. Try again tomorrow.": "Bugun jurnal havolalarini juda köp yaratdingiz. Ertaga qayta urinib köring.",
     "You need the parent's PIN to change this.": "Buni özgartiriş uchun ota-onaning PIN-kodi kerak.",
@@ -11390,8 +11512,8 @@
     "Your account has already published 5 new modpacks today. Try again tomorrow.": "Akkauntingiz bugun 5 ta yangi mod töplamini çiqardi. Ertaga qayta urinib köring.",
     "Your modpacks take up 2 GB in the catalog, which is the most one account can use.": "Mod töplamlaringiz katalogda 2 GB joy egallaydi — bu bitta akkaunt uchun eng köp miqdor.",
     "We couldn’t remove your saved sign-in from the system password store. Try signing out again.": "Saqlangan kiriş ma’lumotlaringizni tizimning parollar omboridan öçirib bölmadi. Akkauntdan yana çiqib köring.",
-    "Your sign-in has expired or been revoked. Please sign in again.": "Kiriş muddati tugagan yoki kiriş ruxsati bekor qilingan. Qayta kiring.",
-    "Your sign-in has expired. Please sign in again.": "Kiriş muddati tugagan. Qayta kiring.",
+    "Your sign-in has expired or been revoked. Please sign in again.": "Kirish muddati tugagan yoki kirish ruxsati bekor qilingan. Qayta kiring.",
+    "Your sign-in has expired. Please sign in again.": "Kirish muddati tugagan. Qayta kiring.",
     "{context}: something went wrong with a file.": "{context}: fayl bilan amalni bajarib bölmadi.",
     "{context}: your antivirus blocked the file. Add the launcher’s data folder to its exceptions and try again.": "{context}: antivirus faylni blokladi. Launcher ma’lumotlari jildini antivirus istisnolariga qöşing va qayta urinib köring.",
     "{context}: your disk is full. Free up some space and try again.": "{context}: disk tölgan. Biroz joy böşating va qayta urinib köring.",
@@ -11474,7 +11596,7 @@
     "Couldn’t save the world files on this computer.": "Olam fayllarini bu kompyuterga saqlab bo‘lmadi.",
     "Couldn’t save the world.": "Olamni saqlab bo‘lmadi.",
     "Host handoff isn’t available on a phone.": "Telefonda xostlikni boshqaga topshirib bo‘lmaydi.",
-    "Invalid host handoff endpoint.": "Xostingni topshirish manzili noto‘g‘ri.",
+    "Invalid host handoff endpoint.": "Xost rolini topshirish manzili noto‘g‘ri.",
     "Only worlds hosted by the launcher can be handed off.": "Faqat Launcher orqali ishga tushirilgan olamlar xostingini boshqalarga topshirish mumkin.",
     "Reading the world folder": "Olam jildini o‘qish",
     "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Olamni uzatish paytida xost bilan aloqa uzildi. Davom ettirish uchun olamni yana qabul qilib ko‘ring.",
@@ -11555,7 +11677,7 @@
     "Couldn’t open the system’s storage settings.": "Tizimning xotira sozlamalarini ochib bo‘lmadi.",
     "Only Windows lets the launcher empty its bin.": "Launcher faqat Windows’da savatni tozalay oladi.",
     "A backup can’t hold this many files.": "Zaxira nusxasiga buncha fayl sig‘maydi.",
-    "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "Bu o‘yin nusxasida nomini zaxira nusxasidan tiklab bo‘lmaydigan fayl bor, shuning uchun o‘yin nusxasi o‘chirilmadi.",
+    "A file in this installation has a name that can’t be restored, so the installation wasn’t deleted.": "Bu o‘yin nusxasida nomini zaxira nusxasidan tiklab bo‘lmaydigan fayl bor, shuning uchun o‘yin nusxasi o‘chirilmadi.",
     "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Bu o‘yin nusxasining avvalgi o‘chirilishi hali tugamagan, uning fayllari band. Launcherni qayta ishga tushiring va yana urinib ko‘ring.",
     "This file is too large to share.": "Fayl juda katta, uni ulashib bo‘lmaydi.",
     "This server's game version isn't known yet.": "Bu serverdagi o‘yin versiyasi hali noma’lum.",
@@ -11563,6 +11685,35 @@
     "Handoff failed: the world’s settings are too big.": "Xostlikni topshirib bo‘lmadi: olam sozlamalari hajmi juda katta.",
     "Hosting was stopped while the world started.": "Olam ishga tushayotgan paytda xostlik to‘xtatildi.",
     "Java can’t read this folder’s path, so games wouldn’t start from it. Choose a folder whose path has only Latin letters and digits, without “!”.": "Java bu jildning yo‘lini o‘qiy olmaydi, shuning uchun undagi o‘yinlar ishga tushmaydi. Yo‘lida faqat lotin harflari va raqamlar bo‘lgan, «!» belgisi bo‘lmagan jildni tanlang.",
-    "This world hasn’t been played yet, so it has no files.": "Bu olamda hali öynalmagan, şuning uçun fayllari yöq."
+    "This world hasn’t been played yet, so it has no files.": "Bu olamda hali öynalmagan, şuning uçun fayllari yöq.",
+    "A download ended early. Check the internet connection and try again.": "Yuklab olish uzilib qoldi. Internetga ulanishni tekshiring va qayta urinib ko‘ring.",
+    "A download source sent the wrong part of the file.": "Yuklab oliş manbai faylning noto‘g‘ri qismini yubordi.",
+    "A download source was very slow. Check the internet connection and try again.": "Yuklab oliş manbai juda sekin javob berdi. Internetga ulanishni tekshiring va qayta urinib ko‘ring.",
+    "A download stopped receiving data. Check the internet connection and try again.": "Yuklab olish paytida ma’lumotlar kelmay qoldi. Internetga ulanishni tekshiring va qayta urinib ko‘ring.",
+    "A download stopped unexpectedly.": "Yuklab olish kutilmaganda to‘xtadi.",
+    "A downloaded file did not have its expected size.": "Yuklab olingan fayl hajmi kutilganiga mos kelmadi.",
+    "A downloaded file did not match its expected checksum.": "Yuklab olingan faylning nazorat yig‘indisi kutilgan qiymatga mos kelmadi.",
+    "A friend’s mod that was still being checked may have added or changed files in the mods folder, so those files were removed. Press Play again to start.": "Do‘stingizning hali tekshirilayotgan modi modlar jildiga fayllar qo‘shgan yoki undagi fayllarni o‘zgartirgan bo‘lishi mumkin. Shu sababli bu fayllar o‘chirildi. O‘yinni boshlash uchun «O‘ynash» tugmasini yana bosing.",
+    "A game file path cannot be passed to LabyMod.": "O‘yin fayli yo‘lini LabyMod’ga uzatib bo‘lmaydi.",
+    "A planned file location is not safe.": "Fayl uchun tanlangan joy xavfsiz emas.",
+    "A runtime task stopped unexpectedly.": "Java bilan ishlash kutilmaganda to‘xtab qoldi.",
+    "Checking a game file failed": "O‘yin faylini tekshirib bo‘lmadi",
+    "Copying a game file stopped unexpectedly.": "O‘yin faylidan nusxa olish kutilmaganda to‘xtadi.",
+    "Couldn’t calculate the installation’s size.": "Öyin nusxasi hajmini hisoblab bo‘lmadi.",
+    "Couldn’t save the details of the installed Java.": "O‘rnatilgan Java haqidagi ma’lumotlarni saqlab bo‘lmadi.",
+    "Installing the Java runtime failed": "Java o‘rnatilmadi",
+    "Metadata lists the same file with different sizes or hashes.": "Versiya metama’lumotlarida ayni bir fayl uchun turli hajmlar yoki nazorat yig‘indilari ko‘rsatilgan.",
+    "Modpacks with this loader can’t be shared yet. You can share ones with Fabric, Quilt, Forge, NeoForge or no loader.": "Bu yuklagiçli mod töplamini hozircha ulashib bo‘lmaydi. Fabric, Quilt, Forge, NeoForge bilan yoki yuklagiçsiz mod töplamlarini ulashish mumkin.",
+    "Saving a download failed": "Yuklab olingan faylni saqlab bo‘lmadi",
+    "Some of these files couldn’t be deleted, so the game didn’t start. Close the programs that use them and try again.": "Ayrim fayllarni o‘chirib bo‘lmagani uchun o‘yin ishga tushmadi. Ulardan foydalanayotgan dasturlarni yoping va yana urinib ko‘ring.",
+    "The installation was cancelled.": "O‘rnatish bekor qilindi.",
+    "The launch stopped unexpectedly.": "Ishga tushirish kutilmaganda uzilib qoldi.",
+    "The launcher couldn’t turn some mods back on after the search for the culprit. Close any program that’s using the mods folder and try again.": "Launcher muammoga sabab bo‘lgan modni qidirgandan keyin ayrim modlarni qayta yoqa olmadi. mods papkasidan foydalanayotgan dasturlarni yoping va qayta urinib ko‘ring.",
+    "The runtime location is invalid.": "Java manzili noto‘g‘ri.",
+    "There is not enough free disk space for the download.": "Yuklab olish uchun diskda bo‘sh joy yetarli emas.",
+    "Too many native libraries for LabyMod.": "LabyMod uchun nativ kutubxonalar juda ko‘p.",
+    "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "Bu xonaning mod töplamida ro‘yxatga kiritilmagan modlar bor, shuning uchun uni o‘rnatib bo‘lmaydi. Xona egasidan olamni modlar bilan qayta ochishini so‘rang.",
+    "Your device’s clock is wrong. Set the right date and time, then try again.": "Qurilmangizdagi soat noto‘g‘ri. Sana va vaqtni to‘g‘rilang, keyin qayta urinib ko‘ring.",
+    "The Java runtime path has no parent folder.": "Java manzilining yuqori papkasi yöq."
   }
 }

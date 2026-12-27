@@ -49,6 +49,11 @@ pub fn step(
     }
 }
 
+/// Whether the clock looks after this run: a game open or still closing.
+fn watched(run: &crate::state::dto::RunSummary) -> bool {
+    run.kind == RunKind::Game && matches!(run.state, RunState::Running | RunState::Stopping)
+}
+
 /// Starts the clock on its own thread.
 pub fn watch<R: Runtime>(app: AppHandle<R>, launcher: Option<Arc<LaunchService>>) {
     let _ = std::thread::Builder::new()
@@ -62,11 +67,14 @@ fn run(state: &AppState, launcher: Option<&LaunchService>) {
     let mut asked: Option<(String, Instant, Option<StopAnswer>)> = None;
     loop {
         std::thread::sleep(TICK);
-        // A crash search's run is asked to close and stopped as any game.
-        let run = state
-            .current_run()
-            .filter(|r| r.kind == RunKind::Game && r.state == RunState::Running);
-        let view = super::shared().view(crate::state::game_start(run.as_ref()));
+        // A crash search's run is asked to close and stopped as any game. A game
+        // asked to close stays watched, and counted, until it is gone.
+        let run = state.current_run().filter(watched);
+        let start = crate::state::game_start(run.as_ref());
+        if let Some(start) = start {
+            super::shared().still_open(start);
+        }
+        let view = super::shared().view(start);
         let key = (
             view.on,
             view.left_minutes,
@@ -87,7 +95,7 @@ fn run(state: &AppState, launcher: Option<&LaunchService>) {
             shown = Some(key);
             state.announce_runs();
         }
-        if run.is_some() {
+        if run.as_ref().is_some_and(|r| r.state == RunState::Running) {
             // The minutes the game shows above the hotbar follow more time or a changed rule.
             super::game::follow(&view);
         }
@@ -146,5 +154,20 @@ mod tests {
         assert_eq!(step(true, Some(t), t, Some(StopAnswer::None)), Step::End);
         // More time given while it closes: it is left alone.
         assert_eq!(step(false, Some(t), t + HARD_STOP, saving), Step::Wait);
+    }
+
+    #[test]
+    fn a_game_asked_to_close_stays_watched_until_it_is_gone() {
+        let mut run = crate::state::tests::game_run("run", chrono::Utc::now());
+        assert!(!watched(&run));
+        run.state = RunState::Running;
+        assert!(watched(&run));
+        run.state = RunState::Stopping;
+        assert!(watched(&run));
+        run.state = RunState::Exited;
+        assert!(!watched(&run));
+        run.state = RunState::Running;
+        run.kind = RunKind::LifecycleTest;
+        assert!(!watched(&run));
     }
 }

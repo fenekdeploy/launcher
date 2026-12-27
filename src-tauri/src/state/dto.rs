@@ -260,6 +260,10 @@ pub struct GameServersPayload {
     pub rename: Option<GameServerRename>,
     #[serde(default, rename = "move")]
     pub move_to: Option<GameServerMove>,
+    /// The row picked, counted from 0 among the servers shown: one address can
+    /// be in the list twice.
+    #[serde(default)]
+    pub row: Option<u16>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

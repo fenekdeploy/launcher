@@ -310,6 +310,12 @@ impl Store {
                 let _ = trash_folder(&self.root, &entry.path(), id);
                 continue;
             }
+            // A restore the launcher could not finish (its game folder or a world).
+            crate::backup::store::tidy_restores(&entry.path());
+            let game = self.root.game_dir(id);
+            if crate::sandbox::plain_way(&game, Path::new("saves/x")) {
+                crate::backup::store::tidy_restores(&game.join("saves"));
+            }
             let path = self.root.instance_file(id);
             let document = self.relative(&path);
             let summary = match document::load::<InstanceFile>(&path, None) {
@@ -354,7 +360,20 @@ impl Store {
             };
             let lock = match reconcile::read_lock(&self.root.install_lock(id)) {
                 Ok(lock) => lock,
-                Err(_) => reconcile::LockState::Invalid,
+                // Not read this time (held by another program, a disk error): the
+                // installation stays as its record says, and nothing is written.
+                Err(error) => {
+                    issues.push(StorageIssue {
+                        template: None,
+                        params: std::collections::BTreeMap::new(),
+                        code: LauncherError::from_io(&error, "Reading the installation record")
+                            .code,
+                        message: "Couldn’t read an installation record.".into(),
+                        document,
+                    });
+                    instances.push(summary);
+                    continue;
+                }
             };
             let reconciled = reconcile::reconcile(&summary, &lock);
             if reconciled.changed
@@ -432,7 +451,7 @@ impl Store {
                 "An installation with this identifier already exists.",
             ));
         }
-        atomic::rename(staged, &target)
+        atomic::rename_folder(staged, &target)
             .map_err(|e| LauncherError::from_io(&e, "Moving the duplicate into place"))
     }
 
@@ -759,6 +778,25 @@ mod tests {
         assert_eq!(on_disk.health, InstallationHealth::NotInstalled);
     }
 
+    #[cfg(unix)]
+    #[test]
+    fn an_install_record_not_read_this_time_changes_nothing() {
+        let (_dir, store) = open_temp();
+        let mut ready = instance("Ready");
+        ready.health = InstallationHealth::Ready;
+        store.create_instance(&ready).unwrap();
+        // A read that fails (here a link to itself) is no damaged record.
+        let lock = store.root().install_lock(ready.id);
+        std::os::unix::fs::symlink(&lock, &lock).unwrap();
+        let (loaded, issues) = store.load_instances();
+        assert_eq!(loaded[0].health, InstallationHealth::Ready);
+        assert_eq!(issues.len(), 1);
+        let on_disk: InstanceFile =
+            serde_json::from_slice(&fs::read(store.root().instance_file(ready.id)).unwrap())
+                .unwrap();
+        assert_eq!(on_disk.health, InstallationHealth::Ready);
+    }
+
     #[test]
     fn interrupted_instance_write_leaves_readable_previous_version() {
         let (_dir, store) = open_temp();
@@ -772,5 +810,45 @@ mod tests {
         let (loaded, issues) = store.load_instances();
         assert!(issues.is_empty());
         assert_eq!(loaded[0].display_name, "Before");
+    }
+}
+
+/// Most files open at once that the launcher asks for: past macOS's own
+/// default of 256, which a big installation's mod jars, read together for its
+/// achievements and quests, run out of (other files then fail to open).
+#[cfg(target_os = "macos")]
+const OPEN_FILES: u64 = 10_240;
+#[cfg(all(unix, not(target_os = "macos")))]
+const OPEN_FILES: u64 = 65_536;
+
+/// Raises the soft limit of open files up to [`OPEN_FILES`], never past the
+/// hard limit; a refusal leaves the limit as it was.
+#[cfg(unix)]
+pub fn raise_open_files() {
+    use rustix::process::{Resource, Rlimit, getrlimit, setrlimit};
+    let now = getrlimit(Resource::Nofile);
+    let want = now.maximum.map_or(OPEN_FILES, |hard| hard.min(OPEN_FILES));
+    if now.current.is_some_and(|soft| soft < want) {
+        let _ = setrlimit(
+            Resource::Nofile,
+            Rlimit {
+                current: Some(want),
+                maximum: now.maximum,
+            },
+        );
+    }
+}
+
+#[cfg(all(test, unix))]
+mod open_files_tests {
+    #[test]
+    fn the_open_files_limit_is_raised_within_the_hard_one() {
+        use rustix::process::{Resource, getrlimit};
+        super::raise_open_files();
+        let now = getrlimit(Resource::Nofile);
+        let want = now
+            .maximum
+            .map_or(super::OPEN_FILES, |hard| hard.min(super::OPEN_FILES));
+        assert!(now.current.is_none_or(|soft| soft >= want), "{now:?}");
     }
 }

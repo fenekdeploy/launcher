@@ -156,7 +156,12 @@ fn kept(root: &DataRoot) -> Kept {
     let majors = worlds
         .iter()
         .flatten()
-        .filter_map(|w| w.server.as_ref().map(|s| s.java_major))
+        // The folder of the Java it runs on: 1.17 declares Java 16 and runs on 17.
+        .filter_map(|w| {
+            w.server
+                .as_ref()
+                .map(|s| crate::install::plan::runtime_major(s.java_major))
+        })
         .collect();
     if !known {
         return Kept {
@@ -240,6 +245,20 @@ fn take_folder(path: &Path, now: SystemTime, dry: bool, swept: &mut Swept) {
     }
 }
 
+/// A jar build a closed launcher left unfinished (`.build-*.part`) in a folder that stays.
+fn take_parts(dir: &Path, now: SystemTime, dry: bool, swept: &mut Swept) {
+    for (name, path) in entries(dir) {
+        if name.starts_with(".build-")
+            && name.ends_with(".part")
+            && fs::symlink_metadata(&path).is_ok_and(|m| m.is_file())
+            && let Some((true, bytes)) = old_size(&path, now)
+            && (dry || fs::remove_file(&path).is_ok())
+        {
+            swept.add(bytes);
+        }
+    }
+}
+
 /// Removes (or, `dry`, only counts) what no installation uses.
 pub fn sweep(root: &DataRoot, dry: bool) -> Swept {
     sweep_keeping(root, &kept(root), dry)
@@ -256,6 +275,29 @@ fn sweep_keeping(root: &DataRoot, kept: &Kept, dry: bool) -> Swept {
                 if is_hex(&name, 40) && !folders.contains(&format!("shared/{kind}/{name}")) {
                     take_folder(&path, now, dry, &mut swept);
                 }
+            }
+        }
+    }
+
+    // shared/clients/jarmods/<sha1>/<profile>.jar, named in the locks of the installations
+    // that play it, and shared/clients/jarmods/own/<sha1>/<file>.jar, built again before
+    // every start of an installation with the player's own jar mods: an older list's
+    // copy, or one of an installation that is gone, is never needed again.
+    if let Some(paths) = &kept.paths {
+        let jarmods = shared.join("clients").join("jarmods");
+        for (name, path) in entries(&jarmods) {
+            if is_hex(&name, 40) {
+                let prefix = format!("shared/clients/jarmods/{name}/");
+                if paths.iter().any(|p| p.starts_with(&prefix)) {
+                    take_parts(&path, now, dry, &mut swept);
+                } else {
+                    take_folder(&path, now, dry, &mut swept);
+                }
+            }
+        }
+        for (name, path) in entries(&jarmods.join("own")) {
+            if is_hex(&name, 40) {
+                take_folder(&path, now, dry, &mut swept);
             }
         }
     }

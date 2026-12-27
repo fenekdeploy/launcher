@@ -380,7 +380,14 @@ pub fn rebuild_png<Source: std::io::BufRead + std::io::Seek>(
     {
         return Err(unreadable());
     }
-    let mut pixels = vec![0; reader.output_buffer_size().ok_or_else(unreadable)?];
+    // The decoder's own limit covers only what it keeps itself: the buffer
+    // for the pixels is sized from the header, so a tiny file could claim
+    // sides that ask for more memory than there is and abort the process.
+    let buffer = reader.output_buffer_size().ok_or_else(unreadable)?;
+    if buffer > limit {
+        return Err(unreadable());
+    }
+    let mut pixels = vec![0; buffer];
     let info = reader.next_frame(&mut pixels).map_err(|_| unreadable())?;
     let channels = match info.color_type {
         png::ColorType::Grayscale => 1,

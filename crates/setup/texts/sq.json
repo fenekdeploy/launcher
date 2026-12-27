@@ -222,6 +222,7 @@
   "un.failed_code": "Çinstalimi nuk përfundoi. Kodi i gabimit: {code}. Mbyllni Launcher-in dhe provoni sërish.",
   "un.failed_plain": "Çinstalimi nuk përfundoi. Mbyllni Launcher-in dhe provoni sërish.",
   "un.failed_title": "Launcher-i nuk u çinstalua",
+  "un.game_accounts": "Administratori nuk dha leje për të hequr llogaritë e fshehura të Windows që mbronin skedarët e tu nga modet. Ato janë ende në këtë kompjuter, por nuk përdoren më.",
   "un.game_before": " Ruaj lojën dhe dil nga Minecraft para çinstalimit. Launcher-in do ta mbyllim ne.",
   "un.game_bold": "Një lojë është e hapur.",
   "un.game_wait": " Ruaj lojën dhe dil nga Minecraft. Çinstalimi do të vazhdojë vetë. Launcher-in do ta mbyllim ne.",

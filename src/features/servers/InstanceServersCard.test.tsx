@@ -24,8 +24,11 @@ function core(servers: GameServer[], own = true, running = false) {
     if (cmd === 'edit_instance_servers') {
       const payload = (given.request as { payload: { change: Record<string, unknown> } }).payload;
       const change = payload.change;
+      const row = change.row as number | undefined;
       const at = (address: string) =>
-        list.findIndex((one) => one.address.toLowerCase() === address.toLowerCase());
+        row !== undefined && list[row]?.address.toLowerCase() === address.toLowerCase()
+          ? row
+          : list.findIndex((one) => one.address.toLowerCase() === address.toLowerCase());
       const add = change.add as { name: string; address: string } | undefined;
       const rename = change.rename as { name: string; address: string } | undefined;
       const move = change.move as { to: number; address: string } | undefined;
@@ -123,6 +126,20 @@ describe('An installation’s own servers (stage 5)', () => {
     // Every change names the installation.
     for (const one of calls.filter((c) => c.cmd === 'edit_instance_servers'))
       expect(one.args).toMatchObject({ request: { payload: { instanceId: own.id } } });
+  });
+
+  it('changes the row picked when one address is there twice', async () => {
+    core([
+      { name: 'Home', address: 'home.example' },
+      { name: 'Home again', address: 'home.example' },
+    ]);
+    render(<InstanceServersCard instance={own} snapshot={snapshotFixture()} />);
+    await screen.findByRole('region', { name: 'Servers' });
+    expect(names()).toEqual(['Home', 'Home again']);
+    fireEvent.click(screen.getByRole('button', { name: 'Remove: Home again' }));
+    await waitFor(() => {
+      expect(names()).toEqual(['Home']);
+    });
   });
 
   it('changes nothing while the installation’s game runs', async () => {

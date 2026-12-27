@@ -200,10 +200,21 @@ public final class ChatGuard {
                     out.add(cyr);
                 }
             } else {
-                out.add(text.toLowerCase(Locale.ROOT).replace('\u0451', '\u0435'));
+                String word = text.toLowerCase(Locale.ROOT).replace('\u0451', '\u0435');
+                out.add(word);
+                // An allowed word is known in each form a word is folded to.
+                String cyr = fold(word, true);
+                if (name.equals("allow") && !cyr.equals(word)) {
+                    out.add(cyr);
+                }
             }
         }
         return out;
+    }
+
+    /** The stronger of two answers on one line: hidden over changed over kept. */
+    public static Result stronger(Result a, Result b) {
+        return b.kind.ordinal() > a.kind.ordinal() ? b : a;
     }
 
     /** Checks a line a player or a server wrote, in the game's language for the words put in. */
@@ -219,12 +230,125 @@ public final class ChatGuard {
         // Read as it shows: a character that draws nothing, or a colour code, never splits a word,
         // and a letter or space drawn another way (wide, styled, a blank of another kind) is read
         // as the plain one.
-        Result seen = checkVisible(l, plain(visible(line)), language);
+        Result seen = checkVisible(l, View.of(line), language);
+        // A blank filler takes the room of a space: words that stand apart by it are read apart too.
+        String spaced = spaced(line);
+        if (!spaced.equals(line)) {
+            seen = stronger(seen, checkVisible(l, View.of(spaced), language));
+        }
         if (seen.kind != Kind.KEPT) {
             return seen;
         }
         // A line past the limit is never kept as it came, even when what shows of it fits.
-        return line.length() > MAX_LINE ? new Result(Kind.CHANGED, seen.text) : new Result(Kind.KEPT, line);
+        if (line.length() > MAX_LINE) {
+            return new Result(Kind.CHANGED, seen.text);
+        }
+        // Read above in the order it was written: a sign that would draw it turned around goes.
+        return turned(line) ? new Result(Kind.CHANGED, drawn(line)) : new Result(Kind.KEPT, line);
+    }
+
+    /** Whether this is one of the blank fillers that letters are drawn without. */
+    private static boolean filler(int c) {
+        return c == 0x115F || c == 0x1160 || c == 0x3164 || c == 0xFFA0;
+    }
+
+    /** The line with a space for each filler. */
+    private static String spaced(String line) {
+        StringBuilder out = null;
+        for (int k = 0; k < line.length(); k++) {
+            if (filler(line.charAt(k))) {
+                if (out == null) {
+                    out = new StringBuilder(line);
+                }
+                out.setCharAt(k, ' ');
+            }
+        }
+        return out == null ? line : out.toString();
+    }
+
+    /** The signs that open and close a stretch drawn in a direction of its own. */
+    private static boolean turns(char c) {
+        return (c >= '\u202a' && c <= '\u202e') || (c >= '\u2066' && c <= '\u2069');
+    }
+
+    private static boolean turned(String line) {
+        for (int k = 0; k < line.length(); k++) {
+            if (turns(line.charAt(k))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * A piece of a line as it came, for a line put together anew: without colour codes and
+     * characters that draw nothing, but with the marks its letters need and the joiners of
+     * some scripts and of emoji.
+     */
+    private static String drawn(String part) {
+        String read = piece(part);
+        StringBuilder out = new StringBuilder(read.length());
+        for (int k = 0; k < read.length();) {
+            int c = read.codePointAt(k);
+            if (Character.getType(c) != Character.FORMAT || c == 0x200C || c == 0x200D) {
+                out.appendCodePoint(c);
+            }
+            k += Character.charCount(c);
+        }
+        return out.toString();
+    }
+
+    /** A line as it is read, and where in the line as it came each of its characters stands. */
+    private static final class View {
+        final String text;
+        private final String line;
+        /** One more than the text has characters; {@code null} when they cannot be matched. */
+        private final int[] at;
+
+        private View(String text, String line, int[] at) {
+            this.text = text;
+            this.line = line;
+            this.at = at;
+        }
+
+        static View of(String line) {
+            String text = plain(visible(line));
+            if (line.length() > MAX_LINE) {
+                return new View(text, line, null);
+            }
+            StringBuilder read = new StringBuilder(text.length());
+            int[] at = new int[text.length() + 1];
+            int n = line.length();
+            for (int k = 0; k < n;) {
+                int c = line.codePointAt(k);
+                int next = k + Character.charCount(c);
+                if (c == '\u00a7' && next < n) {
+                    next += Character.charCount(line.codePointAt(next));
+                }
+                String one = plain(visible(line.substring(k, next)));
+                if (read.length() + one.length() > text.length()) {
+                    return new View(text, line, null);
+                }
+                for (int i = 0; i < one.length(); i++) {
+                    at[read.length() + i] = i == 0 ? k : next;
+                }
+                read.append(one);
+                k = next;
+            }
+            at[text.length()] = n;
+            // Letters that join into one only next to each other: the line is then given as read.
+            return new View(text, line, read.toString().equals(text) ? at : null);
+        }
+
+        /** The first {@code end} characters. */
+        View head(int end) {
+            return new View(text.substring(0, end), line, at == null ? null : Arrays.copyOf(at, end + 1));
+        }
+
+        /** These characters as they came. */
+        String kept(int from, int to) {
+            return at == null || from == to ? text.substring(from, to) : drawn(line.substring(at[from], at[to]));
+        }
     }
 
     /**
@@ -258,7 +382,7 @@ public final class ChatGuard {
             } else {
                 int type = Character.getType(c);
                 drop = type == Character.FORMAT || type == Character.NON_SPACING_MARK
-                    || type == Character.ENCLOSING_MARK || c == 0x115F || c == 0x1160 || c == 0x3164 || c == 0xFFA0;
+                    || type == Character.ENCLOSING_MARK || filler(c);
             }
             if (drop && out == null) {
                 out = new StringBuilder(n);
@@ -271,19 +395,54 @@ public final class ChatGuard {
         return out == null ? line : out.toString();
     }
 
+    /**
+     * A piece of a line without its section signs and the codes after them, which the game reads
+     * within the piece; every other character stays for {@link #check}.
+     */
+    public static String piece(String text) {
+        return piece(text, true);
+    }
+
+    /**
+     * {@link #piece(String)} as the games before 1.14 draw it: they put the reset code after
+     * each piece, so a sign at the piece's end takes the code's sign and its letter is drawn.
+     */
+    public static String closedPiece(String text) {
+        return text.isEmpty() ? text : piece(text + "\u00a7r");
+    }
+
+    /** {@link #piece(String)}, or with {@code codes} false a section sign alone, as in {@link #visible}. */
+    public static String piece(String text, boolean codes) {
+        if (text.indexOf('\u00a7') < 0) {
+            return text;
+        }
+        StringBuilder out = new StringBuilder(text.length());
+        for (int k = 0; k < text.length();) {
+            int c = text.codePointAt(k);
+            k += Character.charCount(c);
+            if (c != '\u00a7') {
+                out.appendCodePoint(c);
+            } else if (codes && k < text.length()) {
+                k += Character.charCount(text.codePointAt(k));
+            }
+        }
+        return out.toString();
+    }
+
     /** Letters and spaces in their plain forms: NFKC, and the dot alphabet's blank as a space. */
     static String plain(String line) {
         return Normalizer.normalize(line, Normalizer.Form.NFKC).replace('\u2800', ' ');
     }
 
-    private static Result checkVisible(Lists l, String line, String language) {
+    private static Result checkVisible(Lists l, View view, String language) {
+        String line = view.text;
         if (line.length() > MAX_LINE) {
             // Never half a character: a pair that the limit would split goes whole to the tail.
             int cut = MAX_LINE;
             if (Character.isHighSurrogate(line.charAt(cut - 1)) && Character.isLowSurrogate(line.charAt(cut))) {
                 cut--;
             }
-            Result head = checkVisible(l, line.substring(0, cut), language);
+            Result head = checkVisible(l, view.head(cut), language);
             return head.kind == Kind.HIDDEN ? head : new Result(Kind.CHANGED, head.text + "\u2026");
         }
         // A scam hides the whole line.
@@ -302,7 +461,7 @@ public final class ChatGuard {
         while (i < n) {
             char c = line.charAt(i);
             if (Character.isWhitespace(c)) {
-                out.append(c);
+                out.append(view.kept(i, i + 1));
                 i++;
                 continue;
             }
@@ -312,7 +471,7 @@ public final class ChatGuard {
             }
             String chunk = line.substring(i, end);
             if (isCode(l, chunk)) {
-                out.append(chunk);
+                out.append(view.kept(i, end));
             } else if (isLink(l, chunk)) {
                 out.append(Texts.linkHidden(language));
                 changed = true;
@@ -325,14 +484,12 @@ public final class ChatGuard {
                 }
                 int join = joinedEnd(line, start);
                 if (join > start && swear(l, letters(line.substring(start, join)))) {
-                    out.append(line, i, start).append(stars(line.substring(start, join)));
+                    out.append(view.kept(i, start)).append(stars(line.substring(start, join)));
                     changed = true;
                     i = join;
                     continue;
                 } else {
-                    String starred = starWords(l, chunk);
-                    changed |= !starred.equals(chunk);
-                    out.append(starred);
+                    changed |= starWords(l, view, i, end, out);
                 }
             }
             i = end;
@@ -343,9 +500,9 @@ public final class ChatGuard {
     /**
      * One of our worlds' codes: never changed. A code is random, so a chunk of its shape counts
      * only when it has {@link #CODE_DISTINCT} different characters or more (a word padded out
-     * with dashes has far fewer) and no run of one case's letters and digits in it, four or
-     * longer, reads as a swear word: about one random code in ten thousand has one, and shows
-     * starred.
+     * with dashes has far fewer) and no run of letters and digits in it, four or longer, reads
+     * as a swear word, whole or split where the letters' case changes: a few random codes in
+     * ten thousand have one, and show starred.
      */
     static boolean isCode(Lists l, String chunk) {
         String t = trimPunct(chunk);
@@ -379,6 +536,11 @@ public final class ChatGuard {
                 runCase = letterCase;
             } else if (letterCase != 0) {
                 runCase = letterCase;
+            }
+        }
+        for (String run : t.split("[_-]")) {
+            if (run.length() >= 4 && swear(l, run)) {
+                return false;
             }
         }
         return true;
@@ -504,27 +666,30 @@ public final class ChatGuard {
         return b.toString();
     }
 
-    /** The chunk with each swear word in it as stars, punctuation kept. */
-    private static String starWords(Lists l, String chunk) {
-        StringBuilder out = new StringBuilder(chunk.length());
-        int i = 0;
-        int n = chunk.length();
-        while (i < n) {
-            char c = chunk.charAt(i);
-            if (!wordChar(c)) {
-                out.append(c);
-                i++;
-                continue;
-            }
+    /**
+     * Adds the chunk between these places with each swear word in it as stars, all else as it
+     * came; whether any was.
+     */
+    private static boolean starWords(Lists l, View view, int from, int to, StringBuilder out) {
+        boolean any = false;
+        int i = from;
+        while (i < to) {
             int end = i;
-            while (end < n && wordChar(chunk.charAt(end))) {
+            while (end < to && wordChar(view.text.charAt(end))) {
                 end++;
             }
-            String word = chunk.substring(i, end);
-            out.append(swear(l, word) ? stars(word) : word);
+            if (end == i) {
+                end++;
+                out.append(view.kept(i, end));
+            } else if (swear(l, view.text.substring(i, end))) {
+                out.append(stars(view.text.substring(i, end)));
+                any = true;
+            } else {
+                out.append(view.kept(i, end));
+            }
             i = end;
         }
-        return out.toString();
+        return any;
     }
 
     private static boolean wordChar(char c) {
@@ -533,10 +698,21 @@ public final class ChatGuard {
 
     /** Whether a word is a swear word, read in either alphabet. */
     static boolean swear(Lists l, String word) {
-        if (word.isEmpty()) {
+        if (word.isEmpty() || isNumber(word)) {
             return false;
         }
         return swearForm(l, fold(word, false)) || swearForm(l, fold(word, true));
+    }
+
+    /** A number is a price, a count or a place, whatever letters its digits look like. */
+    private static boolean isNumber(String word) {
+        for (int k = 0; k < word.length(); k++) {
+            char c = word.charAt(k);
+            if (c < '0' || c > '9') {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static boolean swearForm(Lists l, String form) {

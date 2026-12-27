@@ -77,7 +77,8 @@ export const DESCRIBE_MAX = 200;
 const COLORS_MAX = 3;
 /** How often an ask is looked at, and how long it is waited for. */
 const ASK_EVERY_MS = 2000;
-const ASK_WAIT_MS = 180_000;
+/** As long as the service itself works on an ask. */
+const ASK_WAIT_MS = 600_000;
 /** Earlier sets of four kept under "Earlier". */
 const EARLIER_MAX = 2;
 /** Changes by parts that "Undo" goes back through. */
@@ -697,7 +698,14 @@ function Composer({
         end(null);
       } catch (e) {
         if (stopped()) return;
-        setProblem(kit.problemOf(e));
+        const problem = kit.problemOf(e);
+        // The network or the service was away for a moment: the ask is still being made.
+        const passes = problem === 'network' || problem === 'server';
+        if (passes && Date.now() - started <= ASK_WAIT_MS) {
+          timer = setTimeout(() => void look(), ASK_EVERY_MS);
+          return;
+        }
+        setProblem(problem);
         setAsking(null);
       }
     };
@@ -1086,14 +1094,16 @@ function Composer({
       tunedVariant.capePreview !== undefined
     ) {
       const skinRecipe = active && tried.recipe !== undefined ? tried.recipe : tunedVariant.recipe;
+      // The still pictures: a finish is drawn over them again.
+      const now = active ? still(tried) : null;
       const skinTexture =
-        active && tried.texture !== undefined
-          ? tried.texture
+        now?.texture !== undefined
+          ? now.texture
           : drawnTexture(tunedVariant.preview, tunedVariant.slim ?? false);
       const capeRecipe = active && tried.cape !== undefined ? tried.cape : tunedVariant.cape;
       const capeTexture =
-        active && tried.capeTexture !== undefined
-          ? tried.capeTexture
+        now?.capeTexture !== undefined
+          ? now.capeTexture
           : drawnCapeTexture(
               tunedVariant.capePreview,
               tunedVariant.capeSize ?? 64,

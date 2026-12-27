@@ -397,6 +397,7 @@ fn choices(access: Access, players: Vec<Player>) -> Choices {
         access,
         players,
         readme: "Read me".into(),
+        readme_friends: "Friends:\n{friends}".into(),
     }
 }
 
@@ -643,15 +644,39 @@ fn a_world_goes_in_with_its_players_files_renamed() {
     let owner = nick("Owner_1");
     let friend = nick("Friend");
     let own = uuid::Uuid::from_u128(7);
-    std::fs::create_dir_all(save.join("playerdata")).unwrap();
-    std::fs::create_dir_all(save.join("advancements")).unwrap();
+    for folder in [
+        "playerdata",
+        "advancements",
+        "players/data",
+        "players/advancements",
+        "players/stats",
+    ] {
+        std::fs::create_dir_all(save.join(folder)).unwrap();
+    }
     std::fs::create_dir_all(save.join("region")).unwrap();
     std::fs::write(save.join("level.dat"), b"level").unwrap();
     std::fs::write(save.join("session.lock"), b"lock").unwrap();
     std::fs::write(save.join("region/r.0.0.mca"), b"region").unwrap();
-    let [owner_data, owner_adv, _] = player_files(owner.offline_uuid());
-    let [friend_data, friend_adv, _] = player_files(friend.offline_uuid());
-    for file in [&owner_data, &owner_adv, &friend_data, &friend_adv] {
+    let [
+        owner_data,
+        owner_adv,
+        _,
+        owner_new,
+        owner_new_adv,
+        owner_new_stats,
+    ] = player_files(owner.offline_uuid());
+    let friend_id = friend.offline_uuid();
+    let [friend_data, friend_adv, _, friend_new, ..] = player_files(friend_id);
+    for file in [
+        &owner_data,
+        &owner_adv,
+        &friend_data,
+        &friend_adv,
+        &owner_new,
+        &owner_new_adv,
+        &owner_new_stats,
+        &friend_new,
+    ] {
         std::fs::write(save.join(file), b"p").unwrap();
     }
     let players = vec![
@@ -666,7 +691,7 @@ fn a_world_goes_in_with_its_players_files_renamed() {
             operator: false,
         },
     ];
-    let renamed = renamed_player_files(&players);
+    let renamed = renamed_player_files(None, &players);
     let (entries, _) = entries(
         &contents(Vec::new(), Some(Save { dir: save, renamed })),
         vanilla(),
@@ -674,8 +699,20 @@ fn a_world_goes_in_with_its_players_files_renamed() {
         need(21, false),
     )
     .unwrap();
-    let [own_data, own_adv, _] = player_files(own);
+    // The read-me lists that friend only: the owner's files have moved.
+    let id = friend_id.hyphenated();
+    assert_eq!(
+        text(&entries, "README.txt"),
+        format!("Read me\r\n\r\nFriends:\r\nFriend: {id}")
+    );
+    let [own_data, own_adv, _, own_new, own_new_adv, own_new_stats] = player_files(own);
     for path in [
+        // A 26.1+ world's files go under the license UUID too.
+        format!("world/{own_new}"),
+        format!("world/{own_new_adv}"),
+        format!("world/{own_new_stats}"),
+        // A friend without a known license keeps the offline UUID there.
+        format!("world/{friend_new}"),
         "world/level.dat".to_owned(),
         "world/region/r.0.0.mca".to_owned(),
         format!("world/{own_data}"),
@@ -687,11 +724,141 @@ fn a_world_goes_in_with_its_players_files_renamed() {
         find(&entries, &path);
     }
     assert!(!entries.iter().any(|e| e.path == "world/session.lock"));
-    assert!(
-        !entries
-            .iter()
-            .any(|e| e.path == format!("world/{owner_data}"))
-    );
+    for gone in [&owner_data, &owner_new, &owner_new_adv, &owner_new_stats] {
+        assert!(!entries.iter().any(|e| e.path == format!("world/{gone}")));
+    }
+}
+
+#[test]
+fn the_owners_things_go_to_their_license_whatever_their_nick_is() {
+    let owner = Owner {
+        nick: nick("Fox_Nick"),
+        license: nick("Real_Name"),
+        uuid: uuid::Uuid::from_u128(7),
+    };
+    let player = |name: &str, uuid: Option<u128>| Player {
+        name: nick(name),
+        uuid: uuid.map(uuid::Uuid::from_u128),
+        operator: uuid.is_some(),
+    };
+    let pairs = |players: &[Player]| renamed_player_files(Some(&owner), players);
+    let own: Vec<(String, String)> = player_files(owner.nick.offline_uuid())
+        .into_iter()
+        .zip(player_files(owner.uuid))
+        .collect();
+    // Nobody is listed when everyone with a license may join.
+    assert_eq!(pairs(&[]), own);
+    // The license's own entry adds nothing, and a friend who has the license's
+    // name as a nick here is not taken for the owner.
+    assert_eq!(pairs(&[player("Real_Name", Some(7))]), own);
+    assert_eq!(pairs(&[player("real_name", None)]), own);
+    // Another friend's things still go by name.
+    let with_friend = pairs(&[player("Friend", None)]);
+    assert_eq!(with_friend.len(), own.len() + 1);
+    assert_eq!(with_friend.last().unwrap().1, "players/Friend.dat");
+}
+
+#[test]
+fn things_from_single_player_give_way_to_those_of_the_world() {
+    let dir = tempfile::tempdir().unwrap();
+    let owner = Owner {
+        nick: nick("Fox_Nick"),
+        license: nick("Real_Name"),
+        uuid: uuid::Uuid::from_u128(7),
+    };
+    let played = player_files(owner.nick.offline_uuid());
+    let license = player_files(owner.uuid);
+    // The inventory is under both; the statistics only under the license.
+    for file in [&played[0], &license[0], &license[2]] {
+        let path = dir.path().join(file);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, b"p").unwrap();
+    }
+    let sources = |access| -> Vec<(String, PathBuf)> {
+        let save = Save {
+            dir: dir.path().to_path_buf(),
+            renamed: renamed_player_files(Some(&owner), &[]),
+        };
+        let (entries, _) = entries(
+            &contents(Vec::new(), Some(save)),
+            vanilla(),
+            &choices(access, Vec::new()),
+            need(21, false),
+        )
+        .unwrap();
+        let mut found: Vec<_> = entries
+            .into_iter()
+            .filter_map(|e| match e.body {
+                Body::File(from) if e.path.starts_with("world/") => Some((
+                    e.path["world/".len()..].to_owned(),
+                    from.strip_prefix(dir.path()).unwrap().to_path_buf(),
+                )),
+                _ => None,
+            })
+            .collect();
+        found.sort();
+        found
+    };
+    let mut moved = vec![
+        (license[0].clone(), PathBuf::from(&played[0])),
+        (license[2].clone(), PathBuf::from(&license[2])),
+    ];
+    moved.sort();
+    assert_eq!(sources(Access::Everyone), moved);
+    assert_eq!(sources(Access::Listed), moved);
+    // Without licenses every file stays as it is.
+    let offline = sources(Access::Offline);
+    assert_eq!(offline.len(), 3);
+    assert!(offline.iter().all(|(to, from)| Path::new(to) == from));
+}
+
+#[test]
+fn an_owner_is_the_account_that_played_the_world() {
+    use crate::storage::models::{AccountRecord, AccountsFile, LauncherAccountRecord, ProfileRef};
+    let account = |id: u128, name: &str| AccountRecord {
+        profile_id: uuid::Uuid::from_u128(id).simple().to_string(),
+        profile_name: name.into(),
+        vault_key: String::new(),
+    };
+    let played = |value: serde_json::Value| -> crate::worlds::players::Players {
+        serde_json::from_value(value).unwrap()
+    };
+    let found = |accounts: &AccountsFile, record: Option<serde_json::Value>| {
+        run::owner_of(accounts, record.map(played).as_ref())
+            .map(|o| (o.nick.as_str().to_owned(), o.uuid.as_u128()))
+    };
+    let mut accounts = AccountsFile {
+        launcher_account: Some(LauncherAccountRecord {
+            id: "me".into(),
+            nick: "Fox_Nick".into(),
+            email_verified: true,
+        }),
+        ..Default::default()
+    };
+    assert_eq!(found(&accounts, None), None, "no license to give them to");
+    accounts.accounts = vec![account(1, "First"), account(2, "Second")];
+    assert_eq!(found(&accounts, None), Some(("Fox_Nick".into(), 1)));
+    accounts.default_profile = Some(ProfileRef::Microsoft {
+        id: accounts.accounts[1].profile_id.clone(),
+    });
+    assert_eq!(found(&accounts, None), Some(("Fox_Nick".into(), 2)));
+    accounts.accounts.push(account(3, "Fox_Nick"));
+    assert_eq!(found(&accounts, None), Some(("Fox_Nick".into(), 3)));
+    // The game takes a name in any case as the same player.
+    accounts.accounts[2].profile_name = "fox_nick".into();
+    assert_eq!(found(&accounts, None), Some(("Fox_Nick".into(), 3)));
+    // The files are under the nick the account last played the world with.
+    let record = json!({"accounts": {"me": ["Old_Nick", 1], "other": ["Fox_Nick", 2]}});
+    assert_eq!(found(&accounts, Some(record)), Some(("Old_Nick".into(), 2)));
+    // Never played there, or held aside: the files under the nick are another's.
+    for record in [
+        json!({"accounts": {"other": ["Fox_Nick", 2]}}),
+        json!({"accounts": {"other": ["Fox_Nick", 2]}, "held": {"me": ["Fox_Nick", 1]}}),
+    ] {
+        assert_eq!(found(&accounts, Some(record)), None);
+    }
+    accounts.launcher_account = None;
+    assert_eq!(found(&accounts, None), None);
 }
 
 #[test]
@@ -819,5 +986,39 @@ fn the_check_keeps_the_sandbox_but_never_closes_its_own_port() {
         let record = run::check_sandbox(on);
         assert_eq!(record.on, on);
         assert!(!record.offline);
+    }
+}
+
+/// `start.sh` reads early and beta Java builds ("25-ea") by their number.
+#[cfg(unix)]
+#[test]
+fn start_sh_reads_early_java_builds() {
+    use std::os::unix::fs::PermissionsExt;
+    let dir = tempfile::tempdir().unwrap();
+    let start = Start::Jar("server.jar".into());
+    let sh = texts::start_sh(&start, need(21, false), 4096).unwrap();
+    // Run only the Java check: the script stops before `exec`.
+    let check = sh.split("exec ").next().unwrap().to_owned() + "echo fits\n";
+    std::fs::write(dir.path().join("start.sh"), check).unwrap();
+    for (version, fits) in [
+        ("25-ea", true),
+        ("21-beta", true),
+        ("21.0.2", true),
+        ("17-internal", false),
+        ("1.8.0_402", false),
+    ] {
+        let java = dir.path().join("java");
+        std::fs::write(
+            &java,
+            format!("#!/bin/sh\necho 'openjdk version \"{version}\" 2025-09-16' >&2\n"),
+        )
+        .unwrap();
+        std::fs::set_permissions(&java, std::fs::Permissions::from_mode(0o755)).unwrap();
+        let out = std::process::Command::new("sh")
+            .arg(dir.path().join("start.sh"))
+            .env("JAVA", &java)
+            .output()
+            .unwrap();
+        assert_eq!(out.status.success(), fits, "{version}: {out:?}");
     }
 }

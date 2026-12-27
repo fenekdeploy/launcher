@@ -19,6 +19,20 @@ const OLD: &str = ".old";
 /// Tries at a folder name of our own for the files taken out.
 const TRIES: u32 = 20;
 
+/// Whether `dir` holds the launcher: `launcher.exe` alone may be another program's, so
+/// our uninstaller is beside it, or `dir` is the folder the registry names (a package
+/// built without our uninstaller).
+pub fn is_ours(dir: &Path, installed: Option<&str>) -> bool {
+    let named = || {
+        let norm = |p: &str| crate::winpath::normalize(p).ok();
+        installed
+            .and_then(norm)
+            .zip(dir.to_str().and_then(norm))
+            .is_some_and(|(a, b)| crate::winpath::same(&a, &b))
+    };
+    dir.join(LAUNCHER_EXE).is_file() && (dir.join(UNINSTALLER).is_file() || named())
+}
+
 /// The programs swapped: each new one in place, and where its old one waits.
 #[derive(Debug)]
 pub struct Swapped {
@@ -163,6 +177,22 @@ mod tests {
             .collect();
         left.sort();
         assert_eq!(left, ["Fenek.exe", UNINSTALLER]);
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn another_programs_launcher_exe_does_not_make_its_folder_ours() {
+        let dir = folder("theirs");
+        fs::write(dir.join(LAUNCHER_EXE), "theirs").unwrap();
+        fs::write(dir.join("uninstall.exe"), "theirs").unwrap();
+        assert!(!is_ours(&dir, None));
+        assert!(!is_ours(&dir, Some(r"D:\Elsewhere")));
+        #[cfg(windows)]
+        assert!(is_ours(&dir, dir.to_str()));
+        fs::write(dir.join(UNINSTALLER), "ours").unwrap();
+        assert!(is_ours(&dir, None));
+        fs::remove_file(dir.join(LAUNCHER_EXE)).unwrap();
+        assert!(!is_ours(&dir, None));
         let _ = fs::remove_dir_all(dir);
     }
 

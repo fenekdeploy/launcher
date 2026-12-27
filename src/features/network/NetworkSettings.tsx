@@ -59,15 +59,28 @@ export function NetworkSettings({ snapshot }: { snapshot: AppSnapshot }) {
   );
   const disabled = !settings.writable;
 
+  // A number the launcher can't take is said under the fields and never sent: one typed is
+  // said at once, an emptied one only on Save, as it is on its way to another. An empty
+  // monthly limit is no limit.
+  const [emptyRefused, setEmptyRefused] = useState(false);
+  const errorId = useId();
+  const limitText = limit.trim() === '' ? '0' : limit;
+  const badWarn = Number.isNaN(toInt(warn)) && (warn.trim() !== '' || emptyRefused);
+  const badLimit = Number.isNaN(toInt(limitText));
+
   // The limits go with the section's bar, only those changed; the switch
   // applies at once.
   const store = async (): Promise<boolean> => {
     if (!draft.dirty) return true;
     if (update.pending || disabled) return false;
+    if (Number.isNaN(toInt(warn)) || badLimit) {
+      setEmptyRefused(true);
+      return false;
+    }
     const sent = { ...draft.values };
     const done = await update.run({
-      ...(draft.changed('warn') ? { meteredWarnMib: toInt(sent.warn) } : {}),
-      ...(draft.changed('limit') ? { monthlyLimitMib: toInt(sent.limit) } : {}),
+      ...(draft.changed('warn') ? { meteredWarnMib: toInt(warn) } : {}),
+      ...(draft.changed('limit') ? { monthlyLimitMib: toInt(limitText) } : {}),
     });
     if (done === undefined) return false;
     draft.settle(sent);
@@ -79,6 +92,7 @@ export function NetworkSettings({ snapshot }: { snapshot: AppSnapshot }) {
       save: store,
       discard: () => {
         draft.discard();
+        setEmptyRefused(false);
         update.reset();
       },
     },
@@ -86,8 +100,12 @@ export function NetworkSettings({ snapshot }: { snapshot: AppSnapshot }) {
   // Saving keeps the fields as they are (a disabled control drops the focus), but they
   // do not change until it is done.
   const edit = (patch: Partial<typeof draft.values>) => {
-    if (!update.pending) draft.set(patch);
+    if (update.pending) return;
+    setEmptyRefused(false);
+    draft.set(patch);
   };
+  const describedBy = (hint: string | undefined, bad: boolean) =>
+    [hint, bad ? errorId : undefined].filter(Boolean).join(' ') || undefined;
   const factoryWarn = factory === null ? null : String(factory.meteredWarnMib);
   const factoryLimit = factory === null ? null : String(factory.monthlyLimitMib);
 
@@ -105,6 +123,7 @@ export function NetworkSettings({ snapshot }: { snapshot: AppSnapshot }) {
         {toggle.error !== null && <Notice tone="danger">{toggle.error}</Notice>}
         <form
           className={styles.form}
+          noValidate
           onSubmit={(event) => {
             event.preventDefault();
             part.submit();
@@ -139,6 +158,8 @@ export function NetworkSettings({ snapshot }: { snapshot: AppSnapshot }) {
                   value={warn}
                   disabled={disabled}
                   readOnly={update.pending}
+                  aria-invalid={badWarn || undefined}
+                  aria-describedby={describedBy(props['aria-describedby'], badWarn)}
                   onChange={(event) => {
                     edit({ warn: event.target.value });
                   }}
@@ -173,6 +194,8 @@ export function NetworkSettings({ snapshot }: { snapshot: AppSnapshot }) {
                   value={limit}
                   disabled={disabled}
                   readOnly={update.pending}
+                  aria-invalid={badLimit || undefined}
+                  aria-describedby={describedBy(props['aria-describedby'], badLimit)}
                   onChange={(event) => {
                     edit({ limit: event.target.value });
                   }}
@@ -180,6 +203,11 @@ export function NetworkSettings({ snapshot }: { snapshot: AppSnapshot }) {
               )}
             </Field>
           </div>
+          {(badWarn || badLimit) && (
+            <div id={errorId}>
+              <Notice tone="danger">{t.wholeNumber}</Notice>
+            </div>
+          )}
           {/* Enter in a field saves the section, as the bar's Save does. */}
           <button type="submit" hidden />
         </form>

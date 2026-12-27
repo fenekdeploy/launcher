@@ -208,6 +208,15 @@ fn the_mod_lets_in_members_only_never_the_host() {
     server.admitted(GUEST, &nick("Guest_Two")).unwrap();
     assert_eq!(*lock(&guests), 1);
     assert_eq!(server.players(), 2);
+    // A member let in again after their nick left the list is listed again.
+    server.saw(true, &[nick("Guest_Two")], 3);
+    server.admitted(GUEST, &nick("Guest_One")).unwrap();
+    let again = requested(&share);
+    assert_eq!(
+        again["nicks"],
+        serde_json::json!(["Guest_One", "Guest_Two"])
+    );
+    assert_eq!(again["seq"], 3);
 
     // A world the game left never runs again for this opening.
     assert!(server.running());
@@ -217,12 +226,17 @@ fn the_mod_lets_in_members_only_never_the_host() {
 
     // At most 32 nicks reach the mod.
     let many: Vec<Nick> = (0..40).map(|i| nick(&format!("Friend{i:02}"))).collect();
-    assert_eq!(nicks_for(&many, &nick("Host_Player")).len(), 32);
+    assert_eq!(nicks_for(&many, &nick("Host_Player"), &[]).len(), 32);
+    // Those playing keep their place on a full list.
+    let kept = nicks_for(&many, &nick("Host_Player"), &[nick("Friend39")]);
+    assert_eq!(kept.len(), 32);
+    assert!(kept.contains(&nick("Friend39")));
     // The host is left out whatever the case of their name.
     assert_eq!(
         nicks_for(
             &[nick("host_PLAYER"), nick("Guest_Two")],
-            &nick("Host_Player")
+            &nick("Host_Player"),
+            &[]
         ),
         [nick("Guest_Two")]
     );
@@ -230,7 +244,8 @@ fn the_mod_lets_in_members_only_never_the_host() {
     assert_eq!(
         nicks_for(
             &[nick("Alex_1"), nick("alex_1"), nick("Guest_Two")],
-            &nick("Host_Player")
+            &nick("Host_Player"),
+            &[]
         )
         .len(),
         2

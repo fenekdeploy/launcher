@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Button } from '../../components/Button';
 import { Dialog } from '../../components/Dialog';
 import dialog from '../../components/Dialog.module.css';
@@ -19,7 +19,8 @@ import styles from './Mods.module.css';
  * "The modpack was updated" (stage 3): Play of an installation whose pack has a new
  * version by its code asks once per version, with what it changes. "Update and play"
  * puts it in and starts; "Play as it is" starts as it is and is not asked about this version
- * again. With "Update without asking" on, the update starts at once. "First on a
+ * again. With "Update without asking" on, the update starts at once, after only
+ * the question about risky mods, if it has any. "First on a
  * duplicate" puts the update into a duplicate made first and starts that one;
  * the installation the player chose stays as it was. "Your mods" lists the mods
  * the player added themselves, with what the update does to each.
@@ -50,9 +51,24 @@ function Prompt({ question, instance }: { question: PackQuestion; instance: Inst
   const { due } = question;
   const [changes, setChanges] = useState<ModsChanges | 'failed' | null>(null);
   const [auto, setAuto] = useState(due.auto);
-  const [updating, setUpdating] = useState(due.auto);
+  const [updating, setUpdating] = useState(false);
   const [onDuplicate, setOnDuplicate] = useState(false);
   const [yoursPicked, setYoursPicked] = useState<Record<string, ModsYoursChoice>>({});
+
+  // The game starts by itself after the update: the question about risky mods comes now,
+  // as before any Play, and once however often the button is pressed.
+  const asked = useRef(false);
+  const go = useCallback(() => {
+    if (asked.current) return;
+    asked.current = true;
+    void ipc.modsSafeToStart(instance.id).then((safe) => {
+      if (safe) setUpdating(true);
+      else question.answer(false);
+    });
+  }, [instance.id, question]);
+  useEffect(() => {
+    if (due.auto) go();
+  }, [due.auto, go]);
 
   useEffect(() => {
     if (due.auto) return undefined;
@@ -82,10 +98,11 @@ function Prompt({ question, instance }: { question: PackQuestion; instance: Inst
       });
   };
   const update = () => {
+    if (asked.current) return;
     if (auto !== due.auto) {
       void ipc.modsPackAnswer({ instanceId: instance.id, auto }).catch(() => undefined);
     }
-    setUpdating(true);
+    go();
   };
   // The update now runs in Downloads with `launchAfter: true`, so the launcher
   // starts the game automatically once the update (and any new MC/loader) finishes.
@@ -118,6 +135,7 @@ function Prompt({ question, instance }: { question: PackQuestion; instance: Inst
     );
   }
 
+  if (due.auto) return null;
   return (
     <Dialog
       title={t.title}
@@ -167,7 +185,7 @@ function Prompt({ question, instance }: { question: PackQuestion; instance: Inst
           variant="ghost"
           size="small"
           onClick={() => {
-            setOnDuplicate(true);
+            if (!asked.current) setOnDuplicate(true);
             update();
           }}
         >

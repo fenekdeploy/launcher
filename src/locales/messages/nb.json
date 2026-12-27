@@ -272,7 +272,8 @@
           "windowOver": "Telleperioden for denne videoen er over.",
           "notJoined": "Bli med i programmet først.",
           "review": "Vi sjekker visningene til denne videoen. Utbetalingen for den er satt på vent inntil videre.",
-          "checking": "Vi sjekker den snart."
+          "checking": "Vi sjekker den snart.",
+          "forwarded": "Dette er en videresendt kopi. Send en lenke til det opprinnelige innlegget i stedet."
         },
         "done": {
           "notAVideo": "Dette er ikke en lenke til en video på YouTube, VK Video, Rutube eller Twitch, et Twitch-klipp, et VK-innlegg eller et innlegg i en offentlig Telegram-kanal.",
@@ -280,20 +281,20 @@
           "taken": "En annen konto har allerede lagt til denne videoen.",
           "tooMany": "Grensen er foreløpig 10 videoer per dag og 50 samtidig.",
           "wait": "Du kan sjekke igjen etter {time}.",
-          "notReady": "Denne plattformen kan ikke sjekkes ennå.",
+          "notReady": "Vi kan ikke sjekke videoer på denne plattformen ennå.",
           "platform": "Plattformen svarte ikke. Prøv igjen senere.",
           "missing": "Denne videoen er ikke på listen din, eller visningene telles allerede.",
-          "closed": "Programmet er stengt for denne kontoen.",
+          "closed": "Denne kontoen kan ikke delta i programmet.",
           "notJoined": "Bli med i programmet først.",
           "blocked": "Denne kontoen er blokkert fra programmet.",
           "unreachable": "Tjenesten svarte ikke. Prøv igjen senere."
         },
-        "level": "Pris ×{times}",
+        "level": "Sats ×{times}",
         "levelLanguage": "språk: {language}",
         "levelClicks": "{count, plural, one {# klikk} other {# klikk}}",
         "levelInstalls": "{count, plural, one {# installasjon} other {# installasjoner}}",
         "levelPlays": "{count, plural, one {# førstegangsstart} other {# førstegangsstarter}}",
-        "levelBase": "vet ennå ikke hvor seerne er fra: grunnpris"
+        "levelBase": "grunnsats til vi vet hvor seerne dine er fra"
       },
       "link": {
         "title": "Lenke til beskrivelser",
@@ -359,7 +360,9 @@
       "installInto": "Legg til i {name}",
       "neededBy": "Trengs av {names}",
       "blocksIn": "Blokker fra denne finnes i disse verdenene: {worlds}",
-      "memoryWords": "RAM minne heap Xmx"
+      "memoryWords": "RAM minne heap Xmx",
+      "memoryAuto": "Auto",
+      "worldsUnchecked": "Noen verdener er ikke sjekket og kan ha blokker fra denne"
     },
     "feed": {
       "title": "Nyhetsstrøm",
@@ -870,7 +873,8 @@
         "email_taken": "Denne e-postadressen er allerede knyttet til en annen konto.",
         "password_needed": "Skriv inn passordet til kontoen for å endre e-postadressen.",
         "second_factor": "Totrinnsbekreftelse er slått på for kontoen din. Gjør denne endringen i kontoens sikkerhetsinnstillinger på nettsiden.",
-        "email_no_mail": "E-post kommer ikke frem til denne adressen. Sjekk det som står etter @."
+        "email_no_mail": "E-post kommer ikke frem til denne adressen. Sjekk det som står etter @.",
+        "email_not_confirmed": "Bekreft e-postadressen din først, og prøv igjen."
       },
       "skins": {
         "cape": "Kappe",
@@ -936,16 +940,17 @@
         "play": "Spill av",
         "notes": {
           "merged": "Like bilder etter hverandre ble slått sammen: {from} bilder ble til {to}.",
-          "everyNth": "Filen har {from} bilder, flere enn spillet viser. Bare hvert {step, selectordinal, one {#.} other {#.}} bilde ble beholdt ({to}), og hvert av dem varer like lenge som bildene det erstatter til sammen.",
+          "everyNth": "Filen har {from} bilder, flere enn spillet kan vise. Bare hvert {step, selectordinal, one {#.} other {#.}} bilde ble beholdt ({to}), og hvert av dem varer like lenge som bildene det erstatter til sammen.",
           "clamped": "Bilde {frame} varte i {was} ms. Spillet viser det i {now} ms.",
           "converted": "Konvertert fra {format} til PNG.",
           "cropped": "Tomme kanter ble fjernet: {from} ble til {to}.",
           "scaled": "Størrelsen ble tilpasset spillet: {from} ble til {to}.",
           "capeCanvas": "Kappen i OptiFine-oppsett ble flyttet til et lerret på {to} (var {from}).",
           "leftover": "Et ufullstendig bilde nederst ble skåret bort: {from} ble til {to}.",
-          "holes": "Fylte {count, plural, one {# tom piksel} other {# tomme piksler}} i grunnlaget med farger fra nabopikslene for å unngå svarte hull i spillet.",
+          "holes": "Fylte {count, plural, one {# tom piksel i det nederste laget med en farge fra nabopikslene, siden den ellers ville blitt svart i spillet} other {# tomme piksler i det nederste laget med farger fra nabopikslene, siden de ellers ville blitt svarte i spillet}}.",
           "compressed": "Filen ble lagret på nytt uten ekstra data for å gjøre den mindre.",
-          "solidLayer": "Det andre laget hadde bare én farge og ville dekket hele skinet i spillet. Derfor er det fjernet."
+          "solidLayer": "Det andre laget hadde bare én farge og ville dekket hele skinet i spillet. Derfor er det fjernet.",
+          "glowLost": "Gløden forsvant fordi størrelsen på skinet måtte endres. Du kan tegne den på nytt i redigeringsverktøyet."
         },
         "picked": {
           "titleCape": "Ny kappe",
@@ -989,7 +994,7 @@
           "bad_name": "Et navn kan ha opptil 32 tegn, uten usynlige tegn eller kontrolltegn.",
           "gone": "Dette finnes ikke lenger i garderoben. Det ble fjernet på en annen datamaskin.",
           "already_sent": "Dette finnes allerede i katalogen eller venter på godkjenning.",
-          "too_many_waiting": "20 av innsendingene dine venter allerede på godkjenning. Vent til moderatorene har sjekket dem.",
+          "too_many_waiting": "20 av bildene dine venter allerede på godkjenning. Vent til moderatorene har sjekket dem.",
           "not_own": "En annen skaper har allerede lagt dette bildet til i katalogen. Bare den skaperen kan sende det inn.",
           "looks_like_cape": "Dette ser ut som en kappe. Last den opp på kappefanen.",
           "network": "Får ikke kontakt med skinserveren vår. Sjekk tilkoblingen og prøv igjen.",
@@ -999,7 +1004,8 @@
           "wardrobe_full": "Garderoben er full. Den har plass til 30 skin, 10 kapper og 20 sett. Fjern noe og prøv igjen.",
           "server": "Noe gikk galt på skinserveren. Prøv igjen senere.",
           "looks_like_skin": "Dette ser ut som et skin. Last det opp på skinfanen.",
-          "locked": "Dette tilbehøret er ikke låst opp ennå, så du kan ikke bruke det. Du kan fortsatt prøve det på."
+          "locked": "Dette tilbehøret er ikke låst opp ennå, så du kan ikke bruke det. Du kan fortsatt prøve det på.",
+          "banned": "Moderatorene fjernet dette bildet fordi det brøt reglene. Du kan ikke laste det opp igjen. Velg et annet."
         },
         "check": {
           "capeWaiting": "Kappen din sjekkes. Andre spillere vil se den etter sjekken, vanligvis innen ett minutt.",
@@ -1116,7 +1122,7 @@
           "nickHint": "3–16 latinske bokstaver, sifre og _.",
           "what": "Hva vil du hente?",
           "take": "Hent",
-          "hint": "Det en annen spiller i launcheren har på seg. Du kan prøve det og deretter lagre det eller ta det på. Å lagre eller ta det på teller som en opplasting."
+          "hint": "Prøv det en annen spiller som bruker Launcheren, har på seg akkurat nå. Hvis du lagrer det eller tar det på deg, regnes det som en opplasting."
         },
         "tryOn": {
           "tryOn": "Prøv på {name}",
@@ -1527,7 +1533,7 @@
             "wave": "Bølge",
             "pulse": "Pulsering"
           },
-          "modOnlyCape": "Spillere med Launcher-modden ser HD og kappeanimasjon. Alle andre ser kappen i 64 uten bevegelse.",
+          "modOnlyCape": "Spillere med Launcher-modden ser HD og kappeanimasjon. Alle andre ser kappen i standardstørrelsen (64 piksler) uten animasjon.",
           "emptyCape": "Beskriv en kappe eller trykk på «Tilfeldig», så dukker forslagene opp her.",
           "matchCape": "Finn en kappe",
           "partTarget": "Redigerer",
@@ -1575,8 +1581,8 @@
           "whatSkin": "Skin",
           "whatSet": "Sett: skin og kappe",
           "skinAnimation": "Skinanimasjon",
-          "modOnly": "Spillere med modden til launcheren ser HD og animasjon. Alle andre ser dette skinet i 64 pikslers bredde uten animasjon.",
-          "modOnlySet": "Spillere med modden til launcheren ser HD og animasjon. Alle andre ser skinet og kappen i 64 pikslers bredde uten animasjon.",
+          "modOnly": "Spillere med Launcher-modden ser HD og animasjon. Alle andre ser dette skinet i standardstørrelsen (64 piksler) uten animasjon.",
+          "modOnlySet": "Spillere med Launcher-modden ser HD og animasjon. Alle andre ser skinet og kappen i standardstørrelsen (64 piksler) uten animasjon.",
           "unavailable": "Å lage skin fra beskrivelser er slått av akkurat nå. Prøv et tilfeldig skin og sett det sammen av deler.",
           "empty": "Beskriv et skin eller trykk på «Tilfeldig», så dukker forslagene opp her.",
           "emptySet": "Beskriv et skin og en kappe eller trykk på «Tilfeldig», så dukker matchende sett opp her.",
@@ -1587,7 +1593,99 @@
           "newAccount": "Du kan lage skin fra beskrivelser ett døgn etter registrering, eller så snart du bekrefter e-postadressen din. «Tilfeldig» og «Av deler» kan du bruke allerede nå.",
           "onlySkin": "Foreløpig kan du bare lage skin fra beskrivelser. Kapper og sett kommer senere.",
           "wordsElsewhere": "Du kan beskrive et skin med ord i launcheren. Her setter du sammen skin av delene våre rett i nettleseren.",
-          "sizeTip": "64 × 64 er det klassiske formatet for Minecraft-skin. HD-formater på 128 og 256 px og animasjoner er synlige i spillet for alle som bruker Feneks skinmod."
+          "sizeTip": "64 × 64 er det klassiske formatet for Minecraft-skin. HD-formater på 128 og 256 px og animasjoner er synlige i spillet for alle som bruker Feneks skinmod.",
+          "capeNames": {
+            "background": {
+              "solid": "Ensfarget",
+              "stripes": "Striper",
+              "bands": "Brede striper",
+              "diagonal": "På skrå",
+              "chevrons": "Fiskebein",
+              "checks": "Ruter",
+              "scales": "Skjell",
+              "dots": "Prikker",
+              "stars": "Stjerner",
+              "steps": "Trinn",
+              "halves": "To halvdeler",
+              "feathers": "Fjær",
+              "bricks": "Murstein",
+              "drape": "Folder",
+              "rough": "Grovt stoff"
+            },
+            "shape": {
+              "none": "Ingen",
+              "half_top": "Øvre halvdel",
+              "half_bottom": "Nedre halvdel",
+              "half_left": "Venstre halvdel",
+              "half_right": "Høyre halvdel",
+              "stripe_top": "Stripe øverst",
+              "stripe_bottom": "Stripe nederst",
+              "stripe_left": "Stripe til venstre",
+              "stripe_right": "Stripe til høyre",
+              "stripe_center": "Loddrett midtstripe",
+              "stripe_middle": "Vannrett stripe",
+              "cross": "Kors",
+              "saltire": "Skråkors",
+              "diagonal_left": "Venstre diagonal",
+              "diagonal_right": "Høyre diagonal",
+              "triangle_bottom": "Trekant nederst",
+              "triangle_top": "Trekant øverst",
+              "rhombus": "Rombe",
+              "circle": "Sirkel",
+              "corners": "Hjørner",
+              "gradient_top": "Toning ovenfra",
+              "gradient_bottom": "Toning nedenfra",
+              "hills": "Åser",
+              "waves": "Bølger",
+              "pinstripes": "Tynne striper",
+              "rays": "Stråler"
+            },
+            "border": {
+              "none": "Ingen",
+              "thin": "Tynn",
+              "double": "Dobbel",
+              "corners": "Hjørner",
+              "teeth": "Tagger",
+              "hem": "Fald"
+            },
+            "emblem": {
+              "none": "Ingen",
+              "sun": "Sol",
+              "moon": "Måne",
+              "star": "Stjerne",
+              "leaf": "Blad",
+              "flame": "Flamme",
+              "drop": "Dråpe",
+              "wave": "Bølge",
+              "snowflake": "Snøfnugg",
+              "lightning": "Lyn",
+              "heart": "Hjerte",
+              "paw": "Pote",
+              "crown": "Krone",
+              "sword": "Sverd",
+              "shield": "Skjold",
+              "anchor": "Anker",
+              "tree": "Tre",
+              "pine": "Bartre",
+              "mountain": "Fjell",
+              "flower": "Blomst",
+              "mushroom": "Sopp",
+              "feather": "Fjær",
+              "eye": "Øye",
+              "gem": "Edelstein",
+              "key": "Nøkkel",
+              "skull": "Hodeskalle",
+              "bird": "Fugl",
+              "fish": "Fisk",
+              "cat": "Katt",
+              "note": "Note",
+              "gear": "Tannhjul",
+              "bat": "Flaggermus",
+              "ghost": "Spøkelse",
+              "pumpkin": "Gresskar",
+              "gift": "Gave"
+            }
+          }
         },
         "editor": {
           "open": "Redigering",
@@ -1754,7 +1852,8 @@
             "count": "{n, plural, one {# piksel lyser} other {# piksler lyser}}",
             "none": "Ingenting lyser ennå.",
             "clear": "Slukk alt",
-            "hint": "Lysende piksler synes i mørket, som øynene til en edderkopp. Blyanten bestemmer hvor sterkt en piksel lyser, fra 1 til 15, og viskelæret slår av lyset. Fargen på pikselen endres ikke. Spillere med modden til launcheren ser lyset. Figuren her viser skinet ditt om natten."
+            "hint": "Lysende piksler synes i mørket, som øynene til en edderkopp. Blyanten bestemmer hvor sterkt en piksel lyser, fra 1 til 15, og viskelæret slår av lyset. Fargen på pikselen endres ikke. Spillere med modden til launcheren ser lyset. Figuren her viser skinet ditt om natten.",
+            "tooMuch": "Gløden har for mange små detaljer til å få plass i filen, så skinet blir lagret uten glød. Gjør gløden enklere eller fjern noen bilder."
           },
           "title": "Skinredigering",
           "defaultName": "Mitt skin",
@@ -2567,7 +2666,9 @@
         "mods": "Den installasjonen mangler moddene til denne verdenen, så blokkene og gjenstandene deres vil mangle i kopien.",
         "copying": "Kopierer verdenen…",
         "play": "Spill",
-        "cancel": "Avbryt"
+        "cancel": "Avbryt",
+        "notReady": "Ikke installert ennå, eller må repareres",
+        "busy": "Opptatt akkurat nå"
       },
       "gameArguments": "Minecraft-argumenter",
       "gameArgumentsHint": "Disse legges til etter spillets egne argumenter. For eksempel åpner --quickPlaySingleplayer \"My World\" den verdenen med en gang. Bruk anførselstegn for å beholde mellomrom i én verdi. Launcheren angir selv spiller, mapper, vindusstørrelse og fullskjerm.",
@@ -2669,7 +2770,8 @@
           "deleted": "Verdenen «{name}» er slettet.",
           "deletedNoCopy": "Verdenen «{name}» er slettet uten sikkerhetskopi.",
           "undo": "Gjenopprett",
-          "restored": "Verdenen «{name}» er gjenopprettet."
+          "restored": "Verdenen «{name}» er gjenopprettet.",
+          "leftFiles": "Et annet program bruker noen av filene. Launcheren fjerner dem automatisk senere."
         },
         "rename": {
           "title": "Gi «{name}» nytt navn",
@@ -2702,7 +2804,7 @@
           "cheatsHint": "Lar deg bruke /gamemode, /time, /tp og andre kommandoer. Du kan fortsatt få fremskritt.",
           "hardcore": "Hardcore-verden: Vanskelighetsgraden er alltid Vanskelig, og spillet låser den.",
           "inUse": "Denne verdenen er åpen i spillet. Lukk den for å endre reglene.",
-          "written": "Lagret i verdenen. Spillet tar endringene i bruk neste gang verdenen åpnes.",
+          "written": "Endringene er lagret. Spillet tar dem i bruk neste gang verdenen åpnes.",
           "undo": "Angre",
           "titleRules": "Verdensregler",
           "mode": "Spillermodus",
@@ -2748,11 +2850,13 @@
       "phoneRendererAuto": "Auto",
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
-      "phoneRendererHint": "Auto velger MobileGlues for modpakker med Minecraft 1.17 eller nyere og GL4ES for 1.16 eller eldre. Endre dette bare hvis spillet eller en mod har grafikkfeil.",
-      "phoneRendererWarnMobileglues": "MobileGlues mangler støtte for faste funksjoner i OpenGL 2.1 – Minecraft 1.16 og eldre kan derfor vise en tom skjerm. Bruk GL4ES (eller Auto).",
+      "phoneRendererHint": "Auto velger MobileGlues for Minecraft 1.17 og nyere og GL4ES for 1.16 og eldre. Endre dette bare hvis spillet eller en mod har grafikkfeil.",
+      "phoneRendererWarnMobileglues": "MobileGlues støtter ikke den eldre OpenGL 2.1, så Minecraft 1.16 og eldre kan vise en tom skjerm. Velg GL4ES eller Auto.",
       "launcherSkins": "Launcher-skins",
       "launcherSkinsHint": "Viser skins og kapper fra Launcher-kontoer i dette spillet, også i HD og med animasjon. Fungerer bare i spillversjoner som støttes.",
-      "memoryUnit": "MiB"
+      "memoryUnit": "MiB",
+      "memoryOutside": "På denne datamaskinen må maksimalt minne være mellom {min, number, ::group-off} og {max, number, ::group-off} MiB.",
+      "memoryWhole": "Oppgi maksimalt minne som et heltall i MiB."
     },
     "memory": {
       "recommended": "Anbefalt: {mib, number, ::group-off} MiB for {reason}.",
@@ -3092,7 +3196,7 @@
         "stoppedText": "Alle moddene er satt tilbake slik de var.",
         "notBack": "Noen filer ble ikke satt tilbake: {files}. Sjekk modmappen.",
         "close": "Lukk",
-        "unfinished": "Søket etter synderen er ikke ferdig, og noen moder er fortsatt slått av.",
+        "unfinished": "Søket etter synderen er ikke ferdig, og noen av moddene kan fortsatt være slått av.",
         "resume": "Fortsett",
         "putBack": "Gjenopprett mods",
         "damaged": "Søkeloggen er skadet, så launcheren kan ikke sette modene tilbake automatisk. Moder som er slått av, har .disabled på slutten av filnavnet. Du kan slå dem på igjen i fanen Moder.",
@@ -3207,7 +3311,12 @@
       "memorySaveFix": "Trykk på «Bruk mindre minne» for å installere {mod}. Denne modden gjør at spillet bruker mindre minne uten å endre verdenen din. Hvis spillet fortsatt lukker seg, kan du redusere gjengivelsesavstanden eller fjerne noen mods.",
       "memorySaved": "{mod} er lagt til. Spillet vil nå bruke mindre minne. Start det på nytt. Du kan fjerne modden i modlisten.",
       "moreShort": "Les mer",
-      "playAgain": "Spill igjen"
+      "playAgain": "Spill igjen",
+      "labymodGuard": {
+        "title": "LabyMod ble stoppet for din sikkerhet",
+        "cause": "Filene til LabyMod ble endret eller skadet, så Launcheren hindret dem i å kjøre.",
+        "fix": "Trykk på «Reparer», så laster Launcheren ned filene på nytt."
+      }
     },
     "reports": {
       "offer": "Send rapport til utviklerne",
@@ -3244,7 +3353,8 @@
       "brokenBody": "Det oppstod en feil i launchervinduet, men resten av launcheren fungerer fortsatt. Prøv igjen, last inn vinduet på nytt eller send en rapport.",
       "tryAgain": "Prøv igjen",
       "reload": "Last inn vinduet på nytt",
-      "offerShort": "Send rapport"
+      "offerShort": "Send rapport",
+      "refused": "Tjenesten godtok ikke rapporten, så vi har ikke mottatt den. Skriv til oss hvis feilen oppstår igjen."
     },
     "logShare": {
       "action": "Del logglenke",
@@ -3411,7 +3521,10 @@
         },
         "details": "Detaljer (valgfritt)",
         "detailsExample": "For eksempel: noen i chatten ber om passordet til kontoen din"
-      }
+      },
+      "logsWait": "Leter fortsatt etter loggene dine. Vent litt, eller fjern avmerkingen for å sende uten dem.",
+      "logsFailed": "Fant ikke loggene dine. Trykk på «Send» igjen, eller fjern avmerkingen for å sende uten dem.",
+      "refused": "Tjenesten kunne ikke ta imot tilbakemeldingen, så den ble ikke sendt. Teksten din er fortsatt her. Fjern noen filer og prøv igjen."
     },
     "deleteInstance": {
       "delete": "Slett installasjon",
@@ -3559,7 +3672,7 @@
       "intro": "Din egen server for en vertstjeneste eller en annen datamaskin. Pakken inneholder serveren, modlasteren, serverdelen av modene med innstillinger, oppstartsskript og en veiledning.",
       "game": "Minecraft {minecraft}",
       "gameLoader": "Minecraft {minecraft} · {loader} {version}",
-      "mods": "{on} av {all} moder blir med på serveren. {client} er bare for spillet.",
+      "mods": "{on} av {all} modder blir med på serveren. {client} er bare for spillet.",
       "modsList": "Moder og innstillinger",
       "sideJar": "angitt av moden",
       "sideCatalog": "angitt i katalogen",
@@ -3600,8 +3713,9 @@
       "step2": "Velg Java {java} og oppstartsfilen {start} i vertstjenestens kontrollpanel. På en datamaskin kjører du start.bat (Windows) eller start.sh.",
       "step3": "Åpne port 25565. Venner blir med via samme installasjon med de samme modene.",
       "unavailable": "Denne installasjonen kan ikke brukes som server: {reason}",
-      "readme": "{name}: en Minecraft-server\n\nMinecraft {minecraft}{loader}\n\nSlik starter du\n\nHos en vertstjeneste med kontrollpanel: Last opp alle filene i denne pakken, og velg Java {java} og oppstartsfilen {start}.\n\nPå din egen datamaskin: Installer Java {java}, og kjør deretter start.bat (Windows) eller start.sh (Linux, macOS). Serveren bruker {memory} GB minne, slik det er angitt i skriptene.\n\nPort\n\nServeren lytter på port 25565 (TCP). Åpne den i ruteren eller i vertstjenestens brannmur.\n\nMinecrafts EULA\n\nServeren kjører bare når Minecrafts EULA er godtatt i eula.txt: https://aka.ms/MinecraftEULA\n\nHvem kan bli med\n\nI whitelist.json og ops.json er spillerne oppført med sin lisensierte Minecraft-konto. Serveren finner selv kallenavnene fra white-list.txt og ops.txt første gang den starter.\n\nVenner\n\nVenner blir med via samme installasjon i launcheren, med de samme modene.\n\nDenne pakken inneholder filer fra Mojang og modskapere og er bare til bruk på din egen server. Ikke del den offentlig.",
-      "sideNeeded": "trengs av en annen mod"
+      "readme": "{name}: en Minecraft-server\n\nMinecraft {minecraft}{loader}\n\nSlik starter du\n\nHos en vertstjeneste med kontrollpanel: Last opp alle filene i denne pakken, og velg Java {java} og oppstartsfilen {start}.\n\nPå din egen datamaskin: Installer Java {java}, og kjør deretter start.bat (Windows) eller start.sh (Linux, macOS). Serveren bruker {memory} GB minne, slik det er angitt i skriptene.\n\nPort\n\nServeren lytter på port 25565 (TCP). Åpne den i ruteren eller i vertstjenestens brannmur.\n\nMinecrafts EULA\n\nServeren kjører bare når Minecrafts EULA er godtatt i eula.txt: https://aka.ms/MinecraftEULA\n\nHvem kan bli med\n\nI whitelist.json og ops.json er spillerne oppført med sin lisensierte Minecraft-konto. Serveren finner selv kallenavnene fra white-list.txt og ops.txt første gang den starter.\n\nVenner\n\nVenner blir med via samme installasjon i Launcheren, med de samme moddene.\n\nDenne pakken inneholder filer fra Mojang og modskapere og er bare til bruk på din egen server. Ikke del den offentlig.",
+      "sideNeeded": "trengs av en annen mod",
+      "readmeFriends": "Vennenes ting\n\nDenne verdenen lagrer hver venns inventar, fremskritt og statistikk i filer med ID-en fra listen nedenfor som filnavn. På serveren din får vennen en ny ID basert på Minecraft-lisensen sin. Slik gir du en venn tingene tilbake:\n\n1. La vennen bli med én gang uten de andre, og stopp deretter serveren. Den nyeste filen i world/players/data tilhører vennen, og filnavnet er den nye ID-en.\n2. Slett filene med den nye ID-en i world/players/data, world/players/advancements og world/players/stats, og gi vennens gamle filer de samme navnene som filene du slettet.\n\n{friends}"
     },
     "toPhone": {
       "action": "Til mobilen",
@@ -5198,7 +5312,8 @@
           "zone": "Velg mappe eller zip-fil"
         },
         "downloading": "Laster ned mods",
-        "fitsLess": "Vis færre"
+        "fitsLess": "Vis færre",
+        "added": "Lagt til"
       },
       "pack": {
         "install": "Installer",
@@ -5356,7 +5471,7 @@
         "exportFormat": "For hvilken launcher?",
         "exportModrinth": "Modrinth, Prism og andre",
         "exportCurseforge": "CurseForge-appen",
-        "exportHint": "Moder fra Modrinth som katalogen kjenner til, lagres som lenker. Alt annet kopieres inn i filen. Avslåtte filer, logger og serverlisten din tas ikke med.",
+        "exportHint": "Modder fra Modrinth som katalogen kjenner til, lagres som lenker. Alt annet kopieres inn i filen. Deaktiverte filer, logger og serverlisten din tas ikke med.",
         "exportHintCurseforge": "Vennen din åpner filen i CurseForge med «Importer». Appen laster selv ned moder fra CurseForge, og alt annet kopieres inn i filen. Avslåtte filer, logger og serverlisten din tas ikke med.",
         "exportWorlds": "Ta med verdener",
         "exportOptions": "Ta med spillinnstillinger (options.txt)",
@@ -5365,7 +5480,7 @@
         "exported": "Lagret {name}. Lenker til Modrinth: {linked}; filer inkludert: {bundled} ({size}).",
         "exportedCurseforge": "Lagret {name}. Moder fra CurseForge: {linked}; filer inkludert: {bundled} ({size}).",
         "neededBy": "Disse modene trenger den: {names}. De starter ikke uten den.",
-        "inWorlds": "Blokker fra denne moden finnes i disse verdenene: {worlds}. Uten moden forsvinner de neste gang spillet lagrer verdenen.",
+        "inWorlds": "Blokker fra denne modden finnes i disse verdenene: {worlds}. Uten modden forsvinner de neste gang spillet lagrer disse verdenene.",
         "turnOffAnyway": "Slå av likevel",
         "alsoRemove": "Fjern også det bare denne trengte: {names}",
         "checkingNeeds": "Sjekker hva som trenger den…",
@@ -5447,13 +5562,15 @@
         "bulkSaveFavs": "Lagre valgte i en mappe",
         "bulkConfirmRemove": "Fjern ({count})",
         "bulkRemoveQuestion": "{count, plural, one {Vil du fjerne # valgt fil fra installasjonen? Først tas det en sikkerhetskopi av verdenene dine.} other {Vil du fjerne # valgte filer fra installasjonen? Først tas det én felles sikkerhetskopi av verdenene dine.}}",
-        "bulkNeededBy": "Andre moder som er slått på, trenger noen av disse: {names}. De kan ikke starte uten dem.",
-        "bulkInWorlds": "Disse verdenene inneholder blokker fra disse modene: {worlds}. Uten modene forsvinner blokkene neste gang spillet lagrer verdenen.",
+        "bulkNeededBy": "Disse moddene er slått på og trenger noen av de valgte filene: {names}. Uten disse filene kan ikke moddene starte.",
+        "bulkInWorlds": "Blokker fra disse moddene finnes i følgende verdener: {worlds}. Uten moddene forsvinner blokkene neste gang spillet lagrer disse verdenene.",
         "bulkAlsoRemove": "Fjern også biblioteker som bare disse modene trenger: {names}",
         "bulkCheckingNeeds": "Sjekker avhengigheter…",
         "fromFriend": "Fra {nick}",
         "heldTip": "Vi sjekker fortsatt denne filen fra vennen din. Inntil sjekken er ferdig, kjører installasjonen i en sandkasse uten internett.",
-        "launcherMod": "Launcheren legger selv til Fenek Skins i spillet og holder den oppdatert. Denne bryteren er innstillingen «Launcher-skins» for installasjonen."
+        "launcherMod": "Launcheren legger selv til Fenek Skins i spillet og holder den oppdatert. Denne bryteren er innstillingen «Launcher-skins» for installasjonen.",
+        "worldsUnchecked": "Launcheren rakk ikke å sjekke alle verdenene. Hvis noen av dem har blokker fra denne modden, forsvinner blokkene neste gang spillet lagrer disse verdenene.",
+        "bulkWorldsUnchecked": "Launcheren rakk ikke å sjekke alle verdenene. Hvis noen av dem har blokker fra disse moddene, forsvinner blokkene neste gang spillet lagrer disse verdenene."
       },
       "catalog": {
         "requestsGroup": "Dine forespørsler til katalogen",
@@ -5840,7 +5957,7 @@
         "packLead": "En modpakke starter som en installasjon: Launcheren lager en fra mappen, og så kan du publisere den eller lagre den som en fil.",
         "pairsFinding": "Finner den beste versjonen …",
         "pairsTitle": "Spillversjon og modlaster",
-        "pairsHint": "{count, plural, one {Beregnet ut fra # mod, ressurspakke eller shader i mappen.} other {Beregnet ut fra # moder, ressurspakker og shadere i mappen.}}",
+        "pairsHint": "{count, plural, one {Beregnet ut fra # mod, ressurspakke eller shader i mappen.} other {Beregnet ut fra # modder, ressurspakker og shadere i mappen.}}",
         "pairName": "{target} · {count} av {total}",
         "pairBest": "passer best",
         "pairLacks": "Mangler {names}",
@@ -5857,7 +5974,8 @@
         "moveDown": "Flytt ned",
         "dragHint": "Dra for å endre rekkefølgen",
         "copyLink": "Kopier lenke",
-        "helpTip": "Sorter mods i mapper, installer alt som passer med ett klikk, del mapper med en kode på 8 tegn, eller importer en offentlig Modrinth-samling."
+        "helpTip": "Sorter mods i mapper, installer alt som passer med ett klikk, del mapper med en kode på 8 tegn, eller importer en offentlig Modrinth-samling.",
+        "folderFull": "Full"
       },
       "ownShare": {
         "button": "Del",
@@ -6088,7 +6206,8 @@
         "findingEmbeddedProgram": "Innebygd program eller skript ({entry})",
         "findingDisguisedExecutable": "Skjult program forkledd som en annen fil ({entry})",
         "findingNativeLibrary": "Plattformspesifikt systembibliotek ({entry})",
-        "findingUnreadableNested": "Innebygd arkiv som ikke kan leses ({entry})"
+        "findingUnreadableNested": "Innebygd arkiv som ikke kan leses ({entry})",
+        "findingHiddenEntries": "Filer skjult for kontrollen ({entry})"
       },
       "packYours": {
         "yourMods": "Dine mods",
@@ -6409,7 +6528,7 @@
         "not_found": "Dette rommet finnes ikke lenger.",
         "forbidden": "Bare rommets eier eller en administrator kan gjøre dette.",
         "banned": "Du er utestengt fra dette rommet.",
-        "nick_unfit": "Kallenavnet ditt i Launcher kan ikke brukes som Minecraft-navn. Gå til Kontoer og endre det til 3–16 engelske bokstaver, sifre eller understreker.",
+        "nick_unfit": "Kallenavnet ditt i Launcher kan ikke brukes som Minecraft-navn. Gå til Kontoer og endre det til 3–16 engelske bokstaver, sifre eller understrekingstegn.",
         "invite_invalid": "Invitasjonskoden er feil, allerede brukt eller utløpt.",
         "not_member": "Du er ikke medlem av dette rommet.",
         "limit": "Du har nådd grensen: maks ti rom, enheter eller åpne invitasjoner.",
@@ -6441,7 +6560,8 @@
         "solo_harmful_mods": "Noen modder i denne installasjonen er blokkert fordi de er skadelige.",
         "handoff_active": "Denne verdenen overføres til et annet medlem nå. Vent til overføringen er ferdig, eller avbryt den.",
         "hosting_active": "Verdenen er åpen nå. Lukk den før du lar noen andre ta over som vert.",
-        "no_files_yet": "Denne verdenen har ingen filer ennå. De dukker opp når noen har spilt i den for første gang."
+        "no_files_yet": "Denne verdenen har ingen filer ennå. De dukker opp når noen har spilt i den for første gang.",
+        "clock": "Klokken på enheten din går feil. Still inn riktig dato og klokkeslett, og prøv igjen."
       },
       "import": {
         "open": "Importer en verden",
@@ -6748,14 +6868,7 @@
         "again": "Sjekk igjen",
         "copy": "Kopier rapport",
         "copied": "Rapport kopiert",
-        "copyHint": "Rapporten inneholder ingen adresser eller kallenavn.",
-        "fra": "Frankfurt",
-        "ams": "Amsterdam",
-        "ist": "Istanbul",
-        "gru": "São Paulo",
-        "hkg": "Hongkong",
-        "del": "Delhi",
-        "dme": "Moskva"
+        "copyHint": "Rapporten inneholder ingen adresser eller kallenavn."
       },
       "solo": {
         "invite": "Inviter venner",
@@ -6788,7 +6901,8 @@
         "phoneWeakHint": "Serveren og spillet kjører for tregt sammen på denne telefonen. Vennene dine kan invitere deg til sin verden i stedet.",
         "harmfulTitle": "Disse moddene er blokkert som skadelige",
         "harmfulHint": "Fjern dem fra installasjonen før du åpner verdenen for venner.",
-        "openAnyway": "Åpne likevel"
+        "openAnyway": "Åpne likevel",
+        "tooManyInvites": "Det er allerede 20 aktive invitasjoner til denne verdenen. Hver invitasjon gjelder i ett døgn, så prøv igjen senere."
       },
       "openCount": "Åpen · {online} av {max}",
       "playingCount": "{online} av {max}",
@@ -7572,7 +7686,8 @@
       "approvalFor": "{files, plural, one {# fil} other {# filer}} for «{name}» lastes ned via en forbruksmålt tilkobling.",
       "monthUsed": "Brukt denne måneden: {used}.",
       "monthUsedOfLimit": "Brukt denne måneden: {used} av {limit}.",
-      "showQuestion": "Vis spørsmålet"
+      "showQuestion": "Vis spørsmålet",
+      "wholeNumber": "Skriv inn et heltall som er 0 eller større, for eksempel 500."
     },
     "network": {
       "offline": "Frakoblet",
@@ -8515,7 +8630,9 @@
       "saveSkinFile": "Lagre skinfilen"
     },
     "dates": {
-      "dayTime": "{day}, {time}"
+      "dayTime": "{day}, {time}",
+      "past": "{unit, select, second {{n, plural, =0 {nå} one {for # sekund siden} other {for # sekunder siden}}} minute {{n, plural, =0 {dette minuttet} one {for # minutt siden} other {for # minutter siden}}} hour {{n, plural, =0 {denne timen} one {for # time siden} other {for # timer siden}}} day {{n, plural, =0 {i dag} =1 {i går} =2 {i forgårs} one {for # dag siden} other {for # dager siden}}} week {{n, plural, =0 {denne uken} =1 {forrige uke} one {for # uke siden} other {for # uker siden}}} month {{n, plural, =0 {denne måneden} =1 {forrige måned} one {for # måned siden} other {for # måneder siden}}} other {{n, plural, =0 {i år} =1 {i fjor} one {for # år siden} other {for # år siden}}}}",
+      "future": "{unit, select, second {{n, plural, one {om # sekund} other {om # sekunder}}} minute {{n, plural, one {om # minutt} other {om # minutter}}} hour {{n, plural, one {om # time} other {om # timer}}} day {{n, plural, =1 {i morgen} =2 {i overmorgen} one {om # dag} other {om # dager}}} week {{n, plural, =1 {neste uke} one {om # uke} other {om # uker}}} month {{n, plural, =1 {neste måned} one {om # måned} other {om # måneder}}} other {{n, plural, =1 {neste år} one {om # år} other {om # år}}}}"
     },
     "installIcons": {
       "title": "Ikon",
@@ -9691,7 +9808,7 @@
       "cancel": "Avbryt",
       "problem": {
         "signed_out": "Logg inn på launcherkontoen din igjen for å fortsette synkroniseringen.",
-        "forgotten": "Denne enheten ble fjernet fra en annen enhet. Slå på synkronisering for å legge den til igjen.",
+        "forgotten": "Denne enheten ble fjernet fra synkroniseringen på en annen enhet. Slå på synkronisering for å legge den til igjen.",
         "full": "Kontoen din har nådd grensen for antall enheter. Glem en enhet du ikke bruker lenger.",
         "later": "Kan ikke kontakte synkroniseringsserveren. Launcheren prøver igjen automatisk.",
         "refused": "Synkroniseringsserveren avviste forespørselen. Prøv igjen senere."
@@ -9723,7 +9840,8 @@
         "cloud_signed_out": "Koble til {cloud} igjen for å fortsette å synkronisere verdenene dine.",
         "cloud_full": "Det er ikke mer plass i {cloud}. Frigjør plass der for å synkronisere verdenene dine igjen.",
         "in_onedrive": "Verdenene dine ligger i OneDrive. Koble til OneDrive på denne enheten også for å fortsette å synkronisere dem.",
-        "in_google": "Verdenene dine ligger i Google Disk. Koble til Google Disk på denne enheten også for å fortsette å synkronisere dem."
+        "in_google": "Verdenene dine ligger i Google Disk. Koble til Google Disk på denne enheten også for å fortsette å synkronisere dem.",
+        "other_account": "Noen verdener mangler på denne {cloud}-kontoen. En annen enhet bruker trolig en annen konto. Koble til den kontoen her også."
       },
       "pickText": "Launcheren har bare tilgang til sin egen mappe i skytjenesten, ikke de andre filene dine.",
       "pickOneDriveAccount": "Microsoft-kontoen din, som i Minecraft",
@@ -9764,7 +9882,8 @@
         "move": "Flytter verdener til {cloud}"
       },
       "worldsTip": "Enspillerverdener synkroniseres via en egen appmappe i Google Drive eller OneDrive. Synkronisering av installasjoner må være slått på.",
-      "devicesTip": "Du kan synkronisere opptil 20 enheter med én Fenek-konto. Du kan når som helst koble fra en gammel enhet ved å trykke på «Glem»."
+      "devicesTip": "Du kan synkronisere opptil 20 enheter med én Fenek-konto. Du kan når som helst koble fra en gammel enhet ved å trykke på «Glem».",
+      "cloudOther": "Koble til en annen konto"
     },
     "helpTip": "Forklaring",
     "helpTipFor": "Forklaring: {name}",
@@ -9864,12 +9983,12 @@
         "size": "Størrelse",
         "seen": "Synlig",
         "add": "Legg til",
-        "blocked": "Her er det noe i veien: Knappen flyttes tilbake",
+        "blocked": "Du kan ikke plassere knappen her. Den flyttes tilbake",
         "libraryHint": "Trykk på en knapp for å legge den på skjermen. De grønne er der allerede",
         "addKey": "Legg til tast",
         "layouts": "Oppsett",
         "reset": "Tilbakestill",
-        "hint": "Dra en knapp med fingeren. Trykk på den for å endre den",
+        "hint": "Dra en knapp med fingeren for å flytte den. Trykk på den for å endre den",
         "presetUsual": "Vanlig",
         "presetBedrock": "Som i Bedrock",
         "presetFights": "Kamp",
@@ -9878,19 +9997,19 @@
         "presetMinimal": "Færrest knapper",
         "presetLeft": "Venstre hånd",
         "forAll": "Bruk for installasjoner uten eget oppsett",
-        "keptForAll": "Installasjoner uten eget oppsett starter med dette",
+        "keptForAll": "Installasjoner uten eget oppsett bruker dette",
         "copyCode": "Kopier oppsettskoden",
         "pasteCode": "Lim inn oppsettskode",
-        "copied": "Koden er kopiert: Send den til en venn",
+        "copied": "Koden er kopiert! Send den til en venn",
         "notCode": "Utklippstavlen har ingen oppsettskode",
         "undo": "Angre",
         "library": "Knapper",
-        "wizardMove": "Hva vil du gå med?",
-        "wizardHand": "Hvilken hånd?",
+        "wizardMove": "Hvordan vil du bevege deg?",
+        "wizardHand": "Hvilken hånd bruker du?",
         "rightHanded": "For høyre hånd",
         "wizardSize": "Hvor store skal knappene være?",
         "sizeSmall": "Små",
-        "sizeUsual": "Vanlige",
+        "sizeUsual": "Middels",
         "sizeLarge": "Store",
         "skip": "Hopp over",
         "next": "Neste",
@@ -9900,8 +10019,8 @@
         "stuck": "Spillet svarer ikke",
         "stop": "Stopp",
         "filesDamaged": "Spillfilene i appen er skadet eller mangler. Installer appen på nytt.",
-        "javaStartFailed": "Kunne ikke starte Java i spillprosessen.",
-        "toolJavaStartFailed": "Kunne ikke starte Java i installasjonsprogrammets prosess.",
+        "javaStartFailed": "Kunne ikke starte Java for spillet.",
+        "toolJavaStartFailed": "Installasjonsprogrammet kunne ikke starte Java.",
         "keysMouse": "Mus",
         "keysKeys": "Taster",
         "mouseLeft": "Venstreklikk",
@@ -9914,7 +10033,12 @@
         "modeHold": "Hold inne",
         "modeToggle": "Av og på",
         "modeOnce": "Én gang",
-        "keyLabel": "Tekst"
+        "keyLabel": "Tekst",
+        "keyWhere": "Vises i",
+        "whereGame": "Spillet",
+        "whereMenus": "Menyer",
+        "whereBoth": "Begge",
+        "keyTogether": "Taster som trykkes"
       },
       "phoneControls": {
         "pause": "Pause",
@@ -10571,7 +10695,6 @@
     "Babric has no server here because Mojang doesn’t release a server for Beta 1.7.3.": "Babric har ingen server her fordi Mojang ikke gir ut noen server for Beta 1.7.3.",
     "Building the game jar stopped unexpectedly.": "Byggingen av spillets jar-fil ble avbrutt uventet.",
     "Building the game jar with its jar mods": "Bygger spillets jar-fil med jar-moddene",
-    "Changing the video settings": "Endrer videoinnstillingene",
     "Checking RTX Remix stopped unexpectedly.": "Kontrollen av RTX Remix stoppet uventet.",
     "Checking the RTX Remix files": "Kontrollerer RTX Remix-filene",
     "Checking the server": "Kontrollerer serveren",
@@ -10779,7 +10902,6 @@
     "Resetting the traffic statistics": "Nullstiller trafikkstatistikken",
     "Restoring the backup": "Gjenoppretter sikkerhetskopien",
     "Restoring files from before the update": "Gjenoppretter filene fra før oppdateringen",
-    "Restoring the video settings": "Gjenoppretter videoinnstillingene",
     "Launching through another program isn’t available on this system.": "Oppstart via et annet program er ikke tilgjengelig på dette systemet.",
     "Saving Minecraft details": "Lagrer Minecraft-informasjon",
     "Saving account details": "Lagrer kontoinformasjon",
@@ -10804,13 +10926,13 @@
     "Saving the list of log links": "Lagrer listen over logglenker",
     "Saving the report": "Lagrer rapporten",
     "Saving the review": "Lagrer anmeldelsen",
-    "Saving the server pack": "Lagrer servermodpakken",
+    "Saving the server pack": "Lagrer serverpakken",
     "Saving the sync device ID": "Lagrer enhets-ID-en for synkronisering",
     "Saving the world": "Lagrer verdenen",
     "Saving the world’s player data": "Lagrer spillerne i verdenen",
     "Saving where the installation came from": "Lagrer informasjon om hvor installasjonen kom fra",
     "Saving your reviews": "Lagrer anmeldelsene dine",
-    "Server packs aren’t available for this Minecraft version yet.": "Servermodpakker er ikke tilgjengelige for denne Minecraft-versjonen ennå.",
+    "Server packs aren’t available for this Minecraft version yet.": "Serverpakker er ikke tilgjengelige for denne Minecraft-versjonen ennå.",
     "Servers with a mod loader aren’t available here.": "Servere med modlaster er ikke tilgjengelige her.",
     "Settings are read-only because they were written by a newer launcher version or could not be read.": "Innstillingene kan ikke endres fordi de er lagret av en nyere versjon av launcheren eller ikke kunne leses.",
     "Couldn’t read your settings, so the defaults are being used. Changes won’t be saved until you restart the launcher.": "Innstillingene kunne ikke leses, så standardinnstillingene brukes. Endringer blir ikke lagret før du starter launcheren på nytt.",
@@ -11188,7 +11310,7 @@
     "This file isn’t plain text. Only text files can be attached.": "Denne filen er ikke ren tekst. Bare tekstfiler kan legges ved.",
     "This file is too big to attach.": "Denne filen er for stor til å legges ved.",
     "This file was written by a newer launcher version (schema {schema}). It is kept unchanged and is read-only here; update the launcher to use it.": "Denne filen ble skrevet av en nyere launcherversjon (skjema {schema}). Den beholdes uendret og kan bare leses her. Oppdater launcheren for å bruke den.",
-    "This folder already has too many server packs.": "Denne mappen har allerede for mange servermodpakker.",
+    "This folder already has too many server packs.": "Denne mappen har allerede for mange serverpakker.",
     "This folder can’t be turned into an installation.": "Denne mappen kan ikke brukes til å lage en installasjon.",
     "This folder has too many files with that name.": "Denne mappen har for mange filer med det navnet.",
     "This folder isn’t a Minecraft world.": "Denne mappen er ikke en Minecraft-verden.",
@@ -11238,7 +11360,7 @@
     "This is not a room.": "Dette er ikke et rom.",
     "This is not a server address.": "Dette er ikke en serveradresse.",
     "This is not a server from the catalog.": "Denne serveren finnes ikke i serverkatalogen.",
-    "This is not a server pack from the catalog.": "Dette er ikke en servermodpakke fra serverkatalogen.",
+    "This is not a server pack from the catalog.": "Dette er ikke en serverpakke fra serverkatalogen.",
     "This is not a sound device.": "Dette er ikke en lydenhet.",
     "This isn’t a step in joining a server.": "Dette er ikke et trinn i tilkoblingen til en server.",
     "This is not a valid Minecraft version.": "Dette er ikke en gyldig Minecraft-versjon.",
@@ -11345,7 +11467,7 @@
     "You’ve made too many collections in a short time. Try again in an hour.": "For mange samlinger på kort tid. Prøv igjen om en time.",
     "Too many files to update at once.": "For mange filer å oppdatere på én gang.",
     "Too many files were removed.": "For mange filer ble fjernet.",
-    "Too many files: 5 pictures and 12 text files at most.": "For mange filer: maks 5 bilder og 12 tekstfiler.",
+    "Too many files: 5 pictures and 13 text files at most.": "For mange filer: maks 5 bilder og 13 tekstfiler.",
     "Too many players.": "For mange spillere.",
     "Too many projects at once.": "For mange prosjekter på én gang.",
     "Too many requests to the catalog in a short time. Try again later.": "For mange forespørsler til katalogen på kort tid. Prøv igjen senere.",
@@ -11356,7 +11478,7 @@
     "Turning portable mode off": "Slår av portabel modus",
     "Turning portable mode on": "Slår på portabel modus",
     "Two custom themes can’t have the same ID.": "To egendefinerte temaer kan ikke ha samme ID.",
-    "Two files in the server pack have the same name. Rename one of them in the installation.": "To filer i serverens modpakke har samme navn. Gi en av dem et nytt navn i installasjonen.",
+    "Two files in the server pack have the same name. Rename one of them in the installation.": "To filer i serverpakken har samme navn. Gi en av dem et nytt navn i installasjonen.",
     "Two labels can’t have the same name.": "To etiketter kan ikke ha samme navn.",
     "Enter a name for the world.": "Skriv inn et navn på verdenen.",
     "the Java runtime catalog": "katalogen over Java-versjoner",
@@ -11555,7 +11677,7 @@
     "Couldn’t open the system’s storage settings.": "Kunne ikke åpne systemets lagringsinnstillinger.",
     "Only Windows lets the launcher empty its bin.": "Launcheren kan bare tømme papirkurven i Windows.",
     "A backup can’t hold this many files.": "En sikkerhetskopi har ikke plass til så mange filer.",
-    "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "En fil i denne installasjonen har et navn som ikke kan gjenopprettes fra en sikkerhetskopi. Derfor ble installasjonen ikke slettet.",
+    "A file in this installation has a name that can’t be restored, so the installation wasn’t deleted.": "En fil i denne installasjonen har et navn som ikke kan gjenopprettes fra en sikkerhetskopi. Derfor ble installasjonen ikke slettet.",
     "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "En tidligere sletting av denne installasjonen er ikke ferdig, og filene er fortsatt i bruk. Start launcheren på nytt og prøv igjen.",
     "This file is too large to share.": "Filen er for stor til å deles.",
     "This server's game version isn't known yet.": "Spillversjonen på denne serveren er ikke kjent ennå.",
@@ -11563,6 +11685,35 @@
     "Handoff failed: the world’s settings are too big.": "Kunne ikke overføre vertsrollen: Innstillingene for verdenen er for store.",
     "Hosting was stopped while the world started.": "Vertsøkten ble stoppet mens verdenen startet.",
     "Java can’t read this folder’s path, so games wouldn’t start from it. Choose a folder whose path has only Latin letters and digits, without “!”.": "Java kan ikke lese stien til denne mappen, så spill kan ikke startes herfra. Velg en mappe der stien bare inneholder latinske bokstaver og tall, uten «!».",
-    "This world hasn’t been played yet, so it has no files.": "Ingen har spilt i denne verdenen ennå, så den har ingen filer."
+    "This world hasn’t been played yet, so it has no files.": "Ingen har spilt i denne verdenen ennå, så den har ingen filer.",
+    "A download ended early. Check the internet connection and try again.": "En nedlasting ble avbrutt. Sjekk internettforbindelsen og prøv igjen.",
+    "A download source sent the wrong part of the file.": "En nedlastingskilde sendte feil del av filen.",
+    "A download source was very slow. Check the internet connection and try again.": "En nedlastingskilde svarte for sakte. Sjekk internettforbindelsen og prøv igjen.",
+    "A download stopped receiving data. Check the internet connection and try again.": "Det kom ikke flere data under nedlastingen. Sjekk internettforbindelsen og prøv igjen.",
+    "A download stopped unexpectedly.": "En nedlasting stoppet uventet.",
+    "A downloaded file did not have its expected size.": "En nedlastet fil hadde ikke forventet størrelse.",
+    "A downloaded file did not match its expected checksum.": "Kontrollsummen til en nedlastet fil stemte ikke med den forventede kontrollsummen.",
+    "A friend’s mod that was still being checked may have added or changed files in the mods folder, so those files were removed. Press Play again to start.": "En mod fra en venn kan ha lagt til eller endret filer i modmappen mens den fortsatt ble sjekket. Derfor ble disse filene fjernet. Trykk på «Spill» igjen for å starte.",
+    "A game file path cannot be passed to LabyMod.": "En spillfilbane kan ikke sendes til LabyMod.",
+    "A planned file location is not safe.": "Den valgte plasseringen for en fil er ikke trygg.",
+    "A runtime task stopped unexpectedly.": "En Java-oppgave ble uventet avbrutt.",
+    "Checking a game file failed": "Kunne ikke kontrollere en spillfil",
+    "Copying a game file stopped unexpectedly.": "Kopieringen av en spillfil stoppet uventet.",
+    "Couldn’t calculate the installation’s size.": "Kunne ikke beregne størrelsen på installasjonen.",
+    "Couldn’t save the details of the installed Java.": "Kunne ikke lagre opplysninger om den installerte Java-versjonen.",
+    "Installing the Java runtime failed": "Kunne ikke installere Java",
+    "Metadata lists the same file with different sizes or hashes.": "I versjonens metadata er samme fil oppført med ulike størrelser eller kontrollsummer.",
+    "Modpacks with this loader can’t be shared yet. You can share ones with Fabric, Quilt, Forge, NeoForge or no loader.": "Modpakker med denne modlasteren kan ikke deles ennå. Du kan dele modpakker med Fabric, Quilt, Forge, NeoForge eller uten modlaster.",
+    "Saving a download failed": "Kunne ikke lagre nedlastingen",
+    "Some of these files couldn’t be deleted, so the game didn’t start. Close the programs that use them and try again.": "Noen av filene kunne ikke slettes, så spillet startet ikke. Lukk programmene som bruker dem, og prøv igjen.",
+    "The Java runtime path has no parent folder.": "Banen til Java har ingen overordnet mappe.",
+    "The installation was cancelled.": "Installasjonen ble avbrutt.",
+    "The launch stopped unexpectedly.": "Oppstarten ble uventet avbrutt.",
+    "The launcher couldn’t turn some mods back on after the search for the culprit. Close any program that’s using the mods folder and try again.": "Launcheren kunne ikke aktivere alle moddene igjen etter å ha lett etter årsaken til problemet. Lukk programmer som bruker mods-mappen, og prøv igjen.",
+    "The runtime location is invalid.": "Ugyldig bane til Java.",
+    "There is not enough free disk space for the download.": "Ikke nok ledig diskplass til nedlastingen.",
+    "Too many native libraries for LabyMod.": "For mange plattformspesifikke biblioteker for LabyMod.",
+    "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "Modpakken til dette rommet inneholder modder som ikke står på listen, og kan derfor ikke installeres. Be eieren åpne verdenen med modder på nytt.",
+    "Your device’s clock is wrong. Set the right date and time, then try again.": "Klokken på denne enheten går feil. Still inn riktig dato og klokkeslett, og prøv igjen."
   }
 }

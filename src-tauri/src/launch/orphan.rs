@@ -132,6 +132,30 @@ pub fn record(
     std::fs::create_dir_all(root.locks_dir()).is_ok() && atomic::write(&path(root), &bytes).is_ok()
 }
 
+/// Puts the program the system names for the recorded process into its record; the path
+/// it was started by stays while the system names none, or still the launcher's own (a
+/// child before its exec).
+pub fn name_program(root: &DataRoot, run_id: &str) {
+    let Some(mut record) = read(root).filter(|r| r.run_id == run_id) else {
+        return;
+    };
+    let Some((start, Some(program))) = process_identity(record.pid) else {
+        return;
+    };
+    let launcher = std::env::current_exe().ok();
+    if start.abs_diff(record.process_start) > START_TOLERANCE_SECS
+        || launcher.is_some_and(|own| same_executable(&program, &own))
+        || same_executable(&program, &record.executable)
+    {
+        return;
+    }
+    record.executable = program;
+    if let Ok(mut bytes) = serde_json::to_vec_pretty(&record) {
+        bytes.push(b'\n');
+        let _ = atomic::write(&path(root), &bytes);
+    }
+}
+
 /// Removes the record if it belongs to `run_id`.
 pub fn clear(root: &DataRoot, run_id: &str) {
     if read(root).is_some_and(|r| r.run_id == run_id) {
@@ -303,6 +327,20 @@ mod tests {
         let mut other = read(&root).unwrap();
         other.executable = PathBuf::from("/definitely/not/java");
         assert!(!is_alive(&other));
+        // Started through a script: the record takes the program that runs in its place,
+        // for its own run only.
+        let script = Path::new("/definitely/not/java");
+        assert!(record(
+            &root,
+            "run-3",
+            InstanceId::generate(),
+            child.id(),
+            script
+        ));
+        name_program(&root, "run-2");
+        assert!(!is_alive(&read(&root).unwrap()));
+        name_program(&root, "run-3");
+        assert!(is_alive(&read(&root).unwrap()));
         let _ = child.kill();
         let _ = child.wait();
     }

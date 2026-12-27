@@ -272,28 +272,29 @@
           "windowOver": "Tempoh kiraan video ini sudah tamat.",
           "notJoined": "Sertai program dahulu.",
           "review": "Kami sedang menyemak tontonan video ini. Bayarannya ditahan buat sementara waktu.",
-          "checking": "Kami akan menyemaknya sebentar lagi."
+          "checking": "Kami akan menyemaknya sebentar lagi.",
+          "forwarded": "Ini salinan yang dimajukan. Hantar pautan ke siaran asal."
         },
         "done": {
           "notAVideo": "Ini bukan pautan ke video YouTube, VK Video, Rutube atau Twitch, klip Twitch, siaran VK atau siaran dalam saluran Telegram awam.",
-          "later": "Kami akan mula mengira tontonan TikTok dalam kemas kini akan datang.",
+          "later": "Kami akan mula mengira tontonan video TikTok dalam kemas kini akan datang.",
           "taken": "Akaun lain sudah menambahkan video ini.",
           "tooMany": "Itulah had buat masa ini: 10 video sehari dan 50 video pada satu-satu masa.",
           "wait": "Anda boleh menyemak lagi selepas {time}.",
-          "notReady": "Platform ini belum boleh disemak.",
+          "notReady": "Kami belum boleh menyemak video di platform ini.",
           "platform": "Platform tidak memberikan respons. Cuba lagi nanti.",
           "missing": "Video ini tiada dalam senarai anda, atau tontonannya sudah mula dikira.",
-          "closed": "Program ini tidak terbuka kepada akaun ini.",
+          "closed": "Akaun ini tidak boleh menyertai program.",
           "notJoined": "Sertai program dahulu.",
           "blocked": "Akaun ini disekat daripada program.",
           "unreachable": "Perkhidmatan tidak memberikan respons. Cuba lagi nanti."
         },
-        "level": "Harga ×{times}",
+        "level": "Kadar bayaran ×{times}",
         "levelLanguage": "bahasa: {language}",
         "levelClicks": "{count, plural, other {# klik}}",
         "levelInstalls": "{count, plural, other {# pemasangan}}",
-        "levelPlays": "{count, plural, other {# permainan pertama}}",
-        "levelBase": "lokasi penonton belum diketahui: harga asas"
+        "levelPlays": "{count, plural, other {# pelancaran pertama}}",
+        "levelBase": "kadar bayaran asas digunakan sehingga kami tahu dari mana penonton anda berasal"
       },
       "link": {
         "title": "Pautan untuk deskripsi",
@@ -359,7 +360,9 @@
       "installInto": "Tambah ke {name}",
       "neededBy": "Diperlukan oleh Mod: {names}",
       "blocksIn": "Bloknya ada dalam Dunia berikut: {worlds}",
-      "memoryWords": "RAM memori heap Xmx"
+      "memoryWords": "RAM memori heap Xmx",
+      "memoryAuto": "Auto",
+      "worldsUnchecked": "Ada Dunia yang belum diperiksa dan mungkin mengandungi bloknya"
     },
     "feed": {
       "title": "Berita",
@@ -870,7 +873,8 @@
         "email_taken": "Alamat e-mel itu sudah digunakan oleh akaun lain.",
         "password_needed": "Masukkan kata laluan akaun anda untuk menukar e-mel.",
         "second_factor": "Pengesahan dua langkah diaktifkan untuk akaun anda. Buat perubahan ini dalam tetapan keselamatan akaun di laman web.",
-        "email_no_mail": "E-mel tidak dapat dihantar ke alamat ini. Semak bahagian selepas @."
+        "email_no_mail": "E-mel tidak dapat dihantar ke alamat ini. Semak bahagian selepas @.",
+        "email_not_confirmed": "Sahkan e-mel anda dahulu, kemudian cuba lagi."
       },
       "skins": {
         "cape": "Jubah",
@@ -885,7 +889,7 @@
         },
         "before": "Sebelum",
         "stageLabel": "Watak 3D. Seret atau gunakan kekunci anak panah untuk memutarnya, tatal untuk zum, dan klik dua kali untuk menetapkan semula paparan.",
-        "flat": "3D tidak tersedia pada komputer ini, jadi paparan rata ditunjukkan.",
+        "flat": "3D tidak tersedia pada komputer ini, jadi watak dipaparkan dalam 2D.",
         "flatCape": "Jubah dari belakang",
         "animations": {
           "label": "Gaya",
@@ -936,7 +940,7 @@
         "play": "Main",
         "notes": {
           "merged": "Bingkai serupa yang berturutan digabungkan: {from} bingkai menjadi {to}.",
-          "everyNth": "Fail ini mempunyai {from} bingkai, melebihi jumlah yang dipaparkan permainan: hanya setiap bingkai ke-{step, selectordinal, other {#}} dikekalkan ({to}), dan tempoh setiap satunya menyamai jumlah tempoh bingkai yang digantikannya.",
+          "everyNth": "Fail ini mempunyai {from} bingkai, melebihi jumlah yang boleh dipaparkan dalam permainan. Hanya setiap bingkai ke-{step, selectordinal, other {#}} dikekalkan, menjadikan jumlahnya {to}. Tempoh setiap satunya menyamai jumlah tempoh bingkai yang digantikannya.",
           "clamped": "Tempoh bingkai {frame} ialah {was} ms; permainan akan memaparkannya selama {now} ms.",
           "converted": "Ditukar daripada {format} kepada PNG.",
           "cropped": "Jidar kosong dibuang: {from} menjadi {to}.",
@@ -945,7 +949,8 @@
           "leftover": "Bingkai tidak lengkap di bahagian bawah dipotong: {from} menjadi {to}.",
           "holes": "{count, plural, other {# piksel kosong}} pada lapisan asas diisi dengan warna piksel berdekatan kerana piksel ini akan kelihatan hitam dalam permainan.",
           "compressed": "Fail disimpan semula tanpa data tambahan untuk mengecilkan saiznya.",
-          "solidLayer": "Lapisan kedua dibuang kerana diisi satu warna penuh dan akan menutupi seluruh skin dalam permainan."
+          "solidLayer": "Lapisan kedua dibuang kerana diisi satu warna penuh dan akan menutupi seluruh skin dalam permainan.",
+          "glowLost": "Kesan cahaya hilang kerana saiz skin terpaksa diubah. Anda boleh melukisnya semula dalam penyunting."
         },
         "picked": {
           "titleCape": "Jubah baharu",
@@ -956,7 +961,7 @@
           "weight": "{kb, number} KB daripada {max, number} KB",
           "fromGif": "GIF ditukar kepada jalur bingkai, menggunakan tempoh setiap bingkai daripada fail.",
           "fromApng": "APNG ditukar kepada jalur bingkai, menggunakan tempoh setiap bingkai daripada fail.",
-          "moreClamped": "{count, plural, other {# lagi bingkai}} dilaraskan kepada tempoh 50–10000 ms.",
+          "moreClamped": "Tempoh {count, plural, other {# lagi bingkai}} dilaraskan kepada 50–10000 ms.",
           "guessSlim": "Fail ini nampaknya menggunakan lengan ramping.",
           "guessClassic": "Fail ini nampaknya menggunakan lengan klasik.",
           "frames": "Bingkai",
@@ -999,7 +1004,8 @@
           "wardrobe_full": "Almari pakaian anda penuh. Hadnya ialah 30 skin, 10 jubah dan 20 set. Buang sesuatu dan cuba lagi.",
           "server": "Ada masalah pada pelayan skin. Cuba lagi nanti.",
           "looks_like_skin": "Ini nampaknya skin. Muat naik di tab skin.",
-          "locked": "Hiasan ini belum dibuka, jadi kamu belum boleh memakainya. Tapi kamu masih boleh mencubanya."
+          "locked": "Hiasan ini belum dibuka, jadi kamu belum boleh memakainya. Tapi kamu masih boleh mencubanya.",
+          "banned": "Moderator telah membuang gambar ini kerana melanggar peraturan. Gambar ini tidak boleh dimuat naik semula. Pilih gambar lain."
         },
         "check": {
           "capeWaiting": "Jubah anda sedang disemak. Pemain lain akan melihatnya selepas semakan, biasanya dalam masa seminit.",
@@ -1084,7 +1090,7 @@
             "cape": "Mencuba jubah “{cape}”",
             "both": "Mencuba “{skin}” dan jubah “{cape}”",
             "set": "Mencuba set “{name}”",
-            "text": "Anda hanya sedang mencuba, jadi pemain lain masih melihat apa yang sedang anda pakai. Selepas anda menekan Pakai, perubahan akan muncul dalam masa 6 minit dalam permainan yang sedang berjalan.",
+            "text": "Anda hanya sedang mencuba, jadi pemain lain masih melihat apa yang sedang anda pakai. Jika permainan sudah berjalan, perubahan akan kelihatan dalam masa 6 minit selepas anda menekan Pakai.",
             "noCape": "Set ini tiada jubah, jadi jubah yang sedang dipakai akan ditanggalkan.",
             "cancel": "Batal",
             "more": "Tindakan lain",
@@ -1116,7 +1122,7 @@
           "nickHint": "3–16 aksara: huruf Latin, angka dan _.",
           "what": "Apa nak diambil",
           "take": "Ambil",
-          "hint": "Ambil apa yang sedang dipakai oleh pemain pelancar lain. Anda boleh mencubanya, kemudian simpan atau pakai. Menyimpan atau memakainya dikira sebagai muat naik."
+          "hint": "Cuba pakai apa yang sedang dipakai oleh pemain lain yang menggunakan pelancar ini. Anda boleh mencubanya, kemudian simpan atau pakai. Menyimpan atau memakainya dikira sebagai muat naik."
         },
         "tryOn": {
           "tryOn": "Cuba {name}",
@@ -1527,7 +1533,7 @@
             "wave": "Ombak",
             "pulse": "Denyutan"
           },
-          "modOnlyCape": "Pemain dengan mod pelancar dapat melihat HD dan animasi jubah. Pemain lain melihat jubah ini pada resolusi 64 tanpa gerakan.",
+          "modOnlyCape": "Pemain dengan mod pelancar dapat melihat HD dan animasi jubah. Pemain lain melihat jubah ini pada saiz biasa (64 piksel) tanpa animasi.",
           "emptyCape": "Terangkan jubah atau tekan “Rawak”, dan pilihan jubah akan muncul di sini.",
           "matchCape": "Padankan jubah",
           "partTarget": "Sedang disunting",
@@ -1575,8 +1581,8 @@
           "whatSkin": "Skin",
           "whatSet": "Set: skin dan jubah",
           "skinAnimation": "Animasi skin",
-          "modOnly": "Pemain dengan mod pelancar dapat melihat HD dan animasi. Pemain lain melihat skin ini pada saiz 64 piksel tanpa animasi.",
-          "modOnlySet": "Pemain dengan mod pelancar dapat melihat HD dan animasi. Pemain lain melihat skin dan jubah pada saiz 64 piksel tanpa animasi.",
+          "modOnly": "Pemain dengan mod pelancar dapat melihat HD dan animasi. Pemain lain melihat skin ini pada saiz biasa (64 piksel) tanpa animasi.",
+          "modOnlySet": "Pemain dengan mod pelancar dapat melihat HD dan animasi. Pemain lain melihat skin dan jubah pada saiz biasa (64 piksel) tanpa animasi.",
           "unavailable": "Ciri penerangan dengan kata-kata dimatikan buat masa ini. Cuba skin rawak dan bina daripada bahagian yang tersedia.",
           "empty": "Terangkan skin atau tekan “Rawak”. Pilihan skin akan muncul di sini.",
           "emptySet": "Terangkan skin dan jubah atau tekan “Rawak”. Set yang sepadan akan muncul di sini.",
@@ -1587,7 +1593,99 @@
           "newAccount": "Ciri penerangan skin dengan kata-kata dibuka sehari selepas anda mendaftar, atau sebaik sahaja anda mengesahkan e-mel. “Rawak” dan “Ikut bahagian” sudah boleh digunakan.",
           "onlySkin": "Buat masa ini, hanya skin boleh dihasilkan daripada penerangan. Jubah dan set akan menyusul nanti.",
           "wordsElsewhere": "Anda boleh menerangkan skin dengan kata-kata dalam pelancar. Di sini, anda membina skin daripada bahagian kami terus dalam pelayar.",
-          "sizeTip": "64 × 64 ialah format skin Minecraft klasik. Skin HD 128 dan 256 px serta animasi dapat dilihat dalam permainan oleh semua pemain yang menggunakan mod skin Fenek."
+          "sizeTip": "64 × 64 ialah format skin Minecraft klasik. Skin HD 128 dan 256 px serta animasi dapat dilihat dalam permainan oleh semua pemain yang menggunakan mod skin Fenek.",
+          "capeNames": {
+            "background": {
+              "solid": "Polos",
+              "stripes": "Jalur",
+              "bands": "Jalur lebar",
+              "diagonal": "Serong",
+              "chevrons": "Corak V",
+              "checks": "Petak",
+              "scales": "Sisik",
+              "dots": "Bintik",
+              "stars": "Bintang",
+              "steps": "Tangga",
+              "halves": "Dua belah",
+              "feathers": "Bulu pelepah",
+              "bricks": "Bata",
+              "drape": "Lipatan",
+              "rough": "Kain kasar"
+            },
+            "shape": {
+              "none": "Tiada",
+              "half_top": "Separuh atas",
+              "half_bottom": "Separuh bawah",
+              "half_left": "Separuh kiri",
+              "half_right": "Separuh kanan",
+              "stripe_top": "Jalur atas",
+              "stripe_bottom": "Jalur bawah",
+              "stripe_left": "Jalur kiri",
+              "stripe_right": "Jalur kanan",
+              "stripe_center": "Jalur menegak tengah",
+              "stripe_middle": "Jalur melintang",
+              "cross": "Palang",
+              "saltire": "Palang serong",
+              "diagonal_left": "Serong kiri",
+              "diagonal_right": "Serong kanan",
+              "triangle_bottom": "Segi tiga bawah",
+              "triangle_top": "Segi tiga atas",
+              "rhombus": "Bentuk wajik",
+              "circle": "Bulatan",
+              "corners": "Penjuru",
+              "gradient_top": "Pudar dari atas",
+              "gradient_bottom": "Pudar dari bawah",
+              "hills": "Bukit",
+              "waves": "Ombak",
+              "pinstripes": "Jalur halus",
+              "rays": "Sinar"
+            },
+            "border": {
+              "none": "Tiada",
+              "thin": "Nipis",
+              "double": "Berganda",
+              "corners": "Penjuru",
+              "teeth": "Gerigi",
+              "hem": "Kelim"
+            },
+            "emblem": {
+              "none": "Tiada",
+              "sun": "Matahari",
+              "moon": "Bulan",
+              "star": "Bintang",
+              "leaf": "Daun",
+              "flame": "Nyalaan",
+              "drop": "Titisan",
+              "wave": "Ombak",
+              "snowflake": "Emping salji",
+              "lightning": "Kilat",
+              "heart": "Hati",
+              "paw": "Tapak kaki haiwan",
+              "crown": "Mahkota",
+              "sword": "Pedang",
+              "shield": "Perisai",
+              "anchor": "Sauh",
+              "tree": "Pokok",
+              "pine": "Pokok pain",
+              "mountain": "Gunung",
+              "flower": "Bunga",
+              "mushroom": "Cendawan",
+              "feather": "Bulu pelepah",
+              "eye": "Mata",
+              "gem": "Permata",
+              "key": "Kunci",
+              "skull": "Tengkorak",
+              "bird": "Burung",
+              "fish": "Ikan",
+              "cat": "Kucing",
+              "note": "Not muzik",
+              "gear": "Gear",
+              "bat": "Kelawar",
+              "ghost": "Hantu",
+              "pumpkin": "Labu",
+              "gift": "Hadiah"
+            }
+          }
         },
         "editor": {
           "open": "Penyunting",
@@ -1754,7 +1852,8 @@
             "count": "{n, plural, other {# piksel bercahaya}}",
             "none": "Belum ada yang bercahaya.",
             "clear": "Padamkan semua",
-            "hint": "Piksel bercahaya kelihatan dalam gelap, seperti mata labah-labah. Pensel menetapkan kecerahan cahaya piksel dari 1 hingga 15, manakala pemadam mematikan cahayanya. Warna piksel tidak berubah. Pemain dengan mod pelancar dapat melihat cahaya ini; watak di sini menunjukkan skin anda pada waktu malam."
+            "hint": "Piksel bercahaya kelihatan dalam gelap, seperti mata labah-labah. Pensel menetapkan kecerahan cahaya piksel dari 1 hingga 15, manakala pemadam mematikan cahayanya. Warna piksel tidak berubah. Pemain dengan mod pelancar dapat melihat cahaya ini; watak di sini menunjukkan skin anda pada waktu malam.",
+            "tooMuch": "Kesan cahaya mempunyai terlalu banyak butiran halus untuk dimuatkan dalam fail, jadi skin akan disimpan tanpanya. Ringkaskan kesan cahaya atau buang beberapa bingkai."
           },
           "title": "Penyunting skin",
           "defaultName": "Skin saya",
@@ -1800,7 +1899,7 @@
           "smaller": "Minecraft hanya menerima skin 64 × 64, jadi salinan bingkai pertama yang dikecilkan akan dihantar.",
           "skin": "Skin",
           "defaultSkin": "Skin lalai Minecraft",
-          "historyHint": "10 skin terakhir yang dipakai oleh akaun ini dalam Minecraft disimpan pada komputer ini.",
+          "historyHint": "10 skin terakhir yang anda pakai dalam Minecraft menggunakan akaun ini disimpan pada komputer ini.",
           "changed": "Skin telah ditukar di minecraft.net atau dalam pelancar lain.",
           "noAccount": "Tambah akaun Microsoft yang memiliki Minecraft dalam “Akaun” untuk memakai skin dalam Minecraft sendiri.",
           "separate": "Skin pelancar dan skin Minecraft anda berasingan. Pemain dengan mod pelancar melihat skin pertama, manakala semua pemain melihat skin kedua."
@@ -2567,7 +2666,9 @@
         "mods": "Pemasangan itu tidak mempunyai mod dunia ini, jadi blok dan item daripada mod tersebut akan hilang daripada salinan.",
         "copying": "Menyalin dunia…",
         "play": "Main",
-        "cancel": "Batal"
+        "cancel": "Batal",
+        "notReady": "Belum dipasang atau perlu dibaiki",
+        "busy": "Sedang digunakan"
       },
       "gameArguments": "Argumen Minecraft",
       "gameArgumentsHint": "Ditambah selepas argumen permainan sendiri. Contohnya, --quickPlaySingleplayer \"My World\" terus membuka dunia itu. Gunakan tanda petikan untuk mengekalkan ruang dalam satu nilai. Pelancar sendiri menetapkan pemain, folder, saiz tetingkap dan mod skrin penuh.",
@@ -2669,7 +2770,8 @@
           "deleted": "Dunia «{name}» telah dipadam.",
           "deletedNoCopy": "Dunia «{name}» telah dipadam tanpa sandaran.",
           "undo": "Pulihkan",
-          "restored": "Dunia «{name}» telah dipulihkan."
+          "restored": "Dunia «{name}» telah dipulihkan.",
+          "leftFiles": "Sebahagian failnya sedang digunakan oleh program lain. Pelancar akan memadamkannya secara automatik kemudian."
         },
         "rename": {
           "title": "Namakan semula «{name}»",
@@ -2702,7 +2804,7 @@
           "cheatsHint": "Membolehkan anda menggunakan /gamemode, /time, /tp dan arahan lain. Anda masih boleh memperoleh kemajuan.",
           "hardcore": "Dunia Tegar: kesukaran sentiasa Sukar dan dikunci oleh permainan.",
           "inUse": "Dunia ini sedang dibuka dalam permainan. Tutup dunia untuk mengubah peraturannya.",
-          "written": "Disimpan dalam dunia. Permainan akan menerapkan perubahan apabila dunia dibuka semula.",
+          "written": "Perubahan disimpan. Perubahan akan berkuat kuasa apabila dunia dibuka semula.",
           "undo": "Buat asal",
           "titleRules": "Peraturan dunia",
           "mode": "Mod pemain",
@@ -2749,10 +2851,12 @@
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
       "phoneRendererHint": "Auto memilih MobileGlues untuk pek mod Minecraft 1.17 dan lebih baharu, dan GL4ES untuk 1.16 dan lebih lama. Ubah hanya jika paparan permainan atau mod bermasalah.",
-      "phoneRendererWarnMobileglues": "MobileGlues tidak menyokong fungsi tetap OpenGL 2.1, jadi Minecraft 1.16 dan lebih lama mungkin memaparkan skrin kosong. Gunakan GL4ES atau Auto.",
+      "phoneRendererWarnMobileglues": "MobileGlues tidak menyokong OpenGL 2.1 yang lama, jadi Minecraft 1.16 dan lebih lama mungkin memaparkan skrin kosong. Pilih GL4ES atau Auto.",
       "launcherSkins": "Skin pelancar",
       "launcherSkinsHint": "Memaparkan skin dan jubah akaun pelancar dalam permainan ini, termasuk yang HD dan beranimasi. Hanya berfungsi pada versi permainan yang disokong.",
-      "memoryUnit": "MiB"
+      "memoryUnit": "MiB",
+      "memoryOutside": "Pada komputer ini, memori maksimum mestilah antara {min, number, ::group-off} hingga {max, number, ::group-off} MiB.",
+      "memoryWhole": "Masukkan memori maksimum sebagai nombor bulat dalam MiB."
     },
     "memory": {
       "recommended": "Disyorkan: {mib, number, ::group-off} MiB untuk {reason}.",
@@ -3092,7 +3196,7 @@
         "stoppedText": "Semua mod telah dikembalikan seperti asal.",
         "notBack": "Ada fail yang tidak dapat dipulihkan: {files}. Semak folder mod.",
         "close": "Tutup",
-        "unfinished": "Carian punca belum selesai, dan sesetengah mod masih dinyahaktifkan.",
+        "unfinished": "Carian punca belum selesai, dan sesetengah mod mungkin masih dinyahaktifkan.",
         "resume": "Sambung",
         "putBack": "Pulihkan mod",
         "damaged": "Rekod carian rosak, jadi Pelancar tidak dapat memulihkan mod secara automatik. Mod yang dinyahaktifkan mempunyai .disabled di hujung nama failnya. Aktifkan semula mod tersebut dalam tab Mod.",
@@ -3207,7 +3311,12 @@
       "memorySaveFix": "Tekan “Kurangkan penggunaan memori” untuk memasang {mod}. Mod ini mengurangkan penggunaan memori permainan tanpa mengubah dunia anda. Jika permainan masih tertutup sendiri, kurangkan jarak pemaparan atau buang beberapa mod.",
       "memorySaved": "{mod} telah ditambah. Permainan kini akan menggunakan kurang memori. Mulakannya semula. Anda boleh membuang mod ini dalam senarai mod.",
       "moreShort": "Ketahui lagi",
-      "playAgain": "Main semula"
+      "playAgain": "Main semula",
+      "labymodGuard": {
+        "title": "LabyMod dihentikan demi keselamatan anda",
+        "cause": "Fail LabyMod telah diubah atau rosak, jadi Pelancar menghalangnya daripada dijalankan.",
+        "fix": "Tekan Baiki dan Pelancar akan memuat turun semula fail tersebut."
+      }
     },
     "reports": {
       "offer": "Hantar laporan kepada pembangun",
@@ -3244,7 +3353,8 @@
       "brokenBody": "Ralat berlaku dalam tetingkap pelancar, tetapi bahagian lain masih berfungsi. Cuba lagi, muat semula tetingkap atau hantar laporan.",
       "tryAgain": "Cuba lagi",
       "reload": "Muat semula tetingkap",
-      "offerShort": "Hantar laporan"
+      "offerShort": "Hantar laporan",
+      "refused": "Perkhidmatan tersebut menolak laporan ini, jadi laporan itu tidak sampai kepada kami. Jika ralat ini berlaku lagi, hubungi kami."
     },
     "logShare": {
       "action": "Kongsi pautan log",
@@ -3411,7 +3521,10 @@
         },
         "details": "Butiran (pilihan)",
         "detailsExample": "Contoh: seseorang dalam sembang meminta kata laluan Akaun anda"
-      }
+      },
+      "logsWait": "Log anda masih dicari. Tunggu sebentar atau nyahtanda kotak untuk menghantar tanpa log.",
+      "logsFailed": "Log anda tidak dapat ditemui. Tekan “Hantar” sekali lagi atau nyahtanda kotak untuk menghantar tanpa log.",
+      "refused": "Perkhidmatan tidak dapat menerima ulasan anda, jadi ulasan belum dihantar. Mesej anda masih ada di sini. Buang beberapa fail dan cuba lagi."
     },
     "deleteInstance": {
       "delete": "Padam Pemasangan",
@@ -3567,7 +3680,7 @@
       "clientOnly": "permainan sahaja",
       "world": "Dunia",
       "newWorld": "Dunia baharu",
-      "friendsWorld": "Dunia dipindahkan ke pelayan dalam keadaan terakhir disimpan. Barang rakan anda akan muncul apabila mereka mula-mula menyertai pelayan.",
+      "friendsWorld": "Versi dunia yang terakhir disimpan akan dipindahkan ke pelayan. Barang rakan anda akan muncul apabila mereka mula-mula menyertai pelayan.",
       "notPlayed": "Belum ada sesiapa bermain di dunia ini, jadi pelayan akan mencipta dunia baharu.",
       "memory": "Memori pelayan",
       "memoryValue": "{gb} GB",
@@ -3600,8 +3713,9 @@
       "step2": "Dalam panel kawalan perkhidmatan pengehosan, pilih Java {java} dan fail permulaan {start}. Pada komputer, jalankan start.bat (Windows) atau start.sh.",
       "step3": "Buka port 25565. Rakan perlu menggunakan pemasangan yang sama dengan mod yang sama untuk menyertai pelayan.",
       "unavailable": "Pemasangan ini tidak boleh dijadikan pelayan: {reason}",
-      "readme": "{name}: pelayan Minecraft\n\nMinecraft {minecraft}{loader}\n\nCara memulakan\n\nPada perkhidmatan pengehosan dengan panel kawalan: muat naik semua fail dalam pek ini, kemudian pilih Java {java} dan fail permulaan {start}.\n\nPada komputer sendiri: pasang Java {java}, kemudian jalankan start.bat (Windows) atau start.sh (Linux, macOS). Pelayan menggunakan memori sebanyak {memory} GB, seperti yang ditetapkan dalam skrip.\n\nPort\n\nPelayan mendengar pada port 25565 (TCP). Buka port ini pada penghala anda atau dalam tembok api perkhidmatan pengehosan.\n\nEULA Minecraft\n\nPelayan hanya berjalan setelah EULA Minecraft diterima dalam eula.txt: https://aka.ms/MinecraftEULA\n\nSiapa boleh sertai\n\nwhitelist.json dan ops.json menyenaraikan pemain mengikut akaun Minecraft berlesen mereka. Pelayan akan mencari sendiri nama panggilan dalam white-list.txt dan ops.txt apabila dimulakan buat kali pertama.\n\nRakan\n\nRakan perlu menggunakan pemasangan yang sama dalam pelancar, dengan mod yang sama, untuk menyertai pelayan.\n\nPek ini mengandungi fail daripada Mojang dan pencipta mod dan hanya untuk pelayan anda sendiri. Jangan kongsikannya kepada umum.",
-      "sideNeeded": "diperlukan oleh mod lain"
+      "readme": "{name}: pelayan Minecraft\n\nMinecraft {minecraft}{loader}\n\nCara memulakan\n\nPada perkhidmatan pengehosan dengan panel kawalan: muat naik semua fail dalam pek ini, kemudian pilih Java {java} dan fail permulaan {start}.\n\nPada komputer sendiri: pasang Java {java}, kemudian jalankan start.bat (Windows) atau start.sh (Linux, macOS). Pelayan menggunakan memori sebanyak {memory} GB, seperti yang ditetapkan dalam skrip.\n\nPort\n\nPelayan menerima sambungan pada port 25565 (TCP). Buka port ini pada penghala anda atau dalam tembok api perkhidmatan pengehosan.\n\nEULA Minecraft\n\nPelayan hanya berjalan setelah EULA Minecraft diterima dalam eula.txt: https://aka.ms/MinecraftEULA\n\nSiapa boleh sertai\n\nwhitelist.json dan ops.json menyenaraikan pemain mengikut akaun Minecraft berlesen mereka. Pelayan akan mencari sendiri nama panggilan dalam white-list.txt dan ops.txt apabila dimulakan buat kali pertama.\n\nRakan\n\nRakan perlu menggunakan pemasangan yang sama dalam pelancar, dengan mod yang sama, untuk menyertai pelayan.\n\nPek ini mengandungi fail daripada Mojang dan pencipta mod dan hanya untuk pelayan anda sendiri. Jangan kongsikannya kepada umum.",
+      "sideNeeded": "diperlukan oleh mod lain",
+      "readmeFriends": "Barang rakan\n\nInventori, kemajuan dan statistik setiap rakan disimpan dalam dunia ini dalam fail yang dinamakan mengikut ID dalam senarai di bawah. Di pelayan anda, rakan akan mendapat ID baharu berdasarkan lesen Minecraft mereka. Untuk mengembalikan barang rakan:\n\n1. Minta rakan menyertai pelayan sekali tanpa pemain lain, kemudian hentikan pelayan. Fail paling baharu dalam world/players/data ialah fail rakan itu, dan nama fail tersebut ialah ID baharunya.\n2. Dalam folder world/players/data, world/players/advancements dan world/players/stats, padam fail yang menggunakan ID baharu itu. Kemudian, namakan semula fail lama rakan itu dengan nama fail yang dipadam tadi.\n\n{friends}"
     },
     "toPhone": {
       "action": "Hantar ke telefon",
@@ -5198,7 +5312,8 @@
         },
         "downloading": "Memuat turun mod",
         "latestSnapshot": "Snapshot terkini",
-        "fitsLess": "Ringkaskan"
+        "fitsLess": "Ringkaskan",
+        "added": "Ditambah"
       },
       "pack": {
         "install": "Pasang",
@@ -5356,7 +5471,7 @@
         "exportFormat": "Untuk pelancar mana?",
         "exportModrinth": "Modrinth, Prism dan lain-lain",
         "exportCurseforge": "Aplikasi CurseForge",
-        "exportHint": "Mod yang dikenal pasti oleh katalog sebagai mod daripada Modrinth disimpan sebagai pautan; yang lain disalin ke dalam fail. Fail yang dimatikan, log dan senarai pelayan anda tidak disertakan.",
+        "exportHint": "Mod yang dikenal pasti oleh katalog sebagai mod daripada Modrinth disimpan sebagai pautan. Yang lain disalin ke dalam fail. Fail yang dimatikan, log dan senarai pelayan anda tidak disertakan.",
         "exportHintCurseforge": "Rakan anda membuka fail dalam CurseForge melalui “Import”. Aplikasi itu memuat turun sendiri mod daripada CurseForge, manakala yang lain disalin ke dalam fail. Fail yang dimatikan, log dan senarai pelayan anda tidak disertakan.",
         "exportWorlds": "Sertakan dunia",
         "exportOptions": "Sertakan tetapan permainan (options.txt)",
@@ -5447,13 +5562,15 @@
         "bulkSaveFavs": "Simpan pilihan ke folder",
         "bulkConfirmRemove": "Buang ({count})",
         "bulkRemoveQuestion": "{count, plural, other {Buang # fail yang dipilih daripada pemasangan ini? Satu sandaran untuk semua dunia anda akan dibuat dahulu.}}",
-        "bulkNeededBy": "Mod lain yang dihidupkan memerlukan sebahagian daripadanya: {names}. Mod lain itu tidak dapat berjalan tanpanya.",
+        "bulkNeededBy": "Mod yang dihidupkan ini memerlukan beberapa fail yang dipilih: {names}. Tanpa fail tersebut, mod itu tidak dapat berjalan.",
         "bulkInWorlds": "Blok daripada mod ini ada dalam dunia berikut: {worlds}. Tanpa mod ini, blok tersebut akan hilang apabila permainan menyimpan dunia itu nanti.",
         "bulkAlsoRemove": "Buang juga pustaka yang hanya diperlukan oleh mod ini: {names}",
         "bulkCheckingNeeds": "Menyemak kebergantungan…",
         "fromFriend": "Daripada {nick}",
         "heldTip": "Kami masih menyemak fail daripada rakan ini. Sehingga semakan selesai, pemasangan ini dijalankan dalam persekitaran terasing tanpa akses internet.",
-        "launcherMod": "Pelancar menambah Fenek Skins ke dalam permainan dan mengemas kininya secara automatik. Suis ini ialah tetapan “Skin pelancar” untuk pemasangan ini."
+        "launcherMod": "Pelancar menambah Fenek Skins ke dalam permainan dan mengemas kininya secara automatik. Suis ini ialah tetapan “Skin pelancar” untuk pemasangan ini.",
+        "worldsUnchecked": "Pelancar tidak sempat memeriksa semua dunia. Jika ada dunia yang mengandungi blok mod ini, blok tersebut akan hilang apabila permainan menyimpan dunia itu nanti.",
+        "bulkWorldsUnchecked": "Pelancar tidak sempat memeriksa semua dunia. Jika ada dunia yang mengandungi blok daripada mod ini, blok tersebut akan hilang apabila permainan menyimpan dunia itu nanti."
       },
       "catalog": {
         "requestsGroup": "Permintaan katalog anda",
@@ -5840,7 +5957,7 @@
         "packLead": "Pek Mod bermula sebagai Pemasangan: Pelancar menciptanya daripada folder, kemudian anda boleh menerbitkannya atau menyimpannya sebagai fail.",
         "pairsFinding": "Mencari versi terbaik…",
         "pairsTitle": "Versi permainan dan Pemuat Mod",
-        "pairsHint": "{count, plural, other {Dikira berdasarkan # Mod, Pek Sumber dan Shader dalam folder.}}",
+        "pairsHint": "{count, plural, =1 {Dikira berdasarkan # mod, pek sumber atau shader dalam folder.} other {Dikira berdasarkan # mod, pek sumber dan shader dalam folder.}}",
         "pairName": "{target} · {count} daripada {total}",
         "pairBest": "padanan terbaik",
         "pairLacks": "Tiada {names}",
@@ -5857,7 +5974,8 @@
         "moveDown": "Alih ke bawah",
         "dragHint": "Seret untuk mengubah susunan",
         "copyLink": "Salin pautan",
-        "helpTip": "Susun Mod dalam folder, pasang semua yang serasi dengan satu klik, kongsi folder melalui kod 8 aksara atau import koleksi awam Modrinth."
+        "helpTip": "Susun Mod dalam folder, pasang semua yang serasi dengan satu klik, kongsi folder melalui kod 8 aksara atau import koleksi awam Modrinth.",
+        "folderFull": "Penuh"
       },
       "ownShare": {
         "button": "Kongsi",
@@ -6088,7 +6206,8 @@
         "findingEmbeddedProgram": "Program atau skrip terbina dalam ({entry})",
         "findingDisguisedExecutable": "Program tersembunyi yang menyamar sebagai fail lain ({entry})",
         "findingNativeLibrary": "Pustaka sistem natif ({entry})",
-        "findingUnreadableNested": "Arkib bersarang yang tidak dapat dibaca ({entry})"
+        "findingUnreadableNested": "Arkib bersarang yang tidak dapat dibaca ({entry})",
+        "findingHiddenEntries": "Fail yang disembunyikan daripada pemeriksaan ({entry})"
       },
       "packYours": {
         "yourMods": "Mod kamu",
@@ -6409,7 +6528,7 @@
         "not_found": "Bilik ini sudah tiada.",
         "forbidden": "Hanya pemilik atau pengurus bilik boleh berbuat demikian.",
         "banned": "Anda telah disekat daripada bilik ini.",
-        "nick_unfit": "Nama panggilan pelancar anda tidak boleh digunakan sebagai nama Minecraft. Dalam Akaun, tukarnya kepada 3–16 aksara yang terdiri daripada huruf Latin, angka atau garis bawah.",
+        "nick_unfit": "Nama panggilan anda dalam pelancar tidak boleh digunakan sebagai nama Minecraft. Dalam Akaun, tukarnya kepada 3–16 aksara yang terdiri daripada huruf Latin, angka atau garis bawah.",
         "invite_invalid": "Kod jemputan ini salah, sudah digunakan atau telah tamat tempoh.",
         "not_member": "Anda bukan ahli bilik ini.",
         "limit": "Anda telah mencapai had: maksimum sepuluh bilik, peranti atau jemputan terbuka.",
@@ -6421,7 +6540,7 @@
         "ticket_invalid": "Pas masuk anda telah tamat tempoh. Cuba lagi.",
         "wrong_session": "Hos telah membuka semula dunia. Sila sertai semula.",
         "room_full": "Dunia ini sudah penuh.",
-        "already_connected": "Akaun anda sedang bermain dalam bilik ini.",
+        "already_connected": "Akaun anda sudah digunakan untuk bermain dalam bilik ini.",
         "device": "Pelayan dunia kami tidak menerima komputer ini. Cuba lagi.",
         "refused": "Pelayan dunia kami menolak permintaan ini.",
         "solo_bind": "Permainan tidak dapat membuka dunia untuk rakan. Kembali ke menu dan masuk semula ke dunia.",
@@ -6441,7 +6560,8 @@
         "solo_harmful_mods": "Sesetengah mod dalam pemasangan ini disekat kerana berbahaya.",
         "handoff_active": "Dunia ini sedang dipindahkan kepada ahli lain. Tunggu sehingga pemindahan selesai atau batalkannya.",
         "hosting_active": "Dunia ini sedang dibuka. Tutup dahulu sebelum menyerahkan tugas hos.",
-        "no_files_yet": "Dunia ini belum mempunyai fail. Fail akan muncul selepas seseorang bermain di dalamnya buat kali pertama."
+        "no_files_yet": "Dunia ini belum mempunyai fail. Fail akan muncul selepas seseorang bermain di dalamnya buat kali pertama.",
+        "clock": "Jam peranti anda tidak tepat. Tetapkan tarikh dan masa yang betul, kemudian cuba lagi."
       },
       "import": {
         "open": "Import dunia",
@@ -6748,14 +6868,7 @@
         "again": "Semak lagi",
         "copy": "Salin laporan",
         "copied": "Laporan disalin",
-        "copyHint": "Laporan ini tidak mengandungi alamat atau nama panggilan.",
-        "fra": "Frankfurt",
-        "ams": "Amsterdam",
-        "ist": "Istanbul",
-        "gru": "São Paulo",
-        "hkg": "Hong Kong",
-        "del": "Delhi",
-        "dme": "Moscow"
+        "copyHint": "Laporan ini tidak mengandungi alamat atau nama panggilan."
       },
       "solo": {
         "invite": "Jemput rakan",
@@ -6771,7 +6884,7 @@
         "sharedTitle": "“{world}” terbuka untuk rakan",
         "players": "{count, plural, =0 {Belum ada rakan yang masuk} other {# pemain: {names}}}",
         "copy": "Sandaran dunia: {time}",
-        "close": "Tutup untuk rakan",
+        "close": "Berhenti berkongsi",
         "opening": "Menyimpan dunia dan membuat sandaran…",
         "offTitle": "Perlu mod pelancar untuk menjemput rakan",
         "offHint": "Mod ini dimatikan dalam Tetapan. Jika dihidupkan, mod akan mula berfungsi apabila anda melancarkan permainan sekali lagi.",
@@ -6788,7 +6901,8 @@
         "phoneWeakHint": "Pelayan dan permainan berjalan terlalu perlahan jika dijalankan serentak pada telefon ini. Sebaliknya, rakan boleh menjemput anda ke dunia mereka.",
         "harmfulTitle": "Mod ini disekat kerana berbahaya",
         "harmfulHint": "Buang mod ini daripada pemasangan sebelum membuka dunia untuk rakan.",
-        "openAnyway": "Buka juga"
+        "openAnyway": "Buka juga",
+        "tooManyInvites": "Sudah ada 20 jemputan yang masih aktif untuk dunia ini. Setiap jemputan sah selama 24 jam. Cuba lagi nanti."
       },
       "openCount": "Dibuka · {online} daripada {max}",
       "playingCount": "{online} daripada {max}",
@@ -7572,7 +7686,8 @@
       "approvalFor": "{files, plural, other {# fail}} untuk “{name}” akan dimuat turun melalui sambungan bermeter.",
       "monthUsed": "Digunakan bulan ini: {used}.",
       "monthUsedOfLimit": "Digunakan bulan ini: {used} daripada {limit}.",
-      "showQuestion": "Tunjukkan pertanyaan"
+      "showQuestion": "Tunjukkan pertanyaan",
+      "wholeNumber": "Masukkan nombor bulat 0 atau lebih, contohnya 500."
     },
     "network": {
       "offline": "Luar Talian",
@@ -8515,7 +8630,9 @@
       "saveSkinFile": "Simpan fail Skin"
     },
     "dates": {
-      "dayTime": "{day}, {time}"
+      "dayTime": "{day}, {time}",
+      "past": "{unit, select, second {{n, plural, =0 {sekarang} other {# saat lalu}}} minute {{n, plural, =0 {minit ini} other {# minit lalu}}} hour {{n, plural, =0 {jam ini} other {# jam lalu}}} day {{n, plural, =0 {hari ini} =1 {semalam} =2 {kelmarin} other {# hari lalu}}} week {{n, plural, =0 {minggu ini} =1 {minggu lepas} other {# minggu lalu}}} month {{n, plural, =0 {bulan ini} =1 {bulan lepas} other {# bulan lalu}}} other {{n, plural, =0 {tahun ini} =1 {tahun lepas} other {# tahun lalu}}}}",
+      "future": "{unit, select, second {{n, plural, other {# saat lagi}}} minute {{n, plural, other {# minit lagi}}} hour {{n, plural, other {# jam lagi}}} day {{n, plural, =1 {esok} =2 {lusa} other {# hari lagi}}} week {{n, plural, =1 {minggu depan} other {# minggu lagi}}} month {{n, plural, =1 {bulan depan} other {# bulan lagi}}} other {{n, plural, =1 {tahun depan} other {# tahun lagi}}}}"
     },
     "installIcons": {
       "title": "Ikon",
@@ -9306,7 +9423,7 @@
       },
       "names": {
         "usual": "Biasa",
-        "bedrock": "Seperti Bedrock",
+        "bedrock": "Gaya Bedrock",
         "fight": "Pertarungan",
         "build": "Membina",
         "large": "Butang besar",
@@ -9691,7 +9808,7 @@
       "cancel": "Batal",
       "problem": {
         "signed_out": "Log masuk semula ke akaun Pelancar anda untuk meneruskan penyegerakan.",
-        "forgotten": "Peranti ini telah dibuang melalui peranti lain. Hidupkan penyegerakan untuk menambahkannya semula.",
+        "forgotten": "Peranti ini telah dikeluarkan daripada penyegerakan melalui peranti lain. Hidupkan penyegerakan untuk menambahkannya semula.",
         "full": "Akaun anda telah mencapai had peranti. Lupakan peranti yang tidak lagi anda gunakan.",
         "later": "Pelayan penyegerakan tidak dapat dihubungi. Pelancar akan mencuba lagi secara automatik.",
         "refused": "Pelayan penyegerakan tidak menerima permintaan ini. Cuba lagi nanti."
@@ -9723,7 +9840,8 @@
         "cloud_signed_out": "Sambungkan semula {cloud} untuk terus menyegerakkan Dunia anda.",
         "cloud_full": "Storan {cloud} anda sudah penuh. Kosongkan sedikit ruang di situ untuk menyegerakkan semula Dunia anda.",
         "in_onedrive": "Dunia anda disimpan di OneDrive. Sambungkan OneDrive pada peranti ini juga untuk terus menyegerakkannya.",
-        "in_google": "Dunia anda disimpan di Google Drive. Sambungkan Google Drive pada peranti ini juga untuk terus menyegerakkannya."
+        "in_google": "Dunia anda disimpan di Google Drive. Sambungkan Google Drive pada peranti ini juga untuk terus menyegerakkannya.",
+        "other_account": "Sesetengah Dunia tiada dalam akaun {cloud} ini. Mungkin peranti lain menggunakan akaun yang berbeza: sambungkan akaun itu di sini juga."
       },
       "pickText": "Pelancar hanya dapat melihat foldernya sendiri dalam storan awan, bukan fail anda yang lain.",
       "pickOneDriveAccount": "Akaun Microsoft anda, seperti dalam Minecraft",
@@ -9764,7 +9882,8 @@
         "move": "Memindahkan Dunia ke {cloud}"
       },
       "worldsTip": "Dunia pemain tunggal disegerakkan melalui folder khas aplikasi dalam Google Drive atau OneDrive anda. Penyegerakan Pemasangan perlu dihidupkan.",
-      "devicesTip": "Anda boleh menyegerakkan sehingga 20 peranti dengan satu akaun Fenek. Tekan “Lupakan” pada bila-bila masa untuk memutuskan sambungan peranti lama."
+      "devicesTip": "Anda boleh menyegerakkan sehingga 20 peranti dengan satu akaun Fenek. Tekan “Lupakan” pada bila-bila masa untuk memutuskan sambungan peranti lama.",
+      "cloudOther": "Sambungkan akaun lain"
     },
     "helpTip": "Penjelasan",
     "helpTipFor": "Penjelasan: {name}",
@@ -9864,12 +9983,12 @@
         "size": "Saiz",
         "seen": "Kelihatan",
         "add": "Tambah",
-        "blocked": "Ruang ini terhalang: butang akan kembali ke tempat asal",
+        "blocked": "Butang tak boleh diletakkan di sini. Butang akan kembali ke tempat asal",
         "libraryHint": "Ketik butang untuk meletakkannya pada skrin. Butang hijau sudah ada",
         "addKey": "Tambah kekunci",
         "layouts": "Susun atur",
         "reset": "Tetap semula",
-        "hint": "Seret butang dengan jari. Ketik untuk mengubahnya",
+        "hint": "Seret butang dengan jari untuk mengalihkannya. Ketik untuk mengubahnya",
         "presetUsual": "Biasa",
         "presetBedrock": "Seperti Bedrock",
         "presetFights": "Pertempuran",
@@ -9878,19 +9997,19 @@
         "presetMinimal": "Butang minimum",
         "presetLeft": "Tangan kiri",
         "forAll": "Guna untuk pemasangan tanpa susun atur sendiri",
-        "keptForAll": "Pemasangan tanpa susun atur sendiri akan bermula dengan susun atur ini",
+        "keptForAll": "Pemasangan tanpa susun atur sendiri akan menggunakan susun atur ini",
         "copyCode": "Salin kod susun atur",
         "pasteCode": "Tampal kod susun atur",
-        "copied": "Kod disalin: hantarkannya kepada rakan",
+        "copied": "Kod disalin! Hantarkannya kepada rakan",
         "notCode": "Tiada kod susun atur dalam papan klip",
         "undo": "Buat asal",
         "library": "Butang",
-        "wizardMove": "Bergerak dengan apa?",
-        "wizardHand": "Untuk tangan mana?",
+        "wizardMove": "Bagaimanakah anda ingin bergerak?",
+        "wizardHand": "Tangan manakah yang anda gunakan?",
         "rightHanded": "Untuk tangan kanan",
         "wizardSize": "Berapa besar saiz butang?",
         "sizeSmall": "Kecil",
-        "sizeUsual": "Biasa",
+        "sizeUsual": "Sederhana",
         "sizeLarge": "Besar",
         "skip": "Langkau",
         "next": "Seterusnya",
@@ -9900,8 +10019,8 @@
         "stuck": "Permainan tidak memberikan respons",
         "stop": "Hentikan",
         "filesDamaged": "Fail permainan dalam aplikasi rosak atau tiada. Pasang semula aplikasi.",
-        "javaStartFailed": "Java gagal dimulakan dalam proses permainan.",
-        "toolJavaStartFailed": "Java gagal dimulakan dalam proses pemasang.",
+        "javaStartFailed": "Java untuk permainan gagal dimulakan.",
+        "toolJavaStartFailed": "Pemasang gagal memulakan Java.",
         "keysMouse": "Tetikus",
         "keysKeys": "Kekunci",
         "mouseLeft": "Klik kiri",
@@ -9914,7 +10033,12 @@
         "modeHold": "Tahan",
         "modeToggle": "Hidup/mati",
         "modeOnce": "Sekali",
-        "keyLabel": "Label"
+        "keyLabel": "Label",
+        "keyWhere": "Tempat paparan",
+        "whereGame": "Dalam permainan",
+        "whereMenus": "Dalam menu",
+        "whereBoth": "Kedua-duanya",
+        "keyTogether": "Kekunci yang ditekan"
       },
       "phoneControls": {
         "pause": "Jeda",
@@ -10571,7 +10695,6 @@
     "Babric has no server here because Mojang doesn’t release a server for Beta 1.7.3.": "Babric tiada pelayan di sini kerana Mojang tidak mengeluarkan pelayan untuk Beta 1.7.3.",
     "Building the game jar stopped unexpectedly.": "Proses membina fail jar permainan terhenti secara tiba-tiba.",
     "Building the game jar with its jar mods": "Membina fail jar permainan dengan mod jar",
-    "Changing the video settings": "Mengubah tetapan video",
     "Checking RTX Remix stopped unexpectedly.": "Semakan RTX Remix terhenti tanpa diduga.",
     "Checking the RTX Remix files": "Menyemak fail RTX Remix",
     "Checking the server": "Menyemak pelayan",
@@ -10779,7 +10902,6 @@
     "Resetting the traffic statistics": "Menetapkan semula statistik trafik",
     "Restoring the backup": "Memulihkan Sandaran",
     "Restoring files from before the update": "Memulihkan fail ke keadaan sebelum kemas kini",
-    "Restoring the video settings": "Memulihkan tetapan video",
     "Launching through another program isn’t available on this system.": "Sistem ini tidak menyokong pelancaran melalui program lain.",
     "Saving Minecraft details": "Menyimpan butiran Minecraft",
     "Saving account details": "Menyimpan butiran akaun",
@@ -11042,7 +11164,7 @@
     "Couldn’t read the server list.": "Senarai pelayan tidak dapat dibaca.",
     "Couldn’t save the server list.": "Senarai pelayan tidak dapat disimpan.",
     "Couldn’t save the server pack.": "Pek pelayan tidak dapat disimpan.",
-    "The server pack would be too large.": "Pek pelayan akan melebihi saiz yang dibenarkan.",
+    "The server pack would be too large.": "Pek pelayan akan menjadi terlalu besar.",
     "The server pack would have too many files.": "Pek pelayan akan mengandungi terlalu banyak fail.",
     "The server started but isn’t responding.": "Pelayan telah dimulakan tetapi tidak memberikan respons.",
     "The server stopped while it was starting.": "Pelayan terhenti semasa sedang dimulakan.",
@@ -11188,7 +11310,7 @@
     "This file isn’t plain text. Only text files can be attached.": "Fail ini bukan teks biasa. Hanya fail teks boleh dilampirkan.",
     "This file is too big to attach.": "Fail ini terlalu besar untuk dilampirkan.",
     "This file was written by a newer launcher version (schema {schema}). It is kept unchanged and is read-only here; update the launcher to use it.": "Fail ini ditulis oleh versi pelancar yang lebih baharu (skema {schema}). Fail ini dikekalkan tanpa perubahan dan hanya boleh dibaca di sini; kemas kini pelancar untuk menggunakannya.",
-    "This folder already has too many server packs.": "Folder ini sudah mempunyai terlalu banyak pek mod pelayan.",
+    "This folder already has too many server packs.": "Folder ini sudah mempunyai terlalu banyak pek pelayan.",
     "This folder can’t be turned into an installation.": "Folder ini tidak boleh dijadikan pemasangan.",
     "This folder has too many files with that name.": "Folder ini mempunyai terlalu banyak fail dengan nama itu.",
     "This folder isn’t a Minecraft world.": "Folder ini bukan dunia Minecraft.",
@@ -11345,7 +11467,7 @@
     "You’ve made too many collections in a short time. Try again in an hour.": "Terlalu banyak koleksi dalam masa yang singkat. Cuba lagi dalam sejam.",
     "Too many files to update at once.": "Terlalu banyak fail untuk dikemas kini serentak.",
     "Too many files were removed.": "Terlalu banyak fail telah dibuang.",
-    "Too many files: 5 pictures and 12 text files at most.": "Terlalu banyak fail: maksimum 5 gambar dan 12 fail teks.",
+    "Too many files: 5 pictures and 13 text files at most.": "Terlalu banyak fail: maksimum 5 gambar dan 13 fail teks.",
     "Too many players.": "Terlalu banyak pemain.",
     "Too many projects at once.": "Terlalu banyak projek serentak.",
     "Too many requests to the catalog in a short time. Try again later.": "Terlalu banyak permintaan ke katalog dalam masa yang singkat. Cuba lagi nanti.",
@@ -11356,7 +11478,7 @@
     "Turning portable mode off": "Mematikan mod mudah alih",
     "Turning portable mode on": "Menghidupkan mod mudah alih",
     "Two custom themes can’t have the same ID.": "Dua tema tersuai tidak boleh mempunyai ID yang sama.",
-    "Two files in the server pack have the same name. Rename one of them in the installation.": "Dua fail dalam pek mod pelayan mempunyai nama yang sama. Namakan semula salah satunya dalam pemasangan.",
+    "Two files in the server pack have the same name. Rename one of them in the installation.": "Dua fail dalam pek pelayan mempunyai nama yang sama. Namakan semula salah satunya dalam pemasangan.",
     "Two labels can’t have the same name.": "Dua label tidak boleh mempunyai nama yang sama.",
     "Enter a name for the world.": "Taip nama untuk dunia ini.",
     "the Java runtime catalog": "katalog versi Java",
@@ -11473,7 +11595,7 @@
     "Couldn’t save the world files on this computer.": "Tidak dapat menyimpan fail dunia pada komputer ini.",
     "Couldn’t save the world.": "Tidak dapat menyimpan dunia.",
     "Host handoff isn’t available on a phone.": "Pemindahan hos tidak tersedia pada telefon.",
-    "Invalid host handoff endpoint.": "Alamat pemindahan pengehosan tidak sah.",
+    "Invalid host handoff endpoint.": "Alamat untuk memindahkan peranan hos tidak sah.",
     "Only worlds hosted by the launcher can be handed off.": "Hanya Dunia yang dihoskan melalui Pelancar boleh dipindahkan kepada hos lain.",
     "Reading the world folder": "Membaca folder Dunia",
     "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Sambungan ke hos terputus semasa pemindahan dunia. Cuba terima sekali lagi untuk menyambung semula.",
@@ -11555,7 +11677,7 @@
     "Couldn’t open the system’s storage settings.": "Tidak dapat membuka tetapan storan sistem.",
     "Only Windows lets the launcher empty its bin.": "Pelancar hanya boleh mengosongkan Tong Kitar Semula dalam Windows.",
     "A backup can’t hold this many files.": "Sandaran tidak dapat memuatkan fail sebanyak ini.",
-    "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "Ada fail dalam Pemasangan ini yang namanya tidak dapat dipulihkan daripada Sandaran, jadi Pemasangan tidak dipadamkan.",
+    "A file in this installation has a name that can’t be restored, so the installation wasn’t deleted.": "Ada fail dalam Pemasangan ini yang namanya tidak dapat dipulihkan daripada Sandaran, jadi Pemasangan tidak dipadamkan.",
     "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Proses memadam Pemasangan ini sebelum ini belum selesai, dan failnya masih digunakan. Mulakan semula Pelancar, kemudian cuba lagi.",
     "This file is too large to share.": "Fail ini terlalu besar untuk dikongsi.",
     "This server's game version isn't known yet.": "Versi permainan pelayan ini belum diketahui.",
@@ -11563,6 +11685,35 @@
     "Handoff failed: the world’s settings are too big.": "Pemindahan gagal: tetapan dunia terlalu besar.",
     "Hosting was stopped while the world started.": "Pengehosan dihentikan semasa dunia sedang dimulakan.",
     "Java can’t read this folder’s path, so games wouldn’t start from it. Choose a folder whose path has only Latin letters and digits, without “!”.": "Java tidak dapat membaca laluan folder ini, jadi permainan tidak dapat dijalankan daripadanya. Pilih folder yang laluannya hanya mengandungi huruf Latin dan angka, tanpa “!”.",
-    "This world hasn’t been played yet, so it has no files.": "Dunia ini belum pernah dimainkan, jadi belum ada fail."
+    "This world hasn’t been played yet, so it has no files.": "Dunia ini belum pernah dimainkan, jadi belum ada fail.",
+    "A download ended early. Check the internet connection and try again.": "Muat turun terputus sebelum selesai. Semak sambungan internet dan cuba lagi.",
+    "A download source sent the wrong part of the file.": "Sumber Muat Turun menghantar bahagian fail yang salah.",
+    "A download source was very slow. Check the internet connection and try again.": "Sumber Muat Turun memberi respons terlalu lambat. Semak sambungan internet dan cuba lagi.",
+    "A download stopped receiving data. Check the internet connection and try again.": "Muat turun tidak lagi menerima data. Semak sambungan internet dan cuba lagi.",
+    "A download stopped unexpectedly.": "Muat turun terhenti tanpa dijangka.",
+    "A downloaded file did not have its expected size.": "Saiz fail yang dimuat turun tidak seperti yang dijangka.",
+    "A downloaded file did not match its expected checksum.": "Hasil tambah semak fail yang dimuat turun tidak sepadan dengan yang dijangka.",
+    "A friend’s mod that was still being checked may have added or changed files in the mods folder, so those files were removed. Press Play again to start.": "Mod rakan yang masih disemak mungkin telah menambah atau mengubah fail dalam folder Mod, jadi fail tersebut telah dipadam. Tekan Main sekali lagi untuk bermula.",
+    "A game file path cannot be passed to LabyMod.": "Laluan fail permainan tidak boleh dihantar kepada LabyMod.",
+    "A planned file location is not safe.": "Lokasi yang dipilih untuk fail tidak selamat.",
+    "A runtime task stopped unexpectedly.": "Tugas berkaitan Java terhenti tanpa dijangka.",
+    "Checking a game file failed": "Tidak dapat menyemak fail permainan",
+    "Copying a game file stopped unexpectedly.": "Penyalinan fail permainan terhenti tanpa diduga.",
+    "Couldn’t calculate the installation’s size.": "Tidak dapat mengira saiz pemasangan.",
+    "Couldn’t save the details of the installed Java.": "Tidak dapat menyimpan maklumat Java yang dipasang.",
+    "Installing the Java runtime failed": "Gagal memasang Java",
+    "Metadata lists the same file with different sizes or hashes.": "Metadata versi menyenaraikan fail yang sama dengan saiz atau hasil tambah semak yang berbeza.",
+    "Modpacks with this loader can’t be shared yet. You can share ones with Fabric, Quilt, Forge, NeoForge or no loader.": "Pek Mod dengan Pemuat Mod ini belum boleh dikongsi. Anda boleh berkongsi Pek Mod dengan Fabric, Quilt, Forge, NeoForge atau tanpa Pemuat Mod.",
+    "Saving a download failed": "Gagal menyimpan muat turun",
+    "Some of these files couldn’t be deleted, so the game didn’t start. Close the programs that use them and try again.": "Sesetengah fail ini tidak dapat dipadam, jadi permainan tidak dapat dimulakan. Tutup program yang menggunakan fail tersebut dan cuba lagi.",
+    "The Java runtime path has no parent folder.": "Laluan Java tiada folder induk.",
+    "The installation was cancelled.": "Pemasangan dibatalkan.",
+    "The launch stopped unexpectedly.": "Proses pelancaran terhenti tanpa dijangka.",
+    "The launcher couldn’t turn some mods back on after the search for the culprit. Close any program that’s using the mods folder and try again.": "Pelancar tidak dapat mengaktifkan semula sesetengah mod selepas mencari punca masalah. Tutup program yang menggunakan folder mods dan cuba lagi.",
+    "The runtime location is invalid.": "Laluan Java tidak sah.",
+    "There is not enough free disk space for the download.": "Ruang kosong pada cakera tidak mencukupi untuk muat turun.",
+    "Too many native libraries for LabyMod.": "Terlalu banyak pustaka natif untuk LabyMod.",
+    "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "Pek mod bilik ini tidak boleh dipasang kerana ada mod yang tiada dalam senarainya. Minta pemilik membuka semula dunia dengan mod.",
+    "Your device’s clock is wrong. Set the right date and time, then try again.": "Jam pada peranti ini tidak betul. Tetapkan tarikh dan masa yang betul, kemudian cuba lagi."
   }
 }

@@ -222,6 +222,7 @@
   "un.failed_code": "Gagal menyelesaikan penghapusan. Kode kesalahan: {code}. Tutup Launcher, lalu coba lagi.",
   "un.failed_plain": "Gagal menyelesaikan penghapusan. Tutup Launcher, lalu coba lagi.",
   "un.failed_title": "Gagal menghapus Launcher",
+  "un.game_accounts": "Administrator tidak mengizinkan penghapusan akun Windows tersembunyi yang melindungi file kamu dari Mod. Akun-akun itu masih ada di komputer ini, tetapi sudah tidak digunakan.",
   "un.game_before": " Simpan permainan dan keluar dari Minecraft sebelum menghapus. Kami akan menutup Launcher untukmu.",
   "un.game_bold": "Game sedang berjalan.",
   "un.game_wait": " Simpan permainan dan keluar dari Minecraft, lalu penghapusan akan berlanjut. Kami akan menutup Launcher untukmu.",

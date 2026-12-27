@@ -588,7 +588,7 @@ pub fn similar(base: &Recipe, seed: u64) -> Vec<Recipe> {
 fn skin_emblems(s: &skin::Recipe) -> &'static [&'static str] {
     if s.top == "armor" || matches!(s.headwear.as_str(), "helmet" | "crown") {
         &["shield_big", "sword_big", "crown_big", "shield", "sword"]
-    } else if s.top == "robe" || s.headwear == "wizard" {
+    } else if s.top == "robe" || s.headwear == "wizard_hat" {
         &["moon_big", "star_big", "eye_big", "gem_big", "moon"]
     } else if matches!(s.ears.as_str(), "fox" | "cat") || matches!(s.tail.as_str(), "fox" | "cat") {
         &["paw_big", "cat_big", "leaf_big", "pine_big", "paw"]
@@ -599,7 +599,7 @@ fn skin_emblems(s: &skin::Recipe) -> &'static [&'static str] {
     } else if s.wings == "bat" || matches!(s.tail.as_str(), "devil" | "dragon") {
         &["bat_big", "flame_big", "skull_big", "moon_big", "eye_big"]
     } else if s.headwear == "pirate_hat" {
-        &["anchor_big", "skull_big", "sword_big", "wave", "compass"]
+        &["anchor_big", "skull_big", "sword_big", "wave"]
     } else if s.headwear == "chef_hat" {
         &["crown", "flame", "star", "heart"]
     } else if s.body == "zombie" {

@@ -385,17 +385,23 @@ export function SharePage({
   const modPaths = (check?.check.linkedPaths ?? []).filter((p) => p.startsWith('mods/'));
   const modCount = modPaths.length + ownTitles.length;
   const named = modPaths.slice(0, NAMED).map((p) => plainTitle(byPath.get(p), p));
+  // An update for everyone keeps the page's own words and picture until the
+  // player changes them; Fenek fills in only a new pack's.
+  const kept = updating && listed ? (check?.words ?? null) : null;
+  const keptIcon = updating && listed ? (pack?.icon ?? null) : null;
   const fenek = {
     title: (updating && listed ? pack?.title : null) ?? instance.displayName,
-    summary: t.autoSummary({ game, count: modCount }),
-    body: [
-      named.length > 0
-        ? t.autoBody({ names: listOf(named), more: Math.max(0, modPaths.length - named.length) })
-        : '',
-      ownTitles.length > 0 ? t.autoOwn({ names: listOf(ownTitles) }) : '',
-    ]
-      .filter((line) => line !== '')
-      .join('\n\n'),
+    summary: kept?.summary ?? t.autoSummary({ game, count: modCount }),
+    body:
+      kept?.body ??
+      [
+        named.length > 0
+          ? t.autoBody({ names: listOf(named), more: Math.max(0, modPaths.length - named.length) })
+          : '',
+        ownTitles.length > 0 ? t.autoOwn({ names: listOf(ownTitles) }) : '',
+      ]
+        .filter((line) => line !== '')
+        .join('\n\n'),
   };
   const found = [...new Set(looks.flatMap((l) => (l.picture === null ? [] : [l.picture])))].slice(
     0,
@@ -404,7 +410,8 @@ export function SharePage({
   const title = edits.title ?? fenek.title;
   const summary = edits.summary ?? fenek.summary;
   const body = edits.body ?? fenek.body;
-  const picture = edits.picture ?? edits.mine ?? found[0] ?? null;
+  // No picture sent keeps the page's icon.
+  const picture = edits.picture ?? edits.mine ?? (keptIcon !== null ? null : (found[0] ?? null));
   const changed = edits.title !== null || edits.summary !== null || edits.body !== null;
 
   const nothing = check !== null && check.check.linked === 0 && check.check.own.length === 0;
@@ -809,7 +816,7 @@ export function SharePage({
             editing={editing}
             setEditing={setEditing}
             found={found}
-            picture={picture}
+            picture={picture ?? keptIcon}
             title={title}
             summary={summary}
             body={body}

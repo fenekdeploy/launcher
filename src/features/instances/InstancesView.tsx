@@ -13,6 +13,7 @@ import { MoveCard } from './MoveCard';
 import { CrashHelp } from './CrashHelp';
 import { GuardPanel } from './GuardPanel';
 import { CrashSearch } from './CrashSearch';
+import { CRASH_SEARCH_ID } from './crashSearchCard';
 import { useBisect } from './useBisect';
 import { CreateInstanceForm } from './CreateInstanceForm';
 import { InstallationsStart, type QuickStart } from './InstallationsStart';
@@ -25,6 +26,7 @@ import { InstanceList } from './InstanceList';
 import { groupsOf } from './shelf';
 import { InstanceSettings } from './InstanceSettings';
 import styles from './Instances.module.css';
+import { leaveGuarded } from '../../lib/unsaved';
 
 interface InstancesViewProps {
   snapshot: AppSnapshot;
@@ -309,8 +311,10 @@ export function InstancesView({
         busy={snapshot.activeOperation !== null}
         onOpenBackups={onOpenBackups}
         onMakeSimilar={() => {
-          setRequest({ version: null, loader: selected.loader?.kind ?? null });
-          setCreating(true);
+          leaveGuarded(() => {
+            setRequest({ version: null, loader: selected.loader?.kind ?? null });
+            setCreating(true);
+          });
         }}
         onDeleted={(message) => {
           setEditing(false);
@@ -441,7 +445,7 @@ export function InstancesView({
                 )}
               />
               {bisect.state !== 'idle' && (
-                <div ref={searchCard}>
+                <div ref={searchCard} id={CRASH_SEARCH_ID}>
                   <CrashSearch
                     key={`search-${selected.id}`}
                     instanceId={selected.id}

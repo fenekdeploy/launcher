@@ -272,28 +272,29 @@
           "windowOver": "Tapitra ny fotoana fanisana ho an'ity video ity.",
           "notJoined": "Midira ao amin'ny programa aloha.",
           "review": "Manamarina ny fijerena ity video ity izahay. Miato aloha ny fandoavana ny vola azo aminy.",
-          "checking": "Hamarininay tsy ho ela izany."
+          "checking": "Hamarininay tsy ho ela izany.",
+          "forwarded": "Dika nalefa indray ity. Alefaso kosa ny rohin'ilay lahatsoratra tany am-boalohany."
         },
         "done": {
           "notAVideo": "Tsy rohy mankany amin'ny video YouTube, VK Video, Rutube na Twitch, clip Twitch, lahatsoratra VK na lahatsoratra ao amin'ny fantsona Telegram misokatra ho an'ny rehetra ity.",
-          "later": "Hanomboka hanisa ny TikTok izahay amin'ny iray amin'ireo fanavaozana ho avy.",
+          "later": "Hanomboka hanisa ny fijerena video TikTok izahay amin'ny iray amin'ireo fanavaozana ho avy.",
           "taken": "Efa nampiditra ity video ity ny kaonty hafa.",
           "tooMany": "Izao aloha ny fetra: video 10 isan'andro ary 50 miaraka.",
           "wait": "Afaka manamarina indray ianao aorian'ny {time}.",
-          "notReady": "Mbola tsy azo hamarinina ity sehatra ity.",
+          "notReady": "Mbola tsy afaka manamarina video ao amin'ity sehatra ity izahay.",
           "platform": "Tsy namaly ilay sehatra. Andramo indray rehefa afaka kelikely.",
-          "missing": "Tsy ao amin'ny lisitrao ity video ity, na efa eo am-panisana.",
+          "missing": "Tsy ao amin'ny lisitrao ity video ity, na efa eo am-panisana ny fijerena azy izahay.",
           "closed": "Tsy afaka mandray anjara amin'ny programa ity kaonty ity.",
           "notJoined": "Midira ao amin'ny programa aloha.",
           "blocked": "Voasakana tsy handray anjara amin'ny programa ity kaonty ity.",
           "unreachable": "Tsy namaly ny tolotra. Andramo indray rehefa afaka kelikely."
         },
-        "level": "Vidiny ×{times}",
+        "level": "Taham-karama ×{times}",
         "levelLanguage": "fiteny: {language}",
         "levelClicks": "{count, plural, one {Tsindry #} other {Tsindry #}}",
         "levelInstalls": "{count, plural, one {Fametrahana #} other {Fametrahana #}}",
-        "levelPlays": "{count, plural, one {Filalaovana voalohany #} other {Filalaovana voalohany #}}",
-        "levelBase": "mbola tsy fantatra ny toerana misy ny mpijery: vidiny fototra"
+        "levelPlays": "{count, plural, one {Fanombohana voalohany #} other {Fanombohana voalohany #}}",
+        "levelBase": "ny taham-karama fototra no ampiharina mandra-pahafantatray ny fiavian'ny mpijery anao"
       },
       "link": {
         "title": "Rohy ho an'ny famaritana",
@@ -359,7 +360,9 @@
       "installInto": "Hanampy ao amin'ny {name}",
       "neededBy": "Ilain'ireto Mod ireto: {names}",
       "blocksIn": "Misy bolongana avy amin'ity Mod ity ao amin'ireto Tontolo ireto: {worlds}",
-      "memoryWords": "Fitadidiana RAM heap Xmx"
+      "memoryWords": "Fitadidiana RAM heap Xmx",
+      "memoryAuto": "Mandeha ho azy",
+      "worldsUnchecked": "Misy Tontolo mbola tsy voazaha: mety misy bolongana avy amin'ity Mod ity ao aminy"
     },
     "feed": {
       "title": "Vaovao",
@@ -872,7 +875,8 @@
         "email_taken": "Efa ampiasain'ny kaonty hafa io adiresy mailaka io.",
         "password_needed": "Ampidiro ny tenimiafin'ny kaontinao raha hanova ny adiresy mailakao.",
         "second_factor": "Mandeha ny fanamarinana dingana roa amin'ny kaontinao. Ataovy ao amin'ny fikirakirana fiarovana ny kaontinao ao amin'ny tranonkala io fanovana io.",
-        "email_no_mail": "Tsy tonga amin'io adiresy io ny mailaka. Hamarino izay voasoratra aorian'ny @."
+        "email_no_mail": "Tsy tonga amin'io adiresy io ny mailaka. Hamarino izay voasoratra aorian'ny @.",
+        "email_not_confirmed": "Hamafiso aloha ny adiresy mailakao, dia andramo indray."
       },
       "skins": {
         "skin": "Skin",
@@ -890,7 +894,7 @@
         },
         "before": "Taloha",
         "stageLabel": "Mpilalao amin'ny 3D. Tariho na ampiasao ny bokotra zana-tsipìka hanodinana azy. Ahodino ny kodiaran'ny totozy hanakaikezana na hanalavirana, ary tsindrio indroa hamerenana ny fijery.",
-        "flat": "Tsy afaka mampiseho 3D ity solosaina ity, ka sary fisaka no aseho.",
+        "flat": "Tsy afaka mampiseho 3D ity solosaina ity, ka amin'ny 2D no aseho ny mpilalao.",
         "flatSkinFront": "Skin avy eo aloha",
         "flatSkinBack": "Skin avy ao aoriana",
         "flatCape": "Kapoty avy ao aoriana",
@@ -946,7 +950,7 @@
         "play": "Alefaso",
         "notes": {
           "merged": "Natambatra ireo sary mitovy nisesy: {from} lasa {to}.",
-          "everyNth": "Misy sary {from} ao amin'ny rakitra, mihoatra ny azon'ny lalao aseho: notazonina ny sary isaky ny faha-{step, selectordinal, one {#} other {#}} ({to} sisa), ary mitovy amin'ny fitambaran'ny faharetan'ireo sary nosoloiny ny faharetan'ny tsirairay.",
+          "everyNth": "Misy sary {from} ao amin'ny rakitra, mihoatra ny azon'ny lalao aseho. Isaky ny sary {step, selectordinal, one {#} other {#}} dia ny farany ihany no notazonina, ka {to} sisa. Mitovy amin'ny fitambaran'ny faharetan'ireo sary nosoloiny ny faharetan'ny tsirairay.",
           "clamped": "Naharitra {was} ms ny sary {frame}; hasehon'ny lalao mandritra ny {now} ms izany.",
           "converted": "Novana avy amin'ny {format} ho PNG.",
           "cropped": "Nesorina ny sisiny foana: {from} lasa {to}.",
@@ -955,7 +959,8 @@
           "leftover": "Nesorina ny sary tsy feno teo ambany: {from} lasa {to}.",
           "holes": "Nofenoina tamin'ny lokon'ny piksely manodidina azy ny {count, plural, one {piksely foana #} other {piksely foana #}} tao amin'ny sosona fototra, satria ho mainty no hisehoany ao amin'ny lalao.",
           "solidLayer": "Nesorina ny sosona faharoa feno loko tokana, satria hanarona ny Skin manontolo ao amin'ny lalao izany.",
-          "compressed": "Notehirizina indray tsy nisy angona tsy ilaina ilay rakitra mba hampihenana ny habeny."
+          "compressed": "Notehirizina indray tsy nisy angona tsy ilaina ilay rakitra mba hampihenana ny habeny.",
+          "glowLost": "Lasa ny famirapiratana satria voatery novana ny haben'ny Skin. Azonao atao ny manoritra indray ny famirapiratana ao amin'ny mpanova."
         },
         "picked": {
           "titleSkin": "Skin vaovao",
@@ -1004,12 +1009,13 @@
           "bad_name": "Tarehintsoratra 32 raha be indrindra ny anarana, tsy misy tarehintsoratra tsy hita maso na mifehy baiko.",
           "gone": "Tsy ao amin'ny fitafiana voatahiry intsony ity: nesorina tamin'ny solosaina hafa.",
           "already_sent": "Efa ao amin'ny katalaogy ity na miandry fanamarinana.",
-          "too_many_waiting": "Efa misy zavatra 20 nalefanao miandry fanamarinana. Andraso ny mpandrindra hanamarina azy ireo.",
+          "too_many_waiting": "Efa misy sary 20 nalefanao miandry fanamarinana. Andraso ny mpandrindra hanamarina azy ireo.",
           "not_own": "Efa nampidirin'ny mpamorona hafa tao amin'ny katalaogy ity sary ity. Izy irery no afaka mandefa azy.",
           "server": "Nisy olana tao amin'ny Serveur Skin. Andramo indray rehefa afaka kelikely.",
           "looks_like_cape": "Toa kapoty ity. Ampakaro ao amin'ny kiheba Kapoty.",
           "looks_like_skin": "Toa Skin ity. Ampakaro ao amin'ny kiheba Skin.",
-          "locked": "Mbola tsy azonao ity haingo ity, ka tsy afaka manao azy ianao. Afaka manandrana azy anefa ianao."
+          "locked": "Mbola tsy azonao ity haingo ity, ka tsy afaka manao azy ianao. Afaka manandrana azy anefa ianao.",
+          "banned": "Nesorin'ny mpandrindra ity sary ity satria nandika fitsipika. Tsy azo ampakarina indray izy io, ka mifidiana hafa."
         },
         "check": {
           "skinWaiting": "Eo am-panamarinana ny Skin-nao. Ho hitan'ny mpilalao hafa izany rehefa voamarina, matetika ao anatin'ny iray minitra.",
@@ -1095,7 +1101,7 @@
             "cape": "Andramana ny kapoty “{cape}”",
             "both": "Andramana ny “{skin}” sy ny kapoty “{cape}”",
             "set": "Andramana ny fitambarana “{name}”",
-            "text": "Fanandramana ihany izao: mbola izay anaovanao no hitan'ny mpilalao hafa. Rehefa manindry ny «Anaovy» ianao, dia hiova ao anatin'ny 6 minitra izany raha efa mandeha ny lalao.",
+            "text": "Fanandramana ihany izao: mbola izay tafinao amin'izao fotoana izao no hitan'ny mpilalao hafa. Rehefa manindry ny «Tafio» ianao, dia hiova ao anatin'ny 6 minitra izany raha efa mandeha ny lalao.",
             "noSkin": "Tsy misy Skin ity fitambarana ity, ka hesorina ny Skin anaovanao.",
             "noCape": "Tsy misy kapoty ity fitambarana ity, ka hesorina ny kapoty anaovanao.",
             "cancel": "Ajanony",
@@ -1126,7 +1132,7 @@
           "nickHint": "Tarehintsoratra 3–16: litera latina, tarehimarika ary _.",
           "what": "Izay halaina",
           "take": "Alaivo",
-          "hint": "Ny anaovan'ny mpilalao hafa mampiasa ny Launcher amin'izao. Azonao andramana, dia tehirizina na anaovana. Isaina ho fampakarana ny fitahirizana na fanaovana azy."
+          "hint": "Ity no tafin'ny mpilalao hafa mampiasa ny Launcher amin'izao fotoana izao. Azonao andramana izany, dia azonao tehirizina na tafina. Isaina ho fampakarana ny fitahirizana na fitafiana azy."
         },
         "tryOn": {
           "tryOn": "Andramo ny {name}",
@@ -1251,7 +1257,7 @@
             "blink": "Mipi-maso",
             "glow": "Maso mamiratra"
           },
-          "modOnly": "Ny mpilalao manana ny Mod an'ny Launcher no mahita ny HD sy ny fihetsehana. Skin 64×64 tsy mihetsika no hitan'ny hafa.",
+          "modOnly": "Ny mpilalao manana ny Mod an'ny Launcher no mahita ny HD sy ny fihetsehana. Ny hafa mahita ity Skin ity amin'ny habeny mahazatra (64 piksely) sady tsy mihetsika.",
           "colors": "Loko fototra",
           "colorsAi": "Safidin'ny AI",
           "colorsHint": "telo fara-fahabetsany",
@@ -1553,8 +1559,8 @@
             "wave": "Onja",
             "pulse": "Mitepo"
           },
-          "modOnlyCape": "Ireo mpilalao manana ny Mod an'ny Launcher no mahita ny HD sy ny fihetsiky ny kapoty. Ny hafa mahita ilay kapoty amin'ny 64 sady tsy mihetsika.",
-          "modOnlySet": "Ireo mpilalao manana ny Mod an'ny Launcher no mahita ny HD sy ny fihetsika. Ny hafa mahita ny Skin sy kapoty amin'ny 64 sady tsy mihetsika.",
+          "modOnlyCape": "Ny mpilalao manana ny Mod an'ny Launcher no mahita ny HD sy ny fihetsehan'ny kapoty. Ny hafa mahita ity kapoty ity amin'ny habeny mahazatra (64 piksely) sady tsy mihetsika.",
+          "modOnlySet": "Ny mpilalao manana ny Mod an'ny Launcher no mahita ny HD sy ny fihetsehana. Ny hafa mahita ny Skin sy ny kapoty amin'ny habeny mahazatra (64 piksely) sady tsy mihetsika.",
           "emptyCape": "Farito ny kapoty na tsindrio ny “Kisendrasendra”, dia hiseho eto ireo safidy.",
           "emptySet": "Farito ny Skin sy kapoty na tsindrio ny “Kisendrasendra”, dia hiseho eto ireo andiany mifanaraka.",
           "matchCape": "Hampifanaraka kapoty",
@@ -1597,7 +1603,99 @@
           },
           "capeOutlineOn": "Misy",
           "capeOutlineOff": "Tsy misy",
-          "sizeTip": "64 × 64 no endrika mahazatra ho an'ny Skin Minecraft. Hitan'izay rehetra mampiasa ny Mod Skin Fenek ao amin'ny lalao ny Skin HD 128 sy 256 piksely ary ny sary mihetsika."
+          "sizeTip": "64 × 64 no endrika mahazatra ho an'ny Skin Minecraft. Hitan'izay rehetra mampiasa ny Mod Skin Fenek ao amin'ny lalao ny Skin HD 128 sy 256 piksely ary ny sary mihetsika.",
+          "capeNames": {
+            "background": {
+              "solid": "Tsotra",
+              "stripes": "Tsipika",
+              "bands": "Tsipika malalaka",
+              "diagonal": "Misompirana",
+              "chevrons": "Tsipika miendrika V",
+              "checks": "Karo",
+              "scales": "Kirany",
+              "dots": "Teboka",
+              "stars": "Kintana",
+              "steps": "Tohatra",
+              "halves": "Mizara roa",
+              "feathers": "Volom-borona",
+              "bricks": "Biriky",
+              "drape": "Valona",
+              "rough": "Lamba marokoroko"
+            },
+            "shape": {
+              "none": "Tsy misy",
+              "half_top": "Tapany ambony",
+              "half_bottom": "Tapany ambany",
+              "half_left": "Tapany havia",
+              "half_right": "Tapany havanana",
+              "stripe_top": "Tsipika ambony",
+              "stripe_bottom": "Tsipika ambany",
+              "stripe_left": "Tsipika ankavia",
+              "stripe_right": "Tsipika ankavanana",
+              "stripe_center": "Tsipika mitsangana afovoany",
+              "stripe_middle": "Tsipika mitsivalana",
+              "cross": "Lakroa",
+              "saltire": "Lakroa misompirana",
+              "diagonal_left": "Misompirana ankavia",
+              "diagonal_right": "Misompirana ankavanana",
+              "triangle_bottom": "Telozoro ambany",
+              "triangle_top": "Telozoro ambony",
+              "circle": "Faribolana",
+              "corners": "Zorony",
+              "gradient_top": "Manjavona avy ambony",
+              "gradient_bottom": "Manjavona avy ambany",
+              "hills": "Havoana",
+              "waves": "Onja",
+              "pinstripes": "Tsipika manify",
+              "rays": "Taratra",
+              "rhombus": "Efa-joro mitovy lafy"
+            },
+            "border": {
+              "none": "Tsy misy",
+              "thin": "Manify",
+              "double": "Sosona roa",
+              "corners": "Zorony",
+              "teeth": "Nify",
+              "hem": "Moron-damba"
+            },
+            "emblem": {
+              "none": "Tsy misy",
+              "sun": "Masoandro",
+              "moon": "Volana",
+              "star": "Kintana",
+              "leaf": "Ravina",
+              "flame": "Lelafo",
+              "drop": "Tete",
+              "wave": "Onja",
+              "snowflake": "Vaingan'orampanala madinika",
+              "lightning": "Tselatra",
+              "heart": "Fo",
+              "paw": "Tongo-biby",
+              "crown": "Satroboninahitra",
+              "sword": "Sabatra",
+              "shield": "Ampinga",
+              "anchor": "Vatofantsika",
+              "tree": "Hazo",
+              "pine": "Kesika",
+              "mountain": "Tendrombohitra",
+              "flower": "Voninkazo",
+              "mushroom": "Holatra",
+              "feather": "Volom-borona",
+              "eye": "Maso",
+              "gem": "Vatosoa",
+              "key": "Fanalahidy",
+              "skull": "Karandoha",
+              "bird": "Vorona",
+              "fish": "Trondro",
+              "cat": "Saka",
+              "note": "Naoty mozika",
+              "gear": "Kodiarana misy nify",
+              "bat": "Ramanavy",
+              "ghost": "Matoatoa",
+              "pumpkin": "Voatavo",
+              "gift": "Fanomezana"
+            }
+          }
         },
         "editor": {
           "title": "Mpanova Skin",
@@ -1771,7 +1869,8 @@
             "hint": "Hita ao anaty haizina ny piksely mamirapiratra, toy ny mason'ny hala. Ny pensilihazo no mamaritra ny hamafin'ny hazavan'ny piksely, manomboka amin'ny 1 ka hatramin'ny 15, ary ny gaoma no mamono azy. Tsy miova ny lokon'ilay piksely. Ny mpilalao manana ny Mod an'ny Launcher no mahita ilay famirapiratana. Ny mpilalao aseho eto kosa dia mampiseho ny Skin amin'ny alina.",
             "count": "{n, plural, one {Piksely # no mamirapiratra} other {Piksely # no mamirapiratra}}",
             "none": "Mbola tsy misy mamirapiratra.",
-            "clear": "Vonoy daholo"
+            "clear": "Vonoy daholo",
+            "tooMuch": "Be pitsopitsony loatra ny famirapiratana ka tsy omby ao amin'ny rakitra. Hotehirizina tsy misy azy ny Skin. Ataovy tsotra kokoa ny famirapiratana na esory ny sary sasany."
           }
         },
         "minecraft": {
@@ -1796,7 +1895,7 @@
           "capeOff": "Nesorina ny lamba lamosina ao Minecraft.",
           "capeRule": "Ny Kapoty nomen'i Mojang ny Kaontinao ihany no azonao anaovana ao Minecraft. Tsy afaka mampakatra ny anao manokana any ianao. Mijanona ao amin'ny kihebany ny Kapotin'ny Launcher.",
           "noCapes": "Tsy manana lamba lamosina Minecraft ity Kaonty ity.",
-          "historyHint": "Voatahiry amin'ity solosaina ity ny Skin 10 farany natafin'ity Kaonty ity tao Minecraft.",
+          "historyHint": "Voatahiry amin'ity solosaina ity ny Skin 10 farany nanaovanao tao amin'ny Minecraft tamin'ity Kaonty ity.",
           "changed": "Novana tao amin'ny minecraft.net na tao amin'ny Launcher hafa ny Skin.",
           "changedOk": "Mazava",
           "noAccount": "Ampio Kaonty Microsoft manana Minecraft ao amin'ny «Kaonty» mba hitafy Skin ao Minecraft mihitsy.",
@@ -2406,7 +2505,9 @@
         "mods": "Tsy manana ny Mod an'ity Tontolo ity io dika lalao io, ka tsy ho ao amin'ilay dika mitovy ny bolongana sy fitaovan'ireo Mod ireo.",
         "copying": "Mandika ny Tontolo…",
         "play": "Milalaova",
-        "cancel": "Ajanony"
+        "cancel": "Ajanony",
+        "notReady": "Mbola tsy voapetraka na mila amboarina",
+        "busy": "Mbola miasa izao"
       },
       "gameArguments": "Argument Minecraft",
       "gameArgumentsHint": "Ampiana aorian'ny argument an'ny lalao ireo. Ohatra, --quickPlaySingleplayer \"My World\" dia manokatra avy hatrany io Tontolo io. Mampiasà farango sosona mba hitazonana ny elanelana ao anatin'ny sanda iray. Ny Launcher no mametraka ny mpilalao, ny lahatahiry, ny haben'ny varavarankely ary ny efijery feno.",
@@ -2508,7 +2609,8 @@
           "deleted": "Voafafa ny Tontolo «{name}».",
           "deletedNoCopy": "Voafafa tsy nisy Tahiry fiarovana ny Tontolo «{name}».",
           "undo": "Avereno",
-          "restored": "Tafaverina ny Tontolo «{name}»."
+          "restored": "Tafaverina ny Tontolo «{name}».",
+          "leftFiles": "Misy programa hafa mampiasa ny rakitra sasany ao aminy. Ny Launcher ihany no hamafa azy ireo any aoriana."
         },
         "rename": {
           "title": "Hanova ny anaran'ny «{name}»",
@@ -2541,7 +2643,7 @@
           "cheatsHint": "Afaka mampiasa ny baiko /gamemode, /time, /tp sy ny hafa ianao. Mbola afaka mahazo zava-bita ihany.",
           "hardcore": "Tontolo Hardcore: Sarotra foana ny fahasarotana, ary tsy avelan'ny lalao hovaina izany.",
           "inUse": "Misokatra ao amin'ny lalao ity Tontolo ity. Akatony raha hanova ny fitsipiny.",
-          "written": "Voatahiry ao amin'ny Tontolo. Hampihatra izany ny lalao rehefa misokatra indray ilay Tontolo.",
+          "written": "Voatahiry ny fanovana. Hihatra izany rehefa misokatra indray ilay Tontolo.",
           "undo": "Avereno",
           "titleRules": "Fitsipiky ny Tontolo",
           "mode": "Fomba filalaovan'ny mpilalao",
@@ -2587,9 +2689,11 @@
       "phoneRendererAuto": "Ho azy",
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
-      "phoneRendererHint": "Ny safidy Ho azy dia mampiasa MobileGlues ho an'ny 1.17 no ho miakatra, ary GL4ES ho an'ny Modpack 1.16 no ho midina. Ovay raha misy lesoka amin'ny sary asehon'ny lalao na Mod ihany.",
-      "phoneRendererWarnMobileglues": "Tsy manohana ny fiasa raikitra ao amin'ny OpenGL 2.1 ny MobileGlues — mety tsy hisy sary hiseho amin'ny Minecraft 1.16 no midina; ampiasao GL4ES (na Ho azy).",
-      "memoryUnit": "MiB"
+      "phoneRendererHint": "Ny safidy Ho azy dia mampiasa MobileGlues ho an'ny Minecraft 1.17 no ho miakatra, ary GL4ES ho an'ny 1.16 no ho midina. Ovay raha misy lesoka amin'ny sary asehon'ny lalao na Mod ihany.",
+      "phoneRendererWarnMobileglues": "Tsy manohana ny OpenGL 2.1 taloha ny MobileGlues, ka mety tsy hisy sary hiseho amin'ny Minecraft 1.16 no ho midina. Safidio ny GL4ES na Ho azy.",
+      "memoryUnit": "MiB",
+      "memoryOutside": "Amin'ity solosaina ity, tsy maintsy eo anelanelan'ny {min, number, ::group-off} sy {max, number, ::group-off} MiB ny fitadidiana ambony indrindra.",
+      "memoryWhole": "Ampidiro amin'ny isa manontolo ny fitadidiana ambony indrindra, amin'ny MiB."
     },
     "memory": {
       "recommended": "Atolotra: {mib, number, ::group-off} MiB ho an'ny {reason}.",
@@ -2931,7 +3035,7 @@
         "stoppedText": "Tafaverina amin'ny laoniny ny Mod rehetra.",
         "notBack": "Tsy tafaverina amin'ny laoniny ny rakitra sasany: {files}. Jereo ny lahatahirin'ny Mod.",
         "close": "Akatony",
-        "unfinished": "Tsy mbola vita ny fikarohana ny antony, ka mbola maty ny Mod sasany.",
+        "unfinished": "Tsy mbola vita ny fikarohana ny antony, ka mety mbola maty ny Mod sasany.",
         "resume": "Tohizo",
         "putBack": "Avereno ny Mod",
         "damaged": "Simba ny firaketana ny fikarohana, ka tsy afaka mamerina ho azy ny Mod amin'ny laoniny ny Launcher. Misy .disabled any amin'ny faran'ny anaran'ny rakitry ny Mod maty. Azonao alefa indray ao amin'ny kiheba Mod izy ireo.",
@@ -3044,7 +3148,12 @@
       "memorySaveFix": "Tsindrio ny “Ahena ny fitadidiana ampiasaina” dia hapetraky ny Launcher ny Mod {mod}. Mampihena ny fitadidiana ampiasain'ny lalao io Mod io nefa tsy manova ny Tontolonao. Raha mbola mihidy ho azy ny lalao, ahena ny halaviran'ny sary aseho na esory ny Mod sasany.",
       "memorySaved": "Nampidirina ny Mod {mod}. Hihena izao ny fitadidiana ampiasain'ny lalao. Alefaso indray ny lalao. Azonao esorina ao amin'ny lisitry ny Mod io Mod io.",
       "moreShort": "Bebe kokoa",
-      "playAgain": "Milalaova indray"
+      "playAgain": "Milalaova indray",
+      "labymodGuard": {
+        "title": "Nosakanana ny LabyMod hiarovana anao",
+        "cause": "Niova na simba ny rakitry ny LabyMod, ka tsy navelan'ny Launcher handeha.",
+        "fix": "Tsindrio ny «Amboary», dia hampidina indray ireo rakitra ireo ny Launcher."
+      }
     },
     "reports": {
       "offer": "Handefa tatitra amin'ny mpamorona",
@@ -3081,7 +3190,8 @@
       "brokenBody": "Nisy lesoka tao amin'ny varavarankelin'ny Launcher, fa mbola mandeha ny ampahany hafa. Andramo indray, avereno alefa ny varavarankely na mandefasa tatitra.",
       "tryAgain": "Hanandrana indray",
       "reload": "Hamerina ny varavarankely",
-      "offerShort": "Handefa tatitra"
+      "offerShort": "Handefa tatitra",
+      "refused": "Tsy neken'ny tolotra ity tatitra ity, ka tsy tonga tatỳ aminay. Raha miverina ilay lesoka dia manorata aminay."
     },
     "logShare": {
       "action": "Hizara rohin'ny diary",
@@ -3248,7 +3358,10 @@
         },
         "details": "Antsipiriany (tsy voatery)",
         "detailsExample": "Ohatra: misy mangataka ny tenimiafin’ny kaontinao ao amin’ny resaka"
-      }
+      },
+      "logsWait": "Mbola eo am-pitadiavana ny firaketanao izahay. Miandrasa kely, na esory ny marika raha handefa tsy misy firaketana ianao.",
+      "logsFailed": "Tsy hita ny firaketanao. Tsindrio indray ny «Alefa», na esory ny marika handefasana tsy misy firaketana.",
+      "refused": "Tsy afaka nandray ny hevitrao ny tolotra, ka tsy lasa ilay izy. Mbola eto ny hafatrao. Esory ny rakitra sasany dia andramo indray."
     },
     "steam": {
       "add": "Ampio ao amin'ny Steam",
@@ -3416,7 +3529,8 @@
       "step3": "Sokafy ny port 25565. Mila mampiasa Dika lalao sy Mod mitovy amin'ny anao ny namanao vao afaka miditra.",
       "unavailable": "Tsy azo atao Serveur ity Dika lalao ity: {reason}",
       "readme": "{name}: Serveur Minecraft\n\nMinecraft {minecraft}{loader}\n\nFomba fanombohana\n\nAmin'ny tolotra fampiantranoana misy tontonana fitantanana: alefaso any ny rakitra rehetra ao amin'ity fonosana ity, dia fidio ny Java {java} sy ny rakitra fanombohana {start}.\n\nAmin'ny solosainao: apetraho ny Java {java}, dia alefaso ny start.bat (Windows) na start.sh (Linux, macOS). Mampiasa fitadidiana {memory} GB ny Serveur, araka ny voafaritra ao amin'ny script.\n\nPort\n\nMandray fifandraisana amin'ny port 25565 (TCP) ny Serveur. Sokafy io ao amin'ny router-nao na ao amin'ny firewall an'ny tolotra fampiantranoana.\n\nEULA Minecraft\n\nTsy mandeha ny Serveur raha tsy ekena ao amin'ny eula.txt ny EULA Minecraft: https://aka.ms/MinecraftEULA\n\nIza no afaka miditra\n\nAo amin'ny whitelist.json sy ops.json, dia voatanisa araka ny Kaonty Minecraft misy lisansa ny mpilalao. Ny Serveur ihany no hikaroka ny Anaran'ny mpilalao ao amin'ny white-list.txt sy ops.txt rehefa manomboka voalohany.\n\nNamana\n\nMila mampiasa Dika lalao mitovy ao amin'ny Launcher, miaraka amin'ny Mod mitovy, ny namanao vao afaka miditra.\n\nMisy rakitra avy amin'i Mojang sy ny mpamorona Mod ao amin'ity fonosana ity, ary natao ho an'ny Serveur-nao manokana ihany izy ity. Aza zaraina ampahibemaso.",
-      "sideNeeded": "ilain'ny Mod hafa"
+      "sideNeeded": "ilain'ny Mod hafa",
+      "readmeFriends": "Entan'ny namana\n\nVoatahiry ato amin'ity Tontolo ity ny entana, ny zava-bita ary ny antontanisan'ny namanao tsirairay. Ny rakitra misy azy ireo dia mitondra ny laharana famantarana ao amin'ny lisitra etsy ambany. Ao amin'ny Serveur-nao, dia hahazo laharana famantarana vaovao mifanaraka amin'ny lisansa Minecraft ananany ny namanao. Izao no atao hamerenana ny entany:\n\n1. Asaivo miditra indray mandeha tsy miaraka amin'ny hafa ilay namanao, dia ajanony ny Serveur. Azy ny rakitra vaovao indrindra ao amin'ny world/players/data, ary ny anaran'io rakitra io no laharana famantarana vaovao.\n2. Ao amin'ny lahatahiry world/players/data, world/players/advancements ary world/players/stats, fafao ireo rakitra mitondra ilay laharana vaovao, dia omeo ny anaran'ireo rakitra voafafa ireo ny rakitra talohan'izay an'ilay namanao.\n\n{friends}"
     },
     "toPhone": {
       "action": "Alefa amin'ny finday",
@@ -5013,7 +5127,8 @@
           "zone": "Hisafidy lahatahiry na zip"
         },
         "downloading": "Mampidina Mod",
-        "fitsLess": "Hampiseho vitsy kokoa"
+        "fitsLess": "Hampiseho vitsy kokoa",
+        "added": "Nampiana"
       },
       "pack": {
         "install": "Hametraka",
@@ -5180,7 +5295,7 @@
         "exported": "Voatahiry ny {name}. Rohy mankany Modrinth: {linked}; rakitra ao anatiny: {bundled} ({size}).",
         "exportedCurseforge": "Voatahiry ny {name}. Mod avy ao amin'ny CurseForge: {linked}; rakitra ao anatiny: {bundled} ({size}).",
         "neededBy": "Ilain'ireto Mod ireto izy: {names}. Tsy handeha izy ireo raha tsy eo izy.",
-        "inWorlds": "Misy biriky avy aminy ao amin'ireto Tontolo ireto: {worlds}. Raha tsy eo izy, dia ho very ireo biriky ireo rehefa mitahiry ny Tontolo indray ny lalao.",
+        "inWorlds": "Misy bolongana avy aminy ao amin'ireto Tontolo ireto: {worlds}. Raha tsy eo izy, dia ho very ireo bolongana ireo rehefa mitahiry ireo Tontolo ireo indray ny lalao.",
         "turnOffAnyway": "Vonoy ihany",
         "alsoRemove": "Esory koa izay izy irery no nila azy: {names}",
         "checkingNeeds": "Manamarina izay mila azy…",
@@ -5262,13 +5377,15 @@
         "bulkSaveFavs": "Tehirizo anaty lahatahiry ireo voafidy",
         "bulkConfirmRemove": "Esory ({count})",
         "bulkRemoveQuestion": "{count, plural, one {Esorina amin'ny Dika lalao ve ny rakitra # voafidy? Hamoronana Tahiry fiarovana aloha ny Tontolonao.} other {Esorina amin'ny Dika lalao ve ireo rakitra # voafidy? Hamoronana Tahiry fiarovana iray iombonana aloha ny Tontolonao.}}",
-        "bulkNeededBy": "Misy amin'ireo ilain'ny Mod hafa mandeha: {names}. Tsy afaka manomboka ireo Mod ireo raha tsy eo izay ilainy.",
-        "bulkInWorlds": "Misy bolongana avy amin'ireo Mod ireo ao amin'ireto Tontolo ireto: {worlds}. Raha esorina ireo Mod, dia hanjavona ireo bolongana ireo rehefa mitahiry ny Tontolo indray ny lalao.",
+        "bulkNeededBy": "Ilain'ireto Mod mandeha ireto ny sasany amin'ireo rakitra voafantina: {names}. Tsy afaka manomboka ireo Mod ireo raha tsy eo ireo rakitra ireo.",
+        "bulkInWorlds": "Misy bolongana avy amin'ireo Mod ireo ao amin'ireto Tontolo ireto: {worlds}. Raha esorina ireo Mod, dia hanjavona ireo bolongana ireo rehefa mitahiry ireo Tontolo ireo indray ny lalao.",
         "bulkAlsoRemove": "Esory koa ny tranomboky ilain'ireo Mod ireo ihany: {names}",
         "bulkCheckingNeeds": "Manamarina ny fifampiankinana…",
         "fromFriend": "Avy amin'i {nick}",
         "heldTip": "Mbola dinihinay ity rakitra avy amin'ny namanao ity. Mandra-pahavitan'izany dia ao anaty tontolo mitoka-monina tsy misy aterineto no andehanan'ity Dika lalao ity.",
-        "launcherMod": "Ny Launcher ihany no mampiditra ny Fenek Skins ao amin'ny lalao sy manavao azy. Ity no bokotra fampandehanana ny safidy «Skin an'ny Launcher» ho an'ity Dika lalao ity."
+        "launcherMod": "Ny Launcher ihany no mampiditra ny Fenek Skins ao amin'ny lalao sy manavao azy. Ity no bokotra fampandehanana ny safidy «Skin an'ny Launcher» ho an'ity Dika lalao ity.",
+        "worldsUnchecked": "Tsy ampy ny fotoana nijeren'ny Launcher ny Tontolo rehetra. Raha misy bolongana avy amin'ity Mod ity ao amin'ny sasany, dia hanjavona ireo bolongana ireo rehefa mitahiry ireo Tontolo ireo indray ny lalao.",
+        "bulkWorldsUnchecked": "Tsy ampy ny fotoana nijeren'ny Launcher ny Tontolo rehetra. Raha misy bolongana avy amin'ireo Mod ireo ao amin'ny sasany, dia hanjavona ireo bolongana ireo rehefa mitahiry ireo Tontolo ireo indray ny lalao."
       },
       "catalog": {
         "requestsGroup": "Ny fangatahanao ao amin'ny katalaogy",
@@ -5655,7 +5772,7 @@
         "packLead": "Dika lalao aloha no iaingan'ny modpack: hamorona izany avy amin'ny lahatahiry ny Launcher, dia azonao avoaka na tehirizina ho rakitra.",
         "pairsFinding": "Mikaroka ny dika tsara indrindra…",
         "pairsTitle": "Dikan'ny lalao sy mod loader",
-        "pairsHint": "{count, plural, one {Kajiana amin'ny mod, resource pack na shader # ao amin'ny lahatahiry.} other {Kajiana amin'ireo mod, resource pack ary shader # ao amin'ny lahatahiry.}}",
+        "pairsHint": "{count, plural, one {Ny Mod, Resource pack na Shader # ao amin'ny lahatahiry no nanaovana ny kajy.} other {Ny Mod sy Resource pack ary Shader ao amin'ny lahatahiry, izay miisa # raha atambatra, no nanaovana ny kajy.}}",
         "pairName": "{target} · {count} amin'ny {total}",
         "pairBest": "mifanaraka indrindra",
         "pairLacks": "Tsy misy {names}",
@@ -5672,7 +5789,8 @@
         "moveDown": "Ampidino",
         "dragHint": "Tariho hanovana ny filaharana",
         "copyLink": "Adikao ny rohy",
-        "helpTip": "Alamino anaty lahatahiry ny mod, apetraho amin'ny tsindry iray izay rehetra mifanaraka, zarao amin'ny kaody misy tarehintsoratra 8 ny lahatahiry, na ampidiro ny fanangonana Modrinth azon'ny rehetra jerena."
+        "helpTip": "Alamino anaty lahatahiry ny mod, apetraho amin'ny tsindry iray izay rehetra mifanaraka, zarao amin'ny kaody misy tarehintsoratra 8 ny lahatahiry, na ampidiro ny fanangonana Modrinth azon'ny rehetra jerena.",
+        "folderFull": "Feno"
       },
       "ownShare": {
         "button": "Hizara",
@@ -5903,7 +6021,8 @@
         "findingEmbeddedProgram": "Programa na script tafiditra ao anatiny ({entry})",
         "findingDisguisedExecutable": "Programa miafina miseho ho rakitra hafa ({entry})",
         "findingNativeLibrary": "Tranombokin'ny rafitra ({entry})",
-        "findingUnreadableNested": "Arisiva ao anatin'ny arisiva tsy azo vakina ({entry})"
+        "findingUnreadableNested": "Arisiva ao anatin'ny arisiva tsy azo vakina ({entry})",
+        "findingHiddenEntries": "Rakitra nafenina tsy ho voamarina ({entry})"
       },
       "packYours": {
         "yourMods": "Mod-nao",
@@ -6256,7 +6375,8 @@
         "solo_harmful_mods": "Voasakana ny mod sasany amin'ity dika lalao ity satria heverina fa manimba.",
         "handoff_active": "Afindra amin'ny mpikambana hafa izao ity tontolo ity. Andraso ho vita ny famindrana na ajanony izany.",
         "hosting_active": "Misokatra izao ity tontolo ity. Akatony aloha vao afindra amin'ny hafa ny fampiantranoana azy.",
-        "no_files_yet": "Mbola tsy misy rakitra ity tontolo ity. Hiseho ireo rehefa misy milalao ao aminy voalohany."
+        "no_files_yet": "Mbola tsy misy rakitra ity tontolo ity. Hiseho ireo rehefa misy milalao ao aminy voalohany.",
+        "clock": "Diso ny famantaranandron'ity fitaovana ity. Ahitsio ny daty sy ny ora, dia andramo indray."
       },
       "import": {
         "open": "Manafatra tontolo",
@@ -6563,14 +6683,7 @@
         "again": "Hizaha indray",
         "copy": "Handika tatitra",
         "copied": "Voadika ny tatitra",
-        "copyHint": "Tsy misy adiresy na anaran'ny mpilalao ao amin'ny tatitra.",
-        "fra": "Frankfurt",
-        "ams": "Amsterdam",
-        "ist": "Istanbul",
-        "gru": "São Paulo",
-        "hkg": "Hong Kong",
-        "del": "Delhi",
-        "dme": "Moscou"
+        "copyHint": "Tsy misy adiresy na anaran'ny mpilalao ao amin'ny tatitra."
       },
       "solo": {
         "invite": "Asao ny namana",
@@ -6586,7 +6699,7 @@
         "sharedTitle": "Misokatra ho an'ny namana ny “{world}”",
         "players": "{count, plural, =0 {Tsy mbola nisy namana niditra} one {Mpilalao #: {names}} other {Mpilalao #: {names}}}",
         "copy": "Tahiry fiarovan'ny tontolo: {time}",
-        "close": "Hidio amin'ny namana",
+        "close": "Atsaharo ny fizarana",
         "opening": "Mitahiry ny tontolo sy manao tahiry fiarovana…",
         "offTitle": "Mila Mod an'ny Launcher vao afaka manasa namana",
         "offHint": "Tsy mandeha ilay Mod ao amin'ny Fikirana. Raha alefanao izy, dia hiasa rehefa manomboka ny lalao amin'ny manaraka ianao.",
@@ -6603,7 +6716,8 @@
         "phoneWeakHint": "Miadana loatra ny Serveur sy ny lalao rehefa mandeha miaraka amin'ity finday ity. Afaka manasa anao ho ao amin'ny tontolony kosa ny namanao.",
         "harmfulTitle": "Voasakana ireto Mod ireto fa manimba",
         "harmfulHint": "Esory ao amin'ny dika lalao izy ireo vao sokafana ho an'ny namana ny tontolo.",
-        "openAnyway": "Sokafy ihany"
+        "openAnyway": "Sokafy ihany",
+        "tooManyInvites": "Efa misy fanasana 20 mbola manan-kery ho amin'ity tontolo ity, ka tsy afaka mandefa hafa aloha ianao. Manan-kery mandritra ny 24 ora ny fanasana tsirairay. Andramo indray rehefa afaka kelikely."
       },
       "openCount": "Misokatra · {online} amin'ny {max}",
       "playingCount": "{online} amin'ny {max}",
@@ -7387,7 +7501,8 @@
       "approvalFor": "{files, plural, one {Rakitra #} other {Rakitra #}} ho an'ny “{name}” no hosintonina amin'ny fifandraisana voafetra.",
       "monthUsed": "Lany tamin'ity volana ity: {used}.",
       "monthUsedOfLimit": "Lany tamin'ity volana ity: {used} amin'ny {limit}.",
-      "showQuestion": "Asehoy ny fanontaniana"
+      "showQuestion": "Asehoy ny fanontaniana",
+      "wholeNumber": "Ampidiro ny isa tsy misy faingo, 0 na mihoatra, ohatra 500."
     },
     "network": {
       "offline": "Tsy misy Internet",
@@ -8330,7 +8445,9 @@
       "saveRecoveryCode": "Tehirizo ny kaody fanarenana"
     },
     "dates": {
-      "dayTime": "{day}, {time}"
+      "dayTime": "{day}, {time}",
+      "past": "{unit, select, second {{n, plural, =0 {izao} one {# segondra lasa izay} other {# segondra lasa izay}}} minute {{n, plural, =0 {amin'ity minitra ity} one {# minitra lasa izay} other {# minitra lasa izay}}} hour {{n, plural, =0 {amin'ity ora ity} one {# ora lasa izay} other {# ora lasa izay}}} day {{n, plural, =0 {androany} =1 {omaly} =2 {afakomaly} one {# andro lasa izay} other {# andro lasa izay}}} week {{n, plural, =0 {amin'ity herinandro ity} =1 {tamin'ny herinandro lasa} one {# herinandro lasa izay} other {# herinandro lasa izay}}} month {{n, plural, =0 {amin'ity volana ity} =1 {tamin'ny volana lasa} one {# volana lasa izay} other {# volana lasa izay}}} other {{n, plural, =0 {amin'ity taona ity} =1 {tamin'ny taon-dasa} one {# taona lasa izay} other {# taona lasa izay}}}}",
+      "future": "{unit, select, second {{n, plural, one {afaka # segondra} other {afaka # segondra}}} minute {{n, plural, one {afaka # minitra} other {afaka # minitra}}} hour {{n, plural, one {afaka # ora} other {afaka # ora}}} day {{n, plural, =1 {rahampitso} =2 {raha afaka ampitso} one {afaka # andro} other {afaka # andro}}} week {{n, plural, =1 {amin'ny herinandro ho avy} one {afaka # herinandro} other {afaka # herinandro}}} month {{n, plural, =1 {amin'ny volana ho avy} one {afaka # volana} other {afaka # volana}}} other {{n, plural, =1 {amin'ny taona ho avy} one {afaka # taona} other {afaka # taona}}}}"
     },
     "installIcons": {
       "title": "Kisary",
@@ -9121,7 +9238,7 @@
       },
       "names": {
         "usual": "Mahazatra",
-        "bedrock": "Toy ny ao amin'ny Bedrock",
+        "bedrock": "Toy ny Bedrock",
         "fight": "Ady",
         "build": "Fanorenana",
         "large": "Bokotra lehibe",
@@ -9506,7 +9623,7 @@
       "cancel": "Hanafoana",
       "problem": {
         "signed_out": "Midira indray amin'ny kaontinao Launcher mba hitohizan'ny fampitoviana.",
-        "forgotten": "Nesorina tamin'ny alalan'ny fitaovana hafa ity fitaovana ity. Alefaso ny fampitoviana mba hanampiana azy indray.",
+        "forgotten": "Nesorina tamin'ny fampitoviana tamin'ny alalan'ny fitaovana hafa ity fitaovana ity. Alefaso ny fampitoviana mba hanampiana azy indray.",
         "full": "Efa tratra ny isan'ny fitaovana ambony indrindra azo ampifandraisina amin'ny kaontinao. Hadinoy izay fitaovana tsy ampiasainao intsony.",
         "later": "Tsy afaka mifandray amin'ny Serveur fampitoviana. Hanandrana indray ho azy ny Launcher.",
         "refused": "Tsy neken'ny Serveur fampitoviana ny fangatahana. Andramo indray afaka kelikely."
@@ -9538,7 +9655,8 @@
         "cloud_signed_out": "Ampifandraiso indray ny {cloud} mba hitohizan'ny fampitoviana ny tontolonao.",
         "cloud_full": "Feno ny {cloud}-nao. Manafaha toerana ao mba hitohy indray ny fampitoviana ny tontolonao.",
         "in_onedrive": "Ao amin'ny OneDrive ny tontolonao. Ampifandraiso amin'ity fitaovana ity koa ny OneDrive mba hitohizan'ny fampitoviana azy ireo.",
-        "in_google": "Ao amin'ny Google Drive ny tontolonao. Ampifandraiso amin'ity fitaovana ity koa ny Google Drive mba hitohizan'ny fampitoviana azy ireo."
+        "in_google": "Ao amin'ny Google Drive ny tontolonao. Ampifandraiso amin'ity fitaovana ity koa ny Google Drive mba hitohizan'ny fampitoviana azy ireo.",
+        "other_account": "Tsy ao amin'ity kaonty {cloud} ity ny tontolo sasany. Toa kaonty hafa no ampiasain'ny fitaovana hafa: ampifandraiso eto koa io kaonty io."
       },
       "pickText": "Ny lahatahiry natokana ho azy ao amin'ny rahona ihany no hitan'ny Launcher, fa tsy ny rakitrao hafa.",
       "pickOneDriveAccount": "Kaontinao Microsoft, toy ny ao amin'ny Minecraft",
@@ -9579,7 +9697,8 @@
         "move": "Afindra any amin'ny {cloud} ny tontolo"
       },
       "worldsTip": "Ampitoviana amin'ny alalan'ny lahatahiry natokana ho an'ny Launcher ao amin'ny Google Drive na OneDrive-nao ny tontolo filalaovana irery. Mila alefa koa ny fampitoviana dika lalao.",
-      "devicesTip": "Fitaovana hatramin'ny 20 no azo ampitoviana amin'ny kaonty Fenek iray. Azonao tapahina amin'ny fotoana rehetra ny fifandraisan'ny fitaovana taloha amin'ny fanindriana “Hanadino”."
+      "devicesTip": "Fitaovana hatramin'ny 20 no azo ampitoviana amin'ny kaonty Fenek iray. Azonao tapahina amin'ny fotoana rehetra ny fifandraisan'ny fitaovana taloha amin'ny fanindriana “Hanadino”.",
+      "cloudOther": "Hampifandray kaonty hafa"
     },
     "helpTip": "Fanazavana",
     "helpTipFor": "Fanazavana: {name}",
@@ -9864,12 +9983,12 @@
         "size": "Habe",
         "seen": "Hita",
         "add": "Ampio",
-        "blocked": "Misy manakana eto: hiverina amin'ny toerany ilay bokotra",
+        "blocked": "Tsy azo apetraka eto ilay bokotra. Hiverina amin'ny toerany izy",
         "libraryHint": "Tsindrio ny bokotra iray mba hiseho eo amin'ny efijery. Efa eo ireo miloko maitso",
         "addKey": "Hanampy kitendry",
         "layouts": "Fandaminana",
         "reset": "Avereno hatramin'ny voalohany",
-        "hint": "Tariho amin'ny rantsantanana ny bokotra. Tsindrio raha hanova azy",
+        "hint": "Tariho amin'ny rantsantanana ny bokotra hamindrana azy. Tsindrio raha hanova azy",
         "presetUsual": "Mahazatra",
         "presetBedrock": "Toy ny ao amin'ny Bedrock",
         "presetFights": "Ady",
@@ -9881,15 +10000,15 @@
         "keptForAll": "Ity no fandaminana hampiasain'ny dika lalao tsy manana ny azy manokana rehefa manomboka",
         "copyCode": "Adikao ny kaodin'ny fandaminana",
         "pasteCode": "Apetaho ny kaodin'ny fandaminana",
-        "copied": "Voadika ny kaody: alefaso amin'ny namana",
+        "copied": "Voadika ny kaody! Alefaso amin'ny namana",
         "notCode": "Tsy misy kaodin'ny fandaminana ao amin'ny toerana fitadidiana vonjimaika",
         "library": "Bokotra",
-        "wizardMove": "Inona no ampiasaina handehanana?",
+        "wizardMove": "Inona no tianao hampiasaina handehanana?",
         "wizardHand": "Ho an'ny tanana iza?",
         "rightHanded": "Ho an'ny tanana havanana",
         "wizardSize": "Hatao hoatran'ny ahoana ny haben'ny bokotra?",
         "sizeSmall": "Kely",
-        "sizeUsual": "Mahazatra",
+        "sizeUsual": "Antonony",
         "sizeLarge": "Lehibe",
         "skip": "Dingano",
         "next": "Manaraka",
@@ -9899,8 +10018,8 @@
         "stuck": "Tsy mamaly ny lalao",
         "stop": "Ajanony",
         "filesDamaged": "Simba na tsy hita ny rakitry ny lalao ao amin'ny rindranasa. Apetraho indray ny rindranasa.",
-        "javaStartFailed": "Tsy nety nanomboka tao amin'ny fizotry ny lalao ny Java.",
-        "toolJavaStartFailed": "Tsy nety nanomboka tao amin'ny fizotry ny fametrahana ny Java.",
+        "javaStartFailed": "Tsy nety natomboka ny Java ho an'ny lalao.",
+        "toolJavaStartFailed": "Tsy afaka nanomboka ny Java ny mpametraka.",
         "undo": "Avereno",
         "keysMouse": "Totozy",
         "keysKeys": "Kitendry",
@@ -9914,7 +10033,12 @@
         "modeHold": "Tazonina",
         "modeToggle": "Alefa sy ajanona",
         "modeOnce": "Indray mandeha",
-        "keyLabel": "Soratra"
+        "keyLabel": "Soratra",
+        "keyWhere": "Toerana hisehoana",
+        "whereGame": "Ao anaty lalao",
+        "whereMenus": "Ao amin'ny menio",
+        "whereBoth": "Amin'izy roa",
+        "keyTogether": "Bokotra tsindriany amin'ny kitendry"
       },
       "phoneControls": {
         "pause": "Fiatoana",
@@ -10481,10 +10605,10 @@
     "A demo player name must be 3 to 16 Latin letters, digits or underscores.": "Tsy maintsy misy tarehintsoratra 3 hatramin'ny 16 ny anaran'ny mpilalao demo: litera latina, tarehimarika na tsipika ambany.",
     "Couldn’t reach a download source. Check your internet connection and try again.": "Tsy azo nifandraisana ny loharanon'ny fampidinana. Jereo ny fifandraisanao amin'ny Internet dia andramo indray.",
     "A download was redirected to an address the launcher doesn’t trust.": "Navily ho any amin'ny adiresy tsy atokisan'ny Launcher ny fampidinana.",
-    "A file changed while the server pack was being made. Try again.": "Nisy rakitra niova teo am-pamoronana ny Modpack ho an'ny Serveur. Andramo indray.",
+    "A file changed while the server pack was being made. Try again.": "Nisy rakitra niova teo am-pamoronana ny fonosana ho an'ny Serveur. Andramo indray.",
     "A file check stopped unexpectedly.": "Nijanona tampoka ny fanamarinana rakitra.",
     "Couldn’t read a file. Add it again.": "Tsy voavaky ny rakitra iray. Ampio indray izy io.",
-    "A file in the world has a name that can’t go into a server pack.": "Misy rakitra ao amin'ny Tontolo manana anarana tsy azo ampidirina ao amin'ny Modpack ho an'ny Serveur.",
+    "A file in the world has a name that can’t go into a server pack.": "Misy rakitra ao amin'ny Tontolo ka tsy azo ampiasaina ao amin'ny fonosana ho an'ny Serveur ny anarany.",
     "A file inside the launcher's data folder cannot be given to a command: packs and imports change the files there.": "Tsy azo ampitaina amin'ny baiko ny rakitra ao anatin'ny lahatahiry angonan'ny Launcher: manova ny rakitra ao ny Modpack sy ny fanafarana.",
     "A file operation stopped unexpectedly.": "Nijanona tampoka ny asa natao tamin'ny rakitra.",
     "A file with this name is already in the folder.": "Efa misy rakitra mitovy anarana ao amin'ilay lahatahiry.",
@@ -10523,8 +10647,8 @@
     "A seed can be at most 64 characters, with no line breaks or spaces at the start or end.": "Tsy tokony hihoatra ny 64 tarehintsoratra ny seed, tsy misy fiatoan'andalana na elanelana eo am-piandohana sy eo amin'ny farany.",
     "Couldn’t save a server list.": "Tsy voatahiry ny lisitry ny Serveur.",
     "A server needs 2 to 16 GB of memory.": "Mila fitadidiana 2 hatramin'ny 16 GB ny Serveur.",
-    "A server pack needs Fabric, Quilt, Forge or NeoForge.": "Mila Fabric, Quilt, Forge na NeoForge ny Modpack ho an'ny Serveur.",
-    "A server pack's start file has an unexpected name.": "Tsy araka ny nampoizina ny anaran'ny rakitra fanombohan'ny Modpack ho an'ny Serveur.",
+    "A server pack needs Fabric, Quilt, Forge or NeoForge.": "Mila Fabric, Quilt, Forge na NeoForge ny fonosana ho an'ny Serveur.",
+    "A server pack's start file has an unexpected name.": "Tsy araka ny nampoizina ny anaran'ny rakitra fanombohana ao amin'ny fonosana ho an'ny Serveur.",
     "A step of the {loader} installer failed. You’ll find its output in the console window.": "Tsy nahomby ny dingana iray tamin'ny fametrahana {loader}. Hita ao amin'ny varavarankelin'ny Konsoly ny hafatra navoakany.",
     "Write the theme’s colour as #rrggbb.": "Soraty amin'ny endrika #rrggbb ny lokon'ny endrika.",
     "A theme's name must be 1 to 32 characters, with no hidden or control characters.": "Tsy maintsy misy tarehintsoratra 1 hatramin'ny 32 ny anaran'ny endrika, tsy misy tarehintsoratra miafina na mifehy.",
@@ -10571,7 +10695,6 @@
     "Babric has no server here because Mojang doesn’t release a server for Beta 1.7.3.": "Tsy misy Serveur ho an'ny Babric eto satria tsy mamoaka Serveur ho an'ny Beta 1.7.3 i Mojang.",
     "Building the game jar stopped unexpectedly.": "Nijanona tampoka ny fanamboarana ny rakitra jar an'ny lalao.",
     "Building the game jar with its jar mods": "Fanamboarana ny rakitra jar an'ny lalao miaraka amin'ireo Mod jar ao aminy",
-    "Changing the video settings": "Fanovana ny fikirana video",
     "Checking RTX Remix stopped unexpectedly.": "Nijanona tampoka ny fanamarinana RTX Remix.",
     "Checking the RTX Remix files": "Fanamarinana ny rakitra RTX Remix",
     "Checking the server": "Fanamarinana ny Serveur",
@@ -10690,7 +10813,7 @@
     "Mojang’s Java build manifest doesn’t match its checksum.": "Tsy nifanaraka tamin'ny kaody fanamarinana azy ny rakitra famaritana ny dika Java avy amin'i Mojang.",
     "Moving the advancements": "Famindrana ny zava-bita",
     "Moving the advancements was interrupted.": "Tapaka ny famindrana ny zava-bita.",
-    "Moving the data pack": "Famindrana ny fonosana angona",
+    "Moving the data pack": "Famindrana ny Data pack",
     "Moving the installation": "Famindrana ny Dika lalao",
     "Moving to the phone stopped.": "Najanona ny famindrana ho amin'ny finday.",
     "mod loader file": "rakitra Mod loader",
@@ -10779,7 +10902,6 @@
     "Resetting the traffic statistics": "Famerenana ho aotra ny antontanisan'ny angona nifamezivezy",
     "Restoring the backup": "Famerenana tahiry fiarovana",
     "Restoring files from before the update": "Famerenana ny rakitra ho toy ny talohan'ny fanavaozana",
-    "Restoring the video settings": "Famerenana ny fikirana video",
     "Launching through another program isn’t available on this system.": "Tsy azo alefa amin'ny alalan'ny programa hafa amin'ity rafitra ity.",
     "Saving Minecraft details": "Fitahirizana ny mombamomba an'i Minecraft",
     "Saving account details": "Fitahirizana ny mombamomba ny Kaonty",
@@ -10804,13 +10926,13 @@
     "Saving the list of log links": "Fitahirizana ny lisitry ny rohy mankany amin'ny diarin'ny asa",
     "Saving the report": "Fitahirizana ny tatitra",
     "Saving the review": "Fitahirizana ny hevitra",
-    "Saving the server pack": "Fitahirizana ny Modpack ho an'ny Serveur",
+    "Saving the server pack": "Fitahirizana ny fonosana ho an'ny Serveur",
     "Saving the sync device ID": "Fitahirizana ny ID-n'ny fitaovana fampifanarahana",
     "Saving the world": "Fitahirizana ny Tontolo",
     "Saving the world’s player data": "Fitahirizana ny mpilalaon'ny Tontolo",
     "Saving where the installation came from": "Fitahirizana ny niavian'ny Dika lalao",
     "Saving your reviews": "Fitahirizana ny hevitrao",
-    "Server packs aren’t available for this Minecraft version yet.": "Tsy mbola misy Modpack ho an'ny Serveur amin'ity dikan'i Minecraft ity.",
+    "Server packs aren’t available for this Minecraft version yet.": "Tsy mbola misy fonosana ho an'ny Serveur amin'ity dikan'i Minecraft ity.",
     "Servers with a mod loader aren’t available here.": "Tsy misy Serveur mampiasa Mod loader eto.",
     "Settings are read-only because they were written by a newer launcher version or could not be read.": "Tsy azo ovaina ny fikirana satria dika Launcher vaovao kokoa no nitahiry azy, na tsy voavaky izy ireo.",
     "Couldn’t read your settings, so the defaults are being used. Changes won’t be saved until you restart the launcher.": "Tsy voavaky ny fikirana, ka ny fikirana fototra no ampiasaina. Tsy ho voatahiry ny fanovana raha tsy averinao alefa ny Launcher.",
@@ -11042,8 +11164,8 @@
     "Couldn’t read the server list.": "Tsy afaka namaky ny lisitry ny Serveur.",
     "Couldn’t save the server list.": "Tsy afaka nitahiry ny lisitry ny Serveur.",
     "Couldn’t save the server pack.": "Tsy voatahiry ny fonosana ho an'ny Serveur.",
-    "The server pack would be too large.": "Hihoatra ny habe azo ekena ny Modpack an'ny serveur.",
-    "The server pack would have too many files.": "Ho be loatra ny rakitra ao amin'ny Modpack an'ny serveur.",
+    "The server pack would be too large.": "Hihoatra ny habe azo ekena ny fonosana ho an'ny Serveur.",
+    "The server pack would have too many files.": "Ho be loatra ny rakitra ao amin'ny fonosana ho an'ny Serveur.",
     "The server started but isn’t responding.": "Nandeha ny Serveur saingy tsy mamaly.",
     "The server stopped while it was starting.": "Nijanona teo am-piaingana ny Serveur.",
     "The server’s modpack has changed or isn’t ready yet. Try again in a moment.": "Niova na tsy mbola vonona ny Modpack an'ny Serveur. Andramo indray afaka kelikely.",
@@ -11189,7 +11311,7 @@
     "This file isn’t plain text. Only text files can be attached.": "Tsy rakitra lahatsoratra tsotra ity. Rakitra lahatsoratra ihany no azo ampiarahina.",
     "This file is too big to attach.": "Lehibe loatra ity rakitra ity ka tsy azo ampiarahina.",
     "This file was written by a newer launcher version (schema {schema}). It is kept unchanged and is read-only here; update the launcher to use it.": "Dikan'ny Launcher vaovao kokoa no nanoratra ity rakitra ity (rafitra {schema}). Voatahiry tsy misy fanovana izy ary vakina fotsiny eto; havaozy ny Launcher hampiasana azy.",
-    "This folder already has too many server packs.": "Efa be loatra ny Modpack ho an'ny Serveur ato amin'ity lahatahiry ity.",
+    "This folder already has too many server packs.": "Efa be loatra ny fonosana ho an'ny Serveur ato amin'ity lahatahiry ity.",
     "This folder can’t be turned into an installation.": "Tsy azo anaovana dika lalao ity lahatahiry ity.",
     "This folder has too many files with that name.": "Be loatra ny rakitra manana io anarana io ato amin'ity lahatahiry ity.",
     "This folder isn’t a Minecraft world.": "Tsy tontolo Minecraft ity lahatahiry ity.",
@@ -11346,7 +11468,7 @@
     "You’ve made too many collections in a short time. Try again in an hour.": "Be loatra ny fanangonana tao anatin'ny fotoana fohy. Andramo indray afaka adiny iray.",
     "Too many files to update at once.": "Be loatra ny rakitra havaozina indray mandeha.",
     "Too many files were removed.": "Be loatra ny rakitra nesorina.",
-    "Too many files: 5 pictures and 12 text files at most.": "Be loatra ny rakitra: sary 5 sy rakitra lahatsoratra 12 no betsaka indrindra azo atao.",
+    "Too many files: 5 pictures and 13 text files at most.": "Be loatra ny rakitra: sary 5 sy rakitra lahatsoratra 13 no betsaka indrindra azo atao.",
     "Too many players.": "Be loatra ny mpilalao.",
     "Too many projects at once.": "Be loatra ny tetikasa indray mandeha.",
     "Too many requests to the catalog in a short time. Try again later.": "Be loatra ny fangatahana nalefa tany amin'ny katalaogy tao anatin'ny fotoana fohy. Andramo indray rehefa afaka kelikely.",
@@ -11357,7 +11479,7 @@
     "Turning portable mode off": "Mamono ny fomba azo afindra",
     "Turning portable mode on": "Mamelona ny fomba azo afindra",
     "Two custom themes can’t have the same ID.": "Tsy azo atao mitovy ID ny endrika manokana roa.",
-    "Two files in the server pack have the same name. Rename one of them in the installation.": "Mitovy anarana ny rakitra roa ao amin'ny Modpack an'ny Serveur. Ovao ny anaran'ny iray ao amin'ny Dika lalao.",
+    "Two files in the server pack have the same name. Rename one of them in the installation.": "Mitovy anarana ny rakitra roa ao amin'ny fonosana ho an'ny Serveur. Ovao ny anaran'ny iray ao amin'ny Dika lalao.",
     "Two labels can’t have the same name.": "Tsy azo atao mitovy anarana ny marika roa.",
     "Enter a name for the world.": "Ampidiro ny anaran'ny Tontolo.",
     "the Java runtime catalog": "ny katalaogin'ny dikan'ny Java",
@@ -11474,7 +11596,7 @@
     "Couldn’t save the world files on this computer.": "Tsy voatahiry eto amin'ity solosaina ity ny rakitry ny Tontolo.",
     "Couldn’t save the world.": "Tsy voatahiry ny Tontolo.",
     "Host handoff isn’t available on a phone.": "Tsy azo afindra amin'ny hafa ny fampiantranoana raha amin'ny finday.",
-    "Invalid host handoff endpoint.": "Diso ny adiresy famindrana ny fampiantranoana.",
+    "Invalid host handoff endpoint.": "Diso ny adiresy famindrana ny andraikitry ny mpampiantrano.",
     "Only worlds hosted by the launcher can be handed off.": "Ny fampiantranoana Tontolo natomboka tamin'ny Launcher ihany no azo afindra amin'ny hafa.",
     "Reading the world folder": "Famakiana lahatahirin'ny tontolo",
     "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Tapaka ny fifandraisana tamin'ny mpampiantrano teo am-pamindrana ny tontolo. Andramo ekena indray ilay tontolo hanohizana.",
@@ -11555,7 +11677,7 @@
     "Couldn’t open the system’s storage settings.": "Tsy voasokatra ny fikirana fitahirizan'ny rafitra.",
     "Only Windows lets the launcher empty its bin.": "Amin'ny Windows ihany ny Launcher no afaka manafoana ny dabam-pako.",
     "A backup can’t hold this many files.": "Tsy antonona ao amin'ny Tahiry fiarovana ny rakitra maro be toy izao.",
-    "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "Misy rakitra ao amin'ity Dika lalao ity manana anarana tsy azo averina avy amin'ny Tahiry fiarovana, ka tsy nofafana ilay Dika lalao.",
+    "A file in this installation has a name that can’t be restored, so the installation wasn’t deleted.": "Misy rakitra ao amin'ity Dika lalao ity manana anarana tsy azo averina avy amin'ny Tahiry fiarovana, ka tsy nofafana ilay Dika lalao.",
     "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Tsy vita ny famafana ity Dika lalao ity teo aloha, ary mbola ampiasaina ny rakitra ao aminy. Avereno alefa ny Launcher, dia andramo indray.",
     "This file is too large to share.": "Lehibe loatra ity rakitra ity ka tsy azo zaraina.",
     "This server's game version isn't known yet.": "Mbola tsy fantatra ny dikan'ny lalao amin'ity serveur ity.",
@@ -11563,6 +11685,35 @@
     "Handoff failed: the world’s settings are too big.": "Tsy tafafindra ny fampiantranoana: lehibe loatra ny firafitry ny tontolo.",
     "Hosting was stopped while the world started.": "Najanonina ny fampiantranoana raha mbola natomboka ny tontolo.",
     "Java can’t read this folder’s path, so games wouldn’t start from it. Choose a folder whose path has only Latin letters and digits, without “!”.": "Tsy afaka mamaky ny lalan'ity lahatahiry ity ny Java, ka tsy handeha ny lalao ao anatiny. Misafidiana lahatahiry izay tsy misy afa-tsy litera latina sy tarehimarika ny lalany, ary tsy misy “!”.",
-    "This world hasn’t been played yet, so it has no files.": "Mbola tsy nilalaovana ity tontolo ity, ka tsy misy rakitra aloha."
+    "This world hasn’t been played yet, so it has no files.": "Mbola tsy nilalaovana ity tontolo ity, ka tsy misy rakitra aloha.",
+    "A download ended early. Check the internet connection and try again.": "Tapaka talohan'ny nahavitany ny fampidinana. Hamarino ny fifandraisana amin'ny aterineto dia andramo indray.",
+    "A download source sent the wrong part of the file.": "Tsy ilay ampahany tokony ho izy tamin'ny rakitra no nalefan'ny loharanon'ny fampidinana.",
+    "A download source was very slow. Check the internet connection and try again.": "Ela loatra vao namaly ny loharanon'ny fampidinana. Hamarino ny fifandraisana amin'ny aterineto dia andramo indray.",
+    "A download stopped receiving data. Check the internet connection and try again.": "Tsy nisy angona tonga intsony nandritra ny fampidinana. Hamarino ny fifandraisana amin'ny aterineto dia andramo indray.",
+    "A download stopped unexpectedly.": "Nijanona tampoka ny fampidinana.",
+    "A downloaded file did not have its expected size.": "Tsy araka ny nampoizina ny haben'ny rakitra nampidinina.",
+    "A downloaded file did not match its expected checksum.": "Tsy nifanaraka tamin'ny nampoizina ny sanda fanamarinana an'ilay rakitra nampidinina.",
+    "A friend’s mod that was still being checked may have added or changed files in the mods folder, so those files were removed. Press Play again to start.": "Mety nanampy na nanova rakitra tao amin'ny lahatahiry Mod ny Mod an'ny namanao izay mbola nohamarinina, ka nesorina ireo rakitra ireo. Tsindrio indray ny «Hilalao» hanombohana.",
+    "A game file path cannot be passed to LabyMod.": "Tsy azo ampitaina amin'ny LabyMod ny lalan'ny rakitry ny lalao.",
+    "A planned file location is not safe.": "Tsy azo antoka ny toerana nofidina hametrahana ny rakitra.",
+    "A runtime task stopped unexpectedly.": "Nijanona tampoka ny asa natao tamin'ny Java.",
+    "Checking a game file failed": "Tsy voamarina ny rakitry ny lalao",
+    "Copying a game file stopped unexpectedly.": "Nijanona tampoka ny fanaovana dika mitovy amin'ny rakitry ny lalao.",
+    "Couldn’t calculate the installation’s size.": "Tsy voakajy ny haben'ny Dika lalao.",
+    "Couldn’t save the details of the installed Java.": "Tsy voatahiry ny mombamomba ny Java napetraka.",
+    "Installing the Java runtime failed": "Tsy tafapetraka ny Java",
+    "Metadata lists the same file with different sizes or hashes.": "Voatanisa ao amin'ny angona mamaritra ny dika ilay rakitra iray ihany, saingy samy hafa ny habeny na ny kaody fanamarinana azy.",
+    "Modpacks with this loader can’t be shared yet. You can share ones with Fabric, Quilt, Forge, NeoForge or no loader.": "Mbola tsy azo zaraina ny Modpack misy ity Mod loader ity. Afaka mizara Modpack misy Fabric, Quilt, Forge, NeoForge na tsy misy Mod loader ianao.",
+    "Saving a download failed": "Tsy voatahiry ny rakitra nampidinina",
+    "Some of these files couldn’t be deleted, so the game didn’t start. Close the programs that use them and try again.": "Tsy voafafa ny sasany amin'ireo rakitra ireo, ka tsy nanomboka ny lalao. Akatony ireo rindranasa mampiasa azy, dia andramo indray.",
+    "The Java runtime path has no parent folder.": "Tsy misy lahatahiry ambony ny lalana mankany amin'ny Java.",
+    "The installation was cancelled.": "Nofoanana ny fametrahana.",
+    "The launch stopped unexpectedly.": "Tapaka tampoka ny fanombohana.",
+    "The launcher couldn’t turn some mods back on after the search for the culprit. Close any program that’s using the mods folder and try again.": "Tsy vitan'ny Launcher ny namerina ny Mod sasany hiasa taorian'ny fitadiavana izay nahatonga ny olana. Akatony izay programa mampiasa ny lahatahiry mods, dia andramo indray.",
+    "The runtime location is invalid.": "Tsy manan-kery ny lalana mankany amin'ny Java.",
+    "There is not enough free disk space for the download.": "Tsy ampy ny toerana malalaka ao amin'ny kapila hanaovana ny fampidinana.",
+    "Too many native libraries for LabyMod.": "Be loatra ho an'ny LabyMod ny tranomboky natao manokana ho an'ny rafitra fiasana.",
+    "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "Tsy azo apetraka ny Modpack an'ity Efitrano ity satria misy Mod tsy ao amin'ny lisiny. Angataho ny tompony hanokatra indray ny Tontolo miaraka amin'ny Mod.",
+    "Your device’s clock is wrong. Set the right date and time, then try again.": "Diso ny famantaranandron'ity fitaovana ity. Ahitsio ny daty sy ny ora, dia andramo indray."
   }
 }

@@ -222,6 +222,7 @@
   "un.failed_code": "Neizdevās pabeigt atinstalēšanu. Kļūdas kods: {code}. Aizveriet palaidēju un mēģiniet vēlreiz.",
   "un.failed_plain": "Neizdevās pabeigt atinstalēšanu. Aizveriet palaidēju un mēģiniet vēlreiz.",
   "un.failed_title": "Neizdevās atinstalēt palaidēju",
+  "un.game_accounts": "Administrators neatļāva dzēst slēptos Windows kontus, kas aizsargāja tavus failus no modiem. Tie joprojām ir šajā datorā, bet vairs netiek izmantoti.",
   "un.game_before": " Pirms atinstalēšanas saglabā spēli un izej no Minecraft. Palaidēju aizvērsim paši.",
   "un.game_bold": "Spēle ir palaista.",
   "un.game_wait": " Saglabā spēli un izej no Minecraft, un atinstalēšana turpināsies. Palaidēju aizvērsim paši.",

@@ -29,7 +29,7 @@ class ToolLaunch(
     private const val DEFAULT_FILES_DAMAGED =
       "The game's files in the app are damaged or missing. Reinstall the app."
     private const val DEFAULT_JAVA_START_FAILED =
-      "Java did not start in the installer's process."
+      "The installer couldn’t start Java."
 
     // Takes the kept step once: null when there is none. A step that is not right is
     // deleted and refused.

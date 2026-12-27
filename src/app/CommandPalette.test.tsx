@@ -1155,6 +1155,33 @@ describe('CommandPalette actions in a row', () => {
     await screen.findByRole('option', { name: 'Sodium In the catalog · 1.2K downloads Mod page' });
   });
 
+  it('shows the memory the launcher chooses as Auto until the scale moves', async () => {
+    const calls = backend(withInstances([{ ...SURVIVAL, memoryAuto: true }]));
+    await ready();
+    press({ ctrlKey: true });
+    type('memory');
+    await screen.findByRole('option', { name: 'Memory Survival Auto' });
+    fireEvent.keyDown(field(), { key: 'Enter', ctrlKey: true });
+    const scale = screen.getByRole('slider', { name: 'Memory Survival' });
+    expect(scale).toHaveAttribute('aria-valuetext', 'Auto');
+    fireEvent.change(scale, { target: { value: '6144' } });
+    expect(screen.getByRole('option', { name: 'Memory Survival 6 GiB' })).toBeVisible();
+    await waitFor(() => {
+      expect(
+        args(calls, 'update_instance_settings').map(
+          (a) => (a as { request: MutationRequest<unknown> }).request.payload,
+        ),
+      ).toEqual([
+        {
+          instanceId: SURVIVAL.id,
+          maxHeapMib: 6144,
+          memoryAuto: false,
+          resolution: SURVIVAL.resolution,
+        },
+      ]);
+    });
+  });
+
   it('sets the memory on a scale in the row, saved once it rests', async () => {
     const calls = backend(withInstances([SURVIVAL]));
     await ready();
@@ -1172,7 +1199,14 @@ describe('CommandPalette actions in a row', () => {
         args(calls, 'update_instance_settings').map(
           (a) => (a as { request: MutationRequest<unknown> }).request.payload,
         ),
-      ).toEqual([{ instanceId: SURVIVAL.id, maxHeapMib: 6144, resolution: SURVIVAL.resolution }]);
+      ).toEqual([
+        {
+          instanceId: SURVIVAL.id,
+          maxHeapMib: 6144,
+          memoryAuto: false,
+          resolution: SURVIVAL.resolution,
+        },
+      ]);
     });
     // Escape gives the keys back to the field; the palette stays.
     fireEvent.keyDown(scale, { key: 'Escape' });

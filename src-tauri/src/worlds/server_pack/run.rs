@@ -12,7 +12,7 @@ use uuid::Uuid;
 use super::check::{self, Outcome};
 use super::layout;
 use super::texts::{self, Start};
-use super::{Access, Choices, Contents, Player, Save};
+use super::{Access, Choices, Contents, Owner, Player, Save};
 use crate::catalog::source::MetadataService;
 use crate::download::{CancelToken, Executor, ProgressSink};
 use crate::error::{ErrorCode, LauncherError, LauncherResult};
@@ -21,10 +21,11 @@ use crate::loader::{LoaderChoice, LoaderKind};
 use crate::net::PublicClient;
 use crate::runtime::RuntimeInstaller;
 use crate::state::AppState;
-use crate::storage::models::{AccountsFile, OperationKind};
+use crate::storage::models::{AccountsFile, OperationKind, ProfileRef};
 use crate::storage::paths::{DataRoot, InstanceId, WorldId};
 use crate::worlds::identity::Nick;
 use crate::worlds::pack::{self, Side, SideFrom};
+use crate::worlds::players::Players;
 use crate::worlds::properties::WorldSettings;
 use crate::worlds::{install, safety, tuple, world};
 
@@ -102,6 +103,9 @@ pub struct Request {
     #[serde(default)]
     pub players: Vec<ListedPlayer>,
     pub readme: String,
+    /// The read-me's part on friends whose files keep their offline ID, added
+    /// where the world has such files; `{friends}` in it becomes their list.
+    pub readme_friends: String,
 }
 
 /// What making the pack did.
@@ -323,6 +327,33 @@ pub async fn preview(
     }
 }
 
+/// Whose world it is: the launcher account's files in it, for the Microsoft
+/// account with the same name, else the one that plays by default, else the
+/// first. None without a Microsoft account, or where the account never played.
+pub(super) fn owner_of(accounts: &AccountsFile, played: Option<&Players>) -> Option<Owner> {
+    let account = accounts.launcher_account.as_ref()?;
+    let nick = match played {
+        Some(played) => played.nick_of(&account.id)?,
+        // A world last opened before the launcher kept who played it.
+        None => Nick::parse(&account.nick).ok()?,
+    };
+    let own = own_accounts(accounts);
+    let default = match &accounts.default_profile {
+        Some(ProfileRef::Microsoft { id }) => Uuid::parse_str(id).ok(),
+        _ => None,
+    };
+    let (license, uuid) = own
+        .iter()
+        .find(|(name, _)| name.same(&nick))
+        .or_else(|| own.iter().find(|(_, uuid)| Some(*uuid) == default))
+        .or_else(|| own.first())?;
+    Some(Owner {
+        nick,
+        license: license.clone(),
+        uuid: *uuid,
+    })
+}
+
 /// The checked request's players: own accounts by their UUID, operators.
 fn players_of(request: &Request, accounts: &AccountsFile) -> LauncherResult<Vec<Player>> {
     if request.players.len() > MAX_PLAYERS {
@@ -339,7 +370,7 @@ fn players_of(request: &Request, accounts: &AccountsFile) -> LauncherResult<Vec<
             let uuid = if p.own {
                 Some(
                     own.iter()
-                        .find(|(nick, _)| nick == &name)
+                        .find(|(nick, _)| nick.same(&name))
                         .map(|(_, uuid)| *uuid)
                         .ok_or_else(|| {
                             LauncherError::invalid_input(
@@ -484,6 +515,8 @@ pub async fn gather(
                 files.push((file.path.clone(), full));
             }
             let save = safety::save_dir(root, id);
+            let played = crate::worlds::players::record(root, id);
+            let owner = owner_of(&state.accounts_file(), played.as_ref());
             Ok(Gathered {
                 contents: Contents {
                     minecraft: found.minecraft.clone(),
@@ -492,7 +525,7 @@ pub async fn gather(
                     files,
                     save: safety::played(root, id).then(|| Save {
                         dir: save,
-                        renamed: super::renamed_player_files(&players),
+                        renamed: super::renamed_player_files(owner.as_ref(), &players),
                     }),
                     settings: found.settings.clone(),
                     motd: found.name.clone(),
@@ -608,6 +641,7 @@ pub async fn ready(
         access: request.access,
         players,
         readme: request.readme.clone(),
+        readme_friends: request.readme_friends.clone(),
     };
     let java = super::java_need(parts.pin.java_major, contents.loader.as_ref());
     let (entries, start) = super::entries(contents, server, &choices, java)?;

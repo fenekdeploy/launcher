@@ -44,6 +44,7 @@ pub mod saves;
 pub mod server_pack;
 pub mod service;
 pub mod solo;
+pub mod staged;
 // The map reviews' survey: only the game test's review bot reads it, so it stays in the
 // development repository (publish/allow.txt).
 #[cfg(dev_tree)]

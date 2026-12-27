@@ -25,7 +25,7 @@
 //!   app are read by their own files the same way (`others`), and their
 //!   usual places looked in too.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::io::{Read, Seek, Write};
 use std::path::{Path, PathBuf};
@@ -185,6 +185,14 @@ pub struct Picked {
 }
 
 impl Picked {
+    /// The source picked: a check that ends after the player picked another
+    /// one writes its answer to none.
+    pub fn source(&self) -> &Path {
+        &self.path
+    }
+}
+
+impl Picked {
     /// The folder or zip it was read from.
     pub fn path(&self) -> &Path {
         &self.path
@@ -283,10 +291,18 @@ fn folder_entries(base: &Path, game: bool) -> LauncherResult<Vec<Entry>> {
                 // Deeper only where content can be: the first levels, and
                 // the content folders of a game folder at any of them.
                 let parts: Vec<&str> = path.split('/').collect();
-                let root = |p: &&str| super::pack::ROOTS.contains(p) || *p == "screenshots";
+                let root = |p: &&str| {
+                    super::pack::ROOTS.contains(p)
+                        || super::pack::MOD_DATA_ROOTS.contains(p)
+                        || *p == super::pack::COREMODS
+                        || *p == "screenshots"
+                };
                 let content = parts.iter().any(root);
+                // A game folder's own folder of a mod's data comes too (way points,
+                // weapon packs); the game's and launchers' own large ones never do.
+                let data = |p: &&str| super::pack::mod_data_folder(p) && !never_brought(p);
                 let deeper = if game {
-                    parts.first().is_some_and(root) && depth < MAX_DEPTH
+                    parts.first().is_some_and(|p| root(p) || data(p)) && depth < MAX_DEPTH
                 } else {
                     depth < 3 || (content && depth < MAX_DEPTH + 3)
                 };
@@ -321,9 +337,26 @@ enum Layout {
     Mods(String),
 }
 
+/// Most folders at the top of a source looked at for its layout.
+const MAX_TOPS: usize = 256;
+
 fn layout(entries: &[Entry]) -> Option<Layout> {
-    let has = |path: &str| entries.iter().any(|e| e.name == path);
-    let has_under = |prefix: &str| entries.iter().any(|e| e.name.starts_with(prefix));
+    // Each lookup is one into a set: a source of many thousand folders is not
+    // walked whole for each of them.
+    let names: HashSet<&str> = entries.iter().map(|e| e.name.as_str()).collect();
+    // Every folder an entry is under, to three parts deep (`x/.minecraft/mods/`),
+    // the deepest a layout asks about.
+    let folders: HashSet<&str> = entries
+        .iter()
+        .flat_map(|e| {
+            e.name
+                .match_indices('/')
+                .take(3)
+                .map(|(at, _)| &e.name[..=at])
+        })
+        .collect();
+    let has = |path: &str| names.contains(path);
+    let has_under = |prefix: &str| folders.contains(prefix);
     // Folders at the top, the shallowest first.
     let mut tops: Vec<String> = vec![String::new()];
     // Zips need not list their folders: they are the first part of a path.
@@ -340,6 +373,7 @@ fn layout(entries: &[Entry]) -> Option<Layout> {
         .collect();
     firsts.sort();
     firsts.dedup();
+    firsts.truncate(MAX_TOPS);
     tops.extend(firsts.into_iter().map(|f| format!("{f}/")));
     for top in &tops {
         if has(&format!("{top}modrinth.index.json")) {
@@ -408,8 +442,29 @@ fn destination(layout: &Layout, name: &str) -> Option<String> {
             format!("mods/{rest}")
         }
     };
-    ((pack_path(&to) && !launchers_own(&to)) || (allow_screenshots && screenshot(&to)))
-        .then_some(to)
+    let first = to.split('/').next().unwrap_or_default();
+    ((pack_path(&to) && !launchers_own(&to) && !(to.contains('/') && never_brought(first)))
+        || (allow_screenshots && screenshot(&to)))
+    .then_some(to)
+}
+
+/// Folders of the game and of other launchers that never come along: shared game files,
+/// caches, a web view's data and the profile's keys, which only weigh and say nothing
+/// of the build.
+const NEVER_BROUGHT: &[&str] = &[
+    "assets",
+    "webcache",
+    "webcache2",
+    "meta",
+    "cache",
+    "caches",
+    "profilekeys",
+    "debug",
+    "quickplay",
+];
+
+fn never_brought(folder: &str) -> bool {
+    NEVER_BROUGHT.contains(&folder.to_ascii_lowercase().as_str())
 }
 
 /// The largest screenshot brought in.
@@ -1218,9 +1273,30 @@ pub(super) fn profile_version(
     inherits: Option<&str>,
 ) -> (Option<String>, Option<LoaderKind>, Option<String>) {
     let valid = |g: &str| crate::loader::valid_version(g).then(|| g.to_owned());
-    let tail = |rest: &str, kind| match rest.rsplit_once('-') {
-        Some((loader, game)) => (valid(game), Some(kind), Some(loader.to_owned())),
-        None => (inherits.and_then(valid), Some(kind), None),
+    // `<loader>-<game>`, where the game may hold `-` too (`26.4-snapshot-4`,
+    // `1.21-pre1`): the game `inheritsFrom` names ends the id; else a loader of
+    // digits and dots ends at the first `-` before a game starting with a digit,
+    // and any other (`0.26.4-beta.1`) at the last.
+    let tail = |rest: &str, kind| {
+        if let Some(game) = inherits.filter(|g| crate::loader::valid_version(g))
+            && let Some(loader) = rest
+                .strip_suffix(game)
+                .and_then(|r| r.strip_suffix('-'))
+                .filter(|l| !l.is_empty())
+        {
+            return (Some(game.to_owned()), Some(kind), Some(loader.to_owned()));
+        }
+        let split = rest
+            .split_once('-')
+            .filter(|(loader, game)| {
+                loader.bytes().all(|b| b.is_ascii_digit() || b == b'.')
+                    && game.starts_with(|c: char| c.is_ascii_digit())
+            })
+            .or_else(|| rest.rsplit_once('-'));
+        match split {
+            Some((loader, game)) => (valid(game), Some(kind), Some(loader.to_owned())),
+            None => (inherits.and_then(valid), Some(kind), None),
+        }
     };
     if let Some(rest) = id.strip_prefix("fabric-loader-") {
         return tail(rest, LoaderKind::Fabric);
@@ -1319,6 +1395,16 @@ fn profiles(base: &Path) -> (Vec<Profile>, usize) {
         if !fs::metadata(&dir).is_ok_and(|m| m.is_dir()) {
             continue;
         }
+        // A profile the player never named gets one, as builds of other launchers
+        // do: without it the row could never be brought over.
+        let name = if name.is_empty() && preset.is_none() {
+            match clean_name(id) {
+                built if game.is_none() && !built.is_empty() => built,
+                _ => others::built_name(game.as_deref(), loader),
+            }
+        } else {
+            name
+        };
         out.push(Profile {
             known: Known {
                 format: "minecraft",
@@ -1822,13 +1908,9 @@ pub fn copy(
                 continue;
             }
         }
-        let part = target.with_file_name(format!(
-            ".{}.part",
-            target
-                .file_name()
-                .and_then(|n| n.to_str())
-                .unwrap_or("file")
-        ));
+        // A short name of its own: one made from a long name (250 bytes and more)
+        // would be longer than a name may be.
+        let part = target.with_file_name(format!(".{}.part", uuid::Uuid::new_v4().simple()));
         let result = (|| -> LauncherResult<u64> {
             let mut out = fs::File::create(&part).map_err(|e| disk(&e))?;
             let mut reader: Box<dyn Read> = match (&item.from, archive.as_mut()) {

@@ -207,6 +207,16 @@ describe('InstanceSaves', () => {
     });
   });
 
+  it('says when files another program holds go later', async () => {
+    backend({ save_delete: { deleted: true, backupId: 'b-1', copyFailed: null, leftFiles: true } });
+    render(<InstanceSaves instance={instance} data={data} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Actions for “Town”' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
+    expect(await screen.findByText(/Another program is using some of its files\./)).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Bring back' })).toBeVisible();
+  });
+
   it('asks again when the backup fails', async () => {
     const answers: Record<string, unknown> = {
       save_delete: { deleted: false, backupId: null, copyFailed: 'The disk is full.' },
@@ -312,7 +322,7 @@ describe('InstanceSaves', () => {
     expect(within(details).queryByText('Cheats')).toBeNull();
     fireEvent.click(within(block).getByRole('radio', { name: 'Hard' }));
     await within(block).findByText(
-      'Saved to the world. The game will apply it the next time the world opens.',
+      'Changes saved. They’ll take effect the next time the world opens.',
     );
     expect(within(block).getByRole('radio', { name: 'Hard' })).toHaveAttribute(
       'aria-checked',

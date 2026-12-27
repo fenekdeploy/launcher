@@ -26,6 +26,7 @@ import { WorldsAd } from './WorldsAd';
 import { WorldsSignedOut } from './WorldsSignedOut';
 import { WorldsStatus } from './WorldsStatus';
 import { WorldsWelcome } from './WorldsWelcome';
+import { roomFailure, roomInstall } from './roomInstall';
 import { useRoomActions } from './useRoomActions';
 import { SoloBand } from './Solo';
 import { ROOMS_EVERY_MS, activeRoom, useWorldsState, worldsErrorText } from './useWorlds';
@@ -100,6 +101,7 @@ export function WorldsView({
     room: activeEntry,
     local: local.find((w) => w.id === activeEntry?.world) ?? null,
     instances: snapshot.instances,
+    failure: active === null ? null : roomFailure(snapshot, active),
     onLocal,
   });
 
@@ -201,6 +203,8 @@ export function WorldsView({
         me={snapshot.account.launcherAccount.id}
         local={local}
         instances={snapshot.instances}
+        install={roomInstall(snapshot, room)}
+        failure={roomFailure(snapshot, room)}
         state={state}
         bandActions={bandActions}
         bandRef={band}
@@ -331,6 +335,7 @@ export function WorldsView({
                         state={state}
                         active={item.id === active}
                         cameFrom={item.id === cameFrom}
+                        failure={roomFailure(snapshot, item.id)}
                         onLocal={onLocal}
                         onOpen={() => {
                           setRoom(item.id);

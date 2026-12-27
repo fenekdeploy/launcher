@@ -101,6 +101,7 @@ function isNote(value: unknown): value is ImportNote {
     case 'holes':
       return isCount(note.count, FIX_MAX_PIXELS);
     case 'solidLayer':
+    case 'glowLost':
     case 'compressed':
       return true;
     default:

@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { crc32, glowOf, withGlow } from './editor/glow';
 import { type Pixels, fixTexture, framesOf, slimArms } from './fixTexture';
 import { fixPicked, pickedFormat, pictureSize, pngName } from './fixFile';
 
@@ -191,6 +192,21 @@ describe('fixTexture', () => {
     expect(fixTexture('cape', cape()).ok).toBe(true);
   });
 
+  it('takes a cape saved on a background, and still tells a skin on one', () => {
+    for (const scale of [1, 4]) {
+      const flat = picture(64 * scale, 32 * scale);
+      rect(flat, 0, 0, flat.width, flat.height, [250, 250, 250, 255]);
+      rect(flat, 0, 0, 22 * scale, 17 * scale, [200, 20, 20, 255]);
+      // A JPEG's noise.
+      for (let i = 0; i < flat.data.length; i += 4) flat.data[i] = (flat.data[i] ?? 0) - (i % 7);
+      expect(fixTexture('cape', flat).ok).toBe(true);
+    }
+    const drawn = skin();
+    for (let i = 0; i < drawn.data.length; i += 4)
+      if (drawn.data[i + 3] === 0) drawn.data.set([255, 255, 255, 255], i);
+    expect(fixTexture('cape', drawn)).toEqual({ ok: false, refusal: 'looks_like_skin' });
+  });
+
   it('refuses a photo made to fit, and junk', () => {
     const photo = picture(300, 300);
     for (let i = 0; i < photo.data.length; i += 4)
@@ -222,6 +238,77 @@ describe('fixTexture', () => {
     expect(slimArms(s)).toBe(false);
     rect(s, 54, 20, 2, 12, [0, 0, 0, 0]);
     expect(slimArms(s)).toBe(true);
+  });
+});
+
+describe('a glowing PNG that has to be fixed', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  /** A PNG of this size as far as its chunks go: a header and an end. */
+  function bare(w: number, h: number): Uint8Array {
+    const b = new Uint8Array(45);
+    b.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 73, 72, 68, 82]);
+    b.set([0, 0, 0, 0, 0x49, 0x45, 0x4e, 0x44, 0xae, 0x42, 0x60, 0x82], 33);
+    new DataView(b.buffer).setUint32(16, w);
+    new DataView(b.buffer).setUint32(20, h);
+    new DataView(b.buffer).setUint32(29, crc32(b.subarray(12, 29)));
+    return b;
+  }
+
+  /** `fixPicked` of a glowing file that decodes to `pixels`. */
+  async function fixed(pixels: Pixels, glow: Uint8Array) {
+    vi.stubGlobal(
+      'ImageData',
+      class {
+        constructor(
+          public data: Uint8ClampedArray,
+          public width: number,
+          public height: number,
+        ) {}
+      },
+    );
+    vi.stubGlobal('createImageBitmap', () =>
+      Promise.resolve({ width: pixels.width, height: pixels.height, close: () => undefined }),
+    );
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+      drawImage: () => undefined,
+      putImageData: () => undefined,
+      getImageData: () => pixels,
+    } as unknown as CanvasRenderingContext2D);
+    vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(function (
+      this: HTMLCanvasElement,
+      done: BlobCallback,
+    ) {
+      const { buffer } = bare(this.width, this.height);
+      done({ arrayBuffer: () => Promise.resolve(buffer) } as unknown as Blob);
+    });
+    const file = withGlow(bare(pixels.width, pixels.height), glow);
+    const answer = await fixPicked('skin', 'fox.png', file ?? new Uint8Array());
+    if (!answer.ok) throw new Error(answer.refusal);
+    return answer;
+  }
+
+  it('keeps the glow where only pixels were painted', async () => {
+    const holed = skin();
+    put(holed, 10, 10, [0, 0, 0, 0]);
+    const glow = Uint8Array.from({ length: 64 * 64 }, (_, i) => (i === 700 ? 15 : 0));
+    const answer = await fixed(holed, glow);
+    expect(answer.notes).toEqual([{ kind: 'holes', count: 1 }]);
+    expect(glowOf(answer.bytes, 64 * 64)).toEqual(glow);
+  });
+
+  it('says that the glow is gone when the size had to change', async () => {
+    const answer = await fixed(upscaled(skin(), 3), new Uint8Array(192 * 192).fill(9));
+    expect(answer.notes.map((note) => note.kind)).toEqual(['scaled', 'glowLost']);
+    expect(glowOf(answer.bytes, 64 * 64)?.some((level) => level > 0) ?? false).toBe(false);
+  });
+
+  it('says nothing of a glow that was not there', async () => {
+    const answer = await fixed(upscaled(skin(), 3), new Uint8Array(192 * 192));
+    expect(answer.notes.map((note) => note.kind)).toEqual(['scaled']);
   });
 });
 

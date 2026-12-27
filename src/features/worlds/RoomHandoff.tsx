@@ -145,6 +145,7 @@ export function HandoffBanner({
 }) {
   const [busy, setBusy] = useState<'accept' | 'cancel' | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const cancelAsked = useRef(false);
 
   const summary = room.handoff ?? null;
   const kept = state.handoff?.room === room.id ? state.handoff : null;
@@ -192,8 +193,10 @@ export function HandoffBanner({
 
   const phone = onPhone();
 
+  // A transfer being taken can be called off while it runs.
   const cancel = () => {
-    if (busy !== null || handoffId === null) return;
+    if (busy === 'cancel' || handoffId === null) return;
+    cancelAsked.current = true;
     setBusy('cancel');
     setError(null);
     ipc
@@ -202,15 +205,17 @@ export function HandoffBanner({
         onChanged();
       })
       .catch((e: unknown) => {
+        cancelAsked.current = false;
         setError(worldsErrorText(e));
       })
       .finally(() => {
-        setBusy(null);
+        setBusy((b) => (b === 'cancel' ? null : b));
       });
   };
 
   const accept = () => {
     if (busy !== null || summary === null) return;
+    cancelAsked.current = false;
     setBusy('accept');
     setError(null);
     ipc
@@ -220,10 +225,11 @@ export function HandoffBanner({
         onChanged();
       })
       .catch((e: unknown) => {
-        setError(worldsErrorText(e));
+        // A transfer the player called off is no error to show.
+        if (!cancelAsked.current) setError(worldsErrorText(e));
       })
       .finally(() => {
-        setBusy(null);
+        setBusy((b) => (b === 'accept' ? null : b));
       });
   };
 
@@ -312,7 +318,7 @@ export function HandoffBanner({
           )}
           {handoffId !== null &&
             (offered || (!finished && !committing && (inFlight || summary !== null))) && (
-              <Button size="small" aria-disabled={busy !== null || undefined} onClick={cancel}>
+              <Button size="small" aria-disabled={busy === 'cancel' || undefined} onClick={cancel}>
                 {offered ? h.decline : t.cancel}
               </Button>
             )}

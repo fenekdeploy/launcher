@@ -165,6 +165,7 @@ export function PadKeyboard() {
       aria-modal="true"
       aria-label={t.label}
       data-pad-keys
+      data-over-dialogs
       onKeyDown={(event: ReactKeyboardEvent) => {
         if (event.key !== 'Escape') return;
         event.preventDefault();

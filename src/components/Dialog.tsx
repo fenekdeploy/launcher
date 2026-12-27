@@ -15,8 +15,9 @@ import { HelpTip } from './HelpTip';
 import { Icon } from './Icon';
 import { onPhone } from '../features/instances/onPhone';
 import { usePhoneBack } from '../app/useBackCloses';
+import { onOpenReview } from '../features/reviews/openReview';
 import styles from './Dialog.module.css';
-import { addDialog, inDialog, removeDialog, topDialog } from './dialogStack';
+import { addDialog, inDialog, OVER_DIALOGS, removeDialog, topDialog } from './dialogStack';
 
 interface DialogProps {
   title: string;
@@ -107,6 +108,15 @@ export function Dialog({
     initialRef.current = initialFocus;
     returnRef.current = returnFocus;
   });
+  // "Write to us" is a screen of its own: an open window gives way to it, else the form
+  // opens under the window and its button looks dead (ui-1-7).
+  useEffect(
+    () =>
+      onOpenReview(() => {
+        if (closableRef.current) onCloseRef.current();
+      }),
+    [],
+  );
   usePhoneBack(
     true,
     () => {
@@ -145,8 +155,10 @@ export function Dialog({
     };
     // The focus that lands outside the dialogs (a viewer over the page) comes back to
     // the one on top. Into one under it only from code: an inner one, closing, put it there.
+    // A panel that serves the dialog's own fields (the gamepad's keyboard) keeps it.
     const onFocus = (event: FocusEvent) => {
       if (topDialog()?.id !== me || !(event.target instanceof Node)) return;
+      if (event.target instanceof Element && event.target.closest(OVER_DIALOGS) !== null) return;
       if (!inDialog(event.target)) refocus();
     };
     window.addEventListener('keydown', onKey);

@@ -11,6 +11,7 @@
 //! [`UpdateView`] in the app snapshot. A new version that does not start goes
 //! back to the one before ([`rollback`]).
 
+mod package;
 #[cfg(any(test, target_os = "android"))]
 pub mod phone;
 pub mod rollback;
@@ -18,7 +19,7 @@ pub mod staged;
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -57,6 +58,12 @@ const REFUSAL_LOOK: Duration = Duration::from_secs(2);
 /// a stalled answer ends as a network error instead of holding a check, a download or
 /// the start that goes back to the version before.
 const STALL: Duration = Duration::from_secs(30);
+/// Tries in a row at a package that bring nothing before the download is given up.
+const TRIES: u32 = 4;
+/// What the network cut short is tried again after this, then twice as long each time,
+/// up to [`AGAIN_MOST`], and at once when the internet returns.
+const AGAIN: Duration = Duration::from_secs(60);
+const AGAIN_MOST: Duration = Duration::from_secs(30 * 60);
 
 /// The update public key built in by the Package workflow; none means this
 /// build does not look for updates.
@@ -613,6 +620,25 @@ fn fits_here(update: &Update) -> bool {
     signed_for(&update.signature, &update.version, &target)
 }
 
+/// The package's address on the way in use: the manifest names it on
+/// Cloudflare's name, which a launcher on an edge may not reach. Any other address
+/// stays; the package's signature is checked wherever it comes from.
+fn on_current_way(update: &mut Update) {
+    if let Some(moved) = crate::routes::rerouted(&update.download_url) {
+        update.download_url = moved;
+    }
+}
+
+/// The page a notice links to, on the way in use as the package is.
+fn link_on_current_way(link: Option<String>) -> Option<String> {
+    link.map(|link| {
+        url::Url::parse(&link)
+            .ok()
+            .and_then(|url| crate::routes::rerouted(&url))
+            .map_or(link, String::from)
+    })
+}
+
 /// The updater with the update key, whose every read waits at most [`STALL`]: its own
 /// limit covers the manifest only, never the package's body.
 fn updater_with<R: Runtime>(app: &AppHandle<R>, key: &str) -> tauri_plugin_updater::UpdaterBuilder {
@@ -929,6 +955,12 @@ async fn go_back<R: Runtime>(
     failed: &str,
 ) -> Result<(Update, Vec<u8>), String> {
     let key = public_key().ok_or("this build has no update key")?;
+    // It runs before the launcher loads its ways: the list kept and the way
+    // chosen before lead to the version too, for a player Cloudflare does not reach.
+    if let Ok(data) = crate::storage::paths::DataRoot::new(root.to_path_buf()) {
+        crate::routes::load_kept(&data, key);
+        crate::routes::probe::load_chosen(&data);
+    }
     let url = url::Url::parse(&format!(
         "{}{}",
         base(),
@@ -955,6 +987,8 @@ async fn go_back<R: Runtime>(
     if !fits_here(&update) {
         return Err("upd.lapi.sh answered a file signed for another install".to_owned());
     }
+    let mut update = update;
+    on_current_way(&mut update);
     let bytes = update
         .download(|_, _| {}, || {})
         .await
@@ -1003,6 +1037,21 @@ pub struct Updates {
     /// When the last check began: a phone that comes back to the launcher later than
     /// [`EVERY`] after it checks again.
     checked: Mutex<Option<Instant>>,
+    /// What the network cut short.
+    left: Mutex<Option<Left>>,
+    /// How often in a row it did.
+    cut: AtomicU32,
+    /// [`Updates::left`] changed.
+    changed: tokio::sync::Notify,
+}
+
+/// A check or a download to try again, and when.
+#[derive(Clone, Copy)]
+struct Left {
+    /// The player pressed for the download: the next check downloads what is offered then
+    /// also where it would not by itself.
+    pressed: bool,
+    at: Instant,
 }
 
 /// Holds [`Updates::busy`] until dropped.
@@ -1021,6 +1070,44 @@ impl Updates {
         (!self.busy.swap(true, Ordering::SeqCst)).then(|| Busy(&self.busy))
     }
 
+    /// Leaves a check or a download the network cut short for [`Updates::look`].
+    fn leave(&self, pressed: bool) {
+        let cut = self.cut.fetch_add(1, Ordering::Relaxed);
+        let wait = AGAIN.saturating_mul(1 << cut.min(5)).min(AGAIN_MOST);
+        *lock(&self.left) = Some(Left {
+            pressed,
+            at: Instant::now() + wait,
+        });
+        self.changed.notify_one();
+    }
+
+    /// The package came, or there is none: nothing is left to try again.
+    fn went_through(&self) {
+        self.cut.store(0, Ordering::Relaxed);
+        *lock(&self.left) = None;
+    }
+
+    /// The internet returned: what it cut short goes on now.
+    pub fn network_back(&self) {
+        if let Some(left) = lock(&self.left).as_mut() {
+            left.at = Instant::now();
+            self.changed.notify_one();
+        }
+    }
+
+    /// Waits for the next [`Updates::look`]: [`EVERY`], or sooner for what the network
+    /// cut short.
+    pub async fn rest(&self) {
+        let next = Instant::now() + EVERY;
+        loop {
+            let at = lock(&self.left).map_or(next, |left| left.at.min(next));
+            tokio::select! {
+                () = tokio::time::sleep_until(at.into()) => return,
+                () = self.changed.notified() => {}
+            }
+        }
+    }
+
     /// Whether a verified update is downloaded and waiting to be installed.
     pub fn is_ready(&self) -> bool {
         lock(&self.ready).is_some()
@@ -1030,6 +1117,7 @@ impl Updates {
 /// Removes an APK or staged package kept for an update that will not install.
 fn staged_forget(state: &AppState) {
     if let Some(root) = state.data_root() {
+        package::forget(root.path());
         #[cfg(target_os = "android")]
         phone::forget(root.path());
         #[cfg(not(target_os = "android"))]
@@ -1188,18 +1276,28 @@ impl Updates {
 
     /// Asks the channel's manifest; `manual` reports a failure to the player.
     pub async fn check<R: Runtime>(&self, app: &AppHandle<R>, manual: bool) {
+        self.check_then(app, manual, false).await;
+    }
+
+    /// [`Self::check`]. `pressed`: the network cut short a download the player pressed
+    /// for, and what the channel offers now is downloaded for it.
+    async fn check_then<R: Runtime>(&self, app: &AppHandle<R>, manual: bool, pressed: bool) {
         let state = app.state::<AppState>();
         let Some(key) = public_key() else {
             return;
         };
         let settings = state.settings();
-        if !manual && settings.update_mode == UpdateMode::Off {
+        if !manual && !pressed && settings.update_mode == UpdateMode::Off {
             return;
         }
         if state.network() == crate::state::dto::NetworkStatus::Offline && !manual {
+            self.leave(pressed);
             return;
         }
         let Some(busy) = self.start() else {
+            if pressed {
+                self.leave(true);
+            }
             return;
         };
         // An update downloaded on the channel the player has left is not theirs now.
@@ -1210,7 +1308,10 @@ impl Updates {
         if other_channel {
             self.drop_ready(&state, "it came from another channel");
         }
-        if matches!(Self::view(&state).phase, Phase::Downloading | Phase::Ready) {
+        // A download under way finishes first. A ready update is checked again like any
+        // offer: one the channel no longer offers (paused, revoked, replaced) goes before
+        // it can install on close.
+        if Self::view(&state).phase == Phase::Downloading {
             return;
         }
         *lock(&self.checked) = Some(Instant::now());
@@ -1258,6 +1359,11 @@ impl Updates {
         };
         let current = state.app_version().to_owned();
         let skipped = skipped_version(&state, &settings);
+        if found.is_ok() {
+            // The pauses stay long (`cut`): a package that never comes would otherwise be
+            // asked for every minute, each time after a check that went well.
+            *lock(&self.left) = None;
+        }
         match found {
             Ok(Some(update)) => match decide(
                 &current,
@@ -1270,6 +1376,15 @@ impl Updates {
                 },
             ) {
                 Some(offer) => {
+                    let ready = lock(&self.ready)
+                        .as_ref()
+                        .map(|ready| ready.update.version.trim_start_matches('v').to_owned());
+                    if let Some(ready) = ready {
+                        if ready == offer.version.trim_start_matches('v') && offer.installable {
+                            return;
+                        }
+                        self.drop_ready(&state, "the channel offers another version now");
+                    }
                     // Notice-only manifests (.deb / .rpm) carry no binary signature;
                     // installable offers must always carry a signature matching this
                     // platform and version.
@@ -1309,7 +1424,7 @@ impl Updates {
                         v.version = Some(offer.version.clone());
                         v.notes = offer.notes.clone();
                         v.mandatory = offer.mandatory;
-                        v.download_url = offer.download_url.clone();
+                        v.download_url = link_on_current_way(offer.download_url.clone());
                         v.misplaced = misplaced;
                         v.error = None;
                     });
@@ -1341,9 +1456,9 @@ impl Updates {
                         let metered = settings.metered || phone::metered();
                         #[cfg(not(target_os = "android"))]
                         let metered = settings.metered;
-                        if settings.update_mode == UpdateMode::Auto && !metered {
+                        if (pressed || settings.update_mode == UpdateMode::Auto) && !metered {
                             drop(busy);
-                            self.download_with(app, true).await;
+                            self.download_with(app, !pressed).await;
                         }
                     }
                 }
@@ -1352,6 +1467,10 @@ impl Updates {
             Ok(None) => self.nothing_offered(&state),
             Err(e) => {
                 let message = failure(&state, "checking", &e);
+                if message == UpdateError::Network {
+                    self.leave(pressed);
+                    look_at_the_network(app);
+                }
                 if manual {
                     Self::set(&state, |v| {
                         v.phase = Phase::Failed;
@@ -1364,7 +1483,15 @@ impl Updates {
 
     /// The channel offers no version for this install now.
     fn nothing_offered(&self, state: &AppState) {
-        // An APK or staged package kept for a version no longer offered is not installed.
+        self.went_through();
+        // A ready update, an APK or staged package kept for a version no longer offered
+        // is not installed.
+        if lock(&self.ready).take().is_some() {
+            *lock(&self.offered) = None;
+            state
+                .console()
+                .info("Update: the downloaded update was dropped: the channel no longer offers it");
+        }
         staged_forget(state);
         Self::set(state, |v| {
             v.phase = Phase::Idle;
@@ -1473,9 +1600,15 @@ impl Updates {
             }
             return false;
         }
-        let size = phone::apk_path(root.path(), &update.version)
-            .and_then(|apk| std::fs::metadata(apk).ok())
-            .map_or(0, |meta| meta.len());
+        // Only an APK that still matches this offer's signature waits as ready: a short
+        // or damaged one goes, and the update downloads again.
+        let checked = phone::apk_path(root.path(), &update.version)
+            .and_then(|apk| std::fs::read(apk).ok())
+            .filter(|bytes| !bytes.is_empty() && update.verify(bytes).is_ok());
+        let Some(size) = checked.map(|bytes| bytes.len() as u64) else {
+            phone::forget(root.path());
+            return false;
+        };
         state.console().info(format!(
             "Update: version {} was downloaded and checked before; it waits for Install",
             update.version
@@ -1532,6 +1665,26 @@ impl Updates {
         }
     }
 
+    /// The launcher's own look: a check, which goes on with a download the network cut
+    /// short. The channel is asked first: the version may be withdrawn or replaced since.
+    pub async fn look<R: Runtime>(&self, app: &AppHandle<R>) {
+        let left = lock(&self.left).take();
+        let pressed = left.is_some_and(|left| left.pressed);
+        if pressed {
+            let state = app.state::<AppState>();
+            // Pressed on Wi-Fi, it never goes on over mobile data by itself: it waits.
+            #[cfg(target_os = "android")]
+            let metered = state.settings().metered || phone::metered();
+            #[cfg(not(target_os = "android"))]
+            let metered = state.settings().metered;
+            if metered {
+                self.leave(true);
+                return;
+            }
+        }
+        self.check_then(app, false, pressed).await;
+    }
+
     /// Downloads the offered update and checks its signature.
     pub async fn download<R: Runtime>(&self, app: &AppHandle<R>) {
         self.download_with(app, false).await;
@@ -1541,9 +1694,10 @@ impl Updates {
     /// game runs; one the user asked for goes at full speed.
     async fn download_with<R: Runtime>(&self, app: &AppHandle<R>, background: bool) {
         let state = app.state::<AppState>();
-        let Some((update, origin)) = lock(&self.offered).clone() else {
+        let Some((mut update, origin)) = lock(&self.offered).clone() else {
             return;
         };
+        on_current_way(&mut update);
         let Some(_busy) = self.start() else {
             return;
         };
@@ -1558,32 +1712,81 @@ impl Updates {
             v.total = None;
             v.error = None;
         });
-        let mut received = 0u64;
         let mut shown = Instant::now();
         let progress_state = app.state::<AppState>();
         let quiet = background.then(crate::download::quiet::shared);
         let _running = quiet.map(|quiet| quiet.enter());
-        let result = update
-            .download(
-                |chunk, total| {
-                    received += chunk as u64;
-                    if let Some(wait) = quiet.and_then(|quiet| quiet.pace(chunk as u64)) {
-                        pause_reading(wait);
-                    }
-                    // A few announcements a second are enough for a progress bar.
-                    if shown.elapsed() >= Duration::from_millis(250) {
-                        shown = Instant::now();
-                        Self::set(&progress_state, |v| {
-                            v.downloaded = received;
-                            v.total = total;
-                        });
-                    }
-                },
-                || {},
-            )
-            .await;
+        let mut on_chunk = |chunk: usize, received: u64, total: Option<u64>| {
+            if let Some(wait) = quiet.and_then(|quiet| quiet.pace(chunk as u64)) {
+                pause_reading(wait);
+            }
+            // A few announcements a second are enough for a progress bar.
+            if shown.elapsed() >= Duration::from_millis(250) {
+                shown = Instant::now();
+                Self::set(&progress_state, |v| {
+                    v.downloaded = received;
+                    v.total = total;
+                });
+            }
+        };
+        let mut tried_again = false;
+        let mut from_start = false;
+        let mut empty = 0;
+        let result = loop {
+            let place = state
+                .data_root()
+                .ok_or_else(|| std::io::Error::other("no data folder"))
+                .and_then(|root| package::place(root.path(), &update.version));
+            let path = match place {
+                Ok(path) => path,
+                Err(e) => break Err(e.into()),
+            };
+            let had = package::held(&path);
+            let error = match bring(&state, &update, &path, &mut on_chunk).await {
+                Ok(bytes) => break Ok(bytes),
+                Err(error) => error,
+            };
+            if !matches!(error, tauri_plugin_updater::Error::Network(_)) {
+                // Not the signed file. A piece of an earlier try may be why: once more,
+                // from the start.
+                let _ = std::fs::remove_file(&path);
+                if had > 0 && !from_start {
+                    from_start = true;
+                    continue;
+                }
+                break Err(error);
+            }
+            // A package that did not come may have met a way that is down or
+            // throttled: the ways are measured, and once the package is asked again
+            // when another way is chosen. Its signature is checked either way.
+            if !tried_again && crate::routes::rerouted(&update.download_url).is_some() {
+                tried_again = true;
+                crate::routes::probe::measure_now(crate::routes::probe::MEASURE_WAIT).await;
+                let before = update.download_url.clone();
+                on_current_way(&mut update);
+                if update.download_url != before {
+                    state
+                        .console()
+                        .info("Update: the package is asked again on another way");
+                    continue;
+                }
+            }
+            empty = if package::held(&path) > had {
+                0
+            } else {
+                empty + 1
+            };
+            if empty >= TRIES {
+                break Err(error);
+            }
+            state
+                .console()
+                .info(format!("Update: {error}; the download goes on in a moment"));
+            tokio::time::sleep(crate::tunnel::endpoint::again_in(empty)).await;
+        };
         match result {
             Ok(bytes) => {
+                self.went_through();
                 if let Some(root) = state.data_root() {
                     let notes = WhatsNew {
                         version: update.version.clone(),
@@ -1657,6 +1860,10 @@ impl Updates {
             }
             Err(e) => {
                 let message = failure(&state, "downloading", &e);
+                if message == UpdateError::Network {
+                    self.leave(!background);
+                    look_at_the_network(app);
+                }
                 Self::set(&state, |v| {
                     v.phase = Phase::Failed;
                     v.error = Some(message);
@@ -2129,6 +2336,10 @@ impl Updates {
                 back.failed, back.failed
             ));
             let failed = back.failed.clone();
+            // The note stays until the player closes it: the return counts once, on the
+            // start that first finds it, not again on every start after.
+            let first_seen =
+                state.settings().skipped_version.as_deref() != Some(back.failed.as_str());
             if let Err(e) = state.edit_settings(|s| {
                 s.skipped_version = Some(failed);
                 s.last_version = Some(version.clone());
@@ -2138,7 +2349,9 @@ impl Updates {
                 ));
             }
             Self::set(state, |v| v.rolled_back = rolled_back.clone());
-            crate::stats::event(state, crate::stats::Area::Update, "rolled_back");
+            if first_seen {
+                crate::stats::event(state, crate::stats::Area::Update, "rolled_back");
+            }
             return;
         }
         let last = state.settings().last_version;
@@ -2182,7 +2395,44 @@ fn rand_seed() -> u32 {
     u32::from_le_bytes([bytes[0], bytes[1], bytes[2], bytes[3]])
 }
 
-/// Waits in the updater's own reading callback, which cannot await: the
+/// One try at the package of `update`, from what `path` holds: its bytes, once they are
+/// the signed ones.
+async fn bring(
+    state: &AppState,
+    update: &Update,
+    path: &Path,
+    on_chunk: impl FnMut(usize, u64, Option<u64>),
+) -> Result<Vec<u8>, tauri_plugin_updater::Error> {
+    let network = tauri_plugin_updater::Error::Network;
+    let client = reqwest::Client::builder()
+        .user_agent(format!("Launcher/{}", state.app_version()))
+        // Not even over a redirect; only a test build's own server speaks plain HTTP.
+        .https_only(base().starts_with("https:"))
+        .no_gzip()
+        .connect_timeout(STALL)
+        .read_timeout(STALL)
+        .build()
+        .map_err(|_| network("no HTTPS client".to_owned()))?;
+    package::fetch(&client, update.download_url.clone(), path, on_chunk)
+        .await
+        .map_err(|broken| match broken {
+            package::Broken::Way(said) => network(said),
+            package::Broken::Disk(e) => e.into(),
+        })?;
+    let bytes = std::fs::read(path)?;
+    update.verify(&bytes)?;
+    let _ = std::fs::remove_file(path);
+    Ok(bytes)
+}
+
+/// Asks whether the internet is there at once, so its return is noticed.
+fn look_at_the_network<R: Runtime>(app: &AppHandle<R>) {
+    if let Some(monitor) = app.try_state::<Arc<crate::connectivity::Monitor>>() {
+        monitor.check_soon();
+    }
+}
+
+/// Waits in the package's reading callback, which cannot await: the
 /// stream slows while this worker thread sleeps and the others go on. Only on
 /// a runtime of several threads; elsewhere the update goes at full speed.
 fn pause_reading(wait: Duration) {

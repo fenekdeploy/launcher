@@ -13,6 +13,7 @@ import type { Corners, GroundKind, OwnTheme, RailKind } from '../../lib/contract
 import { numberLocale, strings } from '../../lib/strings';
 import { ColourPicker } from '../instances/icons/ColourPicker';
 import { NAME_MAX, nameOk } from './code';
+import { useUnsaved } from '../../lib/unsaved';
 import { ShareDialog } from './CodeDialogs';
 import { LauncherPreview } from './Preview';
 import {
@@ -213,6 +214,16 @@ export function ThemeEditor({
     if (!nameValid) return;
     await onSave({ ...draft, name: draft.name.trim() });
   };
+  // Leaving another way (the sidebar, search, the window's close) asks too (ui-2-8).
+  useUnsaved(dirty, {
+    save: async () => {
+      if (!nameValid) return false;
+      return onSave({ ...draft, name: draft.name.trim() });
+    },
+    discard: () => {
+      setDraft(initial);
+    },
+  });
   const leave = () => {
     if (dirty) {
       setAsking(true);
@@ -248,6 +259,8 @@ export function ThemeEditor({
   const onPanelKey = (event: KeyboardEvent<HTMLDivElement>) => {
     // The colour panel inside closes on its own Escape first.
     if (event.key === 'Escape' && !event.defaultPrevented) {
+      // Handled here: the gamepad's B then does not also leave the editor.
+      event.preventDefault();
       event.stopPropagation();
       closePanel();
     }

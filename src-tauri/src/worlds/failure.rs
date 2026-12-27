@@ -19,6 +19,8 @@ use crate::error::{ErrorCode, LauncherError, params};
 const MAX_PROBLEMS: usize = 8;
 /// Crash reports looked at, and the size of one.
 const MAX_REPORTS: usize = 32;
+/// Entries of `crash-reports` looked at, newest or not.
+const MAX_LISTED: usize = 20_000;
 const MAX_REPORT_BYTES: u64 = 4 * 1024 * 1024;
 /// A crash report counts when written this little before the start.
 const CLOCK_SLACK: Duration = Duration::from_secs(5);
@@ -384,7 +386,9 @@ pub fn crash_reports(server_dir: &Path, since: SystemTime) -> Vec<Problem> {
     let since = since.checked_sub(CLOCK_SLACK).unwrap_or(since);
     let mut reports: Vec<(SystemTime, std::path::PathBuf)> = entries
         .filter_map(Result::ok)
-        .take(MAX_REPORTS * 4)
+        // Nobody empties the folder: the newest reports can be anywhere in a
+        // listing, so the whole of it is read, up to a bound.
+        .take(MAX_LISTED)
         .filter(|e| {
             let name = e.file_name();
             let name = name.to_string_lossy();

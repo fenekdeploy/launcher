@@ -89,6 +89,7 @@ pub(crate) fn labymod_guard_list(
     let folder = game_dir.join(labymod::FOLDER);
     std::fs::create_dir_all(&folder)
         .map_err(|e| LauncherError::from_io(&e, "Preparing the LabyMod folder"))?;
+    labymod::clear_other_assets(game_dir, &build);
     let jar = |entry: &str| {
         let mut path = root.path().to_path_buf();
         path.extend(entry.split('/'));
@@ -298,6 +299,10 @@ pub trait LaunchHost: StateAccess {
     fn ask_to_close(&self, _run_id: &str) -> Option<bool> {
         None
     }
+    /// Whether a crash search is turning this installation's mods on and off now.
+    fn searching(&self, _instance: InstanceId) -> bool {
+        false
+    }
     /// The process is running; schedule the window unload if configured.
     fn run_started(&self, run_id: &str);
     /// The game's log reported its graphical window is opening (`logs::opens_game_window`).
@@ -343,6 +348,28 @@ type Requests = (VecDeque<String>, HashMap<String, (InstanceId, String)>);
 
 fn lock_or<T>(mutex: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+/// Why no game came, as a word of `stats::usage::LAUNCH_FAILS`: from the details the
+/// failed step left.
+fn launch_fail(error: &LauncherError) -> &'static str {
+    use crate::error::SafeValue;
+    let text = |key: &str| match error.safe_details.as_ref().and_then(|d| d.get(key)) {
+        Some(SafeValue::Text(word)) => Some(word.as_str()),
+        _ => None,
+    };
+    if text("advancedLaunch").is_some() {
+        return "command";
+    }
+    match (text("step"), text("process")) {
+        (Some("screen"), _) => "screen",
+        (Some("away"), _) => "away",
+        (Some("pid"), Some("none")) => "none",
+        (Some("pid"), Some("started")) => "silent",
+        (Some("pid"), _) => "unknown",
+        _ if text("ioKind").is_some() => "java",
+        _ => "other",
+    }
 }
 
 fn repair_needed(what: &str) -> LauncherError {
@@ -655,6 +682,12 @@ impl LaunchService {
         });
         let host = Arc::clone(&self.host);
         let run_id = record.run_id.clone();
+        // How long it had run by now; from here on the steady clock counts, so a device
+        // clock moved while the game is open neither hides its time nor adds to it.
+        let before = (Utc::now() - record.started_at)
+            .num_seconds()
+            .max(crate::parental::shared().ran(record.started_at.timestamp()));
+        let since = std::time::Instant::now();
         std::thread::Builder::new()
             .name("survivor-watch".into())
             .spawn(move || {
@@ -666,8 +699,10 @@ impl LaunchService {
                 // The launcher that started it is gone, so its time is written here:
                 // the feed's week and the parental control's day count it.
                 let ended = Utc::now().timestamp();
-                crate::play_history::add(&root, survivor_entry(&record, ended), ended);
-                crate::parental::shared().played();
+                let ran = i64::try_from(since.elapsed().as_secs()).unwrap_or(i64::MAX);
+                let game = survivor_entry(&record, ended, before.saturating_add(ran));
+                crate::parental::shared().played(&game);
+                crate::play_history::add(&root, game, ended);
                 crate::account_sync::service::wake();
                 state.finish_run(&record.run_id, |run| {
                     run.state = RunState::Exited;
@@ -791,14 +826,24 @@ impl LaunchService {
             );
             // A Play while a game runs: which button asked, and on which system.
             if error.code == ErrorCode::GameAlreadyRunning {
-                let os = crate::stats::usage::OSES
-                    .iter()
-                    .find(|o| **o == std::env::consts::OS)
-                    .copied()
-                    .unwrap_or("other");
                 for (area, word) in [
                     (crate::stats::Area::LaunchBusy, from),
-                    (crate::stats::Area::LaunchBusyOs, os),
+                    (
+                        crate::stats::Area::LaunchBusyOs,
+                        crate::stats::usage::this_os(),
+                    ),
+                ] {
+                    crate::stats::note(state, &crate::stats::Note::Event { area, word });
+                }
+            }
+            // A game that never came: why, and on which system.
+            if error.code == ErrorCode::GameSpawnFailed {
+                for (area, word) in [
+                    (crate::stats::Area::LaunchFail, launch_fail(error)),
+                    (
+                        crate::stats::Area::LaunchFailOs,
+                        crate::stats::usage::this_os(),
+                    ),
                 ] {
                     crate::stats::note(state, &crate::stats::Note::Event { area, word });
                 }
@@ -914,10 +959,26 @@ impl LaunchService {
         if with_friends {
             world_play_allowed(state)?;
         }
-        // Short collector pauses for every game.
-        let jvm_arguments = crate::smooth::with_gc(runtime::custom::parse_jvm_arguments(
+        // Under the parental control the installation's own JVM options and Java
+        // take part only once a parent saved them with the PIN.
+        let own_java_waits = crate::parental::shared().java_waits(
+            &instance_id.to_string(),
             &instance.jvm_arguments,
-        )?);
+            instance.custom_java.as_ref().map(|j| j.path.as_path()),
+        );
+        if own_java_waits {
+            state.console().warn(
+                "Parental control: this installation's own Java options wait for the parent's PIN; the game starts without them",
+            );
+        }
+        let own_options = if own_java_waits {
+            ""
+        } else {
+            instance.jvm_arguments.as_str()
+        };
+        // Short collector pauses for every game.
+        let jvm_arguments =
+            crate::smooth::with_gc(runtime::custom::parse_jvm_arguments(own_options)?);
         // A world launch goes straight into its local listener and never
         // takes typed game arguments.
         let game_arguments = if let LaunchMode::World(play) = &mode {
@@ -929,15 +990,20 @@ impl LaunchService {
             let mut game_arguments =
                 super::arguments::parse_game_arguments(&instance.game_arguments)?;
             // A crash search's run never joins a server or opens a world of the player's
-            // one in a world opens only the search's copy.
-            if probe {
+            // one in a world opens only the search's copy. A start into
+            // a server or a world goes there alone: the game takes one such option.
+            if probe || join.is_some() || world.is_some() {
                 game_arguments = super::server::without_joins(game_arguments);
             }
             if let Some(address) = &join {
                 game_arguments.extend(super::server::join_arguments(&instance.version_id, address));
             }
             if let Some(world) = world.filter(|_| !probe || probe_world.is_some()) {
-                game_arguments.extend(super::server::world_arguments(&instance.version_id, world));
+                game_arguments.extend(super::server::world_arguments(
+                    &instance.version_id,
+                    instance.loader.as_ref().map(|l| l.kind),
+                    world,
+                ));
             }
             game_arguments
         };
@@ -956,6 +1022,23 @@ impl LaunchService {
             Some(instance_id),
             run_id.clone(),
         )?;
+        // A crash search left some mods off: they come back before this game.
+        let instance_dir = root.instance_dir(instance_id);
+        if !probe && crate::bisect::unfinished(&instance_dir) {
+            if self.host.searching(instance_id) {
+                return Err(crate::bisect::busy());
+            }
+            let dirs = crate::bisect::Dirs {
+                instance: instance_dir,
+                game: root.game_dir(instance_id),
+            };
+            tokio::task::spawn_blocking(move || crate::bisect::before_play(&dirs))
+                .await
+                .map_err(|_| LauncherError::internal("The launch stopped unexpectedly."))??;
+            state
+                .console()
+                .info("Crash search: its mods are back on for this game");
+        }
         self.remember(request_id, instance_id, &run_id);
         let cancel = CancelToken::new();
         *lock_or(&self.pending) = Some((run_id.clone(), cancel.clone()));
@@ -1019,9 +1102,13 @@ impl LaunchService {
             let threads = std::thread::available_parallelism().map_or(0, usize::from);
             let tier = crate::smooth::device_tier(state.physical_mib(), threads);
             let game = root.game_dir(instance_id);
-            let done =
-                tokio::task::spawn_blocking(move || crate::smooth::first_options(&game, tier))
-                    .await;
+            let has_screen = super::onboarding::applies(&instance.version_id);
+            let skips_screen = state.settings().skip_accessibility_screen;
+            let done = tokio::task::spawn_blocking(move || {
+                let keep_screen = has_screen && !(skips_screen && screen_reader() == Some(false));
+                crate::smooth::first_options(&game, tier, keep_screen)
+            })
+            .await;
             let word = match tier {
                 crate::smooth::Tier::Light => "light",
                 crate::smooth::Tier::Middle => "middle",
@@ -1114,7 +1201,7 @@ impl LaunchService {
         // Shared game settings, before the accessibility line below and
         // after what a modpack brought at install. Only fixed words are logged.
         let groups = state.settings().game_settings.groups();
-        if !groups.is_empty() && !instance.own_game_settings {
+        if !groups.is_empty() && shares_settings(&root, &instance) {
             let (data_root, version) = (root.clone(), instance.version_id.clone());
             let modifiers =
                 crate::game_settings::keeps_modifiers(instance.loader.as_ref().map(|l| l.kind));
@@ -1183,7 +1270,7 @@ impl LaunchService {
         let choice = state.settings().game_settings;
         if choice.on
             && choice.gamepad
-            && !instance.own_game_settings
+            && shares_settings(&root, &instance)
             && let Some(record) = &instance.gamepad
         {
             let (data_root, part) = (root.clone(), record.part.clone());
@@ -1199,7 +1286,7 @@ impl LaunchService {
         }
 
         // The shared server list, on its own switch.
-        if choice.on && choice.servers && !instance.own_game_settings {
+        if choice.on && choice.servers && shares_settings(&root, &instance) {
             let data_root = root.clone();
             let seed = crate::game_settings::seed_order(&root, instance_id, Utc::now().timestamp());
             let full = super::server::takes_params(&instance.version_id);
@@ -1212,6 +1299,8 @@ impl LaunchService {
                     .console()
                     .warn("Shared server list: servers.dat was left as it is");
             }
+        } else {
+            crate::game_settings::servers::forget_written(&root, instance_id);
         }
 
         // Minecraft's first-start accessibility screen, skipped only when no screen
@@ -1220,13 +1309,8 @@ impl LaunchService {
             && super::onboarding::applies(&instance.version_id)
         {
             let game = root.game_dir(instance_id);
-            // A phone asks Android (TalkBack and the like) through the app's own side.
-            #[cfg(target_os = "android")]
-            let reader: fn() -> Option<bool> = super::android::screen_reader;
-            #[cfg(not(target_os = "android"))]
-            let reader: fn() -> Option<bool> = screen_reader::active;
             let _ = tokio::task::spawn_blocking(move || {
-                super::onboarding::skip_if_no_reader(&game, reader)
+                super::onboarding::skip_if_no_reader(&game, screen_reader)
             })
             .await;
         }
@@ -1399,6 +1483,7 @@ impl LaunchService {
                         launcher: &launcher,
                         instance: &print_instance,
                         heap_mib: heap,
+                        placed: super::legacy::placed_names(&print_root, print_instance.id),
                     },
                     &logs_dir,
                 );
@@ -1414,7 +1499,11 @@ impl LaunchService {
                     max_heap_mib: state.heap_for_launch(&instance),
                     resolution: instance.resolution,
                     mode,
-                    custom_java: instance.custom_java.as_ref().map(|j| j.path.clone()),
+                    custom_java: instance
+                        .custom_java
+                        .as_ref()
+                        .filter(|_| !own_java_waits)
+                        .map(|j| j.path.clone()),
                     jvm_arguments,
                     game_arguments,
                     fullscreen: instance.fullscreen,
@@ -1491,6 +1580,9 @@ impl LaunchService {
                 Ok(Some(Ok(crate::gpu::Outcome::Theirs))) => state
                     .console()
                     .info("Graphics card: this Java keeps the one chosen in Windows"),
+                Ok(Some(Ok(crate::gpu::Outcome::Skipped))) => state
+                    .console()
+                    .warn("Graphics card: no choice is kept for this Java, Windows decides"),
                 Ok(Some(Err(_))) => state
                     .console()
                     .warn("Graphics card: the choice could not be written"),
@@ -1511,6 +1603,13 @@ impl LaunchService {
         let before = match &advanced.pre_launch {
             Some(words) if !probe => self.pre_launch(words.clone(), &facts, &run_id).await,
             _ => Ok(()),
+        };
+        // A phone opens the game's screen only for an app in front, and says nothing when
+        // it does not: a player who left during the preparation gets the game on coming back.
+        #[cfg(target_os = "android")]
+        let before = match before {
+            Ok(()) => super::android::in_front(&cancel, state.console()).await,
+            failed => failed,
         };
 
         // Spawn boundary: serialized with cancellation.
@@ -1537,6 +1636,7 @@ impl LaunchService {
                     &player,
                     (&advanced, &facts, instance.smooth.is_some()),
                 )
+                .inspect_err(|_| crate::sandbox::start_failed())
             }
         });
         match spawned {
@@ -1692,6 +1792,15 @@ impl LaunchService {
                 LockState::Complete(lock) if lock.instance_id == instance_id => *lock,
                 _ => return Err(repair_needed("lock")),
             };
+            // A LabyMod build the list no longer pins: Repair moves the installation to
+            // the newest pinned one (the install service's `move_on_from_unpinned_labymod`).
+            if let Some(loader) = &lock.loader
+                && loader.kind == crate::loader::LoaderKind::LabyMod
+                && crate::loader::labymod::build(&lock.version_id, &loader.version)
+                    .is_ok_and(|build| build.version != loader.version)
+            {
+                return Err(repair_needed("labymod"));
+            }
             crate::runtime::rosetta::ensure_available(lock.os, lock.arch)?;
             if crate::runtime::rosetta::needed(lock.os, lock.arch) {
                 self.host.app_state().console().info(
@@ -1767,13 +1876,15 @@ impl LaunchService {
         // Only versions started through Minecraft's own main class know `--demo`;
         // older ones would run the full game, so a no-token identity cannot start them.
         // A mod loader hands the arguments on to that same class.
-        let lwjgl3ify = plan
-            .loader
-            .as_ref()
-            .is_some_and(|l| l.kind == crate::loader::LoaderKind::Lwjgl3ify);
-        if identity.notoken && (plan.main_class == LAUNCHWRAPPER_MAIN_CLASS || lwjgl3ify) {
+        let runs_the_tweaker = plan.loader.as_ref().is_some_and(|l| {
+            matches!(
+                l.kind,
+                crate::loader::LoaderKind::Lwjgl3ify | crate::loader::LoaderKind::Cleanroom
+            )
+        });
+        if identity.notoken && (plan.main_class == LAUNCHWRAPPER_MAIN_CLASS || runs_the_tweaker) {
             // Forge's launchwrapper tweaker (1.12.2) drops `--demo` and would
-            // start the full game; lwjgl3ify runs the same tweaker.
+            // start the full game; lwjgl3ify and Cleanroom run the same tweaker.
             return Err(LauncherError::new(
                 ErrorCode::NoTokenUnavailable,
                 "This mod loader version cannot run the demo. Sign in with an account \
@@ -2179,6 +2290,17 @@ impl LaunchService {
             }
             _ => None,
         };
+        let mut compat_jvm = compat.as_ref().map_or_else(Vec::new, |c| c.jvm.clone());
+        // Low file numbers for the window of a large pack on Linux (`LowFiles.java`), before
+        // the game opens its mods. LabyMod's guard takes no other agent of its kind.
+        if !phone
+            && labymod_guard.is_none()
+            && plan.loader.is_some()
+            && has_mods(&game_dir)
+            && let Some(option) = crate::compat::low_files_option(root, &plan.libraries)
+        {
+            compat_jvm.push(option);
+        }
         check_cancel()?;
         let compiled = compile::compile(&LaunchInputs {
             plan: &plan,
@@ -2194,7 +2316,7 @@ impl LaunchService {
             java_major,
             extra_game_args: &game_arguments,
             fullscreen,
-            compat_jvm: compat.as_ref().map_or(&[], |c| c.jvm.as_slice()),
+            compat_jvm: &compat_jvm,
             closed_servers: closed_servers.as_ref().map(|(option, _)| option.as_str()),
             low_writes: low_writes.as_deref(),
             labymod_guard: labymod_guard.as_ref().map(|(option, _, _)| option.as_str()),
@@ -2297,8 +2419,9 @@ impl LaunchService {
                 closed_servers.as_ref().map(|(option, _)| option.as_str()),
             )?;
             // A new world's spawn chunks on a phone that is not strong: its default lowered,
-            // so a new world opens sooner (`phone_pace::spawn_chunks`). Not while there is a
-            // world made before the rule: the game would give it the lowered default too.
+            // so a new world opens sooner (`phone_pace::spawn_chunks`). The rule's default stays
+            // while there is a world made before the rule: the game would give it the lowered
+            // one too. A game before the rule (up to 1.20.4) has one size for every world.
             let tier = crate::smooth::this_phone_tier(self.host.app_state().physical_mib());
             if let Some(radius) = crate::phone_pace::spawn_chunks(tier) {
                 let worlds_dir = game_dir.clone();
@@ -2307,10 +2430,7 @@ impl LaunchService {
                 })
                 .await
                 .unwrap_or(false);
-                if let Some(option) = only_new
-                    .then(|| crate::compat::spawn_chunks_option(root, radius))
-                    .flatten()
-                {
+                if let Some(option) = crate::compat::spawn_chunks_option(root, radius, !only_new) {
                     launch.jvm.push(option);
                 }
             }
@@ -2885,6 +3005,13 @@ impl LaunchService {
         let (sink_ad, finish_ad) = (ad.clone(), ad);
         // How long a phone's game takes to its title screen (stage 10), once a run.
         let (sink_started, mut titled) = (Instant::now(), !cfg!(target_os = "android"));
+        // Shaders the phone's own driver refuses: zink draws with ours.
+        let mut shaders = match &start {
+            Start::Phone(launch) if launch.renderer != super::phone::Renderer::Zink => state
+                .instance(instance_id)
+                .map(|i| (crate::phone_shaders::Watch::default(), i.version_id)),
+            _ => None,
+        };
         let (graphics_instance, mut graphics_seen) = (instance_id, false);
         // The game's window in compatibility mode, once a run.
         let mut compat_opened = compat.filter(|_| !probe);
@@ -2894,6 +3021,9 @@ impl LaunchService {
             .flatten()
             .map(|pack| pack.version_id);
         let invite_game = root.game_dir(instance_id);
+        let bare_output = state
+            .instance(instance_id)
+            .is_some_and(|i| super::server::prints_bare(&i.version_id));
         // The player's own advancements, for the Discord status; a probe
         // run is never shown.
         let mut advancements = (!probe).then(|| {
@@ -3005,9 +3135,22 @@ impl LaunchService {
                     crate::stats::phone_title_range(sink_started.elapsed().as_secs()),
                 );
             }
-            // No frame 20 s after the game said Vulkan: a black screen, the game is
-            // stopped and starts again on OpenGL.
-            if let Some(watch) = sink_watch.as_ref().filter(|w| w.auto)
+            if let Some((watch, game)) = shaders.as_mut()
+                && let Some(shader) = watch.line(&line.text)
+                && let Some(phone) = super::phone::device()
+                && let Some(word) =
+                    crate::phone_shaders::key(phone.gpu, &phone.driver, game, &shader)
+            {
+                crate::stats::event(
+                    console_host.app_state(),
+                    crate::stats::Area::PhoneShader,
+                    &word,
+                );
+            }
+            // No frame 20 s after the game said Vulkan: a black screen. The game
+            // is stopped and starts again on OpenGL where the launcher chose Vulkan
+            // itself; a player's own choice only learns how it went.
+            if let Some(watch) = sink_watch.as_ref()
                 && watch.line(&line.text, crate::graphics::seen(&line.text))
             {
                 let (watch, host, stops, id) = (
@@ -3026,7 +3169,7 @@ impl LaunchService {
                             .app_state()
                             .current_run()
                             .is_some_and(|run| run.run_id == id);
-                        if running && watch.stayed_black() {
+                        if running && watch.stayed_black() && watch.auto {
                             host.app_state()
                                 .console()
                                 .warn("Graphics: no frame on Vulkan in 20 s, the game is stopped");
@@ -3045,7 +3188,7 @@ impl LaunchService {
             // The server the game joins, for inviting friends, with the
             // code it was joined with where the launcher is sure of it.
             if line.stream == Stream::Stdout
-                && let Some(seen) = super::server::connecting_to(&line.text)
+                && let Some(seen) = super::server::connecting_to(&line.text, bare_output)
             {
                 let listed = crate::game_settings::servers::read(&invite_game)
                     .ok()
@@ -3393,7 +3536,7 @@ impl LaunchService {
             // What the player changed in the game goes to the other installations
             //
             if let Some(instance) = state.instance(instance_id)
-                && !instance.own_game_settings
+                && shares_settings(&finish_root, &instance)
                 && !probe
             {
                 let groups = state.settings().game_settings.groups();
@@ -3411,7 +3554,7 @@ impl LaunchService {
                 }
             }
             if let Some(instance) = state.instance(instance_id)
-                && !instance.own_game_settings
+                && shares_settings(&finish_root, &instance)
                 && !probe
             {
                 let choice = state.settings().game_settings;
@@ -3603,20 +3746,18 @@ impl LaunchService {
             );
             // Under the parental control a crash search's run counts too.
             if !probe || crate::parental::shared().has_pin() {
-                crate::play_history::add(
-                    &finish_root,
-                    crate::play_history::Entry {
-                        instance_id,
-                        started_at: finished_at.timestamp() - i64::from(seconds),
-                        seconds,
-                        new_worlds: u16::try_from(new_worlds).unwrap_or(u16::MAX),
-                        with_friends,
-                        advancements: advancements.unwrap_or(0),
-                        unplayed,
-                    },
-                    finished_at.timestamp(),
-                );
-                crate::parental::shared().played();
+                let game = crate::play_history::Entry {
+                    instance_id,
+                    started_at: finished_at.timestamp() - i64::from(seconds),
+                    seconds,
+                    new_worlds: u16::try_from(new_worlds).unwrap_or(u16::MAX),
+                    with_friends,
+                    advancements: advancements.unwrap_or(0),
+                    unplayed,
+                    clock_ahead: crate::parental::shared().clock_ahead(),
+                };
+                crate::parental::shared().played(&game);
+                crate::play_history::add(&finish_root, game, finished_at.timestamp());
                 // The day's minutes go to the account's other devices.
                 crate::account_sync::service::wake();
             }
@@ -3763,8 +3904,25 @@ impl LaunchService {
                         &record_java,
                     );
                 });
+        } else if cfg!(windows) && closed {
+            // Closed in on Windows, the process started is the launcher's own
+            // starter, which holds the game's Java in its job: the record names it, so
+            // a launcher restarted or its uninstaller finds the game still running.
+            let starter = std::env::current_exe().unwrap_or_else(|_| java.to_path_buf());
+            super::orphan::record(root, run_id, instance_id, supervised.pid(), &starter);
         } else {
             super::orphan::record(root, run_id, instance_id, supervised.pid(), java);
+            // A Java of the player's own may be a script that starts the real one in its
+            // place (jenv, asdf): the record takes the program the system names.
+            let (record_root, record_run) = (root.clone(), run_id.to_owned());
+            let _ = std::thread::Builder::new()
+                .name("java-program".to_owned())
+                .spawn(move || {
+                    for seconds in [1, 4, 10] {
+                        std::thread::sleep(std::time::Duration::from_secs(seconds));
+                        super::orphan::name_program(&record_root, &record_run);
+                    }
+                });
         }
         self.host.store_handle(run_id, supervised);
         {
@@ -4091,21 +4249,25 @@ fn has_mods(game_dir: &std::path::Path) -> bool {
     })
 }
 
-/// The play history's entry of a game that outlived the launcher which started it,
-/// from its start to `ended` (Unix seconds).
+/// The play history's entry of a game that outlived the launcher which started it: it
+/// ran `seconds` until `ended` (Unix seconds).
 fn survivor_entry(
     record: &super::orphan::ActiveRunRecord,
     ended: i64,
+    seconds: i64,
 ) -> crate::play_history::Entry {
-    let seconds = ended.saturating_sub(record.started_at.timestamp()).max(0);
+    // One game counts at most a day, back from its end: a clock moved further ahead
+    // would put the start, and with it the time counted, on a day before.
+    let seconds = seconds.clamp(0, i64::from(crate::play_history::MAX_RUN_SECONDS));
     crate::play_history::Entry {
         instance_id: record.instance_id,
-        started_at: record.started_at.timestamp(),
+        started_at: ended.saturating_sub(seconds),
         seconds: u32::try_from(seconds).unwrap_or(u32::MAX),
         new_worlds: 0,
         with_friends: false,
         advancements: 0,
         unplayed: false,
+        clock_ahead: crate::parental::shared().clock_ahead(),
     }
 }
 
@@ -4136,4 +4298,23 @@ fn phone_model() -> Option<String> {
     {
         None
     }
+}
+
+/// Whether an installation's game shares the settings and the server list of the
+/// others: never one with its own, and never one walled off in the mod
+/// sandbox, whose game may read and write those files.
+fn shares_settings(root: &DataRoot, instance: &crate::storage::models::InstanceFile) -> bool {
+    !instance.own_game_settings
+        && !(crate::sandbox::OFFERED && instance.sandbox.on)
+        && !crate::mods::held::in_installation(root, instance.id)
+}
+
+/// Whether a screen reader is on: a phone asks Android (TalkBack and the like)
+/// through the app's own side.
+fn screen_reader() -> Option<bool> {
+    #[cfg(target_os = "android")]
+    let system = super::android::screen_reader();
+    #[cfg(not(target_os = "android"))]
+    let system = screen_reader::active();
+    super::onboarding::reader_on(system)
 }

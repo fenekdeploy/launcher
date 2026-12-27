@@ -396,6 +396,7 @@ export function OpenCodeDialog({
       )}
       {found?.file !== undefined && (
         <SharedFileOffer
+          key={found.code}
           share={found}
           file={found.file}
           from={from}

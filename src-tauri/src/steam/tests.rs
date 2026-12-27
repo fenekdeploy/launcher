@@ -478,3 +478,23 @@ fn leaving_never_writes_a_file_it_does_not_understand() {
     assert_eq!(leave_in(&place.root, &program, || false), Left::default());
     assert_eq!(std::fs::read(place.shortcuts()).unwrap(), b"\x00junk");
 }
+
+#[test]
+fn two_installations_of_one_name_get_tiles_of_their_own() {
+    let (_dir, place, program) = steam();
+    let none = Covers::default();
+    let (a, b) = (InstanceId::generate(), InstanceId::generate());
+    for target in [Target::Instance(a), Target::Instance(b)] {
+        assert_eq!(
+            change_at(&place, &program, &add(target, "Survival", &none)),
+            Outcome::Done
+        );
+    }
+    let top = read_file(&place.shortcuts()).unwrap();
+    let Some(Value::Map(items)) = top.get("shortcuts") else {
+        panic!()
+    };
+    let ids: Vec<u32> = items.iter().filter_map(|(_, e)| e.int("appid")).collect();
+    assert_eq!(ids.len(), 2);
+    assert_ne!(ids[0], ids[1]);
+}

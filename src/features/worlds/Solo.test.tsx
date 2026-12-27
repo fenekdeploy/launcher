@@ -39,7 +39,13 @@ function withSolo(solo: Partial<WorldsSolo>): WorldsState {
 
 type Call = { cmd: string; args: Record<string, unknown> };
 
-function answer(): Call[] {
+/** Who is in the opened world's room, and why the service refuses an invite. */
+interface Room {
+  members?: unknown[];
+  refused?: string;
+}
+
+function answer(rooms: unknown[] = [], { members = [], refused }: Room = {}): Call[] {
   const calls: Call[] = [];
   mockIPC(
     (cmd, args) => {
@@ -55,7 +61,7 @@ function answer(): Call[] {
             incoming: [],
             outgoing: [],
             blocked: [],
-            rooms: [],
+            rooms,
             unread: 0,
             visible: true,
             sanction: null,
@@ -63,7 +69,16 @@ function answer(): Call[] {
           };
         case 'worlds_solo_open':
           return ROOM;
+        case 'worlds_room':
+          return { room: {}, members };
         case 'worlds_invite':
+          if (refused !== undefined)
+            throw Object.assign(new Error('The worlds service said no.'), {
+              code: 'INVALID_INPUT',
+              retryable: false,
+              diagnosticId: 'd-1',
+              safeDetails: { worldsProblem: refused },
+            });
           return {
             invite: { id: 'i', created: 1, expires: 2, maxUses: 1, uses: 0 },
             code: 'abcdefghijklmnopqrstuv',
@@ -113,6 +128,74 @@ describe('SoloBand', () => {
     expect(called(calls, 'worlds_invite')[0]?.args).toEqual({ room: ROOM, hours: 24, uses: 1 });
   });
 
+  it('calls a friend who is in the room already without another invite', async () => {
+    const member = (state: string) => [
+      { account: FRIEND, nick: 'Guest_One', role: 'member', state, joined: 1 },
+    ];
+    const calls = answer([], { members: member('active') });
+    render(<SoloBand state={withSolo({})} instances={[instance]} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Invite friends' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Invite Guest_One' }));
+    await waitFor(() => {
+      expect(called(calls, 'friends_send')[0]?.args).toEqual({
+        room: 'chat-1',
+        body: `🌍 room ${ROOM}`,
+      });
+    });
+    expect(called(calls, 'worlds_invite')).toHaveLength(0);
+    cleanup();
+
+    // One who left needs a code again.
+    const again = answer([], { members: member('left') });
+    render(<SoloBand state={withSolo({})} instances={[instance]} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Invite friends' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Invite Guest_One' }));
+    await waitFor(() => {
+      expect(called(again, 'worlds_invite')).toHaveLength(1);
+    });
+  });
+
+  it('says why an invite was not made', async () => {
+    const calls = answer([], { refused: 'limit' });
+    render(<SoloBand state={withSolo({})} instances={[instance]} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Invite friends' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Invite Guest_One' }));
+    expect(
+      await screen.findByText(/^There are already 20 open invites to this world/),
+    ).toBeInTheDocument();
+    expect(called(calls, 'friends_send')).toHaveLength(0);
+  });
+
+  it('makes a group’s invite for everyone in it', async () => {
+    const someone = (id: string, nick: string) => ({ id, nick });
+    const calls = answer([
+      {
+        id: 'group-1',
+        kind: 'group',
+        name: 'Builders',
+        owner: ME,
+        members: [
+          someone(ME, 'Host_Player'),
+          someone(FRIEND, 'Guest_One'),
+          someone('33333333-3333-4333-8333-333333333333', 'Guest_Two'),
+          someone('44444444-4444-4444-8444-444444444444', 'Guest_Three'),
+        ],
+        last: null,
+        unread: 0,
+      },
+    ]);
+    render(<SoloBand state={withSolo({})} instances={[instance]} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Invite friends' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Invite Builders' }));
+    await waitFor(() => {
+      expect(called(calls, 'friends_send')[0]?.args).toEqual({
+        room: 'group-1',
+        body: '🌍 world abcdefghijklmnopqrstuv',
+      });
+    });
+    expect(called(calls, 'worlds_invite')[0]?.args).toEqual({ room: ROOM, hours: 24, uses: 3 });
+  });
+
   it('shows who came and closes the world for friends', async () => {
     const calls = answer();
     const at = new Date(2026, 10, 7, 21, 50).getTime();
@@ -127,7 +210,7 @@ describe('SoloBand', () => {
     expect(screen.getByText('“⁨My island⁩” is open to friends')).toBeInTheDocument();
     expect(screen.getByText('1 player: Guest_One')).toBeInTheDocument();
     expect(screen.getByText(/^World backup: /)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Close to friends' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Stop sharing' }));
     await waitFor(() => {
       expect(called(calls, 'worlds_solo_close')).toHaveLength(1);
     });
@@ -218,7 +301,7 @@ describe('SoloBand', () => {
         instances={[instance]}
       />,
     );
-    expect(screen.getByRole('button', { name: 'Close to friends' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Stop sharing' })).toBeInTheDocument();
   });
 
   it('tells why opening failed', () => {

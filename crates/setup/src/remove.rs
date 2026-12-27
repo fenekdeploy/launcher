@@ -19,17 +19,19 @@ pub const NSIS_UNINSTALLER: &str = "uninstall.exe";
 
 /// The launcher's secrets in Windows' Credential Manager: `keyring` names them
 /// `<key>.<service>`, with the keys `msa-refresh:<profile>` (`src-tauri/src/auth`), the
-/// launcher account's `launcher-account-refresh`, the keys for accounts this device may
-/// give back `known-devices`, the worlds' `worlds-device-key` and the cloud
-/// sign-ins `cloud-refresh:onedrive` and `cloud-refresh:google`. Windows
-/// filters by a prefix only, so each is asked for on its own.
+/// launcher account's `launcher-account-refresh:<account>`, the keys for accounts this
+/// device may give back `known-devices`, the worlds' `worlds-device-key`, the
+/// cloud sign-ins `cloud-refresh:<cloud>:<account>` and the passwords of
+/// the mod sandbox's accounts `game-sandbox:<account>`; up to 1.2.8 the launcher
+/// account's and the clouds' had no `:<account>`. Windows filters by a prefix only, so
+/// each is asked for on its own, and the service at a name's end is checked after.
 pub(crate) const ACCOUNT_FILTERS: [&str; 6] = [
     "msa-refresh:*",
-    "launcher-account-refresh.to.fenek.launcher",
+    "launcher-account-refresh*",
     "known-devices.to.fenek.launcher",
     "worlds-device-key.to.fenek.launcher",
-    "cloud-refresh:onedrive.to.fenek.launcher",
-    "cloud-refresh:google.to.fenek.launcher",
+    "cloud-refresh:*",
+    "game-sandbox:*",
 ];
 
 /// Longest path read from the launcher's pointer file.
@@ -112,6 +114,30 @@ pub fn data_dir(env: &Env, program: &str, portable: bool, pointer: Option<&str>)
     pointer
         .and_then(crate::plan::pointer_path)
         .unwrap_or_else(|| env.default_data_dir())
+}
+
+/// The folder a pointer names when it is a network share (`\\\\server\\share\\…`), which
+/// the launcher takes and the installer does not: games may be there, so nothing is
+/// offered for erasing, no statistics are sent (the settings there are not read), and
+/// a game started from there is waited for. `None` for every other pointer.
+pub fn network_data(pointer: Option<&str>) -> Option<String> {
+    let text = pointer?;
+    if crate::plan::pointer_path(text).is_some() {
+        return None;
+    }
+    let v: serde_json::Value = serde_json::from_str(text).ok()?;
+    v.get("schemaVersion")?.as_u64()?;
+    let path = v.get("path")?.as_str()?.trim_end_matches(['\\', '/']);
+    let rest = path.strip_prefix("\\\\")?;
+    let parts: Vec<&str> = rest.split(['\\', '/']).collect();
+    let plain = |p: &&str| {
+        !p.is_empty()
+            && *p != "."
+            && *p != ".."
+            && !p.chars().any(|c| c.is_control() || "<>:\"|?*".contains(c))
+    };
+    (path.chars().count() <= MAX_PATH_LEN && parts.len() >= 2 && parts.iter().all(plain))
+        .then(|| format!("\\\\{}", parts.join("\\")))
 }
 
 /// The pointer file's path.
@@ -335,21 +361,30 @@ pub const KEPT_NOTE: &str = "launcher-removed.txt";
 /// The longest answer read from the launcher's run.
 pub const MAX_REPORT: usize = 4096;
 
-/// What the launcher's run says stayed: tiles in Steam while it was open.
+/// What the launcher's run says stayed: tiles in Steam while it was open, and the mod
+/// sandbox's hidden accounts when an administrator did not let them go.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Left {
     pub steam_open: u32,
+    pub game_accounts: u32,
 }
 
 /// The launcher's answer, one line of JSON; anything else reads as nothing left that
 /// we know of.
 pub fn left_report(text: &str) -> Left {
-    let open = (text.len() <= MAX_REPORT)
+    let report = (text.len() <= MAX_REPORT)
         .then(|| serde_json::from_str::<serde_json::Value>(text.trim()).ok())
-        .flatten()
-        .and_then(|v| v.get("steamOpen")?.as_u64())
-        .map_or(0, |n| u32::try_from(n.min(10_000)).unwrap_or(0));
-    Left { steam_open: open }
+        .flatten();
+    let count = |key: &str| {
+        report
+            .as_ref()
+            .and_then(|v| v.get(key)?.as_u64())
+            .map_or(0, |n| u32::try_from(n.min(10_000)).unwrap_or(0))
+    };
+    Left {
+        steam_open: count("steamOpen"),
+        game_accounts: count("gameAccountsLeft"),
+    }
 }
 
 #[cfg(test)]
@@ -368,6 +403,7 @@ mod tests {
                 r"C:\Users\Alex\Desktop".into(),
                 r"D:\Documents".into(),
             ],
+            program_files: vec![r"C:\Program Files".into()],
             installed_dir: Some(r"C:\Users\Alex\AppData\Local\Launcher".into()),
             java_place: None,
         }
@@ -405,6 +441,39 @@ mod tests {
     }
 
     const P: &str = r"C:\Users\Alex\AppData\Local\Launcher";
+
+    #[test]
+    fn a_network_share_is_known_as_one() {
+        let p = |path: &str| {
+            format!(
+                r#"{{"schemaVersion":1,"path":{}}}"#,
+                serde_json::json!(path)
+            )
+        };
+        assert_eq!(
+            network_data(Some(&p(r"\\nas\games\Fenek\"))),
+            Some(r"\\nas\games\Fenek".to_owned())
+        );
+        assert_eq!(
+            network_data(Some(&p(r"\\nas\games"))),
+            Some(r"\\nas\games".to_owned())
+        );
+        for no in [
+            r"D:\Games\Fenek",
+            r"\\nas",
+            r"\\?\C:\x",
+            r"\\.\pipe\x",
+            r"\\nas\..\x",
+            r"\\nas\a:b",
+            r"\\nas\\x",
+            "relative",
+        ] {
+            assert_eq!(network_data(Some(&p(no))), None, "{no}");
+        }
+        assert_eq!(network_data(Some(r#"{"path":"\\\\nas\\g"}"#)), None);
+        assert_eq!(network_data(Some("junk")), None);
+        assert_eq!(network_data(None), None);
+    }
 
     #[test]
     fn the_portable_marker_says_what_the_launcher_writes() {
@@ -712,9 +781,13 @@ mod tests {
 
     #[test]
     fn the_launchers_answer_is_read_strictly() {
-        let line = r#"{"autostart":true,"gpu":1,"shortcuts":2,"steamTiles":3,"steamOpen":4,"menuEntry":false}"#;
-        assert_eq!(left_report(line), Left { steam_open: 4 });
-        assert_eq!(left_report(&format!("{line}\r\n")), Left { steam_open: 4 });
+        let line = r#"{"autostart":true,"gpu":1,"shortcuts":2,"steamTiles":3,"steamOpen":4,"menuEntry":false,"gameAccounts":0,"gameAccountsLeft":3}"#;
+        let left = Left {
+            steam_open: 4,
+            game_accounts: 3,
+        };
+        assert_eq!(left_report(line), left);
+        assert_eq!(left_report(&format!("{line}\r\n")), left);
         for junk in [
             "",
             "garbage",
@@ -745,11 +818,14 @@ mod tests {
         // The secrets the uninstaller erases from Credential Manager (`uninstall`):
         // each key the launcher declares, and leaving forgets, has its filter.
         let leave_keys = [
-            "launcher-account-refresh",
+            "launcher_account::vault_key(id)",
+            "launcher_account::OLD_VAULT_KEY",
             "known::KEPT_KEY",
             "DEVICE_KEY",
-            "sign_in::ONEDRIVE_VAULT_KEY",
-            "sign_in::GOOGLE_VAULT_KEY",
+            " vault_key(Provider::OneDrive, id)",
+            " vault_key(Provider::Google, id)",
+            "old_vault_key(Provider::OneDrive)",
+            "old_vault_key(Provider::Google)",
             r#"format!("msa-refresh:{p}")"#,
         ];
         for key in leave_keys {
@@ -763,8 +839,13 @@ mod tests {
             ),
             (
                 include_str!("../../../src-tauri/src/launcher_account.rs"),
-                r#"VAULT_KEY: &str = "launcher-account-refresh";"#,
-                "launcher-account-refresh.to.fenek.launcher",
+                r#"OLD_VAULT_KEY: &str = "launcher-account-refresh";"#,
+                "launcher-account-refresh*",
+            ),
+            (
+                include_str!("../../../src-tauri/src/launcher_account.rs"),
+                r#"format!("{OLD_VAULT_KEY}:{account}")"#,
+                "launcher-account-refresh*",
             ),
             (
                 include_str!("../../../src-tauri/src/launcher_account/known.rs"),
@@ -778,13 +859,23 @@ mod tests {
             ),
             (
                 include_str!("../../../src-tauri/src/account_sync/sign_in.rs"),
-                r#"ONEDRIVE_VAULT_KEY: &str = "cloud-refresh:onedrive";"#,
-                "cloud-refresh:onedrive.to.fenek.launcher",
+                r#"Provider::OneDrive => "cloud-refresh:onedrive","#,
+                "cloud-refresh:*",
             ),
             (
                 include_str!("../../../src-tauri/src/account_sync/sign_in.rs"),
-                r#"GOOGLE_VAULT_KEY: &str = "cloud-refresh:google";"#,
-                "cloud-refresh:google.to.fenek.launcher",
+                r#"Provider::Google => "cloud-refresh:google","#,
+                "cloud-refresh:*",
+            ),
+            (
+                include_str!("../../../src-tauri/src/account_sync/sign_in.rs"),
+                r#"format!("{}:{account}", old_vault_key(provider))"#,
+                "cloud-refresh:*",
+            ),
+            (
+                include_str!("../../../src-tauri/src/sandbox.rs"),
+                r#"VAULT_PREFIX: &str = "game-sandbox:";"#,
+                "game-sandbox:*",
             ),
         ] {
             assert!(file.contains(key), "{key}");

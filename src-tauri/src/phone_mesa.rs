@@ -234,22 +234,35 @@ impl Refusal {
 }
 
 /// This phone as the list's rules see it: chip family, model and Android version. It is
-/// asked once, off the app state's lock, by [`remember_phone`]; until then no
-/// installation offers zink.
+/// asked off the app state's lock, by [`remember_phone`]; until then no installation
+/// offers zink.
 static PHONE: std::sync::OnceLock<(&'static str, Option<String>, u32)> = std::sync::OnceLock::new();
 
-/// Asks the phone for its chip and model once, for [`shown`]. Called on a worker thread
-/// at start, since the answer comes from the app's Kotlin side.
+/// How often a phone that has not named its chip yet is asked again at the start, and how
+/// long apart; the launcher's screen coming back asks anew (`stay::follow_screen`).
+#[cfg(target_os = "android")]
+const ASKS: u32 = 5;
+#[cfg(target_os = "android")]
+const ASK_AGAIN: std::time::Duration = std::time::Duration::from_secs(5);
+
+/// Asks the phone for its chip and model, for [`shown`], until it names the chip. Called
+/// on a worker thread, since the answer comes from the app's Kotlin side.
+#[cfg(target_os = "android")]
 pub fn remember_phone() {
-    #[cfg(target_os = "android")]
-    {
-        let device = crate::launch::phone::device();
-        let model = crate::launch::android::phone_model();
-        let _ = PHONE.set((
-            device.as_ref().map_or("unknown", |d| d.gpu),
-            model,
-            device.as_ref().map_or(0, |d| d.android),
-        ));
+    for ask in 0..ASKS {
+        if ask > 0 {
+            std::thread::sleep(ASK_AGAIN);
+        }
+        if PHONE.get().is_some() {
+            return;
+        }
+        if let Some(device) = crate::launch::phone::device()
+            && crate::launch::android::device_known()
+        {
+            let model = crate::launch::android::phone_model();
+            let _ = PHONE.set((device.gpu, model, device.android));
+            return;
+        }
     }
 }
 

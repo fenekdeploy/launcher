@@ -220,6 +220,11 @@ pub(super) fn plain(part: &str) -> bool {
         && !part.starts_with(' ')
         && !part.contains(['\\', ':', '<', '>', '"', '|', '?', '*'])
         && !part.chars().any(char::is_control)
+        // A Windows short name (`MINESC~1`) is another folder's alias.
+        && !part
+            .as_bytes()
+            .windows(2)
+            .any(|w| w[0] == b'~' && w[1].is_ascii_digit())
         && !reserved
 }
 
@@ -307,6 +312,12 @@ pub fn pack_path(path: &str) -> bool {
                 && !matches!(extension, "jar" | "litemod" | "class")))
 }
 
+/// A folder a pack may bring that no rule above names: a mod's own data
+/// (kept out of the rule the catalog shares, which keeps it private).
+pub(crate) fn mod_data_folder(root: &str) -> bool {
+    data_folder(root)
+}
+
 fn bad_pack() -> LauncherError {
     LauncherError::new(
         ErrorCode::UnsupportedVersionMetadata,
@@ -343,7 +354,7 @@ pub struct PackFile {
     pub sha256: Option<String>,
     pub url: Option<url::Url>,
     /// The pack's author marked it optional for the client (CurseForge
-    /// `required: false`, Modrinth `client: optional`): put in turned off
+    /// `required: false`, a `.mrpack`'s `client: optional`): put in turned off
     /// unless the player ticks it.
     pub optional: bool,
     /// What the catalog knows it as: hints for the list "Pack mods", never
@@ -357,6 +368,8 @@ pub struct PackFile {
     pub requires: Vec<String>,
     /// Its project is a library other mods need: folded in the pick.
     pub library: bool,
+    /// A file a player shared as their own, not one of the catalog's.
+    pub players: bool,
 }
 
 /// Projects one pack file may name as needed.
@@ -610,6 +623,7 @@ impl PackInfo {
                     .map(str::to_owned)
                     .collect(),
                 library: f["library"] == true,
+                players: f["source"] == "own",
             });
         }
         // A hint names only what the pack itself brings, never itself.
@@ -638,7 +652,11 @@ impl PackInfo {
         let mods = files
             .iter()
             .filter(|f| f.path.starts_with("mods/") && f.path.ends_with(".jar"))
-            .count();
+            .count()
+            // And the ones inside the archive, where the catalog counted them.
+            + value["modsInside"]
+                .as_u64()
+                .map_or(0, |n| usize::try_from(n).unwrap_or(MAX_OVERRIDES).min(MAX_OVERRIDES));
         Some(Self {
             state,
             error,
@@ -814,6 +832,10 @@ pub struct PackPicks {
     /// The pack takes the installation to another Minecraft or loader: the mods' pins
     /// hold nothing and go with it ([`super::content::unpin_mods`]).
     pub moves: bool,
+    /// Only a pack that brings its mods by its list goes in: the archive is
+    /// read before the listed files, and mods or programs inside it refuse
+    /// the pack ([`is_unlisted`]).
+    pub listed_only: bool,
 }
 
 // ----- applying -----
@@ -842,9 +864,9 @@ fn in_the_way(path: &Path) -> bool {
 /// SHA-256 of the plain file at `game/relative`, which the game may have written: opened
 /// once without following a link or waiting on a pipe, and `None` past `max` bytes
 ///
-pub(crate) fn sha256_in(game: &Path, relative: &str, max: u64) -> Option<String> {
+pub(crate) fn sha256_in(game: &Path, relative: impl AsRef<Path>, max: u64) -> Option<String> {
     use sha2::Digest as _;
-    let file = crate::storage::plain::open(game, Path::new(relative)).ok()??;
+    let file = crate::storage::plain::open(game, relative.as_ref()).ok()??;
     if file.metadata().ok()?.len() > max {
         return None;
     }
@@ -902,25 +924,11 @@ pub(super) fn fate(game: &Path, file: &PackFile, before: Option<&String>) -> Fat
     }
 }
 
-/// Unpacks the overrides into the game folder; the pack's entries.
-struct Unpacked {
-    entries: Vec<PackEntry>,
-    placed: u64,
-    yours: u64,
-    left_out: u64,
-}
+/// The archive's overrides that go in, by path in lower case: the path as
+/// written, the entry and its layer; and how many entries stay out.
+type Chosen = (BTreeMap<String, (String, usize, u8)>, u64);
 
-fn unpack(
-    archive: &Path,
-    game: &Path,
-    staging: &Path,
-    ours: &HashMap<String, HashSet<String>>,
-    done: &AtomicU64,
-    total: &AtomicU64,
-    cancel: &CancelToken,
-) -> LauncherResult<Unpacked> {
-    let file = fs::File::open(archive).map_err(|e| disk(&e))?;
-    let mut zip = zip::ZipArchive::new(std::io::BufReader::new(file)).map_err(|_| bad_pack())?;
+fn choose<R: Read + std::io::Seek>(zip: &mut zip::ZipArchive<R>) -> LauncherResult<Chosen> {
     if zip.len() > MAX_ENTRIES {
         return Err(bad_pack());
     }
@@ -959,6 +967,57 @@ fn unpack(
     if chosen.len() > MAX_OVERRIDES {
         return Err(bad_pack());
     }
+    Ok((chosen, left_out))
+}
+
+/// Refuses an archive whose overrides hold mods or programs: its list alone
+/// says what it brings, and that is what the player agreed to.
+fn only_listed(archive: &Path) -> LauncherResult<()> {
+    let file = fs::File::open(archive).map_err(|e| disk(&e))?;
+    let mut zip = zip::ZipArchive::new(std::io::BufReader::new(file)).map_err(|_| bad_pack())?;
+    let (chosen, _) = choose(&mut zip)?;
+    if chosen
+        .values()
+        .all(|(path, _, _)| !path.starts_with("mods/") && !super::publish::code_name(path))
+    {
+        Ok(())
+    } else {
+        Err(unlisted())
+    }
+}
+
+fn unlisted() -> LauncherError {
+    LauncherError::invalid_input(
+        "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.",
+    )
+}
+
+/// Whether a pack was refused for mods outside its list
+/// ([`PackPicks::listed_only`]): trying again ends the same way.
+pub fn is_unlisted(error: &LauncherError) -> bool {
+    error.message == unlisted().message
+}
+
+/// Unpacks the overrides into the game folder; the pack's entries.
+struct Unpacked {
+    entries: Vec<PackEntry>,
+    placed: u64,
+    yours: u64,
+    left_out: u64,
+}
+
+fn unpack(
+    archive: &Path,
+    game: &Path,
+    staging: &Path,
+    ours: &HashMap<String, HashSet<String>>,
+    done: &AtomicU64,
+    total: &AtomicU64,
+    cancel: &CancelToken,
+) -> LauncherResult<Unpacked> {
+    let file = fs::File::open(archive).map_err(|e| disk(&e))?;
+    let mut zip = zip::ZipArchive::new(std::io::BufReader::new(file)).map_err(|_| bad_pack())?;
+    let (chosen, left_out) = choose(&mut zip)?;
     total.store(chosen.len() as u64, Ordering::Relaxed);
     fs::create_dir_all(staging).map_err(|e| disk(&e))?;
     let part = staging.join("override.part");
@@ -1045,11 +1104,59 @@ fn unpack(
     Ok(unpacked)
 }
 
+/// What the pack's lock records as brought by its listed files: what this
+/// version put in place. A file held back for a pin was not put in, so
+/// the previous version's file still there under a held path stays recorded in
+/// its place: once the pin goes, the next update removes it as dropped, and the
+/// held file never counts as one the player removed.
+fn brought_files(
+    files: &[PackFile],
+    fates: &[Fate],
+    before: Option<&PackLock>,
+    pinned: &HashSet<String>,
+    held: &HashSet<String>,
+) -> Vec<PackEntry> {
+    let put: HashSet<&str> = files
+        .iter()
+        .zip(fates)
+        .filter(|(_, fate)| !matches!(fate, Fate::Pinned))
+        .map(|(f, _)| f.path.as_str())
+        .collect();
+    files
+        .iter()
+        .zip(fates)
+        .filter(|(_, fate)| !matches!(fate, Fate::Pinned))
+        .filter_map(|(f, _)| {
+            Some(PackEntry {
+                path: f.path.clone(),
+                sha256: f.sha256.clone()?,
+            })
+        })
+        .chain(
+            before
+                .iter()
+                .flat_map(|b| b.files.iter())
+                .filter(|e| {
+                    (pinned.contains(&e.path) || held.contains(&e.path))
+                        && !put.contains(e.path.as_str())
+                })
+                .cloned(),
+        )
+        .collect()
+}
+
 /// Removes what the previous version brought and this one does not, where
 /// it is still as that version left it.
 fn remove_dropped(game: &Path, before: &[PackEntry], now: &HashSet<String>) -> u64 {
+    // Where a name's case does not tell files apart (Windows, macOS), a file the pack
+    // now spells another way is the same file: it stays.
+    let same_file = |path: &str| {
+        now.contains(path)
+            || (cfg!(any(windows, target_os = "macos"))
+                && now.iter().any(|n| n.eq_ignore_ascii_case(path)))
+    };
     let mut removed = 0;
-    for entry in before.iter().filter(|e| !now.contains(&e.path)) {
+    for entry in before.iter().filter(|e| !same_file(&e.path)) {
         if !pack_path(&entry.path) {
             continue;
         }
@@ -1212,6 +1319,29 @@ impl Installer {
             digest: Digest::Sha256(Sha256::parse(&archive.sha256)?),
             label: Some(meta.title.clone()),
         }];
+        let executor = Executor::new(
+            self.transport.clone(),
+            root.clone(),
+            ExecutorConfig::patient(),
+        );
+        let fallback_sink = Sink {
+            instance: id.to_string(),
+            emit,
+        };
+        let active_sink: &dyn crate::download::ProgressSink = sink.unwrap_or(&fallback_sink);
+        if picks.listed_only {
+            executor
+                .run(uuid::Uuid::new_v4(), requests.clone(), cancel, active_sink)
+                .await?;
+            let path = staging.join("archive.mrpack");
+            let checked = tokio::task::spawn_blocking(move || only_listed(&path))
+                .await
+                .map_err(|_| LauncherError::internal("A file check stopped unexpectedly."))?;
+            if let Err(refused) = checked {
+                let _ = fs::remove_dir_all(&staging);
+                return Err(refused);
+            }
+        }
         for (file, fate) in info.files.iter().zip(&fates) {
             if let (Fate::Fetch { .. }, Some(sha), Some(url)) = (fate, &file.sha256, &file.url) {
                 requests.push(DownloadRequest {
@@ -1231,16 +1361,6 @@ impl Installer {
                 .await
                 .map_err(|_| LauncherError::internal("A file check stopped unexpectedly."))?
         };
-        let executor = Executor::new(
-            self.transport.clone(),
-            root.clone(),
-            ExecutorConfig::patient(),
-        );
-        let fallback_sink = Sink {
-            instance: id.to_string(),
-            emit,
-        };
-        let active_sink: &dyn crate::download::ProgressSink = sink.unwrap_or(&fallback_sink);
         let downloads = executor
             .run(uuid::Uuid::new_v4(), requests.clone(), cancel, active_sink)
             .await?;
@@ -1253,14 +1373,21 @@ impl Installer {
             left_out: info.skipped,
             ..PackReport::default()
         };
+        let had_before: HashSet<&str> = before
+            .iter()
+            .flat_map(|p| p.files.iter())
+            .map(|e| e.path.as_str())
+            .collect();
         for (file, fate) in info.files.iter().zip(&fates) {
             match fate {
                 Fate::Have => {
                     report.files += 1;
-                    // A first install that stopped and goes on: what it put
-                    // in before is turned off as unticked too.
+                    // An install or update that stopped and goes on: what it put
+                    // in before (no file of the previous version) is turned off as
+                    // unticked, or as the player had the mod, too.
                     let on = game.join(&file.path);
-                    if before.is_none() && effective_off.contains(&file.path) && !in_the_way(&on) {
+                    let put_by_this = !had_before.contains(file.path.as_str());
+                    if put_by_this && effective_off.contains(&file.path) && !in_the_way(&on) {
                         let off = game.join(format!("{}{DISABLED}", file.path));
                         if !off.exists() {
                             let _ = fs::rename(&on, &off);
@@ -1364,16 +1491,7 @@ impl Installer {
             title: meta.title,
             version_number: meta.version_number,
             icon: meta.icon,
-            files: info
-                .files
-                .iter()
-                .filter_map(|f| {
-                    Some(PackEntry {
-                        path: f.path.clone(),
-                        sha256: f.sha256.clone()?,
-                    })
-                })
-                .collect(),
+            files: brought_files(&info.files, &fates, before.as_ref(), &pinned, &picks.held),
             overrides: unpacked.entries,
             installed_at: chrono::Utc::now().timestamp(),
             share,
@@ -2191,6 +2309,23 @@ pub(crate) fn private_file(path: &str) -> bool {
         || PRIVATE_WORDS.iter().any(|w| name.contains(w))
 }
 
+/// A file a loader or another launcher keeps inside `mods/` for itself: under
+/// a hidden folder (Prism's `.index`, Connector's `.connector`) or Forge
+/// 1.12.2's `memory_repo`. No pack carries it; the loader makes it again.
+pub(crate) fn loader_cache(path: &str) -> bool {
+    let mut parts = path.split('/');
+    if parts.next() != Some("mods") {
+        return false;
+    }
+    let folders: Vec<&str> = parts.collect();
+    folders
+        .split_last()
+        .map(|(_, folders)| folders)
+        .unwrap_or_default()
+        .iter()
+        .any(|f| f.starts_with('.') || f.eq_ignore_ascii_case("memory_repo"))
+}
+
 /// The files an export takes: plain files by the pack path rules, turned-off
 /// ones, private ones ([`private_file`]) and links left out, bounded in count and
 /// size.
@@ -2198,7 +2333,11 @@ pub(crate) fn gather(game: &Path, choice: ExportChoice) -> LauncherResult<Vec<Ga
     let mut out = Vec::new();
     let mut total = 0u64;
     let mut add = |path: String, full: PathBuf, size: u64| -> LauncherResult<()> {
-        if path.ends_with(DISABLED) || !known_path(&path) || private_file(&path) {
+        if path.ends_with(DISABLED)
+            || !known_path(&path)
+            || private_file(&path)
+            || loader_cache(&path)
+        {
             return Ok(());
         }
         total = total.saturating_add(size);

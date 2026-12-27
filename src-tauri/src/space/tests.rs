@@ -156,6 +156,45 @@ fn sweep_takes_only_what_no_installation_uses() {
 }
 
 #[test]
+fn old_jar_mod_builds_go_and_the_locked_one_stays() {
+    let (dir, root) = data();
+    let used = "5555555555555555555555555555555555555555";
+    let old = "6666666666666666666666666666666666666666";
+    let own_old = "7777777777777777777777777777777777777777";
+    let own_new = "8888888888888888888888888888888888888888";
+    let instance = summary(crate::storage::models::InstallationHealth::Ready);
+    let mut lock = lock_for(&instance);
+    lock.runtime.archive_sha256 = Sha256::parse(&"a".repeat(64)).unwrap();
+    lock.artifacts = vec![artifact(
+        ArtifactRole::Client,
+        &format!("shared/clients/jarmods/{used}/forge.jar"),
+    )];
+    let lock_path = root.install_lock(instance.id);
+    fs::create_dir_all(lock_path.parent().unwrap()).unwrap();
+    crate::storage::document::save(&lock_path, &lock, None).unwrap();
+    let jarmods = dir.path().join("shared/clients/jarmods");
+    file(&jarmods.join(format!("{used}/forge.jar")), 10);
+    file(&jarmods.join(format!("{used}/.build-1-2.part")), 20);
+    file(&jarmods.join(format!("{old}/forge.jar")), 400);
+    file(&jarmods.join(format!("own/{own_old}/client.jar")), 600);
+    // Built just now for a start that is on: it stays.
+    fs::create_dir_all(jarmods.join(format!("own/{own_new}"))).unwrap();
+    fs::write(jarmods.join(format!("own/{own_new}/client.jar")), [1u8; 9]).unwrap();
+    fs::write(jarmods.join(format!("{used}/.build-3-4.part")), [1u8; 9]).unwrap();
+
+    let swept = sweep(&root, false);
+    assert!(swept.bytes >= 20 + 400 + 600, "{swept:?}");
+    assert!(jarmods.join(format!("{used}/forge.jar")).is_file());
+    assert!(!jarmods.join(format!("{used}/.build-1-2.part")).exists());
+    assert!(jarmods.join(format!("{used}/.build-3-4.part")).is_file());
+    assert!(!jarmods.join(old).exists());
+    assert!(!jarmods.join(format!("own/{own_old}")).exists());
+    assert!(jarmods.join(format!("own/{own_new}/client.jar")).is_file());
+    // A folder by another name is never taken.
+    assert!(jarmods.join("own/x/client.jar").is_file());
+}
+
+#[test]
 fn an_unreadable_install_record_stops_the_game_files_sweep() {
     let (dir, root) = data();
     let other = root

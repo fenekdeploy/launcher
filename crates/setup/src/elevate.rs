@@ -96,7 +96,11 @@ pub fn access(path: &str) -> Access {
     if writable(path) {
         Access::Own
     } else if std::fs::symlink_metadata(path).is_err()
-        && places().is_some_and(|p| admin::may_prepare(path, &p).is_ok())
+        && places().is_some_and(|p| {
+            admin::may_prepare(path, &p).is_ok()
+                && admin::parent_to_make(path, &p)
+                    .is_none_or(|parent| std::fs::symlink_metadata(parent).is_err())
+        })
     {
         Access::Admin
     } else {
@@ -200,8 +204,19 @@ pub fn prepare(prepare: &Prepare) -> u8 {
     let Ok(folders) = admin::checked_folders(&prepare.folders, &places) else {
         return 2;
     };
-    // Only new folders: one already there may be anyone's.
-    if folders.iter().any(|f| std::fs::symlink_metadata(f).is_ok()) {
+    // Only new folders, with the new folder above our subfolder made first and given
+    // no rights: one already there may be anyone's.
+    let mut steps = Vec::new();
+    for folder in &folders {
+        if let Some(parent) = admin::parent_to_make(folder, &places) {
+            steps.push((parent, false));
+        }
+        steps.push((folder.clone(), true));
+    }
+    if steps
+        .iter()
+        .any(|(f, _)| std::fs::symlink_metadata(f).is_ok())
+    {
         return 2;
     }
     let mut sid = PSID::default();
@@ -212,17 +227,18 @@ pub fn prepare(prepare: &Prepare) -> u8 {
     }
     let mut code = 0;
     let mut made = Vec::new();
-    for folder in &folders {
+    for (folder, given) in &steps {
         // Made here and now, or refused: create_dir fails on a folder another run
         // made meanwhile, which is then neither given to the player nor taken back.
-        // Its parent is a Program Files folder (`may_prepare`), which is there.
+        // Its parent is a Program Files folder or the new folder made just before
+        // (`may_prepare`), which is there.
         code = match std::fs::create_dir(folder) {
             Ok(()) => 0,
             Err(_) => 2,
         };
         if code == 0 {
             made.push(folder);
-            if !grant(folder, sid) {
+            if *given && !grant(folder, sid) {
                 code = 9;
             }
         }

@@ -11,18 +11,39 @@ export function calendarDays(at: number, now = Date.now()): number {
   return Math.max(0, Math.round(day(now) - day(at)));
 }
 
+/** The units the launcher says times in. */
+export type TimeUnit = 'second' | 'minute' | 'hour' | 'day' | 'week' | 'month' | 'year';
+
+/** Says "3 hours ago", "yesterday", "in 2 days", with words such as "yesterday" where they fit. */
+export interface RelativeFormat {
+  format: (value: number, unit: TimeUnit) => string;
+}
+
+/**
+ * `Intl.RelativeTimeFormat` of the interface language (`numeric: 'auto'`); a WebView older
+ * than Chrome 71 has none, and says the same with the catalog's words there.
+ */
+export function relativeFormat(locale = numberLocale()): RelativeFormat {
+  if (typeof Intl.RelativeTimeFormat === 'function') {
+    return new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
+  }
+  return {
+    format: (value, unit) => {
+      const n = Math.abs(Math.trunc(value));
+      return value <= 0 ? strings.dates.past({ unit, n }) : strings.dates.future({ unit, n });
+    },
+  };
+}
+
 /** "today", "yesterday", "3 days ago": by calendar day, in the interface language. */
 export function daysAgo(at: number, now = Date.now()): string {
-  return new Intl.RelativeTimeFormat(numberLocale(), { numeric: 'auto' }).format(
-    -calendarDays(at, now),
-    'day',
-  );
+  return relativeFormat().format(-calendarDays(at, now), 'day');
 }
 
 /** "now", "5 minutes ago", "3 hours ago", then by calendar day: `at` in seconds. */
 export function agoText(at: number, now = Date.now()): string {
   const secs = Math.max(0, Math.floor(now / 1000 - at));
-  const time = new Intl.RelativeTimeFormat(numberLocale(), { numeric: 'auto' });
+  const time = relativeFormat();
   if (secs < 60) return time.format(0, 'second');
   if (secs < 3600) return time.format(-Math.floor(secs / 60), 'minute');
   if (secs < 86_400) return time.format(-Math.floor(secs / 3600), 'hour');

@@ -272,7 +272,8 @@
           "windowOver": "Bu videonun sayım süresi sona erdi.",
           "notJoined": "Önce programa katıl.",
           "review": "Bu videonun izlenmelerini kontrol ediyoruz. Bu video için yapılacak ödeme şimdilik bekletiliyor.",
-          "checking": "Yakında kontrol edeceğiz."
+          "checking": "Yakında kontrol edeceğiz.",
+          "forwarded": "Bu, iletilmiş bir kopya. Asıl gönderinin bağlantısını gönderin."
         },
         "done": {
           "notAVideo": "Bu bağlantı bir YouTube, VK Video, Rutube veya Twitch videosuna, Twitch klibine, VK gönderisine ya da herkese açık bir Telegram kanalındaki gönderiye ait değil.",
@@ -280,9 +281,9 @@
           "taken": "Bu videoyu başka bir hesap zaten ekledi.",
           "tooMany": "Şimdilik sınır bu: günde 10 video, aynı anda 50 video.",
           "wait": "{time} sonrası tekrar kontrol edebilirsin.",
-          "notReady": "Bu platform henüz kontrol edilemiyor.",
+          "notReady": "Bu platformdaki videoları henüz kontrol edemiyoruz.",
           "platform": "Platform yanıt vermedi. Daha sonra tekrar dene.",
-          "missing": "Bu video listende yok veya zaten sayılıyor.",
+          "missing": "Bu video listenizde yok veya izlenmeleri zaten sayılıyor.",
           "closed": "Bu hesap programa katılamaz.",
           "notJoined": "Önce programa katıl.",
           "blocked": "Bu hesabın programa erişimi engellendi.",
@@ -292,8 +293,8 @@
         "levelLanguage": "dil: {language}",
         "levelClicks": "{count, plural, one {# tıklama} other {# tıklama}}",
         "levelInstalls": "{count, plural, one {# kurulum} other {# kurulum}}",
-        "levelPlays": "{count, plural, one {# ilk oyun} other {# ilk oyun}}",
-        "levelBase": "izleyicilerin konumu henüz bilinmiyor: temel ücret"
+        "levelPlays": "{count, plural, one {# ilk başlatma} other {# ilk başlatma}}",
+        "levelBase": "izleyicilerin nereden olduğu henüz bilinmediği için temel ücret geçerli"
       },
       "link": {
         "title": "Açıklama bağlantısı",
@@ -359,7 +360,9 @@
       "installInto": "{name} kurulumuna ekle",
       "neededBy": "Şu modlar için gerekli: {names}",
       "blocksIn": "Bloklarının bulunduğu dünyalar: {worlds}",
-      "memoryWords": "RAM bellek heap Xmx"
+      "memoryWords": "RAM bellek heap Xmx",
+      "memoryAuto": "Otomatik",
+      "worldsUnchecked": "Bazı dünyalar kontrol edilmedi; bu modun bloklarını içeriyor olabilirler"
     },
     "feed": {
       "title": "Akış",
@@ -872,7 +875,8 @@
         "email_taken": "Bu e-posta adresi zaten başka bir hesaba bağlı.",
         "password_needed": "E-posta adresinizi değiştirmek için hesap parolanızı girin.",
         "second_factor": "Hesapta iki adımlı doğrulama açık. Bu değişiklik, web sitesindeki hesap güvenliği ayarlarından yapılabilir.",
-        "email_no_mail": "Bu adrese e-posta ulaşmıyor. @ işaretinden sonra yazan kısmı kontrol edin."
+        "email_no_mail": "Bu adrese e-posta ulaşmıyor. @ işaretinden sonra yazan kısmı kontrol edin.",
+        "email_not_confirmed": "Önce e-posta adresinizi doğrulayın, ardından tekrar deneyin."
       },
       "skins": {
         "skin": "Görünüm",
@@ -890,7 +894,7 @@
         },
         "before": "Önce",
         "stageLabel": "3B karakter. Döndürmek için sürükleyin veya ok tuşlarını kullanın. Yakınlaştırıp uzaklaştırmak için fare tekerleğini kullanın, açıyı sıfırlamak için çift tıklayın.",
-        "flat": "Bu bilgisayarda 3B kullanılamıyor, bu yüzden iki boyutlu görüntü gösteriliyor.",
+        "flat": "Bu bilgisayarda 3B kullanılamıyor, bu yüzden karakter iki boyutlu gösteriliyor.",
         "flatSkinFront": "Görünümün önden görünüşü",
         "flatSkinBack": "Görünümün arkadan görünüşü",
         "flatCape": "Pelerinin arkadan görünüşü",
@@ -953,9 +957,10 @@
           "scaled": "Oyunun desteklediği boyuta getirildi: {from} → {to}.",
           "capeCanvas": "OptiFine düzenindeki pelerin, {from} boyutundaki tuvalden {to} boyutundaki tuvale taşındı.",
           "leftover": "Alttaki eksik kare kesildi: {from} → {to}.",
-          "holes": "Ana katmandaki {count, plural, one {# boş piksel} other {# boş piksel}} yakındaki piksellerin rengiyle dolduruldu. Oyunda siyah görüneceklerdi.",
+          "holes": "Ana katmandaki {count, plural, one {# boş piksel} other {# boş piksel}} yakındaki piksellerin rengiyle dolduruldu. Aksi hâlde oyunda siyah görünecekti.",
           "solidLayer": "Tek renkle dolu ikinci katman kaldırıldı. Oyunda görünümün tamamını kaplayacaktı.",
-          "compressed": "Dosya, boyutunu küçültmek için gereksiz veriler olmadan yeniden kaydedildi."
+          "compressed": "Dosya, boyutunu küçültmek için gereksiz veriler olmadan yeniden kaydedildi.",
+          "glowLost": "Görünümün boyutunu değiştirmek gerektiği için parlama kayboldu. Düzenleyicide yeniden çizebilirsiniz."
         },
         "picked": {
           "titleSkin": "Yeni görünüm",
@@ -1004,12 +1009,13 @@
           "bad_name": "Ad en fazla 32 karakter olabilir; görünmez karakter veya kontrol karakteri içeremez.",
           "gone": "Bu artık gardıropta değil: başka bir bilgisayarda kaldırılmış.",
           "already_sent": "Bu zaten katalogda veya incelenmeyi bekliyor.",
-          "too_many_waiting": "Gönderilerinizin 20 tanesi zaten incelenmeyi bekliyor. Moderatörler bunları kontrol edene kadar bekleyin.",
+          "too_many_waiting": "Gönderdiğiniz 20 resim zaten incelenmeyi bekliyor. Moderatörler bunları kontrol edene kadar bekleyin.",
           "not_own": "Bu resmi kataloğa zaten başka bir yapımcı eklemiş. Yalnızca o yapımcı gönderebilir.",
           "server": "Görünüm sunucusunda bir sorun oluştu. Daha sonra yeniden deneyin.",
           "looks_like_cape": "Bu bir pelerine benziyor. Pelerinler sekmesinden yükleyin.",
           "looks_like_skin": "Bu bir görünüme benziyor. Görünümler sekmesinden yükleyin.",
-          "locked": "Bu aksesuarın kilidi henüz açılmadığı için onu takamazsın. Yine de deneyebilirsin."
+          "locked": "Bu aksesuarın kilidi henüz açılmadığı için onu takamazsın. Yine de deneyebilirsin.",
+          "banned": "Moderatörler bu resmi kuralları ihlal ettiği için kaldırdı. Tekrar yükleyemezsiniz, başka bir resim seçin."
         },
         "check": {
           "skinWaiting": "Görünümünüz kontrol ediliyor. Diğer oyuncular kontrolün ardından, genellikle bir dakika içinde görebilecek.",
@@ -1095,7 +1101,7 @@
             "cape": "“{cape}” pelerini deneniyor",
             "both": "“{skin}” ve “{cape}” pelerini deneniyor",
             "set": "“{name}” takımı deneniyor",
-            "text": "Şimdilik yalnızca deniyorsunuz; diğer oyuncular hâlâ üzerinizdekileri görüyor. Giy düğmesine bastıktan sonra, zaten açık olan bir oyunda değişiklik 6 dakika içinde görünür.",
+            "text": "Şimdilik yalnızca deniyorsunuz; diğer oyuncular hâlâ üzerinizdekileri görüyor. Oyun zaten açıksa Giy düğmesine bastıktan sonra değişiklik 6 dakika içinde görünür.",
             "noSkin": "Bu takımda görünüm yok, bu yüzden üzerinizdeki görünüm çıkarılacak.",
             "noCape": "Bu takımda pelerin yok, bu yüzden üzerinizdeki pelerin çıkarılacak.",
             "cancel": "İptal",
@@ -1126,7 +1132,7 @@
           "nickHint": "3–16 karakter: Latin harfleri, rakamlar ve _.",
           "what": "Ne alınsın?",
           "take": "Al",
-          "hint": "Başlatıcıdaki başka bir oyuncunun şu anda giydiklerini alabilirsiniz. Önce deneyebilir, sonra kaydedebilir veya giyebilirsiniz. Kaydetmek veya giymek bir yükleme sayılır."
+          "hint": "Başlatıcıdaki başka bir oyuncunun şu anda giydiklerini deneyebilir, sonra kaydedebilir veya giyebilirsiniz. Kaydetmek veya giymek bir yükleme sayılır."
         },
         "tryOn": {
           "tryOn": "Dene: {name}",
@@ -1251,7 +1257,7 @@
             "blink": "Göz kırpma",
             "glow": "Parlayan gözler"
           },
-          "modOnly": "HD ve animasyonu başlatıcının modunu kullanan oyuncular görür. Diğerleri bu görünümü 64×64 boyutunda ve hareketsiz görür.",
+          "modOnly": "Görünümü HD ve animasyonlu olarak yalnızca başlatıcının modunu kullanan oyuncular görür. Diğerleri bu görünümü standart boyutta (64 piksel) ve hareketsiz görür.",
           "colors": "Ana renkler",
           "colorsAi": "Yapay zekâ seçsin",
           "colorsHint": "en fazla üç",
@@ -1553,8 +1559,8 @@
             "wave": "Dalga",
             "pulse": "Nabız"
           },
-          "modOnlyCape": "Pelerini HD ve animasyonlu olarak yalnızca başlatıcının modunu kullanan oyuncular görür. Diğerleri bu pelerini 64 çözünürlükte ve hareketsiz görür.",
-          "modOnlySet": "Görünümü ve pelerini HD ve animasyonlu olarak yalnızca başlatıcının modunu kullanan oyuncular görür. Diğerleri bunları 64 çözünürlükte ve hareketsiz görür.",
+          "modOnlyCape": "Pelerini HD ve animasyonlu olarak yalnızca başlatıcının modunu kullanan oyuncular görür. Diğerleri bu pelerini standart boyutta (64 piksel) ve hareketsiz görür.",
+          "modOnlySet": "Görünümü ve pelerini HD ve animasyonlu olarak yalnızca başlatıcının modunu kullanan oyuncular görür. Diğerleri bunları standart boyutta (64 piksel) ve hareketsiz görür.",
           "emptyCape": "Bir pelerin tarif edin veya “Rastgele”ye basın. Seçenekler burada görünecek.",
           "emptySet": "Bir görünüm ve pelerin tarif edin veya “Rastgele”ye basın. Uyumlu takımlar burada görünecek.",
           "matchCape": "Uygun pelerin bul",
@@ -1597,7 +1603,99 @@
           },
           "capeOutlineOn": "Açık",
           "capeOutlineOff": "Kapalı",
-          "sizeTip": "64 × 64, klasik Minecraft görünüm biçimidir. HD 128 ve 256 piksel görünümleri ve animasyonları, oyunda Fenek görünüm modunu kullanan herkes görebilir."
+          "sizeTip": "64 × 64, klasik Minecraft görünüm biçimidir. HD 128 ve 256 piksel görünümleri ve animasyonları, oyunda Fenek görünüm modunu kullanan herkes görebilir.",
+          "capeNames": {
+            "background": {
+              "solid": "Düz",
+              "stripes": "Çizgiler",
+              "bands": "Kalın çizgiler",
+              "diagonal": "Çapraz",
+              "chevrons": "Zikzak",
+              "checks": "Kareli",
+              "scales": "Pullar",
+              "dots": "Noktalar",
+              "stars": "Yıldızlar",
+              "steps": "Basamaklar",
+              "halves": "İki yarım",
+              "feathers": "Tüyler",
+              "bricks": "Tuğlalar",
+              "drape": "Kıvrımlar",
+              "rough": "Kaba kumaş"
+            },
+            "shape": {
+              "none": "Yok",
+              "half_top": "Üst yarı",
+              "half_bottom": "Alt yarı",
+              "half_left": "Sol yarı",
+              "half_right": "Sağ yarı",
+              "stripe_top": "Üstte şerit",
+              "stripe_bottom": "Altta şerit",
+              "stripe_left": "Solda şerit",
+              "stripe_right": "Sağda şerit",
+              "stripe_center": "Ortada dikey şerit",
+              "stripe_middle": "Yatay şerit",
+              "cross": "Artı",
+              "saltire": "Çapraz artı",
+              "diagonal_left": "Sol çapraz",
+              "diagonal_right": "Sağ çapraz",
+              "triangle_bottom": "Altta üçgen",
+              "triangle_top": "Üstte üçgen",
+              "rhombus": "Eşkenar dörtgen",
+              "circle": "Daire",
+              "corners": "Köşeler",
+              "gradient_top": "Üstten geçiş",
+              "gradient_bottom": "Alttan geçiş",
+              "hills": "Tepeler",
+              "waves": "Dalgalar",
+              "pinstripes": "İnce çizgiler",
+              "rays": "Işınlar"
+            },
+            "border": {
+              "none": "Yok",
+              "thin": "İnce",
+              "double": "Çift",
+              "corners": "Köşeler",
+              "teeth": "Dişler",
+              "hem": "Kenar kıvırma"
+            },
+            "emblem": {
+              "none": "Yok",
+              "sun": "Güneş",
+              "moon": "Ay",
+              "star": "Yıldız",
+              "leaf": "Yaprak",
+              "flame": "Alev",
+              "drop": "Damla",
+              "wave": "Dalga",
+              "snowflake": "Kar tanesi",
+              "lightning": "Yıldırım",
+              "heart": "Kalp",
+              "paw": "Pati",
+              "crown": "Taç",
+              "sword": "Kılıç",
+              "shield": "Kalkan",
+              "anchor": "Çapa",
+              "tree": "Ağaç",
+              "pine": "Çam",
+              "mountain": "Dağ",
+              "flower": "Çiçek",
+              "mushroom": "Mantar",
+              "feather": "Tüy",
+              "eye": "Göz",
+              "gem": "Değerli taş",
+              "key": "Anahtar",
+              "skull": "Kafatası",
+              "bird": "Kuş",
+              "fish": "Balık",
+              "cat": "Kedi",
+              "note": "Nota",
+              "gear": "Dişli",
+              "bat": "Yarasa",
+              "ghost": "Hayalet",
+              "pumpkin": "Bal kabağı",
+              "gift": "Hediye"
+            }
+          }
         },
         "editor": {
           "title": "Görünüm düzenleyici",
@@ -1771,7 +1869,8 @@
             "hint": "Işıyan pikseller, örümcek gözleri gibi karanlıkta görünür. Kalem, pikselin ne kadar parlak ışıyacağını 1 ile 15 arasında ayarlar; silgi ise ışımasını kapatır. Pikselin rengi değişmez. Işımayı başlatıcının modunu kullanan oyuncular görür. Buradaki karakter, görünümünüzün gece nasıl göründüğünü gösterir.",
             "count": "{n, plural, one {# piksel ışıyor} other {# piksel ışıyor}}",
             "none": "Henüz hiçbir piksel ışımıyor.",
-            "clear": "Tümünü söndür"
+            "clear": "Tümünü söndür",
+            "tooMuch": "Parlama çok fazla ince ayrıntı içerdiği için dosyaya sığmıyor. Görünüm, parlama olmadan kaydedilecek. Parlamayı sadeleştirin veya bazı kareleri kaldırın."
           }
         },
         "minecraft": {
@@ -2569,7 +2668,9 @@
         "mods": "O kurulumda bu dünyanın modları yok. Bu yüzden kopyada bu modların blokları ve eşyaları eksik olacak.",
         "copying": "Dünya kopyalanıyor…",
         "play": "Oyna",
-        "cancel": "İptal"
+        "cancel": "İptal",
+        "notReady": "Henüz kurulmadı veya onarılması gerekiyor",
+        "busy": "Şu anda kullanımda"
       },
       "gameArguments": "Minecraft argümanları",
       "gameArgumentsHint": "Oyunun kendi argümanlarından sonra eklenir. Örneğin --quickPlaySingleplayer \"My World\" o dünyayı doğrudan açar. Tırnak işaretleri, boşluk içeren metni tek bir değer olarak tutar. Oyuncuyu, klasörleri, pencere boyutunu ve tam ekran modunu Başlatıcı ayarlar.",
@@ -2671,7 +2772,8 @@
           "deleted": "“{name}” dünyası silindi.",
           "deletedNoCopy": "“{name}” dünyası yedeklenmeden silindi.",
           "undo": "Geri getir",
-          "restored": "“{name}” dünyası geri yüklendi."
+          "restored": "“{name}” dünyası geri yüklendi.",
+          "leftFiles": "Bazı dosyaları başka bir program kullanıyor. Başlatıcı bunları daha sonra kendiliğinden silecek."
         },
         "rename": {
           "title": "“{name}” adını değiştir",
@@ -2704,7 +2806,7 @@
           "cheatsHint": "/gamemode, /time, /tp ve diğer komutları kullanmanı sağlar. İlerlemeleri yine kazanabilirsin.",
           "hardcore": "Zorlayıcı dünya: Zorluk her zaman Zor'dur ve oyun tarafından kilitlenir.",
           "inUse": "Bu dünya şu anda oyunda açık. Kurallarını değiştirmek için dünyayı kapat.",
-          "written": "Dünyaya kaydedildi. Değişiklikler dünya bir sonraki açıldığında uygulanacak.",
+          "written": "Değişiklikler kaydedildi. Dünya bir sonraki kez açıldığında uygulanacak.",
           "undo": "Geri al",
           "titleRules": "Dünya kuralları",
           "mode": "Oyuncu modu",
@@ -2751,8 +2853,10 @@
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
       "phoneRendererHint": "“Otomatik” seçeneği, Minecraft 1.17 ve sonraki sürümlere yönelik mod paketleri için MobileGlues'ı, 1.16 ve önceki sürümlere yönelik olanlar için GL4ES'i seçer. Bunu yalnızca oyunda veya bir modda görüntü hataları varsa değiştirin.",
-      "phoneRendererWarnMobileglues": "MobileGlues, OpenGL 2.1 sabit işlev desteği sunmaz. Minecraft 1.16 ve daha eski sürümlerde ekran boş kalabilir. GL4ES'i veya “Otomatik” seçeneğini seçin.",
-      "memoryUnit": "MiB"
+      "phoneRendererWarnMobileglues": "MobileGlues, eski OpenGL 2.1'i desteklemediğinden Minecraft 1.16 ve daha eski sürümlerde ekran boş kalabilir. GL4ES'i veya “Otomatik” seçeneğini seçin.",
+      "memoryUnit": "MiB",
+      "memoryOutside": "Bu bilgisayarda maksimum bellek miktarı {min, number, ::group-off} ile {max, number, ::group-off} MiB arasında olmalıdır.",
+      "memoryWhole": "Maksimum bellek miktarını MiB cinsinden tam sayı olarak girin."
     },
     "memory": {
       "recommended": "{reason} için önerilen: {mib, number, ::group-off} MiB.",
@@ -3094,7 +3198,7 @@
         "stoppedText": "Tüm modlar eski hâline getirildi.",
         "notBack": "Bazı dosyalar eski yerine konulamadı: {files}. Mod klasörünü kontrol et.",
         "close": "Kapat",
-        "unfinished": "Suçluyu arama henüz bitmedi ve bazı modlar hâlâ kapalı.",
+        "unfinished": "Soruna neden olan modu arama işlemi tamamlanmadı ve bazı modlar hâlâ kapalı olabilir.",
         "resume": "Devam et",
         "putBack": "Modları geri getir",
         "damaged": "Arama kaydı bozulduğu için başlatıcı modları kendiliğinden eski hâline getiremiyor. Kapalı modların dosya adları .disabled ile biter. Bunları Modlar sekmesinden yeniden açabilirsin.",
@@ -3207,7 +3311,12 @@
       "memorySaveFix": "{mod} modunu yüklemek için “Bellek kullanımını azalt” düğmesine basın. Bu mod, dünyanızı değiştirmeden oyunun daha az bellek kullanmasını sağlar. Oyun yine kapanırsa görüş mesafesini azaltın veya bazı modları kaldırın.",
       "memorySaved": "{mod} modu eklendi. Oyun artık daha az bellek kullanacak. Oyunu yeniden başlatın. Modu mod listesinden kaldırabilirsiniz.",
       "moreShort": "Daha fazla bilgi",
-      "playAgain": "Tekrar oyna"
+      "playAgain": "Tekrar oyna",
+      "labymodGuard": {
+        "title": "LabyMod güvenlik için durduruldu",
+        "cause": "LabyMod dosyaları değiştirilmiş veya bozulmuş. Bu yüzden başlatıcı çalıştırılmalarına izin vermedi.",
+        "fix": "Onar’a basın. Başlatıcı bu dosyaları yeniden indirecek."
+      }
     },
     "reports": {
       "offer": "Geliştiricilere rapor gönder",
@@ -3244,7 +3353,8 @@
       "brokenBody": "Başlatıcı penceresinde bir hata oluştu ama başlatıcının geri kalanı çalışıyor. Tekrar deneyin, pencereyi yenileyin veya rapor gönderin.",
       "tryAgain": "Tekrar dene",
       "reload": "Pencereyi yenile",
-      "offerShort": "Rapor gönder"
+      "offerShort": "Rapor gönder",
+      "refused": "Hizmet bu raporu kabul etmediği için rapor bize ulaşmadı. Hata tekrarlanırsa bize yazın."
     },
     "logShare": {
       "action": "Günlük bağlantısını paylaş",
@@ -3411,7 +3521,10 @@
         },
         "details": "Ayrıntılar (isteğe bağlı)",
         "detailsExample": "Örneğin: Sohbette biri hesap şifreni istiyor"
-      }
+      },
+      "logsWait": "Günlükleriniz hâlâ aranıyor. Biraz bekleyin veya günlükler olmadan göndermek için kutunun işaretini kaldırın.",
+      "logsFailed": "Günlükleriniz bulunamadı. Tekrar “Gönder”e basın veya günlükler olmadan göndermek için kutunun işaretini kaldırın.",
+      "refused": "Hizmet yorumunuzu kabul etmediği için yorumunuz gönderilemedi. Mesajınız hâlâ burada. Bazı dosyaları kaldırıp tekrar deneyin."
     },
     "deleteInstance": {
       "delete": "Kurulumu sil",
@@ -3600,8 +3713,9 @@
       "step2": "Barındırma hizmetinin kontrol panelinde Java sürümü olarak Java {java}, başlatma dosyası olarak {start} seç. Bilgisayarda start.bat (Windows) veya start.sh dosyasını çalıştır.",
       "step3": "25565 numaralı bağlantı noktasını aç. Arkadaşların aynı kurulum ve aynı modlarla katılmalı.",
       "unavailable": "Bu kurulum sunucu olarak kullanılamaz: {reason}",
-      "readme": "{name}: Minecraft sunucusu\n\nMinecraft {minecraft}{loader}\n\nNasıl başlatılır\n\nKontrol panelli bir barındırma hizmetinde: bu paketteki tüm dosyaları yükle, ardından Java sürümü olarak Java {java}, başlatma dosyası olarak {start} seç.\n\nKendi bilgisayarında: Java {java} yükle, ardından start.bat (Windows) veya start.sh (Linux, macOS) dosyasını çalıştır. Sunucu, betiklerde ayarlandığı gibi {memory} GB bellek kullanır.\n\nBağlantı noktası\n\nSunucu, 25565 numaralı bağlantı noktasını (TCP) dinler. Bu bağlantı noktasını yönlendiricinde veya barındırma hizmetinin güvenlik duvarında aç.\n\nMinecraft EULA'sı\n\nSunucu yalnızca eula.txt dosyasında Minecraft EULA'sı kabul edildiğinde çalışır: https://aka.ms/MinecraftEULA\n\nKimler katılabilir\n\nwhitelist.json ve ops.json dosyaları, oyuncuları lisanslı Minecraft hesaplarıyla listeler. Sunucu, white-list.txt ve ops.txt dosyalarındaki kullanıcı adlarını ilk açılışta kendisi bulur.\n\nArkadaşlar\n\nArkadaşların, başlatıcıdaki aynı kurulum ve aynı modlarla katılmalı.\n\nBu paket, Mojang ve mod geliştiricilerinin dosyalarını içerir ve yalnızca kendi sunucun içindir. Herkese açık olarak paylaşma.",
-      "sideNeeded": "başka bir mod için gerekli"
+      "readme": "{name}: Minecraft sunucusu\n\nMinecraft {minecraft}{loader}\n\nNasıl başlatılır\n\nKontrol panelli bir barındırma hizmetinde: bu paketteki tüm dosyaları yükleyin, ardından Java sürümü olarak Java {java}, başlatma dosyası olarak {start} seçin.\n\nKendi bilgisayarınızda: Java {java} yükleyin, ardından start.bat (Windows) veya start.sh (Linux, macOS) dosyasını çalıştırın. Sunucu, betiklerde ayarlandığı gibi {memory} GB bellek kullanır.\n\nBağlantı noktası\n\nSunucu, 25565 numaralı bağlantı noktasını (TCP) dinler. Bu bağlantı noktasını yönlendiricinizde veya barındırma hizmetinin güvenlik duvarında açın.\n\nMinecraft EULA'sı\n\nSunucu yalnızca eula.txt dosyasında Minecraft EULA'sı kabul edildiğinde çalışır: https://aka.ms/MinecraftEULA\n\nKimler katılabilir\n\nwhitelist.json ve ops.json dosyaları, oyuncuları lisanslı Minecraft hesaplarıyla listeler. Sunucu, white-list.txt ve ops.txt dosyalarındaki kullanıcı adlarını ilk açılışta kendisi bulur.\n\nArkadaşlar\n\nArkadaşlarınız, başlatıcıdaki aynı kurulum ve aynı modlarla katılmalı.\n\nBu paket, Mojang ve mod geliştiricilerinin dosyalarını içerir ve yalnızca kendi sunucunuz içindir. Herkese açık olarak paylaşmayın.",
+      "sideNeeded": "başka bir mod için gerekli",
+      "readmeFriends": "Arkadaşların eşyaları\n\nBu dünyada her arkadaşınızın envanteri, ilerlemeleri ve istatistikleri, aşağıdaki listede yer alan kimlikle adlandırılmış dosyalarda saklanır. Sunucunuzda her arkadaşınıza Minecraft lisansına göre yeni bir kimlik atanır. Bir arkadaşınıza eşyalarını geri vermek için:\n\n1. Arkadaşınızın sunucuya bir kez, diğer oyuncular olmadan katılmasını sağlayın, ardından sunucuyu durdurun. world/players/data klasöründeki en yeni dosya ona aittir ve dosyanın adı yeni kimliğidir.\n2. world/players/data, world/players/advancements ve world/players/stats klasörlerinde yeni kimlikle adlandırılmış dosyaları silin ve arkadaşınızın eski dosyalarına bu adları verin.\n\n{friends}"
     },
     "toPhone": {
       "action": "Telefona aktar",
@@ -5198,7 +5312,8 @@
           "zone": "Klasör veya zip seç"
         },
         "downloading": "Modlar indiriliyor",
-        "fitsLess": "Daha az göster"
+        "fitsLess": "Daha az göster",
+        "added": "Eklendi"
       },
       "pack": {
         "install": "Yükle",
@@ -5356,7 +5471,7 @@
         "exportFormat": "Hangi başlatıcı için?",
         "exportModrinth": "Modrinth, Prism ve diğerleri",
         "exportCurseforge": "CurseForge uygulaması",
-        "exportHint": "Katalogda bulunan Modrinth modları bağlantı olarak kaydedilir; diğer her şey dosyaya kopyalanır. Kapatılmış dosyalar, günlükler ve sunucu listen dahil edilmez.",
+        "exportHint": "Katalogda bulunan Modrinth modları bağlantı olarak kaydedilir; diğer her şey dosyaya kopyalanır. Devre dışı bırakılan dosyalar, günlükler ve sunucu listeniz mod paketine dahil edilmez.",
         "exportHintCurseforge": "Arkadaşın dosyayı CurseForge'da “İçe aktar” ile açar. Uygulama, CurseForge modlarını kendisi indirir; diğer her şey dosyaya kopyalanır. Kapatılmış dosyalar, günlükler ve sunucu listen dahil edilmez.",
         "exportWorlds": "Dünyaları dahil et",
         "exportOptions": "Oyun ayarlarını dahil et (options.txt)",
@@ -5365,7 +5480,7 @@
         "exported": "{name} kaydedildi. Modrinth bağlantıları: {linked}; içindeki dosyalar: {bundled} ({size}).",
         "exportedCurseforge": "{name} kaydedildi. CurseForge modları: {linked}; içindeki dosyalar: {bundled} ({size}).",
         "neededBy": "Şu modlar buna ihtiyaç duyuyor: {names}. Bu olmadan çalışmazlar.",
-        "inWorlds": "Bu modun blokları şu dünyalarda var: {worlds}. Mod olmadan, oyun dünyayı bir sonraki kaydedişinde bu bloklar kaybolur.",
+        "inWorlds": "Bu modun blokları şu dünyalarda var: {worlds}. Bu mod olmadan, oyun bu dünyaları bir sonraki kez kaydettiğinde bu bloklar kaybolur.",
         "turnOffAnyway": "Yine de kapat",
         "alsoRemove": "Yalnızca bunun ihtiyaç duyduklarını da kaldır: {names}",
         "checkingNeeds": "Buna ihtiyaç duyanlar denetleniyor…",
@@ -5447,13 +5562,15 @@
         "bulkSaveFavs": "Seçilenleri klasöre kaydet",
         "bulkConfirmRemove": "Kaldır ({count})",
         "bulkRemoveQuestion": "{count, plural, one {Seçilen # dosya kurulumdan kaldırılsın mı? Önce dünyalarınızın yedeği alınacak.} other {Seçilen # dosya kurulumdan kaldırılsın mı? Önce dünyalarınızın tek bir ortak yedeği alınacak.}}",
-        "bulkNeededBy": "Bunlardan bazıları açık olan diğer modlar için gerekli: {names}. Bunlar olmadan o modlar çalışmaz.",
-        "bulkInWorlds": "Şu dünyalarda bu modlara ait bloklar var: {worlds}. Modlar kaldırılırsa oyun dünyayı bir sonraki kaydettiğinde bu bloklar kaybolacak.",
+        "bulkNeededBy": "Seçili dosyalardan bazıları şu açık modlar için gerekli: {names}. Bu dosyalar olmadan o modlar çalışmaz.",
+        "bulkInWorlds": "Şu dünyalarda bu modlara ait bloklar var: {worlds}. Bu modlar yoksa oyun bu dünyaları bir dahaki sefere kaydettiğinde bu bloklar kaybolur.",
         "bulkAlsoRemove": "Yalnızca bu modların ihtiyaç duyduğu kütüphaneleri de kaldır: {names}",
         "bulkCheckingNeeds": "Bağımlılıklar denetleniyor…",
         "fromFriend": "Gönderen: {nick}",
         "heldTip": "Arkadaşının bu dosyasını hâlâ denetliyoruz. Denetim bitene kadar bu kurulum, internet erişimi olmayan bir korumalı alanda çalışır.",
-        "launcherMod": "Başlatıcı, Fenek Skins'i oyuna kendisi ekler ve güncel tutar. Bu düğme, kurulumun “Başlatıcı görünümleri” ayarıdır."
+        "launcherMod": "Başlatıcı, Fenek Skins'i oyuna kendisi ekler ve güncel tutar. Bu düğme, kurulumun “Başlatıcı görünümleri” ayarıdır.",
+        "worldsUnchecked": "Başlatıcı tüm dünyaları zamanında kontrol edemedi. Bazılarında bu modun blokları varsa oyun o dünyaları bir sonraki kez kaydettiğinde bu bloklar kaybolur.",
+        "bulkWorldsUnchecked": "Başlatıcı tüm dünyaları zamanında kontrol edemedi. Bazılarında bu modlara ait bloklar varsa oyun o dünyaları bir dahaki sefere kaydettiğinde bu bloklar kaybolur."
       },
       "catalog": {
         "requestsGroup": "Katalog isteklerin",
@@ -5857,7 +5974,8 @@
         "moveDown": "Aşağı taşı",
         "dragHint": "Sıralamayı değiştirmek için sürükle",
         "copyLink": "Bağlantıyı kopyala",
-        "helpTip": "Modları klasörlere ayırın, uyumlu olanların hepsini tek tıkla yükleyin, 8 karakterli kodla klasörleri paylaşın veya herkese açık bir Modrinth koleksiyonunu içe aktarın."
+        "helpTip": "Modları klasörlere ayırın, uyumlu olanların hepsini tek tıkla yükleyin, 8 karakterli kodla klasörleri paylaşın veya herkese açık bir Modrinth koleksiyonunu içe aktarın.",
+        "folderFull": "Dolu"
       },
       "ownShare": {
         "button": "Paylaş",
@@ -6088,7 +6206,8 @@
         "findingEmbeddedProgram": "Gömülü program veya betik ({entry})",
         "findingDisguisedExecutable": "Başka bir dosya gibi gizlenmiş program ({entry})",
         "findingNativeLibrary": "Yerel sistem kitaplığı ({entry})",
-        "findingUnreadableNested": "Okunamayan iç içe arşiv ({entry})"
+        "findingUnreadableNested": "Okunamayan iç içe arşiv ({entry})",
+        "findingHiddenEntries": "Denetimden gizlenmiş dosyalar ({entry})"
       },
       "packYours": {
         "yourMods": "Modların",
@@ -6353,7 +6472,7 @@
         "ticket_invalid": "Giriş izninizin süresi doldu. Tekrar deneyin.",
         "wrong_session": "Ev sahibi dünyayı yeniden açtı. Tekrar katılın.",
         "room_full": "Dünya dolu.",
-        "already_connected": "Hesabınız zaten bu odada oynuyor.",
+        "already_connected": "Hesabınızla bu odada zaten oynanıyor.",
         "device": "Dünya sunucumuz bu bilgisayarı kabul etmedi. Tekrar deneyin.",
         "refused": "Dünya sunucumuz isteği reddetti.",
         "solo_bind": "Oyun dünyayı arkadaşlarınıza açamadı. Menüye dönüp dünyaya tekrar girin.",
@@ -6373,7 +6492,8 @@
         "solo_harmful_mods": "Bu kurulumdaki bazı modlar zararlı oldukları için engellendi.",
         "handoff_active": "Bu dünya şu anda başka bir üyeye devrediliyor. Devrin tamamlanmasını bekleyin veya devri iptal edin.",
         "hosting_active": "Dünya şu anda açık. Ev sahipliğini devretmeden önce dünyayı kapatın.",
-        "no_files_yet": "Bu dünyanın henüz dosyası yok. Birisi bu dünyada ilk kez oynadıktan sonra dosyalar görünecek."
+        "no_files_yet": "Bu dünyanın henüz dosyası yok. Birisi bu dünyada ilk kez oynadıktan sonra dosyalar görünecek.",
+        "clock": "Cihazınızın saati yanlış. Tarih ve saati düzeltip tekrar deneyin."
       },
       "import": {
         "open": "Dünya içe aktar",
@@ -6680,14 +6800,7 @@
         "again": "Tekrar denetle",
         "copy": "Raporu kopyala",
         "copied": "Rapor kopyalandı",
-        "copyHint": "Raporda adres veya kullanıcı adı bulunmaz.",
-        "fra": "Frankfurt",
-        "ams": "Amsterdam",
-        "ist": "İstanbul",
-        "gru": "São Paulo",
-        "hkg": "Hong Kong",
-        "del": "Delhi",
-        "dme": "Moskova"
+        "copyHint": "Raporda adres veya kullanıcı adı bulunmaz."
       },
       "solo": {
         "invite": "Arkadaşlarını davet et",
@@ -6720,7 +6833,8 @@
         "phoneWeakHint": "Bu telefonda sunucu ve oyun birlikte çok yavaş çalışıyor. Bunun yerine arkadaşların seni kendi dünyalarına davet edebilir.",
         "harmfulTitle": "Bu modlar zararlı olduğu için engellendi",
         "harmfulHint": "Dünyayı arkadaşlarınıza açmadan önce bu modları kurulumdan kaldırın.",
-        "openAnyway": "Yine de açın"
+        "openAnyway": "Yine de açın",
+        "tooManyInvites": "Bu dünya için zaten 20 etkin davet var. Her davet 24 saat geçerli, bu yüzden daha sonra tekrar deneyin."
       },
       "form": {
         "name": "Dünya adı",
@@ -7572,7 +7686,8 @@
       "approvalFor": "“{name}” için tarifeli bağlantı üzerinden {files, plural, one {# dosya} other {# dosya}} indirilecek.",
       "monthUsed": "Bu ay kullanılan: {used}.",
       "monthUsedOfLimit": "Bu ay kullanılan: {used} / {limit}.",
-      "showQuestion": "Soruyu göster"
+      "showQuestion": "Soruyu göster",
+      "wholeNumber": "0 veya daha büyük bir tam sayı girin, örneğin 500."
     },
     "network": {
       "offline": "Çevrimdışı",
@@ -8515,7 +8630,9 @@
       "saveRecoveryCode": "Kurtarma kodunu kaydet"
     },
     "dates": {
-      "dayTime": "{day}, {time}"
+      "dayTime": "{day}, {time}",
+      "past": "{unit, select, second {{n, plural, =0 {şimdi} one {# saniye önce} other {# saniye önce}}} minute {{n, plural, =0 {bu dakika} one {# dakika önce} other {# dakika önce}}} hour {{n, plural, =0 {bu saat} one {# saat önce} other {# saat önce}}} day {{n, plural, =0 {bugün} =1 {dün} =2 {evvelsi gün} one {# gün önce} other {# gün önce}}} week {{n, plural, =0 {bu hafta} =1 {geçen hafta} one {# hafta önce} other {# hafta önce}}} month {{n, plural, =0 {bu ay} =1 {geçen ay} one {# ay önce} other {# ay önce}}} other {{n, plural, =0 {bu yıl} =1 {geçen yıl} one {# yıl önce} other {# yıl önce}}}}",
+      "future": "{unit, select, second {{n, plural, one {# saniye sonra} other {# saniye sonra}}} minute {{n, plural, one {# dakika sonra} other {# dakika sonra}}} hour {{n, plural, one {# saat sonra} other {# saat sonra}}} day {{n, plural, =1 {yarın} =2 {öbür gün} one {# gün sonra} other {# gün sonra}}} week {{n, plural, =1 {gelecek hafta} one {# hafta sonra} other {# hafta sonra}}} month {{n, plural, =1 {gelecek ay} one {# ay sonra} other {# ay sonra}}} other {{n, plural, =1 {gelecek yıl} one {# yıl sonra} other {# yıl sonra}}}}"
     },
     "installIcons": {
       "title": "Simge",
@@ -9305,7 +9422,7 @@
         "crosshair": "Joystick ve nişangâh"
       },
       "names": {
-        "usual": "Varsayılan",
+        "usual": "Standart",
         "bedrock": "Bedrock gibi",
         "fight": "Savaş",
         "build": "İnşaat",
@@ -9691,7 +9808,7 @@
       "cancel": "İptal",
       "problem": {
         "signed_out": "Eşitlemeye devam etmek için başlatıcı hesabına yeniden giriş yap.",
-        "forgotten": "Bu cihaz başka bir cihazdan kaldırıldı. Yeniden eklemek için eşitlemeyi aç.",
+        "forgotten": "Bu cihaz, başka bir cihaz üzerinden eşitlemeden çıkarıldı. Yeniden eklemek için eşitlemeyi açın.",
         "full": "Hesabın cihaz sınırına ulaştı. Artık kullanmadığın bir cihazı unut.",
         "later": "Eşitleme sunucusuna ulaşılamadı. Başlatıcı otomatik olarak yeniden deneyecek.",
         "refused": "Eşitleme sunucusu isteği kabul etmedi. Daha sonra tekrar dene."
@@ -9723,7 +9840,8 @@
         "cloud_signed_out": "Dünyalarınızı eşitlemeye devam etmek için {cloud} bağlantısını yeniden kurun.",
         "cloud_full": "{cloud} depolama alanınız dolu. Dünyalarınızı yeniden eşitlemek için biraz yer açın.",
         "in_onedrive": "Dünyalarınız OneDrive'da saklanıyor. Eşitlemeye devam etmek için bu cihazda da OneDrive'ı bağlayın.",
-        "in_google": "Dünyalarınız Google Drive'da saklanıyor. Eşitlemeye devam etmek için bu cihazda da Google Drive'ı bağlayın."
+        "in_google": "Dünyalarınız Google Drive'da saklanıyor. Eşitlemeye devam etmek için bu cihazda da Google Drive'ı bağlayın.",
+        "other_account": "Bazı dünyalar bu {cloud} hesabında yok. Görünüşe göre başka bir cihazda farklı bir hesap bağlı. O hesabı buraya da bağlayın."
       },
       "pickText": "Başlatıcı bulutta yalnızca kendi klasörünü görür, diğer dosyalarınızı göremez.",
       "pickOneDriveAccount": "Minecraft'taki gibi Microsoft hesabınız",
@@ -9764,7 +9882,8 @@
         "move": "Dünyalar {cloud} bulutuna taşınıyor"
       },
       "worldsTip": "Tek oyunculu dünyalar, Google Drive veya OneDrive hesabınızdaki ayrı bir uygulama klasörü üzerinden eşitlenir. Bunun için kurulum eşitlemesinin açık olması gerekir.",
-      "devicesTip": "Bir Fenek hesabıyla en fazla 20 cihazı eşitleyebilirsin. Eski bir cihazın bağlantısını istediğin zaman “Unut” düğmesiyle kesebilirsin."
+      "devicesTip": "Bir Fenek hesabıyla en fazla 20 cihazı eşitleyebilirsin. Eski bir cihazın bağlantısını istediğin zaman “Unut” düğmesiyle kesebilirsin.",
+      "cloudOther": "Başka hesap bağla"
     },
     "helpTip": "Açıklama",
     "helpTipFor": "Açıklama: {name}",
@@ -9864,7 +9983,7 @@
         "size": "Boyut",
         "seen": "Görünür",
         "add": "Ekle",
-        "blocked": "Burada engel var: düğme eski yerine dönecek",
+        "blocked": "Düğmeyi buraya koyamazsınız. Eski yerine dönecek",
         "libraryHint": "Ekrana eklemek için bir düğmeye dokunun. Yeşil olanlar zaten ekranda",
         "addKey": "Tuş ekle",
         "layouts": "Düzenler",
@@ -9900,8 +10019,8 @@
         "stuck": "Oyun yanıt vermiyor",
         "stop": "Durdur",
         "filesDamaged": "Uygulamadaki oyun dosyaları bozuk veya eksik. Uygulamayı yeniden yükleyin.",
-        "javaStartFailed": "Oyun işleminde Java başlatılamadı.",
-        "toolJavaStartFailed": "Yükleyici işleminde Java başlatılamadı.",
+        "javaStartFailed": "Oyun için Java başlatılamadı.",
+        "toolJavaStartFailed": "Yükleyici Java'yı başlatamadı.",
         "keysMouse": "Fare",
         "keysKeys": "Tuşlar",
         "mouseLeft": "Sol tık",
@@ -9914,7 +10033,12 @@
         "modeHold": "Basılı tut",
         "modeToggle": "Aç/kapat",
         "modeOnce": "Bir kez",
-        "keyLabel": "Etiket"
+        "keyLabel": "Etiket",
+        "keyWhere": "Nerede görünsün?",
+        "whereGame": "Oyunda",
+        "whereMenus": "Menülerde",
+        "whereBoth": "Her ikisinde",
+        "keyTogether": "Bastığı tuşlar"
       },
       "phoneControls": {
         "pause": "Duraklat",
@@ -10571,7 +10695,6 @@
     "Babric has no server here because Mojang doesn’t release a server for Beta 1.7.3.": "Mojang, Beta 1.7.3 için sunucu yayımlamadığından burada Babric sunucusu yok.",
     "Building the game jar stopped unexpectedly.": "Oyunun jar dosyası oluşturulurken işlem beklenmedik şekilde durdu.",
     "Building the game jar with its jar mods": "Oyunun jar dosyası, jar modlarıyla oluşturuluyor",
-    "Changing the video settings": "Görüntü ayarları değiştiriliyor",
     "Checking RTX Remix stopped unexpectedly.": "RTX Remix denetimi beklenmedik şekilde durdu.",
     "Checking the RTX Remix files": "RTX Remix dosyaları denetleniyor",
     "Checking the server": "Sunucu denetleniyor",
@@ -10779,7 +10902,6 @@
     "Resetting the traffic statistics": "Veri kullanım istatistikleri sıfırlanıyor",
     "Restoring the backup": "Yedek geri yükleniyor",
     "Restoring files from before the update": "Dosyalar güncelleme öncesine döndürülüyor",
-    "Restoring the video settings": "Görüntü ayarları geri yükleniyor",
     "Launching through another program isn’t available on this system.": "Bu sistemde başka bir program üzerinden başlatma kullanılamaz.",
     "Saving Minecraft details": "Minecraft bilgileri kaydediliyor",
     "Saving account details": "Hesap bilgileri kaydediliyor",
@@ -10810,7 +10932,7 @@
     "Saving the world’s player data": "Dünyadaki oyuncular kaydediliyor",
     "Saving where the installation came from": "Kurulumun nereden aktarıldığı kaydediliyor",
     "Saving your reviews": "Yorumların kaydediliyor",
-    "Server packs aren’t available for this Minecraft version yet.": "Bu Minecraft sürümü için henüz sunucu paketi yok.",
+    "Server packs aren’t available for this Minecraft version yet.": "Bu Minecraft sürümünde sunucu paketleri henüz kullanılamıyor.",
     "Servers with a mod loader aren’t available here.": "Mod yükleyicili sunucular burada kullanılamaz.",
     "Settings are read-only because they were written by a newer launcher version or could not be read.": "Ayarlar, başlatıcının daha yeni bir sürümüyle kaydedildiği veya okunamadığı için salt okunur durumda.",
     "Couldn’t read your settings, so the defaults are being used. Changes won’t be saved until you restart the launcher.": "Ayarlar okunamadığı için varsayılan ayarlar kullanılıyor. Başlatıcıyı yeniden başlatana kadar değişiklikler kaydedilmeyecek.",
@@ -11189,7 +11311,7 @@
     "This file isn’t plain text. Only text files can be attached.": "Bu dosya düz metin biçiminde değil. Yalnızca metin dosyaları eklenebilir.",
     "This file is too big to attach.": "Bu dosya eklenemeyecek kadar büyük.",
     "This file was written by a newer launcher version (schema {schema}). It is kept unchanged and is read-only here; update the launcher to use it.": "Bu dosya, başlatıcının daha yeni bir sürümüyle kaydedilmiş (şema {schema}). Değiştirilmeden korunuyor ve burada salt okunur durumda. Kullanmak için başlatıcıyı güncelleyin.",
-    "This folder already has too many server packs.": "Bu klasörde zaten çok fazla sunucu mod paketi var.",
+    "This folder already has too many server packs.": "Bu klasörde zaten çok fazla sunucu paketi var.",
     "This folder can’t be turned into an installation.": "Bu klasörden kurulum oluşturulamaz.",
     "This folder has too many files with that name.": "Bu klasörde aynı adı taşıyan çok fazla dosya var.",
     "This folder isn’t a Minecraft world.": "Bu klasör bir Minecraft dünyası değil.",
@@ -11346,7 +11468,7 @@
     "You’ve made too many collections in a short time. Try again in an hour.": "Kısa sürede çok fazla koleksiyon oluşturuldu. Bir saat sonra tekrar dene.",
     "Too many files to update at once.": "Tek seferde güncellenecek dosya sayısı çok fazla.",
     "Too many files were removed.": "Çok fazla dosya kaldırıldı.",
-    "Too many files: 5 pictures and 12 text files at most.": "Çok fazla dosya var: En fazla 5 resim ve 12 metin dosyası olabilir.",
+    "Too many files: 5 pictures and 13 text files at most.": "Çok fazla dosya var: En fazla 5 resim ve 13 metin dosyası olabilir.",
     "Too many players.": "Çok fazla oyuncu var.",
     "Too many projects at once.": "Aynı anda çok fazla proje var.",
     "Too many requests to the catalog in a short time. Try again later.": "Kısa sürede kataloğa çok fazla istek gönderildi. Daha sonra tekrar dene.",
@@ -11357,7 +11479,7 @@
     "Turning portable mode off": "Taşınabilir mod kapatılıyor",
     "Turning portable mode on": "Taşınabilir mod açılıyor",
     "Two custom themes can’t have the same ID.": "İki özel tema aynı kimliğe sahip olamaz.",
-    "Two files in the server pack have the same name. Rename one of them in the installation.": "Sunucu paketindeki iki dosyanın adı aynı. Kurulumdaki dosyalardan birinin adını değiştir.",
+    "Two files in the server pack have the same name. Rename one of them in the installation.": "Sunucu paketindeki iki dosyanın adı aynı. Kurulumdaki dosyalardan birinin adını değiştirin.",
     "Two labels can’t have the same name.": "İki etiketin adı aynı olamaz.",
     "Enter a name for the world.": "Dünya için bir ad gir.",
     "the Java runtime catalog": "Java sürümleri kataloğu",
@@ -11391,7 +11513,7 @@
     "You can keep between 1 and {max} automatic backups.": "1 ile {max} arasında otomatik yedek saklayabilirsin.",
     "You can only search mods in an installation with a mod loader.": "Yalnızca mod yükleyici içeren bir kurulumda mod arayabilirsin.",
     "You can’t switch accounts while a game is starting or running.": "Oyun başlatılırken veya çalışırken hesap değiştiremezsin.",
-    "You can’t sign out while a game is starting or running.": "Oyun başlatılırken veya çalışırken oturumu kapatamazsın.",
+    "You can’t sign out while a game is starting or running.": "Oyun başlatılırken veya çalışırken oturumu kapatamazsınız.",
     "You’ve reached the limit of 20 folder codes. Delete one to share another folder.": "En fazla 20 klasör kodun olabilir. Bu sınıra ulaştın. Başka bir klasör paylaşmak için birini sil.",
     "You’ve made a lot of log links today. Try again tomorrow.": "Bugün çok fazla günlük bağlantısı oluşturdun. Yarın tekrar dene.",
     "You need the parent's PIN to change this.": "Bunu değiştirmek için ebeveyn PIN'i gerekiyor.",
@@ -11400,8 +11522,8 @@
     "Your account has already published 5 new modpacks today. Try again tomorrow.": "Hesabından bugün zaten 5 yeni mod paketi yayımlandı. Yarın tekrar dene.",
     "Your modpacks take up 2 GB in the catalog, which is the most one account can use.": "Mod paketlerin katalogda 2 GB yer kaplıyor. Bu, bir hesap için izin verilen en yüksek miktar.",
     "We couldn’t remove your saved sign-in from the system password store. Try signing out again.": "Kayıtlı oturum açma bilgilerin sistemin parola deposundan silinemedi. Oturumu kapatmayı tekrar dene.",
-    "Your sign-in has expired or been revoked. Please sign in again.": "Oturumunun süresi doldu veya oturumun iptal edildi. Tekrar oturum aç.",
-    "Your sign-in has expired. Please sign in again.": "Oturumunun süresi doldu. Tekrar oturum aç.",
+    "Your sign-in has expired or been revoked. Please sign in again.": "Oturumunuzun süresi doldu veya oturumunuz iptal edildi. Tekrar oturum açın.",
+    "Your sign-in has expired. Please sign in again.": "Oturumunuzun süresi doldu. Tekrar oturum açın.",
     "{context}: something went wrong with a file.": "{context}: dosya işlemi başarısız oldu.",
     "{context}: your antivirus blocked the file. Add the launcher’s data folder to its exceptions and try again.": "{context}: antivirüs programı dosyayı engelledi. Başlatıcının veri klasörünü antivirüsün istisnalarına ekleyip tekrar deneyin.",
     "{context}: your disk is full. Free up some space and try again.": "{context}: disk dolu. Biraz yer açıp tekrar deneyin.",
@@ -11474,7 +11596,7 @@
     "Couldn’t save the world files on this computer.": "Dünya dosyaları bu bilgisayara kaydedilemedi.",
     "Couldn’t save the world.": "Dünya kaydedilemedi.",
     "Host handoff isn’t available on a phone.": "Telefonda ev sahipliği devredilemez.",
-    "Invalid host handoff endpoint.": "Barındırma devri adresi geçersiz.",
+    "Invalid host handoff endpoint.": "Ev sahipliği devri adresi geçersiz.",
     "Only worlds hosted by the launcher can be handed off.": "Yalnızca başlatıcı üzerinden açılan dünyaların barındırılması devredilebilir.",
     "Reading the world folder": "Dünya klasörü okunuyor",
     "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Dünya aktarılırken ev sahibiyle bağlantı kesildi. Devam etmek için dünyayı tekrar kabul etmeyi deneyin.",
@@ -11555,7 +11677,7 @@
     "Couldn’t open the system’s storage settings.": "Sistemin depolama ayarları açılamadı.",
     "Only Windows lets the launcher empty its bin.": "Başlatıcı, geri dönüşüm kutusunu yalnızca Windows'ta boşaltabilir.",
     "A backup can’t hold this many files.": "Bir yedeğe bu kadar çok dosya sığmaz.",
-    "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "Bu kurulumdaki bir dosyanın adı yedekten geri yüklenemiyor. Bu yüzden kurulum silinmedi.",
+    "A file in this installation has a name that can’t be restored, so the installation wasn’t deleted.": "Bu kurulumdaki bir dosyanın adı yedekten geri yüklenemiyor. Bu yüzden kurulum silinmedi.",
     "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Bu kurulumu önceki silme işlemi tamamlanmadı ve dosyaları hâlâ kullanımda. Başlatıcıyı yeniden başlatıp tekrar deneyin.",
     "This file is too large to share.": "Bu dosya paylaşılamayacak kadar büyük.",
     "This server's game version isn't known yet.": "Bu sunucunun oyun sürümü henüz bilinmiyor.",
@@ -11563,6 +11685,35 @@
     "Handoff failed: the world’s settings are too big.": "Ev sahipliği devredilemedi: dünya ayarları çok büyük.",
     "Hosting was stopped while the world started.": "Dünya başlatılırken ev sahipliği durduruldu.",
     "Java can’t read this folder’s path, so games wouldn’t start from it. Choose a folder whose path has only Latin letters and digits, without “!”.": "Java bu klasörün yolunu okuyamadığı için oyunlar bu klasörden başlatılamaz. Yolunda yalnızca Latin harfleri ve rakamlar bulunan, “!” içermeyen bir klasör seçin.",
-    "This world hasn’t been played yet, so it has no files.": "Bu dünyada henüz oynanmadığı için dosyaları yok."
+    "This world hasn’t been played yet, so it has no files.": "Bu dünyada henüz oynanmadığı için dosyaları yok.",
+    "A download ended early. Check the internet connection and try again.": "İndirme yarıda kesildi. İnternet bağlantınızı kontrol edip tekrar deneyin.",
+    "A download source sent the wrong part of the file.": "İndirme kaynağı dosyanın yanlış bölümünü gönderdi.",
+    "A download source was very slow. Check the internet connection and try again.": "İndirme kaynağı çok yavaş yanıt verdi. İnternet bağlantınızı kontrol edip tekrar deneyin.",
+    "A download stopped receiving data. Check the internet connection and try again.": "İndirme sırasında veri akışı durdu. İnternet bağlantınızı kontrol edip tekrar deneyin.",
+    "A download stopped unexpectedly.": "İndirme beklenmedik şekilde durdu.",
+    "A downloaded file did not have its expected size.": "İndirilen dosyanın boyutu beklenenden farklı.",
+    "A downloaded file did not match its expected checksum.": "İndirilen dosyanın sağlama toplamı beklenen değerle eşleşmiyor.",
+    "A friend’s mod that was still being checked may have added or changed files in the mods folder, so those files were removed. Press Play again to start.": "Arkadaşınızın henüz denetimi tamamlanmamış bir modu, mods klasörüne dosya eklemiş veya buradaki dosyaları değiştirmiş olabilir. Bu yüzden o dosyalar silindi. Başlatmak için tekrar Oyna'ya basın.",
+    "A game file path cannot be passed to LabyMod.": "Bir oyun dosyasının yolu LabyMod'a aktarılamıyor.",
+    "A planned file location is not safe.": "Dosya için seçilen konum güvenli değil.",
+    "A runtime task stopped unexpectedly.": "Bir Java işlemi beklenmedik şekilde kesildi.",
+    "Checking a game file failed": "Oyun dosyası denetlenemedi",
+    "Copying a game file stopped unexpectedly.": "Oyun dosyasının kopyalanması beklenmedik şekilde durdu.",
+    "Couldn’t calculate the installation’s size.": "Kurulumun boyutu hesaplanamadı.",
+    "Couldn’t save the details of the installed Java.": "Yüklü Java'nın bilgileri kaydedilemedi.",
+    "Installing the Java runtime failed": "Java kurulamadı",
+    "Metadata lists the same file with different sizes or hashes.": "Sürüm meta verilerinde aynı dosya farklı boyutlarla veya sağlama toplamlarıyla listelenmiş.",
+    "Modpacks with this loader can’t be shared yet. You can share ones with Fabric, Quilt, Forge, NeoForge or no loader.": "Bu yükleyiciyi kullanan mod paketleri henüz paylaşılamıyor. Fabric, Quilt, Forge veya NeoForge kullanan ya da yükleyici içermeyen mod paketlerini paylaşabilirsiniz.",
+    "Saving a download failed": "İndirilen dosya kaydedilemedi",
+    "Some of these files couldn’t be deleted, so the game didn’t start. Close the programs that use them and try again.": "Bazı dosyalar silinemediği için oyun başlatılamadı. Bu dosyaları kullanan programları kapatın ve tekrar deneyin.",
+    "The Java runtime path has no parent folder.": "Java yolunun üst klasörü yok.",
+    "The installation was cancelled.": "Kurulum iptal edildi.",
+    "The launch stopped unexpectedly.": "Başlatma işlemi beklenmedik şekilde durdu.",
+    "The launcher couldn’t turn some mods back on after the search for the culprit. Close any program that’s using the mods folder and try again.": "Başlatıcı, soruna neden olan modu aradıktan sonra bazı modları yeniden etkinleştiremedi. mods klasörünü kullanan programları kapatıp tekrar deneyin.",
+    "The runtime location is invalid.": "Geçersiz Java yolu.",
+    "There is not enough free disk space for the download.": "İndirme için diskte yeterli boş alan yok.",
+    "Too many native libraries for LabyMod.": "LabyMod için çok fazla yerel kitaplık var.",
+    "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "Bu odanın mod paketi, kendi listesinde yer almayan modlar içerdiği için kurulamıyor. Sahibinden dünyayı modlarla yeniden açmasını isteyin.",
+    "Your device’s clock is wrong. Set the right date and time, then try again.": "Cihazınızın saati yanlış. Tarih ve saati düzeltip tekrar deneyin."
   }
 }

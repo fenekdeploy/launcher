@@ -107,13 +107,22 @@ export function openSpaceFor(
   openSpace({ need, free, instanceId: failed ? instance.id : null, name: instance.displayName });
 }
 
-/** Commands whose full disk the window does not open for: their own screens offer it. */
+/**
+ * Commands whose full disk the window does not open for: their own screens offer it, or
+ * they write where the player chose (a USB stick, another disk), which clearing or moving
+ * the launcher's data does not help; those show the error where the export was started.
+ */
 const OWN_NOTICE = new Set([
   'install_instance',
   'repair_instance',
   'space_sweep',
   'space_move_to_disk',
   'space_empty_bin',
+  'worlds_export',
+  'save_export',
+  'server_pack_export',
+  'mods_export_pack',
+  'export_diagnostics',
 ]);
 
 /**

@@ -1,4 +1,5 @@
 {
-  "about": "The site's languages (the owner, 2026-11-25): two of them are its originals, the others are translated from both by site/scripts/translate.mjs --site. A new tag here gets its pages on the next translation run and build; the language window lists them by their own names.",
-  "languages": ["en", "ru", "ar", "uk", "es", "pt-BR", "pl", "tr", "ro", "hi", "id", "vi", "th"]
+  "about": "The site's languages (the owner, 2026-11-25): two of them are its originals, the others are translated from both by site/scripts/translate.mjs --site. A new tag here gets its pages on the next translation run and build; the language window lists them by their own names. \"regions\" are the languages with a site of their own on their country's domain, translated by hand (site/scripts/add-region.mjs adds one).",
+  "languages": ["en", "ru", "ar", "uk", "es", "pt-BR", "pl", "tr", "ro", "hi", "id", "vi", "th"],
+  "regions": ["hu", "nl", "el"]
 }

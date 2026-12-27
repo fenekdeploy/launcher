@@ -101,6 +101,9 @@ pub struct MonitorQuery {
     pub sort: String,
     /// From 1; 0 is 1.
     pub page: u32,
+    /// A server a link opens: its own row stays beside its ad. Only this launcher reads
+    /// it, the service is not asked for it.
+    pub keep: Option<String>,
 }
 
 impl MonitorQuery {
@@ -680,8 +683,9 @@ pub fn with_ads(mut page: MonitorPage, ads: &[ServerAd], query: &MonitorQuery) -
         .collect();
     let advertised: HashSet<String> = page.ads.iter().map(|a| a.address.to_lowercase()).collect();
     let before = page.servers.len();
-    page.servers
-        .retain(|s| !advertised.contains(&s.address.to_lowercase()));
+    page.servers.retain(|s| {
+        query.keep.as_ref() == Some(&s.id) || !advertised.contains(&s.address.to_lowercase())
+    });
     page.moved = u32::try_from(before - page.servers.len()).unwrap_or(u32::MAX);
     page
 }
@@ -857,6 +861,10 @@ impl Monitor {
         if details.server.id != id {
             return Err(FeedProblem::Server);
         }
+        // A server opened by a link, a shortcut or a friend's share, or one
+        // listed by link only, is the catalog's too: its owner's numbers
+        // count it.
+        self.remember(std::iter::once(id.to_owned()));
         let (icon, banner, build_pics) = tokio::join!(
             self.icon(root, pictures.icon),
             async {

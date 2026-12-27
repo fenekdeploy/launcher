@@ -131,6 +131,7 @@ fn failed(loader: &str) -> LauncherError {
         "A step of the {loader} installer failed. You’ll find its output in the console window.",
         crate::error::params([("loader", loader.to_owned().into())]),
     )
+    .with_detail("installer", "step")
 }
 
 fn sha1_file(path: &Path) -> std::io::Result<(String, u64)> {
@@ -712,6 +713,9 @@ fn follow_command(
     args: &[String],
 ) -> LauncherResult<Followed> {
     let mut command = Command::new(inputs.java);
+    // The system's environment, as for the game and the Java check: no
+    // `_JAVA_OPTIONS` or `JAVA_TOOL_OPTIONS` of the computer, no AppImage folders.
+    crate::runtime::probe::clean_env(&mut command);
     command
         // The one tool that downloads (sanitized mappings) uses the system proxy.
         .arg("-Djava.net.useSystemProxies=true")
@@ -750,7 +754,20 @@ fn follow_command(
         .map(|stream| {
             let (tail, last_line) = (&tail, &last_line);
             scope.spawn(move || {
-                for line in BufReader::new(stream).lines().map_while(Result::ok) {
+                // A line that is not UTF-8 (a path under a user name in the
+                // system's own code page) is kept as near as it reads, and the
+                // reading goes on: it never ends at such a line.
+                let mut reader = BufReader::new(stream);
+                let mut bytes = Vec::new();
+                loop {
+                    bytes.clear();
+                    match reader.read_until(b'\n', &mut bytes) {
+                        Ok(0) | Err(_) => break,
+                        Ok(_) => {}
+                    }
+                    let line = String::from_utf8_lossy(&bytes)
+                        .trim_end_matches(['\n', '\r'])
+                        .to_owned();
                     *last_line
                         .lock()
                         .unwrap_or_else(std::sync::PoisonError::into_inner) =
@@ -837,7 +854,8 @@ fn report(
                 ErrorCode::LoaderInstallFailed,
                 "The {loader} installer stopped responding and was closed. Your antivirus may be blocking Java, so add the launcher's data folder to its exceptions and try again.",
                 crate::error::params([("loader", inputs.loader.to_owned().into())]),
-            ))
+            )
+            .with_detail("installer", "stalled"))
         }
         None => Err(cancelled()),
         Some(status) if status.success() => Ok(()),

@@ -111,7 +111,7 @@ fn entries(dir: &Path) -> u64 {
 
 pub fn user_data(game_dir: &Path) -> UserData {
     UserData {
-        worlds: worlds(game_dir),
+        worlds: worlds_to_keep(game_dir),
         mods: entries(&game_dir.join("mods")),
         resource_packs: entries(&game_dir.join("resourcepacks")),
         shader_packs: entries(&game_dir.join("shaderpacks")),
@@ -179,7 +179,7 @@ fn restorable_backup(
         {
             let _ = store.delete(&made.id);
             return Err(LauncherError::invalid_input(
-                "A file in this installation has a name that can’t be restored, so it wasn’t deleted.",
+                "A file in this installation has a name that can’t be restored, so the installation wasn’t deleted.",
             )
             .with_detail("path", entry.path.clone()));
         }
@@ -209,13 +209,30 @@ fn store_damaged() -> LauncherError {
     )
 }
 
-/// World folders (with a `level.dat`) of a game folder, by name.
+/// World folders (with a `level.dat`) of a game folder, by name, as the other
+/// parts of the launcher take them.
 pub fn worlds(game_dir: &Path) -> Vec<String> {
+    world_folders(game_dir, false)
+}
+
+/// The worlds a backup, its reminders and a delete count: on this system's names
+/// ([`store::backup_world_name`]), and also one whose level.dat is gone but whose
+/// spare copy of it the game left.
+pub fn worlds_to_keep(game_dir: &Path) -> Vec<String> {
+    world_folders(game_dir, true)
+}
+
+fn world_folders(game_dir: &Path, to_keep: bool) -> Vec<String> {
     if !crate::sandbox::plain_way(game_dir, Path::new("saves/x")) {
         return Vec::new();
     }
     let Ok(entries) = std::fs::read_dir(game_dir.join("saves")) else {
         return Vec::new();
+    };
+    let levels: &[&str] = if to_keep {
+        &["level.dat", "level.dat_old"]
+    } else {
+        &["level.dat"]
     };
     let mut names: Vec<String> = entries
         .filter_map(Result::ok)
@@ -223,10 +240,20 @@ pub fn worlds(game_dir: &Path) -> Vec<String> {
         // saves is never followed.
         .filter(|e| {
             e.file_type().is_ok_and(|t| t.is_dir())
-                && std::fs::symlink_metadata(e.path().join("level.dat")).is_ok_and(|m| m.is_file())
+                && levels.iter().any(|level| {
+                    std::fs::symlink_metadata(e.path().join(level)).is_ok_and(|m| m.is_file())
+                })
         })
         .filter_map(|e| e.file_name().to_str().map(str::to_owned))
-        .filter(|n| store::valid_world_name(n))
+        .filter(|n| {
+            if to_keep {
+                store::backup_world_name(n)
+            } else {
+                store::valid_world_name(n)
+            }
+        })
+        // What a stopped restore left beside a world is no world of its own.
+        .filter(|n| store::restore_leftover(n).is_none())
         // A crash search's copy of a world is the launcher's, for a while.
         .filter(|n| n != crate::bisect::world::COPY)
         .collect();
@@ -238,7 +265,7 @@ fn source(root: &DataRoot, id: InstanceId, scope: &Scope) -> LauncherResult<Path
     let game = root.game_dir(id);
     match scope {
         Scope::Installation => Ok(game),
-        Scope::World { name } if store::valid_world_name(name) => {
+        Scope::World { name } if store::backup_world_name(name) => {
             // The game may have put a link in place of `saves` or the world.
             if !crate::sandbox::plain_way(&game, &Path::new("saves").join(name).join("x")) {
                 return Err(LauncherError::invalid_input(
@@ -285,7 +312,7 @@ pub fn overview(state: &AppState) -> LauncherResult<BackupOverview> {
             .iter()
             .map(|&id| InstanceWorlds {
                 instance_id: id,
-                worlds: worlds(&root.game_dir(id)),
+                worlds: worlds_to_keep(&root.game_dir(id)),
             })
             .collect(),
         backups: snapshots.into_iter().map(|s| s.info).collect(),
@@ -324,19 +351,45 @@ pub(crate) fn snapshot(
     let store = Store::new(root.path());
     let folder = source(root, instance.id, &scope)?;
     let previous = store.latest(instance.id, &scope);
-    let (snapshot, skipped) = store.create(
-        &folder,
-        Origin {
-            instance_id: instance.id,
-            instance_name: instance.display_name.clone(),
-            version_label: instance.version_label(),
-            version_id: instance.version_id.clone(),
-            loader: instance.loader.clone(),
-            scope,
-            reason,
-        },
-        previous.as_ref(),
-    )?;
+    let whole = scope == Scope::Installation;
+    let origin = Origin {
+        instance_id: instance.id,
+        instance_name: instance.display_name.clone(),
+        version_label: instance.version_label(),
+        version_id: instance.version_id.clone(),
+        loader: instance.loader.clone(),
+        scope,
+        reason,
+    };
+    // A whole installation takes its own jar mods along, which live
+    // beside its game folder,
+    // and its friends' files still being checked keep their mark and the wall around
+    // the installation: the record lies beside the game folder too.
+    let lock = whole.then(|| crate::mods::content::load_lock(root, instance.id));
+    let wall = lock.as_ref().and_then(|lock| {
+        lock.walled.clone().map(|before| store::Wall {
+            before,
+            waits_for: lock.walled_for.clone(),
+        })
+    });
+    let held: Vec<_> = lock
+        .into_iter()
+        .flat_map(|lock| lock.items)
+        .filter(|item| item.held_code.is_some())
+        .collect();
+    let (snapshot, skipped) =
+        if whole && (!instance.jar_mods.is_empty() || !held.is_empty() || wall.is_some()) {
+            store.create_installation(
+                &folder,
+                origin,
+                previous.as_ref(),
+                &root.instance_dir(instance.id).join(crate::jar_mods::FOLDER),
+                &instance.jar_mods,
+                (held, wall),
+            )?
+        } else {
+            store.create(&folder, origin, previous.as_ref())?
+        };
     Ok((snapshot.info, skipped))
 }
 
@@ -432,6 +485,12 @@ fn copy_name(saves: &Path, name: &str, at: chrono::DateTime<chrono::Utc>) -> Str
 
 /// Restores a backup in place of the current world or installation (after
 /// backing up the current state), or a world beside it as a copy.
+/// The installation a backup belongs to.
+pub fn instance_of(state: &AppState, backup_id: &str) -> LauncherResult<InstanceId> {
+    let root = state.require_data_root()?;
+    Ok(Store::new(root.path()).load(backup_id)?.info.instance_id)
+}
+
 pub fn restore(state: &AppState, backup_id: &str, as_copy: bool) -> LauncherResult<RestoreResult> {
     let root = state.require_data_root()?;
     let store = Store::new(root.path());
@@ -475,6 +534,7 @@ pub fn restore(state: &AppState, backup_id: &str, as_copy: bool) -> LauncherResu
             // Nothing to keep in a folder just made: no backup of it before the restore.
             let result = store
                 .restore_replacing(&snapshot, &root.game_dir(recreated.id))
+                .and_then(|()| put_back_jar_mods(state, &root, &store, &snapshot, recreated.id))
                 .map(|()| RestoreResult {
                     world: None,
                     instance_id: None,
@@ -493,6 +553,101 @@ pub fn restore(state: &AppState, backup_id: &str, as_copy: bool) -> LauncherResu
             result
         },
     )
+}
+
+/// Puts a whole installation's own jar mods back beside its game folder
+/// from the backup, and its list with them. An older backup without them leaves
+/// the installation's as they are.
+fn put_back_jar_mods(
+    state: &AppState,
+    root: &DataRoot,
+    store: &Store,
+    snapshot: &store::Snapshot,
+    id: InstanceId,
+) -> LauncherResult<()> {
+    put_back_held(root, snapshot, id)?;
+    if snapshot.jar_mods.is_empty() {
+        return Ok(());
+    }
+    let folder = root.instance_dir(id).join(crate::jar_mods::FOLDER);
+    std::fs::create_dir_all(&folder)
+        .map_err(|e| LauncherError::from_io(&e, "Restoring the backup"))?;
+    for kept in &snapshot.jar_mods {
+        let object = store.object_file(&kept.sha256).ok_or_else(|| {
+            LauncherError::new(
+                ErrorCode::InvalidInput,
+                "This backup is damaged and can’t be restored.",
+            )
+        })?;
+        let bytes = std::fs::read(&object)
+            .map_err(|e| LauncherError::from_io(&e, "Restoring the backup"))?;
+        crate::storage::atomic::write(
+            &folder.join(format!("{}.jar", kept.listed.sha1.as_str())),
+            &bytes,
+        )
+        .map_err(|e| LauncherError::from_io(&e, "Restoring the backup"))?;
+    }
+    let listed: Vec<_> = snapshot.jar_mods.iter().map(|k| k.listed.clone()).collect();
+    state.update_instance(id, |i| i.jar_mods = listed)?;
+    Ok(())
+}
+
+/// Marks a whole installation's friends' files still being checked again and puts the
+/// wall back around it, as the backup kept them: the next start plays walled off and asks
+/// the catalog about them. The game folder is the backup's now, so a wall that went up
+/// after it was made has nothing left to hold back and goes.
+fn put_back_held(
+    root: &DataRoot,
+    snapshot: &store::Snapshot,
+    id: InstanceId,
+) -> LauncherResult<()> {
+    let mut lock = crate::mods::content::load_lock(root, id);
+    if snapshot.held.is_empty()
+        && snapshot.wall.is_none()
+        && !crate::mods::held::in_installation(root, id)
+    {
+        return Ok(());
+    }
+    let on = crate::mods::content::enabled_form;
+    let game = root.game_dir(id);
+    lock.items.retain(|item| {
+        !snapshot
+            .held
+            .iter()
+            .any(|held| on(&held.path) == on(&item.path))
+            // A held file the backup does not have is no longer in the installation.
+            && (item.held_code.is_none()
+                || crate::mods::content::present(&game, &item.path).is_some())
+    });
+    lock.items.extend(snapshot.held.iter().cloned());
+    let (walled, walled_for) = match &snapshot.wall {
+        Some(wall) => (Some(wall.before.clone()), wall.waits_for.clone()),
+        None => (None, Vec::new()),
+    };
+    lock.walled = walled;
+    lock.walled_for = walled_for;
+    // Held files the backup kept without a wall: what lies beside them now is what
+    // was there before they play here.
+    let held: Vec<_> = lock
+        .items
+        .iter()
+        .filter(|item| item.held_code.is_some())
+        .map(|item| (on(&item.path).to_owned(), item.sha256.clone()))
+        .collect();
+    if lock.walled.is_none() && !held.is_empty() {
+        let mut print = crate::mods::held::mods_print(&game)
+            .map_err(|e| LauncherError::from_io(&e, "Restoring the backup"))?;
+        print.retain(|path, _| !held.iter().any(|(kept, _)| on(path) == kept));
+        lock.walled = Some(print);
+    }
+    if lock.walled.is_some() {
+        for (_, sha) in held {
+            if !lock.walled_for.contains(&sha) {
+                lock.walled_for.push(sha);
+            }
+        }
+    }
+    crate::mods::content::save_lock(root, id, &lock)
 }
 
 fn whole_in_place_only() -> LauncherError {
@@ -535,6 +690,10 @@ fn restore_locked(
                 create_locked(state, root, instance, scope.clone(), Reason::BeforeRestore)?;
             }
             store.restore_replacing(snapshot, &target)?;
+            if scope == Scope::Installation {
+                crate::game_settings::forget_written(root, instance.id);
+                put_back_jar_mods(state, root, store, snapshot, instance.id)?;
+            }
             console.info(format!(
                 "Restored {} of \"{}\" from the backup of {}",
                 describe(&scope),
@@ -580,7 +739,10 @@ pub fn restore_as_new(
     with_permit(state, OperationKind::Restore, Some(id), || {
         crate::worlds::safety::ensure_space(&root.instances_dir(), info.total_bytes)?;
         let made = state.recreate_instance(id, &display_name, &version, info.loader.clone())?;
-        if let Err(error) = store.restore_replacing(&snapshot, &root.game_dir(id)) {
+        if let Err(error) = store
+            .restore_replacing(&snapshot, &root.game_dir(id))
+            .and_then(|()| put_back_jar_mods(state, &root, &store, &snapshot, id))
+        {
             let _ = state.remove_instance(id);
             return Err(error);
         }
@@ -651,6 +813,7 @@ pub fn undo_change(
             } else {
                 store.restore_replacing_keeping(snapshot, &target, "saves")?;
             }
+            crate::game_settings::forget_written(&root, instance_id);
         } else if worlds {
             for (name, snapshot) in &plan.worlds {
                 let scope = Scope::World { name: name.clone() };
@@ -706,6 +869,8 @@ pub fn delete(state: &AppState, backup_id: &str) -> LauncherResult<u64> {
     })
 }
 
+/// How long the backup after a game waits for work that began beside it.
+const AFTER_PLAY_WAIT: std::time::Duration = std::time::Duration::from_secs(5 * 60);
 /// Copies after a crashed game kept of each world.
 pub const AFTER_CRASH_KEPT: usize = 2;
 
@@ -723,10 +888,14 @@ pub fn after_play(state: &AppState, instance_id: InstanceId, crashed: bool) {
         return;
     };
     let keep = settings.backup_keep as usize;
+    // Worlds from the computer may still be coming in beside the game that just closed.
+    state
+        .activity()
+        .wait_for_beside(instance_id, AFTER_PLAY_WAIT);
     let _ = with_permit(state, OperationKind::Backup, Some(instance_id), || {
         let store = Store::new(root.path());
         // One world that fails (an unreadable file) never stops the others' copies.
-        for name in worlds(&root.game_dir(instance_id)) {
+        for name in worlds_to_keep(&root.game_dir(instance_id)) {
             let scope = Scope::World { name };
             let made = (|| -> LauncherResult<()> {
                 let folder = source(&root, instance_id, &scope)?;

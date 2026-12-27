@@ -222,6 +222,7 @@
   "un.failed_code": "Asennuksen poisto keskeytyi virheeseen {code}. Sulkekaa käynnistin ja yrittäkää uudelleen.",
   "un.failed_plain": "Asennuksen poisto keskeytyi virheeseen. Sulkekaa käynnistin ja yrittäkää uudelleen.",
   "un.failed_title": "Käynnistimen poisto epäonnistui",
+  "un.game_accounts": "Tiedostojasi modeilta suojanneet piilotetut Windows-tilit jäivät tietokoneelle, koska järjestelmänvalvoja ei antanut lupaa niiden poistamiseen. Niitä ei enää käytetä.",
   "un.game_before": " Tallenna ja lopeta Minecraft ennen poistamista. Suljemme käynnistimen puolestasi.",
   "un.game_bold": "Peli on käynnissä.",
   "un.game_wait": " Tallenna ja lopeta Minecraft, niin poistaminen jatkuu. Suljemme käynnistimen puolestasi.",

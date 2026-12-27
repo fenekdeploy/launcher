@@ -20,6 +20,7 @@ import {
   noteLaunchAsked,
   useGamepad,
 } from '../features/gamepad/gamepad';
+import { showCrashSearch } from '../features/instances/crashSearchCard';
 import { gameLabel } from '../features/instances/loaderLabel';
 import { mainActionOf } from '../features/instances/mainAction';
 import { tooBig, useInstallSize } from '../features/space/installSize';
@@ -186,6 +187,11 @@ function ChosenBar({
       return await ipc.launchGame(id, requestId);
     } catch (e) {
       if (isLauncherError(e) && e.safeDetails?.sandbox === 'failed') setSandboxFailed(true);
+      // Mods an unfinished crash search turned off are not back: its card has the way.
+      if (isLauncherError(e) && e.safeDetails?.crashSearch === 'held') {
+        onOpenInstallations?.();
+        requestAnimationFrame(showCrashSearch);
+      }
       throw e;
     }
   });

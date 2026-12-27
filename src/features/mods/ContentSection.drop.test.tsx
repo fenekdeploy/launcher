@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { mockIPC } from '@tauri-apps/api/mocks';
 import { describe, expect, it } from 'vitest';
 import type { ModsContentDropReport } from '../../lib/contracts';
@@ -184,5 +184,72 @@ describe('ContentSection desktop drag-and-drop', () => {
       token: 'drop-tok-1',
       choice: 'enableSandbox',
     });
+  });
+
+  it('still tells what happened to the other dropped files when the safety question is cancelled', async () => {
+    const calls: string[] = [];
+    mockIPC(
+      (cmd) => {
+        calls.push(cmd);
+        switch (cmd) {
+          case 'mods_content':
+            return { items: [], pack: null };
+          case 'mods_content_drop':
+            return {
+              added: ['sodium.jar'],
+              blocked: ['evil.jar'],
+              wrongLoader: [],
+              unsupported: [],
+              pending: {
+                token: 'drop-tok-2',
+                instanceId: fabric.id,
+                level: 'unverified',
+                sandboxOffered: true,
+                offlineSandboxOffered: true,
+                files: [
+                  {
+                    name: 'custom.jar',
+                    bytes: 4096,
+                    sha1: 'b'.repeat(40),
+                    level: 'unverified',
+                    findings: [],
+                    inCatalog: false,
+                    hasProgram: false,
+                  },
+                ],
+              },
+            };
+          case 'mods_safety_confirm':
+            return { kind: 'cancelled' };
+          case 'mods_folder_check':
+            return { problems: [], unused: [], own: [] };
+          case 'mods_identify':
+          case 'mods_harmful':
+            return [];
+          default:
+            return null;
+        }
+      },
+      { shouldMockEvents: true },
+    );
+    const { container } = render(
+      <ContentSection
+        instance={fabric}
+        onOpen={() => undefined}
+        onUpdate={() => undefined}
+        onBrowse={() => undefined}
+        onShare={() => undefined}
+        onShareFile={() => undefined}
+        revision={0}
+      />,
+    );
+    await screen.findByText('Open mods folder');
+    await dropOn(container.firstElementChild as HTMLElement, { items: 3, folders: 0, zips: 3 });
+    const dialog = await screen.findByRole('dialog', { name: 'Mod not from the catalog' });
+    expect(screen.queryByText(/Blocked as harmful by the catalog:/)).toBeNull();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
+    expect(await screen.findByText(/Blocked as harmful by the catalog:/)).toBeVisible();
+    expect(screen.getByText(/sodium\.jar/)).toBeVisible();
+    expect(calls).toContain('mods_safety_confirm');
   });
 });

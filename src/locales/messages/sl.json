@@ -272,7 +272,8 @@
           "windowOver": "Obdobje štetja za ta video je končano.",
           "notJoined": "Najprej se pridruži programu.",
           "review": "Preverjamo oglede tega videa. Izplačilo zanj je za zdaj zadržano.",
-          "checking": "Kmalu bomo preverili."
+          "checking": "Kmalu bomo preverili.",
+          "forwarded": "To je posredovana kopija. Pošljite povezavo do izvirne objave."
         },
         "done": {
           "notAVideo": "To ni povezava do videa na YouTubu, VK Video, Rutubu ali Twitchu, izseka na Twitchu, objave na VK ali objave v javnem kanalu Telegram.",
@@ -280,20 +281,20 @@
           "taken": "Ta video je že dodan z drugim računom.",
           "tooMany": "Za zdaj je omejitev 10 videov na dan in 50 hkrati.",
           "wait": "Znova lahko preveriš po {time}.",
-          "notReady": "Te platforme še ni mogoče preveriti.",
+          "notReady": "Videov na tej platformi še ne moremo preverjati.",
           "platform": "Platforma se ni odzvala. Poskusi pozneje.",
-          "missing": "Tega videa ni na tvojem seznamu ali pa njegove oglede že štejemo.",
+          "missing": "Tega videa ni na vašem seznamu ali pa njegove oglede že štejemo.",
           "closed": "Program za ta račun ni dostopen.",
           "notJoined": "Najprej se pridruži programu.",
           "blocked": "Ta račun je v programu blokiran.",
           "unreachable": "Storitev se ni odzvala. Poskusi pozneje."
         },
-        "level": "Cena ×{times}",
+        "level": "Plačilo ×{times}",
         "levelLanguage": "jezik: {language}",
         "levelClicks": "{count, plural, one {# klik} two {# klika} few {# kliki} other {# klikov}}",
         "levelInstalls": "{count, plural, one {# namestitev} two {# namestitvi} few {# namestitve} other {# namestitev}}",
-        "levelPlays": "{count, plural, one {# prvo igranje} two {# prvi igranji} few {# prva igranja} other {# prvih igranj}}",
-        "levelBase": "lokacija gledalcev še ni znana: osnovna cena"
+        "levelPlays": "{count, plural, one {# prvi zagon} two {# prva zagona} few {# prvi zagoni} other {# prvih zagonov}}",
+        "levelBase": "dokler ne vemo, od kod so gledalci, velja osnovna postavka"
       },
       "link": {
         "title": "Povezava za opis",
@@ -359,7 +360,9 @@
       "installInto": "Dodaj v {name}",
       "neededBy": "Potrebujejo ga modi: {names}",
       "blocksIn": "Njegovi bloki so v teh svetovih: {worlds}",
-      "memoryWords": "RAM delovni pomnilnik kopica Xmx"
+      "memoryWords": "RAM delovni pomnilnik kopica Xmx",
+      "memoryAuto": "Samodejno",
+      "worldsUnchecked": "Nekateri svetovi niso bili preverjeni in lahko vsebujejo njegove bloke"
     },
     "feed": {
       "title": "Novice",
@@ -872,7 +875,8 @@
         "email_taken": "Ta e-poštni naslov je že povezan z drugim računom.",
         "password_needed": "Za spremembo e-poštnega naslova vnesite geslo računa.",
         "second_factor": "Za račun je vklopljeno preverjanje v dveh korakih. To spremembo lahko opraviš v varnostnih nastavitvah računa na spletni strani.",
-        "email_no_mail": "Na ta naslov ni mogoče dostaviti e-pošte. Preverite, kaj piše za znakom @."
+        "email_no_mail": "Na ta naslov ni mogoče dostaviti e-pošte. Preverite, kaj piše za znakom @.",
+        "email_not_confirmed": "Najprej potrdite e-poštni naslov, nato poskusite znova."
       },
       "skins": {
         "skin": "Izgled",
@@ -890,7 +894,7 @@
         },
         "before": "Prej",
         "stageLabel": "3D-lik. Za obračanje povleci z miško ali uporabi puščične tipke, za povečavo uporabi miškino kolesce, za ponastavitev pogleda pa dvoklikni.",
-        "flat": "3D na tem računalniku ni na voljo, zato je prikazan ploski pogled.",
+        "flat": "3D na tem računalniku ni na voljo, zato je lik prikazan v 2D.",
         "flatSkinFront": "Izgled od spredaj",
         "flatSkinBack": "Izgled od zadaj",
         "flatCape": "Plašč od zadaj",
@@ -946,7 +950,7 @@
         "play": "Predvajaj",
         "notes": {
           "merged": "Enake zaporedne sličice so združene: prej {from}, zdaj {to}.",
-          "everyNth": "Datoteka ima več sličic, kot jih igra prikaže ({from}): ohranjena je vsaka {step, selectordinal, one {#.} two {#.} few {#.} other {#.}} sličica ({to}), vsaka pa traja toliko časa kot vse sličice, ki jih nadomešča, skupaj.",
+          "everyNth": "V datoteki je {from} sličic, kar je več, kot jih lahko prikaže igra. Ohranjena je vsaka {step, selectordinal, one {#.} two {#.} few {#.} other {#.}} sličica ({to}), vsaka pa traja toliko časa kot vse sličice, ki jih nadomešča, skupaj.",
           "clamped": "Sličica {frame} je trajala {was} ms; igra jo bo prikazovala {now} ms.",
           "converted": "Pretvorjeno iz {format} v PNG.",
           "cropped": "Prazni robovi so odstranjeni: prej {from}, zdaj {to}.",
@@ -955,7 +959,8 @@
           "leftover": "Nepopolna sličica na dnu je odrezana: prej {from}, zdaj {to}.",
           "holes": "{count, plural, one {# prazna pika v osnovni plasti je zapolnjena z barvami sosednjih pik, saj bi bila v igri črna.} two {# prazni piki v osnovni plasti sta zapolnjeni z barvami sosednjih pik, saj bi bili v igri črni.} few {# prazne pike v osnovni plasti so zapolnjene z barvami sosednjih pik, saj bi bile v igri črne.} other {# praznih pik v osnovni plasti je zapolnjenih z barvami sosednjih pik, saj bi bile v igri črne.}}",
           "solidLayer": "Enobarvna druga plast je odstranjena, saj bi v igri prekrila celoten izgled.",
-          "compressed": "Datoteka je znova shranjena brez odvečnih podatkov, da zavzame manj prostora."
+          "compressed": "Datoteka je znova shranjena brez odvečnih podatkov, da zavzame manj prostora.",
+          "glowLost": "Sijaj je izginil, ker je bilo treba spremeniti velikost izgleda. V urejevalniku ga lahko znova narišete."
         },
         "picked": {
           "titleSkin": "Nov izgled",
@@ -967,7 +972,7 @@
           "weight": "{kb, number} KB od {max, number} KB",
           "fromGif": "GIF je pretvorjen v trak sličic. Trajanje sličic je prevzeto iz datoteke.",
           "fromApng": "APNG je pretvorjen v trak sličic. Trajanje sličic je prevzeto iz datoteke.",
-          "moreClamped": "{count, plural, one {Še # sličici je trajanje prilagojeno} two {Še # sličicama je trajanje prilagojeno} few {Še # sličicam je trajanje prilagojeno} other {Še # sličicam je trajanje prilagojeno}} na 50–10000 ms.",
+          "moreClamped": "Trajanje smo prilagodili še pri {count, plural, one {# sličici} two {# sličicah} few {# sličicah} other {# sličicah}}, tako da je zdaj med 50 in 10000 ms.",
           "guessSlim": "Videti je, da ima izgled v datoteki ozke roke.",
           "guessClassic": "Videti je, da ima izgled v datoteki običajne roke.",
           "frames": "Sličice",
@@ -995,7 +1000,7 @@
           "too_large": "Datoteka je prevelika: izgled lahko zavzame do 2 MB, plašč do 1 MB, datoteka GIF ali APNG pa do 8 MB.",
           "too_many_frames": "Animacija je predolga: ima lahko do 32 sličic.",
           "rate_limited": "Preveč nalaganj: naložiš lahko največ 10 datotek na uro. Poskusi pozneje.",
-          "uploads_blocked": "Nalaganje je onemogočeno, ker je slika na tem računu kršila pravila. Še vedno lahko nosiš stvari iz garderobe.",
+          "uploads_blocked": "Nalaganje je onemogočeno, ker je slika na tem računu kršila pravila. Še vedno lahko nosite stvari iz garderobe.",
           "invalid": "Znova izberi datoteko.",
           "not_saved": "Slike ni bilo mogoče shraniti v to mapo. Izberi drugo mapo.",
           "not_found": "Nihče s tem vzdevkom ne nosi izgleda ali plašča zaganjalnika.",
@@ -1004,20 +1009,21 @@
           "bad_name": "Ime ima lahko največ 32 znakov, brez nevidnih ali nadzornih znakov.",
           "gone": "Tega ni več v garderobi: odstranjeno je bilo na drugem računalniku.",
           "already_sent": "To je že v katalogu ali čaka na pregled.",
-          "too_many_waiting": "20 tvojih objav že čaka na pregled. Počakaj, da jih moderatorji pregledajo.",
+          "too_many_waiting": "20 vaših slik že čaka na pregled. Počakajte, da jih moderatorji pregledajo.",
           "not_own": "To sliko je v katalog že dodal drug avtor. Pošlje jo lahko le ta avtor.",
           "server": "Na strežniku za izglede je prišlo do napake. Poskusi pozneje.",
           "looks_like_cape": "To je videti kot plašč. Naloži ga na zavihku s plašči.",
           "looks_like_skin": "To je videti kot izgled. Naloži ga na zavihku z izgledi.",
-          "locked": "Ta dodatek še ni odklenjen, zato ga ne moreš nositi. Lahko pa ga pomeriš."
+          "locked": "Ta dodatek še ni odklenjen, zato ga ne moreš nositi. Lahko pa ga pomeriš.",
+          "banned": "Moderatorji so to sliko odstranili zaradi kršenja pravil. Ne morete je znova naložiti, zato izberite drugo."
         },
         "check": {
           "skinWaiting": "Tvoj izgled se preverja. Drugi igralci ga bodo videli po preverjanju, običajno v eni minuti.",
           "capeWaiting": "Tvoj plašč se preverja. Drugi igralci ga bodo videli po preverjanju, običajno v eni minuti.",
           "skinHeld": "Tvoj izgled čaka na odločitev moderatorja. Do takrat ga vidiš le ti.",
           "capeHeld": "Tvoj plašč čaka na odločitev moderatorja. Do takrat ga vidiš le ti.",
-          "blockedUntil": "Nalaganje je onemogočeno do {when}, ker je slika s tega računa kršila pravila. Še vedno lahko nosiš stvari iz garderobe.",
-          "blockedForever": "Nalaganje je onemogočeno, ker so slike s tega računa kršile pravila. Ekipa bo odločila, kako naprej. Še vedno lahko nosiš stvari iz garderobe."
+          "blockedUntil": "Nalaganje je onemogočeno do {when}, ker je slika s tega računa kršila pravila. Še vedno lahko nosite stvari iz garderobe.",
+          "blockedForever": "Nalaganje je onemogočeno, ker so slike s tega računa kršile pravila. Ekipa bo odločila, kako naprej. Še vedno lahko nosite stvari iz garderobe."
         },
         "wardrobe": {
           "account": "Račun zaganjalnika: {nick}",
@@ -1095,7 +1101,7 @@
             "cape": "Pomerjaš plašč »{cape}«",
             "both": "Pomerjaš »{skin}« in plašč »{cape}«",
             "set": "Pomerjaš komplet »{name}«",
-            "text": "To je le pomerjanje: drugi igralci še vedno vidijo tisto, kar nosiš. Ko pritisneš »Nadeni«, bo sprememba v že začeti igri vidna v 6 minutah.",
+            "text": "Za zdaj to le pomerjate, zato drugi igralci še vedno vidijo, kar nosite. Če igra že teče, bo sprememba vidna v 6 minutah po pritisku na »Nadeni«.",
             "noSkin": "Ta komplet nima izgleda, zato bo tvoj trenutni izgled odstranjen.",
             "noCape": "Ta komplet nima plašča, zato bo tvoj trenutni plašč odstranjen.",
             "cancel": "Prekliči",
@@ -1126,7 +1132,7 @@
           "nickHint": "3–16 latiničnih črk, številk in znakov _.",
           "what": "Kaj želiš vzeti",
           "take": "Vzemi",
-          "hint": "Kar trenutno nosi drug igralec zaganjalnika. Lahko pomeriš, nato pa shraniš ali nadeneš. Shranjevanje ali nadevanje šteje kot nalaganje."
+          "hint": "Pomerite lahko to, kar trenutno nosi drug igralec, ki uporablja zaganjalnik, nato pa to shranite ali si nadenete. Shranjevanje ali nadevanje šteje kot nalaganje."
         },
         "tryOn": {
           "tryOn": "Pomeri {name}",
@@ -1251,7 +1257,7 @@
             "blink": "Mežikanje",
             "glow": "Svetleče oči"
           },
-          "modOnly": "HD in animacijo vidijo igralci z modom zaganjalnika. Drugi vidijo negiben izgled velikosti 64×64.",
+          "modOnly": "HD in animacijo vidijo igralci z modom zaganjalnika. Drugi vidijo izgled običajne velikosti (64 pik) in brez animacije.",
           "colors": "Glavne barve",
           "colorsAi": "Izbere UI",
           "colorsHint": "do tri",
@@ -1553,8 +1559,8 @@
             "wave": "Val",
             "pulse": "Utripanje"
           },
-          "modOnlyCape": "Igralci z modom zaganjalnika vidijo plašč v HD in z animacijo. Drugi ga vidijo pri ločljivosti 64 in brez gibanja.",
-          "modOnlySet": "Igralci z modom zaganjalnika vidijo izgled in plašč v HD in z animacijo. Drugi ju vidijo pri ločljivosti 64 in brez gibanja.",
+          "modOnlyCape": "Igralci z modom zaganjalnika vidijo plašč v HD in z animacijo. Drugi ga vidijo v običajni velikosti (64 pik) in brez animacije.",
+          "modOnlySet": "Igralci z modom zaganjalnika vidijo izgled in plašč v HD in z animacijo. Drugi ju vidijo v običajni velikosti (64 pik) in brez animacije.",
           "emptyCape": "Opišite plašč ali pritisnite »Naključno« in tukaj se bodo prikazale različice.",
           "emptySet": "Opišite izgled in plašč ali pritisnite »Naključno« in tukaj se bodo prikazali usklajeni kompleti.",
           "matchCape": "Poišči ujemajoč plašč",
@@ -1597,7 +1603,99 @@
           },
           "capeOutlineOn": "Vklop",
           "capeOutlineOff": "Izklop",
-          "sizeTip": "64 × 64 je običajni format izgleda v Minecraftu. Izglede HD s 128 in 256 pikami ter animacije v igri vidijo vsi, ki uporabljajo mod za izglede Fenek."
+          "sizeTip": "64 × 64 je običajni format izgleda v Minecraftu. Izglede HD s 128 in 256 pikami ter animacije v igri vidijo vsi, ki uporabljajo mod za izglede Fenek.",
+          "capeNames": {
+            "background": {
+              "solid": "Brez vzorca",
+              "stripes": "Črte",
+              "bands": "Pasovi",
+              "diagonal": "Poševno",
+              "chevrons": "Ribja kost",
+              "checks": "Karo",
+              "scales": "Luske",
+              "dots": "Pike",
+              "stars": "Zvezde",
+              "steps": "Stopnice",
+              "halves": "Dve polovici",
+              "feathers": "Peresa",
+              "bricks": "Opeke",
+              "drape": "Gube",
+              "rough": "Grobo blago"
+            },
+            "shape": {
+              "none": "Brez",
+              "half_top": "Zgornja polovica",
+              "half_bottom": "Spodnja polovica",
+              "half_left": "Leva polovica",
+              "half_right": "Desna polovica",
+              "stripe_top": "Črta zgoraj",
+              "stripe_bottom": "Črta spodaj",
+              "stripe_left": "Črta levo",
+              "stripe_right": "Črta desno",
+              "stripe_center": "Vzdolžna črta",
+              "stripe_middle": "Prečna črta",
+              "cross": "Križ",
+              "saltire": "Poševni križ",
+              "diagonal_left": "Leva diagonala",
+              "diagonal_right": "Desna diagonala",
+              "triangle_bottom": "Trikotnik spodaj",
+              "triangle_top": "Trikotnik zgoraj",
+              "rhombus": "Romb",
+              "circle": "Krog",
+              "corners": "Vogali",
+              "gradient_top": "Preliv od zgoraj",
+              "gradient_bottom": "Preliv od spodaj",
+              "hills": "Griči",
+              "waves": "Valovi",
+              "pinstripes": "Tanke črte",
+              "rays": "Žarki"
+            },
+            "border": {
+              "none": "Brez",
+              "thin": "Tanka",
+              "double": "Dvojna",
+              "corners": "Vogali",
+              "teeth": "Zobci",
+              "hem": "Zavihek"
+            },
+            "emblem": {
+              "none": "Brez",
+              "sun": "Sonce",
+              "moon": "Luna",
+              "star": "Zvezda",
+              "leaf": "List",
+              "flame": "Plamen",
+              "drop": "Kaplja",
+              "wave": "Val",
+              "snowflake": "Snežinka",
+              "lightning": "Strela",
+              "heart": "Srce",
+              "paw": "Tačka",
+              "crown": "Krona",
+              "sword": "Meč",
+              "shield": "Ščit",
+              "anchor": "Sidro",
+              "tree": "Drevo",
+              "pine": "Smreka",
+              "mountain": "Gora",
+              "flower": "Cvet",
+              "mushroom": "Goba",
+              "feather": "Pero",
+              "eye": "Oko",
+              "gem": "Dragulj",
+              "key": "Ključ",
+              "skull": "Lobanja",
+              "bird": "Ptica",
+              "fish": "Riba",
+              "cat": "Mačka",
+              "note": "Nota",
+              "gear": "Zobnik",
+              "bat": "Netopir",
+              "ghost": "Duh",
+              "pumpkin": "Buča",
+              "gift": "Darilo"
+            }
+          }
         },
         "editor": {
           "title": "Urejevalnik izgledov",
@@ -1771,7 +1869,8 @@
             "hint": "Žareče pike so vidne v temi, tako kot pajkove oči. S svinčnikom nastaviš, kako močno pika žari, od 1 do 15, z radirko pa njeno žarenje izklopiš. Barva pike se pri tem ne spremeni. Žarenje vidijo igralci z modom zaganjalnika, lik tukaj pa prikazuje tvoj izgled ponoči.",
             "count": "{n, plural, one {Žari # pika} two {Žarita # piki} few {Žarijo # pike} other {Žari # pik}}",
             "none": "Nič še ne žari.",
-            "clear": "Izklopi vse"
+            "clear": "Izklopi vse",
+            "tooMuch": "Sijaj ima preveč drobnih podrobnosti, da bi ga bilo mogoče shraniti v datoteko, zato bo izgled shranjen brez njega. Poenostavite sijaj ali odstranite nekaj sličic."
           }
         },
         "minecraft": {
@@ -1796,7 +1895,7 @@
           "capeOff": "Ogrinjalo v Minecraftu je odstranjeno.",
           "capeRule": "V Minecraftu lahko nosiš le plašče, ki jih je tvojemu računu podelil Mojang. Svojega ne moreš naložiti. Plašči zaganjalnika ostanejo na svojem zavihku.",
           "noCapes": "Ta račun nima ogrinjal za Minecraft.",
-          "historyHint": "Na tem računalniku je shranjenih zadnjih 10 izgledov, ki jih je ta račun nosil v Minecraftu.",
+          "historyHint": "Na tem računalniku je shranjenih zadnjih 10 izgledov, ki ste jih s tem računom nosili v Minecraftu.",
           "changed": "Izgled je bil spremenjen na minecraft.net ali v drugem zaganjalniku.",
           "changedOk": "Razumem",
           "noAccount": "V razdelku »Računi« dodajte Microsoftov račun z Minecraftom, da boste izglede lahko uporabljali tudi v samem Minecraftu.",
@@ -2569,7 +2668,9 @@
         "mods": "Ta namestitev nima modov tega sveta, zato bodo njihovi bloki in predmeti v kopiji manjkali.",
         "copying": "Kopiranje sveta …",
         "play": "Igraj",
-        "cancel": "Prekliči"
+        "cancel": "Prekliči",
+        "notReady": "Še ni nameščena ali potrebuje popravilo",
+        "busy": "Trenutno zasedena"
       },
       "gameArguments": "Argumenti Minecraft",
       "gameArgumentsHint": "Dodajo se za argumenti igre. Na primer --quickPlaySingleplayer \"My World\" takoj odpre ta svet. Narekovaji ohranijo presledke znotraj ene vrednosti. Igralca, mape, velikost okna in celozaslonski način določi zaganjalnik.",
@@ -2671,7 +2772,8 @@
           "deleted": "Svet »{name}« je izbrisan.",
           "deletedNoCopy": "Svet »{name}« je izbrisan brez varnostne kopije.",
           "undo": "Obnovi",
-          "restored": "Svet »{name}« je obnovljen."
+          "restored": "Svet »{name}« je obnovljen.",
+          "leftFiles": "Nekatere datoteke tega sveta uporablja drug program. Zaganjalnik jih bo pozneje sam odstranil."
         },
         "rename": {
           "title": "Preimenuj »{name}«",
@@ -2704,7 +2806,7 @@
           "cheatsHint": "Omogoči uporabo ukazov /gamemode, /time, /tp in drugih. Še vedno je mogoče pridobivati dosežke.",
           "hardcore": "Zagrizeni svet: težavnost je vedno nastavljena na Težko in jo igra zaklene.",
           "inUse": "Ta svet je odprt v igri. Zapri ga, da lahko spremeniš pravila.",
-          "written": "Shranjeno v svet. Igra bo spremembe uporabila ob naslednjem odprtju sveta.",
+          "written": "Spremembe so shranjene. Veljati bodo začele ob naslednjem odprtju sveta.",
           "undo": "Razveljavi",
           "titleRules": "Pravila sveta",
           "mode": "Način igralca",
@@ -2750,9 +2852,11 @@
       "phoneRendererAuto": "Samodejno",
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
-      "phoneRendererHint": "Samodejna izbira uporabi MobileGlues za pakete modov z različico Minecraft 1.17 ali novejšo in GL4ES za različico 1.16 ali starejšo. Spremenite le, če ima igra ali mod težave z izrisovanjem.",
-      "phoneRendererWarnMobileglues": "MobileGlues ne podpira fiksnih funkcij OpenGL 2.1, zato je lahko v Minecraftu 1.16 in starejših različicah zaslon prazen. Izberite GL4ES ali samodejno izbiro.",
-      "memoryUnit": "MiB"
+      "phoneRendererHint": "Samodejna izbira uporabi MobileGlues za pakete modov z različico Minecraft 1.17 ali novejšo in GL4ES za različico 1.16 ali starejšo. To nastavitev spremenite le, če ima igra ali mod težave z izrisovanjem.",
+      "phoneRendererWarnMobileglues": "MobileGlues ne podpira starejšega OpenGL 2.1, zato je lahko v Minecraftu 1.16 in starejših različicah zaslon prazen. Izberite GL4ES ali »Samodejno«.",
+      "memoryUnit": "MiB",
+      "memoryOutside": "Na tem računalniku mora biti največja količina pomnilnika med {min, number, ::group-off} in {max, number, ::group-off} MiB.",
+      "memoryWhole": "Vnesite največjo količino pomnilnika kot celo število v MiB."
     },
     "memory": {
       "recommended": "Priporočeno: {mib, number, ::group-off} MiB za {reason}.",
@@ -3094,7 +3198,7 @@
         "stoppedText": "Vsi modi so vrnjeni v prvotno stanje.",
         "notBack": "Nekaterih datotek ni bilo mogoče povrniti: {files}. Preveri mapo z modi.",
         "close": "Zapri",
-        "unfinished": "Iskanje krivca še ni končano, nekateri modi pa so še vedno izklopljeni.",
+        "unfinished": "Iskanje krivca še ni končano, nekateri modi pa so morda še vedno izklopljeni.",
         "resume": "Nadaljuj",
         "putBack": "Povrni mode",
         "damaged": "Zapis iskanja je poškodovan, zato zaganjalnik ne more sam povrniti modov. Imena datotek izklopljenih modov se končajo z .disabled. Znova jih lahko vklopiš na zavihku Modi.",
@@ -3207,7 +3311,12 @@
       "memorySaveFix": "Pritisnite »Zmanjšaj porabo pomnilnika«, da namestite mod {mod}. Ta zmanjša porabo pomnilnika, ne da bi spremenil vaš svet. Če se igra še vedno zapira, zmanjšajte razdaljo izrisovanja ali odstranite nekaj modov.",
       "memorySaved": "Mod {mod} je dodan. Igra bo zdaj porabila manj pomnilnika. Znova jo zaženite. Mod lahko odstranite na seznamu modov.",
       "moreShort": "Več o tem",
-      "playAgain": "Igraj znova"
+      "playAgain": "Igraj znova",
+      "labymodGuard": {
+        "title": "LabyMod je bil zaradi varnosti ustavljen",
+        "cause": "Datoteke LabyMod so bile spremenjene ali poškodovane, zato zaganjalnik ni dovolil njihovega zagona.",
+        "fix": "Kliknite »Popravi« in zaganjalnik bo te datoteke znova prenesel."
+      }
     },
     "reports": {
       "offer": "Pošlji poročilo razvijalcem",
@@ -3244,7 +3353,8 @@
       "brokenBody": "V oknu zaganjalnika je prišlo do napake, preostali del zaganjalnika pa še deluje. Poskusite znova, ponovno naložite okno ali pošljite poročilo.",
       "tryAgain": "Poskusi znova",
       "reload": "Znova naloži okno",
-      "offerShort": "Pošlji poročilo"
+      "offerShort": "Pošlji poročilo",
+      "refused": "Storitev ni sprejela tega poročila, zato ga nismo prejeli. Če se napaka ponovi, nam pišite."
     },
     "logShare": {
       "action": "Deli povezavo do dnevnika",
@@ -3411,7 +3521,10 @@
         },
         "details": "Podrobnosti (neobvezno)",
         "detailsExample": "Na primer: nekdo v klepetu prosi za geslo za račun"
-      }
+      },
+      "logsWait": "Iskanje dnevnikov še poteka. Malo počakajte ali odstranite kljukico, da mnenje pošljete brez njih.",
+      "logsFailed": "Dnevnikov ni bilo mogoče najti. Znova pritisnite »Pošlji« ali odstranite kljukico, da mnenje pošljete brez njih.",
+      "refused": "Storitev ni sprejela vašega mnenja, zato ni bilo poslano. Vaše besedilo je še vedno tukaj. Odstranite nekaj datotek in poskusite znova."
     },
     "deleteInstance": {
       "delete": "Izbriši namestitev",
@@ -3559,7 +3672,7 @@
       "intro": "Tvoj strežnik za gostovanje ali drug računalnik. Vključuje strežnik, njegov nalagalnik modov, strežniške dele modov z nastavitvami, zagonske skripte in navodila.",
       "game": "Minecraft {minecraft}",
       "gameLoader": "Minecraft {minecraft} · {loader} {version}",
-      "mods": "Na strežnik gre {on} od {all} modov. Samo za igro: {client}.",
+      "mods": "Modi za strežnik: {on} od {all}. Samo za igro: {client}.",
       "modsList": "Modi in nastavitve",
       "sideJar": "določeno v modu",
       "sideCatalog": "določeno v katalogu",
@@ -3600,8 +3713,9 @@
       "step2": "Na nadzorni plošči gostovanja izberi Java {java} in zagonsko datoteko {start}. Na računalniku zaženi start.bat (Windows) ali start.sh.",
       "step3": "Odpri vrata 25565. Prijatelji se pridružijo z isto namestitvijo in istimi modi.",
       "unavailable": "Te namestitve ni mogoče uporabiti kot strežnik: {reason}",
-      "readme": "{name}: strežnik Minecraft\n\nMinecraft {minecraft}{loader}\n\nKako zagnati\n\nNa gostovanju z nadzorno ploščo: naloži vse datoteke iz tega paketa, nato izberi Java {java} in zagonsko datoteko {start}.\n\nNa svojem računalniku: namesti Java {java}, nato zaženi start.bat (Windows) ali start.sh (Linux, macOS). Strežnik uporablja {memory} GB pomnilnika, kot je nastavljeno v skriptah.\n\nVrata\n\nStrežnik posluša na vratih 25565 (TCP). Odpri jih na usmerjevalniku ali v požarnem zidu gostovanja.\n\nPogodba EULA za Minecraft\n\nStrežnik deluje šele, ko v eula.txt sprejmeš pogodbo EULA za Minecraft: https://aka.ms/MinecraftEULA\n\nKdo se lahko pridruži\n\nV whitelist.json in ops.json so igralci navedeni z računi, ki imajo licenco za Minecraft. Strežnik bo vzdevke iz white-list.txt in ops.txt sam poiskal ob prvem zagonu.\n\nPrijatelji\n\nPrijatelji se pridružijo z isto namestitvijo v zaganjalniku in istimi modi.\n\nTa paket vsebuje datoteke podjetja Mojang in avtorjev modov ter je namenjen samo tvojemu strežniku. Ne deli ga javno.",
-      "sideNeeded": "potrebuje ga drug mod"
+      "readme": "{name}: strežnik Minecraft\n\nMinecraft {minecraft}{loader}\n\nKako zagnati\n\nPri ponudniku gostovanja z nadzorno ploščo: naložite vse datoteke iz tega paketa, nato izberite različico Jave {java} in zagonsko datoteko {start}.\n\nNa svojem računalniku: namestite Javo {java}, nato zaženite start.bat (Windows) ali start.sh (Linux, macOS). Strežnik uporablja {memory} GB pomnilnika, kot je nastavljeno v skriptah.\n\nVrata\n\nStrežnik posluša na vratih 25565 (TCP). Odprite jih na usmerjevalniku ali v požarnem zidu ponudnika gostovanja.\n\nPogodba EULA za Minecraft\n\nStrežnik deluje šele, ko v datoteki eula.txt sprejmete pogodbo EULA za Minecraft: https://aka.ms/MinecraftEULA\n\nKdo se lahko pridruži\n\nV whitelist.json in ops.json so igralci navedeni z računi, ki imajo licenco za Minecraft. Strežnik bo vzdevke iz white-list.txt in ops.txt sam poiskal ob prvem zagonu.\n\nPrijatelji\n\nPrijatelji se pridružijo z isto namestitvijo v zaganjalniku in istimi modi.\n\nTa paket vsebuje datoteke podjetja Mojang in avtorjev modov ter je namenjen samo vašemu strežniku. Ne delite ga javno.",
+      "sideNeeded": "potrebuje ga drug mod",
+      "readmeFriends": "Predmeti prijateljev\n\nV tem svetu so inventar, napredki in statistika vsakega prijatelja shranjeni v datotekah, poimenovanih z ID-jem s spodnjega seznama. Na vašem strežniku prijatelj dobi nov ID na podlagi svoje licence za Minecraft. Predmete mu vrnete tako:\n\n1. Prijatelj naj se enkrat pridruži strežniku brez drugih igralcev, nato ustavite strežnik. Najnovejša datoteka v world/players/data je njegova, njeno ime pa je novi ID.\n2. V mapah world/players/data, world/players/advancements in world/players/stats izbrišite datoteke z novim ID-jem in njihova imena dodelite prijateljevim starim datotekam.\n\n{friends}"
     },
     "toPhone": {
       "action": "Na telefon",
@@ -5198,7 +5312,8 @@
           "zone": "Izberi mapo ali zip"
         },
         "downloading": "Prenašanje modov",
-        "fitsLess": "Pokaži manj"
+        "fitsLess": "Pokaži manj",
+        "added": "Dodana"
       },
       "pack": {
         "install": "Namesti",
@@ -5356,7 +5471,7 @@
         "exportFormat": "Za kateri zaganjalnik?",
         "exportModrinth": "Modrinth, Prism in drugi",
         "exportCurseforge": "Aplikacija CurseForge",
-        "exportHint": "Modi iz Modrintha, ki jih katalog prepozna, se shranijo kot povezave, vse ostalo pa se kopira v datoteko. Izklopljene datoteke, dnevniki in tvoj seznam strežnikov se ne vključijo.",
+        "exportHint": "Modi iz Modrintha, ki jih katalog prepozna, se shranijo kot povezave. Vse ostalo se kopira v datoteko. Izklopljene datoteke, dnevniki in vaš seznam strežnikov niso vključeni v paket modov.",
         "exportHintCurseforge": "Prijatelj odpre datoteko v aplikaciji CurseForge z možnostjo »Import«. Aplikacija sama prenese mode iz CurseForge, vse ostalo pa se kopira v datoteko. Izklopljene datoteke, dnevniki in tvoj seznam strežnikov se ne vključijo.",
         "exportWorlds": "Vključi svetove",
         "exportOptions": "Vključi nastavitve igre (options.txt)",
@@ -5365,7 +5480,7 @@
         "exported": "Shranjeno: {name}. Povezave na Modrinth: {linked}; vključene datoteke: {bundled} ({size}).",
         "exportedCurseforge": "Shranjeno: {name}. Modi iz CurseForge: {linked}; vključene datoteke: {bundled} ({size}).",
         "neededBy": "Potrebujejo ga ti modi: {names}. Brez njega se ne bodo zagnali.",
-        "inWorlds": "Njegovi bloki so v teh svetovih: {worlds}. Brez njega bodo izginili, ko igra naslednjič shrani svet.",
+        "inWorlds": "Njegovi bloki so v teh svetovih: {worlds}. Brez tega moda bodo bloki izginili, ko igra naslednjič shrani te svetove.",
         "turnOffAnyway": "Vseeno izklopi",
         "alsoRemove": "Odstrani tudi to, kar je potreboval le ta mod: {names}",
         "checkingNeeds": "Preverjanje, kateri modi ga potrebujejo…",
@@ -5447,13 +5562,15 @@
         "bulkSaveFavs": "Shrani izbrano v mapo",
         "bulkConfirmRemove": "Odstrani ({count})",
         "bulkRemoveQuestion": "{count, plural, one {Odstranim # izbrano datoteko iz namestitve? Pred tem bo ustvarjena varnostna kopija tvojih svetov.} two {Odstranim # izbrani datoteki iz namestitve? Pred tem bo ustvarjena ena skupna varnostna kopija tvojih svetov.} few {Odstranim # izbrane datoteke iz namestitve? Pred tem bo ustvarjena ena skupna varnostna kopija tvojih svetov.} other {Odstranim # izbranih datotek iz namestitve? Pred tem bo ustvarjena ena skupna varnostna kopija tvojih svetov.}}",
-        "bulkNeededBy": "Nekatere od njih potrebujejo drugi vklopljeni modi: {names}. Brez njih se ti modi ne bodo zagnali.",
-        "bulkInWorlds": "Bloki iz teh modov so v svetovih: {worlds}. Brez teh modov bodo bloki izginili, ko igra naslednjič shrani svet.",
+        "bulkNeededBy": "Nekatere izbrane datoteke potrebujejo drugi vklopljeni modi: {names}. Brez teh datotek se ti modi ne bodo zagnali.",
+        "bulkInWorlds": "Bloki iz teh modov so v svetovih: {worlds}. Brez teh modov bodo bloki izginili, ko igra naslednjič shrani te svetove.",
         "bulkAlsoRemove": "Odstrani tudi knjižnice, ki jih potrebujejo samo ti modi: {names}",
         "bulkCheckingNeeds": "Preverjanje odvisnosti…",
         "fromFriend": "Od {nick}",
         "heldTip": "To prijateljevo datoteko še preverjamo. Do konca preverjanja igra v tej namestitvi teče v peskovniku brez dostopa do interneta.",
-        "launcherMod": "Zaganjalnik sam doda Fenek Skins v igro in ga posodablja. To stikalo je nastavitev »Izgledi zaganjalnika« za to namestitev."
+        "launcherMod": "Zaganjalnik sam doda Fenek Skins v igro in ga posodablja. To stikalo je nastavitev »Izgledi zaganjalnika« za to namestitev.",
+        "worldsUnchecked": "Zaganjalnik ni uspel pravočasno preveriti vseh svetov. Če so v katerem od njih bloki tega moda, bodo izginili, ko igra naslednjič shrani ta svet.",
+        "bulkWorldsUnchecked": "Zaganjalnik ni uspel pravočasno preveriti vseh svetov. Če so v katerem od njih bloki teh modov, bodo izginili, ko igra naslednjič shrani ta svet."
       },
       "catalog": {
         "requestsGroup": "Tvoji predlogi za katalog",
@@ -5857,7 +5974,8 @@
         "moveDown": "Premakni dol",
         "dragHint": "Povleci za spremembo vrstnega reda",
         "copyLink": "Kopiraj povezavo",
-        "helpTip": "Razvrstite mode v mape, namestite vse združljive z enim klikom, delite mape z 8-mestno kodo ali uvozite javno zbirko z Modrintha."
+        "helpTip": "Razvrstite mode v mape, namestite vse združljive z enim klikom, delite mape z 8-mestno kodo ali uvozite javno zbirko z Modrintha.",
+        "folderFull": "Polna"
       },
       "ownShare": {
         "button": "Deli",
@@ -6088,7 +6206,8 @@
         "findingEmbeddedProgram": "Vgrajen program ali skript ({entry})",
         "findingDisguisedExecutable": "Skrit program, zamaskiran v drugo datoteko ({entry})",
         "findingNativeLibrary": "Izvorna sistemska knjižnica ({entry})",
-        "findingUnreadableNested": "Neberljiv ugnezden arhiv ({entry})"
+        "findingUnreadableNested": "Neberljiv ugnezden arhiv ({entry})",
+        "findingHiddenEntries": "Datoteke, skrite pred preverjanjem ({entry})"
       },
       "packYours": {
         "yourMods": "Tvoji modi",
@@ -6409,7 +6528,7 @@
         "not_found": "Ta soba ne obstaja več.",
         "forbidden": "To lahko stori le lastnik ali upravitelj sobe.",
         "banned": "V tej sobi imaš prepoved dostopa.",
-        "nick_unfit": "Tvoj vzdevek v zaganjalniku ni primeren za ime v Minecraftu. V razdelku Računi ga spremeni tako, da bo imel od 3 do 16 črk angleške abecede, številk ali podčrtajev.",
+        "nick_unfit": "Vaš vzdevek v zaganjalniku ni primeren za ime v Minecraftu. V razdelku Računi ga spremenite tako, da bo imel od 3 do 16 črk angleške abecede, številk ali podčrtajev.",
         "invite_invalid": "Koda povabila je napačna, že uporabljena ali potekla.",
         "not_member": "Nisi član te sobe.",
         "limit": "Dosežena je omejitev: največ deset sob, naprav ali odprtih povabil.",
@@ -6421,7 +6540,7 @@
         "ticket_invalid": "Dovoljenje za vstop je poteklo. Poskusi znova.",
         "wrong_session": "Gostitelj je znova odprl svet. Znova se pridruži.",
         "room_full": "Svet je poln.",
-        "already_connected": "S tvojim računom nekdo že igra v tej sobi.",
+        "already_connected": "Z vašim računom nekdo že igra v tej sobi.",
         "device": "Naš strežnik svetov ni sprejel tega računalnika. Poskusi znova.",
         "refused": "Naš strežnik svetov je zavrnil zahtevo.",
         "solo_bind": "Igri ni uspelo odpreti sveta za prijatelje. Vrni se v meni in znova vstopi v svet.",
@@ -6441,7 +6560,8 @@
         "solo_harmful_mods": "Nekateri modi v tej namestitvi so blokirani, ker so škodljivi.",
         "handoff_active": "Ta svet se trenutno predaja drugemu članu. Počakajte, da se prenos konča, ali ga prekličite.",
         "hosting_active": "Ta svet je trenutno odprt. Preden predate gostovanje, ga zaprite.",
-        "no_files_yet": "Ta svet še nima datotek. Pojavile se bodo, ko bo v njem prvič kdo igral."
+        "no_files_yet": "Ta svet še nima datotek. Pojavile se bodo, ko bo v njem prvič kdo igral.",
+        "clock": "Ura na tej napravi ni pravilno nastavljena. Nastavite pravilen datum in čas ter poskusite znova."
       },
       "import": {
         "open": "Uvozi svet",
@@ -6748,14 +6868,7 @@
         "again": "Preveri znova",
         "copy": "Kopiraj poročilo",
         "copied": "Poročilo kopirano",
-        "copyHint": "Poročilo ne vsebuje naslovov ali vzdevkov.",
-        "fra": "Frankfurt",
-        "ams": "Amsterdam",
-        "ist": "Istanbul",
-        "gru": "São Paulo",
-        "hkg": "Hongkong",
-        "del": "Delhi",
-        "dme": "Moskva"
+        "copyHint": "Poročilo ne vsebuje naslovov ali vzdevkov."
       },
       "solo": {
         "invite": "Povabi prijatelje",
@@ -6788,7 +6901,8 @@
         "phoneWeakHint": "Strežnik in igra na tem telefonu skupaj delujeta prepočasi. Namesto tega te lahko prijatelji povabijo v svoj svet.",
         "harmfulTitle": "Ti modi so blokirani kot škodljivi",
         "harmfulHint": "Odstranite jih iz namestitve, preden odprete svet za prijatelje.",
-        "openAnyway": "Vseeno odprite"
+        "openAnyway": "Vseeno odprite",
+        "tooManyInvites": "Za ta svet je že poslanih 20 veljavnih povabil. Več jih trenutno ni mogoče poslati. Vsako velja en dan, zato poskusite znova pozneje."
       },
       "openCount": "Odprt · {online} od {max}",
       "playingCount": "{online} od {max}",
@@ -7572,7 +7686,8 @@
       "approvalFor": "Prek povezave z omejenim prenosom podatkov {files, plural, one {bo prenesena # datoteka} two {bosta preneseni # datoteki} few {bodo prenesene # datoteke} other {bo prenesenih # datotek}} za »{name}«.",
       "monthUsed": "Poraba ta mesec: {used}.",
       "monthUsedOfLimit": "Poraba ta mesec: {used} od {limit}.",
-      "showQuestion": "Pokaži vprašanje"
+      "showQuestion": "Pokaži vprašanje",
+      "wholeNumber": "Vnesite celo število, večje ali enako 0, na primer 500."
     },
     "network": {
       "offline": "Brez povezave",
@@ -8515,7 +8630,9 @@
       "saveRecoveryCode": "Shrani obnovitveno kodo"
     },
     "dates": {
-      "dayTime": "{day}, {time}"
+      "dayTime": "{day}, {time}",
+      "past": "{unit, select, second {{n, plural, =0 {zdaj} one {pred # sekundo} two {pred # sekundama} few {pred # sekundami} other {pred # sekundami}}} minute {{n, plural, =0 {to minuto} one {pred # minuto} two {pred # minutama} few {pred # minutami} other {pred # minutami}}} hour {{n, plural, =0 {to uro} one {pred # uro} two {pred # urama} few {pred # urami} other {pred # urami}}} day {{n, plural, =0 {danes} =1 {včeraj} =2 {predvčerajšnjim} one {pred # dnevom} two {pred # dnevoma} few {pred # dnevi} other {pred # dnevi}}} week {{n, plural, =0 {ta teden} =1 {prejšnji teden} one {pred # tednom} two {pred # tednoma} few {pred # tedni} other {pred # tedni}}} month {{n, plural, =0 {ta mesec} =1 {prejšnji mesec} one {pred # mesecem} two {pred # mesecema} few {pred # meseci} other {pred # meseci}}} other {{n, plural, =0 {letos} =1 {lani} one {pred # letom} two {pred # letoma} few {pred # leti} other {pred # leti}}}}",
+      "future": "{unit, select, second {{n, plural, one {čez # sekundo} two {čez # sekundi} few {čez # sekunde} other {čez # sekund}}} minute {{n, plural, one {čez # minuto} two {čez # minuti} few {čez # minute} other {čez # minut}}} hour {{n, plural, one {čez # uro} two {čez # uri} few {čez # ure} other {čez # ur}}} day {{n, plural, =1 {jutri} =2 {pojutrišnjem} one {čez # dan} two {čez # dneva} few {čez # dni} other {čez # dni}}} week {{n, plural, =1 {naslednji teden} one {čez # teden} two {čez # tedna} few {čez # tedne} other {čez # tednov}}} month {{n, plural, =1 {naslednji mesec} one {čez # mesec} two {čez # meseca} few {čez # mesece} other {čez # mesecev}}} other {{n, plural, =1 {prihodnje leto} one {čez # leto} two {čez # leti} few {čez # leta} other {čez # let}}}}"
     },
     "installIcons": {
       "title": "Ikona",
@@ -9691,7 +9808,7 @@
       "cancel": "Prekliči",
       "problem": {
         "signed_out": "Za nadaljevanje sinhronizacije se znova prijavi v račun zaganjalnika.",
-        "forgotten": "Ta naprava je bila odstranjena prek druge naprave. Vklopi sinhronizacijo, da jo znova dodaš.",
+        "forgotten": "Ta naprava je bila odstranjena iz sinhronizacije prek druge naprave. Vklopite sinhronizacijo, da jo znova dodate.",
         "full": "Doseženo je največje dovoljeno število naprav za tvoj račun. Pozabi napravo, ki je ne uporabljaš več.",
         "later": "Povezava s strežnikom za sinhronizacijo ni uspela. Zaganjalnik bo samodejno poskusil znova.",
         "refused": "Strežnik za sinhronizacijo ni sprejel zahteve. Poskusi znova pozneje."
@@ -9723,7 +9840,8 @@
         "cloud_signed_out": "Znova povežite {cloud}, da se bodo svetovi še naprej sinhronizirali.",
         "cloud_full": "V oblaku {cloud} je zmanjkalo prostora. Sprostite nekaj prostora, da se bodo svetovi spet sinhronizirali.",
         "in_onedrive": "Vaši svetovi so shranjeni v storitvi OneDrive. Povežite OneDrive tudi na tej napravi, da se bodo še naprej sinhronizirali.",
-        "in_google": "Vaši svetovi so shranjeni v storitvi Google Drive. Povežite Google Drive tudi na tej napravi, da se bodo še naprej sinhronizirali."
+        "in_google": "Vaši svetovi so shranjeni v storitvi Google Drive. Povežite Google Drive tudi na tej napravi, da se bodo še naprej sinhronizirali.",
+        "other_account": "Nekaterih svetov ni v tem računu {cloud}. Na drugi napravi je verjetno povezan drug račun. Povežite ga tudi tukaj."
       },
       "pickText": "Zaganjalnik ima dostop samo do svoje mape v oblaku, ne pa do drugih datotek.",
       "pickOneDriveAccount": "Vaš račun Microsoft, kot v Minecraftu",
@@ -9764,7 +9882,8 @@
         "move": "Premikanje svetov v {cloud}"
       },
       "worldsTip": "Svetovi za enega igralca se sinhronizirajo prek vašega Google Driva ali OneDrivea v ločeni mapi aplikacije. Za to mora biti vklopljena sinhronizacija namestitev.",
-      "devicesTip": "Z enim računom Fenek lahko sinhroniziraš do 20 naprav. Staro napravo lahko kadar koli odklopiš z gumbom »Pozabi«."
+      "devicesTip": "Z enim računom Fenek lahko sinhroniziraš do 20 naprav. Staro napravo lahko kadar koli odklopiš z gumbom »Pozabi«.",
+      "cloudOther": "Poveži drug račun"
     },
     "helpTip": "Pojasnilo",
     "helpTipFor": "Pojasnilo: {name}",
@@ -9864,7 +9983,7 @@
         "size": "Velikost",
         "seen": "Vidno",
         "add": "Dodaj",
-        "blocked": "Tu ni prostora: gumb se bo vrnil na svoje mesto",
+        "blocked": "Gumba ni mogoče postaviti sem. Vrnil se bo na svoje mesto",
         "libraryHint": "Tapnite gumb, da ga dodate na zaslon. Zeleni so že na njem",
         "addKey": "Dodaj tipko",
         "layouts": "Razporeditve",
@@ -9885,7 +10004,7 @@
         "notCode": "V odložišču ni kode razporeditve",
         "undo": "Razveljavi",
         "library": "Gumbi",
-        "wizardMove": "S čim se želite premikati?",
+        "wizardMove": "Kako se želite premikati?",
         "wizardHand": "Za katero roko?",
         "rightHanded": "Za desno roko",
         "wizardSize": "Kako veliki naj bodo gumbi?",
@@ -9900,8 +10019,8 @@
         "stuck": "Igra se ne odziva",
         "stop": "Ustavi",
         "filesDamaged": "Datoteke igre v aplikaciji so poškodovane ali manjkajo. Znova namestite aplikacijo.",
-        "javaStartFailed": "Jave ni bilo mogoče zagnati v procesu igre.",
-        "toolJavaStartFailed": "Jave ni bilo mogoče zagnati v procesu namestitvenega programa.",
+        "javaStartFailed": "Jave za igro ni bilo mogoče zagnati.",
+        "toolJavaStartFailed": "Namestitvenemu programu ni uspelo zagnati Jave.",
         "keysMouse": "Miška",
         "keysKeys": "Tipke",
         "mouseLeft": "Levi klik",
@@ -9914,7 +10033,12 @@
         "modeHold": "Držanje",
         "modeToggle": "Vklop in izklop",
         "modeOnce": "Enkrat",
-        "keyLabel": "Oznaka"
+        "keyLabel": "Oznaka",
+        "keyWhere": "Kje prikazati",
+        "whereGame": "V igri",
+        "whereMenus": "V menijih",
+        "whereBoth": "Povsod",
+        "keyTogether": "Katere tipke pritisne"
       },
       "phoneControls": {
         "pause": "Premor",
@@ -10481,7 +10605,7 @@
     "A demo player name must be 3 to 16 Latin letters, digits or underscores.": "Ime igralca v predstavitveni različici mora imeti od 3 do 16 latiničnih črk, števk ali podčrtajev.",
     "Couldn’t reach a download source. Check your internet connection and try again.": "Vir prenosov ni dosegljiv. Preveri internetno povezavo in poskusi znova.",
     "A download was redirected to an address the launcher doesn’t trust.": "Prenos je bil preusmerjen na naslov, ki mu zaganjalnik ne zaupa.",
-    "A file changed while the server pack was being made. Try again.": "Med ustvarjanjem strežniškega paketa se je datoteka spremenila. Poskusi znova.",
+    "A file changed while the server pack was being made. Try again.": "Med ustvarjanjem strežniškega paketa se je datoteka spremenila. Poskusite znova.",
     "A file check stopped unexpectedly.": "Preverjanje datotek se je nepričakovano ustavilo.",
     "Couldn’t read a file. Add it again.": "Datoteke ni bilo mogoče prebrati. Dodaj jo znova.",
     "A file in the world has a name that can’t go into a server pack.": "Datoteka v svetu ima ime, ki ni dovoljeno v strežniškem paketu.",
@@ -10571,7 +10695,6 @@
     "Babric has no server here because Mojang doesn’t release a server for Beta 1.7.3.": "Babric tukaj nima strežnika, ker Mojang ne izdaja strežnika za Beta 1.7.3.",
     "Building the game jar stopped unexpectedly.": "Sestavljanje datoteke jar igre se je nepričakovano prekinilo.",
     "Building the game jar with its jar mods": "Sestavljanje datoteke jar igre z modi jar",
-    "Changing the video settings": "Spreminjanje grafičnih nastavitev",
     "Checking RTX Remix stopped unexpectedly.": "Preverjanje RTX Remix se je nepričakovano ustavilo.",
     "Checking the RTX Remix files": "Preverjanje datotek RTX Remix",
     "Checking the server": "Preverjanje strežnika",
@@ -10690,7 +10813,7 @@
     "Mojang’s Java build manifest doesn’t match its checksum.": "Manifest Mojangove gradnje Jave se ni ujemal s svojo kontrolno vsoto.",
     "Moving the advancements": "Prenašanje napredkov",
     "Moving the advancements was interrupted.": "Prenašanje napredkov je bilo prekinjeno.",
-    "Moving the data pack": "Premikanje paketa podatkov",
+    "Moving the data pack": "Prenašanje paketa podatkov",
     "Moving the installation": "Prenašanje namestitve",
     "Moving to the phone stopped.": "Prenos na telefon je bil ustavljen.",
     "mod loader file": "datoteka nalagalnika modov",
@@ -10779,7 +10902,6 @@
     "Resetting the traffic statistics": "Ponastavljanje statistike prometa",
     "Restoring the backup": "Obnavljanje varnostne kopije",
     "Restoring files from before the update": "Obnavljanje datotek izpred posodobitve",
-    "Restoring the video settings": "Obnavljanje grafičnih nastavitev",
     "Launching through another program isn’t available on this system.": "Zagon prek drugega programa v tem sistemu ni na voljo.",
     "Saving Minecraft details": "Shranjevanje podatkov o Minecraftu",
     "Saving account details": "Shranjevanje podatkov računa",
@@ -10804,13 +10926,13 @@
     "Saving the list of log links": "Shranjevanje seznama povezav do dnevnikov",
     "Saving the report": "Shranjevanje poročila",
     "Saving the review": "Shranjevanje mnenja",
-    "Saving the server pack": "Shranjevanje strežniškega paketa modov",
+    "Saving the server pack": "Shranjevanje strežniškega paketa",
     "Saving the sync device ID": "Shranjevanje ID-ja naprave za sinhronizacijo",
     "Saving the world": "Shranjevanje sveta",
     "Saving the world’s player data": "Shranjevanje igralcev sveta",
     "Saving where the installation came from": "Shranjevanje podatkov o izvoru namestitve",
     "Saving your reviews": "Shranjevanje tvojih mnenj",
-    "Server packs aren’t available for this Minecraft version yet.": "Strežniški paketi modov za to različico Minecrafta še niso na voljo.",
+    "Server packs aren’t available for this Minecraft version yet.": "Strežniški paketi za to različico Minecrafta še niso na voljo.",
     "Servers with a mod loader aren’t available here.": "Strežniki z nalagalnikom modov tukaj niso na voljo.",
     "Settings are read-only because they were written by a newer launcher version or could not be read.": "Nastavitve so samo za branje, ker jih je shranila novejša različica zaganjalnika ali pa jih ni bilo mogoče prebrati.",
     "Couldn’t read your settings, so the defaults are being used. Changes won’t be saved until you restart the launcher.": "Nastavitev ni bilo mogoče prebrati, zato se uporabljajo privzete nastavitve. Spremembe se ne bodo shranjevale, dokler znova ne zaženeš zaganjalnika.",
@@ -11346,7 +11468,7 @@
     "You’ve made too many collections in a short time. Try again in an hour.": "Preveč zbirk v kratkem času. Poskusi znova čez eno uro.",
     "Too many files to update at once.": "Preveč datotek za posodobitev naenkrat.",
     "Too many files were removed.": "Odstranjenih je bilo preveč datotek.",
-    "Too many files: 5 pictures and 12 text files at most.": "Preveč datotek: dovoljeno je največ 5 slik in 12 besedilnih datotek.",
+    "Too many files: 5 pictures and 13 text files at most.": "Preveč datotek: dovoljeno je največ 5 slik in 13 besedilnih datotek.",
     "Too many players.": "Preveč igralcev.",
     "Too many projects at once.": "Preveč projektov naenkrat.",
     "Too many requests to the catalog in a short time. Try again later.": "Preveč zahtev za katalog v kratkem času. Poskusi znova pozneje.",
@@ -11357,7 +11479,7 @@
     "Turning portable mode off": "Izklapljanje prenosnega načina",
     "Turning portable mode on": "Vklapljanje prenosnega načina",
     "Two custom themes can’t have the same ID.": "Dve temi po meri ne moreta imeti istega ID-ja.",
-    "Two files in the server pack have the same name. Rename one of them in the installation.": "Dve datoteki strežniškega paketa modov imata isto ime. Eno od njiju preimenuj v namestitvi.",
+    "Two files in the server pack have the same name. Rename one of them in the installation.": "Dve datoteki v strežniškem paketu imata isto ime. Eno od njiju preimenujte v namestitvi.",
     "Two labels can’t have the same name.": "Dve oznaki ne moreta imeti istega imena.",
     "Enter a name for the world.": "Vnesi ime sveta.",
     "the Java runtime catalog": "katalog različic Jave",
@@ -11391,7 +11513,7 @@
     "You can keep between 1 and {max} automatic backups.": "Hraniš lahko od 1 do {max} samodejnih varnostnih kopij.",
     "You can only search mods in an installation with a mod loader.": "Mode lahko iščeš le v namestitvi z nalagalnikom modov.",
     "You can’t switch accounts while a game is starting or running.": "Računa ne moreš zamenjati, medtem ko se igra zaganja ali že teče.",
-    "You can’t sign out while a game is starting or running.": "Ne moreš se odjaviti, medtem ko se igra zaganja ali že teče.",
+    "You can’t sign out while a game is starting or running.": "Odjava ni mogoča, medtem ko se igra zaganja ali že teče.",
     "You’ve reached the limit of 20 folder codes. Delete one to share another folder.": "Imaš 20 kod za mape, kar je največje dovoljeno število. Izbriši eno, da lahko deliš drugo mapo.",
     "You’ve made a lot of log links today. Try again tomorrow.": "Danes je bilo ustvarjenih že veliko povezav do dnevnikov. Poskusi znova jutri.",
     "You need the parent's PIN to change this.": "Za to spremembo potrebuješ kodo PIN starša.",
@@ -11400,8 +11522,8 @@
     "Your account has already published 5 new modpacks today. Try again tomorrow.": "S tvojim računom je bilo danes objavljenih že 5 novih paketov modov. Poskusi znova jutri.",
     "Your modpacks take up 2 GB in the catalog, which is the most one account can use.": "Tvoji paketi modov v katalogu zasedajo 2 GB, kar je omejitev za en račun.",
     "We couldn’t remove your saved sign-in from the system password store. Try signing out again.": "Shranjene prijave ni bilo mogoče odstraniti iz sistemske shrambe gesel. Poskusi se znova odjaviti.",
-    "Your sign-in has expired or been revoked. Please sign in again.": "Tvoja prijava je potekla ali je bila preklicana. Prijavi se znova.",
-    "Your sign-in has expired. Please sign in again.": "Tvoja prijava je potekla. Prijavi se znova.",
+    "Your sign-in has expired or been revoked. Please sign in again.": "Vaša prijava je potekla ali je bila preklicana. Prijavite se znova.",
+    "Your sign-in has expired. Please sign in again.": "Vaša prijava je potekla. Prijavite se znova.",
     "{context}: something went wrong with a file.": "{context}: opravilo z datoteko ni uspelo.",
     "{context}: your antivirus blocked the file. Add the launcher’s data folder to its exceptions and try again.": "{context}: protivirusni program je blokiral datoteko. Dodaj mapo s podatki zaganjalnika med njegove izjeme in poskusi znova.",
     "{context}: your disk is full. Free up some space and try again.": "{context}: disk je poln. Sprosti nekaj prostora in poskusi znova.",
@@ -11474,7 +11596,7 @@
     "Couldn’t save the world files on this computer.": "Datotek sveta ni bilo mogoče shraniti v ta računalnik.",
     "Couldn’t save the world.": "Sveta ni bilo mogoče shraniti.",
     "Host handoff isn’t available on a phone.": "Prenos gostovanja na telefonu ni na voljo.",
-    "Invalid host handoff endpoint.": "Neveljaven naslov za prenos gostovanja.",
+    "Invalid host handoff endpoint.": "Neveljaven naslov za prenos vloge gostitelja.",
     "Only worlds hosted by the launcher can be handed off.": "Gostovanje lahko predaš le za svetove, zagnane prek zaganjalnika.",
     "Reading the world folder": "Branje mape sveta",
     "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Povezava z gostiteljem se je med predajo sveta prekinila. Za nadaljevanje poskusite svet znova sprejeti.",
@@ -11555,7 +11677,7 @@
     "Couldn’t open the system’s storage settings.": "Sistemskih nastavitev shrambe ni bilo mogoče odpreti.",
     "Only Windows lets the launcher empty its bin.": "Zaganjalnik lahko izprazni koš samo v sistemu Windows.",
     "A backup can’t hold this many files.": "V varnostni kopiji ni prostora za toliko datotek.",
-    "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "Namestitev vsebuje datoteko, katere imena ni mogoče obnoviti iz varnostne kopije, zato namestitev ni bila izbrisana.",
+    "A file in this installation has a name that can’t be restored, so the installation wasn’t deleted.": "Namestitev vsebuje datoteko, katere imena ni mogoče obnoviti iz varnostne kopije, zato namestitev ni bila izbrisana.",
     "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Prejšnje brisanje te namestitve se še ni končalo, njene datoteke pa so še vedno v uporabi. Znova zaženite zaganjalnik in poskusite znova.",
     "This file is too large to share.": "Ta datoteka je prevelika za deljenje.",
     "This server's game version isn't known yet.": "Različica igre na tem strežniku še ni znana.",
@@ -11563,6 +11685,35 @@
     "Handoff failed: the world’s settings are too big.": "Prenos gostovanja ni uspel: nastavitve sveta so preobsežne.",
     "Hosting was stopped while the world started.": "Gostovanje je bilo ustavljeno med zagonom sveta.",
     "Java can’t read this folder’s path, so games wouldn’t start from it. Choose a folder whose path has only Latin letters and digits, without “!”.": "Java ne more prebrati poti do te mape, zato se igre iz nje ne bodo zagnale. Izberite mapo, katere pot vsebuje le latinične črke in številke, brez znaka »!«.",
-    "This world hasn’t been played yet, so it has no files.": "V tem svetu še ni nihče igral, zato še nima datotek."
+    "This world hasn’t been played yet, so it has no files.": "V tem svetu še ni nihče igral, zato še nima datotek.",
+    "A download ended early. Check the internet connection and try again.": "Prenos se je predčasno prekinil. Preverite internetno povezavo in poskusite znova.",
+    "A download source sent the wrong part of the file.": "Vir prenosov je poslal napačen del datoteke.",
+    "A download source was very slow. Check the internet connection and try again.": "Vir prenosov se je odzival prepočasi. Preverite internetno povezavo in poskusite znova.",
+    "A download stopped receiving data. Check the internet connection and try again.": "Prejemanje podatkov se je med prenosom prekinilo. Preverite internetno povezavo in poskusite znova.",
+    "A download stopped unexpectedly.": "Prenos se je nepričakovano ustavil.",
+    "A downloaded file did not have its expected size.": "Prenesena datoteka ni pričakovane velikosti.",
+    "A downloaded file did not match its expected checksum.": "Kontrolna vsota prenesene datoteke se ne ujema s pričakovano.",
+    "A friend’s mod that was still being checked may have added or changed files in the mods folder, so those files were removed. Press Play again to start.": "Prijateljev mod, ki je bil še v preverjanju, je morda dodal ali spremenil datoteke v mapi z modi, zato so bile te datoteke odstranjene. Za zagon znova pritisnite »Igraj«.",
+    "A game file path cannot be passed to LabyMod.": "Poti do datoteke igre ni mogoče posredovati LabyModu.",
+    "A planned file location is not safe.": "Izbrano mesto za datoteko ni varno.",
+    "A runtime task stopped unexpectedly.": "Opravilo z Javo se je nepričakovano prekinilo.",
+    "Checking a game file failed": "Datoteke igre ni bilo mogoče preveriti",
+    "Copying a game file stopped unexpectedly.": "Kopiranje datoteke igre se je nepričakovano ustavilo.",
+    "Couldn’t calculate the installation’s size.": "Velikosti namestitve ni bilo mogoče izračunati.",
+    "Couldn’t save the details of the installed Java.": "Podatkov o nameščeni Javi ni bilo mogoče shraniti.",
+    "Installing the Java runtime failed": "Namestitev Jave ni uspela",
+    "Metadata lists the same file with different sizes or hashes.": "V metapodatkih različice je ista datoteka navedena z različnimi velikostmi ali kontrolnimi vsotami.",
+    "Modpacks with this loader can’t be shared yet. You can share ones with Fabric, Quilt, Forge, NeoForge or no loader.": "Paketov modov s tem nalagalnikom še ni mogoče deliti. Deliti je mogoče pakete modov z nalagalnikom Fabric, Quilt, Forge ali NeoForge in pakete brez nalagalnika.",
+    "Saving a download failed": "Prenosa ni bilo mogoče shraniti",
+    "Some of these files couldn’t be deleted, so the game didn’t start. Close the programs that use them and try again.": "Nekaterih datotek ni bilo mogoče izbrisati, zato se igra ni zagnala. Zaprite programe, ki jih uporabljajo, in poskusite znova.",
+    "The Java runtime path has no parent folder.": "Pot do Jave nima nadrejene mape.",
+    "The installation was cancelled.": "Namestitev je bila preklicana.",
+    "The launch stopped unexpectedly.": "Zagon se je nepričakovano prekinil.",
+    "The launcher couldn’t turn some mods back on after the search for the culprit. Close any program that’s using the mods folder and try again.": "Zaganjalnik po iskanju krivca ni mogel znova vklopiti nekaterih modov. Zaprite programe, ki uporabljajo mapo mods, in poskusite znova.",
+    "The runtime location is invalid.": "Neveljavna pot do Jave.",
+    "There is not enough free disk space for the download.": "Za prenos ni dovolj prostora na disku.",
+    "Too many native libraries for LabyMod.": "Preveč izvornih knjižnic za LabyMod.",
+    "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "Paketa modov te sobe ni mogoče namestiti, ker vsebuje mode, ki jih ni na njegovem seznamu. Prosite lastnika, naj znova odpre svet z modi.",
+    "Your device’s clock is wrong. Set the right date and time, then try again.": "Ura na tej napravi ni pravilna. Nastavite pravilen datum in čas ter poskusite znova."
   }
 }

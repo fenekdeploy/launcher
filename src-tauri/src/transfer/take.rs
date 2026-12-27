@@ -19,7 +19,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
 use iroh::Endpoint;
-use iroh::endpoint::{Connection, SendStream};
+use iroh::endpoint::{Connection, RecvStream, SendStream};
 use serde::Serialize;
 use sha2::{Digest as _, Sha256};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
@@ -35,6 +35,7 @@ use super::{ALPN, PROTOCOL_VERSION};
 use crate::download::CancelToken;
 use crate::error::{ErrorCode, LauncherError, LauncherResult};
 use crate::storage::paths::is_within;
+use crate::tunnel::endpoint::{LOST, again_in, hung_up};
 
 /// The phone gives up finding the computer after this.
 pub const CONNECT_DEADLINE: Duration = Duration::from_secs(8);
@@ -63,6 +64,8 @@ pub enum Problem {
     BadFile,
     /// The connection broke half way.
     Dropped,
+    /// [`Problem::Dropped`], and the computer did not hang up: it may be reached again.
+    Lost,
     /// Writing to the phone's storage failed or it is full.
     Disk,
     /// The player stopped it.
@@ -92,7 +95,7 @@ impl Problem {
                 ErrorCode::UnsupportedVersionMetadata,
                 "The computer sent an installation the launcher can’t accept.",
             ),
-            Problem::Dropped => (
+            Problem::Dropped | Problem::Lost => (
                 ErrorCode::NetworkError,
                 "The connection to the computer was lost. Scan the code again to continue.",
             ),
@@ -146,8 +149,14 @@ pub async fn connect(
         connection.close(1u32.into(), b"wrong key");
         return Err(Problem::NoNetwork);
     }
+    // Left without an answer, the computer hears that the phone may come again: a
+    // connection that is only dropped reads as hung up, and it would stop waiting.
+    let left = || {
+        connection.close(LOST.into(), b"no answer");
+        Problem::Dropped
+    };
     let Ok((mut send, mut recv)) = connection.open_bi().await else {
-        return Err(Problem::Dropped);
+        return Err(left());
     };
     let hello = Hello {
         protocol_version: PROTOCOL_VERSION,
@@ -155,11 +164,11 @@ pub async fn connect(
         phone: phone.chars().take(super::wire::MAX_PHONE_NAME).collect(),
     };
     if write_frame(&mut send, &hello, MAX_SMALL).await.is_err() {
-        return Err(Problem::Dropped);
+        return Err(left());
     }
     let answer = match timeout(ANSWER_DEADLINE, read_frame::<Answer>(&mut recv, MAX_ANSWER)).await {
         Ok(Ok(answer)) => answer,
-        Ok(Err(super::wire::FrameError::Io)) | Err(_) => return Err(Problem::Dropped),
+        Ok(Err(super::wire::FrameError::Io)) | Err(_) => return Err(left()),
         Ok(Err(_)) => return Err(Problem::BadList),
     };
     drop(recv);
@@ -323,7 +332,7 @@ where
         .await
         .is_err()
     {
-        return Err(Problem::Dropped);
+        return Err(lost(&session.connection));
     }
     let downloading = match run_elsewhere {
         Some(run) if !later.is_empty() => Some(tokio::spawn(run(Arc::clone(&have)))),
@@ -367,7 +376,15 @@ where
         result = Err(Problem::Stopped);
     }
     if let Err(problem) = result {
-        let code: u32 = if problem == Problem::Stopped { 2 } else { 1 };
+        let problem = match problem {
+            Problem::Dropped => lost(&session.connection),
+            other => other,
+        };
+        let code: u32 = match problem {
+            Problem::Stopped => 2,
+            Problem::Lost => LOST,
+            _ => 1,
+        };
         session.connection.close(code.into(), b"stopped");
         return Err(problem);
     }
@@ -390,6 +407,90 @@ where
     Ok(session.manifest)
 }
 
+/// What a broken connection is: [`Problem::Dropped`] when the computer hung up.
+fn lost(connection: &Connection) -> Problem {
+    if hung_up(connection) {
+        Problem::Dropped
+    } else {
+        Problem::Lost
+    }
+}
+
+/// How a phone reaches its computer again after a lost connection: with the same key,
+/// by which the computer knows it.
+pub struct Way {
+    pub endpoint: Endpoint,
+    pub link: Link,
+    /// None keeps to the home network.
+    pub relay: Option<iroh::RelayUrl>,
+    pub phone: String,
+}
+
+/// Connections in a row that brought nothing before the take gives up.
+const MOST_EMPTY: u32 = 5;
+
+/// [`fetch`], over new connections after a lost one, for at most `comeback` each time.
+/// What came stays in the store and is not asked for again. `elsewhere` is asked anew
+/// for each connection.
+#[allow(clippy::too_many_arguments)]
+pub async fn fetch_lasting(
+    mut session: Session,
+    way: &Way,
+    worlds: &[String],
+    store: &Path,
+    cancel: &CancelToken,
+    tell: Tell,
+    mut elsewhere: impl FnMut() -> Option<Elsewhere>,
+    comeback: Duration,
+) -> Result<Manifest, Problem> {
+    let first = session.manifest.clone();
+    let wanted = wanted(&first, worlds);
+    let mut empty = 0;
+    loop {
+        let before = held(store, &wanted);
+        let fetched = fetch_wanted(
+            session,
+            wanted.clone(),
+            store,
+            cancel,
+            Arc::clone(&tell),
+            elsewhere(),
+        )
+        .await;
+        match fetched {
+            Err(Problem::Lost) => {}
+            other => return other,
+        }
+        empty = if held(store, &wanted) > before {
+            0
+        } else {
+            empty + 1
+        };
+        if empty >= MOST_EMPTY {
+            return Err(Problem::Lost);
+        }
+        session = tokio::select! {
+            () = cancel.cancelled() => return Err(Problem::Stopped),
+            again = timeout(comeback, reconnect(way)) => again.unwrap_or(Err(Problem::Lost))?,
+        };
+        if session.manifest != first {
+            return Err(Problem::BadList);
+        }
+    }
+}
+
+/// Tries [`connect`] until the computer answers; a refusal is the end.
+async fn reconnect(way: &Way) -> Result<Session, Problem> {
+    let mut tried = 0;
+    loop {
+        tokio::time::sleep(again_in(tried)).await;
+        match connect(&way.endpoint, &way.link, way.relay.as_ref(), &way.phone).await {
+            Err(Problem::NoNetwork | Problem::Dropped | Problem::Lost) => tried += 1,
+            other => return other,
+        }
+    }
+}
+
 /// Takes `files` from the computer, [`AT_ONCE`] at a time.
 async fn from_computer(
     session: &Session,
@@ -401,6 +502,8 @@ async fn from_computer(
     tell: &Tell,
 ) -> Result<(), Problem> {
     let queue = Arc::new(std::sync::Mutex::new(files.into_iter()));
+    // Ends the others once one failed.
+    let stop = CancelToken::new();
     let mut workers = tokio::task::JoinSet::new();
     for _ in 0..AT_ONCE {
         let (queue, connection, store) = (
@@ -408,14 +511,14 @@ async fn from_computer(
             session.connection.clone(),
             store.to_path_buf(),
         );
-        let (have, cancel) = (Arc::clone(have), cancel.clone());
+        let (have, cancel, stop) = (Arc::clone(have), cancel.clone(), stop.clone());
         workers.spawn(async move {
             loop {
                 let next = crate::sync::lock(&queue).next();
                 let Some((sha, size)) = next else {
                     return Ok(());
                 };
-                take_file(&connection, &store, &sha, size, &have, &cancel).await?;
+                take_file(&connection, &store, &sha, size, &have, &cancel, &stop).await?;
             }
         });
     }
@@ -432,28 +535,27 @@ async fn from_computer(
             _ = tick.tick() => tell(Taken { bytes: have.load(Ordering::Relaxed).min(total), total_bytes: total }),
         }
     }
-    workers.abort_all();
+    // Waited for, never aborted: a write still on its way to the disk would land in a part
+    // the next connection already goes on with.
+    stop.cancel();
+    while workers.join_next().await.is_some() {}
     result
 }
 
-async fn take_file(
+/// Asks the computer for the rest of a file whose start `part` may hold: where it goes on
+/// from, the sum so far and the stream it comes on.
+async fn ask_file(
     connection: &Connection,
-    store: &Path,
+    part: &Path,
     sha256: &str,
     size: u64,
-    have: &AtomicU64,
-    cancel: &CancelToken,
-) -> Result<(), Problem> {
-    if cancel.is_cancelled() {
-        return Err(Problem::Stopped);
-    }
-    let (whole, part) = stored(store, sha256);
+) -> Result<(u64, Sha256, RecvStream), Problem> {
     let mut hasher = Sha256::new();
     // What a part already holds is summed again with the rest.
     let mut offset = 0u64;
-    match fs::symlink_metadata(&part) {
+    match fs::symlink_metadata(part) {
         Ok(meta) if meta.is_file() && meta.len() <= size => {
-            let mut file = tokio::fs::File::open(&part)
+            let mut file = tokio::fs::File::open(part)
                 .await
                 .map_err(|_| Problem::Disk)?;
             let mut buffer = vec![0u8; 256 * 1024];
@@ -466,12 +568,12 @@ async fn take_file(
                 offset += read as u64;
             }
             if offset > size {
-                let _ = fs::remove_file(&part);
+                let _ = fs::remove_file(part);
                 return Err(Problem::Disk);
             }
         }
         Ok(_) => {
-            let _ = fs::remove_file(&part);
+            let _ = fs::remove_file(part);
         }
         Err(_) => {}
     }
@@ -494,6 +596,27 @@ async fn take_file(
     if !sending.found || sending.size != size {
         return Err(Problem::BadFile);
     }
+    Ok((offset, hasher, recv))
+}
+
+async fn take_file(
+    connection: &Connection,
+    store: &Path,
+    sha256: &str,
+    size: u64,
+    have: &AtomicU64,
+    cancel: &CancelToken,
+    stop: &CancelToken,
+) -> Result<(), Problem> {
+    if cancel.is_cancelled() {
+        return Err(Problem::Stopped);
+    }
+    let (whole, part) = stored(store, sha256);
+    // Nothing is written yet: this much may be left at any point.
+    let (offset, mut hasher, mut recv) = tokio::select! {
+        () = stop.cancelled() => return Err(Problem::Stopped),
+        asked = ask_file(connection, &part, sha256, size) => asked?,
+    };
     let mut out = tokio::fs::OpenOptions::new()
         .create(true)
         .append(true)
@@ -510,7 +633,14 @@ async fn take_file(
         let room = usize::try_from(left)
             .unwrap_or(usize::MAX)
             .min(buffer.len());
-        let read = match timeout(STALL, recv.read(&mut buffer[..room])).await {
+        let came = tokio::select! {
+            () = stop.cancelled() => {
+                let _ = out.flush().await;
+                return Err(Problem::Stopped);
+            }
+            came = timeout(STALL, recv.read(&mut buffer[..room])) => came,
+        };
+        let read = match came {
             Ok(Ok(Some(read))) if read > 0 => read,
             _ => {
                 let _ = out.flush().await;
@@ -529,10 +659,11 @@ async fn take_file(
     drop(out);
     // Longer than promised: nothing of it is kept.
     let mut extra = [0u8; 1];
-    let longer = !matches!(
-        timeout(STALL, recv.read(&mut extra)).await,
-        Ok(Ok(None | Some(0)))
-    );
+    let end = tokio::select! {
+        () = stop.cancelled() => return Err(Problem::Stopped),
+        end = timeout(STALL, recv.read(&mut extra)) => end,
+    };
+    let longer = !matches!(end, Ok(Ok(None | Some(0))));
     if longer || hex::encode(hasher.finalize()) != sha256 {
         let _ = fs::remove_file(&part);
         return Err(Problem::BadFile);

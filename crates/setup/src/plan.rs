@@ -3,7 +3,7 @@
 //! The plan is pure: the computer is described by [`Env`] and [`Folders`], so every
 //! rule is tested on any system.
 
-use crate::admin::Access;
+use crate::admin::{self, Access};
 use crate::args::Args;
 use crate::choices;
 use crate::winpath::{self, PathProblem};
@@ -33,6 +33,9 @@ pub struct Env {
     /// Folders that must not become the launcher's folder themselves (Program Files,
     /// the profile, Desktop, Documents, Downloads…): a folder of ours goes inside.
     pub shared: Vec<String>,
+    /// The Program Files folders: a new folder directly there under another name gets
+    /// the launcher's subfolder (`admin::may_prepare`).
+    pub program_files: Vec<String>,
     /// Where the launcher is installed now, if it is.
     pub installed_dir: Option<String>,
     /// The player's own data folder under ProgramData, when Java can't take the path of
@@ -200,6 +203,21 @@ fn is_shared(env: &Env, dir: &str, folders: &dyn Folders) -> bool {
     env.is_shared(dir) || folders.real(dir).is_some_and(|r| env.is_shared(&r))
 }
 
+/// Whether a folder of ours would go in its place: a shared folder itself, or a new
+/// folder directly in Program Files under a name that is not the launcher's (only our
+/// own names are made there for the player, `admin::may_prepare`).
+fn goes_inside(env: &Env, dir: &str, folders: &dyn Folders) -> bool {
+    let new_in_program_files = |d: &str| {
+        d.rsplit_once('\\').is_some_and(|(parent, name)| {
+            env.program_files.iter().any(|p| winpath::same(p, parent)) && !admin::own_name(name)
+        })
+    };
+    is_shared(env, dir, folders)
+        || folders.state(dir) == FolderState::Missing
+            && (new_in_program_files(dir)
+                || folders.real(dir).is_some_and(|r| new_in_program_files(&r)))
+}
+
 fn program_dir(args: &Args, env: &Env, folders: &dyn Folders) -> Result<String, PlanError> {
     // The registry's word is the player's own to change: a folder of Windows, a shared
     // folder itself or one holding it is never taken as the launcher's.
@@ -232,7 +250,7 @@ fn program_dir(args: &Args, env: &Env, folders: &dyn Folders) -> Result<String, 
             FolderState::Missing | FolderState::Empty | FolderState::Program
         )
     };
-    if is_shared(env, &dir, folders) || !usable(folders.state(&dir)) {
+    if goes_inside(env, &dir, folders) || !usable(folders.state(&dir)) {
         dir = winpath::normalize(&winpath::join(&dir, SUBFOLDER)).map_err(PlanError::Program)?;
         if !usable(folders.state(&dir)) {
             return Err(PlanError::ProgramNotEmpty);
@@ -293,7 +311,7 @@ fn data_dir(
             FolderState::Missing | FolderState::Empty | FolderState::LauncherData
         )
     };
-    if is_shared(env, &dir, folders) || !usable(folders.state(&dir)) {
+    if goes_inside(env, &dir, folders) || !usable(folders.state(&dir)) {
         dir = winpath::normalize(&winpath::join(&dir, SUBFOLDER)).map_err(PlanError::Data)?;
         if !usable(folders.state(&dir)) {
             return Err(PlanError::DataNotEmpty);
@@ -451,9 +469,29 @@ mod tests {
             p.admin,
             vec![
                 r"C:\Program Files\FenekLauncher".to_owned(),
-                r"C:\Program Files\Games".to_owned()
+                r"C:\Program Files\Games\FenekLauncher".to_owned()
             ]
         );
+        // A new folder there under another name gets the launcher's subfolder; one
+        // already there is taken as it is (its own rights decide).
+        let p = plan(
+            &args(Some(r"C:\Program Files\Tool2"), None),
+            &env(),
+            &locked,
+        )
+        .unwrap();
+        assert_eq!(p.program_dir, r"C:\Program Files\Tool2\FenekLauncher");
+        assert_eq!(p.admin, vec![p.program_dir.clone()]);
+        let p = plan(
+            &args(Some(r"C:\Program Files\fenek launcher"), None),
+            &env(),
+            &locked,
+        )
+        .unwrap();
+        assert_eq!(p.program_dir, r"C:\Program Files\fenek launcher");
+        let there = Locked(Disk::default().with(r"C:\Program Files\Tool2", FolderState::Empty));
+        let p = plan(&args(Some(r"C:\Program Files\Tool2"), None), &env(), &there).unwrap();
+        assert_eq!(p.program_dir, r"C:\Program Files\Tool2");
         assert!(
             plan(&Args::default(), &env(), &locked)
                 .unwrap()
@@ -498,6 +536,7 @@ mod tests {
                 r"C:\Users\Alex".into(),
                 r"C:\Users\Alex\Desktop".into(),
             ],
+            program_files: vec![r"C:\Program Files".into()],
             installed_dir: None,
             java_place: None,
         }

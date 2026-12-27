@@ -125,13 +125,12 @@ public final class SafeLine {
                 if (!player && !said && translation.key != null && mc.getSingleplayerServer() != null
                         && message.getSiblings().isEmpty()) {
                     // The game's own text in the game's own world (a remote server writes such
-                    // lines itself): a death, an advancement, a command's answer. Its key is the
-                    // game's, but a guest chooses its names, so each argument is checked
-                    // as a chat line's are.
+                    // lines itself): a death, an advancement, a command's answer. A guest
+                    // chooses its names, so each argument is checked as a chat line's are.
                     return words(message, translation, language);
                 }
             }
-            ChatGuard.Result result = ChatGuard.check(shown(message), language);
+            ChatGuard.Result result = checked(message, language);
             if (result.kind == ChatGuard.Kind.HIDDEN) {
                 return hidden(result.text);
             }
@@ -158,8 +157,7 @@ public final class SafeLine {
         String[] texts = new String[args.length];
         for (int i = 0; i < args.length; i++) {
             Object arg = args[i];
-            String text = shown(arg);
-            ChatGuard.Result result = ChatGuard.check(text, language);
+            ChatGuard.Result result = checked(arg, language);
             texts[i] = result.text;
             if (result.kind == ChatGuard.Kind.HIDDEN) {
                 return hidden(result.text);
@@ -179,8 +177,15 @@ public final class SafeLine {
             Component line = json(text(whole.text).toString());
             return line == null ? plain(message, language) : line;
         }
-        if (!any && !unsafe(message.getStyle())) {
-            return message;
+        if (!any) {
+            // The key may be a map's own words, not the game's: the line is checked as it shows too.
+            Component drawn = drawn(message, language);
+            if (drawn != null) {
+                return drawn;
+            }
+            if (!unsafe(message.getStyle())) {
+                return message;
+            }
         }
         // The rebuilt line has no style: the line's own web link and hover are not kept.
         StringBuilder json = new StringBuilder("{\"translate\":").append(new JsonPrimitive(translation.key))
@@ -204,12 +209,26 @@ public final class SafeLine {
         }
         json.append("]}");
         Component line = json(json.toString());
-        return line == null ? plain(message, language) : line;
+        if (line == null) {
+            return plain(message, language);
+        }
+        Component drawn = any ? drawn(line, language) : null;
+        return drawn == null ? line : drawn;
+    }
+
+    /** What stands in for a line whose arguments passed but which must not show as it is; else null. */
+    private static Component drawn(Component line, String language) throws ReflectiveOperationException {
+        ChatGuard.Result result = checked(line, language);
+        if (result.kind == ChatGuard.Kind.KEPT) {
+            return null;
+        }
+        Component made = result.kind == ChatGuard.Kind.HIDDEN ? hidden(result.text) : json(text(result.text).toString());
+        return made == null ? plain(line, language) : made;
     }
 
     /** The whole line as checked plain words when its parts could not be kept: never as sent. */
     private static Component plain(Component message, String language) throws ReflectiveOperationException {
-        Component line = json(text(ChatGuard.check(shown(message), language).text).toString());
+        Component line = json(text(checked(message, language).text).toString());
         return line == null ? message : line;
     }
 
@@ -217,35 +236,45 @@ public final class SafeLine {
      * What the game draws of a part of a line: each of its pieces read on its own, as the game
      * reads them, so a colour sign at a piece's end never takes the next piece's first letter.
      */
-    private static String shown(Object part) {
+    private static String shown(Object part, boolean eat) {
         if (!(part instanceof Component)) {
-            return ChatGuard.visible(String.valueOf(part));
+            return ChatGuard.piece(String.valueOf(part));
         }
-        return shown((Component) part, 0);
+        return shown((Component) part, 0, eat);
+    }
+
+    /**
+     * A part checked both ways a colour sign may be read: piece by piece as above, and with every
+     * sign taking the letter after it, as the game does inside a piece it draws whole. Where the
+     * pieces of a translation cannot be told apart, the stronger of the two answers stands.
+     */
+    private static ChatGuard.Result checked(Object part, String language) {
+        return ChatGuard.stronger(
+                ChatGuard.check(shown(part, false), language), ChatGuard.check(shown(part, true), language));
     }
 
     /**
      * A part's own text and then each of its following parts, the way every release here names
      * them: its whole text ends with the texts of the parts that follow it.
      */
-    private static String shown(Component part, int depth) {
+    private static String shown(Component part, int depth, boolean eat) {
         String all = part.getString();
         // A translation's own text holds its arguments, pieces of their own: a sign there is read alone.
-        boolean codes = !filled(part);
+        boolean codes = eat || !filled(part);
         List<Component> following = part.getSiblings();
         if (following.isEmpty() || depth > 32) {
-            return ChatGuard.visible(all, codes);
+            return ChatGuard.piece(all, codes);
         }
         StringBuilder tail = new StringBuilder();
         for (Component next : following) {
             tail.append(next.getString());
         }
         if (!all.endsWith(tail.toString())) {
-            return ChatGuard.visible(all, false);
+            return ChatGuard.piece(all, eat);
         }
-        StringBuilder b = new StringBuilder(ChatGuard.visible(all.substring(0, all.length() - tail.length()), codes));
+        StringBuilder b = new StringBuilder(ChatGuard.piece(all.substring(0, all.length() - tail.length()), codes));
         for (Component next : following) {
-            b.append(shown(next, depth + 1));
+            b.append(shown(next, depth + 1, eat));
         }
         return b.toString();
     }

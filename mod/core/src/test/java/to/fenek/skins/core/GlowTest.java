@@ -87,7 +87,7 @@ class GlowTest {
     void aFrameGlowsInItsOwnColour() {
         int[] argb = {0xFF112233, 0x00445566, 0x80778899, 0xFFAABBCC};
         byte[] levels = {15, 15, 1, 0};
-        assertArrayEquals(new int[] {0xFF112233, 0, 0x11778899, 0}, Glow.frame(argb, levels));
+        assertArrayEquals(new int[] {0xFF112233, 0, 0x08778899, 0}, Glow.frame(argb, levels));
         assertNull(Glow.frame(argb, new byte[4]));
         assertNull(Glow.frame(argb, new byte[3]));
     }

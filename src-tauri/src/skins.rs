@@ -46,6 +46,15 @@ const MAX_PROFILE_BYTES: usize = 64 * 1024;
 /// An answer to the account's own requests: its wardrobe of up to 40
 /// textures and 20 sets, each with up to 32 frame durations.
 const MAX_ANSWER_BYTES: usize = 512 * 1024;
+/// How long a texture may take to go or come, all of it: 2 MiB on a slow line
+/// (150 kbit/s) take two minutes, while a small answer has the client's 30 seconds.
+const PICTURE_DEADLINE: Duration = Duration::from_secs(120);
+
+/// A request that carries a texture either way.
+fn picture_time(request: reqwest::RequestBuilder) -> reqwest::RequestBuilder {
+    request.timeout(PICTURE_DEADLINE)
+}
+
 /// Most items and sets taken from a wardrobe answer (the service keeps 30
 /// skins, 10 capes and 20 sets), and the most a limit may say.
 const MAX_KEPT: usize = 128;
@@ -189,6 +198,8 @@ pub enum SkinsProblem {
     /// A picture of this account was banned: no uploads for a while,
     /// or until the owner lifts it.
     UploadsBlocked,
+    /// The moderators removed this very picture: it cannot be uploaded again.
+    Banned,
     /// Nothing picked for that kind, or a request the core refuses to make.
     Invalid,
     /// A picture could not be saved.
@@ -220,6 +231,7 @@ fn problem_of(status: u16, body: &Value) -> SkinsProblem {
         (401, _) => SkinsProblem::SignedOut,
         (429, _) => SkinsProblem::RateLimited,
         (403, "uploads_blocked") => SkinsProblem::UploadsBlocked,
+        (403, "banned") => SkinsProblem::Banned,
         // A broken glow mask is a damaged file too.
         (_, "bad_png" | "bad_glow") => SkinsProblem::BadPng,
         (_, "bad_size") => SkinsProblem::BadSize,
@@ -1269,7 +1281,7 @@ impl Skins {
         match payload {
             Payload::None => {}
             Payload::Png(png) => {
-                request = request
+                request = picture_time(request)
                     .header(reqwest::header::CONTENT_TYPE, "image/png")
                     .body(png);
             }
@@ -1886,9 +1898,7 @@ impl Skins {
         if !is_hash(hash) {
             return Err(SkinsProblem::Server);
         }
-        let response = self
-            .http
-            .get(format!("{}/v1/textures/{hash}", base()))
+        let response = picture_time(self.http.get(format!("{}/v1/textures/{hash}", base())))
             .send()
             .await
             .map_err(|_| SkinsProblem::Network)?;
@@ -1920,13 +1930,23 @@ impl Skins {
         let mut wanted: Vec<String> = hashes.values().flatten().cloned().collect();
         wanted.sort();
         wanted.dedup();
-        let missing: Vec<String> = {
-            let heads = lock(&self.heads);
-            wanted
-                .into_iter()
-                .filter(|h| !heads.iter().any(|(k, _)| k == h))
-                .collect()
-        };
+        // Those kept go to the end of the queue: the new ones push out what
+        // was not asked for the longest.
+        let mut found: BTreeMap<String, String> = BTreeMap::new();
+        let mut missing: Vec<String> = Vec::new();
+        {
+            let mut heads = lock(&self.heads);
+            for hash in wanted {
+                if let Some(at) = heads.iter().position(|(k, _)| *k == hash)
+                    && let Some((hash, url)) = heads.remove(at)
+                {
+                    heads.push_back((hash.clone(), url.clone()));
+                    found.insert(hash, url);
+                } else {
+                    missing.push(hash);
+                }
+            }
+        }
         let made: Vec<(String, String)> = futures_util::stream::iter(missing)
             .map(|hash| async move {
                 let png = self.texture_png(&hash).await.ok()?;
@@ -1940,25 +1960,20 @@ impl Skins {
             .filter_map(std::future::ready)
             .collect()
             .await;
-        let heads = {
+        {
             let mut heads = lock(&self.heads);
-            for entry in made {
+            for (hash, url) in &made {
                 if heads.len() >= HEADS_KEPT {
                     heads.pop_front();
                 }
-                heads.push_back(entry);
+                heads.push_back((hash.clone(), url.clone()));
             }
-            heads.clone()
-        };
+        }
+        found.extend(made);
         Ok(hashes
             .into_iter()
             .map(|(nick, hash)| {
-                let head = hash.and_then(|h| {
-                    heads
-                        .iter()
-                        .find(|(k, _)| *k == h)
-                        .map(|(_, url)| url.clone())
-                });
+                let head = hash.and_then(|h| found.get(&h).cloned());
                 (nick, head)
             })
             .collect())
@@ -2272,12 +2287,15 @@ struct CatalogAnswer {
     more: bool,
 }
 
-/// A text from the catalog fit to show: plain, not empty, within bounds.
+/// A text from the catalog fit to show: plain, not empty, within bounds. The
+/// joiners (U+200C, U+200D) are part of how some languages are spelled.
 fn catalog_text(text: &str) -> Option<String> {
     let text = text.trim();
     (!text.is_empty()
         && text.chars().count() <= CATALOG_TEXT_CHARS
-        && text.chars().all(|c| !c.is_control() && !is_hidden_mark(c)))
+        && text.chars().all(|c| {
+            matches!(c, '\u{200C}' | '\u{200D}') || (!c.is_control() && !is_hidden_mark(c))
+        }))
     .then(|| text.to_owned())
 }
 
@@ -2655,6 +2673,17 @@ mod tests {
         out
     }
 
+    #[test]
+    fn a_texture_has_longer_than_a_small_answer() {
+        let http = crate::launcher_account::our_client("test", "http://127.0.0.1").unwrap();
+        let time = |r: reqwest::RequestBuilder| r.build().unwrap().timeout().copied();
+        assert_eq!(time(http.get("http://127.0.0.1/v1/me")), None);
+        assert_eq!(
+            time(picture_time(http.get("http://127.0.0.1/v1/textures/x"))),
+            Some(PICTURE_DEADLINE)
+        );
+    }
+
     /// Only the header of a PNG claiming this size (no image data).
     fn header_only(width: u32, height: u32) -> Vec<u8> {
         let mut out = PNG_SIGNATURE.to_vec();
@@ -2888,6 +2917,11 @@ mod tests {
         assert_eq!(
             problem_of(429, &body("rate_limited")),
             SkinsProblem::RateLimited
+        );
+        assert_eq!(problem_of(403, &body("banned")), SkinsProblem::Banned);
+        assert_eq!(
+            problem_of(403, &body("uploads_blocked")),
+            SkinsProblem::UploadsBlocked
         );
         assert_eq!(problem_of(400, &body("bad_png")), SkinsProblem::BadPng);
         assert_eq!(problem_of(400, &body("bad_size")), SkinsProblem::BadSize);
@@ -4571,7 +4605,9 @@ mod tests {
             let text = format!("a{c}b");
             assert!(wardrobe_name(&text).is_none(), "{c:?}");
             assert!(catalog_query(&text).is_none(), "{c:?}");
-            assert!(catalog_text(&text).is_none(), "{c:?}");
+            // A shown text may join letters, as some scripts need; nothing else.
+            let joins = matches!(c, '\u{200C}' | '\u{200D}');
+            assert_eq!(catalog_text(&text).is_some(), joins, "{c:?}");
         }
         assert_eq!(wardrobe_name(" ملابس ").as_deref(), Some("ملابس"));
         assert_eq!(catalog_query("скин рыцарь").as_deref(), Some("скин рыцарь"));

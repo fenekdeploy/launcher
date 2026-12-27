@@ -20,3 +20,5 @@ mod/mc-1.16.5-1.20.1/fabric/src/main/resources/fabric.mod.json
 data/extra-versions.json
 # The skins mod list as the update server signed and serves it (public export).
 mod/skins-mod-list.json
+# What tools/read.py writes from a mod's file, on one line (2 MB would be 10 MB spread out).
+services/site-recovery/generated/minecraftmods.tr/data/mods/*/mod.json

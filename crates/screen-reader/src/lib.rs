@@ -2,11 +2,13 @@
 //! accessibility screen only when the system says for sure that none is: any error,
 //! missing program or unclear answer is `None`, and `None` means "show the screen".
 //!
-//! - Windows: `SystemParametersInfoW(SPI_GETSCREENREADER)`, which Narrator, NVDA and
-//!   JAWS set.
+//! - Windows: `SystemParametersInfoW(SPI_GETSCREENREADER)`, which NVDA and JAWS set.
+//!   Narrator does not: the launcher looks for its process as well
+//!   (`launch/onboarding.rs`).
 //! - macOS: `NSWorkspace.isVoiceOverEnabled`, a public call that needs no permission.
 //! - Linux: GNOME's `screen-reader-enabled` (Orca) through `/usr/bin/gsettings`, with
 //!   fixed arguments, no shell and a 2-second limit; only the exact `false` counts.
+//!   Unknown in Flatpak, which does not show the session's setting.
 //!
 //! The launcher's core forbids unsafe code; this crate holds the one Windows call. The
 //! answer is never logged or sent anywhere: it is about the player's health.
@@ -58,6 +60,12 @@ mod imp {
     const LIMIT: Duration = Duration::from_secs(2);
 
     pub fn active() -> Option<bool> {
+        // Inside Flatpak the setting read is the sandbox's own, always its default.
+        if std::env::var_os("FLATPAK_ID").is_some()
+            || std::path::Path::new("/.flatpak-info").exists()
+        {
+            return None;
+        }
         let mut child = Command::new(GSETTINGS)
             .args([
                 "get",

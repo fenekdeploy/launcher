@@ -188,6 +188,8 @@ async fn handle(
         refuse(&connection, send, Refusal::Secret).await;
         return;
     };
+    // Only refusals in a row pause the computer: a phone it knows ends the count.
+    wrong.store(0, Ordering::Relaxed);
     drop(pending);
     if busy.swap(true, Ordering::AcqRel) {
         refuse(&connection, send, Refusal::Busy).await;

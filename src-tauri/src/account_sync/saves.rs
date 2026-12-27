@@ -14,6 +14,8 @@
 //! - A world in a game that runs is left alone, and marked open on the sync
 //!   service while it runs. Before another device's version replaces a world,
 //!   the world goes to the backups.
+//! - A version no world names any more leaves the cloud after a week
+//!   ([`clean_cloud`]).
 //! - A world removed here is removed from the account; one removed elsewhere
 //!   stays here and goes again as a new world. A world the player keeps on
 //!   this device only ([`Kept::never`]) is never sent.
@@ -99,6 +101,76 @@ pub struct Kept {
     /// What this device sent but the service has not taken yet: sent again
     /// first, and the account's value until then.
     pub pending: BTreeMap<String, Option<WorldValue>>,
+    /// The version of the account each of `pending` was made from: another one
+    /// there now came from another device meanwhile.
+    pub based: BTreeMap<String, String>,
+    /// Worlds to send again under their own keys: the account's data was erased,
+    /// not the worlds removed.
+    pub again: BTreeSet<String>,
+    /// Lists in the cloud this device put another version in place of, and when.
+    pub old: BTreeMap<String, i64>,
+    /// When the cloud was last cleaned.
+    pub cleaned: i64,
+}
+
+/// How long a version of a world no world names any more stays in the cloud, in
+/// seconds: another device may still be taking it.
+const OLD_KEPT: i64 = 7 * 86_400;
+/// Between two cleanings of the cloud: each reads every list there.
+const CLEAN_EVERY: i64 = 86_400;
+
+/// Marks the worlds linked here that the account no longer has to go there again
+/// as the same worlds, after a read of everything.
+pub fn send_again(dir: &Path, mirror: &Mirror) {
+    let mut kept = Kept::load(dir);
+    let account = in_mirror(mirror);
+    let gone: BTreeSet<String> = kept
+        .links
+        .keys()
+        .filter(|key| !account.contains_key(*key))
+        .cloned()
+        .collect();
+    if gone != kept.again {
+        kept.again = gone;
+        let _ = kept.save(dir);
+    }
+}
+
+/// Removes from the cloud the versions of worlds this device replaced over a
+/// week ago, at most once a day. Whether it looked.
+pub async fn clean_cloud(
+    dir: &Path,
+    store: &Store,
+    blobs: &dyn Blobs,
+    now: i64,
+) -> Result<bool, CloudProblem> {
+    let mut kept = Kept::load(dir);
+    // A clock set back does not stop it for good.
+    if (0..CLEAN_EVERY).contains(&(now - kept.cleaned)) {
+        return Ok(false);
+    }
+    let mut named: BTreeSet<String> = in_mirror(&Mirror::load(dir))
+        .into_values()
+        .map(|w| w.list)
+        .collect();
+    named.extend(kept.links.values().map(|l| l.list.clone()));
+    named.extend(kept.pending.values().flatten().map(|w| w.list.clone()));
+    // A world that is as it was before is no old version.
+    kept.old.retain(|list, _| !named.contains(list));
+    let ripe: BTreeSet<String> = kept
+        .old
+        .iter()
+        .filter(|(_, since)| now - **since >= OLD_KEPT)
+        .map(|(list, _)| list.clone())
+        .collect();
+    if ripe.is_empty() {
+        return Ok(false);
+    }
+    let gone = worlds::clean(store, &ripe, blobs).await?;
+    kept.old.retain(|list, _| !gone.contains(list));
+    kept.cleaned = now;
+    let _ = kept.save(dir);
+    Ok(true)
 }
 
 impl Kept {
@@ -168,11 +240,14 @@ pub struct Report {
     pub why: Option<&'static str>,
     /// Worlds reported open on another device when this device tried to mark them open.
     pub open_elsewhere: BTreeMap<String, String>,
+    /// Worlds of other devices the cloud connected here does not hold.
+    pub not_there: usize,
 }
 
 impl Report {
     fn skip(&mut self, why: &'static str) {
         self.skipped += 1;
+        self.not_there += usize::from(why == NOT_THERE);
         self.why.get_or_insert(why);
     }
 }
@@ -226,6 +301,9 @@ fn template(instance: InstanceId, folder: &str) -> Snapshot {
             new_bytes: 0,
         },
         files: Vec::new(),
+        jar_mods: Vec::new(),
+        held: Vec::new(),
+        wall: None,
     }
 }
 
@@ -235,6 +313,10 @@ fn new_key() -> Option<String> {
     getrandom::fill(&mut bytes).ok()?;
     Some(hex::encode(bytes))
 }
+
+/// A world another device sent is not in the cloud connected here: that device
+/// signed in to another account of it.
+const NOT_THERE: &str = "not_in_this_cloud";
 
 /// A world's problem: the cloud's stops the round, the rest skips the world.
 enum Fail {
@@ -246,6 +328,7 @@ enum Fail {
 fn fail(problem: CloudProblem) -> Fail {
     match problem {
         CloudProblem::Junk => Fail::Skip("cloud_answer"),
+        CloudProblem::Missing => Fail::Skip(NOT_THERE),
         other => Fail::Stop(other),
     }
 }
@@ -291,7 +374,13 @@ impl Round<'_> {
             .map_err(|_| Fail::Skip("pin"))?;
         if !worlds::WorldList::of(&snapshot).sound() {
             self.store.unpin(&sending_pin_of(key));
-            return Err(Fail::Skip("world_bounds"));
+            return Err(Fail::Skip(
+                if worlds::WorldList::of(&snapshot).odd_names() {
+                    "file_names"
+                } else {
+                    "world_bounds"
+                },
+            ));
         }
         let total = snapshot.info.total_bytes;
         let mut done = 0u64;
@@ -505,6 +594,16 @@ pub async fn move_worlds(
     Ok(())
 }
 
+/// Remembers the open marks alone when a round stops at them, so they are taken
+/// back later; the rest of what it began is begun again.
+fn note_open(dir: &Path, open: &BTreeSet<String>) {
+    let mut kept = Kept::load(dir);
+    if kept.open != *open {
+        kept.open.clone_from(open);
+        let _ = kept.save(dir);
+    }
+}
+
 /// The worlds' round, after [`super::round::round`] read the account into
 /// `dir`'s mirror. `cloud` names where the worlds are (`onedrive`).
 #[allow(clippy::too_many_arguments)]
@@ -523,12 +622,37 @@ pub async fn round(
     let mut kept = Kept::load(dir);
     let mut theirs = in_mirror(&mirror);
     let mut changes = Vec::new();
+    let account_lists: BTreeMap<String, String> = theirs
+        .iter()
+        .map(|(key, world)| (key.clone(), world.list.clone()))
+        .collect();
+    let mut based = std::mem::take(&mut kept.based);
     for (key, value) in std::mem::take(&mut kept.pending) {
-        match &value {
-            Some(world) => theirs.insert(key.clone(), world.clone()),
-            None => theirs.remove(&key),
-        };
-        changes.push(world_change(&key, value.as_ref()));
+        let base = based.remove(&key);
+        let account = account_lists.get(&key);
+        match value {
+            // It arrived; only the answer was lost.
+            Some(world) if account == Some(&world.list) => {}
+            Some(world) => match kept.links.get_mut(&key) {
+                // Changed here since the version it was made from, and not sent
+                // yet: this round sends it again, or keeps both when another
+                // device sent its own meanwhile.
+                Some(link) if account.is_some() => {
+                    link.list = base.unwrap_or_default();
+                    store.unpin(&pin_of(&key));
+                }
+                _ => {
+                    changes.push(world_change(&key, Some(&world)));
+                    theirs.insert(key, world);
+                }
+            },
+            // Removed here, but changed on another device since: it comes back.
+            None if account.is_some() && base.is_some() && account != base.as_ref() => {}
+            None => {
+                changes.push(world_change(&key, None));
+                theirs.remove(&key);
+            }
+        }
     }
     let installs = shelf.installs();
     let mut report = Report::default();
@@ -572,19 +696,26 @@ pub async fn round(
                     super::clean_name(&holder.name).unwrap_or_default(),
                 );
             }
-            Err(problem) => return Err(Stop::Sync(problem)),
+            // The account marks only so many at once: the others go unmarked,
+            // and the worlds of other installations still go.
+            Err(Problem::Refused(code)) if code == "too_many_open" => break,
+            Err(problem) => {
+                note_open(dir, &kept.open);
+                return Err(Stop::Sync(problem));
+            }
         }
     }
     for key in kept.open.clone() {
         if !open_now.contains(&key) {
-            client
-                .close_world(token, me, &key)
-                .await
-                .map_err(Stop::Sync)?;
+            if let Err(problem) = client.close_world(token, me, &key).await {
+                note_open(dir, &kept.open);
+                return Err(Stop::Sync(problem));
+            }
             kept.open.remove(&key);
         }
     }
 
+    kept.again.retain(|key| !theirs.contains_key(key));
     // The worlds here that have a key.
     for (key, link) in kept.links.clone() {
         if stop.is_some() {
@@ -599,27 +730,40 @@ pub async fn round(
         if shelf.playing() == Some(*instance) {
             continue;
         }
-        let account = theirs.get(&key);
         // A real world folder only: a link the game made is never followed.
         let Ok(dir_here) = crate::worlds::saves::world_dir(game, &link.folder) else {
             // Removed here: removed from the account.
-            if account.is_some() {
+            if theirs.remove(&key).is_some() {
                 changes.push(world_change(&key, None));
             }
             kept.links.remove(&key);
             store.unpin(&pin_of(&key));
             continue;
         };
-        let Some(account) = account else {
-            // Removed elsewhere: it stays here and goes again as a new world.
-            kept.links.remove(&key);
-            store.unpin(&pin_of(&key));
-            continue;
+        // The account lost it with everything else: it goes again as itself.
+        let lost = kept.again.contains(&key) && !theirs.contains_key(&key);
+        let account = match theirs.get(&key).cloned() {
+            Some(account) => account,
+            None if lost => WorldValue {
+                install: link.install.clone(),
+                folder: link.folder.clone(),
+                list: link.list.clone(),
+                bytes: 0,
+                device: me.as_str().to_owned(),
+            },
+            None => {
+                // Removed elsewhere: it stays here and goes again as a new world.
+                kept.links.remove(&key);
+                store.unpin(&pin_of(&key));
+                continue;
+            }
         };
+        let account = &account;
         let pinned = store.pinned(&pin_of(&key));
-        let changed_here = pinned
-            .as_ref()
-            .is_none_or(|p| !Store::unchanged_leaving_out(&dir_here, p, &leave_out));
+        let changed_here = lost
+            || pinned
+                .as_ref()
+                .is_none_or(|p| !Store::unchanged_leaving_out(&dir_here, p, &leave_out));
         let changed_there = account.list != link.list;
         let result = match (changed_here, changed_there) {
             (false, false) => Ok(()),
@@ -633,6 +777,7 @@ pub async fn round(
                         if let Some(l) = kept.links.get_mut(&key) {
                             l.list = value.list;
                         }
+                        kept.again.remove(&key);
                         report.sent += 1;
                         Ok(())
                     }
@@ -708,6 +853,11 @@ pub async fn round(
                             }),
                         ));
                         report.copies += 1;
+                        // The account's version is here now: should this one not
+                        // go, the next round only sends it, with no more copies.
+                        if let Some(l) = kept.links.get_mut(&key) {
+                            l.list = account.list.clone();
+                        }
                         match here
                             .send(&key, &link.install, *instance, game, &link.folder)
                             .await
@@ -830,6 +980,9 @@ pub async fn round(
                 .value
                 .as_ref()
                 .and_then(|v| serde_json::from_value(v.clone()).ok());
+            if let Some(base) = account_lists.get(&change.key) {
+                kept.based.insert(change.key.clone(), base.clone());
+            }
             kept.pending.insert(change.key.clone(), value);
         }
     }
@@ -839,6 +992,9 @@ pub async fn round(
     } else {
         let mut pushed_rev = None;
         let mut last_err = None;
+        // What came meanwhile is only looked through for a conflict: the mirror
+        // does not take it, so the next account round still finds it new here.
+        let mut base = mirror.rev;
         for attempt in 0..3 {
             let fresh = match shelf.token().await {
                 Ok(fresh) => fresh,
@@ -847,29 +1003,28 @@ pub async fn round(
                     break;
                 }
             };
-            match client.push(&fresh, me, &changes, Some(mirror.rev)).await {
+            match client.push(&fresh, me, &changes, Some(base)).await {
                 Ok(rev) => {
                     pushed_rev = Some(rev);
                     break;
                 }
                 Err(Problem::Stale(_)) if attempt < 2 => {
-                    // Another device pushed while we uploaded blobs. Pull fresh items:
-                    // if none of our pushed keys were touched remotely, retry with the
-                    // updated baseRev; if a world we are pushing changed remotely, keep
-                    // `kept.pending` so the next round forks into a copy instead of clobbering.
-                    match client.pull(&fresh, me, mirror.rev).await {
+                    // Another device pushed while the files went. When it touched
+                    // none of these worlds they go with the new revision; else they
+                    // stay in `kept.pending`, and the next round keeps both versions.
+                    match client.pull(&fresh, me, base).await {
                         Ok(pulled) => {
-                            let conflict = pulled.items.iter().any(|item| {
-                                changes
-                                    .iter()
-                                    .any(|c| c.kind == item.kind && c.key == item.key)
-                            });
-                            mirror.take(pulled);
-                            let _ = mirror.save(dir);
+                            let conflict = pulled.full
+                                || pulled.items.iter().any(|item| {
+                                    changes
+                                        .iter()
+                                        .any(|c| c.kind == item.kind && c.key == item.key)
+                                });
                             if conflict {
                                 last_err = Some(Problem::Later);
                                 break;
                             }
+                            base = pulled.rev;
                         }
                         Err(problem) => {
                             last_err = Some(problem);
@@ -888,14 +1043,21 @@ pub async fn round(
             }
         }
         if let Some(rev) = pushed_rev {
-            if rev == mirror.rev + 1 {
+            if base == mirror.rev && rev == base + 1 {
                 mirror.rev = rev;
             }
+            let now = chrono::Utc::now().timestamp();
             for change in changes {
+                if change.kind == Kind::World
+                    && let Some(list) = account_lists.get(&change.key)
+                {
+                    kept.old.insert(list.clone(), now);
+                }
                 super::round::mirror_put(&mut mirror, change);
             }
             let _ = mirror.save(dir);
             kept.pending.clear();
+            kept.based.clear();
             let _ = kept.save(dir);
             Ok(())
         } else {
@@ -929,6 +1091,10 @@ mod tests {
         open: Mutex<BTreeMap<String, String>>,
         /// Pushes refused from now on.
         down: Mutex<bool>,
+        /// An item another device writes just before the next push.
+        meanwhile: Mutex<Option<(String, Value)>>,
+        /// The most open marks it takes, when bound.
+        marks: Mutex<Option<usize>>,
     }
 
     #[derive(Clone)]
@@ -970,7 +1136,7 @@ mod tests {
                         .collect();
                     return answer(
                         200,
-                        json!({ "rev": rev, "full": true, "more": false, "items": items }),
+                        json!({ "rev": rev, "full": path.ends_with("since=0"), "more": false, "items": items }),
                     );
                 }
                 if method == "POST" && (path == "/v1/items" || path.starts_with("/v1/items?")) {
@@ -978,6 +1144,10 @@ mod tests {
                         return answer(503, json!({ "error": "later" }));
                     }
                     let mut rev = self.0.rev.lock().unwrap();
+                    if let Some((key, value)) = self.0.meanwhile.lock().unwrap().take() {
+                        self.0.items.lock().unwrap().insert(key, value);
+                        *rev += 1;
+                    }
                     if let Some(expected) = path
                         .strip_prefix("/v1/items?baseRev=")
                         .and_then(|s| s.parse::<i64>().ok())
@@ -1010,6 +1180,10 @@ mod tests {
                                 json!({ "error": "open_elsewhere", "heldBy": { "device": holder, "name": "Phone", "kind": "phone", "since": 1 } }),
                             );
                         }
+                        let most = self.0.marks.lock().unwrap().unwrap_or(usize::MAX);
+                        if open.len() >= most && !open.contains_key(world) {
+                            return answer(409, json!({ "error": "too_many_open" }));
+                        }
                         open.insert(world.to_owned(), device);
                         return answer(200, json!({ "open": true }));
                     }
@@ -1023,7 +1197,7 @@ mod tests {
 
     /// The player's cloud in memory.
     #[derive(Default)]
-    struct Cloud(Mutex<BTreeMap<String, Vec<u8>>>);
+    struct Cloud(Mutex<BTreeMap<String, Vec<u8>>>, Mutex<bool>);
 
     impl Blobs for Cloud {
         fn names(&self) -> Boxed<'_, Result<BTreeSet<String>, CloudProblem>> {
@@ -1031,6 +1205,9 @@ mod tests {
         }
         fn put<'a>(&'a self, name: &'a str, file: &'a Path) -> Boxed<'a, Result<(), CloudProblem>> {
             Box::pin(async move {
+                if *self.1.lock().unwrap() {
+                    return Err(CloudProblem::Full);
+                }
                 let bytes = std::fs::read(file).map_err(|_| CloudProblem::Later)?;
                 self.0.lock().unwrap().insert(name.to_owned(), bytes);
                 Ok(())
@@ -1044,11 +1221,17 @@ mod tests {
         ) -> Boxed<'a, Result<(), CloudProblem>> {
             Box::pin(async move {
                 let bytes = self.0.lock().unwrap().get(name).cloned();
-                let bytes = bytes.ok_or(CloudProblem::Junk)?;
+                let bytes = bytes.ok_or(CloudProblem::Missing)?;
                 if bytes.len() as u64 > most {
                     return Err(CloudProblem::Junk);
                 }
                 std::fs::write(into, bytes).map_err(|_| CloudProblem::Later)
+            })
+        }
+        fn remove<'a>(&'a self, name: &'a str) -> Boxed<'a, Result<(), CloudProblem>> {
+            Box::pin(async move {
+                self.0.lock().unwrap().remove(name);
+                Ok(())
             })
         }
     }
@@ -1407,6 +1590,23 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn worlds_in_another_account_of_the_cloud_are_counted() {
+        let (account, cloud) = (Arc::new(Account::default()), Cloud::default());
+        let (mut pc, mut phone) = (Device::new('P'), Device::new('Q'));
+        pc.write("Island", "region/r.0.0.mca", "first");
+        assert_eq!(pc.round(&account, &cloud).await.unwrap().not_there, 0);
+
+        // The phone is signed in to another account: its folder has no such world.
+        let other = Cloud::default();
+        let missed = phone.round(&account, &other).await.unwrap();
+        assert_eq!((missed.taken, missed.not_there), (0, 1));
+
+        // With the same account the world comes and nothing is said.
+        let taken = phone.round(&account, &cloud).await.unwrap();
+        assert_eq!((taken.taken, taken.not_there), (1, 0));
+    }
+
+    #[tokio::test]
     async fn a_world_changed_on_both_devices_keeps_both_versions() {
         let (account, cloud) = (Arc::new(Account::default()), Cloud::default());
         let (mut pc, mut phone) = (Device::new('P'), Device::new('Q'));
@@ -1509,6 +1709,164 @@ mod tests {
         );
     }
 
+    /// The own version cannot go for a while: one copy of the other device's is
+    /// enough, however many rounds pass.
+    #[tokio::test]
+    async fn a_full_cloud_makes_no_more_copies_of_a_world_changed_on_both() {
+        let (account, cloud) = (Arc::new(Account::default()), Cloud::default());
+        let (mut pc, mut phone) = (Device::new('P'), Device::new('Q'));
+        pc.write("Island", "region/r.0.0.mca", "first");
+        pc.round(&account, &cloud).await.unwrap();
+        phone.round(&account, &cloud).await.unwrap();
+        phone.write("Island", "region/r.0.0.mca", "phone");
+        pc.write("Island", "region/r.0.0.mca", "pc");
+        phone.round(&account, &cloud).await.unwrap();
+        *cloud.1.lock().unwrap() = true;
+        for _ in 0..3 {
+            assert_eq!(
+                pc.round(&account, &cloud).await,
+                Err(Stop::Cloud(CloudProblem::Full))
+            );
+            assert_eq!(pc.folders(), ["Island", "Island (2)"]);
+        }
+        *cloud.1.lock().unwrap() = false;
+        let after = pc.round(&account, &cloud).await.unwrap();
+        assert_eq!((after.sent, after.copies), (1, 0));
+        assert_eq!(pc.read("Island", "region/r.0.0.mca").as_deref(), Some("pc"));
+    }
+
+    /// The push did not go, and another device sent its own version before the
+    /// next round: both stay.
+    #[tokio::test]
+    async fn a_version_sent_elsewhere_while_a_push_waits_is_kept_too() {
+        let (account, cloud) = (Arc::new(Account::default()), Cloud::default());
+        let (mut pc, mut phone) = (Device::new('P'), Device::new('Q'));
+        pc.write("Island", "region/r.0.0.mca", "first");
+        pc.round(&account, &cloud).await.unwrap();
+        phone.round(&account, &cloud).await.unwrap();
+        pc.write("Island", "region/r.0.0.mca", "pc");
+        *account.down.lock().unwrap() = true;
+        assert!(pc.round(&account, &cloud).await.is_err());
+        *account.down.lock().unwrap() = false;
+        phone.write("Island", "region/r.0.0.mca", "phone");
+        phone.round(&account, &cloud).await.unwrap();
+        let met = pc.round(&account, &cloud).await.unwrap();
+        assert_eq!((met.copies, met.sent, met.taken), (1, 1, 0));
+        assert_eq!(pc.read("Island", "region/r.0.0.mca").as_deref(), Some("pc"));
+        assert_eq!(
+            pc.read("Island (2)", "region/r.0.0.mca").as_deref(),
+            Some("phone")
+        );
+    }
+
+    /// Another device's setting came between: the world still goes, and the
+    /// setting stays new for the next account round.
+    #[tokio::test]
+    async fn a_worlds_push_leaves_what_came_meanwhile_to_the_account_round() {
+        let (account, cloud) = (Arc::new(Account::default()), Cloud::default());
+        let mut pc = Device::new('P');
+        pc.write("Island", "region/r.0.0.mca", "first");
+        *account.rev.lock().unwrap() = 1;
+        *account.meanwhile.lock().unwrap() =
+            Some(("setting/launcher/language".to_owned(), json!("ar")));
+        assert_eq!(pc.round(&account, &cloud).await.unwrap().sent, 1);
+        assert_eq!(worlds_in(&account), 1);
+        let mirror = Mirror::load(&pc.sync);
+        assert_eq!(mirror.rev, 1);
+        assert!(!mirror.items.contains_key("setting/launcher/language"));
+    }
+
+    /// The account's data was erased: a world goes there again as itself, so two
+    /// devices that both have it do not end with two.
+    #[tokio::test]
+    async fn after_an_erase_a_world_goes_again_under_its_key() {
+        let (account, cloud) = (Arc::new(Account::default()), Cloud::default());
+        let (mut pc, mut phone) = (Device::new('P'), Device::new('Q'));
+        pc.write("Island", "region/r.0.0.mca", "first");
+        pc.round(&account, &cloud).await.unwrap();
+        phone.round(&account, &cloud).await.unwrap();
+        let before = in_mirror(&mirror_of(&account));
+        account.items.lock().unwrap().clear();
+        for device in [&mut pc, &mut phone] {
+            send_again(&device.sync, &mirror_of(&account));
+            device.round(&account, &cloud).await.unwrap();
+        }
+        let after = in_mirror(&mirror_of(&account));
+        assert_eq!(
+            after.keys().collect::<Vec<_>>(),
+            before.keys().collect::<Vec<_>>()
+        );
+        pc.round(&account, &cloud).await.unwrap();
+        assert_eq!(pc.folders(), ["Island"]);
+        assert_eq!(phone.folders(), ["Island"]);
+    }
+
+    /// The service marks 20 worlds at once: a game with more of them stops
+    /// nothing else.
+    #[tokio::test]
+    async fn more_open_worlds_than_the_service_marks_stop_nothing() {
+        let (account, cloud) = (Arc::new(Account::default()), Cloud::default());
+        let mut pc = Device::new('P');
+        for n in 0..3 {
+            pc.write(&format!("Island {n}"), "region/r.0.0.mca", "first");
+        }
+        pc.round(&account, &cloud).await.unwrap();
+        pc.playing = true;
+        *account.marks.lock().unwrap() = Some(2);
+        pc.round(&account, &cloud).await.unwrap();
+        assert_eq!(account.open.lock().unwrap().len(), 2);
+        assert_eq!(Kept::load(&pc.sync).open.len(), 2);
+        pc.playing = false;
+        pc.round(&account, &cloud).await.unwrap();
+        assert!(account.open.lock().unwrap().is_empty());
+    }
+
+    /// Only the versions this device replaced leave the cloud, after a week, and
+    /// no file another list there still names: a sibling's launcher account may
+    /// keep its worlds in the same cloud.
+    #[tokio::test]
+    async fn replaced_versions_leave_the_cloud_after_a_week() {
+        let (account, cloud) = (Arc::new(Account::default()), Cloud::default());
+        let mut pc = Device::new('P');
+        pc.write("Island", "region/r.0.0.mca", "first");
+        pc.round(&account, &cloud).await.unwrap();
+        let first = in_mirror(&mirror_of(&account))
+            .into_values()
+            .next()
+            .unwrap();
+        // Another account's world, with a file of its own.
+        let (theirs, mut other) = (Arc::new(Account::default()), Device::new('Q'));
+        other.write("Island", "region/r.0.0.mca", "sibling");
+        other.round(&theirs, &cloud).await.unwrap();
+        let held = |cloud: &Cloud| cloud.0.lock().unwrap().keys().cloned().collect::<Vec<_>>();
+
+        pc.write("Island", "region/r.0.0.mca", "second");
+        pc.round(&account, &cloud).await.unwrap();
+        let all = held(&cloud);
+        // Two lists here and one there, a region file each, one `level.dat`.
+        assert_eq!(all.len(), 7);
+        let store = Store::new(&pc.store_root());
+        let now = chrono::Utc::now().timestamp();
+        assert!(!clean_cloud(&pc.sync, &store, &cloud, now).await.unwrap());
+        assert_eq!(held(&cloud), all);
+        let later = now + 8 * 86_400;
+        assert!(clean_cloud(&pc.sync, &store, &cloud, later).await.unwrap());
+        let left = held(&cloud);
+        assert_eq!(left.len(), 5);
+        assert!(!left.contains(&worlds::list_name(&first.list)));
+        assert!(Kept::load(&pc.sync).old.is_empty());
+        // Every world still comes to a new device whole.
+        for (account, text) in [(&account, "second"), (&theirs, "sibling")] {
+            let mut fresh = Device::new('R');
+            fresh.round(account, &cloud).await.unwrap();
+            assert_eq!(
+                fresh.read("Island", "region/r.0.0.mca").as_deref(),
+                Some(text)
+            );
+            assert!(fresh.read("Island", "level.dat").is_some());
+        }
+    }
+
     #[tokio::test]
     async fn removed_here_leaves_the_account_and_kept_here_never_goes() {
         let (account, cloud) = (Arc::new(Account::default()), Cloud::default());
@@ -1523,7 +1881,8 @@ mod tests {
         assert_eq!(phone.folders(), ["Island"]);
 
         std::fs::remove_dir_all(pc.world("Island")).unwrap();
-        pc.round(&account, &cloud).await.unwrap();
+        assert_eq!(pc.round(&account, &cloud).await.unwrap().taken, 0);
+        assert_eq!(pc.folders(), ["Secret"], "it does not come back");
         assert!(
             in_mirror(&Mirror {
                 rev: 0,

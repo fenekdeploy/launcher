@@ -25,8 +25,8 @@ describe('A video price level', () => {
     }
   });
 
-  it('says the base price when nothing told it, and nothing for junk', () => {
-    expect(levelText({ permille: 1000, from: '' })).toMatch(/^Price ×.*1.* · viewer location/);
+  it('says the base rate when nothing told it, and nothing for junk', () => {
+    expect(levelText({ permille: 1000, from: '' })).toMatch(/^Pay rate ×.*1.* · base pay rate/);
     expect(levelText({ permille: 1000, from: 'views:3' })).toBeNull();
     expect(levelText({ permille: 20_001, from: '' })).toBeNull();
     expect(levelText({ permille: 1.5, from: '' })).toBeNull();

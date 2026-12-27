@@ -21,9 +21,9 @@ enum Item {
 /// `pre` before `rc`): before it for pre-releases, after it for anything else.
 fn rank(word: &str) -> u8 {
     match word {
-        "alpha" | "a" => 0,
-        "beta" | "b" => 1,
-        "milestone" | "m" => 2,
+        "alpha" => 0,
+        "beta" => 1,
+        "milestone" => 2,
         "pre" | "preview" => 3,
         "rc" | "cr" => 4,
         "snapshot" => 5,
@@ -40,7 +40,10 @@ struct Parsed {
     items: Vec<Item>,
 }
 
-fn push_token(list: &mut Vec<Item>, token: &str, is_digit: bool) {
+/// One token into `list`. A lone `a`, `b` or `m` is short for alpha, beta or
+/// milestone only right before a digit (`1.0a1`), as in Maven; elsewhere
+/// (`0.5.1.b`, `1.0b`) it is a plain word.
+fn push_token(list: &mut Vec<Item>, token: &str, is_digit: bool, before_digit: bool) {
     if token.is_empty() {
         return;
     }
@@ -50,7 +53,13 @@ fn push_token(list: &mut Vec<Item>, token: &str, is_digit: bool) {
             Err(_) => Item::Word(token.to_ascii_lowercase()),
         }
     } else {
-        Item::Word(token.to_ascii_lowercase())
+        let word = token.to_ascii_lowercase();
+        Item::Word(match word.as_str() {
+            "a" if before_digit => "alpha".to_owned(),
+            "b" if before_digit => "beta".to_owned(),
+            "m" if before_digit => "milestone".to_owned(),
+            _ => word,
+        })
     });
 }
 
@@ -63,14 +72,23 @@ fn is_zero_item(item: &Item) -> bool {
     }
 }
 
+/// Maven's `ListItem.normalize`: from the end, null items go, a sublist is
+/// stepped over, and the first other item stops it, so the zeros before a
+/// closing sublist go too (`1.20.0-4.0.1` is `1.20-4.0.1`).
 fn normalize(list: &mut Vec<Item>) {
     for item in list.iter_mut() {
         if let Item::List(child) = item {
             normalize(child);
         }
     }
-    while list.last().is_some_and(is_zero_item) {
-        list.pop();
+    let mut i = list.len();
+    while i > 0 {
+        i -= 1;
+        if is_zero_item(&list[i]) {
+            list.remove(i);
+        } else if !matches!(list[i], Item::List(_)) {
+            break;
+        }
     }
 }
 
@@ -104,13 +122,13 @@ fn parse(version: &str) -> Option<Parsed> {
     for (i, &b) in bytes.iter().enumerate() {
         if b == b'.' {
             if let Some(d) = in_digits.take() {
-                push_token(stack.last_mut()?, &version[start..i], d);
+                push_token(stack.last_mut()?, &version[start..i], d, false);
                 saw_token = true;
             }
             start = i + 1;
         } else if b == b'-' || b == b'_' {
             if let Some(d) = in_digits.take() {
-                push_token(stack.last_mut()?, &version[start..i], d);
+                push_token(stack.last_mut()?, &version[start..i], d, false);
                 saw_token = true;
             }
             stack.push(Vec::new());
@@ -123,7 +141,7 @@ fn parse(version: &str) -> Option<Parsed> {
                     in_digits = Some(d);
                 }
                 Some(prev) if prev != d => {
-                    push_token(stack.last_mut()?, &version[start..i], prev);
+                    push_token(stack.last_mut()?, &version[start..i], prev, d);
                     saw_token = true;
                     stack.push(Vec::new());
                     start = i;
@@ -134,7 +152,7 @@ fn parse(version: &str) -> Option<Parsed> {
         }
     }
     if let Some(d) = in_digits {
-        push_token(stack.last_mut()?, &version[start..], d);
+        push_token(stack.last_mut()?, &version[start..], d, false);
         saw_token = true;
     }
     if !saw_token {

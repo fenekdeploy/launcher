@@ -2,8 +2,9 @@
 // added only where it is missing: a phone that never updated its WebView (Firebase Test
 // Lab's Pixel 3 on Android 9) otherwise stops at the first call. The build lowers the
 // code's syntax to Chrome 64 for Android (vite.config.ts); these are the library calls
-// it cannot lower. Newer WebViews and the computer's have them all, so nothing changes
-// there. `oldWebView.test.ts` checks each one with the built-in taken away.
+// it cannot lower. `Intl.RelativeTimeFormat` and `Intl.ListFormat` fall back where they are
+// used instead (`relativeFormat` in time.ts, `joinList` and `listOf` in strings.ts). Newer
+// WebViews and the computer's have them all, so nothing changes there. `oldWebView.test.ts` checks each one with the built-in taken away.
 
 type Loose = Record<string, unknown>;
 
@@ -72,6 +73,28 @@ export function addMissing(): void {
       return this.replace(new RegExp(escaped, 'g'), replacement as string);
     },
   );
+
+  // Chrome 66.
+  define(String.prototype, 'trimStart', function trimStart(this: string) {
+    return this.replace(/^[\s\uFEFF\xA0]+/, '');
+  });
+  define(String.prototype, 'trimEnd', function trimEnd(this: string) {
+    return this.replace(/[\s\uFEFF\xA0]+$/, '');
+  });
+
+  // Chrome 69.
+  if (typeof Element !== 'undefined') {
+    define(
+      Element.prototype,
+      'toggleAttribute',
+      function toggleAttribute(this: Element, name: string, force?: boolean): boolean {
+        const on = force ?? !this.hasAttribute(name);
+        if (on) this.setAttribute(name, '');
+        else this.removeAttribute(name);
+        return on;
+      },
+    );
+  }
 
   define(Object, 'hasOwn', (object: object, key: PropertyKey) =>
     Object.prototype.hasOwnProperty.call(object, key),

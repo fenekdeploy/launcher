@@ -361,6 +361,26 @@ fn a_world_that_does_not_start_with_its_new_mods_gets_its_copy_and_mods_back() {
     assert!(s.store().join(api).is_file());
 }
 
+/// A world never played has no backup: what its failed first start with the
+/// new mods wrote goes with them.
+#[test]
+fn a_world_never_played_loses_what_its_failed_first_start_made() {
+    let s = setup();
+    let shown = preview(&s.root, &s.world, &second(&s)).unwrap();
+    let choices = HashMap::from([("config/mine.json".to_owned(), Keep::Theirs)]);
+    let staged = stage(&s.root, &s.world, second(&s), &shown.fingerprint, &choices).unwrap();
+    begin(&s.root, s.world.id).unwrap();
+    let _ = fs::remove_dir_all(s.server().join("world"));
+    commit(&s.root, s.world.id, staged, None, None).unwrap();
+    let world = s.load();
+    pack::place_server(&s.root, &world).unwrap();
+    put(&s.server().join("world/level.dat"), b"made by the new mods");
+
+    assert!(roll_back(&s.root, s.world.id).unwrap());
+    assert!(!s.server().join("world").exists());
+    assert_eq!(s.load().pack.as_ref().unwrap().generation, 1);
+}
+
 #[test]
 fn restoring_a_backup_brings_back_the_generation_it_was_made_with() {
     let s = setup();
@@ -506,4 +526,24 @@ fn a_setting_left_as_a_pipe_a_link_or_a_huge_file_is_not_hashed() {
         );
     }
     assert!(started.elapsed() < std::time::Duration::from_secs(5));
+}
+
+/// A backup that can't be read for now still keeps the mods it needs.
+#[test]
+fn a_backup_that_cannot_be_read_keeps_its_mods() {
+    let s = setup();
+    let backup = updated(&s, Keep::Theirs);
+    confirm(&s.root, s.world.id).unwrap();
+    let manifest = s
+        .root
+        .world_backups_dir()
+        .join("snapshots")
+        .join(format!("{backup}.json"));
+    assert!(manifest.is_file(), "{}", manifest.display());
+    std::fs::write(&manifest, b"{ not a manifest").unwrap();
+    let mut world = s.load();
+    tidy(&s.root, &mut world);
+    assert_eq!(world.backup_generations.get(&backup), Some(&1));
+    assert_eq!(world.generations[0].generation, 1);
+    assert!(s.store().join("generation-1.mrpack").is_file());
 }

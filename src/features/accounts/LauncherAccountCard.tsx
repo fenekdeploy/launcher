@@ -23,6 +23,7 @@ import { LauncherPitch } from './LauncherPitch';
 import { OnlineFriends, OwnFigure, ProfileTiles } from './LauncherProfile';
 import { useCloset, useProfileFriends } from './useProfile';
 import { RowMenu } from './PlayersTable';
+import { SignInWait } from './LauncherSignIn';
 import { useLauncherPhone } from './useLauncherPhone';
 import { useLauncherWindow } from './useLauncherWindow';
 import { AchievementsStrip } from '../achievements/AchievementsStrip';
@@ -263,7 +264,11 @@ export function LauncherAccountCard({
   const windowBusy = view.signingIn || open.pending;
   const status = (
     <>
-      {view.signingIn && signedIn && <p role="status">{a.launcherWaiting}</p>}
+      {signedIn && view.signingIn && (
+        <div className={styles.actions}>
+          <SignInWait waiting />
+        </div>
+      )}
       {done !== null && <p role="status">{done}</p>}
       {shown !== null && <Notice tone="warning">{a.launcherProblems[shown]}</Notice>}
       {(open.error ?? signOutError ?? resend.error) !== null && (

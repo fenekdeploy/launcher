@@ -29,6 +29,14 @@ const EXTRA_WAIT: std::time::Duration = std::time::Duration::from_secs(15);
 /// The cache is refreshed automatically when older than this.
 pub const CATALOG_MAX_AGE_HOURS: i64 = 6;
 
+/// Whether a list fetched at `fetched_at` is still fresh at `now`. A time ahead
+/// of now (a clock that ran fast, then was set right) is not fresh: its age
+/// would stay below the limit until the clock reached it.
+fn fresh(fetched_at: DateTime<Utc>, now: DateTime<Utc>) -> bool {
+    let age = now - fetched_at;
+    age >= Duration::zero() && age < Duration::hours(CATALOG_MAX_AGE_HOURS)
+}
+
 /// Result of a conditional GET.
 #[derive(Clone)]
 pub struct Fetched {
@@ -284,9 +292,9 @@ impl<F: Fetch> MetadataService<F> {
         Option<LauncherError>,
     ) {
         let cached = self.cached_catalog();
-        let fresh_enough = cached.as_ref().is_some_and(|(r, _)| {
-            Utc::now() - r.fetched_at < Duration::hours(CATALOG_MAX_AGE_HOURS)
-        });
+        let fresh_enough = cached
+            .as_ref()
+            .is_some_and(|(r, _)| fresh(r.fetched_at, Utc::now()));
         if !refresh && fresh_enough {
             let (receipt, bytes) = cached.expect("checked");
             return match manifest::parse(&bytes) {
@@ -383,7 +391,7 @@ impl<F: Fetch> MetadataService<F> {
         let fresh = kept
             .as_ref()
             .and_then(|k| k.receipt.as_ref())
-            .is_some_and(|r| Utc::now() - r.fetched_at < Duration::hours(CATALOG_MAX_AGE_HOURS));
+            .is_some_and(|r| fresh(r.fetched_at, Utc::now()));
         if !refresh && fresh {
             return kept.map(|k| k.list);
         }

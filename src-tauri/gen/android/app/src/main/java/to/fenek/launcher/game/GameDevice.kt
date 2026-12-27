@@ -13,25 +13,37 @@ import android.os.Build
 object GameDevice {
   private const val MAX_NAME = 96
   private const val READ_MS = 3_000L
-  @Volatile private var renderer: String? = null
+  @Volatile private var words: Pair<String, String>? = null
+  private var reading: Thread? = null
 
-  fun gpu(): String {
-    renderer?.let { return it }
+  // The chip's name, and OpenGL ES's own words for the driver's version, kept as a number
+  // only (phone_shaders.rs). Both empty while a hung driver has not answered: it is waited
+  // for once, since the screen stands still meanwhile, and its late answer is kept.
+  @Synchronized
+  fun words(): Pair<String, String> {
+    words?.let { return it }
+    if (reading != null) return Pair("", "")
     // On a thread of its own: an EGL context is current per thread, and the app's own
     // threads draw with theirs.
-    var name: String? = null
-    val thread = Thread({ name = runCatching { read() }.getOrNull() }, "gpu-name")
+    val thread =
+      Thread(
+        {
+          val said = runCatching { read() }.getOrNull()
+          words = Pair(clean(said?.first), clean(said?.second))
+        },
+        "gpu-name",
+      )
+    reading = thread
     thread.start()
     thread.join(READ_MS)
-    if (thread.isAlive) return ""
-    val clean = name.orEmpty().filter { it in ' '..'~' }.trim().take(MAX_NAME)
-    renderer = clean
-    return clean
+    return words ?: Pair("", "")
   }
+
+  private fun clean(text: String?) = text.orEmpty().filter { it in ' '..'~' }.trim().take(MAX_NAME)
 
   fun android(): Int = Build.VERSION.SDK_INT
 
-  private fun read(): String? {
+  private fun read(): Pair<String?, String?>? {
     val display = EGL14.eglGetDisplay(EGL14.EGL_DEFAULT_DISPLAY)
     if (display == EGL14.EGL_NO_DISPLAY) return null
     val version = IntArray(2)
@@ -58,7 +70,7 @@ object GameDevice {
         EGL14.eglCreatePbufferSurface(display, config, intArrayOf(EGL14.EGL_WIDTH, 1, EGL14.EGL_HEIGHT, 1, EGL14.EGL_NONE), 0)
       try {
         if (surface == EGL14.EGL_NO_SURFACE || !EGL14.eglMakeCurrent(display, surface, surface, context)) return null
-        GLES20.glGetString(GLES20.GL_RENDERER)
+        Pair(GLES20.glGetString(GLES20.GL_RENDERER), GLES20.glGetString(GLES20.GL_VERSION))
       } finally {
         EGL14.eglMakeCurrent(display, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_CONTEXT)
         if (surface != EGL14.EGL_NO_SURFACE) EGL14.eglDestroySurface(display, surface)

@@ -274,7 +274,7 @@ function MicrosoftRow({
   );
   const problem = state !== 'verified_access';
   const family = account.family ?? null;
-  const familyOff = family !== null && (family.multiplayer || family.chat);
+  const familyOff = family !== null && (!family.multiplayer || !family.chat);
   const extra = asking ? (
     <Confirm
       label={a.removeQuestion({ name })}
@@ -301,7 +301,7 @@ function MicrosoftRow({
           <div className={styles.family}>
             <Icon name="users" size={16} />
             <span>
-              {family.multiplayer ? strings.parental.multiplayerOff : strings.parental.chatOff}
+              {family.multiplayer ? strings.parental.chatOff : strings.parental.multiplayerOff}
             </span>
             <Button
               variant="ghost"

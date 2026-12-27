@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Button } from '../../components/Button';
 import { Choice } from '../../components/Choice';
 import { Dialog } from '../../components/Dialog';
@@ -16,7 +16,9 @@ const t = strings.details.playElsewhere;
 /**
  * "Play in another installation": a single-player world is copied into another
  * installation and the game starts there. An installation of an older game than the
- * world's cannot be chosen; the original stays where it is.
+ * world's cannot be chosen, nor one that is not ready to start or is busy; the original
+ * stays where it is. A second try plays the copy already made, and the installation is
+ * chosen only once its game has started, so a refusal stays in this window.
  */
 export function PlayElsewhere({
   instance,
@@ -33,10 +35,19 @@ export function PlayElsewhere({
   const [targets, setTargets] = useState<WorldTarget[] | null>(null);
   const [readError, setReadError] = useState<string | null>(null);
   const [chosen, setChosen] = useState<string | null>(null);
+  // The copy made in each installation, so that a second try does not make another.
+  const copies = useRef(new Map<string, string>());
   const play = useCommand(async (requestId: string, to: string) => {
-    const copy = await ipc.worldCopy(instance.id, world, to, requestId);
+    let copy = copies.current.get(to);
+    if (copy === undefined) {
+      copy = await ipc.worldCopy(instance.id, world, to, requestId);
+      copies.current.set(to, copy);
+    }
+    const run = await ipc.launchWorld(to, copy);
+    // Stopped at a question before the start: nothing changes, this window stays.
+    if (run === null) return null;
     await ipc.setAppSettings({ selectedInstanceId: to });
-    return ipc.launchWorld(to, copy);
+    return run;
   });
 
   useEffect(() => {
@@ -45,7 +56,12 @@ export function PlayElsewhere({
       (found) => {
         if (!live) return;
         setTargets(found);
-        setChosen(found.find((target) => !target.newer)?.instanceId ?? null);
+        setChosen(
+          found.find((target) => {
+            const other = instances.find((i) => i.id === target.instanceId);
+            return other !== undefined && why(target, other) === undefined;
+          })?.instanceId ?? null,
+        );
       },
       (error: unknown) => {
         if (live) setReadError(describeIpcError(error));
@@ -54,6 +70,8 @@ export function PlayElsewhere({
     return () => {
       live = false;
     };
+    // The installations are read once, with the world's targets.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [instance.id, world]);
 
   const rows = (targets ?? []).flatMap((target) => {
@@ -84,9 +102,9 @@ export function PlayElsewhere({
               type="radio"
               name={bodyId}
               title={`${other.displayName} · ${gameLabel(other)}`}
-              hint={target.newer ? t.newer : undefined}
+              hint={why(target, other)}
               checked={chosen === other.id}
-              disabled={target.newer}
+              disabled={why(target, other) !== undefined}
               onChange={() => {
                 setChosen(other.id);
               }}
@@ -106,7 +124,7 @@ export function PlayElsewhere({
           onClick={() => {
             if (play.pending || chosen === null) return;
             void play.run(chosen).then((run) => {
-              if (run !== undefined) onClose();
+              if (run != null) onClose();
             });
           }}
         >
@@ -118,4 +136,12 @@ export function PlayElsewhere({
       </div>
     </Dialog>
   );
+}
+
+/** Why an installation can't take the world now; undefined when it can. */
+function why(target: WorldTarget, other: InstanceSummary): string | undefined {
+  if (target.newer) return t.newer;
+  if (other.health !== 'ready') return t.notReady;
+  if (other.busy) return t.busy;
+  return undefined;
 }

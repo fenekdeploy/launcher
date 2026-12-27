@@ -8,6 +8,9 @@
 //!    other half on is found, then the least part of the other with that (as in
 //!    QuickXplain). One culprit takes about 1.5 runs for each halving, a pair
 //!    about twice that.
+//! 5. What the groups found need, without them: a mod is only ever tried with its
+//!    needs, so the crash may be a needed one's. Only a game that reaches the menu
+//!    clears them; when they crash alone, the search goes on among them.
 //!
 //! The whole state is plain data, kept in `bisect.json` after every step, so a
 //! search goes on after the launcher was closed.
@@ -36,6 +39,8 @@ pub enum Finding {
     NotMods,
     /// The crash did not come back before the menu.
     NotAgain,
+    /// Groups were found, but what they need fails in another way without them.
+    Unclear,
 }
 
 /// The step the search is at.
@@ -45,8 +50,19 @@ pub enum Step {
     All,
     Nothing,
     Common,
-    Narrow { frames: Vec<Frame> },
-    Done { finding: Finding },
+    Narrow {
+        frames: Vec<Frame>,
+    },
+    /// `needs` are on alone, to clear or blame them for what `found` crashes with;
+    /// `again`: once more, after a run that showed neither.
+    Needed {
+        found: Vec<u32>,
+        needs: Vec<u32>,
+        again: bool,
+    },
+    Done {
+        finding: Finding,
+    },
 }
 
 /// Finding the fewest groups of `set` that still crash with `base` on, which
@@ -200,6 +216,9 @@ pub struct Search {
     pub searched: Vec<u32>,
     pub common: Vec<u32>,
     pub step: Step,
+    /// The common libraries alone reached the menu.
+    #[serde(default)]
+    pub common_fine: bool,
 }
 
 impl Search {
@@ -208,7 +227,28 @@ impl Search {
             searched,
             common,
             step: Step::All,
+            common_fine: false,
         }
+    }
+
+    /// Has the groups `needs`, which the groups found need, tried without them. False
+    /// when nothing was found or a run already cleared them.
+    pub fn check_needs(&mut self, needs: Vec<u32>) -> bool {
+        let Step::Done {
+            finding: Finding::Found(found),
+        } = &self.step
+        else {
+            return false;
+        };
+        if needs.is_empty() || (self.common_fine && needs.iter().all(|g| self.common.contains(g))) {
+            return false;
+        }
+        self.step = Step::Needed {
+            found: found.clone(),
+            needs,
+            again: false,
+        };
+        true
     }
 
     /// The groups the next run turns on, or `None` when the search is done.
@@ -218,6 +258,7 @@ impl Search {
             Step::Nothing => Vec::new(),
             Step::Common => self.common.clone(),
             Step::Narrow { frames } => frames.last()?.tried(),
+            Step::Needed { needs, .. } => needs.clone(),
             Step::Done { .. } => return None,
         };
         on.sort_unstable();
@@ -240,6 +281,9 @@ impl Search {
             all.sort_unstable();
             all
         };
+        if step == Step::Common && verdict == Verdict::Menu {
+            self.common_fine = true;
+        }
         self.step = match (step, verdict) {
             (Step::All, Verdict::Crash) => Step::Nothing,
             (Step::All, _) => Step::Done {
@@ -260,6 +304,25 @@ impl Search {
             // Common libraries that crash otherwise: everything is searched.
             (Step::Common, Verdict::Unclear) => narrow(Vec::new(), all()),
             (Step::Narrow { frames }, verdict) => feed_frames(frames, verdict),
+            (Step::Needed { needs, .. }, Verdict::Crash) => narrow(Vec::new(), needs),
+            (Step::Needed { found, .. }, Verdict::Menu) => Step::Done {
+                finding: Finding::Found(found),
+            },
+            (
+                Step::Needed {
+                    found,
+                    needs,
+                    again: false,
+                },
+                Verdict::Unclear,
+            ) => Step::Needed {
+                found,
+                needs,
+                again: true,
+            },
+            (Step::Needed { .. }, Verdict::Unclear) => Step::Done {
+                finding: Finding::Unclear,
+            },
             (done @ Step::Done { .. }, _) => done,
         };
     }
@@ -293,6 +356,9 @@ impl Search {
             Step::Done {
                 finding: Finding::Found(found),
             } => in_range(found),
+            Step::Needed { found, needs, .. } => {
+                !needs.is_empty() && in_range(found) && in_range(needs)
+            }
             _ => true,
         };
         in_range(&self.searched) && in_range(&self.common) && step
@@ -322,6 +388,7 @@ impl Search {
                     Phase::WithFirst { .. } => 0,
                 })
                 .sum(),
+            Step::Needed { .. } => 1,
             Step::Done { .. } => 0,
         }
     }

@@ -335,6 +335,12 @@ export class Stage3D {
     c.update();
   }
 
+  /** The pointer only turns the character: the wheel and a pinch stay the page's. */
+  turnOnly() {
+    this.viewer.controls.enableZoom = false;
+    this.viewer.controls.enablePan = false;
+  }
+
   /** Turns the character by a step (the arrow keys); it stops spinning. */
   turn(radians: number) {
     this.view = 'front';

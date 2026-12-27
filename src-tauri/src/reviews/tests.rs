@@ -14,6 +14,8 @@ struct Fake {
     calls: Arc<Mutex<Vec<Call>>>,
     review_status: Arc<Mutex<u16>>,
     statuses: Arc<Mutex<Value>>,
+    /// Set: `/v1/status` waits for it before it answers.
+    gate: Arc<Mutex<Option<Arc<tokio::sync::Notify>>>>,
 }
 
 impl Transport for Fake {
@@ -32,6 +34,10 @@ impl Transport for Fake {
                 .lock()
                 .unwrap()
                 .push((method.to_owned(), path.to_owned(), body, headers));
+            let gate = self.gate.lock().unwrap().clone();
+            if let (Some(gate), "/v1/status") = (gate, path) {
+                gate.notified().await;
+            }
             let answer = match (method, path) {
                 ("GET", "/v1/challenge") => (200, json!({ "challenge": "8.1.ab.cd", "bits": 8 })),
                 ("POST", "/v1/reviews") => {
@@ -217,7 +223,7 @@ async fn answers_are_fetched_and_seen() {
     reviews.mine(&state, &NoAccount, false).await.unwrap();
     assert_eq!(fake.calls.lock().unwrap().len(), before);
 
-    reviews.seen(&state).unwrap();
+    reviews.seen(&state).await.unwrap();
     assert_eq!(
         reviews
             .mine(&state, &NoAccount, false)
@@ -324,7 +330,7 @@ async fn junk_drafts_are_refused() {
         kind,
         draft(vec![text("run.exe", "MZ")]),
         draft(vec![bad_picture]),
-        draft((0..13).map(|n| text(&format!("{n}.log"), "x")).collect()),
+        draft((0..14).map(|n| text(&format!("{n}.log"), "x")).collect()),
     ] {
         assert!(reviews.send(&state, &NoAccount, bad, None).await.is_err());
     }
@@ -568,6 +574,39 @@ fn a_games_links_and_pipes_are_never_read_into_the_logs() {
 }
 
 #[tokio::test]
+async fn an_answer_read_during_a_check_stays_read() {
+    let (_dir, state, reviews, fake) = setup(201);
+    reviews
+        .send(&state, &NoAccount, draft(Vec::new()), None)
+        .await
+        .unwrap();
+    *fake.statuses.lock().unwrap() = json!({ "reviews": [
+        { "id": 7, "received": 1_700_000_000, "status": "answered", "reply": "Fixed", "replied": Utc::now().timestamp() }
+    ]});
+    let mine = reviews.mine(&state, &NoAccount, true).await.unwrap();
+    assert_eq!(mine.unseen, 1);
+    // The next check still waits for the service when the player opens the answer.
+    let gate = Arc::new(tokio::sync::Notify::new());
+    *fake.gate.lock().unwrap() = Some(Arc::clone(&gate));
+    let (checked, seen, ()) = tokio::join!(
+        reviews.mine(&state, &NoAccount, true),
+        async {
+            tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+            reviews.seen(&state).await
+        },
+        async {
+            tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+            *fake.gate.lock().unwrap() = None;
+            gate.notify_one();
+        }
+    );
+    checked.unwrap();
+    seen.unwrap();
+    let mine = reviews.mine(&state, &NoAccount, false).await.unwrap();
+    assert_eq!(mine.unseen, 0);
+}
+
+#[tokio::test]
 async fn zero_network_calls_when_no_open_reviews() {
     let (_dir, state, reviews, fake) = setup(201);
     // Empty sent.json: neither mine(false) nor poll_answers makes any network call.
@@ -607,7 +646,7 @@ async fn poll_answers_fetches_open_review_and_a_second_reply_after_it() {
 
     // Marking notified prevents duplicate OS toasts; an answered review is asked about
     // rarely, and long after its answer never.
-    reviews.mark_notified(&state, &[7]).unwrap();
+    reviews.mark_notified(&state, &[7]).await.unwrap();
     let root = state.data_root().unwrap();
     let checked_ago = |hours: i64, replied_days: i64| {
         let mut file = read_sent(&root);

@@ -114,6 +114,50 @@ pub struct Snapshot {
     #[serde(flatten)]
     pub info: SnapshotInfo,
     pub files: Vec<FileEntry>,
+    /// A whole installation's own jar mods, which live beside its game
+    /// folder: they come back with it.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub jar_mods: Vec<KeptJarMod>,
+    /// A whole installation's friends' files still being checked, as its content
+    /// record lists them: they come back with their mark, so the game plays walled off.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub held: Vec<crate::mods::content::LockedItem>,
+    /// The wall those files put around the installation (`mods::held`), as its record
+    /// had it: it comes back too, also when the held file itself was gone by then.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub wall: Option<Wall>,
+}
+
+/// `ContentLock::walled` and `walled_for`, kept with a backup.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Wall {
+    pub before: std::collections::BTreeMap<String, String>,
+    pub waits_for: Vec<String>,
+}
+
+/// One of the installation's own jar mods, as its record lists it, and its
+/// object in the store.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct KeptJarMod {
+    #[serde(flatten)]
+    pub listed: crate::jar_mods::OwnJarMod,
+    pub sha256: String,
+}
+
+impl Snapshot {
+    /// Every object it names: its files' and its jar mods'.
+    fn objects(&self) -> impl Iterator<Item = (&str, u64)> {
+        self.files
+            .iter()
+            .map(|f| (f.sha256.as_str(), f.size))
+            .chain(
+                self.jar_mods
+                    .iter()
+                    .map(|j| (j.sha256.as_str(), j.listed.size)),
+            )
+    }
 }
 
 /// Who and what a new snapshot belongs to.
@@ -128,12 +172,66 @@ pub struct Origin {
 }
 
 /// A world folder name: one path component, nothing that could leave `saves`.
+/// The name before `.restoring-<tag>` or `.replaced-<tag>`, the folders
+/// [`Store::restore_replacing`] writes beside its target, and whether it is the
+/// restored copy; none for any other name.
+pub fn restore_leftover(name: &str) -> Option<(&str, bool)> {
+    [(".restoring-", true), (".replaced-", false)]
+        .into_iter()
+        .find_map(|(mark, restoring)| {
+            let (before, tag) = name.rsplit_once(mark)?;
+            (!before.is_empty()
+                && tag.len() == 32
+                && tag.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f')))
+            .then_some((before, restoring))
+        })
+}
+
+/// Clears what a restore stopped halfway (the launcher killed, the power gone)
+/// left in `dir`: an unfinished copy goes, and the folder it was to replace
+/// comes back when nothing is in its place, else goes too. Only real folders
+/// are touched, never a link.
+pub fn tidy_restores(dir: &Path) {
+    let Ok(entries) = fs::read_dir(dir) else {
+        return;
+    };
+    let mut entries: Vec<_> = entries
+        .filter_map(Result::ok)
+        .filter(|e| e.file_type().is_ok_and(|t| t.is_dir()))
+        .collect();
+    // The unfinished copies first, so a target they hold no longer counts.
+    entries.sort_by_key(|e| !e.file_name().to_string_lossy().contains(".restoring-"));
+    for entry in entries {
+        let name = entry.file_name();
+        let Some((target, restoring)) = name.to_str().and_then(restore_leftover) else {
+            continue;
+        };
+        let target = dir.join(target);
+        if restoring
+            || fs::symlink_metadata(&target).is_ok()
+            || crate::storage::atomic::rename(&entry.path(), &target).is_err()
+        {
+            let _ = fs::remove_dir_all(entry.path());
+        }
+    }
+}
+
 pub fn valid_world_name(name: &str) -> bool {
     !name.is_empty()
         && name != "."
         && name != ".."
         && !name.contains(['/', '\\', ':', '\0'])
         && name.trim() == name
+}
+
+/// A world folder name a backup takes on this system: [`valid_world_name`] on
+/// Windows; elsewhere any one name, as a `:`, a `\\` or a space at its edge are
+/// ordinary there and a world so named still deserves its copies.
+pub fn backup_world_name(name: &str) -> bool {
+    if cfg!(windows) {
+        return valid_world_name(name);
+    }
+    !name.is_empty() && name != "." && name != ".." && !name.contains(['/', '\0'])
 }
 
 /// Characters a manifest path's part never holds here. On Windows `\` separates
@@ -169,7 +267,7 @@ fn read_manifest_as(path: &Path, limit: u64) -> Result<Option<Snapshot>, ()> {
     match document::peek_limited::<Snapshot>(path, limit) {
         // A hash also names the object's file: anything but 64 hex digits
         // (a damaged or edited manifest) would point elsewhere.
-        Peeked::Valid(s) if s.files.iter().all(|f| is_sha256(&f.sha256)) => Ok(Some(s)),
+        Peeked::Valid(s) if s.objects().all(|(sha256, _)| is_sha256(sha256)) => Ok(Some(s)),
         Peeked::Missing => Ok(None),
         _ => Err(()),
     }
@@ -700,7 +798,11 @@ impl Store {
             .filter_map(Result::ok)
             .filter(|e| e.path().extension().is_some_and(|x| x == "json"))
             .filter_map(|e| read_manifest(&e.path(), self.manifest_limit))
-            .flat_map(|s| s.files.into_iter().map(|f| f.sha256))
+            .flat_map(|s| {
+                s.objects()
+                    .map(|(sha256, _)| sha256.to_owned())
+                    .collect::<Vec<_>>()
+            })
             .collect()
     }
 
@@ -711,14 +813,17 @@ impl Store {
     /// file growing meanwhile (a live backup, or a game filling a sparse file) neither
     /// outgrows the space checked for nor leaves an entry whose size is not its
     /// object's. The object's SHA-256, whether it is new, and its length.
-    fn put(&self, source: &Place, listed: u64) -> LauncherResult<(String, bool, u64)> {
+    fn put(
+        &self,
+        source: impl FnOnce() -> std::io::Result<fs::File>,
+        listed: u64,
+    ) -> LauncherResult<(String, bool, u64)> {
         let staging = self.root.join("staging");
         fs::create_dir_all(&staging)
             .map_err(|e| LauncherError::from_io(&e, "Preparing the backup folder"))?;
         let temp = staging.join(Uuid::new_v4().to_string());
         let result = (|| {
-            let mut input = source
-                .open()
+            let mut input = source()
                 .map_err(|e| LauncherError::from_io(&e, "Reading a file to back up"))?
                 .take(listed);
             let mut output = fs::File::create(&temp)
@@ -844,7 +949,34 @@ impl Store {
         leave_out: &dyn Fn(&str) -> bool,
     ) -> LauncherResult<(Snapshot, u64)> {
         let _writing = self.writing();
-        let (snapshot, skipped) = self.take_in_unlocked(source, origin, previous, leave_out)?;
+        let (snapshot, skipped) =
+            self.take_in_unlocked(source, origin, previous, leave_out, None)?;
+        self.publish(&snapshot)?;
+        Ok((snapshot, skipped))
+    }
+
+    /// [`Self::create`] of a whole installation, with its own jar mods
+    /// from `jar_folder`, its `jarmods` folder beside the game folder, and the
+    /// entries of its friends' files still being checked with the wall they left.
+    pub fn create_installation(
+        &self,
+        source: &Path,
+        origin: Origin,
+        previous: Option<&Snapshot>,
+        jar_folder: &Path,
+        jar_mods: &[crate::jar_mods::OwnJarMod],
+        (held, wall): (Vec<crate::mods::content::LockedItem>, Option<Wall>),
+    ) -> LauncherResult<(Snapshot, u64)> {
+        let _writing = self.writing();
+        let (mut snapshot, skipped) = self.take_in_unlocked(
+            source,
+            origin,
+            previous,
+            &|_| false,
+            Some((jar_folder, jar_mods)),
+        )?;
+        snapshot.held = held;
+        snapshot.wall = wall;
         self.publish(&snapshot)?;
         Ok((snapshot, skipped))
     }
@@ -866,7 +998,7 @@ impl Store {
         leave_out: &dyn Fn(&str) -> bool,
     ) -> LauncherResult<(Snapshot, u64)> {
         let _writing = self.writing();
-        self.take_in_unlocked(source, origin, previous, leave_out)
+        self.take_in_unlocked(source, origin, previous, leave_out, None)
     }
 
     fn take_in_unlocked(
@@ -875,6 +1007,7 @@ impl Store {
         origin: Origin,
         previous: Option<&Snapshot>,
         leave_out: &dyn Fn(&str) -> bool,
+        jars: Option<(&Path, &[crate::jar_mods::OwnJarMod])>,
     ) -> LauncherResult<(Snapshot, u64)> {
         // Never through a link in place of the folder.
         if !fs::symlink_metadata(source).is_ok_and(|m| m.is_dir()) {
@@ -901,7 +1034,7 @@ impl Store {
             let (sha256, size) = match reused {
                 Some(entry) => (entry.sha256.clone(), listed),
                 None => {
-                    let (sha256, added, size) = self.put(&full, listed)?;
+                    let (sha256, added, size) = self.put(|| full.open(), listed)?;
                     if added {
                         new_bytes = new_bytes.saturating_add(size);
                     }
@@ -914,6 +1047,29 @@ impl Store {
                 size,
                 sha256,
                 modified_ms: modified,
+            });
+        }
+        let mut jar_mods = Vec::new();
+        for (folder, listed) in jars
+            .into_iter()
+            .flat_map(|(f, l)| l.iter().map(move |j| (f, j)))
+        {
+            let name = format!("{}.jar", listed.sha1.as_str());
+            let open = || {
+                crate::storage::plain::open(folder, Path::new(&name))?
+                    .ok_or_else(|| std::io::Error::from(std::io::ErrorKind::NotFound))
+            };
+            let (sha256, added, size) = self.put(open, crate::jar_mods::MAX_FILE_BYTES)?;
+            if added {
+                new_bytes = new_bytes.saturating_add(size);
+            }
+            total_bytes = total_bytes.saturating_add(size);
+            jar_mods.push(KeptJarMod {
+                listed: crate::jar_mods::OwnJarMod {
+                    size,
+                    ..listed.clone()
+                },
+                sha256,
             });
         }
         // Later than the newest of its scope even when the clock stepped back or
@@ -939,6 +1095,9 @@ impl Store {
                 new_bytes,
             },
             files,
+            jar_mods,
+            held: Vec::new(),
+            wall: None,
         };
         Ok((snapshot, skipped))
     }
@@ -992,6 +1151,13 @@ impl Store {
     }
 
     /// Every readable snapshot, newest first.
+    /// Every snapshot, or none when one could not be read (busy, damaged, too
+    /// big or from a newer launcher): for callers that delete what no
+    /// snapshot names, where a partial list would lose what one needs.
+    pub fn list_whole(&self) -> Option<Vec<Snapshot>> {
+        every_manifest(&self.snapshots(), self.manifest_limit)
+    }
+
     pub fn list(&self) -> Vec<Snapshot> {
         let Ok(entries) = fs::read_dir(self.snapshots()) else {
             return Vec::new();
@@ -1017,11 +1183,11 @@ impl Store {
     pub fn unsound_objects(&self, snapshot: &Snapshot) -> Vec<String> {
         let mut checked: HashSet<&str> = HashSet::new();
         let mut unsound = Vec::new();
-        for entry in &snapshot.files {
-            if !checked.insert(&entry.sha256) {
+        for (sha256, listed) in snapshot.objects() {
+            if !checked.insert(sha256) {
                 continue;
             }
-            let sound = fs::File::open(self.object_path(&entry.sha256)).is_ok_and(|mut file| {
+            let sound = fs::File::open(self.object_path(sha256)).is_ok_and(|mut file| {
                 let mut hasher = Sha256::new();
                 let mut buffer = vec![0u8; 256 * 1024];
                 let mut size = 0u64;
@@ -1035,10 +1201,10 @@ impl Store {
                         Err(_) => return false,
                     }
                 }
-                size == entry.size && hex::encode(hasher.finalize()) == entry.sha256
+                size == listed && hex::encode(hasher.finalize()) == sha256
             });
             if !sound {
-                unsound.push(entry.sha256.clone());
+                unsound.push(sha256.to_owned());
             }
         }
         unsound
@@ -1206,7 +1372,11 @@ impl Store {
         let referenced: HashSet<String> = snapshots
             .into_iter()
             .chain(pins)
-            .flat_map(|s| s.files.into_iter().map(|f| f.sha256))
+            .flat_map(|s| {
+                s.objects()
+                    .map(|(sha256, _)| sha256.to_owned())
+                    .collect::<Vec<_>>()
+            })
             .collect();
         let mut freed = 0;
         let Ok(prefixes) = fs::read_dir(self.objects()) else {
@@ -1313,8 +1483,11 @@ pub fn unshared_bytes(
         let id = snapshot.info.instance_id;
         let in_group = group(id);
         // A pin keeps its files whatever is deleted: they free nothing.
-        for file in snapshot.files.iter().filter(|f| !held.contains(&f.sha256)) {
-            uses.entry(file.sha256.as_str())
+        for (sha256, size) in snapshot
+            .objects()
+            .filter(|(sha256, _)| !held.contains(*sha256))
+        {
+            uses.entry(sha256)
                 .and_modify(|used| {
                     if used.only != Some(id) {
                         used.only = None;
@@ -1322,7 +1495,7 @@ pub fn unshared_bytes(
                     used.in_group &= in_group;
                 })
                 .or_insert(Use {
-                    size: file.size,
+                    size,
                     only: Some(id),
                     in_group,
                 });
@@ -1359,6 +1532,39 @@ fn damaged() -> LauncherError {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_stopped_restore_leaves_the_folder_it_replaced_and_nothing_else() {
+        let dir = tempfile::tempdir().unwrap();
+        let tag = |n: u8| format!("{n:032x}");
+        let put = |name: &str| {
+            fs::create_dir_all(dir.path().join(name)).unwrap();
+            fs::write(dir.path().join(name).join("level.dat"), name).unwrap();
+        };
+        // Stopped between the two renames: only the folder moved aside is left.
+        put(&format!("Island.restoring-{}", tag(1)));
+        put(&format!("Island.replaced-{}", tag(1)));
+        // Stopped after the swap: the old folder beside the restored one.
+        put("Cave");
+        put(&format!("Cave.replaced-{}", tag(2)));
+        // Not ours: a world named so by the player.
+        put("Notes.replaced-soon");
+        tidy_restores(dir.path());
+        let mut left: Vec<String> = fs::read_dir(dir.path())
+            .unwrap()
+            .map(|e| e.unwrap().file_name().into_string().unwrap())
+            .collect();
+        left.sort();
+        assert_eq!(left, ["Cave", "Island", "Notes.replaced-soon"]);
+        assert_eq!(
+            fs::read_to_string(dir.path().join("Island/level.dat")).unwrap(),
+            format!("Island.replaced-{}", tag(1))
+        );
+        assert_eq!(
+            fs::read_to_string(dir.path().join("Cave/level.dat")).unwrap(),
+            "Cave"
+        );
+    }
 
     /// A world file the game wrote while it still held it open: NTFS lists the size it
     /// had before, the file itself says the real one. The walk takes the file's, so a copy
@@ -1484,7 +1690,7 @@ mod tests {
         fs::write(world.join("shrinks.dat"), "1234").unwrap();
         for ((path, place, meta), kept) in found.iter().zip(["12345678", "1234"]) {
             assert_eq!(meta.len(), 8, "{path}");
-            let (sha256, _, len) = store.put(place, meta.len()).unwrap();
+            let (sha256, _, len) = store.put(|| place.open(), meta.len()).unwrap();
             assert_eq!(len, kept.len() as u64, "{path}");
             let object = store.object_file(&sha256).unwrap();
             assert_eq!(fs::read(object).unwrap(), kept.as_bytes(), "{path}");
@@ -1512,7 +1718,7 @@ mod tests {
         std::os::unix::fs::symlink(outside.path(), world.join("region")).unwrap();
         for (path, place, _) in &found {
             assert!(place.open().is_err(), "{path}");
-            assert!(store.put(place, 8).is_err(), "{path}");
+            assert!(store.put(|| place.open(), 8).is_err(), "{path}");
         }
         assert_eq!(store.size(), 0);
     }

@@ -97,6 +97,11 @@ impl Kind {
     }
 }
 
+/// `setting` items one account keeps, as the service takes them: every game
+/// setting a device keeps ([`crate::game_settings`]) and the launcher's own.
+pub const MAX_SETTINGS: usize = 2100;
+/// Days of play a device keeps in its mirror; the service drops older ones.
+const PLAY_DAYS: u64 = 60;
 /// Minutes in a day: the most a `play` item says.
 pub const MINUTES_A_DAY: i64 = 1440;
 
@@ -293,6 +298,9 @@ pub enum Problem {
     /// The player forgot this device on another one: sync is off here until
     /// the player turns it on again (with a new ID).
     Forgotten,
+    /// The account does not know this device: its data was erased from another
+    /// one. It registers again.
+    Unknown,
     /// Too many calls: try again later.
     TooMany,
     /// The account keeps as much as it may (`too_many_devices`, `full`, …).
@@ -441,6 +449,7 @@ fn problem_of(status: u16, body: &[u8]) -> Problem {
     match (status, code.as_str()) {
         (401, _) => Problem::SignedOut,
         (403, "device_forgotten") => Problem::Forgotten,
+        (403, "device_unknown") => Problem::Unknown,
         (429, _) => Problem::TooMany,
         (413, _) => Problem::Full("too_large".to_owned()),
         (409, "stale_rev") => parsed
@@ -835,6 +844,16 @@ impl Mirror {
 
     pub fn get(&self, kind: Kind, key: &str) -> Option<&Value> {
         self.items.get(&mirror_key(kind, key))
+    }
+
+    /// Drops the minutes of days nothing asks about any more.
+    pub fn forget_old_play(&mut self, today: chrono::NaiveDate) {
+        let Some(oldest) = today.checked_sub_days(chrono::Days::new(PLAY_DAYS)) else {
+            return;
+        };
+        let oldest = format!("play/{}", oldest.format("%Y-%m-%d"));
+        self.items
+            .retain(|key, _| !key.starts_with("play/") || *key >= oldest);
     }
 
     /// Minutes played on `day` on the account's devices other than `me`.

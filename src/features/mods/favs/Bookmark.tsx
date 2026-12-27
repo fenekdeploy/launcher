@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Icon } from '../../../components/Icon';
 import { describeIpcError } from '../../../lib/ipc';
 import { strings } from '../../../lib/strings';
-import { changeFavs, foldersOf, quickSaveOps, rememberFolder, useFavs } from './store';
+import { changeFavs, currentFavs, foldersOf, quickSaveOps, rememberFolder, useFavs } from './store';
 import { openSave, showToast } from './ui';
 import styles from './Favs.module.css';
 
@@ -26,10 +26,16 @@ export function Bookmark({ project, title }: { project: string; title: string })
       openSave({ project, title });
       return;
     }
-    const { ops, folder, folderId } = quickSaveOps(favs, project);
     setPending(true);
-    changeFavs(ops)
-      .then(() => {
+    // While the folders are still being read, a new "Favourites" would be made beside them.
+    currentFavs()
+      .then(async (now) => {
+        if (foldersOf(now, project).length > 0) {
+          openSave({ project, title });
+          return;
+        }
+        const { ops, folder, folderId } = quickSaveOps(now, project);
+        await changeFavs(ops);
         rememberFolder(folderId);
         showToast(t.savedTo({ name: title, folder }), { project, title });
       })

@@ -222,6 +222,7 @@
   "un.failed_code": "Impossible de terminer la désinstallation. Code d’erreur : {code}. Fermez le Launcher et réessayez.",
   "un.failed_plain": "Impossible de terminer la désinstallation. Fermez le Launcher et réessayez.",
   "un.failed_title": "Impossible de désinstaller le Launcher",
+  "un.game_accounts": "L’administrateur n’a pas autorisé la suppression des comptes Windows masqués qui protégeaient les fichiers contre les mods. Ils sont toujours sur cet ordinateur, mais ne sont plus utilisés.",
   "un.game_before": " Enregistrez et quittez Minecraft avant la désinstallation. Nous fermerons le Launcher pour vous.",
   "un.game_bold": "Une partie est en cours.",
   "un.game_wait": " Sauvegardez et quittez Minecraft : la désinstallation reprendra toute seule. Nous fermerons le Launcher pour vous.",

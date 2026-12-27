@@ -31,8 +31,8 @@ pub const MAX_OVERRIDE: u64 = 64 * 1024 * 1024;
 pub const MAX_OVERRIDES: u64 = 512 * 1024 * 1024;
 pub const MAX_ICON: u64 = 512 * 1024;
 const MAX_TITLE: usize = 80;
-const MAX_SUMMARY: usize = 300;
-const MAX_BODY: usize = 65_536;
+pub(crate) const MAX_SUMMARY: usize = 300;
+pub(crate) const MAX_BODY: usize = 65_536;
 const MAX_CHANGES: usize = 16_384;
 /// Paths named in a check.
 const MAX_NAMED: usize = 50;
@@ -59,13 +59,18 @@ pub fn overridable(path: &str) -> bool {
     if !pack::known_path(path) || path.split('/').next() == Some("mods") {
         return false;
     }
+    !code_name(path)
+}
+
+/// Whether the file at `path` is code or a program under any of its
+/// extensions (`a.jar`, `a.jar.disabled`).
+pub fn code_name(path: &str) -> bool {
     let name = path
         .rsplit('/')
         .next()
         .unwrap_or_default()
         .to_ascii_lowercase();
-    !name
-        .split('.')
+    name.split('.')
         .skip(1)
         .any(|e| CODE.contains(&e) || pack::PROGRAMS.contains(&e))
 }
@@ -265,6 +270,26 @@ impl Sorted {
             "loader": target.loader,
             "files": files,
         });
+        // The files that travel inside the pack (its own resource packs, shaders,
+        // settings): a change to one is a new version, never the code of the old
+        // one. By path, size and time, as nothing hashed them; a pack without such
+        // files keeps the digest it had.
+        let mut bundled: Vec<(&str, u64, u64)> = self
+            .bundled
+            .iter()
+            .map(|g| {
+                let time = std::fs::symlink_metadata(&g.full)
+                    .and_then(|m| m.modified())
+                    .ok()
+                    .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+                    .map_or(0, |d| u64::try_from(d.as_nanos()).unwrap_or(u64::MAX));
+                (g.path.as_str(), g.size, time)
+            })
+            .collect();
+        if !bundled.is_empty() {
+            bundled.sort_unstable();
+            index["bundled"] = json!(bundled);
+        }
         // A pack without graphics keeps the digest it had before.
         target.graphics.write(&mut index);
         hex::encode(sha2::Sha256::digest(index.to_string().as_bytes()))
@@ -309,6 +334,10 @@ pub async fn sort<C: super::Catalog>(
         if is_skins_mod(&g.path) {
             continue;
         }
+        // A world goes without its players' own data, as a shared map does.
+        if world_players_part(&g.path) {
+            continue;
+        }
         let in_catalog = g.hashes.as_ref().is_some_and(|h| known.contains(&h.2));
         if in_catalog && LINKABLE.contains(&top) {
             check.linked += 1;
@@ -320,7 +349,11 @@ pub async fn sort<C: super::Catalog>(
             check.own.push(g.path.clone());
             own.push(g);
         } else if top == "mods" {
-            name_it(&mut check.missing, &g.path);
+            // Only a mod the catalog lacks stops the publish; what a mod keeps
+            // beside its jars in `mods/` stays out of the pack.
+            if mod_code(&g.path) {
+                name_it(&mut check.missing, &g.path);
+            }
         } else if !overridable(&g.path) {
             name_it(&mut check.refused, &g.path);
         } else if g.size > MAX_OVERRIDE {
@@ -340,6 +373,46 @@ pub async fn sort<C: super::Catalog>(
         bundled,
         own,
     })
+}
+
+/// Refuses an installation whose loader a pack can't name: the catalog takes
+/// Fabric (Legacy Fabric runs Fabric's own loader), Quilt, Forge and NeoForge, and
+/// no loader at all.
+pub fn shareable_loader(loader: Option<&crate::loader::LoaderChoice>) -> LauncherResult<()> {
+    use crate::loader::LoaderKind as K;
+    match loader.map(|l| l.kind) {
+        None | Some(K::Fabric | K::LegacyFabric | K::Quilt | K::Forge | K::NeoForge) => Ok(()),
+        Some(_) => Err(LauncherError::invalid_input(
+            "Modpacks with this loader can’t be shared yet. You can share ones with Fabric, Quilt, Forge, NeoForge or no loader.",
+        )),
+    }
+}
+
+/// The world and the path inside it of a file under `saves/<world>/`.
+fn in_world(path: &str) -> Option<(&str, &str)> {
+    let rest = path.strip_prefix("saves/")?;
+    rest.split_once('/')
+}
+
+/// A world's file that holds its players' own things.
+fn world_players_part(path: &str) -> bool {
+    in_world(path).is_some_and(|(_, inside)| crate::worlds::saves::players_part(inside))
+}
+
+/// A world's `level.dat`, which goes without its single player in it.
+fn world_level(path: &str) -> bool {
+    in_world(path).is_some_and(|(_, inside)| inside.eq_ignore_ascii_case("level.dat"))
+}
+
+/// A mod's own file under `mods/`, at any depth (Forge 1.12.2 also loads
+/// `mods/<version>/`).
+fn mod_code(path: &str) -> bool {
+    let name = path
+        .rsplit('/')
+        .next()
+        .unwrap_or_default()
+        .to_ascii_lowercase();
+    name.ends_with(".jar") || name.ends_with(".litemod")
 }
 
 /// A mod the player may share as their own file: a jar right in `mods/`
@@ -364,7 +437,9 @@ pub fn next_version(last: Option<&str>) -> String {
     let (head, tail) = last.split_at(last.len() - digits);
     match tail.parse::<u64>() {
         Ok(n) if digits > 0 && digits <= 18 => format!("{head}{}", n + 1),
-        _ => format!("{last}.1").chars().take(48).collect(),
+        // Never the same number back: what `.1` does not fit after is cut first.
+        _ if last.chars().count() <= 46 => format!("{last}.1"),
+        _ => format!("{}.1", last.chars().take(46).collect::<String>()),
     }
 }
 
@@ -457,6 +532,18 @@ pub fn write(
                     ErrorCode::OperationCancelled,
                     "Publishing was cancelled.",
                 ));
+            }
+            if world_level(&file.path) {
+                let world = file.full.parent().unwrap_or(&file.full);
+                let level = crate::worlds::level_rules::shared_level(world).ok_or_else(|| {
+                    LauncherError::invalid_input(
+                        "This world’s files can’t be read, so it can’t be shared.",
+                    )
+                })?;
+                zip.start_file(format!("overrides/{}", file.path), options)
+                    .map_err(zipped)?;
+                zip.write_all(&level).map_err(write)?;
+                continue;
             }
             zip.start_file(format!("overrides/{}", file.path), options)
                 .map_err(zipped)?;
@@ -659,4 +746,28 @@ pub fn problem(status: u16, code: &str) -> Option<LauncherError> {
 /// The archive's place while it is made and sent.
 pub fn part_path(instance_dir: &Path) -> PathBuf {
     instance_dir.join("publish.mrpack.part")
+}
+
+#[cfg(test)]
+#[test]
+fn only_loaders_a_pack_can_name_are_shared() {
+    use crate::loader::{LoaderChoice, LoaderKind as K};
+    let with = |kind| LoaderChoice {
+        kind,
+        version: "1".to_owned(),
+    };
+    assert!(shareable_loader(None).is_ok());
+    for kind in [K::Fabric, K::LegacyFabric, K::Quilt, K::Forge, K::NeoForge] {
+        assert!(shareable_loader(Some(&with(kind))).is_ok(), "{kind:?}");
+    }
+    for kind in [
+        K::OptiFine,
+        K::LiteLoader,
+        K::Cleanroom,
+        K::Ornithe,
+        K::Babric,
+        K::LabyMod,
+    ] {
+        assert!(shareable_loader(Some(&with(kind))).is_err(), "{kind:?}");
+    }
 }

@@ -55,8 +55,11 @@ export type ShareWords = Pick<
 /** What a window shares: the chat message, the site's page and how it names it. */
 export interface Shared {
   /** The chat message its card reads (serverShare.ts, projectShare.ts); made when
-   * sent for a share that first has to be opened (a single-player world). */
-  body?: string | (() => Promise<string>);
+   * sent for a share that first has to be opened (a single-player world),
+   * for as many readers as the chat has, and for one friend with who it is. */
+  body?: string | ((readers: number, friend?: string) => Promise<string>);
+  /** Why a send failed, when the share can tell more than that it did. */
+  failedWhy?: (error: unknown) => string | null;
   /** Sends it into a room another way than as a message's words (a screenshot goes
    * through the core, "Screenshot to a friend"): used in place of `body`. */
   send?: (room: string) => Promise<unknown>;
@@ -324,6 +327,7 @@ function Friends({
   const [query, setQuery] = useState('');
   const [sent, setSent] = useState<ReadonlyMap<string, Sent>>(new Map());
   /** A send was refused: the account's email is not confirmed yet. */
+  const [why, setWhy] = useState<ReadonlyMap<string, string>>(new Map());
   const [refusedEmail, setRefusedEmail] = useState(false);
   const friends = [...(view?.friends ?? [])].sort(
     (a, b) => Number(b.online) - Number(a.online) || a.nick.localeCompare(b.nick),
@@ -376,7 +380,8 @@ function Friends({
     );
   }
 
-  const send = (key: string, room: () => Promise<string>) => {
+  /** `readers`: the people who can open the card there, the sender aside. */
+  const send = (key: string, room: () => Promise<string>, readers = 1, friend?: string) => {
     if (held()) return;
     const state = sent.get(key);
     if (state === 'sending' || state === 'sent') return;
@@ -384,18 +389,29 @@ function Friends({
       setSent((now) => new Map(now).set(key, next));
     };
     mark('sending');
+    // What stopped the last try says nothing of this one.
+    setWhy((now) => {
+      const left = new Map(now);
+      left.delete(key);
+      return left;
+    });
     const { body, send: sendTo } = share;
     room()
       .then(async (roomId) => {
         if (sendTo !== undefined) return sendTo(roomId);
         if (body === undefined) throw new Error('nothing to send');
-        return ipc.friendsSend(roomId, typeof body === 'string' ? body : await body());
+        return ipc.friendsSend(
+          roomId,
+          typeof body === 'string' ? body : await body(readers, friend),
+        );
       })
       .then(() => {
         mark('sent');
       })
       .catch((e: unknown) => {
         mark('failed');
+        const said = share.failedWhy?.(e) ?? null;
+        if (said !== null) setWhy((now) => new Map(now).set(key, said));
         if (emailNotConfirmed(e)) setRefusedEmail(true);
       });
   };
@@ -432,8 +448,9 @@ function Friends({
               heads={heads}
               words={share.words}
               state={sent.get(friend.id)}
+              why={why.get(friend.id)}
               onSend={() => {
-                send(friend.id, () => openDirect(view, friend.id));
+                send(friend.id, () => openDirect(view, friend.id), 1, friend.id);
               }}
             />
           ))}
@@ -443,8 +460,9 @@ function Friends({
               room={room}
               words={share.words}
               state={sent.get(room.id)}
+              why={why.get(room.id)}
               onSend={() => {
-                send(room.id, () => Promise.resolve(room.id));
+                send(room.id, () => Promise.resolve(room.id), Math.max(1, room.members.length - 1));
               }}
             />
           ))}
@@ -459,12 +477,14 @@ function FriendRow({
   heads,
   words,
   state,
+  why,
   onSend,
 }: {
   friend: FriendPerson;
   heads: ReadonlyMap<string, string>;
   words: ShareWords;
   state: Sent | undefined;
+  why: string | undefined;
   onSend: () => void;
 }) {
   return (
@@ -474,7 +494,18 @@ function FriendRow({
         <bdi className={styles.nick}>{friend.nick}</bdi>
         <Presence person={friend} />
       </span>
-      <SendButton name={friend.nick} words={words} state={state} onSend={onSend} />
+      <SendButton
+        name={friend.nick}
+        words={words}
+        state={state}
+        told={why !== undefined}
+        onSend={onSend}
+      />
+      {state === 'failed' && why !== undefined && (
+        <span className={styles.why} role="alert">
+          {why}
+        </span>
+      )}
     </li>
   );
 }
@@ -483,11 +514,13 @@ function GroupRow({
   room,
   words,
   state,
+  why,
   onSend,
 }: {
   room: ChatRoom;
   words: ShareWords;
   state: Sent | undefined;
+  why: string | undefined;
   onSend: () => void;
 }) {
   return (
@@ -499,7 +532,18 @@ function GroupRow({
         <bdi className={styles.nick}>{room.name}</bdi>
         <span className={styles.muted}>{common().group({ count: room.members.length })}</span>
       </span>
-      <SendButton name={room.name} words={words} state={state} onSend={onSend} />
+      <SendButton
+        name={room.name}
+        words={words}
+        state={state}
+        told={why !== undefined}
+        onSend={onSend}
+      />
+      {state === 'failed' && why !== undefined && (
+        <span className={styles.why} role="alert">
+          {why}
+        </span>
+      )}
     </li>
   );
 }
@@ -509,11 +553,14 @@ function SendButton({
   name,
   words,
   state,
+  told,
   onSend,
 }: {
   name: string;
   words: ShareWords;
   state: Sent | undefined;
+  /** The row says why it failed. */
+  told: boolean;
   onSend: () => void;
 }) {
   const t = common();
@@ -527,7 +574,7 @@ function SendButton({
   }
   return (
     <span className={styles.send}>
-      {state === 'failed' && (
+      {state === 'failed' && !told && (
         <span className={styles.failed} role="alert">
           {t.failed}
         </span>

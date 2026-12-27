@@ -15,6 +15,7 @@ import { ipc } from '../../lib/ipc';
 import { isolate, localizeError, strings } from '../../lib/strings';
 import { useCommand } from '../../lib/useCommand';
 import { OwnFigure } from '../accounts/LauncherProfile';
+import { CancelSignIn } from '../accounts/LauncherSignIn';
 import { PlayModeHint, PlayModeSwitch } from '../accounts/PlayModeSwitch';
 import { defaultPlayer, type Player } from '../accounts/players';
 import { useLauncherWindow } from '../accounts/useLauncherWindow';
@@ -123,6 +124,13 @@ export function WelcomeWho({ snapshot, onNext }: { snapshot: AppSnapshot; onNext
   const ownTexture = useOwnSkin(player.kind === 'launcher' ? player.name : null);
   // The list of ways shown again over a player already set: "choose another".
   const [choosing, setChoosing] = useState(false);
+  // A sign-in that ends while the list is shown again sets who plays: the step shows it.
+  const signedIn = `${String(account.accounts.length)}:${own.id ?? ''}`;
+  const [seenSignedIn, setSeenSignedIn] = useState(signedIn);
+  if (seenSignedIn !== signedIn) {
+    setSeenSignedIn(signedIn);
+    if (account.accounts.length > 0 || own.id !== null) setChoosing(false);
+  }
   // Microsoft was asked for here: its refusal shows as this step's own state.
   const [triedMicrosoft, setTriedMicrosoft] = useState(false);
   const [name, setName] = useState('');
@@ -460,6 +468,7 @@ export function WelcomeWho({ snapshot, onNext }: { snapshot: AppSnapshot; onNext
             {launcherWaiting && (
               <div className={styles.row}>
                 <Waiting>{a.launcherWaiting}</Waiting>
+                <CancelSignIn />
               </div>
             )}
           </div>
@@ -626,9 +635,13 @@ function DonePlayer({
                   <span>{t.addLauncherText}</span>
                 )}
               </span>
-              <Button size="small" disabled={waiting !== null} onClick={onAddLauncher}>
-                {t.add}
-              </Button>
+              {waiting === 'launcher' ? (
+                <CancelSignIn />
+              ) : (
+                <Button size="small" disabled={waiting !== null} onClick={onAddLauncher}>
+                  {t.add}
+                </Button>
+              )}
             </div>
           </div>
         )}

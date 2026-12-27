@@ -488,6 +488,11 @@ Every Forge release is downloaded and decompiled when its project is configured,
 any task runs; `-Ponly` skips the folders not named. The jars are
 `**/build/libs/fenekskins-<loader>-<game versions>-<version>.jar`.
 
+Modpacks pin old Fabric loaders, so the mixins are compiled against Mixin 0.16.5 whatever
+loader a script names (`mod/build.gradle`): from 0.17 on a `@Redirect` keeps its `at` as a
+list, and the MixinExtras inside Fabric Loader 0.15 to 0.19.2 stops the game on that. The
+`jar` task refuses a jar with such a list.
+
 ## The newest test build
 
 The Snapshot watch workflow compares `mc-snapshot/fabric/gradle.properties` with Mojang's
@@ -506,8 +511,8 @@ build comes out, and then keeps it (below). By hand:
    `mod/VERSION` (`.github/gametest/snapshot_move.py` does all of it).
 2. Build `-Ponly=mc-snapshot,gametest:mc-snapshot`. Where the game's code changed, the
    snapshot takes its own copy of a class in `mc-snapshot/common`, or shares a kept
-   release's through `layer` (26.4-snapshot-8 on: `Textures`, for texture providers, in
-   `mc-kept/26.4/common`).
+   release's through `layer` (26.4-snapshot-8 on: `Textures`, for texture providers, and
+   `Pieces`, for reading a chat line, in `mc-kept/26.4/common`).
    The game's jar needs no sum: Loom makes it on each runner, and
    `gradle/verification-metadata.xml` trusts it.
 3. The pull request raises `mod/VERSION`; after the merge main releases it on its own.

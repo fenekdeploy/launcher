@@ -98,6 +98,9 @@ pub struct SaveDetails {
     pub rules: Option<super::level_rules::WorldRules>,
 }
 
+/// The latest time in milliseconds a date on the page can show (year 275760).
+const MAX_TIME_MS: i64 = 8_640_000_000_000_000;
+
 /// `saves/<folder>` of `game_dir` when `folder` is a world there: a name
 /// [`valid_world_name`] takes, a real folder (not a link) with a `level.dat`.
 pub fn world_dir(game_dir: &Path, folder: &str) -> LauncherResult<PathBuf> {
@@ -315,7 +318,9 @@ fn read_level(bytes: &[u8]) -> Option<Level> {
         name: text(data.get("LevelName")).and_then(|n| clean_name(&n)),
         mode,
         played_ticks: number(data.get("Time")).and_then(|t| u64::try_from(t).ok()),
-        last_played: number(data.get("LastPlayed")).filter(|t| *t > 0),
+        // Past the latest time a JavaScript date holds (map makers write the
+        // largest number to sort a map first) it is no time at all.
+        last_played: number(data.get("LastPlayed")).filter(|t| (1..=MAX_TIME_MS).contains(t)),
         seed,
         difficulty,
         cheats: number(data.get("allowCommands")).map(|n| n != 0),
@@ -477,18 +482,18 @@ pub fn duplicate(game_dir: &Path, folder: &str, name: &str) -> LauncherResult<St
     let (files, bytes) = super::safety::files_of(&source)?;
     super::safety::ensure_space(&saves, bytes)?;
     let target = crate::mods::world::free_name(&saves, &crate::mods::world::world_name(name));
-    let staged = saves.join(format!(".copying-{}", Uuid::new_v4().simple()));
-    let copied = super::safety::copy_files(&files, &staged).and_then(|()| {
+    let staged = super::staged::Staged::copy(&saves);
+    let copied = super::safety::copy_files(&files, staged.path()).and_then(|()| {
         if fs::symlink_metadata(saves.join(&target)).is_ok() {
             return Err(LauncherError::invalid_input(
                 "A world with this name has just appeared. Try again.",
             ));
         }
-        crate::storage::atomic::rename(&staged, &saves.join(&target))
+        crate::storage::atomic::rename(staged.path(), &saves.join(&target))
             .map_err(|e| LauncherError::from_io(&e, "Copying the world"))
     });
     if let Err(error) = copied {
-        let _ = fs::remove_dir_all(&staged);
+        let _ = fs::remove_dir_all(staged.path());
         return Err(error);
     }
     // A copy whose name cannot be written still is a copy; the game shows the old name.
@@ -544,7 +549,7 @@ pub fn export(dir: &Path, folder: &str, destination: &Path) -> LauncherResult<u6
         .unwrap_or("world.zip");
     let temp = parent.join(format!(".{file_name}.tmp-{}", Uuid::new_v4().simple()));
     let top = crate::mods::world::world_name(folder);
-    let result = write_zip(&top, &files, None, &temp).and_then(|()| {
+    let result = write_zip(&top, &files, None, &temp, None).and_then(|()| {
         crate::storage::atomic::rename(&temp, destination)
             .map_err(|e| LauncherError::from_io(&e, "Saving the world as zip"))
     });
@@ -579,7 +584,7 @@ pub struct PackedMap {
 
 /// Whether a file of a world stays out of a shared map without a word: the
 /// players' data, the lock and the game's old copies.
-fn players_part(relative: &str) -> bool {
+pub(crate) fn players_part(relative: &str) -> bool {
     let first = relative
         .split('/')
         .next()
@@ -639,24 +644,30 @@ pub fn pack_map(
         })
         .collect();
     let top = crate::mods::world::world_name(folder);
-    write_zip(&top, &kept, Some(&level), destination)?;
+    // Stops as soon as the zip passes the bound: a world of gigabytes is
+    // refused in moments, without a temporary file of its size.
+    write_zip(&top, &kept, Some(&level), destination, Some(most))?;
     let bytes = fs::metadata(destination).map_or(0, |m| m.len());
     if bytes > most {
-        return Err(LauncherError::invalid_input(
-            "This world is larger than 64 MB packed and can’t be shared.",
-        ));
+        return Err(too_big_to_share());
     }
     Ok(PackedMap { bytes, left_out })
 }
 
+fn too_big_to_share() -> LauncherError {
+    LauncherError::invalid_input("This world is larger than 64 MB packed and can’t be shared.")
+}
+
 /// Writes `files` under the folder `top` into a zip at `path`, `level.dat` as
-/// `level` when given.
+/// `level` when given; refused once the zip passes `most` bytes.
 fn write_zip(
     top: &str,
     files: &[crate::backup::store::Found],
     level: Option<&[u8]>,
     path: &Path,
+    most: Option<u64>,
 ) -> LauncherResult<()> {
+    let past_most = || most.is_some_and(|most| fs::metadata(path).is_ok_and(|m| m.len() > most));
     use zip::write::SimpleFileOptions;
     let failed = |_: zip::result::ZipError| LauncherError::internal("Couldn’t save the zip file.");
     let file = fs::File::create(path)
@@ -691,6 +702,9 @@ fn write_zip(
             written += n as u64;
             zip.write_all(&buffer[..n])
                 .map_err(|e| LauncherError::from_io(&e, "Saving the world as zip"))?;
+            if past_most() {
+                return Err(too_big_to_share());
+            }
         }
         if written != meta.len() {
             return Err(LauncherError::new(
@@ -730,13 +744,13 @@ pub fn import_zip(game_dir: &Path, archive: &Path) -> LauncherResult<String> {
 }
 
 /// Moves the world `dir` out of the saves at once, then removes it; a world
-/// half deleted never shows in the list.
-pub fn remove(dir: &Path) -> LauncherResult<()> {
-    let gone = dir.with_file_name(format!(".deleting-{}", Uuid::new_v4().simple()));
-    crate::storage::atomic::rename(dir, &gone)
+/// half deleted never shows in the list. False when another program holds some of
+/// its files: [`super::staged::sweep`] removes them later.
+pub fn remove(dir: &Path) -> LauncherResult<bool> {
+    let gone = super::staged::Staged::delete(dir.parent().ok_or_else(not_a_world)?);
+    crate::storage::atomic::rename(dir, gone.path())
         .map_err(|e| LauncherError::from_io(&e, "Deleting the world"))?;
-    let _ = fs::remove_dir_all(&gone);
-    Ok(())
+    Ok(fs::remove_dir_all(gone.path()).is_ok())
 }
 
 /// How long the backup of a deleted world is kept.

@@ -52,7 +52,7 @@ pub struct InstanceSaves {
     pub worlds: Vec<saves::SaveSummary>,
     /// All the worlds in its saves; more than `worlds` past [`saves::MAX_WORLDS`].
     pub total: usize,
-    /// Its game opens a world at once (`--quickPlaySingleplayer`, 1.20 and later).
+    /// Its game opens a world at once (`launch::server::opens_worlds`).
     pub quick_play: bool,
     /// Where each listed world stands with the player's cloud, by folder;
     /// empty while its worlds do not sync.
@@ -69,10 +69,16 @@ pub async fn instance_saves<R: Runtime>(
         let root = state.require_data_root()?;
         let instance = state.require_instance(instance_id)?;
         let (worlds, total) = saves::list(&root.game_dir(instance_id));
+        // What a stopped copy or a held delete left there goes on the side.
+        let game = root.game_dir(instance_id);
+        std::thread::spawn(move || crate::worlds::staged::sweep(&game));
         Ok(InstanceSaves {
             worlds,
             total,
-            quick_play: crate::launch::server::opens_worlds(&instance.version_id),
+            quick_play: crate::launch::server::opens_worlds(
+                &instance.version_id,
+                instance.loader.as_ref().map(|l| l.kind),
+            ),
             sync: std::collections::BTreeMap::new(),
         })
     })
@@ -100,9 +106,11 @@ pub async fn save_details<R: Runtime>(
         }) = &mut details
         {
             let key = level_rules::copy_key(&instance_id.to_string(), &save);
-            rules.earlier = level_rules::earlier(
+            let dir = saves::world_dir(&root.game_dir(instance_id), &save)?;
+            rules.earlier = level_rules::earlier_of(
                 &level_rules::copies_dir(root.path()),
                 &key,
+                &dir,
                 chrono::Utc::now(),
             );
         }
@@ -461,6 +469,8 @@ pub struct SaveDeleted {
     /// Why the backup failed: the world is still there, and the player is asked
     /// whether to delete it without one.
     pub copy_failed: Option<String>,
+    /// Another program holds some of its files: the launcher removes them later.
+    pub left_files: bool,
 }
 
 /// Deletes a world after a backup of it; without a backup only when asked.
@@ -497,11 +507,17 @@ pub async fn save_delete<R: Runtime>(
                             deleted: false,
                             backup_id: None,
                             copy_failed: Some(error.message),
+                            left_files: false,
                         });
                     }
                 }
             }
-            saves::remove(&dir)?;
+            let left_files = !saves::remove(&dir)?;
+            // Its rules' copy goes with it: a new world of the same name is another.
+            level_rules::forget(
+                &level_rules::copies_dir(root.path()),
+                &level_rules::copy_key(&payload.instance_id.to_string(), &payload.save),
+            );
             state.console().info("A world was deleted");
             let step = if backup_id.is_some() {
                 Step::Deleted
@@ -513,6 +529,7 @@ pub async fn save_delete<R: Runtime>(
                 deleted: true,
                 backup_id,
                 copy_failed: None,
+                left_files,
             })
         })?;
         // Backups of worlds deleted over a week ago go now.

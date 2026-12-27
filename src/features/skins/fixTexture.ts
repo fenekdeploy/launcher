@@ -21,6 +21,7 @@ export type FixNote =
   | { kind: 'leftover'; from: string; to: string }
   | { kind: 'holes'; count: number }
   | { kind: 'solidLayer' }
+  | { kind: 'glowLost' }
   | { kind: 'compressed' };
 
 /** Why it still cannot be taken. */
@@ -133,6 +134,27 @@ function drawnIn(p: Pixels, x0: number, y0: number, w: number, h: number): numbe
   for (let y = Math.max(0, y0); y < Math.min(p.height, y0 + h); y++) {
     for (let x = Math.max(0, x0); x < Math.min(p.width, x0 + w); x++) {
       if ((p.data[(y * p.width + x) * 4 + 3] ?? 0) !== 0) n++;
+    }
+  }
+  return n;
+}
+
+/** How far a channel may be from the background's and still be it (a JPEG's noise). */
+const BACKGROUND_NOISE = 32;
+
+/** Pixels in a rectangle of the first cape frame that something is drawn on. Without
+ * any transparency the frame lies on a background, the colour of its corner. */
+function capeDrawnIn(p: Pixels, x0: number, y0: number, w: number, h: number): number {
+  const end = (p.width / 2) * p.width * 4;
+  for (let i = 3; i < end; i += 4) if (p.data[i] === 0) return drawnIn(p, x0, y0, w, h);
+  const corner = end - 4;
+  const differs = (i: number, channel: number) =>
+    Math.abs((p.data[i + channel] ?? 0) - (p.data[corner + channel] ?? 0)) > BACKGROUND_NOISE;
+  let n = 0;
+  for (let y = y0; y < y0 + h; y++) {
+    for (let x = x0; x < x0 + w; x++) {
+      const i = (y * p.width + x) * 4;
+      if (differs(i, 0) || differs(i, 1) || differs(i, 2)) n++;
     }
   }
   return n;
@@ -518,7 +540,7 @@ export function fixTexture(
     // A skin given as a cape (alone, or a 64×64 one read as two cape frames): its
     // first frame is drawn where a skin's body and legs are.
     const k = p.width / 64;
-    if (drawnIn(p, 0, 22 * k, 56 * k, 10 * k) > 64 * k * k) {
+    if (capeDrawnIn(p, 0, 22 * k, 56 * k, 10 * k) > 64 * k * k) {
       return { ok: false, refusal: 'looks_like_skin' };
     }
   }

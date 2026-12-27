@@ -30,7 +30,7 @@ import { describeIpcError, ipc } from '../../lib/ipc';
 import { isolate, numberLocale, strings } from '../../lib/strings';
 import { shortWhen } from '../../lib/time';
 import { useCommand } from '../../lib/useCommand';
-import { fitName } from '../instances/duplicateName';
+import { dateForName, fitName } from '../instances/duplicateName';
 import { InstanceList } from '../instances/InstanceList';
 import { gameLabel } from '../instances/loaderLabel';
 import { GROUNDS } from '../instances/icons/installIcon';
@@ -680,7 +680,7 @@ export function BackupsView({
   const restoreNew = (backup: BackupInfo) => {
     if (own) return;
     start('list');
-    const date = new Date(backup.createdAt).toLocaleDateString(numberLocale());
+    const date = dateForName(backup.createdAt, numberLocale());
     const name = fitName(t.newName({ name: backup.instanceName, date }), backup.instanceName);
     void restoreAsNew.run(backup.id, name).then((done) => {
       after(done?.instanceId === undefined ? null : t.restoredNew({ name: isolate(name) }));
@@ -758,8 +758,9 @@ export function BackupsView({
   const orphaned = all.filter((b) => !instances.some((i) => i.id === b.instanceId));
   const worldsOf = (id: string) => overview?.worlds.find((w) => w.instanceId === id)?.worlds ?? [];
   const worlds = instance === undefined ? [] : worldsOf(instance.id);
+  // A backup of the whole installation holds its worlds too.
   const lastOf = (name: string) =>
-    backups.find((b) => b.scope.kind === 'world' && b.scope.name === name);
+    backups.find((b) => b.scope.kind === 'installation' || b.scope.name === name);
   const unsaved = worlds.filter((name) => lastOf(name) === undefined).length;
   // The filter shows only when both kinds are there to tell apart.
   const kinds = new Set(backups.map((b) => b.scope.kind));

@@ -222,6 +222,7 @@
   "un.failed_code": "Kaldırma işlemi tamamlanamadı. Hata kodu: {code}. Başlatıcıyı kapatıp tekrar deneyin.",
   "un.failed_plain": "Kaldırma işlemi tamamlanamadı. Başlatıcıyı kapatıp tekrar deneyin.",
   "un.failed_title": "Başlatıcı kaldırılamadı",
+  "un.game_accounts": "Dosyalarınızı modlardan koruyan gizli Windows hesapları, yönetici silinmelerine izin vermediği için bu bilgisayarda kaldı. Artık kullanılmıyorlar.",
   "un.game_before": " Kaldırmadan önce oyunu kaydedip Minecraft'tan çıkın. Başlatıcıyı biz kapatacağız.",
   "un.game_bold": "Bir oyun çalışıyor.",
   "un.game_wait": " Oyunu kaydedip Minecraft'tan çıkın. Kaldırma işlemi devam edecek. Başlatıcıyı biz kapatacağız.",

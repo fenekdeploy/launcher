@@ -657,9 +657,15 @@ fn view(described: &Described, progress: &Progress, played: bool) -> WorldQuests
             } else {
                 Vec::new()
             };
+            // A quest that shows only once done is never named or drawn before then.
+            let shown: Vec<&str> = known
+                .iter()
+                .copied()
+                .filter(|d| done(d) || all.get(d).is_none_or(|dq| !dq.hidden))
+                .collect();
             let after = (state == State::Locked)
                 .then(|| {
-                    known
+                    shown
                         .iter()
                         .filter(|d| !done(d))
                         .find_map(|d| all.get(d).and_then(|dq| name_of(dq)))
@@ -687,7 +693,7 @@ fn view(described: &Described, progress: &Progress, played: bool) -> WorldQuests
                 tasks,
                 left,
                 after,
-                dependencies: known.iter().map(|d| (*d).to_owned()).collect(),
+                dependencies: shown.iter().map(|d| (*d).to_owned()).collect(),
                 x: q.x,
                 y: q.y,
                 size: q.size,

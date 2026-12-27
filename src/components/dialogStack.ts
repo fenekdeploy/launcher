@@ -1,5 +1,9 @@
 import { useSyncExternalStore } from 'react';
 
+/** A panel over the dialogs that serves their fields (the gamepad's keyboard): the focus
+ * may stay in it while a dialog is open. */
+export const OVER_DIALOGS = '[data-over-dialogs]';
+
 /** A dialog open now: what it holds, and how the focus goes back into it. */
 interface OpenDialog {
   readonly id: symbol;

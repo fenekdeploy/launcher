@@ -224,6 +224,13 @@ async fn a_member_plays_in_the_hosts_world_until_removed() {
     assert!(eventually(|| lock(&fake.world).reported_players == Some(2)).await);
     // On loopback there is no relay: the game data goes directly.
     assert_eq!(guest.path(), Some(joining::PathKind::Direct));
+    // The service hears the guest's ping and that they play past the relay.
+    assert!(eventually(|| !lock(&fake.world).reported_guests.is_empty()).await);
+    let told = lock(&fake.world).reported_guests.clone();
+    assert_eq!(told.len(), 1);
+    assert_eq!(told[0]["id"], lock(&fake.world).admissions[0].id.as_str());
+    assert_eq!(told[0]["direct"], true);
+    assert!(told[0]["ms"].as_u64().is_some_and(|ms| ms <= 10_000));
 
     // A second game of the same account is refused: one place per account.
     let mut second = TcpStream::connect(("127.0.0.1", guest.port()))

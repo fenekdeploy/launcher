@@ -404,6 +404,8 @@ impl SourcePolicy {
             Self::ModLoaders,
             Self::ModsCatalog,
             Self::ExtraVersions,
+            // Our natives for desktop Linux ARM, under their own path.
+            Self::LinuxArm,
         ]
         .into_iter()
         .find(|policy| policy.allows(&url))
@@ -1022,6 +1024,11 @@ impl PublicClient {
             self.get_bounded(prepare(self.mirror_get(url, false)?), max_bytes)
                 .await
         };
+        // A source the mirror does not keep (our versions list) asks its own server
+        // alone, and its silence never marks the host as gone to the mirror.
+        if !self.policy.mirrored() {
+            return from_origin(false).await;
+        }
         match self.routing.first(&host) {
             Route::Origin => {
                 let result =
@@ -1200,8 +1207,15 @@ impl PublicClient {
         let status = response.status();
         let headers = response.headers().clone();
         let length = response.content_length();
+        // A refusal's page is only as good as its status: a long "Not found" page is still
+        // a 404, not a document over the bound.
+        let refused = !status.is_success();
         if length.is_some_and(|l| l > max_bytes as u64) {
-            return Err(too_large());
+            return if refused {
+                Ok((status, headers, Vec::new()))
+            } else {
+                Err(too_large())
+            };
         }
         let started = std::time::Instant::now();
         let mut body = Vec::new();
@@ -1218,7 +1232,11 @@ impl PublicClient {
             };
             crate::traffic::record(self.policy, chunk.len() as u64);
             if body.len() + chunk.len() > max_bytes {
-                return Err(too_large());
+                return if refused {
+                    Ok((status, headers, Vec::new()))
+                } else {
+                    Err(too_large())
+                };
             }
             body.extend_from_slice(&chunk);
             let received = body.len() as u64;
@@ -1279,6 +1297,38 @@ pub fn status_error(status: reqwest::StatusCode, what: &str) -> LauncherError {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A refusal with a long page (a Maven's "Not found") keeps its status, whether the
+    /// answer names its length or not; its page is left out.
+    #[tokio::test]
+    async fn a_long_error_page_is_still_its_status() {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+        let client = PublicClient::new(SourcePolicy::MojangMetadata, "test").unwrap();
+        *client.documents.write().unwrap() =
+            documents_builder(SourcePolicy::MojangMetadata, "test")
+                .build()
+                .unwrap();
+        for length in ["content-length: 4096\r\n", ""] {
+            let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+            let url = format!("http://{}/x.sha1", listener.local_addr().unwrap());
+            tokio::spawn(async move {
+                let (mut socket, _) = listener.accept().await.unwrap();
+                let mut buffer = [0u8; 4096];
+                let _ = socket.read(&mut buffer).await;
+                let head = format!("HTTP/1.1 404 Not Found\r\n{length}connection: close\r\n\r\n");
+                let _ = socket.write_all(head.as_bytes()).await;
+                let _ = socket.write_all(&[b' '; 4096]).await;
+            });
+            let req = client
+                .documents
+                .read()
+                .unwrap()
+                .get(Url::parse(&url).unwrap());
+            let (status, _, body) = client.get_bounded(req, 1024).await.unwrap();
+            assert_eq!(status, reqwest::StatusCode::NOT_FOUND);
+            assert!(body.is_empty());
+        }
+    }
 
     /// One answer, packed: `body` gzipped, saying so. Records whether each
     /// request asked for gzip.
@@ -1583,6 +1633,14 @@ mod tests {
             "https://upd.lapi.sh/versions/%2e%2e/v1/stable/x.json"
         ));
         assert!(SourcePolicy::for_artifact("https://upd.lapi.sh/skins-mod/0.1.0/a.jar").is_err());
+        // Desktop Linux ARM's natives for LWJGL 2: their own source, which
+        // the downloader must find again from the address alone.
+        assert_eq!(
+            SourcePolicy::for_artifact("https://upd.lapi.sh/linux-arm/lwjgl-2.9.4/a.jar")
+                .unwrap()
+                .0,
+            SourcePolicy::LinuxArm
+        );
         assert!(!SourcePolicy::ExtraVersions.mirrored());
         assert!(SourcePolicy::for_artifact("https://github.com/x/y.jar").is_err());
         assert!(SourcePolicy::MojangArtifacts.check("not a url").is_err());

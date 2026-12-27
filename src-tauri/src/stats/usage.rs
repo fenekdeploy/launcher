@@ -150,9 +150,11 @@ pub const WORLD_RTT: [&str; 5] = ["<50", "50-100", "100-150", "150-250", "250+"]
 pub const WORLD_JITTER: [&str; 4] = ["<15", "15-40", "40-100", "100+"];
 /// QUIC packet loss (%) buckets for a relayed guest visit.
 pub const WORLD_LOSS: [&str; 4] = ["<0.5", "0.5-2", "2-5", "5+"];
-/// Relay city codes for relayed guest visits.
-pub const WORLD_RELAY_CITIES: [&str; 8] =
-    ["fra", "ist", "gru", "ams", "hkg", "del", "dme", "other"];
+/// Whether `word` can be the city of a relay ([`crate::worlds::relays::city_code`]): the
+/// service knows which cities we have, so a new one needs no new launcher.
+pub fn relay_city_fine(word: &str) -> bool {
+    word.len() == 3 && word.bytes().all(|b| b.is_ascii_lowercase())
+}
 pub const WORLD_REFUSALS: [&str; 9] = [
     "bad_frame",
     "ticket_invalid",
@@ -358,6 +360,32 @@ pub const METADATA_REASONS: [&str; 8] = [
 pub const JAVA_CHECKS: [&str; 10] = [
     "spawn", "pipe", "timeout", "wait", "exit", "output", "version", "arch", "receipt", "other",
 ];
+/// Why the game did not start (`GAME_SPAWN_FAILED`): Java itself (`java`), the player's
+/// command before the launch (`command`), or on a phone the game's screen: refused
+/// (`screen`), waited too long for the launcher to be in front again (`away`), its
+/// process never came (`none`), came and stayed silent (`silent`) or hides its name
+/// (`unknown`); or something else.
+pub const LAUNCH_FAILS: [&str; 8] = [
+    "java", "command", "screen", "away", "none", "silent", "unknown", "other",
+];
+/// What refused an install (`PERMISSION_DENIED`): antivirus software, the system keeping
+/// Java from starting (`java_start`), or a file at one of the install's steps.
+pub const INSTALL_DENIALS: [&str; 10] = [
+    "antivirus",
+    "java_start",
+    "resolve",
+    "pack",
+    "backup",
+    "files",
+    "java",
+    "loader",
+    "finish",
+    "other",
+];
+/// How a mod loader's installer failed (`LOADER_INSTALL_FAILED`): a step ended with an
+/// error (`step`), said nothing for too long (`stalled`), could not start on a phone
+/// (`phone`), or something else.
+pub const LOADER_FAILS: [&str; 4] = ["step", "stalled", "phone", "other"];
 /// Where a Play the launcher refused because a game was already running came from: a
 /// plain Play, a server to join, a world to open, or a server ad (`GAME_ALREADY_RUNNING`).
 pub const LAUNCH_BUSY: [&str; 4] = ["plain", "server", "world", "ad"];
@@ -708,7 +736,7 @@ pub const FENEK_ACTS: [&str; 39] = [
 ];
 /// The areas whose keys are words, with what one launcher counts of each
 /// word in a day at most: a tab opened or a check's finding counts once.
-pub const EVENT_AREAS: [(&str, &[&str], u32); 76] = [
+pub const EVENT_AREAS: [(&str, &[&str], u32); 80] = [
     ("update", &UPDATES, 10),
     ("tab", &TABS, 1),
     ("pack", &PACKS, 20),
@@ -754,6 +782,15 @@ pub const EVENT_AREAS: [(&str, &[&str], u32); 76] = [
     // An install whose Java failed its check: why, and on which system.
     ("java_check", &JAVA_CHECKS, 100),
     ("java_check_os", &OSES, 100),
+    // A Play that ended with no game: why, and on which system.
+    ("launch_fail", &LAUNCH_FAILS, 100),
+    ("launch_fail_os", &OSES, 100),
+    // An install the system or an antivirus refused: where, and on which system.
+    ("install_denied", &INSTALL_DENIALS, 100),
+    ("install_denied_os", &OSES, 100),
+    // A mod loader's installer that failed: how, and on which system.
+    ("loader_fail", &LOADER_FAILS, 100),
+    ("loader_fail_os", &OSES, 100),
     // A Play refused because a game was already running: from where, and the system.
     ("launch_busy", &LAUNCH_BUSY, 100),
     ("launch_busy_os", &OSES, 100),
@@ -785,8 +822,6 @@ pub const EVENT_AREAS: [(&str, &[&str], u32); 76] = [
     ("world_direct_rtt", &WORLD_RTT, 50),
     ("world_relay_jitter", &WORLD_JITTER, 50),
     ("world_relay_loss", &WORLD_LOSS, 50),
-    ("world_relay_city", &WORLD_RELAY_CITIES, 50),
-    ("world_relay_city_laggy", &WORLD_RELAY_CITIES, 50),
     ("fenek", &FENEK, 50),
     ("fenek_act", &FENEK_ACTS, 50),
 ];
@@ -795,6 +830,14 @@ pub const MAX_CATALOG: u32 = 100;
 /// day at most.
 pub const CRASH_SOURCES: [&str; 2] = ["game", "launcher"];
 pub const OSES: [&str; 5] = ["windows", "macos", "linux", "android", "other"];
+
+/// This system, as a word of [`OSES`].
+pub fn this_os() -> &'static str {
+    OSES.iter()
+        .find(|os| **os == std::env::consts::OS)
+        .copied()
+        .unwrap_or("other")
+}
 pub const MAX_CRASHES: u32 = 50;
 pub const MAX_CRASH_KEYS: usize = 20;
 pub const MAX_SIGNATURE: usize = 300;
@@ -803,6 +846,8 @@ pub const MAX_EVENT_KEYS: usize = 200;
 /// What one launcher counts in a day at most (the service's limits of a
 /// batch).
 pub const MAX_RUNS: u32 = 100;
+/// Visits through one city's relays of one launcher in a day.
+pub const MAX_RELAY_CITY: u32 = 50;
 /// `phone_vulkan` counts of one launcher in a day, as the privacy notice says.
 pub const MAX_PHONE_VULKAN: u32 = 20;
 /// Distinct `phone_mod_crash` keys counted per launcher-day (Layer 4).
@@ -980,6 +1025,8 @@ pub enum Area {
     PhoneCrash,
     /// Anonymous Android per-GPU mod crash telemetry (Layer 4): `<gpu>/<kind>/<mod_id>`.
     PhoneModCrash,
+    /// A shader a phone's driver refused: `phone_shaders::key`.
+    PhoneShader,
     PhoneResolution,
     /// How a phone's game ran: `phone_fps::key`.
     PhoneFps,
@@ -1012,6 +1059,18 @@ pub enum Area {
     JavaCheck,
     /// The system it failed on (`OSES`).
     JavaCheckOs,
+    /// Why a Play ended with no game (`LAUNCH_FAILS`).
+    LaunchFail,
+    /// The system it failed on (`OSES`).
+    LaunchFailOs,
+    /// What refused an install (`INSTALL_DENIALS`).
+    InstallDenied,
+    /// The system it was refused on (`OSES`).
+    InstallDeniedOs,
+    /// How a mod loader's installer failed (`LOADER_FAILS`).
+    LoaderFail,
+    /// The system it failed on (`OSES`).
+    LoaderFailOs,
     /// Where a Play refused while a game ran came from (`LAUNCH_BUSY`).
     LaunchBusy,
     /// The system it was refused on (`OSES`).
@@ -1084,6 +1143,7 @@ impl Area {
             Self::PhoneTitle => "phone_title",
             Self::PhoneCrash => "phone_crash",
             Self::PhoneModCrash => "phone_mod_crash",
+            Self::PhoneShader => "phone_shader",
             Self::PhoneResolution => "phone_resolution",
             Self::PhoneFps => "phone_fps",
             Self::PcFps => "pc_fps",
@@ -1103,6 +1163,12 @@ impl Area {
             Self::MetadataLoader => "metadata_loader",
             Self::JavaCheck => "java_check",
             Self::JavaCheckOs => "java_check_os",
+            Self::LaunchFail => "launch_fail",
+            Self::LaunchFailOs => "launch_fail_os",
+            Self::InstallDenied => "install_denied",
+            Self::InstallDeniedOs => "install_denied_os",
+            Self::LoaderFail => "loader_fail",
+            Self::LoaderFailOs => "loader_fail_os",
             Self::LaunchBusy => "launch_busy",
             Self::LaunchBusyOs => "launch_busy_os",
             Self::Touch => "touch",
@@ -1274,6 +1340,12 @@ pub fn event_cap(key: &str) -> Option<u32> {
         "phone_vulkan" => crate::phone_vulkan::count::fine(word).then_some(MAX_PHONE_VULKAN),
         // Android per-GPU mod crash (Layer 4): counted at most once per launcher-day per key.
         "phone_mod_crash" => phone_mod_crash_fine(word).then_some(1),
+        // The city of a guest's relay, and the visits that lagged there.
+        "world_relay_city" | "world_relay_city_laggy" => {
+            (word == "other" || relay_city_fine(word)).then_some(MAX_RELAY_CITY)
+        }
+        // A shader a phone's driver refused: once a launcher-day per key.
+        "phone_shader" => crate::phone_shaders::fine(word).then_some(1),
         "update_path" => {
             let (from, to) = word.split_once('>')?;
             (crate::feed::ads::version_id(from) && crate::feed::ads::version_id(to)).then_some(1)
@@ -1367,6 +1439,7 @@ fn event_room(events: &BTreeMap<String, u32>, key: &str) -> bool {
     events.len() < MAX_EVENT_KEYS
         && !full("update_path:", MAX_UPDATE_PATHS)
         && !full("phone_mod_crash:", MAX_PHONE_MOD_CRASH)
+        && !full("phone_shader:", crate::phone_shaders::MAX_A_DAY)
         && !full("pack_game:", MAX_PACK_GAME)
 }
 
@@ -1480,23 +1553,29 @@ fn kind_word(kind: &str) -> bool {
             .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || matches!(b, b'_' | b'-'))
 }
 
+/// Whether a path of the computer starts in the word: at its start, or behind a quote, a
+/// bracket or another sign (`'/home/…`, `Error("~/…`, `at=/…`). A place in our code
+/// (`src/state/mod.rs`) has a letter or a digit before each `/`.
+fn path_word(word: &str) -> bool {
+    let mut before = None;
+    for c in word.chars() {
+        if matches!(c, '/' | '~') && !before.is_some_and(char::is_alphanumeric) {
+            return true;
+        }
+        before = Some(c);
+    }
+    false
+}
+
 /// A signature as it may go: no control characters and no `|`, and cut
 /// where a path of the computer starts (`/home/…`, `C:\…`, `~/…`), since
 /// paths hold the player's and worlds' names; a place in the launcher's own
 /// code (`src/state/mod.rs:42`) stays.
 pub fn crash_signature(signature: &str) -> String {
-    let words: Vec<&str> = signature.split(' ').collect();
+    let words: Vec<&str> = signature.split(char::is_whitespace).collect();
     let cut = words
         .iter()
-        .position(|w| {
-            w.contains('\\')
-                // Also behind a quote or a bracket: `'/home/…`, `("~/…`.
-                || w.trim_start_matches(|c: char| !c.is_alphanumeric() && !matches!(c, '/' | '~'))
-                    .starts_with(['/', '~'])
-                || w.contains("=/")
-                || w.contains(":/")
-                || w.contains('@')
-        })
+        .position(|w| w.contains('\\') || w.contains('@') || path_word(w))
         .unwrap_or(words.len());
     let mut kept = words[..cut].join(" ");
     if cut < words.len() {

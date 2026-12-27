@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Button } from '../../components/Button';
 import { Field } from '../../components/Field';
 import { Notice } from '../../components/Notice';
@@ -21,20 +21,29 @@ interface Props {
 export function JoinByCode({ onClose, onJoined }: Props) {
   const t = strings.worlds.code;
   const [code, setCode] = useState('');
-  const [preview, setPreview] = useState<WorldsPreview | null>(null);
+  // The preview with the code it was asked for: an answer for a code the
+  // player has since changed is dropped, and the code shown is the one taken.
+  const [previewed, setPreviewed] = useState<{ code: string; preview: WorldsPreview } | null>(null);
+  const preview = previewed?.preview ?? null;
+  const asked = useRef('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const look = () => {
-    if (code.trim() === '') return;
+    const wanted = code.trim();
+    // Enter in the field sends the form while the button is off.
+    if (busy || wanted === '') return;
+    asked.current = wanted;
     setBusy(true);
     setError(null);
-    setPreview(null);
+    setPreviewed(null);
     ipc
-      .worldsPreview(code.trim())
-      .then(setPreview)
+      .worldsPreview(wanted)
+      .then((found) => {
+        if (asked.current === wanted) setPreviewed({ code: wanted, preview: found });
+      })
       .catch((e: unknown) => {
-        setError(worldsErrorText(e));
+        if (asked.current === wanted) setError(worldsErrorText(e));
       })
       .finally(() => {
         setBusy(false);
@@ -42,10 +51,11 @@ export function JoinByCode({ onClose, onJoined }: Props) {
   };
 
   const accept = () => {
+    if (busy || previewed === null) return;
     setBusy(true);
     setError(null);
     ipc
-      .worldsRedeem(code.trim())
+      .worldsRedeem(previewed.code)
       .then((room) => {
         markStep('world');
         onJoined(room);
@@ -76,7 +86,9 @@ export function JoinByCode({ onClose, onJoined }: Props) {
               spellCheck={false}
               onChange={(e) => {
                 setCode(e.target.value);
-                setPreview(null);
+                // A new code waits for its own look.
+                asked.current = '';
+                setPreviewed(null);
               }}
             />
           )}

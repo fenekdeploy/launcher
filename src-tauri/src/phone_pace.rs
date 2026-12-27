@@ -51,7 +51,9 @@ pub const COOL_SECONDS: Knob = Knob {
 /// `spawnChunkRadius` (1.20.5 to 1.21.8), whose default the compat agent lowers from 2
 /// (`compat::spawn_chunks_option`). A new world waits for that land before the player
 /// comes in: on the lab's weak phones it opened 11 to 18 seconds sooner at 0 than at 2,
-/// on strong ones the same. 2 leaves the game's own default.
+/// on strong ones the same. A game before the rule prepares 441 chunks (1.14 to 1.20.4) or
+/// 625 (1.4 to 1.13.2) for every world, and the agent lowers that too: a new world of Forge
+/// 1.20.1 stood at it for over 3 minutes on the lab's weakest phone. 2 leaves the game's own.
 pub const SPAWN_CHUNKS: Knob = Knob {
     name: "phoneSpawnChunks",
     built_in: 0,
@@ -254,7 +256,7 @@ pub fn pitch_in(data: &serde_json::Value, phone: Phone<'_>) -> bool {
                 .and_then(serde_json::Value::as_array)
                 .is_some_and(|off| {
                     off.iter()
-                        .take(PARTS.len() + 2)
+                        .take(MAX_OFF)
                         .any(|p| p.as_str() == Some(UPLOADS))
                 })
     })
@@ -262,6 +264,9 @@ pub fn pitch_in(data: &serde_json::Value, phone: Phone<'_>) -> bool {
 
 /// The most rules, models in a rule and characters of a model the launcher reads.
 pub const MAX_RULES: usize = 64;
+/// The most entries of a rule's `off` read: [`PARTS`] and the launcher's own parts,
+/// `animations` and [`UPLOADS`] (`PACE_PARTS` on the update server, which refuses longer).
+pub const MAX_OFF: usize = PARTS.len() + 2;
 pub const MAX_MODELS: usize = 32;
 pub const MAX_MODEL_CHARS: usize = 64;
 
@@ -284,7 +289,7 @@ pub fn off_in(data: &serde_json::Value, phone: Phone<'_>) -> Vec<&'static str> {
         };
         for part in parts
             .iter()
-            .take(PARTS.len())
+            .take(MAX_OFF)
             .filter_map(serde_json::Value::as_str)
         {
             if let Some(known) = PARTS.iter().find(|p| **p == part)
@@ -477,6 +482,13 @@ mod tests {
             ..MOTO
         };
         assert_eq!(off_in(&data, nameless), ["rate", "sustained"]);
+    }
+
+    #[test]
+    fn a_part_after_the_launchers_own_ones_still_turns_off() {
+        let data = json!({"rules": [{"off": ["animations", "uploads", "rate", "hint", "sustained", "cores"]}]});
+        assert_eq!(off_in(&data, MOTO), PARTS);
+        assert!(pitch_in(&data, MOTO));
     }
 
     #[test]

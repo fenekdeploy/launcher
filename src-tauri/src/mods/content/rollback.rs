@@ -47,7 +47,7 @@ pub const MAX_FILES: usize = 300;
 /// Names remembered per folder.
 const MAX_NAMES: usize = 5000;
 /// The saved lock is a content lock; a larger one is not ours.
-const MAX_LOCK_BYTES: usize = 8 * 1024 * 1024;
+const MAX_LOCK_BYTES: usize = super::MAX_LOCK_BYTES as usize;
 /// How long a point is offered.
 pub const KEEP_DAYS: i64 = 7;
 /// Copies made before a change kept per world.
@@ -589,6 +589,10 @@ pub fn put_back(root: &DataRoot, id: InstanceId, plan: &Plan) -> LauncherResult<
     let undo =
         |e: &std::io::Error| LauncherError::from_io(e, "Restoring files from before the update");
     let mut put = 0;
+    // A held own file (stage 2) still here after the point is put back keeps its
+    // mark, and the wall stays either way: the point's record knows neither.
+    let held_before = load_lock(root, id);
+    let mut carried: Vec<super::LockedItem> = Vec::new();
     if saved.whole.is_none() {
         // What the launcher put in since: in today's lock, newer than the
         // copy, under a name that was not there.
@@ -646,11 +650,47 @@ pub fn put_back(root: &DataRoot, id: InstanceId, plan: &Plan) -> LauncherResult<
             fs::copy(&from, &to).map_err(|e| undo(&e))?;
             put += 1;
         }
+        let restored: HashSet<&str> = saved.files.iter().map(|f| enabled_form(f)).collect();
+        carried = held_before
+            .items
+            .iter()
+            .filter(|i| {
+                i.held_code.is_some()
+                    && !restored.contains(enabled_form(&i.path))
+                    && present(&game, &i.path).is_some()
+            })
+            .cloned()
+            .collect();
     }
-    match &saved.lock {
-        Some(lock) => super::save_lock(root, id, lock)?,
-        None => {
-            let _ = fs::remove_file(lock_path(root, id));
+    let walled = held_before.walled.clone().filter(|_| saved.whole.is_none());
+    if !carried.is_empty() || walled.is_some() {
+        let mut lock = saved.lock.clone().unwrap_or_else(|| super::ContentLock {
+            schema_version: crate::storage::document::SCHEMA_VERSION,
+            ..super::ContentLock::default()
+        });
+        for item in carried {
+            lock.items
+                .retain(|i| enabled_form(&i.path) != enabled_form(&item.path));
+            lock.items.push(item);
+        }
+        if lock.walled.is_none() {
+            lock.walled = walled;
+        }
+        // Kept from both: each held file that played here, before the update or after.
+        if saved.whole.is_none() {
+            for sha in held_before.walled_for {
+                if !lock.walled_for.contains(&sha) {
+                    lock.walled_for.push(sha);
+                }
+            }
+        }
+        super::save_lock(root, id, &lock)?;
+    } else {
+        match &saved.lock {
+            Some(lock) => super::save_lock(root, id, lock)?,
+            None => {
+                let _ = fs::remove_file(lock_path(root, id));
+            }
         }
     }
     if let Some(mood) = saved.mood.as_ref().filter(|m| m.sound()) {
@@ -741,6 +781,8 @@ mod tests {
             published: None,
             published_print: None,
             pinned: Vec::new(),
+            walled: None,
+            walled_for: Vec::new(),
         };
         super::super::save_lock(root, id, &lock).unwrap();
     }
@@ -805,6 +847,42 @@ mod tests {
         );
         assert!(kept(&root, id).is_none());
         assert!(restore(&root, id).is_err());
+    }
+
+    #[test]
+    fn a_held_file_put_in_since_keeps_its_mark_and_the_wall() {
+        let (_temp, root, instance) = setup();
+        let id = instance.id;
+        write(&root, id, "mods/x.jar", "let go");
+        write(&root, id, "mods/other-1.jar", "old other");
+        lock_with(
+            &root,
+            id,
+            vec![item("mods/x.jar", 10), item("mods/other-1.jar", 10)],
+        );
+        // One held file played here before the update too.
+        let mut lock = load_lock(&root, id);
+        lock.walled = Some(std::collections::BTreeMap::new());
+        lock.walled_for = vec!["aa".to_owned()];
+        super::super::save_lock(&root, id, &lock).unwrap();
+        save(&root, &instance, &["mods/other-1.jar".to_owned()], false).unwrap();
+        // A friend's file under the same name, still checked, replaces it.
+        write(&root, id, "mods/x.jar", "held");
+        let mut held = item("mods/x.jar", now());
+        held.held_code = Some("K7QM-3XRP".to_owned());
+        let mut lock = load_lock(&root, id);
+        lock.items[0] = held;
+        lock.walled = Some(std::collections::BTreeMap::new());
+        lock.walled_for.push("ab".to_owned());
+        super::super::save_lock(&root, id, &lock).unwrap();
+
+        restore(&root, id).unwrap();
+        let lock = load_lock(&root, id);
+        let x = lock.items.iter().find(|i| i.path == "mods/x.jar").unwrap();
+        assert_eq!(x.held_code.as_deref(), Some("K7QM-3XRP"));
+        assert!(lock.walled.is_some());
+        assert_eq!(lock.walled_for, ["aa", "ab"]);
+        assert!(crate::mods::held::in_installation(&root, id));
     }
 
     #[test]

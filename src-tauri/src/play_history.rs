@@ -54,6 +54,15 @@ pub struct Entry {
     /// minutes and crashes. Its time counts for the parental control alone.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub unplayed: bool,
+    /// Seconds the device's clock was ahead of the server's then
+    /// (`parental::Parental::clock_ahead`): the parental control's day is the server's.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub clock_ahead: i64,
+}
+
+#[allow(clippy::trivially_copy_pass_by_ref)] // serde calls it with a reference
+fn is_zero(n: &i64) -> bool {
+    *n == 0
 }
 
 /// Whether a game came to be played: it closed by itself, or before it failed or was
@@ -73,12 +82,17 @@ pub fn came_to_play(
         })
 }
 
+fn sound_start(at: i64, now: i64) -> bool {
+    at <= now.saturating_add(86_400) && now.saturating_sub(at) <= KEEP_DAYS * 86_400
+}
+
 fn sound(entry: &Entry, now: i64) -> bool {
     entry.seconds <= MAX_RUN_SECONDS
         && entry.new_worlds <= MAX_NEW_WORLDS
         && entry.advancements <= MAX_ADVANCEMENTS
-        && entry.started_at <= now + 86_400
-        && now - entry.started_at <= KEEP_DAYS * 86_400
+        && (sound_start(entry.started_at, now)
+            // Written while the device's clock was wrong: its time by the server's.
+            || sound_start(entry.started_at.saturating_sub(entry.clock_ahead), now))
 }
 
 /// The entries kept, oldest first: only sound ones of the last 90 days, at
@@ -333,7 +347,35 @@ mod tests {
             with_friends: false,
             advancements: 0,
             unplayed: false,
+            clock_ahead: 0,
         }
+    }
+
+    #[test]
+    fn a_game_played_by_a_wrong_clock_stays_by_the_servers() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = DataRoot::new(dir.path().to_path_buf()).unwrap();
+        let now = 1_798_000_000;
+        let ahead = 30 * 86_400;
+        let game = Entry {
+            instance_id: InstanceId::generate(),
+            started_at: now + ahead,
+            seconds: 600,
+            new_worlds: 0,
+            with_friends: false,
+            advancements: 0,
+            unplayed: false,
+            clock_ahead: ahead,
+        };
+        add(&root, game.clone(), now + ahead);
+        assert_eq!(read(&root, now), vec![game.clone()]);
+        // One that no server's time explains goes.
+        let odd = Entry {
+            clock_ahead: 0,
+            ..game
+        };
+        add(&root, odd, now + ahead);
+        assert_eq!(read(&root, now).len(), 1);
     }
 
     #[test]

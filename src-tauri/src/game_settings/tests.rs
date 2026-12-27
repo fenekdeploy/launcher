@@ -692,7 +692,14 @@ fn turning_off_puts_the_installation_own_back() {
     put(&root, b, "version:4400\nfov:0.5\nrenderDistance:16\n");
     assert!(restore_own(&root, b).unwrap());
     assert_eq!(file(&root, b), "version:4400\nfov:0.0\nrenderDistance:16\n");
+    // Its own again, then shared again: the second turn back brings the lines it
+    // had then, not those of the first time.
+    put(&root, b, "version:4400\nfov:0.3\nrenderDistance:16\n");
+    before_launch(&root, b, Some(4400), ALL, &[a], false).unwrap();
+    assert!(restore_own(&root, b).unwrap());
+    assert!(file(&root, b).contains("fov:0.3\n"), "{}", file(&root, b));
     // A file of another version since is not touched.
+    before_launch(&root, b, Some(4400), ALL, &[a], false).unwrap();
     put(&root, b, "version:4500\nfov:0.5\n");
     assert!(!restore_own(&root, b).unwrap());
 }
@@ -865,6 +872,27 @@ fn the_server_list_is_one_for_every_installation() {
 }
 
 #[test]
+fn an_installation_back_from_its_own_list_only_adds_to_the_shared_one() {
+    let (_dir, root) = root();
+    let (a, b) = (id(1), id(2));
+    put_servers(
+        &root,
+        a,
+        &[server("A", "a.example"), server("X", "x.example")],
+    );
+    servers::before_launch(&root, a, &[a], true).unwrap();
+    servers::before_launch(&root, b, &[a, b], true).unwrap();
+    // B keeps its own list for a while (the launch forgets what was written) and
+    // drops X there.
+    servers::forget_written(&root, b);
+    put_servers(&root, b, &[server("A", "a.example")]);
+    // Back on the shared list: X stays for everyone.
+    servers::before_launch(&root, b, &[a, b], true).unwrap();
+    servers::before_launch(&root, a, &[b, a], true).unwrap();
+    assert_eq!(ips(&root, a), ["a.example", "x.example"]);
+}
+
+#[test]
 fn hidden_servers_stay_with_their_installation() {
     let (_dir, root) = root();
     let (a, b) = (id(1), id(2));
@@ -980,6 +1008,7 @@ fn add(name: &str, address: &str) -> servers::Edit {
 fn remove(address: &str) -> servers::Edit {
     servers::Edit::Remove {
         address: address.to_owned(),
+        row: None,
     }
 }
 
@@ -1158,6 +1187,7 @@ fn rename(address: &str, name: &str) -> servers::Edit {
     servers::Edit::Rename {
         address: address.to_owned(),
         name: name.to_owned(),
+        row: None,
     }
 }
 
@@ -1165,6 +1195,7 @@ fn move_to(address: &str, to: usize) -> servers::Edit {
     servers::Edit::Move {
         address: address.to_owned(),
         to,
+        row: None,
     }
 }
 
@@ -1329,6 +1360,36 @@ fn an_installation_own_list_is_changed_in_its_file_and_keeps_hidden_servers() {
     assert!(servers::own_shown(&game).is_err());
     assert!(servers::edit_own(&game, &add("B", "b.example")).is_err());
     assert_eq!(std::fs::read(game.join("servers.dat")).unwrap(), b"junk");
+
+    // One address twice: the row picked is the one changed.
+    put_servers(
+        &root,
+        a,
+        &[server("First", "c.example"), server("Second", "C.example")],
+    );
+    let renamed = servers::Edit::Rename {
+        address: "c.example".into(),
+        name: "Picked".into(),
+        row: Some(1),
+    };
+    assert_eq!(edit(&renamed), servers::Edited::Changed);
+    let removed = servers::Edit::Remove {
+        address: "c.example".into(),
+        row: Some(1),
+    };
+    assert_eq!(edit(&removed), servers::Edited::Changed);
+    let names: Vec<_> = servers::own_shown(&game)
+        .unwrap()
+        .into_iter()
+        .map(|s| s.name)
+        .collect();
+    assert_eq!(names, ["First"]);
+    // A row that no longer holds the address is not changed.
+    let stale = servers::Edit::Remove {
+        address: "other.example".into(),
+        row: Some(0),
+    };
+    assert_eq!(edit(&stale), servers::Edited::Same);
 }
 
 /// the launcher's language goes into the game until the player picks another
@@ -1499,6 +1560,7 @@ fn installations_that_never_came_to_play_go_last() {
         with_friends: false,
         advancements: 0,
         unplayed,
+        clock_ahead: 0,
     };
     for entry in [
         game(id(1), 9000, false),
@@ -1509,4 +1571,21 @@ fn installations_that_never_came_to_play_go_last() {
         crate::play_history::add(&root, entry, now);
     }
     assert_eq!(played_order(&root, now), [id(2), id(1), id(3)]);
+}
+
+#[test]
+fn a_folder_back_from_a_backup_takes_the_shared_values_and_gives_none() {
+    let (_dir, root) = root();
+    let (a, b) = (id(1), id(2));
+    put(&root, a, "version:4400\nfov:0.5\n");
+    before_launch(&root, a, Some(4400), ALL, &[a], false).unwrap();
+    after_exit(&root, a, ALL, false);
+    // The backup's file comes back in place of the folder.
+    put(&root, a, "version:4400\nfov:0.9\n");
+    forget_written(&root, a);
+    before_launch(&root, a, Some(4400), ALL, &[a], false).unwrap();
+    assert!(file(&root, a).contains("fov:0.5\n"), "{}", file(&root, a));
+    put(&root, b, "version:4400\n");
+    before_launch(&root, b, Some(4400), ALL, &[a], false).unwrap();
+    assert!(file(&root, b).contains("fov:0.5\n"), "{}", file(&root, b));
 }

@@ -26,6 +26,11 @@ import { CreateSessionStore } from './createKit';
 import { onOwnSkinChanged } from './ownSkin';
 import { SkinsView } from './SkinsView';
 
+/** What the stand-in editor saves with its picture: the name, slim arms, frame times. */
+const editorSaves = vi.hoisted(() => ({
+  current: ['Drawn', false, null] as [string, boolean, number[] | null],
+}));
+
 // The editor draws on a canvas the test page lacks; here it is a stand-in that saves
 // one fixed picture, so the wardrobe's handling of what it saves is what is tested.
 vi.mock('./editor/SkinEditor', () => ({
@@ -34,19 +39,42 @@ vi.mock('./editor/SkinEditor', () => ({
     busy,
     message,
     onSave,
+    onBasedOn,
   }: {
     texts: { keep: string };
     busy: boolean;
     message: { text: string } | null;
-    onSave: (png: string, name: string, slim: boolean, wear: boolean, frameMs: null) => void;
+    onSave: (
+      png: string,
+      name: string,
+      slim: boolean,
+      wear: boolean,
+      frameMs: number[] | null,
+    ) => void;
+    onBasedOn?: (basedOn: unknown) => void;
   }) => (
     <>
       {message !== null && <p>{message.text}</p>}
       <button
         type="button"
+        onClick={() => {
+          onBasedOn?.({
+            id: 'cccccccccc01',
+            title: 'Old knight',
+            author: 'Alex_99',
+            credit: null,
+            license: 'CC-BY-SA-4.0',
+          });
+        }}
+      >
+        Go on with a remix draft
+      </button>
+      <button
+        type="button"
         aria-disabled={busy || undefined}
         onClick={() => {
-          onSave('data:image/png;base64,iVBORw0KGgo=', 'Drawn', false, false, null);
+          const [name, slim, frameMs] = editorSaves.current;
+          onSave('data:image/png;base64,iVBORw0KGgo=', name, slim, false, frameMs);
         }}
       >
         {texts.keep}
@@ -1457,6 +1485,41 @@ describe('the skins tab before the launcher account', () => {
     expect(screen.queryByRole('form', { name: 'New skin' })).toBeNull();
   });
 
+  it('takes along the name, arms and frame times the editor was told', async () => {
+    editorSaves.current = ['A knight with a very long name from the catalog', true, [120]];
+    const { rerender } = tab(guest(), {
+      skins_take: () => picked({ name: 'editor.png', height: 128, frames: 2, frameMs: [100, 100] }),
+      skins_wardrobe: closet(),
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Editor' }));
+    await screen.findByRole('heading', { name: 'Skin editor' });
+    fireEvent.click(screen.getByRole('button', { name: 'Save to wardrobe' }));
+    await screen.findByText('Sign in to your Fenek account to save and wear skins.');
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    rerender(view());
+    const form = await screen.findByRole('form', { name: 'New skin' });
+    expect(within(form).getByDisplayValue('A knight with a very long name f')).toBeVisible();
+    expect(within(form).getByDisplayValue('120')).toBeVisible();
+    expect(within(form).getByRole('radio', { name: /Slim/ })).toBeChecked();
+    editorSaves.current = ['Drawn', false, null];
+  });
+
+  it('sends what a remix draft is based on, even when the editor was opened empty', async () => {
+    const { calls } = tab(guest(), {
+      skins_take: (args: Record<string, unknown>) => picked({ name: String(args.name) }),
+      skins_wardrobe: closet(),
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Editor' }));
+    await screen.findByRole('heading', { name: 'Skin editor' });
+    fireEvent.click(screen.getByRole('button', { name: 'Go on with a remix draft' }));
+    expect(await screen.findByText(/Old knight/)).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Save to wardrobe' }));
+    await waitFor(() => {
+      expect(named(calls, 'skins_take')).toHaveLength(1);
+    });
+    expect(named(calls, 'skins_take')[0]?.args.basedOn).toBe('cccccccccc01');
+  });
+
   it('offers no sending to the catalog and no submissions before the account', async () => {
     tab(guest(), { skins_catalog: catalogPage([]) });
     fireEvent.click(within(card('Knight')).getByRole('button', { name: 'Actions: Knight' }));
@@ -1767,10 +1830,14 @@ function createAnswers(overrides: Record<string, Answer> = {}): Record<string, A
     skins_create_cape_choices: (args: Record<string, unknown>) =>
       args.field === 'background'
         ? [
-            { value: 'drape', preview: PNG },
-            { value: 'stars', preview: `${PNG}stars` },
+            { value: 'drape', preview: PNG, recipe: args.recipe },
+            {
+              value: 'stars',
+              preview: `${PNG}stars`,
+              recipe: { ...(args.recipe as CapeRecipe), background: 'stars' },
+            },
           ]
-        : [{ value: 'none', preview: PNG }],
+        : [{ value: 'none', preview: PNG, recipe: args.recipe }],
     skins_create_cape_take: picked({ kind: 'cape', height: 32, frames: 1, name: 'My cape' }),
     skins_create_state: wordsState({ available: false }),
     ...overrides,
@@ -1845,6 +1912,21 @@ describe('creating a skin', () => {
         finish: null,
       });
     });
+  });
+
+  it('goes on asking for the variants after a moment without the service', async () => {
+    let asked = 0;
+    await openCreate({
+      skins_create_state: wordsState({ waiting: ASK, kinds: ['skin'] }),
+      skins_create_result: () => {
+        asked += 1;
+        if (asked === 1) throw new Error('server');
+        return { state: 'done', kind: 'skin', skins: [{ recipe: recipe(21), title: 'Ranger' }] };
+      },
+    });
+    const panel = screen.getByRole('tabpanel');
+    expect(await within(panel).findByText('Ranger', undefined, { timeout: 5000 })).toBeVisible();
+    expect(asked).toBe(2);
   });
 
   it('says why words are not taken, and what came of an ask', async () => {
@@ -2025,12 +2107,12 @@ describe('creating a skin', () => {
     // Cape try bar has no Edit action (skin editor is skin-only).
     expect(within(bar).queryByRole('button', { name: 'More actions' })).toBeNull();
 
-    // Open cape By parts and pick a background choice.
+    // Open cape By parts and pick a background choice: tiles with the parts' names.
     const [firstParts] = within(panel).getAllByRole('button', { name: 'By parts' });
     expect(firstParts).toBeDefined();
     if (firstParts !== undefined) fireEvent.click(firstParts);
-    expect(await within(panel).findByRole('button', { name: 'stars' })).toBeVisible();
-    fireEvent.click(within(panel).getByRole('button', { name: 'stars' }));
+    expect(await within(panel).findByRole('button', { name: 'Stars' })).toBeVisible();
+    fireEvent.click(within(panel).getByRole('button', { name: 'Stars' }));
     expect(screen.getByText('Trying on variant 1 with your changes')).toBeVisible();
 
     fireEvent.click(within(bar).getByRole('button', { name: 'To wardrobe' }));
@@ -2086,7 +2168,7 @@ describe('creating a skin', () => {
     if (setParts !== undefined) fireEvent.click(setParts);
     expect(within(panel).getByRole('radiogroup', { name: 'Editing' })).toBeVisible();
     fireEvent.click(within(panel).getByRole('radio', { name: 'Cape' }));
-    expect(await within(panel).findByRole('button', { name: 'stars' })).toBeVisible();
+    expect(await within(panel).findByRole('button', { name: 'Stars' })).toBeVisible();
 
     // Saving a Set to wardrobe uploads both items and saves a Set card via Option B.
     fireEvent.click(within(bar).getByRole('button', { name: 'To wardrobe' }));

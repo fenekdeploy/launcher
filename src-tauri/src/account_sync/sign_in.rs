@@ -11,7 +11,7 @@
 //!   code.
 //!
 //! The refresh token stays in this device's vault under the provider's
-//! [`vault_key`], the access token only in memory; neither ever reaches the
+//! and launcher account's [`vault_key`], the access token only in memory; neither ever reaches the
 //! sync service.
 
 use std::sync::{Arc, Mutex};
@@ -34,18 +34,21 @@ use crate::secrets::SecretString;
 
 type Boxed<'a, T> = std::pin::Pin<Box<dyn std::future::Future<Output = T> + Send + 'a>>;
 
-/// The vault entry of OneDrive's refresh token.
-pub const ONEDRIVE_VAULT_KEY: &str = "cloud-refresh:onedrive";
-/// The vault entry of Google Drive's refresh token.
-pub const GOOGLE_VAULT_KEY: &str = "cloud-refresh:google";
-
 const GOOGLE_CLIENT_ID: Option<&str> = option_env!("LAUNCHER_GOOGLE_CLIENT_ID");
 const GOOGLE_CLIENT_SECRET: Option<&str> = option_env!("LAUNCHER_GOOGLE_CLIENT_SECRET");
 
-pub fn vault_key(provider: Provider) -> &'static str {
+/// The vault entry of a cloud's refresh token for one launcher account: a
+/// launcher with another data folder and another account has its own.
+pub fn vault_key(provider: Provider, account: &str) -> String {
+    format!("{}:{account}", old_vault_key(provider))
+}
+
+/// Up to 1.2.8 a cloud's sign-in lay here, one for every data folder of the
+/// system user; [`CloudSignIn::adopt_old`] moves it.
+pub fn old_vault_key(provider: Provider) -> &'static str {
     match provider {
-        Provider::OneDrive => ONEDRIVE_VAULT_KEY,
-        Provider::Google => GOOGLE_VAULT_KEY,
+        Provider::OneDrive => "cloud-refresh:onedrive",
+        Provider::Google => "cloud-refresh:google",
     }
 }
 
@@ -97,6 +100,8 @@ pub struct CloudSignIn {
     http: AuthHttp,
     app: Option<App>,
     store: Arc<dyn SecretStore>,
+    /// The launcher account whose sign-in this is.
+    owner: Mutex<Option<String>>,
     /// The access token and when it ends.
     access: Mutex<Option<(SecretString, DateTime<Utc>)>>,
     /// One renewal at a time, so a rotated refresh token is never lost.
@@ -122,6 +127,7 @@ impl CloudSignIn {
             http,
             app,
             store,
+            owner: Mutex::new(None),
             access: Mutex::new(None),
             renewing: tokio::sync::Mutex::new(()),
             timeout: Duration::from_secs(contract::LOGIN_TIMEOUT_SECONDS),
@@ -138,8 +144,31 @@ impl CloudSignIn {
         self.provider
     }
 
-    fn key(&self) -> &'static str {
-        vault_key(self.provider)
+    /// The vault entry of the launcher account this works for, if any.
+    fn key(&self) -> Option<String> {
+        let owner = lock(&self.owner);
+        owner.as_deref().map(|id| vault_key(self.provider, id))
+    }
+
+    /// Works for this launcher account from now on.
+    pub fn belong_to(&self, account: Option<&str>) {
+        let mut owner = lock(&self.owner);
+        if owner.as_deref() != account {
+            *owner = account.map(str::to_owned);
+            *lock(&self.access) = None;
+        }
+    }
+
+    /// Takes the sign-in an older launcher kept, when this account has none.
+    pub fn adopt_old(&self) {
+        let old = old_vault_key(self.provider);
+        if let Some(key) = self.key()
+            && matches!(self.store.get(&key), Ok(None))
+            && let Ok(Some(token)) = self.store.get(old)
+            && self.store.put(&key, &token).is_ok()
+        {
+            let _ = self.store.delete(old);
+        }
     }
 
     fn scopes(&self) -> &'static str {
@@ -167,7 +196,8 @@ impl CloudSignIn {
 
     /// Whether this device keeps a sign-in to this cloud.
     pub fn connected(&self) -> bool {
-        matches!(self.store.get(self.key()), Ok(Some(_)))
+        self.key()
+            .is_some_and(|key| matches!(self.store.get(&key), Ok(Some(_))))
     }
 
     /// The authorization page, with this attempt's redirect, state and challenge.
@@ -304,7 +334,10 @@ impl CloudSignIn {
                 "Sign-in was cancelled.",
             ));
         }
-        self.store.put(self.key(), &refresh)?;
+        let key = self.key().ok_or_else(|| {
+            LauncherError::new(ErrorCode::AuthCancelled, "Sign-in was cancelled.")
+        })?;
+        self.store.put(&key, &refresh)?;
         *lock(&self.access) = Some((tokens.access_token, tokens.expires_at));
         Ok(())
     }
@@ -312,14 +345,18 @@ impl CloudSignIn {
     /// Forgets this device's sign-in to the cloud; what is there stays.
     pub fn disconnect(&self) -> LauncherResult<()> {
         *lock(&self.access) = None;
-        self.store.delete(self.key())
+        match self.key() {
+            Some(key) => self.store.delete(&key),
+            None => Ok(()),
+        }
     }
 
     async fn renew(&self) -> Result<SecretString, CloudProblem> {
         let app = self.app().map_err(|_| CloudProblem::SignedOut)?;
+        let key = self.key().ok_or(CloudProblem::SignedOut)?;
         let refresh = self
             .store
-            .get(self.key())
+            .get(&key)
             .map_err(|_| CloudProblem::Later)?
             .ok_or(CloudProblem::SignedOut)?;
         let form = self.form(
@@ -334,7 +371,7 @@ impl CloudSignIn {
                 // A rotated refresh token is kept before the old one is let go.
                 if let Some(rotated) = &tokens.refresh_token {
                     self.store
-                        .put(self.key(), rotated)
+                        .put(&key, rotated)
                         .map_err(|_| CloudProblem::Later)?;
                 }
                 let token = SecretString::new(tokens.access_token.expose());
@@ -380,6 +417,12 @@ mod tests {
     use crate::auth::test_server::{Recorded, TestServer};
     use crate::auth::vault::MemoryStore;
 
+    const OWNER: &str = "acc-1";
+
+    fn key(provider: Provider) -> String {
+        vault_key(provider, OWNER)
+    }
+
     const CLIENT: &str = "00000000-0000-0000-0000-000000000001";
 
     fn tokens(access: &str, refresh: Option<&str>) -> String {
@@ -423,6 +466,7 @@ mod tests {
             Arc::new(MemoryStore::default()),
         )
         .with_timeout(Duration::from_secs(5));
+        drive.belong_to(Some(OWNER));
         (server, drive)
     }
 
@@ -491,7 +535,7 @@ mod tests {
         assert_eq!(
             drive
                 .store
-                .get(ONEDRIVE_VAULT_KEY)
+                .get(&key(Provider::OneDrive))
                 .unwrap()
                 .unwrap()
                 .expose(),
@@ -507,7 +551,7 @@ mod tests {
         assert_eq!(
             drive
                 .store
-                .get(ONEDRIVE_VAULT_KEY)
+                .get(&key(Provider::OneDrive))
                 .unwrap()
                 .unwrap()
                 .expose(),
@@ -517,6 +561,34 @@ mod tests {
         drive.disconnect().unwrap();
         assert!(!drive.connected());
         assert_eq!(drive.token(false).await, Err(CloudProblem::SignedOut));
+    }
+
+    #[test]
+    fn each_launcher_account_has_its_own_cloud_sign_in() {
+        let store = Arc::new(MemoryStore::default());
+        let drive = CloudSignIn::new(
+            Provider::OneDrive,
+            AuthHttp::local("http://127.0.0.1:1"),
+            None,
+            store.clone(),
+        );
+        // An older launcher's one entry goes to the account that takes it.
+        let old = old_vault_key(Provider::OneDrive);
+        store.put(old, &SecretString::new("kept")).unwrap();
+        assert!(!drive.connected(), "nobody's yet");
+        drive.belong_to(Some("acc-b"));
+        assert!(!drive.connected());
+        drive.belong_to(Some(OWNER));
+        drive.adopt_old();
+        assert!(drive.connected());
+        assert!(store.get(old).unwrap().is_none());
+        // Another account neither sees nor removes it.
+        drive.belong_to(Some("acc-b"));
+        drive.adopt_old();
+        assert!(!drive.connected());
+        drive.disconnect().unwrap();
+        drive.belong_to(Some(OWNER));
+        assert!(drive.connected());
     }
 
     #[tokio::test]
@@ -530,7 +602,7 @@ mod tests {
         .await;
         drive
             .store
-            .put(ONEDRIVE_VAULT_KEY, &SecretString::new("old"))
+            .put(&key(Provider::OneDrive), &SecretString::new("old"))
             .unwrap();
         assert_eq!(drive.token(false).await, Err(CloudProblem::SignedOut));
         assert!(!drive.connected());
@@ -539,7 +611,7 @@ mod tests {
             service(|_| (503, r#"{"error":"temporarily_unavailable"}"#.to_owned())).await;
         drive
             .store
-            .put(ONEDRIVE_VAULT_KEY, &SecretString::new("kept"))
+            .put(&key(Provider::OneDrive), &SecretString::new("kept"))
             .unwrap();
         assert_eq!(drive.token(true).await, Err(CloudProblem::Later));
         assert!(
@@ -575,7 +647,7 @@ mod tests {
             tokio::time::sleep(Duration::from_millis(200)).await;
             drive
                 .store
-                .put(ONEDRIVE_VAULT_KEY, &SecretString::new("r2"))
+                .put(&key(Provider::OneDrive), &SecretString::new("r2"))
                 .unwrap();
             cancel.send(true).unwrap();
             drop(newer);
@@ -585,7 +657,7 @@ mod tests {
         assert_eq!(
             drive
                 .store
-                .get(ONEDRIVE_VAULT_KEY)
+                .get(&key(Provider::OneDrive))
                 .unwrap()
                 .unwrap()
                 .expose(),
@@ -669,10 +741,18 @@ mod tests {
         assert!(!exchange.contains_key("scope"));
         assert!(exchange.contains_key("code_verifier"));
         assert_eq!(
-            drive.store.get(GOOGLE_VAULT_KEY).unwrap().unwrap().expose(),
+            drive
+                .store
+                .get(&key(Provider::Google))
+                .unwrap()
+                .unwrap()
+                .expose(),
             "gr1"
         );
-        assert!(matches!(drive.store.get(ONEDRIVE_VAULT_KEY), Ok(None)));
+        assert!(matches!(
+            drive.store.get(&key(Provider::OneDrive)),
+            Ok(None)
+        ));
 
         // A renewal keeps the refresh token Google did not replace.
         assert_eq!(drive.token(true).await.unwrap(), "g2");
@@ -680,7 +760,12 @@ mod tests {
         assert_eq!(refresh["refresh_token"], "gr1");
         assert_eq!(refresh["client_secret"], GOOGLE_SECRET);
         assert_eq!(
-            drive.store.get(GOOGLE_VAULT_KEY).unwrap().unwrap().expose(),
+            drive
+                .store
+                .get(&key(Provider::Google))
+                .unwrap()
+                .unwrap()
+                .expose(),
             "gr1"
         );
     }

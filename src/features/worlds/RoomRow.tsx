@@ -2,7 +2,7 @@ import { onPhone } from '../../lib/phone';
 import { useEffect, useId, useRef } from 'react';
 import { Button } from '../../components/Button';
 import { useFocusBack } from '../../components/useFocusBack';
-import type { LocalWorld, WorldsRoom, WorldsState } from '../../lib/contracts';
+import type { LocalWorld, OperationResult, WorldsRoom, WorldsState } from '../../lib/contracts';
 import { strings } from '../../lib/strings';
 import { isolate } from '../mods/helpers';
 import { RoomMessages, RoomStartButtons } from './RoomActions';
@@ -30,13 +30,24 @@ interface Props {
   active: boolean;
   /** Its page was just left: Open takes the focus back. */
   cameFrom?: boolean;
+  /** How the room's installation failed to install last. */
+  failure?: OperationResult | null;
   onLocal: (world: LocalWorld) => void;
   onOpen: () => void;
 }
 
 /** A room in the list: its name and facts, what can start it here, and Open. */
-export function RoomRow({ room, local, state, active, cameFrom = false, onLocal, onOpen }: Props) {
-  const actions = useRoomActions({ roomId: room.id, room, local, onLocal });
+export function RoomRow({
+  room,
+  local,
+  state,
+  active,
+  cameFrom = false,
+  failure = null,
+  onLocal,
+  onOpen,
+}: Props) {
+  const actions = useRoomActions({ roomId: room.id, room, local, failure, onLocal });
   const nameId = useId();
   const start = useRef<HTMLButtonElement>(null);
   const open = useRef<HTMLButtonElement>(null);

@@ -97,6 +97,13 @@ export async function changeFavs(ops: FavOp[]): Promise<FavsView> {
   return view;
 }
 
+/** The favourites once read: waits for a read still going (the first sync after sign-in). */
+export async function currentFavs(): Promise<FavsView> {
+  if (loading !== null) await loading;
+  else if (!loaded) await loadFavs();
+  return view;
+}
+
 function subscribe(listener: () => void): () => void {
   listeners.add(listener);
   if (!loaded && loading === null) void loadFavs(true);

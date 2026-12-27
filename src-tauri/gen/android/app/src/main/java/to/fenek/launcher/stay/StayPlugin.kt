@@ -69,7 +69,11 @@ class StayPlugin(private val activity: Activity) : Plugin(activity) {
 
   @Command
   fun front(invoke: Invoke) {
-    invoke.resolve(JSObject().put("front", front))
+    // The process's lifecycle says "stopped" 0.7 s after its last screen is. A game started
+    // in that time never opens, so the launch asks for the main screen itself (`visible`).
+    val screen = MainActivity.screen(activity) as? LifecycleOwner
+    val visible = front && screen?.lifecycle?.currentState?.isAtLeast(Lifecycle.State.STARTED) != false
+    invoke.resolve(JSObject().put("front", front).put("visible", visible))
   }
 
   // Whether a call goes without the microphone's type the service could hold: Android 11

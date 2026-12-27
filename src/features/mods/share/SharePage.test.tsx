@@ -167,7 +167,9 @@ describe('SharePage', () => {
           status: 'ready',
           versions: 3,
           latest: '1.0.2',
+          icon: 'https://example.com/sky.png',
         },
+        words: { summary: 'Floating islands.', body: 'My own long words.' },
       }),
       mods_share_changes: () => ({
         game: null,
@@ -207,6 +209,10 @@ describe('SharePage', () => {
     expect((sent.form as Record<string, unknown>).changes).toBe(
       'Added: Iris 1.8.0\nUpdated: Sodium 0.6.13 → 0.6.14\nRemoved: Cupboard',
     );
+    // The page's own words and picture stay: none of Fenek's take their place.
+    expect((sent.form as Record<string, unknown>).summary).toBe('Floating islands.');
+    expect((sent.form as Record<string, unknown>).body).toBe('My own long words.');
+    expect(sent.picture).toBeNull();
   });
 
   it('names the mods that can’t go and does not share', async () => {

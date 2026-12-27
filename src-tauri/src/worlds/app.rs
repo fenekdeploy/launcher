@@ -514,6 +514,22 @@ impl Drop for Starting<'_> {
     }
 }
 
+/// How long a receiver keeps the files of a handoff that did not finish, so
+/// accepting it again goes on from them: as long as an offer lives.
+#[cfg(not(target_os = "android"))]
+const HANDOFF_FILES_KEPT: Duration = Duration::from_secs(2 * 60 * 60);
+
+/// Ends a task when dropped, on every way out of the work that started it.
+#[cfg(not(target_os = "android"))]
+struct AbortOnDrop(tokio::task::JoinHandle<()>);
+
+#[cfg(not(target_os = "android"))]
+impl Drop for AbortOnDrop {
+    fn drop(&mut self) {
+        self.0.abort();
+    }
+}
+
 fn stopped_while_starting() -> LauncherError {
     LauncherError::new(
         ErrorCode::OperationInterrupted,
@@ -884,6 +900,7 @@ impl Worlds {
             let mut inner = lock(&self.inner);
             if inner.preparing.is_some()
                 || inner.hosting.is_some()
+                || inner.starting.is_some()
                 || inner.guest.is_some()
                 || inner.handoff_cancel.is_some()
             {
@@ -929,6 +946,16 @@ impl Worlds {
             if inner.maintenance || inner.preparing.is_some() || inner.handoff_cancel.is_some() {
                 return Err(changing());
             }
+            // A server that outlived the previous launcher writes its world.
+            if world.is_some_and(host::survivor_writes) {
+                return Err(hosted());
+            }
+            // A server still starting writes its world, whoever hosts it now.
+            if let (Some(world), Some(server)) = (world, inner.starting.as_ref())
+                && server.world_id() == world
+            {
+                return Err(hosted());
+            }
             if let (Some(world), Some(hosting)) = (world, inner.hosting.as_ref()) {
                 let server = hosting.server().status();
                 // `clean` is set once the exit is written down. A room still
@@ -969,6 +996,10 @@ impl Worlds {
             for trial in world::trials(root) {
                 let _ = std::fs::remove_dir_all(root.world_dir(trial.id));
             }
+            // Files of handoffs that ended without a world: none runs now, and
+            // after two hours none can go on.
+            #[cfg(not(target_os = "android"))]
+            handoff::manifest::remove_stale(root, HANDOFF_FILES_KEPT);
         }
         let mut worlds: Vec<LocalWorld> = world::list(root)
             .into_iter()
@@ -1862,6 +1893,13 @@ impl Worlds {
         self.stop_hosting_and(true).await;
     }
 
+    /// Lets go of a hosted world whose server ended and will not start again
+    /// (gave up, or the restart failed): no server ran it since its last
+    /// copy, so none is made. A world kept open stands by after it.
+    pub async fn let_go_of_ended(&self) {
+        self.stop_hosting_and(false).await;
+    }
+
     async fn stop_hosting_and(&self, back_up: bool) {
         let (hosting, starting) = {
             let mut inner = lock(&self.inner);
@@ -1999,6 +2037,18 @@ impl Worlds {
         // A hung server still runs: stopped (and killed when it does not
         // answer) so its permit and port go.
         stop_server(Arc::clone(&old)).await;
+        // Closed (or the launcher quit) while the old server stopped: nothing
+        // starts again.
+        let still_hosted = |worlds: &Self| {
+            lock(&worlds.inner)
+                .hosting
+                .as_ref()
+                .is_some_and(|h| Arc::ptr_eq(h, hosting))
+                && hosting.host.ended().is_none()
+        };
+        if !still_hosted(self) {
+            return Err(stopped_while_starting());
+        }
         let root = self.root()?.clone();
         let operation_id = uuid::Uuid::new_v4().to_string();
         let permit = state
@@ -2018,6 +2068,11 @@ impl Worlds {
         };
         let server = Arc::new(host::start(&launch, permit, self.on_change())?);
         let _starting = Starting::hold(self, &server);
+        // A stop between the look above and the hold saw no server starting.
+        if !still_hosted(self) {
+            stop_server(Arc::clone(&server)).await;
+            return Err(stopped_while_starting());
+        }
         let ready = {
             let server = Arc::clone(&server);
             tokio::time::timeout_at(
@@ -2533,34 +2588,39 @@ impl Worlds {
                 let renew_hid = hid.clone();
                 let renew_cancel = cancel.clone();
                 let renew_peer = peer_tx.clone();
+                // A connection from a key not known yet (the receiver accepted
+                // again, with a new key) asks for a renewal at once: the giver
+                // has only a few seconds to learn the key.
+                let unknown_key = Arc::new(tokio::sync::Notify::new());
+                let renew_unknown = Arc::clone(&unknown_key);
                 let renew_task = tokio::spawn(async move {
                     let mut interval = tokio::time::interval(Duration::from_secs(3));
                     let mut last_renew = Instant::now();
                     loop {
-                        tokio::select! {
+                        let asked = tokio::select! {
                             () = renew_cancel.cancelled() => break,
-                            _ = interval.tick() => {
-                                // Poll every 3s until taker_endpoint is learned, then every 45s.
-                                let have_peer = renew_peer.borrow().is_some();
-                                if have_peer && last_renew.elapsed() < Duration::from_secs(45) {
-                                    continue;
-                                }
-                                last_renew = Instant::now();
-                                match renew_client.handoff_renew(&renew_room, &renew_hid).await {
-                                    Ok(r) => {
-                                        if let Some(ep_str) = r.taker_endpoint
-                                            && let Ok(ep_id) = ep_str.parse::<EndpointId>()
-                                        {
-                                            let _ = renew_peer.send(Some(ep_id));
-                                        }
-                                    }
-                                    Err(Problem::NotFound | Problem::Forbidden) => {
-                                        renew_cancel.cancel();
-                                        break;
-                                    }
-                                    Err(_) => {}
+                            () = renew_unknown.notified() => true,
+                            _ = interval.tick() => false,
+                        };
+                        // Poll every 3s until taker_endpoint is learned, then every 45s.
+                        let have_peer = renew_peer.borrow().is_some();
+                        if !asked && have_peer && last_renew.elapsed() < Duration::from_secs(45) {
+                            continue;
+                        }
+                        last_renew = Instant::now();
+                        match renew_client.handoff_renew(&renew_room, &renew_hid).await {
+                            Ok(r) => {
+                                if let Some(ep_str) = r.taker_endpoint
+                                    && let Ok(ep_id) = ep_str.parse::<EndpointId>()
+                                {
+                                    let _ = renew_peer.send(Some(ep_id));
                                 }
                             }
+                            Err(Problem::NotFound | Problem::Forbidden) => {
+                                renew_cancel.cancel();
+                                break;
+                            }
+                            Err(_) => {}
                         }
                     }
                 });
@@ -2595,6 +2655,7 @@ impl Worlds {
                     hid.clone(),
                     Arc::clone(&offer),
                     peer_rx,
+                    unknown_key,
                     tell,
                     cancel.clone(),
                     Duration::from_secs(2 * 60 * 60),
@@ -2607,14 +2668,22 @@ impl Worlds {
                 // metadata stays consistent even if the source was stopped late.
                 let mut committed = false;
                 if given == handoff::give::Given::Done {
-                    for _ in 0..10 {
-                        if let Ok(after) = worlds.client.room(&room_owned).await
-                            && after.owner != old_owner
-                        {
-                            committed = true;
-                            break;
+                    // The receiver still checks the mods, puts the world together
+                    // and commits, which a large world takes a while for: the
+                    // service tells the end, a new owner or a handoff no longer
+                    // live (cancelled, or run out once the receiver stopped).
+                    let until = Instant::now() + HANDOFF_FILES_KEPT;
+                    while Instant::now() < until {
+                        if let Ok(after) = worlds.client.room(&room_owned).await {
+                            if after.owner != old_owner {
+                                committed = true;
+                                break;
+                            }
+                            if after.handoff.as_ref().is_none_or(|h| h.id != hid) {
+                                break;
+                            }
                         }
-                        tokio::time::sleep(Duration::from_secs(1)).await;
+                        tokio::time::sleep(Duration::from_secs(5)).await;
                     }
                 } else if let Ok(after) = worlds.client.room(&room_owned).await
                     && after.owner != old_owner
@@ -2775,7 +2844,9 @@ impl Worlds {
                 let renew_room = room_id.to_owned();
                 let renew_hid = handoff_id.to_owned();
                 let renew_cancel = cancel.clone();
-                let renew_task = tokio::spawn(async move {
+                // Renewed until the commit is answered: checking the mods and
+                // putting a large world together take their time too.
+                let _renewing = AbortOnDrop(tokio::spawn(async move {
                     let mut interval = tokio::time::interval(Duration::from_secs(45));
                     interval.tick().await;
                     loop {
@@ -2786,7 +2857,7 @@ impl Worlds {
                             }
                         }
                     }
-                });
+                }));
 
                 let worlds_tell = Arc::downgrade(self);
                 let room_tell = room_id.to_owned();
@@ -2810,7 +2881,7 @@ impl Worlds {
                 });
 
                 let blobs = handoff::manifest::blobs_dir(&root, handoff_id);
-                let fetched = handoff::take::fetch(
+                let fetched = handoff::take::fetch_lasting(
                     &endpoint,
                     giver_addr,
                     handoff_id,
@@ -2819,21 +2890,30 @@ impl Worlds {
                     tell,
                     cancel.clone(),
                     handoff::take::RELAY_CONNECT_DEADLINE,
+                    handoff::take::COMEBACK,
                 )
                 .await;
-                renew_task.abort();
                 endpoint.close().await;
                 let manifest = fetched.map_err(handoff::take::Problem::error)?;
 
                 // The last host's mods are kept only by the rules for mods
                 // made here: each file checked against the bytes received,
                 // and every jar one the catalog has and does not hold back.
+                // Files that fail this never make a world: they go.
                 if let Some(p) = &manifest.pack {
                     let (check, blobs_check) = (manifest.clone(), blobs.clone());
-                    blocking(move || handoff::manifest::check_pack(&check, &blobs_check)).await?;
+                    let checked =
+                        blocking(move || handoff::manifest::check_pack(&check, &blobs_check)).await;
+                    if let Err(error) = checked {
+                        let _ = std::fs::remove_dir_all(&blobs);
+                        return Err(error);
+                    }
                     crate::mods::online(state)?;
                     let harmful = mods.harmful().await?;
-                    pack::check_catalog(&mods.client, &harmful, p).await?;
+                    if let Err(error) = pack::check_catalog(&mods.client, &harmful, p).await {
+                        let _ = std::fs::remove_dir_all(&blobs);
+                        return Err(error);
+                    }
                 }
 
                 // Assemble world into a fresh WorldId directory.
@@ -2867,7 +2947,7 @@ impl Worlds {
                 // Commit atomically on worlds.lapi.sh (idempotent retry on network blip).
                 let target_world_str = assembled.id.to_string();
                 let mut committed = Err(Problem::Network);
-                for attempt in 0..3 {
+                for attempt in 0..5u32 {
                     match self
                         .client
                         .handoff_commit(
@@ -2882,8 +2962,8 @@ impl Worlds {
                             committed = Ok(room);
                             break;
                         }
-                        Err(Problem::Network | Problem::Server) if attempt < 2 => {
-                            tokio::time::sleep(Duration::from_secs(1)).await;
+                        Err(Problem::Network | Problem::Server) if attempt < 4 => {
+                            tokio::time::sleep(Duration::from_secs(1 << attempt)).await;
                         }
                         Err(err) => {
                             committed = Err(err);
@@ -2892,8 +2972,25 @@ impl Worlds {
                     }
                 }
                 if let Err(err) = committed {
-                    let _ = std::fs::remove_dir_all(root.world_dir(assembled.id));
-                    return Err(LauncherError::from(err));
+                    // A lost answer: the service may have taken the commit. Its room
+                    // says; while it cannot be read, the world stays on the disk.
+                    if matches!(err, Problem::Network | Problem::Server) {
+                        match self.client.room(room_id).await {
+                            Ok(room)
+                                if room.role == "owner"
+                                    && room.world.as_deref() == Some(target_world_str.as_str()) => {
+                            }
+                            Ok(_) => {
+                                let _ = std::fs::remove_dir_all(root.world_dir(assembled.id));
+                                return Err(LauncherError::from(err));
+                            }
+                            Err(_) => return Err(LauncherError::from(err)),
+                        }
+                    } else {
+                        let _ = std::fs::remove_dir_all(root.world_dir(assembled.id));
+                        let _ = std::fs::remove_dir_all(&blobs);
+                        return Err(LauncherError::from(err));
+                    }
                 }
                 let _ = std::fs::remove_dir_all(&blobs);
                 let played = safety::played(&root, assembled.id);
@@ -2934,9 +3031,11 @@ impl Worlds {
                     });
                 }
             }
-            // Cancelled by the player: the offer can be accepted again.
+            // Cancelled by the player: the offer can be accepted again, from the
+            // start.
             if work.is_err() && cancel.is_cancelled() {
                 inner.handoff = None;
+                let _ = std::fs::remove_dir_all(handoff::manifest::blobs_dir(&root, handoff_id));
             }
             drop(inner);
             self.tell();
@@ -3202,6 +3301,12 @@ impl<R: tauri::Runtime> Token for AccountToken<R> {
                 Err(_) => Err(Problem::SignedOut),
             }
         })
+    }
+
+    fn language(&self) -> String {
+        use tauri::Manager;
+        let state = self.0.state::<AppState>();
+        state.settings().language.as_str().to_owned()
     }
 }
 

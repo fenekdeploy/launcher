@@ -1,5 +1,5 @@
 diff --git a/MobileGlues-cpp/gl/glsl/glsl_for_es.cpp b/MobileGlues-cpp/gl/glsl/glsl_for_es.cpp
-index c7eee88..151208a 100644
+index c7eee88..5365c41 100644
 --- a/MobileGlues-cpp/gl/glsl/glsl_for_es.cpp
 +++ b/MobileGlues-cpp/gl/glsl/glsl_for_es.cpp
 @@ -249,7 +249,12 @@ std::string process_uniform_declarations(const std::string& glslCode) {
@@ -16,7 +16,7 @@ index c7eee88..151208a 100644
              if (scan_pos > chunk_start) {
                  result.append(glslCode, chunk_start, scan_pos - chunk_start);
              }
-@@ -346,6 +351,48 @@ std::string processOutColorLocations(const std::string& glslCode) {
+@@ -346,6 +351,258 @@ std::string processOutColorLocations(const std::string& glslCode) {
      return std::regex_replace(glslCode, pattern, replacement);
  }
  
@@ -62,10 +62,220 @@ index c7eee88..151208a 100644
 +    return result;
 +}
 +
++namespace {
++// The end of the bracket that opens at `open`, or npos.
++size_t closingBracket(const std::string& code, size_t open) {
++    int depth = 0;
++    for (size_t i = open; i < code.size(); ++i) {
++        if (code[i] == '(' || code[i] == '[') ++depth;
++        if ((code[i] == ')' || code[i] == ']') && --depth == 0) return i;
++    }
++    return std::string::npos;
++}
++
++// The arguments between two brackets, cut at the commas outside inner brackets.
++std::vector<std::string> splitArguments(const std::string& list) {
++    std::vector<std::string> parts;
++    int depth = 0;
++    size_t start = 0;
++    for (size_t i = 0; i <= list.size(); ++i) {
++        const char c = i < list.size() ? list[i] : ',';
++        if (c == '(' || c == '[') ++depth;
++        if (c == ')' || c == ']') --depth;
++        if ((c == ',' && depth == 0) || i == list.size()) {
++            const size_t first = list.find_first_not_of(" \n", start);
++            const size_t last = list.find_last_not_of(" \n", i == 0 ? 0 : i - 1);
++            parts.push_back(first == std::string::npos || first >= i ? "" : list.substr(first, last - first + 1));
++            start = i + 1;
++        }
++    }
++    return parts;
++}
++
++std::string columnsOf(const std::string& matrix) {
++    std::string columns;
++    for (int i = 0; i < 4; ++i) {
++        if (i != 0) columns += ", ";
++        columns += "vec4(" + matrix + "[" + std::to_string(i) + "])";
++    }
++    return columns;
++}
++
++constexpr const char* kPlainMatrices = "// matrices spelled out";
++
++// The inverse by cofactors, from four columns.
++constexpr const char* kPlainInverse = R"(
++highp mat4 mg_inverse(highp vec4 a, highp vec4 b, highp vec4 c, highp vec4 d)
++{
++    highp float s0 = a.x * b.y - b.x * a.y;
++    highp float s1 = a.x * b.z - b.x * a.z;
++    highp float s2 = a.x * b.w - b.x * a.w;
++    highp float s3 = a.y * b.z - b.y * a.z;
++    highp float s4 = a.y * b.w - b.y * a.w;
++    highp float s5 = a.z * b.w - b.z * a.w;
++    highp float c0 = c.x * d.y - d.x * c.y;
++    highp float c1 = c.x * d.z - d.x * c.z;
++    highp float c2 = c.x * d.w - d.x * c.w;
++    highp float c3 = c.y * d.z - d.y * c.z;
++    highp float c4 = c.y * d.w - d.y * c.w;
++    highp float c5 = c.z * d.w - d.z * c.w;
++    highp float k = 1.0 / (s0 * c5 - s1 * c4 + s2 * c3 + s3 * c2 - s4 * c1 + s5 * c0);
++    return mat4(
++        vec4(b.y * c5 - b.z * c4 + b.w * c3, a.z * c4 - a.y * c5 - a.w * c3,
++             d.y * s5 - d.z * s4 + d.w * s3, c.z * s4 - c.y * s5 - c.w * s3) * k,
++        vec4(b.z * c2 - b.x * c5 - b.w * c1, a.x * c5 - a.z * c2 + a.w * c1,
++             d.z * s2 - d.x * s5 - d.w * s1, c.x * s5 - c.z * s2 + c.w * s1) * k,
++        vec4(b.x * c4 - b.y * c2 + b.w * c0, a.y * c2 - a.x * c4 - a.w * c0,
++             d.x * s4 - d.y * s2 + d.w * s0, c.y * s2 - c.x * s4 - c.w * s0) * k,
++        vec4(b.y * c1 - b.x * c3 - b.z * c0, a.x * c3 - a.y * c1 + a.z * c0,
++             d.y * s1 - d.x * s3 - d.z * s0, c.x * s3 - c.y * s1 + c.z * s0) * k);
++}
++)";
++
++constexpr const char* kPlainRows = R"(
++highp vec3 mg_rows_times(highp vec3 a, highp vec3 b, highp vec3 c, highp vec3 v)
++{
++    return vec3(dot(a, v), dot(b, v), dot(c, v));
++}
++)";
++} // namespace
++
++// Old PowerVR compilers (Rogue DDK 1.9, the GE8320 of phones on Android 8 and 9) refuse
++// some valid uses of a uniform block's matrix with a bare "Compile failed."; Imagination's
++// forum has one, a swizzled column, which compiles once wrapped in vec4()
++// (forums.imgtec.com/t/3334). Minecraft 26.4's sky_occluder is refused the same way and
++// the game ends on it. This writes the same shader without what those compilers may
++// trip over: inverse(), transpose() of three columns, a mat4 as a function's argument,
++// and a bare column of a block's matrix. Only for a shader the driver has refused; the
++// source itself comes back when there is nothing to respell.
++std::string spellOutMatrices(const std::string& essl) {
++    if (essl.find(kPlainMatrices) != std::string::npos) return essl;
++    std::string code = essl;
++    bool inverse = false;
++    bool rows = false;
++    std::smatch m;
++
++    // Every name declared as a mat4: a block's member or a variable.
++    std::vector<std::string> matrices;
++    static const std::regex declared(R"(\bmat4\s+(\w+)\s*[;=,)])");
++    for (std::sregex_iterator it(essl.begin(), essl.end(), declared), end; it != end; ++it)
++        matrices.push_back((*it)[1].str());
++    const auto isMatrix = [&](const std::string& path) {
++        const size_t dot = path.rfind('.');
++        const std::string name = dot == std::string::npos ? path : path.substr(dot + 1);
++        return std::find(matrices.begin(), matrices.end(), name) != matrices.end();
++    };
++
++    static const std::regex inverseCall(R"(\binverse\(([\w.]+)\))");
++    std::string out;
++    auto begin = code.cbegin();
++    while (std::regex_search(begin, code.cend(), m, inverseCall)) {
++        out.append(begin, m[0].first);
++        if (isMatrix(m[1].str())) {
++            out += "mg_inverse(" + columnsOf(m[1].str()) + ")";
++            inverse = true;
++        } else {
++            out += m[0].str();
++        }
++        begin = m[0].second;
++    }
++    out.append(begin, code.cend());
++    code = std::move(out);
++
++    // transpose(mat3(a, b, c)) * v
++    static const std::string transposed = "transpose(mat3(";
++    static const std::regex timesName(R"(^\)\s*\*\s*([A-Za-z_]\w*)(?![\w.\[(]))");
++    for (size_t at = code.find(transposed); at != std::string::npos; at = code.find(transposed, at + 1)) {
++        const size_t open = at + transposed.size() - 1;
++        const size_t close = closingBracket(code, open);
++        if (close == std::string::npos) break;
++        const std::string columns = code.substr(open + 1, close - open - 1);
++        if (splitArguments(columns).size() != 3) continue;
++        if (!std::regex_search(code.cbegin() + close + 1, code.cend(), m, timesName)) continue;
++        const size_t end = close + 1 + m[0].length();
++        code.replace(at, end - at, "mg_rows_times(" + columns + ", " + m[1].str() + ")");
++        rows = true;
++    }
++
++    // A swizzled column of a block's matrix.
++    static const std::regex column(R"((\b[A-Za-z_]\w*\.\w+)(\[\d\])(\.[xyzw]+\b))");
++    out.clear();
++    begin = code.cbegin();
++    while (std::regex_search(begin, code.cend(), m, column)) {
++        out.append(begin, m[0].first);
++        out += isMatrix(m[1].str()) ? "vec4(" + m[1].str() + m[2].str() + ")" + m[3].str() : m[0].str();
++        begin = m[0].second;
++    }
++    out.append(begin, code.cend());
++    code = std::move(out);
++
++    // A function's mat4 arguments become four columns each, put together again inside.
++    static const std::regex function(R"((?:^|\n)[ \t]*(?:(?:highp|mediump|lowp)\s+)?\w+\s+(\w+)\(([^()]*\bmat4\s[^()]*)\)\s*\{)");
++    static const std::regex matrixParameter(R"(^(?:(?:highp|mediump|lowp)\s+)?mat4\s+(\w+)$)");
++    size_t from = 0;
++    while (std::regex_search(code.cbegin() + from, code.cend(), m, function)) {
++        const std::string name = m[1].str();
++        const size_t listAt = m[2].first - code.cbegin();
++        const size_t listLength = m[2].length();
++        const size_t bodyAt = m[0].second - code.cbegin();
++        from = bodyAt;
++        if (name == "mg_inverse") continue;
++        std::vector<std::string> parameters = splitArguments(code.substr(listAt, listLength));
++        std::vector<bool> split(parameters.size(), false);
++        std::string list;
++        std::string whole;
++        for (size_t i = 0; i < parameters.size(); ++i) {
++            std::smatch p;
++            if (i != 0) list += ", ";
++            if (std::regex_match(parameters[i], p, matrixParameter)) {
++                const std::string base = "mg_" + std::to_string(i) + "_col";
++                split[i] = true;
++                for (int c = 0; c < 4; ++c)
++                    list += (c ? ", highp vec4 " : "highp vec4 ") + base + std::to_string(c);
++                whole += "\n    highp mat4 " + p[1].str() + " = mat4(" + base + "0, " + base + "1, " + base + "2, " +
++                         base + "3);";
++            } else {
++                list += parameters[i];
++            }
++        }
++        if (whole.empty()) continue;
++        code.insert(bodyAt, whole);
++        code.replace(listAt, listLength, list);
++        from = bodyAt + whole.size() + list.size() - listLength;
++        const std::regex call("\\b" + name + "\\(");
++        size_t next = from;
++        while (std::regex_search(code.cbegin() + next, code.cend(), m, call)) {
++            const size_t open = (m[0].second - code.cbegin()) - 1;
++            next = open + 1;
++            const size_t close = closingBracket(code, open);
++            if (close == std::string::npos) return essl;
++            std::vector<std::string> given = splitArguments(code.substr(open + 1, close - open - 1));
++            if (given.size() != parameters.size()) return essl; // another function of this name
++            std::string arguments;
++            for (size_t i = 0; i < given.size(); ++i) {
++                if (i != 0) arguments += ", ";
++                // SPIRV-Cross hands every argument over in a variable of its own.
++                if (split[i] && !std::regex_match(given[i], std::regex(R"([\w.]+)"))) return essl;
++                arguments += split[i] ? columnsOf(given[i]) : given[i];
++            }
++            code.replace(open + 1, close - open - 1, arguments);
++        }
++    }
++
++    if (code == essl) return essl;
++    // After the version, the extensions and the default precisions, before the rest.
++    size_t head = code.find('\n');
++    if (head == std::string::npos) return essl;
++    static const std::regex preamble(R"(^\s*(?:#(?:extension|version)[^\n]*\n|precision\s+\w+\s+\w+\s*;))");
++    for (++head; std::regex_search(code.cbegin() + head, code.cend(), m, preamble);) head += m[0].length();
++    code.insert(head, std::string("\n") + kPlainMatrices + (inverse ? kPlainInverse : "\n") + (rows ? kPlainRows : ""));
++    return code;
++}
++
  std::string GLSLtoGLSLES(const char* glsl_code, GLenum glsl_type, uint essl_version, uint glsl_version,
                           int& return_code) {
      std::string sha256_string(glsl_code);
-@@ -868,6 +915,9 @@ std::string GLSLtoGLSLES_2(const char* glsl_code, GLenum glsl_type, uint essl_ve
+@@ -868,6 +1125,9 @@ std::string GLSLtoGLSLES_2(const char* glsl_code, GLenum glsl_type, uint essl_ve
          essl = removeLayoutBinding(essl);
      }
      essl = processOutColorLocations(essl);
@@ -75,6 +285,77 @@ index c7eee88..151208a 100644
      essl = forceSupporterOutput(essl);
  
      LOG_D("Originally GLSL to GLSL ES Complete: \n%s", essl.c_str())
+diff --git a/MobileGlues-cpp/gl/glsl/glsl_for_es.h b/MobileGlues-cpp/gl/glsl/glsl_for_es.h
+index 017a228..a077e30 100644
+--- a/MobileGlues-cpp/gl/glsl/glsl_for_es.h
++++ b/MobileGlues-cpp/gl/glsl/glsl_for_es.h
+@@ -28,5 +28,6 @@ std::string GLSLtoGLSLES(const char* glsl_code, GLenum glsl_type, uint essl_vers
+ std::string GLSLtoGLSLES_1(const char* glsl_code, GLenum glsl_type, uint esversion, int& return_code);
+ std::string GLSLtoGLSLES_2(const char* glsl_code, GLenum glsl_type, uint essl_version, int& return_code);
+ int getGLSLVersion(const char* glsl_code);
++std::string spellOutMatrices(const std::string& essl);
+ 
+ #endif
+\ No newline at end of file
+diff --git a/MobileGlues-cpp/gl/shader.cpp b/MobileGlues-cpp/gl/shader.cpp
+index cf4043d..b04ba8d 100644
+--- a/MobileGlues-cpp/gl/shader.cpp
++++ b/MobileGlues-cpp/gl/shader.cpp
+@@ -107,9 +107,54 @@ void glShaderSource(GLuint shader, GLsizei count, const GLchar* const* string, c
+     CHECK_GL_ERROR
+ }
+ 
++// Gives a shader the driver has refused a second try with its matrices spelled out
++// (spellOutMatrices). Asked here rather than after glCompileShader, so a driver that
++// compiles on its own threads is not waited for.
++static bool compile_spelled_out(GLuint shader) {
++    // The last source refused both ways, so each question about it does not try again.
++    static thread_local std::string refused_twice;
++    std::string refused;
++    std::string plain;
++    // libc++'s regex throws on a text that takes it too many steps: the driver's refusal
++    // then stands, and the game goes on.
++    try {
++        GLint length = 0;
++        GLES.glGetShaderiv(shader, GL_SHADER_SOURCE_LENGTH, &length);
++        if (length <= 1) return false;
++        refused.assign(static_cast<size_t>(length), '\0');
++        GLsizei written = 0;
++        GLES.glGetShaderSource(shader, length, &written, refused.data());
++        refused.resize(written > 0 ? static_cast<size_t>(written) : 0);
++        if (refused == refused_twice) return false;
++        plain = spellOutMatrices(refused);
++        if (plain == refused) return false;
++    } catch (...) {
++        return false;
++    }
++
++    const GLchar* source = plain.c_str();
++    GLES.glShaderSource(shader, 1, &source, nullptr);
++    GLES.glCompileShader(shader);
++    GLint compiled = GL_FALSE;
++    GLES.glGetShaderiv(shader, GL_COMPILE_STATUS, &compiled);
++    LOG_W_FORCE("The driver refused shader %d; with its matrices spelled out it %s.", shader,
++                compiled ? "compiles" : "is refused too")
++    if (!compiled) {
++        // Its own source again, so the game's log says what the driver has against that.
++        source = refused.c_str();
++        GLES.glShaderSource(shader, 1, &source, nullptr);
++        GLES.glCompileShader(shader);
++        refused_twice = std::move(refused);
++        return false;
++    }
++    if (shaderInfo.id == shader) shaderInfo.converted = plain;
++    return true;
++}
++
+ void glGetShaderiv(GLuint shader, GLenum pname, GLint* params) {
+     LOG()
+     GLES.glGetShaderiv(shader, pname, params);
++    if (pname == GL_COMPILE_STATUS && !*params && compile_spelled_out(shader)) *params = GL_TRUE;
+     if (global_settings.ignore_error >= IgnoreErrorLevel::Partial && pname == GL_COMPILE_STATUS && !*params) {
+         GLchar infoLog[512];
+         GLES.glGetShaderInfoLog(shader, 512, nullptr, infoLog);
 diff --git a/MobileGlues-cpp/gl/texture.cpp b/MobileGlues-cpp/gl/texture.cpp
 index f4dd2f7..728dd9f 100644
 --- a/MobileGlues-cpp/gl/texture.cpp
@@ -92,7 +373,7 @@ index f4dd2f7..728dd9f 100644
      CHECK_GL_ERROR
  }
 diff --git a/MobileGlues-cpp/gl/transfer.cpp b/MobileGlues-cpp/gl/transfer.cpp
-index 36f82d9..f6495df 100644
+index 36f82d9..7950946 100644
 --- a/MobileGlues-cpp/gl/transfer.cpp
 +++ b/MobileGlues-cpp/gl/transfer.cpp
 @@ -12,6 +12,8 @@
@@ -104,13 +385,14 @@ index 36f82d9..f6495df 100644
  #include <cstring>
  #include <vector>
  
-@@ -256,6 +258,127 @@ mg_unpack_state_t current_unpack_state() {
+@@ -256,6 +258,128 @@ mg_unpack_state_t current_unpack_state() {
  
  } // namespace
  
 +// For the game's log: reads the rectangle just updated back from the texture through a
 +// framebuffer of its own and counts the bytes that differ from what was sent, so a run
 +// shows that the texture really took the new pixels. -1 when it can't be read here.
++// Keep it: without this read the phone lab's play-pitch test falls to 2-6 fps on Mali.
 +static long read_back_differs(GLenum target, GLint level, GLint xoffset, GLint yoffset, GLsizei width, GLsizei height,
 +                       const uint8_t* from, size_t stride) {
 +    if (target != GL_TEXTURE_2D || GLES.glGenFramebuffers == nullptr || GLES.glReadPixels == nullptr ||

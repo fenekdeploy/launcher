@@ -238,6 +238,13 @@ pub async fn mods_safety_resolve_prelaunch<R: Runtime>(
                         .console()
                         .info("Pre-launch safety: removed flagged mod files before launch");
                 }
+                // A file that stayed would load: the game does not start.
+                if crate::mods::safety::flagged_left(&root, instance_id, &sha1_set) {
+                    return Err(LauncherError::new(
+                        ErrorCode::PermissionDenied,
+                        "Some of these files couldn’t be deleted, so the game didn’t start. Close the programs that use them and try again.",
+                    ));
+                }
             }
             PrelaunchSafetyAction::EnableOfflineSandbox => {
                 apply_sandbox_choice(

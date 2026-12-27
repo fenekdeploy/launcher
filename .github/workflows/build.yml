@@ -100,7 +100,7 @@ jobs:
             [[ "$TAG" == *-* ]] && pre=(--prerelease)
             gh release create "$TAG" -R "$GITHUB_REPOSITORY" --verify-tag --draft "${pre[@]}" \
               --title "Fenek Launcher ${TAG#v}" \
-              --notes "Fenek Launcher ${TAG#v}, built here from this tag. Download the launcher from https://fenek.to. The files here are for comparing: the Linux ones are the site's own, byte for byte; the Mac's, the Windows ones and the phone's carry the developers' signature, and VERIFY.md shows how to compare them with their unsigned builds (the ones named unsigned). SHA256SUMS lists the site's files.$left"
+              --notes "Fenek Launcher is a free Minecraft launcher for Windows, macOS, Linux and Android: any version of Java Edition, mods and modpacks in one click, worlds with friends without a server. This is version ${TAG#v}, built here from this tag. Download it from https://fenek.to/download/, and see what is new at https://fenek.to/changelog/. The files here are for comparing: the Linux ones are the site's own, byte for byte; the Mac's, the Windows ones and the phone's carry the developers' signature, and VERIFY.md shows how to compare them with their unsigned builds (the ones named unsigned). SHA256SUMS lists the site's files.$left"
           fi
 
   linux:

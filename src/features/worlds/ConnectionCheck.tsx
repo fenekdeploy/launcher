@@ -35,7 +35,7 @@ import {
   type Window,
 } from './connectionFacts';
 import { EUROPE, WORLD } from './landDots';
-import { cityOf, countryOf } from './relayPlaces';
+import { countryOf } from './relayPlaces';
 import { onPhone } from '../instances/onPhone';
 import styles from './ConnectionCheck.module.css';
 
@@ -141,7 +141,7 @@ function Route({ guest, relay, host }: { guest: Guest; relay: Look | null; host:
           <Icon name="server" />
         </span>
         <span className={styles.nodeName}>
-          {relay?.place != null ? cityOf(relay.place) : t.relayNode}
+          {relay?.place != null ? relay.place.name : t.relayNode}
         </span>
         <span className={styles.nodeHint}>{t.relayNode}</span>
       </li>
@@ -298,7 +298,7 @@ function RelayMap({
               name: r.name,
               x: ((p.x - w.x) / w.w) * width,
               y: ((p.y - w.y) / (w.w / aspect)) * height,
-              ...wordsSize(cityOf(r.place), full),
+              ...wordsSize(r.place.name, full),
               gap: full ? 12 : 9,
               first: full ? ('above' as const) : undefined,
             };
@@ -379,7 +379,7 @@ function RelayMap({
               // The map is geography: it does not turn over right to left, its words do.
               style={{ '--px': p.x, '--py': p.y, '--i': index } as CSSProperties}
               aria-label={t.pin({
-                city: cityOf(relay.place),
+                city: relay.place.name,
                 country: countryOf(relay.place),
                 ping: ms === null ? t.silent : t.ms({ ms }),
                 state: pins.stateOf(relay),
@@ -406,7 +406,7 @@ function RelayMap({
               <span className={styles.dot} aria-hidden="true" />
               {named ? (
                 <span className={styles.label} aria-hidden="true" dir="auto">
-                  <span>{cityOf(relay.place)}</span>
+                  <span>{relay.place.name}</span>
                   {ms !== null && <Ms ms={ms} />}
                 </span>
               ) : (
@@ -469,8 +469,8 @@ function RelayList({ relays, used, hot, onHot, onPick, stateOf }: Omit<PinsProps
                   t.relayNode
                 ) : (
                   <>
-                    <span dir="auto">{cityOf(relay.place)}</span>
-                    {countryOf(relay.place) !== cityOf(relay.place) && (
+                    <span dir="auto">{relay.place.name}</span>
+                    {countryOf(relay.place) !== relay.place.name && (
                       <span className={styles.country}>{countryOf(relay.place)}</span>
                     )}
                   </>
@@ -479,7 +479,7 @@ function RelayList({ relays, used, hot, onHot, onPick, stateOf }: Omit<PinsProps
               <ProgressBar
                 value={ms ?? 0}
                 max={most}
-                label={relay.place === null ? t.relayNode : cityOf(relay.place)}
+                label={relay.place === null ? t.relayNode : relay.place.name}
                 className={styles.bar}
               />
               <span className={styles.relayMs}>{ms === null ? '' : <Ms ms={ms} />}</span>

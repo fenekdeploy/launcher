@@ -342,3 +342,37 @@ fn huge_grayscale_shots_are_refused_before_they_are_widened() {
     let error = rgba(fs::File::open(&path).unwrap()).unwrap_err();
     assert_eq!(error.message, "This screenshot is too big to copy.");
 }
+
+/// A PNG of one pixel whose header claims `width` × `height`.
+fn lying_png(width: u32, height: u32) -> Vec<u8> {
+    fn crc(bytes: &[u8]) -> u32 {
+        let mut crc = !0u32;
+        for byte in bytes {
+            crc ^= u32::from(*byte);
+            for _ in 0..8 {
+                crc = if crc & 1 == 1 {
+                    (crc >> 1) ^ 0xedb8_8320
+                } else {
+                    crc >> 1
+                };
+            }
+        }
+        !crc
+    }
+    let mut out = png_bytes(1, 1);
+    // The header chunk's data starts after the signature, length and type.
+    out[16..20].copy_from_slice(&width.to_be_bytes());
+    out[20..24].copy_from_slice(&height.to_be_bytes());
+    let sum = crc(&out[12..29]);
+    out[29..33].copy_from_slice(&sum.to_be_bytes());
+    out
+}
+
+#[test]
+fn a_header_claiming_huge_sides_is_refused_before_its_buffer() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("lie.png");
+    fs::write(&path, lying_png(60_000, 2_000_000_000)).unwrap();
+    // Without the check this asks for 480 TB and aborts the process.
+    assert!(make_thumbnail(fs::File::open(&path).unwrap(), THUMB_WIDTH).is_err());
+}

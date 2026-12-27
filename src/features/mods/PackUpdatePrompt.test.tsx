@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { mockIPC } from '@tauri-apps/api/mocks';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type {
@@ -276,6 +276,32 @@ describe('a new version of a pack by its code at Play', () => {
     });
     expect(named('mods_pack_changes', calls)).toHaveLength(0);
     expect(named('launch_game', calls)).toHaveLength(0);
+  });
+
+  it('without asking, still asks about risky mods, once, and stops on no', async () => {
+    for (const goOn of [true, false]) {
+      const calls = setup({ ...due, auto: true });
+      const safe = vi.spyOn(ipc, 'modsSafeToStart').mockResolvedValue(goOn);
+      let started: Promise<unknown> = Promise.resolve();
+      act(() => {
+        started = ipc.launchGame(instance.id, 'r');
+      });
+      await waitFor(() => {
+        expect(safe).toHaveBeenCalled();
+      });
+      await waitFor(() => {
+        expect(named('mods_enqueue_pack_install', calls)).toHaveLength(goOn ? 1 : 0);
+      });
+      await act(async () => {
+        expect(await started).toBeNull();
+      });
+      expect(safe).toHaveBeenCalledTimes(1);
+      expect(named('mods_enqueue_pack_install', calls)).toHaveLength(goOn ? 1 : 0);
+      expect(screen.queryByRole('dialog')).toBeNull();
+      expect(named('launch_game', calls)).toHaveLength(0);
+      safe.mockRestore();
+      cleanup();
+    }
   });
 
   it('queues single-pass update + install without starting the game early', async () => {

@@ -430,6 +430,9 @@ function ReviewForm({ snapshot, prefill, onSent, onShowMine }: ReviewFormProps) 
   );
   /** The logs found, and for which installation and run. */
   const [found, setFound] = useState<{ key: string; files: ReviewFile[] } | null>(null);
+  /** The search for the logs failed; pressing "Send" starts it again. */
+  const [logsFailed, setLogsFailed] = useState(false);
+  const [logsRound, setLogsRound] = useState(0);
   const logsKey = `${instanceId ?? ''}/${runId ?? ''}`;
   const logs = found?.key === logsKey ? found.files : null;
   const [logCounts, setLogCounts] = useState<ScrubCounts>(NO_COUNTS);
@@ -471,16 +474,20 @@ function ReviewForm({ snapshot, prefill, onSent, onShowMine }: ReviewFormProps) 
       .then((result) => {
         if (!current) return;
         setFound({ key, files: result.files });
+        setLogsFailed(false);
+        setError((shown) => (shown === t.logsWait || shown === t.logsFailed ? null : shown));
         setLogCounts(result.removed);
         setKeptLogs(new Set(result.files.map((f) => f.name)));
       })
-      .catch((reason: unknown) => {
-        if (current) setError(describeIpcError(reason));
+      .catch(() => {
+        if (!current) return;
+        setLogsFailed(true);
+        setError(t.logsFailed);
       });
     return () => {
       current = false;
     };
-  }, [includeLogs, instanceId, runId]);
+  }, [includeLogs, instanceId, runId, logsRound]);
 
   // The screenshots closed under the one picked (first: a pick adds a chip too); a
   // removed chip took the focus with it.
@@ -668,6 +675,15 @@ function ReviewForm({ snapshot, prefill, onSent, onShowMine }: ReviewFormProps) 
       if (missing !== null) setError(missing);
       return;
     }
+    // The box says the logs go with it: not without them.
+    if (includeLogs && logs === null) {
+      setError(t.logsWait);
+      if (logsFailed) {
+        setLogsFailed(false);
+        setLogsRound((n) => n + 1);
+      }
+      return;
+    }
     setSending(true);
     setError(null);
     const logFiles = includeLogs ? (logs ?? []).filter((f) => keptLogs.has(f.name)) : [];
@@ -690,6 +706,11 @@ function ReviewForm({ snapshot, prefill, onSent, onShowMine }: ReviewFormProps) 
         files: [...attachments.map((a) => a.file), ...logFiles],
       })
       .then((result) => {
+        // Not taken: the form and its draft stay.
+        if (result === 'refused') {
+          setError(t.refused);
+          return;
+        }
         setDelivery(result);
         if (complaint === null) saveDraft(null);
         onSent();
@@ -1030,11 +1051,15 @@ function ReviewForm({ snapshot, prefill, onSent, onShowMine }: ReviewFormProps) 
             tip={includeLogs && logs !== null ? t.logsFound : undefined}
             onChange={(event) => {
               setIncludeLogs(event.target.checked);
+              setLogsFailed(false);
+              setError(null);
             }}
           />
         )}
         <LiveStatus className={styles.indent}>
-          {includeLogs && logs === null && error === null ? t.findingLogs : null}
+          {includeLogs && logs === null && !logsFailed && error !== t.logsWait
+            ? t.findingLogs
+            : null}
         </LiveStatus>
         {includeLogs && logs !== null && (
           <fieldset className={[styles.logList, styles.indent].join(' ')} disabled={sending}>

@@ -225,7 +225,8 @@ pub fn read_language(
 pub fn game_language(tag: &str, known: &[String]) -> Option<String> {
     let lower = tag.to_ascii_lowercase();
     let named = match lower.as_str() {
-        "en" => Some("en_us"),
+        // The game's own language, in its jar only: never in the index's list.
+        "en" | "en-us" => Some("en_us"),
         "ar" => Some("ar_sa"),
         "uk" => Some("uk_ua"),
         "be" => Some("be_by"),
@@ -279,6 +280,13 @@ pub fn game_language(tag: &str, known: &[String]) -> Option<String> {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn the_games_own_english_is_never_taken_for_another() {
+        let known = ["en_au".to_owned(), "en_gb".to_owned()];
+        assert_eq!(game_language("en-us", &known).as_deref(), Some("en_us"));
+        assert_eq!(game_language("en-gb", &known).as_deref(), Some("en_gb"));
+    }
 
     fn words(pairs: &[(&str, &str)]) -> HashMap<String, String> {
         pairs

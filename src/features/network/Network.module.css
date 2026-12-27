@@ -12,13 +12,20 @@
   gap: var(--space-3) var(--space-4);
 }
 
+/* Each limit as wide as its name with "?" and "Reset" beside it, so a long name stays on
+   one line when "Reset" shows up; the second goes under the first when they don't fit. */
 .fields > * {
-  flex: 1 1 14rem;
+  flex: 0 1 auto;
+  min-inline-size: min(14rem, 100%);
 }
 
 .number {
   inline-size: 10rem;
   max-inline-size: 100%;
+}
+
+.number[aria-invalid='true'] {
+  border-color: var(--color-danger-text);
 }
 
 .actions {

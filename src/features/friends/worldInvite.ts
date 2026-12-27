@@ -88,7 +88,26 @@ export function worldOpenBody(room: string): string {
 
 /** The room in a request to open its world, or null when the message is something else. */
 export function parseWorldOpen(body: string): string | null {
-  if (!body.startsWith(OPEN_PREFIX)) return null;
-  const room = body.slice(OPEN_PREFIX.length);
-  return ROOM_ID.test(room) ? room : null;
+  return roomAfter(OPEN_PREFIX, body);
+}
+
+// A call to come into a room its reader is in already: an ordinary chat message with the
+// room's ID, so a friend invited again uses up none of the room's invites.
+//
+//   🌍 room 0b6f2c1e-5d4a-4f3b-9c2d-1e0f9a8b7c6d
+
+const CALL_PREFIX = '🌍 room ';
+
+export function worldCallBody(room: string): string {
+  return `${CALL_PREFIX}${room}`;
+}
+
+/** The room a member is called into, or null when the message is something else. */
+export function parseWorldCall(body: string): string | null {
+  return roomAfter(CALL_PREFIX, body);
+}
+
+function roomAfter(prefix: string, body: string): string | null {
+  const room = body.slice(prefix.length);
+  return body.startsWith(prefix) && ROOM_ID.test(room) ? room : null;
 }

@@ -20,7 +20,13 @@ import { parseInvite } from './invite';
 import { parseServerShare } from '../../lib/serverShare';
 import { parseProjectShare } from '../../lib/projectShare';
 import { parseFolderShare } from '../../lib/folderShare';
-import { parseWorldAsk, parseWorldInvite, parseWorldOpen, worldOfPresence } from './worldInvite';
+import {
+  parseWorldAsk,
+  parseWorldCall,
+  parseWorldInvite,
+  parseWorldOpen,
+  worldOfPresence,
+} from './worldInvite';
 import { emoteFallback } from './emotes';
 
 /** The last view read this run, shared across FriendsCorner, Feed, and Accounts. */
@@ -122,7 +128,7 @@ export function previewText(room: ChatRoom, me: RoomMember | null): string | nul
               ? t.previewProjectShare
               : parseFolderShare(last.body) !== null
                 ? t.favFolder.preview
-                : parseWorldInvite(last.body) !== null
+                : parseWorldInvite(last.body) !== null || parseWorldCall(last.body) !== null
                   ? t.previewWorldInvite
                   : parseWorldAsk(last.body) !== null
                     ? t.previewWorldAsk

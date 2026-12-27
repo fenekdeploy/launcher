@@ -147,6 +147,20 @@ fn a_kept_file_is_named_by_its_sum_and_nothing_stays_of_a_refused_one() {
         b"o",
     )
     .unwrap();
+    // Just written, they may be an add on its way into the list: they stay.
+    sweep(&root, id, std::slice::from_ref(&kept));
+    assert_eq!(fs::read_dir(folder(&root, id)).unwrap().count(), 3);
+    let age = |dir: &Path| {
+        for entry in fs::read_dir(dir).unwrap() {
+            fs::File::options()
+                .write(true)
+                .open(entry.unwrap().path())
+                .unwrap()
+                .set_modified(std::time::SystemTime::now() - std::time::Duration::from_secs(3600))
+                .unwrap();
+        }
+    };
+    age(&folder(&root, id));
     sweep(&root, id, std::slice::from_ref(&kept));
     assert_eq!(fs::read_dir(folder(&root, id)).unwrap().count(), 1);
     sweep(&root, id, &[]);
@@ -277,4 +291,23 @@ fn the_block_is_offered_on_games_of_the_jar_mod_time() {
     ] {
         assert!(!jar_mod_era(game), "{game}");
     }
+}
+
+/// An archive the game jar's builder could not unpack is refused when it is added,
+/// not on every install after: here one whose bytes no longer match their CRC.
+#[test]
+fn an_archive_that_does_not_unpack_is_refused_at_once() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("broken.zip");
+    let mut writer = zip::ZipWriter::new(fs::File::create(&path).unwrap());
+    let stored =
+        zip::write::SimpleFileOptions::default().compression_method(zip::CompressionMethod::Stored);
+    writer.start_file("a.class", stored).unwrap();
+    std::io::Write::write_all(&mut writer, b"CAFEBABE-the-class").unwrap();
+    writer.finish().unwrap();
+    let mut bytes = fs::read(&path).unwrap();
+    let at = bytes.windows(8).position(|w| w == b"CAFEBABE").unwrap();
+    bytes[at] = b'X';
+    fs::write(&path, &bytes).unwrap();
+    assert!(check_archive(&path).is_err());
 }

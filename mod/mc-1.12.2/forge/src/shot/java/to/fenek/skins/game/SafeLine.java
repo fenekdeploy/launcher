@@ -118,9 +118,8 @@ public final class SafeLine {
                 }
                 if (!said && mc.getIntegratedServer() != null && line.getSiblings().isEmpty()) {
                     // The game's own text in the game's own world (a remote server writes such
-                    // lines itself): a death, an advancement, a command's answer. Its key is the
-                    // game's, but a guest chooses its names, so each argument is checked
-                    // as a chat line's are.
+                    // lines itself): a death, an advancement, a command's answer. A guest
+                    // chooses its names, so each argument is checked as a chat line's are.
                     return words(line, translation, language);
                 }
             }
@@ -133,7 +132,8 @@ public final class SafeLine {
             }
             return message;
         } catch (RuntimeException | LinkageError e) {
-            return message;
+            // A line that cannot be read cannot be checked: the game may still draw a part of it.
+            return ChatGuard.on() ? hidden("\u2026") : message;
         }
     }
 
@@ -169,11 +169,20 @@ public final class SafeLine {
         if (whole.kind == ChatGuard.Kind.CHANGED) {
             return new TextComponentString(whole.text);
         }
+        // The rebuilt line has no style: the line's own web link and hover are not kept.
+        ITextComponent line = new TextComponentTranslation(translation.getKey(), changed);
+        // The key may be a map's own words, not the game's: the line is checked as it shows too.
+        ChatGuard.Result drawn = ChatGuard.check(shown(any ? line : message), language);
+        if (drawn.kind == ChatGuard.Kind.HIDDEN) {
+            return hidden(drawn.text);
+        }
+        if (drawn.kind == ChatGuard.Kind.CHANGED) {
+            return new TextComponentString(drawn.text);
+        }
         if (!any && !unsafe(message.getStyle())) {
             return message;
         }
-        // The rebuilt line has no style: the line's own web link and hover are not kept.
-        return new TextComponentTranslation(translation.getKey(), changed);
+        return line;
     }
 
     /**
@@ -182,11 +191,11 @@ public final class SafeLine {
      */
     private static String shown(Object part) {
         if (!(part instanceof ITextComponent)) {
-            return ChatGuard.visible(String.valueOf(part));
+            return ChatGuard.piece(String.valueOf(part));
         }
         StringBuilder b = new StringBuilder();
         for (Object piece : (ITextComponent) part) {
-            b.append(ChatGuard.visible(((ITextComponent) piece).getUnformattedComponentText()));
+            b.append(ChatGuard.closedPiece(((ITextComponent) piece).getUnformattedComponentText()));
         }
         return b.toString();
     }

@@ -271,12 +271,30 @@ struct WindowWaitEntry {
     ended: bool,
 }
 
+/// What the tray asks the main window to show.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TrayAsk {
+    /// The update dialog.
+    Update,
+    /// The question about quitting while a game, a job or a world runs.
+    Quit { hosting: bool },
+}
+
+#[derive(Debug, Default)]
+struct TrayAsked {
+    update: bool,
+    quit: Option<bool>,
+}
+
 /// Tracks UI presence and the explicit quit intent.
 #[derive(Debug, Default)]
 pub struct LifecycleController {
     quit_intent: AtomicBool,
     /// The settings screen holds changes not saved yet.
     unsaved: AtomicBool,
+    /// What the tray asked the main window to show, until the page takes it: a window
+    /// made anew hears no event sent before its page listens.
+    tray_asked: Mutex<TrayAsked>,
     /// Identifier of the run whose start may unload the window. Cleared when the run
     /// ends so a delayed unload can never act after restoration.
     unload_owner: Mutex<Option<String>>,
@@ -312,6 +330,38 @@ impl LifecycleController {
     /// Closing the main window asks first: it would drop changes not saved.
     pub fn unsaved(&self) -> bool {
         self.unsaved.load(Ordering::SeqCst)
+    }
+
+    /// Keeps what the tray asked the main window for, until its page takes it.
+    pub fn ask_from_tray(&self, ask: TrayAsk) {
+        let mut asked = self
+            .tray_asked
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        match ask {
+            TrayAsk::Update => asked.update = true,
+            TrayAsk::Quit { hosting } => asked.quit = Some(hosting),
+        }
+    }
+
+    /// Takes the tray's update question: whether it waits.
+    pub fn take_tray_update(&self) -> bool {
+        std::mem::take(
+            &mut self
+                .tray_asked
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .update,
+        )
+    }
+
+    /// Takes the tray's quit question: whether a world open to friends goes with it.
+    pub fn take_tray_quit(&self) -> Option<bool> {
+        self.tray_asked
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .quit
+            .take()
     }
 
     /// Prepares the window-wait slot for `run_id`, preserving any early open/exit
@@ -709,6 +759,8 @@ impl LifecycleController {
             if let Some(window) = handle.get_webview_window(MAIN_WINDOW)
                 && window.destroy().is_ok()
             {
+                // Its page held the changes not saved; the next one holds none.
+                controller.set_unsaved(false);
                 controller.window_operations.fetch_add(1, Ordering::SeqCst);
             }
         });
@@ -722,10 +774,9 @@ impl LifecycleController {
             if let Some(window) = handle.get_webview_window(MAIN_WINDOW)
                 && window.destroy().is_ok()
             {
-                handle
-                    .state::<LifecycleController>()
-                    .window_operations
-                    .fetch_add(1, Ordering::SeqCst);
+                let controller = handle.state::<LifecycleController>();
+                controller.set_unsaved(false);
+                controller.window_operations.fetch_add(1, Ordering::SeqCst);
             }
         });
     }
@@ -767,6 +818,19 @@ mod tests {
     }
 
     use super::*;
+
+    #[test]
+    fn what_the_tray_asked_waits_for_the_page_and_is_taken_once() {
+        let controller = LifecycleController::new();
+        assert!(!controller.take_tray_update());
+        assert_eq!(controller.take_tray_quit(), None);
+        controller.ask_from_tray(TrayAsk::Update);
+        controller.ask_from_tray(TrayAsk::Quit { hosting: true });
+        assert_eq!(controller.take_tray_quit(), Some(true));
+        assert_eq!(controller.take_tray_quit(), None);
+        assert!(controller.take_tray_update());
+        assert!(!controller.take_tray_update());
+    }
 
     #[test]
     fn unsaved_settings_are_told_and_taken_back() {

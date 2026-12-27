@@ -6,6 +6,7 @@
 //
 // World invites of our own worlds are never secrets: their cards, their
 // 22-character codes and talk about "the world's code" or "the invite code" are left alone.
+// A password, or a code from a letter, is a secret whatever world or server it is asked for.
 
 /** Talk about worlds, servers and invites, where a code is an invite. */
 const WORLD =
@@ -25,9 +26,12 @@ const PASSWORD =
 const CODE =
   /(?:^|[^\p{L}])(?:код|кода|коду|кодом|коды|кодов|code|codes|كود|الكود|رمز|الرمز)(?=$|[^\p{L}])/iu;
 
-/** Where a sign-in code comes from or what it is for. */
-const CODE_KIND =
-  /(?:смс|sms|письм\p{L}*|почт\p{L}*|e-?mail|mail|верифик\p{L}*|verif\p{L}*|подтвержд\p{L}*|confirm\p{L}*|2fa|двухфактор\p{L}*|authenticator|аутентиф\p{L}*|вход\p{L}*|войти|login|log\s?in|sign[\s-]?in|майкрософт|microsoft|xbox|رسالة|التحقق|تحقق|الدخول)/iu;
+/** Where a sign-in code comes from. */
+const ACCOUNT_CODE =
+  /(?:смс|sms|письм\p{L}*|почт\p{L}*|e-?mail|mail|верифик\p{L}*|verif\p{L}*|подтвержд\p{L}*|confirm\p{L}*|2fa|двухфактор\p{L}*|authenticator|аутентиф\p{L}*|майкрософт|microsoft|xbox|رسالة|التحقق|تحقق)/iu;
+
+/** What a sign-in code is for; a world's code is "to join" as well. */
+const TO_SIGN_IN = /(?:вход\p{L}*|войти|login|log\s?in|sign[\s-]?in|الدخول)/iu;
 
 /** Asking for something to be sent, said or typed. */
 const ASK =
@@ -36,9 +40,10 @@ const ASK =
 /** True when a friend's message asks for a password, a sign-in code or a session. */
 export function asksForSecret(body: string): boolean {
   if (SIGN_IN_PAGES.test(body) || SESSION.test(body)) return true;
-  if (WORLD.test(body)) return false;
   if (PASSWORD.test(body)) return true;
-  return CODE.test(body) && (CODE_KIND.test(body) || ASK.test(body));
+  if (!CODE.test(body)) return false;
+  if (ACCOUNT_CODE.test(body)) return true;
+  return !WORLD.test(body) && (TO_SIGN_IN.test(body) || ASK.test(body));
 }
 
 /** A one-time code: 6 to 8 digits on their own, not a version, a time or a number. */
@@ -49,11 +54,11 @@ function deviceCode(word: string): boolean {
 }
 /** A password after its word: "password: …", "password is qwerty123", "the password of the account x1y2", in other languages too. */
 const GIVEN_PASSWORD =
-  /(?:парол\p{L}*|password|passwd|كلمة\s+(?:ال)?(?:مرور|سر))\s*(?:(?:is|это|от\s+\p{L}+)\s*)?(?:[:=—–-]\s*\S{3,}|[^\s\p{N}!@#$%^&*_]*[\p{N}!@#$%^&*_]\S*)/iu;
+  /(?:парол\p{L}{0,12}|password|passwd|كلمة\s+(?:ال)?(?:مرور|سر))\s*(?:(?:is|это|от\s+\p{L}+)\s*)?(?:[:=—–-]\s*\S{3,}|[^\s\p{N}!@#$%^&*_]{0,40}[\p{N}!@#$%^&*_]\S*)/iu;
 
 /** True when the player's own message looks like it gives a code or a password away. */
 export function givesSecret(body: string): boolean {
-  if (WORLD.test(body)) return false;
   if (PASSWORD.test(body) && GIVEN_PASSWORD.test(body)) return true;
+  if (WORLD.test(body) && !(CODE.test(body) && ACCOUNT_CODE.test(body))) return false;
   return DIGITS.test(body) || body.split(/[^\p{L}\p{N}_-]+/u).some(deviceCode);
 }

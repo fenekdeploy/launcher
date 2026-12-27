@@ -239,6 +239,7 @@ pub async fn mods_content_drop<R: Runtime>(
             .ok()
             .into_iter()
             .flatten()
+            .filter(crate::mods::Found::vouched)
             .map(|found| found.hash)
             .collect()
     } else {
@@ -249,7 +250,9 @@ pub async fn mods_content_drop<R: Runtime>(
         let state = app.state::<AppState>();
         let instance = state.require_instance(instance_id)?;
         state.activity().ensure_instance_idle(instance_id)?;
-        instance.sandbox.on
+        // Switched on where it cannot close anything in counts as off: the question
+        // "Not from catalog" stays.
+        instance.sandbox.on && crate::sandbox::support() != crate::sandbox::Support::None
     };
 
     // Evaluate all dropped files through the unified safety gate off the async runtime.

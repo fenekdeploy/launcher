@@ -222,6 +222,7 @@
   "un.failed_code": "Deinstalacija nije dovršena. Kôd greške: {code}. Zatvori Launcher i pokušaj ponovo.",
   "un.failed_plain": "Deinstalacija nije dovršena. Zatvori Launcher i pokušaj ponovo.",
   "un.failed_title": "Deinstalacija Launcher-a nije uspela",
+  "un.game_accounts": "Administrator nije dozvolio uklanjanje skrivenih Windows naloga koji su štitili tvoje datoteke od modova. I dalje su na ovom računaru, ali se više ne koriste.",
   "un.game_before": " Sačuvaj igru i izađi iz Minecraft-a pre deinstalacije. Mi ćemo zatvoriti Launcher.",
   "un.game_bold": "Igra je pokrenuta.",
   "un.game_wait": " Sačuvaj igru i izađi iz Minecraft-a pa će se deinstalacija nastaviti. Mi ćemo zatvoriti Launcher.",

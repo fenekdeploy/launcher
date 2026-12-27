@@ -120,6 +120,37 @@ describe('interface language', () => {
     expect(localizeError(disk)).toBe('حفظ الإعدادات: القرص ممتلئ. أفرغ بعض المساحة وحاول مجددًا.');
   });
 
+  it('reads a value named like an object’s own property as plain text', async () => {
+    await use('ru');
+    const odd = {
+      code: 'DISK_FULL' as const,
+      message: 'constructor: your disk is full. Free up some space and try again.',
+      template: '{context}: your disk is full. Free up some space and try again.',
+      params: { context: 'constructor' },
+    };
+    expect(localizeError(odd)).toBe(
+      'constructor: диск заполнен. Освободите место и попробуйте снова.',
+    );
+    expect(localizeError({ code: 'APP_BUSY', message: 'toString' })).toBe(
+      'Идёт другая операция. Дождитесь её завершения или отмените её.',
+    );
+    await use('en');
+  });
+
+  it('leaves a value that reads as a text with values of its own as it came', async () => {
+    await use('ru');
+    const context = 'Couldn’t download {what} (HTTP {status}).';
+    expect(
+      localizeError({
+        code: 'DISK_FULL',
+        message: `${context}: your disk is full. Free up some space and try again.`,
+        template: '{context}: your disk is full. Free up some space and try again.',
+        params: { context },
+      }),
+    ).toBe(`${context}: диск заполнен. Освободите место и попробуйте снова.`);
+    await use('en');
+  });
+
   it('uses the core bootLang hint only when localStorage has no saved language yet', () => {
     window.localStorage.removeItem('launcher.language');
     delete document.documentElement.dataset.bootLang;

@@ -31,6 +31,8 @@ pub const STATE_EVENT: &str = "account-sync://state";
 const EVERY: Duration = Duration::from_secs(5 * 60);
 /// After a refusal to come back later, the longest wait.
 const MOST_WAIT: Duration = Duration::from_secs(60 * 60);
+/// Before the round in which a device the account forgot registers again.
+const AGAIN: Duration = Duration::from_secs(5);
 const ON_FILE: &str = "on.json";
 /// The catalog's kinds a recipe carries; data packs belong to a world.
 const SYNCED_KINDS: [&str; 3] = ["mod", "resourcepack", "shader"];
@@ -536,7 +538,7 @@ fn cloud_code(problem: &CloudProblem) -> &'static str {
     match problem {
         CloudProblem::SignedOut => "cloud_signed_out",
         CloudProblem::Full => "cloud_full",
-        CloudProblem::Later | CloudProblem::Junk => "later",
+        CloudProblem::Later | CloudProblem::Junk | CloudProblem::Missing => "later",
     }
 }
 
@@ -579,6 +581,8 @@ pub struct AccountSync {
     /// One round at a time, also against the commands.
     busy: tokio::sync::Mutex<()>,
     connecting: Mutex<Option<Connecting>>,
+    /// The launcher account the cloud sign-ins work for, once asked.
+    claimed: Mutex<Option<Option<String>>>,
     /// What the log said of the last round, so an unchanged one is not said again.
     said: Mutex<String>,
     /// The worlds' round runs now: a world that waits to go is going.
@@ -592,7 +596,7 @@ pub fn code(problem: &Problem) -> &'static str {
         Problem::SignedOut => "signed_out",
         Problem::Forgotten => "forgotten",
         Problem::Full(_) => "full",
-        Problem::TooMany | Problem::Stale(_) | Problem::Later => "later",
+        Problem::TooMany | Problem::Stale(_) | Problem::Unknown | Problem::Later => "later",
         Problem::Refused(_) => "refused",
     }
 }
@@ -625,6 +629,7 @@ impl AccountSync {
             view: Mutex::new(SyncView::default()),
             busy: tokio::sync::Mutex::new(()),
             connecting: Mutex::new(None),
+            claimed: Mutex::new(None),
         })
     }
 
@@ -653,8 +658,33 @@ impl AccountSync {
         }
     }
 
+    /// Points the cloud sign-ins at the launcher account they belong to here:
+    /// the one that connected the cloud, else the one signed in now.
+    fn claim<R: Runtime>(&self, app: &AppHandle<R>) {
+        let Some(root) = app.state::<AppState>().data_root() else {
+            return;
+        };
+        let connected_by = on_file(&dir_of(&root)).cloud_account;
+        let owner = connected_by.clone().or_else(|| signed_in(app));
+        {
+            let mut claimed = lock(&self.claimed);
+            if claimed.as_ref() == Some(&owner) {
+                return;
+            }
+            *claimed = Some(owner.clone());
+        }
+        *self.cloud.lock().unwrap_or_else(|e| e.into_inner()) = None;
+        for cloud in [&self.onedrive, &self.google] {
+            cloud.belong_to(owner.as_deref());
+            if connected_by.is_some() {
+                cloud.adopt_old();
+            }
+        }
+    }
+
     /// The cloud whose sign-in this device keeps.
-    fn connected(&self) -> Option<&Arc<CloudSignIn>> {
+    fn connected<R: Runtime>(&self, app: &AppHandle<R>) -> Option<&Arc<CloudSignIn>> {
+        self.claim(app);
         [&self.onedrive, &self.google]
             .into_iter()
             .find(|c| c.connected())
@@ -833,6 +863,8 @@ impl AccountSync {
             .info("Sync: forgotten on this device, with its cloud sign-in");
         self.cancel_cloud();
         let _one = self.busy.lock().await;
+        // Whose cloud sign-in goes is read before the state that says so.
+        self.claim(app);
         if let Some(root) = app.state::<AppState>().data_root() {
             let store = crate::backup::Store::new(root.path());
             forget_dir(&dir_of(&root), Some(&store));
@@ -861,7 +893,7 @@ impl AccountSync {
         dir: &Path,
         used: Option<u64>,
     ) -> Option<CloudView> {
-        let provider = self.connected()?.provider().name().to_owned();
+        let provider = self.connected(app)?.provider().name().to_owned();
         let mirror = super::Mirror::load(dir);
         let account = saves::in_mirror(&mirror);
         let kept = saves::Kept::load(dir);
@@ -918,7 +950,7 @@ impl AccountSync {
         if !file.on
             || !file.parts.worlds
             || !file.parts.installs
-            || self.connected().is_none()
+            || self.connected(app).is_none()
             || view
                 .cloud_problem
                 .as_deref()
@@ -1043,6 +1075,7 @@ impl AccountSync {
             .ok_or(ConnectProblem::Later)?;
         let owner = signed_in(app).ok_or(ConnectProblem::Later)?;
         self.check_account(app).await;
+        self.claim(app);
         let cancelled = self.sign_in_browser(app, &sign_in, open).await?;
         // Cancelled while the sign-in finished, or another account signed in
         // meanwhile: the new sign-in is not kept.
@@ -1161,7 +1194,7 @@ impl AccountSync {
             .ok_or(ConnectProblem::Later)?;
         let dir = dir_of(&root);
         let owner = signed_in(app).ok_or(ConnectProblem::Later)?;
-        let to = Arc::clone(self.connected().ok_or(ConnectProblem::Unavailable)?);
+        let to = Arc::clone(self.connected(app).ok_or(ConnectProblem::Unavailable)?);
         let from_provider = account_cloud(&super::Mirror::load(&dir))
             .filter(|p| *p != to.provider())
             .ok_or(ConnectProblem::Unavailable)?;
@@ -1353,6 +1386,7 @@ impl AccountSync {
         app: &AppHandle<R>,
     ) -> Result<SyncView, ConnectProblem> {
         let _one = self.busy.lock().await;
+        self.claim(app);
         self.disconnect_all().map_err(|_| ConnectProblem::Later)?;
         if let Some(root) = app.state::<AppState>().data_root() {
             let dir = dir_of(&root);
@@ -1433,10 +1467,10 @@ impl AccountSync {
         let round_report = round::round(&self.client, &token, &me, &dir, &mut here).await?;
         *lock(&self.open_elsewhere) = round_report.open;
         let connected = self
-            .connected()
+            .connected(app)
             .filter(|_| parts.worlds && parts.installs)
             .map(Arc::clone);
-        if cloud_was_connected && self.connected().is_none() {
+        if cloud_was_connected && self.connected(app).is_none() {
             // Connected here, and not by "No cloud": its sign-in left the vault.
             self.say(
                 app,
@@ -1583,10 +1617,15 @@ impl AccountSync {
                         }
                     };
                     let card = self.cloud_view(app, &dir, used);
+                    let problem = (report.not_there > 0).then(|| "other_account".to_owned());
                     self.set_view(app, |v| {
-                        v.cloud_problem = None;
+                        v.cloud_problem = problem;
                         v.cloud = card;
                     });
+                    // Versions nothing names any more; a cloud that does not
+                    // answer now is asked again with a later round.
+                    let now = chrono::Utc::now().timestamp();
+                    let _ = saves::clean_cloud(&dir, &store, cloud.as_ref(), now).await;
                 }
                 Err(Stop::Sync(problem)) => return Err(problem),
                 Err(Stop::Cloud(problem)) => {
@@ -1611,6 +1650,13 @@ impl AccountSync {
         loop {
             match self.tick(&app).await {
                 Ok(()) => wait = EVERY,
+                Err(Problem::Unknown) => {
+                    // Another device erased the account's data: this one
+                    // registers again with the next round and sends what it has.
+                    self.say(&app, "Sync: this device registers again".to_owned());
+                    self.set_view(&app, |v| v.device = None);
+                    wait = if wait == AGAIN { EVERY } else { AGAIN };
+                }
                 Err(problem) => {
                     self.say(&app, format!("Sync: the round stopped: {}", code(&problem)));
                     if problem == Problem::Forgotten
@@ -1627,6 +1673,13 @@ impl AccountSync {
                         v.problem = Some(code(&problem).to_owned());
                         v.on = v.on && on;
                     });
+                    // A lost connection may be why: its return is noticed only once the
+                    // loss is, and wakes this loop.
+                    if problem == Problem::Later
+                        && let Some(monitor) = app.try_state::<Arc<crate::connectivity::Monitor>>()
+                    {
+                        monitor.check_soon();
+                    }
                     wait = if matches!(problem, Problem::TooMany | Problem::Later) {
                         (wait * 2).min(MOST_WAIT)
                     } else {
@@ -1751,7 +1804,7 @@ mod tests {
         let vault = Arc::new(crate::auth::vault::MemoryStore::default());
         crate::auth::vault::SecretStore::put(
             vault.as_ref(),
-            super::super::sign_in::ONEDRIVE_VAULT_KEY,
+            &super::super::sign_in::vault_key(Provider::OneDrive, "a"),
             &crate::secrets::SecretString::new("refresh-of-a"),
         )
         .unwrap();
@@ -1764,8 +1817,8 @@ mod tests {
     fn forgotten(root: &Path, vault: &crate::auth::vault::MemoryStore) -> bool {
         let dir = root.join("sync");
         let file = on_file(&dir);
-        let token =
-            crate::auth::vault::SecretStore::get(vault, super::super::sign_in::ONEDRIVE_VAULT_KEY);
+        let key = super::super::sign_in::vault_key(Provider::OneDrive, "a");
+        let token = crate::auth::vault::SecretStore::get(vault, &key);
         file.account.is_none()
             && file.cloud_account.is_none()
             && !dir.join(super::super::MIRROR_FILE).exists()

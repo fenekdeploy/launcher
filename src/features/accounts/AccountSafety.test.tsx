@@ -1,7 +1,8 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { mockIPC } from '@tauri-apps/api/mocks';
 import { describe, expect, it } from 'vitest';
 import type { AccountSafetyView } from '../../lib/contracts';
+import { accountProblem } from '../../lib/ipc';
 import { strings } from '../../lib/strings';
 import { AccountSafetyDialog, RecoveryWatch } from './AccountSafety';
 
@@ -103,6 +104,23 @@ describe('AccountSafetyDialog', () => {
     expect(calls.filter((c) => c.cmd === 'account_safety_new_code')).toHaveLength(1);
   });
 
+  it('shows the shared confirm block when the email is not confirmed', async () => {
+    const calls = setup((cmd) => {
+      if (cmd === 'account_safety_new_code') return new Error('email_not_confirmed');
+      if (cmd === 'launcher_account_recheck') return true;
+      return empty;
+    });
+    fireEvent.click(await screen.findByRole('button', { name: t.codeGet }));
+    fireEvent.change(screen.getByLabelText(t.password), { target: { value: 'right one' } });
+    fireEvent.click(screen.getByRole('button', { name: t.codeGet }));
+    expect(await screen.findByText(strings.confirmEmail.text)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: strings.accounts.launcherCheck }));
+    await waitFor(() => {
+      expect(screen.queryByText(strings.confirmEmail.text)).toBeNull();
+    });
+    expect(calls.some((c) => c.cmd === 'launcher_account_recheck')).toBe(true);
+  });
+
   it('sends the grown-up’s address with the password', async () => {
     const calls = setup((cmd) =>
       cmd === 'account_safety_adult_email'
@@ -179,6 +197,30 @@ describe('RecoveryWatch', () => {
 });
 
 describe('account safety fixes', () => {
+  it('takes back why a read failed once a later one works, and keeps why a change did', async () => {
+    let offline = true;
+    setup((cmd) => {
+      if (cmd === 'account_safety') return offline ? new Error('no_network') : empty;
+      if (cmd === 'account_safety_new_code') return new Error('wrong_password');
+      return null;
+    });
+    const notice = strings.accounts.launcherProblems[accountProblem('no_network')];
+    expect(await screen.findByText(notice)).toBeTruthy();
+    offline = false;
+    fireEvent.focus(window);
+    fireEvent.click(await screen.findByRole('button', { name: t.codeGet }));
+    expect(screen.queryByText(notice)).toBeNull();
+    const password = screen.getByLabelText(t.password);
+    fireEvent.change(password, { target: { value: 'wrong one' } });
+    fireEvent.submit(password.closest('form') as HTMLFormElement);
+    const wrong = await screen.findByText(strings.accounts.launcherProblems.wrong_password);
+    fireEvent.focus(window);
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(wrong).toBeInTheDocument();
+  });
+
   it('asks the password before removing the grown-up, then removes them', async () => {
     const adult = { masked: 'm***@example.org', confirmed: true, leaves: null };
     const calls = setup((cmd) =>

@@ -297,6 +297,7 @@ impl Installer {
         };
         let mut version = catalog.version(version_id).await?;
         let project = catalog.project(&version.project_id).await?;
+        super::refuse_hidden_player(project.sources.iter().map(|s| s.source.as_str()))?;
         if project.kind != "world" {
             return Err(LauncherError::invalid_input("This is not a map."));
         }

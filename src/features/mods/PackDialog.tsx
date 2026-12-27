@@ -25,6 +25,7 @@ import { PackPicker } from './PackPicker';
 import { type PackPick, startPick, ticked, unticked } from './packPick';
 import { duplicateFirst } from '../instances/duplicateFirst';
 import { defaultPackName } from './helpers';
+import { useParentPin } from '../parental/useParentPin';
 
 const metered = strings.metered;
 const MIB = 1024 * 1024;
@@ -97,6 +98,7 @@ export function PackDialog({
   const [stage, setStage] = useState<Stage>({ step: 'preparing' });
   const [error, setError] = useState<string | null>(null);
   // A shared pack's version number is when it was shared: its name alone.
+  const pin = useParentPin();
   const [name, setName] = useState(() => defaultPackName(title, version.number, share, MAX_NAME));
   // What the player ticks before a new installation; null until the catalog
   // lists it, and then the pack goes in as the core decides (optional ones off).
@@ -200,8 +202,14 @@ export function PackDialog({
         onClose();
       })
       .catch((e: unknown) => {
-        setError(describeIpcError(e));
         setStage({ step: 'ready' });
+        if (
+          pin.asked(e, () => {
+            enqueueUpdate(instance, isDuplicate);
+          })
+        )
+          return;
+        setError(describeIpcError(e));
       });
   };
 
@@ -230,8 +238,9 @@ export function PackDialog({
         creating.current = false;
         // A recorded failure would be replayed for the same request.
         createRequest.current = crypto.randomUUID();
-        setError(describeIpcError(e));
         setStage({ step: 'ready' });
+        if (pin.asked(e, install)) return;
+        setError(describeIpcError(e));
       });
   };
 
@@ -289,246 +298,249 @@ export function PackDialog({
   const nameOk = name.trim().length > 0 && name.trim().length <= MAX_NAME;
 
   return (
-    <Dialog
-      title={
-        picking && pick !== null
-          ? t.pick.title
-          : updating !== null
-            ? t.updateTitle({ title })
-            : t.title({ title })
-      }
-      onClose={close}
-      wide
-    >
-      {picking && pick !== null && stage.step === 'ready' ? (
-        <PackPicker
-          pick={pick}
-          onChange={setPick}
-          onDone={() => {
-            setPicked(true);
-            setPicking(false);
-          }}
-        />
-      ) : (
-        <>
-          {stage.step === 'preparing' &&
-            (pack?.state === 'failed' ? (
-              <Notice tone="danger">{packFailure(pack.error)}</Notice>
-            ) : (
-              error === null && (
-                <>
-                  <p role="status">
-                    {pack !== null && pack.total > 0
-                      ? t.fetching({ kept: pack.kept, total: pack.total })
-                      : t.preparing}
-                  </p>
-                  {updating === null && (
-                    <div className={styles.field}>
-                      <label htmlFor={nameId}>{t.name}</label>
-                      <input
-                        id={nameId}
-                        className={forms.input}
-                        value={name}
-                        maxLength={MAX_NAME}
-                        onChange={(event) => {
-                          setName(event.target.value);
+    <>
+      <Dialog
+        title={
+          picking && pick !== null
+            ? t.pick.title
+            : updating !== null
+              ? t.updateTitle({ title })
+              : t.title({ title })
+        }
+        onClose={close}
+        wide
+      >
+        {picking && pick !== null && stage.step === 'ready' ? (
+          <PackPicker
+            pick={pick}
+            onChange={setPick}
+            onDone={() => {
+              setPicked(true);
+              setPicking(false);
+            }}
+          />
+        ) : (
+          <>
+            {stage.step === 'preparing' &&
+              (pack?.state === 'failed' ? (
+                <Notice tone="danger">{packFailure(pack.error)}</Notice>
+              ) : (
+                error === null && (
+                  <>
+                    <p role="status">
+                      {pack !== null && pack.total > 0
+                        ? t.fetching({ kept: pack.kept, total: pack.total })
+                        : t.preparing}
+                    </p>
+                    {updating === null && (
+                      <div className={styles.field}>
+                        <label htmlFor={nameId}>{t.name}</label>
+                        <input
+                          id={nameId}
+                          className={forms.input}
+                          value={name}
+                          maxLength={MAX_NAME}
+                          onChange={(event) => {
+                            setName(event.target.value);
+                          }}
+                        />
+                      </div>
+                    )}
+                  </>
+                )
+              ))}
+
+            {stage.step !== 'preparing' && pack !== null && (
+              <>
+                <p>
+                  {strings.loaders.game({ version: gameVersionName(pack.game ?? '') })}
+                  {' · '}
+                  {pack.loader === null
+                    ? t.noLoader
+                    : `${loaders[pack.loader.kind]} ${pack.loader.version}`}
+                  {' · '}
+                  {t.mods({ count: pack.mods })}
+                </p>
+                <p className={styles.muted}>
+                  {t.size({ size: formatBytes(pack.totalBytes) })}
+                  {pack.skipped > 0 && ` ${t.skipped({ count: pack.skipped })}`}
+                </p>
+              </>
+            )}
+
+            {stage.step === 'ready' && pack !== null && (
+              <>
+                {updating !== null ? (
+                  <>
+                    {changes !== null && (
+                      <PackChanges
+                        changes={changes}
+                        ticks={{
+                          off:
+                            newOff ??
+                            new Set(
+                              changes.added.flatMap((a) =>
+                                a.optional === true ? (a.paths ?? []) : [],
+                              ),
+                            ),
+                          onToggle: (paths, on) => {
+                            setNewOff((now) => {
+                              const next = new Set(
+                                now ??
+                                  changes.added.flatMap((a) =>
+                                    a.optional === true ? (a.paths ?? []) : [],
+                                  ),
+                              );
+                              for (const p of paths) {
+                                if (on) next.delete(p);
+                                else next.add(p);
+                              }
+                              return next;
+                            });
+                          },
                         }}
                       />
-                    </div>
-                  )}
-                </>
-              )
-            ))}
-
-          {stage.step !== 'preparing' && pack !== null && (
-            <>
-              <p>
-                {strings.loaders.game({ version: gameVersionName(pack.game ?? '') })}
-                {' · '}
-                {pack.loader === null
-                  ? t.noLoader
-                  : `${loaders[pack.loader.kind]} ${pack.loader.version}`}
-                {' · '}
-                {t.mods({ count: pack.mods })}
-              </p>
-              <p className={styles.muted}>
-                {t.size({ size: formatBytes(pack.totalBytes) })}
-                {pack.skipped > 0 && ` ${t.skipped({ count: pack.skipped })}`}
-              </p>
-            </>
-          )}
-
-          {stage.step === 'ready' && pack !== null && (
-            <>
-              {updating !== null ? (
-                <>
-                  {changes !== null && (
-                    <PackChanges
-                      changes={changes}
-                      ticks={{
-                        off:
-                          newOff ??
-                          new Set(
-                            changes.added.flatMap((a) =>
-                              a.optional === true ? (a.paths ?? []) : [],
-                            ),
-                          ),
-                        onToggle: (paths, on) => {
-                          setNewOff((now) => {
-                            const next = new Set(
-                              now ??
-                                changes.added.flatMap((a) =>
-                                  a.optional === true ? (a.paths ?? []) : [],
-                                ),
-                            );
-                            for (const p of paths) {
-                              if (on) next.delete(p);
-                              else next.add(p);
-                            }
-                            return next;
-                          });
-                        },
+                    )}
+                    {changes !== null && (
+                      <PackYours
+                        yours={changes.yours}
+                        game={changes.game?.to ?? null}
+                        picked={yoursPicked}
+                        onPick={(path, choice) => {
+                          setYoursPicked((now) => ({ ...now, [path]: choice }));
+                        }}
+                      />
+                    )}
+                    <Notice tone="info" dismissKey="mods.packUpdateBackup">
+                      {t.updateNote}
+                    </Notice>
+                  </>
+                ) : (
+                  <div className={styles.field}>
+                    <label htmlFor={nameId}>{t.name}</label>
+                    <input
+                      id={nameId}
+                      className={forms.input}
+                      value={name}
+                      maxLength={MAX_NAME}
+                      onChange={(event) => {
+                        setName(event.target.value);
                       }}
                     />
-                  )}
-                  {changes !== null && (
-                    <PackYours
-                      yours={changes.yours}
-                      game={changes.game?.to ?? null}
-                      picked={yoursPicked}
-                      onPick={(path, choice) => {
-                        setYoursPicked((now) => ({ ...now, [path]: choice }));
+                  </div>
+                )}
+                {updating === null && pick !== null && (
+                  <p className={[styles.muted, styles.pickLine].join(' ')}>
+                    <span>
+                      {ticked(pick) === pick.items.length
+                        ? t.pickAll({ total: pick.items.length })
+                        : t.pickSome({ on: ticked(pick), total: pick.items.length })}
+                    </span>
+                    <Button
+                      size="small"
+                      variant="ghost"
+                      onClick={() => {
+                        setPicking(true);
                       }}
-                    />
-                  )}
-                  <Notice tone="info" dismissKey="mods.packUpdateBackup">
-                    {t.updateNote}
+                    >
+                      {picked ? t.pickChange : t.pickOpen}
+                    </Button>
+                  </p>
+                )}
+                {pack.approval !== null && (
+                  <Notice tone="warning">
+                    <p>
+                      <strong>
+                        {metered.approvalTitle({ size: formatBytes(pack.approval.bytes) })}
+                      </strong>
+                    </p>
+                    <p>
+                      {pack.approval.reason === 'over_limit'
+                        ? metered.approvalOverLimit({
+                            size: formatBytes(pack.approval.bytes),
+                            used: formatBytes(pack.approval.monthBytes),
+                            limit: formatBytes(pack.approval.monthlyLimitMib * MIB),
+                          })
+                        : metered.approvalLarge({
+                            files: pack.approval.files,
+                            size: formatBytes(pack.approval.bytes),
+                          })}
+                    </p>
                   </Notice>
-                </>
-              ) : (
-                <div className={styles.field}>
-                  <label htmlFor={nameId}>{t.name}</label>
-                  <input
-                    id={nameId}
-                    className={forms.input}
-                    value={name}
-                    maxLength={MAX_NAME}
-                    onChange={(event) => {
-                      setName(event.target.value);
-                    }}
-                  />
-                </div>
-              )}
-              {updating === null && pick !== null && (
-                <p className={[styles.muted, styles.pickLine].join(' ')}>
-                  <span>
-                    {ticked(pick) === pick.items.length
-                      ? t.pickAll({ total: pick.items.length })
-                      : t.pickSome({ on: ticked(pick), total: pick.items.length })}
-                  </span>
-                  <Button
-                    size="small"
-                    variant="ghost"
-                    onClick={() => {
-                      setPicking(true);
-                    }}
-                  >
-                    {picked ? t.pickChange : t.pickOpen}
-                  </Button>
+                )}
+              </>
+            )}
+
+            {stage.step === 'creating' && <p role="status">{t.creating}</p>}
+
+            {stage.step === 'duplicating' && (
+              <div role="status" className={styles.progress}>
+                <p>
+                  {strings.duplicateInstance.making({
+                    name: stage.name,
+                    done: formatBytes(copied?.bytes ?? 0),
+                    total: formatBytes(copied?.totalBytes ?? 0),
+                  })}
                 </p>
-              )}
-              {pack.approval !== null && (
-                <Notice tone="warning">
-                  <p>
-                    <strong>
-                      {metered.approvalTitle({ size: formatBytes(pack.approval.bytes) })}
-                    </strong>
-                  </p>
-                  <p>
-                    {pack.approval.reason === 'over_limit'
-                      ? metered.approvalOverLimit({
-                          size: formatBytes(pack.approval.bytes),
-                          used: formatBytes(pack.approval.monthBytes),
-                          limit: formatBytes(pack.approval.monthlyLimitMib * MIB),
-                        })
-                      : metered.approvalLarge({
-                          files: pack.approval.files,
-                          size: formatBytes(pack.approval.bytes),
-                        })}
-                  </p>
-                </Notice>
-              )}
-            </>
-          )}
-
-          {stage.step === 'creating' && <p role="status">{t.creating}</p>}
-
-          {stage.step === 'duplicating' && (
-            <div role="status" className={styles.progress}>
-              <p>
-                {strings.duplicateInstance.making({
-                  name: stage.name,
-                  done: formatBytes(copied?.bytes ?? 0),
-                  total: formatBytes(copied?.totalBytes ?? 0),
-                })}
-              </p>
-              <ProgressBar
-                max={copied === null || copied.totalBytes === 0 ? 1 : copied.totalBytes}
-                value={copied?.bytes ?? 0}
-                label={strings.duplicateInstance.action}
-              />
-            </div>
-          )}
-
-          {error !== null && <Notice tone="danger">{error}</Notice>}
-
-          <div className={forms.actions}>
-            {stage.step === 'preparing' && updating === null && pack?.state !== 'failed' && (
-              <Button variant="primary" disabled={!nameOk} onClick={queuePreparing}>
-                {t.queueInBackground}
-              </Button>
+                <ProgressBar
+                  max={copied === null || copied.totalBytes === 0 ? 1 : copied.totalBytes}
+                  value={copied?.bytes ?? 0}
+                  label={strings.duplicateInstance.action}
+                />
+              </div>
             )}
-            {stage.step === 'ready' &&
-              (updating !== null ? (
-                <>
-                  <Button
-                    variant="primary"
-                    onClick={() => {
-                      enqueueUpdate(updating);
-                    }}
-                  >
-                    {t.updateStart}
-                  </Button>
-                  <Button
-                    onClick={() => {
-                      firstOnDuplicate(updating);
-                    }}
-                  >
-                    {strings.duplicateInstance.firstOnDuplicate}
-                  </Button>
-                </>
-              ) : (
-                <Button variant="primary" disabled={!nameOk} onClick={install}>
-                  {t.start}
+
+            {error !== null && <Notice tone="danger">{error}</Notice>}
+
+            <div className={forms.actions}>
+              {stage.step === 'preparing' && updating === null && pack?.state !== 'failed' && (
+                <Button variant="primary" disabled={!nameOk} onClick={queuePreparing}>
+                  {t.queueInBackground}
                 </Button>
-              ))}
-            {stage.step === 'duplicating' && updating !== null && (
-              <Button
-                onClick={() => {
-                  void ipc.modsCancel(updating.id).catch(() => undefined);
-                }}
-              >
-                {strings.duplicateInstance.stop}
-              </Button>
-            )}
-            {!busy && (
-              <Button data-closes variant="secondary" onClick={onClose}>
-                {strings.mods.add.cancel}
-              </Button>
-            )}
-          </div>
-        </>
-      )}
-    </Dialog>
+              )}
+              {stage.step === 'ready' &&
+                (updating !== null ? (
+                  <>
+                    <Button
+                      variant="primary"
+                      onClick={() => {
+                        enqueueUpdate(updating);
+                      }}
+                    >
+                      {t.updateStart}
+                    </Button>
+                    <Button
+                      onClick={() => {
+                        firstOnDuplicate(updating);
+                      }}
+                    >
+                      {strings.duplicateInstance.firstOnDuplicate}
+                    </Button>
+                  </>
+                ) : (
+                  <Button variant="primary" disabled={!nameOk} onClick={install}>
+                    {t.start}
+                  </Button>
+                ))}
+              {stage.step === 'duplicating' && updating !== null && (
+                <Button
+                  onClick={() => {
+                    void ipc.modsCancel(updating.id).catch(() => undefined);
+                  }}
+                >
+                  {strings.duplicateInstance.stop}
+                </Button>
+              )}
+              {!busy && (
+                <Button data-closes variant="secondary" onClick={onClose}>
+                  {strings.mods.add.cancel}
+                </Button>
+              )}
+            </div>
+          </>
+        )}
+      </Dialog>
+      {pin.dialog}
+    </>
   );
 }

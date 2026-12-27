@@ -683,6 +683,11 @@ pub fn on_way(service: Service, url: &url::Url) -> url::Url {
     with(|state| state.on_way(service, url))
 }
 
+/// `https://` and the service's own name, past any edge.
+pub fn own_base(service: Service) -> String {
+    format!("https://{}.{DOMAIN}", service.name())
+}
+
 /// `url` on the way in use when it names one of our services on Cloudflare's name or
 /// an edge's (`<service>.lapi.sh`, `<service>.<id>.lapi.sh`); `None` for any other
 /// address. A request that timed out on one way is asked again this way, after the

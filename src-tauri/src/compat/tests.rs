@@ -164,13 +164,16 @@ fn what_a_phones_game_gets_goes_through_the_agent() {
     let root = DataRoot::new(temp.path().to_path_buf()).unwrap();
     let jar = agent_jar(&root).unwrap();
     assert_eq!(
-        spawn_chunks_option(&root, 0).unwrap(),
+        spawn_chunks_option(&root, 0, false).unwrap(),
         format!("-javaagent:{}=spawn=0", jar.display())
     );
-    assert!(spawn_chunks_option(&root, 1).is_some());
+    assert_eq!(
+        spawn_chunks_option(&root, 1, true).unwrap(),
+        format!("-javaagent:{}=spawn=1,keep-rule", jar.display())
+    );
     // The game's own 2, or anything past it, needs no agent.
-    assert_eq!(spawn_chunks_option(&root, 2), None);
-    assert_eq!(spawn_chunks_option(&root, 9), None);
+    assert_eq!(spawn_chunks_option(&root, 2, false), None);
+    assert_eq!(spawn_chunks_option(&root, 9, false), None);
     assert_eq!(
         catch_up_option(&root, 100).unwrap(),
         format!("-javaagent:{}=ticks=100,say", jar.display())
@@ -181,12 +184,49 @@ fn what_a_phones_game_gets_goes_through_the_agent() {
     let source = include_str!("../../../java/compat-agent/src/to/fenek/compat/SpawnChunks.java");
     assert!(source.contains("OPTION = \"spawn=\";"));
     assert!(source.contains("RULE = \"spawnChunkRadius\";"));
+    assert!(source.contains("KEEP_RULE = \",keep-rule\";"));
     assert_eq!(
         flywheel_option(&root).unwrap(),
         format!("-javaagent:{}=flywheel", jar.display())
     );
     let source = include_str!("../../../java/compat-agent/src/to/fenek/compat/FlywheelLevel.java");
     assert!(source.contains("OPTION = \"flywheel\";"));
+}
+
+#[test]
+fn a_game_with_glfw_keeps_low_file_numbers_for_its_window_on_linux() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = DataRoot::new(temp.path().to_path_buf()).unwrap();
+    let library = |name: &str| crate::install::plan::PlannedArtifact {
+        role: crate::storage::models::ArtifactRole::Library,
+        path: "shared/libraries/a/artifact.jar".to_owned(),
+        url: "https://libraries.minecraft.net/x.jar".to_owned(),
+        sha1: crate::storage::paths::Sha1::parse(&"0".repeat(40)).unwrap(),
+        size: 1,
+        provenance: Some(name.to_owned()),
+    };
+    // LWJGL 2 and SDL have no GLFW.
+    for name in ["org.lwjgl.lwjgl:lwjgl:2.9.4", "org.lwjgl:lwjgl-sdl:3.4.1"] {
+        assert_eq!(low_files_option(&root, &[library(name)]), None);
+    }
+    let option = low_files_option(
+        &root,
+        &[
+            library("org.lwjgl:lwjgl:3.3.1"),
+            library("org.lwjgl:lwjgl-glfw:3.3.1"),
+        ],
+    );
+    if cfg!(target_os = "linux") {
+        let jar = agent_jar(&root).unwrap();
+        assert_eq!(
+            option.unwrap(),
+            format!("-javaagent:{}=low-files", jar.display())
+        );
+    } else {
+        assert_eq!(option, None);
+    }
+    let source = include_str!("../../../java/compat-agent/src/to/fenek/compat/LowFiles.java");
+    assert!(source.contains("OPTION = \"low-files\";"));
 }
 
 #[test]

@@ -71,6 +71,11 @@ fn gzip(bytes: &[u8]) -> Vec<u8> {
 
 /// A `level.dat` of 1.21.10 as the game writes it, with `data` in `Data`.
 fn data(name: N) -> Vec<u8> {
+    data_played(name, 1_794_600_000_000)
+}
+
+/// [`data`] last played at `last` (milliseconds, as the file has it).
+fn data_played(name: N, last: i64) -> Vec<u8> {
     N::Compound(vec![(
         "Data",
         N::Compound(vec![
@@ -82,7 +87,7 @@ fn data(name: N) -> Vec<u8> {
             ("BorderSize", N::Double(5.9e7)),
             ("LevelName", name),
             ("Time", N::Long(41 * 3600 * 20)),
-            ("LastPlayed", N::Long(1_794_600_000_000)),
+            ("LastPlayed", N::Long(last)),
             (
                 "Version",
                 N::Compound(vec![("Name", text("1.21.10")), ("Id", N::Int(4556))]),
@@ -112,6 +117,22 @@ fn game_with(folder: &str, level: &[u8]) -> tempfile::TempDir {
     fs::write(dir.join("region/r.0.0.mca"), b"region").unwrap();
     fs::write(dir.join("session.lock"), b"lock").unwrap();
     game
+}
+
+#[test]
+fn a_last_played_past_any_date_is_no_time() {
+    for (last, read) in [
+        (i64::MAX, None),
+        (8_640_000_000_000_001, None),
+        (8_640_000_000_000_000, Some(8_640_000_000_000_000)),
+        (0, None),
+    ] {
+        let game = game_with("Map", &data_played(text("Map"), last));
+        assert_eq!(
+            details(game.path(), "Map").unwrap().summary.last_played,
+            read
+        );
+    }
 }
 
 #[test]
@@ -608,4 +629,26 @@ fn a_shared_map_leaves_its_players_and_what_the_catalog_refuses_out() {
     // A world whose level.dat does not read is not shared.
     fs::write(dir.join("level.dat"), b"junk").unwrap();
     assert!(pack_map(&dir, "World", &zip_path, 64 << 20).is_err());
+}
+
+#[test]
+fn a_map_too_big_to_share_stops_at_the_bound() {
+    let game = game_with("World", &data(text("World")));
+    let dir = game.path().join("saves/World");
+    // Bytes that don't compress, many times the bound.
+    let mut noise = vec![0u8; 8 << 20];
+    let mut x = 0x2545_f491_4f6c_dd1du64;
+    for byte in &mut noise {
+        x ^= x << 13;
+        x ^= x >> 7;
+        x ^= x << 17;
+        *byte = x as u8;
+    }
+    fs::write(dir.join("region/r.1.0.mca"), &noise).unwrap();
+    let out = tempfile::tempdir().unwrap();
+    let zip_path = out.path().join("World.zip");
+    let error = pack_map(&dir, "World", &zip_path, 256 << 10).unwrap_err();
+    assert!(error.message.contains("64 MB"), "{}", error.message);
+    let left = fs::metadata(&zip_path).map_or(0, |m| m.len());
+    assert!(left < 1 << 20, "stopped early, wrote {left} bytes");
 }

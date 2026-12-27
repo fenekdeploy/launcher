@@ -396,7 +396,7 @@ describe('Earn videos', () => {
     // Why a video earns what it does: its price level and what told it.
     expect(
       screen.getByText(
-        /^Price ×\u2068?1\.38\u2069? · language: Hindi · 300 clicks · 40 installs · 1 first game$/,
+        /^Pay rate ×\u2068?1\.38\u2069? · language: Hindi · 300 clicks · 40 installs · 1 first launch$/,
       ),
     ).toBeInTheDocument();
     // Channels link by the link in a video: the platform sign-in is hidden.

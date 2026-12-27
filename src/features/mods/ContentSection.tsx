@@ -199,7 +199,7 @@ function Row({
       return;
     }
     ask((found) => {
-      if (found === null || (found.neededBy.length === 0 && (found.worlds ?? []).length === 0)) {
+      if (found === null || nothingAsked(found)) {
         onToggle();
       } else {
         setNeeds(found);
@@ -453,6 +453,7 @@ function Row({
             {asking === 'remove' && <p>{t.removeQuestion({ name: isolate(title) })}</p>}
             {neededBy !== null && <p>{t.neededBy({ names: neededBy.map(isolate).join(', ') })}</p>}
             {inWorlds && <p>{t.inWorlds({ worlds: inWorlds.map(isolate).join(', ') })}</p>}
+            {needs?.worldsUnchecked === true && <p>{t.worldsUnchecked}</p>}
             {unused !== null && (
               <Choice
                 type="checkbox"
@@ -905,7 +906,7 @@ export function ContentSection({
       .filter((item) => item.folder === 'mods')
       .map((item) => item.path);
     askBulkNeeds(modPaths, (found) => {
-      if (found === null || (found.neededBy.length === 0 && (found.worlds ?? []).length === 0)) {
+      if (found === null || nothingAsked(found)) {
         change(
           ipc.modsSetEnabledMany(id, paths, false).then(() => undefined),
           true,
@@ -943,7 +944,12 @@ export function ContentSection({
     id: string;
     report: ModsContentDropReport;
   } | null>(null);
-  const [dropSafetyPrompt, setDropSafetyPrompt] = useState<SafetyPrompt | null>(null);
+  // The safety question about some dropped files, with what the drop did to the others:
+  // shown if the question is cancelled, so the player still learns what was added or blocked.
+  const [dropSafety, setDropSafety] = useState<{
+    prompt: SafetyPrompt;
+    report: ModsContentDropReport;
+  } | null>(null);
   const dropReport = dropResult?.id === id ? dropResult.report : null;
   const applyDropReport = (report: ModsContentDropReport) => {
     const any =
@@ -966,7 +972,8 @@ export function ContentSection({
         .modsContentDrop(id)
         .then((report) => {
           if (report.pending !== undefined) {
-            setDropSafetyPrompt(report.pending);
+            const { pending, ...rest } = report;
+            setDropSafety({ prompt: pending, report: rest });
             // If some safe files were already copied alongside staged ones, refresh the list.
             if (report.added.length > 0) load(true);
             return;
@@ -1418,7 +1425,7 @@ export function ContentSection({
           </div>
           <select
             aria-label={t.filterLabel}
-            className={styles.contentSelect}
+            className={[forms.select, styles.contentSelect].join(' ')}
             value={filter}
             onChange={(event) => {
               setFilter(event.target.value as ContentFilter);
@@ -1459,7 +1466,7 @@ export function ContentSection({
           </select>
           <select
             aria-label={t.sortLabel}
-            className={styles.contentSelect}
+            className={[forms.select, styles.contentSelect].join(' ')}
             value={sort}
             onChange={(event) => {
               setSort(event.target.value as ContentSort);
@@ -1821,6 +1828,7 @@ export function ContentSection({
                 {bulkInWorlds && (
                   <p>{t.bulkInWorlds({ worlds: bulkInWorlds.map(isolate).join(', ') })}</p>
                 )}
+                {bulkNeeds?.worldsUnchecked === true && <p>{t.bulkWorldsUnchecked}</p>}
                 {bulkUnused !== null && (
                   <Choice
                     type="checkbox"
@@ -1899,29 +1907,39 @@ export function ContentSection({
           }}
         />
       )}
-      {dropSafetyPrompt !== null && (
+      {dropSafety !== null && (
         <ModSafetyDialog
           mode="add"
-          prompt={dropSafetyPrompt}
+          prompt={dropSafety.prompt}
           onClose={() => {
-            if (dropSafetyPrompt.token !== '') {
-              void ipc.modsSafetyConfirm(dropSafetyPrompt.token, 'cancel').catch(() => undefined);
+            if (dropSafety.prompt.token !== '') {
+              void ipc.modsSafetyConfirm(dropSafety.prompt.token, 'cancel').catch(() => undefined);
             }
-            setDropSafetyPrompt(null);
+            setDropSafety(null);
+            applyDropReport(dropSafety.report);
           }}
           onResolve={async (choice) => {
-            if (dropSafetyPrompt.token === '') {
-              setDropSafetyPrompt(null);
+            if (dropSafety.prompt.token === '') {
+              setDropSafety(null);
+              applyDropReport(dropSafety.report);
               return;
             }
-            const result = await ipc.modsSafetyConfirm(dropSafetyPrompt.token, choice);
-            setDropSafetyPrompt(null);
-            if (result.kind === 'contentDrop') {
-              applyDropReport(result.report);
-            }
+            const result = await ipc.modsSafetyConfirm(dropSafety.prompt.token, choice);
+            setDropSafety(null);
+            applyDropReport(result.kind === 'contentDrop' ? result.report : dropSafety.report);
           }}
         />
       )}
     </div>
+  );
+}
+
+/** Whether turning mods off or removing them needs no question: nothing needs them, and
+ * every world was looked through without finding their blocks. */
+function nothingAsked(found: ModsNeededBy): boolean {
+  return (
+    found.neededBy.length === 0 &&
+    (found.worlds ?? []).length === 0 &&
+    found.worldsUnchecked !== true
   );
 }

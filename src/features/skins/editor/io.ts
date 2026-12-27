@@ -13,6 +13,8 @@ import { bytesOfDataUrl, dataUrlOf, glowOf, withGlow } from './glow';
 import { type EditorSize, isEditorSize } from './layout';
 import { type Frame, Picture } from './picture';
 import { dataUrlBytes, isPngDataUrl, looksSlim } from '../textures';
+import { basedOnOf } from '../basedOn';
+import type { BasedOn } from '../../../lib/contracts';
 
 /** Largest skin file the service takes. */
 export const SKIN_MAX_BYTES = 2 * 1024 * 1024;
@@ -32,6 +34,11 @@ export function toCanvas(picture: Picture): HTMLCanvasElement {
 /** The frames as one PNG, one under another (a still skin is its one picture), with
  * what glows in them in its own chunk. */
 export function framesPng(list: readonly Frame[]): string {
+  return framesFile(list).png;
+}
+
+/** {@link framesPng}, and whether the glow was left out because it is too much for a file. */
+export function framesFile(list: readonly Frame[]): { png: string; glowLost: boolean } {
   const { width, height, data, glow } = stripPixels(list);
   // A see-through pixel shows no glow in the editor or the game: none is kept for it.
   for (let i = 0; i < glow.length; i++) if (data[i * 4 + 3] === 0) glow[i] = 0;
@@ -40,10 +47,10 @@ export function framesPng(list: readonly Frame[]): string {
   canvas.height = height;
   canvas.getContext('2d')?.putImageData(new ImageData(data, width, height), 0, 0);
   const plain = canvas.toDataURL('image/png');
-  if (!glow.some((level) => level > 0)) return plain;
+  if (!glow.some((level) => level > 0)) return { png: plain, glowLost: false };
   const bytes = bytesOfDataUrl(plain);
   const lit = bytes === null ? null : withGlow(bytes, glow);
-  return lit === null ? plain : dataUrlOf(lit);
+  return lit === null ? { png: plain, glowLost: true } : { png: dataUrlOf(lit), glowLost: false };
 }
 
 /** What an opened picture became, and what the screen should say about it. */
@@ -147,6 +154,8 @@ export interface EditorDraft {
   frameMs?: number[];
   /** When it was saved, milliseconds. */
   at: number;
+  /** The catalog entry a remix started from: it goes with the picture. */
+  basedOn?: BasedOn;
 }
 
 function isDraft(value: unknown): value is EditorDraft {
@@ -164,6 +173,7 @@ function isDraft(value: unknown): value is EditorDraft {
     dataUrlBytes(d.png) <= SKIN_MAX_BYTES &&
     typeof d.at === 'number' &&
     Number.isFinite(d.at) &&
+    (d.basedOn === undefined || (d.basedOn !== null && basedOnOf(d.basedOn) !== undefined)) &&
     (d.frameMs === undefined ||
       (Array.isArray(d.frameMs) &&
         d.frameMs.length >= 2 &&
@@ -207,18 +217,21 @@ export function readDrafts(store: DraftStore | null = storage()): EditorDraft[] 
   }
 }
 
-/** Keeps a draft (replacing one of the same id), the oldest dropped past ten;
- * whether it was kept (storage may be full or off). */
+/** Keeps a draft (replacing one of the same id), the oldest dropped past ten and
+ * while the storage has no room for them; whether it was kept (storage may be off). */
 export function saveDraft(draft: EditorDraft, store: DraftStore | null = storage()): boolean {
   if (store === null || !isDraft(draft)) return false;
   const others = readDrafts(store).filter((d) => d.id !== draft.id);
   const next = [draft, ...others].slice(0, DRAFTS_MAX);
-  try {
-    store.setItem(DRAFTS_KEY, JSON.stringify(next));
-    return true;
-  } catch {
-    return false;
+  for (; next.length > 0; next.pop()) {
+    try {
+      store.setItem(DRAFTS_KEY, JSON.stringify(next));
+      return true;
+    } catch {
+      // No room: again without the oldest.
+    }
   }
+  return false;
 }
 
 export function removeDraft(id: string, store: DraftStore | null = storage()): void {

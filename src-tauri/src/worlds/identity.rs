@@ -23,6 +23,11 @@ impl Nick {
         }
     }
 
+    /// Whether both name the same player: the game ignores case.
+    pub fn same(&self, other: &Self) -> bool {
+        self.as_str().eq_ignore_ascii_case(other.as_str())
+    }
+
     pub fn as_str(&self) -> &str {
         &self.0
     }

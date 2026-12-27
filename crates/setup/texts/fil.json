@@ -222,6 +222,7 @@
   "un.failed_code": "Hindi matapos ang pag-uninstall. Error code: {code}. Isara ang Launcher at subukan muli.",
   "un.failed_plain": "Hindi matapos ang pag-uninstall. Isara ang Launcher at subukan muli.",
   "un.failed_title": "Hindi ma-uninstall ang Launcher",
+  "un.game_accounts": "Hindi pinayagan ng administrator na alisin ang mga nakatagong account sa Windows na nagprotekta sa mga file mo laban sa mga Mod. Nasa computer pa rin ang mga ito pero hindi na ginagamit.",
   "un.game_before": " I-save ang laro at lumabas sa Minecraft bago mag-uninstall. Kami na ang magsasara ng Launcher.",
   "un.game_bold": "May larong tumatakbo.",
   "un.game_wait": " I-save ang laro at lumabas sa Minecraft para magpatuloy ang pag-uninstall. Kami na ang magsasara ng Launcher.",

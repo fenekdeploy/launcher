@@ -222,6 +222,7 @@
   "un.failed_code": "Ekki tókst að ljúka fjarlægingunni. Villukóði: {code}. Lokaðu ræsiforritinu og reyndu aftur.",
   "un.failed_plain": "Ekki tókst að ljúka fjarlægingunni. Lokaðu ræsiforritinu og reyndu aftur.",
   "un.failed_title": "Gat ekki fjarlægt ræsiforritið",
+  "un.game_accounts": "Stjórnandi gaf ekki leyfi til að fjarlægja földu Windows-aðgangana sem vörðu skrárnar þínar fyrir modum. Þeir eru enn á tölvunni en eru ekki lengur í notkun.",
   "un.game_before": " Vistaðu og hættu í Minecraft áður en þú fjarlægir. Við lokum ræsiforritinu fyrir þig.",
   "un.game_bold": "Leikur er í gangi.",
   "un.game_wait": " Vistaðu og hættu í Minecraft, þá heldur fjarlægingin áfram. Við lokum ræsiforritinu fyrir þig.",

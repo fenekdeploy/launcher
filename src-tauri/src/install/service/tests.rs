@@ -678,6 +678,45 @@ async fn large_frozen_plans_survive_a_reload() {
     assert!(file.exists(), "not set aside");
 }
 
+/// Only a recent stop is taken up with its frozen plan: a failed try, or one stopped
+/// more than a day ago, plans anew.
+#[tokio::test]
+async fn only_a_recent_stop_keeps_its_frozen_plan() {
+    let f = Fixture::new().await;
+    let a = f.create("A");
+    let (game, runtime) = lock_or(&f.source.plan).clone();
+    let plan = FinalInstallPlan {
+        instance_id: a,
+        game,
+        runtime,
+    };
+    let receipt = JobReceipt::start(
+        &f.root,
+        Uuid::new_v4(),
+        OperationKind::Install,
+        Some(a),
+        Some(plan.clone()),
+    )
+    .unwrap();
+    let file = f.root.jobs_dir().join(format!("{}.json", receipt.job_id));
+    let set = |key: &str, value: serde_json::Value| {
+        let mut json: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(&file).unwrap()).unwrap();
+        json[key] = value;
+        std::fs::write(&file, serde_json::to_vec(&json).unwrap()).unwrap();
+    };
+    set("state", serde_json::json!("cancelled"));
+    assert_eq!(receipt::resumable_plan(&f.root, a).unwrap(), Some(plan));
+    set("state", serde_json::json!("failed"));
+    assert_eq!(receipt::resumable_plan(&f.root, a).unwrap(), None);
+    set("state", serde_json::json!("cancelled"));
+    set(
+        "createdAt",
+        serde_json::json!((Utc::now() - chrono::Duration::hours(25)).to_rfc3339()),
+    );
+    assert_eq!(receipt::resumable_plan(&f.root, a).unwrap(), None);
+}
+
 #[tokio::test(flavor = "multi_thread")]
 async fn repair_switches_the_runtime_provider_the_user_chose() {
     use crate::storage::paths::JavaProvider;
@@ -1433,6 +1472,35 @@ fn failed_java_check_names_a_listed_reason() {
         assert_eq!(word_seen, word, "{reason}");
         assert!(crate::stats::usage::JAVA_CHECKS.contains(&word_seen));
     }
+}
+
+#[test]
+fn a_refused_install_and_a_failed_loader_name_a_listed_reason() {
+    let denied = LauncherError::from_io(
+        &std::io::Error::from(std::io::ErrorKind::PermissionDenied),
+        "Saving the settings",
+    );
+    assert_eq!(install_denied(&denied, "files"), "files");
+    let java =
+        crate::error::java_blocked(&std::io::Error::from(std::io::ErrorKind::PermissionDenied))
+            .expect("blocked");
+    assert_eq!(install_denied(&java, "java"), "java_start");
+    let known = denied.with_detail("antivirus", "yes");
+    assert_eq!(install_denied(&known, "files"), "antivirus");
+    for step in [
+        "resolve", "pack", "backup", "files", "java", "loader", "finish", "other",
+    ] {
+        assert!(crate::stats::usage::INSTALL_DENIALS.contains(&step));
+    }
+    let failed = || LauncherError::new(ErrorCode::LoaderInstallFailed, "x");
+    assert_eq!(loader_fail(&failed()), "other");
+    for word in ["step", "stalled", "phone"] {
+        assert_eq!(loader_fail(&failed().with_detail("installer", word)), word);
+    }
+    assert_eq!(
+        loader_fail(&failed().with_detail("installer", "junk")),
+        "other"
+    );
 }
 
 /// Players' phones locked to the Java of before 2026-12-18 could neither start nor be

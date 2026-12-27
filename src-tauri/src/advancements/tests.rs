@@ -985,3 +985,12 @@ fn a_piped_or_linked_players_file_is_not_read() {
         "a linked players folder"
     );
 }
+
+#[test]
+fn a_texture_header_claiming_a_huge_picture_is_refused_before_any_room_is_taken() {
+    for (w, h) in [(1_000_000, 2_000_000_000), (16, 2_000_000_000)] {
+        let png = crate::icons::png_claiming(w, h);
+        assert!(sources::square(&png, true).is_none(), "{w}x{h}");
+        assert!(sources::picture_png(&png, 512, true).is_none(), "{w}x{h}");
+    }
+}

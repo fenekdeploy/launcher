@@ -940,14 +940,25 @@ export function MyServers({
   const [chosen, setChosen] = useState<{ id: string; tab: Tab } | null>(null);
   const [news, setNews] = useState<Decision[]>([]);
   const heading = useRef<HTMLHeadingElement>(null);
-  const signedIn = snapshot.account.launcherAccount.id !== null;
+  const accountId = snapshot.account.launcherAccount.id;
+  const signedIn = accountId !== null;
 
   useEffect(() => {
     heading.current?.focus();
   }, []);
 
+  // Another account sees none of the last one's servers, numbers or notes.
+  const [shownFor, setShownFor] = useState(accountId);
+  if (shownFor !== accountId) {
+    setShownFor(accountId);
+    setMine(null);
+    setNews([]);
+    setChosen(null);
+    setProblem(null);
+  }
+
   useEffect(() => {
-    if (!signedIn) return;
+    if (accountId === null) return;
     let live = true;
     ipc
       .monitorMine()
@@ -966,7 +977,7 @@ export function MyServers({
     return () => {
       live = false;
     };
-  }, [signedIn, loads]);
+  }, [accountId, loads]);
 
   const reload = () => {
     setLoads((n) => n + 1);

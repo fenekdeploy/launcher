@@ -76,6 +76,19 @@ export function leaveGuarded(go: Leave): void {
   changed();
 }
 
+/**
+ * The window's close button, which the core held back while it knew of changes not
+ * saved: asks first, or, when this page holds none (it was loaded again since), tells
+ * the core so before closing, or the close would be held back again.
+ */
+export function closeGuarded(close: Leave): void {
+  if (holder === null) {
+    void tell(false).then(close);
+    return;
+  }
+  leaveGuarded(close);
+}
+
 function close() {
   asking = null;
   askingWhat = NOTHING;

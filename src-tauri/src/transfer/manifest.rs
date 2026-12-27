@@ -22,7 +22,7 @@ use super::wire::{clean_name, sha256_text};
 use crate::download::CancelToken;
 use crate::error::{ErrorCode, LauncherError, LauncherResult};
 use crate::loader::{LoaderChoice, valid_version};
-use crate::mods::pack::known_path;
+use crate::mods::pack::{COREMODS, MOD_DATA_ROOTS, ROOTS, known_path};
 
 /// Files a list holds at most.
 pub const MAX_FILES: usize = 20_000;
@@ -33,7 +33,7 @@ pub const MAX_ICON: u64 = 1024 * 1024;
 pub const MAX_LOCK: u64 = 4 * 1024 * 1024;
 /// Folders walked at most deep, as [`known_path`] allows.
 const MAX_DEPTH: usize = 16;
-/// Entries looked at on the computer, files or not.
+/// Entries looked at on the computer, files or not, in the folders that may move.
 const MAX_WALKED: usize = 200_000;
 /// The installation's name, in characters.
 pub const MAX_NAME: usize = 64;
@@ -107,6 +107,11 @@ pub fn offered(path: &str) -> bool {
         && !STAYS.contains(&path)
         && !stays_inside(name)
         && !(path.starts_with("mods/") && crate::skins_mod::is_ours(name))
+}
+
+/// Whether a folder right in the game folder may hold a file [`known_path`] takes.
+fn known_root(root: &str) -> bool {
+    ROOTS.contains(&root) || MOD_DATA_ROOTS.contains(&root) || root == COREMODS
 }
 
 /// The world folder a path is in, if any.
@@ -285,7 +290,7 @@ pub struct Source<'a> {
 
 /// Walks the game folder and sums every file offered.
 pub fn offer(source: &Source<'_>, cancel: &CancelToken) -> LauncherResult<Offer> {
-    offer_in(source, None, cancel)
+    offer_in(source, None, MAX_WALKED, cancel)
 }
 
 /// [`offer`] of one world only (`saves/<world>`), without the icon or the
@@ -298,12 +303,14 @@ pub fn offer_world(
     if !super::pair::world_name(world) {
         return Err(LauncherError::invalid_input("This world isn’t here."));
     }
-    offer_in(source, Some(world), cancel)
+    offer_in(source, Some(world), MAX_WALKED, cancel)
 }
 
-fn offer_in(
+/// [`offer`] looking at `most_walked` entries at most.
+pub(super) fn offer_in(
     source: &Source<'_>,
     world: Option<&str>,
+    most_walked: usize,
     cancel: &CancelToken,
 ) -> LauncherResult<Offer> {
     let game = source.dir.join("game");
@@ -335,10 +342,6 @@ fn offer_in(
         let mut found: Vec<_> = entries.filter_map(Result::ok).collect();
         found.sort_by_key(fs::DirEntry::file_name);
         for entry in found {
-            walked += 1;
-            if walked > MAX_WALKED {
-                return Err(too_many());
-            }
             let Some(name) = entry.file_name().to_str().map(str::to_owned) else {
                 continue;
             };
@@ -351,6 +354,21 @@ fn offer_in(
             let Ok(kind) = entry.file_type() else {
                 continue;
             };
+            // A folder that never moves (screenshots, logs, a mod's cache) is neither
+            // walked nor counted, nor are the files beside it that stay.
+            if depth == 0
+                && !(if kind.is_dir() {
+                    known_root(&name)
+                } else {
+                    offered(&path)
+                })
+            {
+                continue;
+            }
+            walked += 1;
+            if walked > most_walked {
+                return Err(too_many());
+            }
             if kind.is_dir() {
                 if depth + 1 < MAX_DEPTH && !stays_inside(&name) {
                     stack.push((entry.path(), path, depth + 1));

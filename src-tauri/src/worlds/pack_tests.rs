@@ -45,6 +45,8 @@ struct Fake {
     projects: HashMap<String, Project>,
     /// Version numbers by SHA-256; the fifth mod's is not shown.
     numbers: HashMap<String, String>,
+    /// SHA-256s the catalog knows but holds for a check.
+    held: HashSet<String>,
 }
 
 impl Fake {
@@ -101,6 +103,7 @@ impl Catalog for Fake {
                     version_number: self.numbers.get(h).cloned(),
                     project_id,
                     version_id,
+                    held: self.held.contains(h),
                     ..Found::default()
                 })
             })
@@ -1333,6 +1336,15 @@ async fn a_handed_over_generation_keeps_only_catalog_mods_and_bounded_settings()
     assert!(named.contains("stranger.jar") && !named.contains("known.jar,"));
     let harmful = HashSet::from([good.sha1.as_str().to_owned()]);
     assert!(check_catalog(&catalog, &harmful, &fine).await.is_err());
+    // Nor one it knows but still holds for a check.
+    let mut holding = Fake::default();
+    holding.add(1, &known, "required", "required");
+    holding.held.insert(sha256_of(&known));
+    assert!(
+        check_catalog(&holding, &HashSet::new(), &fine)
+            .await
+            .is_err()
+    );
 
     // Hashes are those of the bytes received: a SHA-1 of another file would
     // slip past the harmful list.

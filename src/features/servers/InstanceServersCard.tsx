@@ -85,7 +85,7 @@ export function InstanceServersCard({
   const id = instance.id;
   const [loaded, setLoaded] = useState<Loaded>({ state: 'loading' });
   const [adding, setAdding] = useState(false);
-  const [naming, setNaming] = useState<{ address: string; name: string } | null>(null);
+  const [naming, setNaming] = useState<{ row: number; name: string } | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
   const [drag, setDrag] = useState<{ key: string; over: number } | null>(null);
   const rows = useRef(new Map<string, HTMLLIElement>());
@@ -137,13 +137,13 @@ export function InstanceServersCard({
       return 'failed';
     }
   };
-  const move = (address: string, to: number) => {
-    const from = servers.findIndex((one) => gameKey(one.address) === gameKey(address));
-    if (locked || from < 0 || to < 0 || to >= servers.length || to === from) return;
+  const move = (from: number, to: number) => {
+    const address = servers[from]?.address;
+    if (locked || address === undefined || to < 0 || to >= servers.length || to === from) return;
     const early = [...servers];
     const [moved] = early.splice(from, 1);
     if (moved !== undefined) early.splice(to, 0, moved);
-    void edit({ move: { address, to } }, early);
+    void edit({ move: { address, to }, row: from }, early);
   };
   const dropAt = (clientY: number): number | null => {
     let over: number | null = null;
@@ -214,14 +214,19 @@ export function InstanceServersCard({
           data-pad-move={(servers.length > 1 && !locked) || undefined}
         >
           {servers.map((server, index) => {
-            const key = gameKey(server.address);
+            // One address can be listed twice: each row keeps its own key.
+            const same = servers
+              .slice(0, index)
+              .filter((one) => gameKey(one.address) === gameKey(server.address)).length;
+            const key =
+              same === 0 ? gameKey(server.address) : `${gameKey(server.address)}#${String(same)}`;
             const name = shownName(server);
             const playKey = `own:${id}:${key}`;
             const view = play.view(playKey, '');
             const onKey = (event: KeyboardEvent<HTMLLIElement>) => {
               if (!event.altKey || (event.key !== 'ArrowUp' && event.key !== 'ArrowDown')) return;
               event.preventDefault();
-              move(server.address, index + (event.key === 'ArrowUp' ? -1 : 1));
+              move(index, index + (event.key === 'ArrowUp' ? -1 : 1));
             };
             return (
               <li
@@ -253,7 +258,7 @@ export function InstanceServersCard({
                         setDrag(null);
                         if (ended.type !== 'pointerup') return;
                         const over = dropAt(ended.clientY);
-                        if (over !== null) move(server.address, over);
+                        if (over !== null) move(index, over);
                       };
                       target.addEventListener('pointermove', onMove);
                       target.addEventListener('pointerup', onEnd);
@@ -264,7 +269,7 @@ export function InstanceServersCard({
                   <span />
                 )}
                 <ServerIcon name={name} icon={gameIcon(server)} size="small" />
-                {naming?.address === server.address ? (
+                {naming?.row === index ? (
                   <form
                     className={styles.rename}
                     onSubmit={(event) => {
@@ -273,6 +278,7 @@ export function InstanceServersCard({
                       setNaming(null);
                       void edit({
                         rename: { address: server.address, name: wanted.slice(0, NAME_MAX * 2) },
+                        row: index,
                       });
                     }}
                   >
@@ -285,7 +291,7 @@ export function InstanceServersCard({
                       autoComplete="off"
                       autoFocus
                       onChange={(event) => {
-                        setNaming({ address: server.address, name: event.target.value });
+                        setNaming({ row: index, name: event.target.value });
                       }}
                       onKeyDown={(event) => {
                         if (event.key === 'Escape') {
@@ -317,7 +323,7 @@ export function InstanceServersCard({
                     </span>
                   </span>
                 )}
-                {naming?.address !== server.address && (
+                {naming?.row !== index && (
                   <>
                     <span className={styles.status}>
                       <Online status={statuses.get(key)} />
@@ -331,7 +337,7 @@ export function InstanceServersCard({
                         disabled={locked}
                         onClick={() => {
                           setNaming({
-                            address: server.address,
+                            row: index,
                             name: gameName(server.name) === '' ? '' : name,
                           });
                         }}
@@ -345,7 +351,7 @@ export function InstanceServersCard({
                         title={t.instRemove}
                         disabled={locked}
                         onClick={() => {
-                          void edit({ remove: server.address });
+                          void edit({ remove: server.address, row: index });
                         }}
                       >
                         <Icon name="trash" size={16} />

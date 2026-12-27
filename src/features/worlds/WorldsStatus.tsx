@@ -21,7 +21,6 @@ import { ipc } from '../../lib/ipc';
 import { numberLocale, strings } from '../../lib/strings';
 import { isolate } from '../mods/helpers';
 import { RoomMessages, RoomPlayButtons } from './RoomActions';
-import { cityOf } from './relayPlaces';
 import type { RoomActionsApi } from './useRoomActions';
 import { ReportDialog } from '../reports/ReportDialog';
 import { activeRoom, failedText, worldsErrorText } from './useWorlds';
@@ -255,7 +254,7 @@ export function WorldsStatus({ state, rooms, actions, bandRef, buttons = true, p
               {guest.connected && guest.path !== null && (
                 <p className={styles.bandHint}>
                   {guest.path === 'relay' && guest.relayPlace !== null
-                    ? t.guest.path.relayIn({ city: cityOf(guest.relayPlace) })
+                    ? t.guest.path.relayIn({ city: guest.relayPlace.name })
                     : t.guest.path[guest.path]}
                 </p>
               )}

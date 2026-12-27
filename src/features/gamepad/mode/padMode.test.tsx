@@ -229,6 +229,23 @@ describe('moving the focus', () => {
     expect(scope).toBe(document.getElementById('dialog'));
     expect(focusables(scope).map((e) => e.id)).toEqual(['ok', 'r2']);
   });
+  it('keeps a list that is part of the page in the page, and an open pick list on its own', () => {
+    document.body.innerHTML = `
+      <input id="search" type="text">
+      <ul role="listbox" id="servers"><li role="option" id="row" tabindex="0">A</li></ul>
+      <button id="play">Play</button>`;
+    for (const element of document.querySelectorAll('*')) place(element, 0, 0);
+    expect(focusScope()).toBe(document);
+    document.body.insertAdjacentHTML(
+      'beforeend',
+      `<button id="pick" aria-expanded="true" aria-controls="picks">Pick</button>
+       <ul role="listbox" id="picks"><li role="option" id="one">One</li></ul>`,
+    );
+    for (const element of document.querySelectorAll('*')) place(element, 0, 0);
+    expect(focusScope()).toBe(document.getElementById('picks'));
+    byId('pick').setAttribute('aria-expanded', 'false');
+    expect(focusScope()).toBe(document);
+  });
 });
 
 describe('the pad’s actions', () => {
@@ -311,6 +328,42 @@ describe('the pad’s actions', () => {
     expect(document.activeElement).toBe(byId('name'));
   });
 
+  it('leaves a column of tabs or a row of choices across it and past its ends', () => {
+    document.body.innerHTML = `
+      <div role="tablist"><button role="tab" id="t1">A</button><button role="tab" id="t2">B</button></div>
+      <button id="panel">In the section</button>
+      <div role="radiogroup"><button role="radio" id="c1">Light</button><button role="radio" id="c2">Dark</button></div>`;
+    place(byId('t1'), 0, 0);
+    place(byId('t2'), 0, 40);
+    place(byId('panel'), 200, 0);
+    place(byId('c1'), 200, 100);
+    place(byId('c2'), 320, 100);
+    const keys: string[] = [];
+    // Both go round their ends by the keys, as the settings' tabs and Segmented do.
+    for (const id of ['t1', 't2', 'c1', 'c2']) {
+      byId(id).addEventListener('keydown', (event) => {
+        keys.push(`${id}:${event.key}`);
+        event.preventDefault();
+      });
+    }
+    byId('t1').focus();
+    runPadAction('down', handlers());
+    expect(keys).toEqual(['t1:ArrowDown']);
+    runPadAction('up', handlers());
+    expect(keys).toEqual(['t1:ArrowDown']);
+    keys.length = 0;
+    byId('t1').focus();
+    runPadAction('right', handlers());
+    expect(keys).toEqual([]);
+    expect(document.activeElement).toBe(byId('panel'));
+    byId('c1').focus();
+    runPadAction('right', handlers());
+    expect(keys).toEqual(['c1:ArrowRight']);
+    byId('c1').focus();
+    runPadAction('up', handlers());
+    expect(document.activeElement).toBe(byId('panel'));
+  });
+
   it('goes back only when nothing is open to close', () => {
     const h = handlers();
     runPadAction('back', h);
@@ -331,8 +384,30 @@ describe('the pad’s actions', () => {
     expect(h.calls).toEqual(['back']);
   });
 
+  it('types in an empty search with the keyboard and takes a choice of an open list', () => {
+    document.body.innerHTML = `<input id="q" role="combobox" aria-activedescendant="r1" value=""><button id="pick" role="combobox" aria-expanded="true">Pick</button>`;
+    const field = byId('q');
+    const pick = byId('pick');
+    const got: string[] = [];
+    field.addEventListener('pad-keyboard', () => got.push('keyboard'));
+    field.addEventListener('keydown', (event) => {
+      got.push(`field ${event.key}`);
+      event.preventDefault();
+    });
+    pick.addEventListener('keydown', (event) => {
+      got.push(`list ${event.key}`);
+      event.preventDefault();
+    });
+    pick.addEventListener('click', () => got.push('list closed'));
+    field.focus();
+    runPadAction('accept', handlers());
+    pick.focus();
+    runPadAction('accept', handlers());
+    expect(got).toEqual(['keyboard', 'list Enter']);
+  });
+
   it('lets a control that takes the arrows move by itself', () => {
-    document.body.innerHTML = `<input id="q" role="combobox" aria-activedescendant="r1"><button id="b">B</button>`;
+    document.body.innerHTML = `<input id="q" role="combobox" aria-activedescendant="r1" value="sk"><button id="b">B</button>`;
     const field = byId('q');
     place(field, 0, 0);
     place(byId('b'), 0, 60);
@@ -362,6 +437,13 @@ describe('the pad’s actions', () => {
     runPadAction('nextSection', h);
     expect(play).toHaveBeenCalledTimes(1);
     expect(h.calls).toEqual(['search', 'section -1', 'section 1']);
+    // Under a dialog the launch bar waits.
+    document.body.insertAdjacentHTML(
+      'beforeend',
+      `<div aria-modal="true"><button>OK</button></div>`,
+    );
+    expect(runPadAction('play', h)).toBe(false);
+    expect(play).toHaveBeenCalledTimes(1);
   });
 });
 

@@ -1,5 +1,6 @@
 //! Reading a jar's descriptors, and those of the jars inside it.
 
+use std::collections::HashSet;
 use std::io::{Cursor, Read, Seek};
 
 use serde_json::Value;
@@ -45,7 +46,7 @@ pub fn read<R: Read + Seek>(jar: R) -> Vec<Manifest> {
 }
 
 fn read_within<R: Read + Seek>(jar: R, budget: &mut Budget) -> Vec<Manifest> {
-    let Ok(mut zip) = zip::ZipArchive::new(jar) else {
+    let Ok(mut zip) = crate::archive::open(jar) else {
         return Vec::new();
     };
     let mut out: Vec<Manifest> = Vec::new();
@@ -63,14 +64,13 @@ fn read_within<R: Read + Seek>(jar: R, budget: &mut Budget) -> Vec<Manifest> {
             needs: Vec::new(),
             breaks: Vec::new(),
         };
-        let mut reader = Reader {
-            budget: &mut *budget,
-            manifest: &mut manifest,
-        };
+        let mut reader = Reader::new(&mut *budget, &mut manifest);
         let loader = match descriptor {
             "quilt.mod.json" => reader.quilt(&mut zip, false, 0).then_some(Loader::Quilt),
             "fabric.mod.json" => reader.fabric(&mut zip, false, 0).then_some(Loader::Fabric),
-            "mcmod.info" => reader.mcmod(&mut zip).then_some(Loader::Forge),
+            "mcmod.info" => reader
+                .mcmod(&mut zip, out.is_empty())
+                .then_some(Loader::Forge),
             toml => reader.mods_toml(&mut zip, toml, false, 0),
         };
         // `mods.toml` beside `neoforge.mods.toml` counts for Forge only. `mcmod.info`
@@ -153,7 +153,7 @@ fn jarjar_paths<R: Read + Seek>(zip: &mut zip::ZipArchive<R>) -> Vec<String> {
 /// a file (`kotlin-stdlib-jdk7-2.0.0.jar` is `kotlin.stdlib.jdk7`); a build for one
 /// platform adds a word (`kotlinx-coroutines-core-jvm`).
 pub fn carries_module<R: Read + Seek>(reader: R, module: &str) -> bool {
-    let Ok(mut zip) = zip::ZipArchive::new(reader) else {
+    let Ok(mut zip) = crate::archive::open(reader) else {
         return false;
     };
     !module.is_empty()
@@ -215,14 +215,11 @@ fn read_jarjar_container<R: Read + Seek>(
             continue;
         };
         budget.bytes -= inner_bytes.len() as u64;
-        let Ok(mut inner) = zip::ZipArchive::new(Cursor::new(inner_bytes)) else {
+        let Ok(mut inner) = crate::archive::open(Cursor::new(inner_bytes)) else {
             continue;
         };
         let had_neo_toml = {
-            let mut neo_reader = Reader {
-                budget: &mut *budget,
-                manifest: &mut neoforge,
-            };
+            let mut neo_reader = Reader::new(&mut *budget, &mut neoforge);
             neo_reader
                 .mods_toml(&mut inner, "META-INF/neoforge.mods.toml", false, 1)
                 .is_some()
@@ -235,10 +232,7 @@ fn read_jarjar_container<R: Read + Seek>(
             breaks: Vec::new(),
         };
         let mods_loader = {
-            let mut tmp_reader = Reader {
-                budget: &mut *budget,
-                manifest: &mut tmp,
-            };
+            let mut tmp_reader = Reader::new(&mut *budget, &mut tmp);
             tmp_reader.mods_toml(&mut inner, "META-INF/mods.toml", false, 1)
         };
         if let Some(loader) = mods_loader {
@@ -259,23 +253,19 @@ fn read_jarjar_container<R: Read + Seek>(
 }
 
 fn merge_manifest(into: &mut Manifest, from: Manifest) {
+    let mut seen = Seen::of(into);
     for m in from.mods {
-        if into.mods.len() < MAX_MODS
-            && !into
-                .mods
-                .iter()
-                .any(|e| e.id == m.id && e.version == m.version)
-        {
+        if into.mods.len() < MAX_MODS && seen.mods.insert((m.id.clone(), m.version.clone())) {
             into.mods.push(m);
         }
     }
     for n in from.needs {
-        if into.needs.len() < MAX_NEEDS && !into.needs.contains(&n) {
+        if into.needs.len() < MAX_NEEDS && seen.needs.insert(n.clone()) {
             into.needs.push(n);
         }
     }
     for b in from.breaks {
-        if into.breaks.len() < MAX_NEEDS && !into.breaks.contains(&b) {
+        if into.breaks.len() < MAX_NEEDS && seen.breaks.insert(b.clone()) {
             into.breaks.push(b);
         }
     }
@@ -311,6 +301,30 @@ impl Budget {
 struct Reader<'a> {
     budget: &'a mut Budget,
     manifest: &'a mut Manifest,
+    /// What the manifest already holds, so a descriptor naming one need
+    /// thousands of times costs a lookup each, never a pass over the list.
+    seen: Seen,
+}
+
+#[derive(Default)]
+struct Seen {
+    mods: HashSet<(String, Option<String>)>,
+    needs: HashSet<Need>,
+    breaks: HashSet<Need>,
+}
+
+impl Seen {
+    fn of(manifest: &Manifest) -> Self {
+        Self {
+            mods: manifest
+                .mods
+                .iter()
+                .map(|m| (m.id.clone(), m.version.clone()))
+                .collect(),
+            needs: manifest.needs.iter().cloned().collect(),
+            breaks: manifest.breaks.iter().cloned().collect(),
+        }
+    }
 }
 
 fn text<R: Read + Seek>(zip: &mut zip::ZipArchive<R>, name: &str) -> Option<String> {
@@ -446,7 +460,16 @@ fn side_of(value: &Value) -> Side {
     }
 }
 
-impl Reader<'_> {
+impl<'a> Reader<'a> {
+    fn new(budget: &'a mut Budget, manifest: &'a mut Manifest) -> Self {
+        let seen = Seen::of(manifest);
+        Self {
+            budget,
+            manifest,
+            seen,
+        }
+    }
+
     fn add_mod(
         &mut self,
         id: String,
@@ -457,11 +480,7 @@ impl Reader<'_> {
         alias: bool,
     ) {
         if self.manifest.mods.len() < MAX_MODS
-            && !self
-                .manifest
-                .mods
-                .iter()
-                .any(|m| m.id == id && m.version == version)
+            && self.seen.mods.insert((id.clone(), version.clone()))
         {
             self.manifest.mods.push(Provided {
                 id,
@@ -475,12 +494,12 @@ impl Reader<'_> {
     }
 
     fn add_need(&mut self, breaks: bool, need: Need) {
-        let list = if breaks {
-            &mut self.manifest.breaks
+        let (list, seen) = if breaks {
+            (&mut self.manifest.breaks, &mut self.seen.breaks)
         } else {
-            &mut self.manifest.needs
+            (&mut self.manifest.needs, &mut self.seen.needs)
         };
-        if list.len() < MAX_NEEDS && !list.contains(&need) {
+        if list.len() < MAX_NEEDS && seen.insert(need.clone()) {
             list.push(need);
         }
     }
@@ -510,7 +529,7 @@ impl Reader<'_> {
                 continue;
             };
             self.budget.bytes -= inner.len() as u64;
-            let Ok(mut inner) = zip::ZipArchive::new(Cursor::new(inner)) else {
+            let Ok(mut inner) = crate::archive::open(Cursor::new(inner)) else {
                 continue;
             };
             match family {
@@ -813,13 +832,15 @@ impl Reader<'_> {
 
     /// `mcmod.info` of Forge before 1.13: the mods, and the mods they need, from
     /// here when `useDependencyInformation` makes Forge read them so, and from
-    /// their `@Mod` annotations.
-    fn mcmod<R: Read + Seek>(&mut self, zip: &mut zip::ZipArchive<R>) -> bool {
-        let Some(json) = text(zip, "mcmod.info") else {
-            return false;
-        };
-        let Ok(value) = serde_json::from_str::<Value>(&json) else {
-            return false;
+    /// their `@Mod` annotations. Forge loads a mod by its annotation alone: `bare`,
+    /// the jar named itself nowhere else, so one without `mcmod.info` (or with one
+    /// that names nothing readable) is the mods its annotations say.
+    fn mcmod<R: Read + Seek>(&mut self, zip: &mut zip::ZipArchive<R>, bare: bool) -> bool {
+        let value = text(zip, "mcmod.info").map(|json| serde_json::from_str::<Value>(&json));
+        let value = match value {
+            Some(Ok(value)) => value,
+            _ if bare => Value::Null,
+            _ => return false,
         };
         let list = value
             .as_array()
@@ -857,21 +878,27 @@ impl Reader<'_> {
                 self.add_mod(id, version, name, false, Side::Both, false);
             }
         }
-        if self.manifest.mods.len() == before {
+        if self.manifest.mods.len() == before && !bare {
             return false;
         }
-        // The rest is written in the code of the mods named here.
+        // The rest is written in the code of the mods named here; a jar that names
+        // none (no `mcmod.info`, or one Forge cannot read) is the mods its code says.
+        // A class of a mod a named jar does not list is a shaded copy, not its own.
+        let unnamed = self.manifest.mods.len() == before;
         for (by, needs) in crate::old_forge::needs(zip) {
             let Some(by) = clean_id(&by.to_ascii_lowercase()) else {
                 continue;
             };
+            if unnamed && !self.manifest.mods[before..].iter().any(|m| m.id == by) {
+                self.add_mod(by.clone(), None, None, false, Side::Both, false);
+            }
             if self.manifest.mods[before..].iter().any(|m| m.id == by) {
                 for need in needs {
                     self.add_old_need(&by, &need);
                 }
             }
         }
-        true
+        self.manifest.mods.len() > before
     }
 
     /// Mod `by` of Forge before 1.13 needs mod `need`, of any version: the

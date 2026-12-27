@@ -345,8 +345,7 @@ impl AppState {
 
     pub fn snapshot(&self) -> AppSnapshot {
         let inner = self.lock();
-        let active = self.activity.current();
-        let busy = |id: InstanceId| active.as_ref().is_some_and(|a| a.instance_id == Some(id));
+        let busy = |id: InstanceId| self.activity.ensure_instance_idle(id).is_err();
         let data = &inner.data;
         let mut instances: Vec<InstanceSummary> = data
             .instances
@@ -372,7 +371,7 @@ impl AppState {
             account: account_summary(data),
             microsoft_client_id: client_id::build_time_status(),
             instances,
-            active_operation: active,
+            active_operation: self.activity.current(),
             queue: data.queue.clone(),
             preparing_packs: data.preparing_packs.clone(),
             content_jobs: data.content_jobs.clone(),
@@ -1160,8 +1159,7 @@ impl AppState {
             let mut updated = current.clone();
             updated.rtx = payload.record;
             if let Some(heap) = payload.heap_mib {
-                updated.max_heap_mib = heap;
-                updated.memory_auto = false;
+                shared::own_memory(&mut updated, heap);
             }
             if updated != *current {
                 store.save_instance(&updated)?;
@@ -1727,7 +1725,17 @@ impl AppState {
                 .values()
                 .find(|i| i.world_room.as_deref() == Some(room.as_str()))
             {
-                if found.version_id != version || found.loader != loader {
+                // Fabric that "Gamepad" put into a room without mods
+                // stays while the room plays the same Minecraft: the controller
+                // mod needs it.
+                let gamepad_fabric = loader.is_none()
+                    && found.version_id == version
+                    && found.gamepad.as_ref().is_some_and(|g| g.loader_added)
+                    && found
+                        .loader
+                        .as_ref()
+                        .is_some_and(|l| l.kind == crate::loader::LoaderKind::Fabric);
+                if !gamepad_fabric && (found.version_id != version || found.loader != loader) {
                     let id = found.id;
                     activity.ensure_instance_idle(id)?;
                     if let Some(loader) = &loader {
@@ -2004,6 +2012,14 @@ impl AppState {
                 // The player's own labels and folded groups, not settings.
                 instance_labels: data.settings.instance_labels.clone(),
                 collapsed_groups: data.settings.collapsed_groups.clone(),
+                // Not settings either: what the launcher noted for itself.
+                update_seed: data.settings.update_seed,
+                last_version: data.settings.last_version.clone(),
+                worlds_watch: data.settings.worlds_watch.clone(),
+                creator_code: data.settings.creator_code.clone(),
+                link_code: data.settings.link_code.clone(),
+                creator_install_told: data.settings.creator_install_told,
+                creator_play_told: data.settings.creator_play_told,
                 ..Settings::default()
             };
             store.save_settings(&settings)?;
@@ -2011,7 +2027,13 @@ impl AppState {
             changes.push(Change::Settings);
             follow_shared(data, store, memory.as_ref().ok(), changes);
             Ok(())
-        })
+        })?;
+        // The downloads follow the settings shown at once, as after a change.
+        let settings = self.settings();
+        crate::mirror::shared().set_mode(settings.download_source);
+        crate::public_mirror::shared().set_enabled(settings.public_mirrors);
+        crate::update::use_route_pick(&settings.server_route);
+        Ok(())
     }
 
     pub fn update_instance_settings(
@@ -2074,9 +2096,14 @@ impl AppState {
                     .instances
                     .get(&id)
                     .ok_or_else(LauncherError::instance_not_found)?;
-                activity.ensure_instance_idle(id)?;
+                // The amount it already has stays, as the settings page treats it: an
+                // installation from another computer may hold more than this one allows.
                 let memory = memory?;
-                let max_heap_mib = memory.validate_heap(payload.max_heap_mib)?;
+                let max_heap_mib = if payload.max_heap_mib == current.max_heap_mib {
+                    current.max_heap_mib
+                } else {
+                    memory.validate_heap(payload.max_heap_mib)?
+                };
                 let resolution = validation::validate_resolution(payload.resolution)?;
                 let mut updated = current.clone();
                 updated.max_heap_mib = max_heap_mib;
@@ -2162,6 +2189,13 @@ impl AppState {
                 }
                 // A value equal to the shared one is shared again, any other own.
                 shared::settle(&mut updated, &data.settings, Some(&memory));
+                // The launcher's mod alone may be turned on or off while the game
+                // runs: it acts from the next start. Anything else waits.
+                let mut others = updated.clone();
+                others.launcher_skins = current.launcher_skins;
+                if others != *current {
+                    activity.ensure_instance_idle(id)?;
+                }
                 if updated != *current {
                     store.save_instance(&updated)?;
                     data.instances.insert(id, updated);
@@ -2755,6 +2789,13 @@ impl AppState {
                 Ok(InstanceSummary::new(&data.instances[&id], false))
             },
         );
+        if let Ok(i) = &result {
+            crate::parental::shared().saved_java(
+                &i.id.to_string(),
+                &i.jvm_arguments,
+                i.custom_java.as_ref().map(|c| c.path.as_path()),
+            );
+        }
         match &result {
             Ok(i) => self.console.info(format!(
                 "Java of \"{}\": {}{}",

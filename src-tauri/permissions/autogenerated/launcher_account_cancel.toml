@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-launcher-account-cancel"
+description = "Enables the launcher_account_cancel command without any pre-configured scope."
+commands.allow = ["launcher_account_cancel"]
+
+[[permission]]
+identifier = "deny-launcher-account-cancel"
+description = "Denies the launcher_account_cancel command without any pre-configured scope."
+commands.deny = ["launcher_account_cancel"]

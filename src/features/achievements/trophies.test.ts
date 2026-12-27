@@ -6,6 +6,7 @@ import {
   type TrophyEntry,
   formOf,
   ownModelAt,
+  pushedByLocked,
   removeTriedTrophy,
   sameTrophies,
   toggleTrophy,
@@ -75,6 +76,13 @@ describe('trophies', () => {
     expect(cube.boxes).toHaveLength(3);
     expect(cube.boxes[2]?.pivot).toEqual([-2.9, -12.4, -2.75]);
     expect(parseDecorModel(cube)).not.toBeNull();
+    // Half a block hangs as half a cube, from the same chain.
+    const low = trophyModel(pixels(['....', '....', '####', '#..#']), 'hip_right', true) as {
+      boxes: { pivot: number[]; from: number[]; uv: number[][] }[];
+    };
+    expect(low.boxes[2]?.pivot).toEqual([-2.9, -11.9, -2.75]);
+    expect(low.boxes[2]?.from[1]).toBe(-0.5);
+    expect(low.boxes[2]?.uv[0]).toEqual([0, 8, 16, 16]);
     const back = trophyModel(p, 'back', false) as { boxes: unknown[] };
     expect(back.boxes).toHaveLength(2 + 4);
     // A filled square is one box.
@@ -281,6 +289,43 @@ describe('trophies', () => {
     expect(removeTriedTrophy(triedBelowCap, 'locked_left', worn1)?.map((t) => t.of)).toEqual([
       'worn_right',
     ]);
+  });
+});
+
+describe('pushedByLocked', () => {
+  it('brings back the trophy a locked try-on pushed off, not the one the player took off', () => {
+    const entries: TrophyEntry[] = [
+      { of: 'worn_back', item: 'minecraft:iron_pickaxe', name: 'Pick', held: true },
+      { of: 'worn_right', item: 'minecraft:diamond', name: 'Dia', held: true },
+      { of: 'worn_head', item: 'minecraft:fishing_rod', name: 'Rod', held: true },
+      { of: 'held_em', item: 'minecraft:emerald', name: 'Em', held: true },
+      { of: 'locked_chest', item: 'minecraft:diamond_sword', name: 'Sword', held: false },
+    ];
+    const worn: Trophy[] = [
+      { of: 'worn_back', item: 'minecraft:iron_pickaxe', place: 'back' },
+      { of: 'worn_right', item: 'minecraft:diamond', place: 'hip_right' },
+      { of: 'worn_head', item: 'minecraft:fishing_rod', place: 'head' },
+    ];
+    // Takes one off, puts another of their own on, then tries a locked one past the cap.
+    const off = toggleTrophy(worn, { of: 'worn_back', item: 'minecraft:iron_pickaxe' }, catalog);
+    const own = toggleTrophy(off, { of: 'held_em', item: 'minecraft:emerald' }, catalog);
+    const tried = toggleTrophy(
+      own,
+      { of: 'locked_chest', item: 'minecraft:diamond_sword' },
+      catalog,
+    );
+    const pushed = pushedByLocked(own, tried, entries);
+    expect(pushed).toEqual(['worn_right']);
+    expect(
+      wearableTrophiesOf(tried, worn, entries, pushed)
+        .map((t) => t.of)
+        .sort(),
+    ).toEqual(['held_em', 'worn_head', 'worn_right']);
+    expect(
+      removeTriedTrophy(tried, 'locked_chest', worn, pushed)
+        ?.map((t) => t.of)
+        .sort(),
+    ).toEqual(['held_em', 'worn_head', 'worn_right']);
   });
 });
 

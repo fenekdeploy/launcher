@@ -117,15 +117,10 @@ pub enum FavOp {
     },
 }
 
-/// The loaders a wait may name: the installation's own, as its file names it.
-const LOADERS: &[&str] = &[
-    "fabric",
-    "quilt",
-    "legacyfabric",
-    "forge",
-    "neoforge",
-    "optifine",
-];
+/// A loader a wait may name: any the launcher installs, as its file names it.
+fn is_loader(loader: &str) -> bool {
+    serde_json::from_value::<crate::loader::LoaderKind>(serde_json::Value::from(loader)).is_ok()
+}
 
 /// An installation a version is waited for: its game version and loader
 /// (empty for none), as kept; `None` for anything else.
@@ -135,7 +130,7 @@ fn wait_target(game: &str, loader: &str) -> Option<(String, String)> {
             .bytes()
             .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-' | b'_' | b'+'));
     let loader = loader.to_ascii_lowercase();
-    (game_ok && (loader.is_empty() || LOADERS.contains(&loader.as_str())))
+    (game_ok && (loader.is_empty() || is_loader(&loader)))
         .then(|| (game.to_ascii_lowercase(), loader))
 }
 
@@ -602,6 +597,10 @@ pub fn load(root: &DataRoot) -> Stored {
 pub fn save(root: &DataRoot, stored: &Stored) -> LauncherResult<()> {
     let mut stored = stored.clone();
     stored.schema_version = SCHEMA;
+    // A file not read this time was taken for none: it is not written over.
+    if let Some(e) = crate::storage::document::kept_from_writing(&path(root), MAX_FILE_BYTES) {
+        return Err(LauncherError::from_io(&e, "Saving favourites"));
+    }
     crate::storage::document::save(&path(root), &stored, None)
         .map_err(|e| LauncherError::from_io(&e, "Saving favourites"))
 }
@@ -610,11 +609,36 @@ pub fn save(root: &DataRoot, stored: &Stored) -> LauncherResult<()> {
 /// are checked already. Returns how many applied.
 pub fn change(stored: &mut Stored, ops: &[FavOp]) -> usize {
     let mut applied = 0;
+    // A project that found no room in its new folder stays where it was: a move is
+    // an add and a remove, and the remove waits on the add.
+    let mut not_added: Vec<&str> = Vec::new();
     for op in ops {
-        if stored.favs.apply(op) {
-            applied += 1;
-            stored.pending.push(op.clone());
+        if let FavOp::Remove { project, .. } = op
+            && not_added.contains(&project.as_str())
+        {
+            continue;
         }
+        if !stored.favs.apply(op) {
+            if let FavOp::Add { project, .. } = op {
+                not_added.push(project);
+            }
+            continue;
+        }
+        applied += 1;
+        // A new order says all of it: one waiting for the same folder (or of the
+        // folders) goes.
+        match op {
+            FavOp::Order { folder, .. } => stored
+                .pending
+                .retain(|p| !matches!(p, FavOp::Order { folder: f, .. } if f == folder)),
+            FavOp::Folders { .. } => {
+                stored
+                    .pending
+                    .retain(|p| !matches!(p, FavOp::Folders { .. }));
+            }
+            _ => {}
+        }
+        stored.pending.push(op.clone());
     }
     if stored.pending.len() > MAX_PENDING {
         let extra = stored.pending.len() - MAX_PENDING;
@@ -919,6 +943,24 @@ pub fn mark_installed(cards: &mut FavCards, installed: &HashMap<String, super::m
     }
 }
 
+/// The catalog's bound on one request's body, less room for its wrapping.
+const MAX_BODY: usize = 30 * 1024;
+
+/// How many of the first waiting changes go in one request: up to [`MAX_OPS`] and
+/// [`MAX_BODY`] bytes, and at least one.
+fn batch(pending: &[FavOp]) -> usize {
+    let mut size = 0;
+    let mut take = 0;
+    for op in pending.iter().take(MAX_OPS) {
+        size += serde_json::to_vec(op).map_or(MAX_BODY, |b| b.len() + 1);
+        if take > 0 && size > MAX_BODY {
+            break;
+        }
+        take += 1;
+    }
+    take
+}
+
 /// Brings the copy here and the account together: the changes waiting go
 /// first, then the account's folders come when they changed. A copy of
 /// another account's folders is dropped first. Saves after each step, so a
@@ -939,8 +981,19 @@ pub async fn sync<R: Runtime>(
         save(root, stored)?;
     }
     while !stored.pending.is_empty() {
-        let take = stored.pending.len().min(MAX_OPS);
-        let sent = client.send_favs(app, &stored.pending[..take]).await?;
+        let take = batch(&stored.pending);
+        let sent = match client.send_favs(app, &stored.pending[..take]).await {
+            Ok(sent) => sent,
+            // The catalog refused these as wrong: sent again they would be refused
+            // again, and everything after them would wait for ever.
+            Err(e) if e.code == crate::error::ErrorCode::InvalidInput => {
+                stored.pending.drain(..take);
+                stored.rev = -1;
+                save(root, stored)?;
+                continue;
+            }
+            Err(e) => return Err(e),
+        };
         stored.pending.drain(..take);
         // Only our own changes since the copy: it is what the account has.
         stored.rev = if sent.before == stored.rev && sent.skipped == 0 {
@@ -972,6 +1025,48 @@ mod tests {
             id: id.into(),
             name: name.into(),
             about: String::new(),
+        }
+    }
+
+    #[test]
+    fn waiting_orders_merge_and_a_request_stays_under_the_catalogs_bound() {
+        let mut stored = Stored::default();
+        change(&mut stored, &[folder(F, "Big")]);
+        let projects: Vec<String> = (0..400)
+            .map(|n| format!("{n:08x}-2f4c-4f7e-9a1b-3c5d7e9f1a2b"))
+            .collect();
+        let adds: Vec<FavOp> = projects
+            .iter()
+            .map(|p| FavOp::Add {
+                folder: F.into(),
+                project: p.clone(),
+            })
+            .collect();
+        change(&mut stored, &adds);
+        for turn in 0..10 {
+            let mut order = projects.clone();
+            order.rotate_left(turn + 1);
+            change(
+                &mut stored,
+                &[FavOp::Order {
+                    folder: F.into(),
+                    projects: order,
+                }],
+            );
+        }
+        let orders = stored
+            .pending
+            .iter()
+            .filter(|p| matches!(p, FavOp::Order { .. }))
+            .count();
+        assert_eq!(orders, 1);
+        let mut left = &stored.pending[..];
+        while !left.is_empty() {
+            let take = batch(left);
+            assert!((1..=MAX_OPS).contains(&take));
+            let body = serde_json::to_vec(&serde_json::json!({ "ops": &left[..take] })).unwrap();
+            assert!(body.len() <= 32 * 1024, "{}", body.len());
+            left = &left[take..];
         }
     }
 
@@ -1015,6 +1110,35 @@ mod tests {
         };
         assert_eq!(name.chars().count(), MAX_NAME);
         assert!(serde_json::from_str::<FavOp>(r#"{"op":"drop","id":"x","more":1}"#).is_err());
+    }
+
+    #[test]
+    fn a_move_into_a_full_folder_leaves_the_project_where_it_was() {
+        let mut stored = Stored::default();
+        change(&mut stored, &[folder(F, "Full"), folder(Q, "Small")]);
+        let adds: Vec<FavOp> = (0..MAX_ITEMS)
+            .map(|n| FavOp::Add {
+                folder: F.into(),
+                project: format!("{n:08x}-2f4c-4f7e-9a1b-3c5d7e9f1a2b"),
+            })
+            .chain([FavOp::Add {
+                folder: Q.into(),
+                project: P.into(),
+            }])
+            .collect();
+        change(&mut stored, &adds);
+        let moved = [
+            FavOp::Add {
+                folder: F.into(),
+                project: P.into(),
+            },
+            FavOp::Remove {
+                folder: Q.into(),
+                project: P.into(),
+            },
+        ];
+        assert_eq!(change(&mut stored, &moved), 0);
+        assert_eq!(stored.favs.folders[1].projects, [P]);
     }
 
     #[test]
@@ -1236,6 +1360,18 @@ mod tests {
     }
 
     #[test]
+    fn favourites_of_a_newer_launcher_are_never_written_over() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = DataRoot::new(dir.path().to_path_buf()).unwrap();
+        let newer = br#"{"schemaVersion":9,"folders":"kept"}"#;
+        std::fs::write(dir.path().join(FILE), newer).unwrap();
+        let read = load(&root);
+        assert_eq!(read, Stored::default());
+        assert!(save(&root, &read).is_err());
+        assert_eq!(std::fs::read(dir.path().join(FILE)).unwrap(), newer);
+    }
+
+    #[test]
     fn versions_are_waited_for_strictly_and_boundedly() {
         let wait = |game: &str, loader: &str| FavOp::Wait {
             project: P.to_uppercase(),
@@ -1251,6 +1387,16 @@ mod tests {
             })
         );
         assert!(wait("26.3-snapshot-8", "").checked().is_some());
+        // Every loader the launcher installs, the rarer ones too.
+        for loader in [
+            "liteloader",
+            "cleanroom",
+            "ornithequilt",
+            "lwjgl3ify",
+            "labymod",
+        ] {
+            assert!(wait("1.12.2", loader).checked().is_some(), "{loader}");
+        }
         for junk in [
             wait("", "fabric"),
             wait("1.21; DROP TABLE", "fabric"),

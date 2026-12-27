@@ -450,15 +450,12 @@ pub fn square(bytes: &[u8], animated: bool) -> Option<(u32, Vec<u8>)> {
     if bytes.len() as u64 > MAX_TEXTURE {
         return None;
     }
-    let mut decoder = png::Decoder::new_with_limits(
-        std::io::Cursor::new(bytes),
-        png::Limits {
-            bytes: (SIDE * SIDE * 4 * 32) as usize,
-        },
-    );
+    let limit = (SIDE * SIDE * 4 * 32) as usize;
+    let mut decoder =
+        png::Decoder::new_with_limits(std::io::Cursor::new(bytes), png::Limits { bytes: limit });
     decoder.set_transformations(png::Transformations::normalize_to_color8());
     let mut reader = decoder.read_info().ok()?;
-    let mut pixels = vec![0; reader.output_buffer_size()?];
+    let mut pixels = crate::icons::frame_buffer(&reader, limit)?;
     let info = reader.next_frame(&mut pixels).ok()?;
     let width = info.width;
     if width == 0 || width > SIDE || info.height < width || (!animated && info.height != width) {
@@ -499,15 +496,12 @@ pub fn picture_png(bytes: &[u8], side: u32, animated: bool) -> Option<String> {
     if bytes.len() as u64 > MAX_PICTURE {
         return None;
     }
-    let mut decoder = png::Decoder::new_with_limits(
-        std::io::Cursor::new(bytes),
-        png::Limits {
-            bytes: (side * side * 4 * 8) as usize,
-        },
-    );
+    let limit = (side * side * 4 * 8) as usize;
+    let mut decoder =
+        png::Decoder::new_with_limits(std::io::Cursor::new(bytes), png::Limits { bytes: limit });
     decoder.set_transformations(png::Transformations::normalize_to_color8());
     let mut reader = decoder.read_info().ok()?;
-    let mut pixels = vec![0; reader.output_buffer_size()?];
+    let mut pixels = crate::icons::frame_buffer(&reader, limit)?;
     let info = reader.next_frame(&mut pixels).ok()?;
     let width = info.width;
     let height = if animated && info.height > width {

@@ -2,7 +2,6 @@ package to.fenek.skins.game;
 
 import to.fenek.skins.parental.ChatGuard;
 import to.fenek.skins.parental.PlayClock;
-import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
@@ -95,9 +94,8 @@ public final class SafeLine {
                 if (!player && !ChatGuard.chatKey(translatable.getKey()) && mc.getSingleplayerServer() != null
                         && message.getSiblings().isEmpty()) {
                     // The game's own text in the game's own world (a remote server writes such
-                    // lines itself): a death, an advancement, a command's answer. Its key is the
-                    // game's, but a guest chooses its names, so each argument is checked
-                    // as a chat line's are.
+                    // lines itself): a death, an advancement, a command's answer. A guest
+                    // chooses its names, so each argument is checked as a chat line's are.
                     return words(message, translatable, language);
                 }
             }
@@ -145,55 +143,35 @@ public final class SafeLine {
         if (whole.kind == ChatGuard.Kind.CHANGED) {
             return Component.literal(whole.text);
         }
+        MutableComponent line = Component.translatableWithFallback(translatable.getKey(), translatable.getFallback(), changed);
+        // The key may be a map's own words, not the game's: the line is checked as it shows too.
+        ChatGuard.Result drawn = ChatGuard.check(shown(any ? line : message), language);
+        if (drawn.kind == ChatGuard.Kind.HIDDEN) {
+            return hidden(drawn.text);
+        }
+        if (drawn.kind == ChatGuard.Kind.CHANGED) {
+            return Component.literal(drawn.text);
+        }
         if (!any && !unsafe(message.getStyle())) {
             return message;
         }
         // The line's own click, hover and shift-click text, a server's choice, are never kept.
-        MutableComponent line = Component.translatable(translatable.getKey(), changed);
         Style style = message.getStyle() == null ? Style.EMPTY : message.getStyle();
         return line.setStyle(style.withClickEvent(null).withHoverEvent(null).withInsertion(null));
     }
 
     /**
-     * What the game draws of a part of a line: each of its pieces read on its own, as the game
+     * What the game draws of a part of a line: each of its pieces (its own text, the text between
+     * a translation's arguments, each argument, each following part) read on its own, as the game
      * reads them, so a colour sign at a piece's end never takes the next piece's first letter.
      */
     private static String shown(Object part) {
         if (!(part instanceof Component)) {
-            return ChatGuard.visible(String.valueOf(part));
+            return ChatGuard.piece(String.valueOf(part));
         }
-        return shown((Component) part, 0);
-    }
-
-    /**
-     * A part's own text and then each of its following parts, the way every release here names
-     * them: its whole text ends with the texts of the parts that follow it.
-     */
-    private static String shown(Component part, int depth) {
-        String all = part.getString();
-        // A translation's own text holds its arguments, pieces of their own: a sign there is read alone.
-        boolean codes = !filled(part);
-        List<Component> following = part.getSiblings();
-        if (following.isEmpty() || depth > 32) {
-            return ChatGuard.visible(all, codes);
-        }
-        StringBuilder tail = new StringBuilder();
-        for (Component next : following) {
-            tail.append(next.getString());
-        }
-        if (!all.endsWith(tail.toString())) {
-            return ChatGuard.visible(all, false);
-        }
-        StringBuilder b = new StringBuilder(ChatGuard.visible(all.substring(0, all.length() - tail.length()), codes));
-        for (Component next : following) {
-            b.append(shown(next, depth + 1));
-        }
+        StringBuilder b = new StringBuilder();
+        Pieces.each((Component) part, piece -> b.append(ChatGuard.piece(piece)));
         return b.toString();
-    }
-
-    /** Whether the part is a translation with arguments. */
-    private static boolean filled(Component part) {
-        return part.getContents() instanceof TranslatableContents translatable && translatable.getArgs().length > 0;
     }
 
     private static Component hidden(String text) {

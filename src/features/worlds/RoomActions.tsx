@@ -184,6 +184,7 @@ export function RoomPlayButtons({
           {t.disconnect}
         </Button>
       )}
+      {actions.pin}
     </>
   );
 }

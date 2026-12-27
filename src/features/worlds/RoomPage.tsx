@@ -15,6 +15,7 @@ import type {
   FriendPerson,
   InstanceSummary,
   LocalWorld,
+  OperationResult,
   WorldsMember,
   WorldsNewInvite,
   WorldsRole,
@@ -44,6 +45,7 @@ import type { HostView } from './connectionFacts';
 import { WorldMap } from './WorldMap';
 import { type QuestCounts, RoomQuests } from './RoomQuests';
 import { RoomPrepare } from './RoomPrepare';
+import type { RoomInstall } from './roomInstall';
 import { RoomWaiting } from './RoomWaiting';
 import { RoomWhen } from './RoomWhen';
 import { WorldsActivity } from './WorldsActivity';
@@ -85,6 +87,10 @@ interface Props {
   me: string | null;
   local: LocalWorld[];
   instances?: readonly InstanceSummary[] | undefined;
+  /** What the room's installation installs now. */
+  install?: RoomInstall | null | undefined;
+  /** How that installation failed to install last. */
+  failure?: OperationResult | null | undefined;
   state: WorldsState;
   /** What was pressed for the room this computer is in, kept by the view. */
   bandActions: RoomActionsApi;
@@ -108,6 +114,8 @@ export function RoomPage({
   me,
   local,
   instances,
+  install = null,
+  failure = null,
   state,
   bandActions,
   bandRef,
@@ -172,7 +180,15 @@ export function RoomPage({
 
   const found = page?.room ?? listed;
   const world = found === null ? null : (local.find((w) => w.id === found.world) ?? null);
-  const actions = useRoomActions({ roomId: room, room: found, local: world, instances, onLocal });
+  const actions = useRoomActions({
+    roomId: room,
+    room: found,
+    local: world,
+    instances,
+    installing: install !== null,
+    failure,
+    onLocal,
+  });
   // Accept the EULA goes with its answer: Open for friends takes the focus, or the title
   // while another room is played here.
   useFocusBack(world?.eulaAccepted, start, headingRef);
@@ -458,7 +474,7 @@ export function RoomPage({
         className={[styles.roomColumns, aside && styles.roomColumnsTwo].filter(Boolean).join(' ')}
       >
         <div className={styles.column}>
-          {prepare && <RoomPrepare room={found} actions={actions} />}
+          {prepare && <RoomPrepare room={found} actions={actions} install={install} />}
           <Members
             page={page}
             role={found.role}
@@ -520,7 +536,13 @@ export function RoomPage({
                 }
               />
             )}
-            {owner && world !== null && <WorldMap world={world} name={found.name} />}
+            {owner && world !== null && (
+              <WorldMap
+                world={world}
+                name={found.name}
+                open={hostedHere !== null && hostedHere.ended === null}
+              />
+            )}
             {backups && <WorldBackups world={world} state={state} />}
           </div>
         )}

@@ -65,6 +65,15 @@ public final class AgentHooks {
         return (ITextComponent) SafeLine.filter(shown);
     }
 
+    /**
+     * First thing in {@code GuiNewChat.printChatMessageWithOptionalDeletion}: the game writes
+     * the answer to a Tab press there itself, so it goes through the safe chat too. A line
+     * that came through {@link #shot} passes unchanged.
+     */
+    public static ITextComponent printed(ITextComponent message, GuiNewChat chat, int number) {
+        return (ITextComponent) SafeLine.filter(message);
+    }
+
     /** After each click-event getter in {@code GuiScreen}: a click on one of the words is the launcher's. */
     public static ClickEvent clicked(ClickEvent event, GuiScreen screen) {
         return ShotLine.ours(event) ? null : event;
@@ -101,6 +110,8 @@ public final class AgentHooks {
         model(info.getSkinType(), info);
         chat.printChatMessage(message);
         shot(message, chat);
+        chat.printChatMessageWithOptionalDeletion(message, 0);
+        printed(message, chat, 0);
         clicked(style.getClickEvent(), screen);
         auth(server.isServerInOnlineMode(), login);
         local(listener.addLocalEndpoint(), listener);

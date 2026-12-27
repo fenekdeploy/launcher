@@ -53,6 +53,8 @@ function noteText(note: ImportNote): string {
       return n.holes({ count: note.count });
     case 'solidLayer':
       return n.solidLayer;
+    case 'glowLost':
+      return n.glowLost;
     case 'compressed':
       return n.compressed;
   }

@@ -222,6 +222,7 @@
   "un.failed_code": "Não foi possível concluir a desinstalação. Código de erro: {code}. Fecha o Launcher e tenta novamente.",
   "un.failed_plain": "Não foi possível concluir a desinstalação. Fecha o Launcher e tenta novamente.",
   "un.failed_title": "Não foi possível desinstalar o Launcher",
+  "un.game_accounts": "O administrador não deu permissão para remover as contas ocultas do Windows que protegiam os teus ficheiros dos mods. Continuam neste computador, mas já não são utilizadas.",
   "un.game_before": " Guarda e sai do Minecraft antes de desinstalares. Nós fechamos o Launcher por ti.",
   "un.game_bold": "Está um jogo em execução.",
   "un.game_wait": " Guarda e sai do Minecraft. A desinstalação continua automaticamente. Nós fechamos o Launcher por ti.",

@@ -45,6 +45,15 @@ public final class ShotHooks {
         return SafeLine.filter(message);
     }
 
+    /**
+     * First thing in {@code GuiNewChat.printChatMessageWithOptionalDeletion}: the game writes
+     * the answer to a Tab press there itself, so it goes through the safe chat too. A line
+     * that came through {@link #shot} passes unchanged.
+     */
+    public static Object printed(Object message, Object into) {
+        return SafeLine.filter(message);
+    }
+
     /** After each click-event getter in the screen: a click on one of the words is the launcher's, the screen sees none. */
     public static Object clicked(Object event, Object screen) {
         return ShotLine.ours(event) ? null : event;

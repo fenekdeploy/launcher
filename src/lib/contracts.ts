@@ -542,6 +542,8 @@ export interface SmoothPart {
 export interface SmoothRemoved {
   part: string;
   mods?: string[];
+  /** Its mods left in, as the player's mods need them. */
+  kept?: string[];
   /** Frames a second fewer than before its step, in percent. */
   percent: number;
   /** The game crashed with its step in, while the step was being checked. */
@@ -872,12 +874,13 @@ export interface KeySetAnswer {
   view: KeyConflictsView | null;
 }
 
-/** One change of a server list; `move.to` counts the list's servers from 0. */
+/** One change of a server list; `move.to` counts the list's servers from 0.
+ * `row`: the row picked, counted the same way, as one address can be listed twice. */
 export type GameServersPayload =
   | { add: { name: string; address: string } }
-  | { remove: string }
-  | { rename: { address: string; name: string } }
-  | { move: { address: string; to: number } };
+  | { remove: string; row?: number }
+  | { rename: { address: string; name: string }; row?: number }
+  | { move: { address: string; to: number }; row?: number };
 
 /** An installation's touch controls on a phone (`touch_layout`). */
 export interface TouchLayoutView {
@@ -1378,6 +1381,7 @@ export type LauncherAccountProblem =
   | 'password_needed'
   | 'held'
   | 'second_factor'
+  | 'email_not_confirmed'
   | 'server';
 
 export const LAUNCHER_ACCOUNT_PROBLEMS: readonly LauncherAccountProblem[] = [
@@ -1400,6 +1404,7 @@ export const LAUNCHER_ACCOUNT_PROBLEMS: readonly LauncherAccountProblem[] = [
   'password_needed',
   'held',
   'second_factor',
+  'email_not_confirmed',
   'server',
 ];
 
@@ -2001,6 +2006,8 @@ export type SkinsProblem =
   | 'too_many_frames'
   | 'rate_limited'
   | 'uploads_blocked'
+  /** The moderators removed this very picture. */
+  | 'banned'
   | 'invalid'
   | 'not_saved'
   | 'not_found'
@@ -2032,6 +2039,7 @@ export const SKINS_PROBLEMS: readonly SkinsProblem[] = [
   'too_many_frames',
   'rate_limited',
   'uploads_blocked',
+  'banned',
   'invalid',
   'not_saved',
   'not_found',
@@ -2337,6 +2345,7 @@ export type ImportNote =
   | { kind: 'cropped' | 'scaled' | 'capeCanvas' | 'leftover'; from: string; to: string }
   | { kind: 'holes'; count: number }
   | { kind: 'solidLayer' }
+  | { kind: 'glowLost' }
   | { kind: 'compressed' };
 
 /** A file picked in the native dialog as it is: its name and its bytes as base64. */
@@ -2549,6 +2558,8 @@ export interface SkinPartChoice {
   preview: string | null;
   /** Hair drawn without what is on the head, for its tile. */
   tile?: string;
+  /** A cape's choice: the recipe its preview is drawn from. */
+  recipe?: CapeRecipe;
 }
 
 /** A file the player picked or dropped and has not uploaded yet, checked by the
@@ -3425,6 +3436,9 @@ export interface ModsPackQueued {
 export interface ModsImportQueued {
   instances: InstanceSummary[];
   operations: OperationStarted[];
+  /** Builds left out because one failed after others were brought in: their keys, and why. */
+  left: number[];
+  error: LauncherError | null;
 }
 
 export interface OperationStarted {
@@ -3713,6 +3727,8 @@ export interface SaveDeleted {
   backupId: string | null;
   /** Its backup failed: it is still there, and the player is asked again. */
   copyFailed: string | null;
+  /** Another program holds some of its files: the launcher removes them later. */
+  leftFiles?: boolean;
 }
 
 /** Settings → Game: which of the game's own settings every installation
@@ -4268,8 +4284,9 @@ export interface ReportPreview {
   removed: ScrubCounts;
 }
 
-/** `queued`: the service could not be reached; the report goes later by itself. */
-export type Delivery = 'sent' | 'queued';
+/** `queued`: the service could not be reached; the report goes later by itself. `refused`:
+ * the service did not take it, and it goes nowhere. */
+export type Delivery = 'sent' | 'queued' | 'refused';
 
 /** What a log link is made from: a finished game's files, or the game lines the
  * console holds now. */
@@ -5311,6 +5328,8 @@ export interface ModsNeededBy {
   unused: { path: string; title: string }[];
   /** The worlds holding its blocks, which the game drops without it. */
   worlds?: string[];
+  /** Some worlds were not looked through in time: they may hold its blocks too. */
+  worldsUnchecked?: boolean;
 }
 
 export interface ModsInstallPayload {
@@ -5432,7 +5451,8 @@ export type SafetyFinding =
   | { kind: 'embeddedProgram'; entry: string }
   | { kind: 'disguisedExecutable'; entry: string }
   | { kind: 'nativeLibrary'; entry: string }
-  | { kind: 'unreadableNested'; entry: string };
+  | { kind: 'unreadableNested'; entry: string }
+  | { kind: 'hiddenEntries'; entry: string };
 
 /** Overall safety level returned by the unified client safety gate. */
 export type SafetyLevel = 'safe' | 'unverified' | 'structuralRisk' | 'blocked';
@@ -6030,6 +6050,8 @@ export interface ModsPublishCheck {
   name: string;
   /** The player is a co-author of the pack this installation came by. */
   author: ModsShareAuthorSide | null;
+  /** The words the pack's page has now, kept by an update the player writes none for. */
+  words?: { summary: string; body: string } | null;
 }
 
 /** A co-author's side of the share screen. */
@@ -6622,6 +6644,8 @@ export interface MonitorQuery {
   sort: MonitorSort;
   /** From 1. */
   page: number;
+  /** A server a link opens: its own row stays beside its ad. */
+  keep?: string;
 }
 
 /** One server of the catalog. Who owns it or voted for it is never sent. */
@@ -7232,6 +7256,7 @@ export type WorldsProblem =
   | 'room_full'
   | 'already_connected'
   | 'device'
+  | 'clock'
   | 'handoff_active'
   | 'hosting_active'
   | 'refused'
@@ -7275,6 +7300,7 @@ export const WORLDS_PROBLEMS: readonly WorldsProblem[] = [
   'room_full',
   'already_connected',
   'device',
+  'clock',
   'handoff_active',
   'hosting_active',
   'refused',
@@ -7846,7 +7872,7 @@ export interface WorldsState {
 export interface WorldsPlace {
   /** Three lowercase letters, such as `fra`. */
   code: string;
-  /** The city as the service names it, for a code the interface does not know. */
+  /** The city in the interface's language, as the service names it. */
   name: string;
   /** ISO 3166-1 alpha-2, such as `DE`. */
   country: string;
@@ -8265,6 +8291,8 @@ export interface ServerPackRequest {
   access: 'everyone' | 'listed' | 'offline';
   players: { name: string; own: boolean }[];
   readme: string;
+  /** The read-me's part on friends whose files wait under their old ID; the core adds it. */
+  readmeFriends: string;
 }
 
 export type ServerPackCheck =
@@ -8353,11 +8381,11 @@ export interface ParentalView {
   closed: { reason: 'limit' | 'bedtime'; until: string } | null;
 }
 
-/** What the Microsoft family settings of the signed-in player turn off. */
+/** What the Microsoft family settings of the signed-in player allow. */
 export interface FamilyView {
-  /** Playing on servers and in Realms is off. */
+  /** Playing on servers and in Realms is allowed. */
   multiplayer: boolean;
-  /** The game's chat is off. */
+  /** The game's chat is allowed. */
   chat: boolean;
 }
 
@@ -8439,7 +8467,7 @@ export interface SyncView {
 }
 
 export type SyncCloudProblem =
-  'cloud_signed_out' | 'cloud_full' | 'in_onedrive' | 'in_google' | 'later';
+  'cloud_signed_out' | 'cloud_full' | 'in_onedrive' | 'in_google' | 'other_account' | 'later';
 
 /** The clouds the worlds can go to. */
 export type SyncCloudProvider = 'onedrive' | 'google';

@@ -197,6 +197,11 @@ pub struct TouchWords {
     pub key_mode: &'static str,
     pub key_modes: [&'static str; 3],
     pub key_label: &'static str,
+    /// Where a button of the player's own is, in the order of `TouchLayout.WHERES`, and the
+    /// keys it presses together.
+    pub key_where: &'static str,
+    pub key_wheres: [&'static str; 3],
+    pub key_together: &'static str,
     pub layouts: &'static str,
     pub reset: &'static str,
     pub hint: &'static str,
@@ -484,6 +489,13 @@ impl TouchWords {
                 t("phoneEditor.modeOnce"),
             ],
             key_label: t("phoneEditor.keyLabel"),
+            key_where: t("phoneEditor.keyWhere"),
+            key_wheres: [
+                t("phoneEditor.whereGame"),
+                t("phoneEditor.whereMenus"),
+                t("phoneEditor.whereBoth"),
+            ],
+            key_together: t("phoneEditor.keyTogether"),
             layouts: t("phoneEditor.layouts"),
             reset: t("phoneEditor.reset"),
             hint: t("phoneEditor.hint"),
@@ -834,6 +846,8 @@ pub fn start_facts(version: &str, launch: &PhoneLaunch, choice: PhoneRendererCho
 
 /// Why Android ended a game process that wrote no exit code (`PhoneExit`), in its run.
 pub const EXIT_REASON_FILE: &str = "exit-reason.json";
+/// The pid whose end the core asks about, in the same folder (`GameEnd.kt` answers).
+pub const EXIT_ASK_FILE: &str = "exit-ask";
 
 /// Why Android ended a game process that left no exit code (stage 10,
 /// `GameExit.kt`): one of Android's reasons as a fixed word, the signal of a native
@@ -992,6 +1006,11 @@ impl LauncherExit {
     /// Android ended it as it does any app out of sight, or the player did: nothing
     /// in the launcher to fix, so not offered.
     pub fn quiet(&self) -> bool {
+        // Too much processor time for an app out of sight: the player saw nothing close.
+        let out_of_sight = matches!(self.exit.importance.as_str(), "service" | "cached" | "gone");
+        if self.exit.reason == "resources" {
+            return out_of_sight;
+        }
         matches!(
             self.exit.reason.as_str(),
             "low_memory"
@@ -1007,6 +1026,9 @@ impl LauncherExit {
     /// The record kept with the session that did not close.
     pub fn text(&self) -> String {
         let mut lines = vec![format!("Android exit: {}", self.exit.reason)];
+        if !self.exit.importance.is_empty() {
+            lines.push(format!("  importance: {}", self.exit.importance));
+        }
         if self.exit.signal > 0 {
             lines.push(format!("  signal {}", self.exit.signal));
         }
@@ -1031,12 +1053,14 @@ pub struct Device {
     pub gpu_name: String,
     /// Its family as one of [`GPU_FAMILIES`], for the statistics.
     pub gpu: &'static str,
+    /// The driver's version, for the statistics (`phone_shaders::driver_word`).
+    pub driver: String,
     /// Android's API level.
     pub android: u32,
 }
 
 impl Device {
-    pub fn new(gpu_name: &str, android: u32) -> Self {
+    pub fn new(gpu_name: &str, driver: &str, android: u32) -> Self {
         let gpu_name: String = gpu_name
             .chars()
             .filter(|c| (' '..='~').contains(c))
@@ -1046,6 +1070,7 @@ impl Device {
         Self {
             gpu: gpu_family(&gpu_name),
             gpu_name,
+            driver: crate::phone_shaders::driver_word(driver),
             android: if (21..=99).contains(&android) {
                 android
             } else {
@@ -2783,6 +2808,9 @@ mod tests {
                 "keyMode",
                 "keyModes",
                 "keyLabel",
+                "keyWhere",
+                "keyWheres",
+                "keyTogether",
                 "layouts",
                 "reset",
                 "hint",
@@ -3112,11 +3140,15 @@ mod tests {
             assert_eq!(gpu_family(name), family, "{name}");
             assert!(GPU_FAMILIES.contains(&family));
         }
-        let device = Device::new("Adreno (TM) 720\u{0}\n<script>", 34);
+        let device = Device::new(
+            "Adreno (TM) 720\u{0}\n<script>",
+            "OpenGL ES 3.2 V@0502.0",
+            34,
+        );
         assert_eq!(device.gpu_name, "Adreno (TM) 720<script>");
         assert_eq!(device.gpu, "adreno-7xx");
-        assert_eq!(Device::new(&"x".repeat(500), 1000).gpu_name.len(), 96);
-        assert_eq!(Device::new("", 1000).android, 0);
+        assert_eq!(Device::new(&"x".repeat(500), "", 1000).gpu_name.len(), 96);
+        assert_eq!(Device::new("", "", 1000).android, 0);
     }
 
     #[test]
@@ -3190,6 +3222,15 @@ mod launcher_exit_tests {
         let junk: LauncherExit =
             serde_json::from_value(serde_json::json!({ "reason": "nope" })).unwrap();
         assert_eq!(junk.checked(), None);
+        for (importance, quiet) in [("cached", true), ("service", true), ("foreground", false)] {
+            let exit: LauncherExit = serde_json::from_value(
+                serde_json::json!({ "reason": "resources", "importance": importance }),
+            )
+            .unwrap();
+            let exit = exit.checked().unwrap();
+            assert_eq!(exit.quiet(), quiet, "{importance}");
+            assert!(exit.text().contains(importance));
+        }
         for reason in ["low_memory", "freezer", "package_updated"] {
             let exit: LauncherExit =
                 serde_json::from_value(serde_json::json!({ "reason": reason })).unwrap();

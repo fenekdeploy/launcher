@@ -527,3 +527,28 @@ fn what_the_jars_say_is_told_like_a_failed_start() {
         None
     );
 }
+
+#[test]
+fn the_newest_report_is_found_in_a_full_folder() {
+    let dir = tempfile::tempdir().unwrap();
+    let reports = dir.path().join("crash-reports");
+    std::fs::create_dir_all(&reports).unwrap();
+    let start = SystemTime::now();
+    // Years of other files the folder keeps: the report can be anywhere in
+    // the listing.
+    for n in 0..10_000 {
+        std::fs::write(reports.join(format!("old-{n:05}.log")), "").unwrap();
+    }
+    std::fs::write(
+        reports.join("crash-2026-12-25_10.45.40-server.txt"),
+        "---- Minecraft Crash Report ----\nDescription: Exception in server tick loop\n\n\
+         -- Head --\nThread: Server thread\nSuspected Mods: \n\tSpark (spark), Version: 1.10.66\n",
+    )
+    .unwrap();
+    assert_eq!(
+        crash_reports(dir.path(), start),
+        [Problem::Failed {
+            by: named("spark", Some("Spark"))
+        }]
+    );
+}

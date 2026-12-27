@@ -227,6 +227,7 @@ fn known(
         .iter()
         .filter(|i| i.played_seconds > 0)
         .map(|i| facts::Played {
+            id: i.id.to_string(),
             version: i.version_id.clone(),
             loader: i.loader.as_ref().map(|l| l.kind.as_str().to_owned()),
             seconds: i.played_seconds,

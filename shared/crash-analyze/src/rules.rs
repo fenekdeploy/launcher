@@ -113,6 +113,16 @@ impl Context {
             .find_map(|line| pattern.captures(line).map(|c| (line.clone(), c)))
     }
 
+    /// [`Self::find`] past the `Suppressed:` lines: what a library tried and lived with, or
+    /// one of several tries, never on its own what ended the game (Essential's junixsocket
+    /// tries every Linux build it has on a phone and goes on without them).
+    fn find_cause(&self, pattern: &Regex) -> Option<(String, regex::Captures<'_>)> {
+        self.lines
+            .iter()
+            .filter(|line| !line.trim_start().starts_with("Suppressed:"))
+            .find_map(|line| pattern.captures(line).map(|c| (line.clone(), c)))
+    }
+
     fn all<'a>(
         &'a self,
         pattern: &'a Regex,
@@ -176,6 +186,21 @@ fn java_of_class(version: &str) -> String {
 
 // ---------------------------------------------------------------- rules ----
 
+/// The launcher's own guard halted LabyMod before it ran (`LabyModGuard.stop`): a file it
+/// loads is not the one the launcher pinned.
+fn labymod_guard(cx: &Context) -> Option<CoreDiagnosis> {
+    static STOPPED: LazyLock<Regex> =
+        LazyLock::new(|| re(r"^\[launcher-labymod\] stopped: ([a-z][a-z ]{0,20})"));
+    let (line, _) = cx.find(&STOPPED)?;
+    let mut d = diagnosis(
+        CrashKind::BrokenInstallation,
+        &[("area", "labymod_guard".to_owned())],
+        vec![line],
+    );
+    d.actions = vec![CrashAction::Repair, CrashAction::OpenCrashReports];
+    Some(d)
+}
+
 fn jvm_setup(cx: &Context) -> Option<CoreDiagnosis> {
     static OPTION: LazyLock<Regex> = LazyLock::new(|| {
         re(
@@ -209,6 +234,25 @@ fn jvm_setup(cx: &Context) -> Option<CoreDiagnosis> {
     });
     static MODS_LAYER: LazyLock<Regex> =
         LazyLock::new(|| re(r"cpw\.mods\.modlauncher\.ModuleLayerHandler\.buildLayer"));
+    // Java's own class cut short: a file of the Java that came with the launcher is
+    // damaged, which a repair puts back. Seen on Windows with Java 8 and Minecraft 1.3.
+    static TRUNCATED: LazyLock<Regex> =
+        LazyLock::new(|| re(r"java\.lang\.ClassFormatError: Truncated class file"));
+    static OWN_CLASS: LazyLock<Regex> =
+        LazyLock::new(|| re(r"^\s*at java\.lang\.ClassLoader\.findBootstrapClass\("));
+    let damaged = cx
+        .lines
+        .windows(2)
+        .find(|pair| TRUNCATED.is_match(&pair[0]) && OWN_CLASS.is_match(&pair[1]));
+    if let Some(pair) = damaged {
+        let mut d = diagnosis(
+            CrashKind::BrokenInstallation,
+            &[("area", "java_class".to_owned())],
+            pair.to_vec(),
+        );
+        d.actions = vec![CrashAction::Repair];
+        return Some(d);
+    }
     if let Some((line, c)) = cx.find(&OPTION).or_else(|| cx.find(&EXPERIMENTAL)) {
         return Some(diagnosis(
             CrashKind::JvmOption,
@@ -299,6 +343,13 @@ fn java_version(cx: &Context) -> Option<CoreDiagnosis> {
     None
 }
 
+/// Whether a crash report's description (lower case) is about reading a world.
+fn of_a_world(description: &str) -> bool {
+    ["nbt", "level.dat", "loading world", "reading chunk"]
+        .iter()
+        .any(|w| description.contains(w))
+}
+
 fn corrupt_files(cx: &Context) -> Option<CoreDiagnosis> {
     static ZIP: LazyLock<Regex> = LazyLock::new(|| {
         re(
@@ -306,6 +357,16 @@ fn corrupt_files(cx: &Context) -> Option<CoreDiagnosis> {
         )
     });
     static JAR: LazyLock<Regex> = LazyLock::new(|| re(r"([^\s\[\]'\x22]+\.jar)"));
+    // A world's file cut short (a power cut, a full disk) reads the same: the report's
+    // description tells it apart, and `crash_report` names it.
+    if cx
+        .report
+        .iter()
+        .find_map(|l| l.trim().strip_prefix("Description: "))
+        .is_some_and(|d| of_a_world(&d.to_lowercase()))
+    {
+        return None;
+    }
     let (line, _) = cx.find(&ZIP)?;
     let path = cx
         .lines
@@ -880,6 +941,22 @@ fn config(cx: &Context) -> Option<CoreDiagnosis> {
     Some(d)
 }
 
+/// The mod in a mixin config's name without its ending. A mod with several configs names
+/// their part after its own ID (`somemod.client`), and some write the ID as a Java package
+/// (`com.example.somemod`): the last word that is no such part.
+fn mixin_config_mod(name: &str) -> &str {
+    const PARTS: &[&str] = &[
+        "client", "server", "common", "main", "core", "compat", "early", "late", "plugin",
+        "fabric", "forge", "neoforge", "quilt", "mixin", "mixins",
+    ];
+    if name.split('.').any(|part| part == OUR_MOD) {
+        return OUR_MOD;
+    }
+    name.rsplit('.')
+        .find(|part| !part.is_empty() && !PARTS.contains(part))
+        .unwrap_or(name)
+}
+
 fn mods_at_runtime(cx: &Context) -> Option<CoreDiagnosis> {
     static MIXIN: LazyLock<Regex> = LazyLock::new(|| {
         re(
@@ -892,8 +969,9 @@ fn mods_at_runtime(cx: &Context) -> Option<CoreDiagnosis> {
     });
     // Else the mixin config's name, but only on a line of the failure: the log
     // lists every mod's config at startup ("Mixin config x.mixins.json from jar").
-    static MIXIN_CONFIG: LazyLock<Regex> =
-        LazyLock::new(|| re(r"([A-Za-z0-9_-]+)\.mixins?\.json|mixins\.([A-Za-z0-9_-]+)\.json"));
+    static MIXIN_CONFIG: LazyLock<Regex> = LazyLock::new(|| {
+        re(r"([A-Za-z0-9_.-]{1,128})\.mixins?\.json|mixins\.([A-Za-z0-9_.-]{1,128})\.json")
+    });
     static ENTRYPOINT: LazyLock<Regex> = LazyLock::new(|| {
         re(
             r"Could not execute entrypoint stage '(\w+)' due to errors, provided by '([^']+)'|Failed to create mod instance\. ModID: ([^\s,]+)|(?:^|\s)(\S+) \((\S+)\) has failed to load correctly|Mod (\S+) has failed to load correctly|Caught exception from (.+?) \((\S+)\)",
@@ -925,6 +1003,7 @@ fn mods_at_runtime(cx: &Context) -> Option<CoreDiagnosis> {
             .or_else(|| {
                 cx.all(&MIXIN)
                     .find_map(|(failure, _)| MIXIN_CONFIG.captures(failure).and_then(first))
+                    .map(|name| mixin_config_mod(&name).to_owned())
             });
         let mut d = diagnosis(
             CrashKind::MixinFailed,
@@ -1018,7 +1097,7 @@ fn memory_set_by_options(d: &mut CoreDiagnosis, cx: &Context, options: &[String]
 fn suggested_heap(cx: &Context) -> u32 {
     cx.recommended_heap_mib
         .filter(|r| *r > cx.max_heap_mib)
-        .unwrap_or(cx.max_heap_mib + 2048)
+        .unwrap_or(cx.max_heap_mib.saturating_add(2048))
 }
 
 fn memory(cx: &Context) -> Option<CoreDiagnosis> {
@@ -1079,7 +1158,21 @@ fn memory(cx: &Context) -> Option<CoreDiagnosis> {
         d.actions = vec![CrashAction::MemorySettings];
         return Some(d);
     }
-    if let Some((line, _)) = cx.find(&NATIVE) {
+    // LWJGL's own allocation outside the Java heap: the error carries no message, its first
+    // frame does (WaterMedia in a big pack on a phone, seen as "a mod failed to load").
+    static BARE: LazyLock<Regex> =
+        LazyLock::new(|| re(r"java\.lang\.OutOfMemoryError(?:: null)?\s*$"));
+    static LWJGL: LazyLock<Regex> =
+        LazyLock::new(|| re(r"^\s*at org\.lwjgl\.system\.MemoryUtil\."));
+    let lwjgl = cx
+        .lines
+        .windows(3)
+        .find(|near| BARE.is_match(&near[0]) && near[1..].iter().any(|line| LWJGL.is_match(line)));
+    let native = cx
+        .find(&NATIVE)
+        .map(|(line, _)| line)
+        .or_else(|| lwjgl.map(|near| near[0].clone()));
+    if let Some(line) = native {
         let mut d = diagnosis(
             CrashKind::SystemMemory,
             &[("memory", cx.max_heap_mib.to_string())],
@@ -1433,7 +1526,7 @@ fn mod_native_incompatible(cx: &Context) -> Option<CoreDiagnosis> {
         )
     });
 
-    if let Some((line, c)) = cx.find(&ANDROID_GLIBC) {
+    if let Some((line, c)) = cx.find_cause(&ANDROID_GLIBC) {
         let module = c[1].to_owned();
         let library = c[2].to_owned();
         let mod_id = infer_native_mod_id(&line, &module);
@@ -1450,7 +1543,7 @@ fn mod_native_incompatible(cx: &Context) -> Option<CoreDiagnosis> {
         return Some(d);
     }
 
-    if let Some((line, c)) = cx.find(&ANDROID_ALIGN) {
+    if let Some((line, c)) = cx.find_cause(&ANDROID_ALIGN) {
         let module = c
             .get(1)
             .or_else(|| c.get(2))
@@ -1467,7 +1560,7 @@ fn mod_native_incompatible(cx: &Context) -> Option<CoreDiagnosis> {
         }
     }
 
-    if let Some((line, c)) = cx.find(&MACOS_ARCH) {
+    if let Some((line, c)) = cx.find_cause(&MACOS_ARCH) {
         let module = c[1].to_owned();
         if !is_runtime_native_lib(&module, &line) {
             let have = c[2].to_owned();
@@ -1488,7 +1581,7 @@ fn mod_native_incompatible(cx: &Context) -> Option<CoreDiagnosis> {
         }
     }
 
-    if let Some((line, c)) = cx.find(&PLATFORM_NATIVE) {
+    if let Some((line, c)) = cx.find_cause(&PLATFORM_NATIVE) {
         let module = c[1].to_owned();
         if !is_runtime_native_lib(&module, &line) {
             let mod_id = infer_native_mod_id(&line, &module);
@@ -1809,11 +1902,7 @@ fn crash_report(cx: &Context) -> Option<CoreDiagnosis> {
         );
         d.actions = vec![CrashAction::Backups];
         d
-    } else if lower.contains("nbt")
-        || lower.contains("level.dat")
-        || lower.contains("loading world")
-        || lower.contains("reading chunk")
-    {
+    } else if of_a_world(&lower) {
         let mut d = diagnosis(CrashKind::WorldLoadFailed, &base, lines);
         d.actions = vec![CrashAction::Backups];
         d
@@ -1964,7 +2053,9 @@ fn exit_status(cx: &Context) -> CoreDiagnosis {
     ];
     let kind = match (code, signal) {
         (_, Some(9)) | (Some(137), None) => CrashKind::Killed,
-        (_, Some(15)) | (Some(143), None) => CrashKind::Terminated,
+        // -1073741510: Windows closed the program from outside (its console window was
+        // closed, or the user signed out).
+        (_, Some(15)) | (Some(143), None) | (Some(-1_073_741_510), _) => CrashKind::Terminated,
         (_, Some(6 | 11 | 4)) | (Some(132 | 134 | 139), None) => CrashKind::NativeCrash,
         // SIGBUS: 7 on Linux, 10 on macOS (where 10 is no user signal).
         (_, Some(SIGBUS)) | (Some(BUS_EXIT), None) => CrashKind::NativeCrash,
@@ -2111,15 +2202,23 @@ pub fn diagnose_with(
         recommended_heap_mib: input.recommended_heap_mib,
         sandbox: input.sandbox.map(std::path::Path::to_path_buf),
     };
-    let rules: [fn(&Context) -> Option<CoreDiagnosis>; 11] = [
+    // Without a crash report a broken settings file in the output may be one the game
+    // caught and passed: what ended the game (memory, the driver) is asked first.
+    let causes: [fn(&Context) -> Option<CoreDiagnosis>; 4] = if cx.report.is_empty() {
+        [memory, graphics, native, config]
+    } else {
+        [config, memory, graphics, native]
+    };
+    let rules: [fn(&Context) -> Option<CoreDiagnosis>; 12] = [
+        labymod_guard,
         jvm_setup,
         java_version,
         loader_dependencies,
         corrupt_files,
-        config,
-        memory,
-        graphics,
-        native,
+        causes[0],
+        causes[1],
+        causes[2],
+        causes[3],
         mods_at_runtime,
         system,
         crash_report,

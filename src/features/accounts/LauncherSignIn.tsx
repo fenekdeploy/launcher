@@ -2,6 +2,7 @@ import { Button } from '../../components/Button';
 import { LoadingGrid } from '../../components/Loading';
 import { Notice } from '../../components/Notice';
 import type { LauncherAccountView } from '../../lib/contracts';
+import { ipc } from '../../lib/ipc';
 import { strings } from '../../lib/strings';
 import styles from './Accounts.module.css';
 import { Icon } from '../../components/Icon';
@@ -82,17 +83,34 @@ export function LauncherSignIn({ account, signInLabel, onOpen, problemShown = fa
 /**
  * "Waiting for the account's window", beside its buttons, so the card does not grow
  * while the window is open; the same live region whether it says
- * anything or not.
+ * anything or not. "Cancel" gives the buttons back when the browser's tab was closed.
  */
 export function SignInWait({ waiting }: { waiting: boolean }) {
   return (
-    <span className={styles.signInWait} role="status">
-      {waiting && (
-        <>
-          <LoadingGrid />
-          <span>{a.launcherWaiting}</span>
-        </>
-      )}
-    </span>
+    <>
+      <span className={styles.signInWait} role="status">
+        {waiting && (
+          <>
+            <LoadingGrid />
+            <span>{a.launcherWaiting}</span>
+          </>
+        )}
+      </span>
+      {waiting && <CancelSignIn />}
+    </>
+  );
+}
+
+/** Stops waiting for the account's window or the browser. */
+export function CancelSignIn() {
+  return (
+    <Button
+      size="small"
+      onClick={() => {
+        void ipc.launcherAccountCancel().catch(() => undefined);
+      }}
+    >
+      {a.launcherCancel}
+    </Button>
   );
 }

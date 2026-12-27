@@ -34,14 +34,31 @@ export function QuitControl({
   const bodyId = useId();
   const job = activeKind === 'install' || activeKind === 'repair';
 
-  useEffect(
-    () =>
-      onQuitRequested((worldOpen) => {
-        setChoosing(true);
-        setHosting(worldOpen);
-      }),
-    [],
-  );
+  useEffect(() => {
+    let gone = false;
+    const ask = (worldOpen: boolean) => {
+      setChoosing(true);
+      setHosting(worldOpen);
+    };
+    // The tray's Quit also waits in the core, for a window it made anew; taken here, it
+    // never asks again after a reload.
+    const takeTray = () =>
+      ipc
+        .trayAsked('quit')
+        .then((asked) => {
+          if (!gone && asked !== null) ask(asked.hosting);
+        })
+        .catch(() => undefined);
+    void takeTray();
+    const stop = onQuitRequested((worldOpen) => {
+      ask(worldOpen);
+      void takeTray();
+    });
+    return () => {
+      gone = true;
+      stop();
+    };
+  }, []);
 
   // Only a world open to friends, or a world beside a run or a job.
   const onlyHosting = hosting && activeKind === null;

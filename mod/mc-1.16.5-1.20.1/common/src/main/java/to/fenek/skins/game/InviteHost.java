@@ -99,7 +99,7 @@ public final class InviteHost implements Host {
             @Override
             public void run() {
                 game.getPlayerList().saveAll();
-                game.saveAllChunks(true, true, false);
+                game.saveAllChunks(true, true, true);
                 done.run();
             }
         });

@@ -3,7 +3,7 @@ import { Button } from '../components/Button';
 import { Dialog } from '../components/Dialog';
 import { ipc, onUnsavedClose } from '../lib/ipc';
 import { strings } from '../lib/strings';
-import { leaveAnswers, leaveGuarded, useLeaveQuestion } from '../lib/unsaved';
+import { closeGuarded, leaveAnswers, useLeaveQuestion } from '../lib/unsaved';
 import styles from './LeaveDialog.module.css';
 
 /**
@@ -17,11 +17,18 @@ export function LeaveDialog() {
   const t = strings.unsaved;
   const whatId = useId();
 
-  // The window's close button: the core held the close back and asks here.
+  // The window's close button or the tray's Quit: the core held it back and asks here.
   useEffect(
     () =>
-      onUnsavedClose(() => {
-        leaveGuarded(() => ipc.closeMainWindow().catch(() => undefined));
+      onUnsavedClose((quit) => {
+        closeGuarded(() =>
+          quit
+            ? ipc.requestQuit('quit').then(
+                () => undefined,
+                () => undefined,
+              )
+            : ipc.closeMainWindow().catch(() => undefined),
+        );
       }),
     [],
   );

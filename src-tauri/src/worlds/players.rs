@@ -37,9 +37,12 @@ const PLAYER_FILES: [(&str, &str); 8] = [
     ("stats", ".json"),
 ];
 
-#[derive(Debug, Default, Serialize, Deserialize)]
+/// Who played the world's player files: travels with the world in a handoff
+/// and is kept with each backup, so files under a nick stay with the account
+/// that played them wherever the world goes.
+#[derive(Debug, Default, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Players {
+pub struct Players {
     /// Account ID to its nick and the Unix time it was last admitted.
     accounts: BTreeMap<String, (String, i64)>,
     /// Accounts whose files are held aside, to the nick they were under and
@@ -50,6 +53,104 @@ struct Players {
 
 fn file(root: &DataRoot, world: WorldId) -> std::path::PathBuf {
     root.world_dir(world).join("players.json")
+}
+
+impl Players {
+    /// Whether a record from elsewhere (another launcher's handoff) is one
+    /// this launcher would write: accounts and nicks it takes, within bounds.
+    pub fn sound(&self) -> bool {
+        let fits = |list: &BTreeMap<String, (String, i64)>| {
+            list.len() <= MAX_PLAYERS
+                && list.iter().all(|(account, (nick, _))| {
+                    super::identity::valid_account(account) && Nick::parse(nick).is_ok()
+                })
+        };
+        fits(&self.accounts) && fits(&self.held)
+    }
+
+    /// The nick `account`'s files in the world are under now; none for an account
+    /// that never played there or whose files are held aside.
+    pub fn nick_of(&self, account: &str) -> Option<Nick> {
+        if self.held.contains_key(account) {
+            return None;
+        }
+        Nick::parse(&self.accounts.get(account)?.0).ok()
+    }
+}
+
+/// The world's record of who played its files; none when there is none yet.
+pub fn record(root: &DataRoot, world: WorldId) -> Option<Players> {
+    let path = file(root, world);
+    path.is_file().then(|| load(&path))
+}
+
+/// Writes a record that came with the world (a handoff), into `dir`, the
+/// world's folder being put together.
+pub fn write_record(dir: &Path, players: &Players) -> LauncherResult<()> {
+    if !players.sound() {
+        return Err(LauncherError::new(
+            crate::error::ErrorCode::UnsupportedVersionMetadata,
+            "The world handoff contains an invalid file entry.",
+        ));
+    }
+    let json = serde_json::to_vec(players)
+        .map_err(|_| LauncherError::internal("Couldn’t save the world’s player list."))?;
+    atomic::write(&dir.join("players.json"), &json).map_err(|e| io(&e))
+}
+
+/// Where the record is kept for a backup of the world.
+fn kept_for(root: &DataRoot, world: WorldId, backup: &str) -> Option<std::path::PathBuf> {
+    let plain = !backup.is_empty()
+        && backup.len() <= 128
+        && backup
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_');
+    plain.then(|| {
+        root.world_dir(world)
+            .join("players-kept")
+            .join(format!("{backup}.json"))
+    })
+}
+
+/// Keeps the record as it is now with `backup`, and forgets those of backups
+/// no longer in `backups` (none when that list could not be read whole).
+pub fn keep_with_backup(root: &DataRoot, world: WorldId, backup: &str, backups: Option<&[String]>) {
+    if let (Some(players), Some(kept)) = (record(root, world), kept_for(root, world, backup))
+        && let Ok(json) = serde_json::to_vec(&players)
+    {
+        if let Some(parent) = kept.parent() {
+            let _ = std::fs::create_dir_all(parent);
+        }
+        let _ = atomic::write(&kept, &json);
+    }
+    let Some(backups) = backups else {
+        return;
+    };
+    let Ok(entries) = std::fs::read_dir(root.world_dir(world).join("players-kept")) else {
+        return;
+    };
+    for entry in entries.flatten().take(10_000) {
+        let name = entry.file_name();
+        let id = name.to_str().and_then(|n| n.strip_suffix(".json"));
+        if !id.is_some_and(|id| id == backup || backups.iter().any(|b| b == id)) {
+            let _ = std::fs::remove_file(entry.path());
+        }
+    }
+}
+
+/// Puts back the record kept with `backup`, as its save comes back; a backup
+/// kept without one leaves the record as it is.
+pub fn bring_back_with_backup(root: &DataRoot, world: WorldId, backup: &str) -> LauncherResult<()> {
+    let Some(kept) = kept_for(root, world, backup) else {
+        return Ok(());
+    };
+    if !kept.is_file() {
+        return Ok(());
+    }
+    let players = load(&kept);
+    let json = serde_json::to_vec(&players)
+        .map_err(|_| LauncherError::internal("Couldn’t save the world’s player list."))?;
+    atomic::write(&file(root, world), &json).map_err(|e| io(&e))
 }
 
 fn io(error: &std::io::Error) -> LauncherError {

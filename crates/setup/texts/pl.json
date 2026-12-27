@@ -222,6 +222,7 @@
   "un.failed_code": "Dezinstalator zatrzymał się z błędem {code}. Proszę zamknąć Launcher i spróbować ponownie.",
   "un.failed_plain": "Dezinstalator zatrzymał się z błędem. Proszę zamknąć Launcher i spróbować ponownie.",
   "un.failed_title": "Nie udało się odinstalować Launchera",
+  "un.game_accounts": "Administrator nie zezwolił na usunięcie ukrytych kont Windows, które chroniły twoje pliki przed modami. Nadal są na tym komputerze, ale nie są już używane.",
   "un.game_before": " Zapisz grę i wyjdź z Minecrafta przed odinstalowaniem. Launcher zamkniemy za ciebie.",
   "un.game_bold": "Gra jest uruchomiona.",
   "un.game_wait": " Zapisz grę i wyjdź z Minecrafta, a odinstalowywanie będzie kontynuowane. Launcher zamkniemy za ciebie.",

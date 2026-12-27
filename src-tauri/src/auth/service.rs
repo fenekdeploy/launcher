@@ -142,7 +142,10 @@ pub struct AuthService {
     client_id: Result<Option<ClientId>, client_id::InvalidClientId>,
     host: Arc<dyn AccountHost>,
     opener: BrowserOpener,
-    store: Mutex<Arc<dyn SecretStore>>,
+    store: Arc<dyn SecretStore>,
+    /// Secrets of accounts whose vault write failed: they stay signed in until the
+    /// end of this session, while the other accounts keep using the vault.
+    held: MemoryStore,
     login_generation: AtomicU64,
     generations: Mutex<HashMap<String, u64>>,
     transaction: tokio::sync::Mutex<()>,
@@ -196,7 +199,8 @@ impl AuthService {
             client_id,
             host,
             opener,
-            store: Mutex::new(store),
+            store,
+            held: MemoryStore::default(),
             login_generation: AtomicU64::new(0),
             generations: Mutex::default(),
             transaction: tokio::sync::Mutex::new(()),
@@ -224,8 +228,22 @@ impl AuthService {
         self
     }
 
-    fn store(&self) -> Arc<dyn SecretStore> {
-        Arc::clone(&lock(&self.store))
+    /// The saved refresh token: the session-only copy first, then the vault.
+    fn secret(&self, key: &str) -> LauncherResult<Option<SecretString>> {
+        match self.held.get(key)? {
+            Some(secret) => Ok(Some(secret)),
+            None => self.store.get(key),
+        }
+    }
+
+    /// Deletes a saved refresh token from both places.
+    fn delete_secret(&self, key: &str) -> LauncherResult<()> {
+        self.held.delete(key)?;
+        self.store.delete(key)
+    }
+
+    fn session_only(&self) -> bool {
+        !self.store.persistent() || !self.held.is_empty()
     }
 
     fn client_id(&self) -> LauncherResult<ClientId> {
@@ -264,7 +282,7 @@ impl AuthService {
     fn update_status(&self, change: impl FnOnce(&mut AuthStatus)) {
         let mut status = lock(&self.status);
         change(&mut status);
-        status.session_only = !self.store().persistent();
+        status.session_only = self.session_only();
         self.host.set_auth_status(status.clone());
     }
 
@@ -878,19 +896,21 @@ impl AuthService {
         }
         let key = vault_key(&profile.id);
         if let Some(refresh_token) = &refresh_token {
-            let store = self.store();
-            if let Err(error) = store.put(&key, refresh_token) {
-                if error.code != ErrorCode::SecretStoreUnavailable || !store.persistent() {
-                    return Err(error);
+            match self.store.put(&key, refresh_token) {
+                Ok(()) => self.held.delete(&key)?,
+                Err(error)
+                    if error.code == ErrorCode::SecretStoreUnavailable
+                        && self.store.persistent() =>
+                {
+                    // Session-only for this account: its secret stays in memory and
+                    // its saved record goes, since a restart could not restore it.
+                    // The other accounts keep their vault entries and records.
+                    self.held.put(&key, refresh_token)?;
                 }
-                // Explicit session-only mode: secrets stay in memory only. Saved
-                // accounts cannot be restored from it, so they are not kept either.
-                let memory: Arc<dyn SecretStore> = Arc::new(MemoryStore::default());
-                memory.put(&key, refresh_token)?;
-                *lock(&self.store) = memory;
+                Err(error) => return Err(error),
             }
         }
-        let persistent = self.store().persistent();
+        let persistent = self.store.persistent() && self.held.get(&key)?.is_none();
         let record = AccountRecord {
             profile_id: profile.id.clone(),
             profile_name: profile.name.clone(),
@@ -908,14 +928,22 @@ impl AuthService {
                     None => file.accounts.push(record.clone()),
                 }
             } else {
-                file.accounts.clear();
+                file.accounts.retain(|a| a.profile_id != record.profile_id);
             }
+            // Signed in again: an earlier failed removal must not erase it on restore.
+            file.pending_sign_outs
+                .retain(|a| a.profile_id != record.profile_id);
             if first {
                 file.default_profile = Some(ProfileRef::Microsoft {
                     id: record.profile_id,
                 });
             }
         }))?;
+        self.update_status(|status| {
+            status
+                .pending_sign_outs
+                .retain(|a| a.profile_id != profile.id);
+        });
         if let Ticket::Login(_) = ticket {
             // One sign-in adds one account: once it is saved, the other leg of this
             // attempt, finishing late, is superseded. A failed save leaves it running.
@@ -987,7 +1015,18 @@ impl AuthService {
             return;
         }
         let _transaction = self.transaction.lock().await;
+        let file = self.host.accounts_file();
         for record in &file.accounts {
+            // Removed by the player while an earlier account was being checked.
+            let listed = self
+                .host
+                .accounts_file()
+                .accounts
+                .iter()
+                .any(|a| a.profile_id == record.profile_id);
+            if !listed {
+                continue;
+            }
             let fresh = lock(&self.sessions)
                 .get(&record.profile_id)
                 .is_some_and(|s| {
@@ -1016,7 +1055,7 @@ impl AuthService {
     /// Full refresh chain; the caller holds `transaction`.
     async fn refresh_locked(&self, ticket: &Ticket, vault_key: &str) -> LauncherResult<()> {
         let client_id = self.client_id()?;
-        let refresh_token = self.store().get(vault_key)?.ok_or_else(|| {
+        let refresh_token = self.secret(vault_key)?.ok_or_else(|| {
             LauncherError::new(
                 ErrorCode::AuthReauthRequired,
                 "Couldn’t find a saved sign-in. Please sign in again.",
@@ -1055,7 +1094,7 @@ impl AuthService {
         if !self.current(ticket) {
             return;
         }
-        if self.store().delete(vault_key).is_ok() {
+        if self.delete_secret(vault_key).is_ok() {
             let id = id.clone();
             let _ = self.host.update_accounts_file(Box::new(move |file| {
                 file.accounts.retain(|a| a.profile_id != id);
@@ -1277,7 +1316,7 @@ impl AuthService {
             self.update_status(forget);
             return Ok(());
         };
-        match self.store().delete(&record.vault_key) {
+        match self.delete_secret(&record.vault_key) {
             Ok(()) => {
                 self.host.update_accounts_file(Box::new(move |file| {
                     file.remove(&ProfileRef::Microsoft { id: id.clone() });

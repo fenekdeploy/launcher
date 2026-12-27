@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   parseWorldAsk,
+  parseWorldCall,
   parseWorldOpen,
   sameWorld,
   worldAskBody,
+  worldCallBody,
   worldOpenBody,
 } from './worldInvite';
 
@@ -68,6 +70,27 @@ describe('requests to open a world', () => {
       `🙋 world ${ROOM}`,
     ]) {
       expect(parseWorldOpen(body), JSON.stringify(body)).toBeNull();
+    }
+  });
+});
+
+describe('calls into a room its reader is in', () => {
+  const room = '0b6f2c1e-5d4a-4f3b-9c2d-1e0f9a8b7c6d';
+
+  it('read back the room they write, and nothing else', () => {
+    expect(parseWorldCall(worldCallBody(room))).toBe(room);
+    expect(parseWorldOpen(worldCallBody(room))).toBeNull();
+    for (const body of [
+      '',
+      '🌍 room ',
+      `🌍 room ${room} `,
+      `🌍 room ${room.toUpperCase()}`,
+      `🌍 room ${room}/../x`,
+      ` 🌍 room ${room}`,
+      '🌍 world AbCdEfGhIjKlMnOpQrStUv',
+      worldOpenBody(room),
+    ]) {
+      expect(parseWorldCall(body), JSON.stringify(body)).toBeNull();
     }
   });
 });

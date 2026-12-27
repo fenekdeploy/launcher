@@ -222,6 +222,7 @@
   "un.failed_code": "Odinstalaci se nepodařilo dokončit. Kód chyby: {code}. Zavřete Launcher a zkuste to znovu.",
   "un.failed_plain": "Odinstalaci se nepodařilo dokončit. Zavřete Launcher a zkuste to znovu.",
   "un.failed_title": "Launcher se nepodařilo odinstalovat",
+  "un.game_accounts": "Skryté účty Windows, které chránily tvé soubory před mody, zůstaly v počítači, protože správce nepovolil jejich odstranění. Už se ale nepoužívají.",
   "un.game_before": " Před odinstalací ulož hru a ukonči Minecraft. Launcher zavřeme za tebe.",
   "un.game_bold": "Hra je spuštěná.",
   "un.game_wait": " Ulož hru a ukonči Minecraft. Odinstalace pak bude pokračovat. Launcher zavřeme za tebe.",

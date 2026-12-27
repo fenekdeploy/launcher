@@ -25,6 +25,7 @@ use super::wire::{
 use super::{ALPN, PROTOCOL_VERSION};
 use crate::download::CancelToken;
 use crate::error::{ErrorCode, LauncherError};
+use crate::tunnel::endpoint::{again_in, hung_up};
 use crate::worlds::safety;
 
 /// Direct connect timeout; relay connect gets more time for allow-list refresh.
@@ -41,6 +42,10 @@ pub enum Problem {
     BadManifest,
     BadFile,
     Dropped,
+    /// [`Problem::Dropped`], and the host did not hang up: it may be reached again.
+    Lost,
+    /// [`Problem::Dropped`], by a host that had begun to give: it stopped on purpose.
+    HungUp,
     Disk,
     Stopped,
 }
@@ -64,7 +69,7 @@ impl Problem {
                 ErrorCode::UnsupportedVersionMetadata,
                 "The transferred world files failed verification.",
             ),
-            Problem::Dropped => (
+            Problem::Dropped | Problem::Lost | Problem::HungUp => (
                 ErrorCode::NetworkError,
                 "The connection to the host dropped during the world handoff. Try accepting again to resume.",
             ),
@@ -114,6 +119,88 @@ fn held_bytes(blobs: &Path, wanted: &BTreeMap<String, u64>) -> u64 {
             }
         })
         .sum()
+}
+
+/// How long a taker tries to reach the host again after a lost connection; its place in
+/// the handoff is kept for longer.
+pub const COMEBACK: Duration = Duration::from_secs(5 * 60);
+/// Connections in a row that brought nothing before the taker gives up.
+const MOST_EMPTY: u32 = 5;
+
+/// What the end of a connection over which the host already gave was.
+fn ended(connection: &Connection) -> Problem {
+    if hung_up(connection) {
+        Problem::HungUp
+    } else {
+        Problem::Lost
+    }
+}
+
+/// [`fetch`], again after a lost connection for at most `comeback` each time: the host
+/// waits for it, and the blobs that came stay.
+#[allow(clippy::too_many_arguments)]
+pub async fn fetch_lasting(
+    endpoint: &Endpoint,
+    giver: EndpointAddr,
+    handoff_id: &str,
+    expected_manifest_sha256: &str,
+    blobs_dir: &Path,
+    tell: Tell,
+    cancel: CancelToken,
+    connect_deadline: Duration,
+    comeback: Duration,
+) -> Result<HandoffManifest, Problem> {
+    // The bytes shown last, to see whether a connection brought any.
+    let shown = Arc::new(AtomicU64::new(0));
+    let tell: Tell = {
+        let shown = Arc::clone(&shown);
+        Arc::new(move |taken| {
+            shown.store(taken.bytes, Ordering::Relaxed);
+            tell(taken);
+        })
+    };
+    // Since when the host is away; none while the first connection still goes.
+    let mut away: Option<tokio::time::Instant> = None;
+    let (mut tried, mut empty) = (0, 0);
+    loop {
+        let before = shown.load(Ordering::Relaxed);
+        let fetched = fetch(
+            endpoint,
+            giver.clone(),
+            handoff_id,
+            expected_manifest_sha256,
+            blobs_dir,
+            Arc::clone(&tell),
+            cancel.clone(),
+            connect_deadline,
+        )
+        .await;
+        match fetched {
+            Err(Problem::Lost) => {
+                empty = if shown.load(Ordering::Relaxed) > before {
+                    0
+                } else {
+                    empty + 1
+                };
+                if empty >= MOST_EMPTY {
+                    return Err(Problem::Lost);
+                }
+                tried = 0;
+                away = Some(tokio::time::Instant::now());
+            }
+            // Not reached yet, or its last session is not over for it.
+            Err(problem @ (Problem::NoNetwork | Problem::Dropped)) => match away {
+                Some(since) if since.elapsed() < comeback => tried += 1,
+                Some(_) => return Err(Problem::Lost),
+                None => return Err(problem),
+            },
+            other => return other,
+        }
+        tokio::select! {
+            () = cancel.cancelled() => return Err(Problem::Stopped),
+            () = tokio::time::sleep(again_in(tried)) => {}
+        }
+    }
 }
 
 /// Connects to `giver`, verifies `manifest` against `expected_manifest_sha256`,
@@ -214,7 +301,7 @@ pub async fn fetch(
     .await
     .is_err()
     {
-        return Err(Problem::Dropped);
+        return Err(ended(&connection));
     }
 
     let bytes_done = Arc::new(AtomicU64::new(already));
@@ -292,6 +379,18 @@ pub async fn fetch(
         let _ = worker.await;
     }
     if let Some(err) = *failure.lock().await {
+        let err = match err {
+            Problem::Dropped => ended(&connection),
+            other => other,
+        };
+        // The last bytes too: [`fetch_lasting`] sees by them that the connection brought
+        // some.
+        tell(Taken {
+            bytes: bytes_done.load(Ordering::Relaxed).min(total_bytes),
+            total_bytes,
+            files: files_done.load(Ordering::Relaxed).min(total_files),
+            total_files,
+        });
         connection.close(1u32.into(), b"failed");
         return Err(err);
     }

@@ -24,6 +24,8 @@ final class ModJar {
     private static final Pattern ID = Pattern.compile("[a-z0-9_.-]{1,64}");
     /** A jar's own description is read only up to this size. */
     private static final int MAX_META = 256 * 1024;
+    /** The longest line read as a pair: an id and a version are far shorter. */
+    private static final int MAX_PAIR = 512;
     /** A `key = "value"` or `key = 'value'` line of a `mods.toml`, with an optional comment after it. */
     private static final Pattern PAIR =
             Pattern.compile("^\\s*([A-Za-z0-9_-]+)\\s*=\\s*(?:\"((?:[^\"\\\\]|\\\\.)*)\"|'([^']*)')\\s*(?:#.*)?$");
@@ -123,7 +125,8 @@ final class ModJar {
                 }
                 continue;
             }
-            if (!inFirst) continue;
+            // A long description: matching it would use up the stack, and it is neither field.
+            if (!inFirst || line.length() > MAX_PAIR) continue;
             Matcher pair = PAIR.matcher(line);
             if (!pair.matches()) continue;
             String value = pair.group(2) != null ? pair.group(2) : pair.group(3);

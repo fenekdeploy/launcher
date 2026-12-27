@@ -132,4 +132,29 @@ describe('LeaveDialog', () => {
       order.indexOf('close_main_window'),
     );
   });
+
+  it('a page that holds no changes tells the core so before it closes again', async () => {
+    // A page loaded again (or a window made again) while the core still remembers
+    // changes of the page before it.
+    const calls = setup();
+    await act(() => emit('unsaved_close'));
+    await waitFor(() => {
+      expect(calls.some((c) => c.cmd === 'close_main_window')).toBe(true);
+    });
+    expect(told(calls)).toEqual([{ unsaved: false }]);
+    const order = calls.map((c) => c.cmd).filter((cmd) => cmd !== 'plugin:event|listen');
+    expect(order.indexOf('set_unsaved_settings')).toBeLessThan(order.indexOf('close_main_window'));
+    expect(screen.queryByRole('button', { name: 'Don’t save' })).toBeNull();
+  });
+
+  it('the tray’s Quit asks too, then quits instead of closing the window', async () => {
+    const calls = setup();
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'x' } });
+    await act(() => emit('unsaved_close', { quit: true }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Don’t save' }));
+    await waitFor(() => {
+      expect(calls.some((c) => c.cmd === 'request_quit')).toBe(true);
+    });
+    expect(calls.some((c) => c.cmd === 'close_main_window')).toBe(false);
+  });
 });

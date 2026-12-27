@@ -11,7 +11,6 @@ import { Button } from '../../../components/Button';
 import { HelpTip } from '../../../components/HelpTip';
 import { Icon } from '../../../components/Icon';
 import { Notice } from '../../../components/Notice';
-import forms from '../../../components/forms.module.css';
 import { MoreMenu, type MenuItem } from '../../../app/MoreMenu';
 import type {
   FavCard,
@@ -34,6 +33,7 @@ import { useReady } from './waits';
 import { friendName, saveCopy, useShared } from './friends';
 import { changeFavs, rememberFolder, useFavs } from './store';
 import { showToast } from './ui';
+import { MAX_ITEMS } from './SaveDialog';
 import { shownShareCode } from '../../../lib/siteLinks';
 import styles from './Favs.module.css';
 
@@ -393,12 +393,20 @@ export function FavouritesSection({
       return;
     }
     ended.current.delete(`${wait.project}|${wait.game}|${wait.loader}`);
-    change([{ op: 'wait', ...wait }]);
-    showToast(
-      t.waitStarted({
-        name: isolate(card.title || card.slug),
-        target: isolate(targetOfWait(wait)),
-      }),
+    setError(null);
+    // Said only once the wait is kept.
+    changeFavs([{ op: 'wait', ...wait }]).then(
+      () => {
+        showToast(
+          t.waitStarted({
+            name: isolate(card.title || card.slug),
+            target: isolate(targetOfWait(wait)),
+          }),
+        );
+      },
+      (e: unknown) => {
+        setError(describeIpcError(e));
+      },
     );
   };
 
@@ -565,7 +573,8 @@ export function FavouritesSection({
     }
     if (folder !== null) {
       for (const other of others) {
-        if (other.projects.includes(card.id)) continue;
+        // A full folder takes nothing more, so it is not offered.
+        if (other.projects.includes(card.id) || other.projects.length >= MAX_ITEMS) continue;
         entries.push({
           kind: 'item',
           key: `move-${other.id}`,
@@ -649,421 +658,447 @@ export function FavouritesSection({
   const about = friendFolder?.about ?? folder?.about ?? '';
 
   return (
-    <div className={styles.layout}>
-      <div className={styles.main}>
-        <button
-          type="button"
-          className={styles.foldersToggle}
-          aria-expanded={foldersOpen}
-          onClick={() => {
-            setFoldersOpen((open) => !open);
-          }}
-        >
-          <Icon name="folder" size={18} />
-          {t.foldersToggle({ name: title })}
-          <Icon name="down" size={16} />
-        </button>
+    <div className={styles.place}>
+      <div className={styles.layout}>
+        <div className={styles.main}>
+          <button
+            type="button"
+            className={styles.foldersToggle}
+            aria-expanded={foldersOpen}
+            onClick={() => {
+              setFoldersOpen((open) => !open);
+            }}
+          >
+            <Icon name="folder" size={18} />
+            {t.foldersToggle({ name: title })}
+            <Icon name="down" size={16} />
+          </button>
 
-        <header className={styles.head}>
-          <h3 id={headingId} ref={heading} tabIndex={-1} className={styles.title} dir="auto">
-            {title} <HelpTip label={title}>{t.helpTip}</HelpTip>
-          </h3>
-          {friendCode !== null && <p className={styles.fromFriend}>{t.fromFriend}</p>}
-          {about !== '' && (
-            <p className={styles.about} dir="auto">
-              {about}
-            </p>
-          )}
-          <div className={styles.headActions}>
-            {instance !== null && !waitingShown && (
-              <Button
-                variant="primary"
-                aria-disabled={fitting.length === 0 || !fresh}
-                onClick={() => {
-                  if (fitting.length > 0 && fresh) setInstalling(true);
-                }}
-              >
-                <Icon name="downloads" size={18} />
-                {t.installFitting({ count: fitting.length })}
-              </Button>
+          <header className={styles.head}>
+            <h3 id={headingId} ref={heading} tabIndex={-1} className={styles.title} dir="auto">
+              {title} <HelpTip label={title}>{t.helpTip}</HelpTip>
+            </h3>
+            {friendCode !== null && <p className={styles.fromFriend}>{t.fromFriend}</p>}
+            {about !== '' && (
+              <p className={styles.about} dir="auto">
+                {about}
+              </p>
             )}
-            {(folder !== null || friendFolder !== null) && shown.length > 0 && (
-              <Button
-                onClick={() => {
-                  setMaking('installation');
-                }}
-              >
-                <Icon name="plus" size={18} />
-                {t.newInstallation}
-              </Button>
-            )}
-            {folder !== null && (
-              <Button
-                onClick={() => {
-                  setSharing(folder);
-                }}
-              >
-                <Icon name="share" size={18} />
-                {t.share}
-                {sharedCode != null && (
-                  <span className={styles.codeChip} dir="ltr">
-                    {shownShareCode(sharedCode.code)}
-                  </span>
+            {!(waitingShown || (instance === null && folder === null && friendCode === null)) && (
+              <div className={styles.headActions}>
+                {instance !== null && (
+                  <Button
+                    variant="primary"
+                    aria-disabled={fitting.length === 0 || !fresh}
+                    onClick={() => {
+                      if (fitting.length > 0 && fresh) setInstalling(true);
+                    }}
+                  >
+                    <Icon name="downloads" size={18} />
+                    {t.installFitting({ count: fitting.length })}
+                  </Button>
                 )}
-              </Button>
+                {(folder !== null || friendFolder !== null) && shown.length > 0 && (
+                  <Button
+                    onClick={() => {
+                      setMaking('installation');
+                    }}
+                  >
+                    <Icon name="plus" size={18} />
+                    {t.newInstallation}
+                  </Button>
+                )}
+                {folder !== null && (
+                  <Button
+                    onClick={() => {
+                      setSharing(folder);
+                    }}
+                  >
+                    <Icon name="share" size={18} />
+                    {t.share}
+                    {sharedCode != null && (
+                      <span className={styles.codeChip} dir="ltr">
+                        {shownShareCode(sharedCode.code)}
+                      </span>
+                    )}
+                  </Button>
+                )}
+                {(folder !== null || friendCode !== null) && (
+                  <MoreMenu
+                    label={t.folderMenu({ name: title })}
+                    ariaLabel={t.folderMenu({ name: title })}
+                    icon={<Icon name="more" size={18} />}
+                    caret={false}
+                    current={false}
+                    buttonClassName={styles.menuButton}
+                    entries={folderMenu}
+                  />
+                )}
+              </div>
             )}
-            {(folder !== null || friendCode !== null) && (
-              <MoreMenu
-                label={t.folderMenu({ name: title })}
-                ariaLabel={t.folderMenu({ name: title })}
-                icon={<Icon name="more" size={18} />}
-                caret={false}
-                current={false}
-                buttonClassName={styles.menuButton}
-                entries={folderMenu}
-              />
+            {(shown.length > 0 || (waitingShown && favs.waits.length > 0)) && summary !== '' && (
+              <p className={styles.summary}>{summary}</p>
             )}
-          </div>
-          {(shown.length > 0 || waitingShown) && summary !== '' && (
-            <p className={styles.summary}>{summary}</p>
-          )}
-        </header>
+          </header>
 
-        {error !== null && <Notice tone="danger">{error}</Notice>}
-        {readyAnswer.state === 'failed' && (
-          <Notice tone="warning">
-            <p>{readyAnswer.error}</p>
-            <Button
-              size="small"
-              onClick={() => {
-                setReadyTries((n) => n + 1);
-              }}
-            >
-              {t.tryAgain}
-            </Button>
-          </Notice>
-        )}
-        {friend.state === 'failed' && (
-          <Notice tone="warning">
-            <p>{friend.error}</p>
-            <div className={forms.actions}>
-              <Button
-                size="small"
-                onClick={() => {
-                  setFriendTries((n) => n + 1);
-                }}
-              >
-                {t.tryAgain}
-              </Button>
-              {friendCode !== null && (
+          {error !== null && <Notice tone="danger">{error}</Notice>}
+          {readyAnswer.state === 'failed' && (
+            <Notice
+              tone="warning"
+              actions={
                 <Button
                   size="small"
                   onClick={() => {
-                    change([{ op: 'unfollow', code: friendCode }]);
-                    choose(ALL);
+                    setReadyTries((n) => n + 1);
                   }}
                 >
-                  {t.unfollow}
+                  {t.tryAgain}
                 </Button>
-              )}
-            </div>
-          </Notice>
-        )}
+              }
+            >
+              {readyAnswer.error}
+            </Notice>
+          )}
+          {friend.state === 'failed' && (
+            <Notice
+              tone="warning"
+              actions={
+                <>
+                  <Button
+                    size="small"
+                    onClick={() => {
+                      setFriendTries((n) => n + 1);
+                    }}
+                  >
+                    {t.tryAgain}
+                  </Button>
+                  {friendCode !== null && (
+                    <Button
+                      size="small"
+                      onClick={() => {
+                        change([{ op: 'unfollow', code: friendCode }]);
+                        choose(ALL);
+                      }}
+                    >
+                      {t.unfollow}
+                    </Button>
+                  )}
+                </>
+              }
+            >
+              {friend.error}
+            </Notice>
+          )}
 
-        {shown.length > 0 && !waitingShown && (
-          <div className={styles.tools}>
-            <div className={styles.kinds} role="group" aria-label={t.kinds}>
-              <button
-                type="button"
-                className={styles.kind}
-                aria-pressed={kind === null}
-                onClick={() => {
-                  setKind(null);
-                }}
-              >
-                {t.kindAll}
-                <span className={styles.count}>{shown.length.toLocaleString(numberLocale())}</span>
-              </button>
-              {KINDS.filter((k) => (counts.get(k) ?? 0) > 0).map((k) => (
+          {shown.length > 0 && !waitingShown && (
+            <div className={styles.tools}>
+              <div className={styles.kinds} role="group" aria-label={t.kinds}>
                 <button
-                  key={k}
                   type="button"
                   className={styles.kind}
-                  aria-pressed={kind === k}
+                  aria-pressed={kind === null}
                   onClick={() => {
-                    setKind(k);
+                    setKind(null);
                   }}
                 >
-                  {strings.mods.sections[k]}
+                  {t.kindAll}
                   <span className={styles.count}>
-                    {(counts.get(k) ?? 0).toLocaleString(numberLocale())}
+                    {shown.length.toLocaleString(numberLocale())}
                   </span>
                 </button>
-              ))}
+                {KINDS.filter((k) => (counts.get(k) ?? 0) > 0).map((k) => (
+                  <button
+                    key={k}
+                    type="button"
+                    className={styles.kind}
+                    aria-pressed={kind === k}
+                    onClick={() => {
+                      setKind(k);
+                    }}
+                  >
+                    {strings.mods.sections[k]}
+                    <span className={styles.count}>
+                      {(counts.get(k) ?? 0).toLocaleString(numberLocale())}
+                    </span>
+                  </button>
+                ))}
+              </div>
+              <div className={styles.search}>
+                <Icon name="search" size={18} />
+                <label className={styles.visuallyHidden} htmlFor={searchId}>
+                  {t.searchIn}
+                </label>
+                <input
+                  id={searchId}
+                  type="search"
+                  className={styles.searchInput}
+                  placeholder={t.searchIn}
+                  value={text}
+                  maxLength={100}
+                  onChange={(event) => {
+                    setText(event.target.value);
+                  }}
+                />
+              </div>
             </div>
-            <div className={styles.search}>
-              <Icon name="search" size={18} />
-              <label className={styles.visuallyHidden} htmlFor={searchId}>
-                {t.searchIn}
-              </label>
-              <input
-                id={searchId}
-                type="search"
-                className={styles.searchInput}
-                placeholder={t.searchIn}
-                value={text}
-                maxLength={100}
-                onChange={(event) => {
-                  setText(event.target.value);
-                }}
-              />
-            </div>
-          </div>
-        )}
+          )}
 
-        {loadError !== null && (
-          <Notice tone="danger">
-            <p>{loadError}</p>
-            <Button size="small" onClick={retry}>
-              {t.tryAgain}
-            </Button>
-          </Notice>
-        )}
-
-        {goneHere.length > 0 && friendCode === null && !waitingShown && (
-          <Notice tone="warning">
-            <p>{t.gone({ count: goneHere.length })}</p>
-            <Button
-              size="small"
-              onClick={() => {
-                const from = folder === null ? favs.folders : [folder];
-                change(
-                  from.flatMap((f) =>
-                    f.projects
-                      .filter((p) => gone.has(p))
-                      .map((p) => ({ op: 'remove' as const, folder: f.id, project: p })),
-                  ),
-                );
-              }}
+          {loadError !== null && (
+            <Notice
+              tone="danger"
+              actions={
+                <Button size="small" onClick={retry}>
+                  {t.tryAgain}
+                </Button>
+              }
             >
-              {t.removeGone}
-            </Button>
-          </Notice>
-        )}
+              {loadError}
+            </Notice>
+          )}
 
-        {waitingShown ? (
-          favs.waits.length === 0 ? (
-            <p className={styles.empty}>{t.waitEmpty}</p>
+          {goneHere.length > 0 && friendCode === null && (
+            <Notice
+              tone="warning"
+              actions={
+                <Button
+                  size="small"
+                  onClick={() => {
+                    // A project gone from the catalog is no longer waited for either.
+                    const from = waitingShown ? [] : folder === null ? favs.folders : [folder];
+                    change([
+                      ...from.flatMap((f) =>
+                        f.projects
+                          .filter((p) => gone.has(p))
+                          .map((p) => ({ op: 'remove' as const, folder: f.id, project: p })),
+                      ),
+                      ...favs.waits
+                        .filter((w) => gone.has(w.project))
+                        .map((w) => ({ op: 'unwait' as const, ...w })),
+                    ]);
+                  }}
+                >
+                  {t.removeGone}
+                </Button>
+              }
+            >
+              {t.gone({ count: goneHere.length })}
+            </Notice>
+          )}
+
+          {waitingShown ? (
+            favs.waits.length === 0 ? (
+              <p className={styles.empty}>{t.waitEmpty}</p>
+            ) : cards === null ? (
+              loadError === null && <p className={styles.empty}>{strings.mods.loading}</p>
+            ) : shown.length === 0 ? null : (
+              <ul className={styles.rows} aria-labelledby={headingId}>
+                {favs.waits.map((wait) => {
+                  const card = cards.get(wait.project);
+                  if (card === undefined) return null;
+                  return (
+                    <WaitRow
+                      key={`${wait.project}|${wait.game}|${wait.loader}`}
+                      card={card}
+                      wait={wait}
+                      ready={readyOf(wait)}
+                      instance={instance}
+                      onOpen={() => {
+                        onOpen(card.id);
+                      }}
+                      onAdd={() => {
+                        onAdd(card);
+                      }}
+                      onStop={() => {
+                        change([{ op: 'unwait', ...wait }]);
+                      }}
+                    />
+                  );
+                })}
+              </ul>
+            )
+          ) : friendCode !== null && friend.state === 'loading' ? (
+            <p className={styles.empty}>{t.friendLoading}</p>
+          ) : friendCode !== null && friend.state === 'failed' ? null : shownIds.length === 0 ? (
+            <p className={styles.empty}>
+              {folder === null && friendCode === null ? t.empty : t.emptyFolder}
+            </p>
           ) : cards === null ? (
             loadError === null && <p className={styles.empty}>{strings.mods.loading}</p>
-          ) : (
-            <ul className={styles.rows} aria-labelledby={headingId}>
-              {favs.waits.map((wait) => {
-                const card = cards.get(wait.project);
-                if (card === undefined) return null;
-                return (
-                  <WaitRow
-                    key={`${wait.project}|${wait.game}|${wait.loader}`}
-                    card={card}
-                    wait={wait}
-                    ready={readyOf(wait)}
-                    instance={instance}
-                    onOpen={() => {
-                      onOpen(card.id);
-                    }}
-                    onAdd={() => {
-                      onAdd(card);
-                    }}
-                    onStop={() => {
-                      change([{ op: 'unwait', ...wait }]);
-                    }}
-                  />
-                );
-              })}
+          ) : listed.length === 0 && needle !== '' ? (
+            <p className={styles.empty}>{t.nothingFound({ text: text.trim() })}</p>
+          ) : listed.length === 0 ? null : (
+            <ul
+              className={styles.rows}
+              aria-labelledby={headingId}
+              data-pad-move={(orderable && listed.length > 1) || undefined}
+              onKeyDown={orderable && listed.length > 1 ? onMoveKey : undefined}
+            >
+              {listed.map((card, index) => (
+                <Row
+                  key={card.id}
+                  rowRef={(element) => {
+                    if (element === null) rows.current.delete(card.id);
+                    else rows.current.set(card.id, element);
+                  }}
+                  card={card}
+                  note={notes[card.id] ?? null}
+                  instance={instance}
+                  menu={rowMenu(card)}
+                  waited={waitedFor(card)}
+                  drag={
+                    orderable && listed.length > 1
+                      ? {
+                          state: dragOf(card.id, index),
+                          onGripDown: (event) => {
+                            startDrag(card.id, index, event);
+                          },
+                        }
+                      : null
+                  }
+                  onOpen={() => {
+                    onOpen(card.id);
+                  }}
+                  onAdd={() => {
+                    onAdd(card);
+                  }}
+                  onWait={() => {
+                    toggleWait(card);
+                  }}
+                />
+              ))}
             </ul>
-          )
-        ) : friendCode !== null && friend.state === 'loading' ? (
-          <p className={styles.empty}>{t.friendLoading}</p>
-        ) : friendCode !== null && friend.state === 'failed' ? null : shownIds.length === 0 ? (
-          <p className={styles.empty}>
-            {folder === null && friendCode === null ? t.empty : t.emptyFolder}
-          </p>
-        ) : cards === null ? (
-          loadError === null && <p className={styles.empty}>{strings.mods.loading}</p>
-        ) : listed.length === 0 && needle !== '' ? (
-          <p className={styles.empty}>{t.nothingFound({ text: text.trim() })}</p>
-        ) : (
-          <ul
-            className={styles.rows}
-            aria-labelledby={headingId}
-            data-pad-move={(orderable && listed.length > 1) || undefined}
-            onKeyDown={orderable && listed.length > 1 ? onMoveKey : undefined}
-          >
-            {listed.map((card, index) => (
-              <Row
-                key={card.id}
-                rowRef={(element) => {
-                  if (element === null) rows.current.delete(card.id);
-                  else rows.current.set(card.id, element);
-                }}
-                card={card}
-                note={notes[card.id] ?? null}
-                instance={instance}
-                menu={rowMenu(card)}
-                waited={waitedFor(card)}
-                drag={
-                  orderable && listed.length > 1
-                    ? {
-                        state: dragOf(card.id, index),
-                        onGripDown: (event) => {
-                          startDrag(card.id, index, event);
-                        },
-                      }
-                    : null
-                }
-                onOpen={() => {
-                  onOpen(card.id);
-                }}
-                onAdd={() => {
-                  onAdd(card);
-                }}
-                onWait={() => {
-                  toggleWait(card);
-                }}
-              />
-            ))}
+          )}
+        </div>
+
+        <nav
+          className={[styles.side, foldersOpen && styles.sideOpen].filter(Boolean).join(' ')}
+          aria-label={t.folders}
+        >
+          <h3 className={styles.sideTitle}>{t.folders}</h3>
+          <ul className={styles.folders}>
+            {folderButton(ALL, t.all, everything.length, 'bookmark')}
+            {favs.folders.map((f) =>
+              folderButton(
+                f.id,
+                f.name,
+                f.projects.length,
+                'folder',
+                favs.codes.some((c) => c.folder === f.id),
+              ),
+            )}
+            {(favs.waits.length > 0 || waitingShown) &&
+              folderButton(WAITING, t.waitingFolder, favs.waits.length, 'bell')}
           </ul>
+          {favs.follows.length > 0 && (
+            <>
+              <h4 className={styles.sideSubtitle}>{t.fromFriends}</h4>
+              <ul className={styles.folders}>
+                {favs.follows.map((code) =>
+                  folderButton(
+                    FRIEND + code,
+                    friendName(code) ?? shownShareCode(code),
+                    null,
+                    'users',
+                  ),
+                )}
+              </ul>
+            </>
+          )}
+          <button
+            type="button"
+            className={styles.linkButton}
+            onClick={() => {
+              if (favs.folders.length >= 50) {
+                setError(t.foldersFull);
+                return;
+              }
+              setEditing('new');
+            }}
+          >
+            <Icon name="plus" size={18} />
+            {t.newFolder}
+          </button>
+          <button
+            type="button"
+            className={styles.linkButton}
+            onClick={() => {
+              if (favs.folders.length >= 50) {
+                setError(t.foldersFull);
+                return;
+              }
+              setImporting(true);
+            }}
+          >
+            <Icon name="import" size={18} />
+            {t.fromModrinth}
+          </button>
+          <p className={styles.hint}>{favs.signedIn ? t.accountHint : t.signInHint}</p>
+          {favs.waiting > 0 && <p className={styles.hint}>{t.waiting({ count: favs.waiting })}</p>}
+        </nav>
+
+        {editing !== null && (
+          <FolderDialog
+            folder={editing === 'new' ? null : editing}
+            onClose={() => {
+              setEditing(null);
+            }}
+            onMade={(id) => {
+              choose(id);
+            }}
+          />
+        )}
+        {importing && (
+          <ModrinthDialog
+            signedIn={favs.signedIn}
+            onClose={() => {
+              setImporting(false);
+            }}
+            onMade={(id) => {
+              choose(id);
+            }}
+          />
+        )}
+        {sharing !== null && (
+          <FavShareDialog
+            folder={sharing}
+            onClose={() => {
+              setSharing(null);
+            }}
+          />
+        )}
+        {deleting !== null && (
+          <DeleteFolderDialog
+            folder={deleting}
+            onClose={() => {
+              setDeleting(null);
+            }}
+          />
+        )}
+        {making !== null && (folder !== null || friendFolder !== null) && (
+          <NewFromFolderDialog
+            name={title}
+            projects={shownIds}
+            cards={cards}
+            pack={making === 'pack'}
+            onClose={() => {
+              setMaking(null);
+              onInstalled();
+            }}
+            onShare={onShare}
+          />
+        )}
+        {installing && instance !== null && (
+          <FavInstallDialog
+            instance={instance}
+            cards={fitting}
+            unfit={shown.filter((_, i) => standing[i] === 'none')}
+            onClose={() => {
+              setInstalling(false);
+            }}
+            onDone={onInstalled}
+          />
         )}
       </div>
-
-      <nav
-        className={[styles.side, foldersOpen && styles.sideOpen].filter(Boolean).join(' ')}
-        aria-label={t.folders}
-      >
-        <h3 className={styles.sideTitle}>{t.folders}</h3>
-        <ul className={styles.folders}>
-          {folderButton(ALL, t.all, everything.length, 'bookmark')}
-          {favs.folders.map((f) =>
-            folderButton(
-              f.id,
-              f.name,
-              f.projects.length,
-              'folder',
-              favs.codes.some((c) => c.folder === f.id),
-            ),
-          )}
-          {(favs.waits.length > 0 || waitingShown) &&
-            folderButton(WAITING, t.waitingFolder, favs.waits.length, 'bell')}
-        </ul>
-        {favs.follows.length > 0 && (
-          <>
-            <h4 className={styles.sideSubtitle}>{t.fromFriends}</h4>
-            <ul className={styles.folders}>
-              {favs.follows.map((code) =>
-                folderButton(
-                  FRIEND + code,
-                  friendName(code) ?? shownShareCode(code),
-                  null,
-                  'users',
-                ),
-              )}
-            </ul>
-          </>
-        )}
-        <button
-          type="button"
-          className={styles.linkButton}
-          onClick={() => {
-            if (favs.folders.length >= 50) {
-              setError(t.foldersFull);
-              return;
-            }
-            setEditing('new');
-          }}
-        >
-          <Icon name="plus" size={18} />
-          {t.newFolder}
-        </button>
-        <button
-          type="button"
-          className={styles.linkButton}
-          onClick={() => {
-            if (favs.folders.length >= 50) {
-              setError(t.foldersFull);
-              return;
-            }
-            setImporting(true);
-          }}
-        >
-          <Icon name="import" size={18} />
-          {t.fromModrinth}
-        </button>
-        <p className={styles.hint}>{favs.signedIn ? t.accountHint : t.signInHint}</p>
-        {favs.waiting > 0 && <p className={styles.hint}>{t.waiting({ count: favs.waiting })}</p>}
-      </nav>
-
-      {editing !== null && (
-        <FolderDialog
-          folder={editing === 'new' ? null : editing}
-          onClose={() => {
-            setEditing(null);
-          }}
-          onMade={(id) => {
-            choose(id);
-          }}
-        />
-      )}
-      {importing && (
-        <ModrinthDialog
-          signedIn={favs.signedIn}
-          onClose={() => {
-            setImporting(false);
-          }}
-          onMade={(id) => {
-            choose(id);
-          }}
-        />
-      )}
-      {sharing !== null && (
-        <FavShareDialog
-          folder={sharing}
-          onClose={() => {
-            setSharing(null);
-          }}
-        />
-      )}
-      {deleting !== null && (
-        <DeleteFolderDialog
-          folder={deleting}
-          onClose={() => {
-            setDeleting(null);
-          }}
-        />
-      )}
-      {making !== null && (folder !== null || friendFolder !== null) && (
-        <NewFromFolderDialog
-          name={title}
-          projects={shownIds}
-          cards={cards}
-          pack={making === 'pack'}
-          onClose={() => {
-            setMaking(null);
-            onInstalled();
-          }}
-          onShare={onShare}
-        />
-      )}
-      {installing && instance !== null && (
-        <FavInstallDialog
-          instance={instance}
-          cards={fitting}
-          unfit={shown.filter((_, i) => standing[i] === 'none')}
-          onClose={() => {
-            setInstalling(false);
-          }}
-          onDone={onInstalled}
-        />
-      )}
     </div>
   );
 }

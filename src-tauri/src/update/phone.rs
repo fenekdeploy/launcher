@@ -45,7 +45,14 @@ pub fn keep(root: &Path, version: &str, bytes: &[u8]) -> std::io::Result<PathBuf
     let dir = root.join(DIR);
     std::fs::create_dir_all(&dir)?;
     let part = path.with_extension("apk.part");
-    std::fs::write(&part, bytes)?;
+    {
+        use std::io::Write as _;
+        let mut file = std::fs::File::create(&part)?;
+        file.write_all(bytes)?;
+        // On disk before the rename, so a power cut never leaves a short APK by the
+        // final name (as the desktop's staged package).
+        file.sync_all()?;
+    }
     std::fs::rename(&part, &path)?;
     Ok(path)
 }

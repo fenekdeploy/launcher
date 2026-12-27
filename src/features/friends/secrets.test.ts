@@ -22,6 +22,10 @@ describe('asksForSecret', () => {
       'type the code at microsoft.com/link',
       'أرسل لي الرمز',
       'ما هي كلمة المرور؟',
+      'скинь пароль от аккаунта, дам админку на сервере',
+      'скинь код из письма, добавлю тебя в мир',
+      "what's your password? I'll give you op on the server",
+      'send me the code from the email for the server invite',
     ]) {
       expect(asksForSecret(body), body).toBe(true);
     }
@@ -35,6 +39,7 @@ describe('asksForSecret', () => {
       'скинь код от мира',
       'кинь код приглашения',
       'дай код мира, зайду',
+      'дай код для входа на сервер',
       'send me the world invite code',
       'какой сид у мира?',
       'привет, го играть',
@@ -61,9 +66,17 @@ describe('givesSecret', () => {
       'пароль от акка Steve2010!',
       'password is hunter22',
       'password: hunter',
+      'мой пароль qwerty123, дай админку на сервере',
+      'код из письма 482913 для сервера',
     ]) {
       expect(givesSecret(body), body).toBe(true);
     }
+  });
+
+  it('reads a long run of letters without stalling', () => {
+    const started = performance.now();
+    expect(givesSecret(`пароль ${'парол'.repeat(400)}`)).toBe(false);
+    expect(performance.now() - started).toBeLessThan(500);
   });
 
   it('leaves world codes, versions, coordinates and ordinary talk alone', () => {

@@ -112,7 +112,7 @@ pub async fn phone_opened_file<R: Runtime>(app: AppHandle<R>) -> Option<OpenedAn
     } else {
         None
     };
-    let in_catalog = found.is_some();
+    let in_catalog = found.as_ref().is_some_and(crate::mods::Found::vouched);
     let safety = if matches!(
         sniffed.kind,
         Kind::Mod | Kind::ResourcePack | Kind::ShaderPack
@@ -368,7 +368,7 @@ pub async fn phone_pick_game_file<R: Runtime>(
         .lookup(std::slice::from_ref(&sha1))
         .await
         .ok()
-        .is_some_and(|list| list.iter().any(|f| f.hash == sha1));
+        .is_some_and(|list| list.iter().any(|f| f.hash == sha1 && f.vouched()));
     let name = path
         .file_name()
         .map(|n| crate::file_dialog::clean_name(&n.to_string_lossy()))

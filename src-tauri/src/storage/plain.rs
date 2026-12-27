@@ -132,7 +132,25 @@ pub fn replace_from(
 }
 
 fn refused() -> io::Error {
-    io::Error::other("not a plain file")
+    io::Error::other(NOT_PLAIN)
+}
+
+const NOT_PLAIN: &str = "not a plain file";
+
+/// Whether [`open`] refused what is there because it is not a plain file: a link
+/// or a junction on the way or at the end, a pipe, a device. Any other error is
+/// one of reading.
+pub fn not_plain(error: &io::Error) -> bool {
+    #[cfg(unix)]
+    if matches!(
+        rustix::io::Errno::from_io_error(error),
+        Some(rustix::io::Errno::LOOP | rustix::io::Errno::NOTDIR)
+    ) {
+        return true;
+    }
+    error
+        .get_ref()
+        .is_some_and(|inner| inner.to_string() == NOT_PLAIN)
 }
 
 /// `folder` held open so that it cannot be renamed, deleted or swapped for a junction
@@ -522,6 +540,15 @@ mod tests {
             .expect("file link");
         assert!(open(&game, Path::new("logs/secret.txt")).is_err());
         assert!(open(&game, Path::new("a.txt")).is_err());
+        // Told apart from an error of reading, which a copy does not pass over.
+        for linked in ["logs/secret.txt", "a.txt"] {
+            let refused = open(&game, Path::new(linked)).expect_err("refused");
+            assert!(not_plain(&refused), "{linked}: {refused:?}");
+        }
+        assert!(!not_plain(&io::Error::from(
+            io::ErrorKind::PermissionDenied
+        )));
+        assert!(!not_plain(&io::Error::other("disk")));
         assert!(open(&outside.join("secret.txt"), Path::new("x")).is_err());
         let linked_base = dir.path().join("linked");
         std::os::unix::fs::symlink(&outside, &linked_base).expect("base link");

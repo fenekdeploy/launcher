@@ -35,6 +35,9 @@ function texts(kind: CrashKind, details: Record<string, string>): KindTexts {
   if (kind === 'native_crash' && details.area === 'macos_window') {
     return strings.crash.macWindow;
   }
+  if (kind === 'broken_installation' && details.area === 'labymod_guard') {
+    return strings.crash.labymodGuard;
+  }
   return strings.crash.kinds[kind] as unknown as KindTexts;
 }
 

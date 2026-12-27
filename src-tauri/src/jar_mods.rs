@@ -164,6 +164,20 @@ pub fn check_archive(path: &Path) -> LauncherResult<()> {
     if kept == 0 || total > jarmods::MAX_TOTAL_BYTES {
         return Err(not_an_archive());
     }
+    // Every entry is read as the builder reads it: one it could not unpack later
+    // (a password, a compression it does not know, a wrong CRC) is refused now, not
+    // on every install after.
+    for index in 0..zip.len() {
+        let entry = zip.by_index(index).map_err(|_| not_an_archive())?;
+        let read = io::copy(
+            &mut io::Read::take(entry, jarmods::MAX_ENTRY_BYTES + 1),
+            &mut io::sink(),
+        )
+        .map_err(|_| not_an_archive())?;
+        if read > jarmods::MAX_ENTRY_BYTES {
+            return Err(not_an_archive());
+        }
+    }
     Ok(())
 }
 
@@ -276,6 +290,9 @@ pub fn remove(list: &mut Vec<OwnJarMod>, sha1: &Sha1) -> LauncherResult<()> {
     Ok(())
 }
 
+/// How long [`sweep`] leaves an unlisted file alone after it was written.
+const SWEEP_SPARES: std::time::Duration = std::time::Duration::from_secs(10 * 60);
+
 /// Removes the installation's kept files no longer listed, and leftovers of
 /// interrupted copies.
 pub fn sweep(root: &DataRoot, id: InstanceId, list: &[OwnJarMod]) {
@@ -287,7 +304,15 @@ pub fn sweep(root: &DataRoot, id: InstanceId, list: &[OwnJarMod]) {
         let listed = name
             .strip_suffix(".jar")
             .is_some_and(|sha| list.iter().any(|o| o.sha1.as_str() == sha));
-        if !listed && entry.file_type().is_ok_and(|t| t.is_file()) {
+        // A file written in the last minutes may be an add still on its way into
+        // the list (another command at the same time): it stays for a later sweep.
+        let fresh = entry
+            .metadata()
+            .and_then(|m| m.modified())
+            .ok()
+            .and_then(|at| at.elapsed().ok())
+            .is_none_or(|age| age < SWEEP_SPARES);
+        if !listed && !fresh && entry.file_type().is_ok_and(|t| t.is_file()) {
             let _ = fs::remove_file(entry.path());
         }
     }

@@ -67,7 +67,7 @@
 
 .signInWait {
   display: inline-flex;
-  /* Takes only the room the row has left: never a line of its own. */
+  /* Takes only the room the row has left. */
   flex: 1 1 0%;
   align-items: center;
   gap: var(--space-2);
@@ -75,6 +75,11 @@
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
   line-height: 1.3;
+}
+
+/* A line of its own, with "Cancel", only where the row would squeeze it to a word. */
+.signInWait:not(:empty) {
+  flex-basis: 9rem;
 }
 
 /* ---------------------------------------------------------------- the players table */

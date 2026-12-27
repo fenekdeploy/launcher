@@ -41,10 +41,8 @@ pub fn in_background(args: impl IntoIterator<Item = String>) -> bool {
 /// The program the system starts: the AppImage the player sees, else this
 /// executable.
 pub(crate) fn program() -> Option<PathBuf> {
-    if cfg!(target_os = "linux")
-        && let Some(image) = std::env::var_os("APPIMAGE").map(PathBuf::from)
-        && image.is_absolute()
-    {
+    #[cfg(target_os = "linux")]
+    if let Some(image) = crate::app_menu::own_appimage() {
         return Some(image);
     }
     std::env::current_exe().ok()

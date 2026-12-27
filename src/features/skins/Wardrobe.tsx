@@ -41,6 +41,7 @@ import { Catalog } from './Catalog';
 import { DecorPicker, DecorStage } from './Decor';
 import {
   NO_LOOKS,
+  pushedByLocked,
   removeTriedTrophy,
   sameTrophies,
   trophiesOf,
@@ -66,7 +67,7 @@ import { launcherCreate } from './launcherCreate';
 import { catalogAuthor, catalogWardrobeName, licenseName, sentProblemText } from './catalogEntries';
 import { type Draft, durationsToSend, newDraft, pickedOf, trialTexture } from './draft';
 import { type EditorStart, SkinEditor } from './editor/SkinEditor';
-import { type AnimationImport, IMPORT_MAX_BYTES } from './editor/animated';
+import { type AnimationImport, IMPORT_MAX_BYTES, animatedKind } from './editor/animated';
 import { openPng, readDataUrl } from './editor/io';
 import { NewSkin } from './NewSkin';
 import { MinecraftTab } from './MinecraftTab';
@@ -82,7 +83,7 @@ import { ownSkinChanged } from './ownSkin';
 import { SendToCatalog, type ToSend } from './SendToCatalog';
 import type { Outfit } from './SkinStage';
 import styles from './Skins.module.css';
-import { type Texture, cutFrames, loadImage, looksSlim } from './textures';
+import { DEFAULT_FRAME_MS, type Texture, cutFrames, loadImage, looksSlim } from './textures';
 import { PICKED_NAME } from './fixFile';
 import { pickFixed, takeFixed } from './takeFixed';
 import { useTextures } from './useTextures';
@@ -112,6 +113,7 @@ import {
   blockedLine,
   uploadsLine,
   wardrobeName,
+  nameFromFile,
 } from './closet';
 
 /** The largest file the core imports (a GIF or APNG before it becomes a strip). */
@@ -274,6 +276,8 @@ export function Wardrobe({
   const trophyBlind = useRef(false);
   // Trophies: those tried on, and the achievements screen they come from.
   const [trophyTried, setTrophyTried] = useState<Trophy[] | null>(null);
+  // Worn trophies a locked try-on pushed off by the cap: they come back first.
+  const [trophyPushed, setTrophyPushed] = useState<string[]>([]);
   const trophyView = useTrophyView(decorOpen || (decorMine?.trophies.length ?? 0) > 0);
   const decorCatalog = useDecorCatalog(
     decorOpen || decorTried !== null || (decorMine?.worn.length ?? 0) > 0,
@@ -923,7 +927,8 @@ export function Wardrobe({
     src: string | null,
     name: string,
     basedOn: BasedOn | null = null,
-    frameMs: readonly number[] | null = null,
+    /** What is known of it; the arms are guessed from the picture otherwise. */
+    known: { frameMs: readonly number[]; slim: boolean } | null = null,
   ) => {
     setProblem(null);
     // A picture taken for signing in belongs to the editor session it came from.
@@ -944,10 +949,11 @@ export function Wardrobe({
         start: {
           picture: opened.picture,
           frames: opened.frames,
-          frameMs,
-          slim: opened.slim,
+          frameMs: known?.frameMs ?? null,
+          slim: known?.slim ?? opened.slim,
           name,
           notes,
+          basedOn,
         },
         basedOn,
       });
@@ -965,7 +971,11 @@ export function Wardrobe({
     wear: boolean,
     frameMs: number[] | null,
   ) => {
-    const kept = wardrobeName(name) || (wardrobeName(s.editor.defaultName) ?? '');
+    // A catalog title may be longer than a wardrobe name: cut, not lost.
+    const kept =
+      wardrobeName(name) ||
+      wardrobeName(nameFromFile(name)) ||
+      (wardrobeName(s.editor.defaultName) ?? '');
     const data = png.slice(png.indexOf(',') + 1);
     const basedOn = editing?.basedOn?.id ?? null;
     if (guest !== null) {
@@ -975,7 +985,21 @@ export function Wardrobe({
       setBusy(true);
       setEdited(null);
       try {
-        setEdited(pickedOf(await ipc.skinsTake('skin', 'editor.png', data, basedOn)));
+        const picked = pickedOf(await ipc.skinsTake('skin', 'editor.png', data, basedOn));
+        // With what the editor was told: the file holds only the pixels.
+        setEdited(
+          picked === null
+            ? null
+            : {
+                ...picked,
+                name: kept,
+                slim,
+                frameMs:
+                  frameMs?.length === 1
+                    ? Array.from({ length: picked.frames }, () => frameMs[0] ?? DEFAULT_FRAME_MS)
+                    : (frameMs ?? picked.frameMs),
+              },
+        );
       } catch {
         // Signing in then opens the wardrobe as it is.
       } finally {
@@ -997,9 +1021,11 @@ export function Wardrobe({
   const importAnimation: AnimationImport = async (file) => {
     if (file.size > IMPORT_MAX_BYTES) throw new Error('too large');
     const url = await readDataUrl(file);
+    // The name's ending is all the core reads from it.
+    const kind = animatedKind(new Uint8Array(await file.arrayBuffer()));
     const picked = await ipc.skinsTake(
       'skin',
-      file.name.slice(0, 128),
+      kind === 'gif' ? 'import.gif' : 'import.png',
       url.slice(url.indexOf(',') + 1),
     );
     // The core's picked file is this one now, not a picture taken for signing in.
@@ -1255,6 +1281,9 @@ export function Wardrobe({
             onSave={(png, name, slim, wear, frameMs) =>
               void keepEdited(png, name, slim, wear, frameMs)
             }
+            onBasedOn={(basedOn) => {
+              setEditing((e) => (e === null || e.basedOn === basedOn ? e : { ...e, basedOn }));
+            }}
           />
         </Screen>
         {status}
@@ -1307,7 +1336,9 @@ export function Wardrobe({
       : wearableDecorOf(decorTried, decorWorn, decorItems, decorOpenList);
   const wearableDecorChanged = decorTried !== null && !sameDecorSet(wearableDecorIds, decorWorn);
   const wearableTrophies: Trophy[] | undefined =
-    trophyTried === null ? undefined : wearableTrophiesOf(trophyTried, trophiesWorn, trophyEntries);
+    trophyTried === null
+      ? undefined
+      : wearableTrophiesOf(trophyTried, trophiesWorn, trophyEntries, trophyPushed);
   const wearableTrophyChanged =
     wearableTrophies !== undefined && !sameTrophies(wearableTrophies, trophiesWorn);
   const canWearDecor = wearableDecorChanged || wearableTrophyChanged;
@@ -1339,7 +1370,7 @@ export function Wardrobe({
           onRemove: () => {
             setProblem(null);
             setTrophyTried((prev) =>
-              prev === null ? null : removeTriedTrophy(prev, t.of, trophiesWorn),
+              prev === null ? null : removeTriedTrophy(prev, t.of, trophiesWorn, trophyPushed),
             );
           },
         },
@@ -1369,7 +1400,7 @@ export function Wardrobe({
       const trophies =
         triedTrophies === null
           ? undefined
-          : wearableTrophiesOf(triedTrophies, mine.trophies, trophyEntries);
+          : wearableTrophiesOf(triedTrophies, mine.trophies, trophyEntries, trophyPushed);
       const idsChanged = !sameDecorSet(ids, mine.worn);
       const trophiesChanged = trophies !== undefined && !sameTrophies(trophies, mine.trophies);
       setDecorMine(
@@ -1384,6 +1415,7 @@ export function Wardrobe({
       trophyBlind.current = false;
       setDecorTried(null);
       setTrophyTried(null);
+      setTrophyPushed([]);
       setDone(s.decor.worn);
       return true;
     } catch (e) {
@@ -1576,7 +1608,7 @@ export function Wardrobe({
                     const src = urls.get(item.texture.hash);
                     if (src === undefined || src === '') return;
                     // A remix stays one when edited.
-                    void openEditor(src, name, item.basedOn, item.texture.frameMs);
+                    void openEditor(src, name, item.basedOn, item.texture);
                   },
                 },
               ]
@@ -1933,6 +1965,10 @@ export function Wardrobe({
                             onTry: (next) => {
                               setProblem(null);
                               if (decorMine === null) trophyBlind.current = true;
+                              setTrophyPushed((now) => [
+                                ...now,
+                                ...pushedByLocked(trophiesShown, next, trophyEntries),
+                              ]);
                               setTrophyTried(next);
                             },
                           }
@@ -2108,7 +2144,7 @@ export function Wardrobe({
                               if (tex === undefined) return;
                               const title = fromCreate.title ?? '';
                               setFromCreate(null);
-                              void openEditor(tex.src, title, null, tex.frameMs);
+                              void openEditor(tex.src, title, null, tex);
                             },
                           },
                         ]
@@ -2197,7 +2233,7 @@ export function Wardrobe({
                               };
                               setFromCatalog(null);
                               setReporting(false);
-                              void openEditor(src, catalogName, base, entry.texture.frameMs);
+                              void openEditor(src, catalogName, base, entry.texture);
                             },
                           },
                         ]
@@ -2252,6 +2288,7 @@ export function Wardrobe({
               const clearDecorTrial = () => {
                 setDecorTried(null);
                 setTrophyTried(null);
+                setTrophyPushed([]);
                 setProblem(null);
               };
 
@@ -2282,6 +2319,7 @@ export function Wardrobe({
                           } else {
                             setDecorTried(null);
                             setTrophyTried(null);
+                            setTrophyPushed([]);
                           }
                         })();
                       }}

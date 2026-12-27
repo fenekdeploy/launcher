@@ -67,6 +67,12 @@ fn build_ids_come_from_file_names() {
         edition("1.21.10_HD_U_J7_pre11", "1.21.10").as_deref(),
         Some("HD_U_J7_pre11")
     );
+    // OptiFine's own spelling of 1.8 and 1.9.
+    assert_eq!(
+        build_id("OptiFine_1.8.0_HD_U_I7.jar", "1.8").as_deref(),
+        Some("1.8.0_HD_U_I7")
+    );
+    assert_eq!(edition("1.8.0_HD_U_I7", "1.8").as_deref(), Some("HD_U_I7"));
     for (bad, game) in [
         // Another game version, or none.
         ("OptiFine_1.21.1_HD_U_J1.jar", "1.21"),
@@ -322,11 +328,30 @@ fn a_build_starts_through_launchwrapper_with_its_tweaker() {
 }
 
 #[test]
-fn builds_without_launchwrapper_or_with_junk_are_refused() {
+fn a_build_without_its_own_launchwrapper_starts_through_mojangs() {
+    // Every build for 1.7.2, 1.7.10, 1.8, 1.8.8, 1.9.2 and 1.13.
+    let jar = build_jar(None);
+    let manifest = manifest(&jar, &release(&jar), "optifine/x.jar").unwrap();
+    let wrapper = &manifest.libraries[1];
+    assert_eq!(wrapper.name, "net.minecraft:launchwrapper:1.12");
+    assert_eq!(
+        wrapper.path,
+        "net/minecraft/launchwrapper/1.12/launchwrapper-1.12.jar"
+    );
+    assert_eq!(
+        wrapper.url,
+        format!("https://libraries.minecraft.net/{}", wrapper.path)
+    );
+    assert!(wrapper.sha1.is_some() && wrapper.size == Some(32_999));
+    let installer = manifest.installer.unwrap();
+    assert!(installer.embedded.is_empty());
+    assert_eq!(installer.processors.len(), 1);
+}
+
+#[test]
+fn builds_with_junk_are_refused() {
     let release = release(&build_jar(None));
     for jar in [
-        // 1.7.10 builds start through Mojang's LaunchWrapper.
-        build_jar(None),
         build_jar(Some("../2.3")),
         build_jar(Some("2.3 x")),
         build_jar(Some("")),

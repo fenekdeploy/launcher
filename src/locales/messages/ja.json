@@ -272,18 +272,19 @@
           "windowOver": "この動画の集計期間は終了しました。",
           "notJoined": "まずプログラムに参加してください。",
           "review": "この動画の視聴回数を確認中です。この動画の報酬の支払いは一時的に保留しています。",
-          "checking": "まもなく確認します。"
+          "checking": "まもなく確認します。",
+          "forwarded": "これは転送された投稿です。元の投稿のリンクを送ってください。"
         },
         "done": {
           "notAVideo": "このリンクは、YouTube・VK Video・Rutube・Twitchの動画、Twitchクリップ、VKの投稿、公開Telegramチャンネルの投稿のいずれでもありません。",
-          "later": "TikTokの集計は今後のアップデートで対応予定です。",
+          "later": "TikTok動画の視聴回数の集計は、今後のアップデートで対応予定です。",
           "taken": "この動画は別のアカウントですでに追加されています。",
           "tooMany": "現在の上限に達しました。追加できる動画は1日10本、同時に50本までです。",
           "wait": "{time}以降にもう一度確認できます。",
-          "notReady": "この投稿先の確認にはまだ対応していません。",
+          "notReady": "この投稿先の動画の確認にはまだ対応していません。",
           "platform": "投稿先から応答がありませんでした。しばらくしてからもう一度お試しください。",
           "missing": "この動画は自分のリストにないか、すでに集計中です。",
-          "closed": "このアカウントはプログラムを利用できません。",
+          "closed": "このアカウントはプログラムに参加できません。",
           "notJoined": "まずプログラムに参加してください。",
           "blocked": "このアカウントはプログラムでブロックされています。",
           "unreachable": "サービスから応答がありませんでした。しばらくしてからもう一度お試しください。"
@@ -292,8 +293,8 @@
         "levelLanguage": "言語：{language}",
         "levelClicks": "{count, plural, other {#クリック}}",
         "levelInstalls": "{count, plural, other {#件のインストール}}",
-        "levelPlays": "{count, plural, other {#件の初回プレイ}}",
-        "levelBase": "視聴者の地域がまだ不明：基本単価"
+        "levelPlays": "{count, plural, other {#件の初回起動}}",
+        "levelBase": "視聴者の地域がまだ不明のため、基本単価を適用中"
       },
       "link": {
         "title": "説明欄用リンク",
@@ -359,7 +360,9 @@
       "installInto": "{name}に追加",
       "neededBy": "{names}に必要",
       "blocksIn": "このModのブロックがあるワールド: {worlds}",
-      "memoryWords": "メモリ RAM ヒープ Xmx"
+      "memoryWords": "メモリ RAM ヒープ Xmx",
+      "memoryAuto": "自動",
+      "worldsUnchecked": "未確認のワールドには、このModのブロックがある可能性があります"
     },
     "feed": {
       "title": "フィード",
@@ -872,7 +875,8 @@
         "email_taken": "このメールアドレスはすでに別のアカウントに登録されています。",
         "password_needed": "メールアドレスを変更するには、アカウントのパスワードを入力してください。",
         "second_factor": "このアカウントは2段階認証が有効です。この変更は、ウェブサイトのアカウントのセキュリティ設定で行ってください。",
-        "email_no_mail": "このアドレスにはメールが届きません。@ の後ろが正しいか確認してください。"
+        "email_no_mail": "このアドレスにはメールが届きません。@ の後ろが正しいか確認してください。",
+        "email_not_confirmed": "先にメールアドレスの確認を済ませてから、もう一度お試しください。"
       },
       "skins": {
         "skin": "スキン",
@@ -890,7 +894,7 @@
         },
         "before": "変更前",
         "stageLabel": "キャラクターの3D表示。ドラッグまたは矢印キーで回転、マウスホイールで拡大・縮小、ダブルクリックで視点をリセットできます。",
-        "flat": "このパソコンでは3D表示が使えないため、平面で表示しています。",
+        "flat": "このパソコンでは3D表示が使えないため、キャラクターを2Dで表示しています。",
         "flatSkinFront": "スキンの正面",
         "flatSkinBack": "スキンの背面",
         "flatCape": "マントの背面",
@@ -955,7 +959,8 @@
           "leftover": "下端の不完全なフレームを切り取りました：{from} → {to}。",
           "holes": "ベースレイヤーの{count, plural, other {#個の透明ピクセル}}を周囲の色で塗りました。そのままだとゲーム内では黒くなります。",
           "solidLayer": "単色で塗りつぶされた第2レイヤーを削除しました。そのままだとゲーム内でスキン全体を覆ってしまいます。",
-          "compressed": "余分なデータを除いて保存し直し、ファイルを小さくしました。"
+          "compressed": "余分なデータを除いて保存し直し、ファイルを小さくしました。",
+          "glowLost": "スキンのサイズを変更する必要があったため、発光が失われました。エディターで描き直せます。"
         },
         "picked": {
           "titleSkin": "新しいスキン",
@@ -1009,7 +1014,8 @@
           "server": "スキンサーバーで問題が発生しました。しばらくしてからお試しください。",
           "looks_like_cape": "これはマントのようです。マントタブでアップロードしてください。",
           "looks_like_skin": "これはスキンのようです。スキンタブでアップロードしてください。",
-          "locked": "このアクセサリーはまだ解放されていないので、装備できません。試着はできます。"
+          "locked": "このアクセサリーはまだ解放されていないので、装備できません。試着はできます。",
+          "banned": "この画像はルール違反でモデレーターに削除されたため、再アップロードできません。別の画像を選んでください。"
         },
         "check": {
           "skinWaiting": "スキンを確認中です。確認が終わると他のプレイヤーにも表示されます。通常は1分以内に完了します。",
@@ -1126,7 +1132,7 @@
           "nickHint": "半角英数字と _ で3～16文字。",
           "what": "取得するもの",
           "take": "取得",
-          "hint": "このランチャーの他のプレイヤーが着用しているものを取得します。試着してから保存や着用ができます。保存や着用はアップロード1回分として数えられます。"
+          "hint": "このランチャーの他のプレイヤーが現在着用しているものを試着できます。保存や着用はアップロードとして数えられます。"
         },
         "tryOn": {
           "tryOn": "{name}を試着",
@@ -1251,7 +1257,7 @@
             "blink": "まばたき",
             "glow": "光る目"
           },
-          "modOnly": "HDとアニメーションは、ランチャーのModを使うプレイヤーに表示されます。それ以外の人には、動かない64×64のスキンが表示されます。",
+          "modOnly": "ランチャーのModを使っているプレイヤーには、HD画質で動いて見えます。それ以外のプレイヤーには、標準サイズ（64ピクセル）の動かないスキンが表示されます。",
           "colors": "メインカラー",
           "colorsAi": "AIにおまかせ",
           "colorsHint": "3色まで",
@@ -1553,8 +1559,8 @@
             "wave": "波",
             "pulse": "脈動"
           },
-          "modOnlyCape": "ランチャーのModを使っているプレイヤーには、マントがHD画質で動いて見えます。それ以外のプレイヤーには、解像度64の動かないマントが表示されます。",
-          "modOnlySet": "ランチャーのModを使っているプレイヤーには、HD画質で動いて見えます。それ以外のプレイヤーには、解像度64の動かないスキンとマントが表示されます。",
+          "modOnlyCape": "ランチャーのModを使っているプレイヤーには、マントがHD画質で動いて見えます。それ以外のプレイヤーには、標準サイズ（64ピクセル）の動かないマントが表示されます。",
+          "modOnlySet": "ランチャーのModを使っているプレイヤーには、HD画質で動いて見えます。それ以外のプレイヤーには、標準サイズ（64ピクセル）の動かないスキンとマントが表示されます。",
           "emptyCape": "マントのイメージを入力するか「ランダム」を押すと、ここに候補が表示されます。",
           "emptySet": "スキンとマントのイメージを入力するか「ランダム」を押すと、ここにおそろいのセットが表示されます。",
           "matchCape": "合うマントを探す",
@@ -1597,7 +1603,99 @@
           },
           "capeOutlineOn": "あり",
           "capeOutlineOff": "なし",
-          "sizeTip": "64 × 64はMinecraftの標準的なスキン形式です。128・256ピクセルのHDスキンやアニメーションは、フェネックのスキンModを使っているすべてのプレイヤーにゲーム内で表示されます。"
+          "sizeTip": "64 × 64はMinecraftの標準的なスキン形式です。128・256ピクセルのHDスキンやアニメーションは、フェネックのスキンModを使っているすべてのプレイヤーにゲーム内で表示されます。",
+          "capeNames": {
+            "background": {
+              "solid": "無地",
+              "stripes": "しま模様",
+              "bands": "太いしま模様",
+              "diagonal": "斜め模様",
+              "chevrons": "山形模様",
+              "checks": "チェック",
+              "scales": "うろこ",
+              "dots": "水玉",
+              "stars": "星模様",
+              "steps": "階段模様",
+              "halves": "二分割",
+              "feathers": "羽根模様",
+              "bricks": "レンガ",
+              "drape": "ひだ",
+              "rough": "粗い布"
+            },
+            "shape": {
+              "none": "なし",
+              "half_top": "上半分",
+              "half_bottom": "下半分",
+              "half_left": "左半分",
+              "half_right": "右半分",
+              "stripe_top": "上の帯",
+              "stripe_bottom": "下の帯",
+              "stripe_left": "左の帯",
+              "stripe_right": "右の帯",
+              "stripe_center": "中央の縦帯",
+              "stripe_middle": "中央の横帯",
+              "cross": "十字",
+              "saltire": "斜め十字",
+              "diagonal_left": "左からの斜め帯",
+              "diagonal_right": "右からの斜め帯",
+              "triangle_bottom": "下の三角",
+              "triangle_top": "上の三角",
+              "rhombus": "ひし形",
+              "circle": "丸",
+              "corners": "四隅",
+              "gradient_top": "上からグラデーション",
+              "gradient_bottom": "下からグラデーション",
+              "hills": "丘",
+              "waves": "波模様",
+              "pinstripes": "細いしま模様",
+              "rays": "放射線"
+            },
+            "border": {
+              "none": "なし",
+              "thin": "細枠",
+              "double": "二重枠",
+              "corners": "四隅",
+              "teeth": "ギザギザ",
+              "hem": "折り返し"
+            },
+            "emblem": {
+              "none": "なし",
+              "sun": "太陽",
+              "moon": "月",
+              "star": "星",
+              "leaf": "葉",
+              "flame": "炎",
+              "drop": "しずく",
+              "wave": "波",
+              "snowflake": "雪の結晶",
+              "lightning": "稲妻",
+              "heart": "ハート",
+              "paw": "肉球",
+              "crown": "王冠",
+              "sword": "剣",
+              "shield": "盾",
+              "anchor": "いかり",
+              "tree": "木",
+              "pine": "モミの木",
+              "mountain": "山",
+              "flower": "花",
+              "mushroom": "キノコ",
+              "feather": "羽根",
+              "eye": "目",
+              "gem": "宝石",
+              "key": "鍵",
+              "skull": "ドクロ",
+              "bird": "鳥",
+              "fish": "魚",
+              "cat": "ネコ",
+              "note": "音符",
+              "gear": "歯車",
+              "bat": "コウモリ",
+              "ghost": "おばけ",
+              "pumpkin": "カボチャ",
+              "gift": "プレゼント"
+            }
+          }
         },
         "editor": {
           "title": "スキンエディター",
@@ -1771,7 +1869,8 @@
             "hint": "発光するピクセルは、クモの目のように暗闇でも見えます。鉛筆でピクセルの明るさを1〜15に設定し、消しゴムで発光を消せます。ピクセルの色は変わりません。発光が見えるのは、ランチャーのModを入れているプレイヤーです。ここでは、夜のスキンの見え方を表示しています。",
             "count": "{n, plural, other {#ピクセルが発光中}}",
             "none": "まだ光っているピクセルはありません。",
-            "clear": "すべて消す"
+            "clear": "すべて消す",
+            "tooMuch": "発光部分が細かすぎてファイルに収まらないため、発光なしでスキンが保存されます。発光部分をもっとシンプルにするか、フレームを減らしてください。"
           }
         },
         "minecraft": {
@@ -1796,7 +1895,7 @@
           "capeOff": "Minecraftのマントを外しました。",
           "capeRule": "Minecraftで使えるのは、Mojangからアカウントに配布されたマントだけです。自作のマントはアップロードできません。ランチャーのマントは専用のタブにあります。",
           "noCapes": "このアカウントにはMinecraftのマントがありません。",
-          "historyHint": "このアカウントがMinecraftで最後に着用した10個のスキンは、このパソコンに保存されます。",
+          "historyHint": "このアカウントでMinecraftをプレイしたときに着用した、直近10個のスキンがこのパソコンに保存されています。",
           "changed": "minecraft.netか別のランチャーでスキンが変更されました。",
           "changedOk": "OK",
           "noAccount": "Minecraft本体でスキンを着用するには、「アカウント」でMinecraftを所有しているMicrosoft アカウントを追加してください。",
@@ -2569,7 +2668,9 @@
         "mods": "移動先のインスタンスにはこのワールドのModがないため、コピーではModのブロックやアイテムが失われます。",
         "copying": "ワールドをコピー中…",
         "play": "プレイ",
-        "cancel": "キャンセル"
+        "cancel": "キャンセル",
+        "notReady": "未インストール、または修復が必要",
+        "busy": "現在使用中"
       },
       "gameArguments": "Minecraftの引数",
       "gameArgumentsHint": "ゲーム自体の引数の後に追加されます。例えば --quickPlaySingleplayer \"My World\" を指定すると、そのワールドをすぐに開けます。引用符で囲むと、空白を含めて1つの値として扱われます。プレイヤー、フォルダー、ウィンドウサイズ、全画面表示はランチャーが設定します。",
@@ -2671,7 +2772,8 @@
           "deleted": "ワールド「{name}」を削除しました。",
           "deletedNoCopy": "ワールド「{name}」をバックアップなしで削除しました。",
           "undo": "元に戻す",
-          "restored": "ワールド「{name}」を復元しました。"
+          "restored": "ワールド「{name}」を復元しました。",
+          "leftFiles": "一部のファイルを別のプログラムが使用しています。後でランチャーが自動的に削除します。"
         },
         "rename": {
           "title": "「{name}」の名前を変更",
@@ -2704,7 +2806,7 @@
           "cheatsHint": "/gamemode、/time、/tpなどのコマンドを使えるようにします。進捗も引き続き達成できます。",
           "hardcore": "ハードコアのワールドでは、ゲームによって難易度が常にハードに固定されます。",
           "inUse": "このワールドはゲームで開かれています。ルールを変更するにはワールドを閉じてください。",
-          "written": "ワールドに保存しました。次にワールドを開いたときに反映されます。",
+          "written": "変更を保存しました。次にワールドを開いたときに反映されます。",
           "undo": "元に戻す",
           "titleRules": "ワールドのルール",
           "mode": "プレイヤーのモード",
@@ -2751,8 +2853,10 @@
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
       "phoneRendererHint": "「自動」では、Minecraft 1.17以降のModパックにはMobileGlues、1.16以前のModパックにはGL4ESを選びます。ゲームやModの表示に問題がある場合だけ変更してください。",
-      "phoneRendererWarnMobileglues": "MobileGluesはOpenGL 2.1の固定機能に対応していないため、Minecraft 1.16以前では画面に何も表示されないことがあります。GL4ESまたは「自動」を選んでください。",
-      "memoryUnit": "MiB"
+      "phoneRendererWarnMobileglues": "MobileGluesは古いOpenGL 2.1に対応していないため、Minecraft 1.16以前では画面に何も表示されないことがあります。GL4ESまたは「自動」を選んでください。",
+      "memoryUnit": "MiB",
+      "memoryOutside": "このパソコンでは、最大メモリを {min, number, ::group-off}～{max, number, ::group-off} MiB に設定してください。",
+      "memoryWhole": "最大メモリはMiB単位の整数で入力してください。"
     },
     "memory": {
       "recommended": "推奨: {mib, number, ::group-off} MiB（{reason}）",
@@ -3094,7 +3198,7 @@
         "stoppedText": "すべてのModを元の状態に戻しました。",
         "notBack": "元に戻せなかったファイルがあります：{files}。Modフォルダーを確認してください。",
         "close": "閉じる",
-        "unfinished": "原因の調査が終わっていないため、一部のModが無効のままです。",
+        "unfinished": "原因の調査が終わっていないため、一部のModが無効のままになっている可能性があります。",
         "resume": "再開",
         "putBack": "Modを元に戻す",
         "damaged": "調査の記録が破損しているため、ランチャーが自動でModを元に戻せません。無効になっているModは、ファイル名の末尾に.disabledが付いています。「Mod」タブで有効に戻せます。",
@@ -3207,7 +3311,12 @@
       "memorySaveFix": "「メモリ使用量を減らす」を押すと、{mod}がインストールされます。このModはワールドを変えずに、ゲームのメモリ使用量を減らします。それでもゲームが終了する場合は、描画距離を下げるか、Modをいくつか削除してください。",
       "memorySaved": "{mod}を追加しました。ゲームのメモリ使用量が減ります。もう一度起動してください。このModはMod一覧で削除できます。",
       "moreShort": "詳しく見る",
-      "playAgain": "もう一度プレイ"
+      "playAgain": "もう一度プレイ",
+      "labymodGuard": {
+        "title": "安全のためLabyModを停止しました",
+        "cause": "LabyModのファイルが変更されたか壊れているため、ランチャーが起動をブロックしました。",
+        "fix": "「修復」を押すと、ランチャーがこれらのファイルをダウンロードし直します。"
+      }
     },
     "reports": {
       "offer": "開発者にレポートを送信",
@@ -3244,7 +3353,8 @@
       "brokenBody": "ランチャーのウィンドウでエラーが発生しましたが、ほかの機能は使えます。もう一度試すか、ウィンドウを再読み込みするか、レポートを送信してください。",
       "tryAgain": "もう一度試す",
       "reload": "ウィンドウを再読み込み",
-      "offerShort": "レポートを送信"
+      "offerShort": "レポートを送信",
+      "refused": "サービスがレポートを受け付けなかったため、開発者には届いていません。同じエラーがまた起きた場合は、お問い合わせください。"
     },
     "logShare": {
       "action": "ログのリンクを共有",
@@ -3411,7 +3521,10 @@
         },
         "details": "詳しい内容（任意）",
         "detailsExample": "例：チャットでアカウントのパスワードを聞かれる"
-      }
+      },
+      "logsWait": "ログを検索中です。少し待つか、チェックを外してログなしで送信してください。",
+      "logsFailed": "ログが見つかりませんでした。もう一度「送信」を押すか、チェックを外してログなしで送信してください。",
+      "refused": "サービスがレビューを受け付けられなかったため、送信されませんでした。入力した文章は残っています。添付ファイルをいくつか削除して、もう一度お試しください。"
     },
     "deleteInstance": {
       "delete": "インスタンスを削除",
@@ -3601,7 +3714,8 @@
       "step3": "ポート25565を開放してください。フレンドは同じインスタンスと同じModを使って参加します。",
       "unavailable": "このインスタンスはサーバーにできません：{reason}",
       "readme": "{name}：Minecraftサーバー\n\nMinecraft {minecraft}{loader}\n\n起動方法\n\n管理パネルのあるホスティングサービス：このパックのファイルをすべてアップロードし、Java {java}と起動ファイル{start}を選んでください。\n\n自分のパソコン：Java {java}をインストールしてから、start.bat（Windows）またはstart.sh（Linux、macOS）を実行してください。スクリプトの設定により、サーバーは{memory} GBのメモリを使います。\n\nポート\n\nサーバーはポート25565（TCP）で接続を待ち受けます。ルーターまたはホスティングサービスのファイアウォールで、このポートを開放してください。\n\nMinecraftのEULA\n\nサーバーを動かすには、eula.txtでMinecraftのEULAに同意する必要があります：https://aka.ms/MinecraftEULA\n\n参加できる人\n\nwhitelist.jsonとops.jsonには、製品版を所有するMinecraftアカウントでプレイヤーが登録されます。初回起動時に、サーバーがwhite-list.txtとops.txtのプレイヤー名を自動で検索します。\n\nフレンド\n\nフレンドはランチャーで同じインスタンスを使い、同じModを入れて参加します。\n\nこのパックにはMojangやMod制作者のファイルが含まれており、自分のサーバーでのみ使えます。誰でも入手できる場所で公開しないでください。",
-      "sideNeeded": "他のModに必要"
+      "sideNeeded": "他のModに必要",
+      "readmeFriends": "フレンドの持ち物\n\nこのワールドでは、各フレンドのインベントリ、進捗、統計が、下の一覧にあるIDを名前にしたファイルに保存されています。自分のサーバーに移すと、フレンドには製品版のMinecraftアカウントに基づく新しいIDが割り当てられます。持ち物を引き継ぐには、次の手順で操作してください。\n\n1. ほかの人がいない状態でフレンドに一度サーバーに参加してもらい、その後サーバーを停止してください。world/players/dataにある一番新しいファイルがそのフレンドのもので、ファイル名が新しいIDです。\n2. world/players/data、world/players/advancements、world/players/statsの各フォルダーで、新しいIDのファイルを削除し、フレンドの古いファイルをそれぞれ削除したファイルと同じ名前に変更してください。\n\n{friends}"
     },
     "toPhone": {
       "action": "スマホへ",
@@ -5198,7 +5312,8 @@
           "zone": "フォルダーかzipを選択"
         },
         "downloading": "Modをダウンロード中",
-        "fitsLess": "折りたたむ"
+        "fitsLess": "折りたたむ",
+        "added": "追加済み"
       },
       "pack": {
         "install": "インストール",
@@ -5356,7 +5471,7 @@
         "exportFormat": "対象のランチャー",
         "exportModrinth": "Modrinth、Prismなど",
         "exportCurseforge": "CurseForgeアプリ",
-        "exportHint": "カタログがModrinthのものと認識したModはリンクとして保存され、それ以外はファイル内にコピーされます。オフにしたファイル、ログ、サーバーリストは含まれません。",
+        "exportHint": "カタログにあるModrinthのModはリンクとして保存され、それ以外はファイル内にコピーされます。オフにしたファイル、ログ、サーバーリストは含まれません。",
         "exportHintCurseforge": "友達はCurseForgeの「Import」でファイルを開けます。CurseForgeのModはアプリが自動でダウンロードし、それ以外はファイル内にコピーされます。オフにしたファイル、ログ、サーバーリストは含まれません。",
         "exportWorlds": "ワールドを含める",
         "exportOptions": "ゲーム設定を含める (options.txt)",
@@ -5447,13 +5562,15 @@
         "bulkSaveFavs": "選択した項目をフォルダーに保存",
         "bulkConfirmRemove": "削除 ({count})",
         "bulkRemoveQuestion": "{count, plural, other {選択した#個のファイルをインスタンスから削除しますか？削除前にワールドをまとめてバックアップします。}}",
-        "bulkNeededBy": "選択したModの一部は、オンになっている他のMod（{names}）に必要です。削除すると、それらのModが起動しなくなります。",
-        "bulkInWorlds": "次のワールドには、これらのModのブロックがあります：{worlds}。Modを削除すると、次にワールドが保存されるときに、そのブロックが消えてしまいます。",
+        "bulkNeededBy": "選択したファイルの一部は、オンになっている他のMod（{names}）に必要です。これらのファイルがないと、それらのModは起動しません。",
+        "bulkInWorlds": "次のワールドには、これらのModのブロックがあります：{worlds}。これらのModがない状態で次にワールドが保存されると、そのブロックは消えてしまいます。",
         "bulkAlsoRemove": "これらのModだけが使うライブラリも削除する：{names}",
         "bulkCheckingNeeds": "依存関係を確認中…",
         "fromFriend": "{nick}から",
         "heldTip": "友達からのこのファイルはまだ確認中です。確認が終わるまで、このインスタンスはインターネットに接続せず、サンドボックス内で動作します。",
-        "launcherMod": "ランチャーがFenek Skinsをゲームに自動で追加し、最新の状態に保ちます。このスイッチは、インスタンスの「ランチャーのスキン」設定です。"
+        "launcherMod": "ランチャーがFenek Skinsをゲームに自動で追加し、最新の状態に保ちます。このスイッチは、インスタンスの「ランチャーのスキン」設定です。",
+        "worldsUnchecked": "ランチャーはすべてのワールドを時間内に確認できませんでした。このModのブロックがあるワールドは、このModがない状態で次に保存されると、そのブロックが消えてしまいます。",
+        "bulkWorldsUnchecked": "ランチャーはすべてのワールドを時間内に確認できませんでした。これらのModのブロックがあるワールドは、これらのModがない状態で次に保存されると、そのブロックが消えてしまいます。"
       },
       "catalog": {
         "requestsGroup": "カタログへのリクエスト",
@@ -5857,7 +5974,8 @@
         "moveDown": "下へ移動",
         "dragHint": "ドラッグして並べ替え",
         "copyLink": "リンクをコピー",
-        "helpTip": "Modをフォルダーに整理して、対応するものをワンクリックでまとめてインストールできます。8文字のコードでフォルダーを共有したり、Modrinthの公開コレクションをインポートしたりすることもできます。"
+        "helpTip": "Modをフォルダーに整理して、対応するものをワンクリックでまとめてインストールできます。8文字のコードでフォルダーを共有したり、Modrinthの公開コレクションをインポートしたりすることもできます。",
+        "folderFull": "空きなし"
       },
       "ownShare": {
         "button": "共有",
@@ -6088,7 +6206,8 @@
         "findingEmbeddedProgram": "組み込みのプログラムやスクリプト（{entry}）",
         "findingDisguisedExecutable": "別のファイルに偽装された隠しプログラム（{entry}）",
         "findingNativeLibrary": "システム用のネイティブライブラリ（{entry}）",
-        "findingUnreadableNested": "読み取れない入れ子のアーカイブ（{entry}）"
+        "findingUnreadableNested": "読み取れない入れ子のアーカイブ（{entry}）",
+        "findingHiddenEntries": "チェックを避けるために隠されたファイル（{entry}）"
       },
       "packYours": {
         "yourMods": "自分で追加したMod",
@@ -6441,7 +6560,8 @@
         "solo_harmful_mods": "このインスタンスの一部のModは、有害と判断されたためブロックされています。",
         "handoff_active": "現在、このワールドを別のメンバーに引き継いでいます。引き継ぎが終わるまで待つか、キャンセルしてください。",
         "hosting_active": "現在、ワールドが開かれています。ホストを引き継ぐ前に、ワールドを閉じてください。",
-        "no_files_yet": "このワールドにはまだファイルがありません。誰かが初めてプレイすると表示されます。"
+        "no_files_yet": "このワールドにはまだファイルがありません。誰かが初めてプレイすると表示されます。",
+        "clock": "このデバイスの時計がずれています。正しい日付と時刻に設定してから、もう一度お試しください。"
       },
       "import": {
         "open": "ワールドをインポート",
@@ -6748,14 +6868,7 @@
         "again": "再診断",
         "copy": "レポートをコピー",
         "copied": "レポートをコピーしました",
-        "copyHint": "レポートにアドレスやプレイヤー名は含まれません。",
-        "fra": "フランクフルト",
-        "ams": "アムステルダム",
-        "ist": "イスタンブール",
-        "gru": "サンパウロ",
-        "hkg": "香港",
-        "del": "デリー",
-        "dme": "モスクワ"
+        "copyHint": "レポートにアドレスやプレイヤー名は含まれません。"
       },
       "solo": {
         "invite": "フレンドを招待",
@@ -6788,7 +6901,8 @@
         "phoneWeakHint": "このスマートフォンでは、サーバーとゲームを同時に動かすと動作が遅くなりすぎます。代わりに、フレンドのワールドに招待してもらいましょう。",
         "harmfulTitle": "有害と判断されブロックされたMod",
         "harmfulHint": "フレンドにワールドを公開する前に、これらのModをインスタンスから削除してください。",
-        "openAnyway": "そのまま公開"
+        "openAnyway": "そのまま公開",
+        "tooManyInvites": "このワールドへの有効な招待がすでに20件あるため、今はこれ以上招待できません。招待の有効期限はそれぞれ24時間です。時間をおいてもう一度試してください。"
       },
       "openCount": "公開中 · {online}/{max}人",
       "playingCount": "{online}/{max}人",
@@ -7572,7 +7686,8 @@
       "approvalFor": "従量制課金接続で「{name}」用の{files, plural, other {#個のファイル}}をダウンロードします。",
       "monthUsed": "今月の使用量：{used}。",
       "monthUsedOfLimit": "今月の使用量：{used} / {limit}。",
-      "showQuestion": "確認画面を表示"
+      "showQuestion": "確認画面を表示",
+      "wholeNumber": "0以上の整数を入力してください（例：500）。"
     },
     "network": {
       "offline": "オフライン",
@@ -8515,7 +8630,9 @@
       "saveRecoveryCode": "復旧コードを保存"
     },
     "dates": {
-      "dayTime": "{day} {time}"
+      "dayTime": "{day} {time}",
+      "past": "{unit, select, second {{n, plural, =0 {今} other {#秒前}}} minute {{n, plural, =0 {1分以内} other {#分前}}} hour {{n, plural, =0 {1時間以内} other {#時間前}}} day {{n, plural, =0 {今日} =1 {昨日} =2 {おととい} other {#日前}}} week {{n, plural, =0 {今週} =1 {先週} other {#週間前}}} month {{n, plural, =0 {今月} =1 {先月} other {#か月前}}} other {{n, plural, =0 {今年} =1 {去年} other {#年前}}}}",
+      "future": "{unit, select, second {{n, plural, other {#秒後}}} minute {{n, plural, other {#分後}}} hour {{n, plural, other {#時間後}}} day {{n, plural, =1 {明日} =2 {あさって} other {#日後}}} week {{n, plural, =1 {来週} other {#週間後}}} month {{n, plural, =1 {来月} other {#か月後}}} other {{n, plural, =1 {来年} other {#年後}}}}"
     },
     "installIcons": {
       "title": "アイコン",
@@ -9691,7 +9808,7 @@
       "cancel": "キャンセル",
       "problem": {
         "signed_out": "同期を続けるには、ランチャーのアカウントにもう一度サインインしてください。",
-        "forgotten": "別のデバイスから、このデバイスの登録が解除されました。同期をオンにすると再登録できます。",
+        "forgotten": "別のデバイスでの操作により、このデバイスが同期の対象から外されました。同期をオンにすると再登録できます。",
         "full": "アカウントに登録できるデバイス数の上限に達しました。使っていないデバイスの登録を解除してください。",
         "later": "同期サーバーに接続できませんでした。ランチャーが自動で再試行します。",
         "refused": "同期サーバーがリクエストを受け付けませんでした。しばらくしてからもう一度お試しください。"
@@ -9723,7 +9840,8 @@
         "cloud_signed_out": "ワールドの同期を続けるには、{cloud}にもう一度接続してください。",
         "cloud_full": "{cloud}の空き容量がありません。空き容量を増やすと、ワールドの同期が再開されます。",
         "in_onedrive": "ワールドはOneDriveに保存されています。同期を続けるには、このデバイスでもOneDriveに接続してください。",
-        "in_google": "ワールドはGoogle ドライブに保存されています。同期を続けるには、このデバイスでもGoogle ドライブに接続してください。"
+        "in_google": "ワールドはGoogle ドライブに保存されています。同期を続けるには、このデバイスでもGoogle ドライブに接続してください。",
+        "other_account": "この{cloud}アカウントには一部のワールドがありません。ほかのデバイスでは別のアカウントが接続されているようです。そのアカウントをここでも接続してください。"
       },
       "pickText": "ランチャーはクラウド内の専用フォルダーにのみアクセスし、ほかのファイルにはアクセスできません。",
       "pickOneDriveAccount": "Minecraftで使うMicrosoftアカウント",
@@ -9764,7 +9882,8 @@
         "move": "ワールドを{cloud}に移動中"
       },
       "worldsTip": "シングルプレイのワールドは、自分のGoogle ドライブまたはOneDriveのアプリ専用フォルダーを通じて同期されます。利用するには、インスタンスの同期をオンにする必要があります。",
-      "devicesTip": "1つのFenekアカウントで最大20台のデバイスを同期できます。古いデバイスは「登録解除」でいつでも接続を解除できます。"
+      "devicesTip": "1つのFenekアカウントで最大20台のデバイスを同期できます。古いデバイスは「登録解除」でいつでも接続を解除できます。",
+      "cloudOther": "別のアカウントを接続"
     },
     "helpTip": "説明",
     "helpTipFor": "説明: {name}",
@@ -9878,7 +9997,7 @@
         "presetMinimal": "最小限",
         "presetLeft": "左手用",
         "forAll": "専用レイアウトのないインスタンスで使う",
-        "keptForAll": "専用レイアウトのないインスタンスは、このレイアウトで始まります",
+        "keptForAll": "専用レイアウトのないインスタンスには、このレイアウトが使われます",
         "copyCode": "レイアウトのコードをコピー",
         "pasteCode": "レイアウトのコードを貼り付け",
         "copied": "コードをコピーしました。友達に送ってください",
@@ -9900,8 +10019,8 @@
         "stuck": "ゲームが応答していません",
         "stop": "停止",
         "filesDamaged": "アプリ内のゲームファイルが破損しているか、見つかりません。アプリを再インストールしてください。",
-        "javaStartFailed": "ゲームのプロセスでJavaを起動できませんでした。",
-        "toolJavaStartFailed": "インストーラーのプロセスでJavaを起動できませんでした。",
+        "javaStartFailed": "ゲーム用のJavaを起動できませんでした。",
+        "toolJavaStartFailed": "インストーラーでJavaを起動できませんでした。",
         "keysMouse": "マウス",
         "keysKeys": "キー",
         "mouseLeft": "左クリック",
@@ -9912,9 +10031,14 @@
         "keySpace": "スペース",
         "keyMode": "動作",
         "modeHold": "押している間",
-        "modeToggle": "切り替え",
+        "modeToggle": "オン／オフ",
         "modeOnce": "1回だけ",
-        "keyLabel": "ラベル"
+        "keyLabel": "ラベル",
+        "keyWhere": "表示する場面",
+        "whereGame": "ゲーム中",
+        "whereMenus": "メニュー内",
+        "whereBoth": "両方",
+        "keyTogether": "押すキー"
       },
       "phoneControls": {
         "pause": "ポーズ",
@@ -10571,7 +10695,6 @@
     "Babric has no server here because Mojang doesn’t release a server for Beta 1.7.3.": "MojangがBeta 1.7.3用のサーバーを公開していないため、ここではBabricのサーバーは利用できません。",
     "Building the game jar stopped unexpectedly.": "ゲームのjarファイルの作成が予期せず中断されました。",
     "Building the game jar with its jar mods": "jar Modを組み込んだゲームのjarファイルを作成中",
-    "Changing the video settings": "ビデオ設定を変更中",
     "Checking RTX Remix stopped unexpectedly.": "RTX Remixの確認が予期せず中断されました。",
     "Checking the RTX Remix files": "RTX Remixのファイルを確認中",
     "Checking the server": "サーバーを確認中",
@@ -10779,7 +10902,6 @@
     "Resetting the traffic statistics": "通信量の統計をリセット中",
     "Restoring the backup": "バックアップを復元中",
     "Restoring files from before the update": "ファイルを更新前の状態に復元中",
-    "Restoring the video settings": "ビデオ設定を復元中",
     "Launching through another program isn’t available on this system.": "このシステムでは別のプログラム経由で起動できません。",
     "Saving Minecraft details": "Minecraftの情報を保存中",
     "Saving account details": "アカウント情報を保存中",
@@ -11189,7 +11311,7 @@
     "This file isn’t plain text. Only text files can be attached.": "このファイルはプレーンテキストではありません。添付できるのはテキストファイルのみです。",
     "This file is too big to attach.": "このファイルは大きすぎて添付できません。",
     "This file was written by a newer launcher version (schema {schema}). It is kept unchanged and is read-only here; update the launcher to use it.": "このファイルは新しいバージョンのランチャーで保存されています（スキーマ {schema}）。ファイルは変更せず保持され、ここでは読み取り専用になります。利用するにはランチャーを更新してください。",
-    "This folder already has too many server packs.": "このフォルダーにはすでにサーバー用Modパックが多すぎます。",
+    "This folder already has too many server packs.": "このフォルダーにはすでにサーバーパックが多すぎます。",
     "This folder can’t be turned into an installation.": "このフォルダーからはインスタンスを作成できません。",
     "This folder has too many files with that name.": "このフォルダーにはその名前のファイルが多すぎます。",
     "This folder isn’t a Minecraft world.": "このフォルダーはMinecraftのワールドではありません。",
@@ -11239,7 +11361,7 @@
     "This is not a room.": "これはルームではありません。",
     "This is not a server address.": "これはサーバーアドレスではありません。",
     "This is not a server from the catalog.": "このサーバーはサーバーカタログにありません。",
-    "This is not a server pack from the catalog.": "これはサーバーカタログのサーバーのModパックではありません。",
+    "This is not a server pack from the catalog.": "これはサーバーカタログのサーバー用Modパックではありません。",
     "This is not a sound device.": "これはサウンドデバイスではありません。",
     "This isn’t a step in joining a server.": "これはサーバー参加の手順ではありません。",
     "This is not a valid Minecraft version.": "有効なMinecraftのバージョンではありません。",
@@ -11346,7 +11468,7 @@
     "You’ve made too many collections in a short time. Try again in an hour.": "短時間のコレクション数が多すぎます。1時間後にもう一度試してください。",
     "Too many files to update at once.": "一度に更新するファイルが多すぎます。",
     "Too many files were removed.": "削除されたファイルが多すぎます。",
-    "Too many files: 5 pictures and 12 text files at most.": "ファイルが多すぎます。画像は5枚、テキストファイルは12個までです。",
+    "Too many files: 5 pictures and 13 text files at most.": "ファイルが多すぎます。画像は5枚、テキストファイルは13個までです。",
     "Too many players.": "プレイヤーが多すぎます。",
     "Too many projects at once.": "一度に扱うプロジェクトが多すぎます。",
     "Too many requests to the catalog in a short time. Try again later.": "短時間にカタログへアクセスした回数が多すぎます。しばらくしてからもう一度試してください。",
@@ -11357,7 +11479,7 @@
     "Turning portable mode off": "ポータブルモードを無効にしています",
     "Turning portable mode on": "ポータブルモードを有効にしています",
     "Two custom themes can’t have the same ID.": "カスタムテーマ同士で同じIDは使えません。",
-    "Two files in the server pack have the same name. Rename one of them in the installation.": "サーバーのModパックに同じ名前のファイルが2つあります。インスタンス内でどちらかの名前を変更してください。",
+    "Two files in the server pack have the same name. Rename one of them in the installation.": "サーバーパックに同じ名前のファイルが2つあります。インスタンス内でどちらかの名前を変更してください。",
     "Two labels can’t have the same name.": "ラベル同士で同じ名前は使えません。",
     "Enter a name for the world.": "ワールド名を入力してください。",
     "the Java runtime catalog": "Javaランタイムのカタログ",
@@ -11555,7 +11677,7 @@
     "Couldn’t open the system’s storage settings.": "システムのストレージ設定を開けませんでした。",
     "Only Windows lets the launcher empty its bin.": "ランチャーからごみ箱を空にできるのはWindowsだけです。",
     "A backup can’t hold this many files.": "ファイル数が多すぎるため、バックアップに収まりません。",
-    "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "このインスタンスには、バックアップから名前を復元できないファイルがあるため、インスタンスを削除しませんでした。",
+    "A file in this installation has a name that can’t be restored, so the installation wasn’t deleted.": "このインスタンスには、バックアップから名前を復元できないファイルがあるため、インスタンスを削除しませんでした。",
     "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "このインスタンスの前回の削除が完了しておらず、ファイルがまだ使用中です。ランチャーを再起動してから、もう一度お試しください。",
     "This file is too large to share.": "ファイルが大きすぎるため、共有できません。",
     "This server's game version isn't known yet.": "このサーバーのゲームバージョンはまだ不明です。",
@@ -11563,6 +11685,35 @@
     "Handoff failed: the world’s settings are too big.": "ホストを引き継げませんでした。ワールドの設定データが大きすぎます。",
     "Hosting was stopped while the world started.": "ワールドの起動中にホストが停止されました。",
     "Java can’t read this folder’s path, so games wouldn’t start from it. Choose a folder whose path has only Latin letters and digits, without “!”.": "Javaがこのフォルダーのパスを読み取れないため、ここからゲームを起動できません。パスに半角英数字のみを使い、「!」を含まないフォルダーを選んでください。",
-    "This world hasn’t been played yet, so it has no files.": "このワールドはまだプレイされていないため、ファイルがありません。"
+    "This world hasn’t been played yet, so it has no files.": "このワールドはまだプレイされていないため、ファイルがありません。",
+    "A download ended early. Check the internet connection and try again.": "ダウンロードが途中で途切れました。インターネット接続を確認して、もう一度お試しください。",
+    "A download source sent the wrong part of the file.": "ダウンロード元から、ファイルの誤った部分が送られてきました。",
+    "A download source was very slow. Check the internet connection and try again.": "ダウンロード元の応答が遅すぎました。インターネット接続を確認して、もう一度お試しください。",
+    "A download stopped receiving data. Check the internet connection and try again.": "ダウンロード中にデータが届かなくなりました。インターネット接続を確認して、もう一度お試しください。",
+    "A download stopped unexpectedly.": "ダウンロードが予期せず停止しました。",
+    "A downloaded file did not have its expected size.": "ダウンロードしたファイルのサイズが想定と異なります。",
+    "A downloaded file did not match its expected checksum.": "ダウンロードしたファイルのチェックサムが一致しませんでした。",
+    "A friend’s mod that was still being checked may have added or changed files in the mods folder, so those files were removed. Press Play again to start.": "確認中のフレンドのModが、Modフォルダー内のファイルを追加・変更した可能性があるため、それらのファイルを削除しました。もう一度「プレイ」を押して起動してください。",
+    "A game file path cannot be passed to LabyMod.": "ゲームファイルのパスをLabyModに渡せません。",
+    "A planned file location is not safe.": "ファイルの保存先が安全ではありません。",
+    "A runtime task stopped unexpectedly.": "Javaに関する処理が予期せず中断されました。",
+    "Checking a game file failed": "ゲームファイルを確認できませんでした",
+    "Copying a game file stopped unexpectedly.": "ゲームファイルのコピーが予期せず中断されました。",
+    "Couldn’t calculate the installation’s size.": "インスタンスのサイズを計算できませんでした。",
+    "Couldn’t save the details of the installed Java.": "インストール済みのJavaの情報を保存できませんでした。",
+    "Installing the Java runtime failed": "Javaのインストールに失敗しました",
+    "Metadata lists the same file with different sizes or hashes.": "バージョンのメタデータで、同じファイルに異なるサイズやチェックサムが指定されています。",
+    "Modpacks with this loader can’t be shared yet. You can share ones with Fabric, Quilt, Forge, NeoForge or no loader.": "このModローダーを使ったModパックはまだ共有できません。Fabric、Quilt、Forge、NeoForgeを使ったModパックか、ModローダーなしのModパックなら共有できます。",
+    "Saving a download failed": "ダウンロードしたファイルを保存できませんでした",
+    "Some of these files couldn’t be deleted, so the game didn’t start. Close the programs that use them and try again.": "一部のファイルを削除できなかったため、ゲームを起動できませんでした。そのファイルを使っているプログラムを閉じて、もう一度試してください。",
+    "The Java runtime path has no parent folder.": "Javaランタイムのパスに親フォルダーがありません。",
+    "The installation was cancelled.": "インストールがキャンセルされました。",
+    "The launch stopped unexpectedly.": "起動が予期せず中断されました。",
+    "The launcher couldn’t turn some mods back on after the search for the culprit. Close any program that’s using the mods folder and try again.": "問題の原因となるModを探した後、一部のModを再び有効にできませんでした。modsフォルダーを使用しているプログラムを閉じて、もう一度お試しください。",
+    "The runtime location is invalid.": "Javaのパスが無効です。",
+    "There is not enough free disk space for the download.": "ダウンロードに必要なディスクの空き容量が足りません。",
+    "Too many native libraries for LabyMod.": "LabyModのネイティブライブラリが多すぎます。",
+    "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "このルームのModパックにはリストにないModが含まれているため、インストールできません。Modを入れたワールドをもう一度開くよう、オーナーに頼んでください。",
+    "Your device’s clock is wrong. Set the right date and time, then try again.": "このデバイスの時計がずれています。正しい日付と時刻に設定してから、もう一度試してください。"
   }
 }

@@ -272,28 +272,29 @@
           "windowOver": "Tapos na ang panahon ng pagbibilang para sa video na ito.",
           "notJoined": "Sumali muna sa programa.",
           "review": "Sinusuri namin ang mga panonood sa video na ito. Naka-hold muna ang bayad para rito.",
-          "checking": "Susuriin namin ito sa lalong madaling panahon."
+          "checking": "Susuriin namin ito sa lalong madaling panahon.",
+          "forwarded": "Ipinasa lang ang kopyang ito. Ipadala ang link ng orihinal na post."
         },
         "done": {
           "notAVideo": "Hindi ito link ng video sa YouTube, VK Video, Rutube o Twitch, Twitch clip, post sa VK o post sa pampublikong Telegram channel.",
-          "later": "Magsisimula kaming magbilang sa TikTok sa isang susunod na update.",
+          "later": "Sa isa sa mga susunod na update, sisimulan naming bilangin ang mga view ng mga video sa TikTok.",
           "taken": "Naidagdag na ng ibang Account ang video na ito.",
           "tooMany": "Ito muna ang limitasyon: 10 video bawat araw at 50 nang sabay-sabay.",
           "wait": "Puwede mong suriin muli pagkalipas ng {time}.",
-          "notReady": "Hindi pa puwedeng suriin ang platform na ito.",
+          "notReady": "Hindi pa namin kayang suriin ang mga video sa platform na ito.",
           "platform": "Hindi tumugon ang platform. Subukan ulit mamaya.",
-          "missing": "Wala sa listahan mo ang video na ito, o binibilang na ito.",
-          "closed": "Hindi bukas ang programa para sa Account na ito.",
+          "missing": "Wala sa listahan ninyo ang video na ito, o binibilang na namin ang mga view nito.",
+          "closed": "Hindi puwedeng sumali sa programa ang Account na ito.",
           "notJoined": "Sumali muna sa programa.",
           "blocked": "Naka-block sa programa ang Account na ito.",
           "unreachable": "Hindi tumugon ang serbisyo. Subukan ulit mamaya."
         },
-        "level": "Presyo ×{times}",
+        "level": "Bayad ×{times}",
         "levelLanguage": "wika: {language}",
         "levelClicks": "{count, plural, one {# pag-click} other {# pag-click}}",
         "levelInstalls": "{count, plural, one {# pag-install} other {# pag-install}}",
-        "levelPlays": "{count, plural, one {# unang paglalaro} other {# unang paglalaro}}",
-        "levelBase": "hindi pa alam kung taga-saan ang mga nanonood: batayang presyo"
+        "levelPlays": "{count, plural, one {# unang pagbukas} other {# unang pagbukas}}",
+        "levelBase": "karaniwang rate muna ng bayad habang hindi pa namin alam kung saan galing ang mga manonood ninyo"
       },
       "link": {
         "title": "Link para sa paglalarawan",
@@ -359,7 +360,9 @@
       "installInto": "Idagdag sa {name}",
       "neededBy": "Kailangan ng mga Mod: {names}",
       "blocksIn": "May mga bloke nito sa mga Mundong ito: {worlds}",
-      "memoryWords": "RAM memorya heap Xmx"
+      "memoryWords": "RAM memorya heap Xmx",
+      "memoryAuto": "Auto",
+      "worldsUnchecked": "May mga Mundong hindi nasuri at maaaring may mga bloke ng Mod na ito"
     },
     "feed": {
       "title": "Feed",
@@ -872,7 +875,8 @@
         "email_taken": "Ginagamit na ng ibang Account ang email na iyan.",
         "password_needed": "Ilagay ang password ng Account mo para mapalitan ang email mo.",
         "second_factor": "Naka-on ang two-step verification ng Account mo. Gawin ang pagbabagong ito sa mga setting ng seguridad ng Account sa website.",
-        "email_no_mail": "Hindi makarating ang mga email sa address na ito. Tingnan kung tama ang nakasulat pagkatapos ng @."
+        "email_no_mail": "Hindi makarating ang mga email sa address na ito. Tingnan kung tama ang nakasulat pagkatapos ng @.",
+        "email_not_confirmed": "Kumpirmahin muna ang email ninyo, pagkatapos ay subukan ulit."
       },
       "skins": {
         "skin": "Skin",
@@ -890,7 +894,7 @@
         },
         "before": "Dati",
         "stageLabel": "Karakter sa 3D. I-drag o gamitin ang mga arrow key para paikutin, mag-scroll para mag-zoom, at mag-double-click para ibalik ang tanaw.",
-        "flat": "Hindi available ang 3D sa computer na ito, kaya patag na larawan ang ipinapakita.",
+        "flat": "Hindi available ang 3D sa computer na ito, kaya ipinapakita ang karakter sa 2D.",
         "flatSkinFront": "Skin mula sa harap",
         "flatSkinBack": "Skin mula sa likod",
         "flatCape": "Kapa mula sa likod",
@@ -946,7 +950,7 @@
         "play": "I-play",
         "notes": {
           "merged": "Pinagsama ang magkakasunod na magkaparehong frame: mula {from} ay naging {to}.",
-          "everyNth": "May {from} na frame ang file, higit sa kayang ipakita ng laro. Bawat {step, selectordinal, one {ika-#} other {ika-#}} frame lang ang pinanatili ({to}), at ang tagal ng bawat isa ay katumbas ng kabuuang tagal ng mga pinalitan nito.",
+          "everyNth": "May {from} na frame ang file, higit sa kayang ipakita ng laro. Bawat {step, selectordinal, one {ika-#} other {ika-#}} frame lang ang pinanatili, kaya {to} ang natira. Ang tagal ng bawat isa ay katumbas ng kabuuang tagal ng mga pinalitan nito.",
           "clamped": "Ang frame {frame} ay tumatagal nang {was} ms; ipapakita ito ng laro nang {now} ms.",
           "converted": "Na-convert mula {format} sa PNG.",
           "cropped": "Inalis ang mga bakanteng gilid: mula {from} ay naging {to}.",
@@ -955,7 +959,8 @@
           "leftover": "Pinutol ang hindi buong frame sa ibaba: mula {from} ay naging {to}.",
           "holes": "Kinulayan ang {count, plural, one {# bakanteng pixel} other {# na bakanteng pixel}} sa pangunahing layer gamit ang kulay ng mga katabing pixel, dahil magiging itim ang mga ito sa laro kung hindi kukulayan.",
           "solidLayer": "Inalis ang ikalawang layer na iisang kulay lang, dahil matatakpan nito ang buong Skin sa laro.",
-          "compressed": "Muling na-save ang file nang walang sobrang data para lumiit ito."
+          "compressed": "Muling na-save ang file nang walang sobrang data para lumiit ito.",
+          "glowLost": "Nawala ang glow dahil kinailangang baguhin ang laki ng Skin. Puwede ninyo itong iguhit ulit sa editor."
         },
         "picked": {
           "titleSkin": "Bagong Skin",
@@ -967,7 +972,7 @@
           "weight": "{kb, number} KB sa {max, number} KB",
           "fromGif": "Ginawang strip ng mga frame ang GIF, gamit ang tagal ng bawat frame na nasa file.",
           "fromApng": "Ginawang strip ng mga frame ang APNG, gamit ang tagal ng bawat frame na nasa file.",
-          "moreClamped": "Inayos pa ang {count, plural, one {# frame} other {# na frame}} para tumagal nang 50–10000 ms.",
+          "moreClamped": "Inayos ang tagal ng {count, plural, one {# pang frame} other {# pang frame}} para maging 50–10000 ms.",
           "guessSlim": "Mukhang payat ang mga braso sa file.",
           "guessClassic": "Mukhang karaniwan ang mga braso sa file.",
           "frames": "Mga frame",
@@ -995,7 +1000,7 @@
           "too_large": "Masyadong malaki ang file. Hanggang 2 MB ang Skin, 1 MB ang kapa, at 8 MB ang GIF o APNG.",
           "too_many_frames": "Masyadong mahaba ang animation. Hanggang 32 frame lang.",
           "rate_limited": "Masyadong maraming upload. Hanggang 10 lang kada oras. Subukan ulit mamaya.",
-          "uploads_blocked": "Naka-block ang pag-upload dahil lumabag sa mga patakaran ang isang larawan sa Account na ito. Puwede ka pa ring magsuot ng mga nasa aparador mo.",
+          "uploads_blocked": "Naka-block ang pag-upload dahil lumabag sa mga patakaran ang isang larawan sa Account na ito. Puwede pa rin ninyong isuot ang mga gamit sa aparador ninyo.",
           "invalid": "Piliin ulit ang file.",
           "not_saved": "Hindi ma-save ang larawan doon. Pumili ng ibang folder.",
           "not_found": "Walang may ganyang Username na nakasuot ng Skin o kapa ng Launcher.",
@@ -1004,20 +1009,21 @@
           "bad_name": "Hanggang 32 character lang ang pangalan, at bawal ang mga invisible o control character.",
           "gone": "Wala na ito sa aparador. Inalis ito sa ibang computer.",
           "already_sent": "Nasa katalogo na ito o naghihintay ng pagsusuri.",
-          "too_many_waiting": "May 20 ka nang ipinasa na naghihintay ng pagsusuri. Hintaying suriin muna ang mga ito ng mga moderator.",
+          "too_many_waiting": "May 20 na kayong isinumiteng larawan na hindi pa nasusuri ng mga moderator. Hintayin ninyong matapos ang pagsusuri nila.",
           "not_own": "Naidagdag na ng ibang gumawa ang larawang ito sa katalogo. Siya lang ang puwedeng magpasa nito.",
           "server": "Nagkaproblema sa Server ng mga Skin. Subukan ulit mamaya.",
           "looks_like_cape": "Mukhang kapa ito. I-upload ito sa tab na Mga Kapa.",
           "looks_like_skin": "Mukhang Skin ito. I-upload ito sa tab na Mga Skin.",
-          "locked": "Hindi pa ito naka-unlock, kaya hindi mo pa maisusuot. Puwede mo pa rin itong isukat."
+          "locked": "Hindi pa ito naka-unlock, kaya hindi mo pa maisusuot. Puwede mo pa rin itong isukat.",
+          "banned": "Inalis ng mga moderator ang larawang ito dahil lumabag ito sa mga patakaran. Hindi ito puwedeng i-upload ulit. Pumili ng iba."
         },
         "check": {
           "skinWaiting": "Sinusuri ang Skin mo. Makikita ito ng ibang manlalaro pagkatapos suriin, karaniwan sa loob ng isang minuto.",
           "capeWaiting": "Sinusuri ang kapa mo. Makikita ito ng ibang manlalaro pagkatapos suriin, karaniwan sa loob ng isang minuto.",
           "skinHeld": "Naghihintay ang Skin mo ng pasya ng moderator. Ikaw lang muna ang makakakita nito.",
           "capeHeld": "Naghihintay ang kapa mo ng pasya ng moderator. Ikaw lang muna ang makakakita nito.",
-          "blockedUntil": "Naka-block ang pag-upload hanggang {when} dahil lumabag sa mga patakaran ang isang larawan sa Account na ito. Puwede ka pa ring magsuot ng mga nasa aparador mo.",
-          "blockedForever": "Naka-block ang pag-upload dahil lumabag sa mga patakaran ang mga larawan sa Account na ito. Ang team ang magpapasya sa susunod na gagawin. Puwede ka pa ring magsuot ng mga nasa aparador mo."
+          "blockedUntil": "Naka-block ang pag-upload hanggang {when} dahil lumabag sa mga patakaran ang isang larawan sa Account na ito. Puwede pa rin ninyong isuot ang mga gamit sa aparador ninyo.",
+          "blockedForever": "Naka-block ang pag-upload dahil lumabag sa mga patakaran ang mga larawan sa Account na ito. Ang team ang magpapasya sa susunod na gagawin. Puwede pa rin ninyong isuot ang mga gamit sa aparador ninyo."
         },
         "wardrobe": {
           "account": "Account sa Launcher: {nick}",
@@ -1095,7 +1101,7 @@
             "cape": "Sinusukat ang kapang “{cape}”",
             "both": "Sinusukat ang “{skin}” at kapang “{cape}”",
             "set": "Sinusukat ang set na “{name}”",
-            "text": "Sinusukat mo pa lang ito, kaya ang kasalukuyan mong suot pa rin ang nakikita ng ibang manlalaro. Pagpindot mo ng Isuot, magbabago ito sa loob ng 6 na minuto kung kasalukuyang tumatakbo ang laro.",
+            "text": "Sinusukat pa lang ninyo ito, kaya ang kasalukuyan ninyong suot pa rin ang nakikita ng ibang manlalaro. Kung tumatakbo na ang laro, magbabago ang suot ninyo sa loob ng 6 na minuto pagkatapos ninyong pindutin ang Isuot.",
             "noSkin": "Walang Skin ang set na ito, kaya huhubarin ang suot mong Skin.",
             "noCape": "Walang kapa ang set na ito, kaya huhubarin ang suot mong kapa.",
             "cancel": "Kanselahin",
@@ -1126,7 +1132,7 @@
           "nickHint": "3–16 na titik Latin, numero at _.",
           "what": "Ano ang kukunin",
           "take": "Kunin",
-          "hint": "Ang kasalukuyang suot ng ibang manlalaro ng Launcher. Puwede mo itong subukan, at saka i-save o isuot. Ang pag-save o pagsusuot nito ay binibilang bilang isang upload."
+          "hint": "Puwede ninyong sukatin ang kasalukuyang suot ng isa pang manlalarong gumagamit ng Launcher, pagkatapos ay i-save o isuot ito. Itinuturing na isang upload ang pag-save o pagsusuot nito."
         },
         "tryOn": {
           "tryOn": "Subukan ang {name}",
@@ -1251,7 +1257,7 @@
             "blink": "Kumikindat-kurap",
             "glow": "Kumikinang na mata"
           },
-          "modOnly": "Makikita ng mga gumagamit ng Mod ng Launcher ang HD at animation. Hindi gumagalaw na 64×64 Skin ang makikita ng iba.",
+          "modOnly": "Makikita ng mga gumagamit ng Mod ng Launcher ang HD at animation. Sa iba, makikita ang Skin na ito sa karaniwang laki (64 pixel) at walang animation.",
           "colors": "Pangunahing kulay",
           "colorsAi": "AI ang pipili",
           "colorsHint": "hanggang tatlo",
@@ -1553,8 +1559,8 @@
             "wave": "Alon",
             "pulse": "Tibok"
           },
-          "modOnlyCape": "Mga manlalarong may Mod ng Launcher lang ang makakakita ng HD at animasyon ng Kapa. Sa iba, makikita ang Kapang ito sa 64 at hindi gumagalaw.",
-          "modOnlySet": "Mga manlalarong may Mod ng Launcher lang ang makakakita ng HD at animasyon. Sa iba, makikita ang Skin at Kapa sa 64 at hindi gumagalaw.",
+          "modOnlyCape": "Makikita ng mga gumagamit ng Mod ng Launcher ang HD at animation ng Kapa. Sa iba, makikita ang Kapang ito sa karaniwang laki (64 pixel) at walang animation.",
+          "modOnlySet": "Makikita ng mga gumagamit ng Mod ng Launcher ang HD at animation. Sa iba, makikita ang Skin at Kapa sa karaniwang laki (64 pixel) at walang animation.",
           "emptyCape": "Ilarawan ang Kapa o pindutin ang “Random” para lumitaw rito ang mga pagpipilian.",
           "emptySet": "Ilarawan ang Skin at Kapa o pindutin ang “Random” para lumitaw rito ang mga magkatugmang set.",
           "matchCape": "Bagayan ng Kapa",
@@ -1597,7 +1603,99 @@
           },
           "capeOutlineOn": "Mayroon",
           "capeOutlineOff": "Wala",
-          "sizeTip": "64 × 64 ang karaniwang format ng Skin sa Minecraft. Makikita sa laro ng lahat ng gumagamit ng Mod para sa mga Skin ng Fenek ang mga HD 128 at 256 px na format at mga animation."
+          "sizeTip": "64 × 64 ang karaniwang format ng Skin sa Minecraft. Makikita sa laro ng lahat ng gumagamit ng Mod para sa mga Skin ng Fenek ang mga HD 128 at 256 px na format at mga animation.",
+          "capeNames": {
+            "background": {
+              "solid": "Payak",
+              "stripes": "Mga guhit",
+              "bands": "Malalapad na guhit",
+              "diagonal": "Pahilis",
+              "chevrons": "Mga hugis V",
+              "checks": "Tsekerado",
+              "scales": "Kaliskis",
+              "dots": "Mga tuldok",
+              "stars": "Mga bituin",
+              "steps": "Hagdan",
+              "halves": "Dalawang hati",
+              "feathers": "Mga balahibo",
+              "bricks": "Mga ladrilyo",
+              "drape": "Mga tupi",
+              "rough": "Magaspang na tela"
+            },
+            "shape": {
+              "none": "Wala",
+              "half_top": "Kalahating itaas",
+              "half_bottom": "Kalahating ibaba",
+              "half_left": "Kalahating kaliwa",
+              "half_right": "Kalahating kanan",
+              "stripe_top": "Guhit sa itaas",
+              "stripe_bottom": "Guhit sa ibaba",
+              "stripe_left": "Guhit sa kaliwa",
+              "stripe_right": "Guhit sa kanan",
+              "stripe_center": "Patayong guhit sa gitna",
+              "stripe_middle": "Pahalang na guhit",
+              "cross": "Krus",
+              "saltire": "Pahilis na krus",
+              "diagonal_left": "Pahilis mula kaliwa",
+              "diagonal_right": "Pahilis mula kanan",
+              "triangle_bottom": "Tatsulok sa ibaba",
+              "triangle_top": "Tatsulok sa itaas",
+              "rhombus": "Hugis diyamante",
+              "circle": "Bilog",
+              "corners": "Mga sulok",
+              "gradient_top": "Pagkupas mula itaas",
+              "gradient_bottom": "Pagkupas mula ibaba",
+              "hills": "Mga burol",
+              "waves": "Mga alon",
+              "pinstripes": "Manipis na mga guhit",
+              "rays": "Mga sinag"
+            },
+            "border": {
+              "none": "Wala",
+              "thin": "Manipis",
+              "double": "Doble",
+              "corners": "Mga sulok",
+              "teeth": "Ngipin-ngipin",
+              "hem": "Tupi sa laylayan"
+            },
+            "emblem": {
+              "none": "Wala",
+              "sun": "Araw",
+              "moon": "Buwan",
+              "star": "Bituin",
+              "leaf": "Dahon",
+              "flame": "Apoy",
+              "drop": "Patak",
+              "wave": "Alon",
+              "snowflake": "Snowflake",
+              "lightning": "Kidlat",
+              "heart": "Puso",
+              "paw": "Paa ng hayop",
+              "crown": "Korona",
+              "sword": "Espada",
+              "shield": "Kalasag",
+              "anchor": "Angkla",
+              "tree": "Puno",
+              "pine": "Pino",
+              "mountain": "Bundok",
+              "flower": "Bulaklak",
+              "mushroom": "Kabute",
+              "feather": "Balahibo",
+              "eye": "Mata",
+              "gem": "Hiyas",
+              "key": "Susi",
+              "skull": "Bungo",
+              "bird": "Ibon",
+              "fish": "Isda",
+              "cat": "Pusa",
+              "note": "Nota",
+              "gear": "Gear",
+              "bat": "Paniki",
+              "ghost": "Multo",
+              "pumpkin": "Kalabasa",
+              "gift": "Regalo"
+            }
+          }
         },
         "editor": {
           "title": "Editor ng Skin",
@@ -1771,7 +1869,8 @@
             "hint": "Nakikita sa dilim ang mga pixel na lumiliwanag, gaya ng mga mata ng gagamba. Gamit ang lapis, itakda kung gaano kaliwanag ang pixel, mula 1 hanggang 15. Gamit ang pambura, patayin ang liwanag nito. Hindi magbabago ang kulay ng pixel. Makikita ang liwanag ng mga manlalarong may Mod ng Launcher. Ipinapakita ng karakter dito ang Skin mo sa gabi.",
             "count": "{n, plural, one {# pixel ang lumiliwanag} other {# pixel ang lumiliwanag}}",
             "none": "Wala pang lumiliwanag.",
-            "clear": "Patayin lahat"
+            "clear": "Patayin lahat",
+            "tooMuch": "Masyadong maraming maliliit na detalye ang ningning para magkasya sa file, kaya mase-save ang Skin nang wala ito. Gawing mas simple ang ningning o mag-alis ng ilang frame."
           }
         },
         "minecraft": {
@@ -1796,7 +1895,7 @@
           "capeOff": "Hinubad ang kapa sa Minecraft.",
           "capeRule": "Sa Minecraft, mga Kapa lang na ibinigay ng Mojang sa Account mo ang puwedeng isuot. Hindi ka makakapag-upload ng sarili mong Kapa roon. Nasa sarili nilang tab pa rin ang mga Kapa ng Launcher.",
           "noCapes": "Walang kapa ng Minecraft ang Account na ito.",
-          "historyHint": "Naka-save sa computer na ito ang huling 10 Skin na isinuot ng Account na ito sa Minecraft.",
+          "historyHint": "Naka-save sa computer na ito ang huling 10 Skin na isinuot ninyo sa Minecraft gamit ang Account na ito.",
           "changed": "Pinalitan ang Skin sa minecraft.net o sa ibang Launcher.",
           "changedOk": "Sige",
           "noAccount": "Magdagdag ng Microsoft Account na may Minecraft sa “Mga Account” para makapagsuot ng mga Skin sa mismong Minecraft.",
@@ -2569,7 +2668,9 @@
         "mods": "Wala sa Instance na iyon ang mga Mod ng Mundong ito, kaya mawawala sa kopya ang mga bloke at item ng mga iyon.",
         "copying": "Kinokopya ang Mundo…",
         "play": "Maglaro",
-        "cancel": "Kanselahin"
+        "cancel": "Kanselahin",
+        "notReady": "Hindi pa naka-install o kailangang ayusin",
+        "busy": "May ginagawa ngayon"
       },
       "gameArguments": "Mga argument ng Minecraft",
       "gameArgumentsHint": "Idinaragdag ang mga ito pagkatapos ng sariling mga argument ng laro. Halimbawa, agad na binubuksan ng --quickPlaySingleplayer \"My World\" ang Mundong iyon. Gumamit ng mga panipi para manatili ang mga espasyo sa loob ng iisang value. Ang Launcher ang nagtatakda ng manlalaro, mga folder, laki ng window at fullscreen.",
@@ -2671,7 +2772,8 @@
           "deleted": "Nabura na ang Mundong “{name}”.",
           "deletedNoCopy": "Nabura na ang Mundong “{name}” nang walang Backup.",
           "undo": "Ibalik",
-          "restored": "Naibalik na ang Mundong “{name}”."
+          "restored": "Naibalik na ang Mundong “{name}”.",
+          "leftFiles": "Ginagamit ng ibang programa ang ilan sa mga file nito. Awtomatikong aalisin ng Launcher ang mga ito sa ibang pagkakataon."
         },
         "rename": {
           "title": "Palitan ang pangalang “{name}”",
@@ -2704,7 +2806,7 @@
           "cheatsHint": "Magagamit ninyo ang /gamemode, /time, /tp at iba pang command. Makakakuha pa rin kayo ng mga advancement.",
           "hardcore": "Hardcore na Mundo: laging Mahirap ang antas at naka-lock ito sa laro.",
           "inUse": "Bukas sa laro ang Mundong ito. Isara ito para mabago ang mga tuntunin nito.",
-          "written": "Na-save na sa Mundo. Ilalapat ng laro ang mga pagbabago sa susunod na pagbukas ng Mundo.",
+          "written": "Na-save na ang mga pagbabago. Ilalapat ang mga ito sa susunod na pagbukas ng Mundo.",
           "undo": "I-undo",
           "titleRules": "Mga tuntunin ng Mundo",
           "mode": "Mode ng manlalaro",
@@ -2750,9 +2852,11 @@
       "phoneRendererAuto": "Awtomatiko",
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
-      "phoneRendererHint": "Sa Awtomatiko, MobileGlues ang pinipili para sa mga Modpack na Minecraft 1.17 o mas bago, at GL4ES para sa 1.16 o mas luma. Baguhin lang ito kung may mali sa pag-display ng laro o ng isang Mod.",
-      "phoneRendererWarnMobileglues": "Walang suporta ang MobileGlues para sa fixed-function ng OpenGL 2.1 — maaaring walang lumabas sa screen sa Minecraft 1.16 o mas luma. Piliin ang GL4ES o Awtomatiko.",
-      "memoryUnit": "MiB"
+      "phoneRendererHint": "Sa Awtomatiko, MobileGlues ang pinipili para sa Minecraft 1.17 o mas bago, at GL4ES para sa 1.16 o mas luma. Baguhin lang ito kung may mali sa pag-display ng laro o ng isang Mod.",
+      "phoneRendererWarnMobileglues": "Hindi suportado ng MobileGlues ang lumang OpenGL 2.1, kaya maaaring walang lumabas sa screen sa Minecraft 1.16 o mas luma. Piliin ang GL4ES o Awtomatiko.",
+      "memoryUnit": "MiB",
+      "memoryOutside": "Sa computer na ito, dapat mula {min, number, ::group-off} hanggang {max, number, ::group-off} MiB ang pinakamataas na memory.",
+      "memoryWhole": "Ilagay ang maximum na laki ng memory sa MiB. Gumamit ng buong bilang."
     },
     "memory": {
       "recommended": "Inirerekomenda: {mib, number, ::group-off} MiB para sa {reason}.",
@@ -3094,7 +3198,7 @@
         "stoppedText": "Naibalik na sa dati ang lahat ng Mod.",
         "notBack": "May mga file na hindi naibalik: {files}. Tingnan ang folder ng mga Mod.",
         "close": "Isara",
-        "unfinished": "Hindi pa tapos ang paghahanap ng sanhi, at naka-disable pa ang ilang Mod.",
+        "unfinished": "Hindi pa tapos ang paghahanap ng sanhi, at baka naka-disable pa ang ilang Mod.",
         "resume": "Ituloy",
         "putBack": "Ibalik ang mga Mod",
         "damaged": "Sira ang tala ng paghahanap, kaya hindi kusang maibalik ng Launcher ang mga Mod. May .disabled sa dulo ng pangalan ng file ng mga naka-disable na Mod. Puwede mong i-enable muli ang mga ito sa tab na Mga Mod.",
@@ -3207,7 +3311,12 @@
       "memorySaveFix": "Pindutin ang “Bawasan ang paggamit ng memory” para i-install ang {mod}. Mas kaunting memory ang ginagamit ng laro kapag naka-install ang Mod na ito, at hindi nagbabago ang inyong Mundo. Kung nagsasara pa rin ang laro, babaan ang render distance o alisin ang ilang Mod.",
       "memorySaved": "Naidagdag na ang {mod}. Mas kaunting memory na ang gagamitin ng laro. Buksan ito ulit. Puwede ninyong alisin ang Mod sa listahan ng mga Mod.",
       "moreShort": "Alamin pa",
-      "playAgain": "Maglaro ulit"
+      "playAgain": "Maglaro ulit",
+      "labymodGuard": {
+        "title": "Itinigil ang LabyMod para sa kaligtasan ninyo",
+        "cause": "Nabago o nasira ang mga file ng LabyMod, kaya hindi pinayagan ng Launcher na tumakbo ang mga ito.",
+        "fix": "Pindutin ang Ayusin para i-download ulit ng Launcher ang mga file na iyon."
+      }
     },
     "reports": {
       "offer": "Magpadala ng ulat sa mga developer",
@@ -3244,7 +3353,8 @@
       "brokenBody": "Nagkaroon ng error sa window ng Launcher, pero gumagana pa ang ibang bahagi nito. Subukan ninyong muli, i-reload ang window, o magpadala ng ulat.",
       "tryAgain": "Subukan ulit",
       "reload": "I-reload ang window",
-      "offerShort": "Magpadala ng ulat"
+      "offerShort": "Magpadala ng ulat",
+      "refused": "Hindi tinanggap ng serbisyo ang ulat na ito, kaya hindi namin ito natanggap. Kung maulit ang error, padalhan ninyo kami ng mensahe."
     },
     "logShare": {
       "action": "Ibahagi ang link sa log",
@@ -3411,7 +3521,10 @@
         },
         "details": "Detalye (opsyonal)",
         "detailsExample": "Halimbawa: may humihingi sa chat ng password ng inyong Account"
-      }
+      },
+      "logsWait": "Hinahanap pa ang mga log ninyo. Maghintay sandali, o alisin ang tsek para maipadala nang wala ang mga ito.",
+      "logsFailed": "Hindi mahanap ang mga log ninyo. Pindutin ulit ang “Ipadala”, o alisin ang tsek para maipadala nang wala ang mga ito.",
+      "refused": "Hindi tinanggap ng serbisyo ang review ninyo kaya hindi ito naipadala. Nandito pa rin ang mensahe ninyo. Mag-alis ng ilang file at subukan ulit."
     },
     "deleteInstance": {
       "delete": "Burahin ang Instance",
@@ -3567,7 +3680,7 @@
       "clientOnly": "para lang sa laro",
       "world": "Mundo",
       "newWorld": "Bagong Mundo",
-      "friendsWorld": "Ililipat ang Mundo sa Server ayon sa huling pagkaka-save nito. Lilitaw ang mga gamit ng mga kaibigan mo sa una nilang pagsali.",
+      "friendsWorld": "Ililipat ang Mundo sa Server ayon sa huling pagkaka-save nito. Lilitaw ang mga gamit ng mga kaibigan ninyo sa una nilang pagsali.",
       "notPlayed": "Wala pang naglaro sa Mundong ito, kaya gagawa ng bago ang Server.",
       "memory": "Memory ng Server",
       "memoryValue": "{gb} GB",
@@ -3600,8 +3713,9 @@
       "step2": "Sa control panel ng hosting service, piliin ang Java {java} at ang file sa pagsisimula na {start}. Sa computer, patakbuhin ang start.bat (Windows) o start.sh.",
       "step3": "Buksan ang port 25565. Gagamit ang mga kaibigan mo ng kaparehong Instance at mga Mod para sumali.",
       "unavailable": "Hindi puwedeng gawing Server ang Instance na ito: {reason}",
-      "readme": "{name}: isang Minecraft Server\n\nMinecraft {minecraft}{loader}\n\nPaano simulan\n\nSa hosting service na may control panel: i-upload ang lahat ng file sa paketeng ito, pagkatapos ay piliin ang Java {java} at ang file sa pagsisimula na {start}.\n\nSa sarili mong computer: i-install ang Java {java}, pagkatapos ay patakbuhin ang start.bat (Windows) o start.sh (Linux, macOS). Gumagamit ang Server ng {memory} GB na memory, ayon sa nakatakda sa mga script.\n\nPort\n\nGinagamit ng Server ang port 25565 (TCP). Buksan ito sa router mo o sa firewall ng hosting service.\n\nMinecraft EULA\n\nTatakbo lang ang Server kapag tinanggap ang Minecraft EULA sa eula.txt: https://aka.ms/MinecraftEULA\n\nSino ang makakasali\n\nNakalista sa whitelist.json at ops.json ang mga manlalaro gamit ang kanilang lisensyadong Minecraft Account. Awtomatikong hahanapin ng Server ang mga Username sa white-list.txt at ops.txt sa unang pagsisimula nito.\n\nMga kaibigan\n\nGagamit ang mga kaibigan mo ng kaparehong Instance sa Launcher at ng kaparehong mga Mod para sumali.\n\nMay mga file sa paketeng ito mula sa Mojang at mga gumawa ng Mod, at para lang ito sa sarili mong Server. Huwag itong ibahagi sa publiko.",
-      "sideNeeded": "kailangan ng ibang Mod"
+      "readme": "{name}: isang Minecraft Server\n\nMinecraft {minecraft}{loader}\n\nPaano simulan\n\nSa hosting service na may control panel: i-upload ang lahat ng file sa paketeng ito, pagkatapos ay piliin ang Java {java} at ang file sa pagsisimula na {start}.\n\nSa sarili ninyong computer: i-install ang Java {java}, pagkatapos ay patakbuhin ang start.bat (Windows) o start.sh (Linux, macOS). Gumagamit ang Server ng {memory} GB na memory, ayon sa nakatakda sa mga script.\n\nPort\n\nGinagamit ng Server ang port 25565 (TCP). Buksan ito sa router ninyo o sa firewall ng hosting service.\n\nMinecraft EULA\n\nTatakbo lang ang Server kapag tinanggap ang Minecraft EULA sa eula.txt: https://aka.ms/MinecraftEULA\n\nSino ang makakasali\n\nNakalista sa whitelist.json at ops.json ang mga manlalaro gamit ang kanilang lisensyadong Minecraft Account. Awtomatikong hahanapin ng Server ang mga Username sa white-list.txt at ops.txt sa unang pagsisimula nito.\n\nMga kaibigan\n\nPara makasali, gagamit ang mga kaibigan ninyo ng parehong Instance sa Launcher at ng parehong mga Mod.\n\nMay mga file sa paketeng ito mula sa Mojang at mga gumawa ng Mod, at para lang ito sa sarili ninyong Server. Huwag itong ibahagi sa publiko.",
+      "sideNeeded": "kailangan ng ibang Mod",
+      "readmeFriends": "Mga gamit ng mga kaibigan\n\nNaka-save sa Mundong ito ang imbentaryo, mga pagsulong at estadistika ng bawat kaibigan sa mga file na pinangalanan gamit ang ID sa listahan sa ibaba. Sa sarili ninyong Server, magkakaroon ang kaibigan ninyo ng bagong ID batay sa lisensya niya sa Minecraft. Para maibalik ang mga gamit niya:\n\n1. Pasalihin muna ang kaibigan ninyo sa Server nang mag-isa, isang beses lang. Pagkatapos, ihinto ang Server. Sa kanya ang pinakabagong file sa world/players/data, at ang pangalan nito ang bagong ID.\n2. Sa world/players/data, world/players/advancements at world/players/stats, burahin ang mga file na may bagong ID at gamitin ang mga pangalan ng mga ito para palitan ang pangalan ng mga lumang file ng kaibigan ninyo.\n\n{friends}"
     },
     "toPhone": {
       "action": "Ipadala sa telepono",
@@ -5198,7 +5312,8 @@
           "zone": "Pumili ng folder o zip"
         },
         "downloading": "Dina-download ang mga Mod",
-        "fitsLess": "Bawasan ang ipinapakita"
+        "fitsLess": "Bawasan ang ipinapakita",
+        "added": "Naidagdag"
       },
       "pack": {
         "install": "I-install",
@@ -5356,7 +5471,7 @@
         "exportFormat": "Para sa aling Launcher?",
         "exportModrinth": "Modrinth, Prism at iba pa",
         "exportCurseforge": "CurseForge app",
-        "exportHint": "Ang mga Mod mula sa Modrinth na kinikilala ng katalogo ay ise-save bilang mga link. Lahat ng iba pa ay kokopyahin sa file. Hindi isasama ang mga naka-off na file, log at listahan mo ng mga Server.",
+        "exportHint": "Mga link lang ang ise-save para sa mga Mod mula sa Modrinth na nasa katalogo. Lahat ng iba pa ay kokopyahin sa file. Hindi isasama ang mga naka-off na file, log at listahan ninyo ng mga Server.",
         "exportHintCurseforge": "Bubuksan ng kaibigan mo ang file sa CurseForge gamit ang “Import”. Ang app na mismo ang magda-download ng mga Mod mula sa CurseForge. Lahat ng iba pa ay kokopyahin sa file. Hindi isasama ang mga naka-off na file, log at listahan mo ng mga Server.",
         "exportWorlds": "Isama ang mga Mundo",
         "exportOptions": "Isama ang mga setting (options.txt)",
@@ -5365,13 +5480,13 @@
         "exported": "Na-save ang {name}. Mga link sa Modrinth: {linked}; mga file sa loob: {bundled} ({size}).",
         "exportedCurseforge": "Na-save ang {name}. Mga Mod mula sa CurseForge: {linked}; mga file sa loob: {bundled} ({size}).",
         "neededBy": "Kailangan ito ng mga Mod na ito: {names}. Hindi sila gagana kung wala ito.",
-        "inWorlds": "May mga block nito sa mga Mundong ito: {worlds}. Kapag wala ito, mawawala ang mga block na iyon sa susunod na pag-save ng laro sa Mundo.",
+        "inWorlds": "May mga block ng Mod na ito sa mga Mundong ito: {worlds}. Kung wala ang Mod na ito, mawawala ang mga block na iyon sa susunod na pag-save ng laro sa mga Mundong iyon.",
         "turnOffAnyway": "I-off pa rin",
         "alsoRemove": "Alisin din ang mga kailangan lang nito: {names}",
         "checkingNeeds": "Tinitingnan kung ano ang nangangailangan nito…",
         "harmfulTitle": "May mapanganib na file",
         "harmfulText": "Minarkahan ng katalogo ang mga file na ito bilang malware. Alisin sila sa Instance.",
-        "updatesFound": "{count, plural, one {May update para sa # file.} other {May mga update para sa # mga file.}}",
+        "updatesFound": "{count, plural, one {May update para sa # file.} other {May mga update para sa # file.}}",
         "packOffered": "May mas bagong bersiyon ang Modpack: {version}.",
         "packHint": "Kasabay ng pag-update sa Modpack ang pag-update sa mga file nito. Mananatili ang mga Mod na idinagdag mo.",
         "removeQuestion": "Alisin ang {name} sa Instance? Buburahin ang file.",
@@ -5447,13 +5562,15 @@
         "bulkSaveFavs": "I-save sa folder ang napili",
         "bulkConfirmRemove": "Alisin ({count})",
         "bulkRemoveQuestion": "{count, plural, one {Alisin ang # napiling file sa Instance? Gagawa muna ng Backup ng mga Mundo mo.} other {Alisin ang # napiling file sa Instance? Gagawa muna ng isang Backup para sa lahat ng Mundo mo.}}",
-        "bulkNeededBy": "Kailangan ng ibang naka-on na Mod ang ilan sa mga ito: {names}. Hindi gagana ang mga Mod na iyon kung wala ang mga ito.",
-        "bulkInWorlds": "May mga bloke mula sa mga Mod na ito sa mga Mundong ito: {worlds}. Kapag inalis ang mga Mod, mawawala ang mga blokeng iyon sa susunod na pag-save ng laro sa Mundo.",
+        "bulkNeededBy": "Kailangan ng mga naka-on na Mod na ito ang ilan sa mga napiling file: {names}. Hindi gagana ang mga Mod na iyon kung wala ang mga file na iyon.",
+        "bulkInWorlds": "May mga block mula sa mga Mod na ito sa mga Mundong ito: {worlds}. Kung wala ang mga Mod na ito, mawawala ang mga block na iyon sa susunod na pag-save ng laro sa mga Mundong iyon.",
         "bulkAlsoRemove": "Alisin din ang mga library na ang mga Mod lang na ito ang nangangailangan: {names}",
         "bulkCheckingNeeds": "Tinitingnan ang mga dependency…",
         "fromFriend": "Mula kay {nick}",
         "heldTip": "Sinusuri pa namin ang file na ito ng kaibigan mo. Habang hindi pa tapos ang pagsusuri, tatakbo ang Instance na ito sa sandbox na walang internet.",
-        "launcherMod": "Ang Launcher mismo ang nagdaragdag ng Fenek Skins sa laro at nag-a-update nito. Ang switch na ito ang setting na “Mga Skin ng Launcher” ng Instance."
+        "launcherMod": "Ang Launcher mismo ang nagdaragdag ng Fenek Skins sa laro at nag-a-update nito. Ang switch na ito ang setting na “Mga Skin ng Launcher” ng Instance.",
+        "worldsUnchecked": "Hindi natapos ng Launcher ang pagtingin sa lahat ng Mundo sa takdang oras. Kung may mga block ng Mod na ito sa ilan sa mga iyon, mawawala ang mga block sa susunod na pag-save ng laro sa mga Mundong iyon.",
+        "bulkWorldsUnchecked": "Hindi natapos ng Launcher ang pagtingin sa lahat ng Mundo sa takdang oras. Kung may mga block mula sa mga Mod na ito sa ilan sa mga iyon, mawawala ang mga block sa susunod na pag-save ng laro sa mga Mundong iyon."
       },
       "catalog": {
         "requestsGroup": "Mga hiling mo sa katalogo",
@@ -5857,7 +5974,8 @@
         "moveDown": "Ibaba",
         "dragHint": "I-drag para baguhin ang ayos",
         "copyLink": "Kopyahin ang link",
-        "helpTip": "Ayusin ang mga Mod sa mga folder, i-install ang lahat ng tugma sa isang click, magbahagi ng mga folder gamit ang 8-character na code, o mag-import ng pampublikong koleksiyon sa Modrinth."
+        "helpTip": "Ayusin ang mga Mod sa mga folder, i-install ang lahat ng tugma sa isang click, magbahagi ng mga folder gamit ang 8-character na code, o mag-import ng pampublikong koleksiyon sa Modrinth.",
+        "folderFull": "Puno"
       },
       "ownShare": {
         "button": "Ibahagi",
@@ -6088,7 +6206,8 @@
         "findingEmbeddedProgram": "Nakapaloob na program o script ({entry})",
         "findingDisguisedExecutable": "Nakatagong program na nagpapanggap na ibang file ({entry})",
         "findingNativeLibrary": "Native na library ng system ({entry})",
-        "findingUnreadableNested": "Hindi mabasang archive sa loob ng archive ({entry})"
+        "findingUnreadableNested": "Hindi mabasang archive sa loob ng archive ({entry})",
+        "findingHiddenEntries": "Mga file na itinago sa pagsusuri ({entry})"
       },
       "packYours": {
         "yourMods": "Mga Mod mo",
@@ -6409,7 +6528,7 @@
         "not_found": "Wala na ang Room na ito.",
         "forbidden": "Ang may-ari o tagapamahala lang ng Room ang puwedeng gumawa nito.",
         "banned": "Naka-ban ka sa Room na ito.",
-        "nick_unfit": "Hindi puwedeng gamitin sa Minecraft ang iyong Username sa Launcher. Sa Mga Account, palitan ito ng Username na binubuo ng 3–16 na letrang Ingles, numero o underscore.",
+        "nick_unfit": "Hindi puwedeng gamitin sa Minecraft ang inyong Username sa Launcher. Sa Mga Account, palitan ito ng Username na binubuo ng 3–16 na letrang Ingles, numero o underscore.",
         "invite_invalid": "Mali, nagamit na o nag-expire na ang invite code na ito.",
         "not_member": "Hindi ka miyembro ng Room na ito.",
         "limit": "Naabot mo na ang limitasyon: hanggang sampung Room, device o bukas na imbitasyon lang.",
@@ -6421,7 +6540,7 @@
         "ticket_invalid": "Nag-expire na ang pass para makapasok. Subukan ulit.",
         "wrong_session": "Binuksan ulit ng host ang Mundo. Sumali ulit.",
         "room_full": "Puno na ang Mundo.",
-        "already_connected": "Naglalaro na sa Room na ito ang iyong Account.",
+        "already_connected": "May naglalaro na sa Room na ito gamit ang inyong Account.",
         "device": "Hindi tinanggap ng aming Server ng mga Mundo ang computer na ito. Subukan ulit.",
         "refused": "Tinanggihan ng aming Server ng mga Mundo ang kahilingan.",
         "solo_bind": "Hindi mabuksan ng laro ang Mundo para sa mga kaibigan. Bumalik sa menu at pumasok ulit sa Mundo.",
@@ -6441,7 +6560,8 @@
         "solo_harmful_mods": "Naka-block ang ilang Mod sa Instance na ito dahil mapanganib ang mga ito.",
         "handoff_active": "Inililipat ngayon ang Mundong ito sa ibang miyembro. Hintaying matapos ang paglilipat o kanselahin ito.",
         "hosting_active": "Bukas ngayon ang Mundo. Isara muna ito bago ilipat ang pagho-host.",
-        "no_files_yet": "Wala pang mga file ang Mundong ito. Lalabas ang mga ito kapag may naglaro na rito sa unang pagkakataon."
+        "no_files_yet": "Wala pang mga file ang Mundong ito. Lalabas ang mga ito kapag may naglaro na rito sa unang pagkakataon.",
+        "clock": "Mali ang oras sa inyong device. Itakda ang tamang petsa at oras, saka subukan ulit."
       },
       "import": {
         "open": "Mag-import ng Mundo",
@@ -6748,14 +6868,7 @@
         "again": "Suriin muli",
         "copy": "Kopyahin ang ulat",
         "copied": "Nakopya ang ulat",
-        "copyHint": "Walang mga address o Username sa ulat.",
-        "fra": "Frankfurt",
-        "ams": "Amsterdam",
-        "ist": "Istanbul",
-        "gru": "São Paulo",
-        "hkg": "Hong Kong",
-        "del": "Delhi",
-        "dme": "Moscow"
+        "copyHint": "Walang mga address o Username sa ulat."
       },
       "solo": {
         "invite": "Mag-imbita",
@@ -6771,7 +6884,7 @@
         "sharedTitle": "Bukas sa mga kaibigan ang “{world}”",
         "players": "{count, plural, =0 {Wala pang kaibigang sumasali} one {# manlalaro: {names}} other {# manlalaro: {names}}}",
         "copy": "Backup ng Mundo: {time}",
-        "close": "Isara sa mga kaibigan",
+        "close": "Ihinto ang pagbabahagi",
         "opening": "Sine-save ang Mundo at gumagawa ng Backup…",
         "offTitle": "Kailangan ang Mod ng Launcher para mag-imbita ng mga kaibigan",
         "offHint": "Naka-off ang Mod sa Mga Setting. I-on ito at gagana ito sa susunod na pagbukas ng laro.",
@@ -6788,7 +6901,8 @@
         "phoneWeakHint": "Masyadong mabagal sa phone na ito ang sabay na pagpapatakbo ng Server at laro. Puwede ka na lang imbitahan ng mga kaibigan mo sa Mundo nila.",
         "harmfulTitle": "Naka-block ang mga Mod na ito dahil mapaminsala",
         "harmfulHint": "Alisin ang mga ito sa Instance bago buksan ang Mundo sa mga kaibigan.",
-        "openAnyway": "Buksan pa rin"
+        "openAnyway": "Buksan pa rin",
+        "tooManyInvites": "May 20 aktibong imbitasyon na sa Mundong ito, kaya hindi na muna kayo makakapagpadala ng iba. Bawat isa ay may bisa nang 24 oras. Subukan ulit mamaya."
       },
       "openCount": "Bukas · {online} sa {max}",
       "playingCount": "{online} sa {max}",
@@ -7572,7 +7686,8 @@
       "approvalFor": "Ida-download ang {files, plural, one {# file} other {# na file}} para sa “{name}” gamit ang metered na koneksyon.",
       "monthUsed": "Nagamit ngayong buwan: {used}.",
       "monthUsedOfLimit": "Nagamit ngayong buwan: {used} sa {limit}.",
-      "showQuestion": "Ipakita ang tanong"
+      "showQuestion": "Ipakita ang tanong",
+      "wholeNumber": "Maglagay ng buong bilang na 0 o higit pa, halimbawa 500."
     },
     "network": {
       "offline": "Offline",
@@ -8515,7 +8630,9 @@
       "saveRecoveryCode": "I-save ang recovery code"
     },
     "dates": {
-      "dayTime": "{day}, {time}"
+      "dayTime": "{day}, {time}",
+      "past": "{unit, select, second {{n, plural, =0 {ngayon} one {# segundo ang nakalipas} other {# segundo ang nakalipas}}} minute {{n, plural, =0 {ngayong minuto} one {# minuto ang nakalipas} other {# minuto ang nakalipas}}} hour {{n, plural, =0 {ngayong oras} one {# oras ang nakalipas} other {# oras ang nakalipas}}} day {{n, plural, =0 {ngayon} =1 {kahapon} =2 {noong isang araw} one {# araw ang nakalipas} other {# araw ang nakalipas}}} week {{n, plural, =0 {ngayong linggo} =1 {noong nakaraang linggo} one {# linggo ang nakalipas} other {# linggo ang nakalipas}}} month {{n, plural, =0 {ngayong buwan} =1 {noong nakaraang buwan} one {# buwan ang nakalipas} other {# buwan ang nakalipas}}} other {{n, plural, =0 {ngayong taon} =1 {noong nakaraang taon} one {# taon ang nakalipas} other {# taon ang nakalipas}}}}",
+      "future": "{unit, select, second {{n, plural, one {pagkalipas ng # segundo} other {pagkalipas ng # segundo}}} minute {{n, plural, one {pagkalipas ng # minuto} other {pagkalipas ng # minuto}}} hour {{n, plural, one {pagkalipas ng # oras} other {pagkalipas ng # oras}}} day {{n, plural, =1 {bukas} =2 {makalawa} one {pagkalipas ng # araw} other {pagkalipas ng # araw}}} week {{n, plural, =1 {sa susunod na linggo} one {pagkalipas ng # linggo} other {pagkalipas ng # linggo}}} month {{n, plural, =1 {sa susunod na buwan} one {pagkalipas ng # buwan} other {pagkalipas ng # buwan}}} other {{n, plural, =1 {sa susunod na taon} one {pagkalipas ng # taon} other {pagkalipas ng # taon}}}}"
     },
     "installIcons": {
       "title": "Icon",
@@ -9691,7 +9808,7 @@
       "cancel": "Kanselahin",
       "problem": {
         "signed_out": "Mag-sign in ulit sa iyong Account sa Launcher para magpatuloy ang sync.",
-        "forgotten": "Inalis ang device na ito gamit ang ibang device. I-on ang sync para idagdag ito ulit.",
+        "forgotten": "Inalis ang device na ito sa sync gamit ang ibang device. I-on ang sync para idagdag ito ulit.",
         "full": "Naabot na ng iyong Account ang limitasyon sa dami ng device. Alisin ang device na hindi mo na ginagamit.",
         "later": "Hindi makakonekta sa Server ng sync. Awtomatikong susubok ulit ang Launcher.",
         "refused": "Hindi tinanggap ng Server ng sync ang kahilingan. Subukan ulit mamaya."
@@ -9723,7 +9840,8 @@
         "cloud_signed_out": "Ikonekta ulit ang {cloud} para patuloy na ma-sync ang iyong mga Mundo.",
         "cloud_full": "Puno na ang iyong {cloud}. Magbakante ng espasyo roon para ma-sync ulit ang iyong mga Mundo.",
         "in_onedrive": "Nasa OneDrive ang iyong mga Mundo. Ikonekta rin ang OneDrive sa device na ito para patuloy na ma-sync ang mga ito.",
-        "in_google": "Nasa Google Drive ang iyong mga Mundo. Ikonekta rin ang Google Drive sa device na ito para patuloy na ma-sync ang mga ito."
+        "in_google": "Nasa Google Drive ang iyong mga Mundo. Ikonekta rin ang Google Drive sa device na ito para patuloy na ma-sync ang mga ito.",
+        "other_account": "Wala sa Account na ito sa {cloud} ang ilang Mundo. Mukhang ibang Account ang gamit sa isa pang device: ikonekta rin dito ang Account na iyon."
       },
       "pickText": "Sarili lang nitong folder sa cloud ang nakikita ng Launcher, hindi ang iba mong file.",
       "pickOneDriveAccount": "Microsoft Account mo, gaya sa Minecraft",
@@ -9764,7 +9882,8 @@
         "move": "Inililipat ang mga Mundo sa {cloud}"
       },
       "worldsTip": "Sini-sync ang mga Mundo sa single-player sa hiwalay na folder ng app sa iyong Google Drive o OneDrive. Kailangang naka-on din ang sync ng mga Instance.",
-      "devicesTip": "Puwedeng mag-sync ng hanggang 20 device sa iisang Fenek Account. Pindutin ang “Alisin” anumang oras para idiskonekta ang lumang device."
+      "devicesTip": "Puwedeng mag-sync ng hanggang 20 device sa iisang Fenek Account. Pindutin ang “Alisin” anumang oras para idiskonekta ang lumang device.",
+      "cloudOther": "Ikonekta ang ibang Account"
     },
     "helpTip": "Paliwanag",
     "helpTipFor": "Paliwanag: {name}",
@@ -9864,12 +9983,12 @@
         "size": "Laki",
         "seen": "Nakikita",
         "add": "Idagdag",
-        "blocked": "May nakaharang dito: babalik ang button sa dati nitong puwesto",
+        "blocked": "Hindi puwedeng ilagay ang button dito. Babalik ito sa dati nitong puwesto",
         "libraryHint": "Pindutin ang isang button para ilagay ito sa screen. Nandoon na ang mga berde",
         "addKey": "Magdagdag ng key",
         "layouts": "Mga layout",
         "reset": "I-reset",
-        "hint": "I-drag ang button gamit ang daliri. Pindutin ito para baguhin",
+        "hint": "I-drag ang button para ilipat. Pindutin ito para baguhin",
         "presetUsual": "Karaniwan",
         "presetBedrock": "Gaya sa Bedrock",
         "presetFights": "Labanan",
@@ -9878,19 +9997,19 @@
         "presetMinimal": "Pinakakaunting button",
         "presetLeft": "Kaliwang kamay",
         "forAll": "Gamitin sa mga Instance na walang sariling layout",
-        "keptForAll": "Ito ang panimulang layout ng mga Instance na walang sariling layout",
+        "keptForAll": "Ito ang gagamiting layout sa mga Instance na walang sariling layout",
         "copyCode": "Kopyahin ang code ng layout",
         "pasteCode": "Idikit ang code ng layout",
-        "copied": "Nakopya na ang code: ipadala ito sa kaibigan",
+        "copied": "Nakopya na ang code! Ipadala ito sa kaibigan",
         "notCode": "Walang code ng layout sa clipboard",
         "undo": "I-undo",
         "library": "Mga button",
-        "wizardMove": "Ano ang gagamitin sa paglakad?",
-        "wizardHand": "Para sa aling kamay?",
+        "wizardMove": "Paano ninyo gustong gumalaw?",
+        "wizardHand": "Aling kamay ang gamit mo?",
         "rightHanded": "Para sa kanang kamay",
         "wizardSize": "Gaano kalaki ang mga button?",
         "sizeSmall": "Maliit",
-        "sizeUsual": "Karaniwan",
+        "sizeUsual": "Katamtaman",
         "sizeLarge": "Malaki",
         "skip": "Laktawan",
         "next": "Susunod",
@@ -9900,13 +10019,13 @@
         "stuck": "Hindi tumutugon ang laro",
         "stop": "Ihinto",
         "filesDamaged": "Sira o nawawala ang mga file ng laro sa app. I-install muli ang app.",
-        "javaStartFailed": "Hindi nagsimula ang Java sa proseso ng laro.",
-        "toolJavaStartFailed": "Hindi nagsimula ang Java sa proseso ng installer.",
+        "javaStartFailed": "Hindi masimulan ang Java para sa laro.",
+        "toolJavaStartFailed": "Hindi masimulan ng installer ang Java.",
         "keysMouse": "Mouse",
         "keysKeys": "Mga key",
-        "mouseLeft": "Kaliwang click",
-        "mouseRight": "Kanang click",
-        "mouseMiddle": "Gitnang click",
+        "mouseLeft": "Left click",
+        "mouseRight": "Right click",
+        "mouseMiddle": "Middle click",
         "wheelUp": "Scroll pataas",
         "wheelDown": "Scroll pababa",
         "keySpace": "Space",
@@ -9914,7 +10033,12 @@
         "modeHold": "Idiin nang matagal",
         "modeToggle": "I-on at i-off",
         "modeOnce": "Isang beses",
-        "keyLabel": "Label"
+        "keyLabel": "Label",
+        "keyWhere": "Saan ipapakita",
+        "whereGame": "Sa laro",
+        "whereMenus": "Sa mga menu",
+        "whereBoth": "Pareho",
+        "keyTogether": "Mga key na pipindutin"
       },
       "phoneControls": {
         "pause": "I-pause",
@@ -10481,10 +10605,10 @@
     "A demo player name must be 3 to 16 Latin letters, digits or underscores.": "Dapat 3 hanggang 16 na letrang Latin, digit o underscore ang pangalan ng manlalaro sa demo.",
     "Couldn’t reach a download source. Check your internet connection and try again.": "Hindi maabot ang Pinagmulan ng Download. Tingnan ang koneksyon mo sa internet at subukan ulit.",
     "A download was redirected to an address the launcher doesn’t trust.": "Inilipat ang download sa address na hindi pinagkakatiwalaan ng Launcher.",
-    "A file changed while the server pack was being made. Try again.": "May file na nagbago habang ginagawa ang Modpack ng Server. Subukan ulit.",
+    "A file changed while the server pack was being made. Try again.": "May file na nagbago habang ginagawa ang pack para sa Server. Subukan ulit.",
     "A file check stopped unexpectedly.": "Biglang huminto ang pagsusuri sa mga file.",
     "Couldn’t read a file. Add it again.": "Hindi mabasa ang file. Idagdag ito ulit.",
-    "A file in the world has a name that can’t go into a server pack.": "May file sa Mundo na hindi puwedeng isama sa Modpack ng Server dahil sa pangalan nito.",
+    "A file in the world has a name that can’t go into a server pack.": "May file sa Mundo na hindi puwedeng isama sa pack para sa Server dahil sa pangalan nito.",
     "A file inside the launcher's data folder cannot be given to a command: packs and imports change the files there.": "Hindi puwedeng ipasa sa command ang file mula sa data folder ng Launcher: binabago ng mga Modpack at pag-import ang mga file roon.",
     "A file operation stopped unexpectedly.": "Biglang huminto ang operasyon sa mga file.",
     "A file with this name is already in the folder.": "May file na sa folder na may ganitong pangalan.",
@@ -10523,8 +10647,8 @@
     "A seed can be at most 64 characters, with no line breaks or spaces at the start or end.": "Hanggang 64 character lang ang seed, walang bagong linya o espasyo sa simula o dulo.",
     "Couldn’t save a server list.": "Hindi ma-save ang listahan ng mga Server.",
     "A server needs 2 to 16 GB of memory.": "Kailangan ng Server ng 2 hanggang 16 GB na memory.",
-    "A server pack needs Fabric, Quilt, Forge or NeoForge.": "Kailangan ng Modpack ng Server ang Fabric, Quilt, Forge o NeoForge.",
-    "A server pack's start file has an unexpected name.": "Hindi inaasahan ang pangalan ng file na panimula ng Modpack ng Server.",
+    "A server pack needs Fabric, Quilt, Forge or NeoForge.": "Kailangan ng Fabric, Quilt, Forge o NeoForge para sa pack para sa Server.",
+    "A server pack's start file has an unexpected name.": "Hindi tugma sa inaasahan ang pangalan ng startup file sa pack para sa Server.",
     "A step of the {loader} installer failed. You’ll find its output in the console window.": "Nabigo ang isang hakbang ng installer ng {loader}. Makikita ang output nito sa window ng Console.",
     "Write the theme’s colour as #rrggbb.": "Gamitin ang format na #rrggbb para sa kulay ng tema.",
     "A theme's name must be 1 to 32 characters, with no hidden or control characters.": "Dapat 1 hanggang 32 character ang pangalan ng tema, walang nakatagong character o control character.",
@@ -10571,7 +10695,6 @@
     "Babric has no server here because Mojang doesn’t release a server for Beta 1.7.3.": "Walang Server ang Babric dito dahil hindi naglalabas ang Mojang ng Server para sa Beta 1.7.3.",
     "Building the game jar stopped unexpectedly.": "Biglang huminto ang pagbuo ng jar file ng laro.",
     "Building the game jar with its jar mods": "Binubuo ang jar file ng laro kasama ang mga jar Mod nito",
-    "Changing the video settings": "Binabago ang mga setting ng video",
     "Checking RTX Remix stopped unexpectedly.": "Biglang huminto ang pagsusuri sa RTX Remix.",
     "Checking the RTX Remix files": "Sinusuri ang mga file ng RTX Remix",
     "Checking the server": "Sinusuri ang Server",
@@ -10779,7 +10902,6 @@
     "Resetting the traffic statistics": "Nire-reset ang mga istatistika ng paggamit ng data",
     "Restoring the backup": "Ibinabalik ang Backup",
     "Restoring files from before the update": "Ibinabalik ang mga file sa dati bago ang update",
-    "Restoring the video settings": "Ibinabalik ang mga setting ng video",
     "Launching through another program isn’t available on this system.": "Hindi puwedeng magpatakbo sa pamamagitan ng ibang programa sa sistemang ito.",
     "Saving Minecraft details": "Pag-save ng detalye ng Minecraft",
     "Saving account details": "Pag-save ng detalye ng Account",
@@ -10804,13 +10926,13 @@
     "Saving the list of log links": "Pag-save ng listahan ng mga link sa log",
     "Saving the report": "Pag-save ng ulat",
     "Saving the review": "Pag-save ng review",
-    "Saving the server pack": "Pag-save ng Modpack ng Server",
+    "Saving the server pack": "Pag-save ng pack para sa Server",
     "Saving the sync device ID": "Pag-save ng device ID para sa pag-sync",
     "Saving the world": "Pag-save ng Mundo",
     "Saving the world’s player data": "Pag-save ng mga manlalaro ng Mundo",
     "Saving where the installation came from": "Pag-save ng impormasyon kung saan galing ang Instance",
     "Saving your reviews": "Pag-save ng mga review mo",
-    "Server packs aren’t available for this Minecraft version yet.": "Wala pang Modpack ng Server para sa bersiyong ito ng Minecraft.",
+    "Server packs aren’t available for this Minecraft version yet.": "Wala pang mga pack para sa Server sa bersiyong ito ng Minecraft.",
     "Servers with a mod loader aren’t available here.": "Hindi available dito ang mga Server na may Mod Loader.",
     "Settings are read-only because they were written by a newer launcher version or could not be read.": "Hindi mababago ang mga setting dahil na-save ang mga ito ng mas bagong bersiyon ng Launcher o hindi mabasa.",
     "Couldn’t read your settings, so the defaults are being used. Changes won’t be saved until you restart the launcher.": "Hindi mabasa ang mga setting, kaya ginagamit ang mga default na setting. Hindi mase-save ang mga pagbabago hangga't hindi mo nire-restart ang Launcher.",
@@ -11042,8 +11164,8 @@
     "Couldn’t read the server list.": "Hindi mabasa ang listahan ng mga Server.",
     "Couldn’t save the server list.": "Hindi ma-save ang listahan ng mga Server.",
     "Couldn’t save the server pack.": "Hindi ma-save ang server pack.",
-    "The server pack would be too large.": "Magiging masyadong malaki ang Modpack ng Server.",
-    "The server pack would have too many files.": "Magiging masyadong marami ang mga file sa Modpack ng Server.",
+    "The server pack would be too large.": "Magiging masyadong malaki ang pack para sa Server.",
+    "The server pack would have too many files.": "Magiging masyadong marami ang mga file sa pack para sa Server.",
     "The server started but isn’t responding.": "Nagsimula ang Server pero hindi ito tumutugon.",
     "The server stopped while it was starting.": "Huminto ang Server habang nagsisimula.",
     "The server’s modpack has changed or isn’t ready yet. Try again in a moment.": "Nagbago o hindi pa handa ang build ng Server. Subukan ulit maya-maya.",
@@ -11189,7 +11311,7 @@
     "This file isn’t plain text. Only text files can be attached.": "Hindi plain text ang file na ito. Mga text file lang ang puwedeng i-attach.",
     "This file is too big to attach.": "Masyadong malaki ang file na ito para i-attach.",
     "This file was written by a newer launcher version (schema {schema}). It is kept unchanged and is read-only here; update the launcher to use it.": "Ginawa ang file na ito ng mas bagong bersiyon ng Launcher (schema {schema}). Pinanatili itong walang pagbabago at mababasa lang dito; i-update ang Launcher para magamit ito.",
-    "This folder already has too many server packs.": "Masyado nang maraming Server Modpack sa folder na ito.",
+    "This folder already has too many server packs.": "Masyado nang maraming pack para sa Server sa folder na ito.",
     "This folder can’t be turned into an installation.": "Hindi magagawang Instance ang folder na ito.",
     "This folder has too many files with that name.": "Masyadong maraming file na may ganitong pangalan sa folder na ito.",
     "This folder isn’t a Minecraft world.": "Hindi Mundo ng Minecraft ang folder na ito.",
@@ -11346,7 +11468,7 @@
     "You’ve made too many collections in a short time. Try again in an hour.": "Masyadong maraming koleksiyon sa maikling panahon. Subukan ulit pagkalipas ng isang oras.",
     "Too many files to update at once.": "Masyadong maraming file ang sabay-sabay na ia-update.",
     "Too many files were removed.": "Masyadong maraming file ang natanggal.",
-    "Too many files: 5 pictures and 12 text files at most.": "Masyadong maraming file: hanggang 5 larawan at 12 text file lang.",
+    "Too many files: 5 pictures and 13 text files at most.": "Masyadong maraming file: hanggang 5 larawan at 13 text file lang.",
     "Too many players.": "Masyadong maraming manlalaro.",
     "Too many projects at once.": "Masyadong maraming proyekto nang sabay-sabay.",
     "Too many requests to the catalog in a short time. Try again later.": "Masyadong maraming request sa katalogo sa maikling panahon. Subukan ulit mamaya.",
@@ -11357,7 +11479,7 @@
     "Turning portable mode off": "Ino-off ang portable mode",
     "Turning portable mode on": "Ino-on ang portable mode",
     "Two custom themes can’t have the same ID.": "Hindi puwedeng magkapareho ang ID ng dalawang custom na tema.",
-    "Two files in the server pack have the same name. Rename one of them in the installation.": "Magkapareho ang pangalan ng dalawang file sa Modpack ng Server. Palitan ang pangalan ng isa sa Instance.",
+    "Two files in the server pack have the same name. Rename one of them in the installation.": "Magkapareho ang pangalan ng dalawang file sa pack para sa Server. Palitan ang pangalan ng isa sa Instance.",
     "Two labels can’t have the same name.": "Hindi puwedeng magkapareho ang pangalan ng dalawang label.",
     "Enter a name for the world.": "Maglagay ng pangalan para sa Mundo.",
     "the Java runtime catalog": "ang katalogo ng mga bersiyon ng Java runtime",
@@ -11400,8 +11522,8 @@
     "Your account has already published 5 new modpacks today. Try again tomorrow.": "Nakapag-publish na ang Account mo ng 5 bagong Modpack ngayong araw. Subukan ulit bukas.",
     "Your modpacks take up 2 GB in the catalog, which is the most one account can use.": "Umaabot na sa 2 GB ang mga Modpack mo sa katalogo, na siyang limitasyon ng isang Account.",
     "We couldn’t remove your saved sign-in from the system password store. Try signing out again.": "Hindi maalis ang naka-save mong pag-sign in sa imbakan ng password ng system. Subukang mag-sign out ulit.",
-    "Your sign-in has expired or been revoked. Please sign in again.": "Nag-expire o binawi ang pag-sign in mo. Mag-sign in ulit.",
-    "Your sign-in has expired. Please sign in again.": "Nag-expire ang pag-sign in mo. Mag-sign in ulit.",
+    "Your sign-in has expired or been revoked. Please sign in again.": "Nag-expire o binawi ang pag-sign in ninyo. Mag-sign in ulit.",
+    "Your sign-in has expired. Please sign in again.": "Nag-expire ang pag-sign in ninyo. Mag-sign in ulit.",
     "{context}: something went wrong with a file.": "{context}: hindi natuloy ang isang operasyon sa file.",
     "{context}: your antivirus blocked the file. Add the launcher’s data folder to its exceptions and try again.": "{context}: hinarang ng antivirus ang file. Idagdag ang data folder ng Launcher sa mga exception nito, saka subukan ulit.",
     "{context}: your disk is full. Free up some space and try again.": "{context}: puno na ang disk. Magbakante ng espasyo at subukan ulit.",
@@ -11555,7 +11677,7 @@
     "Couldn’t open the system’s storage settings.": "Hindi mabuksan ang mga setting ng storage ng system.",
     "Only Windows lets the launcher empty its bin.": "Sa Windows lang kayang alisin ng Launcher ang lahat ng laman ng Recycle Bin.",
     "A backup can’t hold this many files.": "Hindi kasya sa Backup ang ganito karaming file.",
-    "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "May file sa Instance na ito na hindi maibabalik ang pangalan mula sa Backup, kaya hindi tinanggal ang Instance.",
+    "A file in this installation has a name that can’t be restored, so the installation wasn’t deleted.": "May file sa Instance na ito na hindi maibabalik ang pangalan mula sa Backup, kaya hindi tinanggal ang Instance.",
     "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Hindi pa tapos ang naunang pagtanggal sa Instance na ito, at ginagamit pa ang mga file nito. I-restart ang Launcher, saka subukan ulit.",
     "This file is too large to share.": "Masyadong malaki ang file na ito para ibahagi.",
     "This server's game version isn't known yet.": "Hindi pa alam ang bersiyon ng laro sa Server na ito.",
@@ -11563,6 +11685,35 @@
     "Handoff failed: the world’s settings are too big.": "Hindi nailipat sa iba ang pag-host: masyadong malaki ang mga setting ng Mundo.",
     "Hosting was stopped while the world started.": "Itinigil ang pag-host habang nagsisimula ang Mundo.",
     "Java can’t read this folder’s path, so games wouldn’t start from it. Choose a folder whose path has only Latin letters and digits, without “!”.": "Hindi mabasa ng Java ang path ng folder na ito, kaya hindi tatakbo ang mga laro mula rito. Pumili ng folder na puro Latin na letra at numero lang ang nasa path, at walang “!”.",
-    "This world hasn’t been played yet, so it has no files.": "Hindi pa nalalaro ang Mundong ito, kaya wala pa itong mga file."
+    "This world hasn’t been played yet, so it has no files.": "Hindi pa nalalaro ang Mundong ito, kaya wala pa itong mga file.",
+    "A download ended early. Check the internet connection and try again.": "Naputol ang download. Tingnan ang koneksyon sa internet at subukan ulit.",
+    "A download source sent the wrong part of the file.": "Maling bahagi ng file ang ipinadala ng Pinagmulan ng Download.",
+    "A download source was very slow. Check the internet connection and try again.": "Masyadong mabagal tumugon ang Pinagmulan ng Download. Tingnan ang koneksyon sa internet at subukan ulit.",
+    "A download stopped receiving data. Check the internet connection and try again.": "Wala nang dumarating na data para sa download. Tingnan ang koneksyon sa internet at subukan ulit.",
+    "A download stopped unexpectedly.": "Biglang huminto ang download.",
+    "A downloaded file did not have its expected size.": "Hindi tugma sa inaasahang laki ang na-download na file.",
+    "A downloaded file did not match its expected checksum.": "Hindi tugma sa inaasahang checksum ang na-download na file.",
+    "A friend’s mod that was still being checked may have added or changed files in the mods folder, so those files were removed. Press Play again to start.": "Maaaring may idinagdag o binagong mga file sa folder ng mga Mod ang Mod ng kaibigan habang sinusuri pa ito, kaya inalis ang mga file na iyon. Pindutin ulit ang “Maglaro” para magsimula.",
+    "A game file path cannot be passed to LabyMod.": "Hindi maipasa sa LabyMod ang path ng file ng laro.",
+    "A planned file location is not safe.": "Hindi ligtas ang napiling lokasyon para sa file.",
+    "A runtime task stopped unexpectedly.": "Biglang huminto ang isang gawain sa Java.",
+    "Checking a game file failed": "Hindi masuri ang file ng laro",
+    "Copying a game file stopped unexpectedly.": "Biglang huminto ang pagkopya ng file ng laro.",
+    "Couldn’t calculate the installation’s size.": "Hindi makalkula ang laki ng Instance.",
+    "Couldn’t save the details of the installed Java.": "Hindi ma-save ang mga detalye ng naka-install na Java.",
+    "Installing the Java runtime failed": "Hindi na-install ang Java",
+    "Metadata lists the same file with different sizes or hashes.": "Nakalista sa metadata ng bersiyon ang iisang file na may magkakaibang laki o checksum.",
+    "Modpacks with this loader can’t be shared yet. You can share ones with Fabric, Quilt, Forge, NeoForge or no loader.": "Hindi pa puwedeng ibahagi ang mga Modpack na may ganitong Mod Loader. Puwedeng ibahagi ang mga may Fabric, Quilt, Forge, NeoForge o walang Mod Loader.",
+    "Saving a download failed": "Hindi na-save ang download",
+    "Some of these files couldn’t be deleted, so the game didn’t start. Close the programs that use them and try again.": "Hindi mabura ang ilan sa mga file na ito kaya hindi nagsimula ang laro. Isara ang mga program na gumagamit sa mga ito at subukan ulit.",
+    "The Java runtime path has no parent folder.": "Walang parent folder ang path ng Java runtime.",
+    "The installation was cancelled.": "Kinansela ang pag-install.",
+    "The launch stopped unexpectedly.": "Hindi inaasahang nahinto ang paglulunsad.",
+    "The launcher couldn’t turn some mods back on after the search for the culprit. Close any program that’s using the mods folder and try again.": "Hindi muling ma-enable ng Launcher ang ilang Mod matapos hanapin ang sanhi ng problema. Isara ang mga program na gumagamit ng folder na mods at subukan ulit.",
+    "The runtime location is invalid.": "Hindi wasto ang path ng Java.",
+    "There is not enough free disk space for the download.": "Kulang ang espasyo sa disk para sa pag-download.",
+    "Too many native libraries for LabyMod.": "Masyadong maraming native library para sa LabyMod.",
+    "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "Hindi ma-install ang Modpack ng Room na ito dahil may mga Mod dito na wala sa listahan nito. Hilingin sa may-ari na buksan ulit ang Mundo na may mga Mod.",
+    "Your device’s clock is wrong. Set the right date and time, then try again.": "Mali ang oras sa device na ito. Itakda ang tamang petsa at oras, saka subukan ulit."
   }
 }

@@ -4,6 +4,7 @@ import { Dialog } from '../../../components/Dialog';
 import { Field } from '../../../components/Field';
 import { Icon } from '../../../components/Icon';
 import { Notice } from '../../../components/Notice';
+import { Tag } from '../../../components/Tag';
 import forms from '../../../components/forms.module.css';
 import type { FavOp } from '../../../lib/contracts';
 import { describeIpcError } from '../../../lib/ipc';
@@ -46,10 +47,16 @@ export function SaveDialog({ saving, onClose }: { saving: Saving; onClose: () =>
 
   const rows = useMemo(
     () => [
-      ...favs.folders.map((f) => ({ id: f.id, name: f.name, count: f.projects.length })),
-      ...made.map((f) => ({ id: f.id, name: f.name, count: 0 })),
+      ...favs.folders.map((f) => ({
+        id: f.id,
+        name: f.name,
+        count: f.projects.length,
+        // A full folder takes nothing more; one holding the project already keeps it.
+        closed: f.projects.length >= MAX_ITEMS && !f.projects.includes(project),
+      })),
+      ...made.map((f) => ({ id: f.id, name: f.name, count: 0, closed: false })),
     ],
-    [favs.folders, made],
+    [favs.folders, made, project],
   );
   const full = rows.length >= MAX_FOLDERS;
 
@@ -125,6 +132,7 @@ export function SaveDialog({ saving, onClose }: { saving: Saving; onClose: () =>
                   <input
                     type="checkbox"
                     checked={chosen.has(row.id)}
+                    disabled={row.closed}
                     onChange={() => {
                       toggle(row.id);
                     }}
@@ -132,10 +140,13 @@ export function SaveDialog({ saving, onClose }: { saving: Saving; onClose: () =>
                   <span className={styles.folderChoiceName} dir="auto">
                     {row.name}
                   </span>
-                  <span className={styles.count}>
-                    <span aria-hidden="true">{row.count.toLocaleString(numberLocale())}</span>
-                    <span className={styles.visuallyHidden}>
-                      {t.inFolder({ count: row.count })}
+                  <span className={styles.folderChoiceEnd}>
+                    {row.closed && <Tag tone="neutral">{t.folderFull}</Tag>}
+                    <span className={styles.count}>
+                      <span aria-hidden="true">{row.count.toLocaleString(numberLocale())}</span>
+                      <span className={styles.visuallyHidden}>
+                        {t.inFolder({ count: row.count })}
+                      </span>
                     </span>
                   </span>
                 </label>

@@ -143,8 +143,10 @@ class TouchControls(
     var visible = true
     // Its own opacity, as the layout says (format 2).
     var alpha = 1f
-    // A key of the player's own that is a mouse button: its key is the button's number.
-    var mouse = false
+    // A button of the player's own: the keys and mouse buttons it presses together, and
+    // where it is on the screen. Empty for a control of ours, which has its one key.
+    var codes: List<Int> = listOf()
+    var where = TouchLayout.IN_GAME
   }
 
   private val jump = Button(KeyEvent.KEYCODE_SPACE, TouchIcons.path("jump"), HOLD)
@@ -229,9 +231,12 @@ class TouchControls(
   // Where the player put the controls, and the buttons of their own keys.
   private var layout = TouchLayout()
   private var ownKeys: List<Button> = listOf()
+  private val menuKeys get() = ownKeys.filter { it.where != TouchLayout.IN_GAME }
   private val playButtons: List<Button>
     get() {
-      val shown = fixedButtons + placedExtras + (if (trayOpen) tray else listOf()) + ownKeys
+      // The editor shows those of the menus too: they are moved and changed there.
+      val own = ownKeys.filter { editing || it.where != TouchLayout.IN_MENUS }
+      val shown = fixedButtons + placedExtras + (if (trayOpen) tray else listOf()) + own
       if (!down.visible) return shown
       // The state's button takes the sneak button's place while it is there.
       return (if (downTookSneak) shown - sneakButton else shown) + down
@@ -265,21 +270,15 @@ class TouchControls(
 
   private fun keysOf(from: TouchLayout) =
     from.keys.mapIndexed { i, k ->
-      val label = k.label ?: keyName(k.code)
-      when (k.code) {
-        // The wheel turns one step a tap; its key is the step's way.
-        TouchLayout.WHEEL_UP -> Button(1, null, WHEEL, "key:$i", label)
-        TouchLayout.WHEEL_DOWN -> Button(-1, null, WHEEL, "key:$i", label)
-        in TouchLayout.MOUSE -> {
-          val kind = when (k.mode) { TouchLayout.TOGGLE -> TOGGLE; TouchLayout.ONCE -> TAP; else -> MOUSE }
-          Button(TouchLayout.MOUSE.indexOf(k.code), null, kind, "key:$i", label).apply { mouse = true }
-        }
-        else -> {
-          val kind = when (k.mode) { TouchLayout.TOGGLE -> TOGGLE; TouchLayout.ONCE -> TAP; else -> HOLD }
-          Button(k.code, null, kind, "key:$i", label)
-        }
+      val kind = when (k.mode) { TouchLayout.TOGGLE -> TOGGLE; TouchLayout.ONCE -> TAP; else -> HOLD }
+      Button(0, null, kind, "key:$i", k.label ?: keyNames(k)).apply {
+        codes = k.codes
+        where = k.where
       }
     }
+
+  // The names of all a button of the player's own presses.
+  private fun keyNames(own: TouchLayout.Key) = own.codes.joinToString(" + ") { keyName(it) }
 
   // A key's name on its button and in «Add a key»: the mouse's and Space's in the player's
   // language, the others as on a keyboard.
@@ -290,8 +289,59 @@ class TouchControls(
       else -> TouchLayout.name(code)
     }
 
-  // A key or a mouse button of the player's own, down or up.
-  private fun send(button: Button, down: Boolean) = if (button.mouse) click(button.key, down) else key(button.key, down)
+  // A button's key down or up; of the player's own, all it presses: down in their order
+  // (Shift before the click), up the other way round.
+  private fun send(button: Button, down: Boolean) {
+    if (button.codes.isEmpty()) {
+      if (down || !heldBesides(button, button.key)) key(button.key, down)
+      return
+    }
+    for (code in if (down) button.codes else button.codes.reversed()) {
+      if (!down && heldBesides(button, code)) continue
+      when (code) {
+        TouchLayout.WHEEL_UP -> if (down) GameHost.scroll(0f, 1f)
+        TouchLayout.WHEEL_DOWN -> if (down) GameHost.scroll(0f, -1f)
+        in TouchLayout.MOUSE -> if (grabbed) click(TouchLayout.MOUSE.indexOf(code), down) else menuClick(TouchLayout.MOUSE.indexOf(code), down)
+        else -> key(code, down)
+      }
+    }
+  }
+
+  // Whether another control holds this key too: a button that lets go then leaves it down.
+  // A finger that hits by holding still on the world holds the left mouse button.
+  private fun heldBesides(button: Button?, code: Int): Boolean =
+    (allButtons + tray + extras + ownKeys + down).any {
+      it !== button && (it.on || (it.pressed && (it.kind == HOLD || it.kind == MOUSE))) && code in pressedBy(it)
+    } ||
+      (code == KeyEvent.KEYCODE_SHIFT_LEFT && ((shiftClick !== button && shiftClick.on) || sneaking)) ||
+      (code == KeyEvent.KEYCODE_CTRL_LEFT && edgeSprint) ||
+      (code == TouchLayout.MOUSE_LEFT && owners.values.any { it is Owner.Look && it.hitting }) ||
+      PAD_KEYS.any { (bit, key) -> key == code && padKeys and bit != 0 }
+
+  // What a button presses, a mouse's button by the layout's code for it.
+  private fun pressedBy(button: Button): List<Int> =
+    button.codes.ifEmpty { listOf(if (button.kind == MOUSE) TouchLayout.MOUSE.elementAt(button.key) else button.key) }
+
+  // A mouse button in the menus: where the arrow points, or where a finger last was.
+  private fun menuClick(button: Int, down: Boolean) {
+    val arrow = arrowOn()
+    GameHost.pointer(if (down) 0 else 1, 1, button, if (arrow) arrowX else pointerX, if (arrow) arrowY else pointerY)
+  }
+
+  // A finger on a button of the player's own, in the world and in the menus.
+  private fun pressOwn(button: Button): Owner {
+    if (button.kind == TOGGLE) {
+      button.on = !button.on
+      send(button, button.on)
+      invalidate()
+      return Owner.None
+    }
+    button.pressed = true
+    send(button, true)
+    if (button.kind == TAP) send(button, false)
+    invalidate()
+    return Owner.Press(button)
+  }
 
   // The editor, opened from the game's menus: the controls are moved over a paused game,
   // and nothing goes to the game meanwhile ("drag and press": a finger drags
@@ -338,6 +388,12 @@ class TouchControls(
   // A key of the player's own has a second column: how it works and its own word.
   private val cardModes = List(3) { RectF() }
   private val cardLabel = RectF()
+  // Where it is on the screen, the keys it presses together and one more of them.
+  private val cardWheres = List(3) { RectF() }
+  private val cardKeys = List(TouchLayout.MAX_TOGETHER) { RectF() }
+  private val cardAdd = RectF()
+  private var cardWhereY = Float.NaN
+  private var cardKeysY = Float.NaN
   private var cardModeY = Float.NaN
   private var cardLabelY = Float.NaN
   // The drafts before each change, for undo.
@@ -431,6 +487,8 @@ class TouchControls(
           // The game puts its cursor in the middle as a menu opens.
           arrowX = width / 2f
           arrowY = height / 2f
+          pointerX = arrowX
+          pointerY = arrowY
         }
         startTour(grabbed)
         said()
@@ -458,6 +516,10 @@ class TouchControls(
   private fun saidInvite() =
     Log.i(TAG, "touch controls: invite ${invite.rect.centerX().roundToInt()} ${invite.rect.centerY().roundToInt()}")
 
+  private fun saidMenuKeys() {
+    for (r in menuKeys.map { it.rect }) Log.i(TAG, "touch menu: own ${r.centerX().roundToInt()} ${r.centerY().roundToInt()}")
+  }
+
   // Where the controls are, in numbers only, each time the game takes or gives back the
   // cursor: the phone lab's play test presses them by these (.github/android-lab/play.mjs).
   private fun said() {
@@ -467,6 +529,7 @@ class TouchControls(
       Log.i(TAG, "touch menu: pointer ${pointerKey.rect.centerX().roundToInt()} ${pointerKey.rect.centerY().roundToInt()} ${if (pointer.arrow) "on" else "off"}")
       Log.i(TAG, "touch menu: keyboard ${keyboard.rect.centerX().roundToInt()} ${keyboard.rect.centerY().roundToInt()}")
       if (invitable) saidInvite()
+      saidMenuKeys()
       return
     }
     val unit = (pad.width() / 3).roundToInt()
@@ -493,6 +556,13 @@ class TouchControls(
     gyro.cancelCalibration()
     letGo()
     super.onDetachedFromWindow()
+  }
+
+  // The game lets go of every key and button as its window loses the focus: the controls do
+  // too, so a switch does not stay lit over a key that is up.
+  override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
+    super.onWindowFocusChanged(hasWindowFocus)
+    if (!hasWindowFocus) letGo()
   }
 
   override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -804,7 +874,7 @@ class TouchControls(
       }
       if (reach(shiftClick).contains(x, y)) {
         shiftClick.on = !shiftClick.on
-        key(shiftClick.key, shiftClick.on)
+        send(shiftClick, shiftClick.on)
         invalidate()
         return Owner.None
       }
@@ -813,6 +883,7 @@ class TouchControls(
         if (pointer.arrow) sayInMenus(words.pointerHint)
         return Owner.None
       }
+      menuKeys.lastOrNull { reach(it).contains(x, y) }?.let { return pressOwn(it) }
       // A second finger: the first one lets go where it is, and the two scroll.
       if (owners.values.any { it is Owner.Pointer || it is Owner.Scroll || it is Owner.Arrow }) {
         for (entry in owners.entries) {
@@ -845,6 +916,7 @@ class TouchControls(
     }
     for (button in playButtons) {
       if (!button.visible || !reach(button).contains(x, y)) continue
+      if (button.codes.isNotEmpty()) return pressOwn(button)
       if (button.kind == GYRO) {
         button.pressed = true
         gyroDownAt = SystemClock.uptimeMillis()
@@ -858,11 +930,6 @@ class TouchControls(
         return Owner.None
       }
       button.pressed = true
-      if (button.kind == WHEEL) {
-        GameHost.scroll(0f, button.key.toFloat())
-        invalidate()
-        return Owner.Press(button)
-      }
       if (button.kind == MOUSE) {
         click(button.key, true)
         if (button === attack) buzz()
@@ -971,8 +1038,10 @@ class TouchControls(
       Owner.SneakHeld -> sneakTo(false)
       Owner.Hotbar -> slot = -1
       is Owner.Press -> {
-        if (owner.button.kind == HOLD) key(owner.button.key, false)
-        if (owner.button.kind == MOUSE) click(owner.button.key, false)
+        // Another finger on the same button keeps it down.
+        if (owners.any { (other, o) -> other != id && o is Owner.Press && o.button === owner.button }) return
+        if (owner.button.kind == HOLD) send(owner.button, false)
+        if (owner.button.kind == MOUSE && !heldBesides(owner.button, pressedBy(owner.button).first())) click(owner.button.key, false)
         // A tap turns the gyroscope on or off; a longer hold was only a pause.
         if (owner.button.kind == GYRO && SystemClock.uptimeMillis() - gyroDownAt < GYRO_TAP_MS) toggleGyro()
         owner.button.pressed = false
@@ -981,13 +1050,15 @@ class TouchControls(
       is Owner.Look -> {
         GameHost.pointer(1, 0, 0, lookX, lookY)
         if (owner.hitting) {
-          click(0, false)
+          // The attack button may be held by another finger.
+          owner.hitting = false
+          if (!heldBesides(null, TouchLayout.MOUSE_LEFT)) click(0, false)
         } else if (!owner.moved && current().scheme != TouchLayout.CROSSHAIR) {
           // A tap uses: places a block, opens a door, eats. With a living thing under the
           // crosshair (the skins mod says so, stage 4) it hits at once.
           val button = if ("mob" in state) 0 else 1
           click(button, true)
-          click(button, false)
+          if (!heldBesides(null, TouchLayout.MOUSE.elementAt(button))) click(button, false)
           if (button == 0) buzz()
         }
       }
@@ -1085,7 +1156,7 @@ class TouchControls(
   private fun sneakTo(on: Boolean) {
     if (on == sneaking) return
     sneaking = on
-    key(KeyEvent.KEYCODE_SHIFT_LEFT, on)
+    if (on || !heldBesides(null, KeyEvent.KEYCODE_SHIFT_LEFT)) key(KeyEvent.KEYCODE_SHIFT_LEFT, on)
     invalidate()
   }
 
@@ -1140,18 +1211,20 @@ class TouchControls(
   private fun sprintAtEdge(on: Boolean) {
     if (on == edgeSprint) return
     edgeSprint = on
-    // The sprint switch holds Ctrl already: the edge leaves it be.
-    if (!sprint.on) key(sprint.key, on)
+    // The sprint switch, or a button of the player's own, holds Ctrl already: the edge
+    // leaves it be.
+    if (!sprint.on && (on || !heldBesides(null, sprint.key))) key(sprint.key, on)
   }
 
   private fun padTo(keys: Int) {
     if (keys == padKeys) return
-    for ((bit, code) in PAD_KEYS) {
-      val was = padKeys and bit != 0
-      val now = keys and bit != 0
-      if (was != now) key(code, now)
-    }
+    val before = padKeys
     padKeys = keys
+    for ((bit, code) in PAD_KEYS) {
+      val was = before and bit != 0
+      val now = keys and bit != 0
+      if (was != now && (now || !heldBesides(null, code))) key(code, now)
+    }
     invalidate()
   }
 
@@ -1241,8 +1314,9 @@ class TouchControls(
     for (entry in owners.entries) {
       val owner = entry.value
       if (owner is Owner.Press && owner.button in tray) {
-        if (owner.button.kind == HOLD) key(owner.button.key, false)
-        if (owner.button.kind == MOUSE) click(owner.button.key, false)
+        owner.button.pressed = false
+        if (owner.button.kind == HOLD) send(owner.button, false)
+        if (owner.button.kind == MOUSE && !heldBesides(owner.button, pressedBy(owner.button).first())) click(owner.button.key, false)
         entry.setValue(Owner.None)
       }
     }
@@ -1262,9 +1336,12 @@ class TouchControls(
         is Owner.Look -> {
           GameHost.pointer(1, 0, 0, lookX, lookY)
           if (owner.hitting) click(0, false)
+          owner.hitting = false
         }
         is Owner.Press -> {
-          if (owner.button.kind == HOLD) key(owner.button.key, false)
+          // Not pressed any more, so another button that holds the same key lets go of it.
+          owner.button.pressed = false
+          if (owner.button.kind == HOLD) send(owner.button, false)
           if (owner.button.kind == MOUSE) click(owner.button.key, false)
         }
         else -> {}
@@ -1344,6 +1421,7 @@ class TouchControls(
     blocking = listOf()
     undos.clear()
     place()
+    saidMenuKeys()
     invalidate()
   }
 
@@ -1407,14 +1485,16 @@ class TouchControls(
     when (event.actionMasked) {
       MotionEvent.ACTION_DOWN -> {
         if (sliding != null) return true
-        barKeys.firstOrNull { it.rect.contains(x, y) }?.let { key ->
+        // A tall card may lie over the bar: then the finger is the card's.
+        val onCard = chosen != null && card.contains(x, y)
+        barKeys.firstOrNull { !onCard && it.rect.contains(x, y) }?.let { key ->
           if (key.on) key.action()
           place()
           if (editing) saidEditing()
           invalidate()
           return true
         }
-        if (chosen != null && card.contains(x, y)) {
+        if (onCard) {
           cardHits.firstOrNull { it.rect.contains(x, y) }?.let { hit ->
             // Only a real change goes into undo and makes the layout the player's own: «+»
             // at the largest size or the tile already chosen changes nothing.
@@ -1585,6 +1665,18 @@ class TouchControls(
     barKeys.getOrNull(2)?.rect?.let { Log.i(TAG, "touch chips: add ${it.centerX().roundToInt()} ${it.centerY().roundToInt()}") }
     val done = barKeys.lastOrNull()?.rect ?: return
     Log.i(TAG, "touch controls: editing, done ${done.centerX().roundToInt()} ${done.centerY().roundToInt()}")
+  }
+
+  // Where the card's "+" and "In menus" are, once it is drawn, for the phone lab.
+  private fun saidCard() {
+    postDelayed(
+      {
+        if (!cardAdd.isEmpty) Log.i(TAG, "touch chips: more ${cardAdd.centerX().roundToInt()} ${cardAdd.centerY().roundToInt()}")
+        val menus = cardWheres[TouchLayout.IN_MENUS]
+        if (!menus.isEmpty) Log.i(TAG, "touch chips: menus ${menus.centerX().roundToInt()} ${menus.centerY().roundToInt()}")
+      },
+      300,
+    )
   }
 
   private fun placeOf(id: String): TouchLayout.Place =
@@ -1777,8 +1869,9 @@ class TouchControls(
       oneLine(tile.label)
       tile.setOnClickListener {
         window.dismiss()
-        post { chooseKey() }
+        post { chooseKey(null) }
       }
+      saidWhere(tile, "addKey")
       tiles.add(tile)
     }
     grid(window.body, tiles, 8)
@@ -1799,9 +1892,13 @@ class TouchControls(
     window.show()
   }
 
-  // A tile's name on one line, made smaller to fit its tile rather than cut or wrapped.
+  // A tile's name on one line, made smaller to fit its tile rather than cut or wrapped; one
+  // too long for the smallest letters goes on two.
   private fun oneLine(label: TextView) {
-    label.maxLines = 1
+    val letters = Paint(label.paint).apply { textSize = GameUi.dp(context, 7f) }
+    // Eight tiles across a window (GameWindow's width and sides), less the gaps and sides.
+    val window = min(resources.displayMetrics.widthPixels / dp - 24f, 840f) - 44f
+    label.maxLines = if (letters.measureText(label.text.toString()) > ((window - 56f) / 8 - 16f) * dp) 2 else 1
     label.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
     label.setAutoSizeTextTypeUniformWithConfiguration(7, 11, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
   }
@@ -1811,6 +1908,8 @@ class TouchControls(
     for (start in views.indices step across) {
       val row = GameUi.row(context, 8f)
       row.gravity = Gravity.TOP
+      // By their tops, not by the first line of their words: a name of two lines stood lower.
+      row.isBaselineAligned = false
       for (i in start until start + across) {
         val view = views.getOrNull(i) ?: View(context)
         row.addView(view, GameUi.weighted())
@@ -1820,35 +1919,65 @@ class TouchControls(
   }
 
   // A key of the player's own: the mouse's buttons and wheel, then every key it may send.
-  private fun chooseKey() {
-    if (!editing || draft.keys.size >= TouchLayout.MAX_KEYS) return
+  // For a new button, or one more key of the button `into`, whose own ones are green.
+  private fun chooseKey(into: String?) {
+    val own = into?.let { keyOf(it) ?: return }
+    if (!editing || (if (own != null) own.codes.size >= TouchLayout.MAX_TOGETHER else draft.keys.size >= TouchLayout.MAX_KEYS)) return
     val screen = this
     val window = GameWindow(context, words.addKey)
+    // As many across as leave a name room, ten on most phones held across.
+    val wide = min(resources.displayMetrics.widthPixels / dp - 24f, 840f) - 44f
+    val across = ((wide + 8f) / 70f).toInt().coerceIn(4, 10)
+    val room = ((wide - (across - 1) * 8f) / across - 8f) * dp
     fun keyFor(code: Int) =
       GameButton(context, keyName(code), null).apply {
-        // Ten across: a long name takes two lines.
+        // A long name takes two lines, and smaller letters rather than a word cut in two.
         maxLines = 2
         setPaddingRelative(GameUi.px(context, 4f), 0, GameUi.px(context, 4f), GameUi.px(context, 3f))
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+        val longest = twoLines(keyName(code), paint).maxOf { paint.measureText(it) }
+        if (longest > room) setTextSize(TypedValue.COMPLEX_UNIT_PX, textSize * room / longest)
+        if (own != null && code in own.codes) {
+          chosen = true
+          isClickable = false
+          return@apply
+        }
         setOnClickListener {
           window.dismiss()
-          if (!editing || draft.keys.size >= TouchLayout.MAX_KEYS) return@setOnClickListener
+          if (!editing) return@setOnClickListener
+          if (own != null) {
+            if (own !in draft.keys || own.codes.size >= TouchLayout.MAX_TOGETHER) return@setOnClickListener
+            remember()
+            own.codes = own.codes + code
+            if (own.turns) own.mode = TouchLayout.ONCE
+            ownKeys = keysOf(draft)
+            place()
+            saidCard()
+            screen.invalidate()
+            return@setOnClickListener
+          }
+          if (draft.keys.size >= TouchLayout.MAX_KEYS) return@setOnClickListener
           remember()
           val mode = if (code in TouchLayout.WHEELS) TouchLayout.ONCE else TouchLayout.HOLD
           // Each new key a little apart from the last ones, so two added in a row never
           // lie on each other (one drawn on top, the other taking the touch).
           val n = draft.keys.size
-          draft.keys.add(TouchLayout.Key(code, 0.38f + 0.07f * (n % 6), 0.3f + 0.15f * ((n / 6) % 3), 1f, mode = mode))
+          draft.keys.add(TouchLayout.Key(listOf(code), 0.38f + 0.07f * (n % 6), 0.3f + 0.15f * ((n / 6) % 3), 1f, mode = mode))
           ownKeys = keysOf(draft)
-          chosen = "key:${draft.keys.size - 1}"
+          screen.chosen = "key:${draft.keys.size - 1}"
           place()
+          saidCard()
           screen.invalidate()
         }
       }
     window.body.addView(window.caption(words.keysMouse))
-    grid(window.body, TouchLayout.MOUSE.map { keyFor(it) }, 10)
+    val mouse = TouchLayout.MOUSE.map { keyFor(it) }
+    saidWhere(mouse.first(), "leftClick")
+    grid(window.body, mouse, across)
     window.body.addView(window.caption(words.keysKeys))
-    grid(window.body, TouchLayout.KEYS.map { (code, _) -> keyFor(code) }, 10)
+    val keys = TouchLayout.KEYS.map { (code, _) -> keyFor(code) }
+    saidWhere(keys[TouchLayout.KEYS.indexOfFirst { it.first == KeyEvent.KEYCODE_SHIFT_LEFT }], "shift")
+    grid(window.body, keys, across)
     window.show()
   }
 
@@ -2648,53 +2777,62 @@ class TouchControls(
   // hidden one; pause has none).
   private fun placeCard(which: RectF, id: String) {
     val own = keyOf(id)
-    val w = (if (own != null) KEY_CARD else CARD) * dp
+    val w = min((if (own != null) KEY_CARD else CARD) * dp, safe.width())
     val removable = id != "pause"
-    val tall = (if (removable) 250f else 194f) * dp
+    val rows = if (own != null) 3 else 2
+    var tall = (106f + rows * 72f) * dp
+    if (!removable) tall -= 56 * dp
+    // A low screen takes a little off each row, so the last one stays on it.
+    val key = TOUCH * dp - max(0f, tall - safe.height()).coerceAtMost(40 * dp) / (rows + 1)
+    tall = min(tall, max(safe.height(), 0f))
     var left = if (which.centerX() > width / 2f) which.left - 12 * dp - w else which.right + 12 * dp
     left = left.coerceIn(safe.left, max(safe.left, safe.right - w))
     val top = (which.centerY() - tall / 2).coerceIn(safe.top, max(safe.top, safe.bottom - tall))
     card.set(left, top, left + w, top + tall)
     val l = left + 16 * dp
     val r = left + w - 16 * dp
-    // The size and how well it is seen keep the narrow card's column.
-    val column = if (own != null) l + KEY_COLUMN * dp else r
-    val key = TOUCH * dp
-    var y = top + 14 * dp + 20 * dp + 8 * dp
-    cardSizeY = y
-    y += 20 * dp
-    cardMinus.set(l, y, l + key, y + key)
-    cardPlus.set(column - key, y, column, y + key)
-    val firstRow = y
-    y += key + 8 * dp
-    cardSeenY = y
-    y += 20 * dp
-    val tile = (column - l - 16 * dp) / 3
-    for ((i, t) in cardTiles.withIndex()) t.set(l + i * (tile + 8 * dp), y, l + i * (tile + 8 * dp) + tile, y + key)
-    val secondRow = y
-    y += key + 12 * dp
-    cardRemove.set(l, y, r, if (removable) y + key else y)
-    for (m in cardModes) m.setEmpty()
-    cardLabel.setEmpty()
+    // A key of the player's own has two columns of the same width.
+    val column = if (own != null) (l + r) / 2 - 8 * dp else r
+    val start = column + 16 * dp
+    val starts = FloatArray(rows) { top + 42 * dp + it * (key + 28 * dp) }
+    val under = 20 * dp
+    fun three(tiles: List<RectF>, from: Float, to: Float, y: Float) {
+      val tile = (to - from - 12 * dp) / 3
+      for ((i, t) in tiles.withIndex()) t.set(from + i * (tile + 6 * dp), y, from + i * (tile + 6 * dp) + tile, y + key)
+    }
+    cardSizeY = starts[0]
+    cardMinus.set(l, starts[0] + under, l + key, starts[0] + under + key)
+    cardPlus.set(column - key, starts[0] + under, column, starts[0] + under + key)
+    cardSeenY = starts[1]
+    three(cardTiles, l, column, starts[1] + under)
+    val last = starts.last() + under + key + 12 * dp
+    cardRemove.set(l, last, r, if (removable) last + key else last)
+    for (t in cardModes + cardWheres + cardKeys + cardAdd + cardLabel) t.setEmpty()
     cardModeY = Float.NaN
     cardLabelY = Float.NaN
     if (own != null) {
-      val start = column + 14 * dp
-      // The wheel goes one step a tap, so it has only its word.
-      if (own.code in TouchLayout.WHEELS) {
-        cardLabelY = cardSizeY
-        cardLabel.set(start, firstRow, r, firstRow + key)
-      } else {
-        cardModeY = cardSizeY
-        val mode = (r - start - 8 * dp) / 3
-        for ((i, m) in cardModes.withIndex()) m.set(start + i * (mode + 4 * dp), firstRow, start + i * (mode + 4 * dp) + mode, firstRow + key)
-        cardLabelY = cardSeenY
-        cardLabel.set(start, secondRow, r, secondRow + key)
+      cardWhereY = starts[2]
+      three(cardWheres, l, column, starts[2] + under)
+      // With the wheel it works once a tap, so there is no way to choose.
+      if (!own.turns) {
+        cardModeY = starts[0]
+        three(cardModes, start, r, starts[0] + under)
+      }
+      cardLabelY = if (own.turns) starts[0] else starts[1]
+      cardLabel.set(start, cardLabelY + under, r, cardLabelY + under + key)
+      cardKeysY = if (own.turns) starts[1] else starts[2]
+      val y = cardKeysY + under
+      val full = own.codes.size >= TouchLayout.MAX_TOGETHER
+      val one = if (full) (r - start - 12 * dp) / 3 else (r - start - key - 12 * dp) / 2
+      for (i in own.codes.indices) cardKeys[i].set(start + i * (one + 6 * dp), y, start + i * (one + 6 * dp) + one, y + key)
+      if (!full) {
+        val x = start + own.codes.size * (one + 6 * dp)
+        cardAdd.set(x, y, x + key, y + key)
       }
     }
     val rtl = layoutDirection == LAYOUT_DIRECTION_RTL
     if (rtl) {
-      for (rect in listOf(cardMinus, cardPlus, cardRemove, cardLabel) + cardTiles + cardModes) {
+      for (rect in listOf(cardMinus, cardPlus, cardRemove, cardLabel, cardAdd) + cardTiles + cardModes + cardWheres + cardKeys) {
         if (rect.isEmpty) continue
         rect.set(card.left + card.right - rect.right, rect.top, card.left + card.right - rect.left, rect.bottom)
       }
@@ -2705,7 +2843,14 @@ class TouchControls(
         Hit(cardPlus) { resize(0.1f) },
       )
     for ((i, t) in cardTiles.withIndex()) hits.add(Hit(t) { setSeen(SEEN[i]) })
-    for ((i, m) in cardModes.withIndex()) if (!m.isEmpty) hits.add(Hit(m) { own?.mode = i; ownKeys = keysOf(draft) })
+    if (own != null) {
+      fun change(what: () -> Unit) = { what(); ownKeys = keysOf(draft) }
+      for ((i, m) in cardModes.withIndex()) if (!m.isEmpty) hits.add(Hit(m, change { own.mode = i }))
+      for ((i, t) in cardWheres.withIndex()) hits.add(Hit(t, change { own.where = i }))
+      // A tap takes the key off the button; its only one stays.
+      if (own.codes.size > 1) for ((i, code) in own.codes.withIndex()) hits.add(Hit(cardKeys[i], change { own.codes = own.codes - code }))
+      if (!cardAdd.isEmpty) hits.add(Hit(cardAdd) { post { chooseKey(id) } })
+    }
     if (!cardLabel.isEmpty) hits.add(Hit(cardLabel) { post { editLabel(id) } })
     if (removable) hits.add(Hit(cardRemove) { hideOrShow() })
     cardHits = hits
@@ -2744,6 +2889,9 @@ class TouchControls(
     }
     keyText.textSize = 14 * dp
     keyText.color = color
+    val room = r.width() - 40 * dp
+    val wide = keyText.measureText(word)
+    if (wide > room) keyText.textSize *= room / wide
     val total = 24 * dp + keyText.measureText(word)
     val rtl = layoutDirection == LAYOUT_DIRECTION_RTL
     val start = r.centerX() - total / 2
@@ -2806,8 +2954,10 @@ class TouchControls(
     keyText.textSize = 15 * dp
     keyText.color = TEXT
     val own = keyOf(id)
-    // A key with the player's word for it says which key it is too.
-    val title = own?.label?.let { "$it · ${keyName(own.code)}" } ?: labelOf(id)
+    // A button of the player's own says all it presses, whatever its word is.
+    val title = own?.let { keyNames(it) } ?: labelOf(id)
+    val wide = keyText.measureText(title)
+    if (wide > card.width() - 32 * dp) keyText.textSize *= (card.width() - 32 * dp) / wide
     wordsAt(canvas, title, start, card.top + 24 * dp, keyText)
     keyText.textSize = 12 * dp
     keyText.color = MUTED
@@ -2816,26 +2966,11 @@ class TouchControls(
     if (own != null) drawKeyColumn(canvas, own, rtl)
     drawWideKey(canvas, cardMinus, null, "minus", false)
     drawWideKey(canvas, cardPlus, null, "plus", false)
-    // Three squares between − and +, the one of its size now ringed.
-    val size = sizeOf(id)
-    val now = if (size < 0.9f) 0 else if (size > 1.1f) 2 else 1
-    val sides = floatArrayOf(14f, 20f, 26f)
-    val after = min(cardMinus.right, cardPlus.right)
-    val before = max(cardMinus.left, cardPlus.left)
-    val span = sides.sum() * dp + 12 * dp
-    var x = (after + before) / 2 - span / 2
-    val bottom = cardMinus.centerY() + 13 * dp
-    for (i in 0..2) {
-      val side = sides[i] * dp
-      val r = RectF(x, bottom - side, x + side, bottom)
-      fill.color = FACE
-      canvas.drawRect(r, fill)
-      edge.color = if (i == now) ACCENT_SOLID else BLOCK
-      edge.strokeWidth = 2 * dp
-      canvas.drawRect(r.left + dp, r.top + dp, r.right - dp, r.bottom - dp, edge)
-      edge.strokeWidth = dp
-      x += side + 6 * dp
-    }
+    // Its size against the usual one, between − and +.
+    keyText.textAlign = Paint.Align.CENTER
+    keyText.textSize = 16 * dp
+    keyText.color = TEXT
+    wordsAt(canvas, "${(sizeOf(id) * 100).roundToInt()}%", (cardMinus.centerX() + cardPlus.centerX()) / 2, cardMinus.centerY() - 1.5f * dp, keyText)
     // Seen fully, by half or a little: the nearest to its own opacity is chosen.
     val seen = seenOf(id)
     val nearest = SEEN.indices.minByOrNull { abs(SEEN[it] - seen) } ?: 0
@@ -2854,46 +2989,91 @@ class TouchControls(
     }
   }
 
-  // A key's own column of its card: how it works, three ways, and its word.
+  // What the card of a button of the player's own adds: how it works, its word, where it is
+  // and the keys it presses together.
   private fun drawKeyColumn(canvas: Canvas, own: TouchLayout.Key, rtl: Boolean) {
-    keyText.textAlign = if (rtl) Paint.Align.RIGHT else Paint.Align.LEFT
-    keyText.textSize = 12 * dp
-    keyText.color = MUTED
-    if (!cardModeY.isNaN()) {
-      val first = cardModes.first()
-      wordsAt(canvas, words.keyMode, if (rtl) first.right else first.left, cardModeY + 8 * dp, keyText)
-      for ((i, m) in cardModes.withIndex()) {
-        drawBlock(canvas, m, if (i == own.mode) BlockDrawable.CHOSEN_PLAIN else BlockDrawable.KEY)
-        fitted(canvas, words.keyModes.getOrElse(i) { "" }, m, TEXT)
-      }
+    fun caption(word: String, over: RectF, y: Float) {
+      keyText.textAlign = if (rtl) Paint.Align.RIGHT else Paint.Align.LEFT
+      keyText.textSize = 12 * dp
+      keyText.color = MUTED
+      wordsAt(canvas, word, if (rtl) over.right else over.left, y + 8 * dp, keyText)
     }
-    if (cardLabel.isEmpty) return
-    keyText.textAlign = if (rtl) Paint.Align.RIGHT else Paint.Align.LEFT
-    keyText.textSize = 12 * dp
-    keyText.color = MUTED
-    wordsAt(canvas, words.keyLabel, if (rtl) cardLabel.right else cardLabel.left, cardLabelY + 8 * dp, keyText)
-    // A field: dark, edged, the player's word or the key's name in grey.
+    fun choice(word: String, names: List<String>, tiles: List<RectF>, chosen: Int, y: Float) {
+      caption(word, tiles.first(), y)
+      for ((i, t) in tiles.withIndex()) drawBlock(canvas, t, if (i == chosen) BlockDrawable.CHOSEN_PLAIN else BlockDrawable.KEY)
+      fitted(canvas, tiles.indices.map { names.getOrElse(it) { "" } }, tiles, 0f)
+    }
+    if (!cardModeY.isNaN()) choice(words.keyMode, words.keyModes, cardModes, own.mode, cardModeY)
+    choice(words.keyWhere, words.keyWheres, cardWheres, own.where, cardWhereY)
+    caption(words.keyTogether, cardKeys.first(), cardKeysY)
+    val keys = cardKeys.take(own.codes.size)
+    for (k in keys) drawBlock(canvas, k, BlockDrawable.KEY)
+    // The cross that says a tap takes the key off, when it is not the only one.
+    val cross = if (keys.size > 1) 14 * dp else 0f
+    fitted(canvas, own.codes.map { keyName(it) }, keys, if (rtl) -cross else cross)
+    if (keys.size > 1) for (k in keys) smallCross(canvas, if (rtl) k.left + 11 * dp else k.right - 11 * dp, k.centerY() - 1.5f * dp)
+    if (!cardAdd.isEmpty) drawWideKey(canvas, cardAdd, null, "plus", false)
+    caption(words.keyLabel, cardLabel, cardLabelY)
+    // A field: dark, edged, the player's word or the keys' names in grey.
     fill.color = BLOCK
     canvas.drawRect(cardLabel, fill)
     edge.color = FACE
     edge.strokeWidth = 2 * dp
     canvas.drawRect(cardLabel.left + dp, cardLabel.top + dp, cardLabel.right - dp, cardLabel.bottom - dp, edge)
     edge.strokeWidth = dp
+    keyText.textAlign = if (rtl) Paint.Align.RIGHT else Paint.Align.LEFT
     keyText.textSize = 14 * dp
     keyText.color = if (own.label != null) TEXT else MUTED
-    val x = if (rtl) cardLabel.right - 10 * dp else cardLabel.left + 10 * dp
-    wordsAt(canvas, own.label ?: keyName(own.code), x, cardLabel.centerY(), keyText)
+    val word = own.label ?: keyNames(own)
+    val wide = keyText.measureText(word)
+    if (wide > cardLabel.width() - 20 * dp) keyText.textSize *= (cardLabel.width() - 20 * dp) / wide
+    wordsAt(canvas, word, if (rtl) cardLabel.right - 10 * dp else cardLabel.left + 10 * dp, cardLabel.centerY(), keyText)
   }
 
-  // Words in the middle of a key, made smaller when they would not fit it.
-  private fun fitted(canvas: Canvas, word: String, r: RectF, color: Int) {
+  private fun smallCross(canvas: Canvas, x: Float, y: Float) {
+    val half = 3.5f * dp
+    edge.color = MUTED
+    edge.strokeWidth = 1.5f * dp
+    canvas.drawLine(x - half, y - half, x + half, y + half, edge)
+    canvas.drawLine(x - half, y + half, x + half, y - half, edge)
+    edge.strokeWidth = dp
+  }
+
+  // A name in one line or two, parted at the space, slash or dash that leaves the shorter
+  // of the longest lines.
+  private fun twoLines(word: String, paint: Paint): List<String> {
+    var best = listOf(word)
+    var least = paint.measureText(word)
+    for ((i, c) in word.withIndex()) {
+      if (c != ' ' && c != '/' && c != '-' && c != '–') continue
+      val parts = listOf(word.substring(0, if (c == ' ') i else i + 1).trim(), word.substring(i + 1).trim())
+      if (parts.any { it.isEmpty() }) continue
+      val wide = parts.maxOf { paint.measureText(it) }
+      if (wide < least) {
+        least = wide
+        best = parts
+      }
+    }
+    return best
+  }
+
+  // Words in the middle of keys in a row, all in letters of one size: a long one on two
+  // lines, and all smaller when it still would not fit. `side` is room kept at the keys' end
+  // (at their start when below 0).
+  private fun fitted(canvas: Canvas, names: List<String>, keys: List<RectF>, side: Float) {
+    if (keys.isEmpty()) return
     keyText.textAlign = Paint.Align.CENTER
     keyText.textSize = 12 * dp
-    val room = r.width() - 8 * dp
-    val wide = keyText.measureText(word)
-    if (wide > room) keyText.textSize = 12 * dp * room / wide
-    keyText.color = color
-    wordsAt(canvas, word, r.centerX(), r.centerY() - 1.5f * dp, keyText)
+    keyText.color = TEXT
+    val room = keys.first().width() - 8 * dp - abs(side)
+    val lines = names.map { if (keyText.measureText(it) > room) twoLines(it, keyText) else listOf(it) }
+    val wide = lines.maxOf { parts -> parts.maxOf { keyText.measureText(it) } }
+    if (wide > room) keyText.textSize *= room / wide
+    val step = keyText.textSize * 1.1f
+    for ((k, parts) in keys.zip(lines)) {
+      val middle = k.centerY() - 1.5f * dp - step * (parts.size - 1) / 2
+      for ((i, part) in parts.withIndex()) wordsAt(canvas, part, k.centerX() - side / 2, middle + i * step, keyText)
+    }
   }
 
   // The player's own word for a key, typed in a small window; empty gives the key's name back.
@@ -2904,7 +3084,7 @@ class TouchControls(
     window.narrow = true
     val field = EditText(context)
     field.setText(own.label ?: "")
-    field.hint = keyName(own.code)
+    field.hint = keyNames(own)
     field.isSingleLine = true
     field.filters = arrayOf(InputFilter.LengthFilter(TouchLayout.MAX_LABEL))
     field.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
@@ -3018,6 +3198,8 @@ class TouchControls(
 
   private fun drawControls(canvas: Canvas) {
     if (!grabbed) {
+      // The player's own under the launcher's, which take the tap where they overlap.
+      for (button in menuKeys) drawButton(canvas, button, button.alpha)
       drawButton(canvas, keyboard, 1f)
       if (options != null) {
         drawButton(canvas, edit, 1f)
@@ -3504,9 +3686,8 @@ class TouchControls(
     val most = min(button.rect.height() * 0.4f, 18 * dp)
     text.textSize = most
     val wide = text.measureText(button.label)
-    val space = button.label.indexOf(' ')
-    if (wide > room && space > 0) {
-      val lines = listOf(button.label.substring(0, space), button.label.substring(space + 1))
+    val lines = if (wide > room) twoLines(button.label, text) else listOf(button.label)
+    if (lines.size > 1) {
       text.textSize = most * 0.8f
       text.textSize = min(text.textSize, text.textSize * room / max(1f, lines.maxOf { text.measureText(it) }))
       val step = text.fontSpacing * 0.95f
@@ -3677,8 +3858,6 @@ class TouchControls(
     const val GYRO = 4
     const val GYRO_TAP_MS = 300L
     const val GYRO_OFF = 0.5f
-    // The mouse wheel of the player's own keys: a tap turns it one step, its key's way.
-    const val WHEEL = 5
     // The words of the skins mod's state file (stage 4).
     val STATES = setOf("water", "fly", "ride", "mob")
     const val DOWN_NAMED_MS = 3000L
@@ -3740,9 +3919,8 @@ class TouchControls(
     const val SLIDE_MS = 180L
     const val CROSS_CLEAR = 40f
     const val CARD = 200f
-    // A key of the player's own: a wider card, the usual column first.
-    const val KEY_CARD = 404f
-    const val KEY_COLUMN = 168f
+    // A key of the player's own: a wider card of two columns.
+    const val KEY_CARD = 500f
     val SEEN = floatArrayOf(1f, 0.65f, 0.35f)
     val MUTED = Color.rgb(0x9d, 0xb3, 0xa6)
     val DANGER = Color.rgb(0xf0, 0x8a, 0x7a)

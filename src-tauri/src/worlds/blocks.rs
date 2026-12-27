@@ -277,6 +277,7 @@ fn regions(dir: &Path) -> (Vec<PathBuf>, bool) {
             continue;
         }
         let Ok(entries) = fs::read_dir(&folder) else {
+            all = false;
             continue;
         };
         for entry in entries.filter_map(Result::ok) {
@@ -286,12 +287,17 @@ fn regions(dir: &Path) -> (Vec<PathBuf>, bool) {
             if !region_name(&name) {
                 continue;
             }
+            // A region that is a link or would not be looked at is not read: not known
+            // to hold nothing.
             let Ok(meta) = fs::symlink_metadata(entry.path()) else {
+                all = false;
                 continue;
             };
             if meta.is_file() {
                 let at = meta.modified().unwrap_or(SystemTime::UNIX_EPOCH);
                 files.push((at, entry.path()));
+            } else {
+                all = false;
             }
             if files.len() > MAX_REGIONS * 2 {
                 break;
@@ -351,7 +357,7 @@ fn remembered() -> std::sync::MutexGuard<'static, Remembered> {
 }
 
 /// The namespaces other than the game's of the blocks in a region file; none
-/// when the deadline came first.
+/// when the deadline came first or the file could not be read.
 fn namespaces(dir: &Path, path: &Path, deadline: Instant) -> Option<Arc<BTreeSet<String>>> {
     let meta = fs::symlink_metadata(path).ok()?;
     let at = meta.modified().unwrap_or(SystemTime::UNIX_EPOCH);
@@ -362,7 +368,14 @@ fn namespaces(dir: &Path, path: &Path, deadline: Instant) -> Option<Arc<BTreeSet
         return Some(Arc::clone(held));
     }
     let mut held = BTreeSet::new();
-    if let Some(mut region) = path.strip_prefix(dir).ok().and_then(|r| Region::at(dir, r)) {
+    let relative = path.strip_prefix(dir).ok()?;
+    let opened = Region::at(dir, relative);
+    // A file too short for a header holds no chunk; a longer one, or anything but a
+    // plain file, that would not open is not known to hold none.
+    if opened.is_none() && (meta.len() >= 8192 || !meta.is_file()) {
+        return None;
+    }
+    if let Some(mut region) = opened {
         'chunks: for z in 0..32 {
             for x in 0..32 {
                 if Instant::now() >= deadline {

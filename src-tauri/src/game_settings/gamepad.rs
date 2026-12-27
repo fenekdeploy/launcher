@@ -78,6 +78,10 @@ fn written_path(root: &DataRoot, id: InstanceId) -> PathBuf {
     root.instance_dir(id).join("gamepad-settings.json")
 }
 
+pub(super) fn forget_written(root: &DataRoot, id: InstanceId) {
+    let _ = std::fs::remove_file(written_path(root, id));
+}
+
 fn own_dir(root: &DataRoot, id: InstanceId) -> PathBuf {
     root.instance_dir(id).join("gamepad.own")
 }
@@ -86,22 +90,17 @@ fn sha(bytes: &[u8]) -> String {
     hex::encode(Sha256::digest(bytes))
 }
 
-/// A plain file's bytes: none when it is not there, an error for one not to touch.
+/// A plain file's bytes: none when it is not there, an error for one not to touch. Read
+/// as `options.txt` is: opened once without following a link and read from that
+/// handle, so a game still running in the sandbox cannot swap a link in after the check.
 fn read(base: &Path, relative: &str) -> io::Result<Option<Vec<u8>>> {
     if !crate::sandbox::plain_way(base, Path::new(relative)) {
         return Err(io::Error::other("a link or a file on the way"));
     }
-    let path = base.join(relative);
-    match std::fs::symlink_metadata(&path) {
-        Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(None),
-        Err(e) => Err(e),
-        Ok(meta) if !meta.is_file() || meta.len() > MAX_FILE => {
-            Err(io::Error::other("not a plain file"))
-        }
-        Ok(_) => std::fs::read(&path).map(Some),
-    }
+    crate::storage::plain::read_bytes(base, Path::new(relative), MAX_FILE)
 }
 
+/// Writes a file in its folder as it is opened, never through a link put there.
 fn write(base: &Path, relative: &str, bytes: &[u8]) -> io::Result<()> {
     if !crate::sandbox::plain_way(base, Path::new(relative)) {
         return Err(io::Error::other("a link or a file on the way"));
@@ -110,10 +109,15 @@ fn write(base: &Path, relative: &str, bytes: &[u8]) -> io::Result<()> {
     if std::fs::symlink_metadata(&path).is_ok_and(|m| !m.is_file()) {
         return Err(io::Error::other("not a plain file"));
     }
-    if let Some(parent) = path.parent() {
-        std::fs::create_dir_all(parent)?;
+    let (Some(parent), Some(name)) = (path.parent(), path.file_name().and_then(|n| n.to_str()))
+    else {
+        return Err(io::Error::other("not a plain file"));
+    };
+    std::fs::create_dir_all(parent)?;
+    if !crate::sandbox::plain_way(base, Path::new(relative)) {
+        return Err(io::Error::other("a link or a file on the way"));
     }
-    crate::storage::atomic::write(&path, bytes)
+    crate::storage::plain::replace(parent, name, bytes, false)
 }
 
 fn load_written(root: &DataRoot, id: InstanceId) -> Option<Written> {
@@ -144,7 +148,7 @@ fn kept(root: &DataRoot, part: &str) -> BTreeMap<&'static str, Vec<u8>> {
 /// Takes into the kept files what the player changed in this installation since
 /// the launcher last wrote it. Returns whether anything came in.
 fn take_back(root: &DataRoot, id: InstanceId, part: &str) -> bool {
-    let Some(written) = load_written(root, id).filter(|w| w.part == part) else {
+    let Some(mut written) = load_written(root, id).filter(|w| w.part == part) else {
         return false;
     };
     let game = root.game_dir(id);
@@ -155,13 +159,17 @@ fn take_back(root: &DataRoot, id: InstanceId, part: &str) -> bool {
             continue;
         };
         // A file the launcher wrote, changed since; or a new one the mod made.
-        let new = written
-            .files
-            .get(*relative)
-            .is_none_or(|was| *was != sha(&now));
+        let sum = sha(&now);
+        let new = written.files.get(*relative).is_none_or(|was| *was != sum);
         if new && write(&dir, &flat(relative), &now).is_ok() {
+            // Taken in once: a change made since in another installation is
+            // not overwritten by this one's same file at its next start.
+            written.files.insert((*relative).to_owned(), sum);
             changed = true;
         }
+    }
+    if changed {
+        let _ = save_written(root, id, &written);
     }
     changed
 }
@@ -278,6 +286,10 @@ pub fn restore_own(root: &DataRoot, id: InstanceId) -> io::Result<bool> {
             put = true;
         }
     }
+    // Back: the next turn to the shared settings keeps the files of that day.
+    if std::fs::symlink_metadata(&own).is_ok_and(|m| m.is_dir()) {
+        let _ = std::fs::remove_dir_all(&own);
+    }
     Ok(put)
 }
 
@@ -321,6 +333,11 @@ mod tests {
         // B's own file was kept, and comes back when it leaves.
         assert!(restore_own(&root, b).unwrap());
         assert_eq!(get(&root, b, FILE).as_deref(), Some("{\"b\":1}"));
+        // Changed while its own, shared again and back: the newer file returns.
+        put(&root, b, FILE, "{\"b\":2}");
+        before_launch(&root, b, "controlify").unwrap();
+        assert!(restore_own(&root, b).unwrap());
+        assert_eq!(get(&root, b, FILE).as_deref(), Some("{\"b\":2}"));
     }
 
     #[test]
@@ -335,6 +352,22 @@ mod tests {
         after_exit(&root, b, "controlify");
         before_launch(&root, b, "controlify").unwrap();
         assert_eq!(get(&root, b, FILE).as_deref(), Some("{\"v\":2}"));
+    }
+
+    #[test]
+    fn a_change_taken_in_once_never_undoes_a_later_one_elsewhere() {
+        let (_dir, root, a, b) = setup();
+        put(&root, a, FILE, "{\"v\":1}");
+        before_launch(&root, a, "controlify").unwrap();
+        before_launch(&root, b, "controlify").unwrap();
+        // Changed in A, then in B; A's next start keeps B's.
+        put(&root, a, FILE, "{\"v\":2}");
+        after_exit(&root, a, "controlify");
+        before_launch(&root, b, "controlify").unwrap();
+        put(&root, b, FILE, "{\"v\":3}");
+        after_exit(&root, b, "controlify");
+        before_launch(&root, a, "controlify").unwrap();
+        assert_eq!(get(&root, a, FILE).as_deref(), Some("{\"v\":3}"));
     }
 
     #[test]

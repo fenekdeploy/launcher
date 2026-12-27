@@ -6,6 +6,7 @@
 // reads their frames). A file that needs nothing goes on byte for byte.
 import type { SkinKind } from '../../lib/contracts';
 import { animatedKind } from './editor/animated';
+import { glowOf, withGlow } from './editor/glow';
 import {
   FIX_MAX_PIXELS,
   type FixNote,
@@ -189,8 +190,16 @@ export async function fixPicked(
   const notes: FixNote[] = [...fixed.notes];
   if (format !== 'png') notes.unshift({ kind: 'converted', format });
   else if (!fixed.changed) notes.push({ kind: 'compressed' });
-  const png = await encode(fixed.pixels);
+  let png = await encode(fixed.pixels);
   if (png === null) return { ok: false, refusal: 'bad_png' };
+  // The canvas drops what glows: it goes back in where every pixel kept its place.
+  const glow = format === 'png' ? glowOf(bytes, header.width * header.height) : null;
+  if (glow?.some((level) => level > 0) === true) {
+    const same = fixed.pixels.width === header.width && fixed.pixels.height === header.height;
+    const lit = same ? withGlow(png, glow) : null;
+    if (lit === null) notes.push({ kind: 'glowLost' });
+    else png = lit;
+  }
   if (png.length > max) return { ok: false, refusal: 'too_large' };
   return { ok: true, name: pngName(name), bytes: png, notes, format };
 }

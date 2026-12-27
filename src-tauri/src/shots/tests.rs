@@ -164,6 +164,17 @@ fn the_outbox_keeps_a_shot_until_everyone_has_it_or_a_week_passes() {
     outbox.prune(1000 + KEEP_SECONDS);
     assert!(outbox.get(&sha).is_none());
     assert!(!dir.path().join("outbox").join("key").exists());
+    // Sent to another chat later, it is kept a week from then for both.
+    outbox.keep(&sha, &picture, 1000).unwrap();
+    outbox.sent(&sha, 9, vec!["bob".into()]).unwrap();
+    outbox.keep(&sha, &picture, 5000).unwrap();
+    outbox.sent(&sha, 10, vec!["dave".into()]).unwrap();
+    outbox.prune(5000 + KEEP_SECONDS - 1);
+    assert!(outbox.get(&sha).is_some());
+    outbox.got(10, "dave");
+    assert!(outbox.get(&sha).is_some(), "bob still waits");
+    outbox.got(9, "bob");
+    assert!(outbox.is_empty());
     // A message that did not go out takes its shot along.
     outbox.keep(&sha, &picture, 2000).unwrap();
     outbox.unsent(&sha);
@@ -252,10 +263,30 @@ fn a_report_carries_the_copy_as_it_is_or_scaled_to_fit() {
         Some(small.as_slice())
     );
     // Past the limit (noise does not compress): scaled down, still a PNG.
+    let noise = noise_png(2560, 1440);
+    assert!(noise.len() > REPORT_BYTES);
+    let copy = report_copy(noise).unwrap();
+    assert!(copy.len() <= REPORT_BYTES);
+    let decoder = png::Decoder::new(std::io::Cursor::new(&copy));
+    let reader = decoder.read_info().unwrap();
+    assert_eq!((reader.info().width, reader.info().height), (1920, 1080));
+    // Past the limit with no side over 1920: the next smaller side, not nothing.
+    let square = noise_png(1900, 1900);
+    assert!(square.len() > REPORT_BYTES);
+    let copy = report_copy(square).unwrap();
+    assert!(copy.len() <= REPORT_BYTES);
+    let decoder = png::Decoder::new(std::io::Cursor::new(&copy));
+    let reader = decoder.read_info().unwrap();
+    assert_eq!((reader.info().width, reader.info().height), (1280, 1280));
+    // Junk is not sent.
+    assert!(report_copy(vec![0; REPORT_BYTES + 1]).is_none());
+}
+
+/// An RGB PNG of noise, which does not compress.
+fn noise_png(width: u32, height: u32) -> Vec<u8> {
     let mut seed = 0x2545_f491_4f6c_dd1du64;
     let mut noise = Vec::new();
     {
-        let (width, height) = (2560u32, 1440u32);
         let mut encoder = png::Encoder::new(&mut noise, width, height);
         encoder.set_color(png::ColorType::Rgb);
         encoder.set_depth(png::BitDepth::Eight);
@@ -271,14 +302,7 @@ fn a_report_carries_the_copy_as_it_is_or_scaled_to_fit() {
         writer.write_image_data(&pixels).unwrap();
         writer.finish().unwrap();
     }
-    assert!(noise.len() > REPORT_BYTES);
-    let copy = report_copy(noise).unwrap();
-    assert!(copy.len() <= REPORT_BYTES);
-    let decoder = png::Decoder::new(std::io::Cursor::new(&copy));
-    let reader = decoder.read_info().unwrap();
-    assert_eq!((reader.info().width, reader.info().height), (1920, 1080));
-    // Junk is not sent.
-    assert!(report_copy(vec![0; REPORT_BYTES + 1]).is_none());
+    noise
 }
 
 #[test]
@@ -290,6 +314,46 @@ fn the_copy_a_friend_makes_is_the_senders_picture_byte_for_byte() {
     let sent = prepare(std::fs::File::open(&path).unwrap()).unwrap();
     let shot = shot_of(&sent.png, sent.width, sent.height);
     assert_eq!(accept(&sent.png, &shot).unwrap().png, sent.png);
+}
+
+#[cfg(unix)]
+#[test]
+fn a_sweep_beside_a_shot_being_kept_takes_nothing_of_it() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("outbox");
+    let done = std::sync::atomic::AtomicBool::new(false);
+    std::thread::scope(|scope| {
+        scope.spawn(|| {
+            let sweeping = Outbox::new(path.clone());
+            while !done.load(std::sync::atomic::Ordering::Relaxed) {
+                sweeping.prune(1000);
+                // Without a pause the sweep takes the lock back before the other side
+                // wakes up, and on a busy machine the test never ends.
+                std::thread::sleep(std::time::Duration::from_micros(200));
+            }
+        });
+        let outbox = Outbox::new(path.clone());
+        let lost = (0..150u32).find(|i| {
+            let bytes = i.to_le_bytes();
+            let sha = sha256_hex(&bytes);
+            outbox.keep(&sha, &bytes, 1000).is_err() || outbox.get(&sha).is_none()
+        });
+        done.store(true, std::sync::atomic::Ordering::Relaxed);
+        assert_eq!(lost, None);
+    });
+}
+
+#[test]
+fn unknown_keys_never_use_up_the_asks_for_grants() {
+    use std::time::{Duration, Instant};
+    let mut extra = super::service::ExtraAsks::default();
+    let start = Instant::now();
+    let taken = (0..200)
+        .filter(|i| extra.take(start + Duration::from_secs(*i)))
+        .count();
+    // With the launcher's own 30 in five minutes: under the service's 60.
+    assert_eq!(taken, 20);
+    assert!(extra.take(start + Duration::from_secs(301)));
 }
 
 #[cfg(unix)]

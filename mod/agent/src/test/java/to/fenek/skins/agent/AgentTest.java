@@ -403,6 +403,10 @@ class AgentTest {
         assertTrue(shot.entry);
         assertFalse(shot.call);
         assertEquals(CHAT, shot.in);
+        Agent.Pair printed = Agent.pair(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, CHAT, "add", "(Ljava/lang/String;I)V", false),
+                new MethodInsnNode(Opcodes.INVOKESTATIC, TEST_HOOKS, "printed", "(Ljava/lang/String;Lt/Chat;I)Ljava/lang/String;", false));
+        assertNotNull(printed, "a line with its number is hooked too");
+        assertTrue(printed.entry);
         assertNull(Agent.pair(add, new MethodInsnNode(Opcodes.INVOKESTATIC, TEST_HOOKS, "shot",
                 "(Ljava/lang/String;Lt/Other;)Ljava/lang/String;", false)), "the object is the method's own");
         assertNull(Agent.pair(add, new MethodInsnNode(Opcodes.INVOKESTATIC, TEST_HOOKS, "shot",

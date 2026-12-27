@@ -309,6 +309,7 @@ fn suspects(ledger: &Ledger) -> u32 {
     let groups: Vec<u32> = match &ledger.search.step {
         search::Step::Narrow { frames } => frames.last().map(|f| f.set.clone()).unwrap_or_default(),
         search::Step::Common => ledger.search.common.clone(),
+        search::Step::Needed { found, .. } => found.clone(),
         _ => (0..ledger.graph.groups.len() as u32).collect(),
     };
     groups
@@ -374,11 +375,22 @@ pub async fn drive(
         asking,
         world: ledger.world.is_some(),
     };
+    // The groups whose needs were tried without them.
+    let mut checked: Option<Vec<u32>> = None;
     let stopped = loop {
         if turn.stop.is_cancelled() {
             break Some(Why::Player);
         }
         let Some(groups) = ledger.search.next() else {
+            let found = match ledger.search.finding() {
+                Some(Finding::Found(found)) if checked.as_ref() != Some(found) => found.clone(),
+                _ => break None,
+            };
+            let needs = ledger.graph.needed_by(&found);
+            checked = Some(found);
+            if ledger.search.check_needs(needs) {
+                continue;
+            }
             break None;
         };
         if ledger.runs >= MAX_RUNS || ledger.seconds >= MAX_TIME.as_secs() {
@@ -448,6 +460,7 @@ pub async fn drive(
             }
         }
         (None, Some(Finding::NotMods)) => End::NotMods,
+        (None, Some(Finding::Unclear)) => End::Stopped { why: Why::Unclear },
         (None, Some(Finding::NotAgain) | None) => End::NotAgain,
     };
     let runs = ledger.runs;
@@ -539,7 +552,34 @@ struct Slot {
     ask: Arc<Ask>,
 }
 
-fn busy() -> LauncherError {
+/// Puts the mods a search left unfinished turned off back before the player's own game:
+/// without them its worlds would lose their items and blocks. The ledger stays, so the
+/// search can still go on. Refused while a file stays off or the record cannot say which
+/// are.
+pub fn before_play(dirs: &Dirs) -> LauncherResult<()> {
+    let refused = |e: LauncherError| e.with_detail("crashSearch", "held");
+    let ledger = match Ledger::load(&dirs.instance) {
+        Ok(Some(ledger)) => ledger,
+        Ok(None) => return Ok(()),
+        Err(_) => return Err(refused(damaged())),
+    };
+    if ledger::restore(&dirs.game, &ledger).stuck.is_empty() {
+        return Ok(());
+    }
+    Err(refused(LauncherError::new(
+        ErrorCode::InstanceBusy,
+        "The launcher couldn’t turn some mods back on after the search for the culprit. Close any program that’s using the mods folder and try again.",
+    )))
+}
+
+fn damaged() -> LauncherError {
+    LauncherError::new(
+        ErrorCode::InvalidInput,
+        "The search record is damaged. Check the installation’s mods by hand.",
+    )
+}
+
+pub(crate) fn busy() -> LauncherError {
     LauncherError::new(
         ErrorCode::InstanceBusy,
         "This installation is already looking for the mod that crashes the game.",

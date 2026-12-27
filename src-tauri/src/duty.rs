@@ -271,6 +271,9 @@ struct Standby {
     failures: u32,
     /// Earliest instant to retry reading rooms after an error.
     retry_after: Option<Instant>,
+    /// Standbys the service refused in a row (not a network or server
+    /// failure); drives the same backoff, and ends with one it takes.
+    refused: u32,
 }
 
 /// Exponential backoff for standby room lookups after transient errors:
@@ -320,8 +323,14 @@ pub fn watch<R: Runtime>(app: &AppHandle<R>) {
             };
             // The owner's room shows how the server keeps up.
             worlds.look_at_health().await;
-            // Hosting: the service no longer shows it asleep.
+            // Hosting: the service no longer shows it asleep. Another room
+            // hosted here leaves the one stood by for: the service is told.
             if standby.target.is_some() || standby.listening.is_some() {
+                if let Some(old) = standby.target.take_if(|t| t.room != look.room) {
+                    let _ = worlds.client.end_standby(&old.room).await;
+                    standby.chosen = None;
+                    standby.renewed = None;
+                }
                 stop_standing(&state, &mut standby);
             }
             // Every hosted world starts again after a crash or a freeze.
@@ -347,6 +356,22 @@ pub fn watch<R: Runtime>(app: &AppHandle<R>) {
                     )
                     .await;
                 }
+                continue;
+            }
+            // A world kept open whose server gave up, or did not start again, stands
+            // by once its hour of rest is over, so a member can wake it.
+            if look.keep_open
+                && !look.open
+                && handled.as_deref() == Some(look.run.as_str())
+                && standby
+                    .resting
+                    .as_ref()
+                    .is_none_or(|(room, until)| *room != look.room || now >= *until)
+            {
+                standby.resting = None;
+                awake = None;
+                clock = None;
+                worlds.let_go_of_ended().await;
                 continue;
             }
             if !look.keep_open {
@@ -446,6 +471,9 @@ async fn restart<R: Runtime>(
     if started {
         crate::stats::duty(&state, Duty::Restarted);
     } else {
+        if look.keep_open {
+            standby.resting = Some((look.room.clone(), now + REST_AFTER_CRASHES));
+        }
         tell(app, &look.room, &look.name, Told::NotStarted);
     }
 }
@@ -460,7 +488,13 @@ async fn stand_by<R: Runtime>(
     now: Instant,
 ) {
     if worlds.busy() {
-        // Playing in a friend's world or changing one: nothing to wake here.
+        // Playing in a friend's world or changing one: nothing to wake here, and
+        // the service stops showing the world asleep.
+        if let Some(old) = standby.target.take() {
+            let _ = worlds.client.end_standby(&old.room).await;
+            standby.chosen = None;
+            standby.renewed = None;
+        }
         stop_standing(state, standby);
         standby.waking = None;
         return;
@@ -547,13 +581,17 @@ async fn stand_by<R: Runtime>(
             return;
         }
         Err(_) => {
-            // Not the owner any more, the room gone, signed out: choose again.
+            // Not the owner any more, the room gone, a handoff, too many asks:
+            // choose again, after a pause that grows while it goes on.
             standby.target = None;
             standby.chosen = None;
+            standby.refused = standby.refused.saturating_add(1);
+            standby.retry_after = Some(now + standby_backoff(standby.refused));
             stop_standing(state, standby);
             return;
         }
     };
+    standby.refused = 0;
     standby.renewed = Some(now);
     state.set_standing(Some(target.clone()));
     crate::stats::duty_standing(&app.state::<AppState>());

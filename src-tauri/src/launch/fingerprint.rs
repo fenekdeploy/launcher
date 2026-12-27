@@ -142,6 +142,8 @@ pub struct Setup<'a> {
     pub launcher: &'a str,
     pub instance: &'a InstanceFile,
     pub heap_mib: u32,
+    /// Jars the launcher itself keeps in `mods/` ([`super::legacy::placed_names`]).
+    pub placed: Vec<String>,
 }
 
 /// Config files the launcher never reads, even for a sum: they may hold sign-ins.
@@ -307,7 +309,7 @@ fn jar_mod(path: &Path) -> (Option<String>, Option<String>) {
         })
 }
 
-fn mods(game: &Path, known: &Known) -> Vec<ModPrint> {
+fn mods(game: &Path, known: &Known, placed: &[String]) -> Vec<ModPrint> {
     // A folder the game linked elsewhere is not listed.
     if !crate::sandbox::plain_way(game, Path::new("mods/x")) {
         return Vec::new();
@@ -339,7 +341,8 @@ fn mods(game: &Path, known: &Known) -> Vec<ModPrint> {
         }
         // The launcher's own skins mod: it puts and updates it itself at each start, after
         // this record, so it is no change of the player's.
-        if crate::skins_mod::is_ours(&on_name) {
+        // The mods lwjgl3ify needs come and go with it the same way.
+        if crate::skins_mod::is_ours(&on_name) || placed.contains(&on_name) {
             continue;
         }
         let relative = format!("mods/{on_name}");
@@ -504,7 +507,7 @@ pub fn take(
         jvm_args: plain(&instance.jvm_arguments, MAX_ARGS),
         game_args: plain(&instance.game_arguments, MAX_ARGS),
         switches,
-        mods: mods(game, &known),
+        mods: mods(game, &known, &setup.placed),
         packs,
         configs,
     }

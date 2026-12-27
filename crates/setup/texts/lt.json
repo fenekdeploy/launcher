@@ -222,6 +222,7 @@
   "un.failed_code": "Nepavyko baigti šalinimo. Klaidos kodas: {code}. Uždaryk paleidiklį ir bandyk dar kartą.",
   "un.failed_plain": "Nepavyko baigti šalinimo. Uždaryk paleidiklį ir bandyk dar kartą.",
   "un.failed_title": "Nepavyko pašalinti paleidiklio",
+  "un.game_accounts": "Administratorius neleido pašalinti paslėptų „Windows“ paskyrų, kurios saugojo tavo failus nuo modų. Jos liko šiame kompiuteryje, bet nebenaudojamos.",
   "un.game_before": " Prieš šalindami išsaugokite žaidimą ir išeikite iš „Minecraft“. Paleidiklį uždarysime patys.",
   "un.game_bold": "Žaidimas paleistas.",
   "un.game_wait": " Išsaugokite žaidimą ir išeikite iš „Minecraft“, tada šalinimas bus tęsiamas. Paleidiklį uždarysime patys.",

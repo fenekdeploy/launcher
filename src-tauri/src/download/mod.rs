@@ -533,6 +533,11 @@ impl Executor {
         cancel: &CancelToken,
         sink: &dyn ProgressSink,
     ) -> LauncherResult<DownloadReport> {
+        // A job cancelled before it starts does nothing, also when every file is
+        // already there: the checks below could end before they see the cancel.
+        if cancel.is_cancelled() {
+            return Err(cancelled_error());
+        }
         let counters = Arc::new(Counters::default());
         let total_files = items.len() as u64;
         let progress = |phase, total_bytes, rate| DownloadProgress {
@@ -1130,10 +1135,15 @@ impl Worker {
                 .then(|| backoff(self.config.backoff_base * 2, rounds).min(MAX_PAUSE))
             };
             let mut again = false;
+            let mut switch_now = None;
             // `Some(to)`: go to the other source at once; `None`: wait and retry.
             let (switch, delay) = match failure {
                 Failure::Cancelled => return WorkerResult::Cancelled,
                 Failure::Fatal(error) => return WorkerResult::Failed(error),
+                Failure::Refused(error) => match other {
+                    Some(to) => (Some(to), Duration::ZERO),
+                    None => return WorkerResult::Failed(error),
+                },
                 Failure::Missing(error) | Failure::Slow(error) => match other {
                     Some(to) => (Some(to), Duration::ZERO),
                     // Not there, while a source that may have it did not answer.
@@ -1199,6 +1209,12 @@ impl Worker {
                         (None, pause)
                     } else {
                         let delay = match retry_after {
+                            // Too long a wait here: another source, when there
+                            // is one, before giving up.
+                            Some(wait) if wait > self.config.max_retry_after && other.is_some() => {
+                                switch_now = other;
+                                Duration::ZERO
+                            }
                             Some(wait) if wait > self.config.max_retry_after => {
                                 return WorkerResult::Failed(error.with_detail(
                                     "retryAfterSeconds",
@@ -1208,8 +1224,12 @@ impl Worker {
                             Some(wait) => wait,
                             None => backoff(self.config.backoff_base, transient),
                         };
-                        transient += 1;
-                        (None, delay)
+                        if switch_now.is_some() {
+                            (switch_now, delay)
+                        } else {
+                            transient += 1;
+                            (None, delay)
+                        }
                     }
                 }
             };
@@ -1364,7 +1384,7 @@ impl Worker {
                 return Err(Failure::Integrity(
                     LauncherError::new(
                         ErrorCode::HashMismatch,
-                        "A download source sent another part of the file than asked.",
+                        "A download source sent the wrong part of the file.",
                     )
                     .with_detail("check", "range"),
                 ));

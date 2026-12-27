@@ -78,6 +78,7 @@ pub mod phone_mesa;
 pub mod phone_natives;
 pub mod phone_pace;
 pub mod phone_resolution;
+pub mod phone_shaders;
 pub mod phone_vulkan;
 pub mod phone_webview;
 pub mod play_history;
@@ -275,14 +276,28 @@ impl install::service::StateAccess for TauriStateAccess {
             let state = app.state::<AppState>();
             if let Some(root) = state.data_root() {
                 if let Some(mods_state) = app.try_state::<Arc<mods::Mods>>() {
-                    if let Err(err) = mods::held::check_before_launch(
-                        &mods_state.client,
-                        &root,
-                        instance_id,
-                        parental::shared().has_pin(),
-                    )
-                    .await
-                    {
+                    // As Play checks: mods still being put in, a friend's file being
+                    // checked, a file the catalog blocks.
+                    let checked = match mods_state.content.ensure_idle(instance_id) {
+                        Ok(()) => {
+                            mods::held::check_before_launch(
+                                &mods_state.client,
+                                &root,
+                                instance_id,
+                                parental::shared().has_pin(),
+                            )
+                            .await
+                        }
+                        Err(err) => Err(err),
+                    };
+                    let checked = match checked {
+                        Ok(()) => {
+                            commands::harmful_before_launch(&state, mods_state.inner(), instance_id)
+                                .await
+                        }
+                        Err(err) => Err(err),
+                    };
+                    if let Err(err) = checked {
                         state
                             .console()
                             .warn(format!("Auto-launch after update skipped: {}", err.message));
@@ -395,6 +410,9 @@ impl launch::service::LaunchHost for TauriLaunchHost {
     }
     fn ask_to_close(&self, run_id: &str) -> Option<bool> {
         self.0.state::<RunHandles>().ask_to_close(run_id)
+    }
+    fn searching(&self, instance: storage::paths::InstanceId) -> bool {
+        self.0.state::<Arc<bisect::Bisect>>().running(instance)
     }
     fn run_started(&self, run_id: &str) {
         let state = self.0.state::<AppState>();
@@ -540,10 +558,11 @@ impl launch::service::LaunchHost for TauriLaunchHost {
             if ran_well && let Some(root) = state.data_root() {
                 crate::mods::content::rollback::ran_well(&root, instance);
             }
-            // Started by a Steam tile: the game ended well and nothing else runs,
-            // so the launcher closes and Steam sees the game end. After a crash it stays
-            // with the reason.
-            if ran_well && !state.activity().is_busy() && instance_link::close_after_game() {
+            // Started by a Steam tile: the game ended well, so once nothing else
+            // runs the launcher closes and Steam sees the game end. After a crash it stays
+            // with the reason. The tile's mark goes with its game either way.
+            let tile = instance_link::close_after_game();
+            if ran_well && tile {
                 let handle = self.0.clone();
                 std::thread::spawn(move || {
                     // The world's backup started above finishes first; past five minutes
@@ -869,9 +888,8 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     // An AppImage keeps the name it was downloaded with: a creator's link put
     // their code in it.
     #[cfg(target_os = "linux")]
-    if let Some(code) = std::env::var_os("APPIMAGE")
+    if let Some(code) = app_menu::own_appimage()
         .as_deref()
-        .map(std::path::Path::new)
         .and_then(std::path::Path::file_name)
         .and_then(|name| setup_choices::link_in_name(&name.to_string_lossy()))
     {
@@ -896,9 +914,8 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         });
     }
     #[cfg(target_os = "linux")]
-    if let Some(code) = std::env::var_os("APPIMAGE")
+    if let Some(code) = app_menu::own_appimage()
         .as_deref()
-        .map(std::path::Path::new)
         .and_then(std::path::Path::file_name)
         .and_then(|name| earn::creator_in_name(&name.to_string_lossy()))
     {
@@ -1055,21 +1072,31 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     } else {
         args
     };
+    // A link refused, or an installation gone since its shortcut was made, still opens
+    // the window: the launcher never runs on unseen.
+    let open_anyway = |arrived: bool| {
+        if !arrived {
+            app.state::<LifecycleController>()
+                .show_main_window(app.handle());
+        }
+    };
     if site_link::from_link(&args) {
-        site_link::arrive(app.handle(), site_link::in_args(&args));
+        open_anyway(site_link::arrive(app.handle(), site_link::in_args(&args)));
     } else if let Some(play) = site_link::play_in_args(&args) {
         // A shortcut to play a server with its build.
-        site_link::arrive(app.handle(), Some(play));
+        open_anyway(site_link::arrive(app.handle(), Some(play)));
     } else if let Some(start) = site_link::instance_in_args(&args) {
         // An installation's shortcut or Steam tile: from a tile the launcher
-        // closes after the game.
-        if start.from == Some(instance_link::From::Steam.word()) {
+        // closes after the game, once the tile's installation is there to start.
+        let steam = start.from == Some(instance_link::From::Steam.word());
+        let arrived = site_link::arrive(app.handle(), Some(start));
+        if steam && arrived {
             instance_link::mark_started_by_steam();
         }
-        site_link::arrive(app.handle(), Some(start));
+        open_anyway(arrived);
     } else if let Some(tile) = site_link::launcher_tile_in_args(&args) {
         // The launcher's own Steam tile: the big screen.
-        site_link::arrive(app.handle(), Some(tile));
+        open_anyway(site_link::arrive(app.handle(), Some(tile)));
     } else if tray::available() && want_background {
         app.state::<AppState>().console().info(if tray_restart {
             "Restarted into the tray after installing a launcher update"
@@ -1219,9 +1246,9 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
             tokio::time::sleep(update::Updates::first_wait(&handle.state::<AppState>())).await;
             loop {
                 handle.state::<AppState>().wait_until_loud().await;
-                updates.check(&handle, false).await;
+                updates.look(&handle).await;
                 update::refresh_skins_mod(&handle.state::<AppState>(), false).await;
-                tokio::time::sleep(update::EVERY).await;
+                updates.rest().await;
             }
         });
     }
@@ -1423,7 +1450,7 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
                     if !outcome.fresh_replies.is_empty() {
                         notify_review_replies(&handle, &outcome);
                         let ids: Vec<i64> = outcome.fresh_replies.iter().map(|r| r.id).collect();
-                        let _ = reviews.mark_notified(&state, &ids);
+                        let _ = reviews.mark_notified(&state, &ids).await;
                     }
                 }
                 reviews.wait(std::time::Duration::from_secs(600)).await;
@@ -1622,6 +1649,10 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
                 if let Some(friends) = handle.try_state::<Arc<friends::Friends>>() {
                     friends.wake();
                 }
+                if let Some(updates) = handle.try_state::<Arc<update::Updates>>() {
+                    updates.network_back();
+                }
+                account_sync::service::wake();
                 if let Some(stats) = handle.try_state::<Arc<stats::Stats>>() {
                     let stats = Arc::clone(&stats);
                     let app_handle = handle.clone();
@@ -1757,6 +1788,8 @@ fn context() -> tauri::Context<tauri::Wry> {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     stats::mark_start();
+    #[cfg(unix)]
+    storage::raise_open_files();
     // A panic before the data folder is known is kept too.
     journal::begin_early(env!("CARGO_PKG_VERSION"));
     journal::install_panic_hook();
@@ -2299,6 +2332,7 @@ fn every_command<R: tauri::Runtime>()
         commands::add_to_app_menu,
         commands::decline_app_menu,
         commands::launcher_account_open,
+        commands::launcher_account_cancel,
         commands::launcher_account_phone_begin,
         commands::launcher_account_phone_cancel,
         commands::launcher_account_computer_look,
@@ -2660,6 +2694,7 @@ fn every_command<R: tauri::Runtime>()
         commands::worlds_prepared,
         commands::worlds_set_icon,
         commands::notification_clicked,
+        commands::tray_asked,
         commands::worlds_play,
         commands::worlds_devices,
         commands::worlds_revoke_device,

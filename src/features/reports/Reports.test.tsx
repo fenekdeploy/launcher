@@ -90,6 +90,15 @@ describe('ReportDialog', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Send' }));
     expect(await screen.findByText(/The service isn’t available right now\. Your/)).toBeVisible();
   });
+  it('says when the service refused the report', async () => {
+    mock({ preview_crash_report: preview, send_crash_report: 'refused' });
+    render(
+      <ReportDialog subject={{ type: 'launcher', failureId: 'f-1' }} onClose={() => undefined} />,
+    );
+    await screen.findByRole('checkbox', { name: 'output.log' });
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+    expect(await screen.findByText(/never reached us/)).toBeVisible();
+  });
   it('starts on no button, and cannot be left while it sends', async () => {
     let finish: (value: string) => void = () => undefined;
     const calls: Call[] = [];

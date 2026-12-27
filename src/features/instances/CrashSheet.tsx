@@ -4,7 +4,6 @@ import type { CrashDiagnosis, InstanceSummary, RunSummary } from '../../lib/cont
 import { crashText } from '../diagnostics/crashText';
 import { emoteUrl } from '../friends/emotes';
 import { onShowChat } from '../friends/showChat';
-import { onOpenReview } from '../reviews/openReview';
 import { onOpenUpdateAsked } from '../updates/openUpdate';
 import { CrashHelp } from './CrashHelp';
 import { onPhone } from './onPhone';
@@ -41,8 +40,6 @@ export function CrashSheet({
   useEffect(() => onShowChat(onClose), [onClose]);
   // So it does to the update's dialog.
   useEffect(() => onOpenUpdateAsked(onClose), [onClose]);
-  // And to "Write to us", a screen of its own.
-  useEffect(() => onOpenReview(onClose), [onClose]);
   const picture = (
     <img className={styles.picture} src={emoteUrl('fenek_dizzy')} alt="" draggable={false} />
   );

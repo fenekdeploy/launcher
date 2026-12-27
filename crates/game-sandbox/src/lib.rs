@@ -15,6 +15,25 @@ pub mod winargs;
 #[cfg(windows)]
 pub mod windows;
 
+/// Has `command`'s child lead a session of its own, and so a group of its own, with no
+/// terminal: a game started from a terminal cannot type into it. It is the group a kill
+/// of the whole tree ends, as `process_group(0)` would make.
+#[cfg(target_os = "linux")]
+pub fn own_session(command: &mut std::process::Command) {
+    use std::os::unix::process::CommandExt;
+    // SAFETY: one system call, which allocates nothing, between `fork` and `exec`.
+    #[allow(unsafe_code)]
+    unsafe {
+        command.pre_exec(|| {
+            if libc::setsid() == -1 {
+                Err(std::io::Error::last_os_error())
+            } else {
+                Ok(())
+            }
+        });
+    }
+}
+
 /// What the game may do in one folder or file.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Access {

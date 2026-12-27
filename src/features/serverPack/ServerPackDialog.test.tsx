@@ -78,7 +78,7 @@ describe('ServerPackDialog', () => {
       />,
     );
     expect(
-      await screen.findByText('2 of 3 mods go on the server. 1 are game-only.'),
+      await screen.findByText('Mods going on the server: 2 of 3. Game-only mods: 1.'),
     ).toBeInTheDocument();
     expect(screen.getByRole('checkbox', { name: /Oculus/ })).toBeDisabled();
     fireEvent.click(screen.getByRole('checkbox', { name: /A_Friend/ }));

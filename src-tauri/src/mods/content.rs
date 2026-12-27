@@ -44,6 +44,10 @@ use crate::sync::lock;
 pub mod rollback;
 
 const LOCK_FILE: &str = "content.lock.json";
+/// Largest content lock written and read back: room for the largest pack
+/// `pack.rs` accepts. A pack whose lock is larger is refused when it is saved,
+/// never set aside as damaged when read.
+pub(super) const MAX_LOCK_BYTES: u64 = 8 * 1024 * 1024;
 /// Files added with one install: the chosen one and all it needs. Each
 /// project is taken once, so a loop of dependencies ends.
 const MAX_PLAN: usize = 200;
@@ -241,6 +245,17 @@ pub struct ContentLock {
     /// update leaves them as they are. Kept as on (without `.disabled`).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub pinned: Vec<Pin>,
+    /// The mods' files (path to SHA-256) as they were before a held own file
+    /// (stage 2) first came in. While it is kept the installation plays walled off,
+    /// also after the held file is gone, until what the game may have added or
+    /// changed in the mods' folder is taken out (`mods::held::settle`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub walled: Option<BTreeMap<String, String>>,
+    /// The SHA-256 of every held file that came in behind that wall and was not let go
+    /// yet, one removed or replaced meanwhile included: the wall comes down without a
+    /// cleaning only when none is left.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub walled_for: Vec<String>,
 }
 
 /// A pinned file: its path as on, and the SHA-256 it had when pinned, so a
@@ -299,8 +314,8 @@ fn lock_path(root: &DataRoot, id: InstanceId) -> PathBuf {
 }
 
 pub fn load_lock(root: &DataRoot, id: InstanceId) -> ContentLock {
-    use crate::storage::document::{Loaded, load};
-    match load::<ContentLock>(&lock_path(root, id), None) {
+    use crate::storage::document::{Loaded, load_limited};
+    match load_limited::<ContentLock>(&lock_path(root, id), None, MAX_LOCK_BYTES) {
         Ok(
             Loaded::Valid(mut lock)
             | Loaded::RecoveredFromBackup {
@@ -329,6 +344,8 @@ pub fn load_lock(root: &DataRoot, id: InstanceId) -> ContentLock {
             published: None,
             published_print: None,
             pinned: Vec::new(),
+            walled: None,
+            walled_for: Vec::new(),
         },
     }
 }
@@ -340,11 +357,49 @@ pub fn pinned_now(game: &Path, lock: &ContentLock) -> HashSet<String> {
         .iter()
         .filter(|p| {
             present(game, &p.path)
-                .and_then(|now| super::pack::sha256_in(game, &now, MAX_HASHED))
+                .and_then(|now| pinned_sha(game, &now))
                 .is_some_and(|sha| sha == p.sha256)
         })
         .map(|p| p.path.clone())
         .collect()
+}
+
+/// A pinned file's size and time as last hashed, and its SHA-256.
+type Known = (u64, SystemTime, String);
+
+/// SHA-256 of a pinned file, remembered while its size and time stay: a list of
+/// the mods hashes the pins of large files once, not at every look.
+fn pinned_sha(game: &Path, relative: &str) -> Option<String> {
+    static KNOWN: std::sync::LazyLock<Mutex<HashMap<PathBuf, Known>>> =
+        std::sync::LazyLock::new(Mutex::default);
+    let key = game.join(relative);
+    // Opened as the hash would be, never through a link.
+    let file = crate::storage::plain::open(game, Path::new(relative)).ok()??;
+    let meta = file.metadata().ok().filter(fs::Metadata::is_file)?;
+    let (size, modified) = (meta.len(), meta.modified().ok()?);
+    if let Some((was, time, sha)) = lock(&KNOWN).get(&key)
+        && *was == size
+        && *time == modified
+    {
+        return Some(sha.clone());
+    }
+    let sha = super::pack::sha256_in(game, relative, MAX_HASHED)?;
+    // A file's time moves in coarse steps: one changed again within the step it
+    // was hashed in can keep its size and time with other bytes. Only a file
+    // left alone for a while is remembered.
+    let settled = modified
+        .elapsed()
+        .is_ok_and(|age| age >= Duration::from_secs(2));
+    let mut known = lock(&KNOWN);
+    if !settled {
+        known.remove(&key);
+        return Some(sha);
+    }
+    if known.len() >= MAX_PINS * 4 {
+        known.clear();
+    }
+    known.insert(key, (size, modified, sha.clone()));
+    Some(sha)
 }
 
 /// Pins or unpins a file of an installation, by its path on or off.
@@ -457,7 +512,15 @@ pub fn save_published(root: &DataRoot, id: InstanceId, lock: &ContentLock) -> La
 }
 
 pub(crate) fn save_lock(root: &DataRoot, id: InstanceId, lock: &ContentLock) -> LauncherResult<()> {
-    crate::storage::document::save(&lock_path(root, id), lock, None)
+    let path = lock_path(root, id);
+    // A record not read this time was taken for none: it is not written over.
+    if let Some(e) = crate::storage::document::kept_from_writing(&path, MAX_LOCK_BYTES) {
+        return Err(LauncherError::from_io(
+            &e,
+            "Saving the list of installed content",
+        ));
+    }
+    crate::storage::document::save_limited(&path, lock, None, MAX_LOCK_BYTES)
         .map_err(|e| LauncherError::from_io(&e, "Saving the list of installed content"))
 }
 
@@ -770,7 +833,7 @@ pub struct Wanted<'a> {
 }
 
 /// Is the entry at `path` (relative to the game folder) there, on or off?
-fn present(game: &Path, path: &str) -> Option<String> {
+pub(crate) fn present(game: &Path, path: &str) -> Option<String> {
     let on = game.join(path);
     let off = game.join(format!("{path}{DISABLED}"));
     if fs::symlink_metadata(&on).is_ok() {
@@ -2562,6 +2625,12 @@ impl Installer {
             }
             let _ = there;
         }
+        // Walled off from before the held file first comes in (`held::settle`).
+        let print =
+            (source_was_held && lock_now.walled.is_none()).then(|| super::held::mods_print(&game));
+        let print = print
+            .transpose()
+            .map_err(|e| LauncherError::from_io(&e, "Reading the installation record"))?;
         match (source, held) {
             (Some(url), _) => {
                 let request = DownloadRequest {
@@ -2602,9 +2671,24 @@ impl Installer {
             }
         }
         let mut lock_file = load_lock(root, id);
+        // The project's earlier file goes, on or off, as an update's does: two versions
+        // of one mod stop the loader, and a held one left behind would play unwalled.
+        for old in lock_file.items.iter().filter(|i| {
+            i.path != path && i.project_id == shared.project && in_folder(&i.path, folder)
+        }) {
+            for form in [old.path.clone(), format!("{}{DISABLED}", old.path)] {
+                let _ = crate::storage::plain::remove(&game, Path::new(&form));
+            }
+        }
         lock_file.items.retain(|i| {
             i.path != path && !(i.project_id == shared.project && in_folder(&i.path, folder))
         });
+        if lock_file.walled.is_none() {
+            lock_file.walled = print;
+        }
+        if source_was_held && !lock_file.walled_for.contains(&sha) {
+            lock_file.walled_for.push(sha.clone());
+        }
         lock_file.items.push(LockedItem {
             path: path.clone(),
             sha256: sha,
@@ -2977,6 +3061,9 @@ pub struct NeededBy {
     /// The worlds holding blocks of the mod, which the game drops when it
     /// saves them without it.
     pub worlds: Vec<String>,
+    /// Some worlds were not looked through (the time or a bound ran out, a file
+    /// would not open): they may hold its blocks too.
+    pub worlds_unchecked: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -3156,6 +3243,7 @@ fn needs_many(known: &[KnownMod], targets: &HashSet<usize>) -> NeededBy {
         needed_by,
         unused,
         worlds: Vec::new(),
+        worlds_unchecked: false,
     }
 }
 

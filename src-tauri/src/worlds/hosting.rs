@@ -41,7 +41,9 @@ use super::identity::Nick;
 use super::joining::PathKind;
 use super::ops::{Change, Commands, Keeper};
 use super::players;
-use super::service::{self, BestHost, Problem, Renewal, Session, SessionPack, WorldsClient};
+use super::service::{
+    self, BestHost, GuestPing, Problem, Renewal, Session, SessionPack, WorldsClient,
+};
 use crate::error::{ErrorCode, LauncherError, LauncherResult};
 use crate::install::service::BoxFuture;
 use crate::storage::paths::DataRoot;
@@ -56,6 +58,14 @@ pub const RENEW_EVERY: Duration = Duration::from_millis(if cfg!(test) { 1_000 } 
 /// a long lease: a lapsed lease cuts every guest off, and on a CI machine
 /// running six jobs at once a renewal was answered more than two seconds late.
 const LEASE: Duration = Duration::from_millis(if cfg!(test) { 10_000 } else { 30_000 });
+
+/// How often the service hears the pings to the guests; a guest who
+/// just came in is told at the next renewal.
+const TELL_PINGS_EVERY: Duration = Duration::from_secs(60);
+
+/// The most the service takes; more would refuse the whole renewal.
+const MOST_PINGS: usize = 20;
+const LONGEST_PING_MS: u32 = 10_000;
 
 /// Another player is named as the better host only when the largest ping in
 /// the room would drop by this much.
@@ -469,8 +479,11 @@ pub enum Ending {
     GaveUp,
 }
 
-/// How long a revoked member may still show in the world before hosting ends.
+/// How often a revoked member still shown in the world is looked for again,
+/// and how many times before hosting ends: a server busy saving or making
+/// land writes the line of their leaving late.
 const LEAVE_GRACE: Duration = Duration::from_secs(3);
+const LEAVE_LOOKS: u32 = 10;
 
 /// What the hosting panel shows. Nicks stay in memory.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -591,6 +604,32 @@ impl Shared {
         (paths, pings)
     }
 
+    /// The ping and path of every guest whose both are known, for the service.
+    fn guest_pings(&self) -> Vec<GuestPing> {
+        let peers: Vec<(String, EndpointId)> = lock(&self.peers)
+            .iter()
+            .map(|(id, peer)| (id.clone(), *peer))
+            .collect();
+        let tunnel = lock(&self.tunnel);
+        let Some(tunnel) = tunnel.as_ref() else {
+            return Vec::new();
+        };
+        let mut pings: Vec<GuestPing> = peers
+            .into_iter()
+            .filter_map(|(id, peer)| {
+                let ms = u32::try_from(tunnel.rtt(&peer)?.as_millis()).unwrap_or(u32::MAX);
+                Some(GuestPing {
+                    id,
+                    ms: ms.min(LONGEST_PING_MS),
+                    direct: tunnel.path(&peer)? == PathKind::Direct,
+                })
+            })
+            .collect();
+        pings.sort_by(|a, b| a.id.cmp(&b.id));
+        pings.truncate(MOST_PINGS);
+        pings
+    }
+
     /// Tells the panel when a guest's path changed (one through the relay
     /// often goes direct a few seconds after it came in), or its ping by 10
     /// milliseconds or more.
@@ -671,12 +710,22 @@ impl Shared {
             let shared = Arc::clone(self);
             let nicks: Vec<Nick> = revoked.iter().map(|(_, n)| n.clone()).collect();
             tokio::spawn(async move {
-                tokio::time::sleep(LEAVE_GRACE).await;
-                if nicks
-                    .iter()
-                    .any(|n| shared.server.has_player(n) == Some(true))
-                {
-                    shared.end(Ending::GuestStayed);
+                for look in 1..=LEAVE_LOOKS {
+                    tokio::time::sleep(LEAVE_GRACE).await;
+                    let staying: Vec<&Nick> = nicks
+                        .iter()
+                        .filter(|n| shared.server.has_player(n) == Some(true))
+                        .collect();
+                    if staying.is_empty() {
+                        return;
+                    }
+                    if look == LEAVE_LOOKS {
+                        shared.end(Ending::GuestStayed);
+                        return;
+                    }
+                    for nick in staying {
+                        let _ = shared.server.kick(nick);
+                    }
                 }
             });
         }
@@ -1052,7 +1101,7 @@ async fn open(opening: &Opening, gates: Vec<Gate>) -> Result<(Arc<Shared>, Grant
     let granted = Granted::now();
     match shared
         .client
-        .renew(&shared.session.id, shared.server.players(), None)
+        .renew(&shared.session.id, shared.server.players(), None, &[])
         .await
     {
         Ok(renewal) if granted.left() > Duration::ZERO => shared.apply(&renewal),
@@ -1157,6 +1206,8 @@ async fn run(room: Arc<Room>, opening: Opening, mut granted: Granted) {
 async fn keep(room: &Room, shared: Arc<Shared>, mut granted: Granted) -> bool {
     // The service heard the server restarts: it hears when it is back.
     let mut said_restarting = false;
+    let mut told_pings: Option<Instant> = None;
+    let mut told_guests: HashSet<String> = HashSet::new();
     let lapsed = |shared: &Shared| {
         if !shared.server.running() {
             shared.end(Ending::ServerExited);
@@ -1196,17 +1247,26 @@ async fn keep(room: &Room, shared: Arc<Shared>, mut granted: Granted) -> bool {
         let asked = Granted::now();
         let restarting = shared.server.restarting();
         let say = (restarting || said_restarting).then_some(restarting);
+        let mut pings = shared.guest_pings();
+        let someone_new = pings.iter().any(|p| !told_guests.contains(&p.id));
+        if !someone_new && told_pings.is_some_and(|at| at.elapsed() < TELL_PINGS_EVERY) {
+            pings.clear();
+        }
         let renewed = tokio::time::timeout(
             granted.left(),
             shared
                 .client
-                .renew(&shared.session.id, shared.server.players(), say),
+                .renew(&shared.session.id, shared.server.players(), say, &pings),
         )
         .await;
         match renewed {
             Ok(Ok(renewal)) => {
                 said_restarting = restarting;
                 granted = asked;
+                if !pings.is_empty() {
+                    told_guests = pings.into_iter().map(|p| p.id).collect();
+                    told_pings = Some(Instant::now());
+                }
                 shared.apply(&renewal);
                 shared.operators();
                 tell_advancements(&shared);

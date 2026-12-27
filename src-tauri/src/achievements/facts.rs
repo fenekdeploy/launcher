@@ -14,6 +14,8 @@ use super::store::Store;
 /// One installation the player played.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Played {
+    /// The installation's id: its hours count on after it is deleted.
+    pub id: String,
     pub version: String,
     /// The mod loader's word (`fabric`), none for the plain game.
     pub loader: Option<String>,
@@ -105,6 +107,8 @@ pub fn streak(games: &[i64], offset: FixedOffset) -> u64 {
 /// what it was before at most (facts only grow) and kept there.
 pub fn values(book: &Book, known: &Known, store: &mut Store) -> BTreeMap<String, u64> {
     let hours = |seconds: u64| seconds / 3600;
+    // Every installation's most hours, the deleted ones' too.
+    store.keep_played(&known.played);
     let mut out = BTreeMap::new();
     for item in book.items() {
         let (fact, _) = item.rule.need();
@@ -113,7 +117,7 @@ pub fn values(book: &Book, known: &Known, store: &mut Store) -> BTreeMap<String,
         }
         let now = match &item.rule {
             Rule::Games(_) => known.games.len() as u64,
-            Rule::Hours(_) => hours(known.played.iter().map(|p| p.seconds).sum()),
+            Rule::Hours(_) => hours(store.played.values().map(|p| p.seconds).sum()),
             Rule::Streak(_) => streak(&known.games, known.offset),
             Rule::Versions(_) => {
                 let names = known.played.iter().map(|p| p.version.clone());
@@ -131,9 +135,9 @@ pub fn values(book: &Book, known: &Known, store: &mut Store) -> BTreeMap<String,
             Rule::Snapshot => u64::from(known.played.iter().any(|p| snapshot(&p.version))),
             Rule::Mods(_) => known.most_mods,
             Rule::ModHours(id, _) => hours(
-                known
+                store
                     .played
-                    .iter()
+                    .values()
                     .filter(|p| p.mods.contains(id))
                     .map(|p| p.seconds)
                     .sum(),

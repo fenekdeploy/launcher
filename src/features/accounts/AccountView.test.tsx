@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { mockIPC } from '@tauri-apps/api/mocks';
+import { strings } from '../../lib/strings';
 import { describe, expect, it, vi } from 'vitest';
 import type {
   AccountSummary,
@@ -325,6 +326,23 @@ describe('Accounts: the players table', () => {
       expect(named('open_external', calls)[0]?.args).toEqual({ link: 'family_settings' });
     });
   });
+
+  it.each([
+    [true, true, null],
+    [false, true, strings.parental.multiplayerOff],
+    [true, false, strings.parental.chatOff],
+    [false, false, strings.parental.multiplayerOff],
+  ])(
+    'servers allowed %s, chat allowed %s: says what the family turned off',
+    (multiplayer, chat, said) => {
+      setup({ ...players, accounts: [microsoft({ family: { multiplayer, chat } })] });
+      const steve = row('Steve_Test');
+      for (const text of [strings.parental.multiplayerOff, strings.parental.chatOff]) {
+        if (text === said) expect(within(steve).getByText(text)).toBeVisible();
+        else expect(within(steve).queryByText(text)).toBeNull();
+      }
+    },
+  );
 
   it('asks an account whose sign-in ended to sign in again, in its row', async () => {
     const { calls } = setup({ ...players, accounts: [microsoft({ state: 'reauth_required' })] });

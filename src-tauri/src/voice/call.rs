@@ -376,6 +376,17 @@ pub fn seated(call: &Value, me: &str) -> bool {
         .is_some_and(|seats| seats.iter().any(|s| s["id"].as_str() == Some(me)))
 }
 
+/// Whether the player sits in the call with this endpoint: a view that
+/// shows it was made after the player's own join, since every join opens a
+/// new endpoint.
+pub fn seated_with(call: &Value, me: &str, endpoint: &str) -> bool {
+    call["seats"].as_array().is_some_and(|seats| {
+        seats
+            .iter()
+            .any(|s| s["id"].as_str() == Some(me) && s["endpoint"].as_str() == Some(endpoint))
+    })
+}
+
 impl Voice {
     pub fn state(&self) -> VoiceState {
         lock(&self.state).clone()

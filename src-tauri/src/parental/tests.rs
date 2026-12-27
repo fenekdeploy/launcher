@@ -172,6 +172,27 @@ fn more_time_in_bedtime_opens_play_for_that_long() {
 }
 
 #[test]
+fn more_time_given_before_bedtime_runs_past_its_start() {
+    let mut stored = with(Rules {
+        bedtime: Some(Bedtime {
+            from: 21 * 60,
+            to: 7 * 60,
+        }),
+        ..Rules::default()
+    });
+    let now = at("2026-11-16", 20, 30);
+    stored.extra = Some(Extra {
+        day: "2026-11-16".into(),
+        minutes: 60,
+        pass_until: now.timestamp() + 60 * 60,
+    });
+    assert_eq!(today(&stored, &now, 0).left, Some(60));
+    // Without it bedtime still comes first.
+    stored.extra = None;
+    assert_eq!(today(&stored, &now, 0).left, Some(30));
+}
+
+#[test]
 fn rules_out_of_bounds_are_refused() {
     let good = Rules {
         bedtime: Some(Bedtime {
@@ -219,10 +240,11 @@ fn control(stored: Stored) -> Parental {
         inner: Mutex::new(Inner {
             root: None,
             stored,
-            unlocked_until: None,
+            unlocked: None,
+            running: None,
             skew: 0,
             finished: None,
-            counted: None,
+            counted: DayCounts::default(),
             wait_clock: None,
         }),
     }
@@ -373,6 +395,22 @@ fn a_moved_clock_counts_by_the_server() {
 }
 
 #[test]
+fn a_moved_clock_still_shows_the_pin_open_and_the_wait_by_its_own_time() {
+    let p = control(with(Rules::default()));
+    let device = chrono::Utc::now();
+    p.server_time(device.timestamp() - 3600);
+    let answer = p.unlock(&SecretString::new("4826"), None);
+    assert!(answer.ok);
+    let open = answer.view.unlocked_until.unwrap();
+    assert!(open > device + chrono::Duration::minutes(9), "{open}");
+    for _ in 0..FREE_TRIES + 1 {
+        p.unlock(&SecretString::new("0000"), None);
+    }
+    let wait = p.view(None).wait_until.unwrap();
+    assert!(wait > device + chrono::Duration::seconds(30), "{wait}");
+}
+
+#[test]
 fn a_server_date_is_read_with_care() {
     let mut headers = reqwest::header::HeaderMap::new();
     assert_eq!(http_date(&headers), None);
@@ -444,8 +482,10 @@ fn time_on_the_account_s_other_devices_counts_toward_today() {
     assert_eq!(view.left_minutes, Some(0));
     assert!(view.closed.is_some());
     // A new day starts from nothing.
+    p.lock().skew = -86_400;
+    assert_eq!(p.view(None).today_minutes, 0);
     p.played_elsewhere(today + Days::new(1), 30);
-    assert_eq!(p.view(None).today_minutes, alone);
+    assert_eq!(p.view(None).today_minutes, 30);
 }
 
 #[test]
@@ -464,15 +504,28 @@ fn today_s_time_stays_counted_after_a_reset_or_in_another_data_folder() {
         with_friends: false,
         advancements: 0,
         unplayed: false,
+        clock_ahead: 0,
     };
+    p.played(&game);
     crate::play_history::add(&root, game.clone(), now.timestamp());
-    let expected = crate::play_history::played_between(&[game], None, from, to) / 60;
-    p.played();
+    let mut expected =
+        crate::play_history::played_between(std::slice::from_ref(&game), None, from, to) / 60;
     assert_eq!(p.view(None).today_minutes, expected);
     // Settings → Reset deletes the play history: today's minutes still count.
     std::fs::remove_file(root.play_history()).unwrap();
-    p.played();
+    p.lock().finished = None;
     assert_eq!(p.view(None).today_minutes, expected);
+    // And a game after the reset adds to them.
+    let after = crate::play_history::Entry {
+        started_at: now.timestamp() - 1200,
+        seconds: 1200,
+        ..game.clone()
+    };
+    p.played(&after);
+    crate::play_history::add(&root, after.clone(), now.timestamp());
+    let both = crate::play_history::played_between(&[game.clone(), after], None, from, to);
+    assert_eq!(p.view(None).today_minutes, both / 60);
+    expected = both / 60;
     // Another data folder with no history of today, after a restart, counts them too.
     let second = tempfile::tempdir().unwrap();
     let other = DataRoot::new(second.path().to_path_buf()).unwrap();
@@ -486,10 +539,14 @@ fn today_s_time_stays_counted_after_a_reset_or_in_another_data_folder() {
     assert_eq!(q.view(None).today_minutes, expected);
     // Junk in the count's file is not read.
     assert_eq!(
-        Counted::parse(b"{\"day\":\"2026-11-21\",\"here\":999999,\"elsewhere\":0}"),
-        None
+        DayCounts::parse(b"{\"day\":\"2026-11-21\",\"here\":999999,\"elsewhere\":0}"),
+        DayCounts::default()
     );
-    assert_eq!(Counted::parse(b"not json"), None);
+    assert_eq!(DayCounts::parse(b"not json"), DayCounts::default());
+    // A launcher before this one kept a single day.
+    let one = DayCounts::parse(b"{\"day\":\"2026-11-21\",\"here\":60,\"elsewhere\":0}");
+    assert_eq!(one.0.len(), 1);
+    assert_eq!(one.0[0].here, 60);
 }
 
 #[test]
@@ -665,4 +722,311 @@ fn the_game_s_clock_file_never_follows_a_link_the_game_left() {
             .file_type()
             .is_file()
     );
+}
+
+#[test]
+fn a_day_whose_midnight_daylight_saving_skips_starts_when_the_clock_goes_on() {
+    /// UTC-4 until the clock jumps from 00:00 to 01:00 on 2026-09-06, UTC-3 after.
+    #[derive(Clone, Copy)]
+    struct Skip;
+    const SHIFT: i64 = 1_788_667_200; // 2026-09-06 04:00 UTC
+    fn offset(after: bool) -> FixedOffset {
+        FixedOffset::west_opt(if after { 3 * 3600 } else { 4 * 3600 }).unwrap()
+    }
+    impl TimeZone for Skip {
+        type Offset = FixedOffset;
+        fn from_offset(_: &Self::Offset) -> Self {
+            Skip
+        }
+        fn offset_from_local_date(
+            &self,
+            local: &NaiveDate,
+        ) -> chrono::MappedLocalTime<FixedOffset> {
+            self.offset_from_local_datetime(&local.and_time(NaiveTime::MIN))
+        }
+        fn offset_from_local_datetime(
+            &self,
+            local: &chrono::NaiveDateTime,
+        ) -> chrono::MappedLocalTime<FixedOffset> {
+            let as_before = local.and_utc().timestamp() + 4 * 3600;
+            if as_before < SHIFT {
+                chrono::MappedLocalTime::Single(offset(false))
+            } else if as_before < SHIFT + 3600 {
+                chrono::MappedLocalTime::None
+            } else {
+                chrono::MappedLocalTime::Single(offset(true))
+            }
+        }
+        fn offset_from_utc_date(&self, utc: &NaiveDate) -> FixedOffset {
+            self.offset_from_utc_datetime(&utc.and_time(NaiveTime::MIN))
+        }
+        fn offset_from_utc_datetime(&self, utc: &chrono::NaiveDateTime) -> FixedOffset {
+            offset(utc.and_utc().timestamp() >= SHIFT)
+        }
+    }
+    let day: NaiveDate = "2026-09-06".parse().unwrap();
+    let (from, to) = day_bounds(&Skip, day);
+    assert_eq!(from, SHIFT, "the day starts at 01:00 local");
+    assert_eq!(to - from, 23 * 3600);
+    assert_eq!(day_bounds(&Skip, day.pred_opt().unwrap()).1, SHIFT);
+    // A bedtime at 00:30 that day begins when the clock goes on.
+    assert_eq!(at_minute(&Skip, day, 30), SHIFT);
+}
+
+#[test]
+fn a_game_whose_end_the_launcher_never_saw_still_counts_once() {
+    let p = control(with(limits(60, 60)));
+    let now = Parental::now(&p.lock());
+    let start = now.timestamp() - 600;
+    let (from, to) = local_day(now.date_naive());
+    let minutes = crate::play_history::overlap(start, now.timestamp(), from, to) / 60;
+    p.still_open(start);
+    // While it runs it counts as the open game, not twice.
+    assert_eq!(p.view(Some(start)).today_minutes, minutes);
+    // The launcher ended before it: the minutes the clock saw still count.
+    assert_eq!(p.view(None).today_minutes, minutes);
+    // Its end seen after all: counted once.
+    let game = crate::play_history::Entry {
+        instance_id: crate::storage::paths::InstanceId::generate(),
+        started_at: start + 5,
+        seconds: 595,
+        new_worlds: 0,
+        with_friends: false,
+        advancements: 0,
+        unplayed: false,
+        clock_ahead: 0,
+    };
+    p.played(&game);
+    let counted = p.view(None).today_minutes;
+    assert!(
+        counted == minutes || counted + 1 == minutes,
+        "{counted} {minutes}"
+    );
+    // A next game folds one never seen to end into the day.
+    p.still_open(now.timestamp() - 300);
+    p.still_open(now.timestamp() - 60);
+    assert!(p.view(Some(now.timestamp() - 60)).today_minutes >= counted + 4);
+}
+
+#[test]
+fn own_java_saved_before_the_pin_waits_for_the_parent() {
+    let id = "0f1e2d3c-4b5a-4978-8796-a5b4c3d2e1f0";
+    let java = std::path::Path::new("/opt/java/bin/java");
+    // No control: nothing waits.
+    let off = control(Stored::default());
+    assert!(!off.java_waits(id, "-Xss4M", None));
+    let p = control(with(Rules::default()));
+    // Options from before the PIN, or saved without it, wait.
+    assert!(p.java_waits(id, "-Xss4M", None));
+    assert!(p.java_waits(id, "", Some(java)));
+    assert!(!p.java_waits(id, "  ", None), "none of its own");
+    p.saved_java(id, "-Xss4M", Some(java));
+    assert!(p.java_waits(id, "-Xss4M", Some(java)));
+    // Saved with the PIN given lately: theirs, as saved.
+    assert!(p.unlock(&SecretString::new("4826"), None).ok);
+    p.saved_java(id, "-Xss4M", Some(java));
+    assert!(!p.java_waits(id, "-Xss4M", Some(java)));
+    assert!(p.java_waits(id, "-Xss8M", Some(java)), "changed since");
+    assert!(p.java_waits(id, "-Xss4M", None), "another Java");
+    assert!(p.java_waits("1f1e2d3c-4b5a-4978-8796-a5b4c3d2e1f0", "-Xss4M", Some(java)));
+}
+
+/// The device's clock an hour or a day off counts a game by how long it ran.
+#[test]
+fn a_moved_clock_neither_hides_a_game_nor_makes_it_longer() {
+    for ahead in [7200, 86_400 * 2, -7200, -86_400 * 2] {
+        let dir = tempfile::tempdir().unwrap();
+        let root = DataRoot::new(dir.path().to_path_buf()).unwrap();
+        let p = control(with(limits(60, 60)));
+        p.lock().root = Some(root.clone());
+        let device = chrono::Utc::now().timestamp();
+        p.server_time(device - ahead);
+        let now = Parental::now(&p.lock()).timestamp();
+        let (from, to) = local_day(Parental::now(&p.lock()).date_naive());
+        let real = crate::play_history::overlap(now - 1800, now, from, to) / 60;
+        let run = device - 1800;
+        p.still_open(run);
+        assert_eq!(p.view(Some(run)).today_minutes, real, "{ahead}");
+        assert_eq!(p.view(None).today_minutes, real, "{ahead}");
+        let game = crate::play_history::Entry {
+            instance_id: crate::storage::paths::InstanceId::generate(),
+            started_at: run,
+            seconds: 1800,
+            new_worlds: 0,
+            with_friends: false,
+            advancements: 0,
+            unplayed: false,
+            clock_ahead: p.clock_ahead(),
+        };
+        p.played(&game);
+        assert_eq!(p.view(None).today_minutes, real, "{ahead}");
+        // Its run is still shown for a moment: counted, it does not count again.
+        p.still_open(run);
+        assert_eq!(p.view(Some(run)).today_minutes, real, "{ahead}");
+        assert_eq!(p.view(None).today_minutes, real, "{ahead}");
+        // From the history alone, as after the control is turned on later that day.
+        crate::play_history::add(&root, game, device);
+        p.lock().counted = DayCounts::default();
+        p.lock().finished = None;
+        assert_eq!(p.view(None).today_minutes, real, "{ahead}");
+    }
+}
+
+/// The server's time heard only while the game runs.
+#[test]
+fn a_clock_found_wrong_during_a_game_leaves_its_time_as_it_is() {
+    for ahead in [7200, -7200] {
+        let p = control(with(limits(60, 60)));
+        let device = chrono::Utc::now().timestamp();
+        let run = device - 600;
+        p.still_open(run);
+        p.server_time(device - ahead);
+        let now = Parental::now(&p.lock());
+        let (from, to) = local_day(now.date_naive());
+        let real = crate::play_history::overlap(now.timestamp() - 600, now.timestamp(), from, to);
+        p.still_open(run);
+        assert_eq!(p.view(Some(run)).today_minutes, real / 60, "{ahead}");
+        assert_eq!(p.view(None).today_minutes, real / 60, "{ahead}");
+    }
+}
+
+/// The launcher closed while the game ran, and the clock moved back before it opened again.
+#[test]
+fn a_game_seen_by_an_earlier_launcher_keeps_its_time() {
+    let p = control(with(limits(60, 60)));
+    let now = Parental::now(&p.lock());
+    let (from, to) = local_day(now.date_naive());
+    // Ninety minutes back after thirty played: the run began an hour from now.
+    let run = now.timestamp() + 3600;
+    p.lock().counted.set(Counted {
+        day: now.date_naive(),
+        here: 0,
+        elsewhere: 0,
+        open: Some(Open {
+            start: run,
+            seen: run + 1800,
+            run,
+        }),
+    });
+    assert_eq!(p.ran(run), 1800);
+    assert_eq!(p.ran(run + 1), 0);
+    p.still_open(run);
+    let real = crate::play_history::overlap(now.timestamp() - 1800, now.timestamp(), from, to);
+    assert_eq!(p.view(Some(run)).today_minutes, real / 60);
+}
+
+#[test]
+fn a_clock_moved_back_does_not_keep_the_rules_open() {
+    let p = control(with(Rules::default()));
+    assert!(p.unlock(&SecretString::new("4826"), None).ok);
+    assert!(p.unlocked());
+    // An hour back: ten minutes stay the most there is.
+    let (at, steady) = p.lock().unlocked.unwrap();
+    p.lock().unlocked = Some((at + 3600, steady));
+    let until = p.view(None).unlocked_until.unwrap();
+    assert!(until <= chrono::Utc::now() + chrono::Duration::seconds(UNLOCKED_SECONDS));
+    // Ten minutes by the steady clock close them, whatever the device's shows.
+    let long_ago = steady.checked_sub(std::time::Duration::from_secs(601));
+    if let Some(long_ago) = long_ago {
+        p.lock().unlocked = Some((at + 3600, long_ago));
+        assert!(!p.unlocked());
+    }
+    // And so do ten minutes by the device's: the steady one stands still in sleep.
+    p.lock().unlocked = Some((at - 601, steady));
+    assert!(!p.unlocked());
+}
+
+/// Without the internet a clock moved to other days and back finds today's count.
+#[test]
+fn another_day_on_the_clock_keeps_the_count_of_today() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = DataRoot::new(dir.path().to_path_buf()).unwrap();
+    let p = control(with(limits(60, 60)));
+    p.lock().root = Some(root.clone());
+    let today = Parental::now(&p.lock()).date_naive();
+    Parental::count(&mut p.lock(), today, 1800, 0);
+    // The clock is what the server's time would say, moved by days.
+    for days in [1, 2, 1, -1] {
+        p.lock().skew = -86_400 * days;
+        p.lock().finished = None;
+        assert_eq!(p.view(None).today_minutes, 0, "{days}");
+        p.lock().finished = None;
+        let day = Parental::now(&p.lock()).date_naive();
+        Parental::count(&mut p.lock(), day, 60, 0);
+        assert_eq!(p.view(None).today_minutes, 1, "{days}");
+        p.lock().counted.set(Counted {
+            day,
+            here: 0,
+            elsewhere: 0,
+            open: None,
+        });
+    }
+    p.lock().skew = 0;
+    p.lock().finished = None;
+    assert_eq!(p.view(None).today_minutes, 30);
+    // And after a restart, from the file and the vault.
+    Parental::count(&mut p.lock(), today + chrono::Days::new(1), 60, 0);
+    std::fs::write(
+        root.parental(),
+        serde_json::to_vec(&p.lock().stored).unwrap(),
+    )
+    .unwrap();
+    let q = control(Stored::default());
+    q.load(&root);
+    assert_eq!(q.view(None).today_minutes, 30);
+    assert_eq!(q.lock().counted.0.len(), 2);
+}
+
+#[test]
+fn the_counts_kept_are_few_and_hold_the_day_counted_now() {
+    let first: NaiveDate = "2026-12-01".parse().unwrap();
+    let count = |day: u64| Counted {
+        day: first + chrono::Days::new(day),
+        here: 60,
+        elsewhere: 0,
+        open: None,
+    };
+    let mut days = DayCounts::default();
+    for day in 10..20 {
+        days.raise(count(day));
+    }
+    assert_eq!(days.0.len(), DAYS_KEPT);
+    assert_eq!(days.on(count(19).day), Some(count(19)));
+    // A clock moved back: that day counts, though it is the oldest.
+    days.raise(count(0));
+    assert_eq!(days.0.len(), DAYS_KEPT);
+    assert_eq!(days.on(count(0).day), Some(count(0)));
+    // As long as the system's vault takes.
+    let open = Open {
+        start: i64::MAX,
+        seen: i64::MAX,
+        run: i64::MAX,
+    };
+    for day in 0..20 {
+        days.set(Counted {
+            here: DAY_SECONDS,
+            elsewhere: DAY_SECONDS,
+            open: Some(open),
+            ..count(day)
+        });
+    }
+    assert!(serde_json::to_string(&days).unwrap().len() < 1000);
+}
+
+/// The time play opens again is shown by the device's own clock, as the other times are.
+#[test]
+fn a_wrong_clock_shows_its_own_time_for_when_play_opens() {
+    let p = control(with(limits(0, 0)));
+    let right = p.view(None).closed.map(|c| c.until);
+    p.lock().skew = 7200;
+    let now = Parental::now(&p.lock());
+    let shown = p.view(None).closed.map(|c| c.until);
+    let inner = p.lock();
+    let by_server = today(&inner.stored, &now, 0).closed.map(|c| c.until);
+    assert_eq!(
+        shown,
+        by_server.map(|u| u + chrono::Duration::seconds(7200))
+    );
+    assert_eq!(shown.is_some(), right.is_some());
+    assert!(shown.is_some());
 }

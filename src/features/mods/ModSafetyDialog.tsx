@@ -27,6 +27,8 @@ function describeSafetyFinding(finding: SafetyFinding): string {
       return t.findingNativeLibrary({ entry: finding.entry });
     case 'unreadableNested':
       return t.findingUnreadableNested({ entry: finding.entry });
+    case 'hiddenEntries':
+      return t.findingHiddenEntries({ entry: finding.entry });
   }
 }
 
@@ -161,7 +163,8 @@ export function ModSafetyDialog(props: ModSafetyDialogProps) {
           {mode === 'prelaunch' ? t.prelaunchBlockedHint : t.blockedHint}
         </p>
       )}
-      {!blocked && structural && (
+      {/* The launch hint offers the sandbox, so it is said only where there is one. */}
+      {!blocked && structural && (mode === 'add' || canOfflineSandbox) && (
         <p className={dialog.hint}>
           {mode === 'prelaunch' ? t.prelaunchRiskHint : t.structuralHint}
         </p>

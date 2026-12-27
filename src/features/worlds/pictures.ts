@@ -49,6 +49,12 @@ export function drawMap(of: WorldsMapOf): Promise<string | null> {
   return next;
 }
 
+/** Forgets one save's map, so it is drawn again: the world was played since. */
+export function forgetMap(of: WorldsMapOf): void {
+  const key = mapKey(of);
+  if (!drawing.has(key)) drawn.delete(key);
+}
+
 /** Forgets the maps drawn, for tests. */
 export function forgetMaps(): void {
   drawn.clear();

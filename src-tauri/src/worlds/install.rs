@@ -327,7 +327,9 @@ async fn ensure_processed(
     let Some(installer) = &loader.installer else {
         return Ok(());
     };
-    if server_files(root, sha1).is_some() {
+    // Recorded and every file in place: a file gone since (an antivirus took
+    // it) runs the install again.
+    if server_files(root, sha1).is_some() && loader_files(root, sha1).is_ok() {
         return Ok(());
     }
     let mut requests = vec![DownloadRequest {
@@ -525,35 +527,18 @@ pub fn loader_launch(
         )
     };
     let loader = manifest::load(root, sha1).ok_or_else(not_installed)?;
-    let (main_class, classpath) = loader_classpath(root, sha1)?;
     let Some(arguments) = &loader.server_arguments else {
+        let (main_class, classpath) = loader_classpath(root, sha1)?;
         return Ok(LoaderLaunch::Classpath {
             main_class,
             classpath,
         });
     };
-    // Every file the arguments name is a library checked by its pin, or a
-    // file the processors produced, checked by its record.
-    let produced = server_files(root, sha1).ok_or_else(not_installed)?;
-    let installer = loader.installer.as_ref().map_or(&[][..], |i| &i.libraries);
-    let mut named = Vec::new();
-    let command = arguments.command(&root.maven_root(), game_jar, &mut |rest| {
-        named.push(maven_path(rest));
-    })?;
-    for path in named {
-        if produced.iter().any(|f| f.path == path) {
-            continue;
-        }
-        let pinned = loader
-            .libraries
-            .iter()
-            .chain(installer)
-            .find(|l| !l.url.is_empty() && maven_path(&l.path) == path)
-            .ok_or_else(not_installed)?;
-        if !intact(root, pinned)? {
-            return Err(not_installed());
-        }
-    }
+    // A Forge-style server starts only from the whole set a server pack
+    // carries: its libraries, the files its installer carries, the files its
+    // processors produced and every file its arguments name, each checked.
+    loader_files(root, sha1).map_err(|_| not_installed())?;
+    let command = arguments.command(&root.maven_root(), game_jar, &mut |_| {})?;
     Ok(LoaderLaunch::Arguments(command))
 }
 
@@ -603,6 +588,16 @@ pub fn loader_files(root: &DataRoot, sha1: &Sha1) -> LauncherResult<LoaderFiles>
         let ctx = RuleContext::current()?;
         for library in &loader.libraries {
             if !library.url.is_empty() || !rules::evaluate(library.rules.as_ref(), &ctx)? {
+                continue;
+            }
+            // Without the installer's own copy it is made by the processors of a
+            // game (Forge's client jar since 1.20.4), and no server has it.
+            if !loader
+                .installer
+                .iter()
+                .flat_map(|i| &i.embedded)
+                .any(|e| e.path == library.path)
+            {
                 continue;
             }
             if !intact(root, library)? {
@@ -948,5 +943,61 @@ mod tests {
         assert_eq!(legacy.runtime.os, crate::storage::paths::TargetOs::Mac);
         assert_eq!(legacy.runtime.major, 8);
         assert_eq!(legacy.runtime.arch, crate::storage::paths::TargetArch::X64);
+    }
+
+    /// Forge names its client jar in the profile since 1.20.4, with no download and not
+    /// in the installer: a server has none and starts without it.
+    #[test]
+    fn a_forge_server_needs_what_its_installer_carries_and_no_client_jar() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = DataRoot::new(dir.path().to_path_buf()).unwrap();
+        let sha1_of = |bytes: &[u8]| hex::encode(<sha1::Sha1 as sha1::Digest>::digest(bytes));
+        let library = |path: &str, bytes: &[u8]| {
+            serde_json::json!({
+                "name": "a:b:1", "path": path, "url": "",
+                "sha1": sha1_of(bytes), "size": bytes.len(),
+            })
+        };
+        let manifest: LoaderManifest = serde_json::from_value(serde_json::json!({
+            "schemaVersion": 1, "kind": "forge", "version": "1.20.6-50.2.17",
+            "gameVersion": "1.20.6", "source": "https://maven.minecraftforge.net/x",
+            "profileId": "forge", "mainClass": "a.Main",
+            "libraries": [library("f/language.jar", b"language"), library("f/client.jar", b"client")],
+            "installer": {
+                "url": "https://maven.minecraftforge.net/i.jar", "path": "f/i.jar",
+                "sha1": "a".repeat(40), "size": 1, "spec": 1,
+                "data": {}, "processors": [], "libraries": [],
+                "embedded": [
+                    { "path": "f/language.jar", "sha1": sha1_of(b"language"), "size": 8 },
+                    { "path": "f/shim.jar", "sha1": sha1_of(b"shim"), "size": 4 },
+                ],
+            },
+            "serverArguments": { "unix": ["a.Main"], "windows": ["a.Main"] },
+        }))
+        .unwrap();
+        let sha1 = manifest::store(&root, &manifest).unwrap();
+        crate::storage::atomic::write(&server_files_path(&root, &sha1), b"[]").unwrap();
+        let put = |path: &str, bytes: &[u8]| {
+            let full = root.maven_root().join(path);
+            std::fs::create_dir_all(full.parent().unwrap()).unwrap();
+            std::fs::write(full, bytes).unwrap();
+        };
+        let names = || {
+            loader_files(&root, &sha1).map(|f| {
+                f.files
+                    .into_iter()
+                    .map(|(path, _, _)| path)
+                    .collect::<Vec<_>>()
+            })
+        };
+        put("f/language.jar", b"language");
+        put("f/shim.jar", b"shim");
+        assert_eq!(names().unwrap(), ["f/language.jar", "f/shim.jar"]);
+        // The game's own client jar on this computer goes in no server.
+        put("f/client.jar", b"client");
+        assert_eq!(names().unwrap(), ["f/language.jar", "f/shim.jar"]);
+        // What the installer carries is checked still.
+        put("f/language.jar", b"changed!");
+        assert!(names().is_err());
     }
 }

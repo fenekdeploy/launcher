@@ -222,6 +222,7 @@
   "un.failed_code": "Eemaldamist ei saanud lõpetada. Veakood: {code}. Sulgege käivitaja ja proovige uuesti.",
   "un.failed_plain": "Eemaldamist ei saanud lõpetada. Sulgege käivitaja ja proovige uuesti.",
   "un.failed_title": "Käivitaja eemaldamine nurjus",
+  "un.game_accounts": "Administraator ei andnud luba eemaldada peidetud Windowsi kontosid, mis kaitsesid sinu faile modide eest. Need on endiselt selles arvutis, kuid neid enam ei kasutata.",
   "un.game_before": " Enne eemaldamist salvesta ja välju Minecraftist. Käivitaja sulgeme ise.",
   "un.game_bold": "Mäng töötab.",
   "un.game_wait": " Salvesta ja välju Minecraftist ning eemaldamine jätkub. Käivitaja sulgeme ise.",

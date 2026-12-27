@@ -307,7 +307,9 @@ pub fn probes_worlds_with(
 }
 
 fn world_probe_build(game: &str, loader: Option<LoaderKind>) -> bool {
-    loader.is_some() && crate::launch::server::opens_worlds(game) && guarded_build(game, loader)
+    loader.is_some()
+        && crate::launch::server::opens_worlds(game, loader)
+        && guarded_build(game, loader)
 }
 
 fn builtin_capabilities(game: &str, loader: Option<LoaderKind>) -> Capabilities {
@@ -357,7 +359,7 @@ fn listed_capabilities(
             && loader.is_some()
             && jar.target != "agent"
             && jar.target != "labymod"
-            && crate::launch::server::opens_worlds(game);
+            && crate::launch::server::opens_worlds(game, loader);
         return Capabilities {
             probe: has("probe"),
             touch: has("touch"),
@@ -395,7 +397,7 @@ fn listed_capabilities(
         && !unguarded
         && !game.starts_with("1.15")
         && !game.starts_with("1.16")
-        && crate::launch::server::opens_worlds(game);
+        && crate::launch::server::opens_worlds(game, loader);
     let parental = (version_at_least(version, PARENTAL_FROM) && parental_build(label))
         || version_at_least(version, PARENTAL_OLD_FROM);
     Capabilities {

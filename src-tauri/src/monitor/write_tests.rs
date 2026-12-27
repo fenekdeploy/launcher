@@ -666,14 +666,19 @@ fn my_servers_are_read_through_the_rules() {
         let (found, _) = mine(&json!({ "servers": [s], "claims": [] }), ME).unwrap();
         assert_eq!(found.servers[0].launcher, None, "{junk}");
     }
-    let many: Vec<Value> = (1..=11)
-        .map(|i| {
-            let mut s = my_server();
-            s["id"] = json!(i.to_string());
-            s
-        })
-        .collect();
-    assert!(mine(&json!({ "servers": many, "claims": [] }), ME).is_none());
+    let many = |n: usize| -> Vec<Value> {
+        (1..=n)
+            .map(|i| {
+                let mut s = my_server();
+                s["id"] = json!(i.to_string());
+                s
+            })
+            .collect()
+    };
+    // As many as the service gives (its own and those helped with), no more.
+    let (found, _) = mine(&json!({ "servers": many(50), "claims": [] }), ME).unwrap();
+    assert_eq!(found.servers.len(), 50);
+    assert!(mine(&json!({ "servers": many(51), "claims": [] }), ME).is_none());
 }
 
 #[tokio::test]
@@ -983,4 +988,19 @@ fn only_discord_webhooks_count_as_alert_addresses() {
     ] {
         assert!(!discord_hook(junk), "{junk}");
     }
+}
+
+#[test]
+fn an_address_is_sent_as_the_service_writes_it() {
+    for (given, sent) in [
+        ("Play.Example.COM", "play.example.com"),
+        ("play.example.com:25565", "play.example.com"),
+        ("play.example.com.", "play.example.com"),
+        ("play.example.com:25570", "play.example.com:25570"),
+        ("[2001:DB8:0:0::1]:25570", "[2001:db8::1]:25570"),
+        ("[2001:db8::1]", "[2001:db8::1]"),
+    ] {
+        assert_eq!(address(given).unwrap(), sent, "{given}");
+    }
+    assert!(address("play.example.com:80").is_err());
 }

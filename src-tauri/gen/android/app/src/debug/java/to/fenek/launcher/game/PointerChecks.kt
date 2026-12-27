@@ -1,9 +1,11 @@
 package to.fenek.launcher.game
 
 import android.util.Log
+import android.view.KeyEvent
 import kotlin.math.abs
 
-// The arrow's arithmetic in the menus checked on a real phone, in debug builds only:
+// The arrow's arithmetic in the menus and the player's own buttons in a layout's
+// file checked on a real phone, in debug builds only:
 // the game screen runs these as it opens and says how many passed, and the phone lab's play
 // test (.github/android-lab/play.mjs) fails on any that did not. The release build has none.
 object PointerChecks {
@@ -71,6 +73,27 @@ object PointerChecks {
         val slots = GameSlots(400, 200, intArrayOf(100, 50))
         PointerSnap.snapped(slots, 100f, 100f, 800f, 400f) == null && PointerSnap.snapped(null, 202f, 102f, 800f, 400f) == null &&
           PointerSnap.snapped(slots, 202f, 102f, 0f, 400f) == null
+      },
+      // A button of the player's own keeps the keys it presses together and where it is.
+      "own keys round trip" to {
+        val layout = TouchLayout()
+        layout.keys.add(TouchLayout.Key(listOf(KeyEvent.KEYCODE_SHIFT_LEFT, TouchLayout.MOUSE_LEFT), 0.5f, 0.5f, 1f, where = TouchLayout.IN_MENUS))
+        layout.keys.add(TouchLayout.Key(listOf(KeyEvent.KEYCODE_M), 0.4f, 0.5f, 1f, mode = TouchLayout.TOGGLE))
+        val back = TouchLayout.fromCode(TouchLayout.code(layout))?.keys
+        back != null && back.size == 2 && back[0].codes == layout.keys[0].codes && back[0].where == TouchLayout.IN_MENUS &&
+          back[1].codes == layout.keys[1].codes && back[1].where == TouchLayout.IN_GAME && back[1].mode == TouchLayout.TOGGLE
+      },
+      // As anyone could have written it: unknown keys, repeats and more than three are left
+      // out, an unknown place is the world, and the wheel only works once a tap.
+      "own keys junk" to {
+        fun one(rest: String) =
+          TouchLayout.parse("""{"version":2,"controls":{},"keys":[{"key":59,"x":0.5,"y":0.5,$rest}]}""").keys.single()
+        val junk = one(""""with":[59,"x",-7,41,29,30],"where":"moon"""")
+        val wheel = one(""""with":[${TouchLayout.WHEEL_UP}],"mode":"toggle","where":7""")
+        val word = one(""""with":"41","where":"both"""")
+        junk.codes == listOf(59) && junk.where == TouchLayout.IN_GAME &&
+          wheel.codes == listOf(59, TouchLayout.WHEEL_UP) && wheel.mode == TouchLayout.ONCE && wheel.where == TouchLayout.IN_GAME &&
+          word.codes == listOf(59) && word.where == TouchLayout.BOTH
       },
     )
 

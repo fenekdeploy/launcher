@@ -205,6 +205,20 @@ pub fn list(root: &DataRoot, id: WorldId) -> Vec<SnapshotInfo> {
         .collect()
 }
 
+/// The IDs of the world's backups; none when a backup could not be read, so
+/// nothing a backup may need is cleaned up.
+pub fn list_whole(root: &DataRoot, id: WorldId) -> Option<Vec<String>> {
+    let owner = owner(id);
+    Some(
+        store(root)
+            .list_whole()?
+            .into_iter()
+            .filter(|s| s.info.instance_id == owner && s.info.scope == scope())
+            .map(|s| s.info.id)
+            .collect(),
+    )
+}
+
 /// A world's name made fit for a file name: letters, digits, spaces, `-`
 /// and `_`, at most 60 characters.
 pub fn export_file_name(name: &str) -> String {
@@ -341,6 +355,13 @@ fn backup_locked(
         store.prune_made_for(owner(world.id), &scope(), reason, KEEP_WHILE_PLAYING);
         store.collect();
     }
+    // Who played its player files comes back with it too.
+    super::players::keep_with_backup(
+        root,
+        world.id,
+        &snapshot.info.id,
+        list_whole(root, world.id).as_deref(),
+    );
     // The generation of its mods comes back with it. Generations of pruned
     // backups go after a session; an update may be staging one otherwise.
     if world.pack.is_some() {
@@ -381,6 +402,7 @@ pub fn restore(root: &DataRoot, id: WorldId, backup: &str) -> LauncherResult<()>
         } else {
             store.restore_into(&snapshot, &save)?;
         }
+        super::players::bring_back_with_backup(root, id, backup)?;
         let mut now = world::load(root, id)?;
         super::update::bring_back(root, &mut now, backup);
         world::save(root, &now)
@@ -445,15 +467,12 @@ pub(crate) fn clean_png_icon(bytes: Vec<u8>) -> Option<String> {
 /// The RGBA pixels of a PNG of at most [`ICON_SIDE`] a side, with its width
 /// and height; none for anything else (an indexed PNG is normalized first).
 pub(super) fn png_pixels(bytes: &[u8]) -> Option<(Vec<u8>, u32, u32)> {
-    let mut decoder = png::Decoder::new_with_limits(
-        std::io::Cursor::new(bytes),
-        png::Limits {
-            bytes: (ICON_SIDE * ICON_SIDE * 4) as usize,
-        },
-    );
+    let limit = (ICON_SIDE * ICON_SIDE * 4) as usize;
+    let mut decoder =
+        png::Decoder::new_with_limits(std::io::Cursor::new(bytes), png::Limits { bytes: limit });
     decoder.set_transformations(png::Transformations::normalize_to_color8());
     let mut reader = decoder.read_info().ok()?;
-    let mut pixels = vec![0; reader.output_buffer_size()?];
+    let mut pixels = crate::icons::frame_buffer(&reader, limit)?;
     let info = reader.next_frame(&mut pixels).ok()?;
     let (width, height) = (info.width, info.height);
     if width == 0 || height == 0 || width > ICON_SIDE || height > ICON_SIDE {
@@ -620,19 +639,19 @@ pub fn copy_save(
     let (files, bytes) = files_of(&source)?;
     fs::create_dir_all(&saves).map_err(|e| LauncherError::from_io(&e, "Copying the world"))?;
     ensure_space(&saves, bytes)?;
-    let staged = saves.join(format!(".copying-{}", Uuid::new_v4().simple()));
-    let copied = copy_files(&files, &staged).and_then(|()| {
+    let staged = super::staged::Staged::copy(&saves);
+    let copied = copy_files(&files, staged.path()).and_then(|()| {
         let target = saves.join(&name);
         if target.exists() {
             return Err(LauncherError::invalid_input(
                 "A world with this name has just appeared. Try again.",
             ));
         }
-        crate::storage::atomic::rename(&staged, &target)
+        crate::storage::atomic::rename(staged.path(), &target)
             .map_err(|e| LauncherError::from_io(&e, "Copying the world"))
     });
     if let Err(error) = copied {
-        let _ = fs::remove_dir_all(&staged);
+        let _ = fs::remove_dir_all(staged.path());
         return Err(error);
     }
     Ok(name)

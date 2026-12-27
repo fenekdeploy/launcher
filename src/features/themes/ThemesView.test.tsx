@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { describe, expect, it } from 'vitest';
 import type { Appearance, AppSnapshot, OwnTheme, SettingsPatch } from '../../lib/contracts';
 import { snapshotFixture } from '../../test/fixtures';
+import { forgetUnsaved, leaveAnswers, leaveGuarded } from '../../lib/unsaved';
 import { encodeTheme } from './code';
 import { ThemesView } from './ThemesView';
 
@@ -181,6 +182,29 @@ describe('ThemesView', () => {
       ]);
     });
     expect(await screen.findByRole('heading', { name: 'Themes' })).toBeVisible();
+  });
+
+  it('asks before another screen takes the editor away, and saves on Save', async () => {
+    const patches = setup({ themes: [nether] });
+    fireEvent.click(screen.getByRole('button', { name: 'Theme “My Nether”: more' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Edit' }));
+    fireEvent.change(screen.getByRole('textbox', { name: 'Name' }), { target: { value: 'Hot' } });
+    let left = 0;
+    // The sidebar's way out: the app's question, not the editor's own.
+    act(() => {
+      leaveGuarded(() => {
+        left += 1;
+      });
+    });
+    expect(left).toBe(0);
+    await act(async () => {
+      await leaveAnswers.save();
+    });
+    expect(left).toBe(1);
+    expect(patches).toEqual([
+      { appearance: { themes: [{ ...nether, name: 'Hot' }], palette: 'own:my-nether' } },
+    ]);
+    forgetUnsaved();
   });
 
   it('keeps a name within 32 characters and without hidden ones', () => {

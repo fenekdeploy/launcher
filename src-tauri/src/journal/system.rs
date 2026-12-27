@@ -26,6 +26,7 @@ const MAX_TEXT: usize = 6000;
 const MAX_FRAMES: usize = 30;
 
 /// What the system recorded of a process's end.
+#[derive(Clone)]
 pub struct Record {
     pub text: String,
     /// Why it ended, when the system says (a phone's reason).
@@ -124,7 +125,6 @@ pub(super) fn from_events(xml: &str, pid: u32, program: &str) -> Option<String> 
         "PackageRelativeAppId",
         "HangType",
     ];
-    let hex = format!("0x{pid:x}");
     let decimal = pid.to_string();
     let mut lines = Vec::new();
     for event in EVENT.split(xml).skip(1) {
@@ -145,12 +145,23 @@ pub(super) fn from_events(xml: &str, pid: u32, program: &str) -> Option<String> 
                 )
             })
             .collect();
+        // The number stands in its own field, in hexadecimal with `0x` or without it;
+        // a named field may hold it in decimal too.
         let ours = values
             .iter()
             .any(|(_, v)| v.trim().eq_ignore_ascii_case(program))
-            && values.iter().any(|(_, v)| {
+            && values.iter().enumerate().any(|(i, (name, v))| {
                 let v = v.trim();
-                v.eq_ignore_ascii_case(&hex) || v == decimal
+                let field = name
+                    .as_deref()
+                    .filter(|n| !n.is_empty())
+                    .or_else(|| names.get(i).copied());
+                let digits = v
+                    .strip_prefix("0x")
+                    .or_else(|| v.strip_prefix("0X"))
+                    .unwrap_or(v);
+                field == Some("ProcessId")
+                    && (v == decimal || u32::from_str_radix(digits, 16).is_ok_and(|n| n == pid))
             });
         if !ours {
             continue;
@@ -437,6 +448,10 @@ mod tests {
         );
         assert_eq!(text.matches("event 1000").count(), 1);
         assert_eq!(from_events(xml, 7, "launcher.exe"), None, "another process");
+        // Some Windows builds leave `0x` out, and another field's number is no process.
+        let bare = xml.replace("<Data>0x1f40</Data>", "<Data>1f40</Data>");
+        assert!(from_events(&bare, 0x1f40, "launcher.exe").is_some());
+        assert_eq!(from_events(xml, 0x6735_f0a1, "launcher.exe"), None);
         assert_eq!(from_events("<Event junk", 7, "launcher.exe"), None);
     }
 

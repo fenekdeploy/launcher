@@ -637,17 +637,10 @@ fn on_menu<R: Runtime>(app: &AppHandle<R>, id: &str) {
                 });
                 return;
             }
+            // A window made anew takes the request as its page starts.
+            controller.ask_from_tray(crate::lifecycle::TrayAsk::Update);
             controller.show_main_window(app);
-            let handle = app.clone();
-            tauri::async_runtime::spawn(async move {
-                for _ in 0..20 {
-                    if handle.get_webview_window(MAIN_WINDOW).is_some() {
-                        break;
-                    }
-                    tokio::time::sleep(Duration::from_millis(100)).await;
-                }
-                let _ = handle.emit_to(MAIN_WINDOW, "launcher://open-update", ());
-            });
+            let _ = app.emit_to(MAIN_WINDOW, "launcher://open-update", ());
         }
         "close_world" => {
             if let Some(worlds) = app.try_state::<std::sync::Arc<crate::worlds::app::Worlds>>() {
@@ -661,33 +654,35 @@ fn on_menu<R: Runtime>(app: &AppHandle<R>, id: &str) {
 }
 
 /// «Quit» from the tray: as the launcher's own Quit. With a game, a job or a
-/// world running, the window opens and asks what to do with it.
+/// world running, the window opens and asks what to do with it; with settings not
+/// saved yet, the window asks about them first.
 fn quit<R: Runtime>(app: &AppHandle<R>) {
     let controller = app.state::<LifecycleController>();
     let state = app.state::<AppState>();
     let activity = state.activity();
     if !activity.is_busy() {
+        // Changes not saved are held only by a window that is there.
+        if controller.unsaved() && app.get_webview_window(MAIN_WINDOW).is_some() {
+            controller.show_main_window(app);
+            let _ = app.emit_to(
+                MAIN_WINDOW,
+                crate::lifecycle::UNSAVED_CLOSE_EVENT,
+                serde_json::json!({ "quit": true }),
+            );
+            return;
+        }
         controller.set_quit_intent();
         app.exit(0);
         return;
     }
     let hosting = activity.hosting().is_some();
+    // A window made anew takes the question as its page starts.
+    controller.ask_from_tray(crate::lifecycle::TrayAsk::Quit { hosting });
     controller.show_main_window(app);
-    let handle = app.clone();
-    // The window made anew needs a moment before it hears the question.
-    tauri::async_runtime::spawn(async move {
-        for _ in 0..20 {
-            if handle.get_webview_window(MAIN_WINDOW).is_some() {
-                break;
-            }
-            tokio::time::sleep(Duration::from_millis(100)).await;
-        }
-        tokio::time::sleep(Duration::from_millis(700)).await;
-        let _ = handle.emit(
-            QUIT_REQUESTED_EVENT,
-            serde_json::json!({ "hosting": hosting }),
-        );
-    });
+    let _ = app.emit(
+        QUIT_REQUESTED_EVENT,
+        serde_json::json!({ "hosting": hosting }),
+    );
 }
 
 /// How long a world open to friends may stay empty while the launcher's window
@@ -753,10 +748,31 @@ pub fn watch_empty_world<R: Runtime>(app: &AppHandle<R>) {
                     let room = hosting.map(|h| h.room).unwrap_or_default();
                     worlds.stop_hosting().await;
                     tell_closed(&handle, &named, &room);
+                    end_when_left_alone(&handle);
                 }
             }
         }
     });
+}
+
+/// Whether a launcher with no window ends once the world it kept open is closed: with
+/// no tray to stay in, or when closing the window should have ended it.
+fn ends_without_world(tray: bool, close: crate::storage::models::CloseWindow) -> bool {
+    !tray || close == crate::storage::models::CloseWindow::Quit
+}
+
+/// After the empty world closed: a launcher with no window, no run and nowhere to stay
+/// ends, as closing its window would have done without the world.
+fn end_when_left_alone<R: Runtime>(app: &AppHandle<R>) {
+    let state = app.state::<AppState>();
+    if app.get_webview_window(MAIN_WINDOW).is_some()
+        || state.activity().is_busy()
+        || !ends_without_world(available(), state.settings().close_window)
+    {
+        return;
+    }
+    app.state::<LifecycleController>().set_quit_intent();
+    app.exit(0);
 }
 
 fn tell_closed<R: Runtime>(app: &AppHandle<R>, name: &str, room: &str) {
@@ -937,6 +953,17 @@ fn configured_folders(dir: &Path) -> Vec<PathBuf> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn with_nowhere_to_stay_the_launcher_ends_after_the_empty_world() {
+        use crate::storage::models::CloseWindow;
+        for close in CloseWindow::ALL {
+            assert!(ends_without_world(false, close), "{close:?} with no tray");
+        }
+        assert!(ends_without_world(true, CloseWindow::Quit));
+        assert!(!ends_without_world(true, CloseWindow::Tray));
+        assert!(!ends_without_world(true, CloseWindow::Ask));
+    }
 
     #[test]
     fn a_phone_alone_waits_for_its_screen_before_it_ends() {

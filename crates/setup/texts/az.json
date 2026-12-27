@@ -222,6 +222,7 @@
   "un.failed_code": "Silməni tamamlamaq mümkün olmadı. Xəta kodu: {code}. Launcher-i bağlayın və yenidən cəhd edin.",
   "un.failed_plain": "Silməni tamamlamaq mümkün olmadı. Launcher-i bağlayın və yenidən cəhd edin.",
   "un.failed_title": "Launcher silinə bilmədi",
+  "un.game_accounts": "Faylları modlardan qoruyan gizli Windows hesablarını silmək üçün administrator icazə vermədi. Onlar hələ də bu kompüterdədir, amma artıq istifadə olunmur.",
   "un.game_before": " Silməzdən əvvəl oyunu yadda saxlayıb Minecraft-dan çıxın. Launcher-i özümüz bağlayacağıq.",
   "un.game_bold": "Oyun işləyir.",
   "un.game_wait": " Oyunu yadda saxlayıb Minecraft-dan çıxın, silinmə davam edəcək. Launcher-i özümüz bağlayacağıq.",

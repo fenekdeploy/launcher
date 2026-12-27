@@ -662,3 +662,31 @@ fn a_linked_save_is_never_backed_up_or_restored() {
     assert_eq!(read(&outside.path().join("level.dat")), b"theirs");
     assert_eq!(fs::read_dir(outside.path()).unwrap().count(), 1);
 }
+
+#[test]
+fn a_restored_save_gets_back_who_played_its_player_files() {
+    let (_dir, root) = root();
+    let world = played(&root);
+    let save = save_dir(&root, world.id);
+    fs::create_dir_all(save.join("playerdata")).unwrap();
+    let account = "b".repeat(32);
+    let alex = crate::worlds::identity::Nick::parse("Alex").unwrap();
+    let steve = crate::worlds::identity::Nick::parse("Steve").unwrap();
+    super::super::players::admitted(&root, world.id, &account, &alex, 1).unwrap();
+    let before = super::super::players::record(&root, world.id).unwrap();
+    let first = backup(&root, world.id, Reason::Manual).unwrap().unwrap();
+
+    // The member comes back under another nick; their files move with them.
+    super::super::players::admitted(&root, world.id, &account, &steve, 2).unwrap();
+    assert_ne!(
+        super::super::players::record(&root, world.id).unwrap(),
+        before
+    );
+    fs::write(save.join("level.dat"), b"level two").unwrap();
+    restore(&root, world.id, &first.id).unwrap();
+    // The save is back under the old nick, and so is the record of whose it is.
+    assert_eq!(
+        super::super::players::record(&root, world.id).unwrap(),
+        before
+    );
+}

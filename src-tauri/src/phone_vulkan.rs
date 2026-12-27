@@ -124,10 +124,17 @@ impl Kept {
     }
 }
 
+/// Held while the kept file is read and written back: a second launch or installation
+/// that comes during the check waits for its answer and never takes its mark for a crash.
+static KEPT: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
 /// The kept check for this system `build`, checking the phone again (`check`, which
 /// answers the check's text or `None`) only for a new build. A check that never
 /// finished on this build counts as a crash of the driver.
 pub fn refresh(path: &Path, build: &str, check: impl FnOnce() -> Option<String>) -> Kept {
+    let _kept = KEPT
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
     let mut kept = load(path);
     if kept.build == build && build.len() <= MAX_BUILD {
         if kept.probing {
@@ -270,6 +277,9 @@ pub fn allowed(
 
 /// Keeps a failure on the driver the check found.
 pub fn failed(path: &Path, why: Fallback) {
+    let _kept = KEPT
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
     let mut kept = load(path);
     if let Ok(driver) = kept.driver() {
         kept.failed = Some(Failed {
@@ -561,8 +571,8 @@ pub struct Watch {
     pub backend: Option<crate::graphics::Backend>,
     /// The check, for the count.
     pub check: Option<PhoneCheck>,
-    /// The game said it draws with Vulkan.
-    pub said_vulkan: std::sync::atomic::AtomicBool,
+    /// The game said what it draws with.
+    pub said: std::sync::atomic::AtomicBool,
     /// The stand-in showed its first frame on Vulkan.
     pub shown: std::sync::atomic::AtomicBool,
     /// No frame came in time and the launcher stopped the game.
@@ -579,14 +589,16 @@ impl Watch {
         if first_frame(text) {
             self.shown.store(true, Relaxed);
         }
-        match backend {
-            Some(crate::graphics::Backend::Vulkan) => !self.said_vulkan.swap(true, Relaxed),
-            Some(crate::graphics::Backend::Opengl) => {
-                self.refused.store(true, Relaxed);
-                false
-            }
-            None => false,
+        // The game says it once, as it starts; a later line that says so is no word of it.
+        let Some(backend) = backend else {
+            return false;
+        };
+        if self.said.swap(true, Relaxed) {
+            return false;
         }
+        let vulkan = backend == crate::graphics::Backend::Vulkan;
+        self.refused.store(!vulkan, Relaxed);
+        vulkan
     }
 
     /// After the clock: whether the screen stayed black, marked so.
@@ -676,6 +688,33 @@ mod tests {
         // No answer in time.
         let none = refresh(&path, "build/3", || None);
         assert_eq!(none.driver().unwrap_err(), "unread");
+    }
+
+    #[test]
+    fn a_second_caller_during_the_check_waits_for_its_answer() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("phone-vulkan.json");
+        let (checking, go) = (std::sync::mpsc::channel(), std::sync::mpsc::channel::<()>());
+        let first = {
+            let (path, checking) = (path.clone(), checking.0);
+            std::thread::spawn(move || {
+                refresh(&path, "build/1", || {
+                    checking.send(()).unwrap();
+                    go.1.recv().unwrap();
+                    Some(FITS.to_owned())
+                })
+            })
+        };
+        checking.1.recv().unwrap();
+        let second = {
+            let path = path.clone();
+            std::thread::spawn(move || refresh(&path, "build/1", || panic!("checked twice")))
+        };
+        std::thread::sleep(std::time::Duration::from_millis(100));
+        go.0.send(()).unwrap();
+        assert!(first.join().unwrap().driver().is_ok());
+        assert!(second.join().unwrap().driver().is_ok());
+        assert!(load(&path).driver().is_ok());
     }
 
     #[test]
@@ -813,6 +852,8 @@ mod tests {
             !watch.line("x", Some(Backend::Vulkan)),
             "the clock starts once"
         );
+        assert!(!watch.line("x", Some(Backend::Opengl)));
+        assert_eq!(watch.outcome(false), None, "only the first word counts");
         assert!(watch.stayed_black());
         assert_eq!(watch.outcome(true), Some(Fallback::Black));
         let shown = Watch::default();

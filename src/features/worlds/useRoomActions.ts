@@ -2,12 +2,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type {
   InstanceSummary,
   LocalWorld,
+  OperationResult,
   RoomConsent,
   WorldsRoom,
   WorldsState,
 } from '../../lib/contracts';
 import { ipc, isLauncherError } from '../../lib/ipc';
 import { strings } from '../../lib/strings';
+import { useParentPin } from '../parental/useParentPin';
 import { worldsErrorText, worldsMarked } from './useWorlds';
 
 const t = strings.worlds;
@@ -22,6 +24,10 @@ export interface RoomTarget {
   state: WorldsState;
   /** The user's installations, used to choose a local modded installation for customMods rooms. */
   instances?: readonly InstanceSummary[] | undefined;
+  /** The room's installation installs now or waits its turn. */
+  installing?: boolean | undefined;
+  /** How that installation failed to install last. */
+  failure?: OperationResult | null | undefined;
   /** The local world changed (the EULA was accepted). */
   onLocal: (world: LocalWorld) => void;
 }
@@ -42,6 +48,8 @@ export function useRoomActions({
   room,
   local,
   instances = [],
+  installing = false,
+  failure = null,
   onLocal,
 }: Omit<RoomTarget, 'state'>) {
   const [error, setError] = useState<string | null>(null);
@@ -70,6 +78,17 @@ export function useRoomActions({
     setPrepared(false);
     setPickedInstance('');
   }
+  // An install that failed while the room is on screen tells why there; what failed
+  // before is not told again.
+  const failed = failure?.operationId ?? null;
+  const [seenFailure, setSeenFailure] = useState(failed);
+  if (seenFailure !== failed) {
+    setSeenFailure(failed);
+    if (failure?.error != null && target === roomId) {
+      setNote(null);
+      setError(worldsErrorText(failure.error));
+    }
+  }
   const customMods = room?.customMods === true && room.role !== 'owner';
   const matchingInstances = useMemo(() => {
     if (!customMods) return [];
@@ -91,10 +110,11 @@ export function useRoomActions({
     rooms.current += 1;
   }, [roomId]);
   // Download ahead is done already when the room's installation holds what it plays:
-  // asked again whenever the room plays another version or another set of mods.
+  // asked again whenever the room plays another version or another set of mods, and when
+  // its installation has finished installing.
   const plays = room === null ? null : `${room.minecraft} ${room.lastPack?.version ?? ''}`;
   useEffect(() => {
-    if (plays === null || room?.role === 'owner' || room?.customMods === true) return;
+    if (installing || plays === null || room?.role === 'owner' || room?.customMods === true) return;
     let gone = false;
     ipc
       .worldsPrepared(roomId)
@@ -105,10 +125,19 @@ export function useRoomActions({
     return () => {
       gone = true;
     };
-  }, [roomId, plays, room?.role, room?.customMods]);
+  }, [roomId, plays, installing, room?.role, room?.customMods]);
 
-  /** `said` is false where the state already tells why a step failed. */
-  const run = (action: (stale: () => boolean) => Promise<unknown>, said = true) => {
+  const pin = useParentPin();
+
+  /**
+   * `said` is false where the state already tells why a step failed. `again` runs
+   * the step anew once a parent's PIN it waited for is entered.
+   */
+  const run = (
+    action: (stale: () => boolean) => Promise<unknown>,
+    said = true,
+    again?: () => void,
+  ) => {
     if (busy) return;
     const room0 = rooms.current;
     const way0 = ways.current;
@@ -120,6 +149,7 @@ export function useRoomActions({
       .catch((e: unknown) => {
         if (stale()) return;
         setNote(null);
+        if (again !== undefined && pin.asked(e, again)) return;
         // The state names a failed start, but not that the mods went back.
         if (said || worldsMarked(e, 'worldsRolledBack')) setError(worldsErrorText(e));
       })
@@ -162,33 +192,42 @@ export function useRoomActions({
     }
     setConsent(null);
     setIntent(mode);
-    run(async (stale) => {
-      const pack = room === null ? null : room.hosting ? room.pack : (room.lastPack ?? null);
-      if (pack !== null && room?.role !== 'owner') {
-        setNote(t.installingMods);
-      }
-      const instance = await ipc.worldsInstance(roomId, accept);
-      if (stale()) return;
-      setNote(null);
-      if (instance.consent !== null) {
-        setConsent(instance.consent);
-        return;
-      }
-      if (!instance.ready) {
-        await ipc.installInstance(instance.instanceId);
+    run(
+      async (stale) => {
+        const pack = room === null ? null : room.hosting ? room.pack : (room.lastPack ?? null);
+        if (pack !== null && room?.role !== 'owner') {
+          setNote(t.installingMods);
+        }
+        const instance = await ipc.worldsInstance(roomId, accept);
         if (stale()) return;
-        setNote(t.installing);
-        return;
-      }
-      if (mode === 'prepare') {
-        setPrepared(true);
-        return;
-      }
-      await ipc.worldsPlay(roomId);
-    });
+        setNote(null);
+        if (instance.consent !== null) {
+          setConsent(instance.consent);
+          return;
+        }
+        if (!instance.ready) {
+          await ipc.installInstance(instance.instanceId);
+          // Download ahead shows the install itself (RoomPrepare).
+          if (stale() || mode === 'prepare') return;
+          setNote(t.installing);
+          return;
+        }
+        if (mode === 'prepare') {
+          setPrepared(true);
+          return;
+        }
+        await ipc.worldsPlay(roomId);
+      },
+      true,
+      () => {
+        play(accept, mode);
+      },
+    );
   };
 
   return {
+    /** The parent's PIN dialog, while a room's mods wait for it. */
+    pin: pin.dialog,
     busy,
     leaving,
     consent,

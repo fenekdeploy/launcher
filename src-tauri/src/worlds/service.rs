@@ -30,8 +30,11 @@ const MAX_RESPONSE_BYTES: usize = 512 * 1024;
 const MAX_QUESTS_BYTES: usize = 4 * 1024 * 1024;
 /// The account's export, which lists every room, invite and admission.
 const MAX_EXPORT_BYTES: usize = 32 * 1024 * 1024;
-/// The device key's entry in the credential store (hex of its 32 bytes).
+/// The device keys' entry in the credential store: each launcher account's own
+/// key (hex of its 32 bytes) by a hash of the account, as JSON.
 pub const DEVICE_KEY: &str = "worlds-device-key";
+/// Accounts whose keys one computer keeps; past it the entry starts again.
+const MAX_DEVICE_KEYS: usize = 16;
 
 /// worlds.lapi.sh, or the server a test build was made for
 /// (`LAUNCHER_WORLDS_URL` at build time; release builds never set it).
@@ -72,6 +75,9 @@ pub enum Problem {
     AlreadyConnected,
     /// This computer's device was refused.
     Device,
+    /// The service refused the proof's time: this computer's clock is off by
+    /// more than the service allows, also after taking the service's time.
+    Clock,
     /// A host handoff is already in progress for this room.
     HandoffActive,
     /// The room is currently hosted; stop it before handing off.
@@ -139,6 +145,10 @@ impl From<Problem> for LauncherError {
                 ErrorCode::RateLimited,
                 "Too many tries. Wait a minute and try again.",
             ),
+            Problem::Clock => (
+                ErrorCode::InvalidInput,
+                "Your device’s clock is wrong. Set the right date and time, then try again.",
+            ),
             _ => (
                 ErrorCode::InvalidInput,
                 "Our worlds server refused the request.",
@@ -151,6 +161,10 @@ impl From<Problem> for LauncherError {
 /// The launcher account's access token, asked for before each call.
 pub trait Token: Send + Sync + 'static {
     fn token(&self) -> BoxFuture<'_, Result<SecretString, Problem>>;
+    /// The interface's language, for what the service names in it.
+    fn language(&self) -> String {
+        "en".to_owned()
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -701,7 +715,14 @@ pub struct WorldsClient {
     vault: Arc<dyn SecretStore>,
     token: Arc<dyn Token>,
     device_name: String,
-    key: Mutex<Option<SecretKey>>,
+    /// The device key of an account (by [`key_name`]) in this run.
+    key: Mutex<Option<(String, SecretKey)>>,
+    /// The service said the key is revoked or another account's: the next
+    /// registration makes a new one. No other refusal replaces a key.
+    key_lost: std::sync::atomic::AtomicBool,
+    /// Seconds the service's clock is ahead of this computer's, learned from
+    /// a proof refused for its time: proofs are dated by the service's clock.
+    clock_offset: std::sync::atomic::AtomicI64,
     /// The access token's account was registered with this key in this run,
     /// and the device id the service gave it.
     registered: Mutex<Option<(String, String)>>,
@@ -709,6 +730,20 @@ pub struct WorldsClient {
 
 fn proof_hash(token: &str) -> String {
     B64.encode(Sha256::digest(token.as_bytes()))
+}
+
+/// The list of relays for an interface in `language`; a tag with anything but letters,
+/// digits and `-` is left out.
+fn relays_path(language: &str) -> String {
+    let fits = (1..=35).contains(&language.len())
+        && language
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'-');
+    if fits {
+        format!("/v1/relays?lang={language}")
+    } else {
+        "/v1/relays".to_owned()
+    }
 }
 
 /// `url` on the way in use: worlds.lapi.sh moves to the edge in use,
@@ -741,6 +776,30 @@ pub fn dpop(key: &SecretKey, method: &str, url: &str, token: &str, now: i64) -> 
     format!("{head}.{body}.{}", B64.encode(signature.to_bytes()))
 }
 
+/// The time of an HTTP `Date` header, in Unix seconds.
+fn service_time(date: &str) -> Option<i64> {
+    chrono::DateTime::parse_from_rfc2822(date.trim())
+        .ok()
+        .map(|t| t.timestamp())
+}
+
+/// How far ahead the service's clock is, when it differs from the `used`
+/// offset by more than half a proof's leeway; none otherwise.
+fn clock_offset(server_now: i64, local_now: i64, used: i64) -> Option<i64> {
+    let offset = server_now.checked_sub(local_now)?;
+    (offset.checked_sub(used)?.unsigned_abs() > 30).then_some(offset)
+}
+
+/// The ping to a guest in the world, as the host's launcher measures it.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
+pub struct GuestPing {
+    /// The guest's admission.
+    pub id: String,
+    pub ms: u32,
+    /// Straight between the two computers, past the relay.
+    pub direct: bool,
+}
+
 impl WorldsClient {
     pub fn new(
         app_version: &str,
@@ -767,39 +826,66 @@ impl WorldsClient {
                 device_name.trim().to_owned()
             },
             key: Mutex::new(None),
+            key_lost: std::sync::atomic::AtomicBool::new(false),
+            clock_offset: std::sync::atomic::AtomicI64::new(0),
             registered: Mutex::new(None),
         })
     }
 
-    /// The device key: from the credential store, or made now.
-    fn device_key(&self) -> Result<SecretKey, Problem> {
-        if let Some(key) = lock(&self.key).clone() {
+    /// The account's keys as the credential store keeps them; an error when
+    /// it could not be read, so a key kept there is never written over.
+    fn stored_keys(&self) -> Result<BTreeMap<String, String>, ()> {
+        let Some(text) = self.vault.get(DEVICE_KEY).map_err(|_| ())? else {
+            return Ok(BTreeMap::new());
+        };
+        let keys: BTreeMap<String, String> =
+            serde_json::from_str(text.expose()).unwrap_or_default();
+        Ok(keys
+            .into_iter()
+            .filter(|(name, key)| name.len() == 32 && key.len() == 64)
+            .take(MAX_DEVICE_KEYS)
+            .collect())
+    }
+
+    /// The account's device key: from the credential store, or made now.
+    fn device_key(&self, account: &str) -> Result<SecretKey, Problem> {
+        let name = key_name(account);
+        if let Some((cached, key)) = lock(&self.key).clone()
+            && cached == name
+        {
             return Ok(key);
         }
-        let stored = self
-            .vault
-            .get(DEVICE_KEY)
-            .ok()
-            .flatten()
-            .and_then(|hex_key| {
-                let bytes: [u8; 32] = hex::decode(hex_key.expose()).ok()?.try_into().ok()?;
+        let stored = self.stored_keys().map(|keys| {
+            keys.get(&name).and_then(|hex_key| {
+                let bytes: [u8; 32] = hex::decode(hex_key).ok()?.try_into().ok()?;
                 Some(SecretKey::from_bytes(&bytes))
-            });
+            })
+        });
         let key = match stored {
-            Some(key) => key,
-            None => self.new_device_key()?,
+            Ok(Some(key)) => key,
+            Ok(None) => return self.new_device_key(account),
+            // A store that did not answer keeps its key: this run uses its own.
+            Err(()) => SecretKey::generate(),
         };
-        *lock(&self.key) = Some(key.clone());
+        *lock(&self.key) = Some((name, key.clone()));
         Ok(key)
     }
 
-    fn new_device_key(&self) -> Result<SecretKey, Problem> {
+    fn new_device_key(&self, account: &str) -> Result<SecretKey, Problem> {
+        let name = key_name(account);
         let key = SecretKey::generate();
-        let text = SecretString::new(hex::encode(key.to_bytes()));
         // Without the vault the key lives for this run: the device is then
         // registered again next time.
-        let _ = self.vault.put(DEVICE_KEY, &text);
-        *lock(&self.key) = Some(key.clone());
+        if let Ok(mut keys) = self.stored_keys() {
+            if keys.len() >= MAX_DEVICE_KEYS && !keys.contains_key(&name) {
+                keys.clear();
+            }
+            keys.insert(name.clone(), hex::encode(key.to_bytes()));
+            if let Ok(text) = serde_json::to_string(&keys) {
+                let _ = self.vault.put(DEVICE_KEY, &SecretString::new(text));
+            }
+        }
+        *lock(&self.key) = Some((name, key.clone()));
         *lock(&self.registered) = None;
         Ok(key)
     }
@@ -826,43 +912,74 @@ impl WorldsClient {
         max: usize,
     ) -> Result<Value, Problem> {
         let url = format!("{}{path}", self.base);
-        let mut request = self
-            .http
-            .request(method.clone(), on_way(&url))
-            .bearer_auth(token.expose())
-            .header(reqwest::header::ACCEPT, "application/json");
-        if proof == Proof::Device {
-            let key = self.device_key()?;
-            let now = chrono::Utc::now().timestamp();
-            request = request.header(
-                "dpop",
-                dpop(&key, method.as_str(), &url, token.expose(), now),
-            );
+        // A proof refused for its time is made once more by the service's
+        // clock, read from its answer.
+        let mut retried = false;
+        loop {
+            let mut request = self
+                .http
+                .request(method.clone(), on_way(&url))
+                .bearer_auth(token.expose())
+                .header(reqwest::header::ACCEPT, "application/json");
+            let mut offset = 0;
+            if proof == Proof::Device {
+                let account = account_of(token.expose()).ok_or(Problem::SignedOut)?;
+                let key = self.device_key(&account)?;
+                offset = self.clock_offset.load(std::sync::atomic::Ordering::Relaxed);
+                let now = chrono::Utc::now().timestamp().saturating_add(offset);
+                request = request.header(
+                    "dpop",
+                    dpop(&key, method.as_str(), &url, token.expose(), now),
+                );
+            }
+            if let Some(body) = body {
+                request = request.json(body);
+            }
+            let response = request.send().await.map_err(|_| Problem::Network)?;
+            let status = response.status();
+            let server_now = response
+                .headers()
+                .get(reqwest::header::DATE)
+                .and_then(|v| v.to_str().ok())
+                .and_then(service_time);
+            let bytes = crate::launcher_account::body_within(response, max)
+                .await
+                .map_err(|e| match e {
+                    crate::launcher_account::BodyError::Network => Problem::Network,
+                    crate::launcher_account::BodyError::TooLarge => Problem::Server,
+                })?;
+            let value: Value = serde_json::from_slice(&bytes).unwrap_or(Value::Null);
+            if status.is_success() {
+                return Ok(value);
+            }
+            if let Some(code) = value.get("error").and_then(Value::as_str) {
+                if matches!(code, "device_revoked" | "device_key_taken") {
+                    self.key_lost
+                        .store(true, std::sync::atomic::Ordering::Relaxed);
+                }
+                if code == "invalid_proof"
+                    && let Some(server_now) = server_now
+                {
+                    let local_now = chrono::Utc::now().timestamp();
+                    if !retried && let Some(learned) = clock_offset(server_now, local_now, offset) {
+                        self.clock_offset
+                            .store(learned, std::sync::atomic::Ordering::Relaxed);
+                        retried = true;
+                        continue;
+                    }
+                    if clock_offset(server_now, local_now, 0).is_some() {
+                        return Err(Problem::Clock);
+                    }
+                }
+                return Err(Problem::from_code(code));
+            }
+            return Err(match status.as_u16() {
+                401 => Problem::SignedOut,
+                429 => Problem::TooMany,
+                404 => Problem::NotFound,
+                _ => Problem::Server,
+            });
         }
-        if let Some(body) = body {
-            request = request.json(body);
-        }
-        let response = request.send().await.map_err(|_| Problem::Network)?;
-        let status = response.status();
-        let bytes = crate::launcher_account::body_within(response, max)
-            .await
-            .map_err(|e| match e {
-                crate::launcher_account::BodyError::Network => Problem::Network,
-                crate::launcher_account::BodyError::TooLarge => Problem::Server,
-            })?;
-        let value: Value = serde_json::from_slice(&bytes).unwrap_or(Value::Null);
-        if status.is_success() {
-            return Ok(value);
-        }
-        if let Some(code) = value.get("error").and_then(Value::as_str) {
-            return Err(Problem::from_code(code));
-        }
-        Err(match status.as_u16() {
-            401 => Problem::SignedOut,
-            429 => Problem::TooMany,
-            404 => Problem::NotFound,
-            _ => Problem::Server,
-        })
     }
 
     /// Registers the device key with the token's account, once per run and
@@ -876,6 +993,8 @@ impl WorldsClient {
             return Ok(());
         }
         let body = json!({ "name": self.device_name });
+        self.key_lost
+            .store(false, std::sync::atomic::Ordering::Relaxed);
         let mut answer = self
             .send(
                 reqwest::Method::POST,
@@ -885,9 +1004,14 @@ impl WorldsClient {
                 token,
             )
             .await;
-        if answer == Err(Problem::Device) {
-            // Revoked, or the key belongs to another account: a new key.
-            self.new_device_key()?;
+        if answer == Err(Problem::Device)
+            && self
+                .key_lost
+                .swap(false, std::sync::atomic::Ordering::Relaxed)
+        {
+            // Revoked, or the key belongs to another account: a new key. A
+            // proof refused for the clock keeps it.
+            self.new_device_key(&marker)?;
             answer = self
                 .send(
                     reqwest::Method::POST,
@@ -942,7 +1066,11 @@ impl WorldsClient {
     /// The account's computers, and which one is this.
     pub async fn devices(&self) -> Result<(Vec<Device>, Option<String>), Problem> {
         let token = self.token.token().await?;
-        self.register(&token).await?;
+        // At the account's limit the list still shows, to take one off.
+        match self.register(&token).await {
+            Ok(()) | Err(Problem::Limit) => {}
+            Err(problem) => return Err(problem),
+        }
         let current = lock(&self.registered).as_ref().map(|(_, id)| id.clone());
         let devices = self
             .call(reqwest::Method::GET, "/v1/devices", None, Proof::No)
@@ -1183,7 +1311,8 @@ impl WorldsClient {
 
     /// Keeps the lease; `players` is everyone on the world server now.
     /// The relays of worlds with friends, the first one the default, and
-    /// where they stand as the service says (read by [`super::relays::places`]).
+    /// where they stand as the service says, the cities named in the interface's
+    /// language (read by [`super::relays::places`]).
     pub async fn relays(&self) -> Result<(Vec<String>, Value), Problem> {
         #[derive(Deserialize)]
         struct Listed {
@@ -1192,7 +1321,12 @@ impl WorldsClient {
             places: Value,
         }
         let listed: Listed = self
-            .call(reqwest::Method::GET, "/v1/relays", None, Proof::No)
+            .call(
+                reqwest::Method::GET,
+                &relays_path(&self.token.language()),
+                None,
+                Proof::No,
+            )
             .await?;
         Ok((listed.relays, listed.places))
     }
@@ -1347,16 +1481,21 @@ impl WorldsClient {
 
     /// `restarting`: the server restarts after a crash, said only
     /// while it does and once after, as older services refuse the word.
+    /// `guests`: the ping to each guest and whether it goes past the relay.
     pub async fn renew(
         &self,
         session: &str,
         players: u32,
         restarting: Option<bool>,
+        guests: &[GuestPing],
     ) -> Result<Renewal, Problem> {
-        let body = match restarting {
-            Some(restarting) => json!({ "players": players, "restarting": restarting }),
-            None => json!({ "players": players }),
-        };
+        let mut body = json!({ "players": players });
+        if let Some(restarting) = restarting {
+            body["restarting"] = json!(restarting);
+        }
+        if !guests.is_empty() {
+            body["guests"] = json!(guests);
+        }
         self.call(
             reqwest::Method::POST,
             &format!("/v1/sessions/{}/renew", id(session)?),
@@ -1653,6 +1792,11 @@ fn live_tls(base: &str) -> Result<Option<Arc<rustls::ClientConfig>>, Problem> {
 
 /// The account a token was issued to (`sub`), read without checking it: the
 /// service checks the token, this only tells accounts apart.
+/// The name of an account's device key in the store: no account id is kept.
+fn key_name(account: &str) -> String {
+    hex::encode(&Sha256::digest(format!("worlds-device/{account}").as_bytes())[..16])
+}
+
 fn account_of(token: &str) -> Option<String> {
     let payload = token.split('.').nth(1)?;
     let claims: Value = serde_json::from_slice(&B64.decode(payload).ok()?).ok()?;
@@ -1701,6 +1845,14 @@ mod tests {
         assert_eq!(wake_of(r#"{"type":"wake","id":"../v1/export"}"#), None);
         assert_eq!(wake_of(r#"{"type":"wake","id":7}"#), None);
         assert_eq!(wake_of("not json"), None);
+    }
+
+    #[test]
+    fn the_relays_are_asked_for_in_the_interfaces_language() {
+        assert_eq!(relays_path("pt-BR"), "/v1/relays?lang=pt-BR");
+        for junk in ["", "ru&x=1", "a/../b", &"x".repeat(36)] {
+            assert_eq!(relays_path(junk), "/v1/relays", "{junk}");
+        }
     }
 
     struct Fixed(String);
@@ -1875,6 +2027,35 @@ mod tests {
         .unwrap()
     }
 
+    #[tokio::test]
+    async fn a_wrong_clock_follows_the_service() {
+        for ahead in [7200, -7200] {
+            let fake = fake_service::start(&[(OWNER, "Kira", true)]).await;
+            lock(&fake.world).clock = ahead;
+            let client = client(&fake.base, Arc::new(MemoryStore::default()), OWNER);
+            let (devices, current) = client.devices().await.unwrap();
+            assert_eq!(devices.len(), 1);
+            assert!(current.is_some());
+            // The first proof was refused, the second made by the service's
+            // clock; later ones start with it.
+            let calls = lock(&fake.world).calls.clone();
+            assert_eq!(
+                calls,
+                ["POST /v1/devices", "POST /v1/devices", "GET /v1/devices"]
+            );
+        }
+        // Still refused by the service's own time: the player is told.
+        let fake = fake_service::start(&[(OWNER, "Kira", true)]).await;
+        lock(&fake.world).clock = 7200;
+        lock(&fake.world).refuse_proofs = true;
+        let wrong = client(&fake.base, Arc::new(MemoryStore::default()), OWNER);
+        assert_eq!(wrong.devices().await.unwrap_err(), Problem::Clock);
+        // A right clock is never blamed.
+        lock(&fake.world).clock = 0;
+        let right = client(&fake.base, Arc::new(MemoryStore::default()), OWNER);
+        assert_eq!(right.devices().await.unwrap_err(), Problem::Device);
+    }
+
     #[test]
     fn proofs_carry_the_key_the_request_and_the_token() {
         let key = SecretKey::from_bytes(&[9; 32]);
@@ -1997,15 +2178,24 @@ mod tests {
                 .count()
         };
         assert_eq!(registrations(&fake), 1, "once per run and account");
-        let kept = vault.get(DEVICE_KEY).unwrap().unwrap().expose().to_owned();
+        let keys = || -> BTreeMap<String, String> {
+            serde_json::from_str(vault.get(DEVICE_KEY).unwrap().unwrap().expose()).unwrap()
+        };
+        let kept = keys();
+        assert_eq!(kept.len(), 1);
 
-        // Another account on the same computer finds the stored key taken:
-        // it makes a key of its own and registers that.
+        // Another account on the same computer keeps a key of its own: the
+        // first account's key stays as it was.
         let other = client(&fake.base, Arc::clone(&vault), OTHER);
         assert_eq!(other.enroll(ROOM, &endpoint).await.unwrap(), 30);
-        assert_eq!(registrations(&fake), 3);
-        let replaced = vault.get(DEVICE_KEY).unwrap().unwrap().expose().to_owned();
-        assert_ne!(kept, replaced);
+        assert_eq!(registrations(&fake), 2);
+        let both = keys();
+        assert_eq!(both.len(), 2);
+        assert!(kept.iter().all(|(name, key)| both.get(name) == Some(key)));
+        assert_eq!(lock(&fake.world).devices.len(), 2);
+        // The first account comes back to the same device, with no new one.
+        let again = client(&fake.base, Arc::clone(&vault), OWNER);
+        again.enroll(ROOM, &endpoint).await.unwrap();
         assert_eq!(lock(&fake.world).devices.len(), 2);
 
         // The registered device's proofs are accepted; refusals come back

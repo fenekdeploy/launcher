@@ -20,18 +20,23 @@ class TouchLayout {
   // screen's safe area, its size against the usual one, and its own opacity (format 2).
   class Place(var x: Float, var y: Float, var size: Float, var hidden: Boolean, var opacity: Float = 1f)
 
-  // A button of the player's own for one key or mouse button: held while pressed, switched
-  // on and off, or pressed once (MODES), and the short word it shows in place of the key's
-  // name, when the player gave one.
+  // A button of the player's own: the keys and mouse buttons it presses together, in this
+  // order (one to MAX_TOGETHER), held while pressed, switched on and off, or pressed once
+  // (MODES), the short word it shows in place of their names, when the player gave one, and
+  // where it is on the screen (WHERES).
   class Key(
-    val code: Int,
+    var codes: List<Int>,
     var x: Float,
     var y: Float,
     var size: Float,
     var opacity: Float = 1f,
     var mode: Int = HOLD,
     var label: String? = null,
-  )
+    var where: Int = IN_GAME,
+  ) {
+    // The wheel turns a step at a time, so a button with it works once a tap.
+    val turns get() = codes.any { it in WHEELS }
+  }
 
   // How see-through the controls are: 1 is the usual, lower is fainter.
   var opacity = 1f
@@ -67,7 +72,7 @@ class TouchLayout {
       other.sneakHold = sneakHold
       other.leftHanded = leftHanded
       for ((id, p) in places) other.places[id] = Place(p.x, p.y, p.size, p.hidden, p.opacity)
-      for (k in keys) other.keys.add(Key(k.code, k.x, k.y, k.size, k.opacity, k.mode, k.label))
+      for (k in keys) other.keys.add(Key(k.codes, k.x, k.y, k.size, k.opacity, k.mode, k.label, k.where))
     }
 
   // The scheme and the ready layout's name, `own` once changed: what the launcher counts
@@ -85,10 +90,13 @@ class TouchLayout {
     }
     val list = JSONArray()
     for (k in keys) {
-      val one = JSONObject().put("key", k.code).put("x", k.x.toDouble()).put("y", k.y.toDouble()).put("size", k.size.toDouble())
+      val one = JSONObject().put("key", k.codes.first()).put("x", k.x.toDouble()).put("y", k.y.toDouble()).put("size", k.size.toDouble())
       if (k.opacity != 1f) one.put("opacity", k.opacity.toDouble())
       if (k.mode != HOLD) one.put("mode", MODES[k.mode])
       k.label?.let { one.put("label", it) }
+      // A launcher from before these reads the first key alone, in the world.
+      if (k.codes.size > 1) one.put("with", JSONArray(k.codes.drop(1)))
+      if (k.where != IN_GAME) one.put("where", WHERES[k.where])
       list.put(one)
     }
     val json = JSONObject().put("version", FORMAT)
@@ -146,6 +154,13 @@ class TouchLayout {
     const val ONCE = 2
     val MODES = listOf("hold", "toggle", "once")
     const val MAX_LABEL = 10
+
+    // Where a button of the player's own is: in the world, in the game's menus, or both.
+    const val IN_GAME = 0
+    const val IN_MENUS = 1
+    const val BOTH = 2
+    val WHERES = listOf("game", "menus", "both")
+    const val MAX_TOGETHER = 3
 
     // The mouse's buttons and wheel as keys of the player's own: numbers no key of Android
     // takes. Their names come from the player's language (TouchWords).
@@ -325,8 +340,17 @@ class TouchLayout {
         val x = share(one.optDouble("x", Double.NaN))
         val y = share(one.optDouble("y", Double.NaN))
         if (x.isNaN() || y.isNaN()) continue
-        val mode = if (code in WHEELS) ONCE else MODES.indexOf(one.optString("mode", MODES[HOLD])).takeIf { it >= 0 } ?: HOLD
-        layout.keys.add(Key(code, x, y, size(one), fade(one), mode, label(one.optString("label", ""))))
+        val codes = arrayListOf(code)
+        val more = one.optJSONArray("with") ?: JSONArray()
+        for (j in 0 until minOf(more.length(), MAX_TOGETHER - 1)) {
+          val next = more.optInt(j, -1)
+          if (next in NAMES && next !in codes) codes.add(next)
+        }
+        val mode = MODES.indexOf(one.optString("mode", MODES[HOLD])).takeIf { it >= 0 } ?: HOLD
+        val where = WHERES.indexOf(one.optString("where", WHERES[IN_GAME])).takeIf { it >= 0 } ?: IN_GAME
+        val key = Key(codes, x, y, size(one), fade(one), mode, label(one.optString("label", "")), where)
+        if (key.turns) key.mode = ONCE
+        layout.keys.add(key)
       }
       return layout
     }
@@ -414,7 +438,7 @@ class TouchWords(
   val size: String = "Size",
   val seen: String = "Visible",
   val add: String = "Add",
-  val blocked: String = "This spot is blocked: the button will go back",
+  val blocked: String = "You can’t put the button here. It’ll go back to its place",
   val libraryHint: String = "Tap a button to put it on the screen. Green ones are there already",
   val addKey: String = "Add a key",
   // «Add a key»: its two groups, the mouse's buttons and wheel (in the order of
@@ -427,17 +451,21 @@ class TouchWords(
   val keyMode: String = "How it works",
   val keyModes: List<String> = listOf("Hold", "On and off", "Once"),
   val keyLabel: String = "Label",
+  // Where a button of the player's own is (TouchLayout.WHERES), and the keys it presses.
+  val keyWhere: String = "Where to show",
+  val keyWheres: List<String> = listOf("In game", "In menus", "Both"),
+  val keyTogether: String = "Keys it presses",
   val layouts: String = "Layouts",
   val reset: String = "Reset",
-  val hint: String = "Drag a button with a finger. Tap it to change it",
+  val hint: String = "Drag a button to move it. Tap it to edit it",
   val presets: List<String> =
-    listOf("Usual", "As in Bedrock", "Fights", "Building", "Large buttons", "Fewest buttons", "Left hand"),
+    listOf("Standard", "Bedrock style", "Combat", "Building", "Large buttons", "Fewest buttons", "Left hand"),
   // «Layouts» also keeps the layout for every installation without its own.
-  val forAll: String = "Use for installations without their own",
+  val forAll: String = "Use for installations without a custom layout",
   val keptForAll: String = "Installations without their own layout start with this one",
   val copyCode: String = "Copy the layout's code",
   val pasteCode: String = "Paste a layout's code",
-  val copied: String = "The code is copied: send it to a friend",
+  val copied: String = "Code copied! Send it to a friend",
   val notCode: String = "The clipboard has no layout code",
   // What each control does, shown beside it the first few times and in the editor.
   val names: Map<String, String> = NAMES,
@@ -513,11 +541,11 @@ class TouchWords(
   val calibrateAgain: String = "Retry",
   // The first-run questions: what to walk with (the schemes),
   // for which hand, how large the buttons, in the order of TouchControls.WIZARD_SIZES.
-  val wizardMove: String = "What do you walk with?",
-  val wizardHand: String = "For which hand?",
+  val wizardMove: String = "How do you want to move?",
+  val wizardHand: String = "Which hand do you use?",
   val rightHanded: String = "For the right hand",
   val wizardSize: String = "How large should the buttons be?",
-  val sizes: List<String> = listOf("Small", "Usual", "Large"),
+  val sizes: List<String> = listOf("Small", "Medium", "Large"),
   val skip: String = "Skip",
   val next: String = "Next",
   val back: String = "Back",
@@ -548,7 +576,7 @@ class TouchWords(
   val stuck: String = "The game is not responding",
   val stop: String = "Stop",
   val filesDamaged: String = "The game's files in the app are damaged or missing. Reinstall the app.",
-  val javaStartFailed: String = "Java did not start in the game process.",
+  val javaStartFailed: String = "The game couldn’t start Java.",
 ) {
   companion object {
     private const val MAX = 128
@@ -621,6 +649,9 @@ class TouchWords(
         keyMode = word("keyMode", usual.keyMode),
         keyModes = list("keyModes", usual.keyModes),
         keyLabel = word("keyLabel", usual.keyLabel),
+        keyWhere = word("keyWhere", usual.keyWhere),
+        keyWheres = list("keyWheres", usual.keyWheres),
+        keyTogether = word("keyTogether", usual.keyTogether),
         layouts = word("layouts", usual.layouts),
         reset = word("reset", usual.reset),
         copyCode = word("copyCode", usual.copyCode),

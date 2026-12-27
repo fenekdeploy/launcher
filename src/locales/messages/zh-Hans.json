@@ -272,17 +272,18 @@
           "windowOver": "此视频的统计周期已结束。",
           "notJoined": "请先加入计划。",
           "review": "我们正在核查此视频的观看量，相关收益暂缓发放。",
-          "checking": "我们会尽快检查。"
+          "checking": "我们会尽快检查。",
+          "forwarded": "这是转发的副本，请提交原帖链接。"
         },
         "done": {
           "notAVideo": "此链接不是 YouTube、VK Video、Rutube 或 Twitch 视频、Twitch 剪辑、VK 帖子或 Telegram 公开频道帖子的链接。",
-          "later": "我们会在后续更新中开始统计 TikTok。",
+          "later": "我们会在后续更新中开始统计 TikTok 视频的观看量。",
           "taken": "其他账户已提交过此视频。",
           "tooMany": "已达当前上限：每天最多提交 10 个视频，同时统计最多 50 个视频。",
           "wait": "{time} 后可以重新检查。",
-          "notReady": "暂不支持检查此平台。",
+          "notReady": "暂不支持检查此平台的视频。",
           "platform": "平台未响应，请稍后重试。",
-          "missing": "此视频不在你的列表中，或已在统计中。",
+          "missing": "此视频不在您的列表中，或已在统计中。",
           "closed": "此账户无法参与该计划。",
           "notJoined": "请先加入计划。",
           "blocked": "此账户已被禁止参与该计划。",
@@ -359,7 +360,9 @@
       "installInto": "添加到 {name}",
       "neededBy": "以下模组需要它：{names}",
       "blocksIn": "以下世界中有它的方块：{worlds}",
-      "memoryWords": "内存 RAM 堆内存 Xmx"
+      "memoryWords": "内存 RAM 堆内存 Xmx",
+      "memoryAuto": "自动",
+      "worldsUnchecked": "部分世界尚未检查，其中可能有它的方块"
     },
     "feed": {
       "title": "资讯",
@@ -872,7 +875,8 @@
         "email_taken": "这个邮箱已绑定其他账户。",
         "password_needed": "如需更改邮箱，请输入账户密码。",
         "second_factor": "账户已开启两步验证，请前往网站上的账户安全设置进行此项更改。",
-        "email_no_mail": "邮件无法送达这个邮箱，请检查 @ 后面的内容是否正确。"
+        "email_no_mail": "邮件无法送达这个邮箱，请检查 @ 后面的内容是否正确。",
+        "email_not_confirmed": "请先验证邮箱，然后重试。"
       },
       "skins": {
         "skin": "皮肤",
@@ -955,7 +959,8 @@
           "leftover": "已裁去底部不完整的一帧：{from} 变为 {to}。",
           "holes": "已用相邻像素的颜色填补基础层的 {count, plural, other {# 个透明像素}}，否则它们在游戏中会显示为黑色。",
           "solidLayer": "已移除纯色填充的第二层，否则它会在游戏中遮住整个皮肤。",
-          "compressed": "已去除多余数据并重新保存文件，以减小文件大小。"
+          "compressed": "已去除多余数据并重新保存文件，以减小文件大小。",
+          "glowLost": "由于需要调整皮肤尺寸，发光效果已丢失。你可以在编辑器中重新绘制。"
         },
         "picked": {
           "titleSkin": "新皮肤",
@@ -1004,12 +1009,13 @@
           "bad_name": "名称最多 32 个字符，不能包含不可见字符或控制字符。",
           "gone": "此物品已在另一台电脑上被移除，不在衣柜中了。",
           "already_sent": "此物品已在装扮库中，或正在等待审核。",
-          "too_many_waiting": "你已有 20 项投稿等待审核。请等待审核人员完成审核。",
+          "too_many_waiting": "您已有 20 张图片等待审核。请等待审核人员完成审核。",
           "not_own": "此图片已由其他作者发布在装扮库中，只有该作者可以提交。",
           "server": "皮肤服务器出了点问题，请稍后重试。",
           "looks_like_cape": "这似乎是披风，请在披风选项卡上传。",
           "looks_like_skin": "这似乎是皮肤，请在皮肤选项卡上传。",
-          "locked": "这件饰品还未解锁，暂时不能佩戴，但可以试戴。"
+          "locked": "这件饰品还未解锁，暂时不能佩戴，但可以试戴。",
+          "banned": "这张图片因违反规则已被审核人员移除，无法再次上传。请选择其他图片。"
         },
         "check": {
           "skinWaiting": "皮肤正在审核中。审核通过后其他玩家就能看到，通常只需一分钟。",
@@ -1095,7 +1101,7 @@
             "cape": "正在试穿披风“{cape}”",
             "both": "正在试穿“{skin}”和披风“{cape}”",
             "set": "正在试穿套装“{name}”",
-            "text": "目前只是试穿，其他玩家看到的仍是你原来穿戴的物品。点击“穿戴”后，已在运行的游戏会在 6 分钟内更新。",
+            "text": "目前只是试穿，其他玩家看到的仍是您当前穿戴的物品。如果游戏已经启动，点击“穿戴”后，游戏中的装扮会在 6 分钟内更换。",
             "noSkin": "此套装不含皮肤，当前穿戴的皮肤将被脱下。",
             "noCape": "此套装不含披风，当前穿戴的披风将被脱下。",
             "cancel": "取消",
@@ -1126,7 +1132,7 @@
           "nickHint": "3–16 个字符，可用英文字母、数字和 _。",
           "what": "获取内容",
           "take": "获取",
-          "hint": "获取另一位使用此启动器的玩家正在穿戴的装扮。可以先试穿，再保存或穿戴。保存或穿戴会计为一次上传。"
+          "hint": "试穿另一位使用此启动器的玩家正在穿戴的装扮。可以先试穿，再保存或穿戴。保存或穿戴会计为一次上传。"
         },
         "tryOn": {
           "tryOn": "试穿 {name}",
@@ -1251,7 +1257,7 @@
             "blink": "眨眼",
             "glow": "眼睛发光"
           },
-          "modOnly": "使用启动器模组的玩家能看到 HD 和动画效果。其他玩家看到的是 64×64 的静态皮肤。",
+          "modOnly": "安装了启动器模组的玩家能看到高清效果和动画。其他玩家看到的是标准尺寸（64 像素）的静态皮肤。",
           "colors": "主要颜色",
           "colorsAi": "由 AI 选择",
           "colorsHint": "最多三种",
@@ -1553,8 +1559,8 @@
             "wave": "波浪",
             "pulse": "脉动"
           },
-          "modOnlyCape": "安装了启动器模组的玩家能看到高清效果和披风动画。其他玩家看到的是 64 分辨率的静态披风。",
-          "modOnlySet": "安装了启动器模组的玩家能看到高清效果和动画。其他玩家看到的是 64 分辨率的静态皮肤和披风。",
+          "modOnlyCape": "安装了启动器模组的玩家能看到高清效果和披风动画。其他玩家看到的是标准尺寸（64 像素）的静态披风。",
+          "modOnlySet": "安装了启动器模组的玩家能看到高清效果和动画。其他玩家看到的是标准尺寸（64 像素）的静态皮肤和披风。",
           "emptyCape": "描述披风或点击“随机”，这里就会显示生成的方案。",
           "emptySet": "描述皮肤和披风或点击“随机”，这里就会显示搭配好的套装。",
           "matchCape": "搭配披风",
@@ -1597,7 +1603,99 @@
           },
           "capeOutlineOn": "开",
           "capeOutlineOff": "关",
-          "sizeTip": "64 × 64 是 Minecraft 皮肤的经典格式。使用 Fenek 皮肤模组的玩家都能在游戏中看到 128 和 256 像素的高清皮肤及动画。"
+          "sizeTip": "64 × 64 是 Minecraft 皮肤的经典格式。使用 Fenek 皮肤模组的玩家都能在游戏中看到 128 和 256 像素的高清皮肤及动画。",
+          "capeNames": {
+            "background": {
+              "solid": "纯色",
+              "stripes": "条纹",
+              "bands": "宽条纹",
+              "diagonal": "斜纹",
+              "chevrons": "人字纹",
+              "checks": "格纹",
+              "scales": "鳞片",
+              "dots": "圆点",
+              "stars": "星星",
+              "steps": "阶梯",
+              "halves": "两半",
+              "feathers": "羽毛",
+              "bricks": "砖纹",
+              "drape": "褶皱",
+              "rough": "粗布"
+            },
+            "shape": {
+              "none": "无",
+              "half_top": "上半部",
+              "half_bottom": "下半部",
+              "half_left": "左半部",
+              "half_right": "右半部",
+              "stripe_top": "顶部条纹",
+              "stripe_bottom": "底部条纹",
+              "stripe_left": "左侧条纹",
+              "stripe_right": "右侧条纹",
+              "stripe_center": "中央竖条",
+              "stripe_middle": "中央横条",
+              "cross": "十字",
+              "saltire": "斜十字",
+              "diagonal_left": "左斜线",
+              "diagonal_right": "右斜线",
+              "triangle_bottom": "底部三角",
+              "triangle_top": "顶部三角",
+              "rhombus": "菱形",
+              "circle": "圆形",
+              "corners": "角饰",
+              "gradient_top": "顶部渐变",
+              "gradient_bottom": "底部渐变",
+              "hills": "丘陵",
+              "waves": "波浪",
+              "pinstripes": "细条纹",
+              "rays": "光芒"
+            },
+            "border": {
+              "none": "无",
+              "thin": "细边",
+              "double": "双线",
+              "corners": "角饰",
+              "teeth": "锯齿",
+              "hem": "折边"
+            },
+            "emblem": {
+              "none": "无",
+              "sun": "太阳",
+              "moon": "月亮",
+              "star": "星星",
+              "leaf": "叶子",
+              "flame": "火焰",
+              "drop": "水滴",
+              "wave": "波浪",
+              "snowflake": "雪花",
+              "lightning": "闪电",
+              "heart": "爱心",
+              "paw": "爪印",
+              "crown": "皇冠",
+              "sword": "剑",
+              "shield": "盾牌",
+              "anchor": "船锚",
+              "tree": "树",
+              "pine": "松树",
+              "mountain": "山峰",
+              "flower": "花朵",
+              "mushroom": "蘑菇",
+              "feather": "羽毛",
+              "eye": "眼睛",
+              "gem": "宝石",
+              "key": "钥匙",
+              "skull": "头骨",
+              "bird": "鸟",
+              "fish": "鱼",
+              "cat": "猫",
+              "note": "音符",
+              "gear": "齿轮",
+              "bat": "蝙蝠",
+              "ghost": "幽灵",
+              "pumpkin": "南瓜",
+              "gift": "礼物"
+            }
+          }
         },
         "editor": {
           "title": "皮肤编辑器",
@@ -1771,7 +1869,8 @@
             "hint": "发光像素在黑暗中也能看见，就像蜘蛛的眼睛。用铅笔设置像素的发光亮度，范围为 1 到 15，用橡皮擦取消发光。像素本身的颜色不会改变。安装了启动器模组的玩家才能看到发光效果；这里的角色展示的是你的皮肤在夜晚的样子。",
             "count": "{n, plural, other {# 个像素发光}}",
             "none": "还没有发光像素。",
-            "clear": "全部熄灭"
+            "clear": "全部熄灭",
+            "tooMuch": "发光效果的细节太多，超出了文件大小限制，因此保存皮肤时会去掉发光效果。请简化发光效果，或删除部分帧。"
           }
         },
         "minecraft": {
@@ -2569,7 +2668,9 @@
         "mods": "目标实例缺少此世界使用的模组，副本中会丢失这些模组的方块和物品。",
         "copying": "正在复制世界…",
         "play": "开始游戏",
-        "cancel": "取消"
+        "cancel": "取消",
+        "notReady": "尚未安装或需要修复",
+        "busy": "正在使用中"
       },
       "gameArguments": "Minecraft 参数",
       "gameArgumentsHint": "这些参数会添加在游戏自身的参数之后。例如，--quickPlaySingleplayer \"My World\" 可直接打开该世界。引号可将含空格的内容作为一个值。玩家、文件夹、窗口大小和全屏模式由启动器设置。",
@@ -2671,7 +2772,8 @@
           "deleted": "已删除世界“{name}”。",
           "deletedNoCopy": "已删除世界“{name}”，未创建备份。",
           "undo": "恢复",
-          "restored": "已恢复世界“{name}”。"
+          "restored": "已恢复世界“{name}”。",
+          "leftFiles": "部分文件正被其他程序占用，启动器稍后会自动删除这些文件。"
         },
         "rename": {
           "title": "重命名“{name}”",
@@ -2704,7 +2806,7 @@
           "cheatsHint": "允许使用 /gamemode、/time、/tp 等命令。不影响获取进度。",
           "hardcore": "极限模式世界：难度始终为“困难”，由游戏自动锁定。",
           "inUse": "此世界正在游戏中打开。请先退出世界，再修改规则。",
-          "written": "已保存到世界，下次进入世界时生效。",
+          "written": "更改已保存，下次进入世界时生效。",
           "undo": "撤销",
           "titleRules": "世界规则",
           "mode": "玩家模式",
@@ -2751,8 +2853,10 @@
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
       "phoneRendererHint": "自动模式会为 Minecraft 1.17 及以上版本的整合包选择 MobileGlues，为 1.16 及更早版本的整合包选择 GL4ES。仅在游戏或模组显示异常时更改。",
-      "phoneRendererWarnMobileglues": "MobileGlues 不支持 OpenGL 2.1 的固定功能管线，Minecraft 1.16 及更早版本可能出现空白画面；请选择 GL4ES 或自动模式。",
-      "memoryUnit": "MiB"
+      "phoneRendererWarnMobileglues": "MobileGlues 不支持旧版 OpenGL 2.1，Minecraft 1.16 及更早版本可能出现空白画面。请选择 GL4ES 或自动模式。",
+      "memoryUnit": "MiB",
+      "memoryOutside": "此电脑的最大内存必须设置为 {min, number, ::group-off} 至 {max, number, ::group-off} MiB。",
+      "memoryWhole": "请输入整数形式的最大内存，单位为 MiB。"
     },
     "memory": {
       "recommended": "建议为{reason}分配 {mib, number, ::group-off} MiB 内存。",
@@ -3094,7 +3198,7 @@
         "stoppedText": "所有模组已恢复原状。",
         "notBack": "部分文件未能恢复原状：{files}。请检查模组文件夹。",
         "close": "关闭",
-        "unfinished": "问题模组尚未查找完毕，部分模组仍处于禁用状态。",
+        "unfinished": "尚未完成对问题模组的排查，部分模组可能仍处于禁用状态。",
         "resume": "继续",
         "putBack": "恢复模组",
         "damaged": "查找记录已损坏，启动器无法自动恢复模组。已禁用模组的文件名以 .disabled 结尾，你可以在“模组”选项卡中重新启用它们。",
@@ -3207,7 +3311,12 @@
       "memorySaveFix": "点击“减少内存占用”，启动器就会安装模组 {mod}。它能减少游戏的内存占用，不会改变您的世界。如果游戏仍然自动关闭，请降低渲染距离或移除部分模组。",
       "memorySaved": "已添加模组 {mod}，游戏的内存占用会更少。请重新启动游戏。可以在模组列表中移除该模组。",
       "moreShort": "了解更多",
-      "playAgain": "再次游玩"
+      "playAgain": "再次游玩",
+      "labymodGuard": {
+        "title": "已阻止 LabyMod 运行以保障安全",
+        "cause": "LabyMod 的文件已被修改或损坏，启动器已阻止这些文件运行。",
+        "fix": "点击“修复”，启动器会重新下载这些文件。"
+      }
     },
     "reports": {
       "offer": "向开发者发送报告",
@@ -3244,7 +3353,8 @@
       "brokenBody": "启动器窗口发生了错误，但其他部分仍可正常运行。请重试、重新加载窗口或发送报告。",
       "tryAgain": "重试",
       "reload": "重新加载窗口",
-      "offerShort": "发送报告"
+      "offerShort": "发送报告",
+      "refused": "服务未接受这份报告，我们没有收到。如果问题再次出现，请联系我们。"
     },
     "logShare": {
       "action": "分享日志链接",
@@ -3411,7 +3521,10 @@
         },
         "details": "详细说明（选填）",
         "detailsExample": "例如：有人在聊天中索要您的账户密码"
-      }
+      },
+      "logsWait": "还在查找日志。请稍等，或取消勾选，不附带日志直接发送。",
+      "logsFailed": "未能找到日志。请再次点击“发送”，或取消勾选，不附带日志直接发送。",
+      "refused": "服务未能接收反馈，反馈尚未发送。您填写的内容还在，请移除部分文件后重试。"
     },
     "deleteInstance": {
       "delete": "删除实例",
@@ -3601,7 +3714,8 @@
       "step3": "开放端口 25565。好友需使用相同的实例和模组加入。",
       "unavailable": "此实例无法用作服务器：{reason}",
       "readme": "{name}：Minecraft 服务器\n\nMinecraft {minecraft}{loader}\n\n如何启动\n\n在带控制面板的服务器托管平台上：上传此导出包中的所有文件，然后选择 Java {java} 和启动文件 {start}。\n\n在自己的电脑上：安装 Java {java}，然后运行 start.bat（Windows）或 start.sh（Linux、macOS）。服务器使用 {memory} GB 内存，此数值已在脚本中设置。\n\n端口\n\n服务器监听端口 25565（TCP）。请在路由器或托管平台的防火墙中开放此端口。\n\nMinecraft EULA\n\n只有在 eula.txt 中接受 Minecraft EULA 后，服务器才能运行：https://aka.ms/MinecraftEULA\n\n谁可以加入\n\nwhitelist.json 和 ops.json 按玩家的 Minecraft 正版账户记录玩家。服务器首次启动时，会自动查找 white-list.txt 和 ops.txt 中玩家名对应的账户。\n\n好友\n\n好友需使用启动器中相同的实例和模组加入。\n\n此导出包包含 Mojang 和模组作者的文件，仅供自己的服务器使用。请勿公开分享。",
-      "sideNeeded": "其他模组需要它"
+      "sideNeeded": "其他模组需要它",
+      "readmeFriends": "好友的物品\n\n这个世界中，每位好友的物品栏、进度和统计信息都保存在以下方对应 ID 命名的文件中。在您的服务器上，好友会根据其 Minecraft 正版账户获得一个新 ID。要让好友取回原来的物品，请按以下步骤操作：\n\n1. 让这位好友单独进入服务器一次，然后停止服务器。world/players/data 中最新的文件就是这位好友的，文件名就是新 ID。\n2. 在 world/players/data、world/players/advancements 和 world/players/stats 文件夹中，删除以新 ID 命名的文件，再将这位好友的旧文件重命名为刚才删除的文件名。\n\n{friends}"
     },
     "toPhone": {
       "action": "传到手机",
@@ -5198,7 +5312,8 @@
           "zone": "选择文件夹或 zip"
         },
         "downloading": "正在下载模组",
-        "fitsLess": "收起"
+        "fitsLess": "收起",
+        "added": "已添加"
       },
       "pack": {
         "install": "安装",
@@ -5356,7 +5471,7 @@
         "exportFormat": "用于哪个启动器？",
         "exportModrinth": "Modrinth、Prism 等",
         "exportCurseforge": "CurseForge 应用",
-        "exportHint": "目录中识别为来自 Modrinth 的模组会保存为链接，其余内容会复制到文件中。已禁用的文件、日志和你的服务器列表不会包含在内。",
+        "exportHint": "对于模组目录中收录的来自 Modrinth 的模组，只保存链接，其余内容会复制到文件中。已禁用的文件、日志和您的服务器列表不会包含在内。",
         "exportHintCurseforge": "好友可在 CurseForge 中通过“导入”打开文件。应用会自动下载来自 CurseForge 的模组，其余内容会复制到文件中。已禁用的文件、日志和你的服务器列表不会包含在内。",
         "exportWorlds": "包含世界",
         "exportOptions": "包含游戏设置（options.txt）",
@@ -5365,7 +5480,7 @@
         "exported": "已保存 {name}。Modrinth 链接：{linked}；内含文件：{bundled}（{size}）。",
         "exportedCurseforge": "已保存 {name}。CurseForge 模组：{linked}；内含文件：{bundled}（{size}）。",
         "neededBy": "这些模组需要它：{names}。没有它，这些模组将无法启动。",
-        "inWorlds": "这些世界中有它的方块：{worlds}。移除它后，游戏下次保存世界时，这些方块会消失。",
+        "inWorlds": "这些世界中有此模组的方块：{worlds}。缺少此模组时，游戏下次保存这些世界时，这些方块会消失。",
         "turnOffAnyway": "仍要禁用",
         "alsoRemove": "同时移除只有它需要的内容：{names}",
         "checkingNeeds": "正在检查哪些模组需要它…",
@@ -5447,13 +5562,15 @@
         "bulkSaveFavs": "将所选项保存到文件夹",
         "bulkConfirmRemove": "移除（{count}）",
         "bulkRemoveQuestion": "{count, plural, other {要从实例中移除选中的 # 个文件吗？移除前会为所有世界创建一份统一备份。}}",
-        "bulkNeededBy": "其他已启用的模组需要其中一些文件：{names}。缺少这些文件，对应模组将无法启动。",
-        "bulkInWorlds": "这些世界中有来自上述模组的方块：{worlds}。移除模组后，这些方块会在游戏下次保存世界时消失。",
+        "bulkNeededBy": "以下已启用的模组需要部分选中的文件：{names}。缺少这些文件，对应模组将无法启动。",
+        "bulkInWorlds": "这些世界中有来自上述模组的方块：{worlds}。缺少这些模组时，这些方块会在游戏下次保存对应世界时消失。",
         "bulkAlsoRemove": "同时移除仅供这些模组使用的依赖库：{names}",
         "bulkCheckingNeeds": "正在检查依赖关系…",
         "fromFriend": "来自 {nick}",
         "heldTip": "我们还在检查好友发来的这个文件。检查完成前，此实例会在无法联网的沙盒中运行。",
-        "launcherMod": "启动器会自动将 Fenek Skins 添加到游戏中并保持更新。这个开关对应实例的“启动器皮肤”设置。"
+        "launcherMod": "启动器会自动将 Fenek Skins 添加到游戏中并保持更新。这个开关对应实例的“启动器皮肤”设置。",
+        "worldsUnchecked": "启动器未能及时检查完所有世界。如果有世界包含此模组的方块，缺少此模组时，这些方块会在游戏下次保存对应世界时消失。",
+        "bulkWorldsUnchecked": "启动器未能及时检查完所有世界。如果有世界包含这些模组的方块，缺少这些模组时，这些方块会在游戏下次保存对应世界时消失。"
       },
       "catalog": {
         "requestsGroup": "你提交的收录请求",
@@ -5857,7 +5974,8 @@
         "moveDown": "下移",
         "dragHint": "拖动以调整顺序",
         "copyLink": "复制链接",
-        "helpTip": "将模组分类收藏到文件夹，一键安装所有兼容项目，通过 8 位代码分享文件夹，或导入公开的 Modrinth 收藏集。"
+        "helpTip": "将模组分类收藏到文件夹，一键安装所有兼容项目，通过 8 位代码分享文件夹，或导入公开的 Modrinth 收藏集。",
+        "folderFull": "已满"
       },
       "ownShare": {
         "button": "分享",
@@ -6088,7 +6206,8 @@
         "findingEmbeddedProgram": "内置程序或脚本（{entry}）",
         "findingDisguisedExecutable": "伪装成其他文件的隐藏程序（{entry}）",
         "findingNativeLibrary": "系统原生库（{entry}）",
-        "findingUnreadableNested": "无法读取的嵌套压缩包（{entry}）"
+        "findingUnreadableNested": "无法读取的嵌套压缩包（{entry}）",
+        "findingHiddenEntries": "为躲避检查而隐藏的文件（{entry}）"
       },
       "packYours": {
         "yourMods": "你的模组",
@@ -6409,7 +6528,7 @@
         "not_found": "此房间已不存在。",
         "forbidden": "只有房主或管理员才能执行此操作。",
         "banned": "你已被此房间封禁。",
-        "nick_unfit": "你的启动器玩家名不能用作 Minecraft 玩家名。请在“账户”中将其改为由 3–16 个英文字母、数字或下划线组成的名字。",
+        "nick_unfit": "您在启动器中设置的玩家名不符合 Minecraft 的要求。请前往“账户”修改玩家名，长度须为 3–16 个字符，只能使用英文字母、数字或下划线。",
         "invite_invalid": "邀请码错误、已被使用或已过期。",
         "not_member": "你不是此房间的成员。",
         "limit": "已达到上限：房间、设备或有效邀请各不能超过十个。",
@@ -6421,7 +6540,7 @@
         "ticket_invalid": "入场凭证已过期。请重试。",
         "wrong_session": "房主已重新开放世界。请重新加入。",
         "room_full": "世界人数已满。",
-        "already_connected": "你的账户已在此房间中游玩。",
+        "already_connected": "已有人使用您的账户在此房间中游戏。",
         "device": "我们的世界服务器未接受此电脑。请重试。",
         "refused": "我们的世界服务器拒绝了请求。",
         "solo_bind": "游戏未能向好友开放世界。请返回菜单，再重新进入世界。",
@@ -6441,7 +6560,8 @@
         "solo_harmful_mods": "此实例中的部分模组因被判定为有害而遭到屏蔽。",
         "handoff_active": "此世界正在移交给另一位成员。请等待移交完成，或取消移交。",
         "hosting_active": "世界目前已开放。请先关闭世界，再移交托管。",
-        "no_files_yet": "此世界暂无文件。有人首次进入游玩后，文件就会出现。"
+        "no_files_yet": "此世界暂无文件。有人首次进入游玩后，文件就会出现。",
+        "clock": "此设备的时间不正确。请设置正确的日期和时间后重试。"
       },
       "import": {
         "open": "导入世界",
@@ -6748,14 +6868,7 @@
         "again": "重新检查",
         "copy": "复制报告",
         "copied": "报告已复制",
-        "copyHint": "报告不含地址或玩家名。",
-        "fra": "法兰克福",
-        "ams": "阿姆斯特丹",
-        "ist": "伊斯坦布尔",
-        "gru": "圣保罗",
-        "hkg": "香港",
-        "del": "德里",
-        "dme": "莫斯科"
+        "copyHint": "报告不含地址或玩家名。"
       },
       "solo": {
         "invite": "邀请好友",
@@ -6788,7 +6901,8 @@
         "phoneWeakHint": "这部手机同时运行服务器和游戏会太卡。可以请好友邀请你加入他们的世界。",
         "harmfulTitle": "这些模组因含有恶意内容已被拦截",
         "harmfulHint": "请先将它们从实例中移除，再向好友开放世界。",
-        "openAnyway": "仍然开放"
+        "openAnyway": "仍然开放",
+        "tooManyInvites": "这个世界已有 20 个有效邀请，暂时无法发送更多邀请。每个邀请的有效期为 24 小时，请稍后再试。"
       },
       "openCount": "已开放 · {online}/{max}",
       "playingCount": "{online}/{max}",
@@ -7572,7 +7686,8 @@
       "approvalFor": "将通过按流量计费的连接为“{name}”下载{files, plural, other { # 个文件}}。",
       "monthUsed": "本月已用：{used}。",
       "monthUsedOfLimit": "本月已用：{used}，上限为 {limit}。",
-      "showQuestion": "显示询问提示"
+      "showQuestion": "显示询问提示",
+      "wholeNumber": "请输入大于或等于 0 的整数，例如 500。"
     },
     "network": {
       "offline": "离线",
@@ -8515,7 +8630,9 @@
       "saveRecoveryCode": "保存恢复码"
     },
     "dates": {
-      "dayTime": "{day} {time}"
+      "dayTime": "{day} {time}",
+      "past": "{unit, select, second {{n, plural, =0 {现在} other {# 秒前}}} minute {{n, plural, =0 {这一分钟} other {# 分钟前}}} hour {{n, plural, =0 {这一小时} other {# 小时前}}} day {{n, plural, =0 {今天} =1 {昨天} =2 {前天} other {# 天前}}} week {{n, plural, =0 {本周} =1 {上周} other {# 周前}}} month {{n, plural, =0 {本月} =1 {上个月} other {# 个月前}}} other {{n, plural, =0 {今年} =1 {去年} other {# 年前}}}}",
+      "future": "{unit, select, second {{n, plural, other {# 秒后}}} minute {{n, plural, other {# 分钟后}}} hour {{n, plural, other {# 小时后}}} day {{n, plural, =1 {明天} =2 {后天} other {# 天后}}} week {{n, plural, =1 {下周} other {# 周后}}} month {{n, plural, =1 {下个月} other {# 个月后}}} other {{n, plural, =1 {明年} other {# 年后}}}}"
     },
     "installIcons": {
       "title": "图标",
@@ -9305,8 +9422,8 @@
         "crosshair": "摇杆与准星"
       },
       "names": {
-        "usual": "默认",
-        "bedrock": "仿基岩版",
+        "usual": "标准",
+        "bedrock": "Bedrock 风格",
         "fight": "战斗",
         "build": "建造",
         "large": "大按钮",
@@ -9691,7 +9808,7 @@
       "cancel": "取消",
       "problem": {
         "signed_out": "请重新登录启动器账户，以继续同步。",
-        "forgotten": "此设备已通过另一台设备移除。开启同步即可重新添加。",
+        "forgotten": "此设备已通过另一台设备从同步中移除。开启同步即可重新添加。",
         "full": "此账户连接的设备数量已达上限。请忘记一台不再使用的设备。",
         "later": "无法连接同步服务器。启动器会自动重试。",
         "refused": "同步服务器未接受请求。请稍后重试。"
@@ -9723,7 +9840,8 @@
         "cloud_signed_out": "请重新连接 {cloud}，以继续同步世界。",
         "cloud_full": "你的 {cloud} 空间已满。请释放一些空间，即可恢复世界同步。",
         "in_onedrive": "你的世界保存在 OneDrive 中。请在此设备上也连接 OneDrive，以继续同步。",
-        "in_google": "你的世界保存在 Google Drive 中。请在此设备上也连接 Google Drive，以继续同步。"
+        "in_google": "你的世界保存在 Google Drive 中。请在此设备上也连接 Google Drive，以继续同步。",
+        "other_account": "有些世界不在此 {cloud} 账户中。另一台设备可能连接了不同的账户，请在这里也连接那个账户。"
       },
       "pickText": "启动器只能访问云存储中自己的文件夹，无法查看你的其他文件。",
       "pickOneDriveAccount": "你的 Microsoft 账户，和 Minecraft 用的一样",
@@ -9764,7 +9882,8 @@
         "move": "正在迁移世界到 {cloud}"
       },
       "worldsTip": "单人游戏世界通过您自己的 Google Drive 或 OneDrive 中的应用专用文件夹同步，需要先开启实例同步。",
-      "devicesTip": "一个 Fenek 账户最多可同步 20 台设备。你可以随时点击“忘记”，断开旧设备的连接。"
+      "devicesTip": "一个 Fenek 账户最多可同步 20 台设备。你可以随时点击“忘记”，断开旧设备的连接。",
+      "cloudOther": "连接其他账户"
     },
     "helpTip": "说明",
     "helpTipFor": "说明：{name}",
@@ -9864,14 +9983,14 @@
         "size": "大小",
         "seen": "可见",
         "add": "添加",
-        "blocked": "这个位置有遮挡，按钮将回到原位",
+        "blocked": "这里不能放按钮，按钮将回到原位",
         "libraryHint": "点按按钮即可将其放到屏幕上。绿色表示已添加",
         "addKey": "添加按键",
         "layouts": "布局",
         "reset": "重置",
         "hint": "用手指拖动按钮，点按按钮可进行修改",
         "presetUsual": "常规",
-        "presetBedrock": "仿基岩版",
+        "presetBedrock": "Bedrock 风格",
         "presetFights": "战斗",
         "presetBuilding": "建造",
         "presetLarge": "大按钮",
@@ -9890,7 +10009,7 @@
         "rightHanded": "右手",
         "wizardSize": "按钮要多大？",
         "sizeSmall": "小",
-        "sizeUsual": "标准",
+        "sizeUsual": "中",
         "sizeLarge": "大",
         "skip": "跳过",
         "next": "下一步",
@@ -9900,8 +10019,8 @@
         "stuck": "游戏无响应",
         "stop": "停止",
         "filesDamaged": "应用内的游戏文件已损坏或缺失。请重新安装应用。",
-        "javaStartFailed": "无法在游戏进程中启动 Java。",
-        "toolJavaStartFailed": "无法在安装程序进程中启动 Java。",
+        "javaStartFailed": "无法为游戏启动 Java。",
+        "toolJavaStartFailed": "安装程序无法启动 Java。",
         "keysMouse": "鼠标",
         "keysKeys": "按键",
         "mouseLeft": "左键单击",
@@ -9914,7 +10033,12 @@
         "modeHold": "按住",
         "modeToggle": "切换",
         "modeOnce": "单次",
-        "keyLabel": "标签"
+        "keyLabel": "标签",
+        "keyWhere": "显示位置",
+        "whereGame": "游戏中",
+        "whereMenus": "菜单中",
+        "whereBoth": "全部",
+        "keyTogether": "触发的按键"
       },
       "phoneControls": {
         "pause": "暂停",
@@ -10571,7 +10695,6 @@
     "Babric has no server here because Mojang doesn’t release a server for Beta 1.7.3.": "这里没有 Babric 服务端，因为 Mojang 未发布 Beta 1.7.3 的服务端。",
     "Building the game jar stopped unexpectedly.": "构建游戏 jar 文件时意外中断。",
     "Building the game jar with its jar mods": "正在将 jar 模组合并到游戏 jar 文件中",
-    "Changing the video settings": "正在更改视频设置",
     "Checking RTX Remix stopped unexpectedly.": "RTX Remix 检查意外中断。",
     "Checking the RTX Remix files": "正在检查 RTX Remix 文件",
     "Checking the server": "正在检查服务器",
@@ -10779,7 +10902,6 @@
     "Resetting the traffic statistics": "正在重置流量统计",
     "Restoring the backup": "正在恢复备份",
     "Restoring files from before the update": "正在恢复更新前的文件",
-    "Restoring the video settings": "正在恢复视频设置",
     "Launching through another program isn’t available on this system.": "此系统不支持通过其他程序启动。",
     "Saving Minecraft details": "保存 Minecraft 详细信息",
     "Saving account details": "保存账户信息",
@@ -11239,7 +11361,7 @@
     "This is not a room.": "这不是房间。",
     "This is not a server address.": "这不是服务器地址。",
     "This is not a server from the catalog.": "此服务器不在服务器列表中。",
-    "This is not a server pack from the catalog.": "这不是服务器目录中的服务器整合包。",
+    "This is not a server pack from the catalog.": "这不是来自服务器目录的服务端整合包。",
     "This is not a sound device.": "这不是音频设备。",
     "This isn’t a step in joining a server.": "这不是加入服务器的步骤。",
     "This is not a valid Minecraft version.": "这不是有效的 Minecraft 版本。",
@@ -11346,7 +11468,7 @@
     "You’ve made too many collections in a short time. Try again in an hour.": "短时间内的收藏集过多。请一小时后再试。",
     "Too many files to update at once.": "一次更新的文件过多。",
     "Too many files were removed.": "删除的文件过多。",
-    "Too many files: 5 pictures and 12 text files at most.": "文件过多：最多允许 5 张图片和 12 个文本文件。",
+    "Too many files: 5 pictures and 13 text files at most.": "文件过多：最多允许 5 张图片和 13 个文本文件。",
     "Too many players.": "玩家过多。",
     "Too many projects at once.": "一次处理的项目过多。",
     "Too many requests to the catalog in a short time. Try again later.": "短时间内向目录发送的请求过多。请稍后再试。",
@@ -11474,7 +11596,7 @@
     "Couldn’t save the world files on this computer.": "无法将世界文件保存到此电脑。",
     "Couldn’t save the world.": "无法保存世界。",
     "Host handoff isn’t available on a phone.": "手机上无法移交房主。",
-    "Invalid host handoff endpoint.": "主机托管移交地址无效。",
+    "Invalid host handoff endpoint.": "用于移交房主身份的地址无效。",
     "Only worlds hosted by the launcher can be handed off.": "只有通过启动器托管的世界才能转交托管。",
     "Reading the world folder": "读取世界文件夹",
     "The connection to the host dropped during the world handoff. Try accepting again to resume.": "传输世界时与房主的连接中断。请尝试再次接受世界以继续传输。",
@@ -11555,7 +11677,7 @@
     "Couldn’t open the system’s storage settings.": "无法打开系统存储设置。",
     "Only Windows lets the launcher empty its bin.": "启动器只能在 Windows 上清空回收站。",
     "A backup can’t hold this many files.": "备份无法容纳这么多文件。",
-    "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "此实例中有文件的名称无法从备份中恢复，因此未删除该实例。",
+    "A file in this installation has a name that can’t be restored, so the installation wasn’t deleted.": "此实例中有文件的名称无法从备份中恢复，因此未删除该实例。",
     "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "上次删除此实例的操作尚未完成，相关文件仍被占用。请重启启动器后重试。",
     "This file is too large to share.": "文件太大，无法分享。",
     "This server's game version isn't known yet.": "暂时无法确定此服务器的游戏版本。",
@@ -11563,6 +11685,35 @@
     "Handoff failed: the world’s settings are too big.": "移交失败：世界设置数据过大。",
     "Hosting was stopped while the world started.": "世界启动过程中，房间托管已停止。",
     "Java can’t read this folder’s path, so games wouldn’t start from it. Choose a folder whose path has only Latin letters and digits, without “!”.": "Java 无法读取此文件夹的路径，游戏将无法从中启动。请选择路径中只含英文字母和数字、不含“!”的文件夹。",
-    "This world hasn’t been played yet, so it has no files.": "此世界尚未游玩，因此还没有文件。"
+    "This world hasn’t been played yet, so it has no files.": "此世界尚未游玩，因此还没有文件。",
+    "A download ended early. Check the internet connection and try again.": "下载中断。请检查网络连接后重试。",
+    "A download source sent the wrong part of the file.": "下载源发送的文件片段不正确。",
+    "A download source was very slow. Check the internet connection and try again.": "下载源响应过慢。请检查网络连接后重试。",
+    "A download stopped receiving data. Check the internet connection and try again.": "下载时未能继续收到数据。请检查网络连接后重试。",
+    "A download stopped unexpectedly.": "下载意外中断。",
+    "A downloaded file did not have its expected size.": "下载的文件大小与预期不符。",
+    "A downloaded file did not match its expected checksum.": "下载的文件校验和与预期不符。",
+    "A friend’s mod that was still being checked may have added or changed files in the mods folder, so those files were removed. Press Play again to start.": "好友的某个模组尚未完成检查，可能已在模组文件夹中添加或修改了文件，因此这些文件已被删除。请再次点击“开始游戏”来启动游戏。",
+    "A game file path cannot be passed to LabyMod.": "无法将游戏文件路径传给 LabyMod。",
+    "A planned file location is not safe.": "为文件选择的存放位置不安全。",
+    "A runtime task stopped unexpectedly.": "Java 相关任务意外中断。",
+    "Checking a game file failed": "无法检查游戏文件",
+    "Copying a game file stopped unexpectedly.": "游戏文件复制意外中断。",
+    "Couldn’t calculate the installation’s size.": "无法计算实例大小。",
+    "Couldn’t save the details of the installed Java.": "无法保存已安装的 Java 的详细信息。",
+    "Installing the Java runtime failed": "安装 Java 失败",
+    "Metadata lists the same file with different sizes or hashes.": "版本元数据中，同一文件的大小或校验和不一致。",
+    "Modpacks with this loader can’t be shared yet. You can share ones with Fabric, Quilt, Forge, NeoForge or no loader.": "暂时无法分享使用此模组加载器的整合包。可以分享使用 Fabric、Quilt、Forge、NeoForge 或不使用模组加载器的整合包。",
+    "Saving a download failed": "无法保存下载内容",
+    "Some of these files couldn’t be deleted, so the game didn’t start. Close the programs that use them and try again.": "部分文件无法删除，游戏未能启动。请关闭占用这些文件的程序后重试。",
+    "The Java runtime path has no parent folder.": "Java 运行时路径没有父文件夹。",
+    "The installation was cancelled.": "安装已取消。",
+    "The launch stopped unexpectedly.": "启动意外中断。",
+    "The launcher couldn’t turn some mods back on after the search for the culprit. Close any program that’s using the mods folder and try again.": "排查问题模组后，启动器未能重新启用部分模组。请关闭正在使用 mods 文件夹的程序，然后重试。",
+    "The runtime location is invalid.": "Java 运行时路径无效。",
+    "There is not enough free disk space for the download.": "磁盘可用空间不足，无法下载。",
+    "Too many native libraries for LabyMod.": "LabyMod 的本机库过多。",
+    "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "此房间的整合包包含未列在清单中的模组，无法安装。请让房主重新开放带模组的世界。",
+    "Your device’s clock is wrong. Set the right date and time, then try again.": "此设备的时间不正确。请设置正确的日期和时间后重试。"
   }
 }

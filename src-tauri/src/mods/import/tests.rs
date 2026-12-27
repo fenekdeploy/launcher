@@ -819,6 +819,7 @@ async fn mrpack_resolve_uses_catalog_queues_missing_and_blocks_harmful() {
         version_number: Some("1.0".to_owned()),
         source: None,
         curseforge: None,
+        held: false,
     };
     let mk_version = |vid: &str, file: VersionFile| Version {
         id: vid.to_owned(),

@@ -6,7 +6,7 @@
 //! and so does this launcher, with the mod's jar itself in the game's `mods/`.
 //!
 //! The profile is outside data, read with bounds and taken only in the shape the
-//! releases from [`FIRST`] (3.0.27) on have: every library pinned by SHA-1 at an address
+//! releases from [`FIRST`] (3.0.28) on have: every library pinned by SHA-1 at an address
 //! the launcher allows ([`crate::net`]), game arguments that are exactly Forge
 //! 1.7.10's, and JVM options from a fixed list. Anything else refuses the build.
 
@@ -30,8 +30,8 @@ pub const VERSIONS: &str = "https://nexus.gtnewhorizons.com/repository/public/co
 pub const GAME: &str = "1.7.10";
 /// The first release whose profile pins every library in Mojang's form at a
 /// release repository; earlier ones name Maven repositories without hashes or
-/// LWJGL snapshots.
-const FIRST: (u32, u32, u32) = (3, 0, 27);
+/// LWJGL snapshots, and 3.0.27 leaves one library (lzma) without its hash.
+const FIRST: (u32, u32, u32) = (3, 0, 28);
 /// Where the profile is in the mod's jar.
 const PROFILE_ENTRY: &str = "me/eigenraven/lwjgl3ify/relauncher/version.json";
 /// Bound for the profile (3.1.0's is 72 KB).

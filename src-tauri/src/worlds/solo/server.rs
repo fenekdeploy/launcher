@@ -169,6 +169,31 @@ impl SoloServer {
         Ok(())
     }
 
+    /// Puts a member the service just admitted back on the mod's list: a
+    /// nick taken off it (a revoked admission, a full list) is otherwise
+    /// turned away by the game. On a full list it takes the place of a member
+    /// who is not playing.
+    fn list_admitted(&self, nick: &Nick) -> LauncherResult<()> {
+        let playing = lock(&self.seen).players.clone();
+        let mut current = lock(&self.nicks);
+        if current.0.iter().any(|n| n.same(nick)) {
+            return Ok(());
+        }
+        let mut nicks = current.0.clone();
+        if nicks.len() >= MAX_NICKS {
+            let Some(idle) = nicks
+                .iter()
+                .rposition(|n| !playing.iter().any(|p| p.same(n)))
+            else {
+                return Ok(());
+            };
+            nicks.remove(idle);
+        }
+        nicks.push(nick.clone());
+        nicks.sort_by_key(|n| n.as_str().to_ascii_lowercase());
+        self.tell_mod(&mut current, nicks)
+    }
+
     /// Waits a little for the mod to take the latest nick list (it reads it
     /// every second), so a member who just joined the room is not turned away.
     fn wait_for_mod(&self) {
@@ -184,19 +209,20 @@ impl SoloServer {
     }
 }
 
-/// Whether two nicks name the same player: the game ignores case.
-fn same(a: &Nick, b: &Nick) -> bool {
-    a.as_str().eq_ignore_ascii_case(b.as_str())
-}
-
 /// The members the mod may let in: never the player's own nick, at most
-/// [`MAX_NICKS`], in a stable order.
-pub fn nicks_for(members: &[Nick], host: &Nick) -> Vec<Nick> {
-    let mut nicks: Vec<Nick> = members.iter().filter(|n| !same(n, host)).cloned().collect();
+/// [`MAX_NICKS`], in a stable order. When there are more, the members in
+/// `first` (those playing now) keep their place.
+pub fn nicks_for(members: &[Nick], host: &Nick, first: &[Nick]) -> Vec<Nick> {
+    let mut nicks: Vec<Nick> = members.iter().filter(|n| !n.same(host)).cloned().collect();
     // The game ignores case, so "Alex" and "alex" are one player, listed once.
     nicks.sort_by_key(|n| n.as_str().to_ascii_lowercase());
-    nicks.dedup_by(|a, b| same(a, b));
-    nicks.truncate(MAX_NICKS);
+    nicks.dedup_by(|a, b| a.same(b));
+    if nicks.len() > MAX_NICKS {
+        // A stable sort: those playing first, the rest by name.
+        nicks.sort_by_key(|n| !first.iter().any(|f| f.same(n)));
+        nicks.truncate(MAX_NICKS);
+        nicks.sort_by_key(|n| n.as_str().to_ascii_lowercase());
+    }
     nicks
 }
 
@@ -220,7 +246,8 @@ impl WorldServer for SoloServer {
     }
 
     fn set_members(&self, members: &[Nick]) -> LauncherResult<()> {
-        let nicks = nicks_for(members, &self.host);
+        let playing = lock(&self.seen).players.clone();
+        let nicks = nicks_for(members, &self.host, &playing);
         let mut current = lock(&self.nicks);
         if current.0 == nicks {
             return Ok(());
@@ -231,13 +258,13 @@ impl WorldServer for SoloServer {
     fn kick(&self, nick: &Nick) -> LauncherResult<()> {
         // A nick taken off the list disconnects its player.
         let mut current = lock(&self.nicks);
-        if !current.0.iter().any(|n| same(n, nick)) {
+        if !current.0.iter().any(|n| n.same(nick)) {
             return Ok(());
         }
         let nicks: Vec<Nick> = current
             .0
             .iter()
-            .filter(|n| !same(n, nick))
+            .filter(|n| !n.same(nick))
             .cloned()
             .collect();
         self.tell_mod(&mut current, nicks)
@@ -245,7 +272,7 @@ impl WorldServer for SoloServer {
 
     fn admitted(&self, account: &str, nick: &Nick) -> LauncherResult<()> {
         // The player's own nick never plays as a guest of their own world.
-        if same(nick, &self.host) {
+        if nick.same(&self.host) {
             return Err(crate::error::LauncherError::invalid_input(
                 "The host’s nick can’t join as a guest.",
             ));
@@ -256,6 +283,7 @@ impl WorldServer for SoloServer {
             let now = chrono::Utc::now().timestamp();
             crate::worlds::players::admitted_in(game, save, record, account, nick, now)?;
         }
+        self.list_admitted(nick)?;
         self.wait_for_mod();
         (self.on_guest)();
         Ok(())
@@ -266,7 +294,7 @@ impl WorldServer for SoloServer {
     }
 
     fn has_player(&self, nick: &Nick) -> Option<bool> {
-        Some(lock(&self.seen).players.iter().any(|p| same(p, nick)))
+        Some(lock(&self.seen).players.iter().any(|p| p.same(nick)))
     }
 
     fn quests(&self) -> Option<std::sync::Arc<crate::worlds::quests::Sender>> {

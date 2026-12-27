@@ -500,6 +500,24 @@
   list-style: none;
 }
 
+/* A phone: the window is as high as its builds ask, and past the screen it scrolls as
+   one, not a list one row high inside it. */
+:root[data-android] .frame[data-many] {
+  block-size: auto;
+  min-block-size: 0;
+  max-block-size: calc(100vh - 9rem);
+}
+
+:root[data-android] .body.fill > .packs {
+  flex: none;
+}
+
+/* Why nothing was brought in, above the buttons whatever the list's length. */
+.footError {
+  flex: 1 1 100%;
+  min-inline-size: 0;
+}
+
 .packs li,
 .results li {
   display: flex;
@@ -524,7 +542,8 @@
   cursor: pointer;
 }
 
-.packs li[data-off] .packName {
+.packs li[data-off] .packName > strong,
+.packs li[data-off] .packLine > :not([data-mark]) {
   opacity: 0.6;
 }
 

@@ -285,8 +285,13 @@ impl LauncherError {
                 "{context}: something went wrong with a file.",
             ),
         };
-        Self::templated(code, template, params([("context", context.into())]))
-            .with_detail("ioKind", format!("{:?}", error.kind()))
+        let mapped = Self::templated(code, template, params([("context", context.into())]))
+            .with_detail("ioKind", format!("{:?}", error.kind()));
+        if blocked_by_antivirus(error) {
+            mapped.with_detail("antivirus", "yes")
+        } else {
+            mapped
+        }
     }
 }
 

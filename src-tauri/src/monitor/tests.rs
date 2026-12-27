@@ -171,6 +171,8 @@ fn the_query_is_checked_before_it_is_sent() {
         search: "  block   town&x=1 ".into(),
         sort: "votes".into(),
         page: 2,
+        // For this launcher alone: not in the query below.
+        keep: Some("1".into()),
     };
     assert_eq!(
         q.to_query().unwrap(),
@@ -292,6 +294,14 @@ fn fitting_ads_head_the_first_page_and_their_servers_are_not_repeated() {
         shown.moved, 1,
         "the count still covers the advertised server"
     );
+    // A server a link opens keeps its row beside its ad.
+    let linked = MonitorQuery {
+        keep: Some(first.servers[0].id.clone()),
+        ..survival
+    };
+    let shown = with_ads(first.clone(), &ads, &linked);
+    assert_eq!((shown.servers.len(), shown.moved), (2, 0));
+    assert_eq!(shown.ads.len(), 2);
     let newer = MonitorQuery {
         version: "1.21.11".into(),
         ..Default::default()

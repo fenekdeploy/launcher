@@ -14,6 +14,14 @@ import styles from './CloseDialog.module.css';
 
 const t = strings.quit;
 
+/**
+ * Remembers the answer when the settings can be written; when they cannot (a folder
+ * without access, a newer launcher's file), the answer still happens, only unremembered.
+ */
+function remembered(patch: Parameters<typeof ipc.setAppSettings>[0]): Promise<unknown> {
+  return ipc.setAppSettings(patch).catch(() => undefined);
+}
+
 /** The world open to friends from this computer, as the dialog shows it. */
 interface OpenWorld {
   room: WorldsRoom | null;
@@ -85,15 +93,15 @@ export function CloseDialog({ settings, macos }: CloseDialogProps) {
   };
   const keep = () => {
     run(async () => {
-      if (asking === 'first') await ipc.setAppSettings({ closeWindow: 'tray' });
-      else if (remember) await ipc.setAppSettings({ askWhenHosting: false });
+      if (asking === 'first') await remembered({ closeWindow: 'tray' });
+      else if (remember) await remembered({ askWhenHosting: false });
       await ipc.windowToBackground();
     });
   };
   const leave = () => {
     run(async () => {
       if (asking === 'first') {
-        await ipc.setAppSettings({ closeWindow: 'quit' });
+        await remembered({ closeWindow: 'quit' });
         await ipc.requestQuit('quit');
       } else {
         await ipc.requestQuit('stop_and_quit');

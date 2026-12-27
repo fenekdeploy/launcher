@@ -61,6 +61,9 @@ pub struct HandoffManifest {
     pub pack: Option<WorldPack>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub server_off: Vec<String>,
+    /// Who played the world's player files, so they stay with their accounts.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub players: Option<crate::worlds::players::Players>,
     pub files: Vec<HandoffFile>,
     pub total_bytes: u64,
     pub file_count: u64,
@@ -109,6 +112,11 @@ pub fn valid_rel_path(path: &str) -> bool {
         return false;
     }
     if parts.last() == Some(&"session.lock") {
+        return false;
+    }
+    // The server's settings hold no code: a mod that loads files from there
+    // would run what the last owner put in.
+    if path.starts_with("server/config/") && crate::mods::publish::code_name(path) {
         return false;
     }
     true
@@ -291,16 +299,33 @@ pub fn build_offer(root: &DataRoot, world_id: WorldId) -> LauncherResult<Offer> 
         settings,
         pack,
         server_off: world.server_off,
+        players: crate::worlds::players::record(root, world_id),
         files,
         total_bytes,
         file_count,
     };
+    fits_answer(&manifest)?;
     let manifest_sha256 = manifest.sha256()?;
     Ok(Offer {
         manifest,
         manifest_sha256,
         by_sha256,
     })
+}
+
+/// The list of files goes to the new host in one answer, which has a bound of its own:
+/// a world with a longer list is refused before anyone is asked to take it.
+pub(super) fn fits_answer(manifest: &HandoffManifest) -> LauncherResult<()> {
+    /// The answer's own words around the list.
+    const AROUND: usize = 1024;
+    let bytes = serde_json::to_vec(manifest)
+        .map_err(|_| LauncherError::invalid_input("This world has too many files."))?;
+    if bytes.len() + AROUND > crate::transfer::wire::MAX_ANSWER {
+        return Err(LauncherError::invalid_input(
+            "This world has too many files.",
+        ));
+    }
+    Ok(())
 }
 
 /// Validates a received [`HandoffManifest`] against the expected digest from
@@ -365,6 +390,12 @@ pub fn validate_manifest(manifest: &HandoffManifest, expected_sha256: &str) -> L
             "The world handoff contains an invalid file entry.",
         ));
     }
+    if manifest.players.as_ref().is_some_and(|p| !p.sound()) {
+        return Err(LauncherError::new(
+            ErrorCode::UnsupportedVersionMetadata,
+            "The world handoff contains an invalid file entry.",
+        ));
+    }
     if let Some(pack) = &manifest.pack {
         pack::check_supported(&pack.loader, &manifest.minecraft)?;
     }
@@ -416,6 +447,29 @@ pub fn stage_dir(root: &DataRoot, handoff_id: &str) -> PathBuf {
 }
 
 /// Content-addressed blob cache for resumable handoff downloads.
+/// Removes the `.handoff-*` folders (received files, a world half put together)
+/// left untouched for longer than `kept`: a handoff that ended without a world.
+pub fn remove_stale(root: &DataRoot, kept: std::time::Duration) {
+    let Ok(entries) = fs::read_dir(root.worlds_dir()) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let stale = entry
+            .file_name()
+            .to_str()
+            .is_some_and(|n| n.starts_with(".handoff-"))
+            && entry
+                .metadata()
+                .and_then(|m| m.modified())
+                .ok()
+                .and_then(|at| at.elapsed().ok())
+                .is_some_and(|age| age > kept);
+        if stale && entry.file_type().is_ok_and(|t| t.is_dir()) {
+            let _ = fs::remove_dir_all(entry.path());
+        }
+    }
+}
+
 pub fn blobs_dir(root: &DataRoot, handoff_id: &str) -> PathBuf {
     root.worlds_dir()
         .join(format!(".handoff-{handoff_id}-blobs"))
@@ -527,6 +581,9 @@ pub fn assemble_world(
         }
         atomic::write(&stage.join("world.json"), &json)
             .map_err(|e| LauncherError::from_io(&e, "Saving the world"))?;
+        if let Some(players) = &manifest.players {
+            crate::worlds::players::write_record(&stage, players)?;
+        }
 
         let final_dir = root.world_dir(new_id);
         atomic::rename(&stage, &final_dir)

@@ -24,6 +24,14 @@ fn with_env(vars: Vec<EnvVar>) -> Options {
 fn names_that_change_the_games_or_javas_code_are_refused_in_any_case() {
     for name in [
         "LD_PRELOAD",
+        "SDL_DYNAMIC_API",
+        "sdl3_dynamic_api",
+        "VK_IMPLICIT_LAYER_PATH",
+        "ALSA_PLUGIN_DIR",
+        "GIO_EXTRA_MODULES",
+        "GTK_MODULES",
+        "OPENSSL_MODULES",
+        "LIBVA_DRIVERS_PATH",
         "ld_preload",
         "LD_AUDIT",
         "LD_LIBRARY_PATH",
@@ -380,10 +388,53 @@ fn a_program_is_a_full_path_outside_the_data_folder() {
 #[test]
 fn a_bare_name_is_found_on_path() {
     let (_dir, root) = root();
-    let words = resolved(&root, "sh -c true").unwrap();
+    let words = resolved(&root, InstanceId::generate(), "sh -c true").unwrap();
     assert!(Path::new(&words[0]).is_absolute(), "{words:?}");
     assert!(words[0].ends_with("/sh"));
     assert_eq!(&words[1..], ["-c", "true"]);
+}
+
+#[cfg(unix)]
+#[test]
+fn a_file_of_the_game_folder_is_not_given_by_a_relative_path_either() {
+    let (_dir, root) = root();
+    let id = InstanceId::generate();
+    let game = root.game_dir(id);
+    std::fs::create_dir_all(game.join("mods")).unwrap();
+    std::fs::write(game.join("run.sh"), b"").unwrap();
+    std::fs::write(game.join("mods/a b.sh"), b"").unwrap();
+    for refused in [
+        "sh \"mods/a b.sh\"",
+        "sh run.sh",
+        "sh ./later.sh",
+        "sh scripts/later.sh",
+        "sh --init-file=scripts/a.sh",
+        "sh ../../x",
+    ] {
+        assert!(resolved(&root, id, refused).is_err(), "{refused}");
+    }
+    for fine in [
+        "sh -c true",
+        "sh -c \"sleep 1; touch /tmp/a\"",
+        "sh later.sh",
+        "sh --title=Fenek . https://fenek.to/a",
+        "sh /etc/hosts",
+    ] {
+        assert!(resolved(&root, id, fine).is_ok(), "{fine}");
+    }
+    // Put there after the launch was checked: the command does not start.
+    let words = resolved(&root, id, "sh later.sh").unwrap();
+    std::fs::write(game.join("later.sh"), b"").unwrap();
+    let facts = Facts {
+        name: String::new(),
+        id,
+        dir: root.instance_dir(id),
+        game_dir: game,
+        java: PathBuf::from("/java"),
+        version: "1.21.1".to_owned(),
+    };
+    let ended = run(&words, &facts, &[], Some(Duration::from_secs(5)), |_| {});
+    assert!(matches!(ended, Ended::NotStarted(_)), "{ended:?}");
 }
 
 #[test]
@@ -573,6 +624,24 @@ fn chips_without_a_pci_vendor_are_named_by_their_driver() {
     card("card0-HDMI-A-1", "DRIVER=vc4\n", None);
     assert_eq!(gpu::soc_drivers_in(dir.path()), ["v3d", "vc4-drm"]);
     assert!(gpu::soc_drivers_in(&dir.path().join("missing")).is_empty());
+}
+
+#[test]
+fn a_wrapper_is_not_given_a_file_that_came_to_the_game_folder() {
+    let console = crate::console::Console::default();
+    let game = tempfile::tempdir().unwrap();
+    let checked = Checked {
+        wrapper: Some(vec!["/bin/sh".to_owned(), "later.sh".to_owned()]),
+        ..Checked::default()
+    };
+    let java = || {
+        let mut command = Command::new("/opt/java/bin/java");
+        command.current_dir(game.path());
+        command
+    };
+    assert!(apply(java(), &checked, false, &console).is_ok());
+    std::fs::write(game.path().join("later.sh"), b"").unwrap();
+    assert!(apply(java(), &checked, false, &console).is_err());
 }
 
 #[test]
@@ -793,6 +862,8 @@ fn a_grouped_child_is_stopped_with_everything_it_started() {
     command
         .arg("-c")
         .arg(format!("(sleep 2; touch '{}') & wait", marker.display()));
+    // The spawn makes the group itself; on Linux as a session of its own.
+    #[cfg(not(target_os = "linux"))]
     std::os::unix::process::CommandExt::process_group(&mut command, 0);
     let (tx, rx) = std::sync::mpsc::channel();
     let supervised = child::spawn_grouped(
@@ -923,15 +994,17 @@ fn a_file_inside_the_data_folder_is_not_given_to_a_command() {
             .is_err()
         );
     }
+    // Nor as an option's value.
+    for option in ["--config=", "-c=", "-f", "NAME="] {
+        let given = pre(format!("\"{sync}\" \"{option}{script}\""));
+        assert!(save(root, id, given, false).is_err(), "{option}");
+    }
     // Files elsewhere and words that are not paths are fine.
     let elsewhere = program(tools, "fine.sh");
-    save(
-        root,
-        id,
-        pre(format!("\"{sync}\" \"{elsewhere}\" --all")),
-        false,
-    )
-    .unwrap();
+    for option in ["", "--config=", "-f"] {
+        let given = pre(format!("\"{sync}\" \"{option}{elsewhere}\" --all"));
+        save(root, id, given, false).unwrap();
+    }
 }
 
 #[cfg(unix)]

@@ -73,9 +73,59 @@ const FORMATTED = new RegExp(
   'g',
 );
 
-/** Strips a trailing `#[cfg(test)] mod …` block from a Rust source file. */
+const TEST_MOD =
+  /#\[cfg\(test\)\]\s*(?:#\[cfg\([^)]*\)\]\s*)*(?:pub(?:\([a-z]+\))? )?mod \w+\s*([;{])/g;
+
+/**
+ * A Rust source without its test modules: a `#[cfg(test)] mod name;` line (its tests in a
+ * file of their own) and a `#[cfg(test)] mod name { … }` block, wherever they stand. What
+ * follows a declared one is the module's own code, so its texts are still read.
+ */
 export function nonTestRust(source) {
-  return source.split(/#\[cfg\(test\)\]\s*(?:#\[cfg\([^)]*\)\]\s*)*(?:pub(?:\(crate\))? )?mod /)[0];
+  let out = '';
+  let from = 0;
+  TEST_MOD.lastIndex = 0;
+  for (let m = TEST_MOD.exec(source); m !== null; m = TEST_MOD.exec(source)) {
+    out += source.slice(from, m.index);
+    from = m[1] === ';' ? TEST_MOD.lastIndex : blockEnd(source, TEST_MOD.lastIndex);
+    TEST_MOD.lastIndex = from;
+  }
+  return out + source.slice(from);
+}
+
+/** Where the block whose `{` ends just before `at` closes, past strings and comments. */
+function blockEnd(source, at) {
+  let depth = 1;
+  let i = at;
+  while (i < source.length && depth > 0) {
+    const c = source[i];
+    if (c === '/' && source[i + 1] === '/') {
+      const end = source.indexOf('\n', i);
+      i = end === -1 ? source.length : end;
+    } else if (c === '/' && source[i + 1] === '*') {
+      const end = source.indexOf('*/', i + 2);
+      i = end === -1 ? source.length : end + 2;
+    } else if (
+      c === 'r' &&
+      /^r#*"/.test(source.slice(i, i + 40)) &&
+      !/\w/.test(source[i - 1] ?? '')
+    ) {
+      const hashes = /^r(#*)"/.exec(source.slice(i, i + 40))[1];
+      const end = source.indexOf(`"${hashes}`, i + hashes.length + 2);
+      i = end === -1 ? source.length : end + hashes.length + 1;
+    } else if (c === '"') {
+      i += 1;
+      while (i < source.length && source[i] !== '"') i += source[i] === '\\' ? 2 : 1;
+      i += 1;
+    } else if (c === "'" && /^'(?:\\.|[^\\'])'/.test(source.slice(i, i + 12))) {
+      i = source.indexOf("'", i + 2) + 1;
+    } else {
+      if (c === '{') depth += 1;
+      else if (c === '}') depth -= 1;
+      i += 1;
+    }
+  }
+  return i;
 }
 
 /** Extracts user-facing error templates and context strings from one Rust source. */

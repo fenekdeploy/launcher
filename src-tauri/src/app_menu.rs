@@ -400,7 +400,7 @@ pub fn places(config: PathBuf) -> Option<Places> {
             .map(PathBuf::from)
             .filter(|p| p.is_absolute())
     };
-    let image = absolute("APPIMAGE")?;
+    let image = own_appimage()?;
     let data_home = absolute("XDG_DATA_HOME")
         .or_else(|| absolute("HOME").map(|home| home.join(".local/share")))?;
     Some(Places {
@@ -416,12 +416,47 @@ pub fn places(_config: PathBuf) -> Option<Places> {
     None
 }
 
+/// The AppImage this launcher runs from: `$APPIMAGE`, only when this executable lies in
+/// its mount (`$APPDIR`). A launcher started by another AppImage inherits its variables.
+#[cfg(target_os = "linux")]
+pub fn own_appimage() -> Option<PathBuf> {
+    let var = |name: &str| std::env::var_os(name).map(PathBuf::from);
+    let exe = std::env::current_exe().ok()?;
+    appimage_of(var("APPIMAGE")?, var("APPDIR")?, &exe)
+}
+
+/// `image`, when it and `mount` are absolute and `exe` lies in `mount`.
+#[cfg(target_os = "linux")]
+fn appimage_of(image: PathBuf, mount: PathBuf, exe: &Path) -> Option<PathBuf> {
+    (image.is_absolute()
+        && mount.is_absolute()
+        && mount != Path::new("/")
+        && exe.starts_with(&mount))
+    .then_some(image)
+}
+
 // Desktop entries hold Unix paths: a Windows temporary folder (backslashes) is
 // rightly refused by `plain`, so the tests run where the feature does.
 #[cfg(test)]
 #[cfg(unix)]
 mod tests {
     use super::*;
+
+    #[test]
+    #[cfg(target_os = "linux")]
+    fn only_the_appimage_this_launcher_runs_from_is_its_own() {
+        let image = PathBuf::from("/home/p/Fenek.AppImage");
+        let mount = PathBuf::from("/tmp/.mount_FenekX");
+        let ours = Path::new("/tmp/.mount_FenekX/usr/bin/fenek");
+        assert_eq!(
+            appimage_of(image.clone(), mount.clone(), ours),
+            Some(image.clone())
+        );
+        // Started by another AppImage: its variables, not this executable's mount.
+        let installed = Path::new("/usr/bin/fenek");
+        assert_eq!(appimage_of(image.clone(), mount, installed), None);
+        assert_eq!(appimage_of(image, PathBuf::from("/"), installed), None);
+    }
 
     const NAME: &str = "Launcher";
     const COMMENT: &str = "Independent Minecraft: Java Edition launcher";

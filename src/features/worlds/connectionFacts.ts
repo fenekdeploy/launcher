@@ -1,7 +1,8 @@
 // What the connection check window works out from `worlds_connection`: the relays' order,
 // the map's geometry, why the game does not go direct and the report to copy.
 import type { WorldsConnection, WorldsPlace } from '../../lib/contracts';
-import { numberLocale, strings } from '../../lib/strings';
+import { strings } from '../../lib/strings';
+import { relativeFormat } from '../../lib/time';
 import { EUROPE, WORLD, type LandGrid } from './landDots';
 
 const t = strings.worlds.check;
@@ -209,7 +210,7 @@ export function whyText(network: Network, hosting = false): string {
 /** "Pings from this computer, measured a minute ago.", in the interface language. */
 export function measuredText(secs: number | null): string {
   if (secs === null || !Number.isInteger(secs) || secs < 0) return t.notMeasured;
-  const time = new Intl.RelativeTimeFormat(numberLocale(), { numeric: 'auto' });
+  const time = relativeFormat();
   const when =
     secs < 5
       ? time.format(0, 'second')

@@ -127,7 +127,7 @@ class GameLaunch(
     private val AGENT_JAR = Regex("^fenekskins-agent-[A-Za-z0-9._-]{1,96}\\.jar$")
     private val COMPAT_JAR = Regex("^compat-agent-[0-9a-f]{16}\\.jar$")
     private const val SERVERS = "=servers="
-    private val SPAWN = Regex("=spawn=[01]$")
+    private val SPAWN = Regex("=spawn=[01](,keep-rule)?$")
     private val STEPS = Regex("=ticks=[0-9]{1,3}(,say)?$")
     private val FLYWHEEL = Regex("=flywheel$")
     private const val CLOSED_SERVERS = "closed-servers"
@@ -164,7 +164,7 @@ class GameLaunch(
         list.name == CLOSED_SERVERS && list.parentFile == run
     }
 
-    // The compat agent lowering a new world's spawn chunks: `<jar>=spawn=0` or `=spawn=1`.
+    // The compat agent lowering a new world's spawn chunks: `<jar>=spawn=0` or `=spawn=1`, with `,keep-rule` or not.
     fun spawnAgent(context: Context, value: String) = compatAgent(context, value, SPAWN)
 
     // The compat agent limiting how long the world is caught up before a frame.

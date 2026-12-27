@@ -30,6 +30,7 @@ pub mod meta;
 pub mod modloader;
 pub mod optifine;
 pub mod processors;
+pub mod refused;
 
 use std::cmp::Ordering;
 
@@ -86,6 +87,23 @@ pub enum LoaderKind {
 }
 
 impl LoaderKind {
+    pub const ALL: [Self; 14] = [
+        Self::Fabric,
+        Self::Quilt,
+        Self::LegacyFabric,
+        Self::Forge,
+        Self::NeoForge,
+        Self::OptiFine,
+        Self::LiteLoader,
+        Self::Cleanroom,
+        Self::Ornithe,
+        Self::OrnitheQuilt,
+        Self::Babric,
+        Self::ModLoader,
+        Self::Lwjgl3ify,
+        Self::LabyMod,
+    ];
+
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Fabric => "fabric",

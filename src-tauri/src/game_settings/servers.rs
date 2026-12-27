@@ -115,6 +115,13 @@ fn written_path(root: &DataRoot, id: InstanceId) -> PathBuf {
     root.instance_dir(id).join("game-servers.json")
 }
 
+/// Forgets what the launcher last wrote into the installation's list: done while
+/// it keeps a list of its own, so its return to the shared one only adds its
+/// servers and never reads what it dropped meanwhile as removed for everyone.
+pub fn forget_written(root: &DataRoot, id: InstanceId) {
+    let _ = std::fs::remove_file(written_path(root, id));
+}
+
 fn load(path: &Path) -> Option<Vec<Server>> {
     match document::load_limited::<List>(path, None, 2 * MAX_FILE) {
         Ok(Loaded::Valid(list) | Loaded::RecoveredFromBackup { value: list, .. }) => Some(
@@ -417,13 +424,25 @@ pub enum Edit {
     /// A server at the end, unless one at the same address is there.
     Add { name: String, address: String },
     /// The server at this address.
-    Remove { address: String },
+    Remove { address: String, row: Option<usize> },
     /// A new name for the server at this address; none is the game's own.
-    Rename { address: String, name: String },
+    Rename {
+        address: String,
+        name: String,
+        row: Option<usize>,
+    },
     /// The server at this address to place `to` among the shown ones, counted from 0
     /// after it is taken out; past the end is the end.
-    Move { address: String, to: usize },
+    Move {
+        address: String,
+        to: usize,
+        row: Option<usize>,
+    },
 }
+
+// `row`: the server's place among those the list shows, counted from 0, when the
+// player picked one row: a list can hold one address twice, and the row picked is
+// the one changed. A row that no longer holds the address falls back to the first.
 
 /// What [`edit`] did.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -463,9 +482,17 @@ fn refused(why: &str) -> io::Error {
 /// Applies `change` to `list`. Hidden entries (the game's own, such as quick play)
 /// are never touched or counted as places, and keep where they are.
 fn apply(list: &mut Vec<Server>, change: &Edit) -> io::Result<Edited> {
-    let at = |list: &[Server], address: &str| {
+    let at = |list: &[Server], address: &str, row: &Option<usize>| {
         let key = address.trim().to_ascii_lowercase();
-        list.iter().position(|k| !k.hidden && k.key() == key)
+        let picked = row.and_then(|row| {
+            list.iter()
+                .enumerate()
+                .filter(|(_, k)| !k.hidden && k.sound())
+                .nth(row)
+                .filter(|(_, k)| k.key() == key)
+                .map(|(index, _)| index)
+        });
+        picked.or_else(|| list.iter().position(|k| !k.hidden && k.key() == key))
     };
     Ok(match change {
         Edit::Add { name, address } => {
@@ -492,16 +519,16 @@ fn apply(list: &mut Vec<Server>, change: &Edit) -> io::Result<Edited> {
                 Edited::Changed
             }
         }
-        Edit::Remove { address } => match at(list, address) {
+        Edit::Remove { address, row } => match at(list, address, row) {
             Some(index) => {
                 list.remove(index);
                 Edited::Changed
             }
             None => Edited::Same,
         },
-        Edit::Rename { address, name } => {
+        Edit::Rename { address, name, row } => {
             let name = given_name(name);
-            match at(list, address) {
+            match at(list, address, row) {
                 Some(index) if list[index].name != name => {
                     list[index].name = name;
                     Edited::Changed
@@ -509,8 +536,8 @@ fn apply(list: &mut Vec<Server>, change: &Edit) -> io::Result<Edited> {
                 _ => Edited::Same,
             }
         }
-        Edit::Move { address, to } => {
-            let Some(from) = at(list, address) else {
+        Edit::Move { address, to, row } => {
+            let Some(from) = at(list, address, row) else {
                 return Ok(Edited::Same);
             };
             let shown_before = list[..from].iter().filter(|k| !k.hidden).count();

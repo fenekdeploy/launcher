@@ -144,13 +144,39 @@ pub async fn ask(text: &str) -> Status {
     } else {
         Status::Unknown
     };
-    match tokio::time::timeout(TIMEOUT, exchange(&address)).await {
-        Ok(Some(status)) => status,
-        _ => silent,
+    let Ok(Some((mut stream, mut status))) =
+        tokio::time::timeout(TIMEOUT, exchange(&address)).await
+    else {
+        return silent;
+    };
+    // The ping has its own wait: a server (or a proxy before it) that does not
+    // answer it still answered the status.
+    if let Ok(Some(ms)) = tokio::time::timeout(PING_WAIT, ping(&mut stream)).await
+        && let Status::Up { ping_ms, .. } = &mut status
+    {
+        *ping_ms = Some(ms);
+    }
+    status
+}
+
+/// How long the ping after a status is waited for.
+const PING_WAIT: Duration = Duration::from_secs(2);
+
+/// The ping: the time the server takes to send back a number.
+async fn ping(stream: &mut TcpStream) -> Option<u32> {
+    let started = Instant::now();
+    let mut ping = Vec::with_capacity(16);
+    write_packet(&mut ping, 0x01, &0x0120_i64.to_be_bytes()).ok()?;
+    stream.write_all(&ping).await.ok()?;
+    match read_packet(stream).await {
+        Some((0x01, back)) if back == 0x0120_i64.to_be_bytes() => {
+            u32::try_from(started.elapsed().as_millis()).ok()
+        }
+        _ => None,
     }
 }
 
-async fn exchange(address: &Address) -> Option<Status> {
+async fn exchange(address: &Address) -> Option<(TcpStream, Status)> {
     let host = address.host().trim_start_matches('[').trim_end_matches(']');
     let mut stream = TcpStream::connect((host, address.port())).await.ok()?;
     let mut handshake = Vec::with_capacity(64);
@@ -167,19 +193,8 @@ async fn exchange(address: &Address) -> Option<Status> {
         return None;
     }
     let (json, _) = read_string(&body, MAX_PACKET).ok()?;
-    let mut status = parse(&json)?;
-    // The ping: the time the server takes to send back a number.
-    let started = Instant::now();
-    let mut ping = Vec::with_capacity(16);
-    write_packet(&mut ping, 0x01, &0x0120_i64.to_be_bytes()).ok()?;
-    if stream.write_all(&ping).await.is_ok()
-        && let Some((0x01, back)) = read_packet(&mut stream).await
-        && back == 0x0120_i64.to_be_bytes()
-        && let Status::Up { ping_ms, .. } = &mut status
-    {
-        *ping_ms = u32::try_from(started.elapsed().as_millis()).ok();
-    }
-    Some(status)
+    let status = parse(&json)?;
+    Some((stream, status))
 }
 
 async fn read_packet(stream: &mut TcpStream) -> Option<(i32, Vec<u8>)> {

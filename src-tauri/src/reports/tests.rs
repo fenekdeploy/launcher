@@ -582,15 +582,38 @@ async fn a_world_server_report_hides_the_guests_and_says_crash_or_hang() {
     )
     .unwrap();
     let server = root.world_server_dir(world.id);
-    fs::create_dir_all(server.join("logs")).unwrap();
-    fs::create_dir_all(server.join("crash-reports")).unwrap();
-    fs::write(
-        server.join("logs/latest.log"),
-        "[21:24:25] [Server thread/INFO]: Mitya_2014[/203.0.113.9:52494] logged in with entity id 1\n\
-         [21:24:25] [Server thread/INFO]: Mitya_2014 joined the game\n\
-         [21:25:00] [Server thread/ERROR]: Encountered an unexpected exception\n",
+    // What a real run leaves: the folder as the launcher prepares it, no log in it, and
+    // the last lines of the console in memory.
+    let world = crate::worlds::world::accept_eula(&root, world.id).unwrap();
+    let nick = |name| crate::worlds::identity::Nick::parse(name).unwrap();
+    crate::worlds::world::prepare_run(
+        &root,
+        &world,
+        &crate::worlds::properties::RunBinding {
+            port: 25001,
+            rcon_port: 25002,
+            rcon_password: crate::secrets::SecretString::new("secret"),
+        },
+        &[nick("Mitya_2014"), nick("Quiet_Ann")],
+        None,
     )
     .unwrap();
+    fs::write(
+        server.join("usercache.json"),
+        r#"[{"name":"Past_Guest","uuid":"x","expiresOn":"y"}]"#,
+    )
+    .unwrap();
+    let mut console = crate::worlds::console::Console::default();
+    for line in [
+        "[21:24:25] [Server thread/INFO]: Mitya_2014[/203.0.113.9:52494] logged in with entity id 1",
+        "[21:24:25] [Server thread/INFO]: Mitya_2014 joined the game",
+        "[21:24:50] [Server thread/INFO]: Quiet_Ann was slain by Past_Guest",
+        "[21:25:00] [Server thread/ERROR]: Encountered an unexpected exception",
+    ] {
+        console.push(line);
+    }
+    crate::worlds::console::keep_ended(world.id, &console);
+    fs::create_dir_all(server.join("crash-reports")).unwrap();
     fs::write(
         server.join("crash-reports/crash-2026-11-16_21.25.00-server.txt"),
         "---- Minecraft Crash Report ----\n\nDescription: Exception in server tick loop\n\n\
@@ -613,9 +636,12 @@ async fn a_world_server_report_hides_the_guests_and_says_crash_or_hang() {
     assert_eq!(names, ["latest.log", crate::launch::crash::REPORT_COPY]);
     let log = &preview.files[0].text;
     assert!(
-        !log.contains("Mitya_2014") && !log.contains("203.0.113.9"),
+        ["Mitya_2014", "Quiet_Ann", "Past_Guest", "203.0.113.9"]
+            .iter()
+            .all(|hidden| !log.contains(hidden)),
         "{log}"
     );
+    assert!(log.contains("Encountered an unexpected exception"), "{log}");
     assert_eq!(preview.game.as_ref().unwrap().version, "1.21.1");
 
     // A snapshot of its threads newer than the crash report: it hung.
@@ -734,4 +760,90 @@ fn the_launcher_accounts_nick_is_hidden_like_a_game_nick() {
     let (out, counts) = scrub::text("Friends: Fennec_Fan is online", &cx);
     assert!(!out.contains("Fennec_Fan"), "{out}");
     assert!(counts.names >= 1);
+}
+
+#[test]
+fn a_cut_text_fits_its_room() {
+    for (text, max) in [
+        ("one\ntwo\nthree\n".repeat(20), 100),
+        ("x".repeat(500), 100),
+        (format!("{}\n", "y".repeat(500)), 100),
+        ("\u{1f600}".repeat(100), 51),
+        ("z".repeat(50), 10),
+    ] {
+        let cut = newest(&text, max);
+        assert!(cut.len() <= max, "{} > {max}", cut.len());
+        assert!(!cut.trim_end().ends_with("left out]"), "{cut}");
+    }
+    assert_eq!(newest("short", 100), "short");
+}
+
+#[tokio::test]
+async fn too_many_reports_are_tried_again_under_a_new_id() {
+    let (_dir, state, reports, fake) = setup(429);
+    let preview = reports.preview(&state, &crashed_run(&state), None).unwrap();
+    let delivery = reports
+        .send(&state, &preview.id, &["output.log".to_owned()], "", None)
+        .await
+        .unwrap();
+    assert_eq!(delivery, Delivery::Queued);
+    let first = fake.work.lock().unwrap()[0].clone().unwrap();
+    let first = first.split(':').next().unwrap().to_owned();
+    let dir = outbox(&state.data_root().unwrap());
+    let mut names: Vec<String> = fs::read_dir(&dir)
+        .unwrap()
+        .map(|e| e.unwrap().file_name().into_string().unwrap())
+        .collect();
+    names.sort();
+    assert_eq!(names.len(), 2, "{names:?}");
+    let id = names[0].strip_suffix(".json.gz").unwrap().to_owned();
+    assert_eq!(names[1], format!("{id}.meta.json"));
+    assert_ne!(id, first);
+    *fake.status.lock().unwrap() = 201;
+    assert_eq!(
+        reports
+            .deliver(&state, &state.data_root().unwrap(), &id)
+            .await,
+        Delivery::Sent
+    );
+    assert_eq!(fs::read_dir(&dir).unwrap().count(), 0);
+}
+
+#[tokio::test]
+async fn a_report_that_could_not_be_saved_can_be_sent_again() {
+    let (_dir, state, reports, _fake) = setup(201);
+    let preview = reports.preview(&state, &crashed_run(&state), None).unwrap();
+    let dir = outbox(&state.data_root().unwrap());
+    fs::create_dir_all(dir.parent().unwrap()).unwrap();
+    let _ = fs::remove_dir_all(&dir);
+    fs::write(&dir, b"in the way").unwrap();
+    let files = ["output.log".to_owned()];
+    assert!(
+        reports
+            .send(&state, &preview.id, &files, "", None)
+            .await
+            .is_err()
+    );
+    fs::remove_file(&dir).unwrap();
+    let sent = reports.send(&state, &preview.id, &files, "", None).await;
+    assert_eq!(sent.unwrap(), Delivery::Sent);
+}
+
+#[tokio::test]
+async fn a_report_the_service_refuses_is_said_to_be_refused() {
+    for status in [400, 413, 415, 422] {
+        let (_dir, state, reports, _fake) = setup(status);
+        let preview = reports.preview(&state, &crashed_run(&state), None).unwrap();
+        let sent = reports.send(&state, &preview.id, &[], "", None).await;
+        assert_eq!(sent.unwrap(), Delivery::Refused, "{status}");
+        let dir = outbox(&state.data_root().unwrap());
+        assert_eq!(fs::read_dir(&dir).unwrap().count(), 0);
+    }
+}
+
+#[test]
+fn a_signature_fits_the_services_limit() {
+    assert_eq!(within_limit("short".to_owned()), "short");
+    let long = within_limit("\u{1f600}".repeat(100));
+    assert!(long.len() <= MAX_SIGNATURE_BYTES && long.len() > MAX_SIGNATURE_BYTES - 4);
 }

@@ -314,6 +314,64 @@ fn user_jvm_options_come_last_and_are_not_substituted() {
 }
 
 #[test]
+fn the_player_s_options_never_come_after_the_parental_properties() {
+    let p = plan(V1_21_1, "1.21.1", MetaOs::Linux, "x86_64");
+    let root = root();
+    let dir = PathBuf::from("/tmp/g");
+    let clock = PathBuf::from("/tmp/g/parental");
+    let chat = PathBuf::from("/tmp/g/chat");
+    let id = identity();
+    let extra = [
+        format!("-D{}=", crate::skins_mod::PARENTAL_PROPERTY),
+        format!("-D{}=", crate::skins_mod::CHAT_GUARD_PROPERTY),
+    ];
+    let c = compile(&LaunchInputs {
+        plan: &p,
+        root: &root,
+        game_dir: &dir,
+        game_assets: &dir,
+        natives_dir: &dir,
+        max_heap_mib: 2048,
+        resolution: Resolution::default(),
+        identity: &id,
+        launcher_version: "0.1.0",
+        extra_jvm_args: &extra,
+        java_major: 8,
+        extra_game_args: &[],
+        fullscreen: false,
+        compat_jvm: &[],
+        closed_servers: None,
+        low_writes: None,
+        labymod_guard: None,
+        skins_agent: None,
+        retina_off: false,
+        frames_agent: None,
+        skins_api: None,
+        legacy_tweaker: None,
+        probe: None,
+        probe_world: None,
+        touch: None,
+        guard: None,
+        parental: Some(&clock),
+        chat_guard: Some(&chat),
+        skins_off: false,
+        skins_share: None,
+        skins_menu: None,
+        trust_store: None,
+    })
+    .unwrap();
+    // Java keeps an option's last value: the launcher's.
+    for (name, value) in [
+        (crate::skins_mod::PARENTAL_PROPERTY, &clock),
+        (crate::skins_mod::CHAT_GUARD_PROPERTY, &chat),
+    ] {
+        let prefix = format!("-D{name}=");
+        let last = c.jvm_args.iter().rfind(|a| a.starts_with(&prefix)).unwrap();
+        assert_eq!(*last, format!("{prefix}{}", value.display()));
+    }
+}
+
+#[test]
 fn a_world_probe_alone_keeps_the_skins_off() {
     // The mod is in the game only to find the world's culprit: it draws no skin.
     let p = plan(V1_21_1, "1.21.1", MetaOs::Linux, "x86_64");

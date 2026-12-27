@@ -793,6 +793,64 @@ async fn unavailable_vault_switches_to_explicit_session_only_mode() {
 }
 
 #[tokio::test]
+async fn one_failed_vault_write_keeps_the_other_saved_accounts() {
+    const OTHER_ID: &str = "1f1e2d3c4b5a69788796a5b4c3d2e1f0";
+    let dir = tempfile::tempdir().unwrap();
+    let store = Arc::new(FlakyStore::default());
+    let f = fixture_with(Some(CLIENT_ID), Arc::clone(&store), Some(dir)).await;
+    f.sign_in().await;
+    // The vault refuses the second account's write.
+    store.fail_put.store(true, Ordering::SeqCst);
+    f.route(
+        "/token",
+        200,
+        json!({"token_type": "Bearer", "expires_in": 3600, "access_token": "msa-b", "refresh_token": "refresh-b"}),
+    );
+    f.route(
+        "/minecraft/profile",
+        200,
+        json!({"id": OTHER_ID, "name": "Alex_Test", "skins": []}),
+    );
+    let account = f.sign_in().await;
+    assert_eq!(account.state, AccountState::VerifiedAccess);
+    assert!(account.session_only);
+    // The first account keeps its saved record and vault entry.
+    let file = f.host.accounts_file();
+    let ids: Vec<_> = file
+        .accounts
+        .iter()
+        .map(|a| a.profile_id.as_str())
+        .collect();
+    assert_eq!(ids, [PROFILE_ID]);
+    assert!(store.get(&vault_key(PROFILE_ID)).unwrap().is_some());
+    assert!(store.get(&vault_key(OTHER_ID)).unwrap().is_none());
+    assert!(f.service.verify_for_launch(OTHER_ID).await.is_ok());
+    // Removing the first account still removes its vault entry.
+    f.service.sign_out(PROFILE_ID).await.unwrap();
+    assert!(store.get(&vault_key(PROFILE_ID)).unwrap().is_none());
+}
+
+#[tokio::test]
+async fn signing_in_again_clears_an_earlier_failed_removal() {
+    let dir = tempfile::tempdir().unwrap();
+    let store = Arc::new(FlakyStore::default());
+    let f = fixture_with(Some(CLIENT_ID), Arc::clone(&store), Some(dir)).await;
+    f.sign_in().await;
+    store.fail_delete.store(true, Ordering::SeqCst);
+    assert!(f.service.sign_out(PROFILE_ID).await.is_err());
+    store.fail_delete.store(false, Ordering::SeqCst);
+    f.sign_in().await;
+    assert!(f.host.accounts_file().pending_sign_outs.is_empty());
+    assert!(f.host.app.auth_status().pending_sign_outs.is_empty());
+    let dir = f.into_dir();
+
+    let f = fixture_with(Some(CLIENT_ID), Arc::clone(&store), Some(dir)).await;
+    f.service.restore().await;
+    assert!(store.get(&vault_key(PROFILE_ID)).unwrap().is_some());
+    assert_eq!(f.host.accounts_file().accounts.len(), 1);
+}
+
+#[tokio::test]
 async fn several_accounts_are_kept_verified_and_removed_independently() {
     const OTHER_ID: &str = "1f1e2d3c4b5a69788796a5b4c3d2e1f0";
     let dir = tempfile::tempdir().unwrap();

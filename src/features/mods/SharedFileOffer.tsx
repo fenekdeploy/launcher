@@ -8,11 +8,10 @@ import { Tag } from '../../components/Tag';
 import forms from '../../components/forms.module.css';
 import type { InstanceSummary, ModsShare, ModsSharedFile } from '../../lib/contracts';
 import { formatBytes, gameVersionName } from '../../lib/format';
-import { describeIpcError, ipc, isLauncherError } from '../../lib/ipc';
+import { describeIpcError, ipc } from '../../lib/ipc';
 import { onPhone } from '../../lib/phone';
 import { strings } from '../../lib/strings';
-import { useCommand } from '../../lib/useCommand';
-import { PinDialog } from '../parental/PinDialog';
+import { useParentPin } from '../parental/useParentPin';
 import { ProjectIcon } from './CatalogTile';
 import { isolate, runsModsOf } from './helpers';
 import styles from './Mods.module.css';
@@ -63,14 +62,14 @@ export function SharedFileOffer({
     file.kind === 'mod' && loader !== null
       ? instances.filter((i) => runsModsOf(i, loader))
       : [...instances];
-  const [chosen, setChosen] = useState(fitting[0]?.id ?? '');
+  // The installation of the file's own game version first: a mod for another one stops the game.
+  const first = fitting.find((i) => i.versionId === share.game) ?? fitting[0];
+  const [picked, setPicked] = useState('');
+  // The installations may change while this is open: one that is gone is not kept.
+  const chosen = (fitting.find((i) => i.id === picked) ?? first)?.id ?? '';
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [askPin, setAskPin] = useState(false);
-  const [triesLeft, setTriesLeft] = useState<number | null>(null);
-  const unlock = useCommand((requestId: string, pin: string) =>
-    ipc.parentalUnlock({ pin }, requestId),
-  );
+  const pin = useParentPin();
   const names = strings.loaders.names as Record<string, string | undefined>;
   const install = () => {
     if (chosen === '' || busy) return;
@@ -84,10 +83,7 @@ export function SharedFileOffer({
       .catch((e: unknown) => {
         setBusy(false);
         // The parent asked for the PIN before another player's file.
-        if (isLauncherError(e) && e.safeDetails?.parental === 'pin') {
-          setAskPin(true);
-          return;
-        }
+        if (pin.asked(e, install)) return;
         setError(describeIpcError(e));
       });
   };
@@ -133,7 +129,7 @@ export function SharedFileOffer({
                 className={forms.select}
                 value={chosen}
                 onChange={(event) => {
-                  setChosen(event.target.value);
+                  setPicked(event.target.value);
                 }}
               >
                 {fitting.map((i) => (
@@ -154,30 +150,7 @@ export function SharedFileOffer({
           </div>
         </>
       )}
-      {askPin && (
-        <PinDialog
-          mode="enter"
-          triesLeft={triesLeft}
-          pending={unlock.pending}
-          error={unlock.error ?? null}
-          onClose={() => {
-            setAskPin(false);
-            setTriesLeft(null);
-          }}
-          onSubmit={(pin) => {
-            void unlock.run(pin).then((answer) => {
-              if (answer === undefined) return;
-              if (!answer.ok) {
-                setTriesLeft(answer.triesLeft);
-                return;
-              }
-              setTriesLeft(null);
-              setAskPin(false);
-              install();
-            });
-          }}
-        />
-      )}
+      {pin.dialog}
     </div>
   );
 }

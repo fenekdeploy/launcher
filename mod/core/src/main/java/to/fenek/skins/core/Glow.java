@@ -45,8 +45,8 @@ public final class Glow {
     }
 
     /**
-     * A frame's glow as ARGB: the frame's own colour with the level as its alpha (15 is opaque)
-     * where it glows, nothing elsewhere and where the frame itself is clear. {@code levels} is
+     * A frame's glow as ARGB: the frame's own colour with the level as its alpha (15 is the
+     * pixel's own) where it glows, nothing elsewhere: a glow is never more solid than its pixel. {@code levels} is
      * one per pixel of {@code argb}, both the frame's size. Null when nothing in it glows.
      */
     public static int[] frame(int[] argb, byte[] levels) {
@@ -57,8 +57,9 @@ public final class Glow {
         boolean any = false;
         for (int i = 0; i < argb.length; i++) {
             int level = levels[i];
-            if (level > 0 && (argb[i] >>> 24) != 0) {
-                out[i] = (level * 17) << 24 | (argb[i] & 0xFFFFFF);
+            int alpha = level > 0 ? level * 17 * (argb[i] >>> 24) / 255 : 0;
+            if (alpha > 0) {
+                out[i] = alpha << 24 | (argb[i] & 0xFFFFFF);
                 any = true;
             }
         }

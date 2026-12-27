@@ -121,13 +121,13 @@ pub fn refresh(game: &Path, world: &World) -> LauncherResult<()> {
     }
     let saves = saves(game);
     crate::worlds::safety::ensure_space(&saves, bytes)?;
-    let staged = saves.join(format!(".copying-{}", uuid::Uuid::new_v4().simple()));
-    let copied = crate::worlds::safety::copy_files(&files, &staged).and_then(|()| {
-        crate::storage::atomic::rename(&staged, &saves.join(COPY))
+    let staged = crate::worlds::staged::Staged::copy(&saves);
+    let copied = crate::worlds::safety::copy_files(&files, staged.path()).and_then(|()| {
+        crate::storage::atomic::rename(staged.path(), &saves.join(COPY))
             .map_err(|e| LauncherError::from_io(&e, "Copying the world for the search"))
     });
     if copied.is_err() {
-        let _ = std::fs::remove_dir_all(&staged);
+        let _ = std::fs::remove_dir_all(staged.path());
     }
     copied
 }

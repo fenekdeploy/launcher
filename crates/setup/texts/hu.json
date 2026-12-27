@@ -222,6 +222,7 @@
   "un.failed_code": "Nem sikerült befejezni az eltávolítást. Hibakód: {code}. Zárja be a Launchert, és próbálja újra.",
   "un.failed_plain": "Nem sikerült befejezni az eltávolítást. Zárja be a Launchert, és próbálja újra.",
   "un.failed_title": "Nem sikerült eltávolítani a Launchert",
+  "un.game_accounts": "A rendszergazda nem engedélyezte azoknak a rejtett Windows-fiókoknak a törlését, amelyek a modoktól védték a fájljaidat. Ezek a fiókok a gépen maradtak, de már nincsenek használatban.",
   "un.game_before": " Eltávolítás előtt ments, és lépj ki a Minecraftból. A Launchert bezárjuk helyetted.",
   "un.game_bold": "Egy játék fut.",
   "un.game_wait": " Ments, és lépj ki a Minecraftból. Az eltávolítás magától folytatódik. A Launchert bezárjuk helyetted.",

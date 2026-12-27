@@ -22,6 +22,9 @@ describe('loader labels', () => {
     expect(loaderVersionLabel({ kind: 'optifine', version: '1.21.1_HD_U_J1' }, '1.21.1')).toBe(
       'HD U J1',
     );
+    expect(loaderVersionLabel({ kind: 'optifine', version: '1.8.0_HD_U_I7' }, '1.8')).toBe(
+      'HD U I7',
+    );
     expect(
       gameLabel({
         versionId: '1.21.10',

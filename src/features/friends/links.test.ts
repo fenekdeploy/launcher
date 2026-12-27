@@ -20,6 +20,14 @@ describe('hasLink', () => {
       'xn--80ak6aa92e.com',
       'ftp://files.example',
       'go to sub.domain.example.co/path?x=1',
+      '_free-skins.ru_',
+      '**skins.vip**',
+      'free-skins.ru، تعال',
+      'skins.club؟',
+      '看example.cn。',
+      'free-skins.ru-скачай',
+      'skins.icu\u200b',
+      'free|skins.top|',
     ]) {
       expect(hasLink(body), body).toBe(true);
     }

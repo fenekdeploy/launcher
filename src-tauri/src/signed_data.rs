@@ -108,6 +108,9 @@ pub const KINDS: &[(&str, u64)] = &[
     // Graphics driver versions known to crash the game, as the stats service
     // keeps them once a thread or the owner listed each.
     ("broken-drivers", 64 * 1024),
+    // Loader builds this launcher would refuse to install:
+    // `shared/refused-builds.json`.
+    ("refused-builds", 128 * 1024),
 ];
 /// The phone's Javas.
 pub const PHONE_RUNTIMES: &str = "phone-runtimes";
@@ -171,6 +174,8 @@ pub const GRAPHICS_CARDS: &str = "graphics-cards";
 pub const BROKEN_MODS: &str = "broken-mods";
 /// Graphics driver versions known to crash the game.
 pub const BROKEN_DRIVERS: &str = "broken-drivers";
+/// Loader builds the launcher would refuse to install.
+pub const REFUSED_BUILDS: &str = "refused-builds";
 /// Where they are on the update server: `<PATH_PREFIX><kind>.json`.
 pub const PATH_PREFIX: &str = "/v1/signed/";
 /// The serial index on the update server (`{"serials": {"<kind>": <serial>}}`).

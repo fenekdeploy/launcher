@@ -23,11 +23,22 @@ const FOCUSABLE = [
 /** Where the focus may go now: the topmost open dialog or menu, else the whole page. */
 export function focusScope(doc: Document = document): ParentNode {
   const menus = doc.querySelectorAll<HTMLElement>('[role="menu"], [role="listbox"]');
-  const openMenu = [...menus].reverse().find((menu) => visible(menu));
+  const openMenu = [...menus].reverse().find((menu) => visible(menu) && popup(menu, doc));
   if (openMenu !== undefined) return openMenu;
   const dialogs = doc.querySelectorAll<HTMLElement>('[aria-modal="true"], dialog[open]');
   const dialog = [...dialogs].reverse().find((d) => visible(d));
   return dialog ?? doc;
+}
+
+/** A menu always pops up; a list box only when an open control names it (a pick list or a
+ * search's suggestions). A list that is part of the page, such as the servers list, keeps
+ * the page's other controls reachable. */
+function popup(menu: HTMLElement, doc: Document): boolean {
+  if (menu.getAttribute('role') === 'menu') return true;
+  if (menu.id === '') return false;
+  return [...doc.querySelectorAll<HTMLElement>('[aria-expanded="true"][aria-controls]')].some(
+    (control) => (control.getAttribute('aria-controls') ?? '').split(/\s+/).includes(menu.id),
+  );
 }
 
 function visible(element: HTMLElement): boolean {

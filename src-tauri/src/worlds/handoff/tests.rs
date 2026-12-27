@@ -11,7 +11,7 @@ use tokio::sync::watch;
 use super::ALPN;
 use super::give::{self, Given};
 use super::manifest::{
-    HandoffFile, assemble_world, blobs_dir, build_offer, check_pack, valid_rel_path,
+    HandoffFile, assemble_world, blobs_dir, build_offer, check_pack, fits_answer, valid_rel_path,
     validate_manifest,
 };
 use super::take::{self, Problem};
@@ -150,6 +150,7 @@ async fn loopback_handoff_transfers_modded_world_and_resets_host_fields() {
         handoff_id.to_owned(),
         Arc::clone(&offer),
         peer_rx,
+        Arc::new(tokio::sync::Notify::new()),
         Arc::new(|_| {}),
         CancelToken::new(),
         Duration::from_secs(15),
@@ -369,6 +370,7 @@ async fn handoff_rejects_unauthorized_peer_and_invalid_paths_or_hashes() {
         "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb".into(),
         Arc::clone(&offer),
         peer_rx,
+        Arc::new(tokio::sync::Notify::new()),
         Arc::new(|_| {}),
         cancel.clone(),
         Duration::from_secs(10),
@@ -390,4 +392,205 @@ async fn handoff_rejects_unauthorized_peer_and_invalid_paths_or_hashes() {
     stranger_ep.close().await;
     cancel.cancel();
     assert_eq!(give_task.await.unwrap(), Given::Stopped);
+}
+
+#[test]
+fn the_server_settings_carry_no_code() {
+    assert!(!valid_rel_path("server/config/loader.jar"));
+    assert!(!valid_rel_path("server/config/scripts/start.JS"));
+    assert!(!valid_rel_path("server/config/mod.jar.disabled"));
+    assert!(valid_rel_path("server/config/mod.json"));
+}
+
+#[test]
+fn who_played_the_player_files_goes_with_the_world() {
+    let (_src_dir, src_root) = temp_root();
+    let (_dst_dir, dst_root) = temp_root();
+    let src_world = world::create(&src_root, "Shared", "1.21.1", WorldSettings::default()).unwrap();
+    let server = src_root.world_server_dir(src_world.id);
+    fs::create_dir_all(server.join("world/playerdata")).unwrap();
+    fs::write(server.join("world/level.dat"), b"level").unwrap();
+    fs::create_dir_all(server.join("config")).unwrap();
+    fs::write(server.join("config/loader.jar"), b"code").unwrap();
+    let nick = crate::worlds::identity::Nick::parse("Alex").unwrap();
+    crate::worlds::players::admitted(&src_root, src_world.id, &"a".repeat(32), &nick, 1).unwrap();
+    let record = crate::worlds::players::record(&src_root, src_world.id).unwrap();
+
+    let offer = build_offer(&src_root, src_world.id).unwrap();
+    assert_eq!(offer.manifest.players.as_ref(), Some(&record));
+    assert!(
+        offer
+            .manifest
+            .files
+            .iter()
+            .all(|f| !f.path.ends_with(".jar")),
+        "code in the server's settings stays behind"
+    );
+    validate_manifest(&offer.manifest, &offer.manifest_sha256).unwrap();
+
+    let handoff_id = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
+    let blobs = blobs_dir(&dst_root, handoff_id);
+    fs::create_dir_all(&blobs).unwrap();
+    for file in &offer.manifest.files {
+        let (from, _) = &offer.by_sha256[&file.sha256];
+        fs::copy(from, blobs.join(&file.sha256)).unwrap();
+    }
+    let taken = assemble_world(&dst_root, &offer.manifest, &blobs, handoff_id).unwrap();
+    assert_eq!(
+        crate::worlds::players::record(&dst_root, taken.id),
+        Some(record)
+    );
+
+    // A record this launcher would never write is refused.
+    let mut bad = offer.manifest.clone();
+    bad.players =
+        Some(serde_json::from_str(r#"{"accounts":{"not an account":["Alex",1]}}"#).unwrap());
+    assert!(validate_manifest(&bad, &bad.sha256().unwrap()).is_err());
+}
+
+/// A list of files too long for the answer that carries it is refused at the offer, not
+/// when a friend already takes the world.
+#[test]
+fn a_list_longer_than_its_answer_is_refused_at_the_offer() {
+    let (_dir, root) = temp_root();
+    let world = world::create(&root, "Long", "1.21.1", WorldSettings::default()).unwrap();
+    let server = root.world_server_dir(world.id);
+    fs::create_dir_all(server.join("world")).unwrap();
+    fs::write(server.join("world/level.dat"), b"level").unwrap();
+    let mut manifest = build_offer(&root, world.id).unwrap().manifest;
+    assert!(fits_answer(&manifest).is_ok());
+    let file = manifest.files[0].clone();
+    let each = serde_json::to_vec(&file).unwrap().len() + 1;
+    let most = crate::transfer::wire::MAX_ANSWER / each;
+    manifest.files = vec![file; most + 1];
+    let refused = fits_answer(&manifest).unwrap_err();
+    assert_eq!(refused.message, "This world has too many files.");
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_taker_goes_on_by_itself_after_a_lost_connection() {
+    let (_src_dir, src_root) = temp_root();
+    let (dst_dir, dst_root) = temp_root();
+    let world = world::create(&src_root, "Big", "1.21.1", WorldSettings::default()).unwrap();
+    let region = src_root
+        .world_server_dir(world.id)
+        .join("world/region/r.0.0.mca");
+    fs::create_dir_all(region.parent().unwrap()).unwrap();
+    fs::write(&region, vec![5u8; 40_000_000]).unwrap();
+    let offer = Arc::new(build_offer(&src_root, world.id).unwrap());
+    let (key, taker_key) = (SecretKey::generate(), SecretKey::generate());
+    let taker = bind_for(Reach::Loopback, None, taker_key).await.unwrap();
+    let handoff = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+    let blobs = blobs_dir(&dst_root, handoff);
+    let first = bind_for(Reach::Loopback, Some(ALPN), key.clone())
+        .await
+        .unwrap();
+    let addr = first.addr();
+    let (_tx, peer) = watch::channel(Some(taker.id()));
+    let sha256 = offer.manifest_sha256.clone();
+    let host = {
+        let offer = Arc::clone(&offer);
+        tokio::spawn(async move {
+            // The first connection breaks once a blob has begun.
+            let connection = first.accept().await.unwrap().await.unwrap();
+            let (mut send, _recv) = connection.accept_bi().await.unwrap();
+            let answer = super::wire::Answer {
+                accepted: true,
+                refusal: None,
+                manifest: Some(offer.manifest.clone()),
+            };
+            super::wire::write_frame(&mut send, &answer, super::wire::MAX_ANSWER)
+                .await
+                .unwrap();
+            let _get = connection.accept_bi().await.unwrap();
+            connection.close(crate::tunnel::endpoint::LOST.into(), b"cut");
+            give::serve(
+                vec![first],
+                handoff.into(),
+                offer,
+                peer,
+                Arc::new(tokio::sync::Notify::new()),
+                Arc::new(|_| {}),
+                CancelToken::new(),
+                Duration::from_secs(20),
+            )
+            .await
+        })
+    };
+    let taken = take::fetch_lasting(
+        &taker,
+        addr,
+        handoff,
+        &sha256,
+        &blobs,
+        Arc::new(|_| {}),
+        CancelToken::new(),
+        Duration::from_secs(5),
+        Duration::from_secs(20),
+    )
+    .await
+    .unwrap();
+    assert_eq!(taken.file_count, offer.manifest.file_count);
+    assert_eq!(host.await.unwrap(), Given::Done);
+    drop(dst_dir);
+}
+
+/// A host that stops the handoff on purpose, after the connection was lost and made again,
+/// is not asked again for minutes.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_host_that_stops_after_a_lost_connection_is_not_waited_for() {
+    let (_src_dir, src_root) = temp_root();
+    let (_dst_dir, dst_root) = temp_root();
+    let world = world::create(&src_root, "Big", "1.21.1", WorldSettings::default()).unwrap();
+    let region = src_root
+        .world_server_dir(world.id)
+        .join("world/region/r.0.0.mca");
+    fs::create_dir_all(region.parent().unwrap()).unwrap();
+    fs::write(&region, vec![5u8; 1_000]).unwrap();
+    let offer = build_offer(&src_root, world.id).unwrap();
+    let taker = bind_for(Reach::Loopback, None, SecretKey::generate())
+        .await
+        .unwrap();
+    let host = bind_for(Reach::Loopback, Some(ALPN), SecretKey::generate())
+        .await
+        .unwrap();
+    let addr = host.addr();
+    let handoff = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
+    let sha256 = offer.manifest_sha256.clone();
+    let manifest = offer.manifest.clone();
+    let hosting = tokio::spawn(async move {
+        for code in [crate::tunnel::endpoint::LOST, 2] {
+            let connection = host.accept().await.unwrap().await.unwrap();
+            let (mut send, _recv) = connection.accept_bi().await.unwrap();
+            let answer = super::wire::Answer {
+                accepted: true,
+                refusal: None,
+                manifest: Some(manifest.clone()),
+            };
+            super::wire::write_frame(&mut send, &answer, super::wire::MAX_ANSWER)
+                .await
+                .unwrap();
+            let _get = connection.accept_bi().await.unwrap();
+            connection.close(code.into(), b"end");
+        }
+        host
+    });
+    let taken = tokio::time::timeout(
+        Duration::from_secs(15),
+        take::fetch_lasting(
+            &taker,
+            addr,
+            handoff,
+            &sha256,
+            &blobs_dir(&dst_root, handoff),
+            Arc::new(|_| {}),
+            CancelToken::new(),
+            Duration::from_secs(5),
+            Duration::from_secs(60),
+        ),
+    )
+    .await
+    .expect("still waits for a host that stopped");
+    assert_eq!(taken.unwrap_err(), take::Problem::HungUp);
+    drop(hosting.await.unwrap());
 }

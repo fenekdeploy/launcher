@@ -10,12 +10,16 @@
 //! An administrator's yes must not hand the player more than our own folder, so the
 //! run makes only new folders directly inside a Program Files folder (where the
 //! player cannot put a link or a folder of their own first; deeper, a missing folder
-//! inside another program's own folder could be one that program loads code from)
+//! inside another program's own folder could be one that program loads code from),
+//! named as the launcher's own (a folder under any other name there could be one a
+//! later install or a leftover service runs from: the launcher then goes into its
+//! `FenekLauncher` subfolder, and the new folder above it stays the administrator's),
 //! that hold no folder named in `PATH` (a missing one there would let the player
 //! plant programs others run), however that entry is spelled. Elsewhere a folder the
 //! player cannot write is refused. These are the rules, the same on every
 //! system so they are tested everywhere; `elevate` does the Windows part.
 
+use crate::plan::{PRODUCT_DIR, SUBFOLDER};
 use crate::winpath::{self, PathProblem};
 
 /// The program's folder and the games' folder.
@@ -169,30 +173,64 @@ pub enum Refused {
     System,
     /// Not inside a Program Files folder.
     Outside,
+    /// Directly in Program Files under a name that is not the launcher's.
+    Name,
     /// It is, or holds, a folder of `PATH`.
     OnPath,
     /// One inside the other, or the same twice.
     Overlap,
 }
 
-/// Whether the elevated run may make `folder` (normalized). Whether it exists yet is
-/// for the caller to know.
+/// Whether `name` is one of the launcher's own folder names, the only ones the elevated
+/// run makes directly in Program Files.
+pub fn own_name(name: &str) -> bool {
+    name.eq_ignore_ascii_case(SUBFOLDER) || name.eq_ignore_ascii_case(PRODUCT_DIR)
+}
+
+/// The Program Files folder `dir` lies directly in, if it does.
+fn root_of<'a>(dir: &str, places: &'a Places) -> Option<&'a String> {
+    places.program_files.iter().find(|p| winpath::same(dir, p))
+}
+
+/// The folder the elevated run makes first, with no rights for the player, when
+/// `folder` (normalized) is the launcher's subfolder of a new folder in Program Files.
+pub fn parent_to_make(folder: &str, places: &Places) -> Option<String> {
+    let (parent, name) = folder.rsplit_once('\\')?;
+    let (grand, _) = parent.rsplit_once('\\')?;
+    (name.eq_ignore_ascii_case(SUBFOLDER)
+        && root_of(parent, places).is_none()
+        && root_of(grand, places).is_some())
+    .then(|| parent.to_owned())
+}
+
+/// Whether the elevated run may make `folder` (normalized): a folder named as the
+/// launcher's directly in Program Files, or the launcher's subfolder of a new folder
+/// there. Whether it exists yet is for the caller to know.
 pub fn may_prepare(folder: &str, places: &Places) -> Result<(), Refused> {
     if winpath::within(folder, &places.windir) {
         return Err(Refused::System);
     }
-    let parent = folder.rsplit_once('\\').map_or("", |(p, _)| p);
-    let Some(root) = places
-        .program_files
-        .iter()
-        .find(|p| winpath::same(parent, p))
-    else {
-        return Err(Refused::Outside);
+    let (parent, name) = folder.rsplit_once('\\').unwrap_or(("", folder));
+    // The folder made directly in Program Files: this one, or its new parent.
+    let (top, root) = if let Some(root) = root_of(parent, places) {
+        if !own_name(name) {
+            return Err(Refused::Name);
+        }
+        (folder.to_owned(), root)
+    } else {
+        let Some(top) = parent_to_make(folder, places) else {
+            return Err(Refused::Outside);
+        };
+        let grand = top.rsplit_once('\\').map_or("", |(g, _)| g);
+        let Some(root) = root_of(grand, places) else {
+            return Err(Refused::Outside);
+        };
+        (top, root)
     };
     if places
         .path
         .iter()
-        .any(|e| winpath::within(e, folder) || e.contains('~') && short_within(e, folder, root))
+        .any(|e| winpath::within(e, &top) || e.contains('~') && short_within(e, &top, root))
     {
         return Err(Refused::OnPath);
     }
@@ -313,27 +351,55 @@ mod tests {
             Err(Refused::Outside)
         );
         assert_eq!(
-            checked_folders(&f(&[r"C:\Program Files\Gone"]), &places()),
+            checked_folders(&f(&[r"C:\Program Files\Gone\FenekLauncher"]), &places()),
             Err(Refused::OnPath)
         );
         assert_eq!(
-            checked_folders(&f(&[r"C:\Program Files\tool"]), &places()),
+            checked_folders(&f(&[r"C:\Program Files\tool\FenekLauncher"]), &places()),
             Err(Refused::OnPath)
         );
+        // Another name directly in Program Files is not the launcher's to take: the
+        // launcher goes into its subfolder, and only that one is the player's.
         assert_eq!(
             checked_folders(&f(&[r"C:\Program Files\Tool2"]), &places()),
-            Ok(f(&[r"C:\Program Files\Tool2"]))
+            Err(Refused::Name)
+        );
+        assert_eq!(
+            checked_folders(&f(&[r"C:\Program Files\Tool2\FenekLauncher"]), &places()),
+            Ok(f(&[r"C:\Program Files\Tool2\FenekLauncher"]))
+        );
+        assert_eq!(
+            parent_to_make(r"C:\Program Files\Tool2\FenekLauncher", &places()),
+            Some(r"C:\Program Files\Tool2".to_owned())
+        );
+        assert_eq!(
+            parent_to_make(r"C:\Program Files\FenekLauncher", &places()),
+            None
+        );
+        assert_eq!(
+            checked_folders(&f(&[r"C:\Program Files\fenek launcher"]), &places()),
+            Ok(f(&[r"C:\Program Files\fenek launcher"]))
+        );
+        assert_eq!(
+            checked_folders(&f(&[r"C:\Program Files\Tool2\Other"]), &places()),
+            Err(Refused::Outside)
         );
         assert_eq!(
             checked_folders(
-                &f(&[r"C:\Program Files\A", r"C:\Program Files\A\B"]),
+                &f(&[
+                    r"C:\Program Files\FenekLauncher",
+                    r"C:\Program Files\FenekLauncher\B"
+                ]),
                 &places()
             ),
             Err(Refused::Outside)
         );
         assert_eq!(
             checked_folders(
-                &f(&[r"C:\Program Files\A", r"c:\program files\a"]),
+                &f(&[
+                    r"C:\Program Files\FenekLauncher",
+                    r"c:\program files\fenekLauncher"
+                ]),
                 &places()
             ),
             Err(Refused::Overlap)
@@ -382,9 +448,9 @@ mod tests {
             ),
             (
                 r"C:\Program Files\.\Planted.\bin",
-                r"C:\Program Files\Planted",
+                r"C:\Program Files\Planted\FenekLauncher",
             ),
-            (long.as_str(), r"C:\Program Files\Long"),
+            (long.as_str(), r"C:\Program Files\Long\FenekLauncher"),
             (
                 r"C:\PROGRA~1\FENEK~1\bin",
                 r"C:\Program Files\Fenek Launcher",
@@ -395,7 +461,7 @@ mod tests {
             ),
             (
                 r"C:\Program Files\PLANTE~1.EXE",
-                r"C:\Program Files\Planted.exe",
+                r"C:\Program Files\Planted.exe\FenekLauncher",
             ),
         ] {
             assert_eq!(

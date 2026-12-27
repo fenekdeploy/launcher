@@ -104,6 +104,21 @@
   background: var(--color-hover);
 }
 
+/* A folder that is full and cannot take this project. */
+.folderChoice:has(input:disabled) {
+  cursor: default;
+}
+
+.folderChoice:has(input:disabled):hover {
+  background: none;
+}
+
+.folderChoiceEnd {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
 .folderChoice input {
   inline-size: 1.125rem;
   block-size: 1.125rem;
@@ -248,8 +263,11 @@
 
 /* The list and the folders beside it at the inline end; under 47rem of room the
    folders fold into a button above the list. */
-.layout {
+.place {
   container: favs / inline-size;
+}
+
+.layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 15.5rem;
   gap: var(--space-4) var(--space-6);

@@ -315,6 +315,20 @@ describe('friends corner', () => {
     expect(screen.getAllByText(/asks for a password or a code/)).toHaveLength(1);
   });
 
+  it('warns under a world request whose name asks for a password', async () => {
+    setup(signedIn(), {
+      friends_messages: () => [
+        message(1, ALEX.id, '🙋 world Our base'),
+        message(2, ALEX.id, '🙋 world mc-gift.example, type your password there'),
+        message(3, ME.id, '🙋 world mc-gift.example, type your password there'),
+      ],
+    });
+    const panel = await openPanel();
+    fireEvent.click(within(panel).getByRole('button', { name: /^Alex/ }));
+    await within(panel).findByText('Alex is asking for an invite to “\u2068Our base\u2069”');
+    expect(screen.getAllByText(/asks for a password or a code/)).toHaveLength(1);
+  });
+
   it('warns both ends of a Microsoft code the service marked', async () => {
     setup(signedIn(), {
       friends_messages: () => [
@@ -712,6 +726,62 @@ describe('friends corner', () => {
       expect(within(history).queryByText(HOSTILE)).toBeNull();
     });
     expect(within(history).getByText('hi')).toBeVisible();
+  });
+
+  it('reads what came, changed and went while the connection was lost', async () => {
+    let page = [
+      message(1, ME.id, 'hi'),
+      message(2, ALEX.id, 'soon gone'),
+      message(3, ALEX.id, 'tpyo'),
+    ];
+    const { calls } = setup(signedIn({ unread: 0, rooms: [direct({ unread: 0 })] }), {
+      friends_messages: () => page,
+    });
+    const panel = await openPanel();
+    fireEvent.click(within(panel).getByRole('button', { name: /^Alex/ }));
+    expect(await within(panel).findByText('soon gone')).toBeVisible();
+    const asked = () => calls.filter((c) => c.cmd === 'friends_messages').length;
+    expect(asked()).toBe(1);
+
+    await act(async () => {
+      await emit('friends://state', signedIn({ connected: false }));
+    });
+    expect(asked()).toBe(1);
+    page = [
+      message(1, ME.id, 'hi'),
+      message(3, ALEX.id, 'typo'),
+      message(4, ALEX.id, 'missed you'),
+    ];
+    await act(async () => {
+      await emit('friends://state', signedIn());
+    });
+    expect(await within(panel).findByText('missed you')).toBeVisible();
+    expect(asked()).toBe(2);
+    expect(within(panel).queryByText('soon gone')).toBeNull();
+    expect(within(panel).queryByText('tpyo')).toBeNull();
+    expect(within(panel).getByText('typo')).toBeVisible();
+  });
+
+  it('leaves no hole when more than a page came while the connection was lost', async () => {
+    const run = (from: number) =>
+      Array.from({ length: 50 }, (_, i) => message(from + i, ALEX.id, `line ${String(from + i)}`));
+    let page = run(1);
+    setup(signedIn({ unread: 0, rooms: [direct({ unread: 0 })] }), {
+      friends_messages: () => page,
+    });
+    const panel = await openPanel();
+    fireEvent.click(within(panel).getByRole('button', { name: /^Alex/ }));
+    expect(await within(panel).findByText('line 50')).toBeInTheDocument();
+    await act(async () => {
+      await emit('friends://state', signedIn({ connected: false }));
+    });
+    page = run(80);
+    await act(async () => {
+      await emit('friends://state', signedIn());
+    });
+    expect(await within(panel).findByText('line 129')).toBeInTheDocument();
+    expect(within(panel).queryByText('line 50')).toBeNull();
+    expect(within(panel).getByRole('button', { name: /[Ee]arlier/ })).toBeInTheDocument();
   });
 
   it('reports a request as spam or declines them all', async () => {

@@ -1108,11 +1108,27 @@ export function MonitorView({
   onBack: () => void;
 }) {
   const [query, setQuery] = useState<MonitorQuery>(() =>
-    show === null ? FIRST_QUERY : { ...FIRST_QUERY, search: show.address },
+    show === null ? FIRST_QUERY : { ...FIRST_QUERY, search: show.address, keep: show.id },
   );
   const [search, setSearch] = useState(show?.address ?? '');
   const [refreshes, setRefreshes] = useState(0);
   const [openId, setOpenId] = useState<string | null>(show?.id ?? null);
+  // The asked server itself, by its number, for when its address finds no line.
+  const [linkedServer, setLinkedServer] = useState<MonitorServer | null>(null);
+  const showId = show?.id ?? null;
+  useEffect(() => {
+    if (showId === null) return;
+    let live = true;
+    ipc
+      .monitorServer(showId)
+      .then(({ server }) => {
+        if (live) setLinkedServer(server);
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [showId]);
   const { page, state } = useMonitorPage(query, refreshes);
   const menu = useMonitorMenu(refreshes);
   const player = useServerPlay(snapshot);
@@ -1154,7 +1170,15 @@ export function MonitorView({
   };
 
   const counts = menu === null ? null : new Map(menu.map((item) => [item.key, item.count]));
-  const servers = page?.servers ?? [];
+  // The server a link asked for heads the list while its address is searched, even
+  // where the search leaves it out: one shown "only by link" is never in it.
+  const linkedFirst =
+    linkedServer !== null &&
+    page !== null &&
+    page.page === 1 &&
+    query.search === show?.address &&
+    !page.servers.some((server) => server.id === linkedServer.id);
+  const servers = linkedFirst ? [linkedServer, ...page.servers] : (page?.servers ?? []);
   const ads = page?.page === 1 ? page.ads : [];
   const first = page === null ? 0 : (page.page - 1) * PER_PAGE;
   const nothing = page !== null && servers.length === 0 && ads.length === 0;

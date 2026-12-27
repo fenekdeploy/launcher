@@ -439,9 +439,10 @@ describe('MonitorView', () => {
       main,
       picture: null,
     });
-    const linked = () =>
+    const linked = (listed = true) =>
       backend({
-        pages: () => onePage([server('1', { verified: true, modded: true, buildCount: 2 })]),
+        pages: () =>
+          onePage(listed ? [server('1', { verified: true, modded: true, buildCount: 2 })] : []),
         details: (id) => ({
           server: server(id, { verified: true, modded: true }),
           text: 'Survival with mods.',
@@ -484,6 +485,8 @@ describe('MonitorView', () => {
       const ask = await screen.findByRole('dialog', { name: 'Join the server' });
       expect(within(ask).getByRole('radio', { name: /Lite/ })).toBeChecked();
       expect(calls.some((c) => c.cmd === 'monitor_build_instance')).toBe(false);
+      // Its row stays in the answer though an ad carries its address.
+      expect(queries(calls)[0]).toMatchObject({ search: 'play1.example.net', keep: '1' });
       fireEvent.click(within(ask).getByRole('checkbox', { name: 'Always join right away' }));
       await waitFor(() => {
         expect(within(ask).getByRole('button', { name: 'Play' })).toBeEnabled();
@@ -502,6 +505,26 @@ describe('MonitorView', () => {
       expect(JSON.parse(window.localStorage.getItem('servers.trusted') ?? '[]')).toMatchObject([
         { server: '1', build: 2, name: 'Server 1', buildName: 'Lite' },
       ]);
+    });
+
+    it('shows a server kept out of the catalog that its address does not find', async () => {
+      const calls = linked(false);
+      render(
+        <MonitorView
+          snapshot={snapshotFixture()}
+          show={show({ build: 2, from: 'link' })}
+          onBack={() => undefined}
+        />,
+      );
+      const ask = await screen.findByRole('dialog', { name: 'Join the server' });
+      expect(within(ask).getByRole('radio', { name: /Lite/ })).toBeChecked();
+      expect(names()).toEqual(['Server 1']);
+      expect(
+        screen.queryByText('Nothing found. Try a different search or change the filters.'),
+      ).toBeNull();
+      expect(calls.filter((c) => c.cmd === 'monitor_server').map((c) => c.args)).toContainEqual({
+        id: '1',
+      });
     });
 
     it('counts down for a trusted server, and Cancel stops it', async () => {

@@ -1332,7 +1332,7 @@ describe('ModsView', () => {
     const off = await within(mods).findByRole('alertdialog', { name: 'Sodium' });
     expect(off).toHaveTextContent(
       'Its blocks are in these worlds: \u2068Home\u2069, \u2068<b>Base</b>\u2069. ' +
-        'Without it, they’ll disappear the next time the game saves the world.',
+        'Without this mod, the blocks will disappear the next time the game saves those worlds.',
     );
     expect(off.querySelector('b')).toBeNull();
     fireEvent.click(within(off).getByRole('button', { name: 'Cancel' }));
@@ -1344,6 +1344,25 @@ describe('ModsView', () => {
     await waitFor(() => {
       expect(removed).toBe(true);
     });
+  });
+
+  it('asks before a mod goes when not every world could be looked through', async () => {
+    let off = false;
+    setup(
+      {
+        mods_needed_by: () => ({ neededBy: [], unused: [], worlds: [], worldsUnchecked: true }),
+        mods_set_enabled: () => {
+          off = true;
+          return null;
+        },
+      },
+      'installed',
+    );
+    const mods = await screen.findByRole('region', { name: /^Mods \d/ });
+    fireEvent.click(within(mods).getByRole('switch', { name: '\u2068Sodium\u2069 is on' }));
+    const question = await within(mods).findByRole('alertdialog', { name: 'Sodium' });
+    expect(question).toHaveTextContent('The launcher couldn’t look through every world in time.');
+    expect(off).toBe(false);
   });
 
   it('shows a letter for a file without a picture, and says when the folder cannot open', async () => {
@@ -2648,8 +2667,11 @@ describe('Catalog', () => {
       },
     });
     expect(await screen.findByText('Project 0')).toBeVisible();
-    // Typed but not sent: the next page keeps the search the list shows.
-    fireEvent.change(screen.getByLabelText('Search'), { target: { value: 'typed' } });
+    // Typed but not sent (a word still being composed is never sent, however slow the
+    // machine): the next page keeps the search the list shows.
+    const box = screen.getByLabelText('Search');
+    fireEvent.compositionStart(box);
+    fireEvent.change(box, { target: { value: 'typed' } });
     near();
     expect(await screen.findByText('Project 24')).toBeVisible();
     expect(named('mods_search', calls)[1]?.args.query).toMatchObject({ text: '', offset: 20 });
@@ -3226,6 +3248,16 @@ describe('Project page', () => {
   });
 
   /** Opens Sodium's page from its tile. */
+  // The panel of the loaded page: a stand-in with the same name, which another element
+  // replaces, shows while the project's facts load.
+  function versionsPanel(article: HTMLElement) {
+    return waitFor(() => {
+      const panel = within(article).getByRole('region', { name: 'Versions' });
+      expect(panel).not.toHaveAttribute('aria-busy', 'true');
+      return panel;
+    });
+  }
+
   async function openSodium() {
     fireEvent.click(await screen.findByRole('button', { name: /^Sodium/ }));
     expect(await screen.findByRole('button', { name: 'Back to results' })).toBeVisible();
@@ -3752,7 +3784,7 @@ describe('Project page', () => {
     failProject = false;
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     const article = await screen.findByRole('article', { name: 'Sodium' });
-    const versions = await within(article).findByRole('region', { name: 'Versions' });
+    const versions = await versionsPanel(article);
     expect(await within(versions).findByText('Couldn’t load the versions.')).toBeVisible();
     // The card cannot offer a version either, and says why.
     expect(within(article).getByRole('button', { name: 'Add to installation' })).toBeDisabled();
@@ -4106,7 +4138,7 @@ describe('Project page', () => {
   it('lets go of "Only for" when no installation is chosen', async () => {
     setup({ ...fresh, mods_versions: () => [{ ...version, games: ['1.20.1'] }] });
     const article = await openSodium();
-    const versions = await within(article).findByRole('region', { name: 'Versions' });
+    const versions = await versionsPanel(article);
     fireEvent.click(
       await within(versions).findByRole('switch', { name: 'Only for “\u2068Modded\u2069”' }),
     );
@@ -4226,7 +4258,7 @@ describe('Project page', () => {
       },
     });
     const article = await openSodium();
-    const versions = await within(article).findByRole('region', { name: 'Versions' });
+    const versions = await versionsPanel(article);
     expect(await within(versions).findByText('Couldn’t load the versions.')).toBeVisible();
     failFirst = false;
     fireEvent.click(within(versions).getByRole('button', { name: 'Try again' }));
@@ -4332,6 +4364,27 @@ describe('Favourites', () => {
     );
     expect(await screen.findByRole('dialog', { name: 'Save Sodium to' })).toBeVisible();
     expect(named('mods_favs_change', calls)).toHaveLength(1);
+  });
+
+  it('saves into the folder there is when pressed while the folders are still read', async () => {
+    let answer: (value: unknown) => void = () => undefined;
+    const read = new Promise((resolve) => {
+      answer = resolve;
+    });
+    let sent: unknown[] = [];
+    setup({
+      mods_favs: () => read,
+      mods_favs_change: (args) => {
+        sent = args.ops as unknown[];
+        return favs(['other', PROJECT]);
+      },
+    });
+    fireEvent.click(
+      await screen.findByRole('button', { name: /^Save \u2068?Sodium\u2069? to favourites$/ }),
+    );
+    answer(favs(['other']));
+    expect(await screen.findByText('Sodium saved to “Speed”')).toBeVisible();
+    expect(sent).toEqual([{ op: 'add', folder: FOLDER, project: PROJECT }]);
   });
 
   it('lists a folder with what fits the installation, and installs one row', async () => {
@@ -4972,7 +5025,9 @@ describe('Installed content search, filters and bulk actions', () => {
     const bar2 = screen.getByRole('region', { name: 'Bulk actions' });
     fireEvent.click(within(bar2).getByRole('button', { name: 'Turn off' }));
     expect(
-      await within(bar2).findByText(/Other enabled mods need some of them: ⁨Iris Shaders⁩/),
+      await within(bar2).findByText(
+        /These enabled mods need some of the selected files: ⁨Iris Shaders⁩/,
+      ),
     ).toBeVisible();
     fireEvent.click(within(bar2).getByRole('button', { name: 'Turn off anyway' }));
     await waitFor(() => {

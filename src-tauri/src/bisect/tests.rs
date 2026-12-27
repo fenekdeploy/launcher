@@ -8,7 +8,7 @@ use std::sync::{Arc, Mutex};
 
 use super::groups::{Graph, UnitInfo};
 use super::ledger::{self, Ledger};
-use super::search::{Finding, Search, Verdict};
+use super::search::{Finding, Search, Step, Verdict};
 use super::*;
 
 fn unit(ids: &[&str], needs: &[&str]) -> UnitInfo {
@@ -1071,4 +1071,87 @@ fn a_run_that_showed_the_menu_and_then_broke_reached_the_menu() {
     };
     assert_eq!(verdict_of(&mut ledger, &other), Some(Verdict::Unclear));
     assert_eq!(ledger.unclear, 1);
+}
+
+#[tokio::test]
+async fn a_broken_library_is_named_and_not_the_mod_that_needs_it() {
+    for culprit in ["lib.jar", "deep.jar", "user.jar"] {
+        let f = folder();
+        let mods = mods_of(&f);
+        many_mods(&mods, 6);
+        jar(&mods, "user.jar", "user", &["lib"]);
+        jar(&mods, "lib.jar", "lib", &["deep"]);
+        jar(&mods, "deep.jar", "deep", &[]);
+        let before = hashes(&mods);
+        let lock = crate::mods::content::ContentLock::default();
+        let ledger = prepare(&f.dirs.game, &start_of(&lock)).unwrap();
+        let pretend = Pretend {
+            mods: mods.clone(),
+            culprit: vec![culprit],
+            runs: Mutex::default(),
+            needs: Vec::new(),
+            stop_at: None,
+        };
+        let outcome = drive(ledger, &f.dirs, &pretend, &turn(), &|_| {}).await;
+        let End::Found { mods: found } = outcome.end else {
+            panic!("{:?}", outcome.end);
+        };
+        let files: Vec<&str> = found.iter().map(|c| c.file.as_str()).collect();
+        assert_eq!(files, [culprit]);
+        assert_eq!(hashes(&mods), before);
+    }
+}
+
+#[test]
+fn needs_are_cleared_only_by_the_menu() {
+    let done = |finding| Step::Done { finding };
+    let checking = || {
+        let mut search = Search::new(vec![0, 1, 2], vec![3]);
+        search.step = done(Finding::Found(vec![0]));
+        assert!(search.check_needs(vec![1, 2]));
+        assert_eq!(search.next(), Some(vec![1, 2]));
+        assert!(search.is_sound(4) && !search.is_sound(2));
+        search
+    };
+    let mut search = checking();
+    search.feed(Verdict::Menu);
+    assert_eq!(search.finding(), Some(&Finding::Found(vec![0])));
+    let mut search = checking();
+    search.feed(Verdict::Crash);
+    assert_eq!(search.next(), Some(vec![1]));
+    // Neither: once more, then nothing is named.
+    let mut search = checking();
+    search.feed(Verdict::Unclear);
+    assert_eq!(search.next(), Some(vec![1, 2]));
+    search.feed(Verdict::Unclear);
+    assert_eq!(search.finding(), Some(&Finding::Unclear));
+    // Common libraries that already reached the menu alone need no other run.
+    let mut search = Search::new(vec![0], vec![3]);
+    search.step = done(Finding::Found(vec![0]));
+    search.common_fine = true;
+    assert!(!search.check_needs(vec![3]));
+}
+
+#[tokio::test]
+async fn a_game_of_the_players_never_starts_with_a_searchs_mods_off() {
+    let f = folder();
+    let mods = mods_of(&f);
+    many_mods(&mods, 6);
+    let before = hashes(&mods);
+    assert!(before_play(&f.dirs).is_ok());
+    let lock = crate::mods::content::ContentLock::default();
+    let ledger = prepare(&f.dirs.game, &start_of(&lock)).unwrap();
+    ledger.save(&f.dirs.instance).unwrap();
+    ledger::apply(&f.dirs.game, &ledger, &BTreeSet::from([1])).unwrap();
+    assert_ne!(hashes(&mods), before);
+    before_play(&f.dirs).unwrap();
+    assert_eq!(hashes(&mods), before);
+    // The search can still go on.
+    assert_eq!(Ledger::load(&f.dirs.instance), Ok(Some(ledger)));
+    // A record that cannot say what is off starts nothing.
+    for name in ["bisect.json", "bisect.json.bak"] {
+        std::fs::write(f.dirs.instance.join(name), b"{}").unwrap();
+    }
+    let refused = before_play(&f.dirs).unwrap_err();
+    assert_eq!(refused.code, ErrorCode::InvalidInput);
 }

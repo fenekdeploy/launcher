@@ -1,7 +1,13 @@
 # Fenek Launcher
 
-Source code of [Fenek Launcher](https://fenek.to/), a launcher for Minecraft: Java
-Edition on Windows, macOS, Linux and Android.
+Source code of [Fenek Launcher](https://fenek.to/), a free Minecraft launcher for
+Windows, macOS, Linux and Android. It plays any version of Minecraft: Java Edition, adds
+mods, modpacks, shaders and texture packs in one click, and opens your world to friends
+without a server. On Android it runs Java Edition itself, with mods.
+
+[Download](https://fenek.to/download/) · [Help](https://fenek.to/help/) ·
+[Is it safe?](https://fenek.to/safe/) ·
+[Java Edition on Android](https://fenek.to/android/)
 
 > Not affiliated with or endorsed by Mojang Studios or Microsoft. Contains no Minecraft
 > game files.

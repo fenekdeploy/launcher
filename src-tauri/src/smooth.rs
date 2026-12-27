@@ -305,6 +305,9 @@ pub struct Removed {
     /// The titles of the mods it had put in.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub mods: Vec<String>,
+    /// The titles of those it left, as the player's mods need them.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub kept: Vec<String>,
     /// Frames a second fewer than before the step, in percent.
     pub percent: u32,
     /// The game crashed with its step in, while the step was being checked.
@@ -330,6 +333,25 @@ pub struct Trial {
     pub behind_seconds: u64,
     #[serde(default)]
     pub stutters: u32,
+    /// The mods' files when the step went in (names, as on): one the player added or
+    /// took out since makes a slower game say nothing of the step, which then stays.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub mods: Vec<String>,
+}
+
+/// The names of the files in an installation's mods folder, as on, sorted.
+pub fn mods_now(game: &std::path::Path) -> Vec<String> {
+    let mut names: Vec<String> = std::fs::read_dir(game.join("mods"))
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter_map(|e| e.file_name().to_str().map(str::to_owned))
+        .map(|n| n.strip_suffix(".disabled").map(str::to_owned).unwrap_or(n))
+        .take(5000)
+        .collect();
+    names.sort();
+    names.dedup();
+    names
 }
 
 impl Trial {
@@ -342,6 +364,7 @@ impl Trial {
             low_seconds: 0,
             behind_seconds: 0,
             stutters: 0,
+            mods: Vec::new(),
         }
     }
 
@@ -575,7 +598,7 @@ pub struct Skipped {
     /// The candidate's name (`renderer`, `lithium`...) or `mods` / `gc`.
     pub part: String,
     /// `there` (the player has it), `no_version`, `in_the_way`, `no_loader`,
-    /// `offline`, `own_gc`.
+    /// `offline`, `own_gc`, `options_unreadable`.
     pub reason: String,
 }
 
@@ -866,18 +889,27 @@ fn lower_lines(
 /// when the game has not written `options.txt` yet (a pack brings its own),
 /// the settings for this device's tier go in, as the game's defaults would; a strong
 /// computer keeps the game's. The player changes them in the game as any other. True
-/// when the file was written.
-pub fn first_options(game: &Path, tier: Tier) -> std::io::Result<bool> {
-    first_options_for(game, tier, PHONE)
+/// when the file was written. `keep_screen`: the game's first-start accessibility screen
+/// must still open (`launch::onboarding`), which the new file alone would turn off.
+pub fn first_options(game: &Path, tier: Tier, keep_screen: bool) -> std::io::Result<bool> {
+    first_options_for(game, tier, PHONE, keep_screen)
 }
 
-fn first_options_for(game: &Path, tier: Tier, phone: bool) -> std::io::Result<bool> {
+fn first_options_for(
+    game: &Path,
+    tier: Tier,
+    phone: bool,
+    keep_screen: bool,
+) -> std::io::Result<bool> {
     if read_options(game)?.is_some() {
         return Ok(false);
     }
-    let Some((out, _)) = lighten_for(None, tier, phone) else {
+    let Some((mut out, _)) = lighten_for(None, tier, phone) else {
         return Ok(false);
     };
+    if keep_screen {
+        out = format!("{}\n{out}", crate::launch::onboarding::KEEPS_SCREEN);
+    }
     std::fs::create_dir_all(game)?;
     crate::storage::atomic::write(&game.join(OPTIONS), out.as_bytes())?;
     Ok(true)
@@ -1206,14 +1238,14 @@ mod tests {
     fn a_first_game_gets_this_devices_settings_and_a_written_file_is_left() {
         let dir = tempfile::tempdir().unwrap();
         let game = dir.path().join("game");
-        assert!(first_options_for(&game, Tier::Middle, true).unwrap());
+        assert!(first_options_for(&game, Tier::Middle, true, false).unwrap());
         let text = std::fs::read_to_string(game.join(OPTIONS)).unwrap();
         assert_eq!(value(&text, "renderDistance"), Some("8"));
         assert_eq!(value(&text, "maxFps"), Some("60"));
         // The game's (or a pack's) own file is never touched again.
         std::fs::write(game.join(OPTIONS), VANILLA).unwrap();
-        assert!(!first_options_for(&game, Tier::Light, true).unwrap());
-        assert!(!first_options_for(&game, Tier::Light, false).unwrap());
+        assert!(!first_options_for(&game, Tier::Light, true, false).unwrap());
+        assert!(!first_options_for(&game, Tier::Light, false, false).unwrap());
         assert_eq!(
             std::fs::read_to_string(game.join(OPTIONS)).unwrap(),
             VANILLA
@@ -1221,7 +1253,7 @@ mod tests {
         // A weak computer starts light, a middle one a little lighter, a strong one as
         // the game would.
         let light = dir.path().join("light");
-        assert!(first_options_for(&light, Tier::Light, false).unwrap());
+        assert!(first_options_for(&light, Tier::Light, false, false).unwrap());
         let text = std::fs::read_to_string(light.join(OPTIONS)).unwrap();
         assert_eq!(value(&text, "renderDistance"), Some("8"));
         assert_eq!(value(&text, "simulationDistance"), Some("6"));
@@ -1232,18 +1264,27 @@ mod tests {
         assert_eq!(value(&text, "renderClouds"), None);
         assert_eq!(value(&text, "maxFps"), None);
         let middle = dir.path().join("middle");
-        assert!(first_options_for(&middle, Tier::Middle, false).unwrap());
+        assert!(first_options_for(&middle, Tier::Middle, false, false).unwrap());
         let text = std::fs::read_to_string(middle.join(OPTIONS)).unwrap();
         assert_eq!(value(&text, "renderDistance"), Some("12"));
         assert_eq!(value(&text, "simulationDistance"), Some("8"));
         assert_eq!(value(&text, "fancyGraphics"), Some("false"));
+        assert_eq!(value(&text, "version"), None);
+        // With a screen reader on, the game's accessibility screen stays.
+        let reader = dir.path().join("reader");
+        assert!(first_options_for(&reader, Tier::Light, false, true).unwrap());
+        let text = std::fs::read_to_string(reader.join(OPTIONS)).unwrap();
+        assert!(
+            text.starts_with("version:3337\nrenderDistance:8\n"),
+            "{text}"
+        );
         let strong = dir.path().join("strong");
-        assert!(!first_options_for(&strong, Tier::Strong, false).unwrap());
+        assert!(!first_options_for(&strong, Tier::Strong, false, false).unwrap());
         assert!(!strong.join(OPTIONS).exists());
         // A file that is not a plain file is an error, not a write.
         let odd = dir.path().join("odd");
         std::fs::create_dir_all(odd.join(OPTIONS)).unwrap();
-        assert!(first_options_for(&odd, Tier::Light, false).is_err());
+        assert!(first_options_for(&odd, Tier::Light, false, false).is_err());
     }
 
     #[test]
@@ -1550,5 +1591,25 @@ mod tests {
         assert!(!auto_due(&game(20, 10, 299, false)));
         // A game it was already on in says nothing about turning it on.
         assert!(!auto_due(&game(20, 10, 600, true)));
+    }
+
+    #[test]
+    fn the_mods_of_a_step_are_read_as_on_and_kept_with_its_check() {
+        let dir = tempfile::tempdir().unwrap();
+        let mods = dir.path().join("mods");
+        std::fs::create_dir_all(&mods).unwrap();
+        for name in ["b.jar", "a.jar.disabled", "sodium.jar"] {
+            std::fs::write(mods.join(name), b"").unwrap();
+        }
+        let mut trial = Trial::new(0);
+        trial.mods = mods_now(dir.path());
+        assert_eq!(trial.mods, ["a.jar", "b.jar", "sodium.jar"]);
+        let back: Trial = serde_json::from_value(serde_json::to_value(&trial).unwrap()).unwrap();
+        assert_eq!(back, trial);
+        // Turned on by the player is the same set; one added is not.
+        std::fs::rename(mods.join("a.jar.disabled"), mods.join("a.jar")).unwrap();
+        assert_eq!(mods_now(dir.path()), trial.mods);
+        std::fs::write(mods.join("iris.jar"), b"").unwrap();
+        assert_ne!(mods_now(dir.path()), trial.mods);
     }
 }

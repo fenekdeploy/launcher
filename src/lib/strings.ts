@@ -135,8 +135,18 @@ export function languageMark(tag: string): string {
   return MARKS[tag] ?? (tag.split('-')[0] ?? tag).toUpperCase();
 }
 
+/**
+ * Items as a sentence's list ("Kira, Tim and Alex") in the interface language; a WebView
+ * older than Chrome 72 has no `Intl.ListFormat`, and joins them with commas there.
+ */
+export function joinList(items: readonly string[], locale = numberLocale()): string {
+  if (typeof Intl.ListFormat !== 'function') return items.join(', ');
+  return new Intl.ListFormat(locale, { type: 'conjunction' }).format(items);
+}
+
 /** Items of a line ("4 mods, 12 configs") with the commas of the interface language. */
 export function listOf(items: readonly string[]): string {
+  if (typeof Intl.ListFormat !== 'function') return items.join(', ');
   const locale = numberLocale();
   const units = new Intl.ListFormat(locale, { type: 'unit', style: 'short' });
   // Some languages join units with a bare space ("A B") or nothing, which runs longer
@@ -313,8 +323,12 @@ function translateValue(value: string | number | boolean): string | number | boo
   if (typeof value !== 'string') return value;
   for (const [tag, catalog] of chain) {
     if (tag === ENGLISH) break;
+    // Its own keys only: a value such as "constructor" is not a text of the catalog.
+    if (!Object.hasOwn(catalog.errors, value)) continue;
     const message = catalog.errors[value];
-    if (message !== undefined) return render(tag, catalog, message);
+    // A text that takes values has none here: the formatter would throw on it.
+    if (message !== undefined && !hasValues(`core:${value}`, message))
+      return render(tag, catalog, message);
   }
   return value;
 }
@@ -344,10 +358,11 @@ function localizeCore(error: CoreText): string {
   }
   for (const [tag, catalog] of chain) {
     if (tag === ENGLISH) break;
+    if (!Object.hasOwn(catalog.errors, key)) continue;
     const message = catalog.errors[key];
     if (message !== undefined) return render(tag, catalog, message, values);
   }
-  if (!(key in source.errors) && error.code !== undefined) {
+  if (!Object.hasOwn(source.errors, key) && error.code !== undefined) {
     return strings.errorCodes[error.code];
   }
   return error.message;

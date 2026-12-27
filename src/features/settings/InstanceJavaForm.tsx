@@ -59,7 +59,8 @@ export function InstanceJavaForm({
   const mode0: Mode =
     instance.customJava !== null
       ? 'custom'
-      : (instance.javaProvider ?? instance.java?.provider ?? 'mojang');
+      : // Nothing installed or chosen yet: the install takes the source in Settings → Java.
+        (instance.javaProvider ?? instance.java?.provider ?? defaultProvider ?? 'mojang');
   // A phone has its own four Javas: "Java on the phone" instead of a source.
   const phone = onPhone();
   const saved = {

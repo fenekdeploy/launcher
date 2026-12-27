@@ -402,7 +402,12 @@ fn spawn_inner(
     // A grouped child leads its own group here too: a command made again on the way
     // (the macOS sandbox wraps it in `sandbox-exec`) loses the group its caller set, and
     // a kill of a group that does not exist would leave the game running.
-    #[cfg(unix)]
+    // On Linux it also leads a session of its own, without the launcher's terminal.
+    #[cfg(target_os = "linux")]
+    if tree != Tree::Alone {
+        game_sandbox::own_session(&mut command);
+    }
+    #[cfg(all(unix, not(target_os = "linux")))]
     if tree != Tree::Alone {
         use std::os::unix::process::CommandExt;
         command.process_group(0);
@@ -790,6 +795,35 @@ mod tests {
         });
         assert_eq!(refused.unwrap_err().kind(), NotFound);
         assert_eq!(tries, 1);
+    }
+
+    /// A grouped child leads its own group and session, away from the launcher's terminal.
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn a_grouped_child_leads_its_own_session() {
+        let dir = tempfile::tempdir().unwrap();
+        let out = dir.path().join("ids");
+        let mut command = Command::new("/bin/sh");
+        command.arg("-c").arg(format!(
+            "echo $$ $(cut -d' ' -f5,6 /proc/$$/stat) > '{}'",
+            out.display()
+        ));
+        let (tx, rx) = mpsc::channel();
+        let _supervised = spawn_grouped(
+            command,
+            Box::new(|_| {}),
+            || {},
+            move |o| {
+                let _ = tx.send(o);
+            },
+        )
+        .unwrap();
+        rx.recv_timeout(Duration::from_secs(10)).unwrap();
+        let text = std::fs::read_to_string(&out).unwrap();
+        let ids: Vec<&str> = text.split_whitespace().collect();
+        assert_eq!(ids.len(), 3, "{text}");
+        assert_eq!(ids[0], ids[1], "its own group");
+        assert_eq!(ids[0], ids[2], "its own session");
     }
 
     /// A close goes where `close_through` says, and to the child when it says nothing.

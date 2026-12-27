@@ -1116,7 +1116,7 @@ fn a_world_is_searched_in_only_where_quick_play_opens_it_and_the_jar_counts_tick
         ("26.3", Some(NeoForge)),
         ("1.21.11", Some(Quilt)),
         ("1.21.1", Some(NeoForge)),
-        ("1.20.4", Some(Forge)),
+        ("1.20.4", Some(NeoForge)),
         ("1.20.1", Some(Fabric)),
         ("1.20", Some(Forge)),
     ] {
@@ -1127,6 +1127,8 @@ fn a_world_is_searched_in_only_where_quick_play_opens_it_and_the_jar_counts_tick
         ("1.19.4", Some(Fabric)),
         ("1.18.2", Some(Forge)),
         ("1.12.2", Some(Forge)),
+        // Forge there crashes in a world opened at once.
+        ("1.20.4", Some(Forge)),
         ("26.3", None),
         ("1.20.1", Some(OptiFine)),
     ] {

@@ -125,6 +125,26 @@ describe('ShotCard', () => {
     });
   });
 
+  it('keeps the shown pictures within a bound of size, not only of number', async () => {
+    const asked: unknown[] = [];
+    backend({
+      shot_fetch: () => 'ready',
+      shot_picture: (args) => {
+        asked.push(args['message']);
+        return `data:image/png;base64,${'A'.repeat(20 * 1024 * 1024)}`;
+      },
+    });
+    const messages = [shotMessage(KIRA), shotMessage(KIRA), shotMessage(KIRA)];
+    for (const message of [...messages, ...messages.slice(2), ...messages.slice(0, 1)]) {
+      card(message);
+      await screen.findByRole('button', { name: 'Open screenshot' });
+      cleanup();
+    }
+    // The last is still held; the first gave its room to it and is read again.
+    const [first, second, third] = messages.map((m) => m.id);
+    expect(asked).toEqual([first, second, third, first]);
+  });
+
   it('waits for an absent sender and shows the shot when it comes', async () => {
     backend({ shot_fetch: () => 'waiting', shot_picture: () => PICTURE });
     const message = shotMessage(KIRA);

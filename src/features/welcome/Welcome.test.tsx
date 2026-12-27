@@ -206,6 +206,33 @@ describe('Welcome', () => {
     expect(swap?.children).toHaveLength(2);
     expect(row?.hasAttribute('data-off')).toBe(true);
     expect(row?.hasAttribute('inert')).toBe(true);
+    // A closed browser tab tells nothing: "Cancel" gives the buttons back.
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => {
+      expect(calls.some((c) => c.cmd === 'launcher_account_cancel')).toBe(true);
+    });
+  });
+
+  it('shows a sign-in that ends after choosing another way as who plays', async () => {
+    const { change } = setup(
+      accountFixture({
+        notokenProfiles: [{ id: 'name-1', name: 'Tester' }],
+        defaultProfile: { kind: 'notoken', id: 'name-1' },
+      }),
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Back' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Choose another way' }));
+    expect(await screen.findByRole('textbox', { name: 'Nick' })).toBeTruthy();
+    act(() => {
+      change({
+        launcherAccount: { ...accountFixture().launcherAccount, id: 'own-1', nick: 'Alex' },
+        defaultProfile: { kind: 'launcher', id: 'own-1' },
+      });
+    });
+    await waitFor(() => {
+      expect(screen.queryByRole('textbox', { name: 'Nick' })).toBeNull();
+    });
+    expect(screen.getByRole('button', { name: 'Choose another way' })).toBeTruthy();
   });
 
   it('opens at step 2 for someone already set to play, and skipping marks it gone through', async () => {

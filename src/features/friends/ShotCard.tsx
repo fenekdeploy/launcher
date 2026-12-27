@@ -16,14 +16,19 @@ const t = strings.friends.shot;
 /** Pictures already shown, by message, so a chat opened again shows them at once. */
 const shown = new Map<number, string>();
 const SHOWN_MAX = 40;
+/** And at most this many characters of them: a phone closes a launcher that holds too much. */
+const SHOWN_CHARS = 48 * 1024 * 1024;
 
 function remember(message: number, picture: string): void {
   shown.delete(message);
   shown.set(message, picture);
-  while (shown.size > SHOWN_MAX) {
-    const oldest = shown.keys().next().value;
-    if (oldest === undefined) break;
+  let chars = 0;
+  for (const url of shown.values()) chars += url.length;
+  for (const [oldest, url] of shown) {
+    // The newest stays, whatever its size.
+    if (oldest === message || (shown.size <= SHOWN_MAX && chars <= SHOWN_CHARS)) break;
     shown.delete(oldest);
+    chars -= url.length;
   }
 }
 

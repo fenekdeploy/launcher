@@ -84,11 +84,27 @@ impl RuleContext {
             "aarch64" => "arm64",
             _ => return Err(unsupported_platform()),
         };
-        Ok(Self::with_default_features(
-            os,
-            arch,
-            sysinfo::System::os_version(),
-        ))
+        let version = sysinfo::System::os_version();
+        let version = if os == MetaOs::Windows {
+            version.map(|v| java_windows_version(&v))
+        } else {
+            version
+        };
+        Ok(Self::with_default_features(os, arch, version))
+    }
+}
+
+/// The version of Windows as Java names it, which version metadata matches
+/// (`^10\\.`): the system's own words are `10 (19045)` or `11 (26100)`, while Java
+/// calls Windows 10 and 11 alike `10.0`.
+fn java_windows_version(system: &str) -> String {
+    let major = system
+        .split(|c: char| !c.is_ascii_digit())
+        .next()
+        .and_then(|n| n.parse::<u32>().ok());
+    match major {
+        Some(major) if major >= 10 => "10.0".to_owned(),
+        _ => system.to_owned(),
     }
 }
 
@@ -146,21 +162,28 @@ fn os_matches(predicate: &Value, ctx: &RuleContext) -> LauncherResult<bool> {
         .as_object()
         .ok_or_else(|| rule_error("os is not an object"))?;
     let mut matches = true;
+    let mut version_rule = None;
     for (key, value) in predicate {
         let value = value.as_str().ok_or_else(|| rule_error("os value"))?;
         match key.as_str() {
             "name" => matches &= value == ctx.os.as_str(),
             "arch" => matches &= value == ctx.arch,
             "version" => {
-                let regex = Regex::new(value).map_err(|_| rule_error("invalid os.version"))?;
-                let version = ctx
-                    .os_version
-                    .as_deref()
-                    .ok_or_else(|| rule_error("os.version needs the OS version"))?;
-                matches &= regex.is_match(version);
+                version_rule =
+                    Some(Regex::new(value).map_err(|_| rule_error("invalid os.version"))?);
             }
             other => return Err(rule_error(other)),
         }
+    }
+    // The version is read last, and only for a rule about this system: a rule
+    // for another one never applies here, whether this system's version is
+    // known or not.
+    if let Some(regex) = version_rule.filter(|_| matches) {
+        let version = ctx
+            .os_version
+            .as_deref()
+            .ok_or_else(|| rule_error("os.version needs the OS version"))?;
+        matches = regex.is_match(version);
     }
     Ok(matches)
 }
@@ -253,6 +276,22 @@ mod tests {
         assert!(!evaluate(Some(&rule), &old).unwrap());
         let unknown = RuleContext::with_default_features(MetaOs::Windows, "x86_64", None);
         assert!(evaluate(Some(&rule), &unknown).is_err());
+        // Another system's rule never applies, whether this one's version is known
+        // or not, and whichever order its keys come in.
+        let linux_unknown = RuleContext::with_default_features(MetaOs::Linux, "x86_64", None);
+        assert!(!evaluate(Some(&rule), &linux_unknown).unwrap());
+        let version_first =
+            json!([{"action": "allow", "os": {"version": "^10\\.5", "name": "osx"}}]);
+        assert!(!evaluate(Some(&version_first), &linux_unknown).unwrap());
+        let disallow = json!([
+            {"action": "allow"},
+            {"action": "disallow", "os": {"name": "osx", "version": "^10\\.5\\.\\d$"}}
+        ]);
+        assert!(evaluate(Some(&disallow), &linux_unknown).unwrap());
+        // Windows 10 and 11 as the system names them match as Java names them.
+        assert_eq!(java_windows_version("10 (19045)"), "10.0");
+        assert_eq!(java_windows_version("11 (26100)"), "10.0");
+        assert_eq!(java_windows_version("6.1"), "6.1");
         let invalid = json!([{"action": "allow", "os": {"version": "("}}]);
         assert!(evaluate(Some(&invalid), &ctx(MetaOs::Windows)).is_err());
     }

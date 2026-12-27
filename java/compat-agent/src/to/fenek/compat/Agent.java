@@ -13,7 +13,8 @@ import java.io.File;
  * chunks on a weak phone ({@link SpawnChunks}); {@code ticks=<ms>} limits how
  * long a weak phone catches its world up before a frame ({@link CatchUp});
  * {@code flywheel} gives Create's drawing library room for all it writes on a phone
- * ({@link FlywheelLevel});
+ * ({@link FlywheelLevel}); {@code low-files} keeps low file numbers for the window of a
+ * large pack on Linux ({@link LowFiles});
  * anything else is compatibility mode's.
  *
  * <p>Compatibility mode: Mesa's OpenGL for a graphics card whose driver gives
@@ -69,6 +70,10 @@ public final class Agent {
             FlywheelLevel.install(inst);
             return;
         }
+        if (LowFiles.OPTION.equals(options)) {
+            LowFiles.install(inst);
+            return;
+        }
         premain(options);
     }
 
@@ -100,6 +105,10 @@ public final class Agent {
         }
         if (FlywheelLevel.OPTION.equals(options)) {
             System.out.println(FlywheelLevel.FAILED + "no instrumentation");
+            return;
+        }
+        if (LowFiles.OPTION.equals(options)) {
+            System.out.println(LowFiles.FAILED + "no instrumentation");
             return;
         }
         String failed = load(options);

@@ -561,6 +561,13 @@ pub fn failure() -> Option<String> {
     (!steps.is_empty()).then(|| steps.join("; "))
 }
 
+/// The start whose command [`apply`] closed in on this thread did not come to be: what it
+/// keeps from other installations' games goes at once.
+pub fn start_failed() {
+    #[cfg(windows)]
+    imp::start_failed();
+}
+
 pub fn apply(
     command: std::process::Command,
     record: Record,
@@ -832,6 +839,10 @@ mod imp {
                 let bus_abstract = std::env::var_os("DBUS_SESSION_BUS_ADDRESS")
                     .is_some_and(|a| a.to_string_lossy().contains("abstract="));
                 command.env_remove("DBUS_SESSION_BUS_ADDRESS");
+                // Nor where the agents and the container daemon answer.
+                for agent in ["SSH_AUTH_SOCK", "GPG_AGENT_INFO", "DOCKER_HOST"] {
+                    command.env_remove(agent);
+                }
                 let applied = if walled && !bus_abstract {
                     Applied::Closed { offline }
                 } else {
@@ -854,6 +865,11 @@ mod imp {
         "Library/Audio",
         "Library/Preferences/com.apple.HIToolbox.plist",
     ];
+
+    /// The temporary folders `tauri-plugin-updater` 2.14.1 unpacks an update into and
+    /// keeps the old application in (`install_inner`, macOS), as a pattern.
+    /// `the_updaters_folders_are_the_ones_read` holds the version to the one read.
+    const UPDATE_FOLDERS: &str = "tauri_(updated|current)_app";
 
     /// A string in the profile's language: `\` and `"` escaped.
     fn quoted(path: &Path) -> String {
@@ -898,6 +914,10 @@ mod imp {
             "(allow file-write* (subpath \"/private/tmp\") (subpath \"/private/var/folders\") \
              (subpath \"/dev\"))\n",
         );
+        // A launcher update being unpacked there is the launcher's alone.
+        out.push_str(&format!(
+            "(deny file-write* (regex #\"/{UPDATE_FOLDERS}[^/]*(/|$)\"))\n"
+        ));
         for p in &folders.shared {
             out.push_str(&format!(
                 "(allow file-read* (subpath {}))\n",
@@ -1284,7 +1304,7 @@ mod imp {
         }
         // An installation is its game folder: two may share the folder above it.
         let installation = real(&folders.game_dir);
-        let (hold, running) = match sweep(&data, sid, &listed_steps, &installation) {
+        let (hold_file, hold, running) = match sweep(&data, sid, &listed_steps, &installation) {
             Ok(found) => found,
             Err(reason) => {
                 why(reason);
@@ -1457,13 +1477,17 @@ mod imp {
             why(reason);
             return Err(Shut::Failed);
         }
+        // Only a start that goes on keeps its hold: one that failed above let go of it, so
+        // it stands in no other installation's way.
+        keep_until_the_starter_has_it(hold_file, hold.clone());
         Ok(hold)
     }
 
     /// Records this start's grants (`steps`' reads, writes and lists) in the data folder's
     /// ledger under a new hold, and takes back those of the starts that have ended:
     /// another installation's folders, another version's files ([`grants`]). The
-    /// launcher keeps the hold open for [`HOLD_TIME`], the starter while the game runs.
+    /// caller keeps the hold open while it prepares the start and the launcher until the
+    /// starter has it ([`keep_until_the_starter_has_it`]), the starter while the game runs.
     ///
     /// A game of another installation running now as the same account keeps its folders
     /// writable to it, so this game could plant files there: then this start records
@@ -1471,14 +1495,14 @@ mod imp {
     /// shares its folders anyway, and what a running game reads (shared stores) is no
     /// one's to plant in.
     ///
-    /// The hold's path and the places of games running now as the same account, or why
-    /// not.
+    /// The open hold, its path and the places of games running now as the same account, or
+    /// why not.
     fn sweep(
         data: &Path,
         sid: &str,
         steps: &[(PathBuf, win::Entry)],
         installation: &Path,
-    ) -> Result<(PathBuf, Vec<PathBuf>), &'static str> {
+    ) -> Result<(std::fs::File, PathBuf, Vec<PathBuf>), &'static str> {
         const LEDGER: &str = "the grants of ended games could not be taken back";
         sweep_ledger(data, sid, steps, installation).ok_or(LEDGER)?
     }
@@ -1490,21 +1514,15 @@ mod imp {
         sid: &str,
         steps: &[(PathBuf, win::Entry)],
         installation: &Path,
-    ) -> Option<Result<(PathBuf, Vec<PathBuf>), &'static str>> {
+    ) -> Option<Result<(std::fs::File, PathBuf, Vec<PathBuf>), &'static str>> {
         use game_sandbox::grants::{Grant, Kind};
         use std::io::{Read, Seek, Write};
         let holds = data.join(HOLDS_FOLDER);
         std::fs::create_dir_all(&holds).ok()?;
         let id = uuid::Uuid::new_v4().simple().to_string();
         let hold_path = holds.join(&id);
+        // Open while the ledger is written, and after for the caller.
         let hold = std::fs::File::create(&hold_path).ok()?;
-        // Until the starter has its own: a start a moment later sees this one as live.
-        let _ = std::thread::Builder::new()
-            .name("sandbox-hold".into())
-            .spawn(move || {
-                std::thread::sleep(HOLD_TIME);
-                drop(hold);
-            });
         let ours: Vec<Grant> = steps
             .iter()
             .filter_map(|(path, entry)| {
@@ -1596,7 +1614,62 @@ mod imp {
             .filter(|g| g.hold != id && g.sid == sid)
             .map(|g| PathBuf::from(&g.path))
             .collect();
-        Some(Ok((hold_path, running)))
+        Some(Ok((hold, hold_path, running)))
+    }
+
+    /// Keeps `hold` open until the starter has opened the file at `path` itself, so a
+    /// start a moment later sees this one as live; at most [`HOLD_TIME`], for a starter
+    /// that never comes, and no longer than [`start_failed`]. Kept longer, an ended game
+    /// would hold its folders' grants and refuse other installations for that long.
+    fn keep_until_the_starter_has_it(hold: std::fs::File, path: PathBuf) {
+        let failed = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+        NOT_STARTED.set(Some(failed.clone()));
+        let _ = std::thread::Builder::new()
+            .name("sandbox-hold".into())
+            .spawn(move || {
+                let until = std::time::Instant::now() + HOLD_TIME;
+                while std::time::Instant::now() < until
+                    && !failed.load(std::sync::atomic::Ordering::Relaxed)
+                    && !starter_has(&path)
+                {
+                    std::thread::sleep(HOLD_LOOK);
+                }
+                drop(hold);
+            });
+    }
+
+    thread_local! {
+        /// Tells the hold kept for this thread's last start that it failed.
+        static NOT_STARTED: std::cell::RefCell<Option<std::sync::Arc<std::sync::atomic::AtomicBool>>> =
+            const { std::cell::RefCell::new(None) };
+    }
+
+    /// Lets go of the hold kept for the start [`apply`] prepared on this thread.
+    pub fn start_failed() {
+        if let Some(failed) = NOT_STARTED.take() {
+            failed.store(true, std::sync::atomic::Ordering::Relaxed);
+        }
+    }
+
+    /// Whether another handle reads the hold file at `path`: the starter's, as ours only
+    /// writes it. An open that shares no reading fails then; one that is gone has no one
+    /// left to wait for.
+    fn starter_has(path: &Path) -> bool {
+        use std::os::windows::fs::OpenOptionsExt;
+        const FILE_SHARE_WRITE: u32 = 0x2;
+        const FILE_SHARE_DELETE: u32 = 0x4;
+        const ERROR_SHARING_VIOLATION: i32 = 32;
+        match std::fs::OpenOptions::new()
+            .read(true)
+            .share_mode(FILE_SHARE_WRITE | FILE_SHARE_DELETE)
+            .open(path)
+        {
+            Ok(_) => false,
+            Err(e) => {
+                e.kind() == std::io::ErrorKind::NotFound
+                    || e.raw_os_error() == Some(ERROR_SHARING_VIOLATION)
+            }
+        }
     }
 
     /// Whether a start still keeps the hold file at `path` open: it cannot be opened
@@ -1679,13 +1752,11 @@ mod imp {
     const LEDGER_FILE: &str = "sandbox-grants";
     /// The data folder's folder of hold files.
     const HOLDS_FOLDER: &str = "sandbox-holds";
-    /// How long the launcher keeps a start's hold open: the starter opens its own long
-    /// before.
-    #[cfg(not(test))]
+    /// The longest the launcher keeps a start's hold open: the starter opens its own long
+    /// before, and then the launcher lets go.
     const HOLD_TIME: Duration = Duration::from_secs(300);
-    /// Short in the Windows check below, so the starter's own hold is what it sees.
-    #[cfg(test)]
-    const HOLD_TIME: Duration = Duration::from_secs(5);
+    /// How often the launcher looks whether the starter has the hold.
+    const HOLD_LOOK: Duration = Duration::from_millis(200);
     /// The most hold files looked at for removal at one start.
     const MAX_HOLD_FILES: usize = 256;
 
@@ -1831,10 +1902,11 @@ mod imp {
 
     /// Leaving the computer: the player's accounts (the pair and the servers'
     /// one) go, with their passwords.
-    /// Windows asks an administrator when there is one to remove. The number removed.
-    pub fn leave(data: Option<&Path>) -> u32 {
+    /// Windows asks an administrator when there is one to remove. The numbers removed
+    /// and left.
+    pub fn leave(data: Option<&Path>) -> (u32, u32) {
         let Some(player) = win::current_user_sid() else {
-            return 0;
+            return (0, 0);
         };
         let (game, no_network) = win::names_for(&player);
         let server = win::server_name_for(&player);
@@ -1854,23 +1926,22 @@ mod imp {
             .into_iter()
             .filter(|n| win::sid_of(n).is_some())
             .collect();
-        let mut removed = 0;
-        if !present.is_empty() {
-            let Some(exe) = starter() else {
-                return 0;
-            };
+        if !present.is_empty()
+            && let Some(exe) = starter()
+        {
             let names: Vec<&str> = present.iter().map(|n| n.as_str()).collect();
             let arguments = format!("{} remove {}", win::ACCOUNTS_ARG, names.join(" "));
-            if win::run_as_admin(&exe, &arguments, Duration::from_secs(40)).is_ok() {
-                removed = u32::try_from(present.len()).unwrap_or(0);
-            }
+            // What stayed is counted below, whatever the run said.
+            let _ = win::run_as_admin(&exe, &arguments, Duration::from_secs(40));
         }
         for name in all {
             if win::sid_of(name).is_none() {
                 let _ = KeyringStore.delete(&vault_key(name));
             }
         }
-        removed
+        let left = present.iter().filter(|n| win::sid_of(n).is_some()).count();
+        let count = |n: usize| u32::try_from(n).unwrap_or(0);
+        (count(present.len() - left), count(left))
     }
 
     /// The ledger on a real Windows with the player's sandbox accounts: game A keeps
@@ -2298,7 +2369,9 @@ mod imp {
                     .and_then(|r| r.first().copied())
                     .expect("a rights answer")
             };
-            let wait = HOLD_TIME + Duration::from_secs(5);
+            // Far shorter than the launcher's longest hold: once the starter has it, the
+            // launcher's own is gone.
+            let wait = Duration::from_secs(5);
 
             let (mut game_a, hold_a) = start(&a).expect("A is closed in");
             std::thread::sleep(wait);
@@ -2383,7 +2456,10 @@ mod imp {
             end(game_a);
             end(game_a_again);
             std::thread::sleep(wait);
-            assert!(!held(&hold_a), "A's hold is free once A ended");
+            assert!(
+                !held(&hold_a),
+                "A's hold is free once A ended, long before the launcher's longest hold"
+            );
             let (game_c, _) = start(&c).expect("C is closed in once A ended");
             assert!(!writable(&a.game_dir), "A's grants went back");
             assert!(!writable(&a.run_dir), "A's run's grants went back");
@@ -2408,8 +2484,8 @@ pub fn from_command_line(_args: &[String]) -> Option<i32> {
 
 /// Nothing of the sandbox stays outside the data folder on other systems.
 #[cfg(not(windows))]
-pub fn leave(_data: Option<&Path>) -> u32 {
-    0
+pub fn leave(_data: Option<&Path>) -> (u32, u32) {
+    (0, 0)
 }
 
 #[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
@@ -2961,6 +3037,57 @@ mod tests {
         c.arg("/usr/bin/true").current_dir(&game);
         let (mut c, _) = apply(c, on, &folders);
         assert!(!c.status().unwrap().success());
+    }
+
+    /// The macOS profile names the folders the update plugin unpacks into: read its
+    /// `install_inner` again before this version changes.
+    #[test]
+    fn the_updaters_folders_are_the_ones_read() {
+        let lock = include_str!("../Cargo.lock").replace("\r\n", "\n");
+        assert!(lock.contains("name = \"tauri-plugin-updater\"\nversion = \"2.14.1\"\n"));
+    }
+
+    /// The game writes temporary files, but none of an update being unpacked beside them.
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn an_update_being_unpacked_is_closed_to_the_game() {
+        let root = tempfile::tempdir_in(std::env::var("HOME").unwrap()).unwrap();
+        let game = root.path().join("instances/a/.minecraft");
+        let run = root.path().join("runs/1");
+        for d in [&game, &run] {
+            std::fs::create_dir_all(d).unwrap();
+        }
+        let roots = Roots {
+            data: root.path().to_path_buf(),
+            shared: vec![root.path().join("shared")],
+        };
+        let folders = Folders::for_game(&game, &run, Path::new("/bin/sh"), &[], &roots);
+        let temp = tempfile::tempdir().unwrap();
+        let update = tempfile::Builder::new()
+            .prefix("tauri_updated_app")
+            .tempdir_in(temp.path())
+            .unwrap();
+        let file = update.path().join("Contents");
+        std::fs::write(&file, "new").unwrap();
+        let run_sh = |script: String| {
+            let mut c = std::process::Command::new("/bin/sh");
+            c.args(["-c", &script]).stderr(std::process::Stdio::null());
+            let on = Record {
+                on: true,
+                offline: false,
+            };
+            let (mut c, applied) = apply(c, on, &folders);
+            assert!(applied.closed());
+            c.status().unwrap().success()
+        };
+        let other = temp.path().join("other");
+        assert!(run_sh(format!("echo x > '{}'", other.display())));
+        assert!(!run_sh(format!("echo x > '{}'", file.display())));
+        assert!(!run_sh(format!(
+            "echo x > '{}/more'",
+            update.path().display()
+        )));
+        assert_eq!(std::fs::read_to_string(&file).unwrap(), "new");
     }
 
     /// Of the game's own folders only our shim starts: a copy of `launchctl` (or any

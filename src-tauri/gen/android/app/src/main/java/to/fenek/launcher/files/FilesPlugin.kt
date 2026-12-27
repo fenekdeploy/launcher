@@ -498,17 +498,31 @@ class FilesPlugin(private val activity: Activity) : Plugin(activity) {
           // Leading dots and blanks go together: ". .." would otherwise leave "..".
           .trimStart { it == '.' || it.isWhitespace() }
           .trim()
-      if (kept.codePointCount(0, kept.length) > 120) {
+      // Characters and bytes both: a name holds at most 255 bytes on the phone's disk.
+      if (kept.codePointCount(0, kept.length) > 120 || utf8(kept) > 240) {
         val dot = kept.lastIndexOf('.')
         val ext = if (dot > 0 && kept.length - dot - 1 in 1..16) kept.substring(dot) else ""
         val stem = if (ext.isEmpty()) kept else kept.substring(0, dot)
-        kept = takeCodePoints(stem, 120 - ext.length) + ext
+        kept = takeFitting(stem, 120 - ext.codePointCount(0, ext.length), 240 - utf8(ext)) + ext
       }
       return kept.ifEmpty { "file" }
     }
 
-    private fun takeCodePoints(text: String, count: Int): String {
-      val end = text.offsetByCodePoints(0, minOf(count, text.codePointCount(0, text.length)))
+    private fun utf8(text: String) = text.toByteArray(Charsets.UTF_8).size
+
+    /** The longest start of `text` within `count` characters and `bytes` UTF-8 bytes. */
+    private fun takeFitting(text: String, count: Int, bytes: Int): String {
+      var end = 0
+      var chars = 0
+      var used = 0
+      while (end < text.length && chars < count) {
+        val point = text.codePointAt(end)
+        val size = String(Character.toChars(point)).toByteArray(Charsets.UTF_8).size
+        if (used + size > bytes) break
+        used += size
+        chars += 1
+        end += Character.charCount(point)
+      }
       return text.substring(0, end)
     }
 

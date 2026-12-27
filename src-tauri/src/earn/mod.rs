@@ -803,13 +803,12 @@ impl Video {
             && (self.problem.is_empty() || word(&self.problem, 32))
             && plain(&self.note, MAX_REASON_CHARS)
             && time(self.added)
-            && [self.published, self.window_end, self.checked]
+            && self.checked.is_none_or(time)
+            // An old video is older than the journal.
+            && [self.published, self.window_end, self.recheck_at]
                 .into_iter()
                 .flatten()
-                .all(time)
-            && self
-                .recheck_at
-                .is_none_or(|at| (0..=LAST_TIME).contains(&at))
+                .all(|at| (0..=LAST_TIME).contains(&at))
             && (0..=MAX_VIEWS).contains(&self.views)
             && money(self.earned_micro)
             && (self.kind.is_empty() || KINDS.contains(&self.kind.as_str()))

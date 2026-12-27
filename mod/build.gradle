@@ -1,3 +1,7 @@
+import java.lang.classfile.AnnotationValue
+import java.lang.classfile.Attributes
+import java.lang.classfile.ClassFile
+
 // Fenek Skins: skins and capes of launcher accounts,
 // looked up by nick at skins.lapi.sh. `core` is plain Java 8 with no game code; each
 // game target adds a thin layer for its loader and version.
@@ -38,6 +42,33 @@ subprojects {
     }
 }
 
+// Fabric's Mixin 0.17 made the `at` of a @Redirect, @ModifyVariable, @ModifyArg and
+// @ModifyArgs a list. A mixin built against it holds a list, and the MixinExtras of Fabric
+// Loader 0.15 to 0.19.2 stops the game on a @Redirect's
+// (FactoryRedirectWrapperMixinTransformer: "ArrayList cannot be cast to AnnotationNode").
+// Modpacks pin those loaders, so the mixins are built against the last Mixin before it; a
+// newer one reads both forms. The loader itself brings the Mixin that runs.
+subprojects {
+    configurations.matching { it.name == 'compileClasspath' }.configureEach {
+        resolutionStrategy.force 'net.fabricmc:sponge-mixin:0.16.5+mixin.0.8.7'
+    }
+}
+
+// Whether a class file holds one of those with a list (see above).
+class ListedAt {
+    static final Set<String> SINGLE = ['Redirect', 'ModifyVariable', 'ModifyArg', 'ModifyArgs']
+        .collect { "Lorg/spongepowered/asm/mixin/injection/${it};".toString() } as Set
+
+    static boolean isIn(InputStream file) {
+        ClassFile.of().parse(file.bytes).methods().any { method ->
+            method.findAttribute(Attributes.runtimeVisibleAnnotations()).map { it.annotations() }.orElse([]).any { annotation ->
+                annotation.className().stringValue() in SINGLE &&
+                    annotation.elements().any { it.name().stringValue() == 'at' && it.value() instanceof AnnotationValue.OfArray }
+            }
+        }
+    }
+}
+
 // Every mixin class a jar's *.mixins.json names is in that jar. A missing one in a
 // required config stops the game at start, and only that game version shows it (1.21.11
 // took the shared 26.x config that named ModListMixin, which it had no class for).
@@ -57,6 +88,9 @@ subprojects {
                                 String path = "${pkg}/${name.replace('.', '/')}.class"
                                 if (!names.contains(path)) {
                                     throw new GradleException("${jar.name}: ${config} names ${name}, which the jar does not have")
+                                }
+                                if (ListedAt.isIn(zip.getInputStream(zip.getEntry(path)))) {
+                                    throw new GradleException("${jar.name}: ${name} was built against Mixin 0.17 or newer (a list of @At), on which older Fabric loaders stop the game")
                                 }
                             }
                         }

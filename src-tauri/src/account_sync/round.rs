@@ -13,7 +13,10 @@ use chrono::NaiveDate;
 use serde_json::Value;
 
 use super::installs::{self, Item, Links, Recipe};
-use super::{Change, Client, DeviceId, Kind, Mirror, Problem, game_changes, play_change, value_ok};
+use super::{
+    Change, Client, DeviceId, Kind, MAX_SETTINGS, Mirror, Problem, game_changes, play_change,
+    value_ok,
+};
 
 /// What the player chose to sync on this device. Playtime for parental
 /// control always goes, so a limit counts every device.
@@ -130,14 +133,27 @@ fn launcher_in(mirror: &Mirror) -> BTreeMap<String, Value> {
 }
 
 /// What changed here since `before`, and what came that was not changed here.
+///
+/// On a `fresh` read of the account (this device's first, or one of everything
+/// again) there may be no last round to tell changes from. A setting this device
+/// never had in common with the account is then the account's, so a new device
+/// takes the player's settings instead of putting its own over them everywhere;
+/// one the account does not have, or no longer has, is sent.
 fn sides<V: PartialEq + Clone>(
     before: &BTreeMap<String, V>,
     here: &BTreeMap<String, V>,
     after: &BTreeMap<String, V>,
+    fresh: bool,
 ) -> (BTreeMap<String, V>, BTreeMap<String, V>) {
     let changed_here: BTreeMap<String, V> = here
         .iter()
-        .filter(|(key, value)| before.get(*key) != Some(*value))
+        .filter(
+            |(key, value)| match (before.get(*key), after.contains_key(*key)) {
+                (None, true) if fresh => false,
+                (Some(_), false) if fresh => true,
+                (known, _) => known != Some(*value),
+            },
+        )
         .map(|(k, v)| (k.clone(), v.clone()))
         .collect();
     let incoming = after
@@ -177,7 +193,10 @@ pub async fn round(
     let mut open = BTreeMap::new();
     let mut day = local.played_here().0;
 
-    for attempt in 0..MAX_CAS_RETRIES {
+    let mut failed = None;
+    // Whether the recipes as they are here now are what the account was told.
+    let mut told = false;
+    'round: for attempt in 0..MAX_CAS_RETRIES {
         // What the account had at the last round, and what is here now. A part
         // the player turned off reads nothing here, so it sends and takes
         // nothing; the mirror still follows the account.
@@ -205,6 +224,7 @@ pub async fn round(
         };
 
         let pulled = client.pull(token, me, mirror.rev).await?;
+        let fresh = mirror.rev == 0 || pulled.full;
         total_read += pulled.items.len();
         open = pulled
             .open
@@ -221,9 +241,13 @@ pub async fn round(
         mirror.take(pulled);
 
         // Taken here: what another device changed, unless changed here as well.
-        let (changed_here, incoming) = sides(&before, &here, &game_in(&mirror));
-        let (launcher_changed, launcher_incoming) =
-            sides(&launcher_before, &launcher_here, &launcher_in(&mirror));
+        let (changed_here, incoming) = sides(&before, &here, &game_in(&mirror), fresh);
+        let (launcher_changed, launcher_incoming) = sides(
+            &launcher_before,
+            &launcher_here,
+            &launcher_in(&mirror),
+            fresh,
+        );
         if parts.settings && !incoming.is_empty() {
             total_taken += local.take_game_values(&incoming);
         }
@@ -232,95 +256,121 @@ pub async fn round(
         }
 
         let recipes_after = installs::in_mirror(&mirror);
+        if fresh {
+            // What the account no longer has (its data was erased, or this device
+            // was away for longer than removals are remembered) goes there again.
+            links.last.retain(|key, _| recipes_after.contains_key(key));
+            super::saves::send_again(dir, &mirror);
+        }
         let plan = if parts.installs {
             installs::plan(&links, &recipes_here, &recipes_before, &recipes_after)
         } else {
             installs::Plan::default()
         };
+        let mut made = Vec::new();
         for (key, recipe) in &plan.make {
             if let Some(new) = local.make_install(recipe) {
                 if let Some(device) = writers.get(key) {
                     links.from.insert(new.clone(), device.clone());
                 }
-                links.keys.insert(key.clone(), new);
-                total_made += 1;
+                links.keys.insert(key.clone(), new.clone());
+                made.push((key, new));
             }
+        }
+        if !made.is_empty() {
+            total_made += made.len();
+            // Kept before anything is sent: a round that stops there must not
+            // make them once more.
+            let mut now_here = local.recipes();
+            for (key, new) in made {
+                if let Some(recipe) = now_here.remove(&new) {
+                    links.last.insert(key.clone(), recipe);
+                }
+            }
+            let _ = links.save(dir);
         }
         for (installation, items) in &plan.add {
             local.add_items(installation, items);
         }
 
-        let mut changes = game_changes(&changed_here, &mirror);
-        changes.extend(plan.changes);
+        let mut settings = Vec::new();
         for (name, value) in launcher_changed {
             let key = format!("{LAUNCHER_PREFIX}{name}");
             if value_ok(Kind::Setting, &key, &value) {
-                changes.push(Change {
+                settings.push(Change {
                     kind: Kind::Setting,
                     key,
                     value: Some(value),
                 });
             }
         }
+        settings.extend(game_changes(&changed_here, &mirror));
+        within_settings(&mut settings, &mirror);
+        let mut first = plan.changes;
         let (today, minutes) = local.played_here();
         day = today;
         let play = play_change(me, day, minutes);
         let kept_minutes = mirror.get(Kind::Play, &play.key).and_then(|v| v.as_u64());
         // Minutes only grow within a day; nothing played yet sends nothing.
         if minutes > 0 && kept_minutes.is_none_or(|kept| kept < minutes.min(1440)) {
-            changes.push(play);
+            first.push(play);
         }
-        if changes.is_empty() {
-            break;
+        // Minutes and installations go first, in a call of their own: whatever
+        // is wrong with the settings does not hold them back.
+        let mut base = mirror.rev;
+        for (changes, installs) in [(first, true), (settings, false)] {
+            if !changes.is_empty() {
+                match client.push(token, me, &changes, Some(base)).await {
+                    Ok(rev) => {
+                        // One revision on proves no other device wrote in
+                        // between; otherwise the next pull reads on from
+                        // before, so it does not skip the other write.
+                        if mirror.rev == base && rev == base + 1 {
+                            mirror.rev = rev;
+                        }
+                        base = rev;
+                        total_sent += changes.len();
+                        // The next pull brings these back as well; until then
+                        // the mirror already holds them, so the next round
+                        // does not send them again.
+                        for change in changes {
+                            mirror_put(&mut mirror, change);
+                        }
+                    }
+                    Err(Problem::Stale(_)) if attempt + 1 < MAX_CAS_RETRIES => {
+                        continue 'round;
+                    }
+                    Err(problem) => {
+                        failed = Some(match problem {
+                            Problem::Stale(_) => Problem::Later,
+                            other => other,
+                        });
+                        break 'round;
+                    }
+                }
+            }
+            told |= installs;
         }
-        let base_rev = mirror.rev;
-        match client.push(token, me, &changes, Some(base_rev)).await {
-            Ok(pushed_rev) => {
-                total_sent = changes.len();
-                // Under CAS, rev == base_rev + 1 proves no other device wrote in
-                // between; if a legacy pre-CAS server jumped further, keep
-                // mirror.rev so the next pull does not skip the other write.
-                if pushed_rev == base_rev + 1 {
-                    mirror.rev = pushed_rev;
-                }
-                // The next pull brings these back as well; until then the mirror
-                // already holds them, so the next round does not send them again.
-                for change in changes {
-                    mirror_put(&mut mirror, change);
-                }
-                break;
-            }
-            Err(Problem::Stale(_)) if attempt + 1 < MAX_CAS_RETRIES => {
-                continue;
-            }
-            Err(Problem::Stale(_)) => {
-                // Save the pulled state before yielding so the next tick starts fresh.
-                if parts.installs {
-                    let now_here = local.recipes();
-                    links.keys.retain(|_, l| now_here.contains_key(l));
-                    links.from.retain(|l, _| now_here.contains_key(l));
-                    links.last = installs::by_key(&links, &now_here);
-                    let _ = links.save(dir);
-                }
-                let _ = mirror.save(dir);
-                return Err(Problem::Later);
-            }
-            Err(problem) => return Err(problem),
-        }
+        break;
     }
 
     local.played_elsewhere(day, mirror.minutes_elsewhere(me, day));
-    // What is here now is what the next round tells changes from. Links to
-    // installations that are gone are dropped.
-    if parts.installs {
+    // What is here now is what the next round tells changes from; a change the
+    // account was not told of stays one. Links to installations that are gone
+    // are dropped.
+    if parts.installs && told {
         let now_here = local.recipes();
         links.keys.retain(|_, l| now_here.contains_key(l));
         links.from.retain(|l, _| now_here.contains_key(l));
         links.last = installs::by_key(&links, &now_here);
         let _ = links.save(dir);
     }
+    mirror.forget_old_play(day);
     // A mirror that could not be kept is read again in full next time.
     let _ = mirror.save(dir);
+    if let Some(problem) = failed {
+        return Err(problem);
+    }
     Ok(Report {
         read: total_read,
         taken: total_taken,
@@ -328,6 +378,26 @@ pub async fn round(
         made: total_made,
         open,
     })
+}
+
+/// Leaves out the settings that would bring the account over what the service
+/// keeps ([`MAX_SETTINGS`]), which would refuse the whole call: hundreds of mods
+/// can each add keys.
+fn within_settings(settings: &mut Vec<Change>, mirror: &Mirror) {
+    let kept = mirror
+        .items
+        .keys()
+        .filter(|key| key.starts_with("setting/"))
+        .count();
+    let mut room = MAX_SETTINGS.saturating_sub(kept);
+    settings.retain(|change| {
+        if mirror.get(change.kind, &change.key).is_some() {
+            return true;
+        }
+        let fits = room > 0;
+        room = room.saturating_sub(1);
+        fits
+    });
 }
 
 pub(super) fn mirror_put(mirror: &mut Mirror, change: Change) {

@@ -148,10 +148,10 @@ fn forge_takes_liteloader_from_1_7_10_on() {
 fn only_the_launchers_own_liteloader_jars_are_replaced() {
     let dir = tempfile::tempdir().unwrap();
     let mods = dir.path().join("mods");
-    std::fs::create_dir_all(mods.join("liteloader-1.10.2.jar")).unwrap();
+    std::fs::create_dir_all(mods.join("liteloader-1.10.2-fenek.jar")).unwrap();
     for name in [
-        "liteloader-1.12.2-SNAPSHOT.jar",
-        "liteloader-1.7.10_04.jar.disabled",
+        "liteloader-1.12.2-SNAPSHOT-fenek.jar",
+        "liteloader-1.7.10_04-fenek.jar.disabled",
         "liteloader-custom.jar",
         "VoxelMap.litemod",
     ] {
@@ -168,22 +168,40 @@ fn only_the_launchers_own_liteloader_jars_are_replaced() {
         names,
         [
             "VoxelMap.litemod",
-            "liteloader-1.10.2.jar",
-            "liteloader-1.7.10_04.jar",
+            "liteloader-1.10.2-fenek.jar",
+            "liteloader-1.7.10_04-fenek.jar",
             "liteloader-custom.jar"
         ]
     );
     assert_eq!(
-        std::fs::read(mods.join("liteloader-1.7.10_04.jar")).unwrap(),
+        std::fs::read(mods.join("liteloader-1.7.10_04-fenek.jar")).unwrap(),
         b"jar"
     );
 
     place(&mods, None).unwrap();
-    assert!(!mods.join("liteloader-1.7.10_04.jar").exists());
+    assert!(!mods.join("liteloader-1.7.10_04-fenek.jar").exists());
     assert!(mods.join("liteloader-custom.jar").exists());
-    assert!(mods.join("liteloader-1.10.2.jar").is_dir());
+    assert!(mods.join("liteloader-1.10.2-fenek.jar").is_dir());
     // A missing folder is fine when nothing is wanted.
     place(&dir.path().join("none"), None).unwrap();
+}
+
+#[test]
+fn a_players_liteloader_stays_and_loads_once() {
+    let dir = tempfile::tempdir().unwrap();
+    let mods = dir.path().to_path_buf();
+    let wanted = build("1.12.2", "1.12.2-SNAPSHOT").unwrap();
+    let theirs = mods.join("liteloader-1.10.2.jar");
+    std::fs::write(&theirs, b"a pack's own build").unwrap();
+    // Off: the official file is the player's, whatever it holds.
+    place(&mods, None).unwrap();
+    assert!(theirs.exists());
+    // On: a file that only has an official name is still theirs.
+    place(&mods, Some((&wanted, b"jar"))).unwrap();
+    assert!(theirs.exists());
+    assert!(mods.join("liteloader-1.12.2-SNAPSHOT-fenek.jar").exists());
+    let official: std::collections::HashSet<String> = builds().iter().map(official_name).collect();
+    assert!(builds().iter().all(|b| !official.contains(&mods_name(b))));
 }
 
 #[test]
@@ -212,7 +230,8 @@ fn a_linked_mods_folder_is_not_followed() {
     std::os::unix::fs::symlink(&outside, &mods).unwrap();
     let wanted = build("1.7.10", "1.7.10_04").unwrap();
     assert!(place(&mods, Some((&wanted, b"jar"))).is_err());
-    assert!(place(&mods, None).is_err());
+    // No LiteLoader to put there: the player's own link stays and the game starts.
+    assert!(place(&mods, None).is_ok());
     let names: Vec<_> = std::fs::read_dir(&outside).unwrap().collect();
     assert_eq!(names.len(), 1);
     assert_eq!(

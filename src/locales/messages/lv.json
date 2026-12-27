@@ -272,28 +272,29 @@
           "windowOver": "Šī video uzskaites periods ir beidzies.",
           "notJoined": "Vispirms pievienojies programmai.",
           "review": "Pārbaudām šī video skatījumus. Naudas izmaksu par to pagaidām aizturam.",
-          "checking": "Drīz pārbaudīsim."
+          "checking": "Drīz pārbaudīsim.",
+          "forwarded": "Šī ir pārsūtīta kopija. Atsūtiet saiti uz sākotnējo ierakstu."
         },
         "done": {
           "notAVideo": "Šī nav saite uz YouTube, VK Video, Rutube vai Twitch video, Twitch klipu, VK ierakstu vai ierakstu publiskā Telegram kanālā.",
-          "later": "TikTok skatījumus sāksim uzskaitīt kādā no nākamajiem atjauninājumiem.",
-          "taken": "Šis video jau iesniegts no cita konta.",
+          "later": "TikTok video skatījumus sāksim uzskaitīt kādā no nākamajiem atjauninājumiem.",
+          "taken": "Šis video jau pievienots no cita konta.",
           "tooMany": "Pagaidām sasniegts limits: 10 video dienā un 50 vienlaikus.",
           "wait": "Vēlreiz varēsi pārbaudīt pēc {time}.",
-          "notReady": "Šo platformu pagaidām nevar pārbaudīt.",
+          "notReady": "Šajā platformā video pagaidām nevaram pārbaudīt.",
           "platform": "Platforma neatbildēja. Mēģini vēlāk.",
-          "missing": "Šī video nav tavā sarakstā, vai arī tā skatījumi jau tiek uzskaitīti.",
+          "missing": "Šī video nav jūsu sarakstā vai arī tā skatījumi jau tiek uzskaitīti.",
           "closed": "Šim kontam programma nav pieejama.",
           "notJoined": "Vispirms pievienojies programmai.",
           "blocked": "Šis konts programmā ir bloķēts.",
           "unreachable": "Pakalpojums neatbildēja. Mēģini vēlāk."
         },
-        "level": "Cena ×{times}",
+        "level": "Atlīdzības likme ×{times}",
         "levelLanguage": "valoda: {language}",
         "levelClicks": "{count, plural, zero {# klikšķu} one {# klikšķis} other {# klikšķi}}",
         "levelInstalls": "{count, plural, zero {# instalēšanu} one {# instalēšana} other {# instalēšanas}}",
-        "levelPlays": "{count, plural, zero {# pirmo spēļu} one {# pirmā spēle} other {# pirmās spēles}}",
-        "levelBase": "vēl nav zināms, no kurienes ir skatītāji: pamatcena"
+        "levelPlays": "{count, plural, zero {# pirmo palaišanu} one {# pirmā palaišana} other {# pirmās palaišanas}}",
+        "levelBase": "kamēr nav zināms, no kurienes ir jūsu skatītāji, spēkā ir pamata likme"
       },
       "link": {
         "title": "Saite aprakstam",
@@ -359,7 +360,9 @@
       "installInto": "Pievienot: {name}",
       "neededBy": "Nepieciešams modiem: {names}",
       "blocksIn": "Tā bloki ir šajās pasaulēs: {worlds}",
-      "memoryWords": "RAM operatīvā atmiņa kaudze Xmx"
+      "memoryWords": "RAM operatīvā atmiņa kaudze Xmx",
+      "memoryAuto": "Automātiski",
+      "worldsUnchecked": "Ne visas pasaules ir pārbaudītas: tajās var būt šī moda bloki"
     },
     "feed": {
       "title": "Plūsma",
@@ -872,7 +875,8 @@
         "email_taken": "Šī e-pasta adrese jau ir piesaistīta citam kontam.",
         "password_needed": "Lai mainītu e-pasta adresi, ievadiet konta paroli.",
         "second_factor": "Kontam ir ieslēgta divpakāpju verifikācija. Šīs izmaiņas var veikt konta drošības iestatījumos tīmekļvietnē.",
-        "email_no_mail": "Uz šo adresi nevar piegādāt e-pastu. Pārbaudiet, kas rakstīts pēc @."
+        "email_no_mail": "Uz šo adresi nevar piegādāt e-pastu. Pārbaudiet, kas rakstīts pēc @.",
+        "email_not_confirmed": "Vispirms apstipriniet e-pasta adresi, tad mēģiniet vēlreiz."
       },
       "skins": {
         "skin": "Izskats",
@@ -890,7 +894,7 @@
         },
         "before": "Pirms",
         "stageLabel": "3D tēls. Velc vai izmanto bulttaustiņus, lai to pagrieztu, ritini, lai tuvinātu vai tālinātu, un veic dubultklikšķi, lai atjaunotu sākotnējo skatu.",
-        "flat": "Šajā datorā 3D nav pieejams, tāpēc redzams plakans attēls.",
+        "flat": "Šajā datorā 3D nav pieejams, tāpēc tēls redzams 2D attēlā.",
         "flatSkinFront": "Izskats no priekšpuses",
         "flatSkinBack": "Izskats no aizmugures",
         "flatCape": "Apmetnis no aizmugures",
@@ -946,7 +950,7 @@
         "play": "Atskaņot",
         "notes": {
           "merged": "Secīgi vienādi kadri apvienoti: no {from} kadriem palika {to}.",
-          "everyNth": "Failā ir {from} kadri — vairāk, nekā spēle parāda. Saglabāts katrs {step, selectordinal, zero {#.} one {#.} other {#.}} kadrs ({to}), un katrs ilgst tikpat ilgi, cik kopā ilga aizstātie kadri.",
+          "everyNth": "Kadru skaits failā ({from}) pārsniedz to, ko spēle spēj parādīt. Saglabāts tikai katrs {step, selectordinal, zero {#.} one {#.} other {#.}} kadrs. Atlikušo kadru skaits: {to}. Katrs no tiem ilgst tikpat ilgi, cik kopā ilga aizstātie kadri.",
           "clamped": "{frame}. kadrs ilga {was} ms; spēlē tas būs redzams {now} ms.",
           "converted": "Pārveidots no {format} uz PNG.",
           "cropped": "Noņemtas tukšās malas: {from} → {to}.",
@@ -955,7 +959,8 @@
           "leftover": "Nogriezts nepilnais kadrs apakšā: {from} → {to}.",
           "holes": "Pamata slānī {count, plural, zero {aizpildīti # tukšu pikseļu} one {aizpildīts # tukšs pikselis} other {aizpildīti # tukši pikseļi}} ar blakus esošo pikseļu krāsām, jo spēlē tukšie pikseļi būtu melni.",
           "solidLayer": "Noņemts vienkrāsains otrais slānis, jo spēlē tas aizsegtu visu izskatu.",
-          "compressed": "Fails saglabāts no jauna bez liekiem datiem, lai tas aizņemtu mazāk vietas."
+          "compressed": "Fails saglabāts no jauna bez liekiem datiem, lai tas aizņemtu mazāk vietas.",
+          "glowLost": "Spīdums pazuda, jo bija jāmaina izskata izmērs. Redaktorā to var uzzīmēt no jauna."
         },
         "picked": {
           "titleSkin": "Jauns izskats",
@@ -967,7 +972,7 @@
           "weight": "{kb, number} KB no {max, number} KB",
           "fromGif": "GIF pārveidots par kadru joslu, kadru ilgums ņemts no faila.",
           "fromApng": "APNG pārveidots par kadru joslu, kadru ilgums ņemts no faila.",
-          "moreClamped": "Vēl {count, plural, zero {# kadru ilgums pielāgots} one {# kadra ilgums pielāgots} other {# kadru ilgums pielāgots}} 50–10000 ms robežām.",
+          "moreClamped": "Vēl {count, plural, zero {# kadru} one {# kadra} other {# kadru}} ilgums mainīts tā, lai tas būtu no 50 līdz 10000 ms.",
           "guessSlim": "Izskatās, ka failā ir slaidas rokas.",
           "guessClassic": "Izskatās, ka failā ir parastas rokas.",
           "frames": "Kadri",
@@ -995,7 +1000,7 @@
           "too_large": "Fails ir pārāk liels: izskats drīkst būt līdz 2 MB, apmetnis — līdz 1 MB, bet GIF vai APNG — līdz 8 MB.",
           "too_many_frames": "Animācija ir pārāk gara: tajā drīkst būt līdz 32 kadriem.",
           "rate_limited": "Pārāk daudz augšupielāžu: atļautas ne vairāk kā 10 stundā. Mēģini vēlāk.",
-          "uploads_blocked": "Augšupielāde bloķēta, jo šī konta attēls pārkāpa noteikumus. Joprojām vari uzvilkt lietas no garderobes.",
+          "uploads_blocked": "Augšupielāde bloķēta, jo viens no šajā kontā augšupielādētajiem attēliem neatbilda noteikumiem. Joprojām vari uzvilkt lietas no garderobes.",
           "invalid": "Izvēlies failu vēlreiz.",
           "not_saved": "Neizdevās saglabāt attēlu šajā vietā. Izvēlies citu mapi.",
           "not_found": "Neviens ar šādu segvārdu neizmanto palaidēja izskatu vai apmetni.",
@@ -1004,20 +1009,21 @@
           "bad_name": "Nosaukumā drīkst būt līdz 32 rakstzīmēm bez neredzamām un vadības rakstzīmēm.",
           "gone": "Tā vairs nav garderobē — tas izņemts citā datorā.",
           "already_sent": "Tas jau ir katalogā vai gaida pārbaudi.",
-          "too_many_waiting": "Jau 20 tavi iesniegumi gaida pārbaudi. Pagaidi, līdz moderatori tos pārbaudīs.",
+          "too_many_waiting": "Pārbaudi jau gaida 20 jūsu attēli. Pagaidiet, līdz moderatori tos pārbaudīs.",
           "not_own": "Šo attēlu katalogam jau pievienojis cits autors. To var iesniegt tikai šis autors.",
           "server": "Izskatu serverī radās kļūme. Mēģini vēlāk.",
           "looks_like_cape": "Šķiet, tas ir apmetnis. Augšupielādē to apmetņu cilnē.",
           "looks_like_skin": "Šķiet, tas ir izskats. Augšupielādē to izskatu cilnē.",
-          "locked": "Šis rotājums vēl nav atbloķēts, tāpēc to nevar uzvilkt. Taču vari to pielaikot."
+          "locked": "Šis rotājums vēl nav atbloķēts, tāpēc to nevar uzvilkt. Taču vari to pielaikot.",
+          "banned": "Moderatori šo attēlu noņēma par noteikumu pārkāpumu. To nevar augšupielādēt atkārtoti. Izvēlieties citu."
         },
         "check": {
           "skinWaiting": "Tavs izskats tiek pārbaudīts. Citi spēlētāji to redzēs pēc pārbaudes, parasti minūtes laikā.",
           "capeWaiting": "Tavs apmetnis tiek pārbaudīts. Citi spēlētāji to redzēs pēc pārbaudes, parasti minūtes laikā.",
           "skinHeld": "Tavs izskats gaida moderatora lēmumu. Pagaidām to redzi tikai tu.",
           "capeHeld": "Tavs apmetnis gaida moderatora lēmumu. Pagaidām to redzi tikai tu.",
-          "blockedUntil": "Augšupielāde bloķēta līdz {when}, jo šī konta attēls pārkāpa noteikumus. Joprojām vari uzvilkt lietas no garderobes.",
-          "blockedForever": "Augšupielāde bloķēta, jo šī konta attēli pārkāpa noteikumus. Komanda lems par turpmāko. Joprojām vari uzvilkt lietas no garderobes."
+          "blockedUntil": "Augšupielāde bloķēta līdz {when}, jo viens no šajā kontā augšupielādētajiem attēliem neatbilda noteikumiem. Joprojām vari uzvilkt lietas no garderobes.",
+          "blockedForever": "Augšupielāde bloķēta, jo šajā kontā augšupielādētie attēli neatbilda noteikumiem. Komanda lems par turpmāko. Joprojām vari uzvilkt lietas no garderobes."
         },
         "wardrobe": {
           "account": "Palaidēja konts: {nick}",
@@ -1095,7 +1101,7 @@
             "cape": "Tu pielaiko apmetni “{cape}”",
             "both": "Tu pielaiko “{skin}” un apmetni “{cape}”",
             "set": "Tu pielaiko komplektu “{name}”",
-            "text": "Tā ir tikai pielaikošana: citi spēlētāji joprojām redz pašlaik uzvilkto. Pēc pogas “Uzvilkt” nospiešanas jau notiekošā spēlē tas mainīsies 6 minūšu laikā.",
+            "text": "Tā ir tikai pielaikošana: citi spēlētāji joprojām redz pašlaik uzvilkto. Pēc pogas “Uzvilkt” nospiešanas jau palaistā spēlē viss nomainīsies 6 minūšu laikā.",
             "noSkin": "Šajā komplektā nav izskata, tāpēc pašlaik uzvilktais izskats tiks noņemts.",
             "noCape": "Šajā komplektā nav apmetņa, tāpēc pašlaik uzvilktais apmetnis tiks noņemts.",
             "cancel": "Atcelt",
@@ -1126,7 +1132,7 @@
           "nickHint": "3–16 latīņu burti, cipari un _.",
           "what": "Ko paņemt",
           "take": "Paņemt",
-          "hint": "Tas, ko pašlaik valkā cits palaidēja spēlētājs. Vari pielaikot un pēc tam saglabāt vai uzvilkt. Saglabāšana vai uzvilkšana skaitās kā augšupielāde."
+          "hint": "Te var pielaikot to, ko pašlaik valkā cits spēlētājs, kurš izmanto šo palaidēju, un pēc tam to saglabāt vai uzvilkt. Saglabāšana vai uzvilkšana tiek uzskatīta par augšupielādi."
         },
         "tryOn": {
           "tryOn": "Pielaikot «{name}»",
@@ -1251,7 +1257,7 @@
             "blink": "Mirkšķina",
             "glow": "Mirdzošas acis"
           },
-          "modOnly": "HD un animāciju redz spēlētāji ar palaidēja modu. Pārējie redz šo izskatu 64×64 izmērā bez kustības.",
+          "modOnly": "HD un animāciju redz spēlētāji ar palaidēja modu. Pārējie šo izskatu redz parastajā izmērā (64 pikseļi) un bez animācijas.",
           "colors": "Pamatkrāsas",
           "colorsAi": "Izvēlas MI",
           "colorsHint": "līdz trim",
@@ -1553,8 +1559,8 @@
             "wave": "Vilnis",
             "pulse": "Pulsēšana"
           },
-          "modOnlyCape": "HD un apmetņa animāciju redz spēlētāji ar palaidēja modu. Pārējie šo apmetni redzēs 64 pikseļu izšķirtspējā bez animācijas.",
-          "modOnlySet": "HD un animāciju redz spēlētāji ar palaidēja modu. Pārējie izskatu un apmetni redzēs 64 pikseļu izšķirtspējā bez animācijas.",
+          "modOnlyCape": "HD un apmetņa animāciju redz spēlētāji ar palaidēja modu. Pārējie šo apmetni redz parastajā izmērā (64 pikseļi) un bez animācijas.",
+          "modOnlySet": "HD un animāciju redz spēlētāji ar palaidēja modu. Pārējie izskatu un apmetni redz parastajā izmērā (64 pikseļi) un bez animācijas.",
           "emptyCape": "Aprakstiet apmetni vai nospiediet «Nejaušs» — šeit parādīsies varianti.",
           "emptySet": "Aprakstiet izskatu un apmetni vai nospiediet «Nejaušs» — šeit parādīsies saskanīgi komplekti.",
           "matchCape": "Piemeklēt apmetni",
@@ -1597,7 +1603,99 @@
           },
           "capeOutlineOn": "Ir",
           "capeOutlineOff": "Nav",
-          "sizeTip": "64 × 64 ir klasiskais Minecraft izskata formāts. HD izskati 128 un 256 pikseļu izmērā un animācijas spēlē ir redzami visiem, kas izmanto Fenek izskatu modu."
+          "sizeTip": "64 × 64 ir klasiskais Minecraft izskata formāts. HD izskati 128 un 256 pikseļu izmērā un animācijas spēlē ir redzami visiem, kas izmanto Fenek izskatu modu.",
+          "capeNames": {
+            "background": {
+              "solid": "Vienkrāsains",
+              "stripes": "Svītras",
+              "bands": "Platas svītras",
+              "diagonal": "Slīps",
+              "chevrons": "Skujiņas",
+              "checks": "Rūtis",
+              "scales": "Zvīņas",
+              "dots": "Punkti",
+              "stars": "Zvaigznes",
+              "steps": "Pakāpieni",
+              "halves": "Divas puses",
+              "feathers": "Spalvas",
+              "bricks": "Ķieģeļi",
+              "drape": "Krokas",
+              "rough": "Rupjš audums"
+            },
+            "shape": {
+              "none": "Nav",
+              "half_top": "Augšējā puse",
+              "half_bottom": "Apakšējā puse",
+              "half_left": "Kreisā puse",
+              "half_right": "Labā puse",
+              "stripe_top": "Svītra augšā",
+              "stripe_bottom": "Svītra apakšā",
+              "stripe_left": "Svītra pa kreisi",
+              "stripe_right": "Svītra pa labi",
+              "stripe_center": "Gareniska svītra",
+              "stripe_middle": "Šķērseniska svītra",
+              "cross": "Krusts",
+              "saltire": "Slīps krusts",
+              "diagonal_left": "Kreisā diagonāle",
+              "diagonal_right": "Labā diagonāle",
+              "triangle_bottom": "Trīsstūris apakšā",
+              "triangle_top": "Trīsstūris augšā",
+              "rhombus": "Rombs",
+              "circle": "Aplis",
+              "corners": "Stūri",
+              "gradient_top": "Pāreja no augšas",
+              "gradient_bottom": "Pāreja no apakšas",
+              "hills": "Pakalni",
+              "waves": "Viļņi",
+              "pinstripes": "Šauras svītras",
+              "rays": "Stari"
+            },
+            "border": {
+              "none": "Nav",
+              "thin": "Plāna",
+              "double": "Dubulta",
+              "corners": "Stūri",
+              "teeth": "Zobiņi",
+              "hem": "Apakšmala"
+            },
+            "emblem": {
+              "none": "Nav",
+              "sun": "Saule",
+              "moon": "Mēness",
+              "star": "Zvaigzne",
+              "leaf": "Lapa",
+              "flame": "Liesma",
+              "drop": "Lāse",
+              "wave": "Vilnis",
+              "snowflake": "Sniegpārsla",
+              "lightning": "Zibens",
+              "heart": "Sirds",
+              "paw": "Ķepa",
+              "crown": "Kronis",
+              "sword": "Zobens",
+              "shield": "Vairogs",
+              "anchor": "Enkurs",
+              "tree": "Koks",
+              "pine": "Egle",
+              "mountain": "Kalns",
+              "flower": "Zieds",
+              "mushroom": "Sēne",
+              "feather": "Spalva",
+              "eye": "Acs",
+              "gem": "Dārgakmens",
+              "key": "Atslēga",
+              "skull": "Galvaskauss",
+              "bird": "Putns",
+              "fish": "Zivs",
+              "cat": "Kaķis",
+              "note": "Nots",
+              "gear": "Zobrats",
+              "bat": "Sikspārnis",
+              "ghost": "Spoks",
+              "pumpkin": "Ķirbis",
+              "gift": "Dāvana"
+            }
+          }
         },
         "editor": {
           "title": "Izskatu redaktors",
@@ -1771,7 +1869,8 @@
             "hint": "Spīdošie pikseļi ir redzami tumsā, tāpat kā zirnekļa acis. Ar zīmuli vari iestatīt pikseļa spīdēšanas spilgtumu no 1 līdz 15, bet ar dzēšgumiju — izslēgt tā spīdēšanu. Pikseļa krāsa nemainās. Spīdēšanu redz spēlētāji ar palaidēja modu, bet šeit redzamais tēls rāda tavu izskatu naktī.",
             "count": "{n, plural, zero {Spīd # pikseļu} one {Spīd # pikselis} other {Spīd # pikseļi}}",
             "none": "Vēl nekas nespīd.",
-            "clear": "Izslēgt visu"
+            "clear": "Izslēgt visu",
+            "tooMuch": "Spīdumā ir pārāk daudz sīku detaļu, tāpēc tas neietilpst failā un izskats tiks saglabāts bez tā. Vienkāršojiet spīdumu vai noņemiet daļu kadru."
           }
         },
         "minecraft": {
@@ -1796,7 +1895,7 @@
           "capeOff": "Apmetnis Minecraft spēlē novilkts.",
           "capeRule": "Minecraft spēlē var valkāt tikai apmetņus, ko kontam piešķīris Mojang. Savu tur augšupielādēt nevar. Palaidēja apmetņi paliek savā cilnē.",
           "noCapes": "Šim kontam nav Minecraft apmetņu.",
-          "historyHint": "Šajā datorā glabājas pēdējie 10 izskati, ko konts izmantojis Minecraft spēlē.",
+          "historyHint": "Šajā datorā glabājas pēdējie 10 izskati, ko izmantojāt spēlē Minecraft ar šo kontu.",
           "changed": "Izskats nomainīts vietnē minecraft.net vai citā palaidējā.",
           "changedOk": "Skaidrs",
           "noAccount": "Sadaļā „Konti” pievienojiet Microsoft kontu ar Minecraft, lai varētu lietot izskatus pašā Minecraft spēlē.",
@@ -2406,7 +2505,9 @@
         "mods": "Šajā instalācijā nav šīs pasaules modu, tāpēc kopijā trūks to bloku un priekšmetu.",
         "copying": "Kopē pasauli…",
         "play": "Spēlēt",
-        "cancel": "Atcelt"
+        "cancel": "Atcelt",
+        "notReady": "Vēl nav instalēta vai jālabo",
+        "busy": "Pašlaik tiek izmantota"
       },
       "gameArguments": "Minecraft argumenti",
       "gameArgumentsHint": "Tiek pievienoti pēc pašas spēles argumentiem. Piemēram, --quickPlaySingleplayer \"My World\" uzreiz atver šo pasauli. Lieto pēdiņas, lai atstarpes paliktu vienas vērtības robežās. Spēlētāju, mapes, loga izmēru un pilnekrāna režīmu nosaka pats palaidējs.",
@@ -2508,7 +2609,8 @@
           "deleted": "Pasaule «{name}» ir izdzēsta.",
           "deletedNoCopy": "Pasaule «{name}» ir izdzēsta bez rezerves kopijas.",
           "undo": "Atjaunot",
-          "restored": "Pasaule «{name}» ir atjaunota."
+          "restored": "Pasaule «{name}» ir atjaunota.",
+          "leftFiles": "Dažus failus izmanto cita programma. Palaidējs tos vēlāk izdzēsīs pats."
         },
         "rename": {
           "title": "Pārdēvēt «{name}»",
@@ -2541,7 +2643,7 @@
           "cheatsHint": "Ļauj izmantot /gamemode, /time, /tp un citas komandas. Sasniegumus joprojām var iegūt.",
           "hardcore": "Nežēlīgā režīma pasaule: grūtība vienmēr ir «Grūta», un spēle neļauj to mainīt.",
           "inUse": "Šī pasaule pašlaik ir atvērta spēlē. Aizver to, lai mainītu noteikumus.",
-          "written": "Saglabāts pasaulē. Spēle piemēros izmaiņas, nākamreiz atverot pasauli.",
+          "written": "Izmaiņas saglabātas. Tās stāsies spēkā, nākamreiz atverot pasauli.",
           "undo": "Atsaukt",
           "titleRules": "Pasaules noteikumi",
           "mode": "Spēlētāja režīms",
@@ -2588,8 +2690,10 @@
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
       "phoneRendererHint": "Iestatījums “Automātiski” izvēlas MobileGlues modu pakām ar Minecraft 1.17 un jaunākām versijām, bet GL4ES — ar 1.16 un vecākām. Mainiet šo iestatījumu tikai tad, ja spēlē vai modā ir attēlošanas kļūdas.",
-      "phoneRendererWarnMobileglues": "MobileGlues neatbalsta OpenGL 2.1 fiksētās funkcijas, tāpēc Minecraft versijā 1.16 un vecākās ekrāns var palikt tukšs. Izvēlieties GL4ES vai “Automātiski”.",
-      "memoryUnit": "MiB"
+      "phoneRendererWarnMobileglues": "MobileGlues neatbalsta veco OpenGL 2.1, tāpēc Minecraft versijā 1.16 un vecākās ekrāns var palikt tukšs. Izvēlieties GL4ES vai “Automātiski”.",
+      "memoryUnit": "MiB",
+      "memoryOutside": "Šajā datorā maksimālajam atmiņas apjomam jābūt no {min, number, ::group-off} līdz {max, number, ::group-off} MiB.",
+      "memoryWhole": "Norādiet maksimālo atmiņas apjomu MiB kā veselu skaitli."
     },
     "memory": {
       "recommended": "Ieteicams: {mib, number, ::group-off} MiB — {reason}.",
@@ -2928,7 +3032,7 @@
         "stoppedText": "Visi modi ir atjaunoti iepriekšējā stāvoklī.",
         "notBack": "Dažus failus neizdevās atjaunot: {files}. Pārbaudi modu mapi.",
         "close": "Aizvērt",
-        "unfinished": "Vaininieka meklēšana nav pabeigta, un daļa modu joprojām ir izslēgti.",
+        "unfinished": "Vaininieka meklēšana nav pabeigta, un daži modi joprojām var būt izslēgti.",
         "resume": "Turpināt",
         "putBack": "Atjaunot modus",
         "damaged": "Meklēšanas ieraksts ir bojāts, tāpēc palaidējs nevar pats atjaunot modus. Izslēgto modu failu nosaukumi beidzas ar .disabled. Tos vari atkal ieslēgt cilnē «Modi».",
@@ -3044,7 +3148,12 @@
       "memorySaveFix": "Nospiediet “Samazināt atmiņas patēriņu”, lai instalētu modu {mod}. Ar šo modu spēle izmanto mazāk atmiņas, bet pasaule nemainās. Ja spēle joprojām aizveras, samaziniet attēlošanas attālumu vai noņemiet daļu modu.",
       "memorySaved": "Pievienots mods {mod}. Spēle tagad izmantos mazāk atmiņas. Palaidiet to vēlreiz. Modu var noņemt modu sarakstā.",
       "moreShort": "Sīkāk",
-      "playAgain": "Spēlēt vēlreiz"
+      "playAgain": "Spēlēt vēlreiz",
+      "labymodGuard": {
+        "title": "Drošības dēļ LabyMod apturēts",
+        "cause": "LabyMod faili ir mainīti vai bojāti, tāpēc palaidējs neļāva tos palaist.",
+        "fix": "Nospiediet «Atjaunot», un palaidējs lejupielādēs šos failus no jauna."
+      }
     },
     "reports": {
       "offer": "Nosūtīt ziņojumu izstrādātājiem",
@@ -3081,7 +3190,8 @@
       "brokenBody": "Palaidēja logā radās kļūda, bet pārējais palaidējs joprojām darbojas. Mēģini vēlreiz, pārlādē logu vai nosūti ziņojumu.",
       "tryAgain": "Mēģināt vēlreiz",
       "reload": "Pārlādēt logu",
-      "offerShort": "Nosūtīt ziņojumu"
+      "offerShort": "Nosūtīt ziņojumu",
+      "refused": "Pakalpojums nepieņēma šo ziņojumu, tāpēc mēs to nesaņēmām. Ja kļūda atkārtojas, rakstiet mums."
     },
     "logShare": {
       "action": "Kopīgot žurnāla saiti",
@@ -3248,7 +3358,10 @@
         },
         "details": "Sīkāk (nav obligāti)",
         "detailsExample": "Piemēram: čatā kāds prasa jūsu konta paroli"
-      }
+      },
+      "logsWait": "Žurnālfaili vēl tiek meklēti. Nedaudz uzgaidiet vai noņemiet atzīmi, lai nosūtītu bez tiem.",
+      "logsFailed": "Neizdevās atrast žurnālfailus. Vēlreiz nospiediet «Nosūtīt» vai noņemiet atzīmi, lai nosūtītu bez tiem.",
+      "refused": "Pakalpojums nepieņēma atsauksmi, tāpēc tā nav nosūtīta. Jūsu teksts tepat ir saglabāts. Noņemiet dažus failus un mēģiniet vēlreiz."
     },
     "deleteInstance": {
       "delete": "Dzēst instalāciju",
@@ -3437,8 +3550,9 @@
       "step2": "Mitināšanas pakalpojuma vadības panelī izvēlies Java {java} un palaišanas failu {start}. Datorā palaid start.bat (Windows) vai start.sh.",
       "step3": "Atver portu 25565. Draugi pievienojas ar to pašu instalāciju un tiem pašiem modiem.",
       "unavailable": "No šīs instalācijas nevar izveidot serveri: {reason}",
-      "readme": "{name}: Minecraft serveris\n\nMinecraft {minecraft}{loader}\n\nKā palaist\n\nMitināšanas pakalpojumā ar vadības paneli: augšupielādē visus šīs pakas failus, tad izvēlies Java {java} un palaišanas failu {start}.\n\nSavā datorā: instalē Java {java}, tad palaid start.bat (Windows) vai start.sh (Linux, macOS). Serveris izmanto {memory} GB atmiņas, kā norādīts skriptos.\n\nPorts\n\nServeris klausās portā 25565 (TCP). Atver to maršrutētājā vai mitināšanas pakalpojuma ugunsmūrī.\n\nMinecraft EULA\n\nServeris darbojas tikai pēc Minecraft EULA pieņemšanas failā eula.txt: https://aka.ms/MinecraftEULA\n\nKas var pievienoties\n\nFailos whitelist.json un ops.json spēlētāji ir norādīti pēc viņu licencētā Minecraft konta. Segvārdus no white-list.txt un ops.txt serveris atradīs pats pirmajā palaišanas reizē.\n\nDraugi\n\nDraugi pievienojas ar to pašu instalāciju palaidējā un tiem pašiem modiem.\n\nŠajā pakā ir Mojang un modu autoru faili, un tā paredzēta tikai tavam serverim. Neizplati to publiski.",
-      "sideNeeded": "vajadzīgs citam modam"
+      "readme": "{name}: Minecraft serveris\n\nMinecraft {minecraft}{loader}\n\nKā palaist\n\nMitināšanas pakalpojumā ar vadības paneli: augšupielādējiet visus šīs pakas failus, tad izvēlieties Java {java} un palaišanas failu {start}.\n\nSavā datorā: instalējiet Java {java}, tad palaidiet start.bat (Windows) vai start.sh (Linux, macOS). Serveris izmanto {memory} GB atmiņas, kā norādīts skriptos.\n\nPorts\n\nServeris klausās portā 25565 (TCP). Atveriet to maršrutētājā vai mitināšanas pakalpojuma ugunsmūrī.\n\nMinecraft EULA\n\nServeris darbojas tikai pēc Minecraft EULA pieņemšanas failā eula.txt: https://aka.ms/MinecraftEULA\n\nKas var pievienoties\n\nFailos whitelist.json un ops.json spēlētāji ir norādīti pēc viņu licencētā Minecraft konta. Segvārdus no white-list.txt un ops.txt serveris atradīs pats pirmajā palaišanas reizē.\n\nDraugi\n\nDraugi pievienojas ar to pašu instalāciju palaidējā un tiem pašiem modiem.\n\nŠajā pakā ir Mojang un modu autoru faili, un tā paredzēta tikai jūsu serverim. Neizplatiet to publiski.",
+      "sideNeeded": "vajadzīgs citam modam",
+      "readmeFriends": "Draugu mantas\n\nKatra drauga inventārs, sasniegumi un statistika šajā pasaulē glabājas failos, kuru nosaukumi atbilst zemāk norādītajam ID. Jūsu serverī draugs saņems jaunu ID atbilstoši savai Minecraft licencei. Lai atdotu draugam viņa mantas:\n\n1. Palūdziet draugam vienreiz pievienoties serverim bez pārējiem, pēc tam apturiet serveri. Jaunākais fails mapē world/players/data pieder viņam, un šī faila nosaukums ir jaunais ID.\n2. Mapēs world/players/data, world/players/advancements un world/players/stats izdzēsiet failus ar jauno ID un piešķiriet drauga vecajiem failiem attiecīgo izdzēsto failu nosaukumus.\n\n{friends}"
     },
     "toPhone": {
       "action": "Uz tālruni",
@@ -5023,7 +5137,8 @@
           "zone": "Izvēlies mapi vai zip"
         },
         "downloading": "Lejupielādē modus",
-        "fitsLess": "Rādīt mazāk"
+        "fitsLess": "Rādīt mazāk",
+        "added": "Pievienota"
       },
       "pack": {
         "install": "Instalēt",
@@ -5181,7 +5296,7 @@
         "exportFormat": "Kuram palaidējam?",
         "exportModrinth": "Modrinth, Prism un citi",
         "exportCurseforge": "CurseForge lietotne",
-        "exportHint": "Katalogā atpazītie Modrinth modi tiek saglabāti kā saites, bet viss pārējais tiek iekopēts failā. Izslēgtie faili, žurnāli un tavs serveru saraksts netiek iekļauti.",
+        "exportHint": "Katalogā atpazītie Modrinth modi tiek saglabāti kā saites, bet viss pārējais tiek iekopēts failā. Izslēgtie faili, žurnāli un jūsu serveru saraksts netiek iekļauti.",
         "exportHintCurseforge": "Draugs atver failu CurseForge lietotnē ar “Import”. Lietotne pati lejupielādē modus no CurseForge, bet viss pārējais tiek iekopēts failā. Izslēgtie faili, žurnāli un tavs serveru saraksts netiek iekļauti.",
         "exportWorlds": "Iekļaut pasaules",
         "exportOptions": "Iekļaut spēles iestatījumus (options.txt)",
@@ -5190,7 +5305,7 @@
         "exported": "Saglabāts: {name}. Saites uz Modrinth: {linked}; iekļautie faili: {bundled} ({size}).",
         "exportedCurseforge": "Saglabāts: {name}. Modi no CurseForge: {linked}; iekļautie faili: {bundled} ({size}).",
         "neededBy": "Tas ir vajadzīgs šiem modiem: {names}. Bez tā tie nepalaidīsies.",
-        "inWorlds": "Šī moda bloki ir šajās pasaulēs: {worlds}. Bez šī moda tie pazudīs nākamajā reizē, kad spēle saglabās pasauli.",
+        "inWorlds": "Šī moda bloki ir šajās pasaulēs: {worlds}. Bez šī moda tie pazudīs, kad spēle nākamreiz saglabās šīs pasaules.",
         "turnOffAnyway": "Tomēr izslēgt",
         "alsoRemove": "Noņemt arī to, kas bija vajadzīgs tikai šim modam: {names}",
         "checkingNeeds": "Pārbauda, kam tas vajadzīgs…",
@@ -5272,13 +5387,15 @@
         "bulkSaveFavs": "Saglabāt atlasītos mapē",
         "bulkConfirmRemove": "Noņemt ({count})",
         "bulkRemoveQuestion": "{count, plural, zero {Noņemt no instalācijas # atlasīto failu? Vispirms tiks izveidota viena kopīga pasauļu rezerves kopija.} one {Noņemt no instalācijas # atlasīto failu? Vispirms tiks izveidota pasauļu rezerves kopija.} other {Noņemt no instalācijas # atlasītos failus? Vispirms tiks izveidota viena kopīga pasauļu rezerves kopija.}}",
-        "bulkNeededBy": "Daži no tiem ir vajadzīgi citiem ieslēgtajiem modiem: {names}. Bez tiem šie modi nepalaidīsies.",
-        "bulkInWorlds": "Šo modu bloki ir šajās pasaulēs: {worlds}. Bez šiem modiem bloki pazudīs, kad spēle nākamreiz saglabās pasauli.",
+        "bulkNeededBy": "Daži no izvēlētajiem failiem ir vajadzīgi citiem ieslēgtajiem modiem: {names}. Bez šiem failiem modi nepalaidīsies.",
+        "bulkInWorlds": "Šo modu bloki ir šajās pasaulēs: {worlds}. Bez šiem modiem bloki pazudīs, kad spēle nākamreiz saglabās šīs pasaules.",
         "bulkAlsoRemove": "Noņemt arī bibliotēkas, kas vajadzīgas tikai šiem modiem: {names}",
         "bulkCheckingNeeds": "Pārbauda atkarības…",
         "fromFriend": "No {nick}",
         "heldTip": "Mēs vēl pārbaudām šo drauga failu. Līdz pārbaudes beigām šī instalācija darbojas smilškastē bez piekļuves internetam.",
-        "launcherMod": "Palaidējs pats pievieno spēlei Fenek Skins un to atjaunina. Šis slēdzis atbilst instalācijas iestatījumam “Palaidēja izskati”."
+        "launcherMod": "Palaidējs pats pievieno spēlei Fenek Skins un to atjaunina. Šis slēdzis atbilst instalācijas iestatījumam “Palaidēja izskati”.",
+        "worldsUnchecked": "Palaidējs nepaguva pārbaudīt visas pasaules. Ja kādā no tām ir šī moda bloki, tie pazudīs, kad spēle nākamreiz saglabās šo pasauli.",
+        "bulkWorldsUnchecked": "Palaidējs nepaguva pārbaudīt visas pasaules. Ja kādā no tām ir šo modu bloki, tie pazudīs, kad spēle nākamreiz saglabās šo pasauli."
       },
       "catalog": {
         "requestsGroup": "Tavi pieprasījumi katalogam",
@@ -5681,8 +5798,9 @@
         "saveInstalledDone": "{count, plural, zero {Saglabāts # projektu} one {Saglabāts # projekts} other {Saglabāti # projekti}} mapē “{folder}”",
         "installedCount": "{count, plural, zero {Instalēts # projektu} one {Instalēts # projekts} other {Instalēti # projekti}}",
         "undone": "{count, plural, zero {Noņemts # failu} one {Noņemts # fails} other {Noņemti # faili}}",
-        "pairsHint": "{count, plural, zero {Aprēķināts no mapē esošajiem # modiem, resursu pakām un šeideriem.} one {Aprēķināts no mapē esošā # moda, resursu pakas vai šeidera.} other {Aprēķināts no mapē esošajiem # modiem, resursu pakām un šeideriem.}}",
-        "helpTip": "Sakārtojiet modus mapēs, instalējiet visus saderīgos ar vienu klikšķi, kopīgojiet mapes ar 8 rakstzīmju kodu vai importējiet publisku Modrinth kolekciju."
+        "pairsHint": "{count, plural, zero {Aprēķināts pēc mapē esošajiem # modiem, resursu pakām un šeideriem.} one {Aprēķināts pēc mapē esošā # moda, resursu pakas vai šeidera.} other {Aprēķināts pēc mapē esošajiem # modiem, resursu pakām un šeideriem.}}",
+        "helpTip": "Sakārtojiet modus mapēs, instalējiet visus saderīgos ar vienu klikšķi, kopīgojiet mapes ar 8 rakstzīmju kodu vai importējiet publisku Modrinth kolekciju.",
+        "folderFull": "Pilna"
       },
       "ownShare": {
         "button": "Dalīties",
@@ -5913,7 +6031,8 @@
         "findingEmbeddedProgram": "Iebūvēta programma vai skripts ({entry})",
         "findingDisguisedExecutable": "Programma, kas nomaskēta par citu failu ({entry})",
         "findingNativeLibrary": "Sistēmai paredzēta bibliotēka ({entry})",
-        "findingUnreadableNested": "Nelasāms arhīvs citā arhīvā ({entry})"
+        "findingUnreadableNested": "Nelasāms arhīvs citā arhīvā ({entry})",
+        "findingHiddenEntries": "No pārbaudes paslēpti faili ({entry})"
       },
       "packYours": {
         "yourMods": "Tavi modi",
@@ -6234,7 +6353,7 @@
         "not_found": "Šī istaba vairs nepastāv.",
         "forbidden": "To var darīt tikai istabas īpašnieks vai pārvaldnieks.",
         "banned": "Tev ir liegta piekļuve šai istabai.",
-        "nick_unfit": "Tavs palaidēja segvārds neder kā Minecraft spēlētāja vārds. Sadaļā «Konti» nomaini to uz 3–16 latīņu burtiem, cipariem vai pasvītrojuma zīmēm.",
+        "nick_unfit": "Jūsu palaidēja segvārds neder kā Minecraft spēlētāja vārds. Nomainiet to sadaļā «Konti»: tajā jābūt 3–16 latīņu burtiem, cipariem vai pasvītrojuma zīmēm.",
         "invite_invalid": "Šis ielūguma kods ir nepareizs, jau izmantots vai tam ir beidzies derīguma termiņš.",
         "not_member": "Tu neesi šīs istabas dalībnieks.",
         "limit": "Sasniegts ierobežojums: ne vairāk kā desmit istabas, ierīces vai aktīvi ielūgumi.",
@@ -6246,7 +6365,7 @@
         "ticket_invalid": "Piekļuves atļaujas derīguma termiņš ir beidzies. Mēģini vēlreiz.",
         "wrong_session": "Spēles vadītājs atvēra pasauli no jauna. Pievienojies vēlreiz.",
         "room_full": "Pasaulē vairs nav brīvu vietu.",
-        "already_connected": "Ar tavu kontu jau spēlē šajā istabā.",
+        "already_connected": "Ar jūsu kontu jau spēlē šajā istabā.",
         "device": "Mūsu pasauļu serveris nepieņēma šo datoru. Mēģini vēlreiz.",
         "refused": "Mūsu pasauļu serveris noraidīja pieprasījumu.",
         "solo_bind": "Spēlei neizdevās atvērt pasauli draugiem. Atgriezies izvēlnē un ieej pasaulē vēlreiz.",
@@ -6266,7 +6385,8 @@
         "solo_harmful_mods": "Daži modi šajā instalācijā ir bloķēti kā kaitīgi.",
         "handoff_active": "Šī pasaule pašlaik tiek nodota citam dalībniekam. Sagaidiet, līdz nodošana ir pabeigta, vai atceliet to.",
         "hosting_active": "Pasaule pašlaik ir atvērta. Pirms nododat tās uzturēšanu citam dalībniekam, aizveriet to.",
-        "no_files_yet": "Šai pasaulei vēl nav failu. Tie parādīsies, kad kāds tajā pirmoreiz uzspēlēs."
+        "no_files_yet": "Šai pasaulei vēl nav failu. Tie parādīsies, kad kāds tajā pirmoreiz uzspēlēs.",
+        "clock": "Šīs ierīces pulkstenis rāda nepareizu laiku. Iestatiet pareizo datumu un laiku un mēģiniet vēlreiz."
       },
       "import": {
         "open": "Importēt pasauli",
@@ -6573,14 +6693,7 @@
         "again": "Pārbaudīt vēlreiz",
         "copy": "Kopēt pārskatu",
         "copied": "Pārskats nokopēts",
-        "copyHint": "Pārskatā nav adrešu un segvārdu.",
-        "fra": "Frankfurte",
-        "ams": "Amsterdama",
-        "ist": "Stambula",
-        "gru": "Sanpaulu",
-        "hkg": "Honkonga",
-        "del": "Deli",
-        "dme": "Maskava"
+        "copyHint": "Pārskatā nav adrešu un segvārdu."
       },
       "solo": {
         "invite": "Uzaicināt draugus",
@@ -6596,7 +6709,7 @@
         "sharedTitle": "Pasaule «{world}» ir atvērta draugiem",
         "players": "{count, plural, =0 {Draugi vēl nav pievienojušies} zero {# spēlētāju: {names}} one {# spēlētājs: {names}} other {# spēlētāji: {names}}}",
         "copy": "Pasaules rezerves kopija: {time}",
-        "close": "Slēgt draugiem",
+        "close": "Pārtraukt kopīgošanu",
         "opening": "Saglabā pasauli un veido rezerves kopiju…",
         "offTitle": "Draugu aicināšanai vajag palaidēja modu",
         "offHint": "Mods iestatījumos ir izslēgts. Ieslēdz to, un tas darbosies nākamajā spēles palaišanas reizē.",
@@ -6613,7 +6726,8 @@
         "phoneWeakHint": "Serveris un spēle kopā šajā tālrunī darbojas pārāk lēni. Draugi var uzaicināt tevi savā pasaulē.",
         "harmfulTitle": "Šie modi ir bloķēti kā kaitīgi",
         "harmfulHint": "Izņemiet tos no instalācijas, pirms atverat pasauli draugiem.",
-        "openAnyway": "Tomēr atvērt"
+        "openAnyway": "Tomēr atvērt",
+        "tooManyInvites": "Uz šo pasauli jau ir nosūtīti 20 aktīvi uzaicinājumi. Pagaidām vairāk nosūtīt nevar. Katrs uzaicinājums ir derīgs vienu diennakti. Pamēģiniet vēlāk."
       },
       "openCount": "Atvērta · {online} no {max}",
       "playingCount": "{online} no {max}",
@@ -7397,7 +7511,8 @@
       "approvalFor": "Ar mērāmu savienojumu „{name}” vajadzībām {files, plural, zero {tiks lejupielādēti # failu} one {tiks lejupielādēts # fails} other {tiks lejupielādēti # faili}}.",
       "monthUsed": "Šomēnes izmantots: {used}.",
       "monthUsedOfLimit": "Šomēnes izmantots: {used} no {limit}.",
-      "showQuestion": "Rādīt jautājumu"
+      "showQuestion": "Rādīt jautājumu",
+      "wholeNumber": "Ievadiet veselu skaitli, kas nav mazāks par 0, piemēram, 500."
     },
     "network": {
       "offline": "Bezsaistē",
@@ -8340,7 +8455,9 @@
       "saveRecoveryCode": "Saglabāt atkopšanas kodu"
     },
     "dates": {
-      "dayTime": "{day}, {time}"
+      "dayTime": "{day}, {time}",
+      "past": "{unit, select, second {{n, plural, =0 {tagad} zero {pirms # sekundēm} one {pirms # sekundes} other {pirms # sekundēm}}} minute {{n, plural, =0 {šajā minūtē} zero {pirms # minūtēm} one {pirms # minūtes} other {pirms # minūtēm}}} hour {{n, plural, =0 {šajā stundā} zero {pirms # stundām} one {pirms # stundas} other {pirms # stundām}}} day {{n, plural, =0 {šodien} =1 {vakar} =2 {aizvakar} zero {pirms # dienām} one {pirms # dienas} other {pirms # dienām}}} week {{n, plural, =0 {šonedēļ} =1 {pagājušajā nedēļā} zero {pirms # nedēļām} one {pirms # nedēļas} other {pirms # nedēļām}}} month {{n, plural, =0 {šomēnes} =1 {pagājušajā mēnesī} zero {pirms # mēnešiem} one {pirms # mēneša} other {pirms # mēnešiem}}} other {{n, plural, =0 {šogad} =1 {pagājušajā gadā} zero {pirms # gadiem} one {pirms # gada} other {pirms # gadiem}}}}",
+      "future": "{unit, select, second {{n, plural, zero {pēc # sekundēm} one {pēc # sekundes} other {pēc # sekundēm}}} minute {{n, plural, zero {pēc # minūtēm} one {pēc # minūtes} other {pēc # minūtēm}}} hour {{n, plural, zero {pēc # stundām} one {pēc # stundas} other {pēc # stundām}}} day {{n, plural, =1 {rīt} =2 {parīt} zero {pēc # dienām} one {pēc # dienas} other {pēc # dienām}}} week {{n, plural, =1 {nākamnedēļ} zero {pēc # nedēļām} one {pēc # nedēļas} other {pēc # nedēļām}}} month {{n, plural, =1 {nākamajā mēnesī} zero {pēc # mēnešiem} one {pēc # mēneša} other {pēc # mēnešiem}}} other {{n, plural, =1 {nākamgad} zero {pēc # gadiem} one {pēc # gada} other {pēc # gadiem}}}}"
     },
     "installIcons": {
       "title": "Ikona",
@@ -9516,7 +9633,7 @@
       "cancel": "Atcelt",
       "problem": {
         "signed_out": "Pieraksties savā palaidēja kontā vēlreiz, lai turpinātu sinhronizāciju.",
-        "forgotten": "Šī ierīce tika noņemta, izmantojot citu ierīci. Ieslēdz sinhronizāciju, lai to pievienotu vēlreiz.",
+        "forgotten": "Šī ierīce tika noņemta no sinhronizācijas, izmantojot citu ierīci. Ieslēdziet sinhronizāciju, lai to pievienotu vēlreiz.",
         "full": "Tavam kontam jau pievienots maksimālais ierīču skaits. Aizmirsti ierīci, kuru vairs nelieto.",
         "later": "Neizdevās savienoties ar sinhronizācijas serveri. Palaidējs pats mēģinās vēlreiz.",
         "refused": "Sinhronizācijas serveris nepieņēma pieprasījumu. Mēģini vēlāk."
@@ -9548,7 +9665,8 @@
         "cloud_signed_out": "Pievienojiet {cloud} vēlreiz, lai turpinātu pasauļu sinhronizāciju.",
         "cloud_full": "Jūsu {cloud} mākonī vairs nav vietas. Atbrīvojiet vietu, lai pasaules atkal sāktu sinhronizēties.",
         "in_onedrive": "Jūsu pasaules glabājas OneDrive. Pievienojiet OneDrive arī šajā ierīcē, lai tās turpinātu sinhronizēties.",
-        "in_google": "Jūsu pasaules glabājas Google diskā. Pievienojiet Google disku arī šajā ierīcē, lai tās turpinātu sinhronizēties."
+        "in_google": "Jūsu pasaules glabājas Google diskā. Pievienojiet Google disku arī šajā ierīcē, lai tās turpinātu sinhronizēties.",
+        "other_account": "Dažu pasauļu šajā {cloud} kontā nav. Šķiet, citā ierīcē ir pievienots cits konts. Pievienojiet to arī šeit."
       },
       "pickText": "Palaidējs redz tikai savu mapi mākonī, nevis visus jūsu failus.",
       "pickOneDriveAccount": "Tavs Microsoft konts, tāpat kā Minecraft",
@@ -9589,7 +9707,8 @@
         "move": "Pārvieto pasaules uz mākoni {cloud}"
       },
       "worldsTip": "Vienspēlētāja pasaules tiek sinhronizētas atsevišķā lietotnes mapē jūsu Google Drive vai OneDrive. Lai tas darbotos, jāieslēdz instalāciju sinhronizācija.",
-      "devicesTip": "Ar vienu Fenek kontu var sinhronizēt līdz 20 ierīcēm. Vecu ierīci jebkurā brīdī var atvienot ar pogu “Aizmirst”."
+      "devicesTip": "Ar vienu Fenek kontu var sinhronizēt līdz 20 ierīcēm. Vecu ierīci jebkurā brīdī var atvienot ar pogu “Aizmirst”.",
+      "cloudOther": "Pievienot citu kontu"
     },
     "helpTip": "Paskaidrojums",
     "helpTipFor": "Paskaidrojums: {name}",
@@ -9864,7 +9983,7 @@
         "size": "Izmērs",
         "seen": "Redzama",
         "add": "Pievienot",
-        "blocked": "Šī vieta ir aizņemta: poga atgriezīsies savā vietā",
+        "blocked": "Šeit pogu nevar novietot. Tā atgriezīsies savā vietā",
         "libraryHint": "Nospiediet pogu, lai tā parādītos ekrānā. Zaļās jau ir pievienotas",
         "addKey": "Pievienot taustiņu",
         "layouts": "Izkārtojumi",
@@ -9878,19 +9997,19 @@
         "presetMinimal": "Mazāk pogu",
         "presetLeft": "Kreisajai rokai",
         "forAll": "Instalācijām bez sava izkārtojuma",
-        "keptForAll": "Instalācijas bez sava izkārtojuma sākumā izmantos šo",
+        "keptForAll": "Instalācijas bez sava izkārtojuma izmantos šo",
         "copyCode": "Kopēt izkārtojuma kodu",
         "pasteCode": "Ielīmēt izkārtojuma kodu",
         "copied": "Kods nokopēts: nosūtiet to draugam",
         "notCode": "Starpliktuvē nav izkārtojuma koda",
         "undo": "Atsaukt",
         "library": "Pogas",
-        "wizardMove": "Ar ko pārvietoties?",
+        "wizardMove": "Kā ērtāk pārvietoties?",
         "wizardHand": "Kurai rokai?",
         "rightHanded": "Labajai rokai",
         "wizardSize": "Cik lielas pogas?",
         "sizeSmall": "Mazas",
-        "sizeUsual": "Parastas",
+        "sizeUsual": "Vidējas",
         "sizeLarge": "Lielas",
         "skip": "Izlaist",
         "next": "Tālāk",
@@ -9900,13 +10019,13 @@
         "stuck": "Spēle nereaģē",
         "stop": "Apturēt",
         "filesDamaged": "Spēles faili lietotnē ir bojāti vai trūkst. Pārinstalējiet lietotni.",
-        "javaStartFailed": "Neizdevās palaist Java spēles procesā.",
-        "toolJavaStartFailed": "Neizdevās palaist Java instalētāja procesā.",
+        "javaStartFailed": "Neizdevās palaist Java spēlei.",
+        "toolJavaStartFailed": "Instalētājam neizdevās palaist Java.",
         "keysMouse": "Pele",
         "keysKeys": "Taustiņi",
         "mouseLeft": "Kreisais klikšķis",
         "mouseRight": "Labais klikšķis",
-        "mouseMiddle": "Vidējais klikšķis",
+        "mouseMiddle": "Vidējā peles poga",
         "wheelUp": "Ritenītis uz augšu",
         "wheelDown": "Ritenītis uz leju",
         "keySpace": "Atstarpe",
@@ -9914,7 +10033,12 @@
         "modeHold": "Turēt",
         "modeToggle": "Ieslēgt un izslēgt",
         "modeOnce": "Vienreiz",
-        "keyLabel": "Uzraksts"
+        "keyLabel": "Uzraksts",
+        "keyWhere": "Kur rādīt",
+        "whereGame": "Spēlē",
+        "whereMenus": "Izvēlnēs",
+        "whereBoth": "Visur",
+        "keyTogether": "Nospiežamie taustiņi"
       },
       "phoneControls": {
         "pause": "Pauze",
@@ -10481,7 +10605,7 @@
     "A demo player name must be 3 to 16 Latin letters, digits or underscores.": "Demonstrācijas versijas spēlētāja vārdā jābūt 3–16 latīņu burtiem, cipariem vai pasvītrojumiem.",
     "Couldn’t reach a download source. Check your internet connection and try again.": "Lejupielādes avots nav sasniedzams. Pārbaudi interneta savienojumu un mēģini vēlreiz.",
     "A download was redirected to an address the launcher doesn’t trust.": "Lejupielāde tika novirzīta uz adresi, kurai palaidējs neuzticas.",
-    "A file changed while the server pack was being made. Try again.": "Servera pakas veidošanas laikā mainījās fails. Mēģini vēlreiz.",
+    "A file changed while the server pack was being made. Try again.": "Servera pakas veidošanas laikā mainījās fails. Mēģiniet vēlreiz.",
     "A file check stopped unexpectedly.": "Failu pārbaude negaidīti apstājās.",
     "Couldn’t read a file. Add it again.": "Neizdevās nolasīt failu. Pievieno to vēlreiz.",
     "A file in the world has a name that can’t go into a server pack.": "Pasaulē ir fails ar nosaukumu, kuru nevar iekļaut servera pakā.",
@@ -10571,7 +10695,6 @@
     "Babric has no server here because Mojang doesn’t release a server for Beta 1.7.3.": "Babric serveris šeit nav pieejams, jo Mojang neizlaiž serveri priekš Beta 1.7.3.",
     "Building the game jar stopped unexpectedly.": "Spēles jar faila veidošana negaidīti pārtrūka.",
     "Building the game jar with its jar mods": "Spēles jar faila veidošana ar jar modiem",
-    "Changing the video settings": "Video iestatījumu maiņa",
     "Checking RTX Remix stopped unexpectedly.": "RTX Remix pārbaude negaidīti pārtrūka.",
     "Checking the RTX Remix files": "RTX Remix failu pārbaude",
     "Checking the server": "Servera pārbaude",
@@ -10777,7 +10900,6 @@
     "Resetting the traffic statistics": "Datu patēriņa statistikas atiestatīšana",
     "Restoring the backup": "Rezerves kopijas atjaunošana",
     "Restoring files from before the update": "Failu atjaunošana stāvoklī pirms atjauninājuma",
-    "Restoring the video settings": "Video iestatījumu atjaunošana",
     "Launching through another program isn’t available on this system.": "Šajā sistēmā palaišana caur citu programmu nav pieejama.",
     "Saving Minecraft details": "Minecraft datu saglabāšana",
     "Saving account details": "Konta datu saglabāšana",
@@ -10802,13 +10924,13 @@
     "Saving the list of log links": "Žurnālu saišu saraksta saglabāšana",
     "Saving the report": "Pārskata saglabāšana",
     "Saving the review": "Atsauksmes saglabāšana",
-    "Saving the server pack": "Servera modu pakas saglabāšana",
+    "Saving the server pack": "Servera pakas saglabāšana",
     "Saving the sync device ID": "Sinhronizācijas ierīces ID saglabāšana",
     "Saving the world": "Pasaules saglabāšana",
     "Saving the world’s player data": "Pasaules spēlētāju saglabāšana",
     "Saving where the installation came from": "Instalācijas izcelsmes datu saglabāšana",
     "Saving your reviews": "Tavu atsauksmju saglabāšana",
-    "Server packs aren’t available for this Minecraft version yet.": "Šai Minecraft versijai servera modu pakas vēl nav pieejamas.",
+    "Server packs aren’t available for this Minecraft version yet.": "Šai Minecraft versijai servera pakas vēl nav pieejamas.",
     "Servers with a mod loader aren’t available here.": "Serveri ar modu ielādētāju šeit nav pieejami.",
     "Settings are read-only because they were written by a newer launcher version or could not be read.": "Iestatījumi ir tikai lasāmi, jo tos saglabājusi jaunāka palaidēja versija vai tos neizdevās nolasīt.",
     "Couldn’t read your settings, so the defaults are being used. Changes won’t be saved until you restart the launcher.": "Iestatījumus neizdevās nolasīt, tāpēc tiek izmantoti noklusējuma iestatījumi. Izmaiņas netiks saglabātas, līdz pārstartēsi palaidēju.",
@@ -11040,8 +11162,8 @@
     "Couldn’t read the server list.": "Neizdevās nolasīt serveru sarakstu.",
     "Couldn’t save the server list.": "Neizdevās saglabāt serveru sarakstu.",
     "Couldn’t save the server pack.": "Neizdevās saglabāt servera paku.",
-    "The server pack would be too large.": "Servera modu paka būtu pārāk liela.",
-    "The server pack would have too many files.": "Servera modu pakā būtu pārāk daudz failu.",
+    "The server pack would be too large.": "Servera paka būtu pārāk liela.",
+    "The server pack would have too many files.": "Servera pakā būtu pārāk daudz failu.",
     "The server started but isn’t responding.": "Serveris palaidās, bet neatbild.",
     "The server stopped while it was starting.": "Serveris apstājās palaišanas laikā.",
     "The server’s modpack has changed or isn’t ready yet. Try again in a moment.": "Servera modu paka ir mainījusies vai vēl nav gatava. Pēc brīža mēģini vēlreiz.",
@@ -11187,7 +11309,7 @@
     "This file isn’t plain text. Only text files can be attached.": "Šis nav vienkārša teksta fails. Var pievienot tikai teksta failus.",
     "This file is too big to attach.": "Šis fails ir pārāk liels, lai to pievienotu.",
     "This file was written by a newer launcher version (schema {schema}). It is kept unchanged and is read-only here; update the launcher to use it.": "Šo failu ir izveidojusi jaunāka palaidēja versija (shēma {schema}). Tas ir saglabāts bez izmaiņām un šeit pieejams tikai lasīšanai. Atjaunini palaidēju, lai to izmantotu.",
-    "This folder already has too many server packs.": "Šajā mapē jau ir pārāk daudz servera modu paku.",
+    "This folder already has too many server packs.": "Šajā mapē jau ir pārāk daudz servera paku.",
     "This folder can’t be turned into an installation.": "No šīs mapes nevar izveidot instalāciju.",
     "This folder has too many files with that name.": "Šajā mapē ir pārāk daudz failu ar šādu nosaukumu.",
     "This folder isn’t a Minecraft world.": "Šī mape nav Minecraft pasaule.",
@@ -11237,7 +11359,7 @@
     "This is not a room.": "Šī nav istaba.",
     "This is not a server address.": "Šī nav servera adrese.",
     "This is not a server from the catalog.": "Šis serveris nav serveru katalogā.",
-    "This is not a server pack from the catalog.": "Šī nav servera modu paka no serveru kataloga.",
+    "This is not a server pack from the catalog.": "Šī nav servera paka no serveru kataloga.",
     "This is not a sound device.": "Šī nav skaņas ierīce.",
     "This isn’t a step in joining a server.": "Šis nav solis, lai pievienotos serverim.",
     "This is not a valid Minecraft version.": "Šī nav derīga Minecraft versija.",
@@ -11344,7 +11466,7 @@
     "You’ve made too many collections in a short time. Try again in an hour.": "Pārāk daudz kolekciju īsā laikā. Mēģini vēlreiz pēc stundas.",
     "Too many files to update at once.": "Pārāk daudz failu, lai tos atjauninātu vienlaikus.",
     "Too many files were removed.": "Noņemts pārāk daudz failu.",
-    "Too many files: 5 pictures and 12 text files at most.": "Pārāk daudz failu: atļauti ne vairāk kā 5 attēli un 12 teksta faili.",
+    "Too many files: 5 pictures and 13 text files at most.": "Pārāk daudz failu: atļauti ne vairāk kā 5 attēli un 13 teksta faili.",
     "Too many players.": "Pārāk daudz spēlētāju.",
     "Too many projects at once.": "Pārāk daudz projektu vienlaikus.",
     "Too many requests to the catalog in a short time. Try again later.": "Īsā laikā katalogam nosūtīts pārāk daudz pieprasījumu. Mēģini vēlreiz vēlāk.",
@@ -11398,8 +11520,8 @@
     "Your account has already published 5 new modpacks today. Try again tomorrow.": "No tava konta šodien jau publicētas 5 jaunas modu pakas. Mēģini vēlreiz rīt.",
     "Your modpacks take up 2 GB in the catalog, which is the most one account can use.": "Tavas modu pakas katalogā aizņem 2 GB — tas ir viena konta limits.",
     "We couldn’t remove your saved sign-in from the system password store. Try signing out again.": "Neizdevās dzēst saglabātos pierakstīšanās datus no sistēmas paroļu krātuves. Mēģini izrakstīties vēlreiz.",
-    "Your sign-in has expired or been revoked. Please sign in again.": "Tavas pierakstīšanās derīguma termiņš ir beidzies vai tā ir atsaukta. Pieraksties vēlreiz.",
-    "Your sign-in has expired. Please sign in again.": "Tavas pierakstīšanās derīguma termiņš ir beidzies. Pieraksties vēlreiz.",
+    "Your sign-in has expired or been revoked. Please sign in again.": "Jūsu sesijas derīguma termiņš ir beidzies vai sesija ir atsaukta. Pierakstieties vēlreiz.",
+    "Your sign-in has expired. Please sign in again.": "Jūsu sesijas derīguma termiņš ir beidzies. Pierakstieties vēlreiz.",
     "{context}: something went wrong with a file.": "{context}: neizdevās veikt darbību ar failu.",
     "{context}: your antivirus blocked the file. Add the launcher’s data folder to its exceptions and try again.": "{context}: pretvīrusu programma bloķēja failu. Pievieno palaidēja datu mapi tās izņēmumiem un mēģini vēlreiz.",
     "{context}: your disk is full. Free up some space and try again.": "{context}: disks ir pilns. Atbrīvo vietu un mēģini vēlreiz.",
@@ -11474,7 +11596,7 @@
     "Couldn’t save the world files on this computer.": "Neizdevās saglabāt pasaules failus šajā datorā.",
     "Couldn’t save the world.": "Neizdevās saglabāt pasauli.",
     "Host handoff isn’t available on a phone.": "Tālrunī nevar nodot mitināšanu citam spēlētājam.",
-    "Invalid host handoff endpoint.": "Nederīga mitināšanas nodošanas adrese.",
+    "Invalid host handoff endpoint.": "Nederīga adrese saimnieka lomas nodošanai.",
     "Only worlds hosted by the launcher can be handed off.": "Mitināšanu var nodot tikai pasaulēm, kas palaistas ar palaidēju.",
     "Reading the world folder": "Pasaules mapes nolasīšana",
     "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Pasaules pārsūtīšanas laikā pārtrūka savienojums ar saimnieku. Lai turpinātu, mēģiniet pieņemt pasauli vēlreiz.",
@@ -11555,7 +11677,7 @@
     "Couldn’t open the system’s storage settings.": "Neizdevās atvērt sistēmas krātuves iestatījumus.",
     "Only Windows lets the launcher empty its bin.": "Palaidējs var iztukšot atkritni tikai sistēmā Windows.",
     "A backup can’t hold this many files.": "Rezerves kopijā nevar ietilpināt tik daudz failu.",
-    "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "Šajā instalācijā ir fails, kura nosaukumu nevar atjaunot no rezerves kopijas, tāpēc instalācija netika izdzēsta.",
+    "A file in this installation has a name that can’t be restored, so the installation wasn’t deleted.": "Šajā instalācijā ir fails, kura nosaukumu nevar atjaunot no rezerves kopijas, tāpēc instalācija netika izdzēsta.",
     "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Šīs instalācijas iepriekšējā dzēšana nav pabeigta, un tās faili vēl tiek izmantoti. Pārstartējiet palaidēju un mēģiniet vēlreiz.",
     "This file is too large to share.": "Šis fails ir pārāk liels, lai ar to dalītos.",
     "This server's game version isn't known yet.": "Šī servera spēles versija vēl nav zināma.",
@@ -11563,6 +11685,35 @@
     "Handoff failed: the world’s settings are too big.": "Neizdevās nodot mitināšanu: pasaules iestatījumi aizņem pārāk daudz vietas.",
     "Hosting was stopped while the world started.": "Mitināšana tika apturēta, kamēr pasaule vēl tika palaista.",
     "Java can’t read this folder’s path, so games wouldn’t start from it. Choose a folder whose path has only Latin letters and digits, without “!”.": "Java nevar nolasīt šīs mapes ceļu, tāpēc spēles no tās nevarēs palaist. Izvēlieties mapi, kuras ceļā ir tikai latīņu burti un cipari, bez “!”.",
-    "This world hasn’t been played yet, so it has no files.": "Šajā pasaulē vēl nav spēlēts, tāpēc tai vēl nav failu."
+    "This world hasn’t been played yet, so it has no files.": "Šajā pasaulē vēl nav spēlēts, tāpēc tai vēl nav failu.",
+    "A download ended early. Check the internet connection and try again.": "Lejupielāde pārtrūka. Pārbaudiet interneta savienojumu un mēģiniet vēlreiz.",
+    "A download source sent the wrong part of the file.": "Lejupielādes avots nosūtīja nepareizo faila daļu.",
+    "A download source was very slow. Check the internet connection and try again.": "Lejupielādes avots atbildēja pārāk lēni. Pārbaudiet interneta savienojumu un mēģiniet vēlreiz.",
+    "A download stopped receiving data. Check the internet connection and try again.": "Lejupielādes laikā pārstāja pienākt dati. Pārbaudiet interneta savienojumu un mēģiniet vēlreiz.",
+    "A download stopped unexpectedly.": "Lejupielāde negaidīti apstājās.",
+    "A downloaded file did not have its expected size.": "Lejupielādētā faila izmērs neatbilst paredzētajam.",
+    "A downloaded file did not match its expected checksum.": "Lejupielādētā faila kontrolsumma neatbilst paredzētajai.",
+    "A friend’s mod that was still being checked may have added or changed files in the mods folder, so those files were removed. Press Play again to start.": "Drauga mods, kura pārbaude vēl nebija pabeigta, varēja pievienot vai mainīt failus modu mapē, tāpēc šie faili tika izdzēsti. Lai sāktu spēli, vēlreiz nospiediet «Spēlēt».",
+    "A game file path cannot be passed to LabyMod.": "Spēles faila ceļu nevar nodot LabyMod.",
+    "A planned file location is not safe.": "Failam izvēlētā atrašanās vieta nav droša.",
+    "A runtime task stopped unexpectedly.": "Darbība ar Java negaidīti pārtrūka.",
+    "Checking a game file failed": "Neizdevās pārbaudīt spēles failu",
+    "Copying a game file stopped unexpectedly.": "Spēles faila kopēšana negaidīti pārtrūka.",
+    "Couldn’t calculate the installation’s size.": "Neizdevās aprēķināt instalācijas lielumu.",
+    "Couldn’t save the details of the installed Java.": "Neizdevās saglabāt informāciju par instalēto Java.",
+    "Installing the Java runtime failed": "Neizdevās instalēt Java",
+    "Metadata lists the same file with different sizes or hashes.": "Versijas metadatos viens un tas pats fails norādīts ar atšķirīgiem izmēriem vai kontrolsummām.",
+    "Modpacks with this loader can’t be shared yet. You can share ones with Fabric, Quilt, Forge, NeoForge or no loader.": "Ar modu pakām, kurās ir šis ielādētājs, pagaidām nevar dalīties. Var dalīties ar modu pakām, kurās ir Fabric, Quilt, Forge vai NeoForge, kā arī ar modu pakām bez ielādētāja.",
+    "Saving a download failed": "Neizdevās saglabāt lejupielādi",
+    "Some of these files couldn’t be deleted, so the game didn’t start. Close the programs that use them and try again.": "Dažus failus neizdevās izdzēst, tāpēc spēle netika palaista. Aizveriet programmas, kas tos izmanto, un mēģiniet vēlreiz.",
+    "The Java runtime path has no parent folder.": "Java izpildvides ceļam nav vecākmapes.",
+    "The installation was cancelled.": "Instalēšana atcelta.",
+    "The launch stopped unexpectedly.": "Palaišana negaidīti pārtrūka.",
+    "The launcher couldn’t turn some mods back on after the search for the culprit. Close any program that’s using the mods folder and try again.": "Pēc vainīgā moda meklēšanas palaidējam neizdevās atkal ieslēgt dažus modus. Aizveriet programmas, kas izmanto mapi mods, un mēģiniet vēlreiz.",
+    "The runtime location is invalid.": "Nederīgs ceļš uz Java.",
+    "There is not enough free disk space for the download.": "Lejupielādei nepietiek brīvas vietas diskā.",
+    "Too many native libraries for LabyMod.": "LabyMod ir pārāk daudz platformai specifisku bibliotēku.",
+    "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "Šīs istabas modu paku nevar instalēt, jo tajā ir modi, kuru nav tās sarakstā. Palūdziet īpašniekam vēlreiz atvērt pasauli ar modiem.",
+    "Your device’s clock is wrong. Set the right date and time, then try again.": "Šīs ierīces pulkstenis rāda nepareizu laiku. Iestatiet pareizo datumu un laiku un mēģiniet vēlreiz."
   }
 }

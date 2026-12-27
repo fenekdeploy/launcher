@@ -80,6 +80,8 @@ pub const BLOCKED: &[&str] = &[
     // Vulkan and EGL loaders, Mesa and GBM drivers: libraries loaded from a path.
     "VK_LAYER_PATH",
     "VK_ADD_LAYER_PATH",
+    "VK_IMPLICIT_LAYER_PATH",
+    "VK_ADD_IMPLICIT_LAYER_PATH",
     "VK_INSTANCE_LAYERS",
     "VK_LOADER_LAYERS_ENABLE",
     "VK_ICD_FILENAMES",
@@ -89,9 +91,29 @@ pub const BLOCKED: &[&str] = &[
     "__EGL_VENDOR_LIBRARY_DIRS",
     "LIBGL_DRIVERS_PATH",
     "GBM_BACKENDS_PATH",
+    "GALLIUM_PIPE_SEARCH_DIR",
+    // SDL's own replacement library, and plugins of window frames, sound and GIO.
+    "SDL_DYNAMIC_API",
+    "SDL3_DYNAMIC_API",
+    "LIBDECOR_PLUGIN_DIR",
+    "PIPEWIRE_MODULE_DIR",
+    "SPA_PLUGIN_DIR",
+    "GIO_EXTRA_MODULES",
+    // GTK's modules (the file dialogs), OpenSSL's, and VA-API's video drivers.
+    "GTK_MODULES",
+    "GTK3_MODULES",
+    "GTK_PATH",
+    "GTK_EXE_PREFIX",
+    "OPENSSL_CONF",
+    "OPENSSL_MODULES",
+    "OPENSSL_ENGINES",
+    "LIBVA_DRIVERS_PATH",
+    "VDPAU_DRIVER_PATH",
     // glibc's character set modules and ALSA's configuration with its plugins.
     "GCONV_PATH",
     "ALSA_CONFIG_PATH",
+    "ALSA_CONFIG_DIR",
+    "ALSA_PLUGIN_DIR",
     // OpenJ9's own option variables.
     "OPENJ9_JAVA_OPTIONS",
     "IBM_JAVA_OPTIONS",
@@ -361,7 +383,8 @@ fn questions_of(
 ) -> LauncherResult<Vec<Question>> {
     let mut out = Vec::new();
     for (kind, text) in options.commands() {
-        let words = resolved(root, text).map_err(|e| e.with_detail("field", kind.word()))?;
+        let words =
+            resolved(root, instance_id, text).map_err(|e| e.with_detail("field", kind.word()))?;
         out.push(Question {
             kind,
             shown: shown(&words),
@@ -423,7 +446,7 @@ pub fn for_launch(
         if text.is_empty() {
             Ok(None)
         } else {
-            resolved(root, text).map(Some)
+            resolved(root, instance_id, text).map(Some)
         }
     };
     Ok(Checked {
@@ -740,8 +763,9 @@ pub fn words(text: &str) -> LauncherResult<Vec<String>> {
 /// A command's words with its program as an absolute path: a bare name is looked
 /// up in the absolute folders of `PATH` (and `PATHEXT` on Windows), a relative
 /// path with folders is refused, and so is a program inside the launcher's data
-/// folder, where packs, imports and friends' worlds write.
-pub fn resolved(root: &DataRoot, text: &str) -> LauncherResult<Vec<String>> {
+/// folder, where packs, imports and friends' worlds write. A command starts in the game
+/// folder, so a file there given by a relative path is refused too.
+pub fn resolved(root: &DataRoot, id: InstanceId, text: &str) -> LauncherResult<Vec<String>> {
     let mut words = words(text)?;
     let program = PathBuf::from(&words[0]);
     let found = if program.is_absolute() {
@@ -771,18 +795,63 @@ pub fn resolved(root: &DataRoot, text: &str) -> LauncherResult<Vec<String>> {
         ));
     }
     // The same for a script given to an interpreter (`/bin/sh <data>/run.sh`).
-    if words[1..]
-        .iter()
-        .map(Path::new)
-        .any(|arg| arg.is_absolute() && inside(arg))
-    {
-        return Err(LauncherError::invalid_input(
-            "A file inside the launcher's data folder cannot be given to a command: packs and \
-             imports change the files there.",
-        ));
+    let game = root.game_dir(id);
+    if words[1..].iter().any(|arg| {
+        names_a_file_in(&game, arg)
+            || values_of(arg).any(|v| Path::new(v).has_root() && inside(&game.join(v)))
+    }) {
+        return Err(given_from_inside());
     }
     words[0] = found.to_string_lossy().into_owned();
     Ok(words)
+}
+
+fn given_from_inside() -> LauncherError {
+    LauncherError::invalid_input(
+        "A file inside the launcher's data folder cannot be given to a command: packs and \
+         imports change the files there.",
+    )
+}
+
+/// What of a command's argument may be a path: the argument itself, or an option's value,
+/// after `=` (`--config=/a/b.sh`, a variable's `NAME=/a/b.sh` too) or right after its letter
+/// (`-f/a/b.sh`).
+fn values_of(arg: &str) -> impl Iterator<Item = &str> {
+    let option = arg.starts_with('-');
+    let given = arg.split_once('=').map(|(_, value)| value);
+    let attached = arg
+        .char_indices()
+        .nth(2)
+        .map(|(at, _)| &arg[at..])
+        .filter(|_| !arg.starts_with("--"));
+    if option {
+        [None, given, attached]
+    } else {
+        [Some(arg), given, None]
+    }
+    .into_iter()
+    .flatten()
+}
+
+/// Whether an argument of a command started in `game` names a file by a relative path: one
+/// with folders in it, as a pack may bring the file later, or a name that is there now. An
+/// option (`--config=scripts/a.sh`) is looked at by its value, and a web address is none.
+fn names_a_file_in(game: &Path, arg: &str) -> bool {
+    let value = if arg.starts_with('-') {
+        arg.split_once('=').map_or("", |(_, value)| value)
+    } else {
+        arg
+    };
+    // `.` alone is the folder itself; on Windows a drive without a root (`C:run.bat`) is
+    // relative too, and a root without a drive is not.
+    if value.is_empty() || value.contains("://") || Path::new(value).has_root() {
+        return false;
+    }
+    // A text with spaces may be a script of its own (`-c "touch /tmp/a"`): only a file that
+    // is there counts.
+    let folders = !value.contains(char::is_whitespace)
+        && (value.contains('/') || (cfg!(windows) && value.contains(['\\', ':'])));
+    folders || (value != "." && std::fs::symlink_metadata(game.join(value)).is_ok())
 }
 
 fn home(word: &str) -> String {
@@ -887,9 +956,10 @@ fn command_for(words: &[String], facts: &Facts) -> Command {
     command.envs(facts.vars());
     command.current_dir(&facts.game_dir);
     crate::lifecycle::child::no_window(&mut command);
-    #[cfg(unix)]
+    // Its own group: a timeout ends the script's children too. On Linux the spawn
+    // gives it a session of its own, which is also its own group.
+    #[cfg(all(unix, not(target_os = "linux")))]
     {
-        // Its own group: a timeout ends the script's children too.
         use std::os::unix::process::CommandExt;
         command.process_group(0);
     }
@@ -914,6 +984,13 @@ pub fn run(
     mut line: impl FnMut(&str) + Send + 'static,
 ) -> Ended {
     use crate::lifecycle::child;
+    // Looked at again: the game or a pack may have put the file there since the launch.
+    if words[1..]
+        .iter()
+        .any(|arg| names_a_file_in(&facts.game_dir, arg))
+    {
+        return Ended::NotStarted("a file of the game folder".to_owned());
+    }
     let mut command = command_for(words, facts);
     for (name, value) in extra {
         command.env(name, value);
@@ -1062,6 +1139,12 @@ pub fn apply(
         }
     }
     if let Some(wrapper) = &checked.wrapper {
+        // Looked at again, as in `run`: the file may be there since the launch was checked.
+        if let Some(game) = command.get_current_dir()
+            && wrapper[1..].iter().any(|arg| names_a_file_in(game, arg))
+        {
+            return Err(given_from_inside().with_detail("field", CommandKind::Wrapper.word()));
+        }
         prefix.extend(wrapper.iter().cloned());
     }
     let wrapped = !prefix.is_empty();
@@ -1106,7 +1189,8 @@ pub fn apply(
     #[cfg(target_os = "linux")]
     ensure_utf8_locale(&mut command);
     tell_priority(options.priority, smooth, console);
-    #[cfg(unix)]
+    // On Linux the spawn gives it a session of its own, which is also its own group.
+    #[cfg(all(unix, not(target_os = "linux")))]
     if wrapped {
         use std::os::unix::process::CommandExt;
         command.process_group(0);

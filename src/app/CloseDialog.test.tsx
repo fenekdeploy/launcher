@@ -6,12 +6,22 @@ import { CloseDialog } from './CloseDialog';
 
 const ROOM = '7f1d3b8e-2c4a-4f7e-9b1a-0c2d3e4f5a6b';
 
-function backend() {
+function backend({ settingsRefused = false } = {}) {
   const calls: unknown[] = [];
   mockIPC(
     (cmd, args) => {
       const payload = (args as { request?: { payload?: unknown } } | undefined)?.request?.payload;
-      if (cmd === 'set_app_settings') calls.push(['settings', payload]);
+      if (cmd === 'set_app_settings') {
+        calls.push(['settings', payload]);
+        if (settingsRefused) {
+          // eslint-disable-next-line @typescript-eslint/only-throw-error -- the core rejects with its error's shape
+          throw {
+            code: 'SETTINGS_READ_ONLY',
+            message: 'Settings are read-only.',
+            retryable: false,
+          };
+        }
+      }
       if (cmd === 'window_to_background') calls.push(['background']);
       if (cmd === 'request_quit') {
         calls.push(['quit', (payload as { action: string }).action]);
@@ -82,6 +92,28 @@ describe('CloseDialog', () => {
       expect(screen.queryByRole('dialog')).toBeNull();
     });
     expect(calls).toEqual([['settings', { closeWindow: 'tray' }], ['background']]);
+  });
+
+  it('still does what was answered when the settings cannot be written', async () => {
+    const calls = backend({ settingsRefused: true });
+    render(<CloseDialog settings={{ tray: true }} macos={false} />);
+    await ask(false);
+    const dialog = await screen.findByRole('dialog');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Keep in background' }));
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+    expect(calls).toEqual([['settings', { closeWindow: 'tray' }], ['background']]);
+    await ask(false);
+    fireEvent.click(
+      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Quit completely' }),
+    );
+    await waitFor(() => {
+      expect(calls.slice(2)).toEqual([
+        ['settings', { closeWindow: 'quit' }],
+        ['quit', 'quit'],
+      ]);
+    });
   });
 
   it('says the menu bar on macOS, and quitting remembers to quit', async () => {

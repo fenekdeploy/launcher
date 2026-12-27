@@ -37,6 +37,9 @@ pub const POINTER_FILE: &str = "data-location.json";
 /// holds the default data, the pointer, the installer's choices, logs and the window's
 /// cache; the Windows installer names it too (`crates/setup`, `OWN_FOLDER`).
 pub const OWN_FOLDER: &str = "FenekData";
+/// Our folder inside one of the player's own; the Windows installer makes the same one
+/// (`crates/setup`, `SUBFOLDER`).
+const DATA_SUBFOLDER: &str = "FenekLauncher";
 
 /// Tauri's app folders, set to [`OWN_FOLDER`] on a computer: config, data and local data
 /// are the folder itself, the cache and logs its `caches` and `logs`. A phone keeps the
@@ -124,22 +127,53 @@ pub fn default_folder(per_user: PathBuf) -> (PathBuf, bool) {
     (per_user, false)
 }
 
-/// Makes the default folder under ProgramData the player's alone before it is used or
+/// The fresh folder beside the default one, `<default>-<n>`, that "Move to a safe place"
+/// takes when the default holds data from before.
+pub fn beside_default(default: &Path) -> impl Iterator<Item = PathBuf> + '_ {
+    let name = default
+        .file_name()
+        .map(|n| n.to_string_lossy().into_owned())
+        .unwrap_or_else(|| "launcher".to_owned());
+    default.parent().into_iter().flat_map(move |parent| {
+        (2..=9).map({
+            let name = name.clone();
+            move |n| parent.join(format!("{name}-{n}"))
+        })
+    })
+}
+
+/// Whether `path` is a folder the launcher itself picked under ProgramData: the default
+/// one, or one [`beside_default`].
+fn picked_for_java(location: &DataLocation, path: &Path) -> bool {
+    location.default_for_java
+        && (path == location.default_path
+            || beside_default(&location.default_path).any(|p| p == path))
+}
+
+/// Makes a folder the launcher picked under ProgramData the player's alone before it is used or
 /// copied to ([`default_folder`]; Windows): another account of the computer may write in
 /// ProgramData, so the folder is refused when another account made it, and closed to
 /// every other account otherwise.
 pub fn prepare(location: &DataLocation, path: &Path) -> LauncherResult<()> {
-    if !location.default_for_java || path != location.default_path {
+    if !picked_for_java(location, path) {
         return Ok(());
     }
     #[cfg(windows)]
-    game_sandbox::windows::own_folder(path).map_err(|code| {
-        LauncherError::new(
-            ErrorCode::UnsupportedDataPath,
-            "The launcher’s data folder isn’t available.",
-        )
-        .with_detail("code", code.to_string())
-    })?;
+    if let Err(code) = game_sandbox::windows::own_folder(path) {
+        // A folder beside the default that launchers before 1.2.9 moved the data to has
+        // no mark: it is this player's and closed by now, and their games stay.
+        let from_before = code == 16
+            && path == location.path
+            && path != location.default_path
+            && holds_launcher_data(path);
+        if !from_before {
+            return Err(LauncherError::new(
+                ErrorCode::UnsupportedDataPath,
+                "The launcher’s data folder isn’t available.",
+            )
+            .with_detail("code", code.to_string()));
+        }
+    }
     Ok(())
 }
 
@@ -240,6 +274,26 @@ fn is_empty_or_missing(path: &Path) -> LauncherResult<bool> {
     }
 }
 
+/// Whether `path` is one of the player's own folders (`personal`), or holds one: it is
+/// never the data folder itself for a new choice, and never erased whole.
+pub fn holds_personal(path: &Path, personal: &[PathBuf]) -> bool {
+    let real = |p: &Path| fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
+    let path = real(path);
+    personal.iter().any(|p| real(p).starts_with(&path))
+}
+
+/// Where the data goes when the player chose `target`: a folder of ours inside one of
+/// their own folders (Documents, the desktop), as the Windows installer does, so that
+/// removing the launcher later never takes their files. Launcher data already there is
+/// used where it is.
+pub fn apart_from_personal(target: PathBuf, personal: &[PathBuf]) -> PathBuf {
+    if holds_personal(&target, personal) && !holds_launcher_data(&target) {
+        target.join(DATA_SUBFOLDER)
+    } else {
+        target
+    }
+}
+
 /// Checks a requested new data folder against the current one.
 pub fn check_target(current: &Path, target: &Path) -> LauncherResult<(DataRoot, TargetState)> {
     if !target.is_absolute() {
@@ -290,8 +344,9 @@ pub fn check_target(current: &Path, target: &Path) -> LauncherResult<(DataRoot, 
 }
 
 /// Top-level entries of a data folder that are not copied: the single-instance
-/// lock and job-owned download staging.
-const NOT_COPIED: &[&str] = &["locks", "downloads"];
+/// lock, job-owned download staging, and the record of an older folder a move left
+/// (it is the folder being copied's own, never the copy's).
+const NOT_COPIED: &[&str] = &["locks", "downloads", crate::data_place::MOVED_FROM_FILE];
 
 /// Copies a data folder. Symbolic links are refused everywhere except internal
 /// relative links inside `runtimes/` created when extracting managed Java runtimes.
@@ -299,6 +354,54 @@ pub fn copy_tree(from: &Path, to: &Path, progress: &dyn Fn(u64, u64)) -> Launche
     let mut files = 0u64;
     let mut bytes = 0u64;
     copy_dir(from, to, true, None, &mut files, &mut bytes, progress)
+}
+
+/// [`copy_tree`] into a target that [`check_target`] found empty or the launcher's own
+/// folder: when the copy fails, only what it made goes. The own folder's pointer,
+/// logs and window profile from before stay, so the next start still finds the data
+/// where it is (a target that did not exist goes whole).
+pub fn copy_or_undo(from: &Path, to: &Path, progress: &dyn Fn(u64, u64)) -> LauncherResult<Made> {
+    let made = Made::before(to);
+    copy_tree(from, to, progress).inspect_err(|_| made.undo())?;
+    Ok(made)
+}
+
+/// What [`copy_or_undo`] made in its target, to take back also when a later step of the
+/// move fails: a full copy left behind would be taken for launcher data next time.
+pub struct Made {
+    to: PathBuf,
+    existed: bool,
+    before: std::collections::HashSet<std::ffi::OsString>,
+}
+
+impl Made {
+    fn before(to: &Path) -> Self {
+        Self {
+            to: to.to_path_buf(),
+            existed: to.is_dir(),
+            before: fs::read_dir(to)
+                .map(|entries| entries.flatten().map(|e| e.file_name()).collect())
+                .unwrap_or_default(),
+        }
+    }
+
+    /// Removes what the copy made; what was there before stays.
+    pub fn undo(&self) {
+        if !self.existed {
+            let _ = fs::remove_dir_all(&self.to);
+            return;
+        }
+        for entry in fs::read_dir(&self.to).into_iter().flatten().flatten() {
+            if self.before.contains(&entry.file_name()) {
+                continue;
+            }
+            let path = entry.path();
+            let _ = match entry.file_type() {
+                Ok(kind) if kind.is_dir() => fs::remove_dir_all(&path),
+                _ => fs::remove_file(&path),
+            };
+        }
+    }
 }
 
 #[cfg(unix)]
@@ -531,6 +634,47 @@ mod tests {
     }
 
     #[test]
+    fn every_folder_picked_under_programdata_is_made_the_players() {
+        let default = PathBuf::from("/data/FenekData-0123456789abcdef");
+        let mut location = resolve(None, Path::new("/none"), default.clone());
+        let beside: Vec<_> = beside_default(&default).collect();
+        assert_eq!(beside.len(), 8);
+        assert_eq!(beside[0], Path::new("/data/FenekData-0123456789abcdef-2"));
+        location.default_for_java = true;
+        assert!(picked_for_java(&location, &default));
+        assert!(beside.iter().all(|p| picked_for_java(&location, p)));
+        // A folder the player chose is theirs to share.
+        assert!(!picked_for_java(&location, Path::new("/data/Games")));
+        location.default_for_java = false;
+        assert!(!picked_for_java(&location, &default) && !picked_for_java(&location, &beside[0]));
+    }
+
+    #[test]
+    fn a_players_own_folder_gets_ours_inside() {
+        let dir = tempfile::tempdir().unwrap();
+        let home = dir.path().join("home");
+        let documents = home.join("Documents");
+        fs::create_dir_all(&documents).unwrap();
+        let personal = [home.clone(), documents.clone(), home.join("Music")];
+        let apart = |p: &Path| apart_from_personal(p.to_path_buf(), &personal);
+        assert_eq!(apart(&documents), documents.join(DATA_SUBFOLDER));
+        assert_eq!(apart(&home), home.join(DATA_SUBFOLDER));
+        assert_eq!(apart(dir.path()), dir.path().join(DATA_SUBFOLDER));
+        // A folder inside one is the player's choice as it is.
+        assert_eq!(apart(&documents.join("Games")), documents.join("Games"));
+        #[cfg(unix)]
+        {
+            let link = dir.path().join("link");
+            std::os::unix::fs::symlink(&documents, &link).unwrap();
+            assert_eq!(apart(&link), link.join(DATA_SUBFOLDER));
+        }
+        // Launcher data already there is switched to, not hidden behind a new folder.
+        fs::create_dir_all(documents.join("instances")).unwrap();
+        fs::write(documents.join("settings.json"), "{}").unwrap();
+        assert_eq!(apart(&documents), documents);
+    }
+
+    #[test]
     fn targets_must_be_new_empty_and_apart() {
         let dir = tempfile::tempdir().unwrap();
         let current = dir.path().join("data");
@@ -564,6 +708,7 @@ mod tests {
             ("shared/maven/x/y.jar", "jar"),
             ("locks/supervisor.lock", "lock"),
             ("downloads/job/part", "partial"),
+            (crate::data_place::MOVED_FROM_FILE, r#"{"path":"/old"}"#),
         ] {
             let file = from.join(path);
             fs::create_dir_all(file.parent().unwrap()).unwrap();
@@ -578,6 +723,8 @@ mod tests {
         assert!(to.join("instances/a/instance.json").is_file());
         assert!(!to.join("locks").exists());
         assert!(!to.join("downloads").exists());
+        // The old folder's record of an even older copy is not the new folder's.
+        assert!(!to.join(crate::data_place::MOVED_FROM_FILE).exists());
         assert_eq!(seen.get(), (3, 7));
         assert!(
             from.join("settings.json").is_file(),
@@ -596,6 +743,53 @@ mod tests {
             copy_tree(&from, &to, &|_, _| {}).unwrap_err().code,
             ErrorCode::UnsafeArchive
         );
+    }
+
+    /// A failed copy back into the launcher's own folder keeps its pointer and logs:
+    /// the next start still finds the data where it stayed.
+    #[cfg(unix)]
+    #[test]
+    fn a_failed_copy_into_the_own_folder_keeps_what_was_there() {
+        let dir = tempfile::tempdir().unwrap();
+        let (from, own) = (dir.path().join("from"), dir.path().join("own"));
+        fs::create_dir_all(from.join("instances/a")).unwrap();
+        fs::write(from.join("settings.json"), "{}").unwrap();
+        fs::write(from.join("instances/a/instance.json"), "{}").unwrap();
+        std::os::unix::fs::symlink("/etc", from.join("instances").join("elsewhere")).unwrap();
+        fs::create_dir_all(own.join("logs")).unwrap();
+        fs::write(own.join(POINTER_FILE), "{}").unwrap();
+        fs::write(own.join("logs/launcher.log"), "log").unwrap();
+        assert!(copy_or_undo(&from, &own, &|_, _| {}).is_err());
+        assert!(own.join(POINTER_FILE).is_file());
+        assert!(own.join("logs/launcher.log").is_file());
+        assert!(!own.join("instances").exists());
+        assert!(!own.join("settings.json").exists());
+        // A target that did not exist leaves nothing behind.
+        let fresh = dir.path().join("fresh");
+        assert!(copy_or_undo(&from, &fresh, &|_, _| {}).is_err());
+        assert!(!fresh.exists());
+    }
+
+    /// A copy whose move fails later (the pointer not written) is taken back, so a try
+    /// again copies afresh instead of switching to it.
+    #[test]
+    fn a_copy_taken_back_leaves_the_target_as_it_was() {
+        let dir = tempfile::tempdir().unwrap();
+        let (from, own) = (dir.path().join("from"), dir.path().join("own"));
+        fs::create_dir_all(from.join("instances/a")).unwrap();
+        fs::write(from.join("settings.json"), "{}").unwrap();
+        fs::create_dir_all(own.join("logs")).unwrap();
+        fs::write(own.join(POINTER_FILE), "{}").unwrap();
+        let made = copy_or_undo(&from, &own, &|_, _| {}).unwrap();
+        assert!(own.join("settings.json").is_file());
+        made.undo();
+        assert!(own.join(POINTER_FILE).is_file());
+        assert!(own.join("logs").is_dir());
+        assert!(!own.join("settings.json").exists());
+        assert!(!own.join("instances").exists());
+        let fresh = dir.path().join("fresh");
+        copy_or_undo(&from, &fresh, &|_, _| {}).unwrap().undo();
+        assert!(!fresh.exists());
     }
 
     #[cfg(unix)]

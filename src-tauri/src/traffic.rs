@@ -206,12 +206,24 @@ pub fn this_month() -> String {
 }
 
 fn read(root: &DataRoot) -> TrafficFile {
+    read_to_write(root).unwrap_or_else(empty_file)
+}
+
+fn empty_file() -> TrafficFile {
+    TrafficFile {
+        schema_version: SCHEMA_VERSION,
+        months: BTreeMap::new(),
+    }
+}
+
+/// The file to add to, or `None` when it is there but cannot be read now (a read
+/// error, a newer launcher's file): writing over it would lose the month's count and
+/// the months before. A corrupt file is kept aside by the loader and starts over.
+fn read_to_write(root: &DataRoot) -> Option<TrafficFile> {
     match document::load::<TrafficFile>(&root.traffic(), None) {
-        Ok(Loaded::Valid(file) | Loaded::RecoveredFromBackup { value: file, .. }) => file,
-        _ => TrafficFile {
-            schema_version: SCHEMA_VERSION,
-            months: BTreeMap::new(),
-        },
+        Ok(Loaded::Valid(file) | Loaded::RecoveredFromBackup { value: file, .. }) => Some(file),
+        Ok(Loaded::Missing | Loaded::Corrupt { .. }) => Some(empty_file()),
+        Ok(Loaded::UnsupportedSchema { .. }) | Err(_) => None,
     }
 }
 
@@ -229,7 +241,10 @@ fn flush_from(meter: &Meter, root: &DataRoot) {
     if counted.total() == 0 {
         return;
     }
-    let mut file = read(root);
+    let Some(mut file) = read_to_write(root) else {
+        meter.put_back(counted);
+        return;
+    };
     file.schema_version = SCHEMA_VERSION;
     file.months.entry(this_month()).or_default().add(counted);
     while file.months.len() > MONTHS_KEPT {
@@ -400,6 +415,21 @@ mod tests {
         reset_from(&meter, &root).unwrap();
         assert_eq!(summary_from(&meter, &root).this_month.total(), 0);
         assert!(summary_from(&meter, &root).earlier.is_empty());
+    }
+
+    /// A file the launcher cannot read now (a newer launcher's) is never written over:
+    /// the counts wait in memory.
+    #[test]
+    fn an_unreadable_file_is_not_written_over() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = DataRoot::new(dir.path().to_path_buf()).unwrap();
+        let newer = r#"{"schemaVersion":999,"months":{"2000-01":{"game":7}}}"#;
+        std::fs::write(root.traffic(), newer).unwrap();
+        let meter = Meter::new();
+        meter.record(SourcePolicy::MojangArtifacts, 5);
+        flush_from(&meter, &root);
+        assert_eq!(std::fs::read_to_string(root.traffic()).unwrap(), newer);
+        assert_eq!(meter.take().total(), 5, "the count waits");
     }
 
     #[test]

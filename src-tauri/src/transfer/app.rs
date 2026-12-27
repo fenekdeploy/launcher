@@ -123,6 +123,8 @@ struct GiveRun {
 }
 
 pub(super) struct TakeRun {
+    /// Which run this is: one that ends clears the slot only while it is still its own.
+    pub(super) run: u64,
     pub(super) cancel: CancelToken,
     pub(super) endpoint: Endpoint,
     pub(super) session: Option<Session>,
@@ -130,8 +132,32 @@ pub(super) struct TakeRun {
     pub(super) sources: BTreeMap<String, (url::Url, u64)>,
     /// The files come through the relay (stage 7).
     pub(super) relay: bool,
+    /// How the computer is reached again after a lost connection.
+    pub(super) way: Option<take::Way>,
     /// "Update from the computer": the installation, what changes, its pair.
     pub(super) update: Option<(InstanceId, super::home::Update, super::pair::FromComputer)>,
+}
+
+impl TakeRun {
+    fn new(run: u64, cancel: &CancelToken, endpoint: &Endpoint) -> Self {
+        Self {
+            run,
+            cancel: cancel.clone(),
+            endpoint: endpoint.clone(),
+            session: None,
+            sources: BTreeMap::new(),
+            relay: false,
+            way: None,
+            update: None,
+        }
+    }
+}
+
+/// Stops a run taken out of the slot. Safe outside a Tokio runtime ([`Transfers::stop_taking`]).
+fn close_taking(run: TakeRun) {
+    run.cancel.cancel();
+    let endpoint = run.endpoint;
+    tauri::async_runtime::spawn(async move { endpoint.close().await });
 }
 
 /// Where this computer listens for remembered phones at home (stage 7).
@@ -244,24 +270,32 @@ async fn end_on_relay(relay: Option<(Arc<WorldsClient>, String, RelayUrl)>) {
     }
 }
 
-/// The phone's key joins the computer's transfer on the relay; `None` when
-/// there is no launcher account, the computer has no transfer there or the
-/// service did not answer.
+/// The phone's key joins the computer's transfer on the relay; an error, in fixed
+/// words for the log, when there is no launcher account, the computer has no transfer
+/// there or the service did not answer. A lost answer is asked for once more.
 async fn relay_for_taking(
     client: Option<&Arc<WorldsClient>>,
     giver: &iroh::EndpointId,
     key: &SecretKey,
-) -> Option<RelayUrl> {
-    let client = client?;
-    let url = crate::worlds::joining::relay_url().ok()?;
-    timeout(
-        SERVICE_DEADLINE,
-        client.transfer_join(&giver.to_string(), &key.public().to_string()),
-    )
-    .await
-    .ok()?
-    .ok()?;
-    Some(url)
+) -> Result<RelayUrl, String> {
+    use crate::worlds::service::Problem as Service;
+    let client = client.ok_or("no account")?;
+    let url = crate::worlds::joining::relay_url().map_err(|_| "no relay")?;
+    let (giver, key) = (giver.to_string(), key.public().to_string());
+    let join = async {
+        match client.transfer_join(&giver, &key).await {
+            Err(Service::Network | Service::Server) => {
+                tokio::time::sleep(Duration::from_secs(1)).await;
+                client.transfer_join(&giver, &key).await
+            }
+            answer => answer,
+        }
+    };
+    match timeout(SERVICE_DEADLINE, join).await {
+        Ok(Ok(())) => Ok(url),
+        Ok(Err(problem)) => Err(problem.name()),
+        Err(_) => Err("no answer".into()),
+    }
 }
 
 fn phase_word(phase: Phase) -> &'static str {
@@ -460,15 +494,17 @@ impl Transfers {
                 phones.remember(id, &phone, &token);
                 let _ = phones.save(&home_root);
             }
-            emit(GiveEvent {
-                phase: given_word(given),
-                phone: None,
-                bytes: 0,
-                total_bytes: 0,
-            });
+            // A run a newer code replaced ends quietly: its end would read as the new one's.
             let mut run = lock(&me.give);
             if run.as_ref().is_some_and(|r| r.run == run_id) {
                 *run = None;
+                drop(run);
+                emit(GiveEvent {
+                    phase: given_word(given),
+                    phone: None,
+                    bytes: 0,
+                    total_bytes: 0,
+                });
             }
         });
         Ok(GiveCode {
@@ -485,10 +521,47 @@ impl Transfers {
     /// Android's IPC thread, outside any Tokio runtime, where `tokio::spawn`
     /// panics and the panic aborts the app across JNI.
     pub fn stop_taking(&self) {
-        if let Some(run) = lock(&self.take).take() {
-            run.cancel.cancel();
-            let endpoint = run.endpoint;
-            tauri::async_runtime::spawn(async move { endpoint.close().await });
+        let run = lock(&self.take).take();
+        if let Some(run) = run {
+            close_taking(run);
+        }
+    }
+
+    /// Puts a new run in the taking slot, in place of any other, and says its number.
+    pub(super) fn begin_taking(&self, cancel: &CancelToken, endpoint: &Endpoint) -> u64 {
+        let run = self.runs.fetch_add(1, Ordering::Relaxed);
+        *lock(&self.take) = Some(TakeRun::new(run, cancel, endpoint));
+        run
+    }
+
+    /// [`Transfers::begin_taking`] only while no other run is in the slot: the phone's own
+    /// tries in the background never stop what the player started.
+    pub(super) fn begin_taking_if_free(
+        &self,
+        cancel: &CancelToken,
+        endpoint: &Endpoint,
+    ) -> Option<u64> {
+        let mut slot = lock(&self.take);
+        if slot.is_some() {
+            return None;
+        }
+        let run = self.runs.fetch_add(1, Ordering::Relaxed);
+        *slot = Some(TakeRun::new(run, cancel, endpoint));
+        Some(run)
+    }
+
+    /// Ends run `run` while it is still the one in the slot; a newer run stays.
+    pub(super) fn end_taking(&self, run: u64) {
+        let ended = {
+            let mut slot = lock(&self.take);
+            if slot.as_ref().is_some_and(|r| r.run == run) {
+                slot.take()
+            } else {
+                None
+            }
+        };
+        if let Some(ended) = ended {
+            close_taking(ended);
         }
     }
 
@@ -514,20 +587,19 @@ impl Transfers {
         let relay = if crate::mods::online(state).is_ok() {
             relay_for_taking(client.as_ref(), &link.key, &key).await
         } else {
-            None
+            Err("offline mode".into())
         };
-        let endpoint = endpoint(false, key, relay.as_ref()).await?;
+        let endpoint = endpoint(false, key, relay.as_ref().ok()).await?;
         let cancel = CancelToken::new();
-        *lock(&self.take) = Some(TakeRun {
-            cancel: cancel.clone(),
-            endpoint: endpoint.clone(),
-            session: None,
-            sources: BTreeMap::new(),
-            relay: false,
-            update: None,
-        });
+        let run_id = self.begin_taking(&cancel, &endpoint);
         let console = state.console();
-        console.info("Asking a computer for an installation");
+        console.info(match &relay {
+            Ok(_) => "Asking a computer for an installation, through the relay too".to_owned(),
+            Err(why) => {
+                format!("Asking a computer for an installation, on this network only: {why}")
+            }
+        });
+        let relay = relay.ok();
         let name = device_name();
         let session = tokio::select! {
             () = cancel.cancelled() => Err(Problem::Stopped),
@@ -536,6 +608,7 @@ impl Transfers {
         let session = match session {
             Ok(session) => session,
             Err(problem) => {
+                self.end_taking(run_id);
                 endpoint.close().await;
                 console.info(format!(
                     "Taking from a computer did not start: {}",
@@ -606,10 +679,16 @@ impl Transfers {
             relay_limit: MAX_WORLDS_OVER_RELAY,
         };
         match lock(&self.take).as_mut() {
-            Some(run) if !run.cancel.is_cancelled() => {
+            Some(run) if run.run == run_id && !run.cancel.is_cancelled() => {
                 run.session = Some(session);
                 run.sources = phone_marks.map(|m| m.sources).unwrap_or_default();
                 run.relay = relay_path;
+                run.way = Some(take::Way {
+                    endpoint,
+                    link,
+                    relay,
+                    phone: name,
+                });
             }
             _ => return Err(Problem::Stopped.error()),
         }
@@ -624,14 +703,16 @@ impl Transfers {
         worlds: Vec<String>,
         emit: Arc<dyn Fn(TakeEvent) + Send + Sync>,
     ) -> LauncherResult<InstanceSummary> {
-        let (session, cancel, sources, relay) = {
+        let (run_id, session, cancel, sources, relay, way) = {
             let mut run = lock(&self.take);
             let run = run.as_mut().ok_or_else(gone)?;
             (
+                run.run,
                 run.session.take().ok_or_else(gone)?,
                 run.cancel.clone(),
                 std::mem::take(&mut run.sources),
                 run.relay,
+                run.way.take().ok_or_else(gone)?,
             )
         };
         let root = state.require_data_root()?;
@@ -646,7 +727,7 @@ impl Transfers {
         };
         if !waiting.is_empty() && session.pair.is_none() {
             console.info("Taking from a computer waits: worlds too big for the relay");
-            self.stop_taking();
+            self.end_taking(run_id);
             return Err(LauncherError::new(
                 ErrorCode::NetworkError,
                 "Worlds bigger than 1 GB can only be moved if your phone and computer are on the same Wi-Fi. Untick the world, or connect to the same Wi-Fi and scan the code again.",
@@ -688,20 +769,42 @@ impl Transfers {
             crate::state::mib(wanted)
         ));
         let pair = session.pair.clone();
-        let elsewhere = if crate::mods::online(state).is_ok() {
-            elsewhere(mods, &root, &session.manifest, &worlds, sources, &cancel)
+        // Worlds too big for the relay never go on through it after a lost connection.
+        let way = if relay || waiting_on_relay(&session.manifest.worlds(), &worlds).is_empty() {
+            way
         } else {
-            None
+            take::Way { relay: None, ..way }
         };
-        let manifest = match take::fetch(session, &worlds, &store, &cancel, tell, elsewhere).await {
+        let list = session.manifest.clone();
+        let mut connections = 0;
+        let catalog = || {
+            connections += 1;
+            if connections > 1 {
+                console.info("Taking from a computer goes on over a new connection");
+            }
+            crate::mods::online(state).ok()?;
+            elsewhere(mods, &root, &list, &worlds, sources.clone(), &cancel)
+        };
+        let taken = take::fetch_lasting(
+            session,
+            &way,
+            &worlds,
+            &store,
+            &cancel,
+            tell,
+            catalog,
+            give::COMEBACK,
+        )
+        .await;
+        let manifest = match taken {
             Ok(manifest) => manifest,
             Err(problem) => {
                 console.info(format!("Taking from a computer stopped: {}", word(problem)));
-                self.stop_taking();
+                self.end_taking(run_id);
                 return Err(problem.error());
             }
         };
-        self.stop_taking();
+        self.end_taking(run_id);
         let harmful = if crate::mods::online(state).is_ok() {
             mods.harmful()
                 .await
@@ -780,6 +883,8 @@ fn elsewhere(
     let requests: Vec<DownloadRequest> = sources
         .into_iter()
         .filter(|(sha, (_, size))| wanted.get(sha) == Some(size))
+        // What an earlier connection's download brought is there already.
+        .filter(|(sha, _)| !root.path().join(take::STORE).join(sha).is_file())
         .filter_map(|(sha, (url, size))| {
             Some(DownloadRequest {
                 source: crate::net::SourcePolicy::ModsCatalog,
@@ -846,7 +951,8 @@ fn word(problem: Problem) -> &'static str {
         Problem::Refused(_) => "refused",
         Problem::BadList => "list refused",
         Problem::BadFile => "file refused",
-        Problem::Dropped => "connection lost",
+        Problem::Dropped => "the computer hung up",
+        Problem::Lost => "connection lost",
         Problem::Disk => "disk",
         Problem::Stopped => "stopped",
     }
@@ -967,14 +1073,7 @@ mod tests {
             .unwrap();
         let transfers = Transfers::default();
         let cancel = CancelToken::new();
-        *lock(&transfers.take) = Some(TakeRun {
-            cancel: cancel.clone(),
-            endpoint: endpoint.clone(),
-            session: None,
-            sources: BTreeMap::new(),
-            relay: false,
-            update: None,
-        });
+        transfers.begin_taking(&cancel, &endpoint);
         assert!(tokio::runtime::Handle::try_current().is_err());
         transfers.stop_taking();
         assert!(cancel.is_cancelled());
@@ -990,5 +1089,43 @@ mod tests {
             .await
             .expect("the endpoint closes");
         });
+    }
+
+    /// A transfer that ends leaves a newer one running, and the phone's own tries in the
+    /// background never take the slot from one the player started.
+    #[test]
+    fn an_ended_run_leaves_a_newer_one() {
+        let runtime = tokio::runtime::Runtime::new().unwrap();
+        let bind = || {
+            runtime
+                .block_on(bind_for(Reach::Loopback, None, SecretKey::generate()))
+                .unwrap()
+        };
+        let (first, second) = (bind(), bind());
+        let transfers = Transfers::default();
+        let (older, newer) = (CancelToken::new(), CancelToken::new());
+        let older_run = transfers.begin_taking(&older, &first);
+        let newer_run = transfers.begin_taking(&newer, &second);
+        transfers.end_taking(older_run);
+        assert!(!newer.is_cancelled());
+        assert_eq!(
+            lock(&transfers.take).as_ref().map(|r| r.run),
+            Some(newer_run)
+        );
+
+        let background = CancelToken::new();
+        assert_eq!(transfers.begin_taking_if_free(&background, &first), None);
+        assert_eq!(
+            lock(&transfers.take).as_ref().map(|r| r.run),
+            Some(newer_run)
+        );
+
+        transfers.end_taking(newer_run);
+        assert!(newer.is_cancelled());
+        assert!(lock(&transfers.take).is_none());
+        let run = transfers.begin_taking_if_free(&background, &first);
+        assert!(run.is_some());
+        transfers.end_taking(run.unwrap());
+        assert!(background.is_cancelled());
     }
 }

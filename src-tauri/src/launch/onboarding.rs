@@ -18,6 +18,10 @@ use std::path::Path;
 const OPTIONS: &str = "options.txt";
 const KEY: &str = "onboardAccessibility";
 const TUTORIAL: &str = "tutorialStep";
+/// The `version:` line of a new file that must keep the screen: 1.19.4's own number. The
+/// game takes a file without the line for one from before the screen and turns it off;
+/// its later fixes, which read the graphics lines, still run on this one.
+pub const KEEPS_SCREEN: &str = "version:3337";
 
 /// Versions that have the screen: 1.19.4 and later, their pre-releases, snapshots of
 /// the new year-based numbering and weekly snapshots. Old alpha, beta and classic do not.
@@ -43,7 +47,7 @@ pub fn applies(version_id: &str) -> bool {
     weekly(version_id).is_some_and(|(year, week)| (year, week) >= (23, 3))
 }
 
-fn weekly(id: &str) -> Option<(u32, u32)> {
+pub(super) fn weekly(id: &str) -> Option<(u32, u32)> {
     let (year, rest) = id.split_once('w')?;
     let week: String = rest.chars().take_while(char::is_ascii_digit).collect();
     if year.len() != 2 || week.len() != 2 {
@@ -80,6 +84,28 @@ fn added_line(text: Option<&str>, key: &str, value: &str) -> Option<String> {
     out.push_str(value);
     out.push_str(newline);
     Some(out)
+}
+
+/// Whether a screen reader is on, from the `system`'s own answer. Windows leaves
+/// Narrator out of its answer, so its process is looked for too.
+pub fn reader_on(system: Option<bool>) -> Option<bool> {
+    if cfg!(windows) && system == Some(false) && narrator_runs() {
+        return Some(true);
+    }
+    system
+}
+
+fn narrator_runs() -> bool {
+    let mut processes = sysinfo::System::new();
+    processes.refresh_processes_specifics(
+        sysinfo::ProcessesToUpdate::All,
+        true,
+        sysinfo::ProcessRefreshKind::nothing(),
+    );
+    processes
+        .processes()
+        .values()
+        .any(|p| p.name().eq_ignore_ascii_case("Narrator.exe"))
 }
 
 /// Adds the line when the game has not written it and `screen_reader` says for sure

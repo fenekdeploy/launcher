@@ -225,6 +225,7 @@ class GamePlugin(private val activity: Activity) : Plugin(activity) {
       }
       GameCds.dumpPid(activity)?.let { endLeftover(":tool", it) }
       val keptAt = GameLaunch.keep(activity, args.launch)
+      GameEnd.follow(activity, ":game", args.launch)
       // A new game screen in a task of its own: the task of a game that ended from outside
       // (Stop in the launcher, Android's low-memory killer) is still there, and started
       // into it Android would bring back the old screen from its saved state, which the
@@ -258,6 +259,7 @@ class GamePlugin(private val activity: Activity) : Plugin(activity) {
       val args = invoke.parseArgs(StartArgs::class.java)
       endLeftover(":tool")
       GameLaunch.keep(activity, args.launch, ToolLaunch.NAME)
+      GameEnd.follow(activity, ":tool", args.launch)
       activity.startService(Intent(activity, ToolService::class.java))
       invoke.resolve()
     } catch (e: Exception) {
@@ -301,37 +303,11 @@ class GamePlugin(private val activity: Activity) : Plugin(activity) {
         JSObject()
           .put("reason", found.exit.reason)
           .put("signal", found.exit.signal)
+          .put("importance", found.exit.importance)
           .put("frames", frames)
           .put("javaFrames", javaFrames)
       found.exception?.let { answer.put("exception", it) }
       invoke.resolve(answer)
-    } catch (e: Exception) {
-      invoke.reject(e.javaClass.simpleName)
-    }
-  }
-
-  // Why Android ended a game or tool process that left no exit code (stage 10,
-  // GameExit): fixed words, a signal and file names only.
-  @Command
-  fun exitReason(invoke: Invoke) {
-    try {
-      val args = invoke.parseArgs(ExitArgs::class.java)
-      val found = GameExit.of(activity, args.pid)
-      if (found == null) {
-        invoke.resolve(JSObject().put("reason", "unknown"))
-        return
-      }
-      val frames = JSArray()
-      for (frame in found.frames) frames.put(frame)
-      invoke.resolve(
-        JSObject()
-          .put("reason", found.reason)
-          .put("signal", found.signal)
-          .put("frames", frames)
-          .put("pssMib", found.pssMib)
-          .put("rssMib", found.rssMib)
-          .put("importance", found.importance),
-      )
     } catch (e: Exception) {
       invoke.reject(e.javaClass.simpleName)
     }
@@ -342,9 +318,11 @@ class GamePlugin(private val activity: Activity) : Plugin(activity) {
   @Command
   fun device(invoke: Invoke) {
     try {
+      val (gpu, driver) = GameDevice.words()
       invoke.resolve(
         JSObject()
-          .put("gpu", GameDevice.gpu())
+          .put("gpu", gpu)
+          .put("driver", driver)
           .put("android", GameDevice.android())
           .put("model", GameDevice.model()),
       )

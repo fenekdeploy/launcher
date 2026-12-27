@@ -76,6 +76,8 @@ function problemText(video: EarnVideo): string | null {
       return p.gone;
     case 'not-yours':
       return p.notYours;
+    case 'forwarded':
+      return p.forwarded;
     case 'before-joining':
       return p.beforeJoining;
     case 'window-over':

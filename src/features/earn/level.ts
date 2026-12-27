@@ -46,7 +46,7 @@ function languageName(code: string): string {
   }
 }
 
-/** The level as one line: "Price ×1.4 · language: … · 300 clicks · …". */
+/** The level as one line: "Pay rate ×1.4 · language: … · 300 clicks · …". */
 export function levelText(level: EarnVideoLevel): string | null {
   const from = levelFrom(level.from);
   if (

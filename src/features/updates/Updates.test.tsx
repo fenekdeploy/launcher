@@ -35,6 +35,12 @@ describe('launcher updates', () => {
     setLanguage('en');
   });
 
+  it('a window the tray made anew opens the update dialog the tray asked for', async () => {
+    mockIPC((cmd) => (cmd === 'tray_asked' ? { hosting: false } : null));
+    render(<UpdateBadge update={view({ phase: 'ready', downloaded: 10, total: 10 })} />);
+    expect(await screen.findByRole('dialog', { name: 'Launcher 0.2.0' })).toBeInTheDocument();
+  });
+
   it('stays out of the way until there is an update', () => {
     const { container } = render(<UpdateBadge update={view({ phase: 'idle' })} />);
     expect(container).toBeEmptyDOMElement();

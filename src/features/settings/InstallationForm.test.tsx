@@ -454,9 +454,9 @@ describe('InstallationForm', () => {
     });
     const classic = render(<Shown instance={old} memory={snapshotFixture().memory} />);
     fireEvent.click(screen.getByRole('radio', { name: 'MobileGlues' }));
-    expect(screen.getByText(/MobileGlues lacks OpenGL 2\.1/)).toBeVisible();
+    expect(screen.getByText(/MobileGlues doesn’t support the older OpenGL 2\.1/)).toBeVisible();
     fireEvent.click(screen.getByRole('radio', { name: 'GL4ES' }));
-    expect(screen.queryByText(/MobileGlues lacks OpenGL 2\.1/)).toBeNull();
+    expect(screen.queryByText(/MobileGlues doesn’t support the older OpenGL 2\.1/)).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => {
       expect(sentOf(calls)).toMatchObject({ instanceId: old.id, phoneRenderer: 'gl4es' });

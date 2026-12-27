@@ -108,6 +108,20 @@ pub fn release(choices: &dyn Choices, ledger: &mut Ledger) -> io::Result<usize> 
     Ok(gone)
 }
 
+/// Forgets programs whose file is gone, such as a Java an update replaced, and takes their
+/// choice out of Windows where it is still the launcher's: they never fill the list.
+fn drop_gone(choices: &dyn Choices, ledger: &mut Ledger, gone: impl Fn(&Path) -> bool) {
+    ledger.programs.retain(|program| {
+        !gone(Path::new(program))
+            || (choices.get(program).as_deref() == Some(PREFERENCE)
+                && choices.remove(program).is_err())
+    });
+}
+
+fn is_gone(program: &Path) -> bool {
+    std::fs::symlink_metadata(program).is_err_and(|e| e.kind() == io::ErrorKind::NotFound)
+}
+
 fn read_ledger(root: &DataRoot) -> Ledger {
     let path = root.path().join(LEDGER);
     let Ok(meta) = std::fs::metadata(&path) else {
@@ -151,6 +165,7 @@ pub fn prefer_for(root: &DataRoot, java: &Path) -> Option<io::Result<Outcome>> {
     let Some(program) = java.to_str() else {
         return Some(Ok(Outcome::Skipped));
     };
+    drop_gone(&*choices, &mut ledger, is_gone);
     let outcome = prefer(&*choices, &mut ledger, program);
     if ledger != before
         && let Err(error) = write_ledger(root, &ledger)
@@ -324,6 +339,25 @@ mod tests {
             Outcome::Skipped
         );
         assert_eq!(fake.get(&one_more), None);
+    }
+
+    #[test]
+    fn programs_no_longer_there_leave_the_list_and_windows() {
+        let fake = Fake::default();
+        let mut ledger = Ledger::default();
+        let of = |n: usize| format!("{JAVA}{n}");
+        for n in 0..MAX_PROGRAMS {
+            prefer(&fake, &mut ledger, &of(n)).unwrap();
+        }
+        // One the player changed since keeps their choice.
+        fake.set(&of(1), "GpuPreference=1;").unwrap();
+        let there = of(0);
+        drop_gone(&fake, &mut ledger, |p| p != Path::new(&there));
+        assert_eq!(ledger.programs, std::slice::from_ref(&there));
+        assert_eq!(fake.0.borrow().len(), 2);
+        assert_eq!(fake.get(&of(1)).as_deref(), Some("GpuPreference=1;"));
+        assert_eq!(prefer(&fake, &mut ledger, JAVA).unwrap(), Outcome::Set);
+        assert!(is_gone(Path::new(JAVA)));
     }
 
     #[test]

@@ -85,6 +85,8 @@ pub enum Stage {
         accounts_left: bool,
         /// Tiles of ours that stayed in Steam because it was open.
         steam_open: u32,
+        /// The mod sandbox's hidden accounts that stayed.
+        game_accounts: u32,
     },
     Failed(Failure),
     /// The player stopped waiting for the game.
@@ -172,6 +174,7 @@ impl Remover {
                 left,
                 accounts_left,
                 steam_open: outside.steam_open,
+                game_accounts: outside.game_accounts,
             });
         });
         Self { stage, cancel }

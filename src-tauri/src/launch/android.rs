@@ -73,21 +73,33 @@ pub fn old_web_view(words: serde_json::Value) {
     }
 }
 
-/// The phone's graphics chip and Android version (stage 10, `GamePlugin.device`),
-/// asked once and kept; None when the phone does not answer.
+/// The phone's graphics chip and Android version, once the phone named its chip.
+static DEVICE: OnceLock<phone::Device> = OnceLock::new();
+
+/// Whether the phone has named its chip, so nothing more is asked.
+pub fn device_known() -> bool {
+    DEVICE.get().is_some()
+}
+
+/// The phone's graphics chip and Android version (stage 10, `GamePlugin.device`);
+/// None when the phone does not answer. Only an answer with a chip is kept: without a
+/// screen the phone cannot be asked, and a slow driver names the chip only later.
 pub fn device() -> Option<phone::Device> {
-    static DEVICE: OnceLock<Option<phone::Device>> = OnceLock::new();
-    DEVICE
-        .get_or_init(|| {
-            let answer = GAME
-                .get()?
-                .ask::<serde_json::Value>("device", serde_json::json!({}))
-                .ok()?;
-            let gpu = answer.get("gpu")?.as_str()?;
-            let android = answer.get("android")?.as_u64()?;
-            Some(phone::Device::new(gpu, u32::try_from(android).unwrap_or(0)))
-        })
-        .clone()
+    if let Some(known) = DEVICE.get() {
+        return Some(known.clone());
+    }
+    let answer = GAME
+        .get()?
+        .ask::<serde_json::Value>("device", serde_json::json!({}))
+        .ok()?;
+    let gpu = answer.get("gpu")?.as_str()?;
+    let driver = answer.get("driver")?.as_str()?;
+    let android = answer.get("android")?.as_u64()?;
+    let device = phone::Device::new(gpu, driver, u32::try_from(android).unwrap_or(0));
+    if !device.gpu_name.is_empty() {
+        let _ = DEVICE.set(device.clone());
+    }
+    Some(device)
 }
 
 /// The phone's maker and model (`GamePlugin.device`), for the computer's "Give to the
@@ -101,15 +113,26 @@ pub fn phone_model() -> Option<String> {
     crate::transfer::wire::clean_name(model, crate::transfer::wire::MAX_PHONE_NAME)
 }
 
-/// Why Android ended the process `pid` (`GamePlugin.exitReason`), checked; None when
-/// Android has no record of it (yet).
-fn exit_reason(pid: u32) -> Option<phone::PhoneExit> {
-    let answer = GAME
-        .get()?
-        .ask::<phone::PhoneExit>("exitReason", serde_json::json!({ "pid": pid }))
-        .ok()?
-        .checked()?;
-    (answer.reason != "unknown").then_some(answer)
+/// Why Android ended the process `pid` of the run in `run`, checked; None when Android
+/// keeps no record of it. Asked and answered through files of the run (`GameEnd.kt`): a
+/// call to the Kotlin side needs the launcher's screen, and Android mostly ends a game
+/// while the player is elsewhere and the launcher has none.
+fn exit_reason(run: &Path, pid: u32) -> Option<phone::PhoneExit> {
+    if device().is_some_and(|d| d.android != 0 && d.android < EXIT_REASON_SINCE) {
+        return None;
+    }
+    let ask = run.join(phone::EXIT_ASK_FILE);
+    crate::storage::atomic::write(&ask, pid.to_string().as_bytes()).ok()?;
+    let deadline = Instant::now() + EXIT_REASON_WAIT;
+    let found = loop {
+        let found = phone::PhoneExit::read(run);
+        if found.is_some() || Instant::now() > deadline {
+            break found;
+        }
+        std::thread::sleep(Duration::from_millis(250));
+    };
+    let _ = std::fs::remove_file(ask);
+    found.filter(|found| found.reason != "unknown")
 }
 
 /// Why Android ended the launcher's own process `pid` last time
@@ -123,13 +146,12 @@ pub fn launcher_exit(pid: u32) -> Option<phone::LauncherExit> {
     (answer.exit.reason != "unknown").then_some(answer)
 }
 
-/// How long Android may take to record a process's end.
-const EXIT_REASON_WAIT: Duration = Duration::from_secs(2);
+/// How long the answer to [`exit_reason`] may take: Android gets 8 seconds to record a
+/// process's end (`GameEnd.kt`).
+const EXIT_REASON_WAIT: Duration = Duration::from_secs(9);
 
-/// How long a game's end waits for the launcher's screen to come back before it asks
-/// Android why the game ended: the screen closed for the game opens again a moment after
-/// the game's own goes.
-const SCREEN_BACK_WAIT: Duration = Duration::from_secs(20);
+/// The first Android that records why a process ended (11, `GameExit.kt`).
+const EXIT_REASON_SINCE: u32 = 30;
 
 /// The launcher's screen the game screen asked for (`GamePlugin.wantedScreen`), taken
 /// once: a word of [`phone::SCREENS`], anything else is dropped.
@@ -250,6 +272,44 @@ pub fn locales() -> Option<Vec<String>> {
 
 fn unavailable() -> LauncherError {
     LauncherError::new(ErrorCode::GameSpawnFailed, "Couldn’t open the game screen.")
+}
+
+/// How long a launch that is ready waits for the player to come back to the launcher.
+const AWAY_LIMIT: Duration = Duration::from_secs(10 * 60);
+
+/// Waits until a screen of the launcher is in front, at most [`AWAY_LIMIT`]. Android 10 and
+/// newer start no screen of an app out of sight and give no error: the launch then waited
+/// for a game that never came and failed.
+pub async fn in_front(
+    cancel: &crate::download::cancel::CancelToken,
+    console: &crate::console::Console,
+) -> LauncherResult<()> {
+    let begun = Instant::now();
+    let mut said = false;
+    loop {
+        if tokio::task::spawn_blocking(crate::stay::visible)
+            .await
+            .unwrap_or(false)
+        {
+            return Ok(());
+        }
+        if begun.elapsed() > AWAY_LIMIT {
+            return Err(unavailable().with_detail("step", "away".to_owned()));
+        }
+        if !said {
+            said = true;
+            console.info("The game is ready and opens once the launcher is in front");
+        }
+        tokio::select! {
+            () = cancel.cancelled() => {
+                return Err(LauncherError::new(
+                    ErrorCode::OperationCancelled,
+                    "The launch was cancelled.",
+                ));
+            }
+            () = tokio::time::sleep(Duration::from_millis(500)) => {}
+        }
+    }
 }
 
 /// Opens the game screen with `launch` and follows the game process.
@@ -430,33 +490,16 @@ impl Remote for GameProcess {
         if let Some(status) = written_exit(&self.exit) {
             return Ok(Some(status));
         }
-        // No exit code: Android ended it (memory, a crash below Java). Its reason goes
-        // into the run's folder, for the crash analysis and a report (stage 10).
-        // Android is asked through the launcher's screen: one closed for the game
-        // (`phone_pace::leave_launcher`) opens again as the launcher's task comes back.
-        let screen_by = Instant::now() + SCREEN_BACK_WAIT;
-        while !crate::stay::screen_here() && Instant::now() < screen_by {
-            std::thread::sleep(Duration::from_millis(250));
-        }
-        let deadline = Instant::now() + EXIT_REASON_WAIT;
-        let found = loop {
-            if let Some(found) = exit_reason(self.pid) {
-                break Some(found);
-            }
-            if Instant::now() > deadline {
-                break None;
-            }
-            std::thread::sleep(Duration::from_millis(250));
-        };
+        // No exit code: Android ended it (memory, a crash below Java). Its reason stays in
+        // the run's folder, for the crash analysis and a report (stage 10).
+        let found = self
+            .exit
+            .parent()
+            .and_then(|run| exit_reason(run, self.pid));
         let signal = match &found {
             Some(found) if found.reason == "crash_native" && found.signal > 0 => found.signal,
             _ => 9,
         };
-        if let (Some(found), Some(run)) = (&found, self.exit.parent())
-            && let Ok(json) = serde_json::to_vec(found)
-        {
-            let _ = crate::storage::atomic::write(&run.join(phone::EXIT_REASON_FILE), &json);
-        }
         Ok(Some(ExitStatus::from_raw(signal & 0x7f)))
     }
 
@@ -609,6 +652,7 @@ fn tool_unavailable() -> LauncherError {
         ErrorCode::LoaderInstallFailed,
         "The mod loader installer couldn’t start on this phone.",
     )
+    .with_detail("installer", "phone")
 }
 
 /// A step's output file as it grows: whole lines, each at most [`MAX_LINE`] bytes.

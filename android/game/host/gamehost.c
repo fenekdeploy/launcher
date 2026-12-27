@@ -28,6 +28,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include <ucontext.h>
 #include <unistd.h>
 
 #include "gamehost.h"
@@ -56,7 +57,8 @@
 // gamehost.h, on its own thread.
 
 static pthread_mutex_t state_lock = PTHREAD_MUTEX_INITIALIZER;
-static pthread_cond_t state_changed = PTHREAD_COND_INITIALIZER;
+// Made in monotonic_waits below, as the library loads.
+static pthread_cond_t state_changed;
 static ANativeWindow *window;
 static uint32_t window_generation;
 // A ring of the input not yet taken; when it is full, new input is dropped.
@@ -102,8 +104,21 @@ static void push_event(const struct gamehost_event *event) {
   pthread_mutex_unlock(&state_lock);
 }
 
+static pthread_cond_t pump_finished;
+
+// The waits with a time limit count it on the clock that runs since boot, not on the
+// phone's clock, which the player or the network can set back or forward in the middle.
+__attribute__((constructor)) static void monotonic_waits(void) {
+  pthread_condattr_t attr;
+  pthread_condattr_init(&attr);
+  pthread_condattr_setclock(&attr, CLOCK_MONOTONIC);
+  pthread_cond_init(&state_changed, &attr);
+  pthread_cond_init(&pump_finished, &attr);
+  pthread_condattr_destroy(&attr);
+}
+
 static void deadline(struct timespec *until, double seconds) {
-  clock_gettime(CLOCK_REALTIME, until);
+  clock_gettime(CLOCK_MONOTONIC, until);
   double whole = (double)(long)seconds;
   until->tv_sec += (time_t)whole;
   until->tv_nsec += (long)((seconds - whole) * 1e9);
@@ -435,7 +450,9 @@ EXPORT void gamehost_set_text_area(int bottom) {
 // frame counter (mod/agents/frames), so the launcher reads them the same way
 // (src-tauri/src/frames.rs). Bins of 0.1 ms up to a second, the last one for longer frames; after a
 // minute of warm-up from the first frame (the loading screens), `<run>/frames.json` gets
-// the frames since then, every ten seconds and as the game ends. Only counts go there.
+// the frames since then, every ten seconds and as the game ends. Only counts go there,
+// and the seconds the frames took: the time the game was away from the screen is not
+// game time, and a frame counts for at most a second, like the last bin.
 
 #define FRAME_BINS 10000
 #define FRAME_STEP_NANOS 100000LL
@@ -447,9 +464,11 @@ EXPORT void gamehost_set_text_area(int bottom) {
 static _Atomic uint64_t frame_bins[FRAME_BINS];
 // When the last frame was shown; 0 before the first and while the game is away.
 static _Atomic int64_t frame_last;
+// The time the counted frames took, in nanoseconds, each at most a second.
+static _Atomic int64_t frame_shown_nanos;
 static char *frames_path;
 static pthread_mutex_t frames_lock = PTHREAD_MUTEX_INITIALIZER;
-static int64_t frames_first = -1, frames_base_at;
+static int64_t frames_first = -1, frames_base_shown;
 static uint64_t *frames_base;
 
 static int write_all(int fd, const char *data, size_t length);
@@ -515,6 +534,9 @@ EXPORT void gamehost_frame_shown(int shown) {
   if (bin < 0) bin = 0;
   if (bin >= FRAME_BINS) bin = FRAME_BINS - 1;
   atomic_fetch_add_explicit(&frame_bins[bin], 1, memory_order_relaxed);
+  int64_t took = now - last;
+  if (took > FRAME_BINS * FRAME_STEP_NANOS) took = FRAME_BINS * FRAME_STEP_NANOS;
+  if (took > 0) atomic_fetch_add_explicit(&frame_shown_nanos, took, memory_order_relaxed);
   pace_frame(now, last);
 }
 
@@ -701,6 +723,7 @@ static void write_frames(void) {
     bins[i] = atomic_load_explicit(&frame_bins[i], memory_order_relaxed);
     total += bins[i];
   }
+  int64_t shown = atomic_load_explicit(&frame_shown_nanos, memory_order_relaxed);
   int64_t now = frame_clock();
   char *text = NULL, *part = NULL;
   if (frames_base == NULL) {
@@ -709,7 +732,7 @@ static void write_frames(void) {
       frames_base = malloc(sizeof bins);
       if (frames_base != NULL) {
         memcpy(frames_base, bins, sizeof bins);
-        frames_base_at = now;
+        frames_base_shown = shown;
       }
     }
     goto done;
@@ -718,7 +741,7 @@ static void write_frames(void) {
   if (text == NULL || asprintf(&part, "%s.part", frames_path) < 0) goto done;
   int length = snprintf(text, FRAME_REPORT_MAX,
                         "{\"version\":1,\"seconds\":%lld,\"step\":%lld,\"bins\":[",
-                        (long long)((now - frames_base_at) / 1000000000LL), FRAME_STEP_NANOS);
+                        (long long)((shown - frames_base_shown) / 1000000000LL), FRAME_STEP_NANOS);
   int any = 0;
   for (int i = 0; i < FRAME_BINS && length > 0 && length < FRAME_REPORT_MAX; i++) {
     uint64_t count = bins[i] > frames_base[i] ? bins[i] - frames_base[i] : 0;
@@ -769,7 +792,6 @@ static int log_output = 1;
 #define MAX_OUTPUT (64L * 1024 * 1024)
 
 static pthread_mutex_t pump_lock = PTHREAD_MUTEX_INITIALIZER;
-static pthread_cond_t pump_finished = PTHREAD_COND_INITIALIZER;
 static int pump_running;
 
 static int write_all(int fd, const char *data, size_t length) {
@@ -868,8 +890,7 @@ static void drain_output(void) {
   dup2(null_fd, STDERR_FILENO);
   close(null_fd);
   struct timespec until;
-  clock_gettime(CLOCK_REALTIME, &until);
-  until.tv_sec += 2;
+  deadline(&until, 2);
   pthread_mutex_lock(&pump_lock);
   while (pump_running) {
     if (pthread_cond_timedwait(&pump_finished, &pump_lock, &until) == ETIMEDOUT) break;
@@ -1118,6 +1139,57 @@ static void leave_faults_to_the_vm(void) {
   }
 }
 
+// Android answers a system call it does not allow apps with SIGSYS, which ends the
+// process: a mod that asks through JNA for something a computer has (C2ME on 26.3 did)
+// took the whole game with it. Here such a call fails as on a kernel that lacks it
+// (ENOSYS), which programs for Linux expect, so the mod's own error handling decides.
+// The call stays refused: nothing Android forbids becomes possible.
+static void refuse_the_call(int signal, siginfo_t *info, void *context) {
+#ifdef __aarch64__
+  if (info->si_code == SYS_SECCOMP) {
+    // Into the game's log, once a number: only write() is safe in a signal handler.
+    static atomic_ullong said[8];
+    unsigned call = (unsigned)info->si_syscall;
+    if (call < 512) {
+      unsigned long long bit = 1ULL << (call % 64);
+      if (!(atomic_fetch_or(&said[call / 64], bit) & bit)) {
+        char line[] = "Launcher: Android refused system call 000, the game goes on\n";
+        char *digits = strstr(line, "000");
+        digits[0] = (char)('0' + call / 100);
+        digits[1] = (char)('0' + call / 10 % 10);
+        digits[2] = (char)('0' + call % 10);
+        int kept = errno;
+        ssize_t written = write(STDOUT_FILENO, line, sizeof line - 1);
+        (void)written;
+        errno = kept;
+      }
+    }
+    // The call's result; the thread goes on after the call.
+    ((ucontext_t *)context)->uc_mcontext.regs[0] = (unsigned long long)-ENOSYS;
+    return;
+  }
+#else
+  (void)info;
+  (void)context;
+#endif
+  // Sent by someone, not a refused call: it ends the process as it would have.
+  struct sigaction none;
+  memset(&none, 0, sizeof none);
+  none.sa_handler = SIG_DFL;
+  sigemptyset(&none.sa_mask);
+  sigaction(signal, &none, NULL);
+  raise(signal);
+}
+
+static void outlive_refused_calls(void) {
+  struct sigaction refused;
+  memset(&refused, 0, sizeof refused);
+  refused.sa_sigaction = refuse_the_call;
+  refused.sa_flags = SA_SIGINFO | SA_ONSTACK | SA_RESTART;
+  sigemptyset(&refused.sa_mask);
+  if (sigaction(SIGSYS, &refused, NULL) != 0) LOG_ERROR("refused calls still end the game");
+}
+
 static int run(struct launch *launch) {
   // From Android 11, bionic puts a tag in the top byte of heap pointers and aborts a free()
   // of a pointer whose tag was lost. HotSpot 17 and 21 keep some native addresses in fewer
@@ -1157,6 +1229,7 @@ static int run(struct launch *launch) {
   JavaVM *vm = NULL;
   JNIEnv *env = NULL;
   leave_faults_to_the_vm();
+  outlive_refused_calls();
   jint created = create_vm(&vm, (void **)&env, &init);
   free(options);
   if (created != JNI_OK) {

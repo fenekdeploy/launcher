@@ -272,28 +272,29 @@
           "windowOver": "De telperiode voor deze video is afgelopen.",
           "notJoined": "Doe eerst mee aan het programma.",
           "review": "We controleren de weergaven van deze video. De betaling ervoor is voorlopig gepauzeerd.",
-          "checking": "We controleren de video binnenkort."
+          "checking": "We controleren de video binnenkort.",
+          "forwarded": "Dit is een doorgestuurde kopie. Stuur een link naar het oorspronkelijke bericht."
         },
         "done": {
           "notAVideo": "Dit is geen link naar een video op YouTube, VK Video, Rutube of Twitch, een Twitch-clip, een VK-bericht of een bericht in een openbaar Telegram-kanaal.",
-          "later": "In een toekomstige update gaan we ook TikTok meetellen.",
-          "taken": "Deze video is al via een ander Account ingestuurd.",
+          "later": "In een toekomstige update gaan we ook weergaven van TikTok-video's meetellen.",
+          "taken": "Deze video is al via een ander Account toegevoegd.",
           "tooMany": "Voorlopig is dit de limiet: 10 video's per dag en 50 tegelijk.",
           "wait": "Je kunt na {time} opnieuw controleren.",
-          "notReady": "Dit platform kan nog niet worden gecontroleerd.",
+          "notReady": "We kunnen video's op dit platform nog niet controleren.",
           "platform": "Het platform reageert niet. Probeer het later opnieuw.",
-          "missing": "Deze video staat niet in je lijst of wordt al geteld.",
+          "missing": "Deze video staat niet in je lijst of de weergaven worden al geteld.",
           "closed": "Dit Account heeft geen toegang tot het programma.",
           "notJoined": "Doe eerst mee aan het programma.",
           "blocked": "Dit Account is geblokkeerd voor het programma.",
           "unreachable": "De dienst reageert niet. Probeer het later opnieuw."
         },
-        "level": "Prijs ×{times}",
+        "level": "Vergoeding ×{times}",
         "levelLanguage": "taal: {language}",
         "levelClicks": "{count, plural, one {# klik} other {# klikken}}",
         "levelInstalls": "{count, plural, one {# installatie} other {# installaties}}",
-        "levelPlays": "{count, plural, one {# eerste speelsessie} other {# eerste speelsessies}}",
-        "levelBase": "herkomst van kijkers nog onbekend: basisprijs"
+        "levelPlays": "{count, plural, one {# eerste start} other {# eerste starts}}",
+        "levelBase": "basisvergoeding zolang we niet weten waar je kijkers vandaan komen"
       },
       "link": {
         "title": "Link voor je beschrijvingen",
@@ -359,7 +360,9 @@
       "installInto": "Toevoegen aan {name}",
       "neededBy": "Nodig voor de Mods: {names}",
       "blocksIn": "Blokken van deze Mod staan in deze Werelden: {worlds}",
-      "memoryWords": "RAM werkgeheugen heap Xmx"
+      "memoryWords": "RAM werkgeheugen heap Xmx",
+      "memoryAuto": "Auto",
+      "worldsUnchecked": "Niet alle Werelden zijn gecontroleerd. Daar kunnen blokken van deze Mod in staan."
     },
     "feed": {
       "title": "Nieuws",
@@ -872,7 +875,8 @@
         "email_taken": "Dat e-mailadres is al gekoppeld aan een ander account.",
         "password_needed": "Voer het wachtwoord van je account in om je e-mailadres te wijzigen.",
         "second_factor": "Tweestapsverificatie staat aan voor je account. Voer deze wijziging door in de beveiligingsinstellingen van je account op de website.",
-        "email_no_mail": "E-mails komen niet aan op dit adres. Controleer wat er na de @ staat."
+        "email_no_mail": "E-mails komen niet aan op dit adres. Controleer wat er na de @ staat.",
+        "email_not_confirmed": "Bevestig eerst je e-mailadres en probeer het daarna opnieuw."
       },
       "skins": {
         "skin": "Skin",
@@ -946,16 +950,17 @@
         "play": "Start",
         "notes": {
           "merged": "Gelijke frames achter elkaar zijn samengevoegd: {from} frames zijn er {to} geworden.",
-          "everyNth": "Het bestand heeft {from} frames, meer dan het spel weergeeft. Elk {step, selectordinal, one {#e} other {#e}} frame is behouden ({to}). Elk behouden frame duurt even lang als alle frames die het vervangt samen.",
+          "everyNth": "Het bestand heeft {from} frames, meer dan het spel kan weergeven. Elk {step, selectordinal, one {#e} other {#e}} frame is behouden, zodat er {to} overblijven. Elk behouden frame duurt even lang als alle frames die het vervangt samen.",
           "clamped": "Frame {frame} duurde {was} ms. Het spel geeft dit frame {now} ms weer.",
           "converted": "Omgezet van {format} naar PNG.",
           "cropped": "Lege randen verwijderd: van {from} naar {to}.",
           "scaled": "Aangepast naar een formaat dat het spel ondersteunt: van {from} naar {to}.",
           "capeCanvas": "De cape met OptiFine-indeling is op een canvas van {to} geplaatst (was {from}).",
           "leftover": "Een onvolledig frame onderaan is afgesneden: van {from} naar {to}.",
-          "holes": "{count, plural, one {# lege pixel in de basislaag is ingevuld} other {# lege pixels in de basislaag zijn ingevuld}} met de kleur van pixels ernaast. In het spel zouden die zwart zijn.",
+          "holes": "{count, plural, one {# lege pixel in de basislaag is ingekleurd met een kleur van de omliggende pixels. Anders zou die pixel in het spel zwart zijn.} other {# lege pixels in de basislaag zijn ingekleurd met kleuren van de omliggende pixels. Anders zouden die pixels in het spel zwart zijn.}}",
           "solidLayer": "Een tweede laag met één effen kleur is verwijderd. In het spel zou die de hele skin met die kleur bedekken.",
-          "compressed": "Het bestand is opnieuw opgeslagen zonder overbodige gegevens om het kleiner te maken."
+          "compressed": "Het bestand is opnieuw opgeslagen zonder overbodige gegevens om het kleiner te maken.",
+          "glowLost": "Het gloeieffect is verdwenen doordat het formaat van de skin moest worden aangepast. Je kunt het opnieuw tekenen in de editor."
         },
         "picked": {
           "titleSkin": "Nieuwe skin",
@@ -967,7 +972,7 @@
           "weight": "{kb, number} KB van {max, number} KB",
           "fromGif": "De GIF is omgezet naar een strook frames. De frameduur is overgenomen uit het bestand.",
           "fromApng": "De APNG is omgezet naar een strook frames. De frameduur is overgenomen uit het bestand.",
-          "moreClamped": "{count, plural, one {Nog # frame is aangepast} other {Nog # frames zijn aangepast}} naar een duur van 50–10000 ms.",
+          "moreClamped": "De duur van {count, plural, one {nog # frame} other {nog # frames}} is aangepast en ligt nu tussen 50 en 10000 ms.",
           "guessSlim": "Het bestand lijkt smalle armen te hebben.",
           "guessClassic": "Het bestand lijkt klassieke armen te hebben.",
           "frames": "Frames",
@@ -1009,7 +1014,8 @@
           "server": "Er ging iets mis op de skinserver. Probeer het later opnieuw.",
           "looks_like_cape": "Dit lijkt een cape te zijn. Upload deze op het tabblad Capes.",
           "looks_like_skin": "Dit lijkt een skin te zijn. Upload deze op het tabblad Skins.",
-          "locked": "Dit accessoire is nog niet ontgrendeld, dus je kunt het nog niet dragen. Passen kan wel."
+          "locked": "Dit accessoire is nog niet ontgrendeld, dus je kunt het nog niet dragen. Passen kan wel.",
+          "banned": "De moderators hebben deze afbeelding verwijderd omdat die de regels overtrad. Je kunt hem niet opnieuw uploaden. Kies een andere afbeelding."
         },
         "check": {
           "skinWaiting": "Je skin wordt gecontroleerd. Andere spelers zien de skin na de controle, meestal binnen een minuut.",
@@ -1251,7 +1257,7 @@
             "blink": "Knipperen",
             "glow": "Lichtgevende ogen"
           },
-          "modOnly": "Spelers met de mod van de Launcher zien HD en animatie. Alle anderen zien deze skin op 64×64, zonder beweging.",
+          "modOnly": "Spelers met de mod van de Launcher zien deze skin in HD en met animatie. Alle anderen zien deze skin op het standaardformaat (64 pixels) en zonder animatie.",
           "colors": "Hoofdkleuren",
           "colorsAi": "AI kiest",
           "colorsHint": "maximaal drie",
@@ -1553,8 +1559,8 @@
             "wave": "Golf",
             "pulse": "Pulseren"
           },
-          "modOnlyCape": "Spelers met de mod van de Launcher zien HD en cape-animatie. Alle anderen zien deze cape in 64, zonder beweging.",
-          "modOnlySet": "Spelers met de mod van de Launcher zien HD en animatie. Alle anderen zien de skin en cape in 64, zonder beweging.",
+          "modOnlyCape": "Spelers met de mod van de Launcher zien deze cape in HD en met animatie. Alle anderen zien deze cape op het standaardformaat (64 pixels) en zonder animatie.",
+          "modOnlySet": "Spelers met de mod van de Launcher zien de skin en cape in HD en met animatie. Alle anderen zien de skin en cape op het standaardformaat (64 pixels) en zonder animatie.",
           "emptyCape": "Beschrijf een cape of druk op ‘Willekeurig’. Hier verschijnen dan de varianten.",
           "emptySet": "Beschrijf een skin en cape of druk op ‘Willekeurig’. Hier verschijnen dan bijpassende sets.",
           "matchCape": "Cape zoeken",
@@ -1597,7 +1603,99 @@
           },
           "capeOutlineOn": "Aan",
           "capeOutlineOff": "Uit",
-          "sizeTip": "64 × 64 is het klassieke formaat voor Minecraft-skins. HD-skins van 128 en 256 px en animaties zijn in het spel zichtbaar voor iedereen met de Fenek-skinmod."
+          "sizeTip": "64 × 64 is het klassieke formaat voor Minecraft-skins. HD-skins van 128 en 256 px en animaties zijn in het spel zichtbaar voor iedereen met de Fenek-skinmod.",
+          "capeNames": {
+            "background": {
+              "solid": "Effen",
+              "stripes": "Strepen",
+              "bands": "Brede strepen",
+              "diagonal": "Diagonaal",
+              "chevrons": "Visgraat",
+              "checks": "Ruiten",
+              "scales": "Schubben",
+              "dots": "Stippen",
+              "stars": "Sterren",
+              "steps": "Traptreden",
+              "halves": "Twee helften",
+              "feathers": "Veren",
+              "bricks": "Bakstenen",
+              "drape": "Plooien",
+              "rough": "Grove stof"
+            },
+            "shape": {
+              "none": "Geen",
+              "half_top": "Bovenste helft",
+              "half_bottom": "Onderste helft",
+              "half_left": "Linkerhelft",
+              "half_right": "Rechterhelft",
+              "stripe_top": "Streep bovenaan",
+              "stripe_bottom": "Streep onderaan",
+              "stripe_left": "Streep links",
+              "stripe_right": "Streep rechts",
+              "stripe_center": "Streep in de lengte",
+              "stripe_middle": "Streep in de breedte",
+              "cross": "Kruis",
+              "saltire": "Schuin kruis",
+              "diagonal_left": "Diagonaal links",
+              "diagonal_right": "Diagonaal rechts",
+              "triangle_bottom": "Driehoek onderaan",
+              "triangle_top": "Driehoek bovenaan",
+              "rhombus": "Ruit",
+              "circle": "Cirkel",
+              "corners": "Hoeken",
+              "gradient_top": "Verloop van boven",
+              "gradient_bottom": "Verloop van onder",
+              "hills": "Heuvels",
+              "waves": "Golven",
+              "pinstripes": "Dunne strepen",
+              "rays": "Stralen"
+            },
+            "border": {
+              "none": "Geen",
+              "thin": "Dun",
+              "double": "Dubbel",
+              "corners": "Hoeken",
+              "teeth": "Tanden",
+              "hem": "Zoom"
+            },
+            "emblem": {
+              "none": "Geen",
+              "sun": "Zon",
+              "moon": "Maan",
+              "star": "Ster",
+              "leaf": "Blad",
+              "flame": "Vlam",
+              "drop": "Druppel",
+              "wave": "Golf",
+              "snowflake": "Sneeuwvlok",
+              "lightning": "Bliksem",
+              "heart": "Hart",
+              "paw": "Poot",
+              "crown": "Kroon",
+              "sword": "Zwaard",
+              "shield": "Schild",
+              "anchor": "Anker",
+              "tree": "Boom",
+              "pine": "Dennenboom",
+              "mountain": "Berg",
+              "flower": "Bloem",
+              "mushroom": "Paddenstoel",
+              "feather": "Veer",
+              "eye": "Oog",
+              "gem": "Edelsteen",
+              "key": "Sleutel",
+              "skull": "Schedel",
+              "bird": "Vogel",
+              "fish": "Vis",
+              "cat": "Kat",
+              "note": "Muzieknoot",
+              "gear": "Tandwiel",
+              "bat": "Vleermuis",
+              "ghost": "Spook",
+              "pumpkin": "Pompoen",
+              "gift": "Cadeau"
+            }
+          }
         },
         "editor": {
           "title": "Skineditor",
@@ -1771,7 +1869,8 @@
             "hint": "Lichtgevende pixels zijn zichtbaar in het donker, net als de ogen van een spin. Met het potlood stel je in hoe fel een pixel oplicht, van 1 tot 15. Met de gum zet je de gloed uit. De kleur van de pixel blijft hetzelfde. Spelers met de mod van de Launcher zien de gloed. Het personage hier laat je skin 's nachts zien.",
             "count": "{n, plural, one {# pixel licht op} other {# pixels lichten op}}",
             "none": "Er licht nog niets op.",
-            "clear": "Alles uit"
+            "clear": "Alles uit",
+            "tooMuch": "Het gloeieffect heeft te veel kleine details en past daardoor niet in het bestand. De skin wordt zonder gloeieffect opgeslagen. Maak het effect eenvoudiger of verwijder een paar frames."
           }
         },
         "minecraft": {
@@ -2569,7 +2668,9 @@
         "mods": "Die installatie heeft de mods van deze wereld niet. Hun blokken en voorwerpen ontbreken dus in de kopie.",
         "copying": "Wereld kopiëren…",
         "play": "Spelen",
-        "cancel": "Annuleren"
+        "cancel": "Annuleren",
+        "notReady": "Nog niet geïnstalleerd of reparatie nodig",
+        "busy": "Nu bezig"
       },
       "gameArguments": "Minecraft-argumenten",
       "gameArgumentsHint": "Deze worden na de eigen argumenten van het spel toegevoegd. Met bijvoorbeeld --quickPlaySingleplayer \"My World\" open je die wereld meteen. Gebruik aanhalingstekens om spaties binnen één waarde te houden. De launcher stelt zelf de speler, mappen, venstergrootte en volledig scherm in.",
@@ -2671,7 +2772,8 @@
           "deleted": "De wereld ‘{name}’ is verwijderd.",
           "deletedNoCopy": "De wereld ‘{name}’ is verwijderd zonder back-up.",
           "undo": "Terugzetten",
-          "restored": "De wereld ‘{name}’ is teruggezet."
+          "restored": "De wereld ‘{name}’ is teruggezet.",
+          "leftFiles": "Een ander programma gebruikt nog enkele bestanden. De Launcher verwijdert ze later automatisch."
         },
         "rename": {
           "title": "‘{name}’ hernoemen",
@@ -2704,7 +2806,7 @@
           "cheatsHint": "Staat /gamemode, /time, /tp en andere opdrachten toe. Vooruitgangen blijven werken.",
           "hardcore": "Hardcorewereld: de moeilijkheidsgraad is altijd Moeilijk en wordt door het spel vergrendeld.",
           "inUse": "Deze wereld is geopend in het spel. Sluit de wereld om de regels te wijzigen.",
-          "written": "Opgeslagen in de wereld. Het spel past dit toe wanneer je de wereld opnieuw opent.",
+          "written": "Wijzigingen opgeslagen. Ze worden toegepast wanneer je de wereld opnieuw opent.",
           "undo": "Ongedaan maken",
           "titleRules": "Wereldregels",
           "mode": "Spelermodus",
@@ -2750,9 +2852,11 @@
       "phoneRendererAuto": "Automatisch",
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
-      "phoneRendererHint": "De optie ‘Automatisch’ kiest MobileGlues voor 1.17+ en GL4ES voor modpacks met 1.16 of ouder. Wijzig dit alleen als het spel of een mod weergavefouten heeft.",
-      "phoneRendererWarnMobileglues": "MobileGlues ondersteunt de vaste functies van OpenGL 2.1 niet. Bij Minecraft 1.16 en ouder kan het scherm daardoor leeg blijven. Gebruik GL4ES (of Automatisch).",
-      "memoryUnit": "MiB"
+      "phoneRendererHint": "De optie ‘Automatisch’ kiest MobileGlues voor Minecraft 1.17 en nieuwer en GL4ES voor 1.16 en ouder. Wijzig dit alleen als het spel of een mod weergavefouten heeft.",
+      "phoneRendererWarnMobileglues": "MobileGlues ondersteunt het oudere OpenGL 2.1 niet. Bij Minecraft 1.16 en ouder kan het scherm daardoor leeg blijven. Kies GL4ES of Automatisch.",
+      "memoryUnit": "MiB",
+      "memoryOutside": "Op deze computer moet het maximale geheugen tussen {min, number, ::group-off} en {max, number, ::group-off} MiB liggen.",
+      "memoryWhole": "Vul het maximale geheugen in als een geheel aantal MiB."
     },
     "memory": {
       "recommended": "Aanbevolen: {mib, number, ::group-off} MiB voor {reason}.",
@@ -3094,7 +3198,7 @@
         "stoppedText": "Alle mods zijn teruggezet zoals ze waren.",
         "notBack": "Sommige bestanden zijn niet teruggezet: {files}. Controleer de map met mods.",
         "close": "Sluiten",
-        "unfinished": "Het zoeken naar de boosdoener is nog niet klaar. Sommige mods staan nog uit.",
+        "unfinished": "Het zoeken naar de boosdoener is nog niet klaar. Sommige mods staan misschien nog uit.",
         "resume": "Doorgaan",
         "putBack": "Mods terugzetten",
         "damaged": "De zoekgegevens zijn beschadigd, waardoor de Launcher de mods niet zelf kan terugzetten. Bij uitgeschakelde mods eindigt de bestandsnaam op .disabled. Je kunt ze weer inschakelen op het tabblad Mods.",
@@ -3207,7 +3311,12 @@
       "memorySaveFix": "Klik op ‘Minder geheugen gebruiken’ om {mod} te installeren. Met deze Mod gebruikt het spel minder geheugen, zonder je Wereld te veranderen. Sluit het spel nog steeds vanzelf af? Verlaag dan de renderafstand of verwijder een paar Mods.",
       "memorySaved": "{mod} is toegevoegd. Het spel gebruikt nu minder geheugen. Start het opnieuw. Je kunt de Mod verwijderen in de modlijst.",
       "moreShort": "Meer informatie",
-      "playAgain": "Opnieuw spelen"
+      "playAgain": "Opnieuw spelen",
+      "labymodGuard": {
+        "title": "LabyMod is voor je veiligheid gestopt",
+        "cause": "De bestanden van LabyMod zijn gewijzigd of beschadigd. Daarom heeft de Launcher ze niet laten starten.",
+        "fix": "Klik op Herstellen. De Launcher downloadt die bestanden dan opnieuw."
+      }
     },
     "reports": {
       "offer": "Rapport naar ontwikkelaars sturen",
@@ -3244,7 +3353,8 @@
       "brokenBody": "Er is een fout opgetreden in het venster van de Launcher, maar de rest van de Launcher werkt nog. Probeer het opnieuw, herlaad het venster of stuur een rapport.",
       "tryAgain": "Opnieuw proberen",
       "reload": "Venster herladen",
-      "offerShort": "Rapport versturen"
+      "offerShort": "Rapport versturen",
+      "refused": "De dienst heeft dit rapport niet geaccepteerd, dus we hebben het niet ontvangen. Neem contact met ons op als de crash opnieuw optreedt."
     },
     "logShare": {
       "action": "Logboeklink delen",
@@ -3411,7 +3521,10 @@
         },
         "details": "Details (optioneel)",
         "detailsExample": "Bijvoorbeeld: iemand in de chat vraagt om je accountwachtwoord"
-      }
+      },
+      "logsWait": "Je logs worden nog gezocht. Wacht even of vink het vakje uit om zonder logs te versturen.",
+      "logsFailed": "Je logs zijn niet gevonden. Klik nog eens op ‘Versturen’ of vink het vakje uit om zonder logs te versturen.",
+      "refused": "De dienst kon je review niet accepteren. Je bericht staat hier nog. Verwijder een paar bestanden en probeer het opnieuw."
     },
     "deleteInstance": {
       "delete": "Installatie verwijderen",
@@ -3559,7 +3672,7 @@
       "intro": "Je eigen server voor een hostingdienst of een andere computer. Met de server, de modloader, de serverkant van je mods met hun instellingen, startscripts en uitleg.",
       "game": "Minecraft {minecraft}",
       "gameLoader": "Minecraft {minecraft} · {loader} {version}",
-      "mods": "{on} van de {all} mods gaan op de server. {client} zijn alleen voor het spel.",
+      "mods": "Mods voor de server: {on} van de {all}. Mods alleen voor het spel: {client}.",
       "modsList": "Mods en instellingen",
       "sideJar": "volgens de mod",
       "sideCatalog": "volgens de catalogus",
@@ -3601,7 +3714,8 @@
       "step3": "Open poort 25565. Vrienden doen mee met dezelfde installatie en dezelfde mods.",
       "unavailable": "Van deze installatie kun je geen server maken: {reason}",
       "readme": "{name}: een Minecraft-server\n\nMinecraft {minecraft}{loader}\n\nStarten\n\nBij een hostingdienst met een beheerpaneel: upload alle bestanden uit dit pakket en kies Java {java} en het startbestand {start}.\n\nOp je eigen computer: installeer Java {java} en start daarna start.bat (Windows) of start.sh (Linux, macOS). De server gebruikt {memory} GB geheugen, zoals ingesteld in de scripts.\n\nPoort\n\nDe server luistert op poort 25565 (TCP). Open deze in je router of in de firewall van de hostingdienst.\n\nMinecraft-EULA\n\nDe server werkt pas als de Minecraft-EULA is geaccepteerd in eula.txt: https://aka.ms/MinecraftEULA\n\nWie mag meedoen\n\nIn whitelist.json en ops.json staan spelers met hun Minecraft-account met licentie. De server zoekt de spelersnamen uit white-list.txt en ops.txt zelf op bij de eerste start.\n\nVrienden\n\nVrienden doen mee met dezelfde installatie in de launcher, met dezelfde mods.\n\nDit pakket bevat bestanden van Mojang en modmakers en is alleen voor je eigen server. Deel het niet openbaar.",
-      "sideNeeded": "nodig voor een andere mod"
+      "sideNeeded": "nodig voor een andere mod",
+      "readmeFriends": "Spullen van vrienden\n\nIn deze wereld worden de inventaris, voortgang en statistieken van elke vriend bewaard in bestanden met de ID uit de lijst hieronder als naam. Op je server krijgt je vriend een nieuwe ID op basis van diens Minecraft-licentie. Zo geef je je vriend de spullen terug:\n\n1. Laat je vriend één keer zonder de anderen op de server komen en stop daarna de server. Het nieuwste bestand in world/players/data is van je vriend. De bestandsnaam is de nieuwe ID.\n2. Verwijder in world/players/data, world/players/advancements en world/players/stats de bestanden met de nieuwe ID. Geef de oude bestanden van je vriend de namen van de verwijderde bestanden.\n\n{friends}"
     },
     "toPhone": {
       "action": "Naar telefoon",
@@ -5198,7 +5312,8 @@
           "zone": "Map of zip kiezen"
         },
         "downloading": "Mods downloaden",
-        "fitsLess": "Minder tonen"
+        "fitsLess": "Minder tonen",
+        "added": "Toegevoegd"
       },
       "pack": {
         "install": "Installeren",
@@ -5365,7 +5480,7 @@
         "exported": "{name} opgeslagen. Links naar Modrinth: {linked}; bestanden erin: {bundled} ({size}).",
         "exportedCurseforge": "{name} opgeslagen. Mods van CurseForge: {linked}; bestanden erin: {bundled} ({size}).",
         "neededBy": "Deze Mods hebben dit nodig: {names}. Zonder dit starten ze niet.",
-        "inWorlds": "Deze Werelden bevatten blokken uit deze Mod: {worlds}. Zonder deze Mod verdwijnen die blokken zodra het spel de Wereld weer opslaat.",
+        "inWorlds": "Deze Werelden bevatten blokken uit deze Mod: {worlds}. Zonder deze Mod verdwijnen die blokken zodra het spel deze Werelden weer opslaat.",
         "turnOffAnyway": "Toch uitschakelen",
         "alsoRemove": "Ook verwijderen wat alleen hiervoor nodig was: {names}",
         "checkingNeeds": "Controleren wat dit nodig heeft…",
@@ -5447,13 +5562,15 @@
         "bulkSaveFavs": "Selectie opslaan in een map",
         "bulkConfirmRemove": "Verwijderen ({count})",
         "bulkRemoveQuestion": "{count, plural, one {# geselecteerd bestand uit de Installatie verwijderen? Er wordt eerst een Back-up van je Werelden gemaakt.} other {# geselecteerde bestanden uit de Installatie verwijderen? Er wordt eerst één gezamenlijke Back-up van je Werelden gemaakt.}}",
-        "bulkNeededBy": "Andere ingeschakelde Mods hebben sommige hiervan nodig: {names}. Zonder deze bestanden kunnen die Mods niet starten.",
-        "bulkInWorlds": "In deze Werelden staan blokken uit deze Mods: {worlds}. Zonder deze Mods verdwijnen die blokken zodra de game de Wereld weer opslaat.",
+        "bulkNeededBy": "Deze ingeschakelde Mods hebben sommige geselecteerde bestanden nodig: {names}. Zonder die bestanden kunnen die Mods niet starten.",
+        "bulkInWorlds": "In deze Werelden staan blokken uit deze Mods: {worlds}. Zonder deze Mods verdwijnen die blokken zodra het spel deze Werelden weer opslaat.",
         "bulkAlsoRemove": "Ook bibliotheken verwijderen die alleen deze Mods nodig hadden: {names}",
         "bulkCheckingNeeds": "Afhankelijkheden controleren…",
         "fromFriend": "Van {nick}",
         "heldTip": "We controleren dit bestand van je vriend nog. Tot de controle klaar is, draait deze Installatie in de sandbox zonder internet.",
-        "launcherMod": "De Launcher voegt Fenek Skins toe aan het spel en houdt het up-to-date. Deze schakelaar is de instelling ‘Launcher-skins’ van deze Installatie."
+        "launcherMod": "De Launcher voegt Fenek Skins toe aan het spel en houdt het up-to-date. Deze schakelaar is de instelling ‘Launcher-skins’ van deze Installatie.",
+        "worldsUnchecked": "De Launcher kon niet alle Werelden op tijd controleren. Als daar blokken van deze Mod in staan, verdwijnen die zodra het spel die Werelden weer opslaat.",
+        "bulkWorldsUnchecked": "De Launcher kon niet alle Werelden op tijd controleren. Als daar blokken van deze Mods in staan, verdwijnen die zodra het spel die Werelden weer opslaat."
       },
       "catalog": {
         "requestsGroup": "Je catalogusverzoeken",
@@ -5857,7 +5974,8 @@
         "moveDown": "Omlaag",
         "dragHint": "Versleep om de volgorde te wijzigen",
         "copyLink": "Link kopiëren",
-        "helpTip": "Deel Mods in mappen in, installeer alles wat past met één klik, deel mappen via een code van 8 tekens of importeer een openbare Modrinth-collectie."
+        "helpTip": "Deel Mods in mappen in, installeer alles wat past met één klik, deel mappen via een code van 8 tekens of importeer een openbare Modrinth-collectie.",
+        "folderFull": "Vol"
       },
       "ownShare": {
         "button": "Delen",
@@ -6088,7 +6206,8 @@
         "findingEmbeddedProgram": "Ingebouwd programma of script ({entry})",
         "findingDisguisedExecutable": "Verborgen programma vermomd als ander bestand ({entry})",
         "findingNativeLibrary": "Native systeembibliotheek ({entry})",
-        "findingUnreadableNested": "Onleesbaar archief binnen het archief ({entry})"
+        "findingUnreadableNested": "Onleesbaar archief binnen het archief ({entry})",
+        "findingHiddenEntries": "Bestanden die voor de controle verborgen zijn gehouden ({entry})"
       },
       "packYours": {
         "yourMods": "Je mods",
@@ -6441,7 +6560,8 @@
         "solo_harmful_mods": "Sommige mods in deze installatie zijn geblokkeerd omdat ze schadelijk zijn.",
         "handoff_active": "Deze wereld wordt nu overgedragen aan een ander lid. Wacht tot de overdracht klaar is of annuleer deze.",
         "hosting_active": "Deze wereld is nu geopend. Sluit de wereld voordat je het hosten overdraagt.",
-        "no_files_yet": "Deze wereld heeft nog geen bestanden. Ze verschijnen zodra iemand er voor het eerst in heeft gespeeld."
+        "no_files_yet": "Deze wereld heeft nog geen bestanden. Ze verschijnen zodra iemand er voor het eerst in heeft gespeeld.",
+        "clock": "De klok van je apparaat staat verkeerd. Stel de juiste datum en tijd in en probeer het opnieuw."
       },
       "import": {
         "open": "Wereld importeren",
@@ -6748,14 +6868,7 @@
         "again": "Opnieuw testen",
         "copy": "Rapport kopiëren",
         "copied": "Rapport gekopieerd",
-        "copyHint": "Het rapport bevat geen adressen of Spelersnamen.",
-        "fra": "Frankfurt",
-        "ams": "Amsterdam",
-        "ist": "Istanbul",
-        "gru": "São Paulo",
-        "hkg": "Hongkong",
-        "del": "Delhi",
-        "dme": "Moskou"
+        "copyHint": "Het rapport bevat geen adressen of Spelersnamen."
       },
       "solo": {
         "invite": "Vrienden uitnodigen",
@@ -6771,7 +6884,7 @@
         "sharedTitle": "‘{world}’ is open voor vrienden",
         "players": "{count, plural, =0 {Er zijn nog geen vrienden bijgekomen} one {# speler: {names}} other {# spelers: {names}}}",
         "copy": "Back-up van wereld: {time}",
-        "close": "Sluiten voor vrienden",
+        "close": "Stoppen met delen",
         "opening": "Wereld opslaan en back-up maken…",
         "offTitle": "Vrienden uitnodigen vereist de Launcher-mod",
         "offHint": "De Mod staat uit in Instellingen. Zet hem aan, dan werkt hij vanaf de volgende keer dat je het spel start.",
@@ -6788,7 +6901,8 @@
         "phoneWeakHint": "De server en het spel tegelijk draaien gaat te traag op deze telefoon. Je vrienden kunnen jou wel uitnodigen voor hun wereld.",
         "harmfulTitle": "Deze Mods zijn geblokkeerd als schadelijk",
         "harmfulHint": "Verwijder ze uit de Installatie voordat je de wereld openstelt voor vrienden.",
-        "openAnyway": "Toch openen"
+        "openAnyway": "Toch openen",
+        "tooManyInvites": "Er staan al 20 uitnodigingen voor deze wereld open. Elke uitnodiging is een dag geldig, dus probeer het later opnieuw."
       },
       "openCount": "Open · {online} van {max}",
       "playingCount": "{online} van {max}",
@@ -7572,7 +7686,8 @@
       "approvalFor": "{files, plural, one {Er wordt # bestand} other {Er worden # bestanden}} voor ‘{name}’ gedownload via een verbinding met datalimiet.",
       "monthUsed": "Deze maand verbruikt: {used}.",
       "monthUsedOfLimit": "Deze maand verbruikt: {used} van {limit}.",
-      "showQuestion": "Vraag tonen"
+      "showQuestion": "Vraag tonen",
+      "wholeNumber": "Vul een geheel getal van 0 of hoger in, bijvoorbeeld 500."
     },
     "network": {
       "offline": "Offline",
@@ -8515,7 +8630,9 @@
       "saveRecoveryCode": "Herstelcode opslaan"
     },
     "dates": {
-      "dayTime": "{day}, {time}"
+      "dayTime": "{day}, {time}",
+      "past": "{unit, select, second {{n, plural, =0 {nu} one {# seconde geleden} other {# seconden geleden}}} minute {{n, plural, =0 {deze minuut} one {# minuut geleden} other {# minuten geleden}}} hour {{n, plural, =0 {dit uur} one {# uur geleden} other {# uur geleden}}} day {{n, plural, =0 {vandaag} =1 {gisteren} =2 {eergisteren} one {# dag geleden} other {# dagen geleden}}} week {{n, plural, =0 {deze week} =1 {vorige week} one {# week geleden} other {# weken geleden}}} month {{n, plural, =0 {deze maand} =1 {vorige maand} one {# maand geleden} other {# maanden geleden}}} other {{n, plural, =0 {dit jaar} =1 {vorig jaar} one {# jaar geleden} other {# jaar geleden}}}}",
+      "future": "{unit, select, second {{n, plural, one {over # seconde} other {over # seconden}}} minute {{n, plural, one {over # minuut} other {over # minuten}}} hour {{n, plural, one {over # uur} other {over # uur}}} day {{n, plural, =1 {morgen} =2 {overmorgen} one {over # dag} other {over # dagen}}} week {{n, plural, =1 {volgende week} one {over # week} other {over # weken}}} month {{n, plural, =1 {volgende maand} one {over # maand} other {over # maanden}}} other {{n, plural, =1 {volgend jaar} one {over # jaar} other {over # jaar}}}}"
     },
     "installIcons": {
       "title": "Pictogram",
@@ -9306,7 +9423,7 @@
       },
       "names": {
         "usual": "Standaard",
-        "bedrock": "Zoals in Bedrock",
+        "bedrock": "Bedrock-stijl",
         "fight": "Vechten",
         "build": "Bouwen",
         "large": "Grote knoppen",
@@ -9691,7 +9808,7 @@
       "cancel": "Annuleren",
       "problem": {
         "signed_out": "Log opnieuw in op je Launcher-account om te blijven synchroniseren.",
-        "forgotten": "Dit apparaat is via een ander apparaat verwijderd. Zet synchronisatie aan om het opnieuw toe te voegen.",
+        "forgotten": "Dit apparaat is via een ander apparaat uit de synchronisatie verwijderd. Zet synchronisatie aan om het opnieuw toe te voegen.",
         "full": "Het maximale aantal apparaten is aan je account gekoppeld. Vergeet een apparaat dat je niet meer gebruikt.",
         "later": "De synchronisatieserver is niet bereikbaar. De Launcher probeert het vanzelf opnieuw.",
         "refused": "De synchronisatieserver heeft het verzoek niet geaccepteerd. Probeer het later opnieuw."
@@ -9723,7 +9840,8 @@
         "cloud_signed_out": "Koppel {cloud} opnieuw om je werelden te blijven synchroniseren.",
         "cloud_full": "Je {cloud} is vol. Maak daar ruimte vrij om je werelden weer te synchroniseren.",
         "in_onedrive": "Je werelden staan in OneDrive. Koppel OneDrive ook op dit apparaat om ze te blijven synchroniseren.",
-        "in_google": "Je werelden staan in Google Drive. Koppel Google Drive ook op dit apparaat om ze te blijven synchroniseren."
+        "in_google": "Je werelden staan in Google Drive. Koppel Google Drive ook op dit apparaat om ze te blijven synchroniseren.",
+        "other_account": "Sommige werelden staan niet in dit {cloud}-account. Waarschijnlijk gebruik je op een ander apparaat een ander account. Koppel dat account hier ook."
       },
       "pickText": "De Launcher ziet alleen zijn eigen map in de cloud, nooit je andere bestanden.",
       "pickOneDriveAccount": "Je Microsoft-account, net als in Minecraft",
@@ -9764,7 +9882,8 @@
         "move": "Werelden verplaatsen naar {cloud}"
       },
       "worldsTip": "Werelden voor één speler worden gesynchroniseerd via een aparte appmap in je eigen Google Drive of OneDrive. Daarvoor moet synchronisatie van installaties aanstaan.",
-      "devicesTip": "Je kunt maximaal 20 apparaten synchroniseren met één Fenek-account. Je kunt een oud apparaat op elk moment ontkoppelen met ‘Vergeten’."
+      "devicesTip": "Je kunt maximaal 20 apparaten synchroniseren met één Fenek-account. Je kunt een oud apparaat op elk moment ontkoppelen met ‘Vergeten’.",
+      "cloudOther": "Ander account koppelen"
     },
     "helpTip": "Uitleg",
     "helpTipFor": "Uitleg: {name}",
@@ -9864,12 +9983,12 @@
         "size": "Grootte",
         "seen": "Zichtbaar",
         "add": "Toevoegen",
-        "blocked": "Hier zit iets in de weg: de knop gaat terug",
+        "blocked": "Je kunt de knop hier niet neerzetten. Hij gaat terug naar zijn plek",
         "libraryHint": "Tik op een knop om die op het scherm te zetten. Groene knoppen staan er al",
         "addKey": "Toets toevoegen",
         "layouts": "Indelingen",
         "reset": "Herstellen",
-        "hint": "Versleep een knop met uw vinger. Tik erop om die aan te passen",
+        "hint": "Versleep een knop om die te verplaatsen. Tik erop om die aan te passen",
         "presetUsual": "Standaard",
         "presetBedrock": "Als in Bedrock",
         "presetFights": "Vechten",
@@ -9881,12 +10000,12 @@
         "keptForAll": "Installaties zonder eigen indeling gebruiken deze",
         "copyCode": "Indelingscode kopiëren",
         "pasteCode": "Indelingscode plakken",
-        "copied": "Code gekopieerd: stuur die naar een vriend",
+        "copied": "Code gekopieerd! Stuur die naar een vriend",
         "notCode": "Geen indelingscode op het klembord",
         "undo": "Ongedaan maken",
         "library": "Knoppen",
-        "wizardMove": "Waarmee lopen?",
-        "wizardHand": "Voor welke hand?",
+        "wizardMove": "Hoe wil je lopen?",
+        "wizardHand": "Welke hand gebruik je?",
         "rightHanded": "Voor de rechterhand",
         "wizardSize": "Hoe groot moeten de knoppen zijn?",
         "sizeSmall": "Klein",
@@ -9900,13 +10019,13 @@
         "stuck": "Het spel reageert niet",
         "stop": "Stoppen",
         "filesDamaged": "De spelbestanden in de app zijn beschadigd of ontbreken. Installeer de app opnieuw.",
-        "javaStartFailed": "Java kon niet worden gestart in het spelproces.",
-        "toolJavaStartFailed": "Java kon niet worden gestart in het installatieproces.",
+        "javaStartFailed": "Het spel kon Java niet starten.",
+        "toolJavaStartFailed": "Het installatieprogramma kon Java niet starten.",
         "keysMouse": "Muis",
         "keysKeys": "Toetsen",
         "mouseLeft": "Linkermuisklik",
         "mouseRight": "Rechtermuisklik",
-        "mouseMiddle": "Middelste muisklik",
+        "mouseMiddle": "Klik met de middelste muisknop",
         "wheelUp": "Omhoog scrollen",
         "wheelDown": "Omlaag scrollen",
         "keySpace": "Spatie",
@@ -9914,7 +10033,12 @@
         "modeHold": "Ingedrukt houden",
         "modeToggle": "Aan en uit",
         "modeOnce": "Eén keer",
-        "keyLabel": "Opschrift"
+        "keyLabel": "Opschrift",
+        "keyWhere": "Waar tonen",
+        "whereGame": "In het spel",
+        "whereMenus": "In menu’s",
+        "whereBoth": "Overal",
+        "keyTogether": "Toetsen die de knop indrukt"
       },
       "phoneControls": {
         "pause": "Pauze",
@@ -10571,7 +10695,6 @@
     "Babric has no server here because Mojang doesn’t release a server for Beta 1.7.3.": "Babric heeft hier geen server, omdat Mojang geen server voor Beta 1.7.3 uitbrengt.",
     "Building the game jar stopped unexpectedly.": "Het samenstellen van het jar-bestand van de game is onverwacht gestopt.",
     "Building the game jar with its jar mods": "Jar-bestand van de game samenstellen met jar-mods",
-    "Changing the video settings": "Video-instellingen wijzigen",
     "Checking RTX Remix stopped unexpectedly.": "De controle van RTX Remix is onverwacht gestopt.",
     "Checking the RTX Remix files": "RTX Remix-bestanden controleren",
     "Checking the server": "Server controleren",
@@ -10779,7 +10902,6 @@
     "Resetting the traffic statistics": "Dataverbruikstatistieken resetten",
     "Restoring the backup": "Back-up terugzetten",
     "Restoring files from before the update": "Bestanden van vóór de update terugzetten",
-    "Restoring the video settings": "Video-instellingen herstellen",
     "Launching through another program isn’t available on this system.": "Starten via een ander programma is niet beschikbaar op dit systeem.",
     "Saving Minecraft details": "Minecraft-gegevens opslaan",
     "Saving account details": "Accountgegevens opslaan",
@@ -10804,13 +10926,13 @@
     "Saving the list of log links": "Lijst met logboeklinks opslaan",
     "Saving the report": "Rapport opslaan",
     "Saving the review": "Beoordeling opslaan",
-    "Saving the server pack": "Servermodpack opslaan",
+    "Saving the server pack": "Serverpakket opslaan",
     "Saving the sync device ID": "Apparaat-ID voor synchronisatie opslaan",
     "Saving the world": "Wereld opslaan",
     "Saving the world’s player data": "Spelers van de wereld opslaan",
     "Saving where the installation came from": "Herkomst van de installatie opslaan",
     "Saving your reviews": "Je beoordelingen opslaan",
-    "Server packs aren’t available for this Minecraft version yet.": "Servermodpacks zijn nog niet beschikbaar voor deze Minecraft-versie.",
+    "Server packs aren’t available for this Minecraft version yet.": "Serverpakketten zijn nog niet beschikbaar voor deze Minecraft-versie.",
     "Servers with a mod loader aren’t available here.": "Servers met een modloader zijn hier niet beschikbaar.",
     "Settings are read-only because they were written by a newer launcher version or could not be read.": "De instellingen zijn alleen-lezen: ze zijn opgeslagen door een nieuwere versie van de launcher of konden niet worden gelezen.",
     "Couldn’t read your settings, so the defaults are being used. Changes won’t be saved until you restart the launcher.": "De instellingen konden niet worden gelezen. Daarom worden de standaardinstellingen gebruikt. Wijzigingen worden pas opgeslagen nadat je de launcher opnieuw hebt gestart.",
@@ -11189,7 +11311,7 @@
     "This file isn’t plain text. Only text files can be attached.": "Dit is geen tekstbestand. Je kunt alleen tekstbestanden als bijlage toevoegen.",
     "This file is too big to attach.": "Dit bestand is te groot om als bijlage toe te voegen.",
     "This file was written by a newer launcher version (schema {schema}). It is kept unchanged and is read-only here; update the launcher to use it.": "Dit bestand is gemaakt door een nieuwere versie van de Launcher (schema {schema}). Het blijft ongewijzigd en is hier alleen-lezen. Werk de Launcher bij om het te gebruiken.",
-    "This folder already has too many server packs.": "Deze map bevat al te veel servermodpacks.",
+    "This folder already has too many server packs.": "Deze map bevat al te veel serverpakketten.",
     "This folder can’t be turned into an installation.": "Van deze map kan geen installatie worden gemaakt.",
     "This folder has too many files with that name.": "Deze map bevat te veel bestanden met die naam.",
     "This folder isn’t a Minecraft world.": "Deze map is geen Minecraft-wereld.",
@@ -11239,7 +11361,7 @@
     "This is not a room.": "Dit is geen kamer.",
     "This is not a server address.": "Dit is geen serveradres.",
     "This is not a server from the catalog.": "Deze server staat niet in de servercatalogus.",
-    "This is not a server pack from the catalog.": "Dit is geen servermodpack uit de servercatalogus.",
+    "This is not a server pack from the catalog.": "Dit is geen serverpakket uit de servercatalogus.",
     "This is not a sound device.": "Dit is geen geluidsapparaat.",
     "This isn’t a step in joining a server.": "Dit is geen stap bij het verbinden met een server.",
     "This is not a valid Minecraft version.": "Dit is geen geldige Minecraft-versie.",
@@ -11346,7 +11468,7 @@
     "You’ve made too many collections in a short time. Try again in an hour.": "Te veel collecties in korte tijd. Probeer het over een uur opnieuw.",
     "Too many files to update at once.": "Te veel bestanden om tegelijk bij te werken.",
     "Too many files were removed.": "Er zijn te veel bestanden verwijderd.",
-    "Too many files: 5 pictures and 12 text files at most.": "Te veel bestanden: maximaal 5 afbeeldingen en 12 tekstbestanden.",
+    "Too many files: 5 pictures and 13 text files at most.": "Te veel bestanden: maximaal 5 afbeeldingen en 13 tekstbestanden.",
     "Too many players.": "Te veel spelers.",
     "Too many projects at once.": "Te veel projecten tegelijk.",
     "Too many requests to the catalog in a short time. Try again later.": "Te veel aanvragen bij de catalogus in korte tijd. Probeer het later opnieuw.",
@@ -11357,7 +11479,7 @@
     "Turning portable mode off": "Draagbare modus uitschakelen",
     "Turning portable mode on": "Draagbare modus inschakelen",
     "Two custom themes can’t have the same ID.": "Twee eigen thema's mogen niet dezelfde ID hebben.",
-    "Two files in the server pack have the same name. Rename one of them in the installation.": "Twee bestanden in het server-Modpack hebben dezelfde naam. Geef een van beide een andere naam in de Installatie.",
+    "Two files in the server pack have the same name. Rename one of them in the installation.": "Twee bestanden in het serverpakket hebben dezelfde naam. Geef een van beide een andere naam in de Installatie.",
     "Two labels can’t have the same name.": "Twee labels mogen niet dezelfde naam hebben.",
     "Enter a name for the world.": "Voer een naam in voor de Wereld.",
     "the Java runtime catalog": "de catalogus met Java-versies",
@@ -11474,7 +11596,7 @@
     "Couldn’t save the world files on this computer.": "Kan de bestanden van de Wereld niet op deze computer opslaan.",
     "Couldn’t save the world.": "Kan de Wereld niet opslaan.",
     "Host handoff isn’t available on a phone.": "Je kunt het hosten niet overdragen op een telefoon.",
-    "Invalid host handoff endpoint.": "Ongeldig adres voor het overdragen van de hosting.",
+    "Invalid host handoff endpoint.": "Ongeldig adres voor het overdragen van de hostrol.",
     "Only worlds hosted by the launcher can be handed off.": "Je kunt de hosting alleen overdragen voor Werelden die via de Launcher zijn gestart.",
     "Reading the world folder": "Wereldmap lezen",
     "The connection to the host dropped during the world handoff. Try accepting again to resume.": "De verbinding met de host is verbroken tijdens het overdragen van de wereld. Probeer de wereld opnieuw te accepteren om verder te gaan.",
@@ -11555,7 +11677,7 @@
     "Couldn’t open the system’s storage settings.": "Kan de opslaginstellingen van het systeem niet openen.",
     "Only Windows lets the launcher empty its bin.": "De Launcher kan de prullenbak alleen in Windows legen.",
     "A backup can’t hold this many files.": "Er passen niet zoveel bestanden in een Back-up.",
-    "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "Een bestand in deze Installatie heeft een naam die niet uit een Back-up kan worden hersteld. Daarom is de Installatie niet verwijderd.",
+    "A file in this installation has a name that can’t be restored, so the installation wasn’t deleted.": "Een bestand in deze Installatie heeft een naam die niet uit een Back-up kan worden hersteld. Daarom is de Installatie niet verwijderd.",
     "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Een eerdere poging om deze Installatie te verwijderen is nog niet afgerond. De bestanden zijn nog in gebruik. Start de Launcher opnieuw op en probeer het nog eens.",
     "This file is too large to share.": "Dit bestand is te groot om te delen.",
     "This server's game version isn't known yet.": "De spelversie van deze server is nog niet bekend.",
@@ -11563,6 +11685,35 @@
     "Handoff failed: the world’s settings are too big.": "Overdragen mislukt: de wereldinstellingen zijn te groot.",
     "Hosting was stopped while the world started.": "Het hosten is gestopt terwijl de wereld werd opgestart.",
     "Java can’t read this folder’s path, so games wouldn’t start from it. Choose a folder whose path has only Latin letters and digits, without “!”.": "Java kan het pad naar deze map niet lezen, waardoor games vanuit deze map niet kunnen starten. Kies een map met alleen Latijnse letters en cijfers in het pad, zonder ‘!’.",
-    "This world hasn’t been played yet, so it has no files.": "In deze wereld is nog niet gespeeld, dus er zijn nog geen bestanden."
+    "This world hasn’t been played yet, so it has no files.": "In deze wereld is nog niet gespeeld, dus er zijn nog geen bestanden.",
+    "A download ended early. Check the internet connection and try again.": "Een download is afgebroken. Controleer je internetverbinding en probeer het opnieuw.",
+    "A download source sent the wrong part of the file.": "Een Downloadbron heeft het verkeerde deel van het bestand verstuurd.",
+    "A download source was very slow. Check the internet connection and try again.": "Een Downloadbron reageerde te traag. Controleer je internetverbinding en probeer het opnieuw.",
+    "A download stopped receiving data. Check the internet connection and try again.": "Er kwamen geen gegevens meer binnen voor een download. Controleer je internetverbinding en probeer het opnieuw.",
+    "A download stopped unexpectedly.": "Een download is onverwacht gestopt.",
+    "A downloaded file did not have its expected size.": "Een gedownload bestand heeft niet de verwachte grootte.",
+    "A downloaded file did not match its expected checksum.": "De controlesom van een gedownload bestand komt niet overeen met de verwachte controlesom.",
+    "A friend’s mod that was still being checked may have added or changed files in the mods folder, so those files were removed. Press Play again to start.": "Tijdens de controle heeft een Mod van een vriend mogelijk bestanden in de map mods toegevoegd of gewijzigd. Daarom zijn die bestanden verwijderd. Klik opnieuw op Spelen om te starten.",
+    "A game file path cannot be passed to LabyMod.": "Een pad naar een spelbestand kan niet aan LabyMod worden doorgegeven.",
+    "A planned file location is not safe.": "De gekozen locatie voor een bestand is niet veilig.",
+    "A runtime task stopped unexpectedly.": "Een Java-taak is onverwacht gestopt.",
+    "Checking a game file failed": "Controleren van een spelbestand mislukt",
+    "Copying a game file stopped unexpectedly.": "Het kopiëren van een spelbestand is onverwacht gestopt.",
+    "Couldn’t calculate the installation’s size.": "Kan de grootte van de Installatie niet berekenen.",
+    "Couldn’t save the details of the installed Java.": "Kan de gegevens van de geïnstalleerde Java-versie niet opslaan.",
+    "Installing the Java runtime failed": "Java installeren is mislukt",
+    "Metadata lists the same file with different sizes or hashes.": "In de versiegegevens staat hetzelfde bestand met verschillende groottes of controlesommen.",
+    "Modpacks with this loader can’t be shared yet. You can share ones with Fabric, Quilt, Forge, NeoForge or no loader.": "Modpacks met deze modloader kun je nog niet delen. Je kunt wel modpacks delen met Fabric, Quilt, Forge, NeoForge of zonder modloader.",
+    "Saving a download failed": "Download opslaan mislukt",
+    "Some of these files couldn’t be deleted, so the game didn’t start. Close the programs that use them and try again.": "Sommige bestanden konden niet worden verwijderd, waardoor het spel niet is gestart. Sluit de programma’s die deze bestanden gebruiken en probeer het opnieuw.",
+    "The Java runtime path has no parent folder.": "Het pad naar Java heeft geen bovenliggende map.",
+    "The installation was cancelled.": "De installatie is geannuleerd.",
+    "The launch stopped unexpectedly.": "Het opstarten is onverwacht gestopt.",
+    "The launcher couldn’t turn some mods back on after the search for the culprit. Close any program that’s using the mods folder and try again.": "De Launcher kon sommige mods niet opnieuw inschakelen na het zoeken naar de boosdoener. Sluit alle programma's die de map mods gebruiken en probeer het opnieuw.",
+    "The runtime location is invalid.": "Het pad naar Java is ongeldig.",
+    "There is not enough free disk space for the download.": "Er is niet genoeg vrije schijfruimte voor de download.",
+    "Too many native libraries for LabyMod.": "Te veel native bibliotheken voor LabyMod.",
+    "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "Je kunt het Modpack van deze Kamer niet installeren, omdat er Mods in zitten die niet op de lijst staan. Vraag de eigenaar om de Wereld opnieuw met Mods te openen.",
+    "Your device’s clock is wrong. Set the right date and time, then try again.": "De klok van je apparaat staat verkeerd. Stel de juiste datum en tijd in en probeer het opnieuw."
   }
 }

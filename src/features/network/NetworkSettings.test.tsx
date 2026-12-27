@@ -147,4 +147,37 @@ describe('NetworkSettings', () => {
     expect(warn).toHaveFocus();
     expect(screen.getByText('Unsaved changes')).toBeVisible();
   });
+
+  it('says a broken number under the fields and never sends it', async () => {
+    const calls = setup();
+    const warn = screen.getByLabelText(/^Ask before downloads larger than/);
+    const problem = 'Enter a whole number of 0 or more, such as 500.';
+    fireEvent.change(warn, { target: { value: '1.5' } });
+    expect(screen.getByText(problem)).toBeVisible();
+    expect(warn).toHaveAttribute('aria-invalid', 'true');
+    expect(warn).toHaveAccessibleDescription(new RegExp(problem));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    // Emptied to type another number: nothing is said until Save.
+    fireEvent.change(warn, { target: { value: '' } });
+    expect(screen.queryByText(problem)).toBeNull();
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Save' })).not.toHaveAttribute('aria-disabled');
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByText(problem)).toBeVisible();
+    expect(named('set_app_settings', calls)).toHaveLength(0);
+    fireEvent.change(warn, { target: { value: '300' } });
+    expect(screen.queryByText(problem)).toBeNull();
+  });
+
+  it('saves an emptied monthly limit as no limit', async () => {
+    const calls = setup({ monthlyLimitMib: 500 });
+    fireEvent.change(screen.getByLabelText(/^Monthly limit/), { target: { value: '' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => {
+      expect(named('set_app_settings', calls)[0]?.args).toMatchObject({
+        request: { payload: { monthlyLimitMib: 0 } },
+      });
+    });
+  });
 });

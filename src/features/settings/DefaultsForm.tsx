@@ -160,6 +160,9 @@ export function DefaultsForm({
   );
   const pending = save.pending || make.pending;
   const disabled = !settings.writable;
+  // A fixed memory that is not a whole number on this computer's scale is refused here:
+  // the core would read it as "no change" (ui-2-10).
+  const [refused, setRefused] = useState<string | null>(null);
 
   const store = async (): Promise<boolean> => {
     if (!draft.dirty) return true;
@@ -168,8 +171,21 @@ export function DefaultsForm({
     const sent = { ...draft.values };
     const changed = draft.changed;
     const patch: SettingsPatch = {};
+    const heap = toInt(sent.heap);
+    if (sent.fixed && (changed('fixed') || changed('heap'))) {
+      const outside = policy !== null && (heap < policy.minHeapMib || heap > policy.maxHeapMib);
+      if (!Number.isFinite(heap) || outside) {
+        setRefused(
+          policy !== null
+            ? d.memoryOutside({ min: policy.minHeapMib, max: policy.maxHeapMib })
+            : d.memoryWhole,
+        );
+        return false;
+      }
+    }
+    setRefused(null);
     if (changed('fixed') || (sent.fixed && changed('heap')))
-      patch.defaultMaxHeapMib = sent.fixed ? toInt(sent.heap) : 0;
+      patch.defaultMaxHeapMib = sent.fixed ? heap : 0;
     if (changed('width') || changed('height'))
       patch.defaultResolution = { width: toInt(sent.width), height: toInt(sent.height) };
     if (changed('fullscreen')) patch.defaultFullscreen = sent.fullscreen;
@@ -210,10 +226,11 @@ export function DefaultsForm({
     return true;
   };
   const part = useSavePart(
-    { dirty: draft.dirty, pending, error: save.error ?? make.error },
+    { dirty: draft.dirty, pending, error: refused ?? save.error ?? make.error },
     {
       save: store,
       discard: () => {
+        setRefused(null);
         draft.discard();
         save.reset();
         make.reset();

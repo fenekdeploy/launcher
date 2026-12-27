@@ -115,11 +115,13 @@ fn time_of(at: std::io::Result<std::time::SystemTime>) -> Option<DateTime<Utc>> 
 
 /// The worlds of one game folder with when each was last played.
 fn found_in(game_dir: &Path, instance_id: InstanceId, instance_name: &str) -> Vec<Found> {
-    super::worlds(game_dir)
+    super::worlds_to_keep(game_dir)
         .into_iter()
         .filter_map(|world| {
             let folder = game_dir.join("saves").join(&world);
-            let level = std::fs::symlink_metadata(folder.join("level.dat")).ok()?;
+            let level = std::fs::symlink_metadata(folder.join("level.dat"))
+                .or_else(|_| std::fs::symlink_metadata(folder.join("level.dat_old")))
+                .ok()?;
             if !level.is_file() {
                 return None;
             }

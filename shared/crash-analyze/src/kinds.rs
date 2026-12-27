@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 
 /// Bumped when the rules change, so reports and statistics say which rules
 /// explained a crash.
-pub const ANALYZER_VERSION: u32 = 13;
+pub const ANALYZER_VERSION: u32 = 17;
 
 /// After this many unanswered console questions the launcher ends the game.
 pub const CONSOLE_QUESTION_LIMIT: u32 = 3;
@@ -488,13 +488,13 @@ impl GraphicsBackend {
         }
     }
 
-    /// Parses `Using graphics backend Vulkan, using drivers: ...` when it begins a log message.
+    /// Parses `Using graphics backend Vulkan, using drivers: ...` when it begins a log
+    /// message. The lines come without log4j's XML, so a message of it begins its line.
     pub(crate) fn seen(line: &str) -> Option<Self> {
         const USING: &str = "Using graphics backend ";
         let at = line.find(USING)?;
         let before = &line[..at];
         let starts_message = before.trim().is_empty()
-            || before.ends_with("<![CDATA[")
             || (before.ends_with("]: ") && before.matches("]: ").count() == 1);
         if !starts_message {
             return None;

@@ -13,6 +13,7 @@
 //!   the answer is "can't tell", which [`check`] takes as fine: a false alarm
 //!   would stop a set that starts.
 
+pub mod archive;
 mod check;
 mod jar;
 pub mod natives;
@@ -69,7 +70,7 @@ impl Loader {
 }
 
 /// Where a mod runs, or where a need applies.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Side {
     #[default]
@@ -145,7 +146,7 @@ pub struct Provided {
 }
 
 /// A mod another one needs, or does not start with.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct Need {
     /// The mod that says so.
     pub by: String,
@@ -155,6 +156,17 @@ pub struct Need {
     pub versions: Vec<String>,
     #[serde(default, skip_serializing_if = "Side::is_both")]
     pub side: Side,
+}
+
+/// Whether an archive entry is a real folder: an entry with data is a file,
+/// whatever its name, read under [`entry_name`].
+pub fn is_folder<R: std::io::Read + ?Sized>(entry: &zip::read::ZipFile<'_, R>) -> bool {
+    entry.is_dir() && entry.size() == 0 && entry.compressed_size() <= 2
+}
+
+/// An entry's name without the slashes at its end, as Java finds it.
+pub fn entry_name(name: &str) -> &str {
+    name.trim_end_matches(['/', '\\'])
 }
 
 #[cfg(test)]

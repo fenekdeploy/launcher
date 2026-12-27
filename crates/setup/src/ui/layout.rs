@@ -52,6 +52,9 @@ const MIN_ART: f32 = 120.0;
 const WORK_ART_H: f32 = 190.0;
 /// The uninstaller's field for the answer, at its tallest.
 const NOTE_H: f32 = 120.0;
+const NOTE_FONT: Font = Font::new(15.0, Weight::Regular);
+/// The gap over "Why are you uninstalling?".
+const ASK_GAP: f32 = 22.0;
 
 /// Why a folder cannot be used, shown under it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -206,6 +209,8 @@ pub struct Removal {
     pub accounts_left: bool,
     /// Tiles of ours that stayed in Steam because it was open.
     pub steam_open: u32,
+    /// The mod sandbox's hidden Windows accounts that stayed.
+    pub game_accounts: u32,
     /// "Why are you uninstalling?" is asked: the launcher's statistics are on.
     pub asks: bool,
     /// The answer picked, by its place in `reason::REASONS`.
@@ -2285,11 +2290,17 @@ fn removed_screen(o: &mut Out) {
             Align::Start,
         );
     }
-    if r.steam_open > 0 {
+    for (stayed, words) in [
+        (r.steam_open, u.steam_open),
+        (r.game_accounts, u.game_accounts),
+    ] {
+        if stayed == 0 {
+            continue;
+        }
         y += 10.0;
         y += o.text(
             Rect::new(X, y, CW, 20.0),
-            vec![Span::plain(u.steam_open)],
+            vec![Span::plain(words)],
             Font::new(16.0, Weight::Regular),
             t.muted,
             Align::Start,
@@ -2297,12 +2308,15 @@ fn removed_screen(o: &mut Out) {
     }
     o.rule();
     let close = lang.words().close;
-    if !r.asks {
+    // What stayed on the computer matters more than our question: with no room for both,
+    // the question is left out.
+    let asks = r.asks && (r.ask != crate::reason::Ask::Text || note_fits(o, y));
+    if !asks {
         o.picture_below(Scene::Bye, y);
         o.footer_right(&[(close, Action::Close, true)]);
         return;
     }
-    y += 22.0;
+    y += ASK_GAP;
     let small = Font::new(14.0, Weight::Regular);
     if r.feedback == Feedback::Sent {
         y += o.text(
@@ -2319,7 +2333,7 @@ fn removed_screen(o: &mut Out) {
     y += o.text(
         Rect::new(X, y, CW, 20.0),
         vec![Span::bold(u.why[0]), Span::plain(u.why[1])],
-        Font::new(15.0, Weight::Regular),
+        NOTE_FONT,
         t.text,
         Align::Start,
     ) + 8.0;
@@ -2359,6 +2373,32 @@ fn removed_screen(o: &mut Out) {
     ]);
 }
 
+/// The line under the answer's field as long as the language makes it, at least two lines.
+fn note_line_h(o: &Out) -> f32 {
+    let u = o.m.lang.un();
+    let small = Font::new(14.0, Weight::Regular);
+    [u.why_note_text, u.send_failed]
+        .iter()
+        .map(|l| o.measure.height(&[Span::plain(*l)], small, CW))
+        .fold(2.0 * small.line(), f32::max)
+}
+
+/// The smallest answer field: two lines.
+fn note_min_h() -> f32 {
+    2.0 * NOTE_FONT.line() + 24.0
+}
+
+/// Whether the question in words fits between `y` and the rule over the buttons.
+fn note_fits(o: &Out, y: f32) -> bool {
+    let why = o.m.lang.un().why;
+    let small = Font::new(14.0, Weight::Regular);
+    let title = o
+        .measure
+        .height(&[Span::bold(why[0]), Span::plain(why[1])], NOTE_FONT, CW);
+    let field = note_min_h() + 4.0 + small.line() + 12.0 + note_line_h(o);
+    y + ASK_GAP + title + 8.0 + field <= RULE_Y
+}
+
 /// The answer in the player's own words: the field, its count, the line on what is sent
 /// (or that sending failed), and "Close" and "Send".
 fn note_field(o: &mut Out, mut y: f32, r: &Removal) {
@@ -2367,21 +2407,17 @@ fn note_field(o: &mut Out, mut y: f32, r: &Removal) {
     let u = lang.un();
     let close = lang.words().close;
     let open = r.feedback != Feedback::Sending;
-    let font = Font::new(15.0, Weight::Regular);
+    let font = NOTE_FONT;
     let small = Font::new(14.0, Weight::Regular);
     let (line, color) = if r.feedback == Feedback::Failed {
         (u.send_failed, t.danger_text)
     } else {
         (u.why_note_text, t.muted)
     };
-    // The line under the field as long as the language makes it, at least two lines.
-    let line_h = [u.why_note_text, u.send_failed]
-        .iter()
-        .map(|l| o.measure.height(&[Span::plain(*l)], small, CW))
-        .fold(2.0 * small.line(), f32::max);
+    let line_h = note_line_h(o);
     // The field shrinks on a screen that says more above it (a warning, Steam).
     let below = 4.0 + small.line() + 12.0 + line_h;
-    let h = (CONTENT_BOTTOM - y - below).clamp(2.0 * font.line() + 24.0, NOTE_H);
+    let h = (CONTENT_BOTTOM - y - below).clamp(note_min_h(), NOTE_H);
     let field = Rect::new(X, y, CW, h);
     // The field has the keys while the answer can be changed: a ring of two pixels in
     // the accent, as a field with the focus.
@@ -3149,6 +3185,24 @@ pub mod tests {
                         }),
                     ),
                     (
+                        "un-done-sandbox",
+                        removal_sample(lang, dark, Screen::Removed, |r| r.game_accounts = 3),
+                    ),
+                    (
+                        "un-done-stayed-ask",
+                        removal_sample(lang, dark, Screen::Removed, |r| {
+                            r.steam_open = 1;
+                            r.game_accounts = 3;
+                            r.asks = true;
+                        }),
+                    ),
+                    (
+                        "un-done-network",
+                        removal_sample(lang, dark, Screen::Removed, |r| {
+                            r.data = r"\\nas\games\Fenek".into();
+                        }),
+                    ),
+                    (
                         "un-done-ask",
                         removal_sample(lang, dark, Screen::Removed, |r| r.asks = true),
                     ),
@@ -3503,6 +3557,13 @@ pub mod tests {
                 .filter(|a| *a != Action::Language)
                 .collect()
         };
+        // No room for what stayed and the question too: what stayed is said.
+        let full = actions(|r| {
+            r.asks = true;
+            r.steam_open = 1;
+            r.game_accounts = 3;
+        });
+        assert!(full.contains(&Action::Close) && !full.contains(&Action::Note));
         let empty = actions(|r| r.asks = true);
         assert!(empty.contains(&Action::Note) && !empty.contains(&Action::Send));
         let spaces = actions(|r| {

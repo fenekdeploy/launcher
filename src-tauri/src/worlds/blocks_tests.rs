@@ -146,8 +146,9 @@ fn ids(list: &[&str]) -> BTreeSet<String> {
     list.iter().map(|s| (*s).to_owned()).collect()
 }
 
+/// Far past [`BUDGET`]: a busy build machine must not cut a look short.
 fn later() -> Instant {
-    Instant::now() + BUDGET
+    Instant::now() + 30 * BUDGET
 }
 
 fn jar(dir: &Path, files: &[(&str, &str)]) -> PathBuf {
@@ -443,4 +444,28 @@ fn links_are_not_followed() {
     .unwrap();
     let found = worlds_holding(saves.path(), &ids(&["create"]), later());
     assert!(found.worlds.is_empty(), "{found:?}");
+}
+
+#[cfg(unix)]
+#[test]
+fn a_region_that_would_not_open_leaves_the_look_incomplete() {
+    let saves = tempfile::tempdir().unwrap();
+    let elsewhere = tempfile::tempdir().unwrap();
+    let real = elsewhere.path().join("r.0.0.mca");
+    fs::write(&real, region(&modern_chunk(&["create:shaft"]))).unwrap();
+    let folder = saves.path().join("Linked").join("region");
+    fs::create_dir_all(&folder).unwrap();
+    fs::write(
+        saves.path().join("Linked").join("level.dat"),
+        level_dat(N::Compound(vec![("DataVersion", N::Int(3953))]), None),
+    )
+    .unwrap();
+    std::os::unix::fs::symlink(&real, folder.join("r.0.0.mca")).unwrap();
+
+    let found = worlds_holding(saves.path(), &ids(&["create"]), later());
+    assert!(found.worlds.is_empty(), "{found:?}");
+    assert!(
+        !found.complete,
+        "a region not read is not one known to hold nothing"
+    );
 }

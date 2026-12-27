@@ -12,6 +12,13 @@ import { openReview } from '../reviews/openReview';
 import styles from './Reports.module.css';
 
 const t = strings.reports;
+/** Fenek beside what became of the report. */
+const DELIVERY_EMOTES: Record<Delivery, string> = {
+  sent: 'fenek_love_hands',
+  queued: 'fenek_salute',
+  refused: 'fenek_sad',
+};
+
 /** As much of a file as the preview shows; the whole file is sent. */
 const SHOWN_CHARS = 200_000;
 const MAX_NOTE = 2000;
@@ -96,12 +103,8 @@ export function ReportDialog({ subject, onClose, onSent }: ReportDialogProps) {
       {delivery !== null ? (
         <>
           <div className={styles.sent} role="status">
-            <img
-              src={emoteUrl(delivery === 'sent' ? 'fenek_love_hands' : 'fenek_salute')}
-              alt=""
-              draggable={false}
-            />
-            <p>{delivery === 'sent' ? t.sent : t.queued}</p>
+            <img src={emoteUrl(DELIVERY_EMOTES[delivery])} alt="" draggable={false} />
+            <p>{t[delivery]}</p>
           </div>
           <div className={dialog.actions}>
             <Button variant="primary" size="small" onClick={onClose}>

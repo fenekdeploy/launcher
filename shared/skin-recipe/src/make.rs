@@ -569,7 +569,10 @@ pub const THEMES: [Theme; 14] = [
 /// Gives `r` a theme's parts and colours, each picked by the dice; a
 /// person, as every theme is.
 fn themed(r: &mut Recipe, theme: Theme, d: &mut Dice) {
-    r.body = "human".to_owned();
+    if r.body != "human" {
+        r.body = "human".to_owned();
+        r.set_color("skin", d.pick(&SKIN_TONES));
+    }
     for (field, names) in theme.parts {
         r.set_part(field, d.pick(names));
     }

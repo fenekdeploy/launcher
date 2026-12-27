@@ -347,6 +347,28 @@ pub const COMEBACK: crate::signed_data::tuning::Knob = crate::signed_data::tunin
     max: 600,
 };
 
+type Socket =
+    tokio_tungstenite::WebSocketStream<tokio_tungstenite::MaybeTlsStream<tokio::net::TcpStream>>;
+
+/// The lists are read at most this often, however many changes come.
+const LISTS_REST: Duration = Duration::from_secs(3);
+/// The same after a read that failed (too many requests, a server restart).
+const LISTS_REST_FAILED: Duration = Duration::from_secs(15);
+
+/// When to open the next live connection, for a token with `left` to go: a
+/// little before it ends, and after the account gives out a fresh one (in its
+/// last 30 seconds).
+fn renew_in(left: Duration) -> Duration {
+    left.saturating_sub(Duration::from_secs(25))
+        .max(Duration::from_secs(5))
+}
+
+/// Whether a live event is a chat message, the one kind that must not be
+/// taken twice.
+fn is_message(text: &str) -> bool {
+    serde_json::from_str::<Value>(text).is_ok_and(|event| event["type"] == "message")
+}
+
 /// A random wait from a second up to `most`.
 fn spread(most: Duration) -> Duration {
     let mut random = [0u8; 4];
@@ -450,6 +472,8 @@ pub struct Friends {
     playing: Mutex<(Option<String>, Option<FriendActivity>)>,
     /// Wakes the live loop at once (sign-in, sign-out, back online).
     wake: tokio::sync::Notify,
+    /// The server said that the lists or rooms changed: read them again.
+    lists: tokio::sync::Notify,
     /// When each room (or request) last made a system notification: one per
     /// few seconds, however fast messages come.
     notified: Mutex<std::collections::HashMap<String, std::time::Instant>>,
@@ -466,6 +490,7 @@ impl Friends {
             view: Mutex::new(FriendsView::default()),
             playing: Mutex::new((None, None)),
             wake: tokio::sync::Notify::new(),
+            lists: tokio::sync::Notify::new(),
             notified: Mutex::new(std::collections::HashMap::new()),
             calls: Mutex::new(std::collections::HashMap::new()),
         })
@@ -728,11 +753,15 @@ impl Friends {
         }
     }
 
-    /// One live connection, until the server ends it (its token expired).
-    async fn live<R: Runtime>(&self, app: &AppHandle<R>) -> Result<(), FriendsProblem> {
-        use tokio_tungstenite::tungstenite::Message as Ws;
+    /// Opens a live connection; also how long its token lasts, which is how
+    /// long the server keeps it.
+    async fn connect<R: Runtime>(
+        &self,
+        app: &AppHandle<R>,
+    ) -> Result<(Socket, Duration), FriendsProblem> {
         use tokio_tungstenite::tungstenite::client::IntoClientRequest;
         let token = self.token(app).await?;
+        let left = app.state::<Arc<LauncherAccount>>().token_left().await;
         let url = format!("{}/v1/live", base().replacen("http", "ws", 1));
         let mut request = url
             .into_client_request()
@@ -754,6 +783,17 @@ impl Friends {
         )
         .await
         .map_err(|_| FriendsProblem::Network)?;
+        Ok((socket, left))
+    }
+
+    /// The live connection. Before its token ends the next one opens beside
+    /// it, so the server never sees the player leave: a voice call goes on
+    /// and friends see no break. Returns when the server or the network ends
+    /// it.
+    async fn live<R: Runtime>(&self, app: &AppHandle<R>) -> Result<(), FriendsProblem> {
+        use tokio::time::Instant;
+        use tokio_tungstenite::tungstenite::Message as Ws;
+        let (socket, left) = self.connect(app).await?;
         self.set(app, |view| view.connected = true);
         // Calls that started or ended while the connection was down.
         let _ = self.read_calls(app).await;
@@ -765,6 +805,12 @@ impl Friends {
             let _ = self.tell_playing(app, playing, activity).await;
         }
         let (mut out, mut incoming) = socket.split();
+        let mut renew = Instant::now() + renew_in(left);
+        // Until when the lists are left alone after the last read.
+        let mut rest = Instant::now();
+        // Messages the last connection brought at its end: the new one may
+        // bring them again.
+        let mut heard: Vec<String> = Vec::new();
         loop {
             tokio::select! {
                 () = self.wake.notified() => {
@@ -772,12 +818,46 @@ impl Friends {
                     let _ = out.send(Ws::Close(None)).await;
                     return Ok(());
                 }
+                () = tokio::time::sleep_until(renew) => {
+                    // The connection held now stays until the next one is there.
+                    let Ok(Ok((next, left))) =
+                        tokio::time::timeout(Duration::from_secs(10), self.connect(app)).await
+                    else {
+                        renew = Instant::now() + Duration::from_secs(60);
+                        continue;
+                    };
+                    let _ = tokio::time::timeout(
+                        Duration::from_secs(1),
+                        out.send(Ws::Close(None)),
+                    )
+                    .await;
+                    heard = self.last_words(app, &mut incoming).await;
+                    (out, incoming) = next.split();
+                    renew = Instant::now() + renew_in(left);
+                }
+                // Many changes at once are one read of the lists.
+                () = async {
+                    tokio::time::sleep_until(rest).await;
+                    self.lists.notified().await;
+                } => {
+                    let read = self.lists_changed(app).await.is_ok();
+                    rest = Instant::now() + if read { LISTS_REST } else { LISTS_REST_FAILED };
+                    if !read {
+                        self.lists.notify_one();
+                    }
+                }
                 frame = tokio::time::timeout(Duration::from_secs(90), incoming.next()) => {
                     let Ok(frame) = frame else {
                         return Err(FriendsProblem::Network);
                     };
                     match frame {
-                        Some(Ok(Ws::Text(text))) => self.event(app, &text).await,
+                        Some(Ok(Ws::Text(text))) => {
+                            if let Some(at) = heard.iter().position(|h| *h == *text) {
+                                heard.swap_remove(at);
+                            } else {
+                                self.event(app, &text).await;
+                            }
+                        }
                         Some(Ok(Ws::Ping(data))) => {
                             let _ = out.send(Ws::Pong(data)).await;
                         }
@@ -793,35 +873,64 @@ impl Friends {
         }
     }
 
+    /// Takes what a connection being closed still brings, for a second at
+    /// most, and returns its messages.
+    async fn last_words<R: Runtime>(
+        &self,
+        app: &AppHandle<R>,
+        incoming: &mut futures_util::stream::SplitStream<Socket>,
+    ) -> Vec<String> {
+        use tokio_tungstenite::tungstenite::Message as Ws;
+        let end = tokio::time::Instant::now() + Duration::from_secs(1);
+        let mut heard = Vec::new();
+        while let Ok(Some(Ok(frame))) = tokio::time::timeout_at(end, incoming.next()).await {
+            match frame {
+                Ws::Text(text) => {
+                    self.event(app, &text).await;
+                    if is_message(&text) {
+                        heard.push(text.to_string());
+                    }
+                }
+                Ws::Close(_) => break,
+                _ => {}
+            }
+        }
+        heard
+    }
+
+    /// Reads the lists again and tells of the requests that are new.
+    async fn lists_changed<R: Runtime>(&self, app: &AppHandle<R>) -> Result<(), FriendsProblem> {
+        let before: Vec<String> = lock(&self.view)
+            .incoming
+            .iter()
+            .map(|p| p.id.clone())
+            .collect();
+        let read = self.refresh(app).await;
+        let new: Vec<String> = lock(&self.view)
+            .incoming
+            .iter()
+            .filter(|p| !before.contains(&p.id))
+            .map(|p| p.nick.clone())
+            .collect();
+        for nick in new {
+            let words = request_words(app.state::<AppState>().settings().language.as_str());
+            self.notify(
+                app,
+                &format!("request:{nick}"),
+                &nick,
+                words,
+                &crate::clicked::Target::Requests,
+            );
+        }
+        read
+    }
+
     async fn event<R: Runtime>(&self, app: &AppHandle<R>, text: &str) {
         let Ok(event) = serde_json::from_str::<Value>(text) else {
             return;
         };
         match event["type"].as_str() {
-            Some("friends" | "rooms") => {
-                let before: Vec<String> = lock(&self.view)
-                    .incoming
-                    .iter()
-                    .map(|p| p.id.clone())
-                    .collect();
-                let _ = self.refresh(app).await;
-                let new: Vec<String> = lock(&self.view)
-                    .incoming
-                    .iter()
-                    .filter(|p| !before.contains(&p.id))
-                    .map(|p| p.nick.clone())
-                    .collect();
-                for nick in new {
-                    let words = request_words(app.state::<AppState>().settings().language.as_str());
-                    self.notify(
-                        app,
-                        &format!("request:{nick}"),
-                        &nick,
-                        words,
-                        &crate::clicked::Target::Requests,
-                    );
-                }
-            }
+            Some("friends" | "rooms") => self.lists.notify_one(),
             Some("message") => {
                 let Ok(message) = serde_json::from_value::<ChatMessage>(event["message"].clone())
                 else {
@@ -1144,6 +1253,11 @@ impl Friends {
         self.notify(app, "site-link", title, &newest.slug, &open);
         let _ = app.emit(SITE_LINKS_EVENT, links);
         Ok(())
+    }
+
+    /// The room's call as the server last showed it.
+    pub fn call_of(&self, room: &str) -> Option<Value> {
+        lock(&self.calls).get(room).cloned()
     }
 
     /// The calls going on in the account's rooms.
@@ -2009,6 +2123,8 @@ pub(crate) fn mc_world_words(language: &str) -> &'static str {
 fn message_words<'a>(body: &'a str, language: &str) -> &'a str {
     /// How the interface writes invites (`worldInvite.ts`, `invite.ts`).
     const WORLD_INVITE: &str = "🌍 world";
+    /// A call into a room its reader is in already.
+    const WORLD_CALL: &str = "🌍 room";
     const SERVER_INVITE: &str = "🎮 invite";
     const SERVER_SHARE: &str = "🖥 server";
     /// A catalog project (`projectShare.ts`): `📦 <kind> <slug>`.
@@ -2038,7 +2154,7 @@ fn message_words<'a>(body: &'a str, language: &str) -> &'a str {
             .strip_prefix(word)
             .is_some_and(|rest| rest.is_empty() || rest.starts_with(char::is_whitespace))
     };
-    if starts(WORLD_INVITE) {
+    if starts(WORLD_INVITE) || starts(WORLD_CALL) {
         world
     } else if starts(SERVER_INVITE) || starts(SERVER_SHARE) {
         server
@@ -2235,6 +2351,18 @@ mod tests {
     }
 
     #[test]
+    fn the_next_connection_opens_before_the_token_ends() {
+        let secs = Duration::from_secs;
+        assert_eq!(renew_in(secs(600)), secs(575));
+        // Never at once, whatever the token says.
+        assert_eq!(renew_in(secs(20)), secs(5));
+        assert_eq!(renew_in(Duration::ZERO), secs(5));
+        assert!(is_message(r#"{"type":"message","message":{"id":1}}"#));
+        assert!(!is_message(r#"{"type":"rooms"}"#));
+        assert!(!is_message("junk"));
+    }
+
+    #[test]
     fn a_lost_connection_waits_a_random_while() {
         let waits: Vec<Duration> = (0..200).map(|_| spread(Duration::from_secs(30))).collect();
         assert!(
@@ -2364,6 +2492,7 @@ mod tests {
             "🌍 world ../../v1/rooms".to_owned(),
             "🌍 world".to_owned(),
             format!("🌍 world\t{code}"),
+            "🌍 room 0b6f2c1e-5d4a-4f3b-9c2d-1e0f9a8b7c6d".to_owned(),
         ] {
             assert_eq!(message_words(&body, "ru-RU"), "Приглашение в мир", "{body}");
             assert_eq!(message_words(&body, "en"), "Invitation to a world");

@@ -163,20 +163,27 @@ export function ModUpdatesCard({ card, instance, held, ...actions }: Props) {
       current: steps[0]?.title ?? '',
       finished: false,
     });
-    const { failed } = await updateEach(
-      id,
-      steps,
-      (doneNow, failedNow) => {
-        setUpdateRun(id, {
-          total: steps.length,
-          done: doneNow,
-          failed: failedNow,
-          current: steps[doneNow]?.title ?? '',
-          finished: false,
-        });
-      },
-      true,
-    );
+    let failed: number;
+    try {
+      ({ failed } = await updateEach(
+        id,
+        steps,
+        (doneNow, failedNow) => {
+          setUpdateRun(id, {
+            total: steps.length,
+            done: doneNow,
+            failed: failedNow,
+            current: steps[doneNow]?.title ?? '',
+            finished: false,
+          });
+        },
+        true,
+      ));
+    } catch (e: unknown) {
+      setUpdateRun(id, null);
+      setProblem(describeIpcError(e));
+      return;
+    }
     setUpdateRun(id, {
       total: steps.length,
       done: steps.length,

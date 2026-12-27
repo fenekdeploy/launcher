@@ -127,6 +127,42 @@ fn server() -> LauncherError {
     )
 }
 
+/// Whether the parent hid other players' projects of the catalog: with
+/// "From friends" and "With a PIN" none of them is shown or installed, by any way.
+pub(crate) fn players_hidden() -> bool {
+    crate::parental::shared().players_mods() != crate::parental::PlayersMods::All
+}
+
+/// A player's own project the parent hid: it is refused as one not found, as
+/// its page is.
+pub(crate) fn refuse_hidden_player<'a>(
+    sources: impl Iterator<Item = &'a str>,
+) -> LauncherResult<()> {
+    if hides_player(crate::parental::shared().players_mods(), sources) {
+        return Err(not_found());
+    }
+    Ok(())
+}
+
+/// Whether `rule` hides a project of these catalog sources.
+fn hides_player<'a>(
+    rule: crate::parental::PlayersMods,
+    mut sources: impl Iterator<Item = &'a str>,
+) -> bool {
+    rule != crate::parental::PlayersMods::All && sources.any(|s| s == "own")
+}
+
+#[cfg(test)]
+#[test]
+fn a_hidden_players_project_is_refused_by_every_rule_but_all() {
+    use crate::parental::PlayersMods;
+    for rule in [PlayersMods::Friends, PlayersMods::Pin] {
+        assert!(hides_player(rule, ["modrinth", "own"].into_iter()));
+        assert!(!hides_player(rule, ["modrinth"].into_iter()));
+    }
+    assert!(!hides_player(PlayersMods::All, ["own"].into_iter()));
+}
+
 pub(crate) fn not_found() -> LauncherError {
     LauncherError::new(
         ErrorCode::InvalidInput,
@@ -1315,6 +1351,18 @@ pub struct Found {
     /// CurseForge app's manifest; the catalog reads them, not us.
     #[serde(skip)]
     pub curseforge: Option<CurseforgeFile>,
+    /// The catalog knows the file but gives it to no one: held for a check or
+    /// blocked, as its answer says.
+    #[serde(skip)]
+    pub held: bool,
+}
+
+impl Found {
+    /// A file the catalog itself vouches for as one of its own: shown in the catalog and
+    /// not a player's own upload, which skips the question "Not from catalog".
+    pub fn vouched(&self) -> bool {
+        self.title.is_some() && self.source.as_deref() != Some("own")
+    }
 }
 
 /// A file on CurseForge by its numbers.
@@ -1395,6 +1443,7 @@ impl Found {
                 .filter(|n| !n.is_empty()),
             source: known_source(&f["source"]),
             curseforge: CurseforgeFile::from(&f["curseforge"]),
+            held: f["served"].as_bool() == Some(false),
         })
     }
 }
@@ -1942,6 +1991,27 @@ impl Client {
         Project::from(&value).ok_or_else(server)
     }
 
+    /// The words of the player's own pack as its page has them now, untranslated
+    /// and in its author's own format: what "Share" keeps when they write none.
+    pub async fn own_words(&self, id: &str) -> LauncherResult<OwnWords> {
+        if !our_id(id) {
+            return Err(not_found());
+        }
+        let value = self
+            .get(&format!("/v1/projects/{id}"), MAX_ANSWER_BYTES)
+            .await?;
+        let text = |key: &str, most: usize| {
+            value[key]
+                .as_str()
+                .filter(|t| t.chars().count() <= most)
+                .map(str::to_owned)
+        };
+        Ok(OwnWords {
+            summary: text("summary", publish::MAX_SUMMARY).ok_or_else(server)?,
+            body: text("body", publish::MAX_BODY).ok_or_else(server)?,
+        })
+    }
+
     pub async fn search(&self, query: &SearchQuery) -> LauncherResult<SearchPage> {
         let value = self
             .send(self.http.get(query.url()?), MAX_ANSWER_BYTES)
@@ -2231,6 +2301,14 @@ impl Client {
             .await?;
         ImportRequest::from(&value).ok_or_else(server)
     }
+}
+
+/// The short and long words of the player's own pack's page.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct OwnWords {
+    pub summary: String,
+    pub body: String,
 }
 
 /// One of the player's own packs or own files, as the catalog lists it.

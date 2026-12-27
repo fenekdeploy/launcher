@@ -252,6 +252,14 @@ internal class GameButton(
   private var face: BlockDrawable? = null
   private var mark: IconDrawable? = null
 
+  // One of several that is taken already: its green outline says it.
+  var chosen = false
+    set(value) {
+      field = value
+      isSelected = value
+      paint()
+    }
+
   init {
     val face = BlockDrawable(GameUi.dp(context, 1f), if (ok) BlockDrawable.OK else BlockDrawable.KEY)
     val mark = icon?.let { IconDrawable(TouchIcons.path(it), IconDrawable.cellFor(context, if (over) 28f else 16f), GameUi.TEXT) }
@@ -284,7 +292,7 @@ internal class GameButton(
   private fun paint() {
     val face = face ?: return
     val green = ok || isPressed
-    face.look = if (isPressed) BlockDrawable.PRESSED else if (ok) BlockDrawable.OK else BlockDrawable.KEY
+    face.look = if (isPressed) BlockDrawable.PRESSED else if (ok) BlockDrawable.OK else if (chosen) BlockDrawable.CHOSEN_PLAIN else BlockDrawable.KEY
     val color = if (green) GameUi.ON_ACCENT else GameUi.TEXT
     setTextColor(color)
     mark?.color = color

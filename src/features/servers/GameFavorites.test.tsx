@@ -5,7 +5,7 @@ import type { GameServer } from '../../lib/contracts';
 import { instanceFixture, snapshotFixture } from '../../test/fixtures';
 import { forgetServerAds } from '../feed/useServerAds';
 import { forgetSharedServers } from '../friends/sharedServers';
-import { addFavorite, favorites, forgetFavorites } from './favorites';
+import { addFavorite, favorites, forgetFavorites, removeFavorite } from './favorites';
 import { forgetGameServers } from './gameServers';
 import { ServersView } from './ServersView';
 
@@ -229,6 +229,23 @@ describe('Favourites with the game’s server list', () => {
     await waitFor(() => {
       expect(list.map((one) => one.address)).toEqual(['home.example']);
     });
+  });
+
+  it('keeps the game’s entry while another bookmark has the same address', async () => {
+    const { list } = core([]);
+    addFavorite({ kind: 'listing', id: '7' }, 'Example Craft', 'play.example.com');
+    render(<ServersView snapshot={snapshotFixture()} />);
+    await waitFor(() => {
+      expect(favorites()[0]?.inGame).toBe(true);
+    });
+    // The same server's ad, bookmarked too.
+    addFavorite({ kind: 'ad', id: '3' }, 'Example Craft', 'play.example.com');
+    await waitFor(() => {
+      expect(favorites().every((one) => one.inGame === true)).toBe(true);
+    });
+    removeFavorite({ kind: 'listing', id: '7' });
+    expect(list.map((one) => one.address)).toEqual(['play.example.com']);
+    expect(favorites().map((one) => one.server)).toEqual([{ kind: 'ad', id: '3' }]);
   });
 
   it('shows bookmarks only, with a way to the setting, while the list is not shared', async () => {

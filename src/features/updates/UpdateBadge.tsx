@@ -36,12 +36,24 @@ export function UpdateBadge({ update, inGame = false }: { update: UpdateView; in
   // Tray menu click ("Update X.Y.Z available") opens the dialog right away, and so
   // does the crash window's "Update launcher".
   useEffect(() => {
+    let gone = false;
     const show = () => {
       setOpen(true);
     };
-    const stopTray = onOpenUpdate(show);
+    // The tray's request also waits in the core, for a window it made anew.
+    const takeTray = () => {
+      ipc
+        .trayAsked('update')
+        .then((asked) => {
+          if (!gone && asked !== null) show();
+        })
+        .catch(() => undefined);
+    };
+    takeTray();
+    const stopTray = onOpenUpdate(takeTray);
     const stopAsked = onOpenUpdateAsked(show);
     return () => {
+      gone = true;
       stopTray();
       stopAsked();
     };

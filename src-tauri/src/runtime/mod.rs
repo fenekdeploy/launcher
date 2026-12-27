@@ -24,9 +24,11 @@ pub mod tree;
 #[cfg(unix)]
 mod tests;
 
+use std::collections::HashMap;
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 use std::time::{Duration, SystemTime};
 
 use chrono::{DateTime, Utc};
@@ -264,7 +266,7 @@ impl Drop for DirGuard {
 fn promote(staged: &Path, dir: &Path) -> LauncherResult<()> {
     let parent = dir
         .parent()
-        .ok_or_else(|| LauncherError::internal("Runtime path has no parent."))?;
+        .ok_or_else(|| LauncherError::internal("The Java runtime path has no parent folder."))?;
     fs::create_dir_all(parent).map_err(|e| io_error(&e))?;
     let name = dir
         .file_name()
@@ -361,6 +363,21 @@ impl RuntimeInstaller {
     /// Returns a verified runtime for `package`, installing or rebuilding it from
     /// the pinned archive when it is missing or any file differs.
     pub async fn ensure(
+        &self,
+        package: &RuntimePackage,
+        job: Uuid,
+        cancel: &CancelToken,
+        sink: &dyn ProgressSink,
+    ) -> LauncherResult<InstalledRuntime> {
+        // One at a time per package: an install and a world server that need the same
+        // Java share its archive and folder, and the one done first must not remove
+        // them under the other. The one that waited finds the Java ready.
+        let gate = package_gate(self.root.path(), package.key.archive_sha256.as_str());
+        let _one = gate.lock().await;
+        self.ensure_alone(package, job, cancel, sink).await
+    }
+
+    async fn ensure_alone(
         &self,
         package: &RuntimePackage,
         job: Uuid,
@@ -634,7 +651,7 @@ fn finish_install(
         installed_at: Utc::now(),
     };
     let mut receipt_bytes = serde_json::to_vec_pretty(&receipt)
-        .map_err(|_| LauncherError::internal("Serializing the runtime receipt failed."))?;
+        .map_err(|_| LauncherError::internal("Couldn’t save the details of the installed Java."))?;
     receipt_bytes.push(b'\n');
     atomic::write(&top.join(RUNTIME_RECEIPT), &receipt_bytes).map_err(|e| io_error(&e))?;
 
@@ -648,6 +665,25 @@ fn finish_install(
         reused: false,
         archive_download: None,
     })
+}
+
+/// One lock per (data folder, Java package).
+type Gates = HashMap<(PathBuf, String), Arc<tokio::sync::Mutex<()>>>;
+
+/// The lock of one Java package in one data folder, for [`RuntimeManager::ensure`].
+fn package_gate(root: &Path, archive_sha256: &str) -> Arc<tokio::sync::Mutex<()>> {
+    static GATES: std::sync::OnceLock<std::sync::Mutex<Gates>> = std::sync::OnceLock::new();
+    let mut gates = GATES
+        .get_or_init(Default::default)
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    // Gates nobody holds or waits on go, so the map stays as small as the work.
+    gates.retain(|_, gate| Arc::strong_count(gate) > 1);
+    Arc::clone(
+        gates
+            .entry((root.to_path_buf(), archive_sha256.to_owned()))
+            .or_default(),
+    )
 }
 
 #[cfg(test)]

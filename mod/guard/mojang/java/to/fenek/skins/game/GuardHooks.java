@@ -54,7 +54,7 @@ public final class GuardHooks {
 
     /**
      * A block entity's tick, unless it was stopped; a throw stops it when the guard can.
-     * {@code id} names it, asked only when it threw.
+     * {@code id} names it, asked only when it threw or was stopped.
      */
     public static void block(Level level, BlockPos pos, Supplier<String> id, Runnable tick) {
         Guard guard = Guard.get();
@@ -62,14 +62,14 @@ public final class GuardHooks {
             tick.run();
             return;
         }
-        if (guard.stoppedBlock(level.dimension(), pos.asLong())) {
+        if (guard.stoppedBlock(level, pos.asLong()) && guard.sameBlock(level, pos.asLong(), id.get())) {
             return;
         }
         try {
             tick.run();
         } catch (Throwable error) {
             String name = String.valueOf(id.get());
-            if (!Guard.stoppable(error) || !guard.stop(Guard.Kind.BLOCK, Guard.place(level.dimension(), pos.asLong()),
+            if (!Guard.stoppable(error) || !guard.stop(Guard.Kind.BLOCK, Guard.place(level, pos.asLong()),
                     name, Guard.dimension(level.dimension()), pos.getX(), pos.getY(), pos.getZ(), error)) {
                 throw Guard.rethrow(error);
             }

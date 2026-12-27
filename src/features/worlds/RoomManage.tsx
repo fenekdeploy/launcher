@@ -1012,7 +1012,11 @@ function ConsoleDialog({
 
   useEffect(() => {
     let on = true;
+    // One read at a time: two that overlap would bring the same lines twice.
+    let reading = false;
     const read = () => {
+      if (reading) return;
+      reading = true;
       ipc
         .worldsConsole(room, last.current)
         .then((next) => {
@@ -1033,7 +1037,10 @@ function ConsoleDialog({
             setLines((shown) => [...shown, ...next.lines].slice(-CONSOLE_KEPT));
           }
         })
-        .catch(() => undefined);
+        .catch(() => undefined)
+        .finally(() => {
+          reading = false;
+        });
     };
     read();
     const timer = window.setInterval(read, CONSOLE_EVERY_MS);

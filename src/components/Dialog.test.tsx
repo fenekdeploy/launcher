@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Dialog } from './Dialog';
 import { coveredByDialog } from './dialogStack';
+import { openReview } from '../features/reviews/openReview';
 
 afterEach(() => {
   document.getElementById('root')?.remove();
@@ -257,6 +258,26 @@ describe('Dialog', () => {
     expect(coveredByDialog(screen.getByRole('button', { name: 'First' }))).toBe(false);
     expect(coveredByDialog(dialog.querySelector('input'))).toBe(false);
     viewer.remove();
+  });
+
+  it('lets a panel that serves its fields keep the focus, and Escape there is the panel’s', () => {
+    const onClose = vi.fn();
+    mount({ onClose });
+    // The gamepad's keyboard: on the page body, over the dialog, its keys take the focus.
+    const panel = document.createElement('div');
+    panel.setAttribute('data-over-dialogs', '');
+    const key = document.createElement('button');
+    panel.append(key);
+    panel.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') event.preventDefault();
+    });
+    document.body.append(panel);
+    key.focus();
+    expect(key).toHaveFocus();
+    fireEvent.keyDown(key, { key: 'Escape' });
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByRole('dialog', { name: 'Question' })).toBeInTheDocument();
+    panel.remove();
   });
 
   it('keeps the focus on a press on the scrim', () => {
@@ -519,5 +540,25 @@ describe('Dialog with a "?" beside its title', () => {
       back.mockRestore();
       agent.mockRestore();
     }
+  });
+
+  it('gives way to the review form, unless it must not be left', () => {
+    const onClose = vi.fn();
+    const { unmount } = render(<Page onClose={onClose} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Open' }));
+    act(() => {
+      openReview({ kind: 'bug' });
+    });
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    unmount();
+    const busy = vi.fn();
+    render(<Page closable={false} onClose={busy} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Open' }));
+    act(() => {
+      openReview({ kind: 'bug' });
+    });
+    expect(busy).not.toHaveBeenCalled();
+    expect(screen.getByRole('dialog')).toBeVisible();
   });
 });

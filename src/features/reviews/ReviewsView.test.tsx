@@ -115,6 +115,54 @@ describe('ReviewsView', () => {
     expect(window.localStorage.getItem('launcher.reviewDraft')).toBeNull();
   });
 
+  it('keeps the form and its draft when the service does not take the review', async () => {
+    window.localStorage.clear();
+    mock({ reviews_mine: none, reviews_logs: logs, reviews_send: 'refused' });
+    render(<ReviewsView snapshot={snapshotFixture()} prefill={null} onUnseen={() => undefined} />);
+    await screen.findByText('launcher.log');
+    fireEvent.change(screen.getByLabelText('Message'), { target: { value: MESSAGE } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+
+    expect(await screen.findByText(/couldn't accept your review/)).toBeVisible();
+    expect(screen.queryByText(/Thanks! Your review/)).toBeNull();
+    expect(screen.getByLabelText('Message')).toHaveValue(MESSAGE);
+    expect(window.localStorage.getItem('launcher.reviewDraft')).toContain(MESSAGE);
+  });
+
+  it('never sends a review without the logs its box promises', async () => {
+    window.localStorage.clear();
+    let give: (found: ReviewFound) => void = () => undefined;
+    let fail: (reason: unknown) => void = () => undefined;
+    const search = () =>
+      new Promise<ReviewFound>((resolve, reject) => {
+        give = resolve;
+        fail = reject;
+      });
+    const calls = mock({ reviews_mine: none, reviews_logs: search, reviews_send: 'sent' });
+    const sent = () => calls.filter((c) => c.cmd === 'reviews_send');
+    render(<ReviewsView snapshot={snapshotFixture()} prefill={null} onUnseen={() => undefined} />);
+    fireEvent.change(screen.getByLabelText('Message'), { target: { value: MESSAGE } });
+    const send = screen.getByRole('button', { name: 'Send' });
+    fireEvent.click(send);
+    expect(screen.getByText(/Still looking for your logs/)).toBeVisible();
+    expect(sent()).toHaveLength(0);
+
+    fail({ code: 'INTERNAL', message: 'No.', retryable: false });
+    expect(await screen.findByText(/Couldn't find your logs/)).toBeVisible();
+    // Send looks for them once more.
+    fireEvent.click(send);
+    await waitFor(() => {
+      expect(calls.filter((c) => c.cmd === 'reviews_logs')).toHaveLength(2);
+    });
+    give(logs);
+    await screen.findByText('launcher.log');
+    expect(screen.queryByText(/Still looking for your logs/)).toBeNull();
+    fireEvent.click(send);
+    expect(await screen.findByText(/Thanks! Your review/)).toBeVisible();
+    const draft = sent()[0]?.args.draft as { files: unknown[] };
+    expect(draft.files).toEqual(logs.files);
+  });
+
   it('asks a complaint only what is wrong and sends the reason', async () => {
     window.localStorage.setItem(
       'launcher.reviewDraft',

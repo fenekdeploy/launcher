@@ -684,7 +684,11 @@ pub(crate) fn read_history(
         .collect();
     let newest = steps.first().map(|s| s.number.as_str());
     let mut next = super::publish::next_version(newest);
-    while steps.iter().any(|s| s.number == next) {
+    // Each turn gives a new number, so one past the steps is always free.
+    for _ in 0..=steps.len() {
+        if !steps.iter().any(|s| s.number == next) {
+            break;
+        }
         next = super::publish::next_version(Some(&next));
     }
     Some(History {

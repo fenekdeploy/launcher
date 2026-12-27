@@ -76,6 +76,17 @@ pub struct Store {
     /// account leaves or another signs in, so one account's achievements from
     /// its other devices never reach the next one.
     pub pulled: BTreeMap<String, Value>,
+    /// Each installation's most seconds played and the asked-for mods it had,
+    /// by its id, kept after it is deleted: hours count on.
+    pub played: BTreeMap<String, KeptPlay>,
+}
+
+/// What [`Store::played`] keeps of one installation.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct KeptPlay {
+    pub seconds: u64,
+    pub mods: BTreeSet<String>,
 }
 
 /// The number a kept value is compared by: a time or a fact's value.
@@ -92,6 +103,22 @@ fn short(text: &str) -> String {
 }
 
 impl Store {
+    /// Keeps each installation's most seconds and the mods it had, by its id.
+    pub fn keep_played(&mut self, played: &[super::facts::Played]) {
+        for p in played {
+            if !self.played.contains_key(&p.id) && self.played.len() >= MAX_ENTRIES {
+                continue;
+            }
+            let kept = self.played.entry(short(&p.id)).or_default();
+            kept.seconds = kept.seconds.max(p.seconds);
+            for m in &p.mods {
+                if kept.mods.len() < MAX_ENTRIES {
+                    kept.mods.insert(short(m));
+                }
+            }
+        }
+    }
+
     /// Raises a fact to `value`, which this computer worked out, when that is
     /// more; the value kept.
     pub fn raise(&mut self, fact: &str, value: u64) -> u64 {
@@ -306,10 +333,28 @@ impl Store {
 
 /// The kept store; an empty one when there is none or it breaks a rule.
 pub fn read(root: &DataRoot) -> Store {
-    crate::feed::read_small(&file(root), MAX_BYTES)
-        .and_then(|bytes| serde_json::from_slice::<Store>(&bytes).ok())
-        .filter(Store::sound)
-        .unwrap_or_default()
+    load(root).unwrap_or_default()
+}
+
+/// [`read`], with `None` for a store there but not read this time (no file handle free,
+/// held by another program, a read error), which must not be written over.
+fn load(root: &DataRoot) -> Option<Store> {
+    let path = file(root);
+    let meta = match std::fs::symlink_metadata(&path) {
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Some(Store::default()),
+        Err(_) => return None,
+        Ok(meta) => meta,
+    };
+    if !meta.is_file() || meta.len() > MAX_BYTES {
+        return Some(Store::default());
+    }
+    let bytes = std::fs::read(&path).ok()?;
+    Some(
+        serde_json::from_slice::<Store>(&bytes)
+            .ok()
+            .filter(Store::sound)
+            .unwrap_or_default(),
+    )
 }
 
 /// Changes the kept store under one lock and writes it when `change` says so;
@@ -318,9 +363,16 @@ pub fn change<T>(root: &DataRoot, change: impl FnOnce(&mut Store) -> (bool, T)) 
     let _lock = WRITING
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner);
-    let mut store = read(root);
+    // A store not read this time is not written over with an empty one: this change
+    // waits for a later one.
+    let loaded = load(root);
+    let unread = loaded.is_none();
+    let mut store = loaded.unwrap_or_default();
     let (write, out) = change(&mut store);
-    if write && let Ok(bytes) = serde_json::to_vec(&store) {
+    if write
+        && !unread
+        && let Ok(bytes) = serde_json::to_vec(&store)
+    {
         let _ = crate::storage::atomic::write(&file(root), &bytes);
     }
     out

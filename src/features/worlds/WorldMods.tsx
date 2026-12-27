@@ -261,13 +261,20 @@ export function WorldMods({ room, world, state }: Props) {
     const reopen = hosted;
     run(async () => {
       if (reopen) await ipc.worldsStopHosting();
-      await ipc.worldsUpdate({
-        room,
-        world: world.id,
-        instanceId: picked,
-        fingerprint: shown.fingerprint,
-        choices,
-      });
+      try {
+        await ipc.worldsUpdate({
+          room,
+          world: world.id,
+          instanceId: picked,
+          fingerprint: shown.fingerprint,
+          choices,
+        });
+      } catch (error) {
+        // The room opens again on the mods it had; the update's own error is
+        // the one shown.
+        if (reopen) await ipc.worldsHost(room).catch(() => undefined);
+        throw error;
+      }
       setPreview(null);
       if (reopen) await ipc.worldsHost(room);
       return t.done({ generation: shown.next });

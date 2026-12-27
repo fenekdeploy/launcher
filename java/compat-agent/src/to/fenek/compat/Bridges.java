@@ -126,8 +126,7 @@ final class Bridges {
                 op(code, 0xB8, original);
             }
             code.write(0xB1);
-            add(c, name, descriptor, onInterface, ClassFile.codeAttribute(6, onRuntime ? 2 : 1,
-                    code.toByteArray()));
+            add(c, name, descriptor, onInterface, asking(c, 6, onRuntime ? 2 : 1, code));
             bridgesMade++;
         }
         for (int i = 0; starts && i < STARTS.length; i++) {
@@ -147,6 +146,7 @@ final class Bridges {
             bridgesMade++;
         }
         bridgesMade += bridgeJna(c, onInterface);
+        bridgesMade += bridgeUnpacked(c, onInterface);
         bridgesMade += bridgeHidden(c, onInterface);
         if (foreign) {
             bridgesMade += bridgeForeign(c, onInterface);
@@ -262,8 +262,8 @@ final class Bridges {
             }
             op(code, 0xB6, original);
             code.write(0xB0);
-            add(c, name, descriptor, onInterface, ClassFile.codeAttribute(6,
-                    ClassFile.argumentSlots(descriptor, true), code.toByteArray()));
+            add(c, name, descriptor, onInterface, asking(c, 6,
+                    ClassFile.argumentSlots(descriptor, true), code));
             made++;
         }
         return made;
@@ -314,10 +314,55 @@ final class Bridges {
                 }
                 op(code, 0xB8, original);
                 code.write(ClassFile.returnOp(descriptor));
-                add(c, name, descriptor, onInterface, ClassFile.codeAttribute(Math.max(6, slots) + 2,
-                        Math.max(1, ClassFile.argumentSlots(descriptor, true)), code.toByteArray()));
+                add(c, name, descriptor, onInterface, asking(c, Math.max(6, slots) + 2,
+                        Math.max(1, ClassFile.argumentSlots(descriptor, true)), code));
                 made++;
             }
+        }
+        return made;
+    }
+
+    private static final String JNA_LIBRARY = "com/sun/jna/NativeLibrary";
+
+    /**
+     * JNA unpacks a library it finds nowhere else from the class path and opens it itself,
+     * past every call above. In the class that does it the unpacked file is checked before
+     * it is opened. JNA's own library, which {@code Native} unpacks for itself, goes through
+     * {@code System.load} and is checked there.
+     */
+    private static int bridgeUnpacked(ClassFile c, boolean onInterface) throws IOException {
+        if (!JNA_LIBRARY.equals(c.className(c.thisClass))) {
+            return 0;
+        }
+        String owner = "com/sun/jna/Native";
+        String unpack = "extractFromResourcePath";
+        int made = 0;
+        for (int[] found : c.methodRefs(owner, unpack)) {
+            String descriptor = c.utf8(found[1]);
+            if (descriptor == null || !descriptor.endsWith(")Ljava/io/File;")) {
+                continue;
+            }
+            String name = "launcher$unpacked" + found[0];
+            int bridge = c.addMethodRef(c.thisClass, name, descriptor, onInterface);
+            if (retargetStatic(c, found[0], bridge) == 0) {
+                continue;
+            }
+            int original = c.addMethodRef(c.addClass(owner), unpack, descriptor, false);
+            ByteArrayOutputStream code = new ByteArrayOutputStream();
+            for (int[] arg : ClassFile.arguments(descriptor)) {
+                code.write(ClassFile.loadOp(arg[1]));
+                code.write(arg[0]);
+            }
+            op(code, 0xB8, original);
+            int file = ClassFile.argumentSlots(descriptor, true);
+            code.write(0x3A);
+            code.write(file);
+            ask(c, code, "checkUnpacked", file, "java/io/File");
+            code.write(0x19);
+            code.write(file);
+            code.write(0xB0);
+            add(c, name, descriptor, onInterface, asking(c, Math.max(6, file), file + 1, code));
+            made++;
         }
         return made;
     }
@@ -495,6 +540,22 @@ final class Bridges {
         if (!type.startsWith("[")) {
             code.write(0x57);
         }
+    }
+
+    /**
+     * The body of a bridge that asked the guard. What the guard threw comes wrapped by the
+     * reflection; the caller gets it as it is, the error the refused call itself would give.
+     */
+    private static byte[] asking(ClassFile c, int maxStack, int maxLocals,
+            ByteArrayOutputStream code) throws IOException {
+        int wrapped = c.addClass("java/lang/reflect/InvocationTargetException");
+        int cause = c.addMethodRef(c.addClass("java/lang/Throwable"), "getCause",
+                "()Ljava/lang/Throwable;", false);
+        int handler = code.size();
+        op(code, 0xB6, cause);
+        code.write(0xBF);
+        return ClassFile.guardedCode(maxStack, maxLocals, code.toByteArray(), handler, wrapped,
+                c.addUtf8("StackMapTable"));
     }
 
     private static void add(ClassFile c, String name, String descriptor, boolean onInterface,

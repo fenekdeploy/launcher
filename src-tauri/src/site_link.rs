@@ -405,9 +405,9 @@ impl SiteLinks {
     }
 }
 
-/// A link that arrived: kept, the interface told and the window shown. A refused or
-/// dropped link only notes that one came, never the link itself.
-pub fn arrive<R: Runtime>(app: &AppHandle<R>, link: Option<SiteLink>) {
+/// A link that arrived: kept, the interface told and the window shown; whether it was.
+/// A refused or dropped link only notes that one came, never the link itself.
+pub fn arrive<R: Runtime>(app: &AppHandle<R>, link: Option<SiteLink>) -> bool {
     let note = |line: &str| {
         if let Some(state) = app.try_state::<crate::state::AppState>() {
             state.console().info(line);
@@ -415,20 +415,21 @@ pub fn arrive<R: Runtime>(app: &AppHandle<R>, link: Option<SiteLink>) {
     };
     let Some(mut link) = link else {
         note("A site link was refused");
-        return;
+        return false;
     };
     // An installation's link starts its game only with its key; one the player does not
     // have opens nothing.
     if link.kind == INSTANCE {
         let Some(state) = app.try_state::<crate::state::AppState>() else {
-            return;
+            return false;
         };
         let Ok(id) = link.slug.parse::<crate::storage::paths::InstanceId>() else {
-            return;
+            note("A site link was refused");
+            return false;
         };
         let Ok((root, _)) = crate::mods::content::instance_of(&state, id) else {
             note("A link to an unknown installation was refused");
-            return;
+            return false;
         };
         if let Some(key) = link.key.take() {
             link.start = crate::instance_link::key_matches(&root, id, &key);
@@ -444,16 +445,18 @@ pub fn arrive<R: Runtime>(app: &AppHandle<R>, link: Option<SiteLink>) {
         }
     }
     let Some(links) = app.try_state::<SiteLinks>() else {
-        return;
+        return false;
     };
     if !links.offer(link, Instant::now()) {
         note("A site link was dropped: too many");
-        return;
+        return false;
     }
-    if let Some(lifecycle) = app.try_state::<crate::lifecycle::LifecycleController>() {
-        lifecycle.show_main_window(app);
-    }
+    let Some(lifecycle) = app.try_state::<crate::lifecycle::LifecycleController>() else {
+        return false;
+    };
+    lifecycle.show_main_window(app);
     let _ = app.emit(READY_EVENT, ());
+    true
 }
 
 #[cfg(test)]

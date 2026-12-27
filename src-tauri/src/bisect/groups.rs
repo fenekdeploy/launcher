@@ -143,6 +143,18 @@ impl Graph {
         )
     }
 
+    /// The groups that `groups` need, without themselves.
+    pub fn needed_by(&self, groups: &[u32]) -> Vec<u32> {
+        let of = self.group_of();
+        let needed: BTreeSet<u32> = self
+            .closure(groups)
+            .into_iter()
+            .map(|u| of[u as usize])
+            .filter(|g| !groups.contains(g))
+            .collect();
+        needed.into_iter().collect()
+    }
+
     /// The groups that are not common libraries.
     pub fn searched(&self) -> Vec<u32> {
         (0..self.groups.len() as u32)

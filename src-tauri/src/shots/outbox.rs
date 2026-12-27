@@ -7,11 +7,17 @@
 
 use std::fs;
 use std::path::PathBuf;
+use std::sync::Mutex;
 
 use iroh::SecretKey;
 use serde::{Deserialize, Serialize};
 
 use super::{KEEP_SECONDS, MAX_BYTES, hash_of};
+use crate::sync::lock;
+
+/// Held while the outbox's files change: a shot is two files, and the sweep on
+/// another thread would take a picture whose note is still being written.
+static CHANGING: Mutex<()> = Mutex::new(());
 
 /// Shots kept at once; the oldest goes first when there are more.
 pub const MAX_KEPT: usize = 200;
@@ -82,6 +88,7 @@ impl Outbox {
 
     /// The key the shots are served with: the one kept, or a new one.
     pub fn key(&self) -> std::io::Result<SecretKey> {
+        let _changing = lock(&CHANGING);
         if let Ok(bytes) = fs::read(self.key_path())
             && let Ok(bytes) = <[u8; 32]>::try_from(bytes.as_slice())
         {
@@ -93,24 +100,24 @@ impl Outbox {
         Ok(key)
     }
 
-    /// Keeps a shot before its message goes out; a picture kept already
-    /// keeps its first time.
+    /// Keeps a shot before its message goes out; a picture kept already is
+    /// kept seven days more, for the new message.
     pub fn keep(&self, sha256: &str, png: &[u8], now: i64) -> std::io::Result<()> {
         if hash_of(sha256).is_none() || png.len() as u64 > MAX_BYTES {
             return Err(std::io::ErrorKind::InvalidInput.into());
         }
+        let _changing = lock(&CHANGING);
         fs::create_dir_all(&self.dir)?;
         crate::storage::atomic::write_private(&self.picture(sha256), png)?;
-        if !self.note_path(sha256).exists() {
-            self.write_note(
-                sha256,
-                &Note {
-                    sent: now,
-                    messages: Vec::new(),
-                },
-            )?;
-        }
-        self.prune(now);
+        let messages = self.note(sha256).map_or_else(Vec::new, |n| n.messages);
+        self.write_note(
+            sha256,
+            &Note {
+                sent: now,
+                messages,
+            },
+        )?;
+        self.sweep(now);
         Ok(())
     }
 
@@ -126,6 +133,7 @@ impl Outbox {
 
     /// The shot's message went out, to these accounts.
     pub fn sent(&self, sha256: &str, message: i64, waiting: Vec<String>) -> std::io::Result<()> {
+        let _changing = lock(&CHANGING);
         let mut note = self.note(sha256).ok_or(std::io::ErrorKind::NotFound)?;
         note.messages.retain(|m| m.id != message);
         if note.messages.len() >= MAX_MESSAGES {
@@ -142,6 +150,7 @@ impl Outbox {
 
     /// The shot's message did not go out: a shot in no message goes.
     pub fn unsent(&self, sha256: &str) {
+        let _changing = lock(&CHANGING);
         if self.note(sha256).is_some_and(|n| n.messages.is_empty()) {
             self.forget(sha256);
         }
@@ -157,6 +166,7 @@ impl Outbox {
 
     /// Someone fetched the shot of a message: a shot everyone has goes.
     pub fn got(&self, message: i64, account: &str) {
+        let _changing = lock(&CHANGING);
         for (sha, mut note) in self.notes() {
             let Some(sent) = note.messages.iter_mut().find(|m| m.id == message) else {
                 continue;
@@ -178,6 +188,12 @@ impl Outbox {
     /// Lets go of shots older than seven days and of the oldest past
     /// [`MAX_KEPT`]; the key goes with the last one.
     pub fn prune(&self, now: i64) {
+        let _changing = lock(&CHANGING);
+        self.sweep(now);
+    }
+
+    /// [`Self::prune`], with [`CHANGING`] held.
+    fn sweep(&self, now: i64) {
         let mut notes = self.notes();
         notes.sort_by_key(|(_, note)| std::cmp::Reverse(note.sent));
         for (index, (sha, note)) in notes.iter().enumerate() {

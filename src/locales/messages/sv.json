@@ -272,28 +272,29 @@
           "windowOver": "Räkneperioden för den här videon är slut.",
           "notJoined": "Gå med i programmet först.",
           "review": "Vi granskar visningarna för den här videon. Utbetalningen för den är pausad tills vidare.",
-          "checking": "Vi kollar den snart."
+          "checking": "Vi kollar den snart.",
+          "forwarded": "Det här är en vidarebefordrad kopia. Skicka en länk till originalinlägget i stället."
         },
         "done": {
           "notAVideo": "Det här är inte en länk till en video på YouTube, VK Video, Rutube eller Twitch, ett Twitch-klipp, ett VK-inlägg eller ett inlägg i en offentlig Telegram-kanal.",
-          "later": "Vi börjar räkna TikTok i en kommande uppdatering.",
-          "taken": "Ett annat konto har redan skickat in den här videon.",
+          "later": "Vi börjar räkna visningar av TikTok-videor i en kommande uppdatering.",
+          "taken": "Ett annat konto har redan lagt till den här videon.",
           "tooMany": "Gränsen just nu är 10 videor per dag och 50 samtidigt.",
           "wait": "Du kan kolla igen efter {time}.",
-          "notReady": "Den här plattformen går inte att kontrollera än.",
+          "notReady": "Vi kan inte kontrollera videor på den här plattformen än.",
           "platform": "Plattformen svarade inte. Försök igen senare.",
-          "missing": "Den här videon finns inte i din lista, eller så räknas den redan.",
-          "closed": "Programmet är stängt för det här kontot.",
+          "missing": "Den här videon finns inte i din lista, eller så räknar vi redan visningarna för den.",
+          "closed": "Det här kontot kan inte delta i programmet.",
           "notJoined": "Gå med i programmet först.",
           "blocked": "Det här kontot är blockerat i programmet.",
           "unreachable": "Tjänsten svarade inte. Försök igen senare."
         },
-        "level": "Pris ×{times}",
+        "level": "Ersättning ×{times}",
         "levelLanguage": "språk: {language}",
         "levelClicks": "{count, plural, one {# klick} other {# klick}}",
         "levelInstalls": "{count, plural, one {# installation} other {# installationer}}",
         "levelPlays": "{count, plural, one {# första spelstart} other {# första spelstarter}}",
-        "levelBase": "vi vet ännu inte var tittarna finns: grundpris"
+        "levelBase": "grundersättning tills vi vet var tittarna kommer från"
       },
       "link": {
         "title": "Länk för beskrivningar",
@@ -359,7 +360,9 @@
       "installInto": "Lägg till i {name}",
       "neededBy": "Krävs av {names}",
       "blocksIn": "Moddens block finns i dessa världar: {worlds}",
-      "memoryWords": "RAM arbetsminne heap Xmx"
+      "memoryWords": "RAM arbetsminne heap Xmx",
+      "memoryAuto": "Auto",
+      "worldsUnchecked": "Vissa världar har inte kontrollerats och kan innehålla moddens block"
     },
     "feed": {
       "title": "Flöde",
@@ -872,7 +875,8 @@
         "email_taken": "E-postadressen används redan av ett annat konto.",
         "password_needed": "Ange kontots lösenord för att byta e-postadress.",
         "second_factor": "Tvåstegsverifiering är aktiverad för ditt konto. Gör den här ändringen i kontots säkerhetsinställningar på webbplatsen.",
-        "email_no_mail": "Det går inte att skicka e-post till den här adressen. Kontrollera det som står efter @."
+        "email_no_mail": "Det går inte att skicka e-post till den här adressen. Kontrollera det som står efter @.",
+        "email_not_confirmed": "Bekräfta din e-postadress först och försök sedan igen."
       },
       "skins": {
         "skin": "Utseende",
@@ -890,7 +894,7 @@
         },
         "before": "Före",
         "stageLabel": "Figur i 3D. Dra eller använd piltangenterna för att rotera, zooma med mushjulet och dubbelklicka för att återställa vyn.",
-        "flat": "3D är inte tillgängligt på den här datorn, så en platt bild visas.",
+        "flat": "3D är inte tillgängligt på den här datorn, så figuren visas i 2D.",
         "flatSkinFront": "Utseende framifrån",
         "flatSkinBack": "Utseende bakifrån",
         "flatCape": "Mantel bakifrån",
@@ -946,16 +950,17 @@
         "play": "Spela",
         "notes": {
           "merged": "Likadana bildrutor i följd har slagits ihop: {from} bildrutor blev {to}.",
-          "everyNth": "Filen har {from} bildrutor, fler än spelet visar. Bara var {step, selectordinal, one {#:a} other {#:e}} bildruta behölls ({to}), och varje bildruta visas lika länge som de bildrutor den ersätter tillsammans.",
+          "everyNth": "Filen har {from} bildrutor, fler än spelet kan visa. Bara var {step, selectordinal, one {#:a} other {#:e}} bildruta behölls ({to}). Varje bildruta visas lika länge som den sammanlagda visningstiden för de bildrutor den ersätter.",
           "clamped": "Bildruta {frame} varade i {was} ms. Spelet visar den i {now} ms.",
           "converted": "Konverterat från {format} till PNG.",
           "cropped": "Tomma kanter har tagits bort: {from} blev {to}.",
           "scaled": "Storleken har anpassats till vad spelet stöder: {from} blev {to}.",
           "capeCanvas": "Manteln i OptiFine-format har flyttats till en bildyta på {to} (tidigare {from}).",
           "leftover": "En ofullständig bildruta längst ned har klippts bort: {from} blev {to}.",
-          "holes": "{count, plural, one {# tom pixel i grundlagret har fyllts} other {# tomma pixlar i grundlagret har fyllts}} med färg från pixlarna intill. Annars skulle de vara svarta i spelet.",
+          "holes": "{count, plural, one {# tom pixel i grundlagret har fyllts} other {# tomma pixlar i grundlagret har fyllts}} med färg från pixlarna intill. {count, plural, one {Annars skulle den vara svart i spelet.} other {Annars skulle de vara svarta i spelet.}}",
           "solidLayer": "Ett enfärgat andra lager har tagits bort. Det skulle täcka hela utseendet i spelet.",
-          "compressed": "Filen har sparats om utan onödiga data för att bli mindre."
+          "compressed": "Filen har sparats om utan onödiga data för att bli mindre.",
+          "glowLost": "Ljuseffekten försvann eftersom utseendets storlek behövde ändras. Du kan rita dit den igen i redigeraren."
         },
         "picked": {
           "titleSkin": "Nytt utseende",
@@ -967,7 +972,7 @@
           "weight": "{kb, number} KB av {max, number} KB",
           "fromGif": "GIF-filen har gjorts om till en remsa med bildrutor, med visningstider från filen.",
           "fromApng": "APNG-filen har gjorts om till en remsa med bildrutor, med visningstider från filen.",
-          "moreClamped": "{count, plural, one {Ytterligare # bildruta har anpassats} other {Ytterligare # bildrutor har anpassats}} till 50–10000 ms.",
+          "moreClamped": "{count, plural, one {Visningstiden för ytterligare # bildruta har anpassats} other {Visningstiden för ytterligare # bildrutor har anpassats}} till 50–10000 ms.",
           "guessSlim": "Filen verkar ha smala armar.",
           "guessClassic": "Filen verkar ha klassiska armar.",
           "frames": "Bildrutor",
@@ -1009,7 +1014,8 @@
           "server": "Något gick fel på servern för utseenden. Försök igen senare.",
           "looks_like_cape": "Det här verkar vara en mantel. Ladda upp den på fliken för mantlar.",
           "looks_like_skin": "Det här verkar vara ett utseende. Ladda upp det på fliken för utseenden.",
-          "locked": "Det här tillbehöret är inte upplåst än, så du kan inte använda det. Men du kan prova det."
+          "locked": "Det här tillbehöret är inte upplåst än, så du kan inte använda det. Men du kan prova det.",
+          "banned": "Moderatorerna tog bort den här bilden eftersom den bröt mot reglerna. Den kan inte laddas upp igen. Välj en annan."
         },
         "check": {
           "skinWaiting": "Ditt utseende kontrolleras. Andra spelare ser det efter kontrollen, oftast inom en minut.",
@@ -1126,7 +1132,7 @@
           "nickHint": "3–16 latinska bokstäver, siffror och _.",
           "what": "Vad vill du hämta?",
           "take": "Hämta",
-          "hint": "Det som en annan spelare i launchern använder just nu. Du kan prova det och sedan spara eller använda det. Att spara eller använda det räknas som en uppladdning."
+          "hint": "Prova det som en annan spelare i launchern har på sig just nu. Att spara eller ta på det räknas som en uppladdning."
         },
         "tryOn": {
           "tryOn": "Prova {name}",
@@ -1251,7 +1257,7 @@
             "blink": "Blinkar",
             "glow": "Lysande ögon"
           },
-          "modOnly": "Spelare med launcherns mod ser HD och animeringar. Alla andra ser det här utseendet i 64×64 utan rörelse.",
+          "modOnly": "Spelare med launcherns mod ser utseendet i HD och med animering. Alla andra ser det här utseendet i standardstorlek (64 pixlar) och utan animering.",
           "colors": "Huvudfärger",
           "colorsAi": "Låt AI välja",
           "colorsHint": "högst tre",
@@ -1553,8 +1559,8 @@
             "wave": "Våg",
             "pulse": "Puls"
           },
-          "modOnlyCape": "Spelare med launcherns modd ser HD och mantelns animation. Alla andra ser manteln i 64 utan rörelse.",
-          "modOnlySet": "Spelare med launcherns modd ser HD och animationer. Alla andra ser utseendet och manteln i 64 utan rörelse.",
+          "modOnlyCape": "Spelare med launcherns mod ser manteln i HD och med animering. Alla andra ser den här manteln i standardstorlek (64 pixlar) och utan animering.",
+          "modOnlySet": "Spelare med launcherns mod ser utseendet och manteln i HD och med animering. Alla andra ser utseendet och manteln i standardstorlek (64 pixlar) och utan animering.",
           "emptyCape": "Beskriv en mantel eller tryck på ”Slumpa” så visas förslagen här.",
           "emptySet": "Beskriv ett utseende och en mantel eller tryck på ”Slumpa” så visas matchande set här.",
           "matchCape": "Matcha mantel",
@@ -1597,7 +1603,99 @@
           },
           "capeOutlineOn": "På",
           "capeOutlineOff": "Av",
-          "sizeTip": "64 × 64 är standardformatet för utseenden i Minecraft. HD-format på 128 och 256 px och animeringar syns i spelet för alla som använder Feneks utseendemod."
+          "sizeTip": "64 × 64 är standardformatet för utseenden i Minecraft. HD-format på 128 och 256 px och animeringar syns i spelet för alla som använder Feneks utseendemod.",
+          "capeNames": {
+            "background": {
+              "solid": "Enfärgad",
+              "stripes": "Ränder",
+              "bands": "Breda ränder",
+              "diagonal": "Diagonalt",
+              "chevrons": "Sicksack",
+              "checks": "Rutor",
+              "scales": "Fjäll",
+              "dots": "Prickar",
+              "stars": "Stjärnor",
+              "steps": "Trappsteg",
+              "halves": "Två halvor",
+              "feathers": "Fjädrar",
+              "bricks": "Tegel",
+              "drape": "Veck",
+              "rough": "Grovt tyg"
+            },
+            "shape": {
+              "none": "Ingen",
+              "half_top": "Övre halvan",
+              "half_bottom": "Nedre halvan",
+              "half_left": "Vänster halva",
+              "half_right": "Höger halva",
+              "stripe_top": "Rand upptill",
+              "stripe_bottom": "Rand nedtill",
+              "stripe_left": "Rand till vänster",
+              "stripe_right": "Rand till höger",
+              "stripe_center": "Lodrät mittrand",
+              "stripe_middle": "Vågrät rand",
+              "cross": "Kors",
+              "saltire": "Diagonalt kors",
+              "diagonal_left": "Vänsterdiagonal",
+              "diagonal_right": "Högerdiagonal",
+              "triangle_bottom": "Triangel nedtill",
+              "triangle_top": "Triangel upptill",
+              "rhombus": "Romb",
+              "circle": "Cirkel",
+              "corners": "Hörn",
+              "gradient_top": "Toning uppifrån",
+              "gradient_bottom": "Toning nedifrån",
+              "hills": "Kullar",
+              "waves": "Vågor",
+              "pinstripes": "Tunna ränder",
+              "rays": "Strålar"
+            },
+            "border": {
+              "none": "Ingen",
+              "thin": "Tunn",
+              "double": "Dubbel",
+              "corners": "Hörn",
+              "teeth": "Taggar",
+              "hem": "Fåll"
+            },
+            "emblem": {
+              "none": "Inget",
+              "sun": "Sol",
+              "moon": "Måne",
+              "star": "Stjärna",
+              "leaf": "Löv",
+              "flame": "Flamma",
+              "drop": "Droppe",
+              "wave": "Våg",
+              "snowflake": "Snöflinga",
+              "lightning": "Blixt",
+              "heart": "Hjärta",
+              "paw": "Tass",
+              "crown": "Krona",
+              "sword": "Svärd",
+              "shield": "Sköld",
+              "anchor": "Ankare",
+              "tree": "Träd",
+              "pine": "Gran",
+              "mountain": "Berg",
+              "flower": "Blomma",
+              "mushroom": "Svamp",
+              "feather": "Fjäder",
+              "eye": "Öga",
+              "gem": "Ädelsten",
+              "key": "Nyckel",
+              "skull": "Dödskalle",
+              "bird": "Fågel",
+              "fish": "Fisk",
+              "cat": "Katt",
+              "note": "Not",
+              "gear": "Kugghjul",
+              "bat": "Fladdermus",
+              "ghost": "Spöke",
+              "pumpkin": "Pumpa",
+              "gift": "Present"
+            }
+          }
         },
         "editor": {
           "title": "Utseenderedigerare",
@@ -1771,7 +1869,8 @@
             "hint": "Lysande pixlar syns i mörkret, precis som ögonen på en spindel. Med pennan ställer du in hur starkt en pixel lyser, från 1 till 15, och med suddgummit släcker du den. Pixelns färg ändras inte. Spelare med launcherns modd ser ljuset. Figuren här visar ditt utseende på natten.",
             "count": "{n, plural, one {# pixel lyser} other {# pixlar lyser}}",
             "none": "Inget lyser än.",
-            "clear": "Släck allt"
+            "clear": "Släck allt",
+            "tooMuch": "Ljuseffekten har för många små detaljer för att få plats i filen, så utseendet sparas utan den. Förenkla ljuseffekten eller ta bort några bildrutor."
           }
         },
         "minecraft": {
@@ -2569,7 +2668,9 @@
         "mods": "Den installationen saknar världens moddar, så deras block och föremål kommer att saknas i kopian.",
         "copying": "Kopierar världen…",
         "play": "Spela",
-        "cancel": "Avbryt"
+        "cancel": "Avbryt",
+        "notReady": "Inte installerad än eller behöver repareras",
+        "busy": "Upptagen just nu"
       },
       "gameArguments": "Minecraft-argument",
       "gameArgumentsHint": "Läggs till efter spelets egna argument. Till exempel öppnar --quickPlaySingleplayer \"My World\" den världen direkt. Citattecken håller ihop värden som innehåller blanksteg. Launchern anger själv spelare, mappar, fönsterstorlek och helskärm.",
@@ -2671,7 +2772,8 @@
           "deleted": "Världen ”{name}” har tagits bort.",
           "deletedNoCopy": "Världen ”{name}” har tagits bort utan säkerhetskopia.",
           "undo": "Återställ",
-          "restored": "Världen ”{name}” är tillbaka."
+          "restored": "Världen ”{name}” är tillbaka.",
+          "leftFiles": "Några av filerna används av ett annat program. Launchern tar bort dem automatiskt senare."
         },
         "rename": {
           "title": "Byt namn på ”{name}”",
@@ -2704,7 +2806,7 @@
           "cheatsHint": "Låter dig använda /gamemode, /time, /tp och andra kommandon. Du kan fortfarande göra framsteg.",
           "hardcore": "Hardcore-värld: svårighetsgraden är alltid Svår och låses av spelet.",
           "inUse": "Den här världen är öppen i spelet. Stäng den för att ändra reglerna.",
-          "written": "Sparat i världen. Spelet använder ändringarna nästa gång världen öppnas.",
+          "written": "Ändringarna har sparats. De börjar gälla nästa gång världen öppnas.",
           "undo": "Ångra",
           "titleRules": "Världsregler",
           "mode": "Spelarens spelläge",
@@ -2750,9 +2852,11 @@
       "phoneRendererAuto": "Auto",
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
-      "phoneRendererHint": "Auto väljer MobileGlues för modpaket med Minecraft 1.17 och nyare, och GL4ES för 1.16 och äldre. Ändra bara om spelet eller en mod visar grafikfel.",
-      "phoneRendererWarnMobileglues": "MobileGlues saknar stöd för fasta grafikfunktioner i OpenGL 2.1, så i Minecraft 1.16 och äldre kan skärmen bli tom. Välj GL4ES eller Auto.",
-      "memoryUnit": "MiB"
+      "phoneRendererHint": "Auto väljer MobileGlues för Minecraft 1.17 och nyare, och GL4ES för 1.16 och äldre. Ändra bara om spelet eller en mod visar grafikfel.",
+      "phoneRendererWarnMobileglues": "MobileGlues saknar stöd för äldre OpenGL 2.1, så i Minecraft 1.16 och äldre kan skärmen bli tom. Välj GL4ES eller Auto.",
+      "memoryUnit": "MiB",
+      "memoryOutside": "På den här datorn måste maximalt minne vara mellan {min, number, ::group-off} och {max, number, ::group-off} MiB.",
+      "memoryWhole": "Ange maximalt minne som ett heltal i MiB."
     },
     "memory": {
       "recommended": "Rekommenderat: {mib, number, ::group-off} MiB för {reason}.",
@@ -3094,7 +3198,7 @@
         "stoppedText": "Alla moddar är återställda som de var.",
         "notBack": "Vissa filer kunde inte återställas: {files}. Kontrollera moddmappen.",
         "close": "Stäng",
-        "unfinished": "Sökningen efter boven är inte klar, så vissa moddar är fortfarande avstängda.",
+        "unfinished": "Sökningen efter boven är inte klar, så vissa moddar kan fortfarande vara avstängda.",
         "resume": "Fortsätt",
         "putBack": "Återställ moddar",
         "damaged": "Sökinformationen är skadad, så launchern kan inte återställa moddarna automatiskt. Avstängda moddar har .disabled i slutet av filnamnet. Slå på dem igen på fliken Moddar.",
@@ -3207,7 +3311,12 @@
       "memorySaveFix": "Tryck på ”Använd mindre minne” för att installera {mod}. Modden minskar spelets minnesanvändning utan att ändra din värld. Om spelet ändå stängs, sänk renderingsavståndet eller ta bort några moddar.",
       "memorySaved": "{mod} har lagts till. Spelet använder nu mindre minne. Starta det igen. Du kan ta bort modden i modlistan.",
       "moreShort": "Läs mer",
-      "playAgain": "Spela igen"
+      "playAgain": "Spela igen",
+      "labymodGuard": {
+        "title": "LabyMod stoppades för din säkerhet",
+        "cause": "Filerna för LabyMod har ändrats eller skadats, så launchern hindrade dem från att köras.",
+        "fix": "Tryck på Reparera, så laddar launchern ner filerna igen."
+      }
     },
     "reports": {
       "offer": "Skicka en rapport till utvecklarna",
@@ -3244,7 +3353,8 @@
       "brokenBody": "Ett fel uppstod i launcherns fönster, men resten av launchern fungerar fortfarande. Försök igen, ladda om fönstret eller skicka en rapport.",
       "tryAgain": "Försök igen",
       "reload": "Ladda om fönstret",
-      "offerShort": "Skicka en rapport"
+      "offerShort": "Skicka en rapport",
+      "refused": "Tjänsten tog inte emot rapporten, så den nådde aldrig fram till oss. Skriv till oss om felet uppstår igen."
     },
     "logShare": {
       "action": "Dela logglänk",
@@ -3411,7 +3521,10 @@
         },
         "details": "Detaljer (valfritt)",
         "detailsExample": "Till exempel: någon i chatten ber om lösenordet till ditt konto"
-      }
+      },
+      "logsWait": "Letar fortfarande efter dina loggar. Vänta lite eller avmarkera rutan för att skicka utan dem.",
+      "logsFailed": "Det gick inte att hitta dina loggar. Tryck på ”Skicka” igen eller avmarkera rutan för att skicka utan dem.",
+      "refused": "Tjänsten kunde inte ta emot ditt omdöme, så det skickades inte. Din text finns kvar här. Ta bort några filer och försök igen."
     },
     "deleteInstance": {
       "delete": "Ta bort installation",
@@ -3567,7 +3680,7 @@
       "clientOnly": "bara för spelet",
       "world": "Värld",
       "newWorld": "Ny värld",
-      "friendsWorld": "Världen flyttas till servern som den senast sparades. Dina vänners saker dyker upp när de ansluter för första gången.",
+      "friendsWorld": "Den senast sparade versionen av världen läggs på servern. Dina vänners saker dyker upp när de ansluter för första gången.",
       "notPlayed": "Ingen har spelat i den här världen än, så servern skapar en ny.",
       "memory": "Serverminne",
       "memoryValue": "{gb} GB",
@@ -3601,7 +3714,8 @@
       "step3": "Öppna port 25565. Dina vänner ansluter med samma installation och samma moddar.",
       "unavailable": "Den här installationen kan inte bli en server: {reason}",
       "readme": "{name}: en Minecraft-server\n\nMinecraft {minecraft}{loader}\n\nSå startar du\n\nHos en värdtjänst med kontrollpanel: ladda upp alla filer i det här paketet och välj sedan Java {java} och startfilen {start}.\n\nPå din egen dator: installera Java {java} och kör sedan start.bat (Windows) eller start.sh (Linux, macOS). Servern använder {memory} GB minne enligt inställningarna i skripten.\n\nPort\n\nServern lyssnar på port 25565 (TCP). Öppna den i din router eller i värdtjänstens brandvägg.\n\nMinecrafts licensavtal (EULA)\n\nServern kan bara köras när Minecrafts licensavtal (EULA) har godkänts i eula.txt: https://aka.ms/MinecraftEULA\n\nVem får ansluta\n\nI whitelist.json och ops.json listas spelare utifrån deras licensierade Minecraft-konton. Servern slår själv upp spelarnamnen från white-list.txt och ops.txt vid första starten.\n\nVänner\n\nVänner ansluter med samma installation i launchern och samma moddar.\n\nDet här paketet innehåller filer från Mojang och moddskapare och är bara till för din egen server. Dela det inte offentligt.",
-      "sideNeeded": "behövs av en annan modd"
+      "sideNeeded": "behövs av en annan modd",
+      "readmeFriends": "Vännernas saker\n\nVarje väns föremål, framsteg och statistik sparas i den här världen i filer med ett ID från listan nedan som namn. På din server får vännen ett nytt ID från sin Minecraft-licens. Så här ger du tillbaka vännens saker:\n\n1. Låt vännen ansluta till servern en gång och vara ensam där. Stoppa sedan servern. Den nyaste filen i world/players/data tillhör vännen, och filnamnet är det nya ID:t.\n2. Ta bort filerna med det nya ID:t i world/players/data, world/players/advancements och world/players/stats. Ge sedan vännens gamla filer samma namn som filerna du tog bort.\n\n{friends}"
     },
     "toPhone": {
       "action": "Till mobilen",
@@ -5198,7 +5312,8 @@
           "zone": "Välj mapp eller zip-fil"
         },
         "downloading": "Laddar ner moddar",
-        "fitsLess": "Visa färre"
+        "fitsLess": "Visa färre",
+        "added": "Tillagd"
       },
       "pack": {
         "install": "Installera",
@@ -5365,7 +5480,7 @@
         "exported": "Sparat: {name}. Länkar till Modrinth: {linked}; inkluderade filer: {bundled} ({size}).",
         "exportedCurseforge": "Sparat: {name}. Moddar från CurseForge: {linked}; inkluderade filer: {bundled} ({size}).",
         "neededBy": "De här moddarna behöver den: {names}. De startar inte utan den.",
-        "inWorlds": "Dess block finns i de här världarna: {worlds}. Utan modden försvinner blocken nästa gång spelet sparar världen.",
+        "inWorlds": "Dess block finns i de här världarna: {worlds}. Utan modden försvinner blocken nästa gång spelet sparar de världarna.",
         "turnOffAnyway": "Stäng av ändå",
         "alsoRemove": "Ta även bort det som bara den behövde: {names}",
         "checkingNeeds": "Kontrollerar vad som behöver den…",
@@ -5447,13 +5562,15 @@
         "bulkSaveFavs": "Spara markerade i en mapp",
         "bulkConfirmRemove": "Ta bort ({count})",
         "bulkRemoveQuestion": "{count, plural, one {Vill du ta bort # markerad fil från installationen? En säkerhetskopia av dina världar skapas först.} other {Vill du ta bort # markerade filer från installationen? En gemensam säkerhetskopia av dina världar skapas först.}}",
-        "bulkNeededBy": "Andra påslagna moddar behöver några av dem: {names}. De moddarna kan inte starta utan dem.",
-        "bulkInWorlds": "Block från de här moddarna finns i världarna: {worlds}. Utan moddarna försvinner blocken nästa gång spelet sparar världen.",
+        "bulkNeededBy": "De här påslagna moddarna behöver några av de valda filerna: {names}. Utan de filerna kan moddarna inte starta.",
+        "bulkInWorlds": "Block från de här moddarna finns i världarna: {worlds}. Utan moddarna försvinner blocken nästa gång spelet sparar de världarna.",
         "bulkAlsoRemove": "Ta även bort bibliotek som bara de här moddarna behöver: {names}",
         "bulkCheckingNeeds": "Kontrollerar beroenden…",
         "fromFriend": "Från {nick}",
         "heldTip": "Vi kontrollerar fortfarande filen från din kompis. Tills kontrollen är klar körs installationen i en sandlåda utan internet.",
-        "launcherMod": "Launchern lägger själv till Fenek Skins i spelet och håller modden uppdaterad. Det här reglaget är installationens inställning ”Launcherns utseenden”."
+        "launcherMod": "Launchern lägger själv till Fenek Skins i spelet och håller modden uppdaterad. Det här reglaget är installationens inställning ”Launcherns utseenden”.",
+        "worldsUnchecked": "Launchern hann inte kontrollera alla världar. Om någon av dem innehåller block från den här modden försvinner blocken nästa gång spelet sparar den världen.",
+        "bulkWorldsUnchecked": "Launchern hann inte kontrollera alla världar. Om någon av dem innehåller block från de här moddarna försvinner blocken nästa gång spelet sparar den världen."
       },
       "catalog": {
         "requestsGroup": "Dina katalogförfrågningar",
@@ -5840,7 +5957,7 @@
         "packLead": "Ett modpaket börjar som en installation: launchern skapar en från mappen, sedan kan du publicera den eller spara den som en fil.",
         "pairsFinding": "Letar efter bästa versionen…",
         "pairsTitle": "Spelversion och modladdare",
-        "pairsHint": "{count, plural, one {Beräknat utifrån # modd, resurspaket eller shader i mappen.} other {Beräknat utifrån # moddar, resurspaket och shaders i mappen.}}",
+        "pairsHint": "{count, plural, one {Beräknat utifrån # mod, resurspaket eller shader i mappen.} other {Beräknat utifrån # moddar, resurspaket och shaders i mappen.}}",
         "pairName": "{target} · {count} av {total}",
         "pairBest": "bäst matchning",
         "pairLacks": "Saknar {names}",
@@ -5857,7 +5974,8 @@
         "moveDown": "Flytta ned",
         "dragHint": "Dra för att ändra ordningen",
         "copyLink": "Kopiera länk",
-        "helpTip": "Sortera moddar i mappar, installera alla som passar med ett klick, dela mappar med en kod på 8 tecken eller importera en offentlig Modrinth-samling."
+        "helpTip": "Sortera moddar i mappar, installera alla som passar med ett klick, dela mappar med en kod på 8 tecken eller importera en offentlig Modrinth-samling.",
+        "folderFull": "Full"
       },
       "ownShare": {
         "button": "Dela",
@@ -6088,7 +6206,8 @@
         "findingEmbeddedProgram": "Inbyggt program eller skript ({entry})",
         "findingDisguisedExecutable": "Dolt program förklätt till en annan fil ({entry})",
         "findingNativeLibrary": "Plattformsspecifikt systembibliotek ({entry})",
-        "findingUnreadableNested": "Inbäddat arkiv som inte går att läsa ({entry})"
+        "findingUnreadableNested": "Inbäddat arkiv som inte går att läsa ({entry})",
+        "findingHiddenEntries": "Filer som gömts undan för att undgå kontrollen ({entry})"
       },
       "packYours": {
         "yourMods": "Dina moddar",
@@ -6441,7 +6560,8 @@
         "solo_harmful_mods": "Vissa moddar i den här installationen är blockerade eftersom de bedöms vara skadliga.",
         "handoff_active": "Den här världen håller på att överföras till en annan medlem. Vänta tills överföringen är klar eller avbryt den.",
         "hosting_active": "Världen är öppen just nu. Stäng den innan du lämnar över värdskapet.",
-        "no_files_yet": "Den här världen har inga filer än. De dyker upp när någon har spelat i den för första gången."
+        "no_files_yet": "Den här världen har inga filer än. De dyker upp när någon har spelat i den för första gången.",
+        "clock": "Klockan på din enhet går fel. Ställ in rätt datum och tid och försök igen."
       },
       "import": {
         "open": "Importera en värld",
@@ -6748,14 +6868,7 @@
         "again": "Testa igen",
         "copy": "Kopiera rapport",
         "copied": "Rapport kopierad",
-        "copyHint": "Rapporten innehåller inga adresser eller spelarnamn.",
-        "fra": "Frankfurt",
-        "ams": "Amsterdam",
-        "ist": "Istanbul",
-        "gru": "São Paulo",
-        "hkg": "Hongkong",
-        "del": "Delhi",
-        "dme": "Moskva"
+        "copyHint": "Rapporten innehåller inga adresser eller spelarnamn."
       },
       "solo": {
         "invite": "Bjud in vänner",
@@ -6788,7 +6901,8 @@
         "phoneWeakHint": "Servern och spelet går för långsamt tillsammans på den här telefonen. Dina vänner kan bjuda in dig till sin värld i stället.",
         "harmfulTitle": "Dessa moddar är blockerade som skadliga",
         "harmfulHint": "Ta bort dem från installationen innan du öppnar världen för vänner.",
-        "openAnyway": "Öppna ändå"
+        "openAnyway": "Öppna ändå",
+        "tooManyInvites": "Det finns redan 20 giltiga inbjudningar till den här världen. Varje inbjudan gäller i ett dygn, så försök igen senare."
       },
       "openCount": "Öppen · {online} av {max}",
       "playingCount": "{online} av {max}",
@@ -7572,7 +7686,8 @@
       "approvalFor": "{files, plural, one {# fil} other {# filer}} för ”{name}” kommer att laddas ner via en anslutning med datapriser.",
       "monthUsed": "Använt denna månad: {used}.",
       "monthUsedOfLimit": "Använt denna månad: {used} av {limit}.",
-      "showQuestion": "Visa frågan"
+      "showQuestion": "Visa frågan",
+      "wholeNumber": "Ange ett heltal som är 0 eller större, till exempel 500."
     },
     "network": {
       "offline": "Offline",
@@ -8515,7 +8630,9 @@
       "saveRecoveryCode": "Spara återställningskoden"
     },
     "dates": {
-      "dayTime": "{day}, {time}"
+      "dayTime": "{day}, {time}",
+      "past": "{unit, select, second {{n, plural, =0 {nu} one {för # sekund sedan} other {för # sekunder sedan}}} minute {{n, plural, =0 {den här minuten} one {för # minut sedan} other {för # minuter sedan}}} hour {{n, plural, =0 {den här timmen} one {för # timme sedan} other {för # timmar sedan}}} day {{n, plural, =0 {idag} =1 {igår} =2 {i förrgår} one {för # dag sedan} other {för # dagar sedan}}} week {{n, plural, =0 {den här veckan} =1 {förra veckan} one {för # vecka sedan} other {för # veckor sedan}}} month {{n, plural, =0 {den här månaden} =1 {förra månaden} one {för # månad sedan} other {för # månader sedan}}} other {{n, plural, =0 {i år} =1 {förra året} one {för # år sedan} other {för # år sedan}}}}",
+      "future": "{unit, select, second {{n, plural, one {om # sekund} other {om # sekunder}}} minute {{n, plural, one {om # minut} other {om # minuter}}} hour {{n, plural, one {om # timme} other {om # timmar}}} day {{n, plural, =1 {imorgon} =2 {i övermorgon} one {om # dag} other {om # dagar}}} week {{n, plural, =1 {nästa vecka} one {om # vecka} other {om # veckor}}} month {{n, plural, =1 {nästa månad} one {om # månad} other {om # månader}}} other {{n, plural, =1 {nästa år} one {om # år} other {om # år}}}}"
     },
     "installIcons": {
       "title": "Ikon",
@@ -9691,7 +9808,7 @@
       "cancel": "Avbryt",
       "problem": {
         "signed_out": "Logga in på ditt Launcher-konto igen för att fortsätta synka.",
-        "forgotten": "Den här enheten togs bort från en annan enhet. Slå på synk för att lägga till den igen.",
+        "forgotten": "Den här enheten togs bort från synk på en annan enhet. Slå på synk för att lägga till den igen.",
         "full": "Ditt konto har nått gränsen för antal enheter. Glöm en enhet som du inte längre använder.",
         "later": "Det gick inte att nå synkservern. Launchern försöker igen automatiskt.",
         "refused": "Synkservern godkände inte begäran. Försök igen senare."
@@ -9723,7 +9840,8 @@
         "cloud_signed_out": "Anslut {cloud} igen för att fortsätta synka dina världar.",
         "cloud_full": "Det är fullt på din {cloud}. Frigör utrymme där så börjar dina världar synkas igen.",
         "in_onedrive": "Dina världar finns på OneDrive. Anslut OneDrive även på den här enheten för att fortsätta synka dem.",
-        "in_google": "Dina världar finns på Google Drive. Anslut Google Drive även på den här enheten för att fortsätta synka dem."
+        "in_google": "Dina världar finns på Google Drive. Anslut Google Drive även på den här enheten för att fortsätta synka dem.",
+        "other_account": "Vissa världar finns inte på det här {cloud}-kontot. En annan enhet verkar använda ett annat konto. Anslut det kontot här också."
       },
       "pickText": "Launchern ser bara sin egen mapp i molnet, aldrig dina andra filer.",
       "pickOneDriveAccount": "Ditt Microsoft-konto, som i Minecraft",
@@ -9764,7 +9882,8 @@
         "move": "Flyttar världar till {cloud}"
       },
       "worldsTip": "Enspelarvärldar synkas via en särskild appmapp på din Google Drive eller OneDrive. För att det ska fungera måste synk av installationer vara påslagen.",
-      "devicesTip": "Du kan synka upp till 20 enheter med ett Fenek-konto. Du kan när som helst koppla bort en gammal enhet med knappen ”Glöm”."
+      "devicesTip": "Du kan synka upp till 20 enheter med ett Fenek-konto. Du kan när som helst koppla bort en gammal enhet med knappen ”Glöm”.",
+      "cloudOther": "Anslut annat konto"
     },
     "helpTip": "Förklaring",
     "helpTipFor": "Hjälp: {name}",
@@ -9864,12 +9983,12 @@
         "size": "Storlek",
         "seen": "Synlig",
         "add": "Lägg till",
-        "blocked": "Något är i vägen här: knappen flyttas tillbaka",
+        "blocked": "Du kan inte placera knappen här. Den flyttas tillbaka",
         "libraryHint": "Tryck på en knapp för att lägga den på skärmen. De gröna finns redan där",
         "addKey": "Lägg till tangent",
         "layouts": "Layouter",
         "reset": "Återställ",
-        "hint": "Dra en knapp med fingret. Tryck på den för att ändra den",
+        "hint": "Dra en knapp med fingret för att flytta den. Tryck på den för att ändra den",
         "presetUsual": "Standard",
         "presetBedrock": "Som i Bedrock",
         "presetFights": "Strid",
@@ -9878,19 +9997,19 @@
         "presetMinimal": "Få knappar",
         "presetLeft": "Vänster hand",
         "forAll": "Använd för installationer utan egen layout",
-        "keptForAll": "Installationer utan egen layout börjar med den här",
+        "keptForAll": "Installationer utan egen layout använder den här",
         "copyCode": "Kopiera layoutkod",
         "pasteCode": "Klistra in layoutkod",
-        "copied": "Koden har kopierats: skicka den till en vän",
+        "copied": "Koden har kopierats! Skicka den till en vän",
         "notCode": "Det finns ingen layoutkod i Urklipp",
         "undo": "Ångra",
         "library": "Knappar",
         "wizardMove": "Hur vill du gå?",
-        "wizardHand": "För vilken hand?",
+        "wizardHand": "Vilken hand använder du?",
         "rightHanded": "För höger hand",
         "wizardSize": "Hur stora ska knapparna vara?",
         "sizeSmall": "Små",
-        "sizeUsual": "Vanliga",
+        "sizeUsual": "Medelstora",
         "sizeLarge": "Stora",
         "skip": "Hoppa över",
         "next": "Nästa",
@@ -9900,8 +10019,8 @@
         "stuck": "Spelet svarar inte",
         "stop": "Stoppa",
         "filesDamaged": "Spelfilerna i appen är skadade eller saknas. Installera om appen.",
-        "javaStartFailed": "Det gick inte att starta Java i spelprocessen.",
-        "toolJavaStartFailed": "Det gick inte att starta Java i installationsprogrammets process.",
+        "javaStartFailed": "Det gick inte att starta Java för spelet.",
+        "toolJavaStartFailed": "Installationsprogrammet kunde inte starta Java.",
         "keysMouse": "Mus",
         "keysKeys": "Tangenter",
         "mouseLeft": "Vänsterklick",
@@ -9914,7 +10033,12 @@
         "modeHold": "Håll in",
         "modeToggle": "På och av",
         "modeOnce": "En gång",
-        "keyLabel": "Text"
+        "keyLabel": "Text",
+        "keyWhere": "Visa i",
+        "whereGame": "Spelet",
+        "whereMenus": "Menyer",
+        "whereBoth": "Båda",
+        "keyTogether": "Tangenter den trycker på"
       },
       "phoneControls": {
         "pause": "Paus",
@@ -10571,7 +10695,6 @@
     "Babric has no server here because Mojang doesn’t release a server for Beta 1.7.3.": "Babric har ingen server här eftersom Mojang inte ger ut någon server för Beta 1.7.3.",
     "Building the game jar stopped unexpectedly.": "Bygget av spelets jar-fil avbröts oväntat.",
     "Building the game jar with its jar mods": "Bygger spelets jar-fil med dess jar-mods",
-    "Changing the video settings": "Ändrar grafikinställningarna",
     "Checking RTX Remix stopped unexpectedly.": "Kontrollen av RTX Remix avbröts oväntat.",
     "Checking the RTX Remix files": "Kontrollerar RTX Remix-filerna",
     "Checking the server": "Kontrollerar servern",
@@ -10779,7 +10902,6 @@
     "Resetting the traffic statistics": "Nollställer trafikstatistiken",
     "Restoring the backup": "Återställer säkerhetskopian",
     "Restoring files from before the update": "Återställer filerna till före uppdateringen",
-    "Restoring the video settings": "Återställer grafikinställningarna",
     "Launching through another program isn’t available on this system.": "Det går inte att starta via ett annat program på det här systemet.",
     "Saving Minecraft details": "Sparar Minecraft-information",
     "Saving account details": "Sparar kontouppgifter",
@@ -11239,7 +11361,7 @@
     "This is not a room.": "Det här är inte ett rum.",
     "This is not a server address.": "Det här är inte en serveradress.",
     "This is not a server from the catalog.": "Den här servern finns inte i serverkatalogen.",
-    "This is not a server pack from the catalog.": "Det här är inte ett servermodpaket från serverkatalogen.",
+    "This is not a server pack from the catalog.": "Det här är inte ett serverpaket från serverkatalogen.",
     "This is not a sound device.": "Det här är inte en ljudenhet.",
     "This isn’t a step in joining a server.": "Det här är inte ett steg i att ansluta till en server.",
     "This is not a valid Minecraft version.": "Det här är inte en giltig Minecraft-version.",
@@ -11346,7 +11468,7 @@
     "You’ve made too many collections in a short time. Try again in an hour.": "För många samlingar på kort tid. Försök igen om en timme.",
     "Too many files to update at once.": "För många filer att uppdatera på en gång.",
     "Too many files were removed.": "För många filer har tagits bort.",
-    "Too many files: 5 pictures and 12 text files at most.": "För många filer: högst 5 bilder och 12 textfiler.",
+    "Too many files: 5 pictures and 13 text files at most.": "För många filer: högst 5 bilder och 13 textfiler.",
     "Too many players.": "För många spelare.",
     "Too many projects at once.": "För många projekt på en gång.",
     "Too many requests to the catalog in a short time. Try again later.": "För många förfrågningar till katalogen på kort tid. Försök igen senare.",
@@ -11357,7 +11479,7 @@
     "Turning portable mode off": "Stänger av portabelt läge",
     "Turning portable mode on": "Slår på portabelt läge",
     "Two custom themes can’t have the same ID.": "Två egna teman kan inte ha samma ID.",
-    "Two files in the server pack have the same name. Rename one of them in the installation.": "Två filer i serverns modpaket har samma namn. Byt namn på en av dem i installationen.",
+    "Two files in the server pack have the same name. Rename one of them in the installation.": "Två filer i serverpaketet har samma namn. Byt namn på en av dem i installationen.",
     "Two labels can’t have the same name.": "Två etiketter kan inte ha samma namn.",
     "Enter a name for the world.": "Ange ett namn på världen.",
     "the Java runtime catalog": "katalogen över Java-versioner",
@@ -11555,7 +11677,7 @@
     "Couldn’t open the system’s storage settings.": "Det gick inte att öppna systemets lagringsinställningar.",
     "Only Windows lets the launcher empty its bin.": "Launchern kan bara tömma papperskorgen i Windows.",
     "A backup can’t hold this many files.": "Så här många filer får inte plats i en säkerhetskopia.",
-    "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "En fil i installationen har ett namn som inte kan återställas från säkerhetskopian. Därför togs installationen inte bort.",
+    "A file in this installation has a name that can’t be restored, so the installation wasn’t deleted.": "En fil i installationen har ett namn som inte kan återställas från säkerhetskopian. Därför togs installationen inte bort.",
     "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Ett tidigare försök att ta bort installationen har inte slutförts, och filerna används fortfarande. Starta om launchern och försök igen.",
     "This file is too large to share.": "Filen är för stor för att delas.",
     "This server's game version isn't known yet.": "Det är ännu inte känt vilken spelversion servern använder.",
@@ -11563,6 +11685,35 @@
     "Handoff failed: the world’s settings are too big.": "Det gick inte att lämna över värdskapet: världens inställningar är för stora.",
     "Hosting was stopped while the world started.": "Värdskapet stoppades medan världen startade.",
     "Java can’t read this folder’s path, so games wouldn’t start from it. Choose a folder whose path has only Latin letters and digits, without “!”.": "Java kan inte läsa sökvägen till den här mappen, så det går inte att starta spel från den. Välj en mapp vars sökväg bara innehåller latinska bokstäver och siffror, utan ”!”.",
-    "This world hasn’t been played yet, so it has no files.": "Ingen har spelat i den här världen än, så den har inga filer."
+    "This world hasn’t been played yet, so it has no files.": "Ingen har spelat i den här världen än, så den har inga filer.",
+    "A download ended early. Check the internet connection and try again.": "En nedladdning avbröts innan den var klar. Kontrollera internetanslutningen och försök igen.",
+    "A download source sent the wrong part of the file.": "En nedladdningskälla skickade fel del av filen.",
+    "A download source was very slow. Check the internet connection and try again.": "En nedladdningskälla svarade för långsamt. Kontrollera internetanslutningen och försök igen.",
+    "A download stopped receiving data. Check the internet connection and try again.": "Det slutade komma data under en nedladdning. Kontrollera internetanslutningen och försök igen.",
+    "A download stopped unexpectedly.": "En nedladdning avbröts oväntat.",
+    "A downloaded file did not have its expected size.": "En nedladdad fil hade inte den förväntade storleken.",
+    "A downloaded file did not match its expected checksum.": "Kontrollsumman för en nedladdad fil stämde inte.",
+    "A friend’s mod that was still being checked may have added or changed files in the mods folder, so those files were removed. Press Play again to start.": "En väns mod som fortfarande kontrollerades kan ha lagt till eller ändrat filer i modmappen. Därför togs de filerna bort. Tryck på Spela igen för att starta.",
+    "A game file path cannot be passed to LabyMod.": "Sökvägen till en spelfil kan inte skickas till LabyMod.",
+    "A planned file location is not safe.": "Den valda platsen för en fil är inte säker.",
+    "A runtime task stopped unexpectedly.": "En Java-åtgärd avbröts oväntat.",
+    "Checking a game file failed": "Det gick inte att kontrollera en spelfil",
+    "Copying a game file stopped unexpectedly.": "Kopieringen av en spelfil avbröts oväntat.",
+    "Couldn’t calculate the installation’s size.": "Det gick inte att beräkna installationens storlek.",
+    "Couldn’t save the details of the installed Java.": "Det gick inte att spara uppgifterna om den installerade Java-versionen.",
+    "Installing the Java runtime failed": "Kunde inte installera Java",
+    "Metadata lists the same file with different sizes or hashes.": "I versionens metadata anges samma fil med olika storlekar eller kontrollsummor.",
+    "Modpacks with this loader can’t be shared yet. You can share ones with Fabric, Quilt, Forge, NeoForge or no loader.": "Det går inte att dela modpaket med den här modladdaren än. Du kan dela modpaket med Fabric, Quilt, Forge, NeoForge eller utan modladdare.",
+    "Saving a download failed": "Det gick inte att spara nedladdningen",
+    "Some of these files couldn’t be deleted, so the game didn’t start. Close the programs that use them and try again.": "Några av filerna kunde inte tas bort, så spelet startade inte. Stäng programmen som använder dem och försök igen.",
+    "The Java runtime path has no parent folder.": "Sökvägen till Java saknar överordnad mapp.",
+    "The installation was cancelled.": "Installationen avbröts.",
+    "The launch stopped unexpectedly.": "Starten avbröts oväntat.",
+    "The launcher couldn’t turn some mods back on after the search for the culprit. Close any program that’s using the mods folder and try again.": "Launchern kunde inte aktivera vissa moddar igen efter felsökningen för att hitta modden som orsakade felet. Stäng program som använder mappen mods och försök igen.",
+    "The runtime location is invalid.": "Ogiltig sökväg till Java.",
+    "There is not enough free disk space for the download.": "Det finns inte tillräckligt med ledigt diskutrymme för nedladdningen.",
+    "Too many native libraries for LabyMod.": "För många systemspecifika bibliotek för LabyMod.",
+    "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "Det här rummets modpaket innehåller moddar som saknas i dess lista och kan därför inte installeras. Be ägaren att öppna världen med moddar igen.",
+    "Your device’s clock is wrong. Set the right date and time, then try again.": "Klockan på din enhet går fel. Ställ in rätt datum och tid och försök igen."
   }
 }

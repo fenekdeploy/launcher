@@ -25,5 +25,10 @@ public class Player {
         } catch (Throwable e) {
             System.out.println("library refused");
         }
+        try {
+            NativeLibrary.getInstance("unpacked");
+        } catch (Throwable e) {
+            System.out.println("unpacked " + e.getClass().getSimpleName());
+        }
     }
 }

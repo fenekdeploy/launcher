@@ -372,11 +372,12 @@ pub async fn to_gallery(source: std::fs::File, file_name: String) -> Result<bool
 }
 
 /// A file's name from another app, as data only: no folder parts, no leading dots, no
-/// control or direction characters, at most 120 characters with its extension kept;
+/// control or direction characters, at most 120 characters and 240 bytes with its extension kept;
 /// `file` when nothing is left. The Kotlin side cleans the same way
 /// (`FilesPlugin.cleanName`).
 pub fn clean_name(name: &str) -> String {
     const MAX: usize = 120;
+    const MAX_BYTES: usize = 240;
     let last = name.rsplit(['/', '\\']).next().unwrap_or_default();
     let kept: String = last
         .chars()
@@ -391,16 +392,28 @@ pub fn clean_name(name: &str) -> String {
         .trim_start_matches(|c: char| c == '.' || c.is_whitespace())
         .trim()
         .to_owned();
-    let kept = if kept.chars().count() > MAX {
-        match kept.rsplit_once('.') {
-            Some((stem, ext)) if !ext.is_empty() && ext.chars().count() <= 16 => {
-                let room = MAX - ext.chars().count() - 1;
-                format!("{}.{ext}", stem.chars().take(room).collect::<String>())
-            }
-            _ => kept.chars().take(MAX).collect(),
-        }
-    } else {
+    // Characters and bytes both: a file system takes at most 255 bytes a name, which
+    // fewer characters of a script with long ones already fill.
+    let fits = |t: &str| t.chars().count() <= MAX && t.len() <= MAX_BYTES;
+    let kept = if fits(&kept) {
         kept
+    } else {
+        let (stem, ext) = match kept.rsplit_once('.') {
+            Some((stem, ext)) if !ext.is_empty() && ext.chars().count() <= 16 => {
+                (stem, format!(".{ext}"))
+            }
+            _ => (kept.as_str(), String::new()),
+        };
+        let (mut chars, mut bytes) = (ext.chars().count(), ext.len());
+        let stem: String = stem
+            .chars()
+            .take_while(|c| {
+                chars += 1;
+                bytes += c.len_utf8();
+                chars <= MAX && bytes <= MAX_BYTES
+            })
+            .collect();
+        format!("{stem}{ext}")
     };
     if kept.is_empty() {
         "file".to_owned()
@@ -497,6 +510,13 @@ mod tests {
         assert_eq!(cut.chars().count(), 120);
         assert!(cut.ends_with(".mrpack"));
         assert_eq!(clean_name(&"x".repeat(300)).chars().count(), 120);
+        // Characters of three and four bytes: the name still fits a file system's 255.
+        for wide in ["\u{65e5}", "\u{1f98a}"] {
+            let cut = clean_name(&format!("{}.zip", wide.repeat(110)));
+            assert!(cut.len() <= 240, "{}", cut.len());
+            assert!(cut.ends_with(".zip"));
+            assert!(cut.len() > 230);
+        }
     }
 
     #[test]

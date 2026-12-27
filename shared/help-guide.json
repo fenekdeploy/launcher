@@ -107,7 +107,11 @@
       "scroll": "jvm",
       "rings": {
         "experts": { "text": "instanceSettings.advanced", "up": "toggleRow" },
-        "jvm": { "text": "details.jvmArguments", "up": "field", "act": { "type": "-XX:+UseG1GC" } },
+        "jvm": {
+          "text": "settings.instanceJava.jvmArguments",
+          "up": "field",
+          "act": { "type": "-XX:+UseG1GC" }
+        },
         "game": { "text": "details.gameArguments", "up": "field" }
       }
     },

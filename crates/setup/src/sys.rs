@@ -18,8 +18,9 @@ use windows::Win32::System::Threading::{
 };
 use windows::Win32::UI::Shell::{
     FOLDERID_Desktop, FOLDERID_Documents, FOLDERID_Downloads, FOLDERID_LocalAppData,
-    FOLDERID_Profile, FOLDERID_ProgramData, FOLDERID_ProgramFiles, FOLDERID_ProgramFilesX86,
-    FOLDERID_RoamingAppData, FOLDERID_System, FOLDERID_Windows, KF_FLAG_DEFAULT,
+    FOLDERID_Music, FOLDERID_Pictures, FOLDERID_Profile, FOLDERID_ProgramData,
+    FOLDERID_ProgramFiles, FOLDERID_ProgramFilesX86, FOLDERID_Public, FOLDERID_RoamingAppData,
+    FOLDERID_SavedGames, FOLDERID_System, FOLDERID_Videos, FOLDERID_Windows, KF_FLAG_DEFAULT,
     SHGetKnownFolderPath,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
@@ -107,6 +108,11 @@ pub fn shared_folders() -> Vec<String> {
         &FOLDERID_Desktop,
         &FOLDERID_Documents,
         &FOLDERID_Downloads,
+        &FOLDERID_Music,
+        &FOLDERID_Pictures,
+        &FOLDERID_Videos,
+        &FOLDERID_SavedGames,
+        &FOLDERID_Public,
         &FOLDERID_LocalAppData,
         &FOLDERID_RoamingAppData,
     ]

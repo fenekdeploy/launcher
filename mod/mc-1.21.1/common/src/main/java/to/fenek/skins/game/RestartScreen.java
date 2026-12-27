@@ -27,6 +27,9 @@ public final class RestartScreen extends Screen {
     static final int MOST_TICKS = 20 * 60 * 6;
     private static final int LOOK_EVERY = 20;
 
+    /** The game's own screen this one gave way to: never replaced again. */
+    private static Screen givenUp;
+
     private final Screen lost;
     private final ServerData server;
     private final Rejoin.Text text;
@@ -76,6 +79,7 @@ public final class RestartScreen extends Screen {
         }
         silent = state == Rejoin.State.RESTARTING || state == Rejoin.State.OPEN ? 0 : silent + LOOK_EVERY;
         if (silent >= SILENT_TICKS || ticks >= MOST_TICKS) {
+            givenUp = lost;
             minecraft.setScreen(lost);
         }
     }
@@ -142,6 +146,14 @@ public final class RestartScreen extends Screen {
             if (next == null && game.level != null) {
                 Joined.inWorld(game);
             }
+            if (game.level == null && (next instanceof TitleScreen || next instanceof JoinMultiplayerScreen)) {
+                // Left for the menu: a server that is then not reached is not the room lost.
+                Joined.left();
+                givenUp = null;
+            }
+            if (next != null && next == givenUp) {
+                return next;
+            }
             if (!(next instanceof net.minecraft.client.gui.screens.DisconnectedScreen) || Joined.server == null
                     || !Rejoin.lostConnection(reasonKey(next)) || !Rejoin.ours(Joined.address)) {
                 return next;
@@ -207,6 +219,13 @@ public final class RestartScreen extends Screen {
         static volatile boolean rejoining;
 
         private Joined() {}
+
+        /** The player is back in the menu. */
+        static void left() {
+            server = null;
+            address = null;
+            rejoining = false;
+        }
 
         /** The game is in a world: its server kept, and counted once when it came back by itself. */
         static void inWorld(Minecraft game) {

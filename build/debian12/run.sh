@@ -43,11 +43,14 @@ trap 'docker rm -f "$name" > /dev/null 2>&1 || true' EXIT INT TERM
 # LDAI_RUNTIME_FILE: the AppImage runtime build/appimage-tools.sh put beside the
 # bundler's tools (in <home>/.cache/tauri), so linuxdeploy's appimage plugin does not
 # download it from GitHub.
+# NODE_OPTIONS: the interface's build needs over 2 GB, Node's own limit on a machine with
+# 16 GB of memory, where it ended with "JavaScript heap out of memory".
 arch="$(uname -m)"
 docker run --rm --name "$name" --init -u "$(id -u):$(id -g)" \
   -v "$PWD:$PWD" -w "$PWD" -v "$CARGO_TARGET_DIR:$CARGO_TARGET_DIR" -v "$home:/home/build" \
   -e HOME=/home/build -e CARGO_HOME=/home/build/.cargo -e APPIMAGE_EXTRACT_AND_RUN=1 \
   -e "LDAI_RUNTIME_FILE=/home/build/.cache/tauri/runtime-$arch" \
+  -e NODE_OPTIONS=--max-old-space-size=4096 \
   -e CI -e GITHUB_ACTIONS -e GITHUB_SHA -e CARGO_TARGET_DIR -e CARGO_TERM_COLOR \
   -e CARGO_INCREMENTAL -e CARGO_PROFILE_RELEASE_LTO -e CARGO_PROFILE_RELEASE_CODEGEN_UNITS \
   -e LAUNCHER_MSA_CLIENT_ID -e LAUNCHER_UPDATE_PUBKEY -e LAUNCHER_DISCORD_APP_ID \

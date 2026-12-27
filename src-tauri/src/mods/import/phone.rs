@@ -53,14 +53,16 @@ fn root_of(path: &Path) -> Option<PathBuf> {
     if !path.is_absolute() || path.components().any(|c| matches!(c, Component::ParentDir)) {
         return None;
     }
+    // The outermost `move`: a folder inside the copy may be named so too.
+    let mut found = None;
     let mut at = path;
     while let Some(parent) = at.parent() {
-        if parent.file_name()? == MOVE_FOLDER {
-            return Some(at.to_path_buf());
+        if parent.file_name() == Some(std::ffi::OsStr::new(MOVE_FOLDER)) {
+            found = Some(at.to_path_buf());
         }
         at = parent;
     }
-    None
+    found
 }
 
 fn real(path: &Path) -> Option<PathBuf> {
@@ -140,6 +142,20 @@ impl Mirror {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_build_folder_named_move_is_inside_the_copy_not_its_root() {
+        // An absolute path on every system.
+        let cache = std::env::temp_dir().join("cache");
+        let copy = cache.join("move").join("3f2a");
+        let game = copy.join(".minecraft/versions/move");
+        assert_eq!(root_of(&game).as_deref(), Some(copy.as_path()));
+        assert_eq!(
+            root_of(&copy.join(".minecraft")).as_deref(),
+            Some(copy.as_path())
+        );
+        assert_eq!(root_of(&cache.join("other/x")), None);
+    }
 
     fn write(path: &Path, bytes: &[u8]) {
         fs::create_dir_all(path.parent().unwrap()).unwrap();

@@ -1216,7 +1216,7 @@ pub fn natives<R: Read + Seek>(mut jar: R) -> Natives {
         jars: MAX_NESTED,
         bytes: MAX_NESTED_TOTAL,
     };
-    if let Ok(mut zip) = zip::ZipArchive::new(jar) {
+    if let Ok(mut zip) = crate::archive::open(jar) {
         walk(&mut zip, 0, &mut budget, &mut found);
     }
     found
@@ -1235,7 +1235,7 @@ pub(crate) fn charged(jar: &[u8]) -> (u64, u64) {
         jars: MAX_NESTED,
         bytes: MAX_NESTED_TOTAL,
     };
-    if let Ok(mut zip) = zip::ZipArchive::new(Cursor::new(jar)) {
+    if let Ok(mut zip) = crate::archive::open(Cursor::new(jar)) {
         walk(&mut zip, 0, &mut budget, &mut Natives::default());
     }
     (
@@ -1261,13 +1261,13 @@ fn walk<R: Read + Seek>(
         let Ok(mut entry) = zip.by_index(i) else {
             continue;
         };
-        if entry.is_dir() {
+        if crate::is_folder(&entry) {
             continue;
         }
         let Some(name) = entry
             .name()
             .ok()
-            .map(|n| n.to_string())
+            .map(|n| crate::entry_name(&n).to_string())
             .filter(|n| n.len() <= MAX_NAME)
         else {
             continue;
@@ -1318,7 +1318,7 @@ fn walk<R: Read + Seek>(
                 _ => continue,
             }
             drop(entry);
-            if let Ok(mut inner) = zip::ZipArchive::new(Cursor::new(bytes)) {
+            if let Ok(mut inner) = crate::archive::open(Cursor::new(bytes)) {
                 walk(&mut inner, depth + 1, budget, found);
             }
         }

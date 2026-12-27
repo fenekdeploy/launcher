@@ -130,7 +130,8 @@ pub struct LaunchInputs<'a> {
     pub extra_game_args: &'a [String],
     pub fullscreen: bool,
     /// Compatibility mode: its agent and LWJGL's library option, first of
-    /// the launcher's own options so Mesa is loaded before any other agent runs.
+    /// the launcher's own options so Mesa is loaded before any other agent runs; after
+    /// them [`crate::compat::low_files_option`], before the game opens its files.
     pub compat_jvm: &'a [String],
     /// The game's closed servers: `-javaagent:<compat agent>=servers=<file>`,
     /// so the game reads our signed list in place of Mojang's.
@@ -526,20 +527,24 @@ pub fn compile(inputs: &LaunchInputs<'_>) -> LauncherResult<CompiledLaunch> {
             path_text(guard)?
         ));
     }
+    // The parental control's clock and safe chat, here and again after the
+    // player's own options, which cannot turn them off (Java keeps the last value).
+    let mut parental_properties = Vec::new();
     if let Some(parental) = inputs.parental {
-        jvm_args.push(format!(
+        parental_properties.push(format!(
             "-D{}={}",
             crate::skins_mod::PARENTAL_PROPERTY,
             path_text(parental)?
         ));
     }
     if let Some(chat_guard) = inputs.chat_guard {
-        jvm_args.push(format!(
+        parental_properties.push(format!(
             "-D{}={}",
             crate::skins_mod::CHAT_GUARD_PROPERTY,
             path_text(chat_guard)?
         ));
     }
+    jvm_args.extend(parental_properties.iter().cloned());
     if inputs.skins_off
         && (inputs.guard.is_some()
             || inputs.parental.is_some()
@@ -565,6 +570,7 @@ pub fn compile(inputs: &LaunchInputs<'_>) -> LauncherResult<CompiledLaunch> {
         ));
     }
     jvm_args.extend(inputs.extra_jvm_args.iter().cloned());
+    jvm_args.extend(parental_properties);
     // After the player's own options, so a `-XX:+UseBASE64Intrinsics` of theirs does
     // not turn the vulnerable path back on.
     jvm_args.extend(base64_guard(inputs.java_major).map(str::to_owned));

@@ -62,6 +62,9 @@ pub struct Walls {
     /// Folders to make in the new `/run` and `/tmp`, parents first.
     folders: Vec<CString>,
     kept: Vec<Kept>,
+    /// Folders outside `/run` and `/tmp` where agents and daemons keep their sockets,
+    /// each covered by an empty tmpfs ([`covered`]).
+    covered: Vec<CString>,
     /// The folder that becomes `/tmp` (the run's own, which Landlock lets the game
     /// write), or `None` for an empty tmpfs.
     tmp: Option<CString>,
@@ -125,6 +128,26 @@ const PROC: &[u8] = b"proc\0";
 const PROC_DIR: &[u8] = b"/proc\0";
 const RUN_MODE: &[u8] = b"mode=755\0";
 const TMP_MODE: &[u8] = b"mode=1777\0";
+const COVER_MODE: &[u8] = b"mode=0,size=4k\0";
+
+/// Folders of the home where agents keep their sockets (OpenSSH's, GnuPG's, Docker
+/// Desktop's), and the system's of container daemons a player's group may reach.
+const HOME_SOCKETS: &[&str] = &[".ssh", ".gnupg", ".docker"];
+const SYSTEM_SOCKETS: &[&str] = &["/var/lib/lxd", "/var/snap/lxd", "/var/lib/incus"];
+
+/// The socket folders of [`HOME_SOCKETS`] and [`SYSTEM_SOCKETS`] that are folders
+/// here, not links, under `home`.
+pub fn covered(home: Option<&Path>) -> Vec<PathBuf> {
+    let home = home.filter(|h| h.is_absolute() && *h != Path::new("/"));
+    home.into_iter()
+        .flat_map(|h| HOME_SOCKETS.iter().map(move |f| h.join(f)))
+        .chain(SYSTEM_SOCKETS.iter().map(PathBuf::from))
+        .filter(|p| {
+            !p.components().any(|c| c == std::path::Component::ParentDir)
+                && std::fs::symlink_metadata(p).is_ok_and(|m| m.is_dir())
+        })
+        .collect()
+}
 const DENY: &[u8] = b"deny";
 
 fn c_path(path: &Path) -> io::Result<CString> {
@@ -158,8 +181,11 @@ pub fn places(uid: u32) -> Vec<PathBuf> {
     let runtime = std::env::var_os("XDG_RUNTIME_DIR")
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from(format!("/run/user/{uid}")));
-    if let Some(display) = std::env::var_os("WAYLAND_DISPLAY") {
-        let display = PathBuf::from(display);
+    // A display's socket, never the folder an empty or odd name would give.
+    if let Some(display) = std::env::var_os("WAYLAND_DISPLAY")
+        .map(PathBuf::from)
+        .filter(|d| socket_name(d))
+    {
         out.push(if display.is_absolute() {
             display
         } else {
@@ -189,6 +215,23 @@ pub fn places(uid: u32) -> Vec<PathBuf> {
     }
     out.retain(|p| p.starts_with("/run") || p.starts_with("/tmp"));
     out
+}
+
+/// Whether a `WAYLAND_DISPLAY` names a socket: a name or a path of plain names, not
+/// empty and without `.` or `..`.
+fn socket_name(display: &Path) -> bool {
+    use std::path::Component;
+    display.file_name().is_some()
+        && display
+            .components()
+            .all(|c| matches!(c, Component::Normal(_) | Component::RootDir))
+}
+
+/// A whole session folder: `/run/user` or a user's folder in it, which holds the
+/// session's bus and agents. Never kept whole, whatever named it.
+fn session_folder(place: &Path) -> bool {
+    let user = Path::new("/run/user");
+    place == user || place.parent() == Some(user)
 }
 
 /// The file `/etc/resolv.conf` leads to, where it lies under `/run`.
@@ -229,7 +272,11 @@ pub fn prepare(uid: u32, gid: u32, places: &[PathBuf], tmp: Option<&Path>) -> io
     // A place inside another kept place comes with it.
     let existing: Vec<&PathBuf> = places
         .iter()
-        .filter(|p| std::fs::symlink_metadata(p).is_ok())
+        .filter(|p| {
+            !p.components().any(|c| c == std::path::Component::ParentDir)
+                && std::fs::symlink_metadata(p)
+                    .is_ok_and(|meta| !(meta.is_dir() && session_folder(p)))
+        })
         .collect();
     let inside_another = |place: &&PathBuf| {
         existing
@@ -278,11 +325,17 @@ pub fn prepare(uid: u32, gid: u32, places: &[PathBuf], tmp: Option<&Path>) -> io
         };
         kept.push(Kept { target, kind });
     }
+    let home = std::env::var_os("HOME").map(PathBuf::from);
+    let covered = covered(home.as_deref())
+        .iter()
+        .map(|p| c_path(p))
+        .collect::<io::Result<_>>()?;
     Ok(Walls {
         uid_map: format!("{uid} {uid} 1\n").into_bytes(),
         gid_map: format!("{gid} {gid} 1\n").into_bytes(),
         folders,
         kept,
+        covered,
         tmp,
         shm: None,
         cwd: None,
@@ -612,6 +665,16 @@ impl Walls {
                     mode.as_ptr().cast(),
                 ))?;
             }
+            // The agents' and daemons' socket folders elsewhere: empty and closed.
+            for folder in &self.covered {
+                check(libc::mount(
+                    TMPFS.as_ptr().cast(),
+                    folder.as_ptr(),
+                    TMPFS.as_ptr().cast(),
+                    libc::MS_NOSUID | libc::MS_NODEV | libc::MS_NOEXEC | libc::MS_RDONLY,
+                    COVER_MODE.as_ptr().cast(),
+                ))?;
+            }
             // The run's own folder over the empty /tmp.
             if let Some(clone) = tmp_clone {
                 move_onto(clone, TMP.as_ptr().cast())?;
@@ -793,6 +856,21 @@ mod tests {
     use super::*;
 
     #[test]
+    fn only_a_display_socket_and_never_a_session_folder_is_kept() {
+        assert!(socket_name(Path::new("wayland-0")));
+        assert!(socket_name(Path::new("/run/user/1000/wayland-1")));
+        assert!(!socket_name(Path::new("")));
+        assert!(!socket_name(Path::new(".")));
+        assert!(!socket_name(Path::new("..")));
+        assert!(!socket_name(Path::new("a/..")));
+        assert!(session_folder(Path::new("/run/user")));
+        assert!(session_folder(Path::new("/run/user/1000")));
+        assert!(session_folder(Path::new("/run/user/1000/")));
+        assert!(!session_folder(Path::new("/run/user/1000/pulse")));
+        assert!(!session_folder(Path::new("/run/udev")));
+    }
+
+    #[test]
     fn the_bus_and_agents_are_gone_and_the_display_stays() {
         if !work() {
             eprintln!("no user namespaces here: skipped");
@@ -927,6 +1005,53 @@ mod tests {
             .stderr(std::process::Stdio::null());
         install(&mut command, walls);
         Some(command)
+    }
+
+    #[test]
+    fn agent_folders_are_found_only_as_real_folders() {
+        let home = tempfile::tempdir().expect("folder");
+        std::fs::create_dir(home.path().join(".ssh")).expect("written");
+        std::fs::write(home.path().join(".gnupg"), "x").expect("written");
+        let found = covered(Some(home.path()));
+        assert!(found.contains(&home.path().join(".ssh")));
+        assert!(!found.contains(&home.path().join(".gnupg")));
+        assert!(!found.contains(&home.path().join(".docker")));
+        assert!(
+            covered(Some(Path::new("/")))
+                .iter()
+                .all(|p| !p.starts_with("/."))
+        );
+    }
+
+    #[test]
+    fn an_agent_folder_is_empty_inside() {
+        if !work() {
+            eprintln!("no user namespaces here: skipped");
+            return;
+        }
+        // Not under /tmp, which the walls empty.
+        let home = tempfile::tempdir_in(env!("CARGO_MANIFEST_DIR")).expect("folder");
+        let agent = home.path().join(".ssh");
+        std::fs::create_dir(&agent).expect("written");
+        std::fs::write(agent.join("agent"), "x").expect("written");
+        let (uid, gid) = ids();
+        let mut walls = prepare(uid, gid, &places(uid), None).expect("walls");
+        walls.covered = vec![c_path(&agent).expect("path")];
+        let mut command = std::process::Command::new("/bin/sh");
+        command
+            .args([
+                "-c",
+                &format!(
+                    "test ! -e '{0}/agent' && ! touch '{0}/new'",
+                    agent.display()
+                ),
+            ])
+            .stdin(std::process::Stdio::null())
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null());
+        install(&mut command, std::sync::Arc::new(walls));
+        assert!(command.status().expect("sh").success());
+        assert!(agent.join("agent").exists());
     }
 
     #[test]

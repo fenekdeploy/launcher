@@ -175,6 +175,15 @@ pub struct MemoryStore {
     entries: Mutex<HashMap<String, SecretString>>,
 }
 
+impl MemoryStore {
+    pub fn is_empty(&self) -> bool {
+        self.entries
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .is_empty()
+    }
+}
+
 impl SecretStore for MemoryStore {
     fn put(&self, key: &str, secret: &SecretString) -> LauncherResult<()> {
         self.entries

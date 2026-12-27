@@ -151,17 +151,24 @@ pub fn step(offer: &Offer, linked: Option<&Linked>, accept: Option<&str>) -> Ste
 }
 
 /// Turns off the mods of `banned` projects in an installation: every jar in
-/// its `mods` folder that is on, known by the catalog from its hash. Returns
-/// how many were turned off.
+/// its `mods` folder that is on, known by the catalog from its hash, and every
+/// one whose file name holds one of `by_name` (banned names the catalog could
+/// not be asked about). Returns how many were turned off.
 pub async fn keep_banned_off<C: Catalog>(
     catalog: &C,
     root: &DataRoot,
     id: InstanceId,
     banned: &[String],
+    by_name: &[String],
 ) -> LauncherResult<usize> {
-    if banned.is_empty() {
+    if banned.is_empty() && by_name.is_empty() {
         return Ok(0);
     }
+    let by_name: Vec<String> = by_name
+        .iter()
+        .map(|n| squeezed(n))
+        .filter(|n| n.len() >= 3)
+        .collect();
     let banned: HashSet<&str> = banned.iter().map(String::as_str).collect();
     let lock = crate::mods::content::load_lock(root, id);
     // What the launcher put there names its project already.
@@ -176,6 +183,11 @@ pub async fn keep_banned_off<C: Catalog>(
     let mut unknown = Vec::new();
     for path in jars_on(&game).await {
         let relative = format!("mods/{path}");
+        let name = squeezed(path.trim_end_matches(".jar"));
+        if by_name.iter().any(|n| name.contains(n.as_str())) {
+            off.push(relative);
+            continue;
+        }
         match known.get(relative.as_str()) {
             Some(project) if banned.contains(project) => off.push(relative),
             Some(_) => {}
@@ -215,6 +227,15 @@ pub async fn keep_banned_off<C: Catalog>(
         crate::mods::content::set_enabled(root, id, path, false)?;
     }
     Ok(off.len())
+}
+
+/// A name in lower case with only its letters and digits, as a project's name
+/// and its file's name are compared (`Free-Cam`, `freecam_fabric-1.2`).
+fn squeezed(name: &str) -> String {
+    name.chars()
+        .filter(char::is_ascii_alphanumeric)
+        .map(|c| c.to_ascii_lowercase())
+        .collect()
 }
 
 /// Names of the jars that are on in a game folder's `mods`, at most `MAX_LOOKED`; none
@@ -414,7 +435,9 @@ mod tests {
         let catalog = Fake(known);
         let banned = ["banned".to_owned()];
         assert_eq!(
-            keep_banned_off(&catalog, &root, id, &banned).await.unwrap(),
+            keep_banned_off(&catalog, &root, id, &banned, &[])
+                .await
+                .unwrap(),
             1
         );
         let mut left: Vec<String> = std::fs::read_dir(&mods)
@@ -434,10 +457,28 @@ mod tests {
         );
         // Again: nothing more to do; and no rules, nothing looked at.
         assert_eq!(
-            keep_banned_off(&catalog, &root, id, &banned).await.unwrap(),
+            keep_banned_off(&catalog, &root, id, &banned, &[])
+                .await
+                .unwrap(),
             0
         );
-        assert_eq!(keep_banned_off(&catalog, &root, id, &[]).await.unwrap(), 0);
+        assert_eq!(
+            keep_banned_off(&catalog, &root, id, &[], &[])
+                .await
+                .unwrap(),
+            0
+        );
+        // The catalog could not be asked about a name: its files go off by their names.
+        std::fs::write(mods.join("Mine_Fabric-2.0.jar"), b"other").unwrap();
+        assert_eq!(
+            keep_banned_off(&catalog, &root, id, &[], &["mine".to_owned()])
+                .await
+                .unwrap(),
+            2
+        );
+        assert!(mods.join("mine.jar.disabled").is_file());
+        assert!(mods.join("Mine_Fabric-2.0.jar.disabled").is_file());
+        assert!(mods.join("sodium.jar").is_file());
     }
 
     /// A game in the sandbox may still run: a `mods` it swapped for a link is not
@@ -461,7 +502,9 @@ mod tests {
         let banned = ["banned".to_owned()];
         std::os::unix::fs::symlink(&outside, game.join("mods")).unwrap();
         assert_eq!(
-            keep_banned_off(&catalog, &root, id, &banned).await.unwrap(),
+            keep_banned_off(&catalog, &root, id, &banned, &[])
+                .await
+                .unwrap(),
             0
         );
         assert!(outside.join("freecam.jar").exists());
@@ -474,7 +517,7 @@ mod tests {
         assert!(started.elapsed() < std::time::Duration::from_secs(5));
         let done = tokio::time::timeout(
             std::time::Duration::from_secs(10),
-            keep_banned_off(&catalog, &root, id, &banned),
+            keep_banned_off(&catalog, &root, id, &banned, &[]),
         )
         .await;
         assert_eq!(done.expect("returns at once").unwrap(), 0);

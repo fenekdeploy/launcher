@@ -170,7 +170,23 @@ function problemsOf(
  * itself and waits for the user's answer.
  */
 export function useSettingsDraft(instance: InstanceSummary, memory: MemoryLimits, queued: boolean) {
-  const [draft, setDraft] = useState<SettingsDraft>(() => draftOf(instance));
+  // Only the fields the player touched: the rest show what the installation has
+  // now, so a change made elsewhere meanwhile (the crash window, the command palette, the
+  // core) is neither shown as the player's nor written back over by Save.
+  const [edits, setEdits] = useState<Partial<SettingsDraft>>({});
+  const now = draftOf(instance);
+  // A field that holds what the installation has follows it again (typed back, saved).
+  const same = (Object.keys(edits) as (keyof SettingsDraft)[]).filter((key) =>
+    key === 'labels'
+      ? edits.labels !== undefined && sameIds(edits.labels, now.labels)
+      : edits[key] === now[key],
+  );
+  if (same.length > 0) {
+    const rest = { ...edits };
+    for (const key of same) Reflect.deleteProperty(rest, key);
+    setEdits(rest);
+  }
+  const draft: SettingsDraft = { ...now, ...edits };
   const [saved, setSaved] = useState(false);
   // A check of the user's own Java whose warnings wait for an answer.
   const [warnings, setWarnings] = useState<JavaCheck | null>(null);
@@ -268,14 +284,14 @@ export function useSettingsDraft(instance: InstanceSummary, memory: MemoryLimits
 
   const edit = (patch: Partial<SettingsDraft>) => {
     if (pending) return;
-    setDraft((now) => ({ ...now, ...patch }));
+    setEdits((now) => ({ ...now, ...patch }));
     setSaved(false);
     setWarnings(null);
   };
 
   const undo = () => {
     if (pending) return;
-    setDraft(draftOf(instance));
+    setEdits({});
     setWarnings(null);
     for (const command of commands) command.reset();
   };
@@ -288,16 +304,21 @@ export function useSettingsDraft(instance: InstanceSummary, memory: MemoryLimits
     setSaved(false);
     setWarnings(null);
     const sent = { ...draft };
+    const touched = { ...edits };
     if (changed.name && (await rename.run(sent.name.trim())) === undefined) return false;
     if (sent.icon !== null) {
       if ((await picture.run(sent.icon)) === undefined) return false;
-      setDraft((now) => ({ ...now, icon: null }));
+      setEdits((now) => {
+        const rest = { ...now };
+        Reflect.deleteProperty(rest, 'icon');
+        return rest;
+      });
     }
     if (changed.shelf) {
       const done = await shelf.run(sent.group.trim(), sent.labels);
       if (done === undefined) return false;
       // The core may spell the group as another installation does.
-      setDraft((now) => ({ ...now, group: done.group, labels: done.labels }));
+      setEdits((now) => ({ ...now, group: done.group, labels: done.labels }));
     }
     if (
       changed.heap ||
@@ -357,6 +378,15 @@ export function useSettingsDraft(instance: InstanceSummary, memory: MemoryLimits
       if ((await loader.run(sent.loaderVersion, sent.loaderKind, queued)) === undefined)
         return false;
     }
+    // What was sent follows the installation again, as the core wrote it (trimmed
+    // arguments, a number without leading zeros), unless edited since.
+    setEdits((now) => {
+      const rest = { ...now };
+      for (const key of Object.keys(touched) as (keyof SettingsDraft)[]) {
+        if (rest[key] === touched[key]) Reflect.deleteProperty(rest, key);
+      }
+      return rest;
+    });
     setSaved(true);
     return true;
   };

@@ -800,6 +800,10 @@ describe('GalleryView', () => {
       'false',
     );
     expect(screen.queryByRole('dialog', { name: 'Send screenshot' })).toBeNull();
+    // Nor does coming back to the shot.
+    fireEvent.keyDown(viewer, { key: 'ArrowLeft' });
+    expect(await within(viewer).findByText(/10\.00\.00\.png|Oct 2/)).toBeVisible();
+    expect(screen.queryByRole('dialog', { name: 'Send screenshot' })).toBeNull();
   });
 
   it('says why a shot could not be copied', async () => {

@@ -146,4 +146,26 @@ describe('QuitControl', () => {
     const dialog = await screen.findByRole('dialog', { name: 'The game is still running' });
     expect(dialog).toHaveTextContent('closed for everyone playing in it');
   });
+
+  it('a window the tray made anew asks the quit question the tray left, once', async () => {
+    const asked: unknown[] = [];
+    let waiting: { hosting: boolean } | null = { hosting: true };
+    mockIPC((cmd, args) => {
+      if (cmd !== 'tray_asked') return null;
+      asked.push(args);
+      const answer = waiting;
+      waiting = null;
+      return answer;
+    });
+    const { unmount } = render(<QuitControl activeKind={null} noButton />);
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog).toHaveTextContent('closed for everyone playing in it');
+    expect(asked).toEqual([{ what: 'quit' }]);
+    unmount();
+    render(<QuitControl activeKind={null} noButton />);
+    await waitFor(() => {
+      expect(asked).toHaveLength(2);
+    });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
 });

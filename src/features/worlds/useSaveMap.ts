@@ -5,10 +5,13 @@ import { drawMap, drawnMap, mapKey } from './pictures';
 /**
  * The map of a save once `element` has come into view (at once where that cannot be
  * told): undefined until it is drawn, null when the save has too little to show.
+ * `shown` says whether `element` is on the page yet; a new `version` draws again.
  */
 export function useSaveMap(
   of: WorldsMapOf,
   element: RefObject<HTMLElement | null>,
+  shown = true,
+  version = 0,
 ): string | null | undefined {
   const key = mapKey(of);
   const [map, setMap] = useState<{ key: string; url: string | null | undefined }>(() => ({
@@ -18,7 +21,7 @@ export function useSaveMap(
   const [seen, setSeen] = useState(() => typeof IntersectionObserver === 'undefined');
   useEffect(() => {
     const node = element.current;
-    if (seen || node === null) return;
+    if (seen || !shown || node === null) return;
     const observer = new IntersectionObserver((records) => {
       if (records.some((record) => record.isIntersecting)) setSeen(true);
     });
@@ -26,7 +29,7 @@ export function useSaveMap(
     return () => {
       observer.disconnect();
     };
-  }, [element, seen]);
+  }, [element, seen, shown]);
   // The save by its parts: a new `of` each render is the same save.
   const [kind, id, save] =
     of.kind === 'save'
@@ -43,6 +46,6 @@ export function useSaveMap(
     return () => {
       on = false;
     };
-  }, [seen, kind, id, save]);
+  }, [seen, kind, id, save, version]);
   return map.key === key ? map.url : drawnMap(of);
 }

@@ -257,6 +257,10 @@
   min-width: 0;
 }
 
+.prepBar {
+  margin-block-start: var(--space-2);
+}
+
 .prepWhat {
   font-size: var(--font-size-sm);
   font-weight: 600;

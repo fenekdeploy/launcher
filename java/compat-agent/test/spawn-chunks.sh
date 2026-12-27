@@ -1,7 +1,7 @@
 #!/bin/sh
 # Tests the spawn chunks default of compat-agent.jar: a stand-in of the game's rules
 # class gets the asked radius, a wrong option changes nothing, and without the agent the
-# game's own 2 stays.
+# game's own 2 stays. The same for stand-ins of the server class of games before the rule.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 agent="$here/../compat-agent.jar"
@@ -22,4 +22,47 @@ has 'spawn 1'
 run "-javaagent:$agent=spawn=9"
 has '[launcher-compat] spawn chunks not changed: radius'
 has 'spawn 2'
+run "-javaagent:$agent=spawn=0,keep-rule"
+has 'spawn 2'
+
+server() {
+  shape=$1
+  shift
+  rm -rf "$t/server"
+  javac --release 8 -nowarn -d "$t/server" "$here/spawn/$shape/net/minecraft/server/MinecraftServer.java"
+  java ${1:+"$1"} -cp "$t/server" net.minecraft.server.MinecraftServer ${2:+"$2"} > "$t/out" 2>&1
+}
+
+server ticket
+has 'progress 11'
+has 'spawn +11'
+has 'ready'
+server ticket "-javaagent:$agent=spawn=0,keep-rule"
+has '[launcher-compat] spawn chunks: 0'
+has '[launcher-compat] spawn chunks: 0 in the world'
+has 'progress 1'
+has 'moved -1'
+has 'moved +1'
+has 'spawn +1'
+has 'ready'
+server ticket "-javaagent:$agent=spawn=1"
+has 'spawn +2'
+has 'ready'
+# A chunk that something else keeps ticking does not hold the world for ever.
+server ticket "-javaagent:$agent=spawn=0" one-more
+has 'ready'
+# The same code in a class that is not the game's stays as it is.
+mkdir -p "$t/other"
+sed 's/net\.minecraft\.server/other.land/' "$here/spawn/ticket/net/minecraft/server/MinecraftServer.java" \
+  > "$t/other/MinecraftServer.java"
+javac --release 8 -nowarn -d "$t/other" "$t/other/MinecraftServer.java"
+java "-javaagent:$agent=spawn=0" -cp "$t/other" other.land.MinecraftServer > "$t/out" 2>&1
+has 'moved +11'
+has 'spawn +11'
+server loops
+has 'made 625, 100 %'
+server loops "-javaagent:$agent=spawn=0"
+has 'made 1, 100 %'
+server loops "-javaagent:$agent=spawn=1"
+has 'made 9, 100 %'
 echo 'spawn chunks: all checks passed'

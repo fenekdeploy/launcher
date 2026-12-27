@@ -29,7 +29,9 @@ pub use phone::{ComputerAsking, PhoneCode, link_code};
 /// The window's label; it gets no capability, so its pages cannot call the
 /// launcher.
 pub const WINDOW: &str = "launcher-account";
-const VAULT_KEY: &str = "launcher-account-refresh";
+/// Up to 1.2.8 the sign-in lay here, one for every data folder of the system user;
+/// it moves under its account's own [`vault_key`] when it is first used.
+pub(crate) const OLD_VAULT_KEY: &str = "launcher-account-refresh";
 const CLIENT_ID: &str = "launcher";
 const MAX_RESPONSE_BYTES: usize = 64 * 1024;
 /// The account's export: its sessions and a year of events.
@@ -48,6 +50,12 @@ pub fn base() -> String {
         Some(test_server) => test_server.to_owned(),
         None => crate::routes::base(crate::routes::Service::Oauth),
     }
+}
+
+/// The vault entry of an account's refresh token: its own, so a launcher with
+/// another data folder and another account never takes this one's sign-in.
+pub(crate) fn vault_key(account: &str) -> String {
+    format!("{OLD_VAULT_KEY}:{account}")
 }
 
 fn done_url(server: &str) -> String {
@@ -94,6 +102,8 @@ pub enum AccountProblem {
     /// The account has 2FA, which the launcher does not ask for: the change
     /// is made in the account's security settings on the web.
     SecondFactor,
+    /// The change waits until the account's own email is confirmed.
+    EmailNotConfirmed,
     Server,
 }
 
@@ -504,8 +514,9 @@ struct AccountAnswer {
 pub struct LauncherAccount {
     http: reqwest::Client,
     vault: Arc<dyn SecretStore>,
-    /// Kept here when the vault refuses it: signed in for this session only.
-    memory: Mutex<Option<SecretString>>,
+    /// The account's ID and refresh token, kept here when the vault refuses
+    /// it: signed in for this session only.
+    memory: Mutex<Option<(String, SecretString)>>,
     pending: Mutex<Option<Pending>>,
     /// The access token; the lock also keeps two refreshes from racing (a
     /// refresh token works once, and a second use ends the session).
@@ -538,6 +549,7 @@ impl Answer {
             (403, "held") => AccountProblem::Held,
             // No code is sent: an account with TOTP or a passkey asks on the web.
             (403, "wrong_code" | "second_factor_on_web") => AccountProblem::SecondFactor,
+            (403, "email_not_confirmed") => AccountProblem::EmailNotConfirmed,
             (409, "adult_kept") => AccountProblem::AdultKept,
             (409, "email_taken") => AccountProblem::EmailTaken,
             (409, _) => AccountProblem::NickTaken,
@@ -797,28 +809,48 @@ impl LauncherAccount {
         })
     }
 
-    fn refresh_token(&self) -> Option<SecretString> {
-        if let Some(token) = lock(&self.memory).as_ref() {
-            return Some(SecretString::new(token.expose()));
+    /// The refresh token kept for `account`, `Ok(None)` when there is none. A
+    /// vault that does not answer now (a keyring still locked) is an error: the
+    /// sign-in may well be in it.
+    fn refresh_token(&self, account: &str) -> Result<Option<SecretString>, AccountProblem> {
+        if let Some((_, token)) = lock(&self.memory).as_ref().filter(|(id, _)| id == account) {
+            return Ok(Some(SecretString::new(token.expose())));
         }
-        self.vault.get(VAULT_KEY).ok().flatten()
+        let kept = |key: &str| self.vault.get(key).map_err(|_| AccountProblem::Server);
+        match kept(&vault_key(account))? {
+            Some(token) => Ok(Some(token)),
+            None => kept(OLD_VAULT_KEY),
+        }
     }
 
-    fn keep_refresh_token(&self, state: &AppState, token: &str) {
-        match self.vault.put(VAULT_KEY, &SecretString::new(token)) {
+    fn keep_refresh_token(&self, state: &AppState, account: &str, token: &str) {
+        match self
+            .vault
+            .put(&vault_key(account), &SecretString::new(token))
+        {
             Ok(()) => *lock(&self.memory) = None,
             Err(_) => {
                 state.console().warn(
                     "Launcher account: the system credential store did not keep the sign-in; it lasts until the launcher closes",
                 );
-                *lock(&self.memory) = Some(SecretString::new(token));
+                *lock(&self.memory) = Some((account.to_owned(), SecretString::new(token)));
             }
         }
     }
 
-    fn forget_tokens(&self) {
+    /// Whether `account` has nothing of its own, so that an older launcher's
+    /// entry stands for it.
+    fn only_in_old_entry(&self, account: &str) -> bool {
+        lock(&self.memory).is_none() && matches!(self.vault.get(&vault_key(account)), Ok(None))
+    }
+
+    /// Forgets the token [`Self::refresh_token`] gives for `account`, wherever it is.
+    fn forget_tokens(&self, account: &str) {
+        if self.only_in_old_entry(account) {
+            let _ = self.vault.delete(OLD_VAULT_KEY);
+        }
         *lock(&self.memory) = None;
-        let _ = self.vault.delete(VAULT_KEY);
+        let _ = self.vault.delete(&vault_key(account));
     }
 
     /// Cancels any system-browser OAuth handoff listener currently waiting.
@@ -826,6 +858,18 @@ impl LauncherAccount {
         if let Some(tx) = lock(&self.handoff_cancel).take() {
             let _ = tx.send(true);
         }
+    }
+
+    /// The player stops waiting for a sign-in: its window closes, the browser's
+    /// answer is no longer taken, and the buttons are back.
+    pub fn cancel_sign_in<R: Runtime>(&self, app: &AppHandle<R>) {
+        self.cancel_handoff();
+        *lock(&self.pending) = None;
+        if let Some(window) = app.get_webview_window(WINDOW) {
+            let _ = window.close();
+        }
+        app.state::<AppState>()
+            .set_launcher_account_status(|s| s.signing_in = false);
     }
 
     /// The address the window or system browser opens.
@@ -1054,7 +1098,7 @@ impl LauncherAccount {
                     nav_handed_off.store(true, std::sync::atomic::Ordering::SeqCst);
                     let account = Arc::clone(&account);
                     let handle = handle.clone();
-                    let server = server.clone();
+                    let server = handoff_server(&mode, &server);
                     let lang = lang.clone();
                     let look = nav_look.clone();
                     let known = known.clone();
@@ -1255,11 +1299,14 @@ impl LauncherAccount {
                         account_left(&handle).await;
                     }
                     let mut done_url_str = end.done;
+                    // The name the answer comes back on: the browser's may be another.
+                    let mut finish_on = server.clone();
                     if done_url_str.is_none()
                         && let Some(mode) = end
                             .handoff
                             .as_deref()
                             .filter(|m| matches!(*m, "google" | "discord" | "passkey"))
+                        && let server = handoff_server(mode, &server)
                         && let Ok((browser_url, _)) = account.authorize_url_opts(
                             Some(&server),
                             None,
@@ -1272,6 +1319,7 @@ impl LauncherAccount {
                     {
                         crate::tray::ensure_stay_now(&handle).await;
                         let origin = server.clone();
+                        finish_on = server;
                         done_url_str = tauri::async_runtime::spawn_blocking(move || {
                             crate::auth::phone::handoff_browser(browser_url.as_str(), &origin)
                         })
@@ -1282,7 +1330,7 @@ impl LauncherAccount {
                     let done = done_url_str
                         .as_deref()
                         .and_then(|done| url::Url::parse(done).ok())
-                        .and_then(|done| finished(&done, &server));
+                        .and_then(|done| finished(&done, &finish_on));
                     if let Some((code, returned)) = done {
                         account.finish(&handle, &code, &returned).await;
                     }
@@ -1343,12 +1391,16 @@ impl LauncherAccount {
     /// Keeps the new sign-in; `true` when it took the place of another account
     /// signed in here.
     async fn signed_in(&self, state: &AppState, tokens: TokenAnswer) -> bool {
-        let replaced = state
-            .accounts_file()
-            .launcher_account
-            .is_some_and(|old| old.id != tokens.account.id);
-        self.keep_refresh_token(state, &tokens.refresh_token);
-        *self.access.lock().await = Some(Access {
+        // Held until the account's record is written: a refresh in flight for the
+        // account before finishes first, and never puts its token over this one.
+        let mut access = self.access.lock().await;
+        let before = state.accounts_file().launcher_account;
+        if let Some(old) = &before {
+            self.forget_tokens(&old.id);
+        }
+        let replaced = before.is_some_and(|old| old.id != tokens.account.id);
+        self.keep_refresh_token(state, &tokens.account.id, &tokens.refresh_token);
+        *access = Some(Access {
             token: SecretString::new(tokens.access_token),
             expires: std::time::Instant::now() + Duration::from_secs(tokens.expires_in.min(3600)),
         });
@@ -1378,6 +1430,7 @@ impl LauncherAccount {
             }
             file.launcher_account = Some(record);
         }));
+        drop(access);
         state.set_launcher_account_status(|s| {
             s.needs_sign_in = false;
             s.problem = saved.is_err().then_some(AccountProblem::Server);
@@ -1514,12 +1567,23 @@ impl LauncherAccount {
         {
             return Ok(SecretString::new(current.token.expose()));
         }
-        let Some(refresh) = self.refresh_token() else {
+        let id = state
+            .accounts_file()
+            .launcher_account
+            .map(|a| a.id)
+            .unwrap_or_default();
+        let kept = self.refresh_token(&id).inspect_err(|_| {
+            state
+                .console()
+                .warn("Launcher account: the system credential store does not answer now");
+        })?;
+        let Some(refresh) = kept else {
             // Nothing kept (the vault refused it, or it lived in memory only):
             // the account stays listed and offers to sign in again.
             state.set_launcher_account_status(|s| s.needs_sign_in = true);
             return Err(AccountProblem::SignInAgain);
         };
+        let from_old = self.only_in_old_entry(&id);
         let answer = self
             .send(self.http.post(format!("{}/v1/token", base())).form(&[
                 ("grant_type", "refresh_token"),
@@ -1530,14 +1594,23 @@ impl LauncherAccount {
         if answer.status != 200 {
             let problem = answer.problem();
             if problem == AccountProblem::SignInAgain {
-                self.forget_tokens();
+                self.forget_tokens(&id);
                 state.set_launcher_account_status(|s| s.needs_sign_in = true);
             }
             return Err(problem);
         }
         let tokens: TokenAnswer =
             serde_json::from_value(answer.body).map_err(|_| AccountProblem::Server)?;
-        self.keep_refresh_token(state, &tokens.refresh_token);
+        self.keep_refresh_token(state, &tokens.account.id, &tokens.refresh_token);
+        if from_old {
+            let _ = self.vault.delete(OLD_VAULT_KEY);
+        }
+        if tokens.account.id != id {
+            // The one entry of an older launcher held the sign-in of another data
+            // folder's account: it now waits there under its own name.
+            state.set_launcher_account_status(|s| s.needs_sign_in = true);
+            return Err(AccountProblem::SignInAgain);
+        }
         let token = SecretString::new(tokens.access_token);
         *access = Some(Access {
             token: SecretString::new(token.expose()),
@@ -1545,7 +1618,20 @@ impl LauncherAccount {
         });
         drop(access);
         self.remember(state, &tokens.account);
+        state.set_launcher_account_status(|s| s.needs_sign_in = false);
         Ok(token)
+    }
+
+    /// How long the access token held now is still good for.
+    pub async fn token_left(&self) -> Duration {
+        self.access
+            .lock()
+            .await
+            .as_ref()
+            .map_or(Duration::ZERO, |a| {
+                a.expires
+                    .saturating_duration_since(std::time::Instant::now())
+            })
     }
 
     /// Keeps the nick and confirmation the server reports.
@@ -1833,8 +1919,8 @@ impl LauncherAccount {
     /// record here, without asking the server.
     pub async fn forget(&self, state: &AppState) {
         let mut access = self.access.lock().await;
-        self.forget_tokens();
         if let Some(old) = state.accounts_file().launcher_account {
+            self.forget_tokens(&old.id);
             known::remove(self.vault.as_ref(), &old.id);
         }
         *access = None;
@@ -1909,7 +1995,9 @@ impl LauncherAccount {
         // Held throughout: a refresh in flight finishes first, so the token it
         // keeps is the one revoked and forgotten here, not one left behind.
         let mut access = self.access.lock().await;
-        if let Some(refresh) = self.refresh_token() {
+        let id = state.accounts_file().launcher_account.map(|a| a.id);
+        let id = id.unwrap_or_default();
+        if let Ok(Some(refresh)) = self.refresh_token(&id) {
             let _ = self
                 .send(
                     self.http
@@ -1918,7 +2006,7 @@ impl LauncherAccount {
                 )
                 .await;
         }
-        self.forget_tokens();
+        self.forget_tokens(&id);
         *access = None;
         let _ = state.update_accounts_file(Box::new(|file| {
             if let Some(old) = file.launcher_account.clone() {
@@ -1981,6 +2069,19 @@ fn handoff_mode(url: &url::Url, server: &str) -> Option<String> {
         (k == "go" && matches!(v.as_ref(), "google" | "discord" | "passkey"))
             .then(|| v.into_owned())
     })
+}
+
+/// Where a sign-in goes on in the browser: a passkey belongs to the service's own
+/// name and works on no edge's, so it goes there; the others stay where they began.
+fn handoff_server(mode: &str, server: &str) -> String {
+    use crate::routes::Service::Oauth;
+    let ours = url::Url::parse(server)
+        .is_ok_and(|url| crate::routes::allows(Oauth, url.host_str().unwrap_or_default()));
+    if mode == "passkey" && ours {
+        crate::routes::own_base(Oauth)
+    } else {
+        server.to_owned()
+    }
 }
 
 /// The launcher's look for the account window: `l` or `d`, then the
@@ -2254,6 +2355,15 @@ mod tests {
 
     /// Answers every request with `{}` and keeps the request bodies.
     async fn local_server() -> (String, Arc<Mutex<Vec<String>>>) {
+        server_that_says("{}").await
+    }
+
+    /// Answers every request with `answer` and keeps the request bodies.
+    async fn server_that_says(answer: &str) -> (String, Arc<Mutex<Vec<String>>>) {
+        let answer = Arc::new(format!(
+            "HTTP/1.1 200 OK\r\ncontent-type: application/json\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{answer}",
+            answer.len()
+        ));
         use tokio::io::{AsyncReadExt, AsyncWriteExt};
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
         let address = format!("http://{}", listener.local_addr().unwrap());
@@ -2261,7 +2371,7 @@ mod tests {
         let kept = Arc::clone(&bodies);
         tokio::spawn(async move {
             while let Ok((mut socket, _)) = listener.accept().await {
-                let kept = Arc::clone(&kept);
+                let (kept, answer) = (Arc::clone(&kept), Arc::clone(&answer));
                 tokio::spawn(async move {
                     let mut request = Vec::new();
                     let mut buffer = [0u8; 4096];
@@ -2287,9 +2397,7 @@ mod tests {
                             }
                         }
                     }
-                    let _ = socket
-                        .write_all(b"HTTP/1.1 200 OK\r\ncontent-type: application/json\r\ncontent-length: 2\r\nconnection: close\r\n\r\n{}")
-                        .await;
+                    let _ = socket.write_all(answer.as_bytes()).await;
                 });
             }
         });
@@ -2654,6 +2762,187 @@ mod tests {
         );
     }
 
+    fn list(state: &AppState, id: &str) {
+        let id = id.to_owned();
+        state
+            .update_accounts_file(Box::new(move |file| {
+                file.launcher_account = Some(LauncherAccountRecord {
+                    id,
+                    nick: "Steve".to_owned(),
+                    email_verified: true,
+                });
+            }))
+            .unwrap();
+    }
+
+    fn fresh_state(dir: &std::path::Path) -> AppState {
+        AppState::initialize(
+            crate::storage::paths::DataRoot::new(dir.to_path_buf()),
+            "test",
+            crate::validation::MemoryPolicy::from_physical_bytes(16 << 30),
+            Box::new(crate::state::NoopSink),
+        )
+    }
+
+    fn tokens_of(account: &str) -> String {
+        serde_json::json!({
+            "access_token": "access",
+            "refresh_token": "next-refresh",
+            "expires_in": 600,
+            "account": { "id": account, "nick": "Steve" },
+        })
+        .to_string()
+    }
+
+    fn kept(vault: &crate::auth::vault::MemoryStore, key: &str) -> Option<String> {
+        vault.get(key).unwrap().map(|t| t.expose().to_owned())
+    }
+
+    /// Two data folders of one system user, each with its own account: neither
+    /// works as the other one, also when an older launcher left one entry for both.
+    #[tokio::test]
+    async fn each_account_uses_its_own_sign_in_alone() {
+        let (address, _) = server_that_says(&tokens_of("acc-a")).await;
+        LOCAL_SERVER.with(|s| s.set(Some(Box::leak(address.into_boxed_str()))));
+        let vault = Arc::new(crate::auth::vault::MemoryStore::default());
+        vault
+            .put(OLD_VAULT_KEY, &SecretString::new("refresh-of-a"))
+            .unwrap();
+        // The folder of account B finds A's sign-in in the old entry.
+        let dir = tempfile::tempdir().unwrap();
+        let state = fresh_state(dir.path());
+        list(&state, "acc-b");
+        let b = LauncherAccount::new("test", vault.clone()).unwrap();
+        assert_eq!(
+            b.access_token(&state).await.err(),
+            Some(AccountProblem::SignInAgain)
+        );
+        assert!(state.snapshot().account.launcher_account.needs_sign_in);
+        assert_eq!(kept(&vault, OLD_VAULT_KEY), None);
+        assert_eq!(
+            kept(&vault, &vault_key("acc-a")).as_deref(),
+            Some("next-refresh"),
+            "A's folder still has its sign-in"
+        );
+        assert_eq!(
+            b.access_token(&state).await.err(),
+            Some(AccountProblem::SignInAgain),
+            "and B's never takes it"
+        );
+        let dir = tempfile::tempdir().unwrap();
+        let state = fresh_state(dir.path());
+        list(&state, "acc-a");
+        let a = LauncherAccount::new("test", vault.clone()).unwrap();
+        assert!(a.access_token(&state).await.is_ok());
+        // B signing in or out leaves A's sign-in alone.
+        b.forget_tokens("acc-b");
+        assert!(kept(&vault, &vault_key("acc-a")).is_some());
+        LOCAL_SERVER.with(|s| s.set(None));
+    }
+
+    /// The sign-in an older launcher kept goes on working after the update.
+    #[tokio::test]
+    async fn a_sign_in_from_an_older_launcher_moves_under_its_account() {
+        let (address, bodies) = server_that_says(&tokens_of("acc-a")).await;
+        LOCAL_SERVER.with(|s| s.set(Some(Box::leak(address.into_boxed_str()))));
+        let vault = Arc::new(crate::auth::vault::MemoryStore::default());
+        vault
+            .put(OLD_VAULT_KEY, &SecretString::new("refresh-of-a"))
+            .unwrap();
+        let dir = tempfile::tempdir().unwrap();
+        let state = fresh_state(dir.path());
+        list(&state, "acc-a");
+        let account = LauncherAccount::new("test", vault.clone()).unwrap();
+        assert!(account.access_token(&state).await.is_ok());
+        LOCAL_SERVER.with(|s| s.set(None));
+        assert!(lock(&bodies)[0].contains("refresh-of-a"));
+        assert_eq!(kept(&vault, OLD_VAULT_KEY), None);
+        assert_eq!(
+            kept(&vault, &vault_key("acc-a")).as_deref(),
+            Some("next-refresh")
+        );
+    }
+
+    /// A new sign-in waits for the refresh of the account before, whose token
+    /// then never takes the new one's place.
+    #[tokio::test]
+    async fn a_refresh_of_the_account_before_never_replaces_a_new_sign_in() {
+        let (address, _) = local_server().await;
+        LOCAL_SERVER.with(|s| s.set(Some(Box::leak(address.into_boxed_str()))));
+        let dir = tempfile::tempdir().unwrap();
+        let state = fresh_state(dir.path());
+        list(&state, "acc-a");
+        let vault = Arc::new(crate::auth::vault::MemoryStore::default());
+        let account = LauncherAccount::new("test", vault.clone()).unwrap();
+        account.keep_refresh_token(&state, "acc-a", "refresh-of-a");
+        let refresh = async {
+            let held = account.access.lock().await;
+            tokio::time::sleep(Duration::from_millis(100)).await;
+            assert!(kept(&vault, &vault_key("acc-b")).is_none(), "B waits");
+            account.keep_refresh_token(&state, "acc-a", "next-of-a");
+            drop(held);
+        };
+        let sign_in = async {
+            tokio::time::sleep(Duration::from_millis(20)).await;
+            let tokens = serde_json::from_str(&tokens_of("acc-b")).unwrap();
+            assert!(account.signed_in(&state, tokens).await);
+        };
+        tokio::join!(refresh, sign_in);
+        LOCAL_SERVER.with(|s| s.set(None));
+        assert_eq!(kept(&vault, &vault_key("acc-a")), None);
+        assert_eq!(
+            kept(&vault, &vault_key("acc-b")).as_deref(),
+            Some("next-refresh")
+        );
+    }
+
+    /// A vault that does not answer (a keyring still locked) is no sign-out.
+    #[tokio::test]
+    async fn a_vault_that_does_not_answer_now_asks_nobody_to_sign_in() {
+        #[derive(Default)]
+        struct Locked(
+            crate::auth::vault::MemoryStore,
+            std::sync::atomic::AtomicBool,
+        );
+        impl SecretStore for Locked {
+            fn put(&self, key: &str, secret: &SecretString) -> crate::error::LauncherResult<()> {
+                self.0.put(key, secret)
+            }
+            fn get(&self, key: &str) -> crate::error::LauncherResult<Option<SecretString>> {
+                if self.1.load(std::sync::atomic::Ordering::Relaxed) {
+                    return Err(crate::error::LauncherError::internal("locked"));
+                }
+                self.0.get(key)
+            }
+            fn delete(&self, key: &str) -> crate::error::LauncherResult<()> {
+                self.0.delete(key)
+            }
+            fn persistent(&self) -> bool {
+                true
+            }
+        }
+        let (address, _) = server_that_says(&tokens_of("acc-a")).await;
+        LOCAL_SERVER.with(|s| s.set(Some(Box::leak(address.into_boxed_str()))));
+        let dir = tempfile::tempdir().unwrap();
+        let state = fresh_state(dir.path());
+        list(&state, "acc-a");
+        let vault = Arc::new(Locked::default());
+        let account = LauncherAccount::new("test", vault.clone()).unwrap();
+        account.keep_refresh_token(&state, "acc-a", "refresh-of-a");
+        vault.1.store(true, std::sync::atomic::Ordering::Relaxed);
+        assert_eq!(
+            account.access_token(&state).await.err(),
+            Some(AccountProblem::Server)
+        );
+        assert!(!state.snapshot().account.launcher_account.needs_sign_in);
+        vault.1.store(false, std::sync::atomic::Ordering::Relaxed);
+        // Asked to sign in for another reason: a refresh that works takes it back.
+        state.set_launcher_account_status(|s| s.needs_sign_in = true);
+        assert!(account.access_token(&state).await.is_ok());
+        assert!(!state.snapshot().account.launcher_account.needs_sign_in);
+        LOCAL_SERVER.with(|s| s.set(None));
+    }
+
     /// A refresh in flight when the player signs out keeps a new token; the
     /// sign-out waits for it and revokes and forgets that one.
     #[tokio::test]
@@ -2669,11 +2958,12 @@ mod tests {
         );
         let vault = Arc::new(crate::auth::vault::MemoryStore::default());
         let account = LauncherAccount::new("test", vault.clone()).unwrap();
-        account.keep_refresh_token(&state, "old-refresh-token");
+        list(&state, "acc-1");
+        account.keep_refresh_token(&state, "acc-1", "old-refresh-token");
         let refresh = async {
             let held = account.access.lock().await;
             tokio::time::sleep(Duration::from_millis(100)).await;
-            account.keep_refresh_token(&state, "new-refresh-token");
+            account.keep_refresh_token(&state, "acc-1", "new-refresh-token");
             drop(held);
         };
         let sign_out = async {
@@ -2682,10 +2972,21 @@ mod tests {
         };
         tokio::join!(refresh, sign_out);
         LOCAL_SERVER.with(|s| s.set(None));
-        assert!(account.refresh_token().is_none(), "nothing kept");
-        assert!(vault.get(VAULT_KEY).unwrap().is_none());
+        assert!(vault.is_empty(), "nothing kept");
         let revoked = lock(&bodies).join(" ");
         assert!(revoked.contains("new-refresh-token"), "{revoked}");
+    }
+
+    #[test]
+    fn a_passkey_goes_on_at_the_service_s_own_name() {
+        let own = "https://oauth.lapi.sh";
+        for server in [own, "https://oauth.eu.lapi.sh"] {
+            assert_eq!(handoff_server("passkey", server), own);
+            assert_eq!(handoff_server("google", server), server);
+        }
+        // A test build's server stays as it is.
+        let local = "http://127.0.0.1:8080";
+        assert_eq!(handoff_server("passkey", local), local);
     }
 
     /// A plain sign-out keeps this device's key (it can still bring the

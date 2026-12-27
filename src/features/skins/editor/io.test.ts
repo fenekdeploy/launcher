@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { Picture } from './picture';
 import { RECENT_MAX, hsvOf, rgbOf, setColors, withRecent, COLOR_SETS } from './color';
 import {
   DRAFTS_KEY,
@@ -6,6 +7,7 @@ import {
   type DraftStore,
   type EditorDraft,
   SKIN_MAX_BYTES,
+  framesFile,
   openImage,
   readDrafts,
   removeDraft,
@@ -44,6 +46,25 @@ describe('editor drafts', () => {
     expect(drafts[0]?.name).toBe('Again');
     removeDraft(drafts[0]?.id ?? '', store);
     expect(readDrafts(store)).toHaveLength(DRAFTS_MAX - 1);
+  });
+
+  it('drops the oldest while there is no room, and says so only when none fits', () => {
+    const store = memory();
+    let room = 0;
+    const full: DraftStore = {
+      getItem: (key) => store.getItem(key),
+      setItem: (key, value) => {
+        if (value.length > room) throw new Error('QuotaExceededError');
+        store.setItem(key, value);
+      },
+    };
+    for (let i = 0; i < 4; i++) saveDraft(draft(`draft${String(i).padStart(4, '0')}`, i), store);
+    room = store.value?.length ?? 0;
+    expect(saveDraft(draft('newestone', 9), full)).toBe(true);
+    expect(readDrafts(store).map((d) => d.at)).toEqual([9, 3, 2, 1]);
+    room = 10;
+    expect(saveDraft(draft('newesttwo', 10), full)).toBe(false);
+    expect(readDrafts(store).map((d) => d.at)).toEqual([9, 3, 2, 1]);
   });
 
   it('reads junk as nothing and leaves bad entries out', () => {
@@ -87,11 +108,24 @@ describe('editor drafts', () => {
       { ...draft('abcdefgh', 1), frameMs: [100, '100'] },
       { ...draft('abcdefgh', 1), frameMs: Array.from({ length: 33 }, () => 100) },
       { ...draft('abcdefgh', 1), frameMs: '100,100' },
+      { ...draft('abcdefgh', 1), basedOn: null },
+      { ...draft('abcdefgh', 1), basedOn: { id: '../x', title: 'Knight' } },
+      { ...draft('abcdefgh', 1), basedOn: { id: '0123456789ab', title: 'a\u202eb' } },
     ];
     const good = draft('goodgood', 5, { name: '<img src=x onerror=alert(1)>' });
     const moving = draft('movingmo', 4, { size: 256, frameMs: [2600, 140] });
-    const drafts = readDrafts(memory(JSON.stringify([...bad, good, moving])));
-    expect(drafts).toEqual([good, moving]);
+    // A remix's draft keeps what it is based on.
+    const remix = draft('remixrem', 3, {
+      basedOn: {
+        id: '0123456789ab',
+        title: 'Knight',
+        author: 'Rose',
+        credit: null,
+        license: 'CC-BY-4.0',
+      },
+    });
+    const drafts = readDrafts(memory(JSON.stringify([...bad, good, moving, remix])));
+    expect(drafts).toEqual([good, moving, remix]);
   });
 
   it('refuses a bad draft and storage that throws', () => {
@@ -203,6 +237,34 @@ describe('openImage', () => {
       } as unknown as CanvasRenderingContext2D;
     });
   }
+
+  it('says when the glow is too much for a file, and keeps it otherwise', () => {
+    installCanvasMock(new Uint8ClampedArray(4), 1);
+    // A bare PNG: the signature and an end, which is all withGlow reads.
+    const bare = 'iVBORw0KGgoAAAAASUVORK5CYII=';
+    vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue(
+      `data:image/png;base64,${bare}`,
+    );
+    const frame = (level: (i: number) => number) => {
+      const picture = new Picture(256);
+      picture.data.fill(255);
+      picture.glow.forEach((_, i) => {
+        picture.glow[i] = level(i);
+      });
+      return { id: 1, picture, ms: 100 };
+    };
+    const plain = framesFile([frame(() => 0)]);
+    expect(plain).toEqual({ png: `data:image/png;base64,${bare}`, glowLost: false });
+    const even = framesFile([frame(() => 9)]);
+    expect(even.glowLost).toBe(false);
+    expect(even.png.length).toBeGreaterThan(plain.png.length);
+    // Every pixel another level, on six frames: past the 512 KB a file may hold.
+    const busy = frame((i) => 1 + (i % 2));
+    expect(framesFile(Array.from({ length: 6 }, () => busy))).toEqual({
+      png: plain.png,
+      glowLost: true,
+    });
+  });
 
   it('detects slim arms on multi-frame animated skin strips', () => {
     // 2 frames of 64x64 (64x128 strip): opaque everywhere except the slim arm strip on frame 0.

@@ -92,54 +92,37 @@ pub fn ours(name: &str) -> Option<Relay> {
     })
 }
 
-/// Maps a relay URL (e.g. `https://relay.lapi.sh`, `https://ist1.relay.lapi.sh`)
-/// to a fixed low-cardinality city code for anonymous comfort statistics.
-pub fn city_bucket(relay_url: Option<&str>) -> &'static str {
-    let Some(raw) = relay_url else {
-        return "other";
-    };
-    let host = raw
-        .trim()
-        .strip_prefix("https://")
-        .or_else(|| raw.trim().strip_prefix("http://"))
-        .unwrap_or(raw.trim())
-        .split('/')
-        .next()
-        .unwrap_or_default()
-        .split(':')
-        .next()
+/// The city of a relay for the anonymous statistics: the three letters its name starts
+/// with (`ist` of `https://ist1.relay.lapi.sh`), so a relay in a new city is counted
+/// without a new launcher; `other` for anything else. The service knows our cities.
+pub fn city_code(relay_url: Option<&str>) -> String {
+    let host = relay_url
+        .map(str::trim)
+        .and_then(|url| url.strip_prefix("https://"))
+        .and_then(|rest| rest.split(['/', ':']).next())
         .unwrap_or_default();
     if host == "relay.lapi.sh" {
-        return "fra";
+        return "fra".to_owned();
     }
-    let Some(sub) = host.strip_suffix(".relay.lapi.sh") else {
-        return "other";
-    };
-    let code: String = sub.chars().take_while(|c| c.is_ascii_lowercase()).collect();
-    match code.as_str() {
-        "fra" => "fra",
-        "ist" => "ist",
-        "gru" => "gru",
-        "ams" => "ams",
-        "hkg" => "hkg",
-        "del" => "del",
-        "dme" => "dme",
-        _ => "other",
-    }
+    host.strip_suffix(".relay.lapi.sh")
+        .map(|name| name.trim_end_matches(|c: char| c.is_ascii_digit()))
+        .filter(|code| crate::stats::usage::relay_city_fine(code))
+        .unwrap_or("other")
+        .to_owned()
 }
 
 /// Milliseconds to each relay, by the relay's listed address.
 pub type Times = BTreeMap<String, u32>;
 
 /// Where a relay stands, as the service lists it, for the interface's map:
-/// the city's code (the interface names it in each language) and the source
-/// name, the country and the point.
+/// the city's code and its name in the interface's language, the country and the point.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Place {
     /// Three lowercase letters, such as `fra`.
     pub code: String,
-    /// The city as the service names it, for a code the interface does not know.
+    /// The city in the language [`super::service::Client::relays`] asked for, else in
+    /// the default one.
     pub name: String,
     /// ISO 3166-1 alpha-2, such as `DE`.
     pub country: String,
@@ -154,16 +137,24 @@ impl Place {
             && self.code.bytes().all(|b| b.is_ascii_lowercase())
             && (1..=40).contains(&name)
             && self.name.trim() == self.name
-            && self
-                .name
-                .chars()
-                .all(|c| c.is_alphabetic() || matches!(c, ' ' | '-' | '.' | '\''))
+            && self.name.chars().all(name_char)
             && self.country.len() == 2
             && self.country.bytes().all(|b| b.is_ascii_uppercase())
             && self.lat.is_finite()
             && self.lon.is_finite()
             && (-90.0..=90.0).contains(&self.lat)
             && (-180.0..=180.0).contains(&self.lon)
+    }
+}
+
+/// Whether a city's name may have `c`: a letter, or a mark or joiner that scripts write
+/// words with, never a control, a sign that turns the text around or ASCII's own signs.
+fn name_char(c: char) -> bool {
+    match c {
+        ' ' | '-' | '.' | '\'' | '\u{200C}' | '\u{200D}' => true,
+        '\u{200B}'..='\u{206F}' | '\u{61C}' | '\u{FEFF}' => false,
+        c if c.is_ascii() => c.is_ascii_alphabetic(),
+        c => !c.is_control() && !c.is_whitespace(),
     }
 }
 
@@ -346,6 +337,24 @@ mod tests {
         let kept = places(&relays, &listed);
         assert_eq!(kept.keys().collect::<Vec<_>>(), ["https://relay.lapi.sh"]);
         assert_eq!(kept["https://relay.lapi.sh"].name, "Frankfurt");
+        // Marks and joiners of a script are part of its words; signs that turn the text
+        // around or hide in it are not.
+        for (name, fine) in [
+            ("สันติอาโก", true),
+            ("फ़्रैंकफ़र्ट", true),
+            ("هنگ\u{200C}کنگ", true),
+            ("Sant\u{202E}iago", false),
+            ("Sant\u{200B}iago", false),
+            ("Santiago\n", false),
+            ("Santiago 2", false),
+        ] {
+            let listed = serde_json::json!({"https://relay.lapi.sh": {"code": "scl", "name": name, "country": "CL", "lat": 1.0, "lon": 1.0}});
+            assert_eq!(
+                places(&relays, &listed).len(),
+                usize::from(fine),
+                "{name:?}"
+            );
+        }
         // A name with letters of any script is fine; extra fields, junk types and
         // a list that is not an object give nothing.
         let ok = serde_json::json!({"https://relay.lapi.sh": {"code": "gru", "name": "São Paulo", "country": "BR", "lat": -23.5, "lon": -46.6}});
@@ -356,6 +365,31 @@ mod tests {
         assert!(places(&relays, &serde_json::Value::Null).is_empty());
         let long = serde_json::json!({"https://relay.lapi.sh": {"code": "fra", "name": "a".repeat(41), "country": "DE", "lat": 1.0, "lon": 1.0}});
         assert!(places(&relays, &long).is_empty());
+    }
+
+    /// Every name the service may send, in every translation, is one the launcher shows.
+    #[cfg(dev_tree)]
+    #[test]
+    fn every_city_the_service_names_is_shown() {
+        let texts =
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../services/worlds/texts");
+        let mut names = 0;
+        for file in std::fs::read_dir(texts).unwrap() {
+            let file = std::fs::read_to_string(file.unwrap().path()).unwrap();
+            let words: BTreeMap<String, String> = serde_json::from_str(&file).unwrap();
+            for (key, name) in words {
+                let place = Place {
+                    code: key.strip_prefix("city.").unwrap().to_owned(),
+                    name,
+                    country: "DE".to_owned(),
+                    lat: 0.0,
+                    lon: 0.0,
+                };
+                assert!(place.fits(), "{place:?}");
+                names += 1;
+            }
+        }
+        assert!(names > 100, "{names}");
     }
 
     /// A local server that answers every request on one connection.

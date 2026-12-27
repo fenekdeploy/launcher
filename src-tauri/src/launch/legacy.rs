@@ -274,7 +274,16 @@ pub fn place_game_files(
     game_dir: &Path,
     placed: &Path,
 ) -> LauncherResult<()> {
-    let before = read_placed(placed);
+    let mut before = read_placed(placed);
+    // What the installation no longer asks for goes first: another release's copy of a
+    // mod would stand beside the new one, or be taken for the player's own.
+    let (kept, unused): (Vec<Placed>, Vec<Placed>) = before.into_iter().partition(|p| {
+        files
+            .iter()
+            .any(|f| f.name.strip_prefix("mods/") == Some(&p.name))
+    });
+    remove_placed(game_dir, &unused.iter().collect::<Vec<_>>())?;
+    before = kept;
     let mut record = Vec::new();
     for file in files {
         crate::loader::manifest::validate_game_file(&file.name).map_err(|_| repair_files())?;
@@ -289,6 +298,16 @@ pub fn place_game_files(
             match in_place {
                 InPlace::Yes => {}
                 InPlace::No => {
+                    // Recorded before it is written: a start cut short here must not
+                    // leave a jar nobody knows to be the launcher's.
+                    let mut known: Vec<Placed> = before.clone();
+                    known.extend(record.iter().cloned());
+                    known.push(Placed {
+                        name: name.to_owned(),
+                        sha1: file.sha1.as_str().to_owned(),
+                    });
+                    known.dedup();
+                    write_placed(placed, &known)?;
                     write_game_file(root, file, &game_dir.join("mods").join(name))?;
                 }
                 InPlace::Theirs => continue,
@@ -412,6 +431,14 @@ fn read_placed(path: &Path) -> Vec<Placed> {
         .collect()
 }
 
+/// The names of the mods the launcher itself put into an installation's `mods/`.
+pub fn placed_names(root: &DataRoot, id: crate::storage::paths::InstanceId) -> Vec<String> {
+    read_placed(&root.placed_mods(id))
+        .into_iter()
+        .map(|p| p.name)
+        .collect()
+}
+
 fn write_placed(path: &Path, record: &[Placed]) -> LauncherResult<()> {
     if record.is_empty() {
         return match fs::remove_file(path) {
@@ -444,10 +471,11 @@ fn remove_placed(game_dir: &Path, gone: &[&Placed]) -> LauncherResult<()> {
         let Some(file) = entry.file_name().to_str().map(str::to_owned) else {
             continue;
         };
-        let Some(placed) = gone.iter().find(|p| p.name == file) else {
-            continue;
-        };
-        if same_file(&entry.path(), None, &placed.sha1) {
+        // A file replaced half-way has two entries: the old bytes and the new.
+        if gone
+            .iter()
+            .any(|p| p.name == file && same_file(&entry.path(), None, &p.sha1))
+        {
             fs::remove_file(entry.path()).map_err(|e| storage(&e))?;
         }
     }
@@ -1020,6 +1048,51 @@ mod tests {
         // Nothing is recorded: nothing more goes.
         place_game_files(&root, &[], &game, &record).unwrap();
         assert_eq!(listed(&mods).len(), left.len());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn another_release_or_a_start_cut_short_leaves_no_second_copy() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = DataRoot::new(dir.path().join("root")).unwrap();
+        let game = dir.path().join("game");
+        let mods = game.join("mods");
+        let record = dir.path().join("placed-mods.json");
+        let lib = crate::loader::lwjgl3ify::companions().remove(1);
+        // Placed by an earlier launcher, whose list named another gtnhlib.
+        fs::create_dir_all(&mods).unwrap();
+        let mut old = Vec::new();
+        for name in ["lwjgl3ify-3.0.0.jar", "gtnhlib-0.0.1.jar"] {
+            fs::write(mods.join(name), name).unwrap();
+            old.push(Placed {
+                name: name.to_owned(),
+                sha1: hex::encode(sha1::Sha1::digest(name)),
+            });
+        }
+        assert!(crate::loader::lwjgl3ify::family_of("gtnhlib-0.0.1.jar").is_some());
+        write_placed(&record, &old).unwrap();
+        // Another release: its files stand alone, the old ones are not the player's.
+        let new = [
+            download(&root, "mods/lwjgl3ify-3.1.0.jar", b"lwjgl3ify"),
+            download(&root, &format!("mods/{}", lib.file), b"gtnhlib"),
+        ];
+        place_game_files(&root, &new, &game, &record).unwrap();
+        let mut all = vec!["lwjgl3ify-3.1.0.jar".to_owned(), lib.file.clone()];
+        all.sort();
+        assert_eq!(listed(&mods), all);
+        assert_eq!(read_placed(&record).len(), 2);
+
+        // Cut short after the first file (the second is not downloaded): what stands
+        // there is known to be the launcher's and goes with the rest.
+        let other = tempfile::tempdir().unwrap();
+        let (game, record) = (other.path().join("game"), other.path().join("record.json"));
+        let mut broken = new.clone();
+        broken[1].sha1 = download(&root, "mods/none.jar", b"never").sha1;
+        let missing = place_game_files(&root, &broken, &game, &record);
+        assert!(missing.is_err());
+        assert_eq!(listed(&game.join("mods")), ["lwjgl3ify-3.1.0.jar"]);
+        place_game_files(&root, &[], &game, &record).unwrap();
+        assert!(listed(&game.join("mods")).is_empty());
     }
 
     #[cfg(unix)]

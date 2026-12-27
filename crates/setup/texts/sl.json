@@ -222,6 +222,7 @@
   "un.failed_code": "Odstranjevanja ni bilo mogoče dokončati. Koda napake: {code}. Zaprite zaganjalnik in poskusite znova.",
   "un.failed_plain": "Odstranjevanja ni bilo mogoče dokončati. Zaprite zaganjalnik in poskusite znova.",
   "un.failed_title": "Odstranitev zaganjalnika ni uspela",
+  "un.game_accounts": "Skriti računi Windows, ki so ščitili tvoje datoteke pred modi, so ostali v računalniku, ker skrbnik ni dovolil njihove odstranitve. Ne uporabljajo se več.",
   "un.game_before": " Pred odstranitvijo shrani igro in zapri Minecraft. Zaganjalnik bomo zaprli sami.",
   "un.game_bold": "Igra je zagnana.",
   "un.game_wait": " Shrani igro in zapri Minecraft, odstranjevanje pa se bo nadaljevalo. Zaganjalnik bomo zaprli sami.",

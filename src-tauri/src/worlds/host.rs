@@ -133,6 +133,8 @@ struct Shared {
     lines: u64,
     /// How many times it said it saved (`save-all`).
     saves: u64,
+    /// `saves` when it last said `save-off` took effect.
+    saves_off: Option<u64>,
     /// When it said it could not keep up.
     behind: health::Behind,
     /// What its loader said about mods while it started.
@@ -360,6 +362,14 @@ pub fn start(
             "The world's server file is missing or changed. Install it again.",
         ));
     }
+    // The server may have put a link in place of its own folder: the launcher
+    // never writes through it, as for a game's folder.
+    if std::fs::symlink_metadata(root.world_server_dir(world.id)).is_ok_and(|m| !m.is_dir()) {
+        return Err(server_error(
+            ErrorCode::RepairRequired,
+            "The world’s server folder isn’t actually a folder. Remove whatever is in its place.",
+        ));
+    }
     // A world with mods: its loader's server, and exactly its server mods.
     let loader = match &world.pack {
         Some(generation) => {
@@ -400,14 +410,6 @@ pub fn start(
         rcon_port,
         rcon_password,
     };
-    // The server may have put a link in place of its own folder: the launcher
-    // never writes through it, as for a game's folder.
-    if std::fs::symlink_metadata(root.world_server_dir(world.id)).is_ok_and(|m| !m.is_dir()) {
-        return Err(server_error(
-            ErrorCode::RepairRequired,
-            "The world’s server folder isn’t actually a folder. Remove whatever is in its place.",
-        ));
-    }
     world::prepare_run(root, &world, &binding, launch.members, launch.owner)?;
     set_mutation(
         root,
@@ -524,6 +526,7 @@ pub fn start(
                 Event::Stranger { nick } => kick(&sink_stdin, &nick),
                 Event::Left { nick } => shared.players.retain(|_, n| *n != nick),
                 Event::Saved => shared.saves += 1,
+                Event::SavesOff => shared.saves_off = Some(shared.saves),
                 Event::Behind => shared.behind.add(Instant::now()),
                 Event::Advancement { nick, kind, title } => {
                     if shared.made.len() < MADE_KEPT {
@@ -550,6 +553,9 @@ pub fn start(
             if !clean && shared.error.is_none() && !shared.stop_requested {
                 shared.error = Some(ErrorCode::GameExitedWithError);
             }
+            if !clean {
+                console::keep_ended(world_id, &shared.console);
+            }
             clean
         };
         receipt::clear(&exit_root, &exit_operation);
@@ -570,6 +576,7 @@ pub fn start(
     let (spawned, spawned_at) = (Instant::now(), SystemTime::now());
     let (supervised, child_stdin) = child::spawn_with_stdin(command, sink, || {}, on_exit)
         .map_err(|e| {
+            crate::sandbox::start_failed();
             set_mutation(root, world.id, None);
             LauncherError::from_io(&e, "Starting the world server")
         })?;
@@ -1092,12 +1099,31 @@ impl HostedServer {
         wait: Duration,
         work: impl FnOnce() -> T,
     ) -> LauncherResult<T> {
-        let before = lock(&self.signal).saves;
+        let before = {
+            let mut shared = lock(&self.signal);
+            shared.saves_off = None;
+            shared.saves
+        };
         self.command("save-off")?;
         let saved = self.command("save-all flush").and_then(|()| {
             let deadline = Instant::now() + wait;
             let mut shared = lock(&self.signal);
-            while shared.saves == before {
+            // The save that counts comes after `save-off` took effect: one the
+            // owner asked for just before can end first, while the world is
+            // still being written. A server that does not say `save-off` took
+            // effect is believed a moment after any save.
+            let mut unconfirmed: Option<Instant> = None;
+            loop {
+                match shared.saves_off {
+                    Some(off) if shared.saves > off => break,
+                    None if shared.saves > before => {
+                        let since = *unconfirmed.get_or_insert_with(Instant::now);
+                        if since.elapsed() >= SAVES_OFF_WAIT {
+                            break;
+                        }
+                    }
+                    _ => {}
+                }
                 let left = deadline.saturating_duration_since(Instant::now());
                 if shared.exited.is_some() || left.is_zero() {
                     return Err(server_error(
@@ -1108,7 +1134,7 @@ impl HostedServer {
                 shared = self
                     .signal
                     .1
-                    .wait_timeout(shared, left)
+                    .wait_timeout(shared, left.min(Duration::from_millis(200)))
                     .unwrap_or_else(PoisonError::into_inner)
                     .0;
             }
@@ -1167,7 +1193,8 @@ pub fn watch_survivor(
         .try_acquire_hosting(survivor.world_id.uuid(), survivor.operation_id.clone())
         .ok()?;
     let (root, watched) = (root.clone(), survivor.clone());
-    std::thread::Builder::new()
+    *crate::sync::lock(&SURVIVING) = Some(survivor.world_id);
+    let watching = std::thread::Builder::new()
         .name("world-survivor".into())
         .spawn(move || {
             while watched.is_alive() {
@@ -1176,10 +1203,26 @@ pub fn watch_survivor(
             receipt::clear(&root, &watched.operation_id);
             // Its exit code is not known; the save is checked as after a crash.
             finish_world(&root, watched.world_id, false);
+            *crate::sync::lock(&SURVIVING) = None;
             drop(permit);
-        })
-        .ok()?;
+        });
+    if watching.is_err() {
+        *crate::sync::lock(&SURVIVING) = None;
+        return None;
+    }
     Some(survivor)
+}
+
+/// How long a save is waited on for word that `save-off` took effect.
+const SAVES_OFF_WAIT: Duration = Duration::from_secs(2);
+
+/// The world whose server outlived the previous launcher and still runs.
+static SURVIVING: std::sync::Mutex<Option<WorldId>> = std::sync::Mutex::new(None);
+
+/// Whether `world`'s server outlived the previous launcher and still writes
+/// it: no restore, copy or other change of the world runs beside it.
+pub fn survivor_writes(world: WorldId) -> bool {
+    *crate::sync::lock(&SURVIVING) == Some(world)
 }
 
 #[cfg(test)]

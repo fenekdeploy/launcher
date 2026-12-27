@@ -534,7 +534,15 @@ public final class Visitor implements Runnable {
     }
 
     private void knock(int port, String who, byte[] bytes) {
-        try (Socket socket = socket(port)) {
+        Socket open;
+        try {
+            open = socket(port);
+        } catch (IOException e) {
+            // Nobody listens: the door did not refuse anyone.
+            failed.add(who + " found no door");
+            return;
+        }
+        try (Socket socket = open) {
             socket.getOutputStream().write(bytes);
             socket.getOutputStream().flush();
             int got = socket.getInputStream().read();

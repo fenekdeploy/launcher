@@ -18,16 +18,18 @@ const TLDS = [
   'ru', 'su', 'рф', 'ua', 'by', 'kz', 'uz', 'am', 'ge', 'az', 'md', 'kg', 'tj',
   'de', 'uk', 'fr', 'pl', 'cz', 'nl', 'eu', 'us', 'tv', 'ws', 'sh',
   'sa', 'ae', 'eg', 'ma', 'dz', 'tn', 'iq', 'jo', 'kw', 'qa',
+  'club', 'pw', 'ai', 'gl', 'gd', 'cx', 'li', 'cn', 'jp', 'art', 'icu', 'vip', 'bet',
+  'casino', 'xxx', 'sex', 'porn', 'es', 'tr', 'br', 'укр',
 ];
 
 const HOST = new RegExp(
   // Not part of a longer word, an e-mail's name or a dotted chain before it.
-  '(?:^|[^\\p{L}\\p{N}@.\\-_])' +
+  '(?:^|[^\\p{L}\\p{N}@.\\-])' +
     // One or more labels and a dot each.
     '(?:[\\p{L}\\p{N}](?:[\\p{L}\\p{N}-]{0,61}[\\p{L}\\p{N}])?\\.)+' +
     `(?:${TLDS.join('|')}|xn--[a-z0-9-]{2,59})` +
-    // Then the end of the word: a path, a port, a space, punctuation or the end.
-    '(?=$|[\\s/:?#)\\]}>.,!;"\'»«…])',
+    // Then the end of the word, whatever sign of whatever writing stands there.
+    '(?![\\p{L}\\p{N}])',
   'iu',
 );
 

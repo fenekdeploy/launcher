@@ -167,6 +167,7 @@ export function ServerPackDialog({
       start: preview.panelStart,
       memory,
     }),
+    readmeFriends: t.readmeFriends({ friends: '{friends}' }),
   });
 
   const run = (gone: string[], folder: boolean, again: string | null) => {

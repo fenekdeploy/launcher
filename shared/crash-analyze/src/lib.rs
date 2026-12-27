@@ -592,6 +592,61 @@ FATAL ERROR in native method: processing of -javaagent failed, processJavaStart 
     }
 
     #[test]
+    fn a_damaged_class_of_java_itself_is_a_broken_installation() {
+        let log = "\
+Exception in thread \"Minecraft main thread\" java.lang.ClassFormatError: Truncated class file
+\tat java.lang.ClassLoader.findBootstrapClass(Native Method)
+\tat java.lang.ClassLoader.findBootstrapClassOrNull(ClassLoader.java:1012)
+\tat atx.<init>(SourceFile:88)
+";
+        let d = analyze_log(log).diagnosis.expect("a known cause");
+        assert_eq!(d.kind, "broken_installation");
+        assert_eq!(d.details["area"], "java_class");
+        // A mod's own damaged class is not Java's.
+        let other = "\
+java.lang.ClassFormatError: Truncated class file
+\tat java.lang.ClassLoader.defineClass1(Native Method)
+";
+        assert!(
+            analyze_log(other)
+                .diagnosis
+                .is_none_or(|d| d.kind != "broken_installation")
+        );
+    }
+
+    #[test]
+    fn memory_lwjgl_could_not_take_is_memory_not_the_mod() {
+        let report = "\
+---- Minecraft Crash Report ----
+Description: Mod loading error has occurred
+-- MOD watermedia --
+Details:
+\tFailure message: WaterMedia (watermedia) has failed to load correctly
+\tException message: java.lang.OutOfMemoryError
+Stacktrace:
+\tat org.lwjgl.system.MemoryUtil.nmemAlignedAllocChecked(MemoryUtil.java:750) ~[lwjgl.jar%2391!/:SNAPSHOT] {re:mixin}
+";
+        let d = analyze_log(report).diagnosis.expect("a known cause");
+        assert_eq!(d.kind, "system_memory");
+        let other = report.replace("OutOfMemoryError", "IllegalStateException");
+        let d = analyze_log(&other).diagnosis.expect("a known cause");
+        assert_eq!(d.kind, "mod_failed_to_load");
+    }
+
+    #[test]
+    fn a_library_a_mod_goes_on_without_is_not_the_cause() {
+        let line = "java.lang.UnsatisfiedLinkError: /data/data/to.fenek.launcher/cache/libtmp1libjunixsocket-native-2.6.2.so: dlopen failed: library \"libc.so.6\" not found: needed by it";
+        let alone = analyze_log(line).diagnosis.expect("a known cause");
+        assert_eq!(alone.kind, "mod_failed_to_load");
+        let suppressed = format!("\tSuppressed: {line}\n[Render thread/INFO] the game goes on\n");
+        assert!(
+            analyze_log(&suppressed)
+                .diagnosis
+                .is_none_or(|d| d.kind != "mod_failed_to_load")
+        );
+    }
+
+    #[test]
     fn a_second_game_host_has_its_own_signature() {
         let log = "\
 [Render thread/INFO] fuu: Created: 128x128x0 minecraft:textures/atlas/mob_effects.png-atlas
@@ -639,6 +694,24 @@ Caused by: java.lang.IllegalArgumentException: The specified resource 'somemod.m
             .expect("should diagnose mixin_failed");
         assert_eq!(d.kind, "mixin_failed");
         assert_eq!(d.details.get("modId").map(String::as_str), Some("somemod"));
+    }
+
+    #[test]
+    fn a_mixin_config_in_parts_names_its_mod() {
+        for (config, mod_id) in [
+            ("somemod.client.mixins.json", "somemod"),
+            ("mixins.somemod.compat.json", "somemod"),
+            ("mixins.somemod.mixins.json", "somemod"),
+            ("com.example.somemod.mixins.json", "somemod"),
+            ("fenekskins.guard.mixins.json", "fenekskins"),
+        ] {
+            let d = analyze_log(&format!(
+                "[12:00:01] [main/ERROR]: org.spongepowered.asm.mixin.transformer.throwables.MixinInitialisationError: Error initialising mixin config {config}\n"
+            ))
+            .diagnosis
+            .expect("should diagnose mixin_failed");
+            assert_eq!(d.details.get("modId").map(String::as_str), Some(mod_id));
+        }
     }
 
     #[test]

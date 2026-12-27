@@ -56,6 +56,14 @@ fn versions_compare_as_the_loaders_do() {
         ("26.1.2", "26.1", Ordering::Greater),
         ("20.4.80-beta", "20.4.80", Ordering::Less),
         ("v2.1", "2.0", Ordering::Greater),
+        // A lone letter is alpha, beta or milestone only right before a digit.
+        ("1.0a1", "1.0", Ordering::Less),
+        ("1.0b2", "1.0b1", Ordering::Greater),
+        ("0.5.1.b", "0.5.1", Ordering::Greater),
+        ("1.0b", "1.0", Ordering::Greater),
+        // Zeros before a closing sublist go, as Maven's normalize drops them.
+        ("1.20-4.0.3", "1.20.0-4.0.1", Ordering::Greater),
+        ("1.20.0-4.0.1", "1.20-4.0.1", Ordering::Equal),
         ("1.0.1", "1.0-beta", Ordering::Greater),
         // Maven `<mc>-<mod>` versions: `.` stays in the current list while `-` opens a sublist.
         ("1.21.1-93-NEOFORGE", "1.21-87-NEOFORGE", Ordering::Greater),
@@ -2326,6 +2334,31 @@ fn old_forge_mods_need_what_their_mod_annotation_requires() {
 }
 
 #[test]
+fn an_old_forge_mod_named_only_in_its_code_is_there() {
+    // No `mcmod.info`, or one that is not JSON: Forge still loads the mod by its annotation.
+    let base = mod_class("Lnet/minecraftforge/fml/common/Mod;", "Base", "");
+    let addon = mod_class(
+        "Lnet/minecraftforge/fml/common/Mod;",
+        "addon",
+        "required-after:base",
+    );
+    for info in [None, Some(&b"{ not json"[..])] {
+        let mut files: Vec<(&str, &[u8])> = vec![("a/Base.class", &base)];
+        if let Some(info) = info {
+            files.push(("mcmod.info", info));
+        }
+        let read = read_bytes(&zip_of(&files));
+        assert_eq!(read.len(), 1, "{info:?}");
+        assert_eq!(read[0].loader, Loader::Forge);
+        assert_eq!(read[0].mods[0].id, "base");
+        let needing = read_bytes(&zip_of(&[("b/Addon.class", &addon[..])]));
+        assert_eq!(needing[0].needs[0].id, "base");
+    }
+    // A jar of no mod at all stays nothing.
+    assert!(read_bytes(&zip_of(&[("a/Util.class", &b"\xCA\xFE\xBA\xBE"[..])])).is_empty());
+}
+
+#[test]
 fn a_mod_that_needs_another_loader_is_that_loaders() {
     // A NeoForge mod whose `mods.toml` also names Forge, as optional: Forge reads
     // it and stops on the missing NeoForge.
@@ -2375,4 +2408,645 @@ fn a_library_inside_a_mod_goes_by_its_file_name() {
         std::io::Cursor::new(b"not a jar"),
         "kotlin.stdlib"
     ));
+}
+
+#[test]
+fn an_entry_with_data_under_a_folder_name_is_a_file() {
+    let bytes = zip_of(&[
+        ("a/", b""),
+        ("a/X.class/", b"\xca\xfe\xba\xbe"),
+        ("b\\", b""),
+    ]);
+    let mut zip = zip::ZipArchive::new(std::io::Cursor::new(bytes)).unwrap();
+    let mut seen = Vec::new();
+    for i in 0..zip.len() {
+        let entry = zip.by_index(i).unwrap();
+        let name = crate::entry_name(&entry.name().unwrap()).to_owned();
+        seen.push((name, crate::is_folder(&entry)));
+    }
+    assert_eq!(
+        seen,
+        [
+            ("a".to_owned(), true),
+            ("a/X.class".to_owned(), false),
+            ("b".to_owned(), true),
+        ]
+    );
+}
+
+#[test]
+fn archives_open_only_when_read_one_way() {
+    use crate::archive::open;
+    use std::io::Cursor;
+    let meta = json!({"schemaVersion": 1, "id": "hello", "version": "1.0.0"}).to_string();
+    let plain = zip_of(&[
+        ("fabric.mod.json", meta.as_bytes()),
+        ("Hello.class", b"\xCA\xFE\xBA\xBE"),
+    ]);
+    let opens = |bytes: &[u8]| open(Cursor::new(bytes)).map(|z| z.len()).ok();
+    assert_eq!(opens(&plain), Some(2));
+    assert_eq!(read_bytes(&plain).len(), 1);
+    let mut count1 = plain.clone();
+    let end = count1.len() - 22;
+    count1[end + 8..end + 12].copy_from_slice(&[1, 0, 1, 0]);
+    assert_eq!(opens(&count1), None);
+    assert!(read_bytes(&count1).is_empty());
+    let mut tail = plain.clone();
+    tail.extend(b"PK\x05\x06");
+    tail.extend([0u8; 18]);
+    tail.push(0);
+    assert_eq!(opens(&tail), None);
+    let mut after = plain.clone();
+    after.extend([0u8; 5]);
+    assert_eq!(opens(&after), None);
+    let two = zip_of(&[("a.class", b"one"), ("b.class", b"two")]);
+    assert_eq!(opens(&two), Some(2));
+    let mut same = two.clone();
+    for i in 0..same.len() - 7 {
+        if &same[i..i + 7] == b"b.class" {
+            same[i] = b'a';
+        }
+    }
+    assert_eq!(opens(&same), None);
+    let mut writer = zip::ZipWriter::new(Cursor::new(Vec::new()));
+    writer
+        .start_file("a.txt", zip::write::SimpleFileOptions::default())
+        .unwrap();
+    writer.write_all(b"a").unwrap();
+    let mut inner = b"PK\x05\x06".to_vec();
+    inner.extend([0u8; 18]);
+    writer.set_raw_comment(inner.into_boxed_slice()).unwrap();
+    let commented = writer.finish().unwrap().into_inner();
+    assert_eq!(opens(&commented), None);
+    // An ordinary comment, and a picture before the archive, still open.
+    let mut writer = zip::ZipWriter::new(Cursor::new(Vec::new()));
+    writer
+        .start_file("a.txt", zip::write::SimpleFileOptions::default())
+        .unwrap();
+    writer.write_all(b"a").unwrap();
+    writer.set_comment("made by hand").unwrap();
+    assert_eq!(opens(&writer.finish().unwrap().into_inner()), Some(1));
+    let mut picture = b"\x89PNG\r\n\x1a\n".to_vec();
+    picture.extend([7u8; 64]);
+    picture.extend(&plain);
+    assert_eq!(opens(&picture), Some(2));
+    // Junk is no archive.
+    for junk in [&b""[..], b"PK\x05\x06", b"not a zip"] {
+        assert_eq!(opens(junk), None);
+    }
+}
+
+/// An archive of up to ten entries whose names may repeat: written as `A~0`
+/// and `A~1`, then both named `A~~`.
+fn zip_repeating(entries: &[(&str, &[u8])]) -> Vec<u8> {
+    let named: Vec<(String, &[u8])> = entries
+        .iter()
+        .enumerate()
+        .map(|(i, (name, bytes))| (format!("{name}~{i}"), *bytes))
+        .collect();
+    let named: Vec<(&str, &[u8])> = named.iter().map(|(n, b)| (n.as_str(), *b)).collect();
+    let mut bytes = zip_of(&named);
+    for i in 0..bytes.len() - 1 {
+        if bytes[i] == b'~' && bytes[i + 1].is_ascii_digit() {
+            bytes[i + 1] = b'~';
+        }
+    }
+    bytes
+}
+
+#[test]
+fn a_name_may_repeat_only_with_the_same_bytes() {
+    let opens = |bytes: &[u8]| {
+        crate::archive::open(std::io::Cursor::new(bytes))
+            .map(|z| z.len())
+            .ok()
+    };
+    // The same file added twice or more, as build tools do.
+    let same = zip_repeating(&[
+        ("A.class", b"one"),
+        ("A.class", b"one"),
+        ("B.class", b"two"),
+    ]);
+    assert_eq!(opens(&same), Some(2));
+    let thrice = zip_repeating(&[
+        ("A.class", b"one"),
+        ("A.class", b"one"),
+        ("A.class", b"one"),
+    ]);
+    assert_eq!(opens(&thrice), Some(1));
+    // With something before the archive too.
+    let mut shifted = vec![7u8; 100];
+    shifted.extend(&same);
+    assert_eq!(opens(&shifted), Some(2));
+    // Another file under the same name, in any place.
+    for other in [&b"two"[..], b"longer than one", b""] {
+        for entries in [
+            [
+                ("A.class", &b"one"[..]),
+                ("A.class", other),
+                ("B.class", b"x"),
+            ],
+            [("A.class", other), ("B.class", b"x"), ("A.class", b"one")],
+        ] {
+            assert_eq!(opens(&zip_repeating(&entries)), None);
+        }
+    }
+    let third = zip_repeating(&[
+        ("A.class", b"one"),
+        ("A.class", b"one"),
+        ("A.class", b"two"),
+    ]);
+    assert_eq!(opens(&third), None);
+    // The directory calls the two the same, the data differs.
+    let at = |bytes: &[u8], sign: &[u8], n: usize| {
+        (0..bytes.len() - 4)
+            .filter(|&i| &bytes[i..i + 4] == sign)
+            .nth(n)
+            .unwrap()
+    };
+    let mut lied = zip_repeating(&[("A.class", b"one"), ("A.class", b"two")]);
+    let (a, b) = (at(&lied, b"PK\x01\x02", 0), at(&lied, b"PK\x01\x02", 1));
+    let facts = lied[a + 8..a + 28].to_vec();
+    lied[b + 8..b + 28].copy_from_slice(&facts);
+    assert_eq!(opens(&lied), None);
+    // A place that holds no entry.
+    let mut lost = same.clone();
+    let b = at(&lost, b"PK\x01\x02", 1);
+    lost[b + 42..b + 46].copy_from_slice(&5u32.to_le_bytes());
+    assert_eq!(opens(&lost), None);
+    // One place for both, or sizes and places the short fields do not say.
+    let mut shared = same.clone();
+    let (a, b) = (at(&shared, b"PK\x01\x02", 0), at(&shared, b"PK\x01\x02", 1));
+    let place = shared[a + 42..a + 46].to_vec();
+    shared[b + 42..b + 46].copy_from_slice(&place);
+    assert_eq!(opens(&shared), Some(2));
+    for field in [20, 24, 42] {
+        let mut wide = shared.clone();
+        for header in [a, b] {
+            wide[header + field..header + field + 4].fill(0xFF);
+        }
+        assert_eq!(opens(&wide), None);
+    }
+}
+
+fn crc(bytes: &[u8]) -> u32 {
+    !bytes.iter().fold(u32::MAX, |crc, b| {
+        (0..8).fold(crc ^ u32::from(*b), |c, _| {
+            (c >> 1) ^ (0xEDB8_8320 & (c & 1).wrapping_neg())
+        })
+    })
+}
+
+/// The Unicode Path field that gives the entry `name` the name `to`.
+fn unicode_path(name: &[u8], to: &str) -> Vec<u8> {
+    let mut field = b"up".to_vec();
+    field.extend((5 + to.len() as u16).to_le_bytes());
+    field.push(1);
+    field.extend(crc(name).to_le_bytes());
+    field.extend(to.as_bytes());
+    field
+}
+
+/// An archive of stored entries: the name in the headers, the bytes, and the
+/// name its Unicode Path field gives it in the directory.
+fn zip_renaming(entries: &[(&str, &[u8], Option<&str>)]) -> Vec<u8> {
+    let entries: Vec<(&[u8], &[u8], Vec<u8>)> = entries
+        .iter()
+        .map(|(name, bytes, renamed)| {
+            let name = name.as_bytes();
+            let extra = renamed.map(|to| unicode_path(name, to));
+            (name, *bytes, extra.unwrap_or_default())
+        })
+        .collect();
+    zip_with_fields(&entries)
+}
+
+/// An archive of stored entries: the name in the headers, the bytes, and the
+/// fields in the directory.
+fn zip_with_fields(entries: &[(&[u8], &[u8], Vec<u8>)]) -> Vec<u8> {
+    let (mut out, mut directory) = (Vec::new(), Vec::new());
+    for (name, bytes, extra) in entries {
+        let place = out.len() as u32;
+        let mut facts = vec![20, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+        facts.extend(crc(bytes).to_le_bytes());
+        facts.extend((bytes.len() as u32).to_le_bytes());
+        facts.extend((bytes.len() as u32).to_le_bytes());
+        facts.extend((name.len() as u16).to_le_bytes());
+        out.extend(b"PK\x03\x04");
+        out.extend(&facts);
+        out.extend([0u8; 2]);
+        out.extend(*name);
+        out.extend(*bytes);
+        directory.extend(b"PK\x01\x02\x14\0");
+        directory.extend(&facts);
+        directory.extend((extra.len() as u16).to_le_bytes());
+        directory.extend([0u8; 10]);
+        directory.extend(place.to_le_bytes());
+        directory.extend(*name);
+        directory.extend(extra);
+    }
+    let (begin, count) = (out.len() as u32, entries.len() as u16);
+    out.extend(&directory);
+    out.extend(b"PK\x05\x06\0\0\0\0");
+    out.extend(count.to_le_bytes());
+    out.extend(count.to_le_bytes());
+    out.extend((directory.len() as u32).to_le_bytes());
+    out.extend(begin.to_le_bytes());
+    out.extend([0u8; 2]);
+    out
+}
+
+#[test]
+fn a_repeat_is_refused_where_a_field_renames_an_entry() {
+    let opens = |entries: &[(&str, &[u8], Option<&str>)]| {
+        crate::archive::open(std::io::Cursor::new(zip_renaming(entries)))
+            .map(|z| z.len())
+            .ok()
+    };
+    // The count of names comes out right, with another file under one of them.
+    let entries = [
+        ("a", &b"one"[..], None),
+        ("a", b"one", Some("b")),
+        ("C.class", b"two", None),
+        ("d", b"one", Some("C.class")),
+    ];
+    assert_eq!(opens(&entries), None);
+    // The same archive without the fields opens: its repeat is harmless.
+    let plain = entries.map(|(name, bytes, _)| (name, bytes, None));
+    assert_eq!(opens(&plain), Some(3));
+}
+
+#[test]
+fn a_file_is_read_under_the_name_java_finds_it_by() {
+    let opens = |name: &[u8], extra: Vec<u8>| {
+        let bytes = zip_with_fields(&[(b"b.txt", b"two", Vec::new()), (name, b"one", extra)]);
+        crate::archive::open(std::io::Cursor::new(bytes))
+            .map(|z| z.file_names_raw().map(<[u8]>::to_vec).collect::<Vec<_>>())
+            .ok()
+    };
+    let class = b"a/Hidden.class";
+    let shown = |name: &[u8]| Some(vec![b"b.txt".to_vec(), name.to_vec()]);
+    // Another name for this reader alone, whatever it is and wherever the field lies.
+    let time = [b'U', b'T', 5, 0, 3, 1, 2, 3, 4];
+    for to in ["assets/a.txt", "a/Other.class", "a/Hidd\u{435}n.class", ""] {
+        let field = unicode_path(class, to);
+        assert_eq!(opens(class, field.clone()), None);
+        assert_eq!(opens(class, [&time[..], &field].concat()), None);
+        assert_eq!(opens(class, [&field, &time[..]].concat()), None);
+        let same = unicode_path(class, "a/Hidden.class");
+        assert_eq!(opens(class, [&same[..], &field].concat()), None);
+    }
+    // The same name, or one for other bytes, changes nothing.
+    assert_eq!(
+        opens(class, unicode_path(class, "a/Hidden.class")),
+        shown(class)
+    );
+    assert_eq!(
+        opens(class, unicode_path(b"x", "assets/a.txt")),
+        shown(class)
+    );
+    // The two letters inside another field are no name.
+    assert_eq!(
+        opens(class, vec![b'U', b'T', 5, 0, 3, b'u', b'p', 3, 4]),
+        shown(class)
+    );
+    // An older packer: the name in a system's own letters, which Java does not read.
+    let old = b"\x8c\xa8\xe0.txt";
+    let real = "\u{41c}\u{438}\u{440}.txt";
+    assert_eq!(opens(old, unicode_path(old, real)), shown(real.as_bytes()));
+}
+
+#[test]
+fn a_check_refuses_what_only_a_reader_from_the_start_finds() {
+    use crate::archive::{open, open_checked};
+    use std::io::Cursor;
+    let checked = |bytes: &[u8]| open_checked(Cursor::new(bytes)).map(|z| z.len()).ok();
+    // What the directory says stays as it is, so the archive opens as before.
+    let opens = |bytes: &[u8]| open(Cursor::new(bytes)).map(|z| z.len()).ok();
+    let hidden = zip_with_fields(&[(b"Hidden.class", b"three", Vec::new())]);
+    let hidden = &hidden[..30 + 12 + 5];
+    let plain = zip_with_fields(&[
+        (b"a.txt", b"one", Vec::new()),
+        (b"b.txt", b"two", Vec::new()),
+    ]);
+    let entry = 30 + 5 + 3;
+    assert_eq!(checked(&plain), Some(2));
+    // Puts bytes in front of the entry `n`, or after the last, and moves the places after.
+    let with = |bytes: &[u8], n: usize, insert: &[u8]| {
+        let begin = bytes.windows(4).position(|w| w == b"PK\x01\x02").unwrap();
+        let mut out = bytes.to_vec();
+        for i in n..2 {
+            let at = begin + i * (46 + 5) + 42;
+            let place = (i * entry + insert.len()) as u32;
+            out[at..at + 4].copy_from_slice(&place.to_le_bytes());
+        }
+        let end = out.len() - 22 + 16;
+        out[end..end + 4].copy_from_slice(&((begin + insert.len()) as u32).to_le_bytes());
+        let at = (n * entry).min(begin);
+        out.splice(at..at, insert.iter().copied());
+        out
+    };
+    for n in 1..=2 {
+        let bytes = with(&plain, n, hidden);
+        assert_eq!(opens(&bytes), Some(2));
+        assert_eq!(checked(&bytes), None);
+        // Bytes no reader stops at are no entry.
+        assert_eq!(checked(&with(&plain, n, b"spare bytes")), Some(2));
+        let apart = [&b"spare bytes"[..], hidden].concat();
+        assert_eq!(checked(&with(&plain, n, &apart)), Some(2));
+    }
+    // After an entry whose sizes stand behind its data, in each form of that record.
+    for form in 0..4 {
+        let mut record = Vec::new();
+        if form % 2 == 1 {
+            record.extend(b"PK\x07\x08");
+        }
+        record.extend(crc(b"one").to_le_bytes());
+        for n in [3u64, 3] {
+            record.extend(&n.to_le_bytes()[..if form < 2 { 4 } else { 8 }]);
+        }
+        let mut open_ended = with(&plain, 1, &record);
+        open_ended[6] |= 8;
+        assert_eq!(checked(&open_ended), Some(2));
+        let mut bytes = with(&plain, 1, &[&record[..], hidden].concat());
+        bytes[6] |= 8;
+        assert_eq!(opens(&bytes), Some(2));
+        assert_eq!(checked(&bytes), None);
+    }
+    // Another name, or another way of packing, in the entry's own header.
+    for (at, byte) in [(30, b'z'), (8, 8), (22, 2)] {
+        let mut bytes = plain.clone();
+        bytes[at] = byte;
+        assert_eq!(opens(&bytes), Some(2));
+        assert_eq!(checked(&bytes), None);
+    }
+    // An entry before the first one, and what is no archive at its first byte.
+    assert_eq!(checked(&with(&plain, 0, hidden)), None);
+    let picture = [&b"\x89PNG\r\n\x1a\n"[..], &plain].concat();
+    assert_eq!(checked(&picture), Some(2));
+    let own = [&b"quiltmczipcmpv3"[..], &plain].concat();
+    assert_eq!(opens(&own), Some(2));
+    assert_eq!(checked(&own), None);
+}
+
+/// A ZIP64 field with `numbers`.
+fn wide_field(numbers: &[u64]) -> Vec<u8> {
+    let mut field = vec![1, 0];
+    field.extend((numbers.len() as u16 * 8).to_le_bytes());
+    field.extend(numbers.iter().flat_map(|n| n.to_le_bytes()));
+    field
+}
+
+/// `bytes`, an archive of one entry with a name of one letter, with `extra` in its own
+/// header and `packed` and `size` as its sizes there.
+fn own_header(bytes: &[u8], extra: &[u8], packed: u32, size: u32) -> Vec<u8> {
+    let mut out = bytes.to_vec();
+    out[18..22].copy_from_slice(&packed.to_le_bytes());
+    out[22..26].copy_from_slice(&size.to_le_bytes());
+    out[28..30].copy_from_slice(&(extra.len() as u16).to_le_bytes());
+    let begin = bytes.windows(4).position(|w| w == b"PK\x01\x02").unwrap();
+    let end = out.len() - 22 + 16;
+    out[end..end + 4].copy_from_slice(&((begin + extra.len()) as u32).to_le_bytes());
+    out.splice(31..31, extra.iter().copied());
+    out
+}
+
+#[test]
+fn numbers_of_an_entry_in_two_wide_fields_are_refused_by_every_open() {
+    use crate::archive::open;
+    let archive = |fields: &[&[u64]]| {
+        let extra = fields.iter().flat_map(|f| wide_field(f)).collect();
+        let mut bytes = zip_with_fields(&[(b"a", b"one", Vec::new()), (b"b", b"two", extra)]);
+        // The place of the second is in the field.
+        let header = bytes.windows(4).rposition(|w| w == b"PK\x01\x02").unwrap();
+        bytes[header + 42..header + 46].fill(0xff);
+        open(std::io::Cursor::new(bytes)).map(|z| z.len()).ok()
+    };
+    let place = 30 + 1 + 3;
+    assert_eq!(archive(&[&[place]]), Some(2));
+    assert_eq!(archive(&[&[0], &[place]]), None);
+    assert_eq!(archive(&[&[place], &[0]]), None);
+    assert_eq!(archive(&[&[place], &[place]]), None);
+}
+
+#[test]
+fn a_check_takes_an_entry_s_own_sizes_as_java_does() {
+    use crate::archive::{open, open_checked};
+    use std::io::Cursor;
+    let opens = |bytes: &[u8]| open(Cursor::new(bytes)).map(|z| z.len()).ok();
+    let checked = |bytes: &[u8]| open_checked(Cursor::new(bytes)).map(|z| z.len()).ok();
+    let plain = zip_with_fields(&[(b"a", b"one", Vec::new())]);
+    let full = u32::MAX;
+    for (packed, size) in [(full, full), (3, full), (full, 3)] {
+        let fields = wide_field(&[3, 3]);
+        assert_eq!(checked(&own_header(&plain, &fields, packed, size)), Some(1));
+        // Longer for a reader that goes by the field.
+        let longer = own_header(&plain, &wide_field(&[9, 9]), packed, size);
+        assert_eq!(opens(&longer), Some(1));
+        assert_eq!(checked(&longer), None);
+        // One size in it, none, or two fields.
+        for fields in [
+            wide_field(&[3]),
+            Vec::new(),
+            [wide_field(&[9, 9]), wide_field(&[3, 3])].concat(),
+            [wide_field(&[3, 3]), wide_field(&[9, 9])].concat(),
+        ] {
+            let bytes = own_header(&plain, &fields, packed, size);
+            assert_eq!(opens(&bytes), Some(1));
+            assert_eq!(checked(&bytes), None);
+        }
+    }
+    // The sizes in the field show the way to an entry behind the data.
+    let hidden = zip_with_fields(&[(b"Hidden.class", b"three", Vec::new())]);
+    let hidden = &hidden[..30 + 12 + 5];
+    let mut bytes = own_header(&plain, &wide_field(&[3, 3]), 1, full);
+    assert_eq!(checked(&bytes), Some(1));
+    let begin = bytes.windows(4).position(|w| w == b"PK\x01\x02").unwrap();
+    let end = bytes.len() - 22 + 16;
+    bytes[end..end + 4].copy_from_slice(&((begin + hidden.len()) as u32).to_le_bytes());
+    bytes.splice(begin..begin, hidden.iter().copied());
+    assert_eq!(opens(&bytes), Some(1));
+    assert_eq!(checked(&bytes), None);
+}
+
+#[test]
+fn a_check_refuses_an_archive_behind_another_and_headers_that_overlap() {
+    use crate::archive::{open, open_checked};
+    use std::io::Cursor;
+    let plain = zip_with_fields(&[(b"a", b"one", Vec::new())]);
+    let other = zip_with_fields(&[(b"a", b"two", Vec::new())]);
+    let behind = [&other[..30 + 1 + 3], b"spare", &plain].concat();
+    assert_eq!(open(Cursor::new(&behind)).unwrap().len(), 1);
+    assert!(open_checked(Cursor::new(&behind)).is_err());
+    // The second entry's header lies in the fields of the first.
+    let inner = zip_with_fields(&[(b"b", b"two", Vec::new())]);
+    let inner = &inner[..30 + 1 + 3];
+    let mut over = zip_with_fields(&[(b"a", b"", Vec::new()), (b"b", b"two", Vec::new())]);
+    over[28..30].copy_from_slice(&(inner.len() as u16).to_le_bytes());
+    assert_eq!(&over[31..31 + inner.len()], inner);
+    assert_eq!(open(Cursor::new(&over)).unwrap().len(), 2);
+    assert!(open_checked(Cursor::new(&over)).is_err());
+}
+
+#[test]
+fn a_check_finds_an_entry_wherever_it_lies_in_a_large_archive() {
+    let hidden = zip_with_fields(&[(b"Hidden.class", b"three", Vec::new())]);
+    let hidden = &hidden[..30 + 12 + 5];
+    // Around the end of what is read at a time.
+    for size in (65_536 - 120..65_536 + 40).chain([200_000]) {
+        let data = vec![b'P'; size];
+        let bytes = zip_with_fields(&[(b"a.txt", &data, Vec::new())]);
+        let opens =
+            |bytes: &[u8]| crate::archive::open_checked(std::io::Cursor::new(bytes)).is_ok();
+        assert!(opens(&bytes));
+        let begin = 30 + 5 + size;
+        let mut other = bytes.clone();
+        let end = other.len() - 22 + 16;
+        other[end..end + 4].copy_from_slice(&((begin + hidden.len()) as u32).to_le_bytes());
+        other.splice(begin..begin, hidden.iter().copied());
+        assert!(!opens(&other), "{size}");
+    }
+}
+
+#[test]
+fn repeats_with_the_two_letters_in_another_field_open() {
+    let time = vec![b'U', b'T', 5, 0, 3, b'u', b'p', 3, 4];
+    let entries: Vec<(&[u8], &[u8], Vec<u8>)> = vec![
+        (b"a", b"one", time.clone()),
+        (b"a", b"one", time.clone()),
+        (b"b", b"two", time),
+    ];
+    let bytes = zip_with_fields(&entries);
+    assert_eq!(
+        crate::archive::open(std::io::Cursor::new(bytes))
+            .map(|z| z.len())
+            .ok(),
+        Some(2)
+    );
+}
+
+#[test]
+fn a_name_repeated_thousands_of_times_is_read_at_once() {
+    // Two lists that differ, then thousands of headers that name one or the other.
+    let list = &b"META-INF/fml_cache_annotation.json"[..];
+    let padded = |text: &str| {
+        let mut bytes = text.as_bytes().to_vec();
+        bytes.resize(1 << 20, b' ');
+        bytes
+    };
+    let (one, two) = (padded("{}"), padded("[]"));
+    let base = zip_with_fields(&[(list, &one, Vec::new()), (list, &two, Vec::new())]);
+    let begin = base.windows(4).position(|w| w == b"PK\x01\x02").unwrap();
+    let header = 46 + list.len();
+    let second = base[begin + header..begin + 2 * header].to_vec();
+    let many = |n: usize| {
+        let mut bytes = base[..begin + header].to_vec();
+        for _ in 0..n {
+            bytes.extend(&second);
+        }
+        let mut end = base[begin + 2 * header..].to_vec();
+        let count = (n as u16 + 1).to_le_bytes();
+        end[8..10].copy_from_slice(&count);
+        end[10..12].copy_from_slice(&count);
+        end[12..16].copy_from_slice(&(((n + 1) * header) as u32).to_le_bytes());
+        bytes.extend(end);
+        crate::archive::open(std::io::Cursor::new(bytes)).is_ok()
+    };
+    assert!(many(100));
+    let started = std::time::Instant::now();
+    // Past what one archive's repeats may cost.
+    assert!(!many(30_000));
+    assert!(started.elapsed() < std::time::Duration::from_secs(20));
+}
+
+#[test]
+fn forge_lists_may_differ_while_they_are_json() {
+    let pair = |name: &str, a: &[u8], b: &[u8]| {
+        // The names are as long as each other, so one is written over the other.
+        let other = name.replace("fml", "fmk").replace("fabric", "fabrik");
+        assert_ne!(name, other);
+        let mut bytes = zip_of(&[(name, a), (&other, b)]);
+        for i in 0..bytes.len() - other.len() {
+            if &bytes[i..i + other.len()] == other.as_bytes() {
+                bytes[i..i + other.len()].copy_from_slice(name.as_bytes());
+            }
+        }
+        crate::archive::open(std::io::Cursor::new(bytes)).is_ok()
+    };
+    let list = "META-INF/fml_cache_annotation.json";
+    assert!(pair(list, br#"{"a": 1}"#, b"{}"));
+    assert!(pair(
+        "META-INF/fml_cache_class_versions.json",
+        b"{}",
+        br#"{"a": 1}"#
+    ));
+    // Not JSON in one of the copies, whichever it is.
+    assert!(!pair(list, b"{}", b"\xCA\xFE\xBA\xBE"));
+    assert!(!pair(list, b"MZ\x90\0", b"{}"));
+    assert!(!pair(list, b"{}", b"{} and more"));
+    // Any other file has to be the same.
+    assert!(!pair("fabric.mod.json", br#"{"a": 1}"#, b"{}"));
+    assert!(!pair(
+        "a/META-INF/fml_cache_annotation.json",
+        br#"{"a": 1}"#,
+        b"{}"
+    ));
+}
+
+#[test]
+fn a_zip64_archive_opens() {
+    let mut writer = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+    let options =
+        zip::write::SimpleFileOptions::default().compression_method(zip::CompressionMethod::Stored);
+    // More entries than the plain end record can count.
+    for i in 0..70_000 {
+        writer.start_file(format!("{i}.txt"), options).unwrap();
+        writer.write_all(b"a").unwrap();
+    }
+    let bytes = writer.finish().unwrap().into_inner();
+    assert!(bytes.windows(4).any(|w| w == b"PK\x06\x06"));
+    assert_eq!(
+        crate::archive::open(std::io::Cursor::new(&bytes))
+            .unwrap()
+            .len(),
+        70_000
+    );
+    // The two end records must state the same directory, or the short one that it is in
+    // the other.
+    let end = bytes.len() - 22;
+    for (field, saturated) in [(10, 2), (12, 4), (16, 4)] {
+        let mut other = bytes.clone();
+        other[end + field..end + field + saturated].fill(0xFF);
+        assert!(crate::archive::open(std::io::Cursor::new(&other)).is_ok());
+        other[end + field..end + field + saturated].fill(1);
+        assert!(crate::archive::open(std::io::Cursor::new(&other)).is_err());
+    }
+}
+
+#[test]
+fn a_descriptor_naming_one_need_over_and_over_is_read_at_once() {
+    // Near the cap of distinct needs, then one need repeated: each repeat is a
+    // lookup, so the whole jar with its nested copies reads in well under the time
+    // a pass over the list for each repeat would take.
+    let mut depends: Vec<serde_json::Value> = (0..4094).map(|i| json!(format!("m{i}"))).collect();
+    depends.extend(std::iter::repeat_n(json!("same"), 60_000));
+    let quilt = |nested: Vec<&str>| {
+        json!({"schema_version": 1, "quilt_loader": {
+            "id": "big", "version": "1.0", "depends": depends, "jars": nested,
+        }})
+        .to_string()
+    };
+    let inner_text = quilt(Vec::new());
+    let inner = zip_of(&[("quilt.mod.json", inner_text.as_bytes())]);
+    let names: Vec<String> = (0..8).map(|i| format!("META-INF/jars/n{i}.jar")).collect();
+    let outer_text = quilt(names.iter().map(String::as_str).collect());
+    let mut entries: Vec<(&str, &[u8])> = vec![("quilt.mod.json", outer_text.as_bytes())];
+    for name in &names {
+        entries.push((name, &inner));
+    }
+    let jar = zip_of(&entries);
+    let started = std::time::Instant::now();
+    let manifests = read_bytes(&jar);
+    assert!(started.elapsed() < std::time::Duration::from_secs(20));
+    assert_eq!(manifests[0].needs.len(), 4095);
 }

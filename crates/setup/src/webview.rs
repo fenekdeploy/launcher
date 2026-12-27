@@ -167,6 +167,8 @@ struct Files {
     done: PathBuf,
     part: PathBuf,
     tag: PathBuf,
+    /// Which source the finished file came from, for a later try that finds it.
+    from: PathBuf,
 }
 
 impl Files {
@@ -175,6 +177,7 @@ impl Files {
             done: dir.join(name),
             part: dir.join(format!("{name}.part")),
             tag: dir.join(format!("{name}.tag")),
+            from: dir.join(format!("{name}.from")),
         }
     }
 
@@ -237,7 +240,13 @@ pub fn fetch_noting<H: Http>(
 ) -> Result<(PathBuf, Option<usize>), NetError> {
     let files = Files::new(dir, name);
     if fs::metadata(&files.done).is_ok_and(|m| m.is_file() && m.len() > 0) {
-        return Ok((files.done, None));
+        // Where it came from, as the try that finished it noted: a file from
+        // Microsoft is checked as Microsoft's (no revocation lists needed) again.
+        let from = fs::read_to_string(&files.from)
+            .ok()
+            .filter(|t| t.len() <= 4096)
+            .and_then(|t| sources.iter().position(|source| *source == t));
+        return Ok((files.done, from));
     }
     // A part left by a break is resumed from the servers it came from first: another
     // source would start it again from nothing (`fetch_from` keeps one part).
@@ -255,6 +264,7 @@ pub fn fetch_noting<H: Http>(
             Ok(()) => {
                 fs::rename(&files.part, &files.done).map_err(NetError::Disk)?;
                 let _ = fs::remove_file(&files.tag);
+                let _ = fs::write(&files.from, source.as_bytes());
                 return Ok((files.done, Some(at)));
             }
             Err(e @ (NetError::Canceled | NetError::Disk(_))) => return Err(e),
@@ -272,7 +282,7 @@ pub fn partial(dir: &Path, name: &str) -> u64 {
 /// Forgets a download whose file failed its check.
 pub fn discard(dir: &Path, name: &str) {
     let files = Files::new(dir, name);
-    for path in [&files.done, &files.part, &files.tag] {
+    for path in [&files.done, &files.part, &files.tag, &files.from] {
         let _ = fs::remove_file(path);
     }
 }
@@ -599,8 +609,12 @@ mod tests {
         let (_, at) =
             fetch_noting(&mut fake, &[first, LINK], &d, "w.exe", &mut none, &|| false).unwrap();
         assert_eq!(at, Some(1));
-        // The finished file is kept for the next try: no source then.
-        let (_, at) = fetch_noting(&mut fake, &[LINK], &d, "w.exe", &mut none, &|| false).unwrap();
+        // The finished file is kept for the next try, with the source it came from.
+        let (_, at) =
+            fetch_noting(&mut fake, &[first, LINK], &d, "w.exe", &mut none, &|| false).unwrap();
+        assert_eq!(at, Some(1));
+        // A source no longer asked is none.
+        let (_, at) = fetch_noting(&mut fake, &[first], &d, "w.exe", &mut none, &|| false).unwrap();
         assert_eq!(at, None);
         discard(&d, "w.exe");
         let (_, at) = fetch_noting(&mut fake, &[LINK], &d, "w.exe", &mut none, &|| false).unwrap();

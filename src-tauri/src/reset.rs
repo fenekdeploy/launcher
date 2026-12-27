@@ -238,6 +238,10 @@ fn run_locked(
         }))?;
     }
     if choice.settings {
+        // The system's start entry goes with the setting that keeps it.
+        if state.settings().start_with_system {
+            let _ = crate::autostart::set(false);
+        }
         state.reset_settings()?;
         // The feed's play history goes with the settings.
         let _ = std::fs::remove_file(root.play_history());

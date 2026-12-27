@@ -363,8 +363,27 @@ export function ImportDialog({
       )
       .then((queued) => {
         const last = queued.instances.at(-1);
-        if (last !== undefined) onDone(last.id);
-        onClose();
+        if (queued.error === null) {
+          if (last !== undefined) onDone(last.id);
+          onClose();
+          return;
+        }
+        // Some are in and one failed: those in are marked and unchecked, the rest
+        // stay checked to try again.
+        const made = new Map(
+          queue
+            .filter((row) => !queued.left.includes(row.found.key))
+            .map((row, i) => [row.found.key, queued.instances[i] ?? null]),
+        );
+        setRows((all) =>
+          all.map((row) =>
+            made.has(row.found.key)
+              ? { ...row, on: false, state: 'done', instance: made.get(row.found.key) ?? null }
+              : row,
+          ),
+        );
+        setError(describeIpcError(queued.error));
+        setStage({ step: 'list' });
       })
       .catch((e: unknown) => {
         setError(describeIpcError(e));
@@ -635,9 +654,13 @@ export function ImportDialog({
                   })}
                 </p>
               )}
-              {error !== null && <Notice tone="danger">{error}</Notice>}
             </div>
             <div className={own.foot}>
+              {error !== null && (
+                <div className={own.footError}>
+                  <Notice tone="danger">{error}</Notice>
+                </div>
+              )}
               <span className={own.go}>
                 <Button
                   variant="primary"

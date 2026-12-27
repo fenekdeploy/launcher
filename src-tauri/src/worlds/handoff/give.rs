@@ -99,11 +99,13 @@ async fn wait_allowed_peer(
 /// Serves one handoff offer across `endpoints` until the target finishes, the
 /// deadline passes, or `cancel` fires. Survives brief connection drops so the
 /// target can reconnect and resume.
+#[allow(clippy::too_many_arguments)]
 pub async fn serve(
     endpoints: Vec<Endpoint>,
     handoff_id: String,
     offer: Arc<Offer>,
     mut allowed_peer: watch::Receiver<Option<EndpointId>>,
+    unknown_key: Arc<tokio::sync::Notify>,
     tell: Tell,
     cancel: CancelToken,
     wait: Duration,
@@ -155,6 +157,10 @@ pub async fn serve(
         };
 
         let remote = connection.remote_id();
+        if *allowed_peer.borrow() != Some(remote) {
+            // Maybe the receiver accepted again with a new key: learn it now.
+            unknown_key.notify_one();
+        }
         if !wait_allowed_peer(&mut allowed_peer, remote).await {
             connection.close(1u32.into(), b"unauthorized");
             continue;
@@ -446,7 +452,8 @@ async fn serve_file(
         if n == 0 {
             return;
         }
-        if timeout(STALL, send.write_all(&buf[..n])).await.is_err() {
+        // A stalled or broken stream ends the file: the receiver is gone.
+        if !matches!(timeout(STALL, send.write_all(&buf[..n])).await, Ok(Ok(()))) {
             return;
         }
         remaining -= n as u64;

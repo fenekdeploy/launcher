@@ -58,6 +58,30 @@ fn experimental_jvm_option_without_unlock() {
 }
 
 #[test]
+fn labymods_guard_says_why_it_stopped_the_game() {
+    let d = run(
+        75,
+        "[launcher-labymod] stopped: asset old-build.jar\n\
+         java.lang.OutOfMemoryError: Java heap space",
+    );
+    assert_eq!(d.kind, CrashKind::BrokenInstallation);
+    assert_eq!(detail(&d, "area"), "labymod_guard");
+    assert_eq!(d.signature, "broken_installation:area=labymod_guard");
+}
+
+#[test]
+fn without_a_report_what_ended_the_game_comes_before_a_caught_config_error() {
+    let caught = "[12:00:00] [main/WARN]: Failed to load config file sodium.json\n\
+                  com.google.gson.stream.MalformedJsonException: config\n";
+    let d = run(
+        1,
+        &format!("{caught}java.lang.OutOfMemoryError: Java heap space"),
+    );
+    assert_eq!(d.kind, CrashKind::OutOfMemory);
+    assert_eq!(run(1, caught).kind, CrashKind::CorruptConfig);
+}
+
+#[test]
 fn a_module_the_loader_needs_is_missing() {
     // Forge 1.20.1 on a phone's Java 17 before 1.2.1: LWJGL's jar named a module
     // description only Java 25 reads, so its module was never there.
@@ -186,6 +210,25 @@ fn quilt_cause_from_its_report_when_its_window_failed() {
     assert_eq!(d.kind, CrashKind::MissingDependency);
     assert_eq!(detail(&d, "mod"), "Sodium Extra");
     assert_eq!(detail(&d, "dependency"), "sodium");
+}
+
+#[test]
+fn a_world_file_cut_short_is_no_broken_mod() {
+    for description in ["Loading NBT data", "Exception reading chunk NBT"] {
+        let d = report(&format!(
+            "---- Minecraft Crash Report ----\nDescription: {description}\n\n\
+             java.io.EOFException: Unexpected end of ZLIB input stream\n\
+             \tat java.util.zip.InflaterInputStream.fill(InflaterInputStream.java:240)\n\
+             \tat net.minecraft.nbt.NbtIo.read(NbtIo.java:1)\n",
+        ));
+        assert_eq!(d.kind, CrashKind::WorldLoadFailed, "{description}");
+    }
+    // The same words while mods load still name the broken file.
+    let d = report(
+        "---- Minecraft Crash Report ----\nDescription: Mod loading error has occurred\n\n\
+         java.util.zip.ZipException: zip END header not found: mods/broken-1.0.jar\n",
+    );
+    assert_eq!(d.kind, CrashKind::CorruptModFile);
 }
 
 #[test]
@@ -1619,6 +1662,18 @@ fn androids_reason_names_a_phones_crash_by_memory_driver_or_signal() {
     assert_eq!(
         jvm.details.get("module").map(String::as_str),
         Some("libjvm.so")
+    );
+    // A call Android refuses apps, made through a mod's JNA.
+    let refused = on_phone(
+        killed(),
+        Some(&exit("crash_native", 31, &["libc.so", "libjnidispatch.so"])),
+        2048,
+        None,
+    )
+    .expect("native");
+    assert_eq!(
+        refused.details.get("signal").map(String::as_str),
+        Some("SIGSYS")
     );
     // A signal without a name and frames without one leave no detail behind.
     let bare = on_phone(None, Some(&exit("crash_native", 63, &["?"])), 2048, None).expect("bare");

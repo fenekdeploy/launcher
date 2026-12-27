@@ -81,6 +81,8 @@ fn fill(root: &DataRoot, id: InstanceId) {
         published: Some("ourproject".into()),
         published_print: None,
         pinned: Vec::new(),
+        walled: None,
+        walled_for: Vec::new(),
     };
     crate::storage::document::save(
         &root.instance_dir(id).join("content.lock.json"),
@@ -89,6 +91,13 @@ fn fill(root: &DataRoot, id: InstanceId) {
     )
     .unwrap();
     write(&root.instance_dir(id).join("options.own.txt"), "own");
+    write(
+        &root
+            .instance_dir(id)
+            .join("gamepad.own/config__controlify.json"),
+        "pad",
+    );
+    write(&root.instance_dir(id).join("keys.json"), "{}");
     write(&root.instance_dir(id).join("share.json"), "{}");
     write(&root.instance_dir(id).join("runs/x/out.log"), "run");
 }
@@ -168,6 +177,12 @@ fn a_duplicate_is_a_new_selected_installation_with_the_chosen_parts() {
         fs::read_to_string(dir.join("options.own.txt")).unwrap(),
         "own"
     );
+    // The gamepad mod's own files and the key conflicts said to be fine come too.
+    assert_eq!(
+        fs::read_to_string(dir.join("gamepad.own/config__controlify.json")).unwrap(),
+        "pad"
+    );
+    assert_eq!(fs::read_to_string(dir.join("keys.json")).unwrap(), "{}");
     assert!(!dir.join("share.json").exists());
     assert!(!dir.join("runs").exists());
     // What the player published stays with the original.
@@ -238,9 +253,14 @@ fn a_duplicate_for_an_update_leaves_the_original_selected() {
         select: false,
         ..both()
     };
+    state
+        .update_instance(id, |i| i.played_seconds = 7200)
+        .unwrap();
     let made = duplicate(&state, id, "Test", quiet).unwrap();
     assert_eq!(state.settings().selected_instance_id, Some(id));
-    assert!(state.instance(made.id).is_some());
+    // The hours played stay the original's alone.
+    assert_eq!(state.instance(made.id).unwrap().played_seconds, 0);
+    assert_eq!(state.instance(id).unwrap().played_seconds, 7200);
 }
 
 #[test]

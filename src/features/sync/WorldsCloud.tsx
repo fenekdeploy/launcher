@@ -54,9 +54,11 @@ export function WorldsCloud({
   const [waiting, setWaiting] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<SyncConnectProblem | null>(null);
-  /** The cloud the last connect asked for, which a connect problem names. */
-  const [asked, setAsked] = useState<SyncCloudProvider>('onedrive');
+  /** The cloud the shown problem is about: the one a connect asked for, or the
+   * connected one for everything else. */
+  const [asked, setAsked] = useState<SyncCloudProvider | null>(null);
   const cloud = view.cloud;
+  const about = asked ?? cloud?.provider ?? 'onedrive';
   /** The move of the worlds between clouds, from the question to "Done"; it goes on
    * while its window is hidden. */
   const [moving, setMoving] = useState<Moving | null>(null);
@@ -126,6 +128,7 @@ export function WorldsCloud({
   );
 
   const move = () => {
+    setAsked(null);
     setMoving((now) => (now === null ? now : { ...now, at: { stage: 'signIn' } }));
     setWaitingOnMove(true);
     ipc
@@ -160,6 +163,7 @@ export function WorldsCloud({
   };
 
   const bring = (key: string) => {
+    setAsked(null);
     setBringing(key);
     ipc
       .syncWorldBring(key)
@@ -179,7 +183,10 @@ export function WorldsCloud({
     setAsked(provider);
     ipc
       .syncCloudConnect(provider)
-      .then(onView)
+      .then((next) => {
+        setAsked(null);
+        onView(next);
+      })
       .catch((error: unknown) => {
         const said = connectProblemOf(error);
         if (said !== 'cancelled') setProblem(said);
@@ -192,6 +199,7 @@ export function WorldsCloud({
   const disconnect = () => {
     setPicking(false);
     setProblem(null);
+    setAsked(null);
     if (cloud === null) return;
     setBusy(true);
     ipc
@@ -213,7 +221,7 @@ export function WorldsCloud({
   const shownProblem = (() => {
     if (problem !== null) {
       const said = problem === 'cancelled' ? 'later' : problem;
-      return t.cloudProblem[said]({ cloud: cloudName(asked) });
+      return t.cloudProblem[said]({ cloud: cloudName(about) });
     }
     switch (view.cloudProblem) {
       case null:
@@ -270,6 +278,21 @@ export function WorldsCloud({
           {/* While the worlds move, the warning that they are elsewhere is what it fixes. */}
           {shownProblem !== null && (moving === null || elsewhere === null) && (
             <Notice tone="warning">{shownProblem}</Notice>
+          )}
+          {view.cloudProblem === 'other_account' && problem === null && (
+            <div>
+              <Button
+                variant="primary"
+                size="small"
+                disabled={waiting || busy}
+                onClick={() => {
+                  connect(cloud.provider);
+                }}
+              >
+                <Icon name="cloud" size={16} />
+                {t.cloudOther}
+              </Button>
+            </div>
           )}
           {elsewhere !== null && (
             <div>
@@ -389,7 +412,7 @@ export function WorldsCloud({
       )}
       {waiting && (
         <CloudWait
-          provider={asked}
+          provider={about}
           onReopen={() => {
             void ipc.syncCloudReopen().catch(() => undefined);
           }}

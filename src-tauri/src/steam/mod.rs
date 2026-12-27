@@ -452,9 +452,20 @@ fn upsert(
         .iter()
         .position(|(_, e)| ours(e, program).is_some_and(|(t, _)| t == target));
     // A tile keeps its id, so its covers and play time stay with it.
+    // A new tile's id is one no other tile has: two installations of one name
+    // would share their covers, and removing one would take the other's.
     let app = at
         .and_then(|i| entries[i].1.int("appid"))
-        .unwrap_or_else(|| app_id(&exe, &name));
+        .unwrap_or_else(|| {
+            let taken = |id: u32| entries.iter().any(|(_, e)| e.int("appid") == Some(id));
+            let mut id = app_id(&exe, &name);
+            let mut turn = 0u32;
+            while taken(id) && turn < 64 {
+                turn += 1;
+                id = app_id(&exe, &format!("{name}{}{turn}", target.launch_options()));
+            }
+            id
+        });
     // Steam's library list reads `icon` from shortcuts.vdf: point it at the crisp 256 px
     // grid icon when one is present (falling back to the executable otherwise).
     let icon_file = grid.join(format!("{app}_icon.png"));

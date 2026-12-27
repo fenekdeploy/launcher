@@ -412,7 +412,7 @@ pub fn resume<R: Runtime>(
                 "There’s no unfinished search.",
             ));
         }
-        Err(_) => return Err(damaged()),
+        Err(_) => return Err(super::damaged()),
     };
     idle(app, id)?;
     let (stop, ask) = bisect.begin(id)?;
@@ -429,13 +429,6 @@ pub fn resume<R: Runtime>(
     Ok(Status::Reading)
 }
 
-fn damaged() -> LauncherError {
-    LauncherError::new(
-        ErrorCode::InvalidInput,
-        "The search record is damaged. Check the installation’s mods by hand.",
-    )
-}
-
 /// Puts the files of a search a closed launcher left back, without going on.
 pub async fn put_back<R: Runtime>(app: &AppHandle<R>, id: InstanceId) -> LauncherResult<Status> {
     let state = app.state::<AppState>();
@@ -447,7 +440,7 @@ pub async fn put_back<R: Runtime>(app: &AppHandle<R>, id: InstanceId) -> Launche
     let ledger = match Ledger::load(&dirs.instance) {
         Ok(Some(ledger)) => ledger,
         Ok(None) => return Ok(Status::Idle),
-        Err(_) => return Err(damaged()),
+        Err(_) => return Err(super::damaged()),
     };
     idle(app, id)?;
     let mods = Arc::clone(&app.state::<Arc<crate::mods::Mods>>());

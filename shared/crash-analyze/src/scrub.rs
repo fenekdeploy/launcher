@@ -125,11 +125,47 @@ static INVITE_SHORTENER: LazyLock<Regex> = LazyLock::new(|| {
     ))
 });
 
-static CHAT: LazyLock<Regex> =
-    LazyLock::new(|| re(r"\[CHAT\]|\]: <[A-Za-z0-9_]{1,16}> |^<[A-Za-z0-9_]{1,16}> "));
+/// `[CHAT] …` lines, and the server's own copy of a message, `<Name> text` or `[Not
+/// Secure] …` after any log's prefix (also `[thread/LEVEL] logger: `, as the launcher
+/// folds the game's output), its `/me`, and the private messages
+/// and passwords in commands that a server prints.
+static CHAT: LazyLock<Regex> = LazyLock::new(|| {
+    re(concat!(
+        r"\[CHAT\]",
+        r"|(?:^|\]: |^(?:\[[^\]]*\] ?){1,4}(?:[\w.$/-]{1,100}: |\([^)\s]{1,60}\) ))",
+        r"(?:\[Not Secure\] |<[A-Za-z0-9_]{1,16}> )",
+        r"|Server thread/INFO\][^<]{0,120}?: \* [A-Za-z0-9_]{1,16} ",
+        r"|(?i:issued server command: /(?:\w+:)?(?:msg|tell|w|whisper|m|pm|dm|r|reply|me|say|teammsg|tm|login|l|log|register|reg|unregister|changepassword|changepass|cp)\b)",
+    ))
+});
 static EMAIL: LazyLock<Regex> =
     LazyLock::new(|| re(r"[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9-]{1,63}(?:\.[A-Za-z0-9-]{1,63})+"));
 static IPV4: LazyLock<Regex> = LazyLock::new(|| re(r"\b(?:\d{1,3}\.){3}\d{1,3}\b"));
+/// What stands before a version's number: its word, a file's name (`forge-15.2.0.27`), or
+/// the loaders' lists of mods.
+static BEFORE_VERSION: LazyLock<Regex> = LazyLock::new(|| {
+    re(
+        r#"(?i)(?:\b(?:version|versions|build|java|jre|jdk|jvm|release)["']?[ :=@]{1,3}["'(]?|[A-Za-z0-9]-v?|^\s+- [a-z][a-z0-9_-]{1,63} |\.jar\s*\|[^|]{0,120}\|[^|]{0,80}\|)$"#,
+    )
+});
+/// What stands after it: a build (`17.0.8.1+1`), a tag (`-beta`) or a file's ending.
+static AFTER_VERSION: LazyLock<Regex> =
+    LazyLock::new(|| re(r"^(?:\+[0-9A-Za-z]|-[A-Za-z]|\.(?:jar|zip|dll|so)\b)"));
+
+/// Whether four numbers between `before` and `after` on a line are a version (Java
+/// 17.0.8.1, JEI 15.2.0.27) and not an address. A port after them or a `/` right before
+/// them is always an address's.
+pub fn is_a_version(before: &str, after: &str) -> bool {
+    let port = after
+        .strip_prefix(':')
+        .is_some_and(|rest| rest.starts_with(|c: char| c.is_ascii_digit()));
+    if port || before.ends_with('/') {
+        return false;
+    }
+    let from = before.char_indices().rev().nth(319).map_or(0, |(at, _)| at);
+    AFTER_VERSION.is_match(after) || BEFORE_VERSION.is_match(&before[from..])
+}
+
 /// What may be an IPv6 address, compressed at either end too (`::1234:5678`,
 /// `2001:db8::`): its bounds and form are checked where it is replaced, since `\b` does
 /// not stand between a space and a colon.
@@ -228,13 +264,18 @@ static NICK: LazyLock<Regex> = LazyLock::new(|| {
 static ACCOUNT_ARG: LazyLock<Regex> = LazyLock::new(|| re(r"(--(?:uuid|xuid)[ =,]+)([^\s,]+)"));
 static SERVER: LazyLock<Regex> = LazyLock::new(|| {
     re(
-        r"(Connecting to |--server[ =,]+|--quickPlayMultiplayer[ =,]+|Joining server |Server address: )([^\s,]+)",
+        r"(Connecting to |--server[ =,]+|--quickPlayMultiplayer[ =,]+|Joining server |Server address: |Can't ping )([^\s,]+)",
     )
 });
+/// A host by its error (`UnknownHostException: play.example.net`) and one beside the
+/// address found for it (`play.example.net/<ip>:25565`), read once addresses are hidden.
+static HOST_ERROR: LazyLock<Regex> = LazyLock::new(|| re(r"(UnknownHostException: )([^\s:,<]+)"));
+static HOST_OF_IP: LazyLock<Regex> =
+    LazyLock::new(|| re(r"([A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)+)\.?/<ip>"));
 static QUERY_SECRET: LazyLock<Regex> = LazyLock::new(|| {
-    re(
-        r#"(?i)([?&](?:[a-z_]*token|[a-z_]*key|secret|sig|signature|auth|code|session|password)=)([^\s&#"']+)"#,
-    )
+    re(&format!(
+        r#"(?i)([?&](?:[a-z_]*token|[a-z_]*key|sig|signature|code|{SECRET_KEYS})=)([^\s&#"']+)"#
+    ))
 });
 /// A JWT's shape, wherever it starts (`%20eyJ…`, `=eyJ…`), with or without a signature.
 static JWT: LazyLock<Regex> =
@@ -242,7 +283,7 @@ static JWT: LazyLock<Regex> =
 static KEY_RUN: LazyLock<Regex> = LazyLock::new(|| re(r"\b[A-Za-z0-9+/_-]{48,}={0,2}"));
 static HOME: LazyLock<Regex> = LazyLock::new(|| {
     re(
-        r#"(?i)([A-Z]:[\\/]+(?:Users|Documents and Settings)[\\/]+|/Users/|/home/|/storage/emulated/\d+/Android/data/)([^\\/:"'<>\r\n]+)"#,
+        r#"(?i)([A-Z]:[\\/]+(?:Users|Documents and Settings)[\\/]+|/Users/|/home/|/storage/emulated/\d+/Android/data/)([^\\/:"'<>\r\n]+(?:(?:'|\\u0027)\w[^\\/:"'<>\r\n]*)*)"#,
     )
 });
 /// A UUID, with its dashes or without them (the game's own spelling).
@@ -445,24 +486,38 @@ static NEXT_PARAMETER: LazyLock<Regex> = LazyLock::new(|| re(r"&[A-Za-z0-9_.-]+=
 /// [`SECRET_ARG`]'s values, hidden whole but for a URL's next parameter, which stays to
 /// be read on its own.
 fn hide_bare_values(out: &mut String, count: &mut u32) {
-    let mut found = 0usize;
-    let replaced = SECRET_ARG
-        .replace_all(out, |c: &regex::Captures<'_>| {
-            let value = &c[2];
-            let cut = NEXT_PARAMETER
-                .find(value)
-                .map_or(value.len(), |m| m.start());
-            if cut == 0 || is_mark(&value[..cut]) {
-                return c[0].to_owned();
-            }
-            found += 1;
-            format!("{}<hidden>{}", &c[1], &value[cut..])
-        })
-        .into_owned();
-    if found > 0 {
-        *count = count.saturating_add(u32::try_from(found).unwrap_or(u32::MAX));
+    if let Some(replaced) = without_bare_values(out, count) {
         *out = replaced;
     }
+}
+
+/// `text` with its bare values hidden; none when it holds none. What follows a value is
+/// the rest of the same match, so it is read again from its own start.
+fn without_bare_values(text: &str, count: &mut u32) -> Option<String> {
+    let mut out = String::new();
+    let mut rest = text;
+    let mut found = false;
+    while let Some(c) = SECRET_ARG.captures(rest) {
+        let (Some(whole), Some(value)) = (c.get(0), c.get(2)) else {
+            break;
+        };
+        let cut = NEXT_PARAMETER
+            .find(value.as_str())
+            .map_or(value.len(), |m| m.start());
+        let hidden = &value.as_str()[..cut];
+        out.push_str(&rest[..value.start()]);
+        if cut == 0 || is_mark(hidden) {
+            out.push_str(hidden);
+        } else {
+            found = true;
+            *count = count.saturating_add(1);
+            out.push_str("<hidden>");
+        }
+        debug_assert!(value.start() + cut > whole.start());
+        rest = &rest[value.start() + cut..];
+    }
+    out.push_str(rest);
+    found.then_some(out)
 }
 
 /// A mark this scrubber writes in place of what it hid (`<hidden>`, `<url>`, `<id>`).
@@ -605,7 +660,11 @@ fn scrub_line(text: &str, summary: &mut ScrubSummary) -> String {
     }
     out = IPV4
         .replace_all(&out, |c: &regex::Captures<'_>| {
-            if ip_ok(&c[0]) && !matches!(&c[0], "0.0.0.0" | "127.0.0.1") {
+            let whole = c.get(0).map_or(0..0, |m| m.range());
+            if ip_ok(&c[0])
+                && !is_a_version(&out[..whole.start], &out[whole.end..])
+                && !matches!(&c[0], "0.0.0.0" | "127.0.0.1")
+            {
                 summary.ips = summary.ips.saturating_add(1);
                 "<ip>".to_owned()
             } else {
@@ -620,8 +679,16 @@ fn scrub_line(text: &str, summary: &mut ScrubSummary) -> String {
             let free = |c: Option<char>| {
                 !c.is_some_and(|c| c.is_ascii_alphanumeric() || matches!(c, ':' | '.' | '_'))
             };
+            // Java 8 writes a port right after an address of all eight groups.
+            let port = || {
+                c[0].matches(':').count() == 7
+                    && text[whole.end..].strip_prefix(':').is_some_and(|rest| {
+                        let digits = rest.bytes().take_while(u8::is_ascii_digit).count();
+                        (1..=5).contains(&digits) && free(rest[digits..].chars().next())
+                    })
+            };
             if free(text[..whole.start].chars().next_back())
-                && free(text[whole.end..].chars().next())
+                && (free(text[whole.end..].chars().next()) || port())
                 && c[0].parse::<std::net::Ipv6Addr>().is_ok()
                 && !matches!(&c[0], "::" | "::1")
             {
@@ -632,6 +699,22 @@ fn scrub_line(text: &str, summary: &mut ScrubSummary) -> String {
             }
         })
         .into_owned();
+    for (pattern, kept) in [
+        (&HOST_ERROR, "${1}<server>"),
+        (&HOST_OF_IP, "<server>/<ip>"),
+    ] {
+        out = pattern
+            .replace_all(&out, |c: &regex::Captures<'_>| {
+                if is_allowed_host(&c[c.len() - 1]) {
+                    return c[0].to_owned();
+                }
+                summary.servers = summary.servers.saturating_add(1);
+                let mut hidden = String::new();
+                c.expand(kept, &mut hidden);
+                hidden
+            })
+            .into_owned();
+    }
     if UUID.is_match(&out) {
         summary.ids = summary
             .ids
@@ -847,9 +930,117 @@ mod tests {
         assert_eq!(summary.homes, 1);
     }
 
+    #[test]
+    fn a_home_folder_goes_whole() {
+        for line in [
+            r"at C:\Users\Dana O'Testova\AppData\Roaming\x",
+            "file:/C:/Users/Dana%20O'Testova/AppData/x",
+            r"C:\\Users\\Dana O'Testova\\AppData",
+            r"C:\\Users\\Dana O\u0027Testova\\AppData",
+            "/home/dana.o'testova/.minecraft",
+        ] {
+            assert_eq!(leaks(line, "estova"), None, "{line}");
+        }
+        let quoted = scrub_text("cannot read '/home/dana' or 'C:/Users/Dana', give up").0;
+        assert_eq!(
+            quoted,
+            "cannot read '/home/<user>' or 'C:/Users/<user>', give up\n"
+        );
+    }
+
     /// Values that ran past an older pattern's stop: `<`, `;`, `&`, `,`, quotes on a
     /// command line, escaped quotes in JSON, single-quoted values with a space, base64
     /// with slashes and IPv6 compressed at either end.
+    #[test]
+    fn a_version_of_four_numbers_is_no_address() {
+        for line in [
+            "Java is version 17.0.8.1, running on Linux",
+            "java.version=17.0.8.1",
+            "OpenJDK Runtime Environment (build 17.0.8.1+1)",
+            "Loading jei-1.20.1-forge-15.2.0.27.jar",
+            "\t- jei 15.2.0.27",
+            "jei-1.20.1.jar |Just Enough Items |jei |15.2.0.27 |DONE",
+        ] {
+            let (out, _, summary) = scrub_text(line);
+            assert_eq!((out, summary.total()), (format!("{line}\n"), 0));
+        }
+        for line in [
+            "lost connection (203.0.113.9:25565)",
+            "Connection from 203.0.113.9 - closed",
+            "server 203.0.113.9",
+            "on java 17 from 203.0.113.9",
+            "  - server 203.0.113.9:25565",
+            "Guest-203.0.113.9:4411",
+            "Release 203.0.113.9:25565",
+            "version /203.0.113.9",
+        ] {
+            assert_eq!(leaks(line, "203.0.113.9"), None, "{line}");
+        }
+    }
+
+    #[test]
+    fn a_second_secret_in_one_value_is_hidden_too() {
+        for (line, secrets) in [
+            (
+                "Launch args: --accessToken FakeFirst1 --clientToken FakeSecond2 --width 854",
+                ["FakeFirst1", "FakeSecond2"],
+            ),
+            (
+                "https://example.org/a?client_secret=FakeQuery3&passwd=FakeQuery4",
+                ["FakeQuery3", "FakeQuery4"],
+            ),
+        ] {
+            for secret in secrets {
+                assert_eq!(leaks(line, secret), None, "{line}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_servers_own_copy_of_the_chat_goes_too() {
+        for chat in [
+            "[Server thread/INFO] net.minecraft.server.MinecraftServer: <Guest_1> FakeChat",
+            "[12:00:02] [Server thread/INFO]: [Not Secure] <Guest_1> FakeChat",
+            "[Server thread/INFO] net.minecraft.server.MinecraftServer: [Not Secure] [Guest_1] FakeChat",
+            "[12:00:02] [Server thread/INFO] (Minecraft) <Guest_1> FakeChat",
+            "[12:00:02] [Server thread/INFO]: * Guest_1 waves FakeChat",
+            "[12:00:02 INFO]: Guest_1 issued server command: /msg Bob FakeChat",
+            "[12:00:02 INFO]: Guest_1 issued server command: /login FakeChat",
+            "[12:00:02 INFO]: Guest_1 issued server command: /authme:reg FakeChat FakeChat",
+        ] {
+            assert_eq!(leaks(chat, "FakeChat"), None, "{chat}");
+            assert_eq!(leaks(chat, "Guest_1"), None, "{chat}");
+        }
+        for kept in [
+            "[Render thread/ERROR] net.minecraft.Util: No such method <init> in Foo",
+            "java.lang.NoSuchMethodError: <init> at a.B",
+        ] {
+            assert_eq!(scrub_text(kept).2.total(), 0, "{kept}");
+        }
+    }
+
+    #[test]
+    fn a_servers_address_goes_in_every_form() {
+        for (line, secret) in [
+            ("refused: 203.0.113.9/203.0.113.9:25565", "203.0.113.9"),
+            ("play.example.net/203.0.113.9:25565", "play.example"),
+            ("Can't ping play.example.net: Timed out", "play.example"),
+            (
+                "java.net.UnknownHostException: play.example.net: Name or service not known",
+                "play.example",
+            ),
+            (
+                "java.net.UnknownHostException: \u{43f}\u{440}\u{438}\u{43c}\u{435}\u{440}.example",
+                "\u{43f}\u{440}\u{438}\u{43c}\u{435}\u{440}",
+            ),
+            ("to /2001:db8:0:0:0:0:0:1:25565 refused", "2001:db8"),
+        ] {
+            assert_eq!(leaks(line, secret), None, "{line}");
+        }
+        let own = "java.net.UnknownHostException: sessionserver.mojang.com";
+        assert_eq!(scrub_text(own).0, format!("{own}\n"));
+    }
+
     #[test]
     fn tails_after_separators_quotes_and_compressed_addresses_are_hidden() {
         for (line, secret) in [

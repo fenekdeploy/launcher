@@ -120,7 +120,8 @@ mod imp {
             return false;
         }
         let _ = std::fs::create_dir_all(logs);
-        std::fs::write(logs.join(THREADS_FILE), text).is_ok()
+        // Never through a link a sandboxed server left under the name.
+        crate::storage::atomic::write(&logs.join(THREADS_FILE), text.as_bytes()).is_ok()
     }
 }
 

@@ -438,6 +438,15 @@ function brokenDriver(instanceId: string): Promise<BrokenDriver | null> {
   );
 }
 
+/** The question about the installation's risky or blocked mods before the game starts
+ * false when the player did not go on. Every way to start the game asks it. */
+async function safeToStart(instanceId: string): Promise<boolean> {
+  const safety = await invoke<SafetyPrompt | null>('mods_safety_before_launch', {
+    instanceId,
+  }).catch(() => null);
+  return askSafetyBeforeLaunch(safety ?? null);
+}
+
 /** On a phone, the installation's picture for the game screen while the game starts;
  * the game starts without it when it cannot be drawn or kept. */
 async function keepGameCover(instanceId: string): Promise<void> {
@@ -943,10 +952,7 @@ export const ipc = {
   ): Promise<RunSummary | null> => {
     if (!playerReady(instanceId)) return null;
     if (!(await askPackUpdate(instanceId, () => packDue(instanceId)))) return null;
-    const safety = await invoke<SafetyPrompt | null>('mods_safety_before_launch', {
-      instanceId,
-    }).catch(() => null);
-    if (!(await askSafetyBeforeLaunch(safety ?? null))) return null;
+    if (!(await safeToStart(instanceId))) return null;
     const found = await invoke<ModsSetProblem[] | null>('mods_check', { instanceId }).catch(
       () => null,
     );
@@ -975,10 +981,7 @@ export const ipc = {
   ): Promise<RunSummary | null> => {
     if (!playerReady(instanceId)) return null;
     if (!(await askPackUpdate(instanceId, () => packDue(instanceId)))) return null;
-    const safety = await invoke<SafetyPrompt | null>('mods_safety_before_launch', {
-      instanceId,
-    }).catch(() => null);
-    if (!(await askSafetyBeforeLaunch(safety ?? null))) return null;
+    if (!(await safeToStart(instanceId))) return null;
     const found = await invoke<ModsSetProblem[] | null>('mods_check', { instanceId }).catch(
       () => null,
     );
@@ -1202,6 +1205,8 @@ export const ipc = {
     title?: string,
     theme?: string,
   ): Promise<void> => invoke('launcher_account_open', { screen, title, theme }),
+  /** Stops waiting for a sign-in in the account's window or the browser. */
+  launcherAccountCancel: (): Promise<void> => invoke('launcher_account_cancel'),
   /** Signs out; `forget` (a school or shared computer) forgets this device too,
    * so nobody using it later can get the account back from it. */
   launcherAccountSignOut: (forget = false): Promise<void> =>
@@ -2373,12 +2378,21 @@ export const ipc = {
    */
   worldsInstance: (room: string, accept?: string): Promise<WorldsInstance> =>
     invoke<WorldsInstance>('worlds_instance', { room, accept: accept ?? null }),
+  /**
+   * Whether the tray asked for the update dialog or the quit question (`hosting`: a world
+   * open to friends goes with Quit), taken once: a window the tray made anew takes it as
+   * its page starts.
+   */
+  trayAsked: (what: 'update' | 'quit'): Promise<{ hosting: boolean } | null> =>
+    invoke<{ hosting: boolean } | null>('tray_asked', { what }),
   /** What the last click on a system notification opens, taken once. */
   notificationClicked: (): Promise<NotificationTarget | null> =>
     invoke<NotificationTarget | null>('notification_clicked'),
   /** Everything the room plays is on this computer already: Download ahead is done. */
   worldsPrepared: (room: string): Promise<boolean> => invoke<boolean>('worlds_prepared', { room }),
   /** Starts the game into the room as the launcher account's nick. */
+  /** Asks about the installation's risky mods as Play does; false when the player stopped. */
+  modsSafeToStart: (instanceId: string): Promise<boolean> => safeToStart(instanceId),
   worldsPlay: (room: string, requestId?: string, instanceId?: string): Promise<RunSummary> =>
     invoke<RunSummary>('worlds_play', {
       request: mutation(instanceId === undefined ? { room } : { room, instanceId }, requestId),
@@ -2821,10 +2835,13 @@ export function onQuitRequested(handler: (hosting: boolean) => void): () => void
   });
 }
 
-/** Closing the main window would drop settings not saved yet. */
-export function onUnsavedClose(handler: () => void): () => void {
-  return listenTo<null>('unsaved_close', () => {
-    handler();
+/**
+ * Closing the main window would drop settings not saved yet; `quit` when it was
+ * the tray's Quit.
+ */
+export function onUnsavedClose(handler: (quit: boolean) => void): () => void {
+  return listenTo<{ quit?: boolean } | null>('unsaved_close', (payload) => {
+    handler(payload?.quit === true);
   });
 }
 

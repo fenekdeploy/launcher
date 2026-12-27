@@ -298,8 +298,14 @@ pub fn with_forge(game: &str) -> Option<Build> {
     build(game, &recommended.id).ok()
 }
 
-/// The jar's name in `mods/`; only files named so are the launcher's own.
+/// The jar's name in `mods/`; only files named so are the launcher's own. Never a name
+/// LiteLoader's own files have: a player's or a pack's copy is theirs.
 pub fn mods_name(build: &Build) -> String {
+    format!("liteloader-{}-fenek.jar", build.version)
+}
+
+/// The official file's name, which the launcher's copy had before `mods_name`.
+fn official_name(build: &Build) -> String {
     format!("liteloader-{}.jar", build.version)
 }
 
@@ -357,8 +363,9 @@ async fn bytes_of(
 
 /// Keeps `mods/` holding LiteLoader's jar next to Forge: the wanted
 /// build's jar under [`mods_name`], and none of the launcher's other LiteLoader
-/// jars. Only files named as ours are removed; a directory or a link is never
-/// followed.
+/// jars. Only files named as ours are removed, and while a build is wanted also a
+/// pinned jar under its official name, which would load LiteLoader twice; a directory
+/// or a link is never followed.
 pub async fn sync_mods(
     root: &DataRoot,
     mods: &Path,
@@ -389,6 +396,10 @@ fn place(mods: &Path, keep: Option<(&Build, &[u8])>) -> std::io::Result<()> {
     let keep_name = keep.map(|(build, _)| mods_name(build));
     // A link or junction the game left as its mods folder is never followed.
     if !crate::sandbox::plain_way(mods, Path::new("x")) {
+        // With no LiteLoader to put there, a mods folder the player linked is theirs.
+        if keep.is_none() {
+            return Ok(());
+        }
         return Err(std::io::Error::other("the mods folder is a link"));
     }
     match std::fs::read_dir(mods) {
@@ -399,7 +410,13 @@ fn place(mods: &Path, keep: Option<(&Build, &[u8])>) -> std::io::Result<()> {
                     continue;
                 };
                 let off = name.strip_suffix(".disabled").unwrap_or(&name);
-                if !ours.contains(off) || Some(&name) == keep_name.as_ref() {
+                let twice = keep.is_some()
+                    && builds().iter().any(|b| {
+                        official_name(b) == name
+                            && crate::storage::plain::read_bytes(mods, Path::new(&name), b.size)
+                                .is_ok_and(|bytes| bytes.is_some_and(|bytes| matches(b, &bytes)))
+                    });
+                if !(ours.contains(off) || twice) || Some(&name) == keep_name.as_ref() {
                     continue;
                 }
                 if std::fs::symlink_metadata(entry.path())?.is_dir() {

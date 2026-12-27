@@ -222,6 +222,7 @@
   "un.failed_code": "Odinštalovanie sa nepodarilo dokončiť. Kód chyby: {code}. Zatvorte Launcher a skúste to znova.",
   "un.failed_plain": "Odinštalovanie sa nepodarilo dokončiť. Zatvorte Launcher a skúste to znova.",
   "un.failed_title": "Launcher sa nepodarilo odinštalovať",
+  "un.game_accounts": "Správca nepovolil odstránenie skrytých účtov Windows, ktoré chránili tvoje súbory pred modmi. Stále sú v tomto počítači, ale už sa nepoužívajú.",
   "un.game_before": " Pred odinštalovaním ulož hru a ukonči Minecraft. Launcher zavrieme za teba.",
   "un.game_bold": "Hra je spustená.",
   "un.game_wait": " Ulož hru a ukonči Minecraft. Odinštalovanie bude pokračovať. Launcher zavrieme za teba.",

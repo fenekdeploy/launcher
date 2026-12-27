@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '../../components/Button';
 import { Dialog } from '../../components/Dialog';
 import { Fact, Facts } from '../../components/Facts';
@@ -11,11 +11,13 @@ import type {
   AccountDevice,
   AccountRecoveryAsk,
   AccountSafetyView,
+  LauncherAccountProblem,
   LauncherAccountView,
 } from '../../lib/contracts';
 import { accountProblem, ipc } from '../../lib/ipc';
 import { onPhone } from '../../lib/phone';
 import { numberLocale, strings } from '../../lib/strings';
+import { ConfirmEmail } from './ConfirmEmail';
 import { RowMenu } from './PlayersTable';
 import { pageLook } from './pageLook';
 import { wrapLines } from './wrapLines';
@@ -85,7 +87,9 @@ export function AccountSafetyDialog({
   onClose: () => void;
 }) {
   const [view, setView] = useState<AccountSafetyView | null>(null);
-  const [problem, setProblem] = useState<string | null>(null);
+  const [problem, setProblem] = useState<LauncherAccountProblem | null>(null);
+  /** Why the last read did not work; the next one that does clears it, not `problem`. */
+  const [readProblem, setReadProblem] = useState<LauncherAccountProblem | null>(null);
   const [adding, setAdding] = useState(false);
   const [email, setEmail] = useState('');
   const [sent, setSent] = useState<string | null>(null);
@@ -94,30 +98,46 @@ export function AccountSafetyDialog({
   const [asking, setAsking] = useState<'code' | 'remove' | null>(null);
   const [password, setPassword] = useState('');
 
+  // Only the latest answer counts: a slow read never covers a later change.
+  const latest = useRef(0);
+  const load = useCallback(() => {
+    const ask = ++latest.current;
+    ipc.accountSafety().then(
+      (next) => {
+        if (ask !== latest.current) return;
+        setView(next);
+        setReadProblem(null);
+      },
+      (e: unknown) => {
+        if (ask === latest.current) setReadProblem(accountProblem(e));
+      },
+    );
+  }, []);
+  const changed = useCallback((next: AccountSafetyView) => {
+    latest.current += 1;
+    setView(next);
+    setReadProblem(null);
+  }, []);
+
   useEffect(() => {
-    const load = () => {
-      ipc.accountSafety().then(setView, (e: unknown) => {
-        setProblem(problemText(e));
-      });
-    };
     load();
     window.addEventListener('focus', load);
     return () => {
       window.removeEventListener('focus', load);
     };
-  }, []);
+  }, [load]);
 
   const openSecurity = (section: 'security' | 'totp' | 'passkeys' | 'protection' | 'social') => {
     setProblem(null);
     ipc.accountSafetyOpenSecurity(section, pageLook()).catch((e: unknown) => {
-      setProblem(problemText(e));
+      setProblem(accountProblem(e));
     });
   };
 
   const act = (run: () => Promise<AccountSafetyView>) => {
     setProblem(null);
-    run().then(setView, (e: unknown) => {
-      setProblem(problemText(e));
+    run().then(changed, (e: unknown) => {
+      setProblem(accountProblem(e));
     });
   };
 
@@ -180,7 +200,7 @@ export function AccountSafetyDialog({
                   setCode(next);
                 },
                 (e: unknown) => {
-                  setProblem(problemText(e));
+                  setProblem(accountProblem(e));
                 },
               ),
             );
@@ -190,10 +210,10 @@ export function AccountSafetyDialog({
                 (next) => {
                   setAsking(null);
                   setPassword('');
-                  setView(next);
+                  changed(next);
                 },
                 (e: unknown) => {
-                  setProblem(problemText(e));
+                  setProblem(accountProblem(e));
                 },
               ),
             );
@@ -215,12 +235,14 @@ export function AccountSafetyDialog({
         nick={nick}
         onClose={() => {
           setCode(null);
-          act(() => ipc.accountSafety());
+          setProblem(null);
+          load();
         }}
       />
     );
   }
 
+  const shown = problem ?? readProblem;
   const adult = view?.adultEmail ?? null;
   const totp = view?.totp ?? { enabled: false, added: null, backupCodesLeft: 0 };
   const passkeys = view?.passkeys ?? [];
@@ -229,7 +251,7 @@ export function AccountSafetyDialog({
 
   return (
     <Dialog title={t.title} help={t.help} onClose={onClose} initialFocus="dialog">
-      {view === null && problem === null && <p role="status">{strings.accounts.launcherWaiting}</p>}
+      {view === null && shown === null && <p role="status">{strings.accounts.launcherWaiting}</p>}
       {view !== null && (
         <ul className={styles.ways}>
           <Way
@@ -352,13 +374,13 @@ export function AccountSafetyDialog({
                   once(() =>
                     ipc.accountSafetyAdultEmail(typed, password).then(
                       (next) => {
-                        setView(next);
+                        changed(next);
                         setAdding(false);
                         setPassword('');
                         setSent(next.adultEmail?.masked ?? typed);
                       },
                       (e: unknown) => {
-                        setProblem(problemText(e));
+                        setProblem(accountProblem(e));
                       },
                     ),
                   );
@@ -443,7 +465,16 @@ export function AccountSafetyDialog({
         </ul>
       )}
       {sent !== null && <p role="status">{t.adultSent({ email: sent })}</p>}
-      {problem !== null && <Notice tone="warning">{problem}</Notice>}
+      {shown === 'email_not_confirmed' ? (
+        <ConfirmEmail
+          onConfirmed={() => {
+            setProblem(null);
+            load();
+          }}
+        />
+      ) : (
+        shown !== null && <Notice tone="warning">{strings.accounts.launcherProblems[shown]}</Notice>
+      )}
     </Dialog>
   );
 }

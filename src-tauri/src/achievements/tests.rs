@@ -171,6 +171,7 @@ fn days_in_a_row_are_counted_in_the_players_time() {
 
 fn played(version: &str, loader: Option<&str>, hours: u64, mods: &[&str]) -> Played {
     Played {
+        id: format!("{version} {loader:?}"),
         version: version.to_owned(),
         loader: loader.map(str::to_owned),
         seconds: hours * 3600,
@@ -214,7 +215,18 @@ fn facts_only_grow() {
     assert_eq!(values["mod_hours:create"], 12);
     assert_eq!(values["versions"], 3);
     assert_eq!(values["loaders"], 2);
-    assert_eq!(values["friends"], 2);
+    assert_eq!(values["friends"], 2); // Hours in another installation after one was deleted add to what it had.
+    let more = Known {
+        played: vec![
+            played("1.21.1", Some("fabric"), 8, &[]),
+            played("1.20.1", Some("forge"), 5, &["create"]),
+        ],
+        friends: None,
+        ..less.clone()
+    };
+    let values = facts::values(&book, &more, &mut store);
+    assert_eq!(values["hours"], 17);
+    assert_eq!(values["mod_hours:create"], 17);
 }
 
 #[test]

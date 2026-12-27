@@ -29,7 +29,9 @@ const MAX_ANSWER: usize = 1024 * 1024;
 pub const MAX_BANNER: usize = 2 * 1024 * 1024;
 /// The hardest proof of work the launcher solves.
 const MAX_BITS: u8 = 28;
-const MAX_MINE: usize = 10;
+/// The servers "My servers" lists, owned or helped with: as many as the
+/// service gives.
+const MAX_MINE: usize = 50;
 const MAX_CLAIMS: usize = 3;
 const MAX_PEOPLE: usize = 5;
 const MAX_HISTORY: usize = 100;
@@ -230,7 +232,24 @@ pub fn address(given: &str) -> WriteResult<String> {
     if host.is_empty() || (port != 25565 && port < 1024) || given.len() > 270 {
         return Err(WriteProblem::Address);
     }
-    Ok(given.to_owned())
+    // Written as the service keeps it (lower case, no last dot, IPv6 in its
+    // one form, no default port), so its answer names the same address.
+    let host = match host
+        .strip_prefix('[')
+        .and_then(|h| h.strip_suffix(']'))
+        .and_then(|ip| ip.parse::<std::net::Ipv6Addr>().ok())
+    {
+        Some(ip) => format!("[{ip}]"),
+        None => host.trim_end_matches('.').to_ascii_lowercase(),
+    };
+    if host.is_empty() {
+        return Err(WriteProblem::Address);
+    }
+    Ok(if port == 25565 {
+        host
+    } else {
+        format!("{host}:{port}")
+    })
 }
 
 /// What the player wrote about a server; on an edit, only what changes.

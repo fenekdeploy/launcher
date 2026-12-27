@@ -885,3 +885,35 @@ fn the_broken_drivers_kind_is_the_servers() {
     assert!(is_path("/v1/signed/broken-drivers.json"));
     assert_eq!(active_on_this_platform(BROKEN_DRIVERS), cfg!(windows));
 }
+
+/// The update service takes the refused loader builds' kind with the launcher's bounds
+/// and names.
+#[cfg(dev_tree)]
+#[test]
+fn the_refused_builds_kind_is_the_servers() {
+    let server = include_str!("../../../services/upd/src/signed_data.rs");
+    assert!(KINDS.contains(&(REFUSED_BUILDS, 128 * 1024)));
+    assert!(server.contains("(\"refused-builds\", 128 * 1024),"));
+    assert!(server.contains("const MAX_REFUSED_BUILDS: usize = 1000;"));
+    assert_eq!(crate::loader::refused::MAX_ENTRIES, 1000);
+    assert!(is_path("/v1/signed/refused-builds.json"));
+    assert!(active_on_this_platform(REFUSED_BUILDS));
+    let (_, loaders) = server
+        .split_once("const REFUSED_LOADERS: [&str; 14] = [")
+        .unwrap();
+    let mut loaders: Vec<_> = loaders
+        .split_once("];")
+        .unwrap()
+        .0
+        .split(',')
+        .map(|l| l.trim().trim_matches('"'))
+        .filter(|l| !l.is_empty())
+        .collect();
+    loaders.sort_unstable();
+    let mut ours: Vec<_> = crate::loader::LoaderKind::ALL
+        .iter()
+        .map(|k| k.as_str())
+        .collect();
+    ours.sort_unstable();
+    assert_eq!(loaders, ours);
+}

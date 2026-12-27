@@ -24,7 +24,9 @@ import { Segmented } from '../../../components/Segmented';
 import a11y from '../../../components/a11y.module.css';
 import forms from '../../../components/forms.module.css';
 import { typing } from '../../../lib/focus';
+import type { BasedOn } from '../../../lib/contracts';
 import type { Messages } from '../../../lib/strings';
+import { firstChars } from '../closet';
 import { dataUrlBytes } from '../textures';
 import { type AnimationImport, animatedKind } from './animated';
 import { check, clean, fixHoles } from './checks';
@@ -47,6 +49,7 @@ import {
   DRAFTS_MAX,
   type EditorDraft,
   SKIN_MAX_BYTES,
+  framesFile,
   framesPng,
   newDraftId,
   openPng,
@@ -146,6 +149,8 @@ export interface EditorStart {
   name: string;
   /** What to tell about the picture (an old layout, a larger size…). */
   notes?: readonly ('legacy' | 'shrunk')[];
+  /** The catalog entry a remix starts from. */
+  basedOn?: BasedOn | null;
 }
 
 interface Props {
@@ -171,6 +176,9 @@ interface Props {
     wear: boolean,
     frameMs: number[] | null,
   ) => void;
+  /** The catalog entry the picture being edited is a remix of, each time it changes:
+   * it goes with the picture through drafts, and a new picture or a file has none. */
+  onBasedOn?: (basedOn: BasedOn | null) => void;
 }
 
 function initial(start: EditorStart | null): EditorStart {
@@ -193,6 +201,7 @@ export function SkinEditor({
   onDownload,
   onImport,
   onSave,
+  onBasedOn,
 }: Props) {
   usePhoneBack(
     onBack !== undefined,
@@ -241,6 +250,14 @@ export function SkinEditor({
   const [menu, setMenu] = useState(false);
   const [drafts, setDrafts] = useState<EditorDraft[]>([]);
   const [draftId, setDraftId] = useState(newDraftId);
+  const [basedOn, setBasedOn] = useState<BasedOn | null>(start?.basedOn ?? null);
+  const tellBasedOn = useRef(onBasedOn);
+  useEffect(() => {
+    tellBasedOn.current = onBasedOn;
+  });
+  useEffect(() => {
+    tellBasedOn.current?.(basedOn);
+  }, [basedOn]);
   const [savedAt, setSavedAt] = useState<number | null>(null);
   const [draftsOff, setDraftsOff] = useState(false);
   const [asking, setAsking] = useState<'keep' | 'wear' | 'shrink' | null>(null);
@@ -254,6 +271,8 @@ export function SkinEditor({
   const stopFrameDrag = useRef<(() => void) | null>(null);
   useEffect(() => () => stopFrameDrag.current?.(), []);
   const [png, setPng] = useState<string | null>(null);
+  /** The drawn glow is too much for a file: the skin would be saved without it. */
+  const [glowLost, setGlowLost] = useState(false);
   const [altHeld, setAltHeld] = useState(false);
   const figureCanvas = useRef<HTMLCanvasElement>(null);
   const figureBox = useRef<HTMLDivElement>(null);
@@ -319,7 +338,9 @@ export function SkinEditor({
   // The file, made a moment after the last change: its size, the draft.
   useEffect(() => {
     const timer = setTimeout(() => {
-      setPng(framesPng(doc.frames.list));
+      const file = framesFile(doc.frames.list);
+      setPng(file.png);
+      setGlowLost(file.glowLost);
     }, PNG_DELAY_MS);
     return () => {
       clearTimeout(timer);
@@ -461,15 +482,16 @@ export function SkinEditor({
       const times = timesOf(doc.frames.list);
       saveDraft({
         id: draftId,
-        name: name.slice(0, 64),
+        name: firstChars(name, 64),
         slim,
         size: editorSize,
         png: framesPng(doc.frames.list),
         at: Date.now(),
         ...(times === null ? {} : { frameMs: times }),
+        ...(basedOn === null ? {} : { basedOn }),
       });
     };
-  }, [doc, name, slim, draftId, editorSize]);
+  }, [doc, name, slim, draftId, editorSize, basedOn]);
   useEffect(
     () => () => {
       unsaved.current?.();
@@ -485,12 +507,13 @@ export function SkinEditor({
       const times = timesOf(doc.frames.list);
       const ok = saveDraft({
         id: draftId,
-        name: name.slice(0, 64),
+        name: firstChars(name, 64),
         slim,
         size: editorSize,
         png,
         at,
         ...(times === null ? {} : { frameMs: times }),
+        ...(basedOn === null ? {} : { basedOn }),
       });
       setDraftsOff(!ok);
       if (ok) {
@@ -502,7 +525,7 @@ export function SkinEditor({
     return () => {
       clearTimeout(timer);
     };
-  }, [doc, name, slim, png, draftId, editorSize]);
+  }, [doc, name, slim, png, draftId, editorSize, basedOn]);
 
   useEffect(() => {
     if (!holesShown) return;
@@ -747,8 +770,9 @@ export function SkinEditor({
         }
         replace(frames.frames, imported.frameMs);
         setSlim(frames.slim);
-        setName(file.name.replace(/\.[a-z0-9]{1,5}$/i, '').slice(0, 32));
+        setName(firstChars(file.name.replace(/\.[a-z0-9]{1,5}$/i, ''), 32));
         setDraftId(newDraftId());
+        setBasedOn(null);
         const n = frames.frames.length;
         setNotes(
           [
@@ -768,8 +792,9 @@ export function SkinEditor({
       }
       replace(opened.frames);
       setSlim(opened.slim);
-      setName(file.name.replace(/\.[a-z0-9]{1,5}$/i, '').slice(0, 32));
+      setName(firstChars(file.name.replace(/\.[a-z0-9]{1,5}$/i, ''), 32));
       setDraftId(newDraftId());
+      setBasedOn(null);
       setNotes(
         [
           opened.legacy && t.opened.legacy,
@@ -792,6 +817,7 @@ export function SkinEditor({
       setSlim(draft.slim);
       setName(draft.name);
       setDraftId(draft.id);
+      setBasedOn(draft.basedOn ?? null);
       setSavedAt(draft.at);
       setNotes([]);
     } catch {
@@ -820,6 +846,7 @@ export function SkinEditor({
         setSlim(newest.slim);
         setName(newest.name);
         setDraftId(newest.id);
+        setBasedOn(newest.basedOn ?? null);
         setSavedAt(newest.at);
       })
       .catch(() => undefined);
@@ -1014,6 +1041,7 @@ export function SkinEditor({
                 setSlim(false);
                 setName('');
                 setDraftId(newDraftId());
+                setBasedOn(null);
                 setSavedAt(null);
                 setNotes([]);
               }}
@@ -1080,6 +1108,7 @@ export function SkinEditor({
 
       {message != null && <Notice tone={message.tone}>{message.text}</Notice>}
       {tooBig && <Notice tone="warning">{t.frames.tooBig}</Notice>}
+      {glowLost && <Notice tone="warning">{t.glow.tooMuch}</Notice>}
       {notes.map((n) => (
         <Notice key={n} tone="info">
           {n}

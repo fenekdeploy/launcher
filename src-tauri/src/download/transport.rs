@@ -29,9 +29,12 @@ pub enum Failure {
     Integrity(LauncherError),
     /// The source answered 404 or 410: the mirror may still have it.
     Missing(LauncherError),
+    /// The source refused the request with another 4xx: asking it again cannot
+    /// help, but another source may give the file.
+    Refused(LauncherError),
     /// The origin is very slow; the mirror may be faster.
     Slow(LauncherError),
-    /// Retrying cannot help (policy violation, other 4xx, local storage failure).
+    /// Retrying cannot help (policy violation, local storage failure).
     Fatal(LauncherError),
     Cancelled,
 }
@@ -79,6 +82,8 @@ impl HttpTransport {
             SourcePolicy::ModsCatalog,
             SourcePolicy::ExtraVersions,
             SourcePolicy::RtxRemix,
+            // Our natives for desktop Linux ARM's LWJGL 2.
+            SourcePolicy::LinuxArm,
         ] {
             clients.insert(policy, PublicClient::new(policy, app_version)?);
         }
@@ -202,7 +207,8 @@ impl HttpTransport {
             // The launcher never asks with If-None-Match or If-Modified-Since, so a
             // 304 is a cache on the way answering the wrong question: ask again,
             // then the other source, as for a 503.
-            304 | 408 | 429 | 500 | 502 | 503 | 504 => Failure::Transient {
+            // Any 5xx, Cloudflare's 520-530 for a server down behind it among them.
+            304 | 408 | 429 | 500..=599 => Failure::Transient {
                 error: Box::new(error),
                 retry_after,
             },
@@ -210,6 +216,9 @@ impl HttpTransport {
             // The piece on disk is not a start the source knows: the next
             // attempt starts from zero.
             416 if from > 0 => Failure::Integrity(error),
+            // This source refuses the file (a 403 from a mirror): another source
+            // may still give it, and its hash is checked either way.
+            400..=499 => Failure::Refused(error),
             _ => Failure::Fatal(error),
         })
     }
@@ -428,6 +437,7 @@ mod tests {
             SourcePolicy::ModsCatalog,
             SourcePolicy::ExtraVersions,
             SourcePolicy::RtxRemix,
+            SourcePolicy::LinuxArm,
         ] {
             // A URL the source refuses: the answer is its refusal, not a missing client.
             let result = transport

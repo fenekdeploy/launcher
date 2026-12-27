@@ -155,33 +155,60 @@ pub fn list(root: &DataRoot) -> LauncherResult<Vec<JobReceipt>> {
     Ok(receipts)
 }
 
-/// The frozen plan of the most recent unfinished installation of `instance`.
+/// How long the plan of a stopped installation is taken up again: a later try plans
+/// anew, with the Java chosen then and the data published since.
+pub const RESUMABLE_FOR: chrono::Duration = chrono::Duration::hours(24);
+
+/// The frozen plan of `instance`'s latest installation, when it was cancelled or
+/// interrupted within [`RESUMABLE_FOR`]: one that failed may
+/// have failed on its plan, and one that succeeded is done.
 pub fn resumable_plan(
     root: &DataRoot,
     instance: InstanceId,
 ) -> LauncherResult<Option<FinalInstallPlan>> {
+    let now = Utc::now();
     Ok(list(root)?
         .into_iter()
         .rev()
-        .filter(|r| r.instance_id == Some(instance) && r.kind == OperationKind::Install)
-        .find_map(|r| match (r.state, r.plan) {
-            (JobState::Succeeded, _) | (_, None) => None,
-            (_, Some(plan)) => Some(*plan),
+        .find(|r| r.instance_id == Some(instance) && r.kind == OperationKind::Install)
+        .and_then(|r| match (r.state, r.plan) {
+            (JobState::Cancelled | JobState::Interrupted | JobState::Running, Some(plan))
+                if now - r.created_at < RESUMABLE_FOR && r.created_at <= now =>
+            {
+                Some(*plan)
+            }
+            _ => None,
         }))
 }
 
+/// How long an ended job's receipt is kept, for the diagnostics report: every start
+/// reads them all, and an install's receipt holds its whole plan.
+pub const KEPT_FOR: chrono::Duration = chrono::Duration::days(7);
+
 /// Startup reconciliation, run while holding the DATA_ROOT lock and before any
-/// job can start: running receipts become interrupted and every staging
-/// directory is removed. Returns the interrupted receipts.
+/// job can start: running receipts become interrupted, receipts older than
+/// [`KEPT_FOR`] or of an installation that is gone are deleted (the owner's yes,
+/// 2026-12-24), and every staging directory is removed. Returns the interrupted
+/// receipts.
 pub fn reconcile_jobs(root: &DataRoot) -> LauncherResult<Vec<JobReceipt>> {
     let mut interrupted = Vec::new();
+    let now = Utc::now();
     for mut receipt in list(root)? {
         if receipt.state == JobState::Running {
             receipt.state = JobState::Interrupted;
-            receipt.finished_at = Some(Utc::now());
+            receipt.finished_at = Some(now);
             receipt.error_code = Some(ErrorCode::OperationInterrupted);
             save(root, &receipt)?;
             interrupted.push(receipt);
+            continue;
+        }
+        let old = now - receipt.created_at >= KEPT_FOR;
+        let gone = receipt
+            .instance_id
+            .is_some_and(|id| !root.instance_dir(id).exists());
+        if old || gone {
+            // Only a lost chance to resume or a shorter report: never a reason to stop.
+            let _ = fs::remove_file(root.job_receipt(receipt.job_id));
         }
     }
     // Big pieces of what the stopped launcher was bringing wait for the next

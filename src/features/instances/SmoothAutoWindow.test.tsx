@@ -54,6 +54,24 @@ describe('SmoothAutoWindow', () => {
     });
   });
 
+  it('shows why its answer was not saved, then lets it go until the next start', async () => {
+    mockIPC(() => {
+      // eslint-disable-next-line @typescript-eslint/only-throw-error
+      throw { code: 'IO_ERROR', message: 'The disk is full.' };
+    });
+    render(
+      <SmoothAutoWindow
+        instances={[instanceFixture({ id: 'i-1', displayName: 'Survival', smooth: record })]}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Got it' }));
+    expect(await screen.findByText(/The disk is full/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Got it' }));
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+  });
+
   it('"Put it back as it was" turns it off', async () => {
     const calls: string[] = [];
     mockIPC((cmd) => {

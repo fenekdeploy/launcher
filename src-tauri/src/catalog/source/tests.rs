@@ -503,3 +503,13 @@ async fn a_damaged_kept_list_is_asked_again() {
     assert_eq!(view.versions.last().unwrap().id, "2.0-blue");
     assert_eq!(ours.calls_to(extra::URL), 2);
 }
+
+/// A list fetched while the clock ran fast is stale once the clock is set right,
+/// not fresh until the clock catches up with it.
+#[test]
+fn a_list_from_the_future_is_not_fresh() {
+    let now = Utc::now();
+    assert!(fresh(now - Duration::hours(1), now));
+    assert!(!fresh(now - Duration::hours(7), now));
+    assert!(!fresh(now + Duration::days(30), now));
+}

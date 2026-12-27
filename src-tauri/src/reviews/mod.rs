@@ -33,9 +33,12 @@ pub const MAX_MESSAGE_CHARS: usize = 5000;
 /// A short subject the player gives the review ("Crash with shaders").
 pub const MAX_SUBJECT_CHARS: usize = 80;
 const MAX_IMAGES: usize = 5;
-const MAX_TEXTS: usize = 12;
+/// Five of the player's own and the eight logs the launcher may add.
+const MAX_TEXTS: usize = 13;
 /// The newest part of a text file that is sent.
 pub const MAX_TEXT_BYTES: usize = 512 * 1024;
+/// All the texts together, as the service counts them.
+const MAX_TEXTS_BYTES: usize = 3 * 1024 * 1024;
 /// A picture as the form made it (scaled to 2560 pixels).
 const MAX_IMAGE_BYTES: usize = 8 * 1024 * 1024;
 /// The whole review; the service takes 16 MiB.
@@ -136,6 +139,8 @@ pub enum Delivery {
     Sent,
     /// Offline, or the service could not take it now: it goes later by itself.
     Queued,
+    /// The service will not take it as it is; nothing is kept in the outbox.
+    Refused,
 }
 
 /// Event pushed to the main window when background review polling finds updated unseen answers.
@@ -712,7 +717,7 @@ impl Reviews {
         let texts = draft.files.iter().filter(|f| f.kind == "text").count();
         if images > MAX_IMAGES || texts > MAX_TEXTS {
             return Err(LauncherError::invalid_input(
-                "Too many files: 5 pictures and 12 text files at most.",
+                "Too many files: 5 pictures and 13 text files at most.",
             ));
         }
         let root = state.require_data_root()?;
@@ -739,6 +744,17 @@ impl Reviews {
                     ));
                 }
             }
+        }
+        // The service's own limit for all the texts together.
+        let text_bytes: usize = files
+            .iter()
+            .filter_map(|f| f["text"].as_str())
+            .map(str::len)
+            .sum();
+        if text_bytes > MAX_TEXTS_BYTES {
+            return Err(LauncherError::invalid_input(
+                "The review is too big. Remove a picture or a long file.",
+            ));
         }
         let diagnostic = draft.diagnostic_id.filter(|d| {
             d.len() <= 64
@@ -805,42 +821,40 @@ impl Reviews {
         )
         .map_err(|e| LauncherError::from_io(&e, "Saving the review"))?;
         state.console().info("A review was saved for sending");
+        let delivery = self.deliver(state, accounts, &root, &id).await;
+        if delivery == Delivery::Queued {
+            self.wake.notify_one();
+        }
         // Written from the launcher's offer to report its failure: that offer is answered.
         // Any other diagnostic ID names no failure record.
-        if let Some(failure) = failure {
+        if let Some(failure) = failure.filter(|_| delivery != Delivery::Refused) {
             let _ = crate::journal::mark_reported(&root.logs_dir(), &failure);
         }
-        if self.deliver(state, accounts, &root, &id).await {
-            Ok(Delivery::Sent)
-        } else {
-            self.wake.notify_one();
-            Ok(Delivery::Queued)
-        }
+        Ok(delivery)
     }
 
-    /// Sends one review of the outbox; true once the service has it, or
-    /// refused it for good.
+    /// Sends one review of the outbox: it stays there only while it is `Queued`.
     async fn deliver(
         &self,
         state: &AppState,
         accounts: &dyn Accounts,
         root: &DataRoot,
         id: &str,
-    ) -> bool {
+    ) -> Delivery {
         let _busy = self.busy.lock().await;
         let path = outbox(root).join(format!("{id}.json"));
         let Some(mut pending) = fs::read(&path)
             .ok()
             .and_then(|b| serde_json::from_slice::<Pending>(&b).ok())
         else {
-            return false;
+            return Delivery::Queued;
         };
         if state.network() == crate::state::dto::NetworkStatus::Offline {
-            return false;
+            return Delivery::Queued;
         }
         let console = state.console();
         let outcome = self.attempt(state, accounts, &pending).await;
-        let done = match outcome {
+        let delivery = match outcome {
             Ok((id, key, linked)) => {
                 console.info("The review was sent to the developers");
                 let body = &pending.body;
@@ -867,17 +881,22 @@ impl Reviews {
                 );
                 file.reviews.truncate(MAX_SENT);
                 let _ = write_sent(root, &file);
-                true
+                Delivery::Sent
+            }
+            // The service has it, but its answer names no number to follow it by.
+            Err(Some(201)) => {
+                console.warn("The review was sent, but its answer could not be read");
+                Delivery::Sent
             }
             Err(Some(status)) => {
                 console.warn(format!(
                     "The review service refused a review (HTTP {status}); it was dropped"
                 ));
-                true
+                Delivery::Refused
             }
-            Err(None) => false,
+            Err(None) => Delivery::Queued,
         };
-        if done {
+        if delivery != Delivery::Queued {
             let _ = fs::remove_file(&path);
         } else {
             pending.attempts += 1;
@@ -888,7 +907,7 @@ impl Reviews {
                 &serde_json::to_vec(&pending).unwrap_or_default(),
             );
         }
-        done
+        delivery
     }
 
     /// One try: a challenge, its proof of work, the review. Ok with the
@@ -1133,11 +1152,13 @@ impl Reviews {
 
     /// Marks the given review IDs as having already shown an OS notification so the
     /// same reply never triggers a duplicate toast after restart.
-    pub fn mark_notified(&self, state: &AppState, ids: &[i64]) -> LauncherResult<()> {
+    pub async fn mark_notified(&self, state: &AppState, ids: &[i64]) -> LauncherResult<()> {
         if ids.is_empty() {
             return Ok(());
         }
         let root = state.require_data_root()?;
+        // Not beside a check or a sending, which would write over the marks.
+        let _busy = self.busy.lock().await;
         let mut file = read_sent(&root);
         let mut changed = false;
         for review in &mut file.reviews {
@@ -1265,8 +1286,10 @@ impl Reviews {
     }
 
     /// The player has read the answers.
-    pub fn seen(&self, state: &AppState) -> LauncherResult<()> {
+    pub async fn seen(&self, state: &AppState) -> LauncherResult<()> {
         let root = state.require_data_root()?;
+        // Not beside a check or a sending, which would write over the marks.
+        let _busy = self.busy.lock().await;
         let mut file = read_sent(&root);
         for review in &mut file.reviews {
             review.reply_seen = true;

@@ -464,7 +464,7 @@
 /* "Checking what needs it…" and the question, under the name. */
 .itemWide {
   grid-column: 2 / -1;
-  margin: var(--space-1) 0 0;
+  margin: var(--space-2) 0 var(--space-1);
 }
 
 .toolbar {
@@ -541,13 +541,7 @@
 .contentSelect {
   flex: 0 1 auto;
   max-inline-size: 100%;
-  min-block-size: var(--control-height);
-  padding: 0 var(--space-3);
-  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font: inherit;
   font-size: var(--font-size-sm);
   cursor: pointer;
 }
@@ -723,6 +717,11 @@
     grid-column: 2;
     align-items: center;
     gap: var(--space-2);
+  }
+
+  /* The question has the row's whole width. */
+  .items .itemWide {
+    grid-column: 1 / -1;
   }
 
   .itemSwitch,

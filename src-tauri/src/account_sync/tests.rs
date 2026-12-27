@@ -173,6 +173,7 @@ async fn refusals_map_to_what_the_launcher_does_next() {
             json!({ "error": "device_forgotten" }),
             Problem::Forgotten,
         ),
+        (403, json!({ "error": "device_unknown" }), Problem::Unknown),
         (429, json!({ "error": "too_many" }), Problem::TooMany),
         (
             409,
@@ -573,7 +574,8 @@ async fn a_first_round_takes_the_account_s_settings_and_sends_this_device_s() {
             written(3, "play", "2026-11-17/BBBBBBBBBBBBBBBBBBBBBB", json!(40), OTHER),
         ]}),
     )
-    .answer(200, json!({ "rev": 4 }));
+    .answer(200, json!({ "rev": 4 }))
+    .answer(200, json!({ "rev": 5 }));
     let mut here = Here {
         game: map(&[("fov", "90")]),
         minutes: 25,
@@ -598,25 +600,200 @@ async fn a_first_round_takes_the_account_s_settings_and_sends_this_device_s() {
     let sent = asked[1].2.as_ref().unwrap();
     assert_eq!(sent["device"], ME);
     assert_eq!(
-        sent["changes"][0],
-        json!({ "kind": "setting", "key": "game/fov", "value": "90" })
+        sent["changes"],
+        json!([{ "kind": "play", "key": format!("2026-11-17/{ME}"), "value": 25 }])
     );
+    // The settings go in a call of their own.
+    assert_eq!(asked[2].1, "/v1/items?baseRev=4");
     assert_eq!(
-        sent["changes"][1],
-        json!({ "kind": "play", "key": format!("2026-11-17/{ME}"), "value": 25 })
+        asked[2].2.as_ref().unwrap()["changes"],
+        json!([{ "kind": "setting", "key": "game/fov", "value": "90" }])
     );
 
     // Nothing changed anywhere: the next round only reads.
     fake.answer(
         200,
-        json!({ "rev": 4, "full": false, "more": false, "items": [] }),
+        json!({ "rev": 5, "full": false, "more": false, "items": [] }),
     );
     let report = round::round(&fake.client(), "t", &me(), dir.path(), &mut here)
         .await
         .unwrap();
     assert_eq!(report, round::Report::default());
-    assert_eq!(fake.asked().len(), 3);
-    assert!(fake.asked()[2].1.ends_with("since=4"));
+    assert_eq!(fake.asked().len(), 4);
+    assert!(fake.asked()[3].1.ends_with("since=5"));
+}
+
+#[tokio::test]
+async fn a_new_device_takes_the_account_s_settings_over_its_own() {
+    let dir = tempfile::tempdir().unwrap();
+    let fake = Fake::default();
+    fake.answer(
+        200,
+        json!({ "rev": 2, "full": false, "more": false, "items": [
+            written(1, "setting", "launcher/language", json!("ar"), OTHER),
+            written(2, "setting", "game/fov", json!("70"), OTHER),
+        ]}),
+    )
+    .answer(200, json!({ "rev": 3 }));
+    let mut here = WithLauncher::default();
+    here.inner.game = map(&[("fov", "90"), ("gamma", "1.0")]);
+    here.launcher.insert("language".to_owned(), json!("en"));
+    round::round(&fake.client(), "t", &me(), dir.path(), &mut here)
+        .await
+        .unwrap();
+    assert_eq!(here.launcher["language"], json!("ar"));
+    assert_eq!(here.inner.game, map(&[("fov", "70"), ("gamma", "1.0")]));
+    // Only what the account did not have goes there.
+    assert_eq!(
+        fake.asked()[1].2.as_ref().unwrap()["changes"],
+        json!([{ "kind": "setting", "key": "game/gamma", "value": "1.0" }])
+    );
+}
+
+/// The account's data was erased from another device: what is here goes there
+/// again, changed or not.
+#[tokio::test]
+async fn after_an_erase_everything_here_goes_again() {
+    let dir = tempfile::tempdir().unwrap();
+    let fake = Fake::default();
+    let mut here = Making::default();
+    here.inner.game = map(&[("fov", "90")]);
+    here.recipes.insert(
+        "44444444-4444-4444-8444-444444444444".to_owned(),
+        installs::Recipe {
+            name: "S".to_owned(),
+            version: "1.21.1".to_owned(),
+            loader: None,
+            items: Vec::new(),
+        },
+    );
+    fake.answer(
+        200,
+        json!({ "rev": 0, "full": false, "more": false, "items": [] }),
+    )
+    .answer(200, json!({ "rev": 1 }))
+    .answer(200, json!({ "rev": 2 }));
+    round::round(&fake.client(), "t", &me(), dir.path(), &mut here)
+        .await
+        .unwrap();
+    fake.answer(
+        200,
+        json!({ "rev": 0, "full": true, "more": false, "items": [] }),
+    )
+    .answer(200, json!({ "rev": 1 }))
+    .answer(200, json!({ "rev": 2 }));
+    let again = round::round(&fake.client(), "t", &me(), dir.path(), &mut here)
+        .await
+        .unwrap();
+    assert_eq!(again.sent, 2);
+    let asked = fake.asked();
+    assert_eq!(
+        asked[4].2.as_ref().unwrap()["changes"][0]["kind"],
+        "install"
+    );
+    assert_eq!(
+        asked[5].2.as_ref().unwrap()["changes"][0]["kind"],
+        "setting"
+    );
+}
+
+/// The push that follows fails: the installation made is remembered, not made
+/// once more with every round, and a change not sent stays one.
+#[tokio::test]
+async fn an_installation_is_made_once_though_the_push_fails() {
+    let dir = tempfile::tempdir().unwrap();
+    let fake = Fake::default();
+    let key = "33333333-3333-4333-8333-333333333333";
+    let recipe = written(
+        2,
+        "install",
+        key,
+        json!({ "name": "S", "version": "1.21.1", "loader": null, "items": [] }),
+        OTHER,
+    );
+    let mut here = Making::default();
+    here.inner.game = map(&[("fov", "90")]);
+    here.inner.minutes = 5;
+    fake.answer(
+        200,
+        json!({ "rev": 2, "full": false, "more": false, "items": [recipe] }),
+    )
+    .answer(503, json!({ "error": "busy" }));
+    assert_eq!(
+        round::round(&fake.client(), "t", &me(), dir.path(), &mut here)
+            .await
+            .unwrap_err(),
+        Problem::Later
+    );
+    assert_eq!(installs::Links::load(dir.path()).keys.len(), 1);
+    fake.answer(
+        200,
+        json!({ "rev": 2, "full": false, "more": false, "items": [] }),
+    )
+    .answer(200, json!({ "rev": 3 }))
+    .answer(409, json!({ "error": "too_many_items" }));
+    // The minutes went though the settings were refused.
+    assert_eq!(
+        round::round(&fake.client(), "t", &me(), dir.path(), &mut here)
+            .await
+            .unwrap_err(),
+        Problem::Full("too_many_items".to_owned())
+    );
+    let mirror = Mirror::load(dir.path());
+    assert!(
+        mirror
+            .get(Kind::Play, &format!("2026-11-17/{ME}"))
+            .is_some()
+    );
+    fake.answer(
+        200,
+        json!({ "rev": 3, "full": false, "more": false, "items": [] }),
+    )
+    .answer(200, json!({ "rev": 4 }));
+    let last = round::round(&fake.client(), "t", &me(), dir.path(), &mut here)
+        .await
+        .unwrap();
+    assert_eq!((last.made, last.sent), (0, 1));
+}
+
+/// Hundreds of mods' keys never bring the account over what the service keeps.
+#[tokio::test]
+async fn settings_over_the_service_s_bound_stay_here() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut mirror = Mirror {
+        rev: 1,
+        ..Mirror::default()
+    };
+    for n in 0..MAX_SETTINGS - 1 {
+        mirror
+            .items
+            .insert(format!("setting/game/key_{n}"), json!("a"));
+    }
+    mirror
+        .items
+        .insert(format!("play/2026-01-01/{ME}"), json!(5));
+    mirror.save(dir.path()).unwrap();
+    let fake = Fake::default();
+    fake.answer(
+        200,
+        json!({ "rev": 1, "full": false, "more": false, "items": [] }),
+    )
+    .answer(200, json!({ "rev": 2 }));
+    let mut here = Here {
+        game: map(&[("key_0", "b"), ("new_1", "1"), ("new_2", "2")]),
+        ..Here::default()
+    };
+    let report = round::round(&fake.client(), "t", &me(), dir.path(), &mut here)
+        .await
+        .unwrap();
+    assert_eq!(report.sent, 2);
+    // Minutes nobody asks about any more are dropped.
+    assert!(
+        !Mirror::load(dir.path())
+            .items
+            .keys()
+            .any(|k| k.starts_with("play/"))
+    );
 }
 
 #[tokio::test]

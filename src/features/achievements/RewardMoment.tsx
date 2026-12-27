@@ -395,7 +395,8 @@ export function RewardMoment({
   const bySlot = new Map<string, DecorItem[]>();
   for (const item of items) bySlot.set(item.slot, [...(bySlot.get(item.slot) ?? []), item]);
   const onStage = [...bySlot.values()].map((list) => {
-    const picked = list.find((i) => i.id === pinned || mine?.worn.includes(i.id));
+    // The row shown last comes first, then the one worn.
+    const picked = list.find((i) => i.id === pinned) ?? list.find((i) => mine?.worn.includes(i.id));
     return picked ?? list[turn % list.length] ?? list[0];
   }) as DecorItem[];
   const first = earned[0];

@@ -55,6 +55,7 @@ const OWN_FILES: &[&str] = &[
     "gamepad-settings.json",
     "gamepad.own",
     "options.own.txt",
+    "keys.json",
 ];
 /// Folders of the game folder never copied: they say what happened in the
 /// original, not what it is.
@@ -354,6 +355,8 @@ fn record(original: &InstanceFile, id: InstanceId, name: String) -> InstanceFile
     copy.display_name = name;
     copy.created_at = Utc::now();
     copy.last_played_at = None;
+    // The original's hours stay its own: a copy never counts them twice.
+    copy.played_seconds = 0;
     copy.last_result = None;
     copy.frames = None;
     copy.world_room = None;
@@ -460,8 +463,17 @@ fn build(
         let from = game_from.join(&entry.relative);
         // Changed into a link since the walk, on the way or itself: left out, and what
         // is copied is the file opened, never more of it than the walk saw.
-        let Ok(Some(source)) = crate::storage::plain::open(&game_from, &entry.relative) else {
-            continue;
+        // A file that can't be read stops the copy: never a copy short of it.
+        let source = match crate::storage::plain::open(&game_from, &entry.relative) {
+            Ok(Some(source)) => source,
+            Ok(None) => continue,
+            Err(e) if crate::storage::plain::not_plain(&e) => continue,
+            Err(e) => {
+                return Err(LauncherError::from_io(
+                    &e,
+                    "Reading a file of the installation",
+                ));
+            }
         };
         // `link` makes a name for whatever is there by then: kept only when that is
         // the very file opened.
@@ -487,11 +499,28 @@ fn build(
             tell(bytes, files);
         }
     }
+    let copy_own = |from: &Path, to: &Path| {
+        fs::copy(from, to)
+            .map(|_| ())
+            .map_err(|e| LauncherError::from_io(&e, "Copying the installation's settings"))
+    };
     for name in OWN_FILES {
         let from = from_dir.join(name);
-        if fs::symlink_metadata(&from).is_ok_and(|m| m.is_file()) {
-            fs::copy(&from, staging.join(name))
-                .map_err(|e| LauncherError::from_io(&e, "Copying the installation's settings"))?;
+        match fs::symlink_metadata(&from) {
+            Ok(meta) if meta.is_file() => copy_own(&from, &staging.join(name))?,
+            // A folder of plain files (`gamepad.own`): its files, never a link.
+            Ok(meta) if meta.is_dir() => {
+                let to = staging.join(name);
+                fs::create_dir_all(&to).map_err(|e| {
+                    LauncherError::from_io(&e, "Copying the installation's settings")
+                })?;
+                for entry in fs::read_dir(&from).into_iter().flatten().flatten() {
+                    if entry.file_type().is_ok_and(|t| t.is_file()) {
+                        copy_own(&entry.path(), &to.join(entry.file_name()))?;
+                    }
+                }
+            }
+            _ => {}
         }
     }
     // The player's own jar mods, each checked by its name's sum on start.

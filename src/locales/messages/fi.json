@@ -272,15 +272,16 @@
           "windowOver": "Tämän videon laskentajakso on päättynyt.",
           "notJoined": "Liity ensin ohjelmaan.",
           "review": "Tarkistamme tämän videon katselukertoja. Siitä maksaminen on toistaiseksi keskeytetty.",
-          "checking": "Tarkistamme sen pian."
+          "checking": "Tarkistamme sen pian.",
+          "forwarded": "Tämä on edelleenlähetetty kopio. Lähettäkää linkki alkuperäiseen julkaisuun."
         },
         "done": {
           "notAVideo": "Tämä ei ole linkki YouTube-, VK Video-, Rutube- tai Twitch-videoon, Twitch-leikkeeseen, VK-julkaisuun tai julkisen Telegram-kanavan julkaisuun.",
-          "later": "TikTok otetaan mukaan laskentaan tulevassa päivityksessä.",
+          "later": "TikTok-videoiden katselukerrat otetaan mukaan laskentaan tulevassa päivityksessä.",
           "taken": "Tämä video on jo lisätty toiselta tililtä.",
           "tooMany": "Raja on toistaiseksi 10 videota päivässä ja 50 videota samanaikaisesti.",
           "wait": "Voit tarkistaa uudelleen {time} jälkeen.",
-          "notReady": "Tätä palvelua ei voi vielä tarkistaa.",
+          "notReady": "Emme voi vielä tarkistaa tämän palvelun videoita.",
           "platform": "Videopalvelu ei vastannut. Yritä myöhemmin uudelleen.",
           "missing": "Tätä videota ei ole listallasi tai se on jo laskennassa.",
           "closed": "Tällä tilillä ei voi osallistua ohjelmaan.",
@@ -288,12 +289,12 @@
           "blocked": "Tämän tilin osallistuminen ohjelmaan on estetty.",
           "unreachable": "Palvelu ei vastannut. Yritä myöhemmin uudelleen."
         },
-        "level": "Hinta ×{times}",
+        "level": "Palkkio ×{times}",
         "levelLanguage": "kieli: {language}",
         "levelClicks": "{count, plural, one {# klikkaus} other {# klikkausta}}",
         "levelInstalls": "{count, plural, one {# asennus} other {# asennusta}}",
-        "levelPlays": "{count, plural, one {# ensimmäinen pelikerta} other {# ensimmäistä pelikertaa}}",
-        "levelBase": "katsojien sijainti ei ole vielä tiedossa: perushinta"
+        "levelPlays": "{count, plural, one {# ensimmäinen käynnistys} other {# ensimmäistä käynnistystä}}",
+        "levelBase": "peruspalkkio, kunnes tiedämme, mistä katsojanne ovat kotoisin"
       },
       "link": {
         "title": "Linkki kuvauksiin",
@@ -359,7 +360,9 @@
       "installInto": "Lisää: {name}",
       "neededBy": "Nämä modit tarvitsevat tätä: {names}",
       "memoryWords": "RAM keskusmuisti keko Xmx",
-      "blocksIn": "Sen kuutioita on näissä maailmoissa: {worlds}"
+      "blocksIn": "Sen kuutioita on näissä maailmoissa: {worlds}",
+      "memoryAuto": "Automaattinen",
+      "worldsUnchecked": "Kaikkia maailmoja ei tarkistettu. Niissä voi olla tämän modin kuutioita."
     },
     "feed": {
       "title": "Uutiset",
@@ -872,7 +875,8 @@
         "email_taken": "Tämä sähköpostiosoite on jo käytössä toisella tilillä.",
         "password_needed": "Vaihda sähköpostiosoite antamalla tilisi salasana.",
         "second_factor": "Tililläsi on käytössä kaksivaiheinen vahvistus. Tee tämä muutos verkkosivustolla tilisi suojausasetuksissa.",
-        "email_no_mail": "Tähän osoitteeseen ei voi lähettää sähköpostia. Tarkista @-merkin jälkeinen osa."
+        "email_no_mail": "Tähän osoitteeseen ei voi lähettää sähköpostia. Tarkista @-merkin jälkeinen osa.",
+        "email_not_confirmed": "Vahvistakaa ensin sähköpostiosoitteenne ja yrittäkää sitten uudelleen."
       },
       "skins": {
         "skin": "Skini",
@@ -946,7 +950,7 @@
         "play": "Toista",
         "notes": {
           "merged": "Peräkkäiset samanlaiset ruudut yhdistettiin: {from} ruudusta tuli {to}.",
-          "everyNth": "Tiedostossa on {from} ruutua, enemmän kuin peli näyttää. Vain joka {step, selectordinal, one {#.} other {#.}} ruutu säilytettiin ({to} ruutua). Kukin säilytetty ruutu kestää yhtä kauan kuin sen korvaamat ruudut yhteensä.",
+          "everyNth": "Tiedostossa on {from} ruutua, enemmän kuin peli pystyy näyttämään. Vain joka {step, selectordinal, one {#.} other {#.}} ruutu säilytettiin, joten jäljelle jäi {to} ruutua. Kukin säilytetty ruutu kestää yhtä kauan kuin sen korvaamat ruudut yhteensä.",
           "clamped": "Ruudun {frame} kesto oli {was} ms. Peli näyttää sitä {now} ms.",
           "converted": "Muunnettu muodosta {format} PNG-muotoon.",
           "cropped": "Tyhjät reunat poistettiin: {from} → {to}.",
@@ -955,7 +959,8 @@
           "leftover": "Alareunan vajaa ruutu leikattiin pois: {from} → {to}.",
           "holes": "Pohjakerroksen {count, plural, one {# tyhjä pikseli täytettiin viereisten pikselien värillä, sillä pelissä se näkyisi mustana} other {# tyhjää pikseliä täytettiin viereisten pikselien väreillä, sillä pelissä ne näkyisivät mustina}}.",
           "solidLayer": "Yksivärinen toinen kerros poistettiin, sillä pelissä se peittäisi skinin kokonaan.",
-          "compressed": "Tiedosto tallennettiin uudelleen ilman ylimääräisiä tietoja, jotta se veisi vähemmän tilaa."
+          "compressed": "Tiedosto tallennettiin uudelleen ilman ylimääräisiä tietoja, jotta se veisi vähemmän tilaa.",
+          "glowLost": "Hohto katosi, koska skinin kokoa piti muuttaa. Sen voi piirtää uudelleen editorissa."
         },
         "picked": {
           "titleSkin": "Uusi skini",
@@ -1004,12 +1009,13 @@
           "bad_name": "Nimessä voi olla enintään 32 merkkiä. Näkymättömiä merkkejä tai ohjausmerkkejä ei sallita.",
           "gone": "Tätä ei enää ole vaatekaapissa: se poistettiin toisella tietokoneella.",
           "already_sent": "Tämä on jo kuvastossa tai odottaa tarkistusta.",
-          "too_many_waiting": "Jo 20 lähetystäsi odottaa tarkistusta. Odota, että moderaattorit tarkistavat ne.",
+          "too_many_waiting": "Jo 20 lähettämäänne kuvaa odottaa tarkistusta. Odottakaa, että moderaattorit tarkistavat ne.",
           "not_own": "Toinen tekijä on jo lisännyt tämän kuvan kuvastoon. Vain hän voi lähettää sen.",
           "server": "Skinipalvelimella tapahtui virhe. Yritä myöhemmin uudelleen.",
           "looks_like_cape": "Tämä näyttää viitalta. Lähetä se Viitat-välilehdellä.",
           "looks_like_skin": "Tämä näyttää skiniltä. Lähetä se Skinit-välilehdellä.",
-          "locked": "Tämä koriste ei ole vielä avautunut, joten et voi käyttää sitä. Voit silti sovittaa sitä."
+          "locked": "Tämä koriste ei ole vielä avautunut, joten et voi käyttää sitä. Voit silti sovittaa sitä.",
+          "banned": "Moderaattorit poistivat tämän kuvan, koska se rikkoi sääntöjä. Sitä ei voi lähettää uudelleen. Valitkaa toinen kuva."
         },
         "check": {
           "skinWaiting": "Skiniäsi tarkistetaan. Muut pelaajat näkevät sen tarkistuksen jälkeen, yleensä minuutin kuluessa.",
@@ -1017,7 +1023,7 @@
           "skinHeld": "Skinisi odottaa moderaattorin päätöstä. Siihen asti vain sinä näet sen.",
           "capeHeld": "Viittasi odottaa moderaattorin päätöstä. Siihen asti vain sinä näet sen.",
           "blockedUntil": "Tiedostojen lähettäminen on estetty ajankohtaan {when} asti, koska tilin kuva rikkoi sääntöjä. Voit silti käyttää vaatekaapissasi olevia asuja.",
-          "blockedForever": "Tiedostojen lähettäminen on estetty, koska tilin kuvat rikkoivat sääntöjä. Ylläpito päättää jatkosta. Voit silti käyttää vaatekaapissasi olevia asuja."
+          "blockedForever": "Tiedostojen lähettäminen on estetty, koska tilin kuvat rikkoivat sääntöjä. Ylläpito päättää jatkosta. Vaatekaapissa olevia asuja voi silti käyttää."
         },
         "wardrobe": {
           "account": "Käynnistimen tili: {nick}",
@@ -1095,7 +1101,7 @@
             "cape": "Sovitat viittaa ”{cape}”",
             "both": "Sovitat skiniä ”{skin}” ja viittaa ”{cape}”",
             "set": "Sovitat asua ”{name}”",
-            "text": "Tämä on vasta sovitus: muut pelaajat näkevät yhä nykyisen asusi. Kun painat Pue, asu vaihtuu jo käynnissä olevassa pelissä 6 minuutin kuluessa.",
+            "text": "Tämä on vasta sovitus: muut pelaajat näkevät yhä nykyisen asunne. Kun painatte Pue-painiketta, asu vaihtuu jo käynnissä olevassa pelissä 6 minuutin kuluessa.",
             "noSkin": "Tässä asukokonaisuudessa ei ole skiniä, joten nykyinen skinisi riisutaan.",
             "noCape": "Tässä asukokonaisuudessa ei ole viittaa, joten nykyinen viittasi riisutaan.",
             "cancel": "Peruuta",
@@ -1126,7 +1132,7 @@
           "nickHint": "3–16 merkkiä: latinalaisia kirjaimia, numeroita ja _.",
           "what": "Mitä otetaan",
           "take": "Ota",
-          "hint": "Toisen käynnistimen käyttäjän nykyinen asu. Voit sovittaa sitä ja sitten tallentaa tai pukea sen. Tallentaminen tai pukeminen lasketaan lähetykseksi."
+          "hint": "Käynnistimen toisen käyttäjän nykyistä asua voi sovittaa ja sen jälkeen tallentaa tai pukea päälle. Tallentaminen tai pukeminen lasketaan lähetykseksi."
         },
         "tryOn": {
           "tryOn": "Sovita: {name}",
@@ -1251,7 +1257,7 @@
             "blink": "Silmien räpytys",
             "glow": "Hehkuvat silmät"
           },
-          "modOnly": "Käynnistimen modia käyttävät pelaajat näkevät HD:n ja animaation. Muut näkevät liikkumattoman 64×64-skinin.",
+          "modOnly": "Käynnistimen modia käyttävät pelaajat näkevät skinin animoituna ja HD-tarkkuudella. Muut näkevät skinin tavallisen kokoisena (64 pikseliä) ja ilman animaatiota.",
           "colors": "Päävärit",
           "colorsAi": "Tekoäly valitsee",
           "colorsHint": "enintään kolme",
@@ -1553,8 +1559,8 @@
             "wave": "Aalto",
             "pulse": "Syke"
           },
-          "modOnlyCape": "HD-tarkkuuden ja viitan animaation näkevät pelaajat, joilla on käynnistimen modi. Muut näkevät viitan 64 pikselin tarkkuudella ilman liikettä.",
-          "modOnlySet": "HD-tarkkuuden ja animaation näkevät pelaajat, joilla on käynnistimen modi. Muut näkevät skinin ja viitan 64 pikselin tarkkuudella ilman liikettä.",
+          "modOnlyCape": "Käynnistimen modia käyttävät pelaajat näkevät viitan animoituna ja HD-tarkkuudella. Muut näkevät viitan tavallisen kokoisena (64 pikseliä) ja ilman animaatiota.",
+          "modOnlySet": "Käynnistimen modia käyttävät pelaajat näkevät skinin ja viitan animoituina ja HD-tarkkuudella. Muut näkevät skinin ja viitan tavallisen kokoisina (64 pikseliä) ja ilman animaatiota.",
           "emptyCape": "Kuvaile viittaa tai paina ”Satunnainen”, niin vaihtoehdot ilmestyvät tähän.",
           "emptySet": "Kuvaile skiniä ja viittaa tai paina ”Satunnainen”, niin yhteensopivat setit ilmestyvät tähän.",
           "matchCape": "Sovita viitta",
@@ -1597,7 +1603,99 @@
           },
           "capeOutlineOn": "Päällä",
           "capeOutlineOff": "Pois",
-          "sizeTip": "64 × 64 on Minecraftin perinteinen skinikoko. HD-skinit (128 ja 256 px) ja animaatiot näkyvät pelissä kaikille, joilla on käytössä Fenekin skinimodi."
+          "sizeTip": "64 × 64 on Minecraftin perinteinen skinikoko. HD-skinit (128 ja 256 px) ja animaatiot näkyvät pelissä kaikille, joilla on käytössä Fenekin skinimodi.",
+          "capeNames": {
+            "background": {
+              "solid": "Yksivärinen",
+              "stripes": "Raidat",
+              "bands": "Leveät raidat",
+              "diagonal": "Vinoraidat",
+              "chevrons": "Siksak",
+              "checks": "Ruudut",
+              "scales": "Suomut",
+              "dots": "Pisteet",
+              "stars": "Tähdet",
+              "steps": "Portaat",
+              "halves": "Kaksi puolikasta",
+              "feathers": "Höyhenet",
+              "bricks": "Tiilet",
+              "drape": "Laskokset",
+              "rough": "Karkea kangas"
+            },
+            "shape": {
+              "none": "Ei mitään",
+              "half_top": "Yläpuolisko",
+              "half_bottom": "Alapuolisko",
+              "half_left": "Vasen puolisko",
+              "half_right": "Oikea puolisko",
+              "stripe_top": "Raita ylhäällä",
+              "stripe_bottom": "Raita alhaalla",
+              "stripe_left": "Raita vasemmalla",
+              "stripe_right": "Raita oikealla",
+              "stripe_center": "Pystyraita keskellä",
+              "stripe_middle": "Vaakaraita",
+              "cross": "Risti",
+              "saltire": "Vinoristi",
+              "diagonal_left": "Vinoraita vasemmalta",
+              "diagonal_right": "Vinoraita oikealta",
+              "triangle_bottom": "Kolmio alhaalla",
+              "triangle_top": "Kolmio ylhäällä",
+              "rhombus": "Vinoneliö",
+              "circle": "Ympyrä",
+              "corners": "Kulmat",
+              "gradient_top": "Häivytys ylhäältä",
+              "gradient_bottom": "Häivytys alhaalta",
+              "hills": "Kukkulat",
+              "waves": "Aallot",
+              "pinstripes": "Ohuet raidat",
+              "rays": "Säteet"
+            },
+            "border": {
+              "none": "Ei mitään",
+              "thin": "Ohut",
+              "double": "Kaksinkertainen",
+              "corners": "Kulmat",
+              "teeth": "Sahalaita",
+              "hem": "Päärme"
+            },
+            "emblem": {
+              "none": "Ei mitään",
+              "sun": "Aurinko",
+              "moon": "Kuu",
+              "star": "Tähti",
+              "leaf": "Lehti",
+              "flame": "Liekki",
+              "drop": "Pisara",
+              "wave": "Aalto",
+              "snowflake": "Lumihiutale",
+              "lightning": "Salama",
+              "heart": "Sydän",
+              "paw": "Tassu",
+              "crown": "Kruunu",
+              "sword": "Miekka",
+              "shield": "Kilpi",
+              "anchor": "Ankkuri",
+              "tree": "Puu",
+              "pine": "Havupuu",
+              "mountain": "Vuori",
+              "flower": "Kukka",
+              "mushroom": "Sieni",
+              "feather": "Höyhen",
+              "eye": "Silmä",
+              "gem": "Jalokivi",
+              "key": "Avain",
+              "skull": "Pääkallo",
+              "bird": "Lintu",
+              "fish": "Kala",
+              "cat": "Kissa",
+              "note": "Nuotti",
+              "gear": "Hammasratas",
+              "bat": "Lepakko",
+              "ghost": "Kummitus",
+              "pumpkin": "Kurpitsa",
+              "gift": "Lahja"
+            }
+          }
         },
         "editor": {
           "title": "Skinieditori",
@@ -1771,7 +1869,8 @@
             "hint": "Hohtavat pikselit näkyvät pimeässä kuin hämähäkin silmät. Kynällä asetat pikselin hohdon kirkkauden väliltä 1–15, ja pyyhekumilla sammutat hohdon. Pikselin väri ei muutu. Hohdon näkevät pelaajat, joilla on käynnistimen modi. Tässä näkyvä hahmo näyttää, miltä skinisi näyttää yöllä.",
             "count": "{n, plural, one {# pikseli hohtaa} other {# pikseliä hohtaa}}",
             "none": "Mikään ei vielä hohda.",
-            "clear": "Sammuta kaikki"
+            "clear": "Sammuta kaikki",
+            "tooMuch": "Hohdossa on niin paljon pieniä yksityiskohtia, ettei se mahdu tiedostoon. Skini tallennetaan ilman hohtoa. Yksinkertaistakaa hohtoa tai poistakaa osa ruuduista."
           }
         },
         "minecraft": {
@@ -1796,7 +1895,7 @@
           "capeOff": "Viitta riisuttu Minecraftissa.",
           "capeRule": "Minecraftissa voi käyttää vain Mojangin tilille antamia viittoja. Omia viittoja ei voi ladata sinne. Käynnistimen viitat ovat omalla välilehdellään.",
           "noCapes": "Tällä tilillä ei ole Minecraft-viittoja.",
-          "historyHint": "Tämän tilin 10 viimeksi Minecraftissa käyttämää skiniä säilytetään tällä tietokoneella.",
+          "historyHint": "Tällä tietokoneella säilytetään 10 viimeisintä skiniä, joita olette käyttänyt Minecraftissa tällä tilillä.",
           "changed": "Skini vaihdettiin minecraft.net-sivustolla tai toisessa käynnistimessä.",
           "changedOk": "Selvä",
           "noAccount": "Lisää Tilit-osiossa Microsoft-tili, jolla on Minecraft, jotta voit käyttää skinejä itse Minecraftissa.",
@@ -2569,7 +2668,9 @@
         "mods": "Tuossa asennuksessa ei ole tämän maailman modeja, joten niiden palikat ja esineet puuttuvat kopiosta.",
         "copying": "Kopioidaan maailmaa…",
         "play": "Pelaa",
-        "cancel": "Peruuta"
+        "cancel": "Peruuta",
+        "notReady": "Ei vielä asennettu tai vaatii korjausta",
+        "busy": "Parhaillaan käytössä"
       },
       "gameArguments": "Minecraftin argumentit",
       "gameArgumentsHint": "Nämä lisätään pelin omien argumenttien perään. Esimerkiksi --quickPlaySingleplayer \"My World\" avaa maailman suoraan. Lainausmerkit pitävät välilyönnit saman arvon sisällä. Käynnistin määrittää pelaajan, kansiot, ikkunan koon ja koko näytön tilan.",
@@ -2671,7 +2772,8 @@
           "deleted": "Maailma ”{name}” on poistettu.",
           "deletedNoCopy": "Maailma ”{name}” on poistettu ilman varmuuskopiota.",
           "undo": "Palauta",
-          "restored": "Maailma ”{name}” on palautettu."
+          "restored": "Maailma ”{name}” on palautettu.",
+          "leftFiles": "Toinen ohjelma käyttää osaa maailman tiedostoista. Käynnistin poistaa ne myöhemmin automaattisesti."
         },
         "rename": {
           "title": "Nimeä ”{name}” uudelleen",
@@ -2704,7 +2806,7 @@
           "cheatsHint": "Voit käyttää komentoja /gamemode, /time, /tp ja muita komentoja. Voit silti saada edistysaskelia.",
           "hardcore": "Hardcore-maailma: vaikeustaso on aina Vaikea, ja peli lukitsee sen.",
           "inUse": "Tämä maailma on auki pelissä. Sulje se, jotta voit muuttaa sen sääntöjä.",
-          "written": "Tallennettu maailmaan. Peli ottaa muutokset käyttöön, kun maailma avataan seuraavan kerran.",
+          "written": "Muutokset tallennettu. Ne tulevat voimaan, kun maailma avataan seuraavan kerran.",
           "undo": "Kumoa",
           "titleRules": "Maailman säännöt",
           "mode": "Pelaajan pelimuoto",
@@ -2751,8 +2853,10 @@
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
       "phoneRendererHint": "Automaattinen valitsee MobileGluesin versiolle 1.17 ja uudemmille sekä GL4ES:n versiolle 1.16 ja vanhemmille modipaketeille. Muuta tätä vain, jos pelin tai modin grafiikassa on virheitä.",
-      "phoneRendererWarnMobileglues": "MobileGlues ei tue OpenGL 2.1:n kiinteitä grafiikkatoimintoja. Minecraft 1.16:ssa ja vanhemmissa näyttö voi jäädä tyhjäksi. Valitkaa GL4ES tai Automaattinen.",
-      "memoryUnit": "MiB"
+      "phoneRendererWarnMobileglues": "MobileGlues ei tue vanhaa OpenGL 2.1:tä, joten Minecraft 1.16:ssa ja vanhemmissa versioissa näyttö voi jäädä tyhjäksi. Valitkaa GL4ES tai Automaattinen.",
+      "memoryUnit": "MiB",
+      "memoryOutside": "Tällä tietokoneella muistin enimmäismäärän on oltava {min, number, ::group-off}–{max, number, ::group-off} MiB.",
+      "memoryWhole": "Ilmoittakaa muistin enimmäismäärä mebitavuina (MiB) käyttäen kokonaislukua."
     },
     "memory": {
       "recommended": "Suositus: {mib, number, ::group-off} MiB ({reason}).",
@@ -3094,7 +3198,7 @@
         "stoppedText": "Kaikki modit on palautettu ennalleen.",
         "notBack": "Joitakin tiedostoja ei saatu palautettua: {files}. Tarkista modikansio.",
         "close": "Sulje",
-        "unfinished": "Syyllisen etsintä on kesken, ja osa modeista on yhä poissa käytöstä.",
+        "unfinished": "Syyllisen etsintä on kesken, ja osa modeista saattaa yhä olla poissa käytöstä.",
         "resume": "Jatka",
         "putBack": "Palauta modit",
         "damaged": "Etsinnän tiedot ovat vioittuneet, joten käynnistin ei voi palauttaa modeja automaattisesti. Käytöstä poistettujen modien tiedostonimien lopussa on .disabled. Voit ottaa ne taas käyttöön Modit-välilehdellä.",
@@ -3207,7 +3311,12 @@
       "memorySaveFix": "Painakaa ”Vähennä muistinkäyttöä”, niin käynnistin asentaa modin {mod}. Modi vähentää pelin muistinkäyttöä muuttamatta maailmaanne. Jos peli sulkeutuu yhä, pienentäkää piirtoetäisyyttä tai poistakaa joitakin modeja.",
       "memorySaved": "Modi {mod} on lisätty. Peli käyttää nyt vähemmän muistia. Käynnistäkää se uudelleen. Voitte poistaa modin modilistasta.",
       "moreShort": "Lue lisää",
-      "playAgain": "Pelaa uudelleen"
+      "playAgain": "Pelaa uudelleen",
+      "labymodGuard": {
+        "title": "LabyMod pysäytettiin turvallisuussyistä",
+        "cause": "LabyModin tiedostot ovat muuttuneet tai vioittuneet, joten käynnistin esti niiden suorittamisen.",
+        "fix": "Painakaa Korjaa, niin käynnistin lataa tiedostot uudelleen."
+      }
     },
     "reports": {
       "offer": "Lähetä raportti kehittäjille",
@@ -3244,7 +3353,8 @@
       "brokenBody": "Käynnistimen ikkunassa ilmeni virhe, mutta käynnistin toimii muuten edelleen. Yrittäkää uudelleen, ladatkaa ikkuna uudelleen tai lähettäkää raportti.",
       "tryAgain": "Yritä uudelleen",
       "reload": "Lataa ikkuna uudelleen",
-      "offerShort": "Lähetä raportti"
+      "offerShort": "Lähetä raportti",
+      "refused": "Palvelu ei hyväksynyt raporttia, joten se ei tullut meille perille. Jos virhe toistuu, kirjoittakaa meille."
     },
     "logShare": {
       "action": "Jaa lokilinkki",
@@ -3411,7 +3521,10 @@
         },
         "details": "Lisätiedot (valinnainen)",
         "detailsExample": "Esimerkiksi: Chatissa joku pyytää tilisi salasanaa"
-      }
+      },
+      "logsWait": "Lokeja etsitään vielä. Odottakaa hetki tai poistakaa valinta, jos haluatte lähettää palautteen ilman lokeja.",
+      "logsFailed": "Lokeja ei löytynyt. Painakaa Lähetä-painiketta uudelleen tai poistakaa valinta, jos haluatte lähettää palautteen ilman lokeja.",
+      "refused": "Palvelu ei hyväksynyt palautetta, joten sitä ei lähetetty. Viestinne on yhä tässä. Poistakaa osa tiedostoista ja yrittäkää uudelleen."
     },
     "deleteInstance": {
       "delete": "Poista asennus",
@@ -3567,7 +3680,7 @@
       "clientOnly": "vain peliin",
       "world": "Maailma",
       "newWorld": "Uusi maailma",
-      "friendsWorld": "Maailma siirtyy palvelimelle viimeksi tallennetussa tilassaan. Kavereidesi tavarat ilmestyvät, kun he liittyvät ensimmäistä kertaa.",
+      "friendsWorld": "Maailma siirtyy palvelimelle viimeksi tallennetussa tilassaan. Kavereidenne tavarat ilmestyvät, kun he liittyvät ensimmäistä kertaa.",
       "notPlayed": "Tässä maailmassa ei ole vielä pelattu, joten palvelin luo uuden.",
       "memory": "Palvelimen muisti",
       "memoryValue": "{gb} Gt",
@@ -3600,8 +3713,9 @@
       "step2": "Valitse palvelinpalvelun hallintapaneelissa Java {java} ja käynnistystiedosto {start}. Omalla tietokoneella käynnistä start.bat (Windows) tai start.sh.",
       "step3": "Avaa portti 25565. Kaverit liittyvät käyttämällä samaa asennusta ja samoja modeja.",
       "unavailable": "Tästä asennuksesta ei voi tehdä palvelinta: {reason}",
-      "readme": "{name}: Minecraft-palvelin\n\nMinecraft {minecraft}{loader}\n\nKäynnistäminen\n\nPalvelinpalvelussa, jossa on hallintapaneeli: lataa kaikki tämän paketin tiedostot ja valitse Java {java} sekä käynnistystiedosto {start}.\n\nOmalla tietokoneella: asenna Java {java} ja käynnistä sitten start.bat (Windows) tai start.sh (Linux, macOS). Palvelin käyttää {memory} Gt muistia skriptien asetusten mukaisesti.\n\nPortti\n\nPalvelin kuuntelee porttia 25565 (TCP). Avaa se reitittimessä tai palvelinpalvelun palomuurissa.\n\nMinecraftin EULA-käyttöoikeussopimus\n\nPalvelin toimii vasta, kun Minecraftin EULA-käyttöoikeussopimus on hyväksytty eula.txt-tiedostossa: https://aka.ms/MinecraftEULA\n\nKuka voi liittyä\n\nTiedostoissa whitelist.json ja ops.json pelaajat on lueteltu heidän lisensoitujen Minecraft-tiliensä mukaan. Palvelin etsii tiedostojen white-list.txt ja ops.txt nimimerkkejä vastaavat tilit itse ensimmäisellä käynnistyskerralla.\n\nKaverit\n\nKaverit liittyvät käyttämällä käynnistimessä samaa asennusta ja samoja modeja.\n\nTämä paketti sisältää Mojangin ja modien tekijöiden tiedostoja, ja se on tarkoitettu vain omalle palvelimellesi. Älä jaa sitä julkisesti.",
-      "sideNeeded": "toinen modi tarvitsee tätä"
+      "readme": "{name}: Minecraft-palvelin\n\nMinecraft {minecraft}{loader}\n\nKäynnistäminen\n\nJos palveluntarjoajalla on hallintapaneeli, siirtäkää kaikki tämän paketin tiedostot palvelimelle ja valitkaa Java {java} sekä käynnistystiedosto {start}.\n\nOmalla tietokoneella: asentakaa Java {java} ja käynnistäkää sitten start.bat (Windows) tai start.sh (Linux, macOS). Palvelin käyttää {memory} Gt muistia skriptien asetusten mukaisesti.\n\nPortti\n\nPalvelin kuuntelee porttia 25565 (TCP). Avatkaa se reitittimessä tai palveluntarjoajan palomuurissa.\n\nMinecraftin EULA-käyttöoikeussopimus\n\nPalvelin toimii vasta, kun Minecraftin EULA-käyttöoikeussopimus on hyväksytty eula.txt-tiedostossa: https://aka.ms/MinecraftEULA\n\nKuka voi liittyä\n\nTiedostoissa whitelist.json ja ops.json pelaajat on lueteltu heidän lisensoitujen Minecraft-tiliensä mukaan. Palvelin etsii tiedostojen white-list.txt ja ops.txt nimimerkkejä vastaavat tilit itse ensimmäisellä käynnistyskerralla.\n\nKaverit\n\nKaverit liittyvät käyttämällä käynnistimessä samaa asennusta ja samoja modeja.\n\nTämä paketti sisältää Mojangin ja modien tekijöiden tiedostoja, ja se on tarkoitettu vain omalle palvelimellenne. Älkää jakako sitä julkisesti.",
+      "sideNeeded": "toinen modi tarvitsee tätä",
+      "readmeFriends": "Kavereiden tavarat\n\nKunkin kaverin tavaraluettelo, edistysaskeleet ja tilastot ovat tässä maailmassa tiedostoissa, jotka on nimetty alla olevan listan tunnisteilla. Omalla palvelimellanne kaveri saa uuden tunnisteen Minecraft-lisenssinsä perusteella. Näin palautatte kaverin tavarat:\n\n1. Pyytäkää kaveria liittymään palvelimelle kerran ilman muita pelaajia ja pysäyttäkää sitten palvelin. Kansion world/players/data uusin tiedosto on hänen, ja sen nimi on uusi tunniste.\n2. Poistakaa kansioista world/players/data, world/players/advancements ja world/players/stats uudella tunnisteella nimetyt tiedostot ja antakaa niiden nimet kaverin vanhoille tiedostoille.\n\n{friends}"
     },
     "toPhone": {
       "action": "Puhelimeen",
@@ -5198,7 +5312,8 @@
           "zone": "Valitse kansio tai zip"
         },
         "downloading": "Ladataan modeja",
-        "fitsLess": "Näytä vähemmän"
+        "fitsLess": "Näytä vähemmän",
+        "added": "Lisätty"
       },
       "pack": {
         "install": "Asenna",
@@ -5356,7 +5471,7 @@
         "exportFormat": "Mille käynnistimelle?",
         "exportModrinth": "Modrinth, Prism ja muut",
         "exportCurseforge": "CurseForge-sovellus",
-        "exportHint": "Luettelon tunnistamat Modrinth-modit tallennetaan linkkeinä. Kaikki muu kopioidaan tiedostoon. Käytöstä poistetut tiedostot, lokit ja palvelinlistasi jätetään pois.",
+        "exportHint": "Luettelon tunnistamat Modrinth-modit tallennetaan linkkeinä. Kaikki muu kopioidaan tiedostoon. Käytöstä poistetut tiedostot, lokit ja palvelinlistanne jätetään pois.",
         "exportHintCurseforge": "Kaverisi avaa tiedoston CurseForgen ”Import”-toiminnolla. Sovellus lataa CurseForgen modit itse, ja kaikki muu kopioidaan tiedostoon. Käytöstä poistetut tiedostot, lokit ja palvelinlistasi jätetään pois.",
         "exportWorlds": "Sisällytä maailmat",
         "exportOptions": "Sisällytä peliasetukset (options.txt)",
@@ -5365,7 +5480,7 @@
         "exported": "Tallennettu: {name}. Modrinth-linkkejä: {linked}; mukana tiedostoja: {bundled} ({size}).",
         "exportedCurseforge": "Tallennettu: {name}. CurseForge-modeja: {linked}; mukana tiedostoja: {bundled} ({size}).",
         "neededBy": "Nämä modit tarvitsevat tätä: {names}. Ne eivät käynnisty ilman sitä.",
-        "inWorlds": "Tämän modin kuutioita on näissä maailmoissa: {worlds}. Ilman modia ne katoavat, kun peli seuraavan kerran tallentaa maailman.",
+        "inWorlds": "Tämän modin kuutioita on näissä maailmoissa: {worlds}. Ilman tätä modia kuutiot katoavat, kun peli seuraavan kerran tallentaa kyseiset maailmat.",
         "turnOffAnyway": "Poista silti käytöstä",
         "alsoRemove": "Poista myös vain tämän tarvitsemat modit: {names}",
         "checkingNeeds": "Tarkistetaan, mitkä modit tarvitsevat tätä…",
@@ -5447,13 +5562,15 @@
         "bulkSaveFavs": "Tallenna valitut kansioon",
         "bulkConfirmRemove": "Poista ({count})",
         "bulkRemoveQuestion": "{count, plural, one {Poistetaanko # valittu tiedosto asennuksesta? Maailmoistasi tehdään ensin varmuuskopio.} other {Poistetaanko # valittua tiedostoa asennuksesta? Maailmoistasi tehdään ensin yksi yhteinen varmuuskopio.}}",
-        "bulkNeededBy": "Muut käytössä olevat modit tarvitsevat joitakin näistä: {names}. Niitä tarvitsevat modit eivät käynnisty ilman niitä.",
-        "bulkInWorlds": "Näiden modien kuutioita on maailmoissa: {worlds}. Jos poistat modit, kuutiot katoavat, kun peli seuraavan kerran tallentaa maailman.",
+        "bulkNeededBy": "Nämä käytössä olevat modit tarvitsevat joitakin valituista tiedostoista: {names}. Ilman näitä tiedostoja modit eivät käynnisty.",
+        "bulkInWorlds": "Näiden modien kuutioita on näissä maailmoissa: {worlds}. Ilman näitä modeja kuutiot katoavat, kun peli seuraavan kerran tallentaa kyseiset maailmat.",
         "bulkAlsoRemove": "Poista myös kirjastot, joita vain nämä modit tarvitsevat: {names}",
         "bulkCheckingNeeds": "Tarkistetaan riippuvuuksia…",
         "fromFriend": "Kaverilta {nick}",
         "heldTip": "Tarkistamme vielä tätä kaverisi tiedostoa. Siihen asti tämä asennus käynnistyy hiekkalaatikossa ilman internetyhteyttä.",
-        "launcherMod": "Käynnistin lisää Fenek Skinsin peliin ja pitää sen ajan tasalla. Tämä kytkin vastaa asennuksen Käynnistimen skinit -asetusta."
+        "launcherMod": "Käynnistin lisää Fenek Skinsin peliin ja pitää sen ajan tasalla. Tämä kytkin vastaa asennuksen Käynnistimen skinit -asetusta.",
+        "worldsUnchecked": "Käynnistin ei ehtinyt tarkistaa kaikkia maailmoja. Jos niissä on tämän modin kuutioita, ne katoavat, kun peli seuraavan kerran tallentaa kyseiset maailmat.",
+        "bulkWorldsUnchecked": "Käynnistin ei ehtinyt tarkistaa kaikkia maailmoja. Jos niissä on näiden modien kuutioita, ne katoavat, kun peli seuraavan kerran tallentaa kyseiset maailmat."
       },
       "catalog": {
         "requestsGroup": "Pyyntösi luetteloon",
@@ -5857,7 +5974,8 @@
         "moveDown": "Siirrä alas",
         "dragHint": "Muuta järjestystä vetämällä",
         "copyLink": "Kopioi linkki",
-        "helpTip": "Järjestä modit kansioihin, asenna kaikki sopivat yhdellä napsautuksella, jaa kansioita 8 merkin koodilla tai tuo julkinen Modrinth-kokoelma."
+        "helpTip": "Järjestä modit kansioihin, asenna kaikki sopivat yhdellä napsautuksella, jaa kansioita 8 merkin koodilla tai tuo julkinen Modrinth-kokoelma.",
+        "folderFull": "Täynnä"
       },
       "ownShare": {
         "button": "Jaa",
@@ -6088,7 +6206,8 @@
         "findingEmbeddedProgram": "Sisäänrakennettu ohjelma tai skripti ({entry})",
         "findingDisguisedExecutable": "Toiseksi tiedostoksi naamioitu ohjelma ({entry})",
         "findingNativeLibrary": "Järjestelmän natiivikirjasto ({entry})",
-        "findingUnreadableNested": "Sisäkkäistä arkistoa ei voi lukea ({entry})"
+        "findingUnreadableNested": "Sisäkkäistä arkistoa ei voi lukea ({entry})",
+        "findingHiddenEntries": "Tarkistukselta piilotettuja tiedostoja ({entry})"
       },
       "packYours": {
         "yourMods": "Omat modit",
@@ -6409,7 +6528,7 @@
         "not_found": "Tätä huonetta ei enää ole.",
         "forbidden": "Vain huoneen omistaja tai hallinnoija voi tehdä tämän.",
         "banned": "Sinulle on annettu porttikielto tähän huoneeseen.",
-        "nick_unfit": "Käynnistimen nimimerkkisi ei kelpaa Minecraft-nimeksi. Vaihda se Tilit-osiossa 3–16 merkin pituiseksi. Käytä vain kirjaimia a–z ja A–Z, numeroita tai alaviivoja.",
+        "nick_unfit": "Käynnistimessä käyttämänne nimimerkki ei kelpaa Minecraft-nimeksi. Vaihtakaa se Tilit-osiossa 3–16 merkin pituiseksi. Käyttäkää vain kirjaimia a–z ja A–Z, numeroita tai alaviivoja.",
         "invite_invalid": "Kutsukoodi on väärä, jo käytetty tai vanhentunut.",
         "not_member": "Et ole tämän huoneen jäsen.",
         "limit": "Enimmäismäärä on saavutettu: enintään kymmenen huonetta, laitetta tai avointa kutsua.",
@@ -6421,7 +6540,7 @@
         "ticket_invalid": "Liittymislupa on vanhentunut. Yritä uudelleen.",
         "wrong_session": "Isäntä avasi maailman uudelleen. Liity uudelleen.",
         "room_full": "Maailma on täynnä.",
-        "already_connected": "Tililläsi pelataan jo tässä huoneessa.",
+        "already_connected": "Tilillänne pelataan jo tässä huoneessa.",
         "device": "Maailmapalvelimemme ei hyväksynyt tätä tietokonetta. Yritä uudelleen.",
         "refused": "Maailmapalvelimemme hylkäsi pyynnön.",
         "solo_bind": "Peli ei voinut avata maailmaa kavereille. Palaa valikkoon ja mene maailmaan uudelleen.",
@@ -6441,7 +6560,8 @@
         "solo_harmful_mods": "Jotkin tämän asennuksen modit on estetty haitallisina.",
         "handoff_active": "Tätä maailmaa siirretään parhaillaan toiselle jäsenelle. Odota siirron valmistumista tai peruuta se.",
         "hosting_active": "Maailma on nyt avoinna. Sulje se ennen kuin siirrät isännyyden toiselle.",
-        "no_files_yet": "Tällä maailmalla ei ole vielä tiedostoja. Ne tulevat näkyviin, kun joku pelaa maailmassa ensimmäisen kerran."
+        "no_files_yet": "Tällä maailmalla ei ole vielä tiedostoja. Ne tulevat näkyviin, kun joku pelaa maailmassa ensimmäisen kerran.",
+        "clock": "Laitteen kello on väärässä ajassa. Asettakaa oikea päivämäärä ja kellonaika ja yrittäkää uudelleen."
       },
       "import": {
         "open": "Tuo maailma",
@@ -6748,14 +6868,7 @@
         "again": "Testaa uudelleen",
         "copy": "Kopioi raportti",
         "copied": "Raportti kopioitu",
-        "copyHint": "Raportissa ei ole osoitteita eikä nimimerkkejä.",
-        "fra": "Frankfurt",
-        "ams": "Amsterdam",
-        "ist": "Istanbul",
-        "gru": "São Paulo",
-        "hkg": "Hongkong",
-        "del": "Delhi",
-        "dme": "Moskova"
+        "copyHint": "Raportissa ei ole osoitteita eikä nimimerkkejä."
       },
       "solo": {
         "invite": "Kutsu kavereita",
@@ -6788,7 +6901,8 @@
         "phoneWeakHint": "Palvelin ja peli toimivat yhdessä liian hitaasti tällä puhelimella. Kaverisi voivat sen sijaan kutsua sinut omaan maailmaansa.",
         "harmfulTitle": "Nämä modit on estetty haitallisina",
         "harmfulHint": "Poista ne asennuksesta ennen kuin avaat maailman kavereille.",
-        "openAnyway": "Avaa silti"
+        "openAnyway": "Avaa silti",
+        "tooManyInvites": "Tähän maailmaan on jo 20 voimassa olevaa kutsua. Jokainen on voimassa vuorokauden, joten yrittäkää myöhemmin uudelleen."
       },
       "openCount": "Auki · {online}/{max}",
       "playingCount": "{online}/{max}",
@@ -7572,7 +7686,8 @@
       "approvalFor": "Kohteelle ”{name}” ladataan {files, plural, one {# tiedosto} other {# tiedostoa}} käytön mukaan laskutettavalla yhteydellä.",
       "monthUsed": "Tässä kuussa käytetty: {used}.",
       "monthUsedOfLimit": "Tässä kuussa käytetty: {used} / {limit}.",
-      "showQuestion": "Näytä kysymys"
+      "showQuestion": "Näytä kysymys",
+      "wholeNumber": "Antakaa kokonaisluku, joka on vähintään 0, esimerkiksi 500."
     },
     "network": {
       "offline": "Ei yhteyttä",
@@ -8515,7 +8630,9 @@
       "saveRecoveryCode": "Tallenna palautuskoodi"
     },
     "dates": {
-      "dayTime": "{day}, {time}"
+      "dayTime": "{day}, {time}",
+      "past": "{unit, select, second {{n, plural, =0 {nyt} one {# sekunti sitten} other {# sekuntia sitten}}} minute {{n, plural, =0 {tällä minuutilla} one {# minuutti sitten} other {# minuuttia sitten}}} hour {{n, plural, =0 {tällä tunnilla} one {# tunti sitten} other {# tuntia sitten}}} day {{n, plural, =0 {tänään} =1 {eilen} =2 {toissapäivänä} one {# päivä sitten} other {# päivää sitten}}} week {{n, plural, =0 {tällä viikolla} =1 {viime viikolla} one {# viikko sitten} other {# viikkoa sitten}}} month {{n, plural, =0 {tässä kuussa} =1 {viime kuussa} one {# kuukausi sitten} other {# kuukautta sitten}}} other {{n, plural, =0 {tänä vuonna} =1 {viime vuonna} one {# vuosi sitten} other {# vuotta sitten}}}}",
+      "future": "{unit, select, second {{n, plural, one {# sekunnin kuluttua} other {# sekunnin kuluttua}}} minute {{n, plural, one {# minuutin kuluttua} other {# minuutin kuluttua}}} hour {{n, plural, one {# tunnin kuluttua} other {# tunnin kuluttua}}} day {{n, plural, =1 {huomenna} =2 {ylihuomenna} one {# päivän kuluttua} other {# päivän kuluttua}}} week {{n, plural, =1 {ensi viikolla} one {# viikon kuluttua} other {# viikon kuluttua}}} month {{n, plural, =1 {ensi kuussa} one {# kuukauden kuluttua} other {# kuukauden kuluttua}}} other {{n, plural, =1 {ensi vuonna} one {# vuoden kuluttua} other {# vuoden kuluttua}}}}"
     },
     "installIcons": {
       "title": "Kuvake",
@@ -9691,7 +9808,7 @@
       "cancel": "Peruuta",
       "problem": {
         "signed_out": "Kirjaudu käynnistimen tilillesi uudelleen, jotta synkronointi jatkuu.",
-        "forgotten": "Tämä laite on unohdettu toisella laitteella. Ota synkronointi käyttöön, niin se lisätään uudelleen.",
+        "forgotten": "Tämä laite on poistettu synkronoinnista toisella laitteella. Ottakaa synkronointi käyttöön, niin se lisätään uudelleen.",
         "full": "Tilisi laiteraja on täynnä. Unohda laite, jota et enää käytä.",
         "later": "Synkronointipalvelimeen ei saatu yhteyttä. Käynnistin yrittää automaattisesti uudelleen.",
         "refused": "Synkronointipalvelin ei hyväksynyt pyyntöä. Yritä myöhemmin uudelleen."
@@ -9723,7 +9840,8 @@
         "cloud_signed_out": "Yhdistä pilvipalveluun {cloud} uudelleen, jotta maailmojen synkronointi jatkuu.",
         "cloud_full": "Pilvipalvelun {cloud} tallennustila on täynnä. Vapauta sieltä tilaa, niin maailmojen synkronointi jatkuu.",
         "in_onedrive": "Maailmasi ovat OneDrivessa. Yhdistä OneDriveen myös tällä laitteella, jotta maailmat synkronoituvat.",
-        "in_google": "Maailmasi ovat Google Drivessa. Yhdistä Google Driveen myös tällä laitteella, jotta maailmat synkronoituvat."
+        "in_google": "Maailmasi ovat Google Drivessa. Yhdistä Google Driveen myös tällä laitteella, jotta maailmat synkronoituvat.",
+        "other_account": "Osa maailmoista puuttuu tältä {cloud}-tililtä. Toisella laitteella on luultavasti käytössä eri tili. Yhdistäkää sama tili tähänkin laitteeseen."
       },
       "pickText": "Käynnistin näkee pilvipalvelussa vain oman kansionsa, ei muita tiedostojasi.",
       "pickOneDriveAccount": "Microsoft-tilisi, kuten Minecraftissa",
@@ -9764,7 +9882,8 @@
         "move": "Siirretään maailmoja pilvipalveluun {cloud}"
       },
       "worldsTip": "Yksinpelimaailmat synkronoidaan oman Google Drivesi tai OneDrivesi sovelluskansion kautta. Asennusten synkronoinnin on oltava käytössä.",
-      "devicesTip": "Yhdellä Fenek-tilillä voi synkronoida enintään 20 laitetta. Voit katkaista vanhan laitteen yhteyden milloin tahansa painamalla ”Unohda”."
+      "devicesTip": "Yhdellä Fenek-tilillä voi synkronoida enintään 20 laitetta. Voit katkaista vanhan laitteen yhteyden milloin tahansa painamalla ”Unohda”.",
+      "cloudOther": "Yhdistä toinen tili"
     },
     "helpTip": "Selitys",
     "helpTipFor": "Selitys: {name}",
@@ -9864,12 +9983,12 @@
         "size": "Koko",
         "seen": "Näkyvissä",
         "add": "Lisää",
-        "blocked": "Tässä on este: painike palaa paikalleen",
+        "blocked": "Painiketta ei voi sijoittaa tähän. Se palaa paikalleen",
         "libraryHint": "Lisätkää painike näytölle napauttamalla sitä. Vihreät ovat jo näytöllä",
         "addKey": "Lisää näppäin",
         "layouts": "Asettelut",
         "reset": "Nollaa",
-        "hint": "Vetäkää painiketta sormella. Muokatkaa sitä napauttamalla",
+        "hint": "Siirtäkää painiketta vetämällä sormella. Muokatkaa sitä napauttamalla",
         "presetUsual": "Tavallinen",
         "presetBedrock": "Kuten Bedrockissa",
         "presetFights": "Taistelu",
@@ -9878,19 +9997,19 @@
         "presetMinimal": "Vähän painikkeita",
         "presetLeft": "Vasenkätinen",
         "forAll": "Asennuksille, joilla ei ole omaa asettelua",
-        "keptForAll": "Asennukset, joilla ei ole omaa asettelua, käyttävät aluksi tätä",
+        "keptForAll": "Asennukset, joilla ei ole omaa asettelua, käyttävät tätä",
         "copyCode": "Kopioi asettelun koodi",
         "pasteCode": "Liitä asettelun koodi",
-        "copied": "Koodi kopioitu: lähettäkää se kaverille",
+        "copied": "Koodi kopioitu! Lähettäkää se kaverille",
         "notCode": "Leikepöydällä ei ole asettelun koodia",
         "undo": "Kumoa",
         "library": "Painikkeet",
-        "wizardMove": "Millä liikutaan?",
+        "wizardMove": "Miten haluatte liikkua?",
         "wizardHand": "Kummalle kädelle?",
         "rightHanded": "Oikealle kädelle",
         "wizardSize": "Minkä kokoiset painikkeet?",
         "sizeSmall": "Pienet",
-        "sizeUsual": "Tavalliset",
+        "sizeUsual": "Keskikokoiset",
         "sizeLarge": "Isot",
         "skip": "Ohita",
         "next": "Seuraava",
@@ -9900,12 +10019,12 @@
         "stuck": "Peli ei vastaa",
         "stop": "Pysäytä",
         "filesDamaged": "Sovelluksen pelitiedostot ovat vioittuneet tai puuttuvat. Asentakaa sovellus uudelleen.",
-        "javaStartFailed": "Javan käynnistäminen pelin prosessissa epäonnistui.",
-        "toolJavaStartFailed": "Javan käynnistäminen asennusohjelman prosessissa epäonnistui.",
+        "javaStartFailed": "Javan käynnistäminen peliä varten epäonnistui.",
+        "toolJavaStartFailed": "Asennusohjelma ei voinut käynnistää Javaa.",
         "keysMouse": "Hiiri",
         "keysKeys": "Näppäimet",
-        "mouseLeft": "Vasen napsautus",
-        "mouseRight": "Oikea napsautus",
+        "mouseLeft": "Hiiren vasen painike",
+        "mouseRight": "Hiiren oikea painike",
         "mouseMiddle": "Keskinapsautus",
         "wheelUp": "Rulla ylös",
         "wheelDown": "Rulla alas",
@@ -9914,7 +10033,12 @@
         "modeHold": "Pidä pohjassa",
         "modeToggle": "Päälle ja pois",
         "modeOnce": "Kerran",
-        "keyLabel": "Teksti"
+        "keyLabel": "Teksti",
+        "keyWhere": "Näyttöpaikka",
+        "whereGame": "Pelissä",
+        "whereMenus": "Valikoissa",
+        "whereBoth": "Molemmissa",
+        "keyTogether": "Painettavat näppäimet"
       },
       "phoneControls": {
         "pause": "Tauko",
@@ -10481,7 +10605,7 @@
     "A demo player name must be 3 to 16 Latin letters, digits or underscores.": "Demoversion pelaajanimessä on oltava 3–16 latinalaista kirjainta, numeroa tai alaviivaa.",
     "Couldn’t reach a download source. Check your internet connection and try again.": "Latauslähteeseen ei saatu yhteyttä. Tarkista internetyhteytesi ja yritä uudelleen.",
     "A download was redirected to an address the launcher doesn’t trust.": "Lataus ohjattiin osoitteeseen, johon käynnistin ei luota.",
-    "A file changed while the server pack was being made. Try again.": "Tiedosto muuttui palvelinpaketin luonnin aikana. Yritä uudelleen.",
+    "A file changed while the server pack was being made. Try again.": "Tiedosto muuttui palvelinpaketin luonnin aikana. Yrittäkää uudelleen.",
     "A file check stopped unexpectedly.": "Tiedostojen tarkistus keskeytyi odottamatta.",
     "Couldn’t read a file. Add it again.": "Tiedostoa ei voitu lukea. Lisää se uudelleen.",
     "A file in the world has a name that can’t go into a server pack.": "Maailman tiedostolla on nimi, jota ei voi käyttää palvelinpaketissa.",
@@ -10571,7 +10695,6 @@
     "Babric has no server here because Mojang doesn’t release a server for Beta 1.7.3.": "Babricille ei ole tässä palvelinta, koska Mojang ei julkaise palvelinta Beta 1.7.3:lle.",
     "Building the game jar stopped unexpectedly.": "Pelin jar-tiedoston kokoaminen keskeytyi odottamatta.",
     "Building the game jar with its jar mods": "Kootaan pelin jar-tiedostoa jar-modeineen",
-    "Changing the video settings": "Muutetaan grafiikka-asetuksia",
     "Checking RTX Remix stopped unexpectedly.": "RTX Remixin tarkistus keskeytyi odottamatta.",
     "Checking the RTX Remix files": "Tarkistetaan RTX Remixin tiedostoja",
     "Checking the server": "Tarkistetaan palvelinta",
@@ -10779,7 +10902,6 @@
     "Resetting the traffic statistics": "Nollataan tiedonsiirtotilastoja",
     "Restoring the backup": "Palautetaan varmuuskopiota",
     "Restoring files from before the update": "Palautetaan päivitystä edeltäviä tiedostoja",
-    "Restoring the video settings": "Palautetaan grafiikka-asetuksia",
     "Launching through another program isn’t available on this system.": "Käynnistäminen toisen ohjelman kautta ei ole käytettävissä tässä järjestelmässä.",
     "Saving Minecraft details": "Minecraftin tietojen tallennus",
     "Saving account details": "Tilin tietojen tallennus",
@@ -11189,7 +11311,7 @@
     "This file isn’t plain text. Only text files can be attached.": "Tämä ei ole tekstitiedosto. Vain tekstitiedostoja voi liittää.",
     "This file is too big to attach.": "Tämä tiedosto on liian suuri liitettäväksi.",
     "This file was written by a newer launcher version (schema {schema}). It is kept unchanged and is read-only here; update the launcher to use it.": "Tämä tiedosto on luotu uudemmalla käynnistimen versiolla (skeema {schema}). Se säilytetään muuttumattomana, ja sitä voi tässä vain lukea. Päivitä käynnistin, jotta voit käyttää tiedostoa.",
-    "This folder already has too many server packs.": "Tässä kansiossa on jo liian monta palvelimen modipakettia.",
+    "This folder already has too many server packs.": "Tässä kansiossa on jo liian monta palvelinpakettia.",
     "This folder can’t be turned into an installation.": "Tästä kansiosta ei voi luoda asennusta.",
     "This folder has too many files with that name.": "Tässä kansiossa on liian monta samannimistä tiedostoa.",
     "This folder isn’t a Minecraft world.": "Tämä kansio ei ole Minecraft-maailma.",
@@ -11346,7 +11468,7 @@
     "You’ve made too many collections in a short time. Try again in an hour.": "Liian monta kokoelmaa lyhyessä ajassa. Yritä uudelleen tunnin kuluttua.",
     "Too many files to update at once.": "Liian monta tiedostoa päivitettäväksi kerralla.",
     "Too many files were removed.": "Liian monta tiedostoa poistettiin.",
-    "Too many files: 5 pictures and 12 text files at most.": "Liian monta tiedostoa: enintään 5 kuvaa ja 12 tekstitiedostoa.",
+    "Too many files: 5 pictures and 13 text files at most.": "Liian monta tiedostoa: enintään 5 kuvaa ja 13 tekstitiedostoa.",
     "Too many players.": "Liian monta pelaajaa.",
     "Too many projects at once.": "Liian monta projektia kerralla.",
     "Too many requests to the catalog in a short time. Try again later.": "Liian monta pyyntöä luetteloon lyhyessä ajassa. Yritä myöhemmin uudelleen.",
@@ -11357,7 +11479,7 @@
     "Turning portable mode off": "Poistetaan siirrettävä tila käytöstä",
     "Turning portable mode on": "Otetaan siirrettävä tila käyttöön",
     "Two custom themes can’t have the same ID.": "Kahdella omalla teemalla ei voi olla samaa tunnistetta.",
-    "Two files in the server pack have the same name. Rename one of them in the installation.": "Kahdella palvelimen modipaketin tiedostolla on sama nimi. Nimeä toinen uudelleen asennuksessa.",
+    "Two files in the server pack have the same name. Rename one of them in the installation.": "Kahdella palvelimen modipaketin tiedostolla on sama nimi. Nimetkää toinen uudelleen asennuksessa.",
     "Two labels can’t have the same name.": "Kahdella tunnisteella ei voi olla samaa nimeä.",
     "Enter a name for the world.": "Kirjoita maailmalle nimi.",
     "the Java runtime catalog": "Java-versioiden luettelo",
@@ -11391,7 +11513,7 @@
     "You can keep between 1 and {max} automatic backups.": "Säilytettävien automaattisten varmuuskopioiden määrä voi olla 1–{max}.",
     "You can only search mods in an installation with a mod loader.": "Voit etsiä modeja vain asennuksesta, jossa on modilataaja.",
     "You can’t switch accounts while a game is starting or running.": "Et voi vaihtaa tiliä, kun peli käynnistyy tai on käynnissä.",
-    "You can’t sign out while a game is starting or running.": "Et voi kirjautua ulos, kun peli käynnistyy tai on käynnissä.",
+    "You can’t sign out while a game is starting or running.": "Ulos ei voi kirjautua, kun peli käynnistyy tai on käynnissä.",
     "You’ve reached the limit of 20 folder codes. Delete one to share another folder.": "Sinulla on jo enimmäismäärä eli 20 kansiokoodia. Poista yksi, jotta voit jakaa toisen kansion.",
     "You’ve made a lot of log links today. Try again tomorrow.": "Olet luonut tänään paljon lokilinkkejä. Yritä huomenna uudelleen.",
     "You need the parent's PIN to change this.": "Tarvitset vanhemman PIN-koodin tämän muuttamiseen.",
@@ -11400,8 +11522,8 @@
     "Your account has already published 5 new modpacks today. Try again tomorrow.": "Tililläsi on jo julkaistu tänään 5 uutta modipakettia. Yritä huomenna uudelleen.",
     "Your modpacks take up 2 GB in the catalog, which is the most one account can use.": "Modipakettisi vievät luettelossa 2 Gt, joka on tilikohtainen enimmäismäärä.",
     "We couldn’t remove your saved sign-in from the system password store. Try signing out again.": "Tallennettuja kirjautumistietojasi ei voitu poistaa järjestelmän salasanavarastosta. Yritä kirjautua ulos uudelleen.",
-    "Your sign-in has expired or been revoked. Please sign in again.": "Kirjautumisesi on vanhentunut tai peruttu. Kirjaudu uudelleen sisään.",
-    "Your sign-in has expired. Please sign in again.": "Kirjautumisesi on vanhentunut. Kirjaudu uudelleen sisään.",
+    "Your sign-in has expired or been revoked. Please sign in again.": "Kirjautumisenne on vanhentunut tai peruttu. Kirjautukaa uudelleen sisään.",
+    "Your sign-in has expired. Please sign in again.": "Kirjautumisenne on vanhentunut. Kirjautukaa uudelleen sisään.",
     "{context}: something went wrong with a file.": "{context}: tiedostotoiminto epäonnistui.",
     "{context}: your antivirus blocked the file. Add the launcher’s data folder to its exceptions and try again.": "{context}: virustorjuntaohjelma esti tiedoston käytön. Lisää käynnistimen datakansio sen poikkeuksiin ja yritä uudelleen.",
     "{context}: your disk is full. Free up some space and try again.": "{context}: levy on täynnä. Vapauta tilaa ja yritä uudelleen.",
@@ -11555,7 +11677,7 @@
     "Couldn’t open the system’s storage settings.": "Järjestelmän tallennustilan asetuksia ei voitu avata.",
     "Only Windows lets the launcher empty its bin.": "Käynnistin voi tyhjentää roskakorin vain Windowsissa.",
     "A backup can’t hold this many files.": "Varmuuskopioon ei mahdu näin monta tiedostoa.",
-    "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "Asennuksessa on tiedosto, jonka nimeä ei voi palauttaa varmuuskopiosta. Siksi asennusta ei poistettu.",
+    "A file in this installation has a name that can’t be restored, so the installation wasn’t deleted.": "Asennuksessa on tiedosto, jonka nimeä ei voi palauttaa varmuuskopiosta. Siksi asennusta ei poistettu.",
     "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Tämän asennuksen aiempi poisto on kesken, ja sen tiedostot ovat yhä käytössä. Käynnistä käynnistin uudelleen ja yritä sitten uudelleen.",
     "This file is too large to share.": "Tiedosto on liian suuri jaettavaksi.",
     "This server's game version isn't known yet.": "Tämän palvelimen peliversio ei ole vielä tiedossa.",
@@ -11563,6 +11685,35 @@
     "Handoff failed: the world’s settings are too big.": "Isännyyden siirto epäonnistui: maailman asetukset ovat liian suuret.",
     "Hosting was stopped while the world started.": "Isännöinti lopetettiin maailman käynnistyessä.",
     "Java can’t read this folder’s path, so games wouldn’t start from it. Choose a folder whose path has only Latin letters and digits, without “!”.": "Java ei pysty lukemaan tämän kansion polkua, joten pelit eivät käynnistyisi siitä. Valitkaa kansio, jonka polussa on vain latinalaisia kirjaimia ja numeroita eikä huutomerkkiä (!).",
-    "This world hasn’t been played yet, so it has no files.": "Tässä maailmassa ei ole vielä pelattu, joten sillä ei ole tiedostoja."
+    "This world hasn’t been played yet, so it has no files.": "Tässä maailmassa ei ole vielä pelattu, joten sillä ei ole tiedostoja.",
+    "A download ended early. Check the internet connection and try again.": "Lataus katkesi. Tarkistakaa internetyhteys ja yrittäkää uudelleen.",
+    "A download source sent the wrong part of the file.": "Latauslähde lähetti väärän osan tiedostosta.",
+    "A download source was very slow. Check the internet connection and try again.": "Latauslähde vastasi liian hitaasti. Tarkistakaa internetyhteys ja yrittäkää uudelleen.",
+    "A download stopped receiving data. Check the internet connection and try again.": "Tietojen vastaanotto keskeytyi latauksen aikana. Tarkistakaa internetyhteys ja yrittäkää uudelleen.",
+    "A download stopped unexpectedly.": "Lataus keskeytyi odottamatta.",
+    "A downloaded file did not have its expected size.": "Ladatun tiedoston koko ei vastannut odotettua.",
+    "A downloaded file did not match its expected checksum.": "Ladatun tiedoston tarkistussumma ei vastannut odotettua.",
+    "A friend’s mod that was still being checked may have added or changed files in the mods folder, so those files were removed. Press Play again to start.": "Kaverin modi, jonka tarkistus oli vielä kesken, saattoi lisätä tai muuttaa tiedostoja modikansiossa, joten nämä tiedostot poistettiin. Käynnistäkää peli painamalla Pelaa-painiketta uudelleen.",
+    "A game file path cannot be passed to LabyMod.": "Pelitiedoston polkua ei voi välittää LabyModille.",
+    "A planned file location is not safe.": "Tiedostolle valittu sijainti ei ole turvallinen.",
+    "A runtime task stopped unexpectedly.": "Javaan liittyvä tehtävä keskeytyi odottamatta.",
+    "Checking a game file failed": "Pelitiedoston tarkistus epäonnistui",
+    "Copying a game file stopped unexpectedly.": "Pelitiedoston kopiointi keskeytyi odottamatta.",
+    "Couldn’t calculate the installation’s size.": "Asennuksen kokoa ei voitu laskea.",
+    "Couldn’t save the details of the installed Java.": "Asennetun Javan tietoja ei voitu tallentaa.",
+    "Installing the Java runtime failed": "Javan asennus epäonnistui",
+    "Metadata lists the same file with different sizes or hashes.": "Version metatiedoissa samalle tiedostolle on ilmoitettu eri kokoja tai tarkistussummia.",
+    "Modpacks with this loader can’t be shared yet. You can share ones with Fabric, Quilt, Forge, NeoForge or no loader.": "Tätä modilataajaa käyttäviä modipaketteja ei voi vielä jakaa. Voitte jakaa modipaketteja, joissa on Fabric, Quilt, Forge tai NeoForge tai ei modilataajaa lainkaan.",
+    "Saving a download failed": "Latauksen tallennus epäonnistui",
+    "Some of these files couldn’t be deleted, so the game didn’t start. Close the programs that use them and try again.": "Joitakin tiedostoja ei voitu poistaa, joten peli ei käynnistynyt. Sulkekaa niitä käyttävät ohjelmat ja yrittäkää uudelleen.",
+    "The Java runtime path has no parent folder.": "Javan polulla ei ole yläkansiota.",
+    "The installation was cancelled.": "Asennus peruttiin.",
+    "The launch stopped unexpectedly.": "Käynnistys keskeytyi odottamatta.",
+    "The launcher couldn’t turn some mods back on after the search for the culprit. Close any program that’s using the mods folder and try again.": "Käynnistin ei saanut kaikkia modeja takaisin käyttöön ongelman aiheuttajan etsimisen jälkeen. Sulkekaa mods-kansiota käyttävät ohjelmat ja yrittäkää uudelleen.",
+    "The runtime location is invalid.": "Virheellinen Java-polku.",
+    "There is not enough free disk space for the download.": "Lataukseen ei ole tarpeeksi vapaata levytilaa.",
+    "Too many native libraries for LabyMod.": "Liikaa natiivikirjastoja LabyModille.",
+    "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "Tämän huoneen modipakettia ei voi asentaa, koska siinä on modeja, joita ei ole sen luettelossa. Pyytäkää omistajaa avaamaan maailma modeineen uudelleen.",
+    "Your device’s clock is wrong. Set the right date and time, then try again.": "Laitteen kello on väärässä ajassa. Asettakaa oikea päivämäärä ja kellonaika ja yrittäkää uudelleen."
   }
 }

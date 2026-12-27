@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { mockIPC } from '@tauri-apps/api/mocks';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { accountFixture } from '../../test/fixtures';
 import { NickWindow } from './NickWindow';
 import { setNickShown } from './nickOpen';
@@ -52,5 +52,22 @@ describe('NickWindow', () => {
     // Not again at once: the launcher asks at most every ten seconds.
     fireEvent.focus(window);
     expect(calls.filter((c) => c === 'nick_recheck')).toHaveLength(1);
+  });
+
+  it('checks an account without a nick again when it opens and when the window is back', async () => {
+    const calls = answer();
+    const now = vi.spyOn(Date, 'now').mockReturnValue(1_000_000);
+    const { rerender } = render(<NickWindow account={accountFixture()} />);
+    rerender(<NickWindow account={accountFixture({ nickSetup: 'nick' })} />);
+    await waitFor(() => {
+      expect(calls.filter((c) => c === 'nick_recheck')).toHaveLength(1);
+    });
+    // The nick may be made on minecraft.net meanwhile.
+    now.mockReturnValue(1_011_000);
+    fireEvent.focus(window);
+    await waitFor(() => {
+      expect(calls.filter((c) => c === 'nick_recheck')).toHaveLength(2);
+    });
+    now.mockRestore();
   });
 });

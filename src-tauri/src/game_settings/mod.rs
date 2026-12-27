@@ -725,6 +725,17 @@ pub fn take_from(root: &DataRoot, id: InstanceId, modifiers: bool) -> io::Result
     Ok(true)
 }
 
+/// Forgets what the launcher last wrote into an installation (settings, servers, the
+/// gamepad mod's files), after its folder came back from a backup: the files there are
+/// the backup's, not changes made in the game, so the next start writes the shared
+/// values over them and only adds the servers.
+pub fn forget_written(root: &DataRoot, id: InstanceId) {
+    let _one = crate::sync::lock(&KEPT);
+    let _ = std::fs::remove_file(written_path(root, id));
+    servers::forget_written(root, id);
+    gamepad::forget_written(root, id);
+}
+
 /// Puts the installation's own settings back when the shared ones are turned off
 /// for it: the shared lines of its file from before the first shared write. A file
 /// of another game version since is left as it is. Returns whether it was written.
@@ -755,9 +766,11 @@ pub fn restore_own(root: &DataRoot, id: InstanceId) -> io::Result<bool> {
             lines.set(key, value);
         }
     }
-    if lines == before {
-        return Ok(false);
+    let wrote = lines != before;
+    if wrote {
+        crate::storage::atomic::write(&game_dir.join(OPTIONS), lines.text().as_bytes())?;
     }
-    crate::storage::atomic::write(&game_dir.join(OPTIONS), lines.text().as_bytes())?;
-    Ok(true)
+    // Back: the next turn to the shared settings keeps the lines of that day.
+    let _ = std::fs::remove_file(&own);
+    Ok(wrote)
 }

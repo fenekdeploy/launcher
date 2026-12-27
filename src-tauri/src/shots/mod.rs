@@ -100,16 +100,23 @@ pub fn report_copy(png: Vec<u8>) -> Option<Vec<u8>> {
         return Some(png);
     }
     for side in [1920u32, 1280, 960] {
+        let mut too_small = false;
         let rebuilt = rebuild_png(std::io::Cursor::new(&png), MAX_DECODED, |w, h| {
             let longest = w.max(h);
             if longest <= side {
+                too_small = true;
                 return None;
             }
             let scale =
                 |n: u32| ((u64::from(n) * u64::from(side)) / u64::from(longest)).max(1) as u32;
             Some((scale(w), scale(h)))
-        })
-        .ok()?;
+        });
+        // A picture that already fits a side goes on to the next, smaller one.
+        let rebuilt = match rebuilt {
+            Ok(rebuilt) => rebuilt,
+            Err(_) if too_small => continue,
+            Err(_) => return None,
+        };
         if rebuilt.png.len() <= REPORT_BYTES {
             return Some(rebuilt.png);
         }

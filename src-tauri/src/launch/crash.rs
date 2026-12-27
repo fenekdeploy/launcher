@@ -291,6 +291,7 @@ fn phone_exit(exit: &super::phone::PhoneExit, max_heap_mib: u32) -> Option<Crash
                 8 => "SIGFPE",
                 9 => "SIGKILL",
                 11 => "SIGSEGV",
+                31 => "SIGSYS",
                 _ => "",
             }
             .to_owned();

@@ -222,6 +222,7 @@
   "un.failed_code": "O‘chirishni yakunlab bo‘lmadi. Xato kodi: {code}. Launcher’ni yoping va qayta urining.",
   "un.failed_plain": "O‘chirishni yakunlab bo‘lmadi. Launcher’ni yoping va qayta urining.",
   "un.failed_title": "Launcher’ni o‘chirib bo‘lmadi",
+  "un.game_accounts": "Fayllaringizni modlardan himoyalagan yashirin Windows hisoblarini o‘chirishga administrator ruxsat bermadi. Ular bu kompyuterda qoldi, lekin endi ishlatilmaydi.",
   "un.game_before": " O‘chirishdan oldin o‘yinni saqlang va Minecraft’dan chiqing. Launcher’ni o‘zimiz yopamiz.",
   "un.game_bold": "Hozir o‘yin ishlayapti.",
   "un.game_wait": " O‘yinni saqlang va Minecraft’dan chiqing, shunda o‘chirish davom etadi. Launcher’ni o‘zimiz yopamiz.",

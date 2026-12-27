@@ -25,18 +25,28 @@ const KEY_CHARS: usize = 40;
 /// The longest catalog icon address passed on to the page.
 const PACK_ICON_CHARS: usize = 2048;
 
+/// Room for one decoded frame of `reader`'s image, or none when it would take
+/// more than `max` bytes. The sides in a PNG's header are the file's own word
+/// (a file of a few hundred bytes may claim millions of pixels), and a failed
+/// allocation ends the whole launcher, so nothing is allocated from them past
+/// the bound.
+pub fn frame_buffer<R: std::io::BufRead + std::io::Seek>(
+    reader: &png::Reader<R>,
+    max: usize,
+) -> Option<Vec<u8>> {
+    let size = reader.output_buffer_size()?;
+    (size <= max).then(|| vec![0; size])
+}
+
 /// A PNG decoded and written again as plain 8-bit RGBA, with its size. None
 /// when it is not a PNG, is indexed, or a side is 0 or longer than `max_side`.
 pub fn clean_png(bytes: &[u8], max_side: u32) -> Option<(Vec<u8>, u32, u32)> {
-    let mut decoder = png::Decoder::new_with_limits(
-        std::io::Cursor::new(bytes),
-        png::Limits {
-            bytes: (max_side * max_side * 4) as usize,
-        },
-    );
+    let limit = (max_side * max_side * 4) as usize;
+    let mut decoder =
+        png::Decoder::new_with_limits(std::io::Cursor::new(bytes), png::Limits { bytes: limit });
     decoder.set_transformations(png::Transformations::normalize_to_color8());
     let mut reader = decoder.read_info().ok()?;
-    let mut pixels = vec![0; reader.output_buffer_size()?];
+    let mut pixels = frame_buffer(&reader, limit)?;
     let info = reader.next_frame(&mut pixels).ok()?;
     let (width, height) = (info.width, info.height);
     if width == 0 || height == 0 || width > max_side || height > max_side {
@@ -215,6 +225,47 @@ pub fn pack(root: &DataRoot, id: InstanceId) -> (Option<String>, Option<String>)
     (icon, project)
 }
 
+/// A PNG of a few dozen bytes whose header claims `width` × `height` RGBA
+/// pixels, for tests of what is allocated from a header's word.
+#[cfg(test)]
+pub(crate) fn png_claiming(width: u32, height: u32) -> Vec<u8> {
+    fn crc(bytes: &[u8]) -> u32 {
+        let mut c = !0u32;
+        for b in bytes {
+            c ^= u32::from(*b);
+            for _ in 0..8 {
+                c = if c & 1 == 1 {
+                    0xEDB8_8320 ^ (c >> 1)
+                } else {
+                    c >> 1
+                };
+            }
+        }
+        !c
+    }
+    fn chunk(out: &mut Vec<u8>, kind: &[u8; 4], data: &[u8]) {
+        out.extend_from_slice(&(data.len() as u32).to_be_bytes());
+        let start = out.len();
+        out.extend_from_slice(kind);
+        out.extend_from_slice(data);
+        let sum = crc(&out[start..]);
+        out.extend_from_slice(&sum.to_be_bytes());
+    }
+    let mut out = b"\x89PNG\r\n\x1a\n".to_vec();
+    let mut header = Vec::new();
+    header.extend_from_slice(&width.to_be_bytes());
+    header.extend_from_slice(&height.to_be_bytes());
+    header.extend_from_slice(&[8, 6, 0, 0, 0]);
+    chunk(&mut out, b"IHDR", &header);
+    chunk(
+        &mut out,
+        b"IDAT",
+        &[0x78, 0x9c, 0x03, 0x00, 0x00, 0x00, 0x00, 0x01],
+    );
+    chunk(&mut out, b"IEND", &[]);
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -234,6 +285,20 @@ mod tests {
             .unwrap();
         writer.finish().unwrap();
         out
+    }
+
+    #[test]
+    fn a_header_claiming_a_huge_picture_allocates_nothing() {
+        for (w, h) in [(1_000_000, 2_000_000_000), (16, 2_000_000_000), (64, 64)] {
+            assert!(clean_png(&png_claiming(w, h), 32).is_none(), "{w}x{h}");
+        }
+        // The bound itself: a frame of the allowed size still gets its room.
+        let png = png_of(4, 4, png::ColorType::Rgba);
+        let reader = png::Decoder::new(std::io::Cursor::new(&png[..]))
+            .read_info()
+            .unwrap();
+        assert!(frame_buffer(&reader, 64).is_some());
+        assert!(frame_buffer(&reader, 63).is_none());
     }
 
     fn b64(bytes: &[u8]) -> String {

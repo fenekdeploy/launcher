@@ -41,7 +41,7 @@ fn book_in(game: &Path) {
 			y: -1.5d
 			shape: "hexagon"
 		}
-		{ dependencies: ["0000000000000002"], id: "0000000000000003", tasks: [{ id: "00000000000000A4", type: "checkmark" }], x: 4.0d, y: 0.0d }
+		{ dependencies: ["0000000000000004", "0000000000000002"], id: "0000000000000003", tasks: [{ id: "00000000000000A4", type: "checkmark" }], x: 4.0d, y: 0.0d }
 		{ id: "0000000000000004", invisible: true, tasks: [{ id: "00000000000000A5", type: "checkmark" }] }
 	]
 }"#,
@@ -149,6 +149,7 @@ fn a_world_shows_what_its_team_did() {
     assert_eq!(main.quests[0].shape, "circle");
     assert_eq!(main.quests[0].description.as_deref(), Some("Look around"));
     assert_eq!(main.quests[2].after.as_deref(), Some("Food & drink"));
+    // The invisible quest it also waits for is neither named nor drawn.
     assert_eq!(main.quests[2].dependencies, ["0000000000000002"]);
     // The begun chapter's open quest only; the other chapter is not begun.
     assert_eq!(found.next, ["0000000000000002"]);

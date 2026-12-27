@@ -222,6 +222,7 @@
   "un.failed_code": "La disinstallazione si è interrotta con errore {code}. Chiuda il Launcher e riprovi.",
   "un.failed_plain": "La disinstallazione si è interrotta a causa di un errore. Chiuda il Launcher e riprovi.",
   "un.failed_title": "Impossibile disinstallare il Launcher",
+  "un.game_accounts": "L'amministratore non ha autorizzato la rimozione degli account Windows nascosti che proteggevano i tuoi file dalle mod. Sono ancora sul computer, ma non vengono più usati.",
   "un.game_before": " Salva ed esci da Minecraft prima di disinstallare. Chiuderemo noi il Launcher.",
   "un.game_bold": "Una partita è in corso.",
   "un.game_wait": " Salva ed esci da Minecraft: la disinstallazione riprenderà da sola. Chiuderemo noi il Launcher.",

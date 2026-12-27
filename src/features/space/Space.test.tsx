@@ -121,6 +121,21 @@ describe('Not enough space', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
+  it.each([
+    'worlds_export',
+    'save_export',
+    'server_pack_export',
+    'mods_export_pack',
+    'export_diagnostics',
+  ])('leaves %s to the error beside its button', (command) => {
+    // The full disk is the one the player saves to, not the launcher's.
+    diskStopped(command, { request: { requestId: 'r' } }, full, () => Promise.resolve(null));
+    render(
+      <SpaceHost snapshot={snapshotFixture({ activeOperation: null })} onOpenBackups={() => {}} />,
+    );
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
   it('keeps the install waiting while the window clears room', () => {
     answer();
     openSpace({ need: 2 * GIB, free: GIB / 2, instanceId: 'i-1', name: 'Survival' });

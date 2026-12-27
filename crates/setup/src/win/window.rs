@@ -437,9 +437,9 @@ impl App {
         if let Some(t) = &target {
             let erasable = t.data_erasable();
             model.removal = Some(Removal {
-                data: t.data.clone(),
+                data: t.shown_data().to_owned(),
                 erasable,
-                game: uninstall::game_running(&t.data),
+                game: uninstall::game_running(t.shown_data()),
                 // The answer in words goes to us only when the player presses Send, like
                 // a crash report, so it is asked even with the statistics off.
                 asks: t.asks || crate::reason::ASK == crate::reason::Ask::Text,
@@ -865,6 +865,12 @@ impl App {
     /// Whether the launcher's settings (an earlier install's) and the choices it has
     /// not read yet leave statistics on.
     fn statistics_allowed(&self, plan: &Plan) -> bool {
+        // Data on a network share: its settings are not read here, so nothing goes.
+        if let Some(dir) = &self.installed
+            && uninstall::network_of(&self.env, dir).is_some()
+        {
+            return false;
+        }
         let data = match (&self.installed, &plan.data_dir) {
             (Some(dir), _) => uninstall::data_of(&self.env, dir),
             (None, Some(data)) => data.clone(),
@@ -996,10 +1002,12 @@ impl App {
                     left,
                     accounts_left,
                     steam_open,
+                    game_accounts,
                 } => {
                     r.left = left;
                     r.accounts_left = accounts_left;
                     r.steam_open = steam_open;
+                    r.game_accounts = game_accounts;
                     screen = Screen::Removed;
                     self.exit = 0;
                     self.remover = None;
@@ -1220,6 +1228,8 @@ impl App {
     fn note_has_keys(&self) -> bool {
         let open = self.model.screen == Screen::Removed
             && self.model.picker.is_none()
+            // The question may be left out for want of room (`layout`).
+            && self.items.iter().any(|i| i.action == Some(Action::Note))
             && self.model.removal.as_ref().is_some_and(|r| {
                 r.asks
                     && r.ask == crate::reason::Ask::Text

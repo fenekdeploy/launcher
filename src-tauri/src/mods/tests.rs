@@ -1160,6 +1160,7 @@ impl Catalog for Fake {
                     version_number: Some(v.number.clone()),
                     source: None,
                     curseforge: None,
+                    held: false,
                 })
             });
         Ok(by_sha1
@@ -1170,6 +1171,7 @@ impl Catalog for Fake {
                     let sha = f.sha256.clone()?;
                     hashes.contains(&sha).then(|| Found {
                         curseforge: self.curseforge.get(&sha).copied(),
+                        held: false,
                         hash: sha,
                         project_id: v.project_id.clone(),
                         version_id: v.id.clone(),
@@ -2329,6 +2331,8 @@ async fn missing_and_incompatible_projects_stop_a_plan() {
         published: None,
         published_print: None,
         pinned: Vec::new(),
+        walled: None,
+        walled_for: Vec::new(),
     };
     let plan = content::plan(&fake, dir.path(), &fabric(), &lock, &wanted(&chosen), &[])
         .await
@@ -2696,6 +2700,8 @@ async fn a_mods_data_pack_version_goes_into_a_world() {
         published: None,
         published_print: None,
         pinned: Vec::new(),
+        walled: None,
+        walled_for: Vec::new(),
     };
     // A world to go into is needed, as for any data pack.
     assert!(
@@ -2740,6 +2746,8 @@ async fn a_mods_data_pack_version_goes_into_a_world() {
         published: None,
         published_print: None,
         pinned: Vec::new(),
+        walled: None,
+        walled_for: Vec::new(),
     };
     let offers = content::updates(&fake, &fabric(), &lock, &[], dir.path())
         .await
@@ -2771,6 +2779,8 @@ async fn a_data_pack_in_one_world_leaves_another_worlds_be() {
         published: None,
         published_print: None,
         pinned: Vec::new(),
+        walled: None,
+        walled_for: Vec::new(),
     };
     let w = Wanted {
         version: &data,
@@ -2836,6 +2846,8 @@ async fn an_update_replaces_the_launchers_own_file() {
         published: None,
         published_print: None,
         pinned: Vec::new(),
+        walled: None,
+        walled_for: Vec::new(),
     };
     let plan = content::plan(&fake, dir.path(), &fabric(), &lock, &wanted(&new), &[])
         .await
@@ -3022,6 +3034,8 @@ fn the_content_view_lists_only_content() {
         published: None,
         published_print: None,
         pinned: Vec::new(),
+        walled: None,
+        walled_for: Vec::new(),
     };
     crate::storage::document::save(
         &root.instance_dir(id).join("content.lock.json"),
@@ -3068,6 +3082,8 @@ fn installed_content_is_found_across_installations() {
         published: None,
         published_print: None,
         pinned: Vec::new(),
+        walled: None,
+        walled_for: Vec::new(),
     };
     crate::storage::document::save(
         &root.instance_dir(second).join("content.lock.json"),
@@ -3137,6 +3153,8 @@ fn files_are_turned_off_on_and_removed() {
         published: None,
         published_print: None,
         pinned: Vec::new(),
+        walled: None,
+        walled_for: Vec::new(),
     };
     crate::storage::document::save(
         &root.instance_dir(id).join("content.lock.json"),
@@ -3222,6 +3240,8 @@ async fn what_is_there_already_is_used_and_turned_on_when_off() {
         published: None,
         published_print: None,
         pinned: Vec::new(),
+        walled: None,
+        walled_for: Vec::new(),
     };
     let identified = [
         known("mods/my-library.jar", 2, 21),
@@ -3294,6 +3314,8 @@ async fn an_install_turns_on_what_it_needs() {
         published: None,
         published_print: None,
         pinned: Vec::new(),
+        walled: None,
+        walled_for: Vec::new(),
     };
     lock.items[1].dependency = true;
     content::save_lock(&root, instance_id, &lock).unwrap();
@@ -3385,6 +3407,8 @@ async fn turning_off_or_removing_a_mod_says_who_needs_it_and_what_goes_unused() 
             published: None,
             published_print: None,
             pinned: Vec::new(),
+            walled: None,
+            walled_for: Vec::new(),
         },
     )
     .unwrap();
@@ -3706,6 +3730,8 @@ mod packs {
             "launch.png.exe",
             "server.properties",
             "licenses/a.txt",
+            "MINESC~1/config.txt",
+            "config/LIBRAR~12/a.txt",
         ] {
             assert!(!pack_path(path), "{path:?}");
         }
@@ -3834,6 +3860,33 @@ mod packs {
         no_archive["archive"] = json!({});
         assert_eq!(PackInfo::from(&no_archive).state, "failed");
         assert_eq!(PackInfo::from(&json!("junk")).state, "failed");
+        // A player's own file is told from the catalog's, for the parent's PIN.
+        let mut own = file_json("mods/a.jar", jar);
+        own["source"] = json!("own");
+        let mut catalogs = file_json("mods/b.jar", b"b");
+        catalogs["source"] = json!("modrinth");
+        let read = PackInfo::from(&info(vec![own, catalogs], archive, Value::Null));
+        let players: Vec<bool> = read.files.iter().map(|f| f.players).collect();
+        assert_eq!(players, [true, false]);
+    }
+
+    #[test]
+    fn mods_inside_a_packs_archive_count_among_its_mods() {
+        let with = |inside: Value| {
+            let mut answer = info(
+                vec![file_json("mods/a.jar", b"A1")],
+                b"zip".as_slice(),
+                Value::Null,
+            );
+            answer["modsInside"] = inside;
+            PackInfo::from(&answer).mods
+        };
+        assert_eq!(with(json!(3)), 4);
+        // Not counted by the catalog yet, or junk: the list alone.
+        for none in [Value::Null, json!("3"), json!(-1), json!(1.5)] {
+            assert_eq!(with(none), 1);
+        }
+        assert!(with(json!(u64::MAX)) <= 50_001);
     }
 
     #[test]
@@ -3938,6 +3991,84 @@ mod packs {
             fate(game, &file("mods/sub/c.jar", b"new"), None),
             Fate::Yours
         );
+    }
+
+    #[tokio::test]
+    async fn a_room_pack_brings_mods_only_by_its_list() {
+        let installer = content::Installer::new("0.0.0-test").unwrap();
+        let picks = crate::mods::pack::PackPicks {
+            listed_only: true,
+            ..Default::default()
+        };
+        let files = vec![file_json("mods/a.jar", b"A1")];
+        for inside in [
+            "overrides/mods/x.jar",
+            "client-overrides/mods/x.jar",
+            "overrides/mods/X.JAR",
+            "overrides/mods/1.20/x.jar",
+            "overrides/mods/x.jar.disabled",
+            "overrides/coremods/x.jar",
+            "overrides/kubejs/startup_scripts/x.js",
+        ] {
+            let dir = tempfile::tempdir().unwrap();
+            let root = DataRoot::new(dir.path().to_path_buf()).unwrap();
+            let id = InstanceId::generate();
+            let archive = mrpack(&[("overrides/config/x.toml", b"x"), (inside, b"J")], None);
+            let pack = PackInfo::from(&info(files.clone(), &archive, Value::Null));
+            put(&root.instance_dir(id).join("pack/archive.mrpack"), &archive);
+            // Refused by the archive alone: the listed mod is not here, and asking for
+            // it would fail another way.
+            let refused = installer
+                .apply_pack(
+                    &root,
+                    id,
+                    &pack,
+                    meta(10),
+                    &picks,
+                    &CancelToken::new(),
+                    &|_| {},
+                )
+                .await
+                .unwrap_err();
+            assert!(
+                crate::mods::pack::is_unlisted(&refused),
+                "{inside}: {refused:?}"
+            );
+            assert_eq!(
+                fs::read_dir(root.game_dir(id)).unwrap().count(),
+                0,
+                "{inside}"
+            );
+            assert!(!root.instance_dir(id).join("pack").exists(), "{inside}");
+        }
+
+        // Settings alone go in.
+        let dir = tempfile::tempdir().unwrap();
+        let root = DataRoot::new(dir.path().to_path_buf()).unwrap();
+        let id = InstanceId::generate();
+        let archive = mrpack(
+            &[
+                ("overrides/config/x.toml", b"x"),
+                ("overrides/thingpacks/block.json", b"{}"),
+            ],
+            None,
+        );
+        let pack = PackInfo::from(&info(files, &archive, Value::Null));
+        put(&root.game_dir(id).join("mods/a.jar"), b"A1");
+        put(&root.instance_dir(id).join("pack/archive.mrpack"), &archive);
+        let report = installer
+            .apply_pack(
+                &root,
+                id,
+                &pack,
+                meta(10),
+                &picks,
+                &CancelToken::new(),
+                &|_| {},
+            )
+            .await
+            .unwrap();
+        assert_eq!(report.files, 3, "{report:?}");
     }
 
     #[tokio::test]
@@ -4864,6 +4995,21 @@ mod packs {
         // Dropped by the pack, kept while pinned; the other one goes.
         assert_eq!(fs::read(game.join("mods/p.jar")).unwrap(), b"P1");
         assert!(!game.join("mods/b.jar").exists());
+        // The pack records what it put in: the held a-2.jar is not there, so the
+        // pinned a.jar stays recorded, for the update after the pin goes to remove
+        // it and bring the new file, never taking a-2.jar for one the player removed.
+        let recorded: Vec<String> = content::load_lock(&root, id)
+            .pack
+            .unwrap()
+            .files
+            .into_iter()
+            .map(|e| e.path)
+            .collect();
+        assert!(recorded.contains(&"mods/a.jar".to_owned()), "{recorded:?}");
+        assert!(
+            !recorded.contains(&"mods/a-2.jar".to_owned()),
+            "{recorded:?}"
+        );
     }
 
     #[tokio::test]
@@ -5936,7 +6082,7 @@ mod imports {
             Option<LoaderKind>,
             Option<&'a str>,
         );
-        let cases: [Case; 12] = [
+        let cases: [Case; 15] = [
             ("1.21.1", None, Some("1.21.1"), None, None),
             (
                 "fabric-loader-0.16.9-1.21.1",
@@ -6002,6 +6148,28 @@ mod imports {
                 Some("47.1.106"),
             ),
             ("1.20.1-OptiFine_HD_U_I6", None, Some("1.20.1"), None, None),
+            // Snapshots, pre-releases and candidates hold `-` in the game's name.
+            (
+                "fabric-loader-0.18.4-26.4-snapshot-4",
+                Some("26.4-snapshot-4"),
+                Some("26.4-snapshot-4"),
+                Some(LoaderKind::Fabric),
+                Some("0.18.4"),
+            ),
+            (
+                "fabric-loader-0.16.9-1.21-pre1",
+                None,
+                Some("1.21-pre1"),
+                Some(LoaderKind::Fabric),
+                Some("0.16.9"),
+            ),
+            (
+                "quilt-loader-0.26.4-beta.1-1.20.1",
+                None,
+                Some("1.20.1"),
+                Some(LoaderKind::Quilt),
+                Some("0.26.4-beta.1"),
+            ),
             ("My pack", Some("1.19.2"), Some("1.19.2"), None, None),
         ];
         for (id, inherits, game, loader, hint) in cases {
@@ -6039,7 +6207,8 @@ mod imports {
                 "a": { "name": "", "type": "latest-release", "lastVersionId": "latest-release", "lastUsed": "2026-10-01T00:00:00Z" },
                 "b": { "name": "Neo", "type": "custom", "lastVersionId": "neoforge-21.1.77", "lastUsed": "2026-10-03T00:00:00Z" },
                 "c": { "name": "Modded", "type": "custom", "lastVersionId": "fabric-loader-0.16.9-1.21.1", "gameDir": modded.to_str().unwrap(), "lastUsed": "2026-10-02T00:00:00Z" },
-                "d": { "name": "Gone", "type": "custom", "lastVersionId": "1.20.1", "gameDir": dir.path().join("gone").to_str().unwrap() }
+                "d": { "name": "Gone", "type": "custom", "lastVersionId": "1.20.1", "gameDir": dir.path().join("gone").to_str().unwrap() },
+                "e": { "name": "", "type": "custom", "lastVersionId": "fabric-loader-0.16.9-1.20.1", "lastUsed": "2026-09-01T00:00:00Z" }
             }
         });
         fs::write(mc.join("launcher_profiles.json"), profiles.to_string()).unwrap();
@@ -6063,8 +6232,14 @@ mod imports {
                 ("Neo", Some("1.21.1"), Some(LoaderKind::NeoForge), true),
                 ("Modded", Some("1.21.1"), Some(LoaderKind::Fabric), false),
                 ("", None, None, true),
+                (
+                    "Fabric 1.20.1",
+                    Some("1.20.1"),
+                    Some(LoaderKind::Fabric),
+                    true
+                ),
             ],
-            "the last used first; the one whose folder is gone left out"
+            "the last used first; the one whose folder is gone left out, the unnamed one named"
         );
         assert!(batch.picked.iter().all(|p| p.found.format == "minecraft"));
         assert_eq!(batch.picked[2].found.preset, Some("release"));
@@ -6086,7 +6261,34 @@ mod imports {
 
         let places = import::places(Some(&data), None);
         let found: Vec<(&str, u32)> = places.iter().map(|p| (p.launcher, p.count)).collect();
-        assert_eq!(found, [("minecraft", 3)]);
+        assert_eq!(found, [("minecraft", 4)]);
+    }
+
+    #[test]
+    fn a_game_folder_brings_its_mods_data_and_none_of_the_games_own() {
+        let dir = tempfile::tempdir().unwrap();
+        let game = dir.path().join("src");
+        write(&game.join("mods/a.jar"), &fabric_jar("1.20.1"));
+        write(&game.join("tacz/packs/guns/deep/ak.json"), b"{}");
+        write(&game.join("XaeroWaypoints/Multiplayer/w.txt"), b"w");
+        write(&game.join("assets/objects/ab/abcd"), b"a");
+        write(&game.join("webcache2/Cache/data_0"), b"c");
+        write(&game.join("profilekeys/key.json"), b"k");
+        let picked = import::read(&game).unwrap();
+        let copied = copied(&picked, dir.path());
+        for brought in [
+            "mods/a.jar",
+            "tacz/packs/guns/deep/ak.json",
+            "XaeroWaypoints/Multiplayer/w.txt",
+        ] {
+            assert!(copied.iter().any(|c| c == brought), "{brought}: {copied:?}");
+        }
+        for left in ["assets/", "webcache2/", "profilekeys/"] {
+            assert!(
+                !copied.iter().any(|c| c.starts_with(left)),
+                "{left}: {copied:?}"
+            );
+        }
     }
 
     #[cfg(unix)]
@@ -6793,6 +6995,17 @@ mod publishing {
         assert_eq!(next_version(Some("1.0-beta")), "1.0-beta.1");
         assert_eq!(next_version(Some("1762500000")), "1762500001");
         assert!(next_version(Some(&"9".repeat(40))).len() <= 48);
+        // A number `.1` does not fit after still moves on, and stays in 48.
+        for last in [
+            "a".repeat(48),
+            "a".repeat(47),
+            format!("{}{}", "a".repeat(29), "9".repeat(19)),
+        ] {
+            let next = next_version(Some(&last));
+            assert_ne!(next, last);
+            assert!(next.chars().count() <= 48, "{next}");
+            assert_ne!(next_version(Some(&next)), next);
+        }
     }
 
     #[tokio::test]
@@ -6829,6 +7042,49 @@ mod publishing {
             ..ExportChoice::default()
         };
         assert_eq!(paths(&sort(&catalog, &game, none).await.unwrap()), 0);
+    }
+
+    #[tokio::test]
+    async fn a_world_in_a_pack_goes_without_its_players() {
+        let dir = tempfile::tempdir().unwrap();
+        let game = dir.path().join("game");
+        for path in [
+            "saves/W/region/r.0.0.mca",
+            "saves/W/playerdata/0f.dat",
+            "saves/W/PlayerData/1a.dat",
+            "saves/W/stats/0f.json",
+            "saves/W/advancements/0f.json",
+            "saves/W/players/data/2b.dat",
+            "saves/W/level.dat_old",
+        ] {
+            put(&game.join(path), b"x");
+        }
+        let choice = ExportChoice {
+            worlds: true,
+            saves: vec!["W".to_owned()],
+            ..ExportChoice::default()
+        };
+        let sorted = sort(&Fake::default(), &game, choice.clone()).await.unwrap();
+        assert_eq!(sorted.check.bundled, 1, "{:?}", sorted.check);
+        // A level.dat that can't be read without its player is not sent as it is.
+        put(&game.join("saves/W/level.dat"), b"not a level");
+        let sorted = sort(&Fake::default(), &game, choice).await.unwrap();
+        let target = Game {
+            game: "1.20.1".to_owned(),
+            graphics: crate::graphics::PackGraphics::default(),
+            loader: None,
+        };
+        assert!(
+            write(
+                &dir.path().join("out.mrpack"),
+                &sorted,
+                &target,
+                &meta(&form()).unwrap(),
+                None,
+                &CancelToken::new(),
+            )
+            .is_err()
+        );
     }
 
     #[tokio::test]
@@ -6872,6 +7128,17 @@ mod publishing {
         assert_eq!(deep.check.missing, ["mods/extra/deep.jar"]);
         assert!(!deep.check.ready());
         fs::remove_dir_all(game.join("mods/extra")).unwrap();
+        // What loaders and other launchers keep in mods/ never stops a share.
+        put(&game.join("mods/.index/sodium.pw.toml"), b"index");
+        put(&game.join("mods/memory_repo/a/b/c-1.0.jar"), b"cache");
+        put(&game.join("mods/.connector/x.json"), b"{}");
+        put(&game.join("mods/somemod/data.json"), b"{}");
+        let kept = sort(&catalog, &game, choice.clone()).await.unwrap();
+        assert!(kept.check.ready(), "{:?}", kept.check);
+        assert_eq!(kept.check.bundled, 3, "{:?}", kept.check);
+        for gone in [".index", "memory_repo", ".connector", "somemod"] {
+            fs::remove_dir_all(game.join("mods").join(gone)).unwrap();
+        }
         // Code among the settings is only left out.
         put(&game.join("kubejs/server_scripts/main.js"), b"code");
         let script = sort(&catalog, &game, choice.clone()).await.unwrap();
@@ -6885,8 +7152,34 @@ mod publishing {
         assert!(along.check.own.is_empty());
         assert_eq!(along.linked_entries().len(), 2);
         fs::remove_file(game.join("mods/unknown.jar")).unwrap();
-        let sorted = sort(&catalog, &game, choice).await.unwrap();
+        let sorted = sort(&catalog, &game, choice.clone()).await.unwrap();
         assert!(sorted.check.ready(), "{:?}", sorted.check);
+        // A changed file that travels inside the pack makes a new digest: the code
+        // of the old version is not given again.
+        let same_target = crate::mods::publish::Target {
+            game: "1.20.1".to_owned(),
+            loader: None,
+            graphics: crate::graphics::PackGraphics::default(),
+        };
+        let before = sorted.digest(&same_target);
+        assert_eq!(
+            sort(&catalog, &game, choice.clone())
+                .await
+                .unwrap()
+                .digest(&same_target),
+            before
+        );
+        put(
+            &game.join("resourcepacks/mine.zip"),
+            b"my pack, drawn again",
+        );
+        assert_ne!(
+            sort(&catalog, &game, choice)
+                .await
+                .unwrap()
+                .digest(&same_target),
+            before
+        );
         let to = dir.path().join("out.mrpack");
         let target = Game {
             game: "1.20.1".to_owned(),
@@ -7522,6 +7815,8 @@ mod shared_packs {
             published: None,
             published_print: None,
             pinned: Vec::new(),
+            walled: None,
+            walled_for: Vec::new(),
         };
         content::save_lock(&root, id_, &lock).unwrap();
         let instance = file(id_);
@@ -7559,6 +7854,16 @@ mod shared_packs {
             .await
             .unwrap();
         assert_eq!(pack, None);
+        // "Do not get updates": nothing is offered by the code either.
+        let mut unfollowed = installed(Some(CODE));
+        unfollowed.unfollowed = true;
+        lock.pack = Some(unfollowed);
+        content::save_lock(&root, id_, &lock).unwrap();
+        let (_, pack) =
+            feed_updates::check(&catalog(12), &root, &instance, &[], &Default::default())
+                .await
+                .unwrap();
+        assert_eq!(pack, None);
     }
 
     #[test]
@@ -7571,6 +7876,8 @@ mod shared_packs {
             published: None,
             published_print: None,
             pinned: Vec::new(),
+            walled: None,
+            walled_for: Vec::new(),
         };
         content::save_lock(&root, id_, &lock).unwrap();
         assert!(keep_code(&root, id_, &id(20), CODE).is_err());
@@ -7638,6 +7945,8 @@ mod shared_packs {
             published: None,
             published_print: None,
             pinned: Vec::new(),
+            walled: None,
+            walled_for: Vec::new(),
         };
         content::save_lock(&root, id_, &lock).unwrap();
         let summary = answer(&root, id_, Some(&id(12)), true, None).unwrap();
@@ -8964,6 +9273,8 @@ async fn updates_uses_batch_endpoint_without_per_project_version_calls() {
         published: None,
         published_print: None,
         pinned: Vec::new(),
+        walled: None,
+        walled_for: Vec::new(),
     };
     let catalog = BatchOnly {
         calls: std::sync::atomic::AtomicUsize::new(0),
@@ -9127,6 +9438,8 @@ fn remove_many_deletes_files_and_cleans_lock_and_pins() {
         published: None,
         published_print: None,
         pinned: Vec::new(),
+        walled: None,
+        walled_for: Vec::new(),
     };
     content::save_published(&root, inst, &lock).unwrap();
     content::pin_many(
@@ -9201,6 +9514,8 @@ async fn needed_by_many_ignores_co_selected_dependents_and_finds_shared_unused_l
         published: None,
         published_print: None,
         pinned: Vec::new(),
+        walled: None,
+        walled_for: Vec::new(),
     };
     content::save_published(&root, inst, &lock).unwrap();
 
@@ -9375,6 +9690,52 @@ async fn a_held_file_is_placed_from_its_checked_bytes_and_keeps_its_code() {
 }
 
 #[tokio::test]
+async fn a_held_files_next_version_by_code_replaces_it_and_stays_walled() {
+    let (_dir, root, instance_id) = instance();
+    let game = root.game_dir(instance_id);
+    fs::create_dir_all(game.join("mods")).unwrap();
+    fs::write(game.join("mods/own.jar"), b"own").unwrap();
+    let installer = content::Installer::new("0.0.0-test").unwrap();
+    let cancel = crate::download::CancelToken::new();
+    let first = Some(("cd".repeat(32), b"v1".to_vec()));
+    installer
+        .install_shared(
+            &root,
+            instance_id,
+            &shared_file(true),
+            "Kira",
+            first,
+            &cancel,
+        )
+        .await
+        .unwrap();
+    // Turned off by the player, then the friend moves the code to a new file name.
+    fs::rename(
+        game.join("mods/fire-swords.jar"),
+        game.join("mods/fire-swords.jar.disabled"),
+    )
+    .unwrap();
+    let mut next = shared_file(true);
+    if let Some(file) = next.file.as_mut() {
+        file.name = "fire-swords-2.jar".to_owned();
+    }
+    let second = Some(("ef".repeat(32), b"v2".to_vec()));
+    installer
+        .install_shared(&root, instance_id, &next, "Kira", second, &cancel)
+        .await
+        .unwrap();
+    assert!(!game.join("mods/fire-swords.jar.disabled").exists());
+    assert!(!game.join("mods/fire-swords.jar").exists());
+    let lock = content::load_lock(&root, instance_id);
+    assert_eq!(lock.items.len(), 1);
+    assert_eq!(lock.items[0].held_code.as_deref(), Some("K7QM-3XRP"));
+    // The wall is what was there before the first held file came in.
+    let walled = lock.walled.unwrap();
+    assert_eq!(walled.keys().collect::<Vec<_>>(), ["mods/own.jar"]);
+    assert!(super::held::in_installation(&root, instance_id));
+}
+
+#[tokio::test]
 async fn a_shared_map_becomes_a_new_world_and_is_not_kept_in_the_lock() {
     let (_dir, root, instance_id) = instance();
     let game = root.game_dir(instance_id);
@@ -9474,4 +9835,58 @@ fn what_a_search_understood_is_checked_piece_by_piece() {
     assert_eq!(Understood::from(&json!({ "parts": [], "any": true })), None);
     let many = json!({ "parts": vec![answer["parts"][0].clone(); 500] });
     assert_eq!(Understood::from(&many).unwrap().parts.len(), MAX_UNDERSTOOD);
+}
+
+#[test]
+fn only_a_shown_catalog_file_that_is_not_a_player_s_own_is_vouched_for() {
+    let shown = Found {
+        hash: "a".into(),
+        title: Some("Sodium".into()),
+        source: Some("modrinth".into()),
+        ..Found::default()
+    };
+    assert!(shown.vouched());
+    let held = Found {
+        title: None,
+        ..shown.clone()
+    };
+    assert!(!held.vouched(), "a file the catalog does not show");
+    let own = Found {
+        source: Some("own".into()),
+        ..shown
+    };
+    assert!(!own.vouched(), "a player's own upload");
+}
+
+#[test]
+fn a_large_packs_content_lock_is_read_back_whole() {
+    let (_dir, root, iid) = instance();
+    let items: Vec<LockedItem> = (0..9000u32)
+        .map(|i| locked(&format!("config/some-long-folder-name/file-{i}.toml"), 1, 2))
+        .collect();
+    let lock = ContentLock {
+        schema_version: crate::storage::document::SCHEMA_VERSION,
+        items,
+        pack: None,
+        published: None,
+        published_print: None,
+        pinned: Vec::new(),
+        walled: None,
+        walled_for: Vec::new(),
+    };
+    content::save_lock(&root, iid, &lock).unwrap();
+    let size = fs::metadata(root.instance_dir(iid).join("content.lock.json"))
+        .unwrap()
+        .len();
+    assert!(
+        size > crate::storage::document::MAX_DOCUMENT_BYTES,
+        "{size}"
+    );
+    assert_eq!(content::load_lock(&root, iid).items.len(), 9000);
+    let left: Vec<_> = fs::read_dir(root.instance_dir(iid))
+        .unwrap()
+        .filter_map(|e| e.ok())
+        .filter(|e| e.file_name().to_string_lossy().contains("corrupt"))
+        .collect();
+    assert!(left.is_empty());
 }
