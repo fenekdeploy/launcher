@@ -59,7 +59,6 @@
       "tester": "测试账户",
       "loading": "正在加载活动…",
       "unreachable": "暂时无法连接活动服务。",
-      "retry": "重试",
       "closed": "活动尚未开放。",
       "rules": "规则",
       "signIn": "登录启动器账户",
@@ -323,7 +322,7 @@
         "update": "更新",
         "later": "稍后"
       },
-      "helpTip": "收益按播放量乘以你的单价计算，发放前会短暂冻结。每天最多可提交 10 个视频，同时处于收益计算中的视频最多可有 50 个。"
+      "helpTip": "收益按播放量乘以您的单价计算，发放前需要稍等一段时间。每天最多可提交 10 个视频，同时处于活跃状态的视频最多为 50 个。"
     },
     "palette": {
       "find": "搜索",
@@ -2655,7 +2654,7 @@
       "graphicsShaders": "1.12 之前的 Iris、Oculus 和 OptiFine 仅支持 OpenGL",
       "zinkUsual": "普通",
       "zinkName": "Zink",
-      "zinkAsk": "使用 Zink 会让游戏慢上好几倍，例如从每秒 60 帧降至 10 帧。仅在需要光影时开启。",
+      "zinkAsk": "使用 Zink 会让游戏变慢，开启光影后会慢得多：大约只有每秒 10 帧。仅在需要光影时开启。",
       "zinkTurnOn": "开启 Zink",
       "zinkHint": "Zink 提供完整的 OpenGL 4.6 支持，可以使用 OptiFine 和 Iris 光影，但游戏会变慢。首次启动游戏时需下载约 10 MB。",
       "playElsewhere": {
@@ -2852,7 +2851,7 @@
       "phoneRendererAuto": "自动",
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
-      "phoneRendererHint": "自动模式会为 Minecraft 1.17 及以上版本的整合包选择 MobileGlues，为 1.16 及更早版本的整合包选择 GL4ES。仅在游戏或模组显示异常时更改。",
+      "phoneRendererHint": "“自动”会为 Minecraft 1.17 及更新版本选择 MobileGlues，为 1.16 及更早版本选择 GL4ES。仅在游戏或模组显示异常时更改。",
       "phoneRendererWarnMobileglues": "MobileGlues 不支持旧版 OpenGL 2.1，Minecraft 1.16 及更早版本可能出现空白画面。请选择 GL4ES 或自动模式。",
       "memoryUnit": "MiB",
       "memoryOutside": "此电脑的最大内存必须设置为 {min, number, ::group-off} 至 {max, number, ::group-off} MiB。",
@@ -3520,11 +3519,13 @@
           "other": "其他问题"
         },
         "details": "详细说明（选填）",
-        "detailsExample": "例如：有人在聊天中索要您的账户密码"
+        "detailsExample": "例如：有人在聊天中索要您的账户密码",
+        "needReason": "请选择具体问题。"
       },
       "logsWait": "还在查找日志。请稍等，或取消勾选，不附带日志直接发送。",
       "logsFailed": "未能找到日志。请再次点击“发送”，或取消勾选，不附带日志直接发送。",
-      "refused": "服务未能接收反馈，反馈尚未发送。您填写的内容还在，请移除部分文件后重试。"
+      "refused": "服务未能接收反馈，反馈尚未发送。您填写的内容还在，请移除部分文件后重试。",
+      "already": "启动器可能已经有这个功能了"
     },
     "deleteInstance": {
       "delete": "删除实例",
@@ -5061,7 +5062,11 @@
         "sourceCheckedLabel": "已通过库检查",
         "sourceCheckedTip": "已通过库检查：文件保存在我们的服务器上，并已通过安全检查。",
         "trailer": "预告片",
-        "trailerPlay": "观看预告片"
+        "trailerPlay": "观看预告片",
+        "tooBig": "此整合包包含 {count, plural, other {# 个模组}}，需要约 {needs} GB 内存，但在这台手机上，游戏只能用到约 {gets} GB 内存。",
+        "forComputer": "留到电脑上玩",
+        "savedForComputer": "已留待电脑上玩",
+        "installAnyway": "仍然安装"
       },
       "add": {
         "title": "将 {title} 添加到 {name}",
@@ -5370,7 +5375,6 @@
       },
       "requests": {
         "hint": "查看你申请添加到目录的项目，以及每项申请的进度。",
-        "none": "暂无申请。",
         "refresh": "刷新",
         "states": {
           "queued": "排队中",
@@ -6143,7 +6147,6 @@
         "sharedNone": "您还没有分享任何内容。",
         "ready": "可分享",
         "readyHelp": "您尚未分享的含模组实例和个人文件。",
-        "readyNone": "暂时没有新内容可分享。",
         "requests": "我的请求",
         "changed": "有更改",
         "checking": "审核中",
@@ -6276,7 +6279,25 @@
         "newVersion": "新版本",
         "whoFixed": "只有整合包创建者能决定谁可以获取。"
       },
-      "modpackIsInstallation": "整合包会安装为一个新实例，包含独立的 Minecraft 版本、模组加载器和模组。"
+      "modpackIsInstallation": "整合包会安装为一个新实例，包含独立的 Minecraft 版本、模组加载器和模组。",
+      "packFit": {
+        "forPhone": "适合本机",
+        "tabs": {
+          "light": "轻量",
+          "heavy": "重量级",
+          "computer": "电脑用"
+        },
+        "fitHow": "我们根据手机的内存、处理器和整合包的模组数量来判断。",
+        "heavyHow": "这些整合包可能启动较慢，玩起来也会卡顿。尚未统计模组数量的整合包排在列表末尾。",
+        "computerHow": "这些整合包的模组太多，手机通常会内存不足。不过，您仍然可以安装其中的任意一个整合包。",
+        "none": "这里还没有整合包。",
+        "mods": "{count, plural, other {# 个模组}}",
+        "words": {
+          "light": "轻量",
+          "heavy": "重量级",
+          "computer": "电脑用"
+        }
+      }
     },
     "worlds": {
       "title": "与好友一起玩世界",
@@ -6345,13 +6366,6 @@
         "players": "{count, plural, =0 {还没有玩家加入} other {# 名玩家：{names}}}",
         "health": "{tps} TPS（每刻耗时 {ms} 毫秒）",
         "behind": "{count, plural, other {过去 10 分钟内，服务器出现了 # 次运行滞后}}",
-        "phases": {
-          "starting": "正在启动",
-          "ready": "已开放",
-          "stopping": "正在保存并关闭",
-          "exited": "已关闭",
-          "restarting": "正在重启"
-        },
         "ended": {
           "stopped": "世界已关闭并保存。",
           "server_exited": "世界服务器已停止运行。",
@@ -6369,7 +6383,6 @@
         "titleUnknownStopping": "你的世界正在保存并关闭",
         "titleUnknownClosed": "你的世界已关闭",
         "titleRestarting": "“{room}”正在重启",
-        "restarting": "{why, select, hung {服务器在 {time} 卡死} other {服务器在 {time} 崩溃}}。启动器正在重启服务器。好友可以留在游戏中等待，稍后会自动重新加入。",
         "restarted": "{why, select, hung {服务器在 {time} 卡死，现已重启。} other {服务器在 {time} 崩溃，现已重启。}}",
         "restartMod": "可能是模组“{mod}”导致的。",
         "restartCount": "本小时已重启 {count} 次，上限为 {limit} 次。",
@@ -6390,21 +6403,33 @@
           "saved": "世界已保存。",
           "lastMinutes": "最近几分钟的进度可能未保存。"
         },
-        "memory": "内存：{used} / {max}"
+        "memory": "内存：{used} / {max}",
+        "titleStarting": "“{room}”正在启动",
+        "titleUnknownStarting": "您的世界正在启动",
+        "closesNext": "世界保存后就会关闭。",
+        "titleReopening": "“{room}”正在重新开放",
+        "titleUnknownReopening": "您的世界正在重新开放",
+        "reopeningShort": "连接已断开。好友会自动重新连接。",
+        "titleUnknownRestarting": "您的世界正在重启",
+        "crashed": "{why, select, hung {服务器在 {time} 卡死。} other {服务器在 {time} 崩溃。}}",
+        "friendsReturn": "好友会自动重新连接。"
       },
       "guest": {
         "title": "在房间“{room}”中",
         "connected": "已连接到房主。点击“开始游戏”即可启动游戏。",
         "lost": "与房主的连接已断开。",
-        "path": {
-          "direct": "连接方式：直接连接到房主的电脑。",
-          "relay": "连接方式：通过我们的中继服务器连接。电脑之间无法直接连接。",
-          "relayIn": "连接方式：通过我们位于{city}的中继服务器连接。电脑之间无法直接连接。"
-        },
         "reconnecting": "与房主的连接已断开，正在重新连接…",
         "again": "重新连接",
         "titleUnknown": "在好友的世界中",
-        "restarting": "世界正在重启。如果你已进入游戏，世界重新开放后，游戏会自动连接。"
+        "restarting": "世界正在重启。如果你已进入游戏，世界重新开放后，游戏会自动连接。",
+        "titleLost": "与“{room}”的连接已断开",
+        "titleRefused": "无法加入“{room}”",
+        "route": {
+          "direct": "已直接连接到房主",
+          "relay": "已通过中继服务器连接",
+          "relayIn": "已通过中继服务器连接：{city}"
+        },
+        "relayWhy": "两台电脑无法直接连接，因此通过我们的中继服务器连接。"
       },
       "refusals": {
         "BAD_FRAME": "房主的启动器无法识别你的启动器发来的信息。请双方都更新启动器。",
@@ -6644,7 +6669,6 @@
         "title": "你的单人世界",
         "hint": "可以将它们复制为与好友一起玩的世界，原世界会保留在所属实例中。",
         "meta": "{installation}，{game}",
-        "none": "你的实例中还没有单人世界。",
         "importNamed": "导入 {name}",
         "metaSize": "{installation}，{game}，{size}"
       },
@@ -6804,7 +6828,18 @@
         "prepButton": "提前下载",
         "prepDone": "所有内容已下载完毕，世界开启后只需几秒就能加入。",
         "notify": "世界开启时通知我",
-        "closedTitle": "世界已关闭"
+        "closedTitle": "世界已关闭",
+        "metaOne": "正在等待模组 {mod}",
+        "metaMany": "模组已就绪：{ready, number}/{total, number}",
+        "notMade": "世界未创建",
+        "note": "{count, plural, other {正在查找并检查模组。准备就绪后，世界会自动创建。}}",
+        "slow": "{count, plural, =1 {检查花的时间有点长，但世界仍会自动创建。不想等？可以让好友安装这个模组，再从您的单人世界中邀请好友加入。} other {检查花的时间有点长，但世界仍会自动创建。不想等？可以让好友安装这些模组，再从您的单人世界中邀请好友加入。}}",
+        "busy": "模组已就绪。关闭游戏后，世界就会自动创建。",
+        "missingOne": "未找到模组 {mod}。您仍然可以使用这个模组和好友一起玩：让好友也安装它，再从您的单人世界中邀请好友加入。",
+        "missingMany": "未找到这些模组。您仍然可以使用这些模组和好友一起玩：让好友也安装这些模组，再从您的单人世界中邀请好友加入。",
+        "stop": "取消",
+        "remove": "移除",
+        "play": "打开游戏"
       },
       "signedOut": {
         "ownTitle": "和好友共玩自己的世界",
@@ -6812,10 +6847,6 @@
         "signInAgain": "启动器账户登录已过期，请重新登录。",
         "serversTitle": "在线服务器",
         "serversText": "拥有各自玩家社区的大型服务器，无需启动器账户即可游玩。",
-        "serversLoading": "正在查找服务器…",
-        "serversOfflineTitle": "未连接到互联网",
-        "serversOfflineText": "启动器恢复联网后，这里就会显示服务器。",
-        "serversNone": "目前没有可显示的服务器。",
         "moreTitle": "启动器账户的更多功能",
         "skinsTitle": "皮肤和披风",
         "skinsText": "支持高清和动态效果，所有装有启动器模组的玩家都能看到。",
@@ -6890,8 +6921,6 @@
         "offHint": "启动器模组已在设置中关闭。开启后，下次启动游戏时生效。",
         "turnedOn": "启动器模组已开启。重启游戏后即可邀请好友。",
         "turnOn": "开启",
-        "modsTitle": "这些模组无法为好友自动安装",
-        "modsHint": "启动器的模组库中没有这些模组。请在“模组”选项卡中通过链接添加，或将它们从实例中移除。如果好友已经安装了相同的模组，也可以直接开放世界。",
         "showFiles": "显示文件",
         "tag": "单人世界",
         "openWhile": "{owner} 在游戏中时开放",
@@ -6899,10 +6928,20 @@
         "phoneLimit": "同时最多可有 {count, plural, other {# 位好友}}加入：手机要同时运行世界和你的游戏，因此会更热，耗电也更快。",
         "phoneWeakTitle": "这部手机无法为好友运行世界",
         "phoneWeakHint": "这部手机同时运行服务器和游戏会太卡。可以请好友邀请你加入他们的世界。",
-        "harmfulTitle": "这些模组因含有恶意内容已被拦截",
-        "harmfulHint": "请先将它们从实例中移除，再向好友开放世界。",
         "openAnyway": "仍然开放",
-        "tooManyInvites": "这个世界已有 20 个有效邀请，暂时无法发送更多邀请。每个邀请的有效期为 24 小时，请稍后再试。"
+        "tooManyInvites": "这个世界已有 20 个有效邀请，暂时无法发送更多邀请。每个邀请的有效期为 24 小时，请稍后再试。",
+        "phoneWeakShort": "建议改请好友邀请您加入他们的世界。",
+        "harmfulOne": "模组 {mod} 有危险",
+        "harmfulMany": "危险模组：{count, number} 个",
+        "harmfulRemove": "{count, plural, =1 {移除这个模组后，才能邀请好友。} other {移除这些模组后，才能邀请好友。}}",
+        "waitOne": "正在查找模组 {mod}",
+        "waitMany": "正在查找模组：已完成 {ready, number}/{total, number}",
+        "waitHint": "检查完成后即可邀请好友。",
+        "missingOne": "未找到模组 {mod}",
+        "missingMany": "{count, plural, other {未找到 # 个模组}}",
+        "missingHint": "{count, plural, =1 {好友需要自行安装这个模组。} other {好友需要自行安装这些模组。}}",
+        "failedTitle": "无法向好友开放世界",
+        "again": "重试"
       },
       "openCount": "已开放 · {online}/{max}",
       "playingCount": "{online}/{max}",
@@ -6925,10 +6964,6 @@
         "stopAndStart": "关闭世界并转让",
         "starting": "正在准备…",
         "betterAction": "转让给 {nick}",
-        "sourceTitle": "正在将房主转让给 {nick}",
-        "sourceTitleUnknown": "正在转让房主",
-        "targetTitle": "{nick} 想将房主转让给您",
-        "targetTitleUnknown": "正在接手这个世界",
         "offerMeta": "{size} · {files, plural, other {# 个文件}}",
         "offerHint": "在这台电脑上接受转让，即可下载世界并成为房主。首次开放世界前，您需要同意 Minecraft 最终用户许可协议（EULA）。传输完成前，请勿关闭 Fenek。",
         "phoneOnly": "请在电脑上打开 Fenek，以接收并运行这个世界。",
@@ -6942,16 +6977,31 @@
         "expired": "转让邀请在被接受前已过期。",
         "phases": {
           "preparing": "正在备份世界并准备传输…",
-          "waiting": "正在等待新房主在电脑上接受转让…",
-          "sending": "正在发送世界文件…",
-          "receiving": "正在下载并校验世界文件…",
-          "committing": "正在移交房间所有权…",
-          "done": "转让完成。",
-          "failed": "转让失败。"
-        }
+          "committing": "正在移交房间所有权…"
+        },
+        "targetTitle": "{nick} 要将世界“{room}”转让给您",
+        "offerShort": "今后，这个世界将在您的电脑上运行。",
+        "sending": "正在转让世界“{room}”",
+        "receiving": "正在下载世界“{room}”",
+        "handed": "世界“{room}”已转让",
+        "taken": "您已成为世界“{room}”的房主",
+        "notDone": "世界“{room}”转让失败",
+        "waitingFor": "正在等待 {nick} 在自己的电脑上接受转让…",
+        "acceptAgain": "重新接受"
       },
       "keptOnPhone": "在这部手机上",
-      "phoneRoom": "开放房间需要电脑。在手机上，您可以直接在游戏中邀请好友：进入单人世界，然后点击“邀请好友”。"
+      "phoneRoom": "开放房间需要电脑。在手机上，您可以直接在游戏中邀请好友：进入单人世界，然后点击“邀请好友”。",
+      "disconnectShort": "退出",
+      "missing": {
+        "more": "{count, plural, other {还有 # 个}}",
+        "title": "目录外的模组：{count, number}",
+        "states": {
+          "searching": "查找中",
+          "checking": "检查中",
+          "ready": "已就绪",
+          "not_found": "未找到"
+        }
+      }
     },
     "advancements": {
       "title": "进度",
@@ -7174,7 +7224,6 @@
       "paging": "列表分页",
       "loading": "正在加载列表",
       "failed": "无法加载列表。请检查网络连接后重试。",
-      "retry": "重试",
       "nothing": "没有找到结果，请更换搜索内容或筛选条件。",
       "reset": "重置筛选",
       "detailsLoading": "正在加载详情",
@@ -7855,7 +7904,12 @@
       "noticeZypper": "此启动器通过 .rpm 软件包安装，从我们的 zypper 软件源获取更新。",
       "availableBodyRestart": "现在下载更新，然后重启启动器即可安装。",
       "readyBodyRestart": "更新已下载并校验完成。此启动器不在安装文件夹中，需要重启启动器才能安装更新。",
-      "readyShortRestart": "已下载，重启启动器即可安装。"
+      "readyShortRestart": "已下载，重启启动器即可安装。",
+      "space": {
+        "needsSpace": "更新需要存储空间",
+        "barTitle": "存储空间不足，无法更新",
+        "barSub": "需要 {need}，但可用空间仅有 {free}。"
+      }
     },
     "downloads": {
       "title": "下载",
@@ -8499,7 +8553,8 @@
       },
       "safetyTipShort": "不要把密码、邮件或短信中的验证码告诉任何人，即使是好友也不行。",
       "askTitle": "登录后向芬尼克提问",
-      "askSignedOut": "您的问题已保存。登录后就能在这里看到。账户可以免费注册。"
+      "askSignedOut": "您的问题已保存。登录后就能在这里看到。账户可以免费注册。",
+      "askFirst": "它能帮您解决模组、游戏崩溃和好友联机方面的问题。账户是免费的。"
     },
     "voice": {
       "call": "呼叫",
@@ -9641,7 +9696,8 @@
         "noSpace": "手机空间不足，无法保存此文件。",
         "tooLarge": "文件过大，启动器无法处理。",
         "unreadable": "无法读取文件。",
-        "addShaderPack": "添加光影"
+        "addShaderPack": "添加光影",
+        "bedrockWorld": "这个世界来自手机或主机上的 Minecraft（Bedrock Edition），Java Edition 无法打开。"
       },
       "folderFallback": {
         "titles": {
@@ -9963,7 +10019,8 @@
         "warning": "如果这些内容不是您刚刚亲自输入的，请点击“暂不执行”。"
       },
       "journal": {
-        "fatalAlert": "启动器因内部错误而停止运行。\n\n错误记录已保存，请重新启动启动器以发送报告。"
+        "fatalAlert": "启动器因内部错误而停止运行。\n\n错误记录已保存，请重新启动启动器以发送报告。",
+        "noWebview": "启动器无法启动：Windows 缺少 WebView2 组件。\n\n请重新安装 Fenek Launcher 以恢复该组件。您的世界和模组都还在。"
       },
       "discord": {
         "getLauncher": "下载启动器",
@@ -10522,7 +10579,7 @@
       "spare": {
         "title": "启动器闲置文件 · {size}",
         "text": "所有实例都不再需要的游戏版本、库和 Java，以及未下载完成的文件。世界、模组和截图都会保留。",
-        "short": "不再使用的游戏版本、Java 和未下载完成的文件。世界和模组都会保留。",
+        "short": "不再使用的游戏版本。世界和模组都会保留。",
         "button": "清理",
         "clearing": "正在清理…"
       },
@@ -10545,15 +10602,18 @@
         "title": "系统存储",
         "text": "系统会列出大文件、临时文件和您不使用的应用。",
         "phoneTitle": "手机存储",
-        "phoneText": "Android 会显示哪些内容正在占用存储空间。",
+        "phoneText": "显示哪些内容正在占用存储空间。",
         "button": "打开"
       },
       "takes": "约占用 {size}",
       "freeNow": "磁盘剩余可用空间为 {free}",
-      "waitsOther": "空间足够后，启动器会自动完成之前的操作。",
+      "waitsOther": "空间足够后，启动器会自动继续之前的操作。",
       "hintMove": "磁盘 {disk} 空间即将用尽。{other} 还有 {free} 可用空间。要将游戏迁移到那里吗？",
       "hintMoveButton": "迁移到 {other}",
-      "hintLow": "{where, select, phone {手机} none {磁盘} other {磁盘 {disk}}}空间即将用尽：仅剩 {free} 可用空间。"
+      "hintLow": "{where, select, phone {手机} none {磁盘} other {磁盘 {disk}}}空间即将用尽：仅剩 {free} 可用空间。",
+      "leadUpdate": "更新启动器需要 {need}，但{where, select, phone {手机} none {磁盘} other {磁盘 {disk}}}仅剩 {free} 可用空间。",
+      "waitsUpdate": "空间足够后，更新会自动继续。",
+      "waitsUpdatePhone": "之后，更新会自动继续。"
     },
     "startup": {
       "title": "正在启动",
@@ -10592,6 +10652,37 @@
       "help2": "安装其中提供的 macOS 或 Safari 更新。",
       "help3": "重新打开启动器。",
       "helpKeep": "您的文件、世界和设置都不会丢失。"
+    },
+    "loadFailed": {
+      "offlineTitle": "未连接网络",
+      "offlineText": "没有网络也能玩。网络恢复后，页面会自动加载。",
+      "title": "页面加载失败",
+      "retry": "重试"
+    },
+    "signInWays": {
+      "noGameText": "用其他邮箱买过游戏？请登录对应的账户。手机或主机上的 Minecraft（Bedrock）是另一款游戏，不能在这里使用。",
+      "buy": "购买游戏",
+      "other": "登录其他账户",
+      "byNick": "使用玩家名游玩",
+      "childTitle": "这是儿童账户",
+      "childText": "请让家长在 Microsoft 家庭设置中允许在线游戏，然后重新登录。",
+      "family": "家庭设置",
+      "termsTitle": "还需接受 Xbox 条款",
+      "termsText": "请前往 xbox.com 登录此账户并接受条款，然后回到这里重新登录。",
+      "xbox": "打开 xbox.com",
+      "declinedTitle": "已在手机上取消登录",
+      "declinedText": "如果是不小心取消的，请获取新的代码。",
+      "offlineTitle": "无法获取代码",
+      "retry": "重试",
+      "savedReauth": "请重新登录 {name}",
+      "savedReauthText": "登录已过期，Microsoft 要求重新登录。登录后才能启动游戏。",
+      "savedNoGame": "{name} 已不再拥有游戏",
+      "savedNoGameText": "Game Pass 订阅可能已到期。请续订，或登录购买了游戏的账户。",
+      "savedRestricted": "{name} 账户受限",
+      "setupNick": "只需再取个玩家名",
+      "setupNickText": "游戏已购买，但设置玩家名后才能启动。",
+      "setupXbox": "只差一步：创建 Xbox 个人资料",
+      "savedRestrictedText": "请让家长在 Microsoft 家庭设置中允许在线游戏。"
     }
   },
   "errors": {
@@ -10744,7 +10835,7 @@
     "Deleting the old data folder": "删除旧数据文件夹",
     "Couldn’t save details of an interrupted operation.": "无法保存已中断操作的详细信息。",
     "Couldn’t download {what} (HTTP {status}).": "下载 {what} 失败（HTTP {status}）。",
-    "The map stopped drawing.": "地图绘制已停止。",
+    "The map stopped rendering.": "地图绘制已停止。",
     "Duplicating stopped.": "创建副本已停止。",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "每个 JVM 参数必须以“-”开头，参数值写在“=”后：{option}",
     "Each part of the feed can only be hidden once.": "资讯中的每个部分只能隐藏一次。",
@@ -10821,7 +10912,7 @@
     "mod loader metadata": "模组加载器元数据",
     "There’s no Java program at this path.": "此路径下未找到 Java 程序。",
     "No RTX Remix release found.": "未找到 RTX Remix 发行版。",
-    "The mirror has no address for this.": "镜像站未提供地址。",
+    "The mirror doesn’t have this file.": "镜像站未提供地址。",
     "No modpacks were found in this launcher’s folder.": "此启动器的文件夹中未找到整合包。",
     "There’s no client for this source.": "没有适用于此来源的客户端。",
     "There’s no download waiting for an answer.": "没有正在等待响应的下载。",
@@ -11041,7 +11132,7 @@
     "The host changed the room's mods. Press Play again to get them.": "房主更改了房间的模组。请再次点击“开始游戏”以获取模组。",
     "The host’s address doesn’t match.": "房主地址不匹配。",
     "Can’t reach the host’s computer.": "无法连接房主的电脑。",
-    "The host’s nick can’t join as a guest.": "不能使用房主的玩家名以访客身份加入。",
+    "The host’s nick isn’t available to guests.": "不能使用房主的玩家名以访客身份加入。",
     "The icon can’t be larger than 512 KB.": "图标不能超过 512 KB。",
     "Couldn’t read the icon.": "无法读取图标。",
     "The icon must be a PNG, JPEG or WebP picture no larger than 2048 pixels.": "图标必须是 PNG、JPEG 或 WebP 图片，宽高均不能超过 2048 像素。",
@@ -11113,7 +11204,7 @@
     "Couldn’t read the modpack.": "无法读取整合包。",
     "Couldn’t save the modpack.": "无法写入整合包。",
     "Couldn’t connect to the mods catalog.": "无法创建模组目录客户端。",
-    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or pick its version for this installation’s lwjgl3ify.": "mods 文件夹中的 lwjgl3ify 构建版本与此实例的 {version} 不同。请将其从 mods 文件夹中移除，或将实例的 lwjgl3ify 版本改为该版本。",
+    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or choose the same lwjgl3ify version in this installation’s settings.": "mods 文件夹中的 lwjgl3ify 构建版本与此实例的 {version} 不同。请将其从 mods 文件夹中移除，或将实例的 lwjgl3ify 版本改为该版本。",
     "The monthly limit can’t be more than {max} MiB.": "每月限额最多为 {max} MiB。",
     "The new folder can’t be inside the current data folder or contain it.": "新文件夹不能位于当前数据文件夹内，也不能包含当前数据文件夹。",
     "The file you opened isn’t there anymore. Open it again.": "已打开的文件已不存在。请重新打开。",
@@ -11222,7 +11313,7 @@
     "The world server stopped while starting.": "世界服务器在启动时停止了。",
     "The world server with the new mods didn’t shut down properly.": "使用新模组的世界服务器未正常关闭。",
     "Couldn’t set up protection for the world server.": "无法设置世界服务器的防护。",
-    "The world server's settings are too large for a world.": "世界服务器的设置数据超出了世界允许的大小。",
+    "The world server’s settings take up too much space.": "世界服务器的设置数据超出了世界允许的大小。",
     "The world update stopped.": "世界更新已停止。",
     "The world’s data pack folder isn’t actually a folder.": "世界的数据包文件夹路径被非文件夹项目占用。",
     "The world's earlier mods are gone. Restore one of its backups.": "世界原来的模组已丢失。请恢复该世界的一份备份。",
@@ -11246,7 +11337,6 @@
     "There’s no folder with this code. Check the code and try again.": "没有与此代码对应的文件夹。请检查代码后重试。",
     "There’s no game log to share yet.": "还没有可分享的游戏日志。",
     "There’s no gamepad mod for this version of the game yet.": "此游戏版本暂时没有手柄模组。",
-    "There’s nothing here the launcher can bring in: no instance from another launcher, no mods folder and no game folder.": "此处没有可导入的实例：未找到其他启动器的实例、模组文件夹或游戏文件夹。",
     "There’s no pack with this code. Check the code and try again.": "没有与此代码对应的整合包。请检查代码后重试。",
     "There’s no sign-in with that identifier.": "没有与此标识符对应的登录。",
     "There’s no unfinished search.": "没有未完成的搜索。",
@@ -11286,12 +11376,12 @@
     "This backup is too old to become a new installation.": "此备份太旧，无法用来创建新实例。",
     "This backup doesn’t exist anymore.": "此备份已不存在。",
     "This block can’t be added to this installation.": "无法将此模组组添加到此实例。",
-    "This change to your favourites can’t be made.": "无法对收藏进行此更改。",
+    "The launcher can’t change your favorites this way.": "无法对收藏进行此更改。",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "需要将此儿童账户加入 Microsoft 家庭，或由家长允许在线游戏。",
     "This code has expired. Show a new one on the computer.": "此代码已失效。请在电脑上显示新代码。",
-    "This code leads to a different pack, not the one this installation was made from.": "此代码对应的是另一个整合包，并非创建此实例时使用的整合包。",
-    "This code no longer leads to a pack. Ask for a new one.": "此代码已不再对应任何整合包。请索取新代码。",
-    "This code now leads to a different version of the pack. Open the code again.": "此代码现在对应整合包的另一个版本。请重新打开此代码。",
+    "This code is for a different pack, not the one this installation was made from.": "此代码对应的是另一个整合包，并非创建此实例时使用的整合包。",
+    "This pack code no longer works. Ask for a new one.": "此代码已不再对应任何整合包。请索取新代码。",
+    "This code is now for a different version of the pack. Enter the code again.": "此代码现在对应整合包的另一个版本。请重新打开此代码。",
     "Couldn’t find this collection. Only public collections can be read, so check that it isn’t private.": "未找到此合集。只能读取公开合集，请确认它未设为私密。",
     "This computer has {physicalMib} MiB of memory. The game ({gameMib} MiB), the world server ({serverMib} MiB) and the system ({reserveMib} MiB) need more. Give the server or the game less memory.": "这台电脑有 {physicalMib} MiB 内存，不足以同时满足游戏（{gameMib} MiB）、世界服务器（{serverMib} MiB）和系统（{reserveMib} MiB）的需要。请减少分配给服务器或游戏的内存。",
     "This computer is already in a room. Leave it first.": "这台电脑已加入一个房间。请先退出该房间。",
@@ -11315,8 +11405,8 @@
     "This folder can’t be turned into an installation.": "无法从此文件夹创建实例。",
     "This folder has too many files with that name.": "此文件夹中同名文件过多。",
     "This folder isn’t a Minecraft world.": "此文件夹不是 Minecraft 世界。",
-    "This game run doesn’t exist.": "此次游戏运行记录不存在。",
-    "This game run is unknown.": "无法识别此次游戏运行。",
+    "This game session doesn’t exist.": "此次游戏运行记录不存在。",
+    "The launcher doesn’t recognize this game session.": "无法识别此次游戏运行。",
     "This game version isn’t available while safe chat is on, because it doesn’t have our mod that hides bad words and links.": "开启安全聊天时无法使用此游戏版本：此版本没有我们用于隐藏不良词语和链接的模组。",
     "This installation already exists.": "此实例已存在。",
     "This installation can’t have any more pinned files.": "此实例固定的文件数已达上限。",
@@ -11334,7 +11424,7 @@
     "This installation is too large to export as a modpack.": "此实例过大，无法导出为整合包。",
     "This installation needs Java 9 or newer. Choose another Java for it, or Auto.": "此实例需要 Java 9 或更新版本。请为其选择其他 Java，或选择“自动”。",
     "This installation record was written by a newer launcher.": "此实例记录由较新版本的启动器创建。",
-    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app does not have it yet: it comes with an update.": "此实例通过 launchwrapper（适用于 Minecraft 1.12.2 及更早版本的 Forge、LiteLoader）启动，在手机上需要 Java 8。当前版本的应用尚未提供 Java 8，将在后续更新中加入。",
+    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app doesn’t have it yet. It will be added in an update.": "此实例通过 launchwrapper（适用于 Minecraft 1.12.2 及更早版本的 Forge、LiteLoader）启动，在手机上需要 Java 8。当前版本的应用尚未提供 Java 8，将在后续更新中加入。",
     "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which runs on Java 8 only. Choose Java 8 for it, or Auto.": "此实例通过 launchwrapper（适用于 Minecraft 1.12.2 及更早版本的 Forge、LiteLoader）启动，只能使用 Java 8。请为其选择 Java 8，或选择“自动”。",
     "This installation uses the game's shared server list.": "此实例使用游戏的共用服务器列表。",
     "This installation was created by a newer launcher and is read-only here.": "此实例由较新版本的启动器创建，在这里只能读取，不能修改。",
@@ -11424,7 +11514,7 @@
     "This screenshot no longer exists.": "此截图已不存在。",
     "This search can’t be done.": "无法进行此搜索。",
     "This server is not in the game's server list.": "此服务器不在游戏的服务器列表中。",
-    "This sign-in was replaced by a newer account action.": "此次登录已被更新的账户操作取代。",
+    "This sign-in was canceled because you did something else with your accounts.": "此次登录已被更新的账户操作取代。",
     "This theme isn’t one of the built-in themes or one of yours.": "预设主题和你的主题中都没有此主题。",
     "This value is out of range.": "此值超出允许范围。",
     "This version has changed. Try again.": "此版本已更改，请重试。",
@@ -11569,7 +11659,7 @@
     "The public mirror is paused for now.": "公共镜像站暂时停用。",
     "The review service could not be reached. Try again later.": "无法连接到评价服务。请稍后重试。",
     "The room's installation no longer exists.": "此房间的实例已不存在。",
-    "This computer has no graphics driver to install.": "没有适用于此电脑的显卡驱动程序可供安装。",
+    "There’s no suitable graphics driver for this computer.": "没有适用于此电脑的显卡驱动程序可供安装。",
     "This computer is not in that room now.": "此电脑目前不在那个房间中。",
     "This is not available on a phone.": "此功能在手机上不可用。",
     "This isn’t a supported transaction link.": "不支持此交易链接。",
@@ -11580,7 +11670,7 @@
     "Write a few words first.": "请先写几句话。",
     "Couldn’t connect the cloud: the sign-in was declined.": "无法连接云端：登录被拒绝。",
     "The cloud didn’t finish signing you in.": "云端未能完成登录。",
-    "This build of the launcher can’t connect this cloud.": "此构建版本的启动器无法连接此云端。",
+    "This build of the launcher can’t connect to this cloud service.": "此构建版本的启动器无法连接此云端。",
     "Sync doesn’t know this world.": "同步功能无法识别这个世界。",
     "Video languages must be up to 8 unique known language tags.": "最多可选择 8 种视频语言，语言标签必须有效且不能重复。",
     "A world’s view distance must be between 4 and 16 chunks.": "世界的渲染距离必须为 4 至 16 个区块。",
@@ -11604,10 +11694,10 @@
     "The current host refused the world handoff.": "当前房主拒绝了世界传输。",
     "The transferred world files failed verification.": "传输的世界文件未通过完整性校验。",
     "The world handoff contains an invalid file entry.": "世界传输中包含无效的文件条目。",
-    "The world handoff manifest does not match what the room promised.": "传输文件清单与房间提供的信息不一致。",
+    "The list of transferred world files doesn’t match the one the room sent earlier.": "传输文件清单与房间提供的信息不一致。",
     "The world handoff size does not match its files.": "世界传输的大小与实际文件大小不一致。",
     "The world handoff was cancelled.": "世界传输已取消。",
-    "This world handoff uses an unsupported format.": "此次世界传输使用了不支持的格式。",
+    "This world can’t be handed over because its format isn’t supported.": "此次世界传输使用了不支持的格式。",
     "This file isn’t a Minecraft mod (.jar).": "此文件不是 Minecraft 模组（.jar）。",
     "Drag in just one folder, zip or .mrpack.": "请一次只拖入一个文件夹、zip 或 .mrpack 文件。",
     "Too many files selected.": "选择的文件过多。",
@@ -11650,7 +11740,7 @@
     "The check found a problem in a friend’s mod, so it was removed from this installation. Press Play again to start without it.": "检查发现好友的模组存在问题，已将其从此实例中移除。请再次点击“开始游戏”，不加载此模组启动游戏。",
     "The file couldn’t be added to this installation.": "无法将文件添加到此实例。",
     "The modpack’s name or description has words or a link that can’t be shown to everyone. Change them and publish again.": "整合包的名称或描述中含有不适合公开展示的文字或链接。请修改后重新发布。",
-    "This code leads to a pack, not to a single file.": "此代码指向的是整合包，而非单个文件。",
+    "This code is for a pack, not a single file.": "此代码指向的是整合包，而非单个文件。",
     "This file can’t be added here.": "无法将此文件添加到这里。",
     "This file is still being checked, and this computer’s sandbox can’t turn off the internet for it. Try again once the check is done.": "此文件仍在检查中，而这台电脑的沙盒无法阻止它访问网络。请在检查完成后重试。",
     "This file is still being checked. Try again in a few minutes.": "此文件仍在检查中。请几分钟后重试。",
@@ -11714,6 +11804,8 @@
     "There is not enough free disk space for the download.": "磁盘可用空间不足，无法下载。",
     "Too many native libraries for LabyMod.": "LabyMod 的本机库过多。",
     "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "此房间的整合包包含未列在清单中的模组，无法安装。请让房主重新开放带模组的世界。",
-    "Your device’s clock is wrong. Set the right date and time, then try again.": "此设备的时间不正确。请设置正确的日期和时间后重试。"
+    "Your device’s clock is wrong. Set the right date and time, then try again.": "此设备的时间不正确。请设置正确的日期和时间后重试。",
+    "There’s nothing to bring in here. Choose another launcher’s folder, a mods folder or a zip with a world.": "这里没有可迁移的内容。请选择其他启动器的文件夹、模组文件夹或包含世界的 zip 压缩包。",
+    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "此世界来自手机或主机上的 Minecraft（Bedrock Edition），Java Edition 无法打开。"
   }
 }

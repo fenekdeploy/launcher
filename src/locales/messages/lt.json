@@ -59,7 +59,6 @@
       "tester": "Bandomoji paskyra",
       "loading": "Įkeliama programa…",
       "unreachable": "Programos paslauga šiuo metu nepasiekiama.",
-      "retry": "Bandyti vėl",
       "closed": "Programa dar neprasidėjo.",
       "rules": "Taisyklės",
       "signIn": "Prisijungti prie paleidiklio paskyros",
@@ -323,7 +322,7 @@
         "update": "Atnaujinti",
         "later": "Vėliau"
       },
-      "helpTip": "Uždarbis apskaičiuojamas peržiūrų skaičių padauginus iš tavo tarifo. Prieš išmokant pinigus, jie trumpam sulaikomi. Per dieną gali pateikti iki 10 vaizdo įrašų, o vienu metu turėti iki 50 aktyvių vaizdo įrašų."
+      "helpTip": "Uždarbis apskaičiuojamas peržiūrų skaičių padauginus iš tavo tarifo. Iki išmokos reikia šiek tiek palaukti. Per dieną gali pateikti iki 10 vaizdo įrašų, o vienu metu turėti iki 50 aktyvių vaizdo įrašų."
     },
     "palette": {
       "find": "Rasti",
@@ -2655,7 +2654,7 @@
       "graphicsShaders": "Iris versijos iki 1.12, Oculus ir OptiFine veikia tik su OpenGL",
       "zinkUsual": "Įprasta",
       "zinkName": "Zink",
-      "zinkAsk": "Su Zink žaidimas veikia kelis kartus lėčiau: pavyzdžiui, 10 kadrų per sekundę vietoj 60. Įjunk tik jei reikia šeiderių.",
+      "zinkAsk": "Su Zink žaidimas veikia lėčiau, o su šeideriais – daug lėčiau: apie 10 kadrų per sekundę. Įjunk tik jei reikia šeiderių.",
       "zinkTurnOn": "Įjungti Zink",
       "zinkHint": "Zink visiškai palaiko OpenGL 4.6, todėl veikia OptiFine ir Iris šeideriai, bet žaidimas veikia lėčiau. Pirmą kartą paleidžiant žaidimą bus atsiųsta apie 10 MB.",
       "playElsewhere": {
@@ -3520,11 +3519,13 @@
           "other": "Kita"
         },
         "details": "Plačiau (nebūtina)",
-        "detailsExample": "Pavyzdžiui: pokalbyje kažkas prašo tavo paskyros slaptažodžio"
+        "detailsExample": "Pavyzdžiui: pokalbyje kažkas prašo tavo paskyros slaptažodžio",
+        "needReason": "Pasirink, kas negerai."
       },
       "logsWait": "Vis dar ieškome tavo žurnalų. Šiek tiek palauk arba nuimk varnelę, kad išsiųstum be jų.",
       "logsFailed": "Nepavyko rasti tavo žurnalų. Dar kartą spausk „Siųsti“ arba nuimk varnelę, kad išsiųstum be jų.",
-      "refused": "Paslauga nepriėmė tavo atsiliepimo, todėl jis neišsiųstas. Tavo žinutė liko čia. Pašalink dalį failų ir bandyk dar kartą."
+      "refused": "Paslauga nepriėmė tavo atsiliepimo, todėl jis neišsiųstas. Tavo žinutė liko čia. Pašalink dalį failų ir bandyk dar kartą.",
+      "already": "Galbūt paleidiklyje tai jau yra"
     },
     "deleteInstance": {
       "delete": "Ištrinti įdiegtį",
@@ -5061,7 +5062,11 @@
         "sourceCheckedLabel": "Patikrinta kataloge",
         "sourceCheckedTip": "Patikrinta kataloge: failas saugomas mūsų serveriuose ir sėkmingai praėjo saugumo patikrą.",
         "trailer": "Anonsas",
-        "trailerPlay": "Žiūrėti anonsą"
+        "trailerPlay": "Žiūrėti anonsą",
+        "tooBig": "Šiame modų pakete yra {count, plural, one {# modas} few {# modai} many {# modo} other {# modų}}. Jam reikia apie {needs} GB atminties, o šiame telefone žaidimui tenka apie {gets} GB.",
+        "forComputer": "Atidėti kompiuteriui",
+        "savedForComputer": "Atidėta kompiuteriui",
+        "installAnyway": "Vis tiek įdiegti"
       },
       "add": {
         "title": "Pridėti {title} į „{name}“",
@@ -5370,7 +5375,6 @@
       },
       "requests": {
         "hint": "Ką prašei pridėti į katalogą ir kaip sekasi vykdyti kiekvieną užklausą.",
-        "none": "Užklausų dar nėra.",
         "refresh": "Atnaujinti",
         "states": {
           "queued": "Laukiama",
@@ -6143,7 +6147,6 @@
         "sharedNone": "Dar niekuo nepasidalijai.",
         "ready": "Gali pasidalyti",
         "readyHelp": "Tavo įdiegtys su modais ir tavo failai, kuriais dar nepasidalijai.",
-        "readyNone": "Kol kas nėra nieko naujo.",
         "requests": "Mano užklausos",
         "changed": "Yra pakeitimų",
         "checking": "Tikrinama",
@@ -6276,7 +6279,25 @@
         "newVersion": "Nauja versija",
         "whoFixed": "Tik modų paketo kūrėjas sprendžia, kas jį gaus."
       },
-      "modpackIsInstallation": "Modų paketas įdiegiamas kaip nauja įdiegtis su savo Minecraft versija, modų įkėlikliu ir modais."
+      "modpackIsInstallation": "Modų paketas įdiegiamas kaip nauja įdiegtis su savo Minecraft versija, modų įkėlikliu ir modais.",
+      "packFit": {
+        "forPhone": "Šiam telefonui",
+        "tabs": {
+          "light": "Lengvi",
+          "heavy": "Sunkūs",
+          "computer": "Kompiuteriui"
+        },
+        "fitHow": "Atsižvelgiame į tavo telefono atmintį, procesorių ir modų skaičių pakete.",
+        "heavyHow": "Gali lėtai įsijungti ir strigti. Modų paketai, kuriuose dar nesuskaičiavome modų, yra sąrašo pabaigoje.",
+        "computerHow": "Juose tiek daug modų, kad telefonui paprastai neužtenka atminties. Vis tiek gali įsidiegti bet kurį iš jų.",
+        "none": "Čia kol kas nėra modų paketų.",
+        "mods": "{count, plural, one {# modas} few {# modai} many {# modo} other {# modų}}",
+        "words": {
+          "light": "Lengvas",
+          "heavy": "Sunkus",
+          "computer": "Kompiuteriui"
+        }
+      }
     },
     "worlds": {
       "title": "Pasauliai su draugais",
@@ -6345,13 +6366,6 @@
         "players": "{count, plural, =0 {Dar niekas nežaidžia} one {# žaidėjas: {names}} few {# žaidėjai: {names}} many {# žaidėjo: {names}} other {# žaidėjų: {names}}}",
         "health": "{tps} TPS (vienas taktas trunka {ms} ms)",
         "behind": "{count, plural, one {Per pastarąsias 10 minučių serveris atsiliko # kartą} few {Per pastarąsias 10 minučių serveris atsiliko # kartus} many {Per pastarąsias 10 minučių serveris atsiliko # karto} other {Per pastarąsias 10 minučių serveris atsiliko # kartų}}",
-        "phases": {
-          "starting": "Paleidžiama",
-          "ready": "Atvertas",
-          "stopping": "Išsaugoma ir užveriama",
-          "exited": "Užvertas",
-          "restarting": "Paleidžiama iš naujo"
-        },
         "ended": {
           "stopped": "Pasaulis užvertas ir išsaugotas.",
           "server_exited": "Pasaulio serveris sustojo.",
@@ -6369,7 +6383,6 @@
         "titleUnknownStopping": "Jūsų pasaulis išsaugomas ir užveriamas",
         "titleUnknownClosed": "Jūsų pasaulis užvertas",
         "titleRestarting": "Pasaulis „{room}“ paleidžiamas iš naujo",
-        "restarting": "{why, select, hung {{time} serveris užstrigo} other {{time} serveris netikėtai išsijungė}}. Paleidiklis jį paleidžia iš naujo. Draugai gali palaukti žaidime – jie vėl prisijungs automatiškai.",
         "restarted": "{why, select, hung {{time} serveris užstrigo ir buvo paleistas iš naujo.} other {{time} serveris netikėtai išsijungė ir buvo paleistas iš naujo.}}",
         "restartMod": "Tai galėjo sukelti modas „{mod}“.",
         "restartCount": "Paleidimų iš naujo per šią valandą: {count} iš {limit}.",
@@ -6390,21 +6403,33 @@
           "saved": "Tavo pasaulis išsaugotas.",
           "lastMinutes": "Paskutinės kelios žaidimo minutės galėjo būti neišsaugotos."
         },
-        "memory": "Atmintis: {used} iš {max}"
+        "memory": "Atmintis: {used} iš {max}",
+        "titleStarting": "Pasaulis „{room}“ paleidžiamas",
+        "titleUnknownStarting": "Tavo pasaulis paleidžiamas",
+        "closesNext": "Pasaulis bus užvertas, kai tik bus išsaugotas.",
+        "titleReopening": "Pasaulis „{room}“ atveriamas iš naujo",
+        "titleUnknownReopening": "Tavo pasaulis atveriamas iš naujo",
+        "reopeningShort": "Ryšys nutrūko. Draugai prisijungs automatiškai.",
+        "titleUnknownRestarting": "Tavo pasaulis paleidžiamas iš naujo",
+        "crashed": "{why, select, hung {{time} serveris užstrigo.} other {{time} serveris netikėtai išsijungė.}}",
+        "friendsReturn": "Draugai prisijungs automatiškai."
       },
       "guest": {
         "title": "Kambaryje „{room}“",
         "connected": "Prisijungta prie šeimininko. Spausk „Žaisti“, kad paleistum žaidimą.",
         "lost": "Ryšys su šeimininku nutrūko.",
-        "path": {
-          "direct": "Ryšys: tiesiogiai su šeimininko kompiuteriu.",
-          "relay": "Ryšys: per mūsų tarpinį serverį, nes nepavyko tiesiogiai sujungti kompiuterių.",
-          "relayIn": "Ryšys: per mūsų tarpinį serverį ({city}), nes nepavyko tiesiogiai sujungti kompiuterių."
-        },
         "reconnecting": "Ryšys su šeimininku nutrūko. Jungiamasi iš naujo…",
         "again": "Prisijungti vėl",
         "titleUnknown": "Draugo pasaulyje",
-        "restarting": "Pasaulis paleidžiamas iš naujo. Jei esi žaidime, jis prisijungs automatiškai, kai tik pasaulis vėl bus pasiekiamas."
+        "restarting": "Pasaulis paleidžiamas iš naujo. Jei esi žaidime, jis prisijungs automatiškai, kai tik pasaulis vėl bus pasiekiamas.",
+        "titleLost": "Nutrūko ryšys su kambariu „{room}“",
+        "titleRefused": "Nepavyko prisijungti prie kambario „{room}“",
+        "route": {
+          "direct": "Prisijungta tiesiogiai prie pasaulio kūrėjo kompiuterio",
+          "relay": "Prisijungta per tarpinį serverį",
+          "relayIn": "Prisijungta per tarpinį serverį: {city}"
+        },
+        "relayWhy": "Kompiuterių nepavyko sujungti tiesiogiai, todėl ryšys palaikomas per mūsų tarpinį serverį."
       },
       "refusals": {
         "BAD_FRAME": "Pasaulio kūrėjo paleidiklis nesuprato jūsų paleidiklio. Atnaujinkite abu.",
@@ -6644,7 +6669,6 @@
         "title": "Tavo vieno žaidėjo pasauliai",
         "hint": "Juos gali nukopijuoti į pasaulius su draugais. Originalas liks savo įdiegtyje.",
         "meta": "{installation}, {game}",
-        "none": "Tavo įdiegtyse dar nėra vieno žaidėjo pasaulių.",
         "importNamed": "Importuoti {name}",
         "metaSize": "{installation}, {game}, {size}"
       },
@@ -6804,7 +6828,18 @@
         "prepButton": "Atsisiųsti dabar",
         "prepDone": "Viskas atsisiųsta. Kai pasaulis atsidarys, prisijungsi per kelias sekundes.",
         "notify": "Pranešti, kai pasaulis atsidarys",
-        "closedTitle": "Pasaulis uždarytas"
+        "closedTitle": "Pasaulis uždarytas",
+        "metaOne": "laukiama modo {mod}",
+        "metaMany": "paruošta modų: {ready, number} iš {total, number}",
+        "notMade": "pasaulis nesukurtas",
+        "note": "{count, plural, =1 {Ieškome modo ir jį tikriname. Tavo pasaulis bus sukurtas automatiškai, kai viskas bus paruošta.} one {Ieškome modų ir juos tikriname. Tavo pasaulis bus sukurtas automatiškai, kai viskas bus paruošta.} few {Ieškome modų ir juos tikriname. Tavo pasaulis bus sukurtas automatiškai, kai viskas bus paruošta.} many {Ieškome modų ir juos tikriname. Tavo pasaulis bus sukurtas automatiškai, kai viskas bus paruošta.} other {Ieškome modų ir juos tikriname. Tavo pasaulis bus sukurtas automatiškai, kai viskas bus paruošta.}}",
+        "slow": "{count, plural, =1 {Tikrinimas užtruko, bet tavo pasaulis vis tiek bus sukurtas automatiškai. Nenori laukti? Paprašyk draugo įsidiegti šį modą, tada pakviesk jį į savo vieno žaidėjo pasaulį.} one {Tikrinimas užtruko, bet tavo pasaulis vis tiek bus sukurtas automatiškai. Nenori laukti? Paprašyk draugo įsidiegti šiuos modus, tada pakviesk jį į savo vieno žaidėjo pasaulį.} few {Tikrinimas užtruko, bet tavo pasaulis vis tiek bus sukurtas automatiškai. Nenori laukti? Paprašyk draugo įsidiegti šiuos modus, tada pakviesk jį į savo vieno žaidėjo pasaulį.} many {Tikrinimas užtruko, bet tavo pasaulis vis tiek bus sukurtas automatiškai. Nenori laukti? Paprašyk draugo įsidiegti šiuos modus, tada pakviesk jį į savo vieno žaidėjo pasaulį.} other {Tikrinimas užtruko, bet tavo pasaulis vis tiek bus sukurtas automatiškai. Nenori laukti? Paprašyk draugo įsidiegti šiuos modus, tada pakviesk jį į savo vieno žaidėjo pasaulį.}}",
+        "busy": "Modai paruošti. Kai uždarysi žaidimą, tavo pasaulis bus sukurtas automatiškai.",
+        "missingOne": "Nepavyko rasti modo {mod}. Su šiuo modu vis tiek galite žaisti kartu: paprašyk draugo taip pat jį įsidiegti, tada pakviesk jį į savo vieno žaidėjo pasaulį.",
+        "missingMany": "Nepavyko rasti šių modų. Su šiais modais vis tiek galite žaisti kartu: paprašyk draugo taip pat juos įsidiegti, tada pakviesk jį į savo vieno žaidėjo pasaulį.",
+        "stop": "Atšaukti",
+        "remove": "Pašalinti",
+        "play": "Atidaryti žaidimą"
       },
       "signedOut": {
         "ownTitle": "Tavo pasaulis su draugais",
@@ -6812,10 +6847,6 @@
         "signInAgain": "Prisijungimo prie paleidiklio paskyros laikas baigėsi. Prisijunk iš naujo.",
         "serversTitle": "Veikiantys serveriai",
         "serversText": "Dideli serveriai su savo bendruomenėmis. Paleidiklio paskyros nereikia.",
-        "serversLoading": "Ieškoma serverių…",
-        "serversOfflineTitle": "Nėra interneto ryšio",
-        "serversOfflineText": "Serveriai čia pasirodys, kai paleidiklis vėl prisijungs prie interneto.",
-        "serversNone": "Šiuo metu nėra serverių.",
         "moreTitle": "Ką dar suteikia paleidiklio paskyra",
         "skinsTitle": "Išvaizdos ir apsiaustai",
         "skinsText": "HD ir animuoti – matomi visiems, turintiems paleidiklio modą.",
@@ -6890,8 +6921,6 @@
         "offHint": "Modas išjungtas nustatymuose. Įjunk jį – jis veiks kitą kartą paleidus žaidimą.",
         "turnedOn": "Paleidiklio modas įjungtas. Paleisk žaidimą iš naujo, kad galėtum pakviesti draugus.",
         "turnOn": "Įjungti",
-        "modsTitle": "Šie modai draugams neįsidiegs automatiškai",
-        "modsHint": "Šių modų nėra paleidiklio kataloge. Pridėkite juos pagal nuorodą kortelėje „Modai“, pašalinkite iš įdiegties arba vis tiek atverkite pasaulį, jei draugai jau turi tuos pačius modus.",
         "showFiles": "Rodyti failus",
         "tag": "Vieno žaidėjo pasaulis",
         "openWhile": "Atviras, kol {owner} žaidžia",
@@ -6899,10 +6928,20 @@
         "phoneLimit": "Iki {count, plural, one {# draugo} few {# draugų} many {# draugo} other {# draugų}} vienu metu: telefone veikia ir pasaulis, ir tavo žaidimas, todėl jis labiau kaista, o baterija greičiau išsikrauna.",
         "phoneWeakTitle": "Šis telefonas per silpnas pasauliui su draugais",
         "phoneWeakHint": "Serveris ir žaidimas šiame telefone kartu veikia per lėtai. Verčiau paprašyk draugų pakviesti tave į jų pasaulį.",
-        "harmfulTitle": "Šie modai užblokuoti kaip kenkėjiški",
-        "harmfulHint": "Pašalinkite juos iš įdiegties prieš atverdami pasaulį draugams.",
         "openAnyway": "Vis tiek atverti",
-        "tooManyInvites": "Į šį pasaulį jau išsiųsta 20 dar galiojančių kvietimų. Kiekvienas galioja parą, tad pabandyk vėliau."
+        "tooManyInvites": "Į šį pasaulį jau išsiųsta 20 dar galiojančių kvietimų. Kiekvienas galioja parą, tad pabandyk vėliau.",
+        "phoneWeakShort": "Verčiau paprašyk draugų pakviesti tave į jų pasaulį.",
+        "harmfulOne": "Modas {mod} pavojingas",
+        "harmfulMany": "Pavojingi modai: {count, number}",
+        "harmfulRemove": "{count, plural, =1 {Pašalink jį, kad galėtum pakviesti draugus.} one {Pašalink juos, kad galėtum pakviesti draugus.} few {Pašalink juos, kad galėtum pakviesti draugus.} many {Pašalink juos, kad galėtum pakviesti draugus.} other {Pašalink juos, kad galėtum pakviesti draugus.}}",
+        "waitOne": "Ieškoma modo {mod}",
+        "waitMany": "Ieškoma modų: paruošta {ready, number} iš {total, number}",
+        "waitHint": "Kai patikrinsime, galėsi pakviesti draugus.",
+        "missingOne": "Nepavyko rasti modo {mod}",
+        "missingMany": "{count, plural, one {Nepavyko rasti # modo} few {Nepavyko rasti # modų} many {Nepavyko rasti # modo} other {Nepavyko rasti # modų}}",
+        "missingHint": "{count, plural, =1 {Draugams reikės jį įsidiegti patiems.} one {Draugams reikės juos įsidiegti patiems.} few {Draugams reikės juos įsidiegti patiems.} many {Draugams reikės juos įsidiegti patiems.} other {Draugams reikės juos įsidiegti patiems.}}",
+        "failedTitle": "Nepavyko atverti pasaulio draugams",
+        "again": "Bandyti dar kartą"
       },
       "openCount": "Atviras · {online} iš {max}",
       "playingCount": "{online} iš {max}",
@@ -6925,10 +6964,6 @@
         "stopAndStart": "Užverti pasaulį ir perduoti",
         "starting": "Ruošiama…",
         "betterAction": "Perduoti žaidėjui {nick}",
-        "sourceTitle": "Priegloba perduodama žaidėjui {nick}",
-        "sourceTitleUnknown": "Perduodama priegloba",
-        "targetTitle": "{nick} siūlo jums perimti prieglobą",
-        "targetTitleUnknown": "Perimama šio pasaulio priegloba",
         "offerMeta": "{size} · {files, plural, one {# failas} few {# failai} many {# failo} other {# failų}}",
         "offerHint": "Priimkite šiame kompiuteryje, kad atsisiųstumėte pasaulį ir taptumėte jo šeimininku. Prieš pirmą kartą atverdami pasaulį turėsite sutikti su Minecraft EULA. Neuždarykite Fenek, kol perdavimas nesibaigs.",
         "phoneOnly": "Atverkite Fenek kompiuteryje, kad galėtumėte priimti šį pasaulį ir jį paleisti.",
@@ -6942,16 +6977,31 @@
         "expired": "Pasiūlymo perimti prieglobą galiojimas baigėsi nespėjus jo priimti.",
         "phases": {
           "preparing": "Kuriama atsarginė pasaulio kopija ir ruošiamasi perduoti…",
-          "waiting": "Laukiama, kol naujas šeimininkas priims perdavimą savo kompiuteryje…",
-          "sending": "Siunčiami pasaulio failai…",
-          "receiving": "Atsisiunčiami ir tikrinami pasaulio failai…",
-          "committing": "Perduodamos kambario savininko teisės…",
-          "done": "Perdavimas baigtas.",
-          "failed": "Perduoti nepavyko."
-        }
+          "committing": "Perduodamos kambario savininko teisės…"
+        },
+        "targetTitle": "{nick} perduoda tau pasaulį „{room}“",
+        "offerShort": "Nuo šiol jis veiks tavo kompiuteryje.",
+        "sending": "Perduodamas pasaulis „{room}“",
+        "receiving": "Atsisiunčiamas pasaulis „{room}“",
+        "handed": "Pasaulis „{room}“ perduotas",
+        "taken": "Pasaulis „{room}“ dabar tavo",
+        "notDone": "Nepavyko perduoti pasaulio „{room}“",
+        "waitingFor": "Laukiama, kol {nick} priims perdavimą savo kompiuteryje…",
+        "acceptAgain": "Priimti dar kartą"
       },
       "keptOnPhone": "Šiame telefone",
-      "phoneRoom": "Kambariui atverti reikia kompiuterio. Telefone draugus pakviesk tiesiai iš žaidimo: įeik į vieno žaidėjo pasaulį ir bakstelėk „Pakviesti draugus“."
+      "phoneRoom": "Kambariui atverti reikia kompiuterio. Telefone draugus pakviesk tiesiai iš žaidimo: įeik į vieno žaidėjo pasaulį ir bakstelėk „Pakviesti draugus“.",
+      "disconnectShort": "Išeiti",
+      "missing": {
+        "more": "{count, plural, one {ir dar #} few {ir dar #} many {ir dar #} other {ir dar #}}",
+        "title": "Modai ne iš katalogo: {count, number}",
+        "states": {
+          "searching": "Ieškoma",
+          "checking": "Tikrinama",
+          "ready": "Paruošta",
+          "not_found": "Nerasta"
+        }
+      }
     },
     "advancements": {
       "title": "Pasiekimai",
@@ -7174,7 +7224,6 @@
       "paging": "Katalogo puslapiai",
       "loading": "Įkeliamas katalogas",
       "failed": "Nepavyko įkelti katalogo. Patikrink ryšį ir bandyk dar kartą.",
-      "retry": "Bandyti dar kartą",
       "nothing": "Nieko nerasta. Pakeisk paiešką arba filtrus.",
       "reset": "Atkurti filtrus",
       "detailsLoading": "Įkeliama informacija",
@@ -7855,7 +7904,12 @@
       "noticeZypper": "Ši paleidiklio kopija įdiegta iš .rpm paketo ir gauna naujinimus iš mūsų zypper saugyklos.",
       "availableBodyRestart": "Atsisiųsk naujinimą dabar, tada paleisk paleidiklį iš naujo, kad jį įdiegtum.",
       "readyBodyRestart": "Naujinimas atsiųstas ir patikrintas. Ši paleidiklio kopija yra ne diegimo aplanke, todėl naujinimas bus įdiegtas tik paleidus paleidiklį iš naujo.",
-      "readyShortRestart": "Atsiųsta. Paleisk paleidiklį iš naujo, kad įdiegtum naujinimą."
+      "readyShortRestart": "Atsiųsta. Paleisk paleidiklį iš naujo, kad įdiegtum naujinimą.",
+      "space": {
+        "needsSpace": "Naujinimui reikia vietos",
+        "barTitle": "Naujinimui nepakanka vietos",
+        "barSub": "Reikia {need}, o laisva tik {free}."
+      }
     },
     "downloads": {
       "title": "Atsisiuntimai",
@@ -8499,7 +8553,8 @@
       },
       "safetyTipShort": "Niekam neatskleisk savo slaptažodžio ar kodų iš el. laiškų ir SMS, net draugams.",
       "askTitle": "Prisijunk ir klausk Fenek",
-      "askSignedOut": "Tavo klausimą išsaugojome. Prisijungęs jį matysi čia. Paskyra nemokama."
+      "askSignedOut": "Tavo klausimą išsaugojome. Prisijungęs jį matysi čia. Paskyra nemokama.",
+      "askFirst": "Jis gali padėti, jei kyla problemų dėl modų, žaidimas netikėtai išsijungia arba nepavyksta žaisti su draugais. Paskyra nemokama."
     },
     "voice": {
       "call": "Skambinti",
@@ -9641,7 +9696,8 @@
         "noSpace": "Telefone nepakanka vietos šiam failui.",
         "tooLarge": "Failas per didelis paleidikliui.",
         "unreadable": "Nepavyko perskaityti failo.",
-        "addShaderPack": "Pridėti šeiderius"
+        "addShaderPack": "Pridėti šeiderius",
+        "bedrockWorld": "Šis pasaulis iš telefonams ir konsolėms skirtos Minecraft versijos (Bedrock Edition). Java Edition negali jo atidaryti."
       },
       "folderFallback": {
         "titles": {
@@ -9963,7 +10019,8 @@
         "warning": "Jei ką tik patys to neįvedėte, spauskite „Ne dabar“."
       },
       "journal": {
-        "fatalAlert": "Paleidiklis nustojo veikti dėl vidinės klaidos.\n\nKlaidos įrašas išsaugotas. Paleiskite paleidiklį iš naujo, kad galėtumėte išsiųsti ataskaitą."
+        "fatalAlert": "Paleidiklis nustojo veikti dėl vidinės klaidos.\n\nKlaidos įrašas išsaugotas. Paleiskite paleidiklį iš naujo, kad galėtumėte išsiųsti ataskaitą.",
+        "noWebview": "Paleidiklis negali pasileisti, nes trūksta „Windows“ komponento „WebView2“.\n\nIš naujo įdiek Fenek Launcher, kad atkurtum šį komponentą. Tavo pasauliai ir modai saugūs."
       },
       "discord": {
         "getLauncher": "Atsisiųsti paleidiklį",
@@ -10522,7 +10579,7 @@
       "spare": {
         "title": "Nenaudojami paleidiklio failai · {size}",
         "text": "Žaidimo versijos, bibliotekos ir Java, kurių nebereikia jokiai įdiegčiai, bei nebaigti siųsti failai. Pasauliai, modai ir ekrano nuotraukos liks.",
-        "short": "Nenaudojamos žaidimo versijos, Java ir nebaigti siųsti failai. Pasauliai ir modai liks.",
+        "short": "Nenaudojamos žaidimo versijos. Pasauliai ir modai liks.",
         "button": "Išvalyti",
         "clearing": "Valoma…"
       },
@@ -10545,15 +10602,18 @@
         "title": "Sistemos saugykla",
         "text": "Sistema parodys didelius ir laikinuosius failus bei nenaudojamas programėles.",
         "phoneTitle": "Telefono atmintis",
-        "phoneText": "Android parodys, kas užima vietą.",
+        "phoneText": "Parodys, kas užima vietą.",
         "button": "Atidaryti"
       },
       "takes": "Užims apie {size}",
       "freeNow": "Diske laisva {free}",
-      "waitsOther": "Kai vietos pakaks, paleidiklis automatiškai užbaigs pradėtą darbą.",
+      "waitsOther": "Kai vietos pakaks, paleidiklis automatiškai tęs pradėtą darbą.",
       "hintMove": "Diske {disk} beveik nėra vietos. Diske {other} laisva {free}. Perkelti žaidimus ten?",
       "hintMoveButton": "Perkelti į {other}",
-      "hintLow": "{where, select, phone {Telefono atmintyje} none {Diske} other {Diske {disk}}} beveik nėra vietos: laisva {free}."
+      "hintLow": "{where, select, phone {Telefono atmintyje} none {Diske} other {Diske {disk}}} beveik nėra vietos: laisva {free}.",
+      "leadUpdate": "Paleidiklio atnaujinimui reikia {need}, o {where, select, phone {telefono atmintyje} none {diske} other {diske {disk}}} laisva tik {free}.",
+      "waitsUpdate": "Kai vietos pakaks, atnaujinimas tęsis automatiškai.",
+      "waitsUpdatePhone": "Po to atnaujinimas tęsis automatiškai."
     },
     "startup": {
       "title": "Paleidimas",
@@ -10592,6 +10652,37 @@
       "help2": "Įdiek siūlomą macOS arba Safari naujinimą.",
       "help3": "Vėl atverk paleidiklį.",
       "helpKeep": "Tavo failai, pasauliai ir nustatymai nedings."
+    },
+    "loadFailed": {
+      "offlineTitle": "Nėra interneto",
+      "offlineText": "Žaisti gali ir be interneto. Kai ryšys atsiras, puslapis bus įkeltas automatiškai.",
+      "title": "Nepavyko įkelti puslapio",
+      "retry": "Bandyti dar kartą"
+    },
+    "signInWays": {
+      "noGameText": "Pirkai žaidimą su kitu el. paštu? Prisijunk prie tos paskyros. Minecraft telefonams ir konsolėms (Bedrock) yra atskiras žaidimas ir čia netinka.",
+      "buy": "Pirkti žaidimą",
+      "other": "Kita paskyra",
+      "byNick": "Žaisti su slapyvardžiu",
+      "childTitle": "Tai vaiko paskyra",
+      "childText": "Paprašyk suaugusiojo Microsoft šeimos parametruose leisti žaisti internetu. Tada prisijunk iš naujo.",
+      "family": "Šeimos parametrai",
+      "termsTitle": "Dar reikia priimti Xbox sąlygas",
+      "termsText": "Prisijunk prie šios paskyros svetainėje xbox.com ir priimk sąlygas. Tada čia prisijunk iš naujo.",
+      "xbox": "Atverti xbox.com",
+      "declinedTitle": "Prisijungimas atšauktas telefone",
+      "declinedText": "Netyčia? Gauk naują kodą.",
+      "offlineTitle": "Nepavyko gauti kodo",
+      "retry": "Bandyti dar kartą",
+      "savedReauth": "Vėl prisijunk prie {name}",
+      "savedReauthText": "Prisijungimo seansas baigėsi. Microsoft prašo prisijungti iš naujo. Kol neprisijungsi, žaidimas nepasileis.",
+      "savedNoGame": "Paskyroje {name} nebėra žaidimo",
+      "savedNoGameText": "Gal baigėsi Game Pass prenumerata? Pratęsk ją arba prisijunk prie paskyros, kurioje nupirktas žaidimas.",
+      "savedRestricted": "Paskyra {name} apribota",
+      "setupNick": "Liko sugalvoti slapyvardį",
+      "setupNickText": "Žaidimą turi, bet be slapyvardžio jis nepasileis.",
+      "setupXbox": "Liko susikurti Xbox profilį",
+      "savedRestrictedText": "Paprašyk suaugusiojo Microsoft šeimos parametruose leisti žaisti internetu."
     }
   },
   "errors": {
@@ -10744,7 +10835,7 @@
     "Deleting the old data folder": "Seno duomenų aplanko trynimas",
     "Couldn’t save details of an interrupted operation.": "Nepavyko išsaugoti informacijos apie nutrauktą veiksmą.",
     "Couldn’t download {what} (HTTP {status}).": "Nepavyko atsisiųsti {what} (HTTP {status}).",
-    "The map stopped drawing.": "Žemėlapio piešimas sustojo.",
+    "The map stopped rendering.": "Žemėlapio piešimas sustojo.",
     "Duplicating stopped.": "Kopijos kūrimas sustabdytas.",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "Kiekvienas JVM parametras turi prasidėti „-“, o reikšmė rašoma po „=“: {option}",
     "Each part of the feed can only be hidden once.": "Kiekvieną naujienų dalį galima paslėpti tik vieną kartą.",
@@ -10821,7 +10912,7 @@
     "mod loader metadata": "modų įkėliklio metaduomenys",
     "There’s no Java program at this path.": "Nurodytu keliu „Java“ programa nerasta.",
     "No RTX Remix release found.": "Nerasta išleista „RTX Remix“ versija.",
-    "The mirror has no address for this.": "Veidrodiniame serveryje nėra adreso.",
+    "The mirror doesn’t have this file.": "Veidrodiniame serveryje nėra adreso.",
     "No modpacks were found in this launcher’s folder.": "Šio paleidiklio aplanke įdiegčių nerasta.",
     "There’s no client for this source.": "Šiam šaltiniui nėra kliento.",
     "There’s no download waiting for an answer.": "Nė vienas atsisiuntimas nelaukia atsakymo.",
@@ -11041,7 +11132,7 @@
     "The host changed the room's mods. Press Play again to get them.": "Šeimininkas pakeitė kambario modus. Norėdami juos gauti, dar kartą paspauskite „Žaisti“.",
     "The host’s address doesn’t match.": "Šeimininko adresas nesutampa.",
     "Can’t reach the host’s computer.": "Šeimininko kompiuteris nepasiekiamas.",
-    "The host’s nick can’t join as a guest.": "Negalima prisijungti svečiu su šeimininko slapyvardžiu.",
+    "The host’s nick isn’t available to guests.": "Negalima prisijungti svečiu su šeimininko slapyvardžiu.",
     "The icon can’t be larger than 512 KB.": "Piktograma negali būti didesnė nei 512 KB.",
     "Couldn’t read the icon.": "Nepavyko perskaityti piktogramos.",
     "The icon must be a PNG, JPEG or WebP picture no larger than 2048 pixels.": "Piktograma turi būti PNG, JPEG arba WebP paveikslėlis, ne didesnis nei 2048 pikselių.",
@@ -11113,7 +11204,7 @@
     "Couldn’t read the modpack.": "Nepavyko perskaityti modų paketo.",
     "Couldn’t save the modpack.": "Nepavyko įrašyti modų paketo.",
     "Couldn’t connect to the mods catalog.": "Nepavyko sukurti modų katalogo kliento.",
-    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or pick its version for this installation’s lwjgl3ify.": "Aplanke mods yra kita lwjgl3ify versija nei šios įdiegties {version}. Pašalinkite ją iš aplanko mods arba įdiegties nustatymuose pasirinkite ją kaip lwjgl3ify versiją.",
+    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or choose the same lwjgl3ify version in this installation’s settings.": "Aplanke mods yra kita lwjgl3ify versija nei šios įdiegties {version}. Pašalinkite ją iš aplanko mods arba įdiegties nustatymuose pasirinkite ją kaip lwjgl3ify versiją.",
     "The monthly limit can’t be more than {max} MiB.": "Mėnesio limitas negali viršyti {max} MiB.",
     "The new folder can’t be inside the current data folder or contain it.": "Naujas aplankas negali būti dabartiniame duomenų aplanke, o jame negali būti dabartinio duomenų aplanko.",
     "The file you opened isn’t there anymore. Open it again.": "Atverto failo nebėra. Atverkite jį iš naujo.",
@@ -11222,7 +11313,7 @@
     "The world server stopped while starting.": "Paleidžiamas pasaulio serveris sustojo.",
     "The world server with the new mods didn’t shut down properly.": "Pasaulio serveris su naujais modais išsijungė netinkamai.",
     "Couldn’t set up protection for the world server.": "Nepavyko paruošti pasaulio serverio apsaugos.",
-    "The world server's settings are too large for a world.": "Pasaulio serverio nustatymai užima per daug vietos pasauliui.",
+    "The world server’s settings take up too much space.": "Pasaulio serverio nustatymai užima per daug vietos pasauliui.",
     "The world update stopped.": "Pasaulio atnaujinimas sustojo.",
     "The world’s data pack folder isn’t actually a folder.": "Pasaulio duomenų paketų aplankas nėra aplankas.",
     "The world's earlier mods are gone. Restore one of its backups.": "Ankstesnių pasaulio modų nebėra. Atkurkite vieną iš jo atsarginių kopijų.",
@@ -11246,7 +11337,6 @@
     "There’s no folder with this code. Check the code and try again.": "Aplanko su tokiu kodu nėra. Patikrinkite kodą ir bandykite dar kartą.",
     "There’s no game log to share yet.": "Dar nėra žaidimo žurnalo, kuriuo būtų galima pasidalyti.",
     "There’s no gamepad mod for this version of the game yet.": "Šiai žaidimo versijai dar nėra žaidimų pultelio modo.",
-    "There’s nothing here the launcher can bring in: no instance from another launcher, no mods folder and no game folder.": "Čia nėra įdiegties, kurią paleidiklis galėtų perkelti: nei kito paleidiklio įdiegties, nei modų ar žaidimo aplanko.",
     "There’s no pack with this code. Check the code and try again.": "Modų paketo su tokiu kodu nėra. Patikrinkite kodą ir bandykite dar kartą.",
     "There’s no sign-in with that identifier.": "Prisijungimo su tokiu identifikatoriumi nėra.",
     "There’s no unfinished search.": "Nėra nebaigtos paieškos.",
@@ -11286,12 +11376,12 @@
     "This backup is too old to become a new installation.": "Ši atsarginė kopija per sena, kad iš jos būtų galima sukurti naują įdiegtį.",
     "This backup doesn’t exist anymore.": "Šios atsarginės kopijos nebėra.",
     "This block can’t be added to this installation.": "Šios modų grupės negalima pridėti prie šios įdiegties.",
-    "This change to your favourites can’t be made.": "Šio mėgstamiausiųjų pakeitimo atlikti negalima.",
+    "The launcher can’t change your favorites this way.": "Šio mėgstamiausiųjų pakeitimo atlikti negalima.",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "Šią vaiko paskyrą reikia įtraukti į Microsoft šeimą arba vienas iš tėvų turi leisti žaisti tinkle.",
     "This code has expired. Show a new one on the computer.": "Šis kodas nebegalioja. Kompiuteryje parodykite naują.",
-    "This code leads to a different pack, not the one this installation was made from.": "Šis kodas skirtas kitam modų paketui, o ne tam, iš kurio sukurta ši įdiegtis.",
-    "This code no longer leads to a pack. Ask for a new one.": "Šis kodas nebeveda į modų paketą. Paprašykite naujo.",
-    "This code now leads to a different version of the pack. Open the code again.": "Šis kodas dabar veda į kitą modų paketo versiją. Atverkite kodą dar kartą.",
+    "This code is for a different pack, not the one this installation was made from.": "Šis kodas skirtas kitam modų paketui, o ne tam, iš kurio sukurta ši įdiegtis.",
+    "This pack code no longer works. Ask for a new one.": "Šis kodas nebeveda į modų paketą. Paprašykite naujo.",
+    "This code is now for a different version of the pack. Enter the code again.": "Šis kodas dabar veda į kitą modų paketo versiją. Atverkite kodą dar kartą.",
     "Couldn’t find this collection. Only public collections can be read, so check that it isn’t private.": "Ši kolekcija nerasta. Galima skaityti tik viešas kolekcijas: patikrinkite, ar ji nėra privati.",
     "This computer has {physicalMib} MiB of memory. The game ({gameMib} MiB), the world server ({serverMib} MiB) and the system ({reserveMib} MiB) need more. Give the server or the game less memory.": "Šiame kompiuteryje yra {physicalMib} MiB atminties. Žaidimui ({gameMib} MiB), pasaulio serveriui ({serverMib} MiB) ir sistemai ({reserveMib} MiB) reikia daugiau. Skirkite serveriui arba žaidimui mažiau atminties.",
     "This computer is already in a room. Leave it first.": "Šis kompiuteris jau yra kambaryje. Pirmiausia iš jo išeikite.",
@@ -11315,8 +11405,8 @@
     "This folder can’t be turned into an installation.": "Iš šio aplanko negalima sukurti įdiegties.",
     "This folder has too many files with that name.": "Šiame aplanke per daug failų tokiu pavadinimu.",
     "This folder isn’t a Minecraft world.": "Šis aplankas nėra Minecraft pasaulis.",
-    "This game run doesn’t exist.": "Tokio žaidimo paleidimo nėra.",
-    "This game run is unknown.": "Šis žaidimo paleidimas nežinomas.",
+    "This game session doesn’t exist.": "Tokio žaidimo paleidimo nėra.",
+    "The launcher doesn’t recognize this game session.": "Šis žaidimo paleidimas nežinomas.",
     "This game version isn’t available while safe chat is on, because it doesn’t have our mod that hides bad words and links.": "Kol įjungtas saugus pokalbis, ši žaidimo versija nepasiekiama: joje nėra mūsų modo, slepiančio netinkamus žodžius ir nuorodas.",
     "This installation already exists.": "Tokia įdiegtis jau yra.",
     "This installation can’t have any more pinned files.": "Šioje įdiegtyje jau prisegta tiek failų, kiek leidžiama.",
@@ -11334,7 +11424,7 @@
     "This installation is too large to export as a modpack.": "Ši įdiegtis per didelė, kad būtų galima ją eksportuoti kaip modų paketą.",
     "This installation needs Java 9 or newer. Choose another Java for it, or Auto.": "Šiai įdiegčiai reikia Java 9 arba naujesnės versijos. Parinkite jai kitą Java arba „Automatiškai“.",
     "This installation record was written by a newer launcher.": "Šios įdiegties įrašas sukurtas naujesne paleidiklio versija.",
-    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app does not have it yet: it comes with an update.": "Ši įdiegtis paleidžiama per launchwrapper (Forge iki 1.12.2, LiteLoader), kuriam telefone reikia Java 8. Šioje programėlės versijoje jos dar nėra: ji bus pridėta su atnaujinimu.",
+    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app doesn’t have it yet. It will be added in an update.": "Ši įdiegtis paleidžiama per launchwrapper (Forge iki 1.12.2, LiteLoader), kuriam telefone reikia Java 8. Šioje programėlės versijoje jos dar nėra: ji bus pridėta su atnaujinimu.",
     "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which runs on Java 8 only. Choose Java 8 for it, or Auto.": "Ši įdiegtis paleidžiama per launchwrapper (Forge iki 1.12.2, LiteLoader), kuris veikia tik su Java 8. Parinkite jai Java 8 arba „Automatiškai“.",
     "This installation uses the game's shared server list.": "Ši įdiegtis naudoja bendrą žaidimo serverių sąrašą.",
     "This installation was created by a newer launcher and is read-only here.": "Ši įdiegtis sukurta naujesne paleidiklio versija, todėl čia ją galima tik skaityti.",
@@ -11424,7 +11514,7 @@
     "This screenshot no longer exists.": "Šios ekrano nuotraukos nebėra.",
     "This search can’t be done.": "Tokia paieška negalima.",
     "This server is not in the game's server list.": "Šio serverio nėra žaidimo serverių sąraše.",
-    "This sign-in was replaced by a newer account action.": "Šį prisijungimą pakeitė naujesnis veiksmas su paskyra.",
+    "This sign-in was canceled because you did something else with your accounts.": "Šį prisijungimą pakeitė naujesnis veiksmas su paskyra.",
     "This theme isn’t one of the built-in themes or one of yours.": "Šios temos nėra nei tarp paruoštų, nei tarp jūsų temų.",
     "This value is out of range.": "Ši reikšmė nepatenka į leistinas ribas.",
     "This version has changed. Try again.": "Ši versija pasikeitė. Bandykite dar kartą.",
@@ -11569,7 +11659,7 @@
     "The public mirror is paused for now.": "Viešasis veidrodinis serveris laikinai pristabdytas.",
     "The review service could not be reached. Try again later.": "Nepavyko susisiekti su atsiliepimų paslauga. Bandykite vėliau.",
     "The room's installation no longer exists.": "Šio kambario įdiegties nebėra.",
-    "This computer has no graphics driver to install.": "Šiam kompiuteriui nėra tinkamos vaizdo tvarkyklės.",
+    "There’s no suitable graphics driver for this computer.": "Šiam kompiuteriui nėra tinkamos vaizdo tvarkyklės.",
     "This computer is not in that room now.": "Šis kompiuteris šiuo metu neprisijungęs prie to kambario.",
     "This is not available on a phone.": "Telefone tai neprieinama.",
     "This isn’t a supported transaction link.": "Ši operacijos nuoroda nepalaikoma.",
@@ -11580,7 +11670,7 @@
     "Write a few words first.": "Pirmiausia parašykite kelis žodžius.",
     "Couldn’t connect the cloud: the sign-in was declined.": "Nepavyko prijungti debesijos: prisijungimas atmestas.",
     "The cloud didn’t finish signing you in.": "Prisijungimas prie debesijos neužbaigtas.",
-    "This build of the launcher can’t connect this cloud.": "Ši paleidiklio versija negali prisijungti prie šios debesijos.",
+    "This build of the launcher can’t connect to this cloud service.": "Ši paleidiklio versija negali prisijungti prie šios debesijos.",
     "Sync doesn’t know this world.": "Sinchronizavimas neatpažįsta šio pasaulio.",
     "Video languages must be up to 8 unique known language tags.": "Galima pasirinkti iki 8 skirtingų atpažįstamų vaizdo įrašo kalbų.",
     "A world’s view distance must be between 4 and 16 chunks.": "Pasaulio atvaizdavimo atstumas turi būti nuo 4 iki 16 gabalų.",
@@ -11604,10 +11694,10 @@
     "The current host refused the world handoff.": "Dabartinis šeimininkas atmetė pasaulio perdavimą.",
     "The transferred world files failed verification.": "Perduoti pasaulio failai nepraėjo vientisumo patikros.",
     "The world handoff contains an invalid file entry.": "Perduodamo pasaulio failų sąraše aptiktas netinkamas įrašas.",
-    "The world handoff manifest does not match what the room promised.": "Perduodamų failų sąrašas neatitinka kambario nurodyto sąrašo.",
+    "The list of transferred world files doesn’t match the one the room sent earlier.": "Perduodamų failų sąrašas neatitinka kambario nurodyto sąrašo.",
     "The world handoff size does not match its files.": "Nurodytas perduodamo pasaulio dydis neatitinka jo failų dydžio.",
     "The world handoff was cancelled.": "Pasaulio perdavimas atšauktas.",
-    "This world handoff uses an unsupported format.": "Šio pasaulio perdavimo formatas nepalaikomas.",
+    "This world can’t be handed over because its format isn’t supported.": "Šio pasaulio perdavimo formatas nepalaikomas.",
     "This file isn’t a Minecraft mod (.jar).": "Šis failas nėra „Minecraft“ modas (.jar).",
     "Drag in just one folder, zip or .mrpack.": "Nuvilkite tik vieną aplanką, zip arba .mrpack failą.",
     "Too many files selected.": "Pasirinkta per daug failų.",
@@ -11650,7 +11740,7 @@
     "The check found a problem in a friend’s mod, so it was removed from this installation. Press Play again to start without it.": "Tikrinant draugo modą rasta problema, todėl jis pašalintas iš šios įdiegties. Dar kartą spausk „Žaisti“, kad paleistum žaidimą be jo.",
     "The file couldn’t be added to this installation.": "Nepavyko pridėti failo į šią įdiegtį.",
     "The modpack’s name or description has words or a link that can’t be shown to everyone. Change them and publish again.": "Modų paketo pavadinime arba aprašyme yra žodžių ar nuoroda, kurių negalima rodyti visiems. Pataisyk ir paskelbk iš naujo.",
-    "This code leads to a pack, not to a single file.": "Šis kodas skirtas modų paketui, o ne atskiram failui.",
+    "This code is for a pack, not a single file.": "Šis kodas skirtas modų paketui, o ne atskiram failui.",
     "This file can’t be added here.": "Šio failo čia pridėti negalima.",
     "This file is still being checked, and this computer’s sandbox can’t turn off the internet for it. Try again once the check is done.": "Šis failas dar tikrinamas, o šio kompiuterio smėlio dėžė negali užblokuoti jo prieigos prie interneto. Bandyk dar kartą, kai patikra bus baigta.",
     "This file is still being checked. Try again in a few minutes.": "Šis failas dar tikrinamas. Bandyk dar kartą po kelių minučių.",
@@ -11714,6 +11804,8 @@
     "There is not enough free disk space for the download.": "Atsisiuntimui nepakanka laisvos vietos diske.",
     "Too many native libraries for LabyMod.": "Per daug savųjų bibliotekų, skirtų „LabyMod“.",
     "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "Šio kambario modų paketo įdiegti negalima, nes jame yra į sąrašą neįtrauktų modų. Paprašyk savininko iš naujo atverti pasaulį su modais.",
-    "Your device’s clock is wrong. Set the right date and time, then try again.": "Tavo įrenginio laikrodis rodo neteisingą laiką. Nustatyk teisingą datą ir laiką ir bandyk dar kartą."
+    "Your device’s clock is wrong. Set the right date and time, then try again.": "Tavo įrenginio laikrodis rodo neteisingą laiką. Nustatyk teisingą datą ir laiką ir bandyk dar kartą.",
+    "There’s nothing to bring in here. Choose another launcher’s folder, a mods folder or a zip with a world.": "Čia nėra ko perkelti. Pasirink kito paleidiklio aplanką, aplanką su modais arba zip failą su pasauliu.",
+    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "Šis pasaulis sukurtas telefonams ir konsolėms skirtoje „Minecraft“ versijoje (Bedrock Edition). Java Edition jo atidaryti negali."
   }
 }

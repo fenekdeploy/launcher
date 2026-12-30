@@ -748,7 +748,6 @@ function NameDialog({
         </Field>
         {error !== null && <Notice tone="danger">{error}</Notice>}
         <div className={forms.actions}>
-          <Button onClick={onClose}>{t.cancel}</Button>
           <Button
             type="submit"
             variant="primary"
@@ -756,6 +755,7 @@ function NameDialog({
           >
             {busy ? m.saving : m.save}
           </Button>
+          <Button onClick={onClose}>{t.cancel}</Button>
         </div>
       </form>
     </Dialog>
@@ -980,10 +980,10 @@ function ServerDialog({
         <p className={styles.muted}>{m.serverNote}</p>
         {error !== null && <Notice tone="danger">{error}</Notice>}
         <div className={[forms.actions, styles.stickyActions].join(' ')}>
-          <Button onClick={leave}>{t.cancel}</Button>
           <Button type="submit" variant="primary" aria-disabled={busy || undefined}>
             {busy ? m.saving : m.save}
           </Button>
+          <Button onClick={leave}>{t.cancel}</Button>
         </div>
       </form>
     </Dialog>
@@ -1180,6 +1180,9 @@ function DeleteDialog({
         </p>
         {error !== null && <Notice tone="danger">{error}</Notice>}
         <div className={forms.actions}>
+          <Button ref={done} variant="primary" onClick={onDeleted}>
+            {m.done}
+          </Button>
           <Button
             onClick={() => {
               setError(null);
@@ -1190,9 +1193,6 @@ function DeleteDialog({
           >
             <Icon name="folder" size={16} />
             {m.openDeleted}
-          </Button>
-          <Button ref={done} variant="primary" onClick={onDeleted}>
-            {m.done}
           </Button>
         </div>
       </Dialog>
@@ -1213,6 +1213,10 @@ function DeleteDialog({
       </p>
       {error !== null && <Notice tone="danger">{error}</Notice>}
       <div className={forms.actions}>
+        <Button variant="danger" aria-disabled={busy || undefined} onClick={remove}>
+          <Icon name="trash" size={16} />
+          {busy ? m.deleting : m.deleteAction}
+        </Button>
         <Button
           ref={cancel}
           aria-disabled={busy || undefined}
@@ -1221,10 +1225,6 @@ function DeleteDialog({
           }}
         >
           {t.cancel}
-        </Button>
-        <Button variant="danger" aria-disabled={busy || undefined} onClick={remove}>
-          <Icon name="trash" size={16} />
-          {busy ? m.deleting : m.deleteAction}
         </Button>
       </div>
     </Dialog>

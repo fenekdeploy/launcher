@@ -61,7 +61,8 @@ export function Flakes() {
   );
 }
 
-/** The drift on the launch bar. */
+/** The drift on the launch bar; not where Play stands at the foot of the screens' column
+ * (a phone on its side), since it would lie on the last tab. */
 export function BarSnow() {
   return useSnow().lies ? <Ledge columns={120} seed={3} full /> : null;
 }

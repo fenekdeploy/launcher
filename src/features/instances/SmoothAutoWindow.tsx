@@ -102,7 +102,6 @@ function Told({
       initialFocus="dialog"
       help={t.auto.help}
       closable={!pending}
-      sheet
     >
       <div className={styles.body}>
         <div className={styles.top}>

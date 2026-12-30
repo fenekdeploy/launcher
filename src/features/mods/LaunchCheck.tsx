@@ -49,7 +49,7 @@ export function LaunchCheck({
   };
   if (known && instance !== undefined) {
     return (
-      <Dialog title={t.knownTitle} onClose={decline} help={t.knownHelp} sheet>
+      <Dialog title={t.knownTitle} onClose={decline} help={t.knownHelp}>
         <FixableProblems
           instance={instance}
           problems={problems}
@@ -105,7 +105,7 @@ export function LaunchCheck({
   };
   if (clear) {
     return (
-      <Dialog title={t.fixedTitle} onClose={decline} sheet>
+      <Dialog title={t.fixedTitle} onClose={decline}>
         <p className={dialog.hint}>{t.fixed}</p>
         <div className={dialog.actions}>
           <Button variant="primary" size="small" onClick={start}>
@@ -116,7 +116,7 @@ export function LaunchCheck({
     );
   }
   return (
-    <Dialog title={t.title} onClose={decline} help={t.help} sheet>
+    <Dialog title={t.title} onClose={decline} help={t.help}>
       {instance === undefined ? (
         <>
           <Problems problems={problems} plain asRows />

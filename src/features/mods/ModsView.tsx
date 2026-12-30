@@ -437,7 +437,9 @@ export function ModsView({
                 />
               </div>
             </header>
-            <ScreenHint screen="mods" onboarding={snapshot.settings.onboarding} />
+            {snapshot.network !== 'offline' && (
+              <ScreenHint screen="mods" onboarding={snapshot.settings.onboarding} />
+            )}
 
             <div
               className={[catalog.body, searching && !onPhone() && catalog.withSide]
@@ -541,6 +543,7 @@ export function ModsView({
                 </div>
               ) : (
                 <SearchSection
+                  network={snapshot.network}
                   key={`${section}:${instance?.id ?? ''}`}
                   kind={section}
                   instance={instance}

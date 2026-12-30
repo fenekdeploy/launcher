@@ -2,12 +2,19 @@
 //! from the design page, 640 × 608 device-independent pixels. Laid out left to right;
 //! right to left the whole picture is mirrored and text runs right to left.
 
+mod help;
+
+pub use help::{Help, Known};
+#[cfg(windows)]
+pub use help::{Leads, Scanned, back, leads};
+
 use super::picker::{self, Picker};
 use super::text::{self, Lang};
 use super::theme::Theme;
 use super::{Action, Align, Color, Font, Icon, Item, Kind, Measure, Rect, Span, Weight};
 use crate::found::Found;
-use crate::look::{Look, Scene};
+use crate::health::Trouble;
+use crate::look::{Emote, Look, Scene};
 use crate::plan::PlanError;
 use crate::version::{self, Standing};
 use crate::winpath::PathProblem;
@@ -50,11 +57,16 @@ const ART_GAP: f32 = 18.0;
 const MIN_ART: f32 = 120.0;
 /// Over the install at work and its end, where a bar or a line follows the title.
 const WORK_ART_H: f32 = 190.0;
-/// The uninstaller's field for the answer, at its tallest.
-const NOTE_H: f32 = 120.0;
+/// "Why are you leaving?" on the uninstaller's last screen: the words' font, the gap over
+/// it at least and at most, the answers three in a row, the field, and the panel of "?".
 const NOTE_FONT: Font = Font::new(15.0, Weight::Regular);
-/// The gap over "Why are you uninstalling?".
-const ASK_GAP: f32 = 22.0;
+const ASK_GAP: (f32, f32) = (14.0, 36.0);
+const TILE_H: f32 = 38.0;
+const TILE_GAP: (f32, f32) = (12.0, 8.0);
+const NOTE_H: f32 = 46.0;
+const HELP_W: f32 = 356.0;
+/// The tile "Worried it's a virus", by its place among the six.
+pub const VIRUS_TILE: u8 = 4;
 
 /// Why a folder cannot be used, shown under it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -121,6 +133,20 @@ pub enum Screen {
     Remove,
     Removing,
     Removed,
+    /// The uninstaller looks at the launcher itself first (`health.rs`).
+    Checking,
+    /// The launcher does not work, and how to mend it: asked before the removal.
+    Broken(Trouble),
+    /// A disk lacks room for the mending, which goes on by itself once there is some:
+    /// its letter and the bytes missing.
+    NoSpace(char, u64),
+    Mending(MendPhase),
+    /// Mended, and the launcher opens.
+    Mended,
+    /// The mending waits for something, or did not work out.
+    Stuck(Stuck, Code),
+    /// The help the uninstaller offers in place of the removal.
+    Help(Help),
     /// Windows before 10, by name when it is known.
     OldWindows(Option<&'static str>),
 }
@@ -160,14 +186,46 @@ pub enum RemovePhase {
     Accounts,
 }
 
-/// The answer to "Why are you uninstalling?" on its way.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub enum Feedback {
-    #[default]
-    Idle,
-    Sending,
-    Sent,
-    Failed,
+/// What the mending of a broken launcher is doing (`win::mend`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MendPhase {
+    /// Which version, from where and whether it fits.
+    Find,
+    Download,
+    /// The checked copy takes its place.
+    Put,
+    /// Microsoft's WebView2.
+    Webview,
+}
+
+/// Why a mending waits or did not work out.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Stuck {
+    /// No good copy came yet: it is tried again by itself.
+    Download,
+    /// It could not be put in place, which a restart of the computer mends.
+    Put,
+    /// It is in place, but the launcher's window did not show.
+    Open,
+    /// A restart did not help either.
+    Still,
+}
+
+/// What went wrong, as the player reads it out to us: the step's letter and Windows' or
+/// the service's number (`P-32`): D the download, S its signature, T the temporary folder,
+/// P putting the files in place, W WebView2, L the launcher's start.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Code(pub char, pub u32);
+
+impl std::fmt::Display for Code {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        // A program's crash code is known by its hexadecimal form.
+        if self.1 > 0xffff {
+            write!(f, "{}-{:X}", self.0, self.1)
+        } else {
+            write!(f, "{}-{}", self.0, self.1)
+        }
+    }
 }
 
 /// The report of a failure, once "Tell us" is pressed (`report.rs`).
@@ -184,6 +242,9 @@ pub enum Told {
 /// The uninstaller's state (stage 4).
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Removal {
+    /// Opened to mend the launcher, by a player who did not ask to remove it: no screen
+    /// of the mending offers that.
+    pub only_mend: bool,
     /// Where the games, mods and worlds are.
     pub data: String,
     /// What they hold, once counted.
@@ -197,11 +258,12 @@ pub struct Removal {
     /// "Uninstall" was pressed while the game runs: removal begins when it ends.
     pub waiting: bool,
     pub phase: RemovePhase,
-    /// How the question is asked.
-    pub ask: crate::reason::Ask,
-    /// The answer typed in the player's words (`reason::Ask::Text`).
+    /// The player's own words beside the answer.
     pub note: String,
-    /// The field's caret is drawn now (it blinks).
+    /// What they tell Fenek.
+    pub words: String,
+    /// The field has the keys, and its caret is drawn now (it blinks).
+    pub typing: bool,
     pub caret: bool,
     /// Some of what was to be erased is still there.
     pub left: bool,
@@ -211,11 +273,12 @@ pub struct Removal {
     pub steam_open: u32,
     /// The mod sandbox's hidden Windows accounts that stayed.
     pub game_accounts: u32,
-    /// "Why are you uninstalling?" is asked: the launcher's statistics are on.
-    pub asks: bool,
     /// The answer picked, by its place in `reason::REASONS`.
     pub reason: Option<u8>,
-    pub feedback: Feedback,
+    /// "Send logs so we can find the problem".
+    pub logs: bool,
+    /// What the logs hold is open over the answers.
+    pub help: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -294,6 +357,8 @@ pub struct Model {
     pub pressed: Option<Action>,
     /// Set in the uninstaller.
     pub removal: Option<Removal>,
+    /// What its help knows of the last game and sign-in.
+    pub known: Known,
     /// The language list, while it is open.
     pub picker: Option<Picker>,
     /// What the fast path says about free space on a fresh install.
@@ -358,6 +423,23 @@ impl Model {
         } else {
             w.update
         }
+    }
+}
+
+/// A button under a press gives way by a pixel, as the launcher's do.
+fn pressed_down(rect: Rect, pressed: bool) -> Rect {
+    Rect {
+        y: rect.y + if pressed { 1.0 } else { 0.0 },
+        ..rect
+    }
+}
+
+/// What lies under something without a ground of its own while it is pointed at or pressed.
+fn under(t: &Theme, hover: bool, pressed: bool) -> Option<Color> {
+    if pressed {
+        Some(t.selected)
+    } else {
+        hover.then_some(t.hover)
     }
 }
 
@@ -467,23 +549,16 @@ impl Out<'_> {
         let (hover, pressed) = self.state(action);
         let (hover, pressed) = (hover && enabled, pressed && enabled);
         let alpha = if enabled { 255 } else { 110 };
-        let (fill, stroke, color) = if primary {
-            (
-                if hover || pressed {
-                    t.accent_hover
-                } else {
-                    t.accent
-                },
-                None,
-                t.accent_contrast,
-            )
-        } else {
-            (
-                if hover || pressed { t.hover } else { t.surface },
-                Some(t.border_strong),
-                t.text,
-            )
+        let (fill, stroke) = match (primary, pressed, hover) {
+            (true, true, _) => (t.accent_hover.shaded(), None),
+            (true, _, true) => (t.accent_hover, None),
+            (true, ..) => (t.accent, None),
+            (_, true, _) => (t.selected, Some(t.accent)),
+            (_, _, true) => (t.hover, Some(t.border_strong)),
+            _ => (t.surface, Some(t.border_strong)),
         };
+        let color = if primary { t.accent_contrast } else { t.text };
+        let rect = pressed_down(rect, pressed);
         self.push(
             rect,
             Kind::Box {
@@ -497,9 +572,7 @@ impl Out<'_> {
         let y = rect.y + (rect.h - font.line()) / 2.0;
         // The install button carries Windows' shield when an administrator is asked.
         if action == Action::Install && self.m.needs_admin() {
-            let tw = (self.measure.width(&[Span::plain(label)], font).ceil() + 8.0)
-                .min(rect.w - 28.0 - 16.0);
-            let x = rect.x + (rect.w - tw - 28.0) / 2.0;
+            let (x, tw) = self.beside_icon(rect, label, font);
             self.push(
                 Rect::new(x, rect.y + (rect.h - 20.0) / 2.0, 20.0, 20.0),
                 Kind::Icon {
@@ -537,27 +610,31 @@ impl Out<'_> {
         let t = self.m.theme;
         let font = Font::new(16.0, Weight::Semibold);
         let (hover, pressed) = self.state(action);
-        let fill = if enabled && (hover || pressed) {
+        let (hover, pressed) = (hover && enabled, pressed && enabled);
+        let fill = if hover || pressed {
             t.danger_bg
         } else {
             t.surface
         };
+        let edge = if pressed {
+            t.danger_text
+        } else {
+            t.border_strong
+        };
+        let rect = pressed_down(rect, pressed);
         let alpha = if enabled { 255 } else { 110 };
         self.push(
             rect,
             Kind::Box {
                 fill: Some(fill),
-                stroke: Some(t.border_strong.alpha(alpha)),
+                stroke: Some(edge.alpha(alpha)),
                 radius: 8.0,
             },
             enabled.then_some(action),
             8.0,
         );
         let color = t.danger_text.alpha(alpha);
-        // Room beyond the measured width, as other buttons have.
-        let tw = (self.measure.width(&[Span::plain(label)], font).ceil() + 16.0)
-            .min(rect.w - 28.0 - 16.0);
-        let x = rect.x + (rect.w - tw - 28.0) / 2.0;
+        let (x, tw) = self.beside_icon(rect, label, font);
         self.push(
             Rect::new(x, rect.y + (rect.h - 20.0) / 2.0, 20.0, 20.0),
             Kind::Icon {
@@ -569,6 +646,14 @@ impl Out<'_> {
         );
         let y = rect.y + (rect.h - font.line()) / 2.0;
         self.line(x + 28.0, y, tw, label, font, color, Align::Start);
+    }
+
+    /// Where a button's icon begins, with its words in the middle of `rect`, and the room
+    /// its words get: past their measured width up to the edge, and never cut for a pixel.
+    fn beside_icon(&self, rect: Rect, label: &str, font: Font) -> (f32, f32) {
+        let words = self.measure.width(&[Span::plain(label)], font).ceil();
+        let x = rect.x + ((rect.w - words - 28.0) / 2.0).max(8.0).round();
+        (x, rect.right() - x - 28.0 - 4.0)
     }
 
     /// A button's width for its label.
@@ -605,17 +690,22 @@ impl Out<'_> {
     }
 
     fn quiet(&mut self, x: f32, y: f32, icon: Icon, label: &str, action: Action) {
+        self.quiet_in(x, y, icon, label, action, self.m.theme.accent_text);
+    }
+
+    /// The same in `color`.
+    fn quiet_in(&mut self, x: f32, y: f32, icon: Icon, label: &str, action: Action, color: Color) {
         let t = self.m.theme;
         let font = Font::new(15.0, Weight::Semibold);
         let tw = self.measure.width(&[Span::plain(label)], font).ceil() + 6.0;
-        let rect = Rect::new(x - 8.0, y, tw + 46.0, BUTTON_H);
         let (hover, pressed) = self.state(action);
-        let fill = (hover || pressed).then_some(t.hover);
+        let y = if pressed { y + 1.0 } else { y };
+        let rect = Rect::new(x - 8.0, y, tw + 46.0, BUTTON_H);
         self.push(
             rect,
             Kind::Box {
-                fill,
-                stroke: None,
+                fill: under(t, hover, pressed),
+                stroke: pressed.then_some(t.accent),
                 radius: 8.0,
             },
             Some(action),
@@ -623,10 +713,7 @@ impl Out<'_> {
         );
         self.push(
             Rect::new(x, y + (BUTTON_H - 20.0) / 2.0, 20.0, 20.0),
-            Kind::Icon {
-                icon,
-                color: t.accent_text,
-            },
+            Kind::Icon { icon, color },
             None,
             0.0,
         );
@@ -636,7 +723,7 @@ impl Out<'_> {
             tw,
             label,
             font,
-            t.accent_text,
+            color,
             Align::Start,
         );
     }
@@ -682,7 +769,7 @@ impl Out<'_> {
 
     /// The picture of `scene`, `h` tall, across the card's middle at `y`.
     fn picture(&mut self, scene: Scene, y: f32, h: f32) {
-        let w = Scene::width_at(h);
+        let w = scene.width_at(h);
         self.push(
             Rect::new(((WIDTH - w) / 2.0).round(), y.round(), w, h.round()),
             Kind::Picture(scene),
@@ -747,58 +834,6 @@ impl Out<'_> {
             );
             right -= w + 12.0;
         }
-    }
-
-    /// A round choice with its label in a cell `w` wide; returns its height. Without
-    /// an action it cannot be pressed.
-    fn radio(
-        &mut self,
-        x: f32,
-        y: f32,
-        w: f32,
-        label: &str,
-        on: bool,
-        action: Option<Action>,
-    ) -> f32 {
-        let t = self.m.theme;
-        let font = Font::new(15.0, Weight::Regular);
-        let size = 18.0;
-        let row = 26.0;
-        let hover = action.is_some_and(|a| self.state(a).0);
-        self.push(
-            Rect::new(x - 6.0, y - 3.0, w, row + 6.0),
-            Kind::Box {
-                fill: hover.then_some(t.hover),
-                stroke: None,
-                radius: 8.0,
-            },
-            action,
-            8.0,
-        );
-        let top = y + (row - size) / 2.0;
-        self.push(
-            Rect::new(x, top, size, size),
-            Kind::Box {
-                fill: Some(t.surface),
-                stroke: Some(if on { t.accent } else { t.border_strong }),
-                radius: size / 2.0,
-            },
-            None,
-            0.0,
-        );
-        if on {
-            self.fill(Rect::new(x + 5.0, top + 5.0, 8.0, 8.0), t.accent, 4.0);
-        }
-        self.line(
-            x + size + 10.0,
-            y + (row - font.line()) / 2.0,
-            w - size - 22.0,
-            label,
-            font,
-            t.text,
-            Align::Start,
-        );
-        row
     }
 }
 
@@ -1147,11 +1182,7 @@ fn header(o: &mut Out) {
     let rect = Rect::new(WIDTH - SIDE - w, 12.0, w, 34.0);
     let open = o.m.picker.is_some();
     let (hover, pressed) = o.state(Action::Language);
-    let fill = if hover || pressed || open {
-        t.hover
-    } else {
-        t.surface
-    };
+    let fill = under(t, hover || open, pressed).unwrap_or(t.surface);
     o.push(
         rect,
         Kind::Box {
@@ -1312,11 +1343,11 @@ fn language_list(o: &mut Out, p: &Picker) {
         let action = Action::PickLanguage(l.index());
         let current = l == ui;
         let (hover, pressed) = o.state(action);
-        let lit = current || hover || pressed || p.active == Some(i);
+        let lit = current || hover || p.active == Some(i);
         o.push(
             c,
             Kind::Box {
-                fill: lit.then_some(t.hover),
+                fill: under(t, lit, pressed),
                 stroke: None,
                 radius: 8.0,
             },
@@ -1728,13 +1759,45 @@ fn check_at(
     action: Action,
     toggle: bool,
 ) -> f32 {
+    let room = X + CW - x - if toggle { 46.0 } else { 28.0 };
+    check_in(o, x, y, room, label, on, action, toggle).1
+}
+
+const CHECK_FONT: Font = Font::new(15.0, Weight::Regular);
+/// A check row of one line.
+const CHECK_ROW: f32 = 24.0;
+
+/// How tall a check row is whose words have `room`.
+fn check_h(o: &Out, label: &str, room: f32) -> f32 {
+    let spans = [Span::plain(label)];
+    if o.measure.width(&spans, CHECK_FONT).ceil() <= room {
+        CHECK_ROW
+    } else {
+        o.measure.height(&spans, CHECK_FONT, room) + CHECK_ROW - CHECK_FONT.line()
+    }
+}
+
+/// A check row whose words wrap past `room`; its width, up to the end of the words, and
+/// its height.
+#[allow(clippy::too_many_arguments)]
+fn check_in(
+    o: &mut Out,
+    x: f32,
+    y: f32,
+    room: f32,
+    label: &str,
+    on: bool,
+    action: Action,
+    toggle: bool,
+) -> (f32, f32) {
     let t = o.m.theme;
-    let font = Font::new(15.0, Weight::Regular);
-    let tw = o.measure.width(&[Span::plain(label)], font).ceil();
+    let font = CHECK_FONT;
+    let natural = o.measure.width(&[Span::plain(label)], font).ceil();
+    let tw = natural.min(room);
+    let row = check_h(o, label, room);
     let (cw, ch) = if toggle { (36.0, 20.0) } else { (18.0, 18.0) };
-    let row = 24.0;
-    let (hover, _) = o.state(action);
-    let fill = hover.then_some(t.hover);
+    let (hover, pressed) = o.state(action);
+    let fill = under(t, hover, pressed);
     o.push(
         Rect::new(x - 6.0, y - 4.0, cw + 10.0 + tw + 18.0, row + 8.0),
         Kind::Box {
@@ -1750,17 +1813,19 @@ fn check_at(
     } else {
         Kind::Checkbox { on }
     };
-    o.push(Rect::new(x, y + (row - ch) / 2.0, cw, ch), kind, None, 0.0);
-    o.line(
-        x + cw + 10.0,
-        y + (row - font.line()) / 2.0,
-        (tw + 24.0).min(X + CW - x - cw - 10.0),
-        label,
-        font,
-        t.text,
-        Align::Start,
-    );
-    row
+    // Beside the first line.
+    let top = y + (CHECK_ROW - ch) / 2.0;
+    o.push(Rect::new(x, top, cw, ch), kind, None, 0.0);
+    let left = x + cw + 10.0;
+    let top = y + (CHECK_ROW - font.line()) / 2.0;
+    if natural > room {
+        let rect = Rect::new(left, top, room, font.line());
+        o.text(rect, vec![Span::plain(label)], font, t.text, Align::Start);
+    } else {
+        let w = (tw + 24.0).min(room);
+        o.line(left, top, w, label, font, t.text, Align::Start);
+    }
+    (cw + 10.0 + tw, row)
 }
 
 fn settings_screen(o: &mut Out) {
@@ -2166,6 +2231,8 @@ fn remove_parts(o: &mut Out, gap: f32) {
             vec![Span::bold(u.game_bold), Span::plain(rest)],
             Tone::Warn,
         );
+    } else if !r.everything {
+        help::tiles(o, y);
     }
     o.rule();
     if r.everything {
@@ -2180,7 +2247,7 @@ fn remove_parts(o: &mut Out, gap: f32) {
     let w = lang.words();
     let label = if r.everything { u.remove_all } else { u.remove };
     let font = Font::new(16.0, Weight::Semibold);
-    let rw = o.button_w(label, font, 140.0) + 40.0;
+    let rw = o.button_w(label, font, 140.0) + 28.0;
     let right = X + CW;
     o.danger_button(
         Rect::new(right - rw, BUTTON_Y, rw, BUTTON_H),
@@ -2196,6 +2263,176 @@ fn remove_parts(o: &mut Out, gap: f32) {
         false,
         font,
     );
+}
+
+/// The footer of a screen that mends the launcher: what to do at its right, and
+/// "Uninstall", which leads to the question, quietly at its left.
+fn mend_footer(o: &mut Out, instead: Option<(&str, Action)>) {
+    o.rule();
+    let only_mend = o.m.removal.as_ref().is_some_and(|r| r.only_mend);
+    let close = (o.m.lang.words().close, Action::Close, false);
+    let mut buttons: Vec<_> = only_mend.then_some(close).into_iter().collect();
+    buttons.extend(instead.map(|(label, action)| (label, action, true)));
+    o.footer_right(&buttons);
+    if only_mend {
+        return;
+    }
+    let remove = o.m.lang.un().remove;
+    let muted = o.m.theme.muted;
+    o.quiet_in(
+        X + 8.0,
+        BUTTON_Y,
+        Icon::Trash,
+        remove,
+        Action::Remove,
+        muted,
+    );
+}
+
+/// A large picture, one thing said in a title, what it means under it, and `small` print
+/// under both.
+fn told_screen(o: &mut Out, scene: Scene, title: &str, lead: &str, small: Option<&str>) {
+    const GAP: f32 = 16.0;
+    const SMALL: Font = Font::new(14.0, Weight::Regular);
+    let t = o.m.theme;
+    let tf = Font::new(28.0, Weight::Bold);
+    let lf = Font::new(16.0, Weight::Regular);
+    let lead_w = CW - 44.0;
+    let height = |s: &str, f: Font, w: f32| o.measure.height(&[Span::plain(s)], f, w).max(f.line());
+    let under = small.map_or(0.0, |_| 10.0 + SMALL.line());
+    let words = height(title, tf, CW) + 11.0 + height(lead, lf, lead_w) + under;
+    let room = CONTENT_BOTTOM - ART_TOP - GAP - words;
+    let h = room.min(ART_H).floor();
+    let mut y = ART_TOP + ((room - h) / 2.0).clamp(0.0, 20.0).round();
+    if h >= MIN_ART {
+        o.picture(scene, y, h);
+        y += h + GAP;
+    }
+    y += o.text(
+        Rect::new(X, y, CW, tf.line()),
+        vec![Span::plain(title)],
+        tf,
+        t.text,
+        Align::Center,
+    ) + 11.0;
+    y += o.text(
+        Rect::new(X + (CW - lead_w) / 2.0, y, lead_w, lf.line()),
+        vec![Span::plain(lead)],
+        lf,
+        t.muted,
+        Align::Center,
+    ) + 10.0;
+    if let Some(small) = small {
+        o.line(X, y, CW, small, SMALL, t.muted, Align::Center);
+    }
+}
+
+/// Work on the launcher: a picture, a title, a bar (`None` while its share is not
+/// known) and what is done now.
+fn busy_screen(o: &mut Out, scene: Scene, h: f32, title: &str, value: Option<f32>, status: &str) {
+    const BAR: f32 = 340.0;
+    const BOTTOM: f32 = 302.0;
+    let t = o.m.theme;
+    o.picture(scene, BOTTOM - (ART_H + h) / 2.0, h);
+    let tf = Font::new(22.0, Weight::Bold);
+    let mut y = BOTTOM + 12.0;
+    y += o.line(X, y, CW, title, tf, t.text, Align::Center) + 17.0;
+    let track = if t.dark { t.border_strong } else { t.border };
+    o.push(
+        Rect::new((WIDTH - BAR) / 2.0, y, BAR, super::BAR_HEIGHT),
+        Kind::Progress {
+            value,
+            track,
+            fill: t.accent,
+            phase: o.m.progress.band,
+        },
+        None,
+        0.0,
+    );
+    y += super::BAR_HEIGHT + 12.0;
+    let sf = Font::new(14.0, Weight::Regular);
+    let rect = Rect::new(X, y, CW, sf.line());
+    o.text(rect, vec![Span::plain(status)], sf, t.muted, Align::Center);
+}
+
+fn broken_screen(o: &mut Out, trouble: Trouble) {
+    let u = o.m.lang.un();
+    let (scene, title, lead, button) = match trouble {
+        Trouble::Missing => (Scene::Oops, u.broken_title, u.broken_missing, u.fix),
+        Trouble::Damaged => (Scene::Oops, u.broken_title, u.broken_damaged, u.fix),
+        Trouble::Webview => (Scene::Oops, u.broken_title, u.broken_webview, u.fix),
+        Trouble::Shortcut => (
+            Scene::Idle,
+            u.shortcut_title,
+            u.shortcut_lead,
+            u.shortcut_restore,
+        ),
+    };
+    told_screen(o, scene, title, lead, None);
+    mend_footer(o, Some((button, Action::Mend)));
+}
+
+fn mending_screen(o: &mut Out, phase: MendPhase) {
+    let lang = o.m.lang;
+    let u = lang.un();
+    let value = o.m.progress.value;
+    let status = match (phase, value) {
+        (MendPhase::Download, Some(v)) => text::mend_download(lang, v),
+        (MendPhase::Find | MendPhase::Download, _) => u.mend_find.to_owned(),
+        (MendPhase::Put, _) => u.mend_put.to_owned(),
+        (MendPhase::Webview, _) => u.mend_webview.to_owned(),
+    };
+    busy_screen(o, Scene::Build, ART_H, u.mend_title, value, &status);
+    o.rule();
+    o.footer_right(&[(lang.words().minimize, Action::Minimize, false)]);
+}
+
+fn stuck_screen(o: &mut Out, stuck: Stuck, code: Code) {
+    let (u, w) = (o.m.lang.un(), o.m.lang.words());
+    let [title, lead] = match stuck {
+        Stuck::Download => u.stuck_download,
+        Stuck::Put => u.stuck_put,
+        Stuck::Open => u.stuck_open,
+        Stuck::Still => u.stuck_still,
+    };
+    if stuck == Stuck::Still && o.m.told != Told::Idle {
+        return telling_screen(o, title, lead, code);
+    }
+    let code = text::code(o.m.lang, code);
+    told_screen(o, Scene::Oops, title, lead, Some(&code));
+    let instead = match stuck {
+        Stuck::Download => (w.retry, Action::Mend),
+        Stuck::Put | Stuck::Open => (u.restart, Action::Restart),
+        Stuck::Still => (w.report, Action::Report),
+    };
+    mend_footer(o, Some(instead));
+}
+
+/// After "Tell us" about a launcher that could not be mended: on its way, arrived (with
+/// the number to give us on Discord) or not sent.
+fn telling_screen(o: &mut Out, title: &str, lead: &str, code: Code) {
+    let (u, w) = (o.m.lang.un(), o.m.lang.words());
+    let code = text::code(o.m.lang, code);
+    match o.m.told.clone() {
+        Told::Sent(number) => {
+            let [title, lead] = u.told_sent;
+            let number = text::told_number(o.m.lang, &number);
+            told_screen(o, Scene::Idle, title, lead, Some(&number));
+            mend_footer(o, Some((w.discord, Action::Discord)));
+        }
+        Told::Failed => {
+            let [title, lead] = u.told_failed;
+            told_screen(o, Scene::Oops, title, lead, Some(&code));
+            mend_footer(o, Some((w.retry, Action::Report)));
+        }
+        Told::Idle | Told::Sending => {
+            told_screen(o, Scene::Oops, title, lead, Some(&code));
+            mend_footer(o, None);
+            let font = Font::new(15.0, Weight::Semibold);
+            let y = BUTTON_Y + (BUTTON_H - font.line()) / 2.0;
+            o.line(X, y, CW, u.sending, font, o.m.theme.muted, Align::End);
+        }
+    }
 }
 
 fn removing_screen(o: &mut Out) {
@@ -2307,180 +2544,265 @@ fn removed_screen(o: &mut Out) {
         );
     }
     o.rule();
-    let close = lang.words().close;
-    // What stayed on the computer matters more than our question: with no room for both,
-    // the question is left out.
-    let asks = r.asks && (r.ask != crate::reason::Ask::Text || note_fits(o, y));
-    if !asks {
+    // What stayed on the computer matters more than our question: with little room the
+    // field goes first, then the question.
+    let most = CONTENT_BOTTOM - ASK_GAP.0 - y;
+    let Some(field) = [true, false]
+        .into_iter()
+        .find(|field| ask_h(o, *field) <= most)
+    else {
         o.picture_below(Scene::Bye, y);
-        o.footer_right(&[(close, Action::Close, true)]);
+        o.footer_right(&[(lang.words().close, Action::Close, true)]);
         return;
-    }
-    y += ASK_GAP;
-    let small = Font::new(14.0, Weight::Regular);
-    if r.feedback == Feedback::Sent {
-        y += o.text(
-            Rect::new(X, y, CW, 20.0),
-            vec![Span::plain(u.sent)],
-            Font::new(16.0, Weight::Semibold),
-            t.accent_text,
-            Align::Start,
-        );
-        o.picture_below(Scene::Bye, y);
-        o.footer_right(&[(close, Action::Close, true)]);
-        return;
-    }
+    };
+    let gap = (CONTENT_BOTTOM - y - ask_h(o, field)).clamp(ASK_GAP.0, ASK_GAP.1);
+    ask(o, y + gap, &r, field);
+    o.footer_right(&[(u.done, Action::Done, true)]);
+}
+
+fn why(lang: Lang) -> [Span; 2] {
+    let why = lang.un().why;
+    [Span::bold(why[0]), Span::plain(why[1])]
+}
+
+/// How tall the question is, with its field or without.
+fn ask_h(o: &Out, field: bool) -> f32 {
+    let rows = crate::reason::REASONS.len().div_ceil(3) as f32;
+    let tiles = rows * (TILE_H + TILE_GAP.1) - TILE_GAP.1;
+    let field = if field { NOTE_H + 18.0 } else { 0.0 };
+    let logs = check_h(o, o.m.lang.un().logs, LOGS_ROOM);
+    o.measure.height(&why(o.m.lang), NOTE_FONT, CW) + 8.0 + tiles + 16.0 + field + logs
+}
+
+/// The room the words beside "Send logs" have, up to the "?".
+const LOGS_ROOM: f32 = CW - 28.0 - 40.0;
+
+/// "Why are you leaving?": nine answers, a line in the player's own words, and the
+/// logs' box with what they hold behind "?".
+fn ask(o: &mut Out, mut y: f32, r: &Removal, field: bool) {
+    let t = o.m.theme;
+    let u = o.m.lang.un();
+    let rect = Rect::new(X, y, CW, 20.0);
     y += o.text(
-        Rect::new(X, y, CW, 20.0),
-        vec![Span::bold(u.why[0]), Span::plain(u.why[1])],
+        rect,
+        why(o.m.lang).to_vec(),
         NOTE_FONT,
         t.text,
         Align::Start,
     ) + 8.0;
-    if r.ask == crate::reason::Ask::Text {
-        note_field(o, y, &r);
-        return;
-    }
-    let col = CW / 2.0;
-    let open = r.feedback != Feedback::Sending;
-    for (i, label) in u.reasons.iter().enumerate() {
-        let x = X + if i % 2 == 0 { 0.0 } else { col };
+    let w = (CW - 2.0 * TILE_GAP.0) / 3.0;
+    let inner = w - 16.0;
+    // One size for all nine: the largest at which every answer stays on one line.
+    let size = [14.0, 13.0, 12.0].into_iter().find(|&size| {
+        let font = Font::new(size, Weight::Semibold);
+        u.leave
+            .iter()
+            .all(|l| o.measure.width(&[Span::plain(*l)], font) <= inner)
+    });
+    let first = o.items.len();
+    for (i, label) in u.leave.iter().enumerate() {
+        let x = X + (i % 3) as f32 * (w + TILE_GAP.0);
+        let top = y + (i / 3) as f32 * (TILE_H + TILE_GAP.1);
         let on = r.reason == Some(i as u8);
-        // While it is sent, the choice stays as it is.
-        let action = open.then_some(Action::Reason(i as u8));
-        let h = o.radio(x, y, col - 4.0, label, on, action);
-        if i % 2 == 1 {
-            y += h + 6.0;
-        }
+        tile(
+            o,
+            Rect::new(x, top, w, TILE_H),
+            label,
+            on,
+            i as u8,
+            size.unwrap_or(12.0),
+        );
     }
-    y += 4.0;
-    let (line, color) = if r.feedback == Feedback::Failed {
-        (u.send_failed, t.danger_text)
-    } else {
-        (u.why_note, t.muted)
-    };
-    o.text(
-        Rect::new(X, y, CW, 18.0),
-        vec![Span::plain(line)],
-        small,
-        color,
-        Align::Start,
+    y += u.leave.len().div_ceil(3) as f32 * (TILE_H + TILE_GAP.1) - TILE_GAP.1 + 16.0;
+    if field {
+        let hint = r.reason.and_then(|i| u.hints.get(usize::from(i)));
+        let field = Rect::new(X, y, CW, NOTE_H);
+        words_field(o, field, Action::Note, &r.note, hint.unwrap_or(&u.hint), r);
+        y += NOTE_H + 18.0;
+    }
+    let (row_w, _) = check_in(
+        o,
+        X,
+        y,
+        LOGS_ROOM,
+        u.logs,
+        r.logs,
+        Action::ToggleLogs,
+        false,
     );
-    let send = if open { u.send } else { u.sending };
-    o.footer_right_in(&[
-        (close, Action::Close, false, true),
-        (send, Action::Send, true, open && r.reason.is_some()),
-    ]);
-}
-
-/// The line under the answer's field as long as the language makes it, at least two lines.
-fn note_line_h(o: &Out) -> f32 {
-    let u = o.m.lang.un();
-    let small = Font::new(14.0, Weight::Regular);
-    [u.why_note_text, u.send_failed]
-        .iter()
-        .map(|l| o.measure.height(&[Span::plain(*l)], small, CW))
-        .fold(2.0 * small.line(), f32::max)
-}
-
-/// The smallest answer field: two lines.
-fn note_min_h() -> f32 {
-    2.0 * NOTE_FONT.line() + 24.0
-}
-
-/// Whether the question in words fits between `y` and the rule over the buttons.
-fn note_fits(o: &Out, y: f32) -> bool {
-    let why = o.m.lang.un().why;
-    let small = Font::new(14.0, Weight::Regular);
-    let title = o
-        .measure
-        .height(&[Span::bold(why[0]), Span::plain(why[1])], NOTE_FONT, CW);
-    let field = note_min_h() + 4.0 + small.line() + 12.0 + note_line_h(o);
-    y + ASK_GAP + title + 8.0 + field <= RULE_Y
-}
-
-/// The answer in the player's own words: the field, its count, the line on what is sent
-/// (or that sending failed), and "Close" and "Send".
-fn note_field(o: &mut Out, mut y: f32, r: &Removal) {
-    let t = o.m.theme;
-    let lang = o.m.lang;
-    let u = lang.un();
-    let close = lang.words().close;
-    let open = r.feedback != Feedback::Sending;
-    let font = NOTE_FONT;
-    let small = Font::new(14.0, Weight::Regular);
-    let (line, color) = if r.feedback == Feedback::Failed {
-        (u.send_failed, t.danger_text)
-    } else {
-        (u.why_note_text, t.muted)
-    };
-    let line_h = note_line_h(o);
-    // The field shrinks on a screen that says more above it (a warning, Steam).
-    let below = 4.0 + small.line() + 12.0 + line_h;
-    let h = (CONTENT_BOTTOM - y - below).clamp(note_min_h(), NOTE_H);
-    let field = Rect::new(X, y, CW, h);
-    // The field has the keys while the answer can be changed: a ring of two pixels in
-    // the accent, as a field with the focus.
+    let (hover, pressed) = o.state(Action::LogsHelp);
+    let q = Rect::new(X + row_w + 14.0, y + 2.0, 20.0, 20.0);
     o.push(
-        field,
+        q,
         Kind::Box {
-            fill: Some(t.surface),
-            stroke: Some(if open { t.accent } else { t.border }),
-            radius: 8.0,
+            fill: under(t, hover, pressed),
+            stroke: Some(if pressed || r.help {
+                t.accent
+            } else {
+                t.border_strong
+            }),
+            radius: 10.0,
         },
-        open.then_some(Action::Note),
-        8.0,
+        Some(Action::LogsHelp),
+        10.0,
     );
-    if open {
-        o.push(
-            field.inset(1.0),
-            Kind::Box {
-                fill: None,
-                stroke: Some(t.accent),
-                radius: 7.0,
-            },
-            None,
-            0.0,
-        );
+    let font = Font::new(13.0, Weight::Semibold);
+    let top = q.y + (q.h - font.line()) / 2.0;
+    o.line(q.x, top, q.w, "?", font, t.muted, Align::Center);
+    if r.help {
+        logs_help(o, first, Rect::new(q.x, y - 10.0, 0.0, 0.0));
     }
-    let inner = Rect::new(X + 14.0, y + 12.0, CW - 28.0, h - 24.0);
-    if r.note.is_empty() {
-        o.text(
-            inner,
-            vec![Span::plain(u.note_placeholder)],
-            font,
-            t.muted,
-            Align::Start,
-        );
+}
+
+/// One answer: pressed again, it is taken back.
+fn tile(o: &mut Out, rect: Rect, label: &str, on: bool, i: u8, size: f32) {
+    let t = o.m.theme;
+    let (hover, pressed) = o.state(Action::Reason(i));
+    let rect = pressed_down(rect, pressed);
+    let ground = Kind::Box {
+        fill: Some(if on && !pressed {
+            if hover { t.selected } else { t.hover }
+        } else {
+            under(t, hover, pressed).unwrap_or(t.surface)
+        }),
+        stroke: Some(if on || pressed {
+            t.accent
+        } else {
+            t.border_strong
+        }),
+        radius: 8.0,
+    };
+    o.push(rect, ground, Some(Action::Reason(i)), 8.0);
+    if on {
+        ring(o, rect);
     }
+    let weight = if on {
+        Weight::Semibold
+    } else {
+        Weight::Regular
+    };
+    let font = Font::new(size, weight);
+    let spans = vec![Span::plain(label)];
+    let w = rect.w - 16.0;
+    let h = o.measure.height(&spans, font, w).max(font.line());
+    let words = Rect::new(rect.x + 8.0, rect.y + (rect.h - h) / 2.0, w, h);
+    o.text(words, spans, font, t.text, Align::Center);
+}
+
+/// The second pixel of a border in the accent.
+fn ring(o: &mut Out, rect: Rect) {
     o.push(
-        inner,
-        Kind::Field {
-            text: r.note.clone(),
-            font,
-            color: t.text,
-            caret: (open && r.caret).then_some(t.text),
+        rect.inset(1.0),
+        Kind::Box {
+            fill: None,
+            stroke: Some(o.m.theme.accent),
+            radius: 7.0,
         },
         None,
         0.0,
     );
-    y += h + 4.0;
-    let count = format!("{} / {}", r.note.chars().count(), crate::report::MAX_NOTE);
-    o.line(X, y, CW, &count, small, t.muted, Align::End);
-    y += small.line() + 12.0;
-    o.text(
-        Rect::new(X, y, CW, line_h),
-        vec![Span::plain(line)],
-        small,
-        color,
-        Align::Start,
+}
+
+/// A field for the player's own words, with a `hint` while it is empty: one line in its
+/// middle, or as many as fit it.
+fn words_field(o: &mut Out, field: Rect, action: Action, words: &str, hint: &str, r: &Removal) {
+    let t = o.m.theme;
+    let (hover, _) = o.state(action);
+    let stroke = match (r.typing, hover) {
+        (true, _) => t.accent,
+        (_, true) => t.muted,
+        _ => t.border_strong,
+    };
+    o.push(
+        field,
+        Kind::Box {
+            fill: Some(t.surface),
+            stroke: Some(stroke),
+            radius: 8.0,
+        },
+        Some(action),
+        8.0,
     );
-    let send = if open { u.send } else { u.sending };
-    let typed = !r.note.trim().is_empty();
-    o.footer_right_in(&[
-        (close, Action::Close, false, true),
-        (send, Action::Send, true, open && typed),
-    ]);
+    if r.typing {
+        ring(o, field);
+    }
+    let line = NOTE_FONT.line();
+    let lines = (((field.h - 20.0) / line).floor()).max(1.0);
+    let top = if lines > 1.0 {
+        12.0
+    } else {
+        (field.h - line) / 2.0
+    };
+    let inner = Rect::new(field.x + 14.0, field.y + top, field.w - 28.0, lines * line);
+    if words.is_empty() && lines > 1.0 {
+        let words = vec![Span::plain(hint)];
+        o.text(inner, words, NOTE_FONT, t.muted, Align::Start);
+    } else if words.is_empty() {
+        let (x, y, w) = (inner.x, inner.y, inner.w);
+        o.line(x, y, w, hint, NOTE_FONT, t.muted, Align::Start);
+    }
+    o.push(
+        inner,
+        Kind::Field {
+            text: words.to_owned(),
+            font: NOTE_FONT,
+            color: t.text,
+            caret: (r.typing && r.caret).then_some(t.text),
+        },
+        None,
+        0.0,
+    );
+}
+
+/// What the logs hold, over the answers: its foot at `at`. What it covers, from `first`
+/// on, takes no presses while it is open.
+fn logs_help(o: &mut Out, first: usize, at: Rect) {
+    let t = o.m.theme;
+    let [title, what, cut] = o.m.lang.un().logs_help;
+    let font = Font::new(14.0, Weight::Regular);
+    let w = HELP_W - 32.0;
+    let parts = [
+        (Span::bold(title), t.text),
+        (Span::plain(what), t.text),
+        (Span::plain(cut), t.muted),
+    ];
+    let h: f32 = parts
+        .iter()
+        .map(|(s, _)| {
+            o.measure
+                .height(std::slice::from_ref(s), font, w)
+                .max(font.line())
+                + 4.0
+        })
+        .sum::<f32>()
+        + 20.0;
+    let x = (at.x - 150.0).clamp(X, X + CW - HELP_W);
+    let panel = Rect::new(x, at.y - h, HELP_W, h);
+    let covered = o.items.split_off(first);
+    for mut item in covered {
+        match item.rect.intersect(&panel) {
+            None => {}
+            Some(part) if part == item.rect => continue,
+            Some(_) => item.action = None,
+        }
+        o.items.push(item);
+    }
+    shadow(o, panel);
+    o.push(
+        panel,
+        Kind::Box {
+            fill: Some(t.surface),
+            stroke: Some(t.border_strong),
+            radius: 10.0,
+        },
+        None,
+        0.0,
+    );
+    let mut y = panel.y + 12.0;
+    for (span, color) in parts {
+        let rect = Rect::new(panel.x + 16.0, y, w, 20.0);
+        y += o.text(rect, vec![span], font, color, Align::Start) + 4.0;
+    }
 }
 
 /// The open language list's panel as drawn (mirrored right to left): a screen reader reads
@@ -2531,6 +2853,40 @@ pub fn build(m: &Model, measure: &dyn Measure) -> Vec<Item> {
         Screen::Remove => remove_screen(&mut o),
         Screen::Removing => removing_screen(&mut o),
         Screen::Removed => removed_screen(&mut o),
+        Screen::Checking => {
+            let [title, status] = m.lang.un().check;
+            busy_screen(
+                &mut o,
+                Scene::Emote(Emote::Peek),
+                180.0,
+                title,
+                None,
+                status,
+            );
+            mend_footer(&mut o, None);
+        }
+        Screen::Broken(trouble) => broken_screen(&mut o, trouble),
+        Screen::NoSpace(drive, missing) => {
+            let u = m.lang.un();
+            let lead = text::space_lead(m.lang, drive, missing);
+            told_screen(
+                &mut o,
+                Scene::Emote(Emote::Full),
+                u.space_title,
+                &lead,
+                None,
+            );
+            mend_footer(&mut o, Some((u.space_free, Action::FreeSpace)));
+        }
+        Screen::Mending(phase) => mending_screen(&mut o, phase),
+        Screen::Mended => {
+            let scan = m.removal.as_ref().and_then(|r| r.scan);
+            let lead = text::mended_lead(m.lang, scan);
+            // The launcher opens and this window closes, both by themselves.
+            told_screen(&mut o, Scene::Done, m.lang.un().mended_title, &lead, None);
+        }
+        Screen::Stuck(stuck, code) => stuck_screen(&mut o, stuck, code),
+        Screen::Help(help) => help::screen(&mut o, help),
         Screen::OldWindows(name) => old_screen(&mut o, name),
     }
     if let Some(p) = &m.picker {
@@ -2799,6 +3155,7 @@ pub mod tests {
             hover: None,
             pressed: None,
             removal: None,
+            known: Known::default(),
             picker: None,
             space: None,
             told: Told::Idle,
@@ -2818,10 +3175,19 @@ pub mod tests {
                 backups: 3,
             }),
             erasable: true,
+            logs: true,
             ..Removal::default()
         };
         edit(&mut r);
         m.removal = Some(r);
+        m
+    }
+
+    /// The launcher being mended, with `value` of the phase's share done.
+    fn mending_sample(lang: Lang, dark: bool, phase: MendPhase, value: Option<f32>) -> Model {
+        let mut m = removal_sample(lang, dark, Screen::Mending(phase), |_| {});
+        m.progress.value = value;
+        m.progress.band = 0.4;
         m
     }
 
@@ -3178,22 +3544,14 @@ pub mod tests {
                         removal_sample(lang, dark, Screen::Removed, |r| r.steam_open = 2),
                     ),
                     (
-                        "un-done-steam-ask",
-                        removal_sample(lang, dark, Screen::Removed, |r| {
-                            r.steam_open = 1;
-                            r.asks = true;
-                        }),
-                    ),
-                    (
                         "un-done-sandbox",
                         removal_sample(lang, dark, Screen::Removed, |r| r.game_accounts = 3),
                     ),
                     (
-                        "un-done-stayed-ask",
+                        "un-done-stayed",
                         removal_sample(lang, dark, Screen::Removed, |r| {
                             r.steam_open = 1;
                             r.game_accounts = 3;
-                            r.asks = true;
                         }),
                     ),
                     (
@@ -3203,62 +3561,35 @@ pub mod tests {
                         }),
                     ),
                     (
-                        "un-done-ask",
-                        removal_sample(lang, dark, Screen::Removed, |r| r.asks = true),
-                    ),
-                    (
                         "un-done-picked",
+                        removal_sample(lang, dark, Screen::Removed, |r| r.reason = Some(6)),
+                    ),
+                    (
+                        "un-done-no-logs",
                         removal_sample(lang, dark, Screen::Removed, |r| {
-                            r.asks = true;
-                            r.reason = Some(3);
+                            r.reason = Some(8);
+                            r.logs = false;
                         }),
                     ),
                     (
-                        "un-done-sending",
-                        removal_sample(lang, dark, Screen::Removed, |r| {
-                            r.asks = true;
-                            r.reason = Some(0);
-                            r.feedback = Feedback::Sending;
-                        }),
-                    ),
-                    (
-                        "un-done-sent",
-                        removal_sample(lang, dark, Screen::Removed, |r| {
-                            r.asks = true;
-                            r.reason = Some(0);
-                            r.feedback = Feedback::Sent;
-                        }),
-                    ),
-                    (
-                        "un-done-failed-send",
-                        removal_sample(lang, dark, Screen::Removed, |r| {
-                            r.asks = true;
-                            r.reason = Some(5);
-                            r.feedback = Feedback::Failed;
-                        }),
+                        "un-done-logs-help",
+                        removal_sample(lang, dark, Screen::Removed, |r| r.help = true),
                     ),
                     (
                         "un-done-typed",
                         removal_sample(lang, dark, Screen::Removed, |r| {
-                            r.asks = true;
+                            r.reason = Some(1);
+                            r.typing = true;
                             r.caret = true;
-                            r.note = "Didn't find how to add shaders, and my friend plays in another launcher".into();
+                            r.note = "In the game, near my village".into();
                         }),
                     ),
                     (
                         "un-done-typed-long",
                         removal_sample(lang, dark, Screen::Removed, |r| {
-                            r.asks = true;
+                            r.typing = true;
                             r.caret = true;
                             r.note = "word ".repeat(100).trim_end().into();
-                        }),
-                    ),
-                    (
-                        "un-done-typed-sending",
-                        removal_sample(lang, dark, Screen::Removed, |r| {
-                            r.asks = true;
-                            r.note = "Runs slowly on my laptop".into();
-                            r.feedback = Feedback::Sending;
                         }),
                     ),
                     (
@@ -3295,14 +3626,6 @@ pub mod tests {
                         },
                     ),
                     (
-                        "un-done-left-ask",
-                        removal_sample(lang, dark, Screen::Removed, |r| {
-                            r.asks = true;
-                            r.everything = true;
-                            r.left = true;
-                        }),
-                    ),
-                    (
                         "un-failed",
                         removal_sample(
                             lang,
@@ -3314,6 +3637,135 @@ pub mod tests {
                     (
                         "un-not-installed",
                         removal_sample(lang, dark, Screen::Failed(Failure::NotInstalled), |_| {}),
+                    ),
+                    (
+                        "un-checking",
+                        removal_sample(lang, dark, Screen::Checking, |_| {}),
+                    ),
+                    (
+                        "un-damaged",
+                        removal_sample(lang, dark, Screen::Broken(Trouble::Damaged), |_| {}),
+                    ),
+                    (
+                        "un-missing",
+                        removal_sample(lang, dark, Screen::Broken(Trouble::Missing), |_| {}),
+                    ),
+                    (
+                        "un-no-webview",
+                        removal_sample(lang, dark, Screen::Broken(Trouble::Webview), |_| {}),
+                    ),
+                    (
+                        "un-shortcut",
+                        removal_sample(lang, dark, Screen::Broken(Trouble::Shortcut), |_| {}),
+                    ),
+                    (
+                        "un-no-space",
+                        removal_sample(lang, dark, Screen::NoSpace('C', 80 << 20), |_| {}),
+                    ),
+                    (
+                        "un-mend-find",
+                        mending_sample(lang, dark, MendPhase::Find, None),
+                    ),
+                    (
+                        "un-mending",
+                        mending_sample(lang, dark, MendPhase::Download, Some(0.35)),
+                    ),
+                    (
+                        "un-mend-put",
+                        mending_sample(lang, dark, MendPhase::Put, None),
+                    ),
+                    (
+                        "un-mend-webview",
+                        mending_sample(lang, dark, MendPhase::Webview, Some(0.6)),
+                    ),
+                    (
+                        "un-mended",
+                        removal_sample(lang, dark, Screen::Mended, |_| {}),
+                    ),
+                    (
+                        "un-mended-uncounted",
+                        removal_sample(lang, dark, Screen::Mended, |r| r.scan = None),
+                    ),
+                    (
+                        "un-stuck-download",
+                        removal_sample(
+                            lang,
+                            dark,
+                            Screen::Stuck(Stuck::Download, Code('D', 12007)),
+                            |_| {},
+                        ),
+                    ),
+                    (
+                        "un-stuck-put",
+                        removal_sample(
+                            lang,
+                            dark,
+                            Screen::Stuck(Stuck::Put, Code('P', 32)),
+                            |_| {},
+                        ),
+                    ),
+                    (
+                        "un-stuck-open",
+                        removal_sample(
+                            lang,
+                            dark,
+                            Screen::Stuck(Stuck::Open, Code('L', 1)),
+                            |_| {},
+                        ),
+                    ),
+                    (
+                        "un-only-mend-stuck",
+                        removal_sample(
+                            lang,
+                            dark,
+                            Screen::Stuck(Stuck::Download, Code('D', 12007)),
+                            |r| r.only_mend = true,
+                        ),
+                    ),
+                    (
+                        "un-stuck-still",
+                        removal_sample(
+                            lang,
+                            dark,
+                            Screen::Stuck(Stuck::Still, Code('P', 5)),
+                            |_| {},
+                        ),
+                    ),
+                    (
+                        "un-stuck-still-sending",
+                        Model {
+                            told: Told::Sending,
+                            ..removal_sample(
+                                lang,
+                                dark,
+                                Screen::Stuck(Stuck::Still, Code('P', 5)),
+                                |_| {},
+                            )
+                        },
+                    ),
+                    (
+                        "un-stuck-still-told",
+                        Model {
+                            told: Told::Sent("3F2A-91C4".into()),
+                            ..removal_sample(
+                                lang,
+                                dark,
+                                Screen::Stuck(Stuck::Still, Code('P', 5)),
+                                |_| {},
+                            )
+                        },
+                    ),
+                    (
+                        "un-stuck-still-failed",
+                        Model {
+                            told: Told::Failed,
+                            ..removal_sample(
+                                lang,
+                                dark,
+                                Screen::Stuck(Stuck::Still, Code('P', 5)),
+                                |_| {},
+                            )
+                        },
                     ),
                     (
                         "lang-open",
@@ -3351,6 +3803,7 @@ pub mod tests {
                     .collect();
                 let screens = screens
                     .into_iter()
+                    .chain(help::samples(lang, dark))
                     .map(|(name, m)| (name.to_owned(), m))
                     .chain(game);
                 for (name, m) in screens {
@@ -3387,10 +3840,20 @@ pub mod tests {
                     "{name} {r:?}"
                 );
                 assert!(r.x >= CARD.x && r.right() <= CARD.right(), "{name} {r:?}");
-                assert!(r.h >= MIN_ART && r.h <= ART_H, "{name} {r:?}");
+                // The help's emotes stand small in its tiles and rows.
+                let help = matches!(m.screen, Screen::Help(_) | Screen::Remove);
+                let least = if help { 36.0 } else { MIN_ART };
+                assert!(r.h >= least && r.h <= ART_H, "{name} {r:?}");
                 for other in &items {
+                    let o = other.rect;
+                    let on_it = help
+                        && matches!(other.kind, Kind::Box { .. })
+                        && (o.x - 0.1..=o.right()).contains(&r.x)
+                        && o.right() + 0.1 >= r.right()
+                        && o.y <= r.y
+                        && o.bottom() >= r.bottom();
                     let words = matches!(other.kind, Kind::Text { .. }) || other.action.is_some();
-                    if words && !std::ptr::eq(other, *p) {
+                    if words && !on_it && !std::ptr::eq(other, *p) {
                         assert!(other.rect.intersect(&r).is_none(), "{name}: {other:?}");
                     }
                 }
@@ -3545,95 +4008,133 @@ pub mod tests {
     }
 
     #[test]
-    fn the_answer_in_words_is_sent_only_once_typed() {
-        let actions = |edit: fn(&mut Removal)| -> Vec<Action> {
-            let mut m = removal_sample(Lang::Ru, false, Screen::Removed, edit);
-            if let Some(r) = m.removal.as_mut() {
-                r.ask = crate::reason::Ask::Text;
-            }
-            build(&m, &Rough)
+    fn a_launcher_that_can_be_mended_can_still_be_removed() {
+        let actions = |screen| -> Vec<Action> {
+            build(&removal_sample(Lang::Ru, false, screen, |_| {}), &Rough)
                 .iter()
                 .filter_map(|i| i.action)
-                .filter(|a| *a != Action::Language)
                 .collect()
         };
-        // No room for what stayed and the question too: what stayed is said.
-        let full = actions(|r| {
-            r.asks = true;
-            r.steam_open = 1;
-            r.game_accounts = 3;
-        });
-        assert!(full.contains(&Action::Close) && !full.contains(&Action::Note));
-        let empty = actions(|r| r.asks = true);
-        assert!(empty.contains(&Action::Note) && !empty.contains(&Action::Send));
-        let spaces = actions(|r| {
-            r.asks = true;
-            r.note = "   ".into();
-        });
-        assert!(!spaces.contains(&Action::Send));
-        let typed = actions(|r| {
-            r.asks = true;
-            r.note = "slow".into();
-        });
-        assert!(typed.contains(&Action::Send));
-        let sending = actions(|r| {
-            r.asks = true;
-            r.note = "slow".into();
-            r.feedback = Feedback::Sending;
-        });
-        assert_eq!(sending, vec![Action::Close]);
+        let offers = [
+            Screen::Broken(Trouble::Missing),
+            Screen::Broken(Trouble::Damaged),
+            Screen::Broken(Trouble::Webview),
+            Screen::Broken(Trouble::Shortcut),
+            Screen::Stuck(Stuck::Download, Code('D', 12007)),
+        ];
+        let ways = offers.map(|s| (s, Action::Mend)).into_iter().chain([
+            (Screen::Stuck(Stuck::Put, Code('P', 32)), Action::Restart),
+            (Screen::Stuck(Stuck::Open, Code('L', 1)), Action::Restart),
+            (Screen::Stuck(Stuck::Still, Code('P', 5)), Action::Report),
+        ]);
+        for (screen, way) in ways {
+            let found = actions(screen);
+            assert!(
+                found.contains(&way) && found.contains(&Action::Remove),
+                "{screen:?}"
+            );
+        }
+        assert_eq!(Code('P', 32).to_string(), "P-32");
+        assert_eq!(Code('L', 0xc000_0135).to_string(), "L-C0000135");
+        // Opened by the launcher that could not show its window: nobody asked to remove it.
+        let only = removal_sample(
+            Lang::Ru,
+            false,
+            Screen::Stuck(Stuck::Download, Code('D', 12007)),
+            |r| r.only_mend = true,
+        );
+        let only: Vec<Action> = build(&only, &Rough)
+            .iter()
+            .filter_map(|i| i.action)
+            .collect();
+        assert!(only.contains(&Action::Mend) && !only.contains(&Action::Remove));
+        let full = actions(Screen::NoSpace('C', 1));
+        assert!(full.contains(&Action::FreeSpace) && full.contains(&Action::Remove));
+        assert!(actions(Screen::Checking).contains(&Action::Remove));
+        // A mending at work is not left halfway, and a launcher that works again is not
+        // offered for removal.
+        for screen in [Screen::Mending(MendPhase::Put), Screen::Mended] {
+            assert!(!actions(screen).contains(&Action::Remove), "{screen:?}");
+        }
     }
 
     #[test]
-    fn the_reason_is_asked_only_when_allowed_and_sent_only_when_picked() {
+    fn the_last_screen_asks_what_it_has_room_for() {
         let actions = |edit: fn(&mut Removal)| -> Vec<Action> {
-            let mut m = removal_sample(Lang::Ru, false, Screen::Removed, edit);
-            if let Some(r) = m.removal.as_mut() {
-                r.ask = crate::reason::Ask::Reasons;
-            }
+            let m = removal_sample(Lang::Ru, false, Screen::Removed, edit);
             build(&m, &Rough)
                 .iter()
                 .filter_map(|i| i.action)
                 .filter(|a| *a != Action::Language)
                 .collect()
         };
-        // Statistics off: only "Close".
-        assert_eq!(actions(|_| {}), vec![Action::Close]);
-        // Asked: six answers and "Close"; "Send" once one is picked.
-        let asked = actions(|r| r.asks = true);
-        assert_eq!(
-            asked
-                .iter()
-                .filter(|a| matches!(a, Action::Reason(_)))
-                .count(),
-            6
-        );
-        assert!(asked.contains(&Action::Close) && !asked.contains(&Action::Send));
-        let picked = actions(|r| {
-            r.asks = true;
-            r.reason = Some(2);
+        let answers = |found: &[Action]| {
+            let answer = |a: &&Action| matches!(a, Action::Reason(_));
+            found.iter().filter(answer).count()
+        };
+        let all = actions(|_| {});
+        assert_eq!(answers(&all), crate::reason::REASONS.len());
+        for part in [Action::Note, Action::ToggleLogs, Action::LogsHelp] {
+            assert!(all.contains(&part), "{part:?}");
+        }
+        // One button, which needs no answer.
+        assert_eq!(all.last(), Some(&Action::Done));
+        assert!(!all.contains(&Action::Close));
+        // Something stayed: said first, and the field makes room for it.
+        let less = actions(|r| {
+            r.steam_open = 1;
         });
-        assert!(picked.contains(&Action::Send));
-        // While it is sent nothing changes it; once sent, only "Close".
-        let sending = actions(|r| {
-            r.asks = true;
-            r.reason = Some(2);
-            r.feedback = Feedback::Sending;
+        assert!(answers(&less) == 9 && less.contains(&Action::ToggleLogs));
+        // No room for the question either: what stayed is said.
+        let full = actions(|r| {
+            r.steam_open = 1;
+            r.game_accounts = 3;
+            r.everything = true;
+            r.left = true;
         });
-        assert_eq!(sending, vec![Action::Close]);
-        let sent = actions(|r| {
-            r.asks = true;
-            r.reason = Some(2);
-            r.feedback = Feedback::Sent;
-        });
-        assert_eq!(sent, vec![Action::Close]);
-        // A failure leaves it to send again.
-        let failed = actions(|r| {
-            r.asks = true;
-            r.reason = Some(2);
-            r.feedback = Feedback::Failed;
-        });
-        assert!(failed.contains(&Action::Send));
+        assert_eq!(full, vec![Action::Close]);
+        // What the open panel covers takes no presses; "Done" and "?" do.
+        let help = actions(|r| r.help = true);
+        assert!(answers(&help) < 9 && !help.contains(&Action::Note));
+        assert!(help.contains(&Action::LogsHelp) && help.contains(&Action::Done));
+    }
+
+    /// Whatever can be pressed shows that it is pointed at, and shows a press in another
+    /// way: on every screen, in both themes.
+    #[test]
+    fn everything_that_can_be_pressed_answers_the_pointer() {
+        for (name, m) in all_samples() {
+            let still = build(&m, &Rough);
+            let actions: Vec<Action> = still.iter().filter_map(|i| i.action).collect();
+            for action in actions {
+                // Fields to type in show the caret instead.
+                if matches!(
+                    action,
+                    Action::Note | Action::Words | Action::LanguageSearch
+                ) {
+                    continue;
+                }
+                let hover = build(
+                    &Model {
+                        hover: Some(action),
+                        ..m.clone()
+                    },
+                    &Rough,
+                );
+                let pressed = build(
+                    &Model {
+                        hover: Some(action),
+                        pressed: Some(action),
+                        ..m.clone()
+                    },
+                    &Rough,
+                );
+                // The open list's button and the current language are lit already.
+                let lit = m.picker.is_some() && action.in_language_list();
+                assert!(lit || hover != still, "{name}: {action:?} pointed at");
+                assert!(pressed != hover, "{name}: {action:?} pressed");
+            }
+        }
     }
 
     #[test]
@@ -3648,11 +4149,12 @@ pub mod tests {
                 Action::Cancel,
                 Action::Minimize,
                 Action::Close,
+                Action::Done,
             ];
             if m.picker.is_some() {
                 // The list is left by a language or by its button again.
                 assert!(actions.iter().all(|a| a.in_language_list()), "{name}");
-            } else if m.screen != Screen::Opening {
+            } else if !matches!(m.screen, Screen::Opening | Screen::Mended) {
                 assert!(
                     actions.iter().any(|a| way_on.contains(a)),
                     "{name}: {actions:?}"

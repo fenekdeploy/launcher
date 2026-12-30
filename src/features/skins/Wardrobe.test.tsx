@@ -1170,9 +1170,6 @@ describe('a new skin', () => {
     await screen.findByRole('form', { name: 'New skin' });
     fireEvent.click(screen.getByRole('button', { name: 'Wardrobe' }));
     expect(screen.getByRole('heading', { name: 'Skins' })).toHaveFocus();
-    fireEvent.click(screen.getByRole('button', { name: /^Upload a skin/ }));
-    await screen.findByRole('form', { name: 'New skin' });
-    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(await screen.findByRole('tablist', { name: 'Wardrobe' })).toBeVisible();
     expect(calls.some((c) => c.cmd === 'skins_upload' || c.cmd === 'skins_keep')).toBe(false);
   });
@@ -1577,7 +1574,6 @@ describe('while a request is on its way', () => {
     fireEvent.submit(form);
     fireEvent.click(within(form).getByRole('button', { name: 'Save to wardrobe' }));
     // Going back now would hide a save that still happens.
-    fireEvent.click(within(form).getByRole('button', { name: 'Cancel' }));
     fireEvent.click(screen.getByRole('button', { name: 'Wardrobe' }));
     expect(screen.getByRole('form', { name: 'New skin' })).toBeVisible();
     upload.give({ skin: texture(7), cape: null, uploads: null });

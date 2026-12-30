@@ -1,7 +1,7 @@
-//! "The world is restarting": while a room's world server restarts
-//! after a crash or a freeze, the launcher mod in each game of that room waits
-//! on a screen of its own instead of "Connection lost", and joins again once
-//! the world is open.
+//! "The world is restarting" and "Connection to the world lost":
+//! while a room's world server restarts after a crash or a freeze, or the way to
+//! it is broken, the launcher mod in each game of that room waits on a screen of
+//! its own instead of "Connection lost", and joins again once the world is open.
 //!
 //! The launcher tells it through [`FILE`] in the run's folder it shares with
 //! the mod (`-Dfenekskins.share`, made private before the game starts): the
@@ -23,15 +23,15 @@ pub const FILE: &str = "rejoin.txt";
 /// What the mod writes beside it once it joined again by itself.
 pub const REJOINED: &str = "rejoined";
 /// How often the room's state is looked at while a game of a room runs.
-const LOOK_EVERY: Duration = Duration::from_secs(3);
+const LOOK_EVERY: Duration = Duration::from_secs(1);
 /// Games of rooms followed at once at most.
 const MOST_RUNS: usize = 4;
 
 /// The room's state as the mod reads it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum State {
-    /// Nothing known: the mod keeps the game's own screen.
-    Unknown,
+    /// The connection to the world broke, and the launcher opens it again.
+    Away,
     Restarting,
     Open,
     Closed,
@@ -40,7 +40,7 @@ pub enum State {
 impl State {
     fn word(self) -> &'static str {
         match self {
-            Self::Unknown => "unknown",
+            Self::Away => "away",
             Self::Restarting => "restarting",
             Self::Open => "open",
             Self::Closed => "closed",
@@ -108,18 +108,21 @@ pub fn watch<R: Runtime>(app: &AppHandle<R>) {
     tauri::async_runtime::spawn(async move {
         loop {
             tokio::time::sleep(LOOK_EVERY).await;
-            let rooms: Vec<(String, u16)> = {
+            // Each game by its own folder: two games of one room each keep their own port.
+            let games: Vec<(PathBuf, String, u16)> = {
                 let mut runs = lock(&RUNS);
                 runs.retain(|r| plain_folder(&r.share));
-                runs.iter().map(|r| (r.room.clone(), r.port)).collect()
+                runs.iter()
+                    .map(|r| (r.share.clone(), r.room.clone(), r.port))
+                    .collect()
             };
-            if rooms.is_empty() {
+            if games.is_empty() {
                 continue;
             }
             let Some(worlds) = handle.try_state::<Arc<Worlds>>().map(|w| Arc::clone(&w)) else {
                 continue;
             };
-            for (room, port) in rooms {
+            for (share, room, port) in games {
                 let (port, state) = match worlds.rejoin_look(&room) {
                     Some(Look::Host { port, state }) => (Some(port), state),
                     Some(Look::Guest(state)) => (Some(port), state),
@@ -127,7 +130,7 @@ pub fn watch<R: Runtime>(app: &AppHandle<R>) {
                 };
                 let text = text(port, state);
                 let mut runs = lock(&RUNS);
-                for run in runs.iter_mut().filter(|r| r.room == room) {
+                for run in runs.iter_mut().filter(|r| r.share == share) {
                     if run.written.as_deref() != Some(text.as_str()) && write(&run.share, &text) {
                         run.written = Some(text.clone());
                     }
@@ -143,11 +146,22 @@ pub fn watch<R: Runtime>(app: &AppHandle<R>) {
     });
 }
 
+/// The launcher closes: every game still waiting is told its world closed, so it
+/// does not go on joining a door nobody keeps.
+pub fn close_all() {
+    let closed = text(None, State::Closed);
+    for run in lock(&RUNS).iter_mut() {
+        if plain_folder(&run.share) && write(&run.share, &closed) {
+            run.written = Some(closed.clone());
+        }
+    }
+}
+
 /// What this computer knows of a room a game of it plays in.
 pub enum Look {
     /// It hosts the room: the port of its door to the server (0 while it restarts).
     Host { port: u16, state: State },
-    /// It is a guest: the latest room state from the guest's keep-alive poll.
+    /// It is a guest: the room and the tunnel to its host.
     Guest(State),
 }
 
@@ -164,6 +178,19 @@ mod tests {
         assert_eq!(text(Some(0), State::Restarting), "\nrestarting\n");
         assert_eq!(text(None, State::Closed), "\nclosed\n");
         assert_eq!(text(Some(80), State::Open), "127.0.0.1:80\nopen\n");
+    }
+
+    #[test]
+    fn closing_the_launcher_tells_every_game_closed() {
+        let dir = tempfile::tempdir().unwrap();
+        register(dir.path(), "room-close-all", 41000);
+        assert!(write(dir.path(), "127.0.0.1:41000\nopen\n"));
+        close_all();
+        assert_eq!(
+            std::fs::read_to_string(dir.path().join(FILE)).unwrap(),
+            "\nclosed\n"
+        );
+        lock(&RUNS).retain(|r| r.share != dir.path());
     }
 
     #[test]

@@ -39,7 +39,6 @@ use sha2::{Digest, Sha256};
 
 use crate::error::LauncherResult;
 use crate::state::AppState;
-use crate::state::dto::NetworkStatus;
 use crate::storage::paths::DataRoot;
 use crate::sync::lock;
 
@@ -2778,7 +2777,7 @@ impl Stats {
             self.drop_pending();
             return;
         }
-        if state.network() == NetworkStatus::Offline {
+        if state.offline() {
             self.keep(state);
             return;
         }
@@ -2857,7 +2856,7 @@ impl Stats {
                 return;
             }
         }
-        if !state.settings().stats || state.network() == NetworkStatus::Offline {
+        if !state.settings().stats || state.offline() {
             return;
         }
         let about = about(state, facts);

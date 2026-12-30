@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '../components/Button';
 import { Icon } from '../components/Icon';
 import { Logo } from '../components/Logo';
@@ -9,6 +9,7 @@ import { RunStatus } from '../features/diagnostics/RunStatus';
 import { crashToShow, markCrashShown } from './crashLanding';
 import { CrashSheet } from '../features/instances/CrashSheet';
 import { onOpenCrashSheet } from '../features/instances/crashSheetOpen';
+import { askSmooth } from '../features/instances/smoothAsk';
 import { progressPercent } from '../lib/format';
 import { useShownError } from '../lib/useShownError';
 import {
@@ -22,7 +23,9 @@ import {
 } from '../lib/ipc';
 import {
   instanceLinkOf,
+  helpLinkOf,
   isSiteLink,
+  OPEN_SCREENS,
   openScreenOf,
   playLinkOf,
   serverLinkOf,
@@ -31,13 +34,14 @@ import {
   type OpenScreen,
   type PlayLink,
 } from '../lib/siteLinks';
-import type { InstanceLink } from '../lib/siteLinks';
+import type { HelpLink, InstanceLink } from '../lib/siteLinks';
 import { loadAddedSiteLanguages } from '../lib/sitePage';
 import type { SharedServer } from '../lib/serverShare';
 import { StorageIssues } from '../features/diagnostics/StorageIssues';
 import type { CreateRequest } from '../features/instances/InstancesView';
 import type {
   AppSnapshot,
+  CrashAction,
   GameShot,
   InstanceSummary,
   ModsKind,
@@ -46,6 +50,7 @@ import type {
   PhoneScreen,
   SiteLink,
 } from '../lib/contracts';
+import { noteOffline } from '../lib/shownErrors';
 import { appStore, useAppStore } from '../lib/store';
 import { type SettingsSection, strings } from '../lib/strings';
 import { applyQuiet } from '../lib/theme';
@@ -106,7 +111,8 @@ import { WhatsNew } from '../features/updates/WhatsNew';
 import { DownloadManager } from '../features/downloads/DownloadManager';
 import { CreateSessionStore } from '../features/skins/createKit';
 import { FriendsCorner } from '../features/friends/FriendsCorner';
-import { hideFriends, showFriends } from '../features/friends/showChat';
+import { FENEK } from '../features/friends/fenekStore';
+import { hideFriends, showChat, showFriends } from '../features/friends/showChat';
 import { LaunchCheck } from '../features/mods/LaunchCheck';
 import { LaunchSafetyCheck } from '../features/mods/LaunchSafetyCheck';
 import { DriverWarning } from '../features/mods/DriverWarning';
@@ -148,6 +154,7 @@ import { localizeError } from '../lib/strings';
 import { guardPlayers } from '../lib/launchCheck';
 import { InstanceIconsProvider } from '../features/instances/icons/InstanceIcons';
 import { PAGE_SCROLL_ID, scrollPageTo } from '../lib/pageScroll';
+import { UPRIGHT, useMedia, useSideways } from '../lib/phoneScreen';
 import { prefetchServerAds } from '../features/feed/useServerAds';
 import { StartChecklist, type StartTask } from '../features/welcome/StartChecklist';
 import { Welcome, type WelcomeNext } from '../features/welcome/Welcome';
@@ -175,28 +182,29 @@ function ActivityIndicator({ snapshot }: { snapshot: AppSnapshot }) {
   );
 }
 
-/** Shown while the internet cannot be reached, with a way to check again. */
+/** Shown while the internet cannot be reached: a row of the rail that checks again. */
 function NetworkIndicator({ network }: { network: NetworkStatus }) {
   const checking = useShownError();
-  if (network !== 'offline') return null;
   return (
-    <p
-      className={styles.activity}
-      role="status"
-      title={checking.error ?? strings.network.offlineHint}
-    >
-      <StatusBadge tone="warning" label={strings.network.offline} className={styles.railChip} />
-      <button
-        type="button"
-        className={styles.textButton}
-        onClick={() => {
-          checking.clear();
-          void ipc.checkNetwork().catch(checking.catcher);
-        }}
-      >
-        {strings.network.check}
-      </button>
-    </p>
+    <div role="status">
+      {network === 'offline' && (
+        <button
+          type="button"
+          className={styles.navItem}
+          title={checking.error ?? strings.network.offlineHint}
+          onClick={() => {
+            checking.clear();
+            void ipc.checkNetwork().catch(checking.catcher);
+          }}
+        >
+          <Icon name="offline" />
+          <span className={[styles.navLabel, styles.offline].join(' ')}>
+            <span>{strings.network.offline}</span>
+            <span className={styles.checkAgain}>{strings.network.check}</span>
+          </span>
+        </button>
+      )}
+    </div>
   );
 }
 
@@ -216,8 +224,6 @@ const ConsoleScreen = lazy(() =>
 
 /** The rail's id: the drawer that a phone's Menu tab opens. */
 const RAIL_ID = 'app-rail';
-/** A phone's screen: as `@media (max-width: 600px)` in App.module.css and tokens.css. */
-const PHONE_QUERY = '(max-width: 600px)';
 /** Screens in a phone's tab bar, beside Menu; the rest are in the drawer. */
 const PHONE_TABS: readonly View[] = ['servers', 'feed', 'home', 'mods'];
 /** Most previous top-level screens kept for Android Back navigation. */
@@ -225,24 +231,16 @@ const MAX_VIEW_HISTORY = 12;
 /** How long a phone's way back to Worlds counts as part of the game's "Invite friends". */
 const INVITE_MS = 10_000;
 
-/** Whether the window is a phone's (`PHONE_QUERY`), kept current as it turns or resizes. */
-function usePhone(): boolean {
-  const [phone, setPhone] = useState(
-    () => typeof window.matchMedia === 'function' && window.matchMedia(PHONE_QUERY).matches,
-  );
-  useEffect(() => {
-    if (typeof window.matchMedia !== 'function') return;
-    const query = window.matchMedia(PHONE_QUERY);
-    const changed = () => {
-      setPhone(query.matches);
-    };
-    changed();
-    query.addEventListener('change', changed);
-    return () => {
-      query.removeEventListener('change', changed);
-    };
-  }, []);
-  return phone;
+/** On its side a phone has the height for Worlds too, unless its screen is very low. */
+const ROOM_FOR_WORLDS = '(min-height: 370px)';
+
+/** Starts each screen at its top: they all share one scrolling box. It stands before the
+ * screen, whose own effects (a place it comes back to) then have the last word. */
+function PageTop({ view }: { view: View }) {
+  useLayoutEffect(() => {
+    scrollPageTo(0);
+  }, [view]);
+  return null;
 }
 
 export function App() {
@@ -314,7 +312,10 @@ export function App() {
   // A phone has no windows: the console opens as a screen of its own over the page,
   // which Back or its arrow closes, back where the player was.
   const [consoleScreen, setConsoleScreen] = useState(false);
-  const phone = usePhone();
+  const upright = useMedia(UPRIGHT);
+  const sideways = useSideways();
+  const roomForWorlds = useMedia(ROOM_FOR_WORLDS);
+  const phone = upright || sideways;
   const railRef = useRef<HTMLElement>(null);
   const drawerButton = useRef<HTMLButtonElement>(null);
   /** More in the rail was opened this many times: the Downloads panel closes for it. */
@@ -511,7 +512,12 @@ export function App() {
   const crash = snapshot === null ? null : crashToShow(snapshot);
   const crashRunId = crash?.runId ?? null;
   const [revealCrash, setRevealCrash] = useState<{ runId: string; at: number } | null>(null);
-  const [crashSheet, setCrashSheet] = useState<{ runId: string; install: boolean } | null>(null);
+  const [crashSheet, setCrashSheet] = useState<{
+    runId: string;
+    install: boolean;
+    /** The fix asked for in the uninstaller. */
+    press?: CrashAction | null;
+  } | null>(null);
   const landOnCrash = useRef<(() => void) | null>(null);
   useEffect(() => {
     landOnCrash.current =
@@ -682,6 +688,24 @@ export function App() {
     welcomeShown.current = welcome;
     noteOnboarding(snapshot?.settings.onboarding ?? null);
   });
+  const offline = snapshot?.network === 'offline';
+  useEffect(() => {
+    noteOffline(offline);
+  }, [offline]);
+  // The system says that a network came or went: the core looks at once, not at its next
+  // turn. Only a sign: a network can be there without the internet, so the core decides.
+  useEffect(() => {
+    const look = () => {
+      void ipc.checkNetwork().catch(() => undefined);
+    };
+    window.addEventListener('online', look);
+    window.addEventListener('offline', look);
+    return () => {
+      window.removeEventListener('online', look);
+      window.removeEventListener('offline', look);
+    };
+  }, []);
+
   // The servers beside an own world on Worlds (signed out) are asked for ahead, so the
   // screen opens with them and nothing moves when they come.
   const ownAccount = snapshot?.account.launcherAccount;
@@ -689,7 +713,7 @@ export function App() {
   // until a screen of its own does.
   const askAds =
     snapshot !== null &&
-    snapshot.network !== 'offline' &&
+    !offline &&
     snapshot.settings.feed.enabled &&
     (ownAccount?.id === null || ownAccount?.needsSignIn === true);
   useEffect(() => {
@@ -702,6 +726,7 @@ export function App() {
   const openShare = useRef<(code: string, from?: string) => void>(() => undefined);
   const openScreen = useRef<(screen: OpenScreen) => void>(() => undefined);
   const openInstance = useRef<(link: InstanceLink) => void>(() => undefined);
+  const openHelp = useRef<(link: HelpLink) => void>(() => undefined);
   const openVersion = useRef<(version: string) => void>(() => undefined);
   useEffect(() => {
     // A game version's link from the site's "Almost there!": the new-installation form
@@ -719,7 +744,17 @@ export function App() {
       if (snapshot?.instances.some((i) => i.id === link.instanceId) !== true) return;
       leaveGuarded(() => {
         navigate('home');
-        if (link.start) playInstallation(link.instanceId);
+        const at = snapshot.instances.find((i) => i.id === link.instanceId);
+        // Its card on the installation's page turns "Smooth play" on, where there is one.
+        const card = at?.health === 'ready' && at.rtx === null && at.smooth === null;
+        if (link.start && link.smooth && card)
+          void chooseInstallation(link.instanceId).then((ok) => {
+            if (!ok) return;
+            askSmooth(link.instanceId, () => {
+              openInstance.current({ ...link, smooth: false });
+            });
+          });
+        else if (link.start) playInstallation(link.instanceId);
         else void chooseInstallation(link.instanceId);
       });
     };
@@ -768,6 +803,32 @@ export function App() {
       // Every step after the question, if settings are not saved yet.
       leaveGuarded(() => {
         openScreenNow(screen);
+      });
+    };
+    // What the player asked for in the uninstaller.
+    openHelp.current = (help) => {
+      leaveGuarded(() => {
+        if (help.what === 'fenek') {
+          showChat(FENEK);
+          return;
+        }
+        if (help.what === 'crash') {
+          markCrashShown(help.runId);
+          void chooseInstallation(help.instanceId);
+          navigate('home');
+          setCrashSheet({ runId: help.runId, install: false, press: help.fix });
+          return;
+        }
+        const { way } = help;
+        const screen = OPEN_SCREENS.find((name) => name === way.launcher);
+        if (screen === undefined) return;
+        if (screen === 'mods' && modsInstance === null)
+          setModsInstance(snapshot?.settings.selectedInstanceId ?? null);
+        openScreenNow(screen);
+        // The first visit's screen of Accounts holds the nick and the sign-in themselves.
+        if (screen === 'accounts' && snapshot !== null && !hasPlayer(snapshot.account, null))
+          return;
+        void import('./guide').then(({ runGuide }) => runGuide(way.open, way.ring));
       });
     };
     // A server's link (a friend's page on the site): an ad in Servers, a catalog
@@ -821,7 +882,9 @@ export function App() {
           const screen = openScreenOf(link);
           const instance = instanceLinkOf(link);
           const version = versionLinkOf(link);
-          if (instance !== null) openInstance.current(instance);
+          const help = helpLinkOf(link);
+          if (help !== null) openHelp.current(help);
+          else if (instance !== null) openInstance.current(instance);
           else if (version !== null) openVersion.current(version);
           else if (server !== null) openServer.current(server, playLinkOf(link) ?? undefined);
           else if (share !== null) openShare.current(share);
@@ -1036,7 +1099,9 @@ export function App() {
   );
   const inMenu = menuViews.includes(view);
   // The tab bar of a phone: the screens played most, and the drawer for the rest.
-  const barTabs = tabs.filter((item) => PHONE_TABS.includes(item));
+  const barTabs = tabs.filter(
+    (item) => PHONE_TABS.includes(item) || (item === 'worlds' && sideways && roomForWorlds),
+  );
   const inDrawer = chosenView !== null && !barTabs.includes(view);
   // Answers to reviews: asked at start only when an open review exists (zero requests
   // otherwise), pushed live via `reviews://unseen` when background polling finds replies,
@@ -1375,6 +1440,8 @@ export function App() {
                       key={item}
                       type="button"
                       className={styles.navItem}
+                      // On its side a phone's menu leaves out what stands in the tab bar.
+                      data-tabbed={barTabs.includes(item) || undefined}
                       // No screen is current until the start screen is known.
                       aria-current={chosenView !== null && view === item ? 'page' : undefined}
                       title={strings.nav[item]}
@@ -1488,23 +1555,52 @@ export function App() {
                       }}
                     />
                   )}
-                  <MoreMenu
-                    onOpen={() => {
-                      setMoreOpened((count) => count + 1);
-                    }}
-                    label={
-                      inMenu
-                        ? strings.nav.moreCurrent({ view: strings.nav[view] })
-                        : strings.nav.more
-                    }
-                    current={inMenu}
-                    entries={menuItems}
-                    news={
-                      unseenAnswers > 0 ? strings.nav.newAnswers({ count: unseenAnswers }) : null
-                    }
-                    icon={<Icon name="more" />}
-                    menuClassName={styles.railMenu}
-                  />
+                  {sideways ? (
+                    menuItems.map(
+                      (entry) =>
+                        entry.kind === 'item' && (
+                          <button
+                            key={entry.key}
+                            type="button"
+                            className={styles.navItem}
+                            aria-current={entry.current === true ? 'page' : undefined}
+                            onClick={() => {
+                              setDrawerOpen(false);
+                              entry.onSelect();
+                            }}
+                          >
+                            <Icon name={VIEW_ICONS[entry.key as View | 'console']} />
+                            <span className={styles.navLabel}>{entry.label}</span>
+                            {entry.badge !== undefined && (
+                              <span className={styles.railCount}>
+                                <span aria-hidden="true">{entry.badge}</span>
+                                <span className={styles.visuallyHidden}>
+                                  {strings.nav.newAnswers({ count: entry.badge })}
+                                </span>
+                              </span>
+                            )}
+                          </button>
+                        ),
+                    )
+                  ) : (
+                    <MoreMenu
+                      onOpen={() => {
+                        setMoreOpened((count) => count + 1);
+                      }}
+                      label={
+                        inMenu
+                          ? strings.nav.moreCurrent({ view: strings.nav[view] })
+                          : strings.nav.more
+                      }
+                      current={inMenu}
+                      entries={menuItems}
+                      news={
+                        unseenAnswers > 0 ? strings.nav.newAnswers({ count: unseenAnswers }) : null
+                      }
+                      icon={<Icon name="more" />}
+                      menuClassName={styles.railMenu}
+                    />
+                  )}
                 </nav>
                 {!phone && snapshot !== null && (
                   <UpdateBadge update={snapshot.update} inGame={snapshot.currentRun !== null} />
@@ -1539,6 +1635,7 @@ export function App() {
               {/* The page scrolls in its own box above the launch bar, so its scrollbar
                   never leaves a gap beside the bar. */}
               <div id={PAGE_SCROLL_ID} className={styles.page} hidden={consoleScreen}>
+                <PageTop view={view} />
                 {bigScreen && snapshot !== null && (
                   <BigScreen
                     snapshot={snapshot}
@@ -1984,6 +2081,7 @@ export function App() {
                         {view === 'diagnostics' && <DiagnosticsView snapshot={state.snapshot} />}
                         {view === 'earn' && (
                           <EarnView
+                            network={state.snapshot.network}
                             account={state.snapshot.account.launcherAccount.id}
                             update={state.snapshot.update}
                             appVersion={state.snapshot.appVersion}
@@ -2001,6 +2099,11 @@ export function App() {
                             onUnseen={(count) => {
                               setUnseenAnswers(count);
                               if (count === 0) setDismissedAnswersFor(0);
+                            }}
+                            onShow={(way) => {
+                              void import('./guide').then(({ runGuide }) =>
+                                runGuide(way.open, way.ring),
+                              );
                             }}
                           />
                         )}
@@ -2031,8 +2134,9 @@ export function App() {
                   };
                   return (
                     <CrashSheet
-                      key={crashSheet.install ? 'install' : 'crash'}
+                      key={crashSheet.install ? 'install' : (crashSheet.press ?? 'crash')}
                       install={crashSheet.install}
+                      press={crashSheet.press ?? null}
                       instance={instance}
                       run={{ ...run, diagnosis }}
                       busy={snapshot.activeOperation !== null}
@@ -2152,7 +2256,7 @@ export function App() {
                     <span className={styles.tabLabel}>
                       {updateWaits
                         ? strings.nav.update
-                        : inDrawer
+                        : inDrawer && !sideways
                           ? strings.nav[view]
                           : strings.nav.menu}
                     </span>
@@ -2186,8 +2290,9 @@ export function App() {
         {snapshot !== null && <NickWindow account={snapshot.account} />}
         {/* "Is this you?": a recovery of the account waits to finish. */}
         {snapshot !== null && <RecoveryWatch account={snapshot.account.launcherAccount} />}
-        {/* A file another app opened in the launcher on a phone. */}
-        {snapshot !== null && onPhone() && (
+        {/* A file another app opened in the launcher on a phone, or one the import
+            dialog was given that is no installation. */}
+        {snapshot !== null && (
           <OpenedSheet
             instances={snapshot.instances}
             onOpenPack={(projectId) => {

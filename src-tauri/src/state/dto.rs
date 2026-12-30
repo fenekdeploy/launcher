@@ -826,6 +826,9 @@ pub struct InstanceSummary {
     pub smooth: Option<crate::smooth::SmoothRecord>,
     /// What "Gamepad" added; none while it is off.
     pub gamepad: Option<crate::gamepad::GamepadRecord>,
+    /// A phone's game no controller mod starts in: nothing to turn on.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub gamepad_none: bool,
     /// An installation made for NVIDIA's RTX Remix.
     pub rtx: Option<crate::rtx::Record>,
     /// How the last counted game ran.
@@ -913,6 +916,12 @@ impl InstanceSummary {
             smooth: instance.smooth.clone(),
             rtx: instance.rtx.clone(),
             gamepad: instance.gamepad.clone(),
+            gamepad_none: crate::gamepad::OnPhone::in_use().is_some_and(|phone| {
+                phone.none_for(
+                    &instance.version_id,
+                    instance.loader.as_ref().map(|loader| loader.kind),
+                )
+            }),
             frames: instance.frames,
             frames_resolution: instance.frames_resolution,
             played_minutes: instance.played_seconds / 60,
@@ -1249,9 +1258,10 @@ pub struct RunSummary {
     /// This run is the one that started again after [`Self::window_retry`]: its crash shows.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub window_restarted: bool,
-    /// The game is on LWJGL 2 on a Mac (the core's own note, never sent).
+    /// A game on LWJGL 2 on a Mac whose window is not open yet ([`crate::launch::logs::MacWindow`];
+    /// the core's own note, never sent).
     #[serde(skip)]
-    pub mac_lwjgl2: bool,
+    pub mac_window_ahead: bool,
     /// True once the game's window has appeared (by OS window detection or log marker).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub window_opened: bool,
@@ -1601,6 +1611,8 @@ pub struct GameStateChanged {
     pub current_run: Option<RunSummary>,
     pub last_run: Option<RunSummary>,
     pub active_operation: Option<ActiveActivity>,
+    /// Every installation kept busy, also beside the active operation.
+    pub busy_instances: Vec<InstanceId>,
     pub queue: Vec<QueuedOperation>,
     pub preparing_packs: Vec<PreparingPackView>,
     pub content_jobs: Vec<ContentJobView>,
@@ -1640,6 +1652,8 @@ pub struct QueuedOperation {
 pub struct OperationFinished {
     pub result: OperationResult,
     pub active_operation: Option<ActiveActivity>,
+    /// Every installation kept busy, also beside the active operation.
+    pub busy_instances: Vec<InstanceId>,
 }
 
 /// Backend events, named as in doc 06.

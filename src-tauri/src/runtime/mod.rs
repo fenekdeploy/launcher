@@ -520,6 +520,16 @@ impl RuntimeInstaller {
                     });
                 }
             }
+            // A damaged Java gives what is left of it, so a repair on a slow line
+            // downloads only the files that are gone.
+            let (root, pinned, listed) = (self.root.clone(), package.clone(), entries.clone());
+            let kept = resolve_managed_path(&self.root, &blobs)?;
+            let stop = cancel.clone();
+            tokio::task::spawn_blocking(move || {
+                keep_undamaged(&package_dir(&root, &pinned), &listed, &kept, &stop);
+            })
+            .await
+            .map_err(|_| join_error())?;
             let files = self.executor.run(job, requests, cancel, sink).await?;
             add_report(&mut download, &files);
             let blob_dir = resolve_managed_path(&self.root, &blobs)?;
@@ -566,6 +576,40 @@ fn install_from_archive(
     extract::extract(archive, package.archive_format, &staging, limits)?;
     let top = extract::single_root(&staging)?;
     finish_install(root, package, &top, timeout, cancel)
+}
+
+/// Copies the files of the Java installed at `dir` that `entries` also list into
+/// `blobs`, where the download looks first. Nothing here is trusted: the download checks
+/// each copy's size and hash and fetches what does not match.
+fn keep_undamaged(
+    dir: &Path,
+    entries: &[mojang::ManifestEntry],
+    blobs: &Path,
+    cancel: &CancelToken,
+) {
+    if !fs::symlink_metadata(dir).is_ok_and(|m| m.is_dir()) || fs::create_dir_all(blobs).is_err() {
+        return;
+    }
+    for entry in entries {
+        if cancel.is_cancelled() {
+            return;
+        }
+        let ManifestKind::File { sha1, size, .. } = &entry.kind else {
+            continue;
+        };
+        let (from, to) = (join_relative(dir, &entry.path), blobs.join(sha1.as_str()));
+        let whole = fs::symlink_metadata(&from).is_ok_and(|m| m.is_file() && m.len() == *size);
+        if whole && fs::symlink_metadata(&to).is_err() && copy_bytes(&from, &to).is_err() {
+            let _ = fs::remove_file(&to);
+        }
+    }
+}
+
+/// The bytes alone: `fs::copy` also takes Windows' read-only mark along, and the copy
+/// could then be neither replaced nor removed.
+fn copy_bytes(from: &Path, to: &Path) -> std::io::Result<u64> {
+    let mut source = fs::File::open(from)?;
+    std::io::copy(&mut source, &mut fs::File::create_new(to)?)
 }
 
 /// Blocking part of a Mojang install: assemble the listed files, then as above.

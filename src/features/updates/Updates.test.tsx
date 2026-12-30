@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, renderHook, screen, waitFor, within } from '@testing-library/react';
 import { mockIPC } from '@tauri-apps/api/mocks';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { UpdateView } from '../../lib/contracts';
@@ -6,6 +6,7 @@ import { loadLanguage, setLanguage } from '../../lib/strings';
 import { useUnsaved } from '../../lib/unsaved';
 import { LeaveDialog } from '../../app/LeaveDialog';
 import { snapshotFixture } from '../../test/fixtures';
+import { resetSpace, useSpace } from '../space/spaceStore';
 import { notesFor } from './notes';
 import { UpdateBadge } from './UpdateBadge';
 import { UpdateReadyBar } from './UpdateReadyBar';
@@ -33,6 +34,7 @@ function calls() {
 describe('launcher updates', () => {
   afterEach(() => {
     setLanguage('en');
+    resetSpace();
   });
 
   it('a window the tray made anew opens the update dialog the tray asked for', async () => {
@@ -207,6 +209,32 @@ describe('launcher updates', () => {
     });
   });
 
+  it('says that the update needs space, and opens the window that makes it', async () => {
+    const space = { need: 172 * 1024 ** 2, free: 60 * 1024 ** 2, dataDisk: true, disk: 'C:' };
+    const seen = calls();
+    render(
+      <>
+        <UpdateReadyBar update={view({ phase: 'failed', error: 'storage', space })} />
+        <UpdateBadge update={view({ phase: 'failed', error: 'storage', space })} />
+      </>,
+    );
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Not enough space for the updateYou need 172.0 MiB, but only 60.0 MiB is free.',
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'The update needs space' }));
+    const dialog = screen.getByRole('dialog');
+    // Nothing to download by hand and nothing to retry: only room is missing.
+    expect(within(dialog).queryByRole('button', { name: 'Try again' })).toBeNull();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Free up space' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(renderHook(() => useSpace()).result.current.open).toEqual(
+      expect.objectContaining({ update: space, need: space.need }),
+    );
+    await waitFor(() => {
+      expect(seen.some((c) => c.cmd === 'download_update')).toBe(false);
+    });
+  });
+
   it('explains a refused signature in the interface language', async () => {
     calls();
     setLanguage(await loadLanguage('ru'));
@@ -372,6 +400,18 @@ describe('launcher updates', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: 'Later' }));
     expect(screen.queryByText('Launcher 0.2.0 is ready')).toBeNull();
+  });
+
+  it('says that an update is ready although its want of room was put off', () => {
+    calls();
+    const space = { need: 172 * 1024 ** 2, free: 60 * 1024 ** 2, dataDisk: true, disk: 'C:' };
+    const { rerender } = render(
+      <UpdateReadyBar update={view({ phase: 'failed', error: 'storage', space })} />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Later' }));
+    expect(screen.queryByRole('status')).toBeNull();
+    rerender(<UpdateReadyBar update={view({ phase: 'ready', downloaded: 10, total: 10 })} />);
+    expect(screen.getByText('Launcher 0.2.0 is ready')).toBeVisible();
   });
 
   it('tells a copy outside its install folder that it installs on a restart, not on close', () => {

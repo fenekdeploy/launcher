@@ -24,6 +24,9 @@ import { LauncherAccountCard } from './LauncherAccountCard';
 import { useLauncherWindow } from './useLauncherWindow';
 import { PlayModeHint, PlayModeSwitch } from './PlayModeSwitch';
 import { Links, PlayersTable } from './PlayersTable';
+import { SavedProblem, SetupProblem, WaysNotice } from './SignInWays';
+import { deadEnd, useWays } from './useWays';
+import { askForPlayer } from '../../lib/launchCheck';
 import { useMicrosoftHeads } from './useMicrosoftHeads';
 import { ErrorHelp } from '../diagnostics/ErrorHelp';
 import { SignOutDialog } from './AccountSafety';
@@ -197,6 +200,16 @@ export function AccountView({
         setPhoneOpen(true);
       }
     : undefined;
+  // `signingIn` alone does not leave the first screen: the code window would be mounted
+  // anew there and ask for another code in place of saying why the sign-in ended.
+  const first =
+    account.accounts.length === 0 &&
+    account.notokenProfiles.length === 0 &&
+    !ownIn &&
+    (!signingIn || phoneOpen) &&
+    account.pendingSignOuts.length === 0 &&
+    account.nickSetup === null &&
+    !naming;
   const phoneWindow = phoneOpen && (
     <PhoneSignIn
       account={account}
@@ -205,14 +218,6 @@ export function AccountView({
       }}
     />
   );
-  const first =
-    account.accounts.length === 0 &&
-    account.notokenProfiles.length === 0 &&
-    !ownIn &&
-    !signingIn &&
-    account.pendingSignOuts.length === 0 &&
-    account.nickSetup === null &&
-    !naming;
   // The first player is added (or the last one goes): what had the focus went with the
   // screen it was on, so the title takes it.
   const heading = useRef<HTMLHeadingElement>(null);
@@ -240,6 +245,19 @@ export function AccountView({
       )}
     </>
   );
+  const byNick = () => {
+    setPhoneOpen(false);
+    if (first) askForPlayer();
+    else setNaming(true);
+  };
+  const dead = useWays(deadEnd(account.loginError), startSignIn, byNick);
+  const wrong =
+    account.accounts.find(
+      (one) =>
+        !['verified_access', 'refreshing', 'signing_in'].includes(one.state) &&
+        account.defaultProfile?.kind === 'microsoft' &&
+        account.defaultProfile.id === one.profileId,
+    ) ?? null;
   const about = account.loginError !== null && (
     <ErrorHelp
       code={account.loginError.code}
@@ -271,7 +289,7 @@ export function AccountView({
       {account.sessionOnly && <Notice tone="info">{t.sessionOnly}</Notice>}
       {/* Where the failed sign-in's words stood: at the foot of the players' list the wait was
           past the screen's edge, and "Sign in again" looked as if it did nothing. */}
-      {signingIn && (
+      {signingIn && !phoneOpen && (
         <Notice
           tone="info"
           actions={
@@ -301,7 +319,18 @@ export function AccountView({
           <p>{stuck && openPhone !== undefined ? strings.phoneSignIn.browserStuck : t.waiting}</p>
         </Notice>
       )}
-      {account.loginError !== null && !signingIn && account.nickSetup === null && (
+      {!signingIn && !phoneOpen && wrong !== null && account.loginError === null && (
+        <SavedProblem
+          account={wrong}
+          onSignIn={configured ? startSignIn : undefined}
+          onPhone={openPhone}
+        />
+      )}
+      {!signingIn && account.nickSetup !== null && <SetupProblem setup={account.nickSetup} />}
+      {!signingIn && !phoneOpen && account.nickSetup === null && dead !== null && (
+        <WaysNotice {...dead} />
+      )}
+      {account.loginError !== null && dead === null && !signingIn && account.nickSetup === null && (
         <Notice
           tone={account.loginState === 'signed_out' ? 'info' : 'warning'}
           actions={

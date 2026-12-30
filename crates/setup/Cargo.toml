@@ -25,6 +25,10 @@ i18n-fmt = { path = "../i18n-fmt" }
 # Reads the solid LZMA stream of the launcher's own update package, to update a moved
 # copy in its folder without running the package (nsis.rs). Pure Rust, no unsafe code.
 lzma-rs = { version = "0.3.0", default-features = false }
+# The update key's signature on the package a broken launcher is repaired from
+# (repair.rs); the crate and version the launcher checks its updates with. No unsafe
+# code, no dependencies.
+minisign-verify = "0.3"
 
 # Already in the launcher's lock through Tauri (0.62.2); only the parts used here.
 [target.'cfg(windows)'.dependencies]
@@ -39,8 +43,10 @@ windows = { version = "0.62.2", features = [
   "Win32_Graphics_Gdi",
   "Win32_Graphics_Imaging",
   "Win32_Networking_WinHttp",
+  "Win32_Storage_EnhancedStorage",
   "Win32_Storage_FileSystem",
   "Win32_System_Com",
+  "Win32_System_Com_StructuredStorage",
   "Win32_System_DataExchange",
   "Win32_System_Environment",
   "Win32_System_IO",
@@ -58,12 +64,14 @@ windows = { version = "0.62.2", features = [
   "Win32_Security_Cryptography_Sip",
   "Win32_Security_WinTrust",
   "Win32_System_Threading",
+  "Win32_System_Time",
   "Win32_System_Variant",
   "Win32_UI_Accessibility",
   "Win32_UI_HiDpi",
   "Win32_UI_Input_KeyboardAndMouse",
   "Win32_UI_Shell",
   "Win32_UI_Shell_Common",
+  "Win32_UI_Shell_PropertiesSystem",
   "Win32_UI_WindowsAndMessaging",
 ] }
 # Direct2D's points; the same crate and version the windows crate uses.

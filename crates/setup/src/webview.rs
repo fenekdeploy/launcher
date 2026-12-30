@@ -140,8 +140,9 @@ pub fn parse_content_range(value: &str) -> Option<(u64, Option<u64>)> {
 // The details are for tests and debugging; the window tells only the kind.
 #[allow(dead_code)]
 pub enum NetError {
-    /// No answer, or the connection broke: what came is kept for a resume.
-    Offline,
+    /// No answer, or the connection broke (Windows' number, 0 without one): what came is
+    /// kept for a resume.
+    Offline(u32),
     /// An answer that is not the file.
     Refused(u16),
     /// Larger than any WebView2 installer, or larger than it said.
@@ -171,13 +172,25 @@ struct Files {
     from: PathBuf,
 }
 
+/// The names a download keeps in its folder: the file, its part, the part's tag and the
+/// finished file's source. Whoever tidies the folder leaves all of them.
+pub fn own_names(name: &str) -> [String; 4] {
+    [
+        name.to_owned(),
+        format!("{name}.part"),
+        format!("{name}.tag"),
+        format!("{name}.from"),
+    ]
+}
+
 impl Files {
     fn new(dir: &Path, name: &str) -> Self {
+        let [done, part, tag, from] = own_names(name).map(|name| dir.join(name));
         Self {
-            done: dir.join(name),
-            part: dir.join(format!("{name}.part")),
-            tag: dir.join(format!("{name}.tag")),
-            from: dir.join(format!("{name}.from")),
+            done,
+            part,
+            tag,
+            from,
         }
     }
 
@@ -258,7 +271,7 @@ pub fn fetch_noting<H: Http>(
     if let Some(url) = &from {
         order.sort_by_key(|(_, source)| !same_servers(source, url));
     }
-    let mut last = NetError::Offline;
+    let mut last = NetError::Offline(0);
     for (at, source) in order {
         match fetch_from(http, source, &files, progress, cancel) {
             Ok(()) => {
@@ -287,7 +300,7 @@ pub fn discard(dir: &Path, name: &str) {
     }
 }
 
-/// Whose servers an address is on: Microsoft's or our mirror's, at port 443.
+/// Whose servers an address is on: Microsoft's, our mirror's or our updates', at port 443.
 fn servers(url: &str) -> Option<&'static str> {
     let url = Url::parse(url).filter(|u| u.port == 443)?;
     let host = url.host.to_ascii_lowercase();
@@ -295,6 +308,9 @@ fn servers(url: &str) -> Option<&'static str> {
         Some("microsoft")
     } else if host == "mirror.lapi.sh" {
         Some("mirror")
+    } else if crate::repair::HOSTS.contains(&host.as_str()) {
+        // The same file on every way in.
+        Some("updates")
     } else {
         None
     }
@@ -369,7 +385,10 @@ fn fetch_from<H: Http>(
             Ok(0) => break,
             Ok(n) => n,
             Err(e) if e.kind() == io::ErrorKind::Interrupted => continue,
-            Err(_) => return Err(NetError::Offline),
+            Err(e) => {
+                let number = e.raw_os_error().and_then(|n| u32::try_from(n).ok());
+                return Err(NetError::Offline(number.unwrap_or(0)));
+            }
         };
         got += n as u64;
         if got > MAX_BYTES || total.is_some_and(|t| got > t) {
@@ -383,7 +402,7 @@ fn fetch_from<H: Http>(
     }
     file.sync_all().map_err(NetError::Disk)?;
     match total {
-        Some(t) if got < t => Err(NetError::Offline),
+        Some(t) if got < t => Err(NetError::Offline(0)),
         None if got == 0 => Err(NetError::Refused(head.status)),
         _ => Ok(()),
     }
@@ -474,7 +493,7 @@ mod tests {
             self.asked
                 .push((url.to_owned(), resume.map(|(f, t)| (f, t.to_owned()))));
             if self.down.get(url).copied().unwrap_or(false) {
-                return Err(NetError::Offline);
+                return Err(NetError::Offline(12029));
             }
             if url != LINK && url != FILE {
                 return Ok((
@@ -550,7 +569,7 @@ mod tests {
         let mut fake = Fake::new(300_000);
         fake.cut = vec![Some(120_000)];
         let (r, _) = run(&mut fake, &d);
-        assert!(matches!(r, Err(NetError::Offline)));
+        assert!(matches!(r, Err(NetError::Offline(_))));
         assert_eq!(partial(&d, "w.exe"), 120_000);
         let (r, seen) = run(&mut fake, &d);
         assert_eq!(fs::read(r.unwrap()).unwrap(), fake.file);
@@ -568,7 +587,7 @@ mod tests {
         let mut fake = Fake::new(300_000);
         fake.cut = vec![Some(120_000)];
         let (r, _) = run(&mut fake, &d);
-        assert!(matches!(r, Err(NetError::Offline)));
+        assert!(matches!(r, Err(NetError::Offline(_))));
         // The next try lists the mirror first: the part is Microsoft's, so Microsoft's
         // servers are asked first, for the rest.
         let r = fetch(
@@ -630,7 +649,7 @@ mod tests {
         fake.down.insert(FILE.into(), true);
         let r = run(&mut fake, &d).0;
         // The source redirects to the same (now dead) file: here it answers itself.
-        assert!(r.is_ok() || matches!(r, Err(NetError::Offline)));
+        assert!(r.is_ok() || matches!(r, Err(NetError::Offline(_))));
         assert_eq!(fake.asked.last().unwrap().0, LINK);
     }
 
@@ -766,6 +785,32 @@ mod tests {
             &|| false,
         );
         assert_eq!(fake.asked.len(), 1);
+    }
+
+    /// What the folder is tidied to (`work::own_folder`) holds all of a finished download,
+    /// so the next try still knows Microsoft's file as Microsoft's.
+    #[test]
+    fn the_folders_own_files_are_the_downloads() {
+        let d = dir("names");
+        let mut fake = Fake::new(1000);
+        fetch(&mut fake, &[LINK], &d, "w.exe", &mut |_, _| {}, &|| false).unwrap();
+        let names = own_names("w.exe");
+        let mut left = 0;
+        for entry in fs::read_dir(&d).unwrap() {
+            let name = entry.unwrap().file_name();
+            assert!(names.iter().any(|n| **n == *name), "{name:?}");
+            left += 1;
+        }
+        assert_eq!(left, 2);
+        let again = fetch_noting(
+            &mut fake,
+            &[FILE, LINK],
+            &d,
+            "w.exe",
+            &mut |_, _| {},
+            &|| false,
+        );
+        assert_eq!(again.unwrap().1, Some(1));
     }
 
     #[test]

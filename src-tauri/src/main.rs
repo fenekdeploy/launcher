@@ -15,6 +15,18 @@ fn main() {
     if let Some(code) = launcher_lib::leave::from_command_line(&args) {
         std::process::exit(code);
     }
+    // Its call for the logs the player may send with the removal.
+    if let Some(code) = launcher_lib::reports::uninstall::from_command_line(&args) {
+        std::process::exit(code);
+    }
+    // Its look at what the launcher knows, before it asks what happened.
+    if let Some(code) = launcher_lib::uninstall_help::from_command_line(&args) {
+        std::process::exit(code);
+    }
+    // Its question to Fenek about what went wrong.
+    if let Some(code) = launcher_lib::uninstall_ask::from_command_line(&args) {
+        std::process::exit(code);
+    }
     // A game started as its sandbox account, and the administrator's run that makes or
     // removes those accounts (Windows).
     if let Some(code) = launcher_lib::sandbox::from_command_line(&args) {

@@ -1,10 +1,12 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { mockIPC } from '@tauri-apps/api/mocks';
 import { describe, expect, it, vi } from 'vitest';
+import { SIDEWAYS } from '../lib/phoneScreen';
 import { instanceFixture, snapshotFixture } from '../test/fixtures';
 import { LaunchBar } from './LaunchBar';
 
 vi.mock('../features/instances/onPhone', () => ({ onPhone: () => true }));
+vi.mock('../lib/phone', () => ({ onPhone: () => true }));
 
 describe('LaunchBar on a phone', () => {
   it('offers the way back to the running game', async () => {
@@ -52,5 +54,30 @@ describe('LaunchBar on a phone', () => {
     await waitFor(() => {
       expect(calls).toContain('phone_back_to_game');
     });
+  });
+
+  it.each([
+    ['upright', false],
+    ['on its side', true],
+  ])('shows a figure where nobody is chosen, %s', async (_, side) => {
+    mockIPC(() => null);
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: side && query === SIDEWAYS,
+      media: query,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }));
+    try {
+      const instance = instanceFixture({ health: 'ready' });
+      const snapshot = snapshotFixture({ instances: [instance] });
+      snapshot.settings = { ...snapshot.settings, selectedInstanceId: instance.id };
+      snapshot.account = { ...snapshot.account, defaultProfile: null };
+      render(<LaunchBar snapshot={snapshot} />);
+      const player = await screen.findByRole('combobox', { name: /Play as/ });
+      expect(player.querySelector('svg')).not.toBeNull();
+      expect(within(player).getByText(/No nick set/).className).toContain('visuallyHidden');
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

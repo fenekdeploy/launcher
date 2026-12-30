@@ -126,14 +126,28 @@ fn a_game_takes_the_first_patch_for_it_while_the_launcher_lacks_the_fix() {
     );
     let every = patch("all-1", &[], None, vec![file("libfoo.so", b"y")]);
     let list = vec![jna.clone(), every.clone()];
-    assert_eq!(for_game(&list, "26.4", "1.1.0"), Some(&jna));
-    assert_eq!(for_game(&list, "26.4.1-rc-1", "1.0.9"), Some(&jna));
+    assert_eq!(for_game(&list, "26.4", None, "1.1.0"), Some(&jna));
+    assert_eq!(for_game(&list, "26.4.1-rc-1", None, "1.0.9"), Some(&jna));
     // The APK of 1.1.1 carries the fix, a test build of it too.
-    assert_eq!(for_game(&list, "26.4", "1.1.1"), Some(&every));
-    assert_eq!(for_game(&list, "26.4", "1.1.1-beta"), Some(&every));
-    assert_eq!(for_game(&list, "1.21.4", "1.1.0"), Some(&every));
-    assert_eq!(for_game(&[jna], "1.21.4", "1.1.0"), None);
-    assert_eq!(for_game(&list, "26.4", "junk"), None);
+    assert_eq!(for_game(&list, "26.4", None, "1.1.1"), Some(&every));
+    assert_eq!(for_game(&list, "26.4", None, "1.1.1-beta"), Some(&every));
+    assert_eq!(for_game(&list, "1.21.4", None, "1.1.0"), Some(&every));
+    assert_eq!(for_game(&[jna], "1.21.4", None, "1.1.0"), None);
+    assert_eq!(for_game(&list, "26.4", None, "junk"), None);
+}
+
+#[test]
+fn a_patch_can_be_for_one_loader_of_a_game() {
+    use crate::loader::LoaderKind::{Cleanroom, Forge};
+    let list = parse(LIST).unwrap();
+    let id = |game, loader| for_game(&list, game, loader, "1.2.10").map(|p| p.id.as_str());
+    // Cleanroom's JNA is as new as the APK's; Forge 1.12.2 has the game's own.
+    assert_eq!(id("1.12.2", Some(Forge)), Some("mods-5"));
+    assert_eq!(id("1.12.2", Some(Cleanroom)), None);
+    assert_eq!(id("1.12.2", None), None);
+    assert_eq!(id("1.16.5", Some(Forge)), Some("mods-5"));
+    assert_eq!(id("1.20.4", None), Some("mods-6"));
+    assert_eq!(id("1.20.5", None), None);
 }
 
 #[test]
@@ -202,4 +216,17 @@ fn only_the_update_servers_patch_folder_is_a_source() {
         assert!(SourcePolicy::PhoneNatives.check(other).is_err(), "{other}");
     }
     assert!(!SourcePolicy::PhoneNatives.mirrored());
+}
+
+#[test]
+fn a_folder_in_use_outlives_the_list_that_named_it() {
+    let dir = tempfile::tempdir().unwrap();
+    for name in ["listed", "in-use", "old"] {
+        std::fs::create_dir_all(dir.path().join(name)).unwrap();
+        std::fs::write(dir.path().join(name).join("liba.so"), b"x").unwrap();
+    }
+    tidy(dir.path(), &["listed".to_owned(), "in-use".to_owned()]);
+    assert!(dir.path().join("listed").join("liba.so").exists());
+    assert!(dir.path().join("in-use").join("liba.so").exists());
+    assert!(!dir.path().join("old").exists());
 }

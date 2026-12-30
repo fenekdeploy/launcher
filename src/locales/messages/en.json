@@ -62,7 +62,6 @@
       "tester": "Test account",
       "loading": "Loading the program…",
       "unreachable": "Can’t reach the program’s service right now.",
-      "retry": "Try again",
       "closed": "The program isn’t open yet.",
       "updateFirst": {
         "title": "Update the launcher to use Earn",
@@ -326,7 +325,7 @@
         "vkpost": "VK posts",
         "twitchclip": "Twitch clips"
       },
-      "helpTip": "Views are multiplied by your rate and held briefly before payout. You can submit up to 10 videos per day and keep up to 50 active videos at once."
+      "helpTip": "We multiply your views by your rate, and there’s a short wait before you get paid. You can submit up to 10 videos per day and keep up to 50 active videos at once."
     },
     "palette": {
       "find": "Find",
@@ -2683,7 +2682,7 @@
       "graphicsShaders": "Iris before 1.12, Oculus and OptiFine only work on OpenGL",
       "zinkUsual": "Standard",
       "zinkName": "Zink",
-      "zinkAsk": "Zink makes the game run several times slower, for example 10 frames per second instead of 60. Only turn it on if you need shaders.",
+      "zinkAsk": "The game runs slower with Zink, and much slower with shaders: about 10 frames per second. Only turn it on if you need shaders.",
       "zinkTurnOn": "Turn on Zink",
       "zinkHint": "Zink gives you full OpenGL 4.6, so OptiFine and Iris shaders work, but the game runs slower. It downloads about 10 MB the first time you start the game.",
       "phoneRenderer": "OpenGL renderer",
@@ -3430,6 +3429,7 @@
       },
       "complaint": {
         "legend": "What’s wrong with {name}?",
+        "needReason": "Choose what’s wrong.",
         "reasons": {
           "not_working": "Can’t join or it doesn’t work",
           "scam": "Scam: they ask for money or a password",
@@ -3475,6 +3475,7 @@
       "sending": "Sending…",
       "send": "Send",
       "sent": "Thanks! Your review has been sent. You’ll find the reply in My reviews.",
+      "already": "The launcher may already have this",
       "queued": "The service isn’t available right now. Your review is saved and will be sent automatically as soon as possible.",
       "refused": "The service couldn't accept your review. Your message is still here. Remove some files and try again.",
       "showMine": "My reviews",
@@ -5087,7 +5088,11 @@
           "vulkan_only": "Vulkan renderer",
           "desktop_gui": "desktop windows"
         },
-        "graphicsPhone": "{pc}, on a phone {phone}"
+        "graphicsPhone": "{pc}, on a phone {phone}",
+        "tooBig": "This pack has {count, plural, one {# mod} other {# mods}}. It needs about {needs} GB of memory, but on this phone the game gets about {gets} GB.",
+        "forComputer": "Save for the computer",
+        "savedForComputer": "Saved for the computer",
+        "installAnyway": "Install anyway"
       },
       "add": {
         "title": "Add {title} to {name}",
@@ -5431,7 +5436,6 @@
       },
       "requests": {
         "hint": "What you’ve asked us to add to the catalog, and how far each request has got.",
-        "none": "No requests yet.",
         "refresh": "Refresh",
         "states": {
           "queued": "Waiting",
@@ -5444,7 +5448,7 @@
           "bad_input": "This is neither a link to a Modrinth or CurseForge project nor a name to search for.",
           "curseforge_file_link": "This links to a file, not a project. Paste the link to the project’s page on CurseForge.",
           "nothing_found": "Nothing found on Modrinth with that name. If the project is on CurseForge, paste a link to its page.",
-          "not_found": "This project doesn’t exist on the source.",
+          "not_found": "We couldn’t find this project on the site it’s from.",
           "timeout": "The source hasn’t responded for a whole day. Try again later.",
           "too_big": "The project’s files are too large for the catalog.",
           "unsupported_kind": "The catalog doesn’t store this kind of project.",
@@ -6272,7 +6276,6 @@
         "sharedNone": "You haven’t shared anything yet.",
         "ready": "Ready to share",
         "readyHelp": "Your installations with mods, and your own files that aren’t shared yet.",
-        "readyNone": "Nothing new to share.",
         "requests": "My requests",
         "changed": "Changed",
         "checking": "Being checked",
@@ -6287,7 +6290,7 @@
         "hide": "Hide from the catalog",
         "show": "Show in the catalog again",
         "friends": "Friends",
-        "link": "By link",
+        "link": "Anyone with the link",
         "all": "Everyone",
         "kinds": {
           "modpack": "Modpack",
@@ -6302,6 +6305,24 @@
         "inInstallation": "in {name}",
         "files": "{count, plural, one {# file} other {# files}}",
         "yours": "{count} yours"
+      },
+      "packFit": {
+        "forPhone": "For this phone",
+        "tabs": {
+          "light": "Light",
+          "heavy": "Heavy",
+          "computer": "For a computer"
+        },
+        "fitHow": "We go by your phone’s memory and processor and by how many mods the pack has.",
+        "heavyHow": "These may start slowly and stutter. Modpacks whose mods we haven’t counted yet are at the end of the list.",
+        "computerHow": "These have so many mods that a phone usually runs out of memory. You can still install any of them.",
+        "none": "No modpacks here yet.",
+        "mods": "{count, plural, one {# mod} other {# mods}}",
+        "words": {
+          "light": "Light",
+          "heavy": "Heavy",
+          "computer": "For a computer"
+        }
       }
     },
     "worlds": {
@@ -6348,14 +6369,7 @@
         "players": "{count, plural, =0 {Nobody is playing yet} one {# player: {names}} other {# players: {names}}}",
         "health": "{tps} TPS, {ms} ms per tick",
         "memory": "Memory: {used} of {max}",
-        "behind": "{count, plural, one {The server fell behind # time in the last 10 minutes} other {The server fell behind # times in the last 10 minutes}}",
-        "phases": {
-          "starting": "Starting",
-          "ready": "Open",
-          "stopping": "Saving and closing",
-          "exited": "Closed",
-          "restarting": "Restarting"
-        },
+        "behind": "{count, plural, one {The server can’t keep up: it fell behind # time in 10 minutes.} other {The server can’t keep up: it fell behind # times in 10 minutes.}}",
         "ended": {
           "stopped": "The world is closed and saved.",
           "server_exited": "The world’s server stopped.",
@@ -6364,16 +6378,15 @@
           "guest_stayed": "A player you removed was still in the world, so the world was closed to kick them out.",
           "gave_up": "The world’s server kept crashing, so the world was closed."
         },
-        "unclean": "The world’s server didn’t shut down properly, so the last few minutes may not have been saved.",
+        "unclean": "The server stopped with an error. The last few minutes may not be saved.",
         "hostPlays": "Press Play to join your world. Friends can join while it’s open.",
         "reopening": "We lost the connection to our world server for 30 seconds (your computer went to sleep or the server didn’t respond), so your friends were disconnected. The room is reopening, and they’ll reconnect automatically.",
         "titleUnknown": "Your world is open",
-        "titleStopping": "{room} is saving and closing",
+        "titleStopping": "Saving {room}",
         "titleClosed": "{room} is closed",
-        "titleUnknownStopping": "Your world is saving and closing",
+        "titleUnknownStopping": "Saving your world",
         "titleUnknownClosed": "Your world is closed",
-        "titleRestarting": "“{room}” is restarting",
-        "restarting": "{why, select, hung {The server froze at {time}} other {The server crashed at {time}}}. The launcher is restarting it. Your friends can wait in the game and will reconnect automatically.",
+        "titleRestarting": "{room} is restarting",
         "restarted": "{why, select, hung {The server froze at {time} and was restarted.} other {The server crashed at {time} and was restarted.}}",
         "restartMod": "It looks like the mod “{mod}” caused it.",
         "restartCount": "Restarts this hour: {count} of {limit}.",
@@ -6393,21 +6406,33 @@
           "restored": "The world has been restored from the backup. Press Play to open it again.",
           "disabled": "The mod “{mod}” is turned off on the server. Press Play to open the world again.",
           "sent": "Report sent. Thank you!"
-        }
+        },
+        "titleStarting": "{room} is starting",
+        "titleUnknownStarting": "Your world is starting",
+        "closesNext": "The world will close once it’s saved.",
+        "titleReopening": "{room} is reopening",
+        "titleUnknownReopening": "Your world is reopening",
+        "reopeningShort": "The connection dropped. Your friends will reconnect automatically.",
+        "titleUnknownRestarting": "Your world is restarting",
+        "crashed": "{why, select, hung {The server froze at {time}.} other {The server crashed at {time}.}}",
+        "friendsReturn": "Your friends will reconnect automatically."
       },
       "guest": {
         "title": "In {room}",
-        "connected": "You’re connected to the host. Press Play to start the game.",
+        "connected": "You’re connected and ready to play.",
         "lost": "Lost connection to the host.",
-        "path": {
-          "direct": "Connection: direct to the host’s computer.",
-          "relay": "Connection: through our relay server. We couldn’t find a direct route between the computers.",
-          "relayIn": "Connection: through our relay server in {city}. We couldn’t find a direct route between the computers."
-        },
-        "reconnecting": "Lost connection to the host. Reconnecting…",
+        "reconnecting": "Connection lost. Reconnecting…",
         "again": "Reconnect",
         "titleUnknown": "In a friend’s world",
-        "restarting": "The world is restarting. If you’re in the game, it’ll reconnect by itself as soon as the world is back up."
+        "restarting": "The world is restarting. If you’re in the game, it’ll reconnect by itself as soon as the world is back up.",
+        "titleLost": "Lost connection to {room}",
+        "titleRefused": "Couldn’t join {room}",
+        "route": {
+          "direct": "Connected directly to the host",
+          "relay": "Connected through a relay",
+          "relayIn": "Connected through a relay: {city}"
+        },
+        "relayWhy": "We couldn’t find a direct route between the computers, so the connection goes through our relay server."
       },
       "refusals": {
         "BAD_FRAME": "The host’s launcher couldn’t understand yours. Update both launchers.",
@@ -6665,7 +6690,6 @@
         "title": "Your single-player worlds",
         "hint": "You can copy them into worlds with friends. The original stays in its installation.",
         "meta": "{installation}, {game}",
-        "none": "You don’t have any single-player worlds in your installations yet.",
         "importNamed": "Import {name}",
         "metaSize": "{installation}, {game}, {size}"
       },
@@ -6801,30 +6825,30 @@
         "stopAndStart": "Close world and hand off",
         "starting": "Preparing…",
         "betterAction": "Hand off to {nick}",
-        "sourceTitle": "Handing off hosting to {nick}",
-        "sourceTitleUnknown": "Handing off hosting",
-        "targetTitle": "{nick} wants to hand off hosting to you",
-        "targetTitleUnknown": "Receiving hosting of this world",
+        "targetTitle": "{nick} is handing over {room} to you",
         "offerMeta": "{size} · {files, plural, one {# file} other {# files}}",
         "offerHint": "Accept on this computer to download the world and become its host. You will need to accept the Minecraft EULA before opening it. Keep Fenek open until the transfer finishes.",
         "phoneOnly": "Open Fenek on a computer to accept this world and host it.",
-        "accept": "Accept and download",
+        "accept": "Accept",
         "accepting": "Accepting…",
         "decline": "Decline",
         "progress": "{done} of {total} · {files, number} of {totalFiles, number}",
-        "doneSource": "Hosting has been handed off. You are now a room manager, and your local backup was kept.",
+        "doneSource": "Hosting has been handed off. You are now a room manager, and you still have a backup on your computer.",
         "doneTarget": "You are now the host of this world. Accept the Minecraft EULA and open it whenever you’re ready.",
         "failed": "The handoff didn’t finish. The current owner still has the world.",
         "expired": "The handoff offer expired before it was accepted.",
         "phases": {
           "preparing": "Backing up the world and preparing the transfer…",
-          "waiting": "Waiting for the new host to accept on their computer…",
-          "sending": "Sending world files…",
-          "receiving": "Downloading and verifying world files…",
-          "committing": "Transferring room ownership…",
-          "done": "Handoff complete.",
-          "failed": "Handoff failed."
-        }
+          "committing": "Transferring room ownership…"
+        },
+        "offerShort": "It will run on your computer from now on.",
+        "sending": "Handing over {room}",
+        "receiving": "Downloading {room}",
+        "handed": "{room} was handed over",
+        "taken": "{room} is yours now",
+        "notDone": "{room} wasn’t handed over",
+        "waitingFor": "Waiting for {nick} to accept on their computer…",
+        "acceptAgain": "Accept again"
       },
       "activity": {
         "title": "What’s new",
@@ -6854,7 +6878,7 @@
         "openText": "{owner} has the world open",
         "usual": "Usually open from {from} to {to}",
         "write": "Message",
-        "askOpen": "Ask to open",
+        "askOpen": "Ask them to open it",
         "asked": "Request sent to your chat with {owner}",
         "notFriend": "Add {owner} as a friend to message them and ask them to open the world.",
         "whenTitle": "When people play",
@@ -6862,15 +6886,26 @@
         "chart": "Hours played by day of the week: {days}",
         "dayHours": "{day}: {hours, plural, one {# hour} other {# hours}}",
         "prepTitle": "Get ready early",
-        "prepText": "Download everything now, and you’ll be in within seconds once the world opens.",
+        "prepText": "Download everything now, and you’ll be able to join in seconds when the world opens.",
         "prepGame": "Minecraft {version}",
         "prepWithMods": "Minecraft {version} and {count, plural, one {# world mod} other {# world mods}}",
         "prepWithSomeMods": "Minecraft {version} and the world's mods",
         "prepNoteGame": "The game and Java for this version.",
         "prepNoteMods": "The game, Java and the world’s mods. The launcher will show you which mods they are before installing them.",
         "prepButton": "Download now",
-        "prepDone": "Everything’s downloaded. You’ll be in within seconds once the world opens.",
-        "notify": "Tell me when the world opens"
+        "prepDone": "Everything’s downloaded. You’ll be able to join in seconds when the world opens.",
+        "notify": "Tell me when the world opens",
+        "metaOne": "waiting for {mod}",
+        "metaMany": "mods ready: {ready, number} of {total, number}",
+        "notMade": "world wasn’t created",
+        "note": "{count, plural, one {We’re finding the mod and checking it. Your world will be created as soon as it’s ready.} other {We’re finding the mods and checking them. Your world will be created as soon as they’re ready.}}",
+        "slow": "{count, plural, one {The check is taking a while, but your world will still be created. Don’t want to wait? Have your friend install this mod, then invite them from your single-player world.} other {The check is taking a while, but your world will still be created. Don’t want to wait? Have your friend install these mods, then invite them from your single-player world.}}",
+        "busy": "The mods are ready. Your world will be created once the game is closed.",
+        "missingOne": "We couldn’t find {mod}. You can still play together with this mod: have your friend install it too, then invite them from your single-player world.",
+        "missingMany": "We couldn’t find these mods. You can still play together with these mods: have your friend install them too, then invite them from your single-player world.",
+        "stop": "Cancel",
+        "remove": "Remove",
+        "play": "Open the game"
       },
       "signedOut": {
         "ownTitle": "Your own world with friends",
@@ -6878,10 +6913,6 @@
         "signInAgain": "You’ve been signed out of your launcher account. Please sign in again.",
         "serversTitle": "Online servers",
         "serversText": "Big servers with their own communities. No launcher account needed.",
-        "serversLoading": "Looking for servers…",
-        "serversOfflineTitle": "No internet connection",
-        "serversOfflineText": "Servers will appear here when the launcher is back online.",
-        "serversNone": "No servers to show right now.",
         "moreTitle": "What else you get with a launcher account",
         "skinsTitle": "Skins and capes",
         "skinsText": "HD and animated. Everyone with the launcher mod can see them.",
@@ -6938,7 +6969,7 @@
       },
       "solo": {
         "invite": "Invite friends",
-        "shareTitle": "Invite to the world",
+        "shareTitle": "Invite friends to your world",
         "shareLead": "While you’re playing, a friend can join with one click.",
         "tooManyInvites": "There are already 20 open invites to this world. Each one works for a day, so try again later.",
         "noLauncherHint": "Your friend can get the launcher from the link. Then invite them again.",
@@ -6954,13 +6985,9 @@
         "close": "Stop sharing",
         "opening": "Saving the world and making a backup…",
         "offTitle": "You need the launcher mod to invite friends",
-        "offHint": "The mod is turned off in Settings. If you turn it on, it’ll start working the next time you launch the game.",
+        "offHint": "It starts working the next time you launch the game.",
         "turnedOn": "The launcher mod is on. Restart the game to invite friends.",
         "turnOn": "Turn on",
-        "modsTitle": "Friends can’t install these mods automatically",
-        "modsHint": "They aren’t in the launcher’s catalog. Add them with a link on the Mods tab, remove them, or open anyway if your friends already have the same mods.",
-        "harmfulTitle": "These mods are blocked as harmful",
-        "harmfulHint": "Remove them from the installation before opening the world to friends.",
         "openAnyway": "Open anyway",
         "showFiles": "Show files",
         "tag": "Single-player world",
@@ -6968,7 +6995,19 @@
         "hostLeft": "The host left the world.",
         "phoneLimit": "Up to {count, plural, one {# friend} other {# friends}} at a time: your phone runs both the world and your game, so it gets hotter and the battery drains faster.",
         "phoneWeakTitle": "This phone can't run a world for friends",
-        "phoneWeakHint": "The server and the game are too slow to run together on this phone. Your friends can invite you to their world instead."
+        "phoneWeakHint": "This phone is too slow to run the server and the game at the same time. Your friends can invite you to their world instead.",
+        "phoneWeakShort": "Ask your friends to invite you to their world instead.",
+        "harmfulOne": "{mod} is dangerous",
+        "harmfulMany": "Dangerous mods: {count, number}",
+        "harmfulRemove": "{count, plural, one {Remove it to invite friends.} other {Remove them to invite friends.}}",
+        "waitOne": "Looking for {mod}",
+        "waitMany": "Looking for mods: {ready, number} of {total, number} ready",
+        "waitHint": "Once it’s checked, you can invite friends.",
+        "missingOne": "We couldn’t find {mod}",
+        "missingMany": "{count, plural, one {We couldn’t find # mod} other {We couldn’t find # mods}}",
+        "missingHint": "{count, plural, one {Friends will have to install it themselves.} other {Friends will have to install them themselves.}}",
+        "failedTitle": "Couldn’t open the world to friends",
+        "again": "Try again"
       },
       "customMods": {
         "title": "This world uses custom mods",
@@ -6977,7 +7016,18 @@
         "none": "You don’t have a ready Minecraft {version} installation yet. Install one with the host’s mods first."
       },
       "restartingNow": "Restarting",
-      "phoneRoom": "You need a computer to open a room. On a phone, invite friends from the game: go into a single-player world and tap “Invite friends”."
+      "phoneRoom": "You need a computer to open a room. On a phone, invite friends from the game: go into a single-player world and tap “Invite friends”.",
+      "disconnectShort": "Leave",
+      "missing": {
+        "more": "{count, plural, one {and # more} other {and # more}}",
+        "title": "Mods outside the catalog: {count, number}",
+        "states": {
+          "searching": "Looking",
+          "checking": "Checking",
+          "ready": "Ready",
+          "not_found": "Not found"
+        }
+      }
     },
     "achievements": {
       "title": "Achievements",
@@ -7388,7 +7438,6 @@
       "paging": "Catalog pages",
       "loading": "Loading the catalog",
       "failed": "Couldn't load the catalog. Check your connection and try again.",
-      "retry": "Try again",
       "emptyTitle": "No servers in the catalog yet",
       "emptyText": "Be the first to add yours. It’s free!",
       "nothing": "Nothing found. Try a different search or change the filters.",
@@ -7913,6 +7962,12 @@
       "monthUsedOfLimit": "Used this month: {used} of {limit}.",
       "showQuestion": "Show prompt"
     },
+    "loadFailed": {
+      "offlineTitle": "No internet",
+      "offlineText": "You can still play without it. This page will load by itself once you’re back online.",
+      "title": "Couldn’t load this page",
+      "retry": "Try again"
+    },
     "network": {
       "offline": "Offline",
       "offlineHint": "No internet connection. You can still play installed versions, but installs and repairs will wait in the queue until you’re back online.",
@@ -8079,6 +8134,11 @@
         "allowSwitch": "Allow from this source",
         "allowBody": "Android only asks this once. Turn the switch on and come back. The update will carry on by itself.",
         "openSettings": "Open settings"
+      },
+      "space": {
+        "needsSpace": "The update needs space",
+        "barTitle": "Not enough space for the update",
+        "barSub": "You need {need}, but only {free} is free."
       }
     },
     "downloads": {
@@ -8316,6 +8376,7 @@
       "signedOutTitle": "Sign in to add friends and chat",
       "askTitle": "Sign in to ask Fenek",
       "askSignedOut": "We’ve saved your question. It’ll be here when you sign in. An account is free.",
+      "askFirst": "It can help with mods, crashes and playing with friends. An account is free.",
       "signIn": "Sign in",
       "createAccount": "Create an account",
       "first": {
@@ -9863,6 +9924,7 @@
         "added": "Added as {name}.",
         "cancel": "Cancel",
         "notOpened": "The launcher can't open this kind of file.",
+        "bedrockWorld": "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.",
         "noSpace": "There isn’t enough space on your phone for this file.",
         "tooLarge": "The file is too large for the launcher.",
         "unreadable": "Couldn't read the file."
@@ -10194,7 +10256,8 @@
         "cancel": "Cancel"
       },
       "journal": {
-        "fatalAlert": "The launcher stopped because of an internal error.\n\nA record of it was kept: start the launcher again to send a report."
+        "fatalAlert": "The launcher stopped because of an internal error.\n\nThe launcher saved the details of the error. Start it again to send a report.",
+        "noWebview": "The launcher can’t start because WebView2, a part of Windows, is missing.\n\nInstall Fenek Launcher again to bring it back. Your worlds and mods are safe."
       },
       "discord": {
         "getLauncher": "Get the launcher",
@@ -10560,7 +10623,7 @@
       "spare": {
         "title": "Unused launcher files · {size}",
         "text": "Game versions, libraries and Java that no installation needs any more, plus unfinished downloads. Worlds, mods and screenshots stay.",
-        "short": "Game versions and Java nothing uses, plus unfinished downloads. Worlds and mods stay.",
+        "short": "Game versions you don’t use. Worlds and mods stay.",
         "button": "Clear",
         "clearing": "Clearing…"
       },
@@ -10583,15 +10646,43 @@
         "title": "System storage",
         "text": "The system shows big files, temporary files and apps you don’t use.",
         "phoneTitle": "Phone storage",
-        "phoneText": "Android shows what’s taking up space.",
+        "phoneText": "Shows what takes up space.",
         "button": "Open"
       },
       "takes": "Takes about {size}",
       "freeNow": "{free} free on the disk",
-      "waitsOther": "Once there’s enough space, the launcher finishes what it started by itself.",
+      "waitsOther": "Once there’s enough space, the launcher picks up where it left off.",
       "hintMove": "Disk {disk} is almost full. {other} has {free} free. Move your games there?",
       "hintMoveButton": "Move to {other}",
-      "hintLow": "{where, select, phone {Your phone} none {The disk} other {Disk {disk}}} is almost full: {free} free."
+      "hintLow": "{where, select, phone {Your phone} none {The disk} other {Disk {disk}}} is almost full: {free} free.",
+      "leadUpdate": "The launcher update needs {need}, but {where, select, phone {the phone} none {the disk} other {disk {disk}}} only has {free} free.",
+      "waitsUpdate": "Once there’s enough space, the update carries on by itself.",
+      "waitsUpdatePhone": "After that, the update carries on by itself."
+    },
+    "signInWays": {
+      "noGameText": "Bought the game with a different email? Sign in with that account. Minecraft on a phone or console (Bedrock) is a separate game.",
+      "buy": "Buy the game",
+      "other": "Use a different account",
+      "byNick": "Play with a nick",
+      "childTitle": "This is a child account",
+      "childText": "Ask an adult to allow online play in the Microsoft family settings, then sign in again.",
+      "family": "Family settings",
+      "termsTitle": "You still need to accept the Xbox terms",
+      "termsText": "Sign in to xbox.com with this account and accept them, then sign in here again.",
+      "xbox": "Open xbox.com",
+      "declinedTitle": "Sign-in was cancelled on the phone",
+      "declinedText": "Didn’t mean to? Get a new code.",
+      "offlineTitle": "Couldn’t get a code",
+      "retry": "Try again",
+      "savedReauth": "Sign in to {name} again",
+      "savedReauthText": "Your sign-in has expired. The game won’t start until you sign in.",
+      "savedNoGame": "{name} doesn’t have the game anymore",
+      "savedNoGameText": "Your Game Pass may have run out. Renew it, or sign in with the account that owns the game.",
+      "savedRestricted": "{name} is restricted",
+      "setupNick": "Just pick a nick",
+      "setupNickText": "You own the game, but it won’t start without a nick.",
+      "setupXbox": "One thing left: an Xbox profile",
+      "savedRestrictedText": "Ask an adult to allow online play in the Microsoft family settings."
     }
   },
   "errors": {
@@ -11197,7 +11288,7 @@
     "The helper’s address isn’t valid.": "The helper’s address isn’t valid.",
     "The host changed the room's mods. Press Play again to get them.": "The host changed the room's mods. Press Play again to get them.",
     "The host’s address doesn’t match.": "The host’s address doesn’t match.",
-    "The host’s nick can’t join as a guest.": "The host’s nick can’t join as a guest.",
+    "The host’s nick isn’t available to guests.": "The host’s nick isn’t available to guests.",
     "The icon can’t be larger than 512 KB.": "The icon can’t be larger than 512 KB.",
     "The icon must be a PNG, JPEG or WebP picture no larger than 2048 pixels.": "The icon must be a PNG, JPEG or WebP picture no larger than 2048 pixels.",
     "The icon must be a PNG, JPEG or WebP picture.": "The icon must be a PNG, JPEG or WebP picture.",
@@ -11226,6 +11317,7 @@
     "The launcher can store up to 30 of your own themes.": "The launcher can store up to 30 of your own themes.",
     "The launcher can’t add this kind of content to an installation yet.": "The launcher can’t add this kind of content to an installation yet.",
     "The launcher can’t change this world’s rules yet.": "The launcher can’t change this world’s rules yet.",
+    "The launcher can’t change your favorites this way.": "The launcher can’t change your favorites this way.",
     "The launcher can’t run Cleanroom servers yet. A world with mods needs Fabric, Quilt, Forge or NeoForge.": "The launcher can’t run Cleanroom servers yet. A world with mods needs Fabric, Quilt, Forge or NeoForge.",
     "The launcher can’t run Forge servers older than 1.6. A world with mods needs Minecraft 1.6.1 or newer.": "The launcher can’t run Forge servers older than 1.6. A world with mods needs Minecraft 1.6.1 or newer.",
     "The launcher can’t run lwjgl3ify servers yet. A world with mods needs Fabric, Quilt, Forge or NeoForge.": "The launcher can’t run lwjgl3ify servers yet. A world with mods needs Fabric, Quilt, Forge or NeoForge.",
@@ -11240,6 +11332,7 @@
     "The launcher data is already in a safe folder.": "The launcher data is already in a safe folder.",
     "The launcher doesn’t have this Java.": "The launcher doesn’t have this Java.",
     "The launcher doesn’t have this icon.": "The launcher doesn’t have this icon.",
+    "The launcher doesn’t recognize this game session.": "The launcher doesn’t recognize this game session.",
     "The launcher doesn’t recognize this phone.": "The launcher doesn’t recognize this phone.",
     "The launcher isn’t ready yet.": "The launcher isn’t ready yet.",
     "The launcher restarted while this game was running, so its output and exit code are not available. Installing and playing were blocked until it ended.": "The launcher restarted while this game was running, so its output and exit code are not available. Installing and playing were blocked until it ended.",
@@ -11252,12 +11345,13 @@
     "The link service address isn’t valid.": "The link service address isn’t valid.",
     "The list has too many players.": "The list has too many players.",
     "The list of other Minecraft versions was rejected.": "The list of other Minecraft versions was rejected.",
+    "The list of transferred world files doesn’t match the one the room sent earlier.": "The list of transferred world files doesn’t match the one the room sent earlier.",
     "The log link service": "The log link service",
     "The log link service sent a reply the launcher didn’t expect.": "The log link service sent a reply the launcher didn’t expect.",
     "The map couldn’t be added to this installation.": "The map couldn’t be added to this installation.",
-    "The map stopped drawing.": "The map stopped drawing.",
+    "The map stopped rendering.": "The map stopped rendering.",
     "The message is too long. It can be up to 5000 characters.": "The message is too long. It can be up to 5000 characters.",
-    "The mirror has no address for this.": "The mirror has no address for this.",
+    "The mirror doesn’t have this file.": "The mirror doesn’t have this file.",
     "The mod catalog isn’t working right now. Try again later.": "The mod catalog isn’t working right now. Try again later.",
     "The mod loader data is missing. Repair the installation.": "The mod loader data is missing. Repair the installation.",
     "The mod loader installer couldn’t start on this phone.": "The mod loader installer couldn’t start on this phone.",
@@ -11267,7 +11361,7 @@
     "The mod loader’s server is missing or has changed. Export the server again.": "The mod loader’s server is missing or has changed. Export the server again.",
     "The mod {mod} needs the library {library}, which the launcher doesn’t have for lwjgl3ify. Remove {mod} from the mods folder, or turn off \"New Java 25 (lwjgl3ify)\" in the installation’s settings.": "The mod {mod} needs the library {library}, which the launcher doesn’t have for lwjgl3ify. Remove {mod} from the mods folder, or turn off \"New Java 25 (lwjgl3ify)\" in the installation’s settings.",
     "The modpack’s name or description has words or a link that can’t be shown to everyone. Change them and publish again.": "The modpack’s name or description has words or a link that can’t be shown to everyone. Change them and publish again.",
-    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or pick its version for this installation’s lwjgl3ify.": "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or pick its version for this installation’s lwjgl3ify.",
+    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or choose the same lwjgl3ify version in this installation’s settings.": "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or choose the same lwjgl3ify version in this installation’s settings.",
     "The monthly limit can’t be more than {max} MiB.": "The monthly limit can’t be more than {max} MiB.",
     "The new folder can’t be inside the current data folder or contain it.": "The new folder can’t be inside the current data folder or contain it.",
     "The operating system didn’t provide an app data folder for this user.": "The operating system didn’t provide an app data folder for this user.",
@@ -11337,7 +11431,6 @@
     "The world changed while it was being copied. Close the game and try again.": "The world changed while it was being copied. Close the game and try again.",
     "The world changed while it was being saved. Close the game and try again.": "The world changed while it was being saved. Close the game and try again.",
     "The world handoff contains an invalid file entry.": "The world handoff contains an invalid file entry.",
-    "The world handoff manifest does not match what the room promised.": "The world handoff manifest does not match what the room promised.",
     "The world handoff size does not match its files.": "The world handoff size does not match its files.",
     "The world handoff was cancelled.": "The world handoff was cancelled.",
     "The world identifier is invalid.": "The world identifier is invalid.",
@@ -11352,7 +11445,7 @@
     "The world server stopped responding while it was starting.": "The world server stopped responding while it was starting.",
     "The world server stopped while starting.": "The world server stopped while starting.",
     "The world server with the new mods didn’t shut down properly.": "The world server with the new mods didn’t shut down properly.",
-    "The world server's settings are too large for a world.": "The world server's settings are too large for a world.",
+    "The world server’s settings take up too much space.": "The world server’s settings take up too much space.",
     "The world update stopped.": "The world update stopped.",
     "The world's earlier mods are gone. Restore one of its backups.": "The world's earlier mods are gone. Restore one of its backups.",
     "The world's mod loader is missing or changed. Host the world again to install it.": "The world's mod loader is missing or changed. Host the world again to install it.",
@@ -11384,11 +11477,12 @@
     "There’s no pack with this code. Check the code and try again.": "There’s no pack with this code. Check the code and try again.",
     "There’s no sign-in waiting for a nick. Add your Microsoft account again.": "There’s no sign-in waiting for a nick. Add your Microsoft account again.",
     "There’s no sign-in with that identifier.": "There’s no sign-in with that identifier.",
+    "There’s no suitable graphics driver for this computer.": "There’s no suitable graphics driver for this computer.",
     "There’s no unfinished search.": "There’s no unfinished search.",
     "There’s no update page.": "There’s no update page.",
     "There’s no world open here.": "There’s no world open here.",
-    "There’s nothing here the launcher can bring in: no instance from another launcher, no mods folder and no game folder.": "There’s nothing here the launcher can bring in: no instance from another launcher, no mods folder and no game folder.",
     "There’s nothing to back up yet.": "There’s nothing to back up yet.",
+    "There’s nothing to bring in here. Choose another launcher’s folder, a mods folder or a zip with a world.": "There’s nothing to bring in here. Choose another launcher’s folder, a mods folder or a zip with a world.",
     "There’s nothing to move in this world.": "There’s nothing to move in this world.",
     "There’s nothing to undo: the change is more than a week old, or another change was made after it.": "There’s nothing to undo: the change is more than a week old, or another change was made after it.",
     "These blocks don’t work together. Choose another one.": "These blocks don’t work together. Choose another one.",
@@ -11427,15 +11521,12 @@
     "This backup is from another installation.": "This backup is from another installation.",
     "This backup is too old to become a new installation.": "This backup is too old to become a new installation.",
     "This block can’t be added to this installation.": "This block can’t be added to this installation.",
-    "This build of the launcher can’t connect this cloud.": "This build of the launcher can’t connect this cloud.",
-    "This change to your favourites can’t be made.": "This change to your favourites can’t be made.",
+    "This build of the launcher can’t connect to this cloud service.": "This build of the launcher can’t connect to this cloud service.",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "This child account must be added to a Microsoft family, or a parent must allow online play.",
     "This code has expired. Show a new one on the computer.": "This code has expired. Show a new one on the computer.",
-    "This code leads to a different pack, not the one this installation was made from.": "This code leads to a different pack, not the one this installation was made from.",
-    "This code leads to a pack, not to a single file.": "This code leads to a pack, not to a single file.",
-    "This code no longer leads to a pack. Ask for a new one.": "This code no longer leads to a pack. Ask for a new one.",
-    "This code now leads to a different version of the pack. Open the code again.": "This code now leads to a different version of the pack. Open the code again.",
-    "This computer has no graphics driver to install.": "This computer has no graphics driver to install.",
+    "This code is for a different pack, not the one this installation was made from.": "This code is for a different pack, not the one this installation was made from.",
+    "This code is for a pack, not a single file.": "This code is for a pack, not a single file.",
+    "This code is now for a different version of the pack. Enter the code again.": "This code is now for a different version of the pack. Enter the code again.",
     "This computer has {physicalMib} MiB of memory. The game ({gameMib} MiB), the world server ({serverMib} MiB) and the system ({reserveMib} MiB) need more. Give the server or the game less memory.": "This computer has {physicalMib} MiB of memory. The game ({gameMib} MiB), the world server ({serverMib} MiB) and the system ({reserveMib} MiB) need more. Give the server or the game less memory.",
     "This computer is already in a room. Leave it first.": "This computer is already in a room. Leave it first.",
     "This computer is not in that room now.": "This computer is not in that room now.",
@@ -11467,8 +11558,7 @@
     "This folder can’t be turned into an installation.": "This folder can’t be turned into an installation.",
     "This folder has too many files with that name.": "This folder has too many files with that name.",
     "This folder isn’t a Minecraft world.": "This folder isn’t a Minecraft world.",
-    "This game run doesn’t exist.": "This game run doesn’t exist.",
-    "This game run is unknown.": "This game run is unknown.",
+    "This game session doesn’t exist.": "This game session doesn’t exist.",
     "This game version isn’t available while safe chat is on, because it doesn’t have our mod that hides bad words and links.": "This game version isn’t available while safe chat is on, because it doesn’t have our mod that hides bad words and links.",
     "This installation already exists.": "This installation already exists.",
     "This installation can’t be made from that folder.": "This installation can’t be made from that folder.",
@@ -11489,7 +11579,7 @@
     "This installation needs Java 9 or newer. Choose another Java for it, or Auto.": "This installation needs Java 9 or newer. Choose another Java for it, or Auto.",
     "This installation no longer exists.": "This installation no longer exists.",
     "This installation record was written by a newer launcher.": "This installation record was written by a newer launcher.",
-    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app does not have it yet: it comes with an update.": "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app does not have it yet: it comes with an update.",
+    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app doesn’t have it yet. It will be added in an update.": "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app doesn’t have it yet. It will be added in an update.",
     "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which runs on Java 8 only. Choose Java 8 for it, or Auto.": "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which runs on Java 8 only. Choose Java 8 for it, or Auto.",
     "This installation uses the game's shared server list.": "This installation uses the game's shared server list.",
     "This installation was created by a newer launcher and is read-only here.": "This installation was created by a newer launcher and is read-only here.",
@@ -11551,6 +11641,7 @@
     "This nick already has its own advancements in this world.": "This nick already has its own advancements in this world.",
     "This operating system or processor is not supported.": "This operating system or processor is not supported.",
     "This operation is not running.": "This operation is not running.",
+    "This pack code no longer works. Ask for a new one.": "This pack code no longer works. Ask for a new one.",
     "This picture can’t be larger than 2 MB.": "This picture can’t be larger than 2 MB.",
     "This picture can’t be used as a world icon.": "This picture can’t be used as a world icon.",
     "This picture is empty.": "This picture is empty.",
@@ -11579,7 +11670,7 @@
     "This search can’t be done.": "This search can’t be done.",
     "This server is not in the game's server list.": "This server is not in the game's server list.",
     "This server's game version isn't known yet.": "This server's game version isn't known yet.",
-    "This sign-in was replaced by a newer account action.": "This sign-in was replaced by a newer account action.",
+    "This sign-in was canceled because you did something else with your accounts.": "This sign-in was canceled because you did something else with your accounts.",
     "This theme isn’t one of the built-in themes or one of yours.": "This theme isn’t one of the built-in themes or one of yours.",
     "This value is out of range.": "This value is out of range.",
     "This version has changed. Try again.": "This version has changed. Try again.",
@@ -11591,15 +11682,16 @@
     "This version of the mod isn’t made for this installation’s game version.": "This version of the mod isn’t made for this installation’s game version.",
     "This version of the mod isn’t made for this installation’s mod loader.": "This version of the mod isn’t made for this installation’s mod loader.",
     "This version's metadata uses a rule the launcher does not support.": "This version's metadata uses a rule the launcher does not support.",
+    "This world can’t be handed over because its format isn’t supported.": "This world can’t be handed over because its format isn’t supported.",
     "This world can’t be opened to friends.": "This world can’t be opened to friends.",
     "This world doesn’t have that server mod.": "This world doesn’t have that server mod.",
-    "This world handoff uses an unsupported format.": "This world handoff uses an unsupported format.",
     "This world has no mods. Make a new world from the installation.": "This world has no mods. Make a new world from the installation.",
     "This world has no such data pack.": "This world has no such data pack.",
     "This world has too many files.": "This world has too many files.",
     "This world hasn’t been played yet, so it has no files.": "This world hasn’t been played yet, so it has no files.",
     "This world hasn’t been played yet, so there’s nothing to back up.": "This world hasn’t been played yet, so there’s nothing to back up.",
     "This world hasn’t been played yet, so there’s nothing to export.": "This world hasn’t been played yet, so there’s nothing to export.",
+    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.",
     "This world is from a newer version of the game than that installation uses.": "This world is from a newer version of the game than that installation uses.",
     "This world is larger than 64 MB packed and can’t be shared.": "This world is larger than 64 MB packed and can’t be shared.",
     "This world is open in the game. Close it and try again.": "This world is open in the game. Close it and try again.",

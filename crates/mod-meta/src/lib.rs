@@ -17,13 +17,15 @@ pub mod archive;
 mod check;
 mod jar;
 pub mod natives;
+pub mod nested;
 mod old_forge;
 pub mod risk;
 mod version;
 
 pub use check::{CLASHES, Clash, Jar, Problem, Setup, check, check_with, clashes, for_loader};
 pub use jar::{
-    Budget, LANGUAGE_PROVIDERS, OPTIFINE, carries_module, read, read_bytes, read_bytes_within,
+    Budget, LANGUAGE_PROVIDERS, OPTIFINE, carries_library, carries_module, libraries,
+    libraries_within, read, read_bytes, read_bytes_within,
 };
 pub use natives::{
     AndroidArch, HostTarget, NativeCompat, Natives, OVERRIDE_TARGETS, Platform, natives,
@@ -159,9 +161,10 @@ pub struct Need {
 }
 
 /// Whether an archive entry is a real folder: an entry with data is a file,
-/// whatever its name, read under [`entry_name`].
+/// whatever its name, read under [`entry_name`]. Java takes a name for a folder's only
+/// when it ends with `/`.
 pub fn is_folder<R: std::io::Read + ?Sized>(entry: &zip::read::ZipFile<'_, R>) -> bool {
-    entry.is_dir() && entry.size() == 0 && entry.compressed_size() <= 2
+    entry.name_raw().ends_with(b"/") && entry.size() == 0 && entry.compressed_size() <= 2
 }
 
 /// An entry's name without the slashes at its end, as Java finds it.

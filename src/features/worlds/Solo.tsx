@@ -5,7 +5,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from '../../components/Button';
 import { Icon } from '../../components/Icon';
-import { Tag } from '../../components/Tag';
 import btn from '../../components/Button.module.css';
 import { Dot } from '../../components/StateDot';
 import type { InstanceSummary, WorldsSolo, WorldsState } from '../../lib/contracts';
@@ -19,7 +18,9 @@ import { isolate } from '../mods/helpers';
 import { failedText, worldsErrorText } from './useWorlds';
 import { WorldIconFallback } from './WorldIconFallback';
 import styles from './Solo.module.css';
-import ws from './Worlds.module.css';
+import { BandPicture, BandRow, StateBand } from './StateBand';
+import { ModNames } from './MissingMods';
+import { modOfJar, showMods } from './modOfJar';
 import { gameVersionName } from '../../lib/format';
 
 /** The site's page for friends without the launcher. */
@@ -62,7 +63,7 @@ export function SoloInvite({
   primary: boolean;
   /** Open with uncatalogued mods without publishing a room pack; friends bring their own. */
   manualMods?: boolean;
-  label?: string;
+  label?: string | undefined;
   /** The window is open from the start: the game's own menu asked for it. */
   startOpen?: boolean;
   /** It opened that way, once. */
@@ -128,7 +129,7 @@ function clock(ms: number): string {
 /**
  * The band on top of the Worlds tab while the game of an installation plays: the world
  * it plays and the button; open for friends with who came and Close; or why it cannot
- * be (the launcher mod is off).
+ * be (the launcher mod is off, mods friends could not install, a weak phone).
  */
 export function SoloBand({
   state,
@@ -146,36 +147,40 @@ export function SoloBand({
   const [turnedOn, setTurnedOn] = useState<string | null>(null);
   const [turning, setTurning] = useState(false);
   const [asked, setAsked] = useState(inviteAsked);
+  /** The world "Open anyway" was chosen for while the mods are looked for: its button and
+   * window. */
+  const [anywayFor, setAnywayFor] = useState<string | null>(null);
   const started = useCallback(() => {
     setAsked(false);
   }, []);
   if (solo === null) return null;
   const instance = instances.find((i) => i.id === solo.instanceId);
   if (instance === undefined) return null;
-  const failed = solo.failed !== null && !solo.opening && solo.open === null && (
-    <div className={ws.bandWide}>
-      <p className={ws.bandHint} role="alert">
-        {failedText(solo.failed)}
-      </p>
-    </div>
-  );
+  const here = `${solo.instanceId}/${solo.world?.folder ?? ''}`;
+  const anyway = anywayFor === here;
+  const picture = <BandPicture room={null} />;
+  const files = {
+    kind: 'item' as const,
+    key: 'files',
+    label: t.showFiles,
+    onSelect: () => {
+      showMods(instance.id);
+    },
+  };
 
   if (solo.reach === 'mod_off') {
     const done = turnedOn === instance.id || instance.launcherSkins;
     return (
-      <section className={[ws.band, ws.bandWarning].join(' ')} aria-label={t.offTitle}>
-        <div className={ws.bandRow}>
-          <WorldIconFallback className={styles.bandIcon} />
-          <div className={ws.bandText}>
-            <p className={ws.bandTitle}>{t.offTitle}</p>
-            <p className={ws.bandHint} role="status">
-              {done ? t.turnedOn : t.offHint}
-            </p>
-          </div>
-          {!done && (
-            <div className={ws.bandActions}>
+      <StateBand label={t.offTitle}>
+        <BandRow
+          picture={picture}
+          title={t.offTitle}
+          hint={done ? t.turnedOn : t.offHint}
+          actions={
+            done ? undefined : (
               <Button
                 size="small"
+                variant="primary"
                 aria-disabled={turning || undefined}
                 onClick={() => {
                   if (turning) return;
@@ -198,99 +203,137 @@ export function SoloBand({
               >
                 {t.turnOn}
               </Button>
-            </div>
-          )}
-        </div>
-      </section>
+            )
+          }
+        />
+      </StateBand>
     );
   }
 
   if (phoneTooWeak(solo) && solo.open === null) {
     return (
-      <section className={[ws.band, ws.bandWarning].join(' ')} aria-label={t.phoneWeakTitle}>
-        <div className={ws.bandRow}>
-          <WorldIconFallback className={styles.bandIcon} />
-          <div className={ws.bandText}>
-            <p className={ws.bandTitle}>{t.phoneWeakTitle}</p>
-            <p className={ws.bandHint}>{t.phoneWeakHint}</p>
-          </div>
-        </div>
-      </section>
+      <StateBand label={t.phoneWeakTitle}>
+        <BandRow
+          picture={picture}
+          warn
+          title={t.phoneWeakTitle}
+          tip={t.phoneWeakHint}
+          hint={t.phoneWeakShort}
+        />
+      </StateBand>
     );
   }
 
   if (blockedByHarmful(solo)) {
+    const bad = (solo.harmfulMods ?? []).map((name) => ({ name, state: 'not_found' as const }));
+    const only = bad.length === 1 ? bad[0] : undefined;
+    const title =
+      only === undefined
+        ? t.harmfulMany({ count: bad.length })
+        : t.harmfulOne({ mod: isolate(modOfJar(only.name)) });
     return (
-      <section className={[ws.band, ws.bandWarning].join(' ')} aria-label={t.harmfulTitle}>
-        <div className={ws.bandRow}>
-          <WorldIconFallback className={styles.bandIcon} />
-          <div className={ws.bandText}>
-            <p className={ws.bandTitle}>{t.harmfulTitle}</p>
-            <p className={ws.bandHint}>{t.harmfulHint}</p>
-            <ul className={ws.chipList}>
-              {(solo.harmfulMods ?? []).map((name, index) => (
-                <li key={`${String(index)}:${name}`}>
-                  <Tag tone="outline">
-                    <bdi>{name}</bdi>
-                  </Tag>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className={ws.bandActions}>
-            <Button
-              size="small"
-              onClick={() => {
-                void ipc.openInstanceFolder(instance.id, undefined, 'mods').catch(() => undefined);
-              }}
-            >
+      <StateBand label={title}>
+        <BandRow
+          picture={picture}
+          warn
+          title={title}
+          hint={
+            <>
+              {only === undefined && (
+                <>
+                  <ModNames mods={bad} instanceId={instance.id} states={false} />
+                  <br />
+                </>
+              )}
+              {t.harmfulRemove({ count: bad.length })}
+            </>
+          }
+          facts={only === undefined ? null : isolate(only.name)}
+          actions={
+            <Button size="small" onClick={files.onSelect}>
               <Icon name="folder" size={16} />
               {t.showFiles}
             </Button>
-          </div>
-        </div>
-      </section>
+          }
+        />
+      </StateBand>
     );
   }
 
   if (blockedByMods(solo)) {
+    const mods = solo.missingMods;
+    const only = mods.length === 1 ? mods[0] : undefined;
+    const mod = only === undefined ? '' : isolate(modOfJar(only.name));
+    const names = <ModNames mods={mods} instanceId={instance.id} />;
+    const invite = (startOpen: boolean) => (
+      <SoloInvite
+        solo={solo}
+        instance={instance}
+        primary={false}
+        manualMods
+        label={t.openAnyway}
+        startOpen={startOpen}
+      />
+    );
+    // Some are still on their way: the others wait with them.
+    if (mods.some((m) => m.state === 'searching' || m.state === 'checking')) {
+      const ready = mods.filter((m) => m.state === 'ready').length;
+      const title =
+        only === undefined ? t.waitMany({ ready, total: mods.length }) : t.waitOne({ mod });
+      return (
+        <StateBand label={title}>
+          <BandRow
+            picture={picture}
+            title={title}
+            hint={only === undefined ? names : t.waitHint}
+            progress={only === undefined ? { value: ready, max: mods.length } : { value: null }}
+            actions={anyway ? invite(true) : undefined}
+            more={[
+              ...(anyway
+                ? []
+                : [
+                    {
+                      kind: 'item' as const,
+                      key: 'anyway',
+                      label: t.openAnyway,
+                      onSelect: () => {
+                        setAnywayFor(here);
+                      },
+                    },
+                  ]),
+              files,
+            ]}
+          />
+        </StateBand>
+      );
+    }
+    const lost = mods.filter((m) => m.state === 'not_found');
+    const lostOne = lost.length === 1 ? lost[0] : undefined;
+    const title =
+      lostOne === undefined
+        ? t.missingMany({ count: lost.length })
+        : t.missingOne({ mod: isolate(modOfJar(lostOne.name)) });
     return (
-      <section className={[ws.band, ws.bandWarning].join(' ')} aria-label={t.modsTitle}>
-        <div className={ws.bandRow}>
-          <WorldIconFallback className={styles.bandIcon} />
-          <div className={ws.bandText}>
-            <p className={ws.bandTitle}>{t.modsTitle}</p>
-            <p className={ws.bandHint}>{t.modsHint}</p>
-            <ul className={ws.chipList}>
-              {solo.notInCatalog.map((name, index) => (
-                <li key={`${String(index)}:${name}`}>
-                  <Tag tone="outline">
-                    <bdi>{name}</bdi>
-                  </Tag>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className={ws.bandActions}>
-            <SoloInvite
-              solo={solo}
-              instance={instance}
-              primary={false}
-              manualMods
-              label={t.openAnyway}
-            />
-            <Button
-              size="small"
-              onClick={() => {
-                void ipc.openInstanceFolder(instance.id, undefined, 'mods').catch(() => undefined);
-              }}
-            >
-              <Icon name="folder" size={16} />
-              {t.showFiles}
-            </Button>
-          </div>
-        </div>
-      </section>
+      <StateBand label={title}>
+        <BandRow
+          picture={picture}
+          warn
+          title={title}
+          hint={
+            <>
+              {lostOne === undefined && (
+                <>
+                  <ModNames mods={lost} instanceId={instance.id} />
+                  <br />
+                </>
+              )}
+              {t.missingHint({ count: lost.length })}
+            </>
+          }
+          actions={invite(false)}
+          more={[files]}
+        />
+      </StateBand>
     );
   }
   if (!canInvite(solo)) return null;
@@ -299,69 +342,70 @@ export function SoloBand({
   const limit = phoneLimit(solo);
   if (open !== null) {
     return (
-      <section className={[ws.band, ws.bandSuccess].join(' ')} aria-label={t.tag}>
-        <div className={ws.bandRow}>
-          <WorldIconFallback className={styles.bandIcon} />
-          <div className={ws.bandText}>
-            <p className={ws.bandTitle}>{t.sharedTitle({ world })}</p>
-            <p className={ws.bandHint} role="status">
-              {t.players({ count: open.players.length, names: open.players.join(', ') })}
-            </p>
-            {open.backupAt !== null && (
-              <p className={ws.bandHint}>{t.copy({ time: clock(open.backupAt) })}</p>
-            )}
-          </div>
-          <div className={ws.bandActions}>
-            <SoloInvite
-              solo={solo}
-              instance={instance}
-              primary={false}
-              startOpen={asked}
-              onStarted={started}
-            />
-            <Button
-              size="small"
-              aria-disabled={closing || undefined}
-              onClick={() => {
-                if (closing) return;
-                setClosing(true);
-                void ipc
-                  .worldsSoloClose()
-                  .catch(() => undefined)
-                  .finally(() => {
-                    setClosing(false);
-                  });
-              }}
-            >
-              {t.close}
-            </Button>
-          </div>
-        </div>
-      </section>
+      <StateBand label={t.tag}>
+        <BandRow
+          picture={picture}
+          title={t.sharedTitle({ world })}
+          hint={t.players({ count: open.players.length, names: open.players.join(', ') })}
+          facts={open.backupAt === null ? null : t.copy({ time: clock(open.backupAt) })}
+          actions={
+            <>
+              <SoloInvite
+                solo={solo}
+                instance={instance}
+                primary
+                startOpen={asked}
+                onStarted={started}
+              />
+              <Button
+                size="small"
+                aria-disabled={closing || undefined}
+                onClick={() => {
+                  if (closing) return;
+                  setClosing(true);
+                  void ipc
+                    .worldsSoloClose()
+                    .catch(() => undefined)
+                    .finally(() => {
+                      setClosing(false);
+                    });
+                }}
+              >
+                {t.close}
+              </Button>
+            </>
+          }
+        />
+      </StateBand>
     );
   }
+  const failed = !solo.opening && solo.failed !== null ? failedText(solo.failed) : null;
   return (
-    <section className={ws.band} aria-label={t.tag}>
-      <div className={ws.bandRow}>
-        <WorldIconFallback className={styles.bandIcon} />
-        <div className={ws.bandText}>
-          <p className={ws.bandTitle}>{t.youIn({ world })}</p>
-          <p className={ws.bandHint} role="status">
-            {solo.opening ? t.opening : t.meta({ version: gameVersionName(instance.versionId) })}
-          </p>
-          {limit !== null && <p className={ws.bandHint}>{t.phoneLimit({ count: limit })}</p>}
-        </div>
-        <div className={ws.bandActions}>
+    <StateBand label={t.tag}>
+      <BandRow
+        picture={picture}
+        warn={failed !== null}
+        title={failed === null ? t.youIn({ world }) : t.failedTitle}
+        tip={limit === null ? undefined : t.phoneLimit({ count: limit })}
+        hint={
+          solo.opening
+            ? t.opening
+            : (failed ?? t.meta({ version: gameVersionName(instance.versionId) }))
+        }
+        alert={failed !== null}
+        progress={solo.opening ? { value: null } : undefined}
+        // Its window stays while the world opens: the press there waits for it.
+        actions={
           <SoloInvite
             solo={solo}
             instance={instance}
             primary
+            label={failed === null ? undefined : t.again}
             startOpen={asked}
             onStarted={started}
           />
-        </div>
-        {failed}
-      </div>
-    </section>
+        }
+      />
+    </StateBand>
   );
 }

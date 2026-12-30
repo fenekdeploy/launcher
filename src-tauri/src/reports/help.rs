@@ -22,6 +22,8 @@ use serde_json::Value;
 use sha2::{Digest, Sha256};
 
 use super::scrub;
+use crash_analyze::LogLevel;
+
 use crate::launch::crash::CrashAction;
 
 pub const CHALLENGE_URL: &str = "https://crash.lapi.sh/v1/help/challenge";
@@ -52,8 +54,14 @@ pub const MAX_CAUSE: usize = 400;
 pub const MAX_BITS: u32 = 26;
 /// One line of the log at most, in bytes.
 const MAX_LINE: usize = 1000;
+/// The same for a line that only complains.
+const MAX_COMPLAINT: usize = 240;
+/// What the complaints may take, as the service reads them.
+const MAX_NOTES: usize = 6 * 1024;
+/// The output read at least, when there is as much: some ten thousand lines.
+const MIN_OUTPUT: usize = 1024 * 1024;
 /// The service's answers are small.
-const MAX_ANSWER: usize = 16 * 1024;
+pub const MAX_ANSWER: usize = 16 * 1024;
 /// The service waits for the model up to 25 s.
 const TIMEOUT: Duration = Duration::from_secs(45);
 /// The look into `mods/` at most.
@@ -79,6 +87,9 @@ pub struct Question {
     pub mods: Vec<Mod>,
     pub loader: String,
     pub game: String,
+    /// Only in the uninstaller's window (`crate::uninstall_ask`).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub leaving: Option<crate::uninstall_ask::Leaving>,
 }
 
 /// What the crash window shows.
@@ -126,52 +137,177 @@ fn error_line(line: &str) -> bool {
             .is_some_and(|first| first.ends_with("Exception") || first.ends_with("Error"))
 }
 
+/// The line's first `max` bytes, no character cut in half.
+fn cut(line: &str, max: usize) -> String {
+    let mut end = line.len().min(max);
+    while !line.is_char_boundary(end) {
+        end -= 1;
+    }
+    line[..end].to_owned()
+}
+
 /// The error's lines of a log, at most `max` of them, each cut short.
 pub fn error_lines(text: &str, max: usize) -> Vec<String> {
-    text.lines()
-        .filter(|l| error_line(l))
+    crash_analyze::unwrapped(text)
+        .into_iter()
+        .filter(|(_, l)| error_line(l))
         .take(max)
-        .map(|l| {
-            let l = l.trim_end();
-            let mut cut = l.len().min(MAX_LINE);
-            while !l.is_char_boundary(cut) {
-                cut -= 1;
-            }
-            l[..cut].to_owned()
-        })
+        .map(|(_, l)| cut(frame(l.trim_end()), MAX_LINE))
         .collect()
 }
 
-/// What of a run's logs is sent: the error's lines of its crash report, then
-/// of its output (the newest), scrubbed of names and paths, within the
-/// service's bounds.
-pub fn log_of(logs: &Path, cx: &scrub::Context<'_>) -> String {
-    let read = |name: &str| {
-        std::fs::read(logs.join(name))
-            .ok()
-            .map(|b| String::from_utf8_lossy(&b).into_owned())
-    };
-    let mut lines = read(crate::launch::crash::REPORT_COPY)
-        .map(|t| error_lines(&t, MAX_LOG_LINES))
-        .unwrap_or_default();
-    if lines.len() < MAX_LOG_LINES
-        && let Some(output) = read("output.log")
-    {
-        let mut found = error_lines(&output, usize::MAX);
-        let room = MAX_LOG_LINES - lines.len();
-        let skip = found.len().saturating_sub(room);
-        lines.extend(found.drain(skip..));
+/// A stack frame without what loaders put after it (`~[some.jar:?] {re:mixin,…}`): with
+/// that a single error of a modded game fills all there is room for.
+fn frame(line: &str) -> &str {
+    match line.split_once(") ") {
+        Some((at, _)) if line.trim_start().starts_with("at ") => &line[..=at.len()],
+        _ => line,
     }
-    let (text, _) = scrub::text(&lines.join("\n"), cx);
-    let mut out = String::new();
-    for line in text.lines() {
-        if out.len() + line.len() + 1 > MAX_LOG {
-            break;
+}
+
+/// What else the log complains of, for a player who is about to remove the launcher
+/// its error lines besides the exceptions, the first and the last ones, and its
+/// last warnings, each once, in the log's order.
+pub fn complaints(text: &str) -> Vec<String> {
+    let mut seen = BTreeSet::new();
+    // The crash report printed into the output: the mods' list and the system.
+    let mut in_report = false;
+    let lines: Vec<(LogLevel, String)> = crash_analyze::unwrapped(text)
+        .into_iter()
+        .filter(|(_, l)| {
+            let start = l.starts_with("---- Minecraft Crash Report ----");
+            in_report = start || (in_report && !l.starts_with("#@!@#") && !l.starts_with('['));
+            !in_report
+        })
+        .filter(|(level, l)| *level != LogLevel::Plain && !error_line(l))
+        .map(|(level, l)| (level, cut(l.trim_end(), MAX_COMPLAINT)))
+        .filter(|(_, l)| seen.insert(l.clone()))
+        .collect();
+    let of = |wanted: LogLevel| {
+        lines
+            .iter()
+            .filter(move |(level, _)| *level == wanted)
+            .count()
+    };
+    let (errors, warnings) = (of(LogLevel::Error), of(LogLevel::Warn));
+    let (mut error, mut warning) = (0, 0);
+    lines
+        .into_iter()
+        .filter(|(level, _)| {
+            let (nth, all, first, last) = match level {
+                LogLevel::Error => (&mut error, errors, 25, 35),
+                _ => (&mut warning, warnings, 0, 15),
+            };
+            *nth += 1;
+            *nth <= first || *nth + last > all
+        })
+        .map(|(_, l)| l)
+        .collect()
+}
+
+/// The errors of [`error_lines`] with their stacks, each once: a mod that throws the same
+/// thing every tick would leave no room for what started it, and the game prints its crash
+/// report into its output too.
+fn once(lines: Vec<String>, seen: &mut BTreeSet<Vec<String>>) -> Vec<String> {
+    let goes_on = |line: &str| {
+        let line = line.trim_start();
+        line.starts_with("at ") || line.starts_with("... ") || line.starts_with("Caused by: ")
+    };
+    // The first line's own time differs in each of them.
+    let told = |line: &str| match line.rsplit_once("]: ") {
+        Some((_, rest)) if line.starts_with('[') => rest.to_owned(),
+        _ => line.to_owned(),
+    };
+    let mut out = Vec::new();
+    for error in lines.chunk_by(|_, next| goes_on(next)) {
+        let mut key = vec![told(&error[0])];
+        key.extend_from_slice(&error[1..]);
+        if seen.insert(key) {
+            out.extend_from_slice(error);
         }
-        out.push_str(line);
+    }
+    out
+}
+
+/// A run's output: the newest part, and before it the end of the part it was cut off
+/// from, since a crash may come right after the cut (`launch::logs`).
+fn output_of(logs: &Path) -> String {
+    let read = |name: &str| std::fs::read(logs.join(name)).unwrap_or_default();
+    let newest = read("output.log");
+    let mut whole = Vec::new();
+    if newest.len() < MIN_OUTPUT {
+        let before = read("output.1.log");
+        let from = before.len().saturating_sub(MIN_OUTPUT - newest.len());
+        // From a whole line on.
+        let line = match before[..from].last() {
+            None | Some(b'\n') => from,
+            Some(_) => before[from..]
+                .iter()
+                .position(|b| *b == b'\n')
+                .map_or(before.len(), |at| from + at + 1),
+        };
+        whole.extend_from_slice(&before[line..]);
+    }
+    whole.extend_from_slice(&newest);
+    String::from_utf8_lossy(&whole).into_owned()
+}
+
+/// The names to hide in what is sent of a run: also those of the other players its output
+/// tells of.
+fn with_guests<'a>(cx: &scrub::Context<'a>, output: &str) -> scrub::Context<'a> {
+    let mut cx = cx.clone();
+    cx.names.extend(super::log_nicks(output));
+    cx
+}
+
+/// What of a run's logs is sent: the error's lines of its crash report, then
+/// of its output (the newest), scrubbed of names, the other players' too, and paths,
+/// within the service's bounds.
+pub fn log_of(logs: &Path, cx: &scrub::Context<'_>) -> String {
+    let output = output_of(logs);
+    let cx = with_guests(cx, &output);
+    let report = std::fs::read(logs.join(crate::launch::crash::REPORT_COPY)).unwrap_or_default();
+    let report = error_lines(&String::from_utf8_lossy(&report), MAX_LOG_LINES);
+    let mut seen = BTreeSet::new();
+    let report = once(report, &mut seen);
+    let output = once(error_lines(&output, usize::MAX), &mut seen);
+    let clean = |lines: &[String]| scrub::text(&lines.join("\n"), &cx).0;
+    let (report, output) = (clean(&report), clean(&output));
+    let mut size = 0;
+    let mut fits = |line: &&str| {
+        size += line.len() + 1;
+        size <= MAX_LOG
+    };
+    let mut lines: Vec<&str> = report.lines().take_while(&mut fits).collect();
+    let room = MAX_LOG_LINES - lines.len();
+    let mut newest: Vec<&str> = output
+        .lines()
+        .rev()
+        .take(room)
+        .take_while(&mut fits)
+        .collect();
+    newest.reverse();
+    lines.append(&mut newest);
+    let mut out = lines.join("\n");
+    if !out.is_empty() {
         out.push('\n');
     }
     out
+}
+
+/// The complaints of a run's output ([`complaints`]) as they are sent, scrubbed of names,
+/// the other players' too, and paths.
+pub fn notes_of(logs: &Path, cx: &scrub::Context<'_>) -> String {
+    let output = output_of(logs);
+    let cx = with_guests(cx, &output);
+    let notes = scrub::text(&complaints(&output).join("\n"), &cx).0;
+    let mut lines: Vec<&str> = notes.lines().collect();
+    let mut size: usize = lines.iter().map(|l| l.len() + 1).sum();
+    // The first and the last ones say the most.
+    while size > MAX_NOTES {
+        size -= lines.remove(lines.len() / 2).len() + 1;
+    }
+    lines.join("\n")
 }
 
 /// A mod's id as loaders write them (and the service takes them).
@@ -191,6 +327,24 @@ fn label(text: &str, max: usize) -> String {
     } else {
         String::new()
     }
+}
+
+/// The mods on in an installation with a loader ([`mods_in`]), named as its list names
+/// them.
+pub fn mods_of(
+    root: &crate::storage::paths::DataRoot,
+    instance: crate::storage::paths::InstanceId,
+) -> Vec<Mod> {
+    let titles = crate::mods::content::list(root, instance)
+        .items
+        .into_iter()
+        .filter(|i| i.folder == "mods" && i.enabled)
+        .filter_map(|i| {
+            let file = i.path.rsplit('/').next()?.to_owned();
+            Some((file, i.title?))
+        })
+        .collect();
+    mods_in(&root.game_dir(instance).join("mods"), &titles)
 }
 
 /// The mods on in `mods/`: each jar's own mods (not nested ones) by their id,
@@ -317,8 +471,8 @@ pub fn cause_ok(text: &str) -> bool {
 
 /// What one answer of the service means.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Step {
-    Done(Helped),
+pub enum Step<T> {
+    Done(T),
     /// The service asks for more work (or the challenge ran out): once more.
     Work,
     /// The account's token was refused: once more without it.
@@ -333,7 +487,7 @@ pub fn read_answer(
     lang: &str,
     ids: &BTreeSet<String>,
     signed_in: bool,
-) -> Step {
+) -> Step<Helped> {
     let value: Value = if body.len() <= MAX_ANSWER {
         serde_json::from_slice(body).unwrap_or(Value::Null)
     } else {
@@ -421,28 +575,51 @@ async fn post(
     Ok((status.as_u16(), body))
 }
 
-/// Asks the helper: a challenge, its work (on a blocking thread), the
-/// question. Once more after a refused token (without it) or a challenge that
-/// ran out. `mods` is the installation's `mods/`, where `disable_mod` finds its jar.
+/// Asks the helper. `mods` is the installation's `mods/`, where `disable_mod` finds its
+/// jar.
 pub async fn ask(
     client: &crate::net::PublicClient,
     question: &Question,
     token: Option<String>,
     mods: Option<std::path::PathBuf>,
 ) -> crate::error::LauncherResult<Helped> {
+    let ids: BTreeSet<String> = question.mods.iter().map(|m| m.id.clone()).collect();
+    let read = |status: u16, answer: &[u8], signed_in: bool| {
+        read_answer(status, answer, &question.lang, &ids, signed_in)
+    };
+    let Some(helped) = put(client, question, token, read).await? else {
+        return Ok(Helped::Busy);
+    };
+    let settled = tauri::async_runtime::spawn_blocking(move || {
+        settle(helped, |id| {
+            mods.as_deref()
+                .and_then(|d| crate::launch::crash::fix::jar_of_mod(d, id))
+        })
+    })
+    .await;
+    Ok(settled.unwrap_or(Helped::Busy))
+}
+
+/// Puts a question to the service: a challenge, its work (on a blocking thread), the
+/// question. Once more after a refused token (without it) or a challenge that ran out.
+/// `read` reads the answer; `None` when the service gives no work or none is enough.
+pub async fn put<T>(
+    client: &crate::net::PublicClient,
+    question: &Question,
+    mut token: Option<String>,
+    read: impl Fn(u16, &[u8], bool) -> Step<T>,
+) -> crate::error::LauncherResult<Option<T>> {
     let body = serde_json::to_vec(question).map_err(|_| {
         crate::error::LauncherError::internal("Couldn’t put the question together.")
     })?;
-    let ids: BTreeSet<String> = question.mods.iter().map(|m| m.id.clone()).collect();
-    let mut token = token;
     let mut work_again = true;
     for _ in 0..3 {
         let (status, answer) = post(client, CHALLENGE_URL, Vec::new(), &[]).await?;
         if status != 200 {
-            return Ok(Helped::Busy);
+            return Ok(None);
         }
         let Some((challenge, bits)) = challenge_of(&answer) else {
-            return Ok(Helped::Busy);
+            return Ok(None);
         };
         let (c, b) = (challenge.clone(), body.clone());
         let nonce = tauri::async_runtime::spawn_blocking(move || solve(&c, &b, bits))
@@ -450,30 +627,21 @@ pub async fn ask(
             .ok()
             .flatten();
         let Some(nonce) = nonce else {
-            return Ok(Helped::Busy);
+            return Ok(None);
         };
         let mut headers = vec![("launcher-work", format!("{challenge}:{nonce}"))];
         if let Some(token) = &token {
             headers.push(("authorization", format!("Bearer {token}")));
         }
         let (status, answer) = post(client, HELP_URL, body.clone(), &headers).await?;
-        match read_answer(status, &answer, &question.lang, &ids, token.is_some()) {
-            Step::Done(helped) => {
-                let settled = tauri::async_runtime::spawn_blocking(move || {
-                    settle(helped, |id| {
-                        mods.as_deref()
-                            .and_then(|d| crate::launch::crash::fix::jar_of_mod(d, id))
-                    })
-                })
-                .await;
-                return Ok(settled.unwrap_or(Helped::Busy));
-            }
+        match read(status, &answer, token.is_some()) {
+            Step::Done(read) => return Ok(Some(read)),
             Step::Token => token = None,
             Step::Work if work_again => work_again = false,
-            Step::Work => return Ok(Helped::Busy),
+            Step::Work => return Ok(None),
         }
     }
-    Ok(Helped::Busy)
+    Ok(None)
 }
 
 #[cfg(test)]

@@ -21,6 +21,14 @@ object LabPlay {
   // Left for GameActivity: texture updates go to the driver as they come, even where the
   // rules send them through rows of 64 pixels.
   const val DIRECT_UPLOADS = "lab-direct-uploads"
+  // Left for GameActivity: looks at the drawing thread's native code, and the game changed
+  // while it runs (DrawLab).
+  const val LOOKS = "lab-looks"
+  // Left for GameActivity: the game's menu is pressed until it is in the world (MenuLab).
+  const val MENU = "lab-menu"
+  // Left for GameActivity: the game draws through zink and its picture is looked at
+  // (ZinkLab); "tiles" in it has Turnip draw tile by tile, as it does by itself.
+  const val ZINK = "lab-zink"
 
   @JvmStatic
   fun take(activity: Activity) {
@@ -40,10 +48,13 @@ object LabPlay {
     // translations (GameActivity reads COLD); +16 the newest game the lab knows instead of
     // 1.21.4; +32 texture updates sent as they come on a phone whose rules send them
     // through rows of 64 pixels (GameActivity reads DIRECT_UPLOADS);
-    // +64 the world caught up the game's own way on a phone whose rules limit it. The
+    // +64 the world caught up the game's own way on a phone whose rules limit it; +128
+    // looks at the drawing thread (GameActivity reads LOOKS); +256 the installation asks for
+    // Vulkan; +512 1.16.5, which opens no world by itself (GameActivity reads MENU); +1024 the
+    // installation asks for zink, +2048 with that, Turnip draws in tiles (ZINK). The
     // launcher's core reads the words after "play"
     // (commands/lab_play.rs). Anything else plays as a player would.
-    val tries = ((activity.intent?.getIntExtra("scenario", 1) ?: 1) - 1).takeIf { it in 0..127 } ?: 0
+    val tries = ((activity.intent?.getIntExtra("scenario", 1) ?: 1) - 1).takeIf { it in 0..4095 } ?: 0
     val words =
       listOfNotNull(
         "play",
@@ -51,11 +62,19 @@ object LabPlay {
         "twice".takeIf { tries and 4 != 0 },
         "latest".takeIf { tries and 16 != 0 },
         "steps".takeIf { tries and 64 != 0 },
+        "vulkan".takeIf { tries and 256 != 0 },
+        "old".takeIf { tries and 512 != 0 },
+        "zink".takeIf { tries and 1024 != 0 },
       )
     File(activity.filesDir, FILE).writeText(words.joinToString(" ") + "\n")
     File(activity.filesDir, QUICK_JIT).let { if (tries and 2 != 0) it.writeText("quick\n") else it.delete() }
     File(activity.filesDir, COLD).let { if (tries and 8 != 0) it.writeText("cold\n") else it.delete() }
     File(activity.filesDir, DIRECT_UPLOADS).let { if (tries and 32 != 0) it.writeText("direct\n") else it.delete() }
+    File(activity.filesDir, LOOKS).let { if (tries and 128 != 0) it.writeText("looks\n") else it.delete() }
+    File(activity.filesDir, MENU).let { if (tries and 512 != 0) it.writeText("menu\n") else it.delete() }
+    File(activity.filesDir, ZINK).let {
+      if (tries and 1024 != 0) it.writeText(if (tries and 2048 != 0) "tiles\n" else "straight\n") else it.delete()
+    }
     // Statistics off before the launcher's core starts: Test Lab's phones are not players'.
     activity.filesDir.parentFile?.let { dir ->
       File(dir, "install-choices.json").writeText("{\"schemaVersion\":1,\"stats\":false}")

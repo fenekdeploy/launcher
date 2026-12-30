@@ -122,6 +122,12 @@ pub fn standing(installed: Option<&str>, ours: &str) -> Standing {
     }
 }
 
+/// Whether a program of version `text` is surely older than this one: an unreadable
+/// version is not.
+pub fn older(text: &str) -> bool {
+    parse(text.trim()).is_some_and(|v| Some(v) < parse(OURS))
+}
+
 /// The installed version as it may be shown: only when it reads as a version.
 pub fn shown(installed: Option<&str>) -> Option<String> {
     let text = installed?.trim();
@@ -148,6 +154,14 @@ mod tests {
     #[test]
     fn our_version_is_a_version() {
         assert!(parse(OURS).is_some(), "{OURS}");
+    }
+
+    #[test]
+    fn only_a_readable_lower_version_is_older() {
+        assert!(older("1.2.9"));
+        for text in [OURS, "999.0.0", "", "latest"] {
+            assert!(!older(text), "{text}");
+        }
     }
 
     #[test]

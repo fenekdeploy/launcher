@@ -1316,3 +1316,7 @@
   justify-content: center;
   text-align: center;
 }
+
+:root[data-android] .line {
+  margin-block-start: var(--space-1);
+}

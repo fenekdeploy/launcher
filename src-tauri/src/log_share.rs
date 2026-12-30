@@ -200,9 +200,12 @@ impl LogShares {
                 run_id,
             } => {
                 let run = crate::reports::valid_uuid(run_id)?;
-                let instance_id: crate::storage::paths::InstanceId = instance_id
-                    .parse()
-                    .map_err(|_| LauncherError::invalid_input("This game run is unknown."))?;
+                let instance_id: crate::storage::paths::InstanceId =
+                    instance_id.parse().map_err(|_| {
+                        LauncherError::invalid_input(
+                            "The launcher doesn’t recognize this game session.",
+                        )
+                    })?;
                 let logs = root.run_logs(run);
                 if !logs.is_dir() {
                     return Err(LauncherError::invalid_input(
@@ -334,15 +337,15 @@ impl LogShares {
         let client = PublicClient::new(SourcePolicy::LogShare, state.app_version())?;
         let url = url::Url::parse(&format!("https://{LOG_SHARE_HOST}/v1/logs"))
             .map_err(|_| LauncherError::internal("The link service address isn’t valid."))?;
-        let response = client
+        let request = client
             .post(&url)?
             .header(reqwest::header::CONTENT_TYPE, "application/json")
             .header(reqwest::header::CONTENT_ENCODING, "gzip")
             .timeout(Duration::from_secs(60))
-            .body(gzip)
-            .send()
+            .body(gzip);
+        let response = crate::connectivity::send(request)
             .await
-            .map_err(|e| crate::net::map_transport_error(&e))?;
+            .map_err(|e| e.launcher_error())?;
         let status = response.status().as_u16();
         match status {
             201 => {}
@@ -431,13 +434,13 @@ impl LogShares {
         let client = PublicClient::new(SourcePolicy::LogShare, state.app_version())?;
         let url = url::Url::parse(&format!("https://{LOG_SHARE_HOST}/v1/logs/{id}"))
             .map_err(|_| LauncherError::invalid_input("Unknown link."))?;
-        let response = client
+        let request = client
             .delete(&url)?
             .header("X-Delete-Key", key)
-            .timeout(Duration::from_secs(30))
-            .send()
+            .timeout(Duration::from_secs(30));
+        let response = crate::connectivity::send(request)
             .await
-            .map_err(|e| crate::net::map_transport_error(&e))?;
+            .map_err(|e| e.launcher_error())?;
         if !matches!(response.status().as_u16(), 204 | 404) {
             return Err(crate::net::status_error(
                 response.status(),

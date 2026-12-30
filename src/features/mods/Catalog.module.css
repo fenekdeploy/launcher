@@ -57,6 +57,28 @@
   gap: var(--space-3);
 }
 
+/* The installation gives up width first, so the title, it and the buttons keep one line. */
+.pageHead > :nth-child(2) {
+  flex: 1 1 11rem;
+  max-inline-size: 25rem;
+}
+
+.pageHead > :nth-child(2):has(select + select) {
+  flex-basis: 22rem;
+  max-inline-size: 36rem;
+}
+
+.pageHead > :nth-child(2) > select:first-of-type {
+  flex: 1 1 0;
+  min-inline-size: 6rem;
+}
+
+.pageHead > :nth-child(2) > label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .pageTitle {
   margin: 0;
   font-size: var(--font-size-xl);
@@ -173,6 +195,11 @@
   color: var(--color-success-text);
 }
 
+.chipWarning {
+  background: var(--color-warning-bg);
+  color: var(--color-warning-text);
+}
+
 /* ------------------------------------------------------------------- Body */
 
 /* Tabs and the screen's panel in the main column; categories beside them, from the
@@ -193,8 +220,16 @@
   grid-template-columns: minmax(0, 1fr) 15.5rem;
   grid-template-rows: auto 1fr;
   grid-template-areas:
-    'tabs side'
+    'tabs tabs'
     'panel side';
+}
+
+/* Without internet the panel is alone, with no categories beside or above it. */
+.withSide:has(> .alone) {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'tabs'
+    'panel';
 }
 
 .tabs {
@@ -275,7 +310,7 @@
   inline-size: 7.5rem;
 }
 
-/* Sorting closes the row of the loader. */
+/* Sorting closes the row of the list's heading. */
 .sortField {
   margin-inline-start: auto;
 }
@@ -416,14 +451,6 @@
   gap: var(--space-2);
 }
 
-/* A notice's words and its button: the words on the notice's icon line. */
-.noticeRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: var(--space-2) var(--space-3);
-}
-
 .appliedChip {
   display: inline-flex;
   align-items: center;
@@ -480,6 +507,20 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: var(--space-1) var(--space-3);
+}
+
+.blockHead .sortField {
+  display: flex;
+  align-items: center;
+  align-self: center;
+  gap: var(--space-2);
+}
+
+/* The collections among the projects, after the first rows. */
+.among {
+  grid-column: 1 / -1;
+  min-inline-size: 0;
+  padding-block: var(--space-3);
 }
 
 .headGrid {
@@ -1562,4 +1603,279 @@
   border-radius: var(--radius-sm);
   background: var(--color-surface-solid);
   font-weight: 400;
+}
+
+.addIcon {
+  display: none;
+}
+
+.filterHead {
+  display: none;
+}
+
+/* A phone, upright or on its side: compact cards that a press opens; Add is a "+". */
+@media (max-width: 600px), (min-width: 601px) and (max-width: 1000px) and (max-height: 500px) {
+  :root[data-android] .tile {
+    min-block-size: 0;
+    gap: 0.375rem;
+    padding: var(--space-3);
+  }
+
+  :root[data-android] .tileHead {
+    grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+  }
+
+  :root[data-android] .tileIcon {
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+  }
+
+  :root[data-android] .tileName {
+    -webkit-line-clamp: 1;
+  }
+
+  :root[data-android] .tileTitle {
+    font-size: var(--font-size-sm);
+  }
+
+  :root[data-android] .summary {
+    -webkit-line-clamp: 2;
+    min-block-size: 2.6em;
+    font-size: var(--font-size-xs);
+  }
+
+  :root[data-android] .tileFoot {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  :root[data-android] .tileFoot .actions {
+    grid-area: 1 / 2;
+    margin: 0;
+    opacity: 1;
+  }
+
+  :root[data-android] .loaders {
+    flex: 0 1 auto;
+  }
+
+  :root[data-android] .downloads {
+    margin-inline-start: 0;
+  }
+
+  :root[data-android] .tileFoot .facts {
+    opacity: 1;
+  }
+
+  :root[data-android] .actions .smallButton:last-child {
+    display: none;
+  }
+
+  /* Add as a quiet "+" under the bookmark: six filled buttons outshouted the mods. A
+     finger's height around it is taken from the card. */
+  :root[data-android] .addIcon {
+    display: block;
+  }
+
+  :root[data-android] .tile .actionLabel {
+    display: none;
+  }
+
+  :root[data-android] .tile .actions .primarySmall {
+    position: relative;
+    justify-content: center;
+    inline-size: 2rem;
+    min-block-size: 2rem;
+    margin-block-end: calc(-1 * var(--space-1));
+    margin-inline-end: calc(-1 * var(--space-1));
+    padding: 0;
+    border-color: transparent;
+    background: var(--color-selected);
+    color: var(--color-accent-text);
+  }
+
+  :root[data-android] .tile .actions .primarySmall::after {
+    content: '';
+    position: absolute;
+    inset: calc(-1 * var(--space-2));
+  }
+
+  :root[data-android] .tile .facts {
+    align-self: end;
+  }
+
+  /* The collections between the mods: one row that a finger moves. */
+  :root[data-android] .among {
+    grid-column: 1 / -1;
+    min-inline-size: 0;
+    padding-block: var(--space-2);
+  }
+
+  :root[data-android] .among .collections {
+    display: flex;
+    gap: var(--space-3);
+    margin-inline: calc(-1 * var(--space-4));
+    padding-inline: var(--space-4);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  :root[data-android] .among .collections > li {
+    flex: 0 0 13rem;
+  }
+
+  :root[data-android] .among .collectionNote,
+  :root[data-android] .among .collectionFoot {
+    display: none;
+  }
+
+  :root[data-android] .fitTabs {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+}
+
+@media (min-width: 601px) and (max-width: 1000px) and (max-height: 500px) {
+  /* No label, no room of its own: the downloads start the line. */
+  :root[data-android] .tile .loaders:not(:has(> :not(.loaderChip), > .studioChip)) {
+    display: none;
+  }
+
+  :root[data-android] .frame:has(> .pageHead) {
+    container: none;
+    grid-template-columns: minmax(0, 1fr) fit-content(48%);
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  :root[data-android] .pageHead,
+  :root[data-android] .body,
+  :root[data-android] .body > .panel {
+    display: contents;
+  }
+
+  :root[data-android] .pageTitle,
+  :root[data-android] .pageHead > :nth-child(2) > label {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  :root[data-android] .tabs {
+    display: flex;
+    gap: 0;
+    grid-area: 1 / 1 / 2 / -1;
+    margin-inline-end: 8.5rem;
+    border: 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    /* The fade lies on the room after the last kind, so it shows only on a cut one. */
+    padding-inline-end: var(--space-5);
+    mask-image: linear-gradient(to right, #000 calc(100% - var(--space-5)), transparent 100%);
+  }
+
+  :root[data-android] .tabs:dir(rtl) {
+    mask-image: linear-gradient(to left, #000 calc(100% - var(--space-5)), transparent 100%);
+  }
+
+  :root[data-android] .requests {
+    grid-area: 1 / 1 / 2 / -1;
+    justify-self: end;
+    border: 0;
+    background: none;
+    padding: 0;
+  }
+
+  :root[data-android] form.filters {
+    grid-area: 2 / 1;
+    display: flex;
+    flex-wrap: nowrap;
+    margin: 0;
+  }
+
+  :root[data-android] form.filters > .searchField {
+    flex: 1 1 0;
+    min-inline-size: 0;
+  }
+
+  :root[data-android] .pageHead > :nth-child(2) {
+    grid-area: 2 / 2;
+    min-inline-size: 0;
+  }
+
+  :root[data-android] .pageHead > :nth-child(2) > select:first-of-type {
+    inline-size: 100%;
+    max-inline-size: none;
+    min-inline-size: 0;
+    font-weight: 600;
+  }
+
+  :root[data-android] .body > .panel > :not(form),
+  :root[data-android] .frame:has(> .pageHead) > :not(header, .body) {
+    grid-column: 1 / -1;
+  }
+
+  :root[data-android] .frame .tiles {
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    gap: var(--space-2);
+  }
+
+  :root[data-android] .tab {
+    flex: none;
+    padding-inline: var(--space-2);
+  }
+
+  :root[data-android] .tile .loaderChip:not(.studioChip) {
+    display: none;
+  }
+
+  :root[data-android] .filterBox {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-end: 0;
+    z-index: 20;
+    align-content: start;
+    inline-size: 21rem;
+    padding-block-start: 0;
+    border-block: 0;
+    border-inline-end: 0;
+    border-radius: 0;
+    background: var(--color-surface-solid);
+    box-shadow: var(--shadow-float);
+    overflow-y: auto;
+  }
+
+  :root[data-android] .filterHead {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: var(--space-2);
+    background: var(--color-surface-solid);
+    font-weight: 600;
+  }
+
+  /* What is asked for most stands first; the long list of categories goes last. */
+  :root[data-android] .filterBox > .side,
+  :root[data-android] .filterBox > :has(> .side) {
+    order: 1;
+  }
+
+  :root[data-android] .filterBox .sortField {
+    margin-inline-start: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  :root[data-android] .tile .downloads {
+    margin-inline-start: auto;
+  }
 }

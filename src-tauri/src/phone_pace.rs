@@ -226,47 +226,74 @@ pub fn hint_in(data: Option<&serde_json::Value>, model: Option<&str>) -> (u8, u8
     (0, 0)
 }
 
-/// The launcher's own part, not the game screen's: the game's texture updates sent
-/// to the driver as they come. A rule that turns it off makes MobileGlues send 8-bit ones
-/// through a buffer with rows of a whole number of 64 pixels (`LAUNCHER_UPLOADS=pitch`,
-/// `GameActivity.kt`), the only rows an Adreno 5xx driver updates a texture from quickly.
+/// The launcher's own parts, not the game screen's: the game's texture updates sent to the
+/// driver as they come. A rule that turns one off makes MobileGlues send them in another
+/// way (`LAUNCHER_UPLOADS`, `GameActivity.kt`, `android/engine/mobileglues.diff`).
+/// `uploads`: updates with rows of any length; off is [`Uploads::Pitch`].
 pub const UPLOADS: &str = "uploads";
+/// `small_uploads`: many small updates, each on its own; off is [`Uploads::Batch`].
+pub const SMALL_UPLOADS: &str = "small_uploads";
 /// The update server's file as the launcher was built, for when its signed copy is missing.
 const BUILT_IN: &str = include_str!("../../shared/phone-pace.json");
 
-/// Whether the game's texture updates on `phone` go through rows of 64 pixels: only
-/// where a rule of the update server's (or the built-in copy, while the signed one is
-/// missing) turns [`UPLOADS`] off for it.
-pub fn pitch_uploads(phone: Phone<'_>) -> bool {
+/// How MobileGlues sends the game's texture updates, as the word `LAUNCHER_UPLOADS` takes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize)]
+pub enum Uploads {
+    /// As they come.
+    #[default]
+    #[serde(rename = "")]
+    Direct,
+    /// 8-bit ones through a buffer with rows of a whole number of 64 pixels, the only rows
+    /// an Adreno 5xx driver updates a texture from quickly.
+    #[serde(rename = "pitch")]
+    Pitch,
+    /// The many small ones of animated sprites as a few large ones: a PowerVR driver behind
+    /// ANGLE prepares each on the processor.
+    #[serde(rename = "batch")]
+    Batch,
+}
+
+/// How the game's texture updates go on `phone`: as they come, unless a rule of the update
+/// server's (or the built-in copy, while the signed one is missing) turns one of the parts
+/// above off for it.
+pub fn uploads(phone: Phone<'_>) -> Uploads {
     match crate::signed_data::current(crate::signed_data::PHONE_PACE) {
-        Some(data) => pitch_in(&data, phone),
-        None => serde_json::from_str(BUILT_IN).is_ok_and(|data| pitch_in(&data, phone)),
+        Some(data) => uploads_in(&data, phone),
+        None => serde_json::from_str(BUILT_IN)
+            .map(|data| uploads_in(&data, phone))
+            .unwrap_or_default(),
     }
 }
 
-/// [`pitch_uploads`] from `data`: `{"rules": [{…, "off": ["uploads"]}]}`.
-pub fn pitch_in(data: &serde_json::Value, phone: Phone<'_>) -> bool {
+/// [`uploads`] from `data`: `{"rules": [{…, "off": ["uploads"]}]}`.
+pub fn uploads_in(data: &serde_json::Value, phone: Phone<'_>) -> Uploads {
     let Some(rules) = data.get("rules").and_then(serde_json::Value::as_array) else {
-        return false;
+        return Uploads::Direct;
     };
-    rules.iter().take(MAX_RULES).any(|rule| {
-        holds(rule, phone)
-            && rule
-                .get("off")
-                .and_then(serde_json::Value::as_array)
-                .is_some_and(|off| {
-                    off.iter()
-                        .take(MAX_OFF)
-                        .any(|p| p.as_str() == Some(UPLOADS))
-                })
-    })
+    let off = |part: &str| {
+        rules.iter().take(MAX_RULES).any(|rule| {
+            holds(rule, phone)
+                && rule
+                    .get("off")
+                    .and_then(serde_json::Value::as_array)
+                    .is_some_and(|off| off.iter().take(MAX_OFF).any(|p| p.as_str() == Some(part)))
+        })
+    };
+    if off(UPLOADS) {
+        Uploads::Pitch
+    } else if off(SMALL_UPLOADS) {
+        Uploads::Batch
+    } else {
+        Uploads::Direct
+    }
 }
 
 /// The most rules, models in a rule and characters of a model the launcher reads.
 pub const MAX_RULES: usize = 64;
 /// The most entries of a rule's `off` read: [`PARTS`] and the launcher's own parts,
-/// `animations` and [`UPLOADS`] (`PACE_PARTS` on the update server, which refuses longer).
-pub const MAX_OFF: usize = PARTS.len() + 2;
+/// `animations`, [`UPLOADS`] and [`SMALL_UPLOADS`] (`PACE_PARTS` on the update server, which
+/// refuses longer).
+pub const MAX_OFF: usize = PARTS.len() + 3;
 pub const MAX_MODELS: usize = 32;
 pub const MAX_MODEL_CHARS: usize = 64;
 
@@ -433,32 +460,53 @@ mod tests {
         android: 34,
     };
 
+    const OLD_ADRENO: Phone<'static> = Phone {
+        model: Some("FUJITSU F-01L"),
+        gpu: "adreno-5xx",
+        android: 27,
+    };
+    const PIXEL_11: Phone<'static> = Phone {
+        model: Some("Google Pixel 11"),
+        gpu: "powervr",
+        android: 37,
+    };
+
     #[test]
-    fn texture_updates_take_rows_of_64_pixels_only_on_the_phones_a_rule_names() {
-        let data = json!({"rules": [{"gpus": ["adreno-5xx"], "off": ["animations", "uploads"]}]});
-        let old = Phone {
-            model: Some("FUJITSU F-01L"),
-            gpu: "adreno-5xx",
-            android: 27,
+    fn texture_updates_go_another_way_only_on_the_phones_a_rule_names() {
+        let data = json!({"rules": [
+            {"gpus": ["adreno-5xx"], "off": ["animations", "uploads"]},
+            {"gpus": ["powervr"], "android": [36, 99], "off": ["small_uploads"]},
+        ]});
+        assert_eq!(uploads_in(&data, OLD_ADRENO), Uploads::Pitch);
+        assert_eq!(uploads_in(&data, PIXEL_11), Uploads::Batch);
+        let old_powervr = Phone {
+            android: 29,
+            ..PIXEL_11
         };
-        assert!(pitch_in(&data, old));
-        assert!(!pitch_in(&data, HONOR));
+        assert_eq!(uploads_in(&data, old_powervr), Uploads::Direct);
+        assert_eq!(uploads_in(&data, HONOR), Uploads::Direct);
         // The game screen's parts know nothing of it.
-        assert!(off_in(&data, old).is_empty());
-        assert!(!pitch_in(&json!({"rules": [{"off": ["animations"]}]}), old));
-        assert!(!pitch_in(&json!({"rules": "uploads"}), old));
+        assert!(off_in(&data, OLD_ADRENO).is_empty());
+        for junk in [
+            json!({"rules": [{"off": ["animations"]}]}),
+            json!({"rules": "uploads"}),
+            json!({"rules": [{"off": "small_uploads"}]}),
+        ] {
+            assert_eq!(uploads_in(&junk, OLD_ADRENO), Uploads::Direct);
+        }
     }
 
     #[test]
-    fn the_built_in_copy_sends_adreno_5xx_updates_in_rows_of_64_pixels() {
+    fn the_built_in_copy_names_the_chips_whose_updates_go_another_way() {
         let data: serde_json::Value = serde_json::from_str(BUILT_IN).unwrap();
-        let old = Phone {
-            model: None,
-            gpu: "adreno-5xx",
-            android: 28,
-        };
-        assert!(pitch_in(&data, old));
-        assert!(!pitch_in(&data, MOTO));
+        assert_eq!(uploads_in(&data, OLD_ADRENO), Uploads::Pitch);
+        assert_eq!(uploads_in(&data, PIXEL_11), Uploads::Batch);
+        assert_eq!(uploads_in(&data, MOTO), Uploads::Direct);
+        // The words GameActivity.kt and MobileGlues know.
+        assert_eq!(
+            json!([Uploads::Direct, Uploads::Pitch, Uploads::Batch]),
+            json!(["", "pitch", "batch"])
+        );
     }
 
     #[test]
@@ -486,9 +534,9 @@ mod tests {
 
     #[test]
     fn a_part_after_the_launchers_own_ones_still_turns_off() {
-        let data = json!({"rules": [{"off": ["animations", "uploads", "rate", "hint", "sustained", "cores"]}]});
+        let data = json!({"rules": [{"off": ["animations", "uploads", "small_uploads", "rate", "hint", "sustained", "cores"]}]});
         assert_eq!(off_in(&data, MOTO), PARTS);
-        assert!(pitch_in(&data, MOTO));
+        assert_eq!(uploads_in(&data, MOTO), Uploads::Pitch);
     }
 
     #[test]

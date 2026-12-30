@@ -549,7 +549,7 @@ pub fn importable(root: &DataRoot, instances: &[InstanceFile]) -> Vec<Importable
         .filter(|i| {
             i.loader
                 .as_ref()
-                .is_none_or(|l| super::pack::tested(l.kind, &i.version_id))
+                .is_none_or(|l| super::pack::offered(l.kind, &i.version_id))
         })
         .filter_map(|i| {
             let game = root.game_dir(i.id);

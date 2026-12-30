@@ -140,7 +140,6 @@ pub async fn mods_fav_collection<R: Runtime>(
     link: String,
 ) -> LauncherResult<FavCollection> {
     let state = app.state::<AppState>();
-    crate::mods::online(&state)?;
     let found = mods(&app).client.fav_collection(&link).await?;
     crate::stats::fav(&state, FavStep::Collection);
     Ok(found)
@@ -153,7 +152,7 @@ pub async fn mods_favs_change<R: Runtime>(
     app: AppHandle<R>,
     ops: Vec<FavOp>,
 ) -> LauncherResult<FavsView> {
-    let bad = || LauncherError::invalid_input("This change to your favourites can’t be made.");
+    let bad = || LauncherError::invalid_input("The launcher can’t change your favorites this way.");
     if ops.is_empty() || ops.len() > MAX_OPS {
         return Err(bad());
     }
@@ -234,8 +233,6 @@ pub async fn mods_fav_unshare<R: Runtime>(
     app: AppHandle<R>,
     code: String,
 ) -> LauncherResult<FavsView> {
-    let state = app.state::<AppState>();
-    crate::mods::online(&state)?;
     mods(&app).client.drop_fav_code(&app, &code).await?;
     settle(&app, Vec::new(), true).await
 }
@@ -246,8 +243,6 @@ pub async fn mods_fav_shared<R: Runtime>(
     app: AppHandle<R>,
     code: String,
 ) -> LauncherResult<favs::FavShared> {
-    let state = app.state::<AppState>();
-    crate::mods::online(&state)?;
     mods(&app).client.fav_shared(&code).await
 }
 
@@ -300,8 +295,6 @@ pub async fn mods_fav_pairs<R: Runtime>(
             "This folder can’t be turned into an installation.",
         ));
     }
-    let state = app.state::<AppState>();
-    crate::mods::online(&state)?;
     mods(&app).client.fav_pairs(&projects).await
 }
 
@@ -464,7 +457,6 @@ pub async fn mods_fav_plan<R: Runtime>(
     let picks = picks_of(payload.picks)?;
     let id = payload.instance_id;
     let state = app.state::<AppState>();
-    crate::mods::online(&state)?;
     let (root, instance) = content::instance_of(&state, id)?;
     let target = content::Target::of(&instance);
     let mods = mods(&app);
@@ -624,7 +616,6 @@ pub(crate) async fn fav_install<R: Runtime>(
     let claim = mods.content.claim_with_cancel(id, cancel.clone())?;
     let state = app.state::<AppState>();
     state.activity().ensure_instance_idle(id)?;
-    crate::mods::online(&state)?;
     let (root, instance) = content::instance_of(&state, id)?;
     let target = content::Target::of(&instance);
     refuse_hidden_picks(&mods.client, &picks).await?;

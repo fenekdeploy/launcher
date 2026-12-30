@@ -167,7 +167,10 @@ impl AuthHttp {
 }
 
 async fn send(request: reqwest::RequestBuilder) -> LauncherResult<Response> {
-    let mut response = request.send().await.map_err(map_transport_error)?;
+    let mut response = crate::connectivity::send(request).await.map_err(|e| {
+        e.error()
+            .map_or_else(|| e.launcher_error(), map_transport_error)
+    })?;
     let status = response.status().as_u16();
     if (300..400).contains(&status) {
         return Err(LauncherError::new(
@@ -177,7 +180,11 @@ async fn send(request: reqwest::RequestBuilder) -> LauncherResult<Response> {
         .with_detail("httpStatus", i64::from(status)));
     }
     let mut body = Vec::new();
-    while let Some(chunk) = response.chunk().await.map_err(map_transport_error)? {
+    while let Some(chunk) = response
+        .chunk()
+        .await
+        .map_err(|e| map_transport_error(&e))?
+    {
         if body.len() + chunk.len() > MAX_RESPONSE_BYTES {
             return Err(LauncherError::new(
                 ErrorCode::AuthProtocolError,
@@ -189,11 +196,11 @@ async fn send(request: reqwest::RequestBuilder) -> LauncherResult<Response> {
     Ok(Response { status, body })
 }
 
-fn map_transport_error(error: reqwest::Error) -> LauncherError {
+fn map_transport_error(error: &reqwest::Error) -> LauncherError {
     // The error's Display can include the request URL; only its category is kept,
     // with the service it was for and whether a certificate was refused, as fixed
     // words: a player's report then says which step of the sign-in did not answer.
-    let kind = if certificate_refused(&error) {
+    let kind = if certificate_refused(error) {
         "certificate"
     } else if error.is_timeout() {
         "timeout"
@@ -288,7 +295,7 @@ mod tests {
             .send()
             .await
             .unwrap_err();
-        let error = map_transport_error(error);
+        let error = map_transport_error(&error);
         assert_eq!(error.code, ErrorCode::NetworkError);
         let details = error.safe_details.unwrap();
         assert_eq!(details["transport"].to_string(), "connect");

@@ -264,20 +264,6 @@
   outline: none;
 }
 
-.textButton {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--color-accent);
-  font: inherit;
-  text-decoration: underline;
-  cursor: pointer;
-}
-
-.textButton:hover {
-  text-decoration-thickness: 2px;
-}
-
 .activity {
   display: flex;
   flex-wrap: wrap;
@@ -288,8 +274,18 @@
   color: var(--color-rail-muted);
 }
 
-.rail .textButton {
+/* The rail's "Offline" row: under the word, what a press does. */
+.offline {
+  display: grid;
+  line-height: 1.25;
+}
+
+.checkAgain {
+  overflow: hidden;
   color: var(--color-mint);
+  font-size: var(--font-size-xs);
+  text-decoration: underline;
+  text-overflow: ellipsis;
 }
 
 /* The More menu: a menu button in the tab row; the list opens under it, on
@@ -458,7 +454,8 @@
 }
 
 /* The icon-only rail of a narrow window: names stay for screen readers and tooltips. */
-@media (min-width: 601px) and (max-width: 1040px) {
+@media (min-width: 601px) and (max-width: 1040px) and (min-height: 501px),
+  (min-width: 1001px) and (max-width: 1040px) {
   .rail {
     padding-inline: var(--space-2);
   }
@@ -481,8 +478,19 @@
   }
 
   .navItem {
+    position: relative;
     justify-content: center;
     padding-inline: 0;
+  }
+
+  /* In the corner, so the icon stays in the middle. */
+  .railCount {
+    position: absolute;
+    inset-block-start: 0.125rem;
+    inset-inline-end: 0.25rem;
+    min-width: 1rem;
+    height: 1rem;
+    line-height: 1rem;
   }
 
   .rail .caret {
@@ -525,7 +533,7 @@
 /* A phone (below 600 px): the rail becomes a drawer from the inline start with its
    names back, opened from Menu in a tab bar at the foot; the launch bar sits above
    the tabs. */
-@media (max-width: 600px) {
+@media (max-width: 600px), (min-width: 601px) and (max-width: 1000px) and (max-height: 500px) {
   .shell {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -736,4 +744,88 @@
   block-size: 100dvh;
   overflow-y: auto;
   scrollbar-gutter: stable;
+}
+
+/* A phone on its side: tabs in a column with their names, Play at its foot, and the page
+   the whole height. */
+@media (min-width: 601px) and (max-width: 1000px) and (max-height: 500px) {
+  .column {
+    padding-inline-start: var(--side-width);
+  }
+
+  .content {
+    padding: var(--space-3) var(--space-4);
+    gap: var(--space-3);
+    max-width: none;
+  }
+
+  .tabBar {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: 5;
+    flex-direction: column;
+    width: var(--side-width);
+    padding-block: var(--space-1);
+  }
+
+  /* The room of the launch bar at the column's foot (LaunchBar.module.css). */
+  .shell:has([data-side-foot]) .tabBar {
+    padding-block-end: 6.25rem;
+  }
+
+  .tab {
+    flex: 1 1 0;
+    padding: 0;
+    font-size: 0.6875rem;
+  }
+
+  .tab[aria-current='page'],
+  .tab[data-current] {
+    background: var(--color-rail-active);
+  }
+
+  .tab[aria-current='page']::before,
+  .tab[data-current]::before {
+    inset-block: 0.5rem;
+    inset-inline: 0 auto;
+    width: 3px;
+    height: auto;
+    border-radius: var(--radius-pill);
+  }
+
+  /* The menu as a sheet beside the tabs: every place at once, without the tabs' own. */
+  .rail[data-open] {
+    inset-inline-start: var(--side-width);
+    inset-block-end: auto;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2px var(--space-2);
+    width: min(44rem, calc(100vw - var(--side-width)));
+    max-height: 100dvh;
+    padding: var(--space-3) var(--space-4) var(--space-4);
+    border-end-end-radius: var(--radius-lg);
+  }
+
+  .rail[data-open] > .brandRow,
+  .rail[data-open] > .railChip,
+  .rail[data-open] > .find {
+    grid-column: 1 / -1;
+  }
+
+  .rail[data-open] > .find {
+    margin-block-end: var(--space-2);
+  }
+
+  .rail[data-open] .nav,
+  .rail[data-open] .tools,
+  .rail[data-open] .railEnd {
+    display: contents;
+  }
+
+  .rail[data-open] .nav > .navItem[data-tabbed],
+  .rail[data-open] .user,
+  .rail[data-open] .userButton {
+    display: none;
+  }
 }

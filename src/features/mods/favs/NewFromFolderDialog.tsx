@@ -245,19 +245,23 @@ export function NewFromFolderDialog({
         )}
         {busy && <p role="status">{t.newCreating}</p>}
         {error !== null && (
-          <Notice tone="danger">
-            <p>{error}</p>
-            {answer === null && (
-              <Button
-                size="small"
-                onClick={() => {
-                  setError(null);
-                  setTries((n) => n + 1);
-                }}
-              >
-                {t.tryAgain}
-              </Button>
-            )}
+          <Notice
+            tone="danger"
+            actions={
+              answer === null ? (
+                <Button
+                  size="small"
+                  onClick={() => {
+                    setError(null);
+                    setTries((n) => n + 1);
+                  }}
+                >
+                  {t.tryAgain}
+                </Button>
+              ) : undefined
+            }
+          >
+            {error}
           </Notice>
         )}
         <div className={forms.actions}>

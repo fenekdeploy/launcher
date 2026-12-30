@@ -1121,6 +1121,7 @@ export function Wardrobe({
         </span>
       )}
       <Button
+        className={styles.headAction}
         aria-disabled={closet === null || undefined}
         onClick={() => {
           if (closet !== null) void openEditor(null, '');
@@ -1130,6 +1131,7 @@ export function Wardrobe({
         {s.editor.open}
       </Button>
       <Button
+        className={styles.headAction}
         ref={byNickButton}
         aria-expanded={byNick !== null}
         aria-disabled={closet === null || undefined}

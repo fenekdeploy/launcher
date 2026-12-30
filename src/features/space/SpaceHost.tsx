@@ -33,19 +33,24 @@ export function SpaceHost({
   const busy = snapshot === null || snapshot.activeOperation !== null;
   const waitingId = waiting?.instanceId ?? null;
   const retry = waiting?.retry;
+  const update = waiting?.update !== undefined;
   const need = waiting?.need ?? null;
   const until = waiting?.until ?? 0;
   useEffect(() => {
-    if ((waitingId === null && retry === undefined) || need === null || busy) return;
+    if ((waitingId === null && retry === undefined && !update) || need === null || busy) return;
     let live = true;
     const timer = window.setInterval(() => {
       if (Date.now() > until) {
         stopWaiting();
         return;
       }
-      ipc.spaceFree().then(
-        (free) => {
-          if (!live || free === null || free < need) return;
+      // The update knows its own disk, and goes on by itself once asked with room there.
+      const room = update
+        ? ipc.updateSpace().then((space) => space === null)
+        : ipc.spaceFree().then((free) => free !== null && free >= need);
+      room.then(
+        (enough) => {
+          if (!live || !enough) return;
           live = false;
           stopWaiting();
           closeSpace();
@@ -60,7 +65,7 @@ export function SpaceHost({
       live = false;
       window.clearInterval(timer);
     };
-  }, [waitingId, retry, need, until, busy]);
+  }, [waitingId, retry, update, need, until, busy]);
 
   // Another install or a game started: this one no longer waits. The window's own
   // clearing holds the data folder ("relocate"): the install waits on through it, and

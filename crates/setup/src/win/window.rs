@@ -4,6 +4,7 @@
 
 use std::cell::{Cell, RefCell};
 use std::ops::{Deref, DerefMut};
+use std::path::Path;
 use std::time::{Duration, Instant};
 
 use windows::Win32::Foundation::{
@@ -39,26 +40,34 @@ use windows::Win32::UI::WindowsAndMessaging::{
 };
 use windows::core::{HSTRING, PCWSTR, w};
 
+use super::ask::Asker;
+use super::mend::{self, Checker, Mender};
 use super::render::{Drawn, Renderer, Target};
+use super::scan::Scanner;
 use super::shell::{self, Taskbar};
+use super::trust;
 use super::uia;
 use super::unwork::{self, Counter, Remover};
 use super::work::{self, Stage, Worker};
 use crate::admin::{Access, Prepare};
-use crate::args::Args;
+use crate::args::{Args, Mend};
 use crate::compat;
 use crate::elevate;
 use crate::engine::{self, Disk};
 use crate::found::Bases;
+use crate::health::Trouble;
+use crate::help::{self, Look, Topic};
 use crate::log;
 use crate::outcome::{self, Admin, Ended, Kind, Outcome, Step, Webview};
 use crate::place;
 use crate::plan::{self, Env, FolderState, Folders, Plan};
+use crate::reason::{self, End};
 use crate::remove;
 use crate::report;
 use crate::sys;
 use crate::ui::layout::{
-    self, Folder, Model, Phase, Present, Progress, Removal, Screen, SpaceNote,
+    self, Folder, Help, Leads, MendPhase, Model, Phase, Present, Progress, Removal, Scanned,
+    Screen, SpaceNote,
 };
 use crate::ui::picker::{self, Picker};
 use crate::ui::text::Lang;
@@ -89,6 +98,14 @@ const STATS_URL: &str = "https://fenek.to/privacy#stats";
 const HELP_URL: &str = "https://fenek.to/contact/";
 /// Our Discord, for a player who sent a report and wants to talk.
 const DISCORD_URL: &str = "https://fenek.to/ds";
+/// How our files are checked.
+const SAFETY_URL: &str = "https://fenek.to/safe/";
+/// Microsoft's own page for a new password.
+const PASSWORD_URL: &str = "https://account.live.com/password/reset";
+
+/// How long the window waits for the look at the launcher before it shows itself: a
+/// quick one goes unseen, with no screen flashing by.
+const CHECK_FIRST: Duration = Duration::from_millis(500);
 
 /// Exit codes of the window (the silent ones are in `main`).
 const CLOSED: u8 = 10;
@@ -147,13 +164,25 @@ struct App {
     target: Option<Launcher>,
     counter: Option<Counter>,
     remover: Option<Remover>,
+    /// The look at the launcher itself, and its mending.
+    checker: Option<Checker>,
+    /// The window came forward for a mending without a connection.
+    came_back: bool,
+    mender: Option<Mender>,
+    /// The mender opens the launcher at what the help named.
+    leading: bool,
+    /// Fenek, while he reads the last game's log.
+    asker: Option<Asker>,
+    /// The look at the launcher's file at VirusTotal, and the file's hash after it.
+    scanner: Option<Scanner>,
+    scanned: String,
+    /// A mending stopped for the question, on its last step.
+    stopping: Option<std::thread::JoinHandle<()>>,
     game_checked: Instant,
-    /// The answer to "Why are you uninstalling?" on its way, and its batch.
-    sender: Option<unwork::Sender>,
-    batch: String,
-    /// "Tell us" on a failure, or the answer in the player's words, on its way.
+    /// The removed launcher's logs, for "Send logs" (`uninstall::last_logs`).
+    last_logs: String,
+    /// "Tell us" on a failure, on its way.
     reporter: Option<unwork::Reporter>,
-    noter: Option<unwork::Reporter>,
     /// The installed launcher's folder, watched for its window and its game.
     installed: Option<String>,
     /// This run, for the statistics' record of how it went.
@@ -174,9 +203,16 @@ struct Run {
     webview: Webview,
 }
 
+/// What one run says of itself, without the player's name or ID.
+enum Record {
+    Install(Outcome),
+    /// The uninstaller's.
+    End(End),
+}
+
 thread_local! {
     /// The record to send once the window is gone: the window's App is dropped with it.
-    static RECORD: RefCell<Option<Outcome>> = const { RefCell::new(None) };
+    static RECORD: RefCell<Option<Record>> = const { RefCell::new(None) };
     /// The program's folder to clean up once this program ends, after the removal:
     /// set when the window closes, done after the last answer has gone, so the cleanup
     /// never runs while this program still waits and holds its own file.
@@ -206,6 +242,36 @@ fn step_at(phase: Phase) -> Step {
     }
 }
 
+/// What the look at the launcher said, by the screen it led to (`reason::End::found`).
+fn looked(screen: Screen) -> Option<Option<Trouble>> {
+    match screen {
+        Screen::Remove | Screen::Help(Help::Crash { first: true }) => Some(None),
+        Screen::Broken(trouble) => Some(Some(trouble)),
+        _ => None,
+    }
+}
+
+/// Keeps the uninstaller's record up to the screen that comes up; the last end counts.
+fn note_end(screen: Screen) {
+    RECORD.with(|r| {
+        let mut record = r.borrow_mut();
+        let Some(Record::End(end)) = record.as_mut() else {
+            return;
+        };
+        match screen {
+            Screen::Remove | Screen::Broken(_) | Screen::Help(_) => {
+                end.found = end.found.or(looked(screen))
+            }
+            Screen::Removed => end.ended = reason::Ended::Removed,
+            Screen::Failed(_) => end.ended = reason::Ended::Failed,
+            Screen::Mended => end.ended = reason::Ended::Mended,
+            Screen::Opening => end.ended = reason::Ended::Helped,
+            Screen::Stuck(..) => end.ended = reason::Ended::Stuck,
+            _ => {}
+        }
+    });
+}
+
 /// Sends the record, if any, waiting at most `limit`: the window is gone already and
 /// the launcher open, so a slow network only keeps this hidden process a little.
 fn send_record(limit: Duration) {
@@ -214,8 +280,13 @@ fn send_record(limit: Duration) {
     };
     let batch = crate::reason::batch_id(crate::reason::random_bits());
     let sending = std::thread::spawn(move || {
-        unwork::post(outcome::PATH, &batch, &|day, nonce| {
-            outcome::body(&batch, day, nonce, &record)
+        let path = match &record {
+            Record::Install(_) => outcome::PATH,
+            Record::End(_) => reason::PATH,
+        };
+        unwork::post(path, &batch, &|day, nonce| match &record {
+            Record::Install(o) => outcome::body(&batch, day, nonce, o),
+            Record::End(end) => reason::end_body(&batch, day, nonce, end),
         })
     });
     let until = Instant::now() + limit;
@@ -343,8 +414,54 @@ fn scale(v: f32, dpi: u32) -> i32 {
     (v * dpi as f32 / 96.0).round() as i32
 }
 
+/// `secs` since 1970 as the player's clock and `lang` say it.
+fn when(secs: i64, lang: Lang) -> Option<help::When> {
+    shell::when(secs, now()?, lang.tag())
+}
+
+fn now() -> Option<i64> {
+    let since = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH);
+    i64::try_from(since.ok()?.as_secs()).ok()
+}
+
+/// Takes in what the launcher said of its last game and sign-in.
+fn know(model: &mut Model, look: Look) {
+    model.known.look = look;
+    say_when(model);
+}
+
+/// The help's dates in the window's language.
+fn say_when(model: &mut Model) {
+    let lang = model.lang;
+    let game = model.known.look.game.as_ref();
+    model.known.played = game.and_then(|g| when(g.at, lang));
+    if let Screen::Help(Help::Virus(Scanned::Verdict(v))) = model.screen {
+        model.known.checked = when(v.checked, lang);
+    }
+}
+
+/// What the uninstaller opens with once the launcher was looked at: where the question
+/// would come, a crash it can fix comes first, unless a game runs.
+fn first_screen(model: &Model) -> Screen {
+    let runs = model.removal.as_ref().is_some_and(|r| r.game);
+    let look = &model.known.look;
+    let cure = !runs && now().is_some_and(|now| look.opens_with_cure(now));
+    if model.screen == Screen::Remove && cure {
+        Screen::Help(Help::Crash { first: true })
+    } else {
+        model.screen
+    }
+}
+
 impl App {
     fn new(args: &Args, env: Env, target: Option<Launcher>) -> Option<Self> {
+        // The launcher itself is looked at while the window is made, unless it is known
+        // to need mending.
+        let mends = args.mend.is_some() && target.as_ref().is_some_and(Launcher::installed);
+        let checker = target
+            .as_ref()
+            .filter(|t| t.installed() && !mends)
+            .map(|t| Checker::start(t.program.clone()));
         let lang = resolved_lang(args);
         let dark = shell::dark_mode();
         let update = env.installed_dir.is_some();
@@ -426,6 +543,7 @@ impl App {
             hover: None,
             pressed: None,
             removal: None,
+            known: layout::Known::default(),
             picker: None,
             space,
             told: layout::Told::Idle,
@@ -440,16 +558,37 @@ impl App {
                 data: t.shown_data().to_owned(),
                 erasable,
                 game: uninstall::game_running(t.shown_data()),
-                // The answer in words goes to us only when the player presses Send, like
-                // a crash report, so it is asked even with the statistics off.
-                asks: t.asks || crate::reason::ASK == crate::reason::Ask::Text,
+                only_mend: args.mend.is_some(),
+                // Ticked in sight, and sent only by "Done". A player who turned the
+                // launcher's statistics off ticks it themselves.
+                logs: t.asks,
                 ..Removal::default()
             });
-            model.screen = if t.installed() {
-                Screen::Remove
-            } else {
-                Screen::Failed(layout::Failure::NotInstalled)
+            model.screen = match checker.as_ref().map(|c| c.result_within(CHECK_FIRST)) {
+                None if mends => Screen::Mending(MendPhase::Find),
+                None => Screen::Failed(layout::Failure::NotInstalled),
+                Some(None) => Screen::Checking,
+                Some(Some(Some(trouble))) => Screen::Broken(trouble),
+                Some(Some(None)) => Screen::Remove,
             };
+            let exe = Path::new(&t.program).join(crate::plan::LAUNCHER_EXE);
+            model.known.version = trust::version_text(&exe, "ProductVersion").unwrap_or_default();
+            if let Some(look) = checker.as_ref().and_then(Checker::take_look) {
+                know(&mut model, look);
+            }
+            model.screen = first_screen(&model);
+            // Counted only while the launcher's statistics are on.
+            // A launcher that called for WebView2 is no uninstall.
+            if t.asks && t.installed() && args.mend != Some(Mend::Webview) {
+                let end = End {
+                    ended: reason::Ended::Kept,
+                    found: looked(model.screen),
+                    version: t.version.clone(),
+                    reason: None,
+                    erased: false,
+                };
+                RECORD.with(|r| *r.borrow_mut() = Some(Record::End(end)));
+            }
             if erasable {
                 counter = Some(Counter::start(t.data.clone()));
             }
@@ -458,6 +597,7 @@ impl App {
         let old = sys::windows_major().is_none_or(|major| major < 10);
         if old {
             model.screen = Screen::OldWindows(sys::old_windows_name());
+            RECORD.with(|r| *r.borrow_mut() = None);
         }
         let not_installed = model.screen == Screen::Failed(layout::Failure::NotInstalled);
         let renderer = match Renderer::new() {
@@ -508,11 +648,17 @@ impl App {
             target,
             counter,
             remover: None,
+            checker,
+            came_back: false,
+            mender: None,
+            leading: false,
+            asker: None,
+            scanner: None,
+            scanned: String::new(),
+            stopping: None,
             game_checked: Instant::now(),
-            sender: None,
+            last_logs: String::new(),
             reporter: None,
-            noter: None,
-            batch: crate::reason::batch_id(crate::reason::random_bits()),
             run: Run::default(),
         };
         // The folders shown are the ones the install will use (a `--dir` or
@@ -643,10 +789,16 @@ impl App {
                 lang: self.model.lang.index(),
                 list: layout::language_panel(&self.model),
                 search: (w.lang_search_label, query),
-                note: (
-                    self.model.lang.un().why[0],
-                    self.model.removal.as_ref().map_or("", |r| r.note.as_str()),
-                ),
+                note: {
+                    let un = self.model.lang.un();
+                    let r = self.model.removal.as_ref();
+                    if self.model.screen == Screen::Help(Help::Tell) {
+                        (un.help.tell_title, r.map_or("", |r| r.words.as_str()))
+                    } else {
+                        (un.why[0], r.map_or("", |r| r.note.as_str()))
+                    }
+                },
+                logs_help: self.model.lang.un().logs_help[0],
             },
         );
         uia::update(self.hwnd, nodes, self.focus, dpi as f32 / 96.0);
@@ -756,6 +908,7 @@ impl App {
             language: self.lang_chosen.then(|| self.model.lang.tag()),
             run: true,
             uninstall: false,
+            mend: None,
             prepare: None,
             updating: None,
             check_webview: None,
@@ -907,7 +1060,7 @@ impl App {
             code: matches!(ended, Ended::Failed(_)).then_some(code).flatten(),
             game_look: self.model.look.is_some(),
         });
-        RECORD.with(|r| *r.borrow_mut() = record);
+        RECORD.with(|r| *r.borrow_mut() = record.map(Record::Install));
     }
 
     /// Whether the installed launcher's game runs right now (an update only).
@@ -949,6 +1102,7 @@ impl App {
             return;
         }
         self.forget_report();
+        self.asker = None;
         let (Some(target), Some(r)) = (self.target.clone(), self.model.removal.as_mut()) else {
             return;
         };
@@ -960,6 +1114,7 @@ impl App {
             r.everything,
             r.erasable,
             self.model.lang,
+            self.stopping.take(),
         ));
         // The screen follows the removal's own word (`removal_tick`): a game started
         // since the last look keeps the question, and its "Cancel", on screen.
@@ -969,7 +1124,222 @@ impl App {
         self.relayout();
     }
 
-    /// The uninstaller's timer: the count, the game, the removal.
+    /// Mends the launcher instead of removing it.
+    fn mend(&mut self) {
+        self.open_launcher(None);
+    }
+
+    /// Opens the launcher, mended first where it needs it; at `topic` when the help
+    /// leads there.
+    fn open_launcher(&mut self, topic: Option<Topic>) {
+        let Some(target) = self.target.clone() else {
+            return;
+        };
+        sys::forget_mend_after_restart();
+        // The last try's report is about that try.
+        self.reporter = None;
+        self.stop_report_timer();
+        self.model.told = layout::Told::Idle;
+        self.came_back = false;
+        self.scanner = None;
+        self.asker = None;
+        let about = match &self.model.known.reply {
+            Some(help::Reply::Said(said)) => said.about.clone(),
+            _ => String::new(),
+        };
+        let place = topic.map(|topic| (topic, about));
+        self.mender = Some(Mender::start(target, self.base.mend, place));
+        self.leading = topic.is_some();
+        self.model.screen = if self.leading {
+            Screen::Opening
+        } else {
+            Screen::Mending(MendPhase::Find)
+        };
+        self.model.progress.value = None;
+        self.started = Instant::now();
+        self.focus = None;
+        self.relayout();
+    }
+
+    /// A screen of the uninstaller's help, or the question again.
+    fn show_help(&mut self, screen: Screen) {
+        self.scanner = match (screen, &self.target) {
+            (Screen::Help(Help::Scan), Some(t)) => Some(Scanner::start(t.program.clone())),
+            _ => None,
+        };
+        self.asker = match (screen, &self.target, &self.model.removal) {
+            (Screen::Help(Help::Reading), Some(t), Some(r)) => {
+                let words = if self.model.known.look.crashed() {
+                    String::new()
+                } else {
+                    r.words.trim().to_owned()
+                };
+                Some(Asker::start(
+                    t.program.clone(),
+                    self.model.lang.tag(),
+                    words,
+                ))
+            }
+            _ => None,
+        };
+        self.model.screen = screen;
+        self.started = Instant::now();
+        self.focus = None;
+        // Nothing else to do there: the field has the keys at once.
+        self.want_focus = (screen == Screen::Help(Help::Tell)).then_some(Action::Words);
+        self.relayout();
+    }
+
+    /// The question, from a screen that offered something else.
+    fn ask_removal(&mut self) {
+        self.scanner = None;
+        self.asker = None;
+        if let Some(mender) = self.mender.take() {
+            self.stopping = mender.stop();
+        }
+        sys::forget_mend_after_restart();
+        self.reporter = None;
+        self.stop_report_timer();
+        self.model.told = layout::Told::Idle;
+        self.taskbar.show(self.hwnd, None);
+        self.model.screen = Screen::Remove;
+        self.focus = None;
+        self.relayout();
+    }
+
+    /// "Restart": Windows restarts, and the mending goes on by itself once the player is
+    /// back. When Windows does not agree, what is left is to tell us.
+    fn restart(&mut self) {
+        let Screen::Stuck(_, code) = self.model.screen else {
+            return;
+        };
+        let command = self.target.as_ref().and_then(|t| {
+            let exe = winpath::join(&t.program, crate::moved::UNINSTALLER);
+            crate::args::after_restart(&exe, self.model.lang.tag())
+        });
+        let goes = command.is_some_and(|c| sys::mend_after_restart(&c)) && sys::restart_windows();
+        log::line(&format!("mend restart={goes}"));
+        if !goes {
+            sys::forget_mend_after_restart();
+            self.model.screen = Screen::Stuck(layout::Stuck::Still, code);
+            self.focus = None;
+            self.relayout();
+        }
+    }
+
+    /// The screen after the look at the launcher or its mending, once there is news.
+    fn mend_tick(&mut self) -> Screen {
+        let screen = self.model.screen;
+        if screen == Screen::Checking {
+            let Some(found) = self.checker.as_ref().and_then(Checker::result) else {
+                return screen;
+            };
+            self.model.screen = found.map_or(Screen::Remove, Screen::Broken);
+            return first_screen(&self.model);
+        }
+        if screen == Screen::Help(Help::Scan) {
+            let Some((scanned, sha256)) = self.scanner.as_ref().and_then(Scanner::result) else {
+                return screen;
+            };
+            self.scanner = None;
+            self.scanned = sha256;
+            if let Scanned::Verdict(v) = scanned {
+                self.model.known.checked = when(v.checked, self.model.lang);
+            }
+            return Screen::Help(Help::Virus(scanned));
+        }
+        if screen == Screen::Help(Help::Reading) {
+            let Some(reply) = self.asker.as_ref().and_then(Asker::result) else {
+                return screen;
+            };
+            self.asker = None;
+            self.model.known.reply = Some(reply);
+            return Screen::Help(Help::Told);
+        }
+        let Some(mender) = &self.mender else {
+            return screen;
+        };
+        let stage = mender.stage();
+        match stage {
+            mend::Stage::Working(phase, value) => {
+                self.model.progress.value = value;
+                self.taskbar.show(self.hwnd, Some(value));
+                Screen::Mending(phase)
+            }
+            mend::Stage::NoSpace(drive, missing) => {
+                if !matches!(screen, Screen::NoSpace(..)) {
+                    self.taskbar.error(self.hwnd);
+                    self.come_back();
+                }
+                Screen::NoSpace(drive, missing)
+            }
+            // Brought forward once: each new try must not take the player from their work.
+            mend::Stage::Offline(code) => {
+                if !matches!(screen, Screen::Stuck(..)) {
+                    self.taskbar.error(self.hwnd);
+                    if !std::mem::replace(&mut self.came_back, true) {
+                        self.come_back();
+                    }
+                }
+                Screen::Stuck(layout::Stuck::Download, code)
+            }
+            mend::Stage::Opening => {
+                self.taskbar.show(self.hwnd, None);
+                self.opening_screen()
+            }
+            // The launcher's window is there: this one goes without a press.
+            mend::Stage::Done => {
+                self.mender = None;
+                self.exit = 0;
+                self.finish();
+                let end = self.opening_screen();
+                // Counted here: the screen may have been this one from the press on.
+                note_end(end);
+                end
+            }
+            mend::Stage::Stuck(stuck, code) => {
+                self.mender = None;
+                self.taskbar.error(self.hwnd);
+                self.come_back();
+                Screen::Stuck(stuck, code)
+            }
+            // It was stopped from the window, which shows another screen by then.
+            mend::Stage::Canceled => {
+                self.mender = None;
+                screen
+            }
+        }
+    }
+
+    /// Said while the launcher opens, by why it does.
+    fn opening_screen(&self) -> Screen {
+        if self.leading {
+            Screen::Opening
+        } else {
+            Screen::Mended
+        }
+    }
+
+    /// Takes what the launcher said of its last game; the look may end after its limit.
+    fn take_look(&mut self) -> bool {
+        let Some(checker) = &self.checker else {
+            return false;
+        };
+        // In this order: the word comes before the look ends.
+        let works = checker.works();
+        let look = checker.take_look();
+        if !works && self.model.screen != Screen::Checking {
+            self.checker = None;
+        }
+        let news = look.is_some();
+        if let Some(look) = look {
+            know(&mut self.model, look);
+        }
+        news
+    }
+
+    /// The uninstaller's timer: the look at the launcher, its mending, the count, the
+    /// game, the removal.
     fn removal_tick(&mut self) {
         let Some(before) = self.model.removal.clone() else {
             return;
@@ -984,7 +1354,9 @@ impl App {
             self.game_checked = Instant::now();
             r.game = uninstall::game_running(&r.data);
         }
-        let mut screen = self.model.screen;
+        let known = self.take_look();
+        let shown = self.model.screen;
+        let mut screen = self.mend_tick();
         if let Some(remover) = &self.remover {
             match remover.stage() {
                 unwork::Stage::Starting => {}
@@ -1009,6 +1381,7 @@ impl App {
                     r.steam_open = steam_open;
                     r.game_accounts = game_accounts;
                     screen = Screen::Removed;
+                    self.last_logs = remover.take_logs();
                     self.exit = 0;
                     self.remover = None;
                     self.taskbar.show(self.hwnd, None);
@@ -1036,29 +1409,23 @@ impl App {
                 }
             }
         }
-        if let Some(sender) = &self.sender {
-            r.feedback = sender.state();
-            if r.feedback != layout::Feedback::Sending {
-                self.sender = None;
-            }
-        }
-        if let Some(result) = self.noter.as_ref().and_then(unwork::Reporter::result) {
-            self.noter = None;
-            r.feedback = if result.is_some() {
-                layout::Feedback::Sent
-            } else {
-                layout::Feedback::Failed
-            };
-        }
         self.model.progress.band = (self.started.elapsed().as_secs_f32() / 1.6).fract();
-        // Drawn again only for news, or for the moving band while it removes.
-        let news = r != before || screen != self.model.screen;
-        if screen != self.model.screen {
+        // Drawn again only for news, or for the moving band while it works.
+        let news = known || r != before || screen != shown;
+        if screen != shown {
             self.focus = None;
+            note_end(screen);
         }
         self.model.screen = screen;
         self.model.removal = Some(r);
-        if news || screen == Screen::Removing {
+        let works = matches!(
+            screen,
+            Screen::Removing
+                | Screen::Checking
+                | Screen::Mending(_)
+                | Screen::Help(Help::Scan | Help::Reading)
+        );
+        if news || works {
             self.relayout();
         }
     }
@@ -1186,8 +1553,10 @@ impl App {
 
     /// "Tell us" on a failure screen: what failed and this run's short log.
     fn tell_us(&mut self) {
-        let Screen::Failed(failure) = self.model.screen else {
-            return;
+        let failure = match self.model.screen {
+            Screen::Failed(failure) => Some(failure),
+            Screen::Stuck(..) => None,
+            _ => return,
         };
         if self.reporter.is_some()
             || !matches!(self.model.told, layout::Told::Idle | layout::Told::Failed)
@@ -1197,9 +1566,18 @@ impl App {
         let log = report::log_tail(&crate::log::recent());
         let code = |c: Option<i32>| c.map(i64::from);
         let about = match failure {
-            layout::Failure::Remove(c) => report::About::Removal { code: code(c), log },
-            layout::Failure::NotInstalled => return,
-            f => {
+            None => {
+                let Screen::Stuck(_, code) = self.model.screen else {
+                    return;
+                };
+                report::About::Mending {
+                    code: code.to_string(),
+                    log,
+                }
+            }
+            Some(layout::Failure::Remove(c)) => report::About::Removal { code: code(c), log },
+            Some(layout::Failure::NotInstalled) => return,
+            Some(f) => {
                 let (step, c) = match f {
                     layout::Failure::Folder => ("folder", None),
                     layout::Failure::Package(c) => ("package", code(c)),
@@ -1223,31 +1601,54 @@ impl App {
         self.relayout();
     }
 
-    /// Whether the uninstaller's answer field takes the keys now: it is shown and open,
-    /// and the focus is on it or on nothing.
-    fn note_has_keys(&self) -> bool {
-        let open = self.model.screen == Screen::Removed
-            && self.model.picker.is_none()
-            // The question may be left out for want of room (`layout`).
-            && self.items.iter().any(|i| i.action == Some(Action::Note))
-            && self.model.removal.as_ref().is_some_and(|r| {
-                r.asks
-                    && r.ask == crate::reason::Ask::Text
-                    && matches!(
-                        r.feedback,
-                        layout::Feedback::Idle | layout::Feedback::Failed
-                    )
-            });
-        let focused = self
-            .focus
-            .and_then(|i| self.targets.get(i))
-            .is_none_or(|t| t.action == Action::Note);
-        open && focused
+    /// "Done" on the uninstaller's last screen: the reason goes with the run's
+    /// record while the launcher's statistics are on, and the player's words and the logs
+    /// as a report. The window does not wait for them (`unwork::wait_for_answers`).
+    fn answer(&mut self) {
+        let Some(r) = self.model.removal.as_ref() else {
+            return;
+        };
+        let reason = r.reason.map(usize::from);
+        let counted = RECORD.with(|record| match record.borrow_mut().as_mut() {
+            Some(Record::End(end)) => {
+                end.reason = reason;
+                // What was erased indeed, not what was asked.
+                end.erased = r.everything && !r.left && !r.accounts_left;
+                true
+            }
+            _ => false,
+        });
+        let goodbye = report::Goodbye {
+            reason,
+            note: r.note.clone(),
+            logs: r.logs.then(|| {
+                let own = report::log_tail(&crate::log::recent());
+                (own, report::leaving(&self.last_logs))
+            }),
+        };
+        if goodbye.worth_sending(counted) {
+            log::line("goodbye_send");
+            let about = report::About::Goodbye(Box::new(goodbye));
+            // Its answer is waited for by no screen.
+            let _ = unwork::Reporter::start(about, self.report_facts());
+        }
+    }
+
+    /// The uninstaller's field that takes the keys now: the focus is on it.
+    fn typing(&self) -> Option<Action> {
+        let field = match self.model.screen {
+            Screen::Removed => Action::Note,
+            Screen::Help(Help::Tell) => Action::Words,
+            _ => return None,
+        };
+        let focused = self.focus.and_then(|i| self.targets.get(i));
+        let there = self.model.picker.is_none() && focused.is_some_and(|t| t.action == field);
+        there.then_some(field)
     }
 
     /// The caret's blink runs while a field takes the keys.
     fn caret_timer(&mut self) {
-        let want = self.model.picker.is_some() || self.note_has_keys();
+        let want = self.model.picker.is_some() || self.typing().is_some();
         if want == self.caret_on {
             return;
         }
@@ -1263,8 +1664,9 @@ impl App {
                 let _ = KillTimer(Some(self.hwnd), CARET_TIMER);
             }
         }
-        let note = self.note_has_keys();
+        let note = self.typing().is_some();
         if let Some(r) = self.model.removal.as_mut() {
+            r.typing = note;
             r.caret = note;
         }
     }
@@ -1288,29 +1690,32 @@ impl App {
         let pasted = (c == Some('\u{16}'))
             .then(|| shell::clipboard_text(self.hwnd, 4 * report::MAX_NOTE))
             .flatten();
-        let Some(r) = self.model.removal.as_mut() else {
+        let field = self.typing();
+        let (Some(field), Some(r)) = (field, self.model.removal.as_mut()) else {
             return;
+        };
+        let (text, most) = if field == Action::Words {
+            (&mut r.words, help::MAX_WORDS)
+        } else {
+            (&mut r.note, report::MAX_NOTE)
         };
         let changed = match c {
             // Ctrl+V.
-            Some('\u{16}') => pasted.is_some_and(|text| report::paste(&mut r.note, &text)),
+            Some('\u{16}') => pasted.is_some_and(|new| report::paste(text, most, &new)),
             // Backspace, and Ctrl+Backspace for the last word.
-            Some('\u{8}') => r.note.pop().is_some(),
+            Some('\u{8}') => text.pop().is_some(),
             Some('\u{7f}') => {
-                let kept = r.note.trim_end().rfind(' ').map_or(0, |i| i + 1);
-                let had = !r.note.is_empty();
-                r.note.truncate(kept);
+                let kept = text.trim_end().rfind(' ').map_or(0, |i| i + 1);
+                let had = !text.is_empty();
+                text.truncate(kept);
                 had
             }
-            Some(c) => report::type_char(&mut r.note, c),
+            Some(c) => report::type_char(text, most, c),
             None => false,
         };
         if changed {
             r.caret = true;
-            if r.feedback == layout::Feedback::Failed {
-                r.feedback = layout::Feedback::Idle;
-            }
-            self.want_focus = Some(Action::Note);
+            self.want_focus = Some(field);
             self.relayout();
         }
     }
@@ -1484,6 +1889,10 @@ impl App {
     fn set_language(&mut self, lang: Lang) {
         self.model.lang = lang;
         self.lang_chosen = true;
+        say_when(&mut self.model);
+        if let Some(worker) = &self.worker {
+            worker.set_language(lang);
+        }
         self.apply_theme();
         self.relayout();
     }
@@ -1611,11 +2020,22 @@ impl App {
                     self.finish();
                 }
             }
+            // The question comes first where the launcher may be mended instead.
+            Action::Remove if self.model.screen != Screen::Remove => self.ask_removal(),
             Action::Remove => {
                 if self.remover.is_none() {
                     self.remove();
                 }
             }
+            Action::Mend => {
+                if let Some(mender) = &self.mender {
+                    mender.hurry();
+                } else {
+                    self.mend();
+                }
+            }
+            Action::Restart => self.restart(),
+            Action::FreeSpace => shell::open_storage(self.hwnd),
             Action::ToggleEverything => {
                 if self.remover.is_none()
                     && let Some(r) = self.model.removal.as_mut()
@@ -1631,71 +2051,54 @@ impl App {
             }
             Action::Reason(i) => {
                 if let Some(r) = self.model.removal.as_mut()
-                    && r.asks
                     && usize::from(i) < crate::reason::REASONS.len()
-                    && matches!(
-                        r.feedback,
-                        layout::Feedback::Idle | layout::Feedback::Failed
-                    )
                 {
-                    r.reason = Some(i);
+                    // Pressed again, it is taken back.
+                    r.reason = (r.reason != Some(i)).then_some(i);
                     self.relayout();
                 }
             }
-            Action::Send
-                if self
-                    .model
-                    .removal
-                    .as_ref()
-                    .is_some_and(|r| r.ask == crate::reason::Ask::Text) =>
-            {
-                if self.noter.is_none()
-                    && let Some(r) = self.model.removal.as_mut()
-                    && !r.note.trim().is_empty()
-                    && matches!(
-                        r.feedback,
-                        layout::Feedback::Idle | layout::Feedback::Failed
-                    )
-                {
-                    r.feedback = layout::Feedback::Sending;
-                    let about = report::About::Note(r.note.clone());
-                    self.noter = Some(unwork::Reporter::start(about, self.report_facts()));
-                    self.focus = None;
+            Action::ToggleLogs => {
+                if let Some(r) = self.model.removal.as_mut() {
+                    r.logs = !r.logs;
                     self.relayout();
                 }
             }
-            Action::Send => {
-                if self.sender.is_none()
-                    && let Some(r) = self.model.removal.as_mut()
-                    && r.asks
-                    && let Some(i) = r.reason
-                    && matches!(
-                        r.feedback,
-                        layout::Feedback::Idle | layout::Feedback::Failed
-                    )
-                {
-                    let version = self
-                        .target
-                        .as_ref()
-                        .map(|t| t.version.clone())
-                        .unwrap_or_default();
-                    r.feedback = layout::Feedback::Sending;
-                    self.sender = Some(unwork::Sender::start(
-                        self.batch.clone(),
-                        usize::from(i),
-                        // What was erased indeed, not what was asked.
-                        r.everything && !r.left && !r.accounts_left,
-                        version,
-                    ));
-                    self.focus = None;
+            Action::LogsHelp => {
+                if let Some(r) = self.model.removal.as_mut() {
+                    r.help = !r.help;
                     self.relayout();
                 }
+            }
+            Action::Done => {
+                self.answer();
+                self.finish();
             }
             Action::Settings => {
                 self.model.screen = Screen::Settings;
                 self.focus = None;
                 self.relayout();
             }
+            Action::Back if self.model.removal.is_some() => {
+                if let Screen::Help(from) = self.model.screen {
+                    self.show_help(layout::back(from, &self.model.known.look));
+                }
+            }
+            Action::Tile(i) if self.remover.is_none() => {
+                match layout::leads(i, &self.model.known.look) {
+                    Some(Leads::To(screen)) => self.show_help(screen),
+                    Some(Leads::Launcher(topic)) => self.open_launcher(Some(topic)),
+                    None => {}
+                }
+            }
+            Action::Tile(_) => {}
+            Action::Help(topic) => self.open_launcher(Some(topic)),
+            Action::NotBought => self.show_help(Screen::Help(Help::NotBought)),
+            Action::Password => shell::open_url(self.hwnd, PASSWORD_URL),
+            Action::VirusTotal => {
+                shell::open_url(self.hwnd, &help::report_url(&self.scanned));
+            }
+            Action::Safety => shell::open_url(self.hwnd, SAFETY_URL),
             Action::Back => {
                 self.model.screen = Screen::Main;
                 self.focus = None;
@@ -1712,9 +2115,21 @@ impl App {
             Action::HelpTranslate => shell::open_url(self.hwnd, HELP_URL),
             Action::Report => self.tell_us(),
             Action::Discord => shell::open_url(self.hwnd, DISCORD_URL),
-            Action::Note => {
-                self.want_focus = Some(Action::Note);
+            Action::Note | Action::Words => {
+                self.want_focus = Some(action);
                 self.relayout();
+            }
+            Action::AskFenek => {
+                let help = self.model.screen;
+                let r = self.model.removal.as_ref();
+                let empty = r.is_none_or(|r| r.words.trim().is_empty());
+                // Without a word there is nothing to look for: the field asks for one.
+                if help == Screen::Help(Help::Tell) && empty {
+                    self.want_focus = Some(Action::Words);
+                    self.relayout();
+                } else {
+                    self.show_help(Screen::Help(Help::Reading));
+                }
             }
             Action::ChangeData => self.pending = Some(Modal::Folder(true)),
             Action::ChangeProgram => self.pending = Some(Modal::Folder(false)),
@@ -1782,13 +2197,23 @@ impl App {
         }
     }
 
+    /// Closes the panel of "?"; whether it was open.
+    fn close_help(&mut self) -> bool {
+        let help = self.model.removal.as_mut().map(|r| &mut r.help);
+        let open = help.is_some_and(std::mem::take);
+        if open {
+            self.relayout();
+        }
+        open
+    }
+
     /// The window's close button: during the install it stops it if that is safe,
     /// otherwise the window only goes down to the taskbar.
     fn close(&mut self) {
         log::line(&format!("close screen={:?}", self.model.screen));
         match self.model.screen {
-            // The removal goes on; the window only goes down to the taskbar.
-            Screen::Removing => {
+            // The work goes on; the window only goes down to the taskbar.
+            Screen::Removing | Screen::Mending(_) => {
                 self.act(Action::Minimize);
                 return;
             }
@@ -1827,7 +2252,7 @@ impl App {
                 (Some(i), true) => (i + n - 1) % n,
             });
             self.invalidate();
-        } else if (vk == VK_RETURN.0 || vk == VK_SPACE.0) && self.note_has_keys() {
+        } else if (vk == VK_RETURN.0 || vk == VK_SPACE.0) && self.typing().is_some() {
             // Typed into the answer field: its WM_CHAR adds the space; Enter adds nothing.
         } else if vk == VK_RETURN.0 || vk == VK_SPACE.0 {
             let focused = self
@@ -1852,8 +2277,14 @@ impl App {
                 None => {}
             }
         } else if vk == VK_ESCAPE.0 {
+            if self.close_help() {
+                return;
+            }
             match self.model.screen {
                 Screen::Settings => self.act(Action::Back),
+                Screen::Help(from) if from != (Help::Crash { first: true }) => {
+                    self.act(Action::Back);
+                }
                 _ => self.close(),
             }
         }
@@ -2118,7 +2549,13 @@ fn handle(app: &mut App, hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -
                 app.close_list();
                 return Some(LRESULT(0));
             }
-            app.model.pressed = app.hit(x, y);
+            // The panel of "?" closes at any press; one that lands on nothing else does
+            // only that. "?" itself closes it when it is let go.
+            let hit = app.hit(x, y);
+            if hit != Some(Action::LogsHelp) && app.close_help() && hit.is_none() {
+                return Some(LRESULT(0));
+            }
+            app.model.pressed = hit;
             // SAFETY: our own window.
             unsafe { SetCapture(hwnd) };
             app.relayout();
@@ -2155,7 +2592,7 @@ fn handle(app: &mut App, hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -
             app.list_char(wparam.0 as u16);
             Some(LRESULT(0))
         }
-        WM_CHAR if app.note_has_keys() => {
+        WM_CHAR if app.typing().is_some() => {
             app.note_char(wparam.0 as u16);
             Some(LRESULT(0))
         }
@@ -2173,7 +2610,7 @@ fn handle(app: &mut App, hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -
             if let Some(p) = app.model.picker.as_mut() {
                 p.caret = !p.caret;
                 app.relayout();
-            } else if app.note_has_keys()
+            } else if app.typing().is_some()
                 && let Some(r) = app.model.removal.as_mut()
             {
                 r.caret = !r.caret;
@@ -2430,6 +2867,9 @@ pub fn run(args: &Args) -> u8 {
         if let Some(mut app) = self::app(hwnd) {
             app.apply_theme();
             app.relayout();
+            if matches!(app.model.screen, Screen::Mending(_)) {
+                app.mend();
+            }
         }
         let _ = ShowWindow(hwnd, SW_SHOW);
         let _ = SetForegroundWindow(hwnd);
@@ -2460,8 +2900,10 @@ pub fn run(args: &Args) -> u8 {
         drop(single);
         code
     };
+    // Both go at once; the logs take longer than the record on a slow network.
+    let sending = std::thread::spawn(|| unwork::wait_for_answers(Duration::from_secs(45)));
     send_record(Duration::from_secs(20));
-    unwork::wait_for_answers(Duration::from_secs(20));
+    let _ = sending.join();
     if let Some(program) = CLEAN_UP.with(|c| c.borrow_mut().take()) {
         uninstall::clean_up_later(&program);
     }

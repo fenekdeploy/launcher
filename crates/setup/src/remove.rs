@@ -11,7 +11,7 @@ use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use crate::choices;
-use crate::plan::{Env, FolderState, Folders};
+use crate::plan::{Env, FolderState, Folders, LAUNCHER_EXE};
 use crate::winpath;
 
 /// The NSIS package's own uninstaller in the program's folder.
@@ -335,19 +335,30 @@ pub fn nsis_tail(raw: &str) -> Option<&str> {
 }
 
 /// Arguments for `cmd.exe` that remove the uninstaller and the program's folder once
-/// it has exited (a running program cannot remove itself). `None` for a path that
-/// `cmd` would read as something else (`%`, a quote).
+/// it has exited (a running program cannot remove itself). Nothing goes while a
+/// launcher is in the folder: it was installed again meanwhile, and the file of this name
+/// is the new one's. A repair or an update from this very window has renamed the running
+/// uninstaller to `<name>.old` (`moved`), and that file goes too. The command gets the
+/// paths as they were checked, in their one written form. `None` for a path that `cmd`
+/// would read as something else (`%`, a quote), and for a program that is not a file
+/// inside the folder: `del` of a folder empties it.
 pub fn cleanup_args(exe: &str, dir: &str) -> Option<String> {
-    let plain = |p: &str| {
-        usable_path(p).is_some() && !p.chars().any(|c| matches!(c, '%' | '"' | '!' | '^'))
-    };
-    if !plain(exe) || !plain(dir) || !winpath::within(exe, dir) {
+    let plain = |p: &str| usable_path(p).filter(|p| !p.contains(['%', '"', '!', '^']));
+    let (exe, dir) = (plain(exe)?, plain(dir)?);
+    if !winpath::within(&exe, &dir) || winpath::within(&dir, &exe) {
         return None;
     }
-    // Two seconds for this process to end, then the file; five more if it was still
-    // held (a slow exit, an antivirus scan); then the folder if empty.
+    // Two seconds for this process to end, then the files; five more for each that was
+    // still held (a slow exit, an antivirus scan); then the folder if empty. Each `if`
+    // stands in brackets of its own: `cmd` counts what follows it after `&` as part of it,
+    // and the folder stayed whenever the file went at the first try.
+    let old = format!("{exe}{}", crate::moved::OLD);
+    let remove = format!("(if not exist \"{dir}\\{LAUNCHER_EXE}\" del /f /q \"{exe}\" \"{old}\")");
+    let again = |file: &str| format!("(if exist \"{file}\" (ping -n 6 127.0.0.1 >nul & {remove}))");
     Some(format!(
-        "/d /q /v:off /c \"ping -n 3 127.0.0.1 >nul & del /f /q \"{exe}\" & if exist \"{exe}\" (ping -n 6 127.0.0.1 >nul & del /f /q \"{exe}\") & rmdir \"{dir}\"\""
+        "/d /q /v:off /c \"ping -n 3 127.0.0.1 >nul & {remove} & {} & {} & rmdir \"{dir}\"\"",
+        again(&exe),
+        again(&old),
     ))
 }
 
@@ -765,18 +776,64 @@ mod tests {
         assert_eq!(
             cleanup_args(exe, dir).as_deref(),
             Some(
-                r#"/d /q /v:off /c "ping -n 3 127.0.0.1 >nul & del /f /q "C:\Users\Alex\AppData\Local\Launcher\launcher-uninstall.exe" & if exist "C:\Users\Alex\AppData\Local\Launcher\launcher-uninstall.exe" (ping -n 6 127.0.0.1 >nul & del /f /q "C:\Users\Alex\AppData\Local\Launcher\launcher-uninstall.exe") & rmdir "C:\Users\Alex\AppData\Local\Launcher"""#
+                r#"/d /q /v:off /c "ping -n 3 127.0.0.1 >nul & (if not exist "C:\Users\Alex\AppData\Local\Launcher\launcher.exe" del /f /q "C:\Users\Alex\AppData\Local\Launcher\launcher-uninstall.exe" "C:\Users\Alex\AppData\Local\Launcher\launcher-uninstall.exe.old") & (if exist "C:\Users\Alex\AppData\Local\Launcher\launcher-uninstall.exe" (ping -n 6 127.0.0.1 >nul & (if not exist "C:\Users\Alex\AppData\Local\Launcher\launcher.exe" del /f /q "C:\Users\Alex\AppData\Local\Launcher\launcher-uninstall.exe" "C:\Users\Alex\AppData\Local\Launcher\launcher-uninstall.exe.old"))) & (if exist "C:\Users\Alex\AppData\Local\Launcher\launcher-uninstall.exe.old" (ping -n 6 127.0.0.1 >nul & (if not exist "C:\Users\Alex\AppData\Local\Launcher\launcher.exe" del /f /q "C:\Users\Alex\AppData\Local\Launcher\launcher-uninstall.exe" "C:\Users\Alex\AppData\Local\Launcher\launcher-uninstall.exe.old"))) & rmdir "C:\Users\Alex\AppData\Local\Launcher"""#
             )
         );
         // Anything cmd would read: nothing is run.
         assert_eq!(cleanup_args(r"C:\A%PATH%\x.exe", r"C:\A%PATH%"), None);
         assert_eq!(cleanup_args(r"C:\A!x!\x.exe", r"C:\A!x!"), None);
         assert_eq!(cleanup_args(r"C:\A^\x.exe", r"C:\A^"), None);
+        // Another way to write the same paths gives the same command: what was checked is
+        // what runs, and no line break or `/` reaches `cmd`.
+        assert_eq!(
+            cleanup_args(
+                "c:/Users/Alex\\AppData\\Local\\Launcher\\\\launcher-uninstall.exe\r\n",
+                "c:/Users/Alex\\AppData\\Local\\Launcher\\\r\n"
+            ),
+            cleanup_args(exe, dir)
+        );
+        // The folder itself is no program: `del` would empty it.
+        assert_eq!(cleanup_args(dir, dir), None);
+        assert_eq!(cleanup_args(&dir.to_uppercase(), dir), None);
         // The program must be in the folder, and the folder not a root.
         assert_eq!(cleanup_args(r"C:\Other\x.exe", dir), None);
         assert_eq!(cleanup_args(r"C:\x.exe", r"C:\"), None);
         // `&` and spaces stay inside the quotes.
         assert!(cleanup_args(r"C:\A & B\x.exe", r"C:\A & B").is_some());
+    }
+
+    /// Windows' own `cmd` on it: the uninstaller goes with the empty folder, and stays
+    /// beside a launcher installed again before the cleanup came to it.
+    #[cfg(windows)]
+    #[test]
+    fn the_cleanup_leaves_a_launcher_installed_again() {
+        use std::os::windows::process::CommandExt as _;
+        let run = |name: &str, again: bool| {
+            let dir =
+                std::env::temp_dir().join(format!("fenek cleanup ({name}) {}", std::process::id()));
+            let _ = fs::remove_dir_all(&dir);
+            fs::create_dir_all(&dir).unwrap();
+            let exe = dir.join("launcher-uninstall.exe");
+            fs::write(&exe, "x").unwrap();
+            // As a repair from the same window leaves it.
+            fs::write(dir.join("launcher-uninstall.exe.old"), "running").unwrap();
+            if again {
+                fs::write(dir.join(LAUNCHER_EXE), "new").unwrap();
+            }
+            let args = cleanup_args(exe.to_str().unwrap(), dir.to_str().unwrap()).unwrap();
+            let child = std::process::Command::new("cmd.exe")
+                .raw_arg(args)
+                .spawn()
+                .unwrap();
+            (dir, exe, child)
+        };
+        let (dir, _, mut gone) = run("gone", false);
+        let (kept, exe, mut again) = run("again", true);
+        gone.wait().unwrap();
+        again.wait().unwrap();
+        assert!(!dir.exists());
+        assert!(exe.exists() && kept.join(LAUNCHER_EXE).exists());
+        let _ = fs::remove_dir_all(kept);
     }
 
     #[test]

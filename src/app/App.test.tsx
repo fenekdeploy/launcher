@@ -5,6 +5,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { AppInfo, AppSnapshot, InstanceSummary, MutationRequest } from '../lib/contracts';
 import { accountFixture, appInfoFixture, instanceFixture, snapshotFixture } from '../test/fixtures';
 import { setLanguage } from '../lib/strings';
+import { SIDEWAYS } from '../lib/phoneScreen';
 import { App } from './App';
 import { openCrashSheet } from '../features/instances/crashSheetOpen';
 import { openReview } from '../features/reviews/openReview';
@@ -228,9 +229,24 @@ describe('App', () => {
     const calls = fakeBackend(snapshotFixture({ network: 'offline' }));
     render(<App />);
     expect(await screen.findByText('Offline')).toBeVisible();
-    fireEvent.click(screen.getByRole('button', { name: 'Check again' }));
+    fireEvent.click(screen.getByRole('button', { name: /Check again/ }));
     await waitFor(() => {
       expect(calls.some((c) => c.cmd === 'check_network')).toBe(true);
+    });
+  });
+
+  it('checks the internet when the system says a network came or went', async () => {
+    const calls = fakeBackend(snapshotFixture());
+    render(<App />);
+    const checks = () => calls.filter((c) => c.cmd === 'check_network').length;
+    await waitFor(() => {
+      expect(calls.some((c) => c.cmd === 'get_app_snapshot')).toBe(true);
+    });
+    expect(checks()).toBe(0);
+    fireEvent(window, new Event('offline'));
+    fireEvent(window, new Event('online'));
+    await waitFor(() => {
+      expect(checks()).toBe(2);
     });
   });
 
@@ -1179,6 +1195,66 @@ describe('App', () => {
       'aria-current',
       'page',
     );
+  });
+
+  it('keeps Worlds in the menu of a phone too low on its side for its tab', async () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query === SIDEWAYS,
+      media: query,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }));
+    try {
+      fakeBackend(snapshotFixture());
+      render(<App />);
+      const tabs = await screen.findByRole('navigation', { name: 'Sections' });
+      expect(within(tabs).queryByRole('button', { name: 'Worlds' })).toBeNull();
+      const tabbed = (name: string) =>
+        screen
+          .getAllByRole('button', { name })
+          .find((b) => b.getAttribute('title') === name)
+          ?.hasAttribute('data-tabbed');
+      expect(tabbed('Mods')).toBe(true);
+      expect(tabbed('Worlds')).toBe(false);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('stands the screens and Play in one column on a phone’s side', async () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query === SIDEWAYS || query === '(min-height: 370px)',
+      media: query,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }));
+    try {
+      const chosen = instanceFixture();
+      const snapshot = snapshotFixture({ instances: [chosen] });
+      snapshot.settings = { ...snapshot.settings, selectedInstanceId: chosen.id };
+      fakeBackend(snapshot);
+      render(<App />);
+      const tabs = await screen.findByRole('navigation', { name: 'Sections' });
+      expect(
+        within(tabs)
+          .getAllByRole('button')
+          .map((b) => b.textContent),
+      ).toEqual(['Servers', 'Feed', 'Installations', 'Mods', 'Worlds', 'Menu']);
+      // The installation is chosen in the bar itself.
+      const bar = screen.getByRole('region', { name: 'Launch' });
+      expect(within(bar).getByRole('combobox', { name: /Installations/ })).toBeVisible();
+      // Every screen stands in the menu at once, without "More".
+      fireEvent.click(within(tabs).getByRole('button', { name: 'Menu' }));
+      const themes = await screen.findByRole('button', { name: 'Themes' });
+      const rail = themes.closest('[data-open]');
+      expect(rail).not.toBeNull();
+      fireEvent.click(themes);
+      await waitFor(() => {
+        expect(rail).not.toHaveAttribute('data-open');
+      });
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('puts the screens in tabs and a drawer on a phone', async () => {

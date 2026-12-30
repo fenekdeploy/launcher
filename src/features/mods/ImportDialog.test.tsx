@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { InstanceSummary, ModsImportFound } from '../../lib/contracts';
 import { instanceFixture } from '../../test/fixtures';
 import { dropOn } from '../../test/fileDrop';
+import { onAskOpened } from '../files/askOpened';
 import { ImportDialog } from './ImportDialog';
 
 const found: ModsImportFound = {
@@ -119,6 +120,40 @@ describe('ImportDialog', () => {
       },
     ]);
     expect(onDone).toHaveBeenCalledWith(instance.id);
+  });
+
+  it('closes for the "Open file" sheet when the zip is a world, a mod or a pack', async () => {
+    const asked = vi.fn();
+    const off = onAskOpened(asked);
+    const { calls, onDone, onClose } = setup({
+      mods_import_pick: () => ({ found: [], skipped: 0, freeBytes: null, handed: true }),
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Choose a zip or .mrpack…' }));
+    await waitFor(() => {
+      expect(asked).toHaveBeenCalledOnce();
+    });
+    off();
+    expect(named('mods_import_pick', calls)[0]?.args).toMatchObject({ handOver: true });
+    expect(onClose).toHaveBeenCalledOnce();
+    expect(onDone).not.toHaveBeenCalled();
+  });
+
+  it('says calmly that a file is nothing to bring in, with no report offered', async () => {
+    const message = 'There’s nothing to bring in here.';
+    setup({
+      mods_import_pick: () =>
+        // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors -- the core's own shape
+        Promise.reject({
+          code: 'INVALID_INPUT',
+          message,
+          retryable: false,
+          diagnosticId: '11111111-1111-4111-8111-111111111111',
+        }),
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Choose a zip or .mrpack…' }));
+    expect(await screen.findByText(message)).toBeVisible();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.queryByRole('button', { name: /Report/ })).toBeNull();
   });
 
   it('asks for the version it could not tell, and stays when the dialog is closed', async () => {

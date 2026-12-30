@@ -16,7 +16,8 @@ import { markStep } from '../../lib/onboarding';
 
 interface Props {
   onClose: () => void;
-  onImported: (room: WorldsRoom) => void;
+  /** Its room, or null: it waits for its mods in the list of rooms. */
+  onImported: (room: WorldsRoom | null) => void;
   /** The list the screen read already: every installation's saves are not read twice. */
   known?: WorldsImportable[] | undefined;
   /** The world chosen on the screen, when it is in that list. */
@@ -95,8 +96,10 @@ export function ImportWorld({ onClose, onImported, known, initial }: Props) {
           name: name.trim(),
           description: description.trim(),
         });
-        if (room.world !== null) await ipc.worldsAcceptEula(room.world);
-        markStep('world');
+        if (room !== null) {
+          if (room.world !== null) await ipc.worldsAcceptEula(room.world);
+          markStep('world');
+        }
         onImported(room);
       } catch (e: unknown) {
         setError(worldsErrorText(e));
@@ -192,7 +195,6 @@ export function ImportWorld({ onClose, onImported, known, initial }: Props) {
           <EulaCheck checked={eula} onChange={setEula} />
           {error !== null && <Notice tone="danger">{error}</Notice>}
           <div className={forms.actions}>
-            <Button onClick={onClose}>{strings.worlds.cancel}</Button>
             {/* Pressed, it keeps the focus while the world is copied. */}
             <Button
               type="submit"
@@ -202,6 +204,7 @@ export function ImportWorld({ onClose, onImported, known, initial }: Props) {
             >
               {busy ? t.importing : t.submit}
             </Button>
+            <Button onClick={onClose}>{strings.worlds.cancel}</Button>
           </div>
         </form>
       )}

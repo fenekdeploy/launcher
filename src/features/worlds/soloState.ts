@@ -12,7 +12,10 @@ export function canInvite(solo: WorldsSolo): boolean {
   if (solo.reach !== 'linked') return false;
   if (solo.open === null && phoneTooWeak(solo)) return false;
   if (solo.open === null && (solo.harmfulMods?.length ?? 0) > 0) return false;
-  return solo.open !== null || (solo.world !== null && solo.notInCatalog.length === 0);
+  return (
+    solo.open !== null ||
+    (solo.world !== null && solo.missingMods.every((m) => m.state === 'ready'))
+  );
 }
 
 /** A computer lets the mod's 8 friends in; a phone fewer, by its tier (stage 15). */
@@ -38,13 +41,14 @@ export function blockedByHarmful(solo: WorldsSolo): boolean {
   );
 }
 
-/** The game plays its own world with mods friends could not install automatically. */
+/** The game plays its own world with mods friends could not install automatically: the
+ * catalog looks for them, or did not find them. */
 export function blockedByMods(solo: WorldsSolo): boolean {
   return (
     solo.reach === 'linked' &&
     solo.open === null &&
     solo.world !== null &&
     (solo.harmfulMods?.length ?? 0) === 0 &&
-    solo.notInCatalog.length > 0
+    solo.missingMods.some((m) => m.state !== 'ready')
   );
 }

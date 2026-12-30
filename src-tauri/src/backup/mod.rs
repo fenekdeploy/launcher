@@ -11,7 +11,6 @@ pub mod store;
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
-use uuid::Uuid;
 
 use crate::error::{ErrorCode, LauncherError, LauncherResult};
 use crate::state::AppState;
@@ -138,7 +137,7 @@ pub fn delete_instance(
 ) -> LauncherResult<Option<SnapshotInfo>> {
     let root = state.require_data_root()?;
     let instance = state.require_instance(instance_id)?;
-    with_permit(state, OperationKind::Backup, Some(instance_id), || {
+    with_permit(state, OperationKind::Backup, instance_id, || {
         let saved = if backup && root.game_dir(instance_id).is_dir() {
             Some(restorable_backup(state, &root, &instance)?)
         } else {
@@ -408,17 +407,15 @@ pub(crate) fn told_done(console: &crate::console::Console, info: &SnapshotInfo, 
     }
 }
 
-/// Runs `work` under the activity permit, refusing while anything else runs
-/// (in particular this installation's game).
+/// Runs `work` with the installation held, refusing while its game or other work of it
+/// runs. Another installation's game or download goes on beside it.
 fn with_permit<T>(
     state: &AppState,
     kind: OperationKind,
-    instance: Option<InstanceId>,
+    instance: InstanceId,
     work: impl FnOnce() -> LauncherResult<T>,
 ) -> LauncherResult<T> {
-    let permit = state
-        .activity()
-        .try_acquire(kind, instance, Uuid::new_v4().to_string())?;
+    let permit = state.activity().hold_instance(kind, instance)?;
     state.announce_runs();
     let result = work();
     drop(permit);
@@ -438,7 +435,7 @@ pub fn create(
 ) -> LauncherResult<SnapshotInfo> {
     let root = state.require_data_root()?;
     let instance = state.require_instance(instance_id)?;
-    with_permit(state, OperationKind::Backup, Some(instance_id), || {
+    with_permit(state, OperationKind::Backup, instance_id, || {
         create_locked(state, &root, &instance, scope, reason)
     })
 }
@@ -514,45 +511,40 @@ pub fn restore(state: &AppState, backup_id: &str, as_copy: bool) -> LauncherResu
             ));
         }
     };
-    with_permit(
-        state,
-        OperationKind::Restore,
-        Some(info.instance_id),
-        || {
-            let version = match target {
-                Ok(instance) => {
-                    return restore_locked(state, &root, &store, &snapshot, &instance, as_copy);
-                }
-                Err(version) => version,
-            };
-            let recreated = state.recreate_instance(
-                info.instance_id,
-                &info.instance_name,
-                &version,
-                info.loader.clone(),
-            )?;
-            // Nothing to keep in a folder just made: no backup of it before the restore.
-            let result = store
-                .restore_replacing(&snapshot, &root.game_dir(recreated.id))
-                .and_then(|()| put_back_jar_mods(state, &root, &store, &snapshot, recreated.id))
-                .map(|()| RestoreResult {
-                    world: None,
-                    instance_id: None,
-                });
-            match &result {
-                Ok(_) => state.console().info(format!(
-                    "Brought back the deleted installation \"{}\" ({})",
-                    recreated.display_name,
-                    recreated.version_label()
-                )),
-                // A failed restore leaves no empty installation behind.
-                Err(_) => {
-                    let _ = state.remove_instance(recreated.id);
-                }
+    with_permit(state, OperationKind::Restore, info.instance_id, || {
+        let version = match target {
+            Ok(instance) => {
+                return restore_locked(state, &root, &store, &snapshot, &instance, as_copy);
             }
-            result
-        },
-    )
+            Err(version) => version,
+        };
+        let recreated = state.recreate_instance(
+            info.instance_id,
+            &info.instance_name,
+            &version,
+            info.loader.clone(),
+        )?;
+        // Nothing to keep in a folder just made: no backup of it before the restore.
+        let result = store
+            .restore_replacing(&snapshot, &root.game_dir(recreated.id))
+            .and_then(|()| put_back_jar_mods(state, &root, &store, &snapshot, recreated.id))
+            .map(|()| RestoreResult {
+                world: None,
+                instance_id: None,
+            });
+        match &result {
+            Ok(_) => state.console().info(format!(
+                "Brought back the deleted installation \"{}\" ({})",
+                recreated.display_name,
+                recreated.version_label()
+            )),
+            // A failed restore leaves no empty installation behind.
+            Err(_) => {
+                let _ = state.remove_instance(recreated.id);
+            }
+        }
+        result
+    })
 }
 
 /// Puts a whole installation's own jar mods back beside its game folder
@@ -736,7 +728,11 @@ pub fn restore_as_new(
     };
     let display_name = crate::validation::validate_display_name(display_name)?;
     let id = InstanceId::generate();
-    with_permit(state, OperationKind::Restore, Some(id), || {
+    // The backup's own installation too: its backups are not deleted meanwhile.
+    let _source = state
+        .activity()
+        .hold_beside_game(OperationKind::Backup, info.instance_id)?;
+    with_permit(state, OperationKind::Restore, id, || {
         crate::worlds::safety::ensure_space(&root.instances_dir(), info.total_bytes)?;
         let made = state.recreate_instance(id, &display_name, &version, info.loader.clone())?;
         if let Err(error) = store
@@ -788,7 +784,7 @@ pub fn undo_change(
     use crate::mods::content::rollback;
     let root = state.require_data_root()?;
     let instance = state.require_instance(instance_id)?;
-    with_permit(state, OperationKind::Restore, Some(instance_id), || {
+    with_permit(state, OperationKind::Restore, instance_id, || {
         let console = state.console();
         let plan = rollback::plan(&root, instance_id)?;
         let store = Store::new(root.path());
@@ -853,13 +849,13 @@ pub fn undo_change(
 
 /// Deletes a backup and the stored files no other backup uses. It is work of the
 /// backup's installation (which may be deleted): it runs beside a world server,
-/// which never reads this store, but not beside a game, another backup or a
-/// reset.
+/// which never reads this store, and beside another installation's work, whose
+/// copies the store's own gate keeps, but not beside its own or a reset.
 pub fn delete(state: &AppState, backup_id: &str) -> LauncherResult<u64> {
     let root = state.require_data_root()?;
     let store = Store::new(root.path());
     let owner = store.load(backup_id)?.info.instance_id;
-    with_permit(state, OperationKind::Backup, Some(owner), || {
+    with_permit(state, OperationKind::Backup, owner, || {
         store.delete(backup_id)?;
         let freed = store.collect();
         state
@@ -892,7 +888,7 @@ pub fn after_play(state: &AppState, instance_id: InstanceId, crashed: bool) {
     state
         .activity()
         .wait_for_beside(instance_id, AFTER_PLAY_WAIT);
-    let _ = with_permit(state, OperationKind::Backup, Some(instance_id), || {
+    let _ = with_permit(state, OperationKind::Backup, instance_id, || {
         let store = Store::new(root.path());
         // One world that fails (an unreadable file) never stops the others' copies.
         for name in worlds_to_keep(&root.game_dir(instance_id)) {

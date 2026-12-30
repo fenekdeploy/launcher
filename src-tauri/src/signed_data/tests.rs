@@ -323,6 +323,35 @@ fn mod_ids_from_the_server_are_plain_and_bounded() {
         super::mod_knowledge::screen_keys_in(&starts),
         ["key.rei.", "bqtweaker.key."]
     );
+    assert_eq!(
+        super::mod_knowledge::gamepad_phone_in(&file),
+        Some(crate::gamepad::OnPhone::built_in())
+    );
+    // Controller mods on a phone: junk is left out, and a list without them says nothing.
+    let phone = |data: Value| super::mod_knowledge::gamepad_phone_in(&data);
+    assert_eq!(phone(serde_json::json!({"gamepadHas": []})), None);
+    for half in [
+        serde_json::json!([]),
+        serde_json::json!({}),
+        serde_json::json!({"needsLibrary": []}),
+        serde_json::json!({"stops": {}}),
+    ] {
+        assert_eq!(phone(serde_json::json!({ "gamepadPhone": half })), None);
+    }
+    assert_eq!(
+        phone(serde_json::json!({"gamepadPhone": {"needsLibrary": [], "stops": {}}})),
+        Some(crate::gamepad::OnPhone::new(Vec::new(), Vec::new()))
+    );
+    assert_eq!(
+        phone(serde_json::json!({"gamepadPhone": {
+            "needsLibrary": ["controllable", "a b", 7],
+            "stops": {"controllable": ["1.12.2", "1 <b>", 7], "a b": ["1.12.2"]}
+        }})),
+        Some(crate::gamepad::OnPhone::new(
+            vec!["controllable".to_owned()],
+            vec![("controllable".to_owned(), vec!["1.12.2".to_owned()])],
+        ))
+    );
 }
 
 #[cfg(dev_tree)] // its shared/ file stays in the development repository
@@ -330,13 +359,14 @@ fn mod_ids_from_the_server_are_plain_and_bounded() {
 fn a_threshold_from_the_server_counts_only_within_its_bounds() {
     use crate::smooth::{
         PC_LIGHT_BELOW_MIB, PC_LIGHT_MAX_THREADS, PC_STRONG_FROM_MIB, PC_STRONG_FROM_THREADS,
-        PHONE_LIGHT_BELOW, PHONE_LIGHT_BELOW_MIB, PHONE_STRONG_FROM_MIB,
+        PHONE_LIGHT_BELOW, PHONE_LIGHT_BELOW_MIB, PHONE_SMALL_BELOW_MIB, PHONE_STRONG_FROM_MIB,
     };
     let knobs = [
         &PC_LIGHT_BELOW_MIB,
         &PC_LIGHT_MAX_THREADS,
         &PC_STRONG_FROM_MIB,
         &PC_STRONG_FROM_THREADS,
+        &PHONE_SMALL_BELOW_MIB,
         &PHONE_LIGHT_BELOW_MIB,
         &PHONE_LIGHT_BELOW,
         &PHONE_STRONG_FROM_MIB,
@@ -411,39 +441,35 @@ fn a_threshold_from_the_server_counts_only_within_its_bounds() {
 
 #[test]
 fn crash_patterns_keep_only_well_formed_entries() {
-    let file: Value =
-        serde_json::from_str(include_str!("../../../shared/crash-patterns.json")).unwrap();
-    assert!(crash_patterns::entries_in(&file).is_empty());
+    use crash_analyze::CrashPattern;
 
-    let long = "a".repeat(crash_patterns::MAX_PATTERN_CHARS + 1);
+    let long = "a".repeat(CrashPattern::MAX_CHARS + 1);
     let data = serde_json::json!({ "patterns": [
         { "kind": "graphics_driver", "pattern": "newdriver" },
         { "kind": "overlay", "pattern": "" },
         { "kind": "overlay", "pattern": long },
         { "kind": "overlay" },
-        { "kind": 3, "pattern": "x" },
         { "kind": "disk_full", "pattern": ["x"] },
+        { "kind": "mod_failed_to_load", "pattern": "x", "mod": "sodium", "version": 3 },
         "junk",
     ]});
-    assert_eq!(
-        crash_patterns::entries_in(&data),
-        vec![("graphics_driver".to_owned(), "newdriver".to_owned())]
-    );
+    let read = CrashPattern::read(&data);
+    assert_eq!(read.len(), 2);
+    assert_eq!(read[0].pattern, "newdriver");
+    assert_eq!(read[1].r#mod.as_deref(), Some("sodium"));
+    assert_eq!(read[1].version, None);
 
-    let many: Vec<Value> = (0..crash_patterns::MAX_PATTERNS + 5)
+    let many: Vec<Value> = (0..CrashPattern::MAX + 5)
         .map(|i| serde_json::json!({ "kind": "overlay", "pattern": format!("p{i}") }))
         .collect();
     let data = serde_json::json!({ "patterns": many });
-    assert_eq!(
-        crash_patterns::entries_in(&data).len(),
-        crash_patterns::MAX_PATTERNS
-    );
+    assert_eq!(CrashPattern::read(&data).len(), CrashPattern::MAX);
     for junk in [
         Value::Null,
         serde_json::json!({ "patterns": "x" }),
         serde_json::json!([]),
     ] {
-        assert!(crash_patterns::entries_in(&junk).is_empty());
+        assert!(CrashPattern::read(&junk).is_empty());
     }
 }
 

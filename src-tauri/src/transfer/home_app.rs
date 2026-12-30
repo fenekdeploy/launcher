@@ -297,11 +297,8 @@ fn computer<R: Runtime>(app: &AppHandle<R>) -> Computer {
                     let console = state.console();
                     // One permit from the backup to the last rename: no game may
                     // start on the world while it is swapped.
-                    let Ok(permit) = state.activity().try_acquire(
-                        OperationKind::Restore,
-                        Some(id),
-                        uuid::Uuid::new_v4().to_string(),
-                    ) else {
+                    let Ok(permit) = state.activity().hold_instance(OperationKind::Restore, id)
+                    else {
                         console
                             .info("Taking a world from a phone stopped: the installation is busy");
                         return Err(Problem::Disk);

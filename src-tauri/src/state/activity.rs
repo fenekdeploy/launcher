@@ -322,6 +322,17 @@ impl ActivityRegistry {
         self.slots().current.clone()
     }
 
+    /// The installations kept busy: by the main permit's work and beside it.
+    pub fn busy_instances(&self) -> Vec<InstanceId> {
+        let slots = self.slots();
+        slots
+            .current
+            .iter()
+            .chain(&slots.beside)
+            .filter_map(|active| active.instance_id)
+            .collect()
+    }
+
     /// The world server holding the hosting permit.
     pub fn hosting(&self) -> Option<HostingActivity> {
         self.slots().hosting.clone()
@@ -342,6 +353,20 @@ impl ActivityRegistry {
         match self.slots().of(instance_id) {
             Some(active) => Err(instance_busy_error(active)),
             None => Ok(()),
+        }
+    }
+
+    /// Fails with `INSTANCE_BUSY` only while the given instance's game runs: for work that
+    /// is queued and waits by itself for an install, a repair or a copy to end.
+    pub fn ensure_game_closed(&self, instance_id: InstanceId) -> LauncherResult<()> {
+        match self.current() {
+            Some(active)
+                if active.kind == OperationKind::Launch
+                    && active.instance_id == Some(instance_id) =>
+            {
+                Err(instance_busy_error(&active))
+            }
+            _ => Ok(()),
         }
     }
 }
@@ -459,6 +484,29 @@ mod tests {
     }
 
     #[test]
+    fn queued_work_is_refused_only_while_the_own_game_runs() {
+        let registry = ActivityRegistry::new();
+        let a = InstanceId::generate();
+        let b = InstanceId::generate();
+        for kind in [
+            OperationKind::Install,
+            OperationKind::Repair,
+            OperationKind::Backup,
+        ] {
+            let _permit = registry.try_acquire(kind, Some(a), "op").unwrap();
+            assert!(registry.ensure_game_closed(a).is_ok(), "{kind:?}");
+        }
+        let game = registry
+            .try_acquire(OperationKind::Launch, Some(a), "run")
+            .unwrap();
+        let refused = registry.ensure_game_closed(a).unwrap_err();
+        assert_eq!(refused.code, ErrorCode::InstanceBusy);
+        assert!(registry.ensure_game_closed(b).is_ok());
+        drop(game);
+        assert!(registry.ensure_game_closed(a).is_ok());
+    }
+
+    #[test]
     fn an_installation_is_held_unless_its_own_work_runs() {
         let registry = ActivityRegistry::new();
         let a = InstanceId::generate();
@@ -497,8 +545,10 @@ mod tests {
             .try_acquire(OperationKind::Launch, Some(a), "run")
             .unwrap();
         let held = registry.hold_instance(OperationKind::Restore, b).unwrap();
+        assert_eq!(registry.busy_instances(), [a, b]);
         drop(game);
         assert!(registry.is_busy());
+        assert_eq!(registry.busy_instances(), [b]);
         for refused in [
             registry
                 .try_acquire(OperationKind::Launch, Some(b), "run-2")

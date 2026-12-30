@@ -13,9 +13,9 @@ import { Dialog } from '../../components/Dialog';
 import { addDialog, removeDialog } from '../../components/dialogStack';
 import { instanceFixture, snapshotFixture } from '../../test/fixtures';
 import { iconPaths } from '../../test/icons';
-import { FENEK_PICTURE } from './fenekStore';
+import { FENEK, FENEK_PICTURE } from './fenekStore';
 import { FriendsCorner } from './FriendsCorner';
-import { hideFriends, showChat } from './showChat';
+import { hideFriends, showChat, showFriends } from './showChat';
 import { forgetMcFriendsView } from './useMcFriends';
 import { forgetAsks } from './worldAsks';
 import { playChime } from './sound';
@@ -140,6 +140,34 @@ describe('friends corner', () => {
     expect(within(panel).getByRole('button', { name: 'Create an account' })).toBeVisible();
     fireEvent.click(within(panel).getByRole('button', { name: 'Sign in' }));
     expect(onOpenAccounts).toHaveBeenCalled();
+  });
+
+  it('asks a signed-out player who came for Fenek to sign in for Fenek', async () => {
+    const { onOpenAccounts } = setup(signedOut);
+    const button = await screen.findByRole('button', { name: /Friends and chats/ });
+    act(() => {
+      showChat(FENEK);
+    });
+    const panel = screen.getByRole('region', { name: 'Friends and chats' });
+    expect(within(panel).getByRole('heading', { name: 'Sign in to ask Fenek' })).toBeVisible();
+    expect(within(panel).getByText(/help with mods, crashes/)).toBeVisible();
+    // No question was handed over, so none is said to be kept.
+    expect(within(panel).queryByText(/saved your question/)).toBeNull();
+    fireEvent.click(within(panel).getByRole('button', { name: 'Sign in' }));
+    expect(onOpenAccounts).toHaveBeenCalled();
+    // The sheet's own row is about friends again.
+    fireEvent.click(button);
+    expect(screen.getByText(/need a free launcher account/)).toBeVisible();
+    // And so is the sheet that another screen opens.
+    act(() => {
+      showChat(FENEK);
+    });
+    expect(screen.getByRole('heading', { name: 'Sign in to ask Fenek' })).toBeVisible();
+    act(() => {
+      hideFriends();
+      showFriends();
+    });
+    expect(screen.getByText(/need a free launcher account/)).toBeVisible();
   });
 
   it("moves focus into the rail's sheet and back to its button when it closes", async () => {
@@ -800,7 +828,12 @@ describe('friends corner', () => {
     await waitFor(() => {
       expect(calls.find((c) => c.cmd === 'friends_report_request')?.args).toEqual({ id: 'y' });
     });
-    fireEvent.click(within(panel).getByRole('button', { name: 'Decline all' }));
+    // While the report is on its way the other buttons take no press.
+    const all = within(panel).getByRole('button', { name: 'Decline all' });
+    await waitFor(() => {
+      expect(all).not.toHaveAttribute('aria-disabled');
+    });
+    fireEvent.click(all);
     await waitFor(() => {
       expect(calls.some((c) => c.cmd === 'friends_decline_all')).toBe(true);
     });
@@ -1941,6 +1974,17 @@ describe('friends corner', () => {
       expect(within(panel).getByText(/chat and play in worlds with friends/)).toBeVisible();
       fireEvent.click(within(panel).getByRole('button', { name: 'Sign in' }));
       expect(onOpenAccounts).toHaveBeenCalled();
+    });
+
+    it('gives way to the sign-in for Fenek', async () => {
+      forgetMcFriendsView();
+      setup(signedOut, { mc_friends_state: () => mc });
+      await screen.findByRole('button', { name: /2 friend requests/ });
+      act(() => {
+        showChat(FENEK);
+      });
+      expect(screen.getByRole('heading', { name: 'Sign in to ask Fenek' })).toBeVisible();
+      expect(screen.queryByText('Lyosha_K')).toBeNull();
     });
 
     it('keeps the old word for a signed-out player with no Microsoft account', async () => {

@@ -94,7 +94,6 @@ export function ReportDialog({ subject, onClose, onSent }: ReportDialogProps) {
     <Dialog
       title={t.title}
       wide
-      sheet
       help={t.intro}
       initialFocus="dialog"
       closable={!sending}

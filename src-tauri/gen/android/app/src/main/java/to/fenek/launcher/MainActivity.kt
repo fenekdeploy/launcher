@@ -1,6 +1,8 @@
 package to.fenek.launcher
 
 import android.app.Activity
+import android.content.res.Configuration
+import android.os.Build
 import android.os.Bundle
 import android.webkit.WebView
 import androidx.activity.OnBackPressedCallback
@@ -8,7 +10,9 @@ import android.view.View
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import to.fenek.launcher.stay.StayPlugin
 
 class MainActivity : TauriActivity() {
@@ -59,16 +63,86 @@ class MainActivity : TauriActivity() {
     // and the keyboard: the page gets the space between them, as on a computer.
     val content = findViewById<View>(android.R.id.content)
     content.setBackgroundColor(getColor(R.color.system_bars))
+    fitStatusBar()
+    keepStatusBar(content)
     ViewCompat.setOnApplyWindowInsetsListener(content) { view, insets ->
-      val clear =
-        insets.getInsets(
-          WindowInsetsCompat.Type.systemBars() or
-            WindowInsetsCompat.Type.displayCutout() or
-            WindowInsetsCompat.Type.ime(),
-        )
-      view.setPadding(clear.left, clear.top, clear.right, clear.bottom)
+      val low = lowScreen()
+      val bars =
+        if (low) WindowInsetsCompat.Type.tappableElement()
+        else WindowInsetsCompat.Type.systemBars()
+      val cutout = WindowInsetsCompat.Type.displayCutout()
+      val clear = insets.getInsets(bars or cutout or WindowInsetsCompat.Type.ime())
+      // The hidden status bar still counts as tappable, and older Androids keep its room in
+      // every inset: on a low screen only a camera cutout holds the page from the top,
+      // unless the status bar came back with the keyboard.
+      val typing = insets.isVisible(WindowInsetsCompat.Type.ime())
+      if (low && typing && barReturns) barBack = true
+      val top = if (low && !barBack) insets.getInsets(cutout).top else clear.top
+      if (low && barBack && !typing) hideBarAgain(view)
+      view.setPadding(clear.left, top, clear.right, clear.bottom)
       WindowInsetsCompat.CONSUMED
     }
+  }
+
+  // On its side a phone is low: the status bar steps aside (a swipe from the top brings it
+  // back), and the page goes under the thin gesture line; the three navigation buttons keep
+  // their room. The same screens as the page's own rule (src/lib/phoneScreen.ts).
+  private fun lowScreen(): Boolean =
+    resources.configuration.run { screenHeightDp <= 500 && screenWidthDp in 601..1000 }
+
+  private fun fitStatusBar() {
+    WindowCompat.getInsetsController(window, window.decorView).run {
+      systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+      if (lowScreen()) {
+        hide(WindowInsetsCompat.Type.statusBars())
+      } else {
+        show(WindowInsetsCompat.Type.statusBars())
+      }
+    }
+  }
+
+  // The status bar stands over a low screen although it was asked to hide.
+  private var barBack = false
+
+  // This phone brings the bar back with its keyboard: told once, it then holds for every
+  // keyboard, because the system does not always tell when the bar goes and comes later.
+  private var barReturns = false
+
+  // Android before 11 brings the hidden status bar back when the keyboard opens and leaves
+  // it over the page's top. The page then makes room for it, and it is hidden again once
+  // the keyboard is gone.
+  @Suppress("DEPRECATION")
+  private fun keepStatusBar(content: View) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) return
+    window.decorView.setOnSystemUiVisibilityChangeListener { shown ->
+      barBack = lowScreen() && shown and View.SYSTEM_UI_FLAG_FULLSCREEN == 0
+      if (barBack) barReturns = true
+      ViewCompat.requestApplyInsets(content)
+    }
+  }
+
+  private var hidingAgain = false
+
+  // The window still counts as asking for a hidden bar, so asking once more changes nothing:
+  // the wish is taken back first and made anew after the frames in between.
+  private fun hideBarAgain(view: View) {
+    if (hidingAgain) return
+    hidingAgain = true
+    WindowCompat.getInsetsController(window, window.decorView)
+      .show(WindowInsetsCompat.Type.statusBars())
+    view.postDelayed({
+      hidingAgain = false
+      fitStatusBar()
+      barBack = false
+      ViewCompat.requestApplyInsets(view)
+    }, 100)
+  }
+
+  // A turn keeps this screen (configChanges in the manifest).
+  override fun onConfigurationChanged(newConfig: Configuration) {
+    super.onConfigurationChanged(newConfig)
+    fitStatusBar()
+    ViewCompat.requestApplyInsets(findViewById(android.R.id.content))
   }
 
   // The page on this screen, made by the window library (again after a renderer ended).

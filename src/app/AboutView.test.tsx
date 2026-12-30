@@ -33,7 +33,7 @@ describe('AboutView', () => {
     expect(await within(brand).findByText('Version 0.1.0, debug build')).toBeVisible();
     expect(
       screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent),
-    ).toEqual(['Fenek Launcher', 'Official Minecraft information', 'Launcher core']);
+    ).toEqual(['Fenek Launcher', 'Launcher core', 'Official Minecraft information']);
     // The one place that says the launcher is independent of Mojang.
     expect(
       screen.getByText('not affiliated with or endorsed by Mojang Studios or Microsoft', {

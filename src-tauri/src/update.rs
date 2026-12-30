@@ -15,6 +15,7 @@ mod package;
 #[cfg(any(test, target_os = "android"))]
 pub mod phone;
 pub mod rollback;
+pub mod space;
 pub mod staged;
 
 use std::collections::BTreeMap;
@@ -31,6 +32,7 @@ use tauri_plugin_updater::{Update, UpdaterExt};
 use crate::error::{ErrorCode, LauncherError, LauncherResult};
 use crate::state::AppState;
 use crate::sync::lock;
+use space::UpdateSpace;
 
 /// upd.lapi.sh on the way in use, or the update server a test build was made for
 /// (`LAUNCHER_UPDATE_URL` at build time; release builds never set it).
@@ -193,10 +195,7 @@ pub async fn refresh_skins_mod(state: &AppState, manual: bool) {
         return;
     };
     let settings = state.settings();
-    if !manual
-        && (settings.update_mode == UpdateMode::Off
-            || state.network() == crate::state::dto::NetworkStatus::Offline)
-    {
+    if !manual && (settings.update_mode == UpdateMode::Off || state.offline()) {
         return;
     }
     let Ok(client) =
@@ -231,7 +230,7 @@ pub async fn measure_ways(state: &AppState) {
         return;
     };
     load_routes(state);
-    if state.network() == crate::state::dto::NetworkStatus::Offline {
+    if state.offline() {
         return;
     }
     let Ok(client) =
@@ -250,7 +249,7 @@ pub async fn refresh_lists(state: &AppState, measured: bool, reconnected: bool) 
         return;
     };
     load_routes(state);
-    if state.network() == crate::state::dto::NetworkStatus::Offline {
+    if state.offline() {
         return;
     }
     let Ok(client) =
@@ -450,7 +449,8 @@ pub enum UpdateError {
     Signature,
     /// Installing failed; the download link is the way.
     Install,
-    /// A phone's installer had no room for the new version.
+    /// No room for the new version: the launcher says how much it takes
+    /// ([`UpdateView::space`]), or a phone's installer refused it.
     Storage,
     /// A phone's installer was not allowed to install it (a work profile, parental rules,
     /// Play Protect).
@@ -483,6 +483,9 @@ pub struct UpdateView {
     pub downloaded: u64,
     pub total: Option<u64>,
     pub error: Option<UpdateError>,
+    /// Why there is no room ([`UpdateError::Storage`]): the update goes on by itself once
+    /// there is ([`Updates::room_again`]).
+    pub space: Option<UpdateSpace>,
     pub whats_new: Option<WhatsNew>,
     /// The launcher went back to this version: the newer one did not start.
     pub rolled_back: Option<rollback::RolledBack>,
@@ -1010,6 +1013,8 @@ struct ReadyUpdate {
         expect(dead_code, reason = "a phone keeps its checked APK in a file")
     )]
     bytes: Option<Vec<u8>>,
+    /// The package's size: what is shown of an update may be about another download.
+    size: u64,
 }
 
 /// Where an offer came from: the channel that offered it, which must still be the
@@ -1030,6 +1035,8 @@ struct Origin {
 pub struct Updates {
     offered: Mutex<Option<(Update, Origin)>>,
     ready: Mutex<Option<ReadyUpdate>>,
+    /// Held while the room is asked again ([`Updates::room_again`]).
+    asking: Mutex<()>,
     /// A check or download runs.
     busy: AtomicBool,
     /// The interface has shown in this run.
@@ -1070,14 +1077,17 @@ impl Updates {
         (!self.busy.swap(true, Ordering::SeqCst)).then(|| Busy(&self.busy))
     }
 
-    /// Leaves a check or a download the network cut short for [`Updates::look`].
+    /// Leaves a check or a download the network cut short for [`Updates::look`]. A download
+    /// the player pressed for stays one when a later check is cut short too.
     fn leave(&self, pressed: bool) {
         let cut = self.cut.fetch_add(1, Ordering::Relaxed);
         let wait = AGAIN.saturating_mul(1 << cut.min(5)).min(AGAIN_MOST);
-        *lock(&self.left) = Some(Left {
-            pressed,
+        let mut left = lock(&self.left);
+        *left = Some(Left {
+            pressed: pressed || left.is_some_and(|before| before.pressed),
             at: Instant::now() + wait,
         });
+        drop(left);
         self.changed.notify_one();
     }
 
@@ -1196,7 +1206,105 @@ impl Updates {
     fn set(state: &AppState, edit: impl FnOnce(&mut UpdateView)) {
         let mut view = Self::view(state);
         edit(&mut view);
+        if view.phase != Phase::Failed || view.error != Some(UpdateError::Storage) {
+            view.space = None;
+        }
         state.set_update(view);
+    }
+
+    /// Says that the update waits for room.
+    fn no_room(state: &AppState, space: UpdateSpace) {
+        state.console().warn(format!(
+            "Update: not enough free space: it needs {} bytes, {} are free",
+            space.need, space.free
+        ));
+        Self::set(state, |v| {
+            v.phase = Phase::Failed;
+            v.error = Some(UpdateError::Storage);
+            v.space = Some(space);
+        });
+    }
+
+    /// The room a downloaded package of `size` bytes lacks to be put in.
+    fn short_to_install(state: &AppState, size: u64) -> Option<UpdateSpace> {
+        space::short(state.data_root()?.path(), size, 0)
+    }
+
+    /// The package waits to be installed, or first for room.
+    fn show_ready(state: &AppState, size: u64) {
+        Self::set(state, |v| {
+            v.phase = Phase::Ready;
+            v.downloaded = size;
+            v.total = Some(size);
+        });
+        if let Some(space) = Self::short_to_install(state, size) {
+            Self::no_room(state, space);
+        }
+    }
+
+    /// What the update still waits for, asked again. With room for it, it goes on: a
+    /// downloaded one is ready, another downloads.
+    pub fn room_again<R: Runtime>(self: &Arc<Self>, app: &AppHandle<R>) -> Option<UpdateSpace> {
+        let state = app.state::<AppState>();
+        // The window and the bar behind it both ask: only the first one with room goes on.
+        let _one = lock(&self.asking);
+        let was = Self::view(&state).space?;
+        let here = self.is_ready();
+        let coming = if here {
+            0
+        } else {
+            let version = lock(&self.offered).as_ref()?.0.version.clone();
+            let held = package::place(state.data_root()?.path(), &version)
+                .map_or(0, |path| package::held(&path));
+            was.package.saturating_sub(held)
+        };
+        let now = space::short(state.data_root()?.path(), was.package, coming);
+        if let Some(space) = &now {
+            // Another disk may be the short one by now.
+            if (space.need, &space.disk, space.data_disk) != (was.need, &was.disk, was.data_disk) {
+                Self::set(&state, |v| v.space = Some(space.clone()));
+            }
+            return now;
+        }
+        // Held while the phase is set: an update dropped since the disks were asked is not
+        // shown again, and one dropped from here on says so after this.
+        if here {
+            let ready = lock(&self.ready);
+            if ready.is_some() {
+                Self::set(&state, |v| {
+                    v.phase = Phase::Ready;
+                    v.downloaded = was.package;
+                    v.total = Some(was.package);
+                });
+            }
+        } else {
+            let offered = lock(&self.offered);
+            if offered.is_none() {
+                return None;
+            }
+            Self::set(&state, |v| {
+                v.phase = Phase::Available;
+                v.error = None;
+            });
+            drop(offered);
+            let updates = Arc::clone(self);
+            let handle = app.clone();
+            tauri::async_runtime::spawn(async move { updates.download(&handle).await });
+        }
+        None
+    }
+
+    /// Whether a downloaded update must wait for room before it is put in; the player is
+    /// told, and the package stays.
+    fn waits_for_room(&self, state: &AppState) -> bool {
+        let Some(size) = lock(&self.ready).as_ref().map(|ready| ready.size) else {
+            return false;
+        };
+        let Some(space) = Self::short_to_install(state, size) else {
+            return false;
+        };
+        Self::no_room(state, space);
+        true
     }
 
     /// Notice-only check for externally managed builds (Flatpak / AUR, a phone's store):
@@ -1290,8 +1398,22 @@ impl Updates {
         if !manual && !pressed && settings.update_mode == UpdateMode::Off {
             return;
         }
-        if state.network() == crate::state::dto::NetworkStatus::Offline && !manual {
+        if manual && let Some(connection) = app.try_state::<Arc<crate::connectivity::Monitor>>() {
+            connection
+                .look_again(&state, crate::connectivity::LOOK_AGAIN)
+                .await;
+        }
+        if state.offline() {
             self.leave(pressed);
+            // Not over a download or an update that is ready.
+            if manual && let Some(_busy) = self.start() {
+                Self::set(&state, |v| {
+                    if !matches!(v.phase, Phase::Downloading | Phase::Ready) {
+                        v.phase = Phase::Failed;
+                        v.error = Some(UpdateError::Network);
+                    }
+                });
+            }
             return;
         }
         let Some(busy) = self.start() else {
@@ -1381,6 +1503,10 @@ impl Updates {
                         .map(|ready| ready.update.version.trim_start_matches('v').to_owned());
                     if let Some(ready) = ready {
                         if ready == offer.version.trim_start_matches('v') && offer.installable {
+                            // It may have waited for room.
+                            if let Some(space) = Self::view(&state).space {
+                                Self::show_ready(&state, space.package);
+                            }
                             return;
                         }
                         self.drop_ready(&state, "the channel offers another version now");
@@ -1437,11 +1563,11 @@ impl Updates {
                             from_revoked: offer.revoked,
                         };
                         #[cfg(target_os = "android")]
-                        if self.take_kept(&state, &update, &origin) {
+                        if self.take_kept(&state, &update, &origin).await {
                             return;
                         }
                         #[cfg(not(target_os = "android"))]
-                        if misplaced.is_none() && self.take_staged(&state, &update, &origin) {
+                        if misplaced.is_none() && self.take_staged(&state, &update, &origin).await {
                             return;
                         }
                         *lock(&self.offered) = Some((update, origin));
@@ -1486,8 +1612,10 @@ impl Updates {
         self.went_through();
         // A ready update, an APK or staged package kept for a version no longer offered
         // is not installed.
-        if lock(&self.ready).take().is_some() {
-            *lock(&self.offered) = None;
+        let dropped = lock(&self.ready).take().is_some();
+        // Nor is one that only waits for room or for a press.
+        *lock(&self.offered) = None;
+        if dropped {
             state
                 .console()
                 .info("Update: the downloaded update was dropped: the channel no longer offers it");
@@ -1549,7 +1677,7 @@ impl Updates {
     /// Desktop equivalent of [`Self::take_kept`]: promotes a previously staged
     /// package for `update.version` directly to `Phase::Ready` without re-downloading.
     #[cfg(not(target_os = "android"))]
-    fn take_staged(&self, state: &AppState, update: &Update, origin: &Origin) -> bool {
+    async fn take_staged(&self, state: &AppState, update: &Update, origin: &Origin) -> bool {
         let Some(root) = state.data_root() else {
             return false;
         };
@@ -1562,10 +1690,10 @@ impl Updates {
         }
         // Only a package that still matches this offer's signature waits as ready; a
         // short or changed one goes, and the offer downloads again (find-bugs P11).
-        let checked = staged::read(root.path(), &update.version)
-            .ok()
-            .filter(|bytes| !bytes.is_empty() && update.verify(bytes).is_ok());
-        let Some(size) = checked.map(|bytes| bytes.len() as u64) else {
+        let version = update.version.clone();
+        let kept = root.clone();
+        let Some(size) = checked_size(update, move || staged::read(kept.path(), &version)).await
+        else {
             staged::forget(root.path());
             return false;
         };
@@ -1577,19 +1705,16 @@ impl Updates {
             update: update.clone(),
             origin: origin.clone(),
             bytes: None,
+            size,
         });
-        Self::set(state, |v| {
-            v.phase = Phase::Ready;
-            v.downloaded = size;
-            v.total = Some(size);
-        });
+        Self::show_ready(state, size);
         true
     }
 
     /// A phone that kept the checked APK of the offered version, downloaded before a
     /// restart, offers to install it at once; one of another version goes.
     #[cfg(target_os = "android")]
-    fn take_kept(&self, state: &AppState, update: &Update, origin: &Origin) -> bool {
+    async fn take_kept(&self, state: &AppState, update: &Update, origin: &Origin) -> bool {
         let Some(root) = state.data_root() else {
             return false;
         };
@@ -1602,10 +1727,10 @@ impl Updates {
         }
         // Only an APK that still matches this offer's signature waits as ready: a short
         // or damaged one goes, and the update downloads again.
-        let checked = phone::apk_path(root.path(), &update.version)
-            .and_then(|apk| std::fs::read(apk).ok())
-            .filter(|bytes| !bytes.is_empty() && update.verify(bytes).is_ok());
-        let Some(size) = checked.map(|bytes| bytes.len() as u64) else {
+        let apk = phone::apk_path(root.path(), &update.version);
+        let read =
+            move || apk.map_or_else(|| Err(std::io::ErrorKind::NotFound.into()), std::fs::read);
+        let Some(size) = checked_size(update, read).await else {
             phone::forget(root.path());
             return false;
         };
@@ -1617,12 +1742,9 @@ impl Updates {
             update: update.clone(),
             origin: origin.clone(),
             bytes: None,
+            size,
         });
-        Self::set(state, |v| {
-            v.phase = Phase::Ready;
-            v.downloaded = size;
-            v.total = Some(size);
-        });
+        Self::show_ready(state, size);
         true
     }
 
@@ -1744,7 +1866,11 @@ impl Updates {
             let had = package::held(&path);
             let error = match bring(&state, &update, &path, &mut on_chunk).await {
                 Ok(bytes) => break Ok(bytes),
-                Err(error) => error,
+                Err(Stopped::Room(space)) => {
+                    Self::no_room(&state, space);
+                    return;
+                }
+                Err(Stopped::Error(error)) => error,
             };
             if !matches!(error, tauri_plugin_updater::Error::Network(_)) {
                 // Not the signed file. A piece of an earlier try may be why: once more,
@@ -1776,7 +1902,8 @@ impl Updates {
             } else {
                 empty + 1
             };
-            if empty >= TRIES {
+            // Offline it goes on when the internet returns.
+            if empty >= TRIES || state.offline() {
                 break Err(error);
             }
             state
@@ -1844,6 +1971,7 @@ impl Updates {
                     update,
                     origin,
                     bytes: ram_bytes,
+                    size,
                 });
                 // Said only once the update is kept and ready: a close between the
                 // download's end and this point installs nothing, and the line before
@@ -1852,11 +1980,7 @@ impl Updates {
                 state.console().info(format!(
                     "Update: version {version} downloaded and checked; it installs when the launcher closes"
                 ));
-                Self::set(&state, |v| {
-                    v.phase = Phase::Ready;
-                    v.downloaded = size;
-                    v.total = Some(size);
-                });
+                Self::show_ready(&state, size);
             }
             Err(e) => {
                 let message = failure(&state, "downloading", &e);
@@ -1912,10 +2036,22 @@ impl Updates {
                 );
                 return;
             }
+            // Windows ends the installer with the session, wherever it is in its work; the
+            // checked package stays on disk for the next close.
+            #[cfg(windows)]
+            if close_button::session_ending() {
+                state.console().info(
+                    "Update: Windows is shutting down; the staged update will be installed at a later close",
+                );
+                return;
+            }
             if !installed_here() {
                 state.console().info(
                     "Update: this copy runs outside its installed folder; it updates with Restart now",
                 );
+                return;
+            }
+            if self.waits_for_room(state) {
                 return;
             }
             let Some(ready) = self.take_ready(state) else {
@@ -1954,7 +2090,11 @@ impl Updates {
         #[cfg(not(target_os = "android"))]
         {
             let state = app.state::<AppState>();
-            if Self::busy_now(&state) || voice_in_call(app) || !installed_here() {
+            if Self::busy_now(&state)
+                || voice_in_call(app)
+                || !installed_here()
+                || self.waits_for_room(&state)
+            {
                 return false;
             }
             let Some(ready) = self.take_ready(&state) else {
@@ -2013,6 +2153,10 @@ impl Updates {
         }
         #[cfg(not(target_os = "android"))]
         {
+            // The view says it in place of "Restart now".
+            if self.waits_for_room(&state) {
+                return Ok(());
+            }
             let Some(ready) = self.take_ready(&state) else {
                 return Err(LauncherError::invalid_input(
                     "No update has been downloaded.",
@@ -2134,6 +2278,10 @@ impl Updates {
     #[cfg(target_os = "android")]
     fn hand_to_android<R: Runtime>(&self, app: &AppHandle<R>, ask: bool) -> LauncherResult<()> {
         let state = app.state::<AppState>();
+        // The sheet says it in place of "Install".
+        if self.waits_for_room(&state) {
+            return Ok(());
+        }
         let version = lock(&self.ready)
             .as_ref()
             .map(|r| r.update.version.clone())
@@ -2395,6 +2543,19 @@ fn rand_seed() -> u32 {
     u32::from_le_bytes([bytes[0], bytes[1], bytes[2], bytes[3]])
 }
 
+/// Why [`bring`] came back without the package.
+enum Stopped {
+    /// The disks have no room for it.
+    Room(UpdateSpace),
+    Error(tauri_plugin_updater::Error),
+}
+
+impl<E: Into<tauri_plugin_updater::Error>> From<E> for Stopped {
+    fn from(error: E) -> Self {
+        Self::Error(error.into())
+    }
+}
+
 /// One try at the package of `update`, from what `path` holds: its bytes, once they are
 /// the signed ones.
 async fn bring(
@@ -2402,7 +2563,7 @@ async fn bring(
     update: &Update,
     path: &Path,
     on_chunk: impl FnMut(usize, u64, Option<u64>),
-) -> Result<Vec<u8>, tauri_plugin_updater::Error> {
+) -> Result<Vec<u8>, Stopped> {
     let network = tauri_plugin_updater::Error::Network;
     let client = reqwest::Client::builder()
         .user_agent(format!("Launcher/{}", state.app_version()))
@@ -2413,16 +2574,41 @@ async fn bring(
         .read_timeout(STALL)
         .build()
         .map_err(|_| network("no HTTPS client".to_owned()))?;
-    package::fetch(&client, update.download_url.clone(), path, on_chunk)
+    let root = state.data_root();
+    let short = |package, coming| space::short(root.as_ref()?.path(), package, coming);
+    package::fetch(&client, update.download_url.clone(), path, short, on_chunk)
         .await
         .map_err(|broken| match broken {
-            package::Broken::Way(said) => network(said),
+            package::Broken::Way(said) => Stopped::Error(network(said)),
             package::Broken::Disk(e) => e.into(),
+            package::Broken::Room(space) => Stopped::Room(space),
         })?;
-    let bytes = std::fs::read(path)?;
-    update.verify(&bytes)?;
+    let (update, file) = (update.clone(), path.to_path_buf());
+    let bytes = tauri::async_runtime::spawn_blocking(move || {
+        let bytes = std::fs::read(file)?;
+        update.verify(&bytes)?;
+        Ok::<_, tauri_plugin_updater::Error>(bytes)
+    })
+    .await
+    .map_err(std::io::Error::other)??;
     let _ = std::fs::remove_file(path);
     Ok(bytes)
+}
+
+/// The size of a kept package that still matches the signature of `update`. Read and
+/// checked off the shared worker threads: it is up to a hundred megabytes.
+async fn checked_size(
+    update: &Update,
+    read: impl FnOnce() -> std::io::Result<Vec<u8>> + Send + 'static,
+) -> Option<u64> {
+    let update = update.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let bytes = read().ok()?;
+        (!bytes.is_empty() && update.verify(&bytes).is_ok()).then_some(bytes.len() as u64)
+    })
+    .await
+    .ok()
+    .flatten()
 }
 
 /// Asks whether the internet is there at once, so its return is noticed.
@@ -2476,6 +2662,22 @@ mod tests {
         assert!(updates.start().is_none(), "still held after a refusal");
         drop(running);
         assert!(updates.start().is_some());
+    }
+
+    /// "Check for updates" pressed offline must not turn a download the player pressed for
+    /// into a mere check.
+    #[test]
+    fn a_check_cut_short_keeps_the_download_pressed_for() {
+        let updates = Updates::default();
+        let pressed = || lock(&updates.left).map(|left| left.pressed);
+        updates.leave(false);
+        assert_eq!(pressed(), Some(false));
+        updates.leave(true);
+        updates.leave(false);
+        assert_eq!(pressed(), Some(true));
+        updates.went_through();
+        updates.leave(false);
+        assert_eq!(pressed(), Some(false));
     }
 
     #[test]

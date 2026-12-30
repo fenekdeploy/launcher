@@ -525,3 +525,40 @@ fn a_recycled_nick_finds_nothing_of_another_member_in_the_world() {
         assert!(server.admitted(a, &nick("New_Vic")).is_err());
     }
 }
+
+/// Mods on their way to the catalog are looked at again while their run plays; not
+/// while the world is open, nor once each of them came or was found nowhere.
+#[test]
+fn mods_on_their_way_are_looked_at_again() {
+    use crate::worlds::pack::MissingState;
+    let of = |state| vec![MissingMod::of("handmade.jar", state)];
+    let mut inner = Inner {
+        seen: Some(Seen {
+            instance: InstanceId::generate(),
+            run: "run".to_owned(),
+            reach: Reach::Linked,
+            share: None,
+            game: None,
+        }),
+        ..Inner::default()
+    };
+    inner.found_missing("run", of(MissingState::Searching));
+    let now = Instant::now();
+    assert!(inner.missing_due(now).is_none(), "just looked at");
+    let later = now + LOOK_AGAIN;
+    assert_eq!(
+        inner.missing_due(later),
+        Some(("run".to_owned(), of(MissingState::Searching)))
+    );
+    assert!(inner.missing_due(later).is_none(), "one look at a time");
+    let later = later + LOOK_AGAIN;
+    inner.opening = true;
+    assert!(inner.missing_due(later).is_none(), "it opens");
+    inner.opening = false;
+    for state in [MissingState::Ready, MissingState::NotFound] {
+        inner.missing = Some(("run".to_owned(), of(state)));
+        assert!(inner.missing_due(later).is_none(), "{state:?}");
+    }
+    inner.missing = Some(("another run".to_owned(), of(MissingState::Checking)));
+    assert!(inner.missing_due(later).is_none());
+}

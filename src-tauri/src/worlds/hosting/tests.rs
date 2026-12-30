@@ -458,6 +458,71 @@ async fn a_guest_plays_again_after_quitting_the_game() {
     assert!(!guest.connected());
 }
 
+/// The network went away for both sides at once: the guest, back first, hears that no one
+/// hosts the room, and still gives the host its time to open it again.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_guests_own_time_offline_does_not_count_against_the_host() {
+    let fake =
+        fake_service::start(&[(HOST, "Host_Player", true), (GUEST, "Guest_One", false)]).await;
+    let (server, _connections) = test_server().await;
+    let host_endpoint = bind(Reach::Loopback, true).await.unwrap();
+    let host_address = host_endpoint.addr();
+    let host = start(
+        client(&fake, HOST),
+        Arc::clone(&server) as Arc<dyn WorldServer>,
+        gates(host_endpoint),
+        loopback(),
+        ROOM,
+        8,
+        None,
+        Arc::new(|| {}),
+    )
+    .await
+    .unwrap();
+    let guest_client = client(&fake, GUEST);
+    let room = guest_client.room(ROOM).await.unwrap();
+    let guest = joining::join(
+        Arc::clone(&guest_client),
+        bind(Reach::Loopback, false).await.unwrap(),
+        Visit {
+            room: &room,
+            nick: Nick::parse("Guest_One").unwrap(),
+            route: Route::Known(host_address),
+            version_name: "1.21.1".into(),
+        },
+        Arc::new(|| {}),
+    )
+    .await
+    .unwrap();
+
+    lock(&fake.world).stalled = true;
+    guest.cut();
+    assert!(eventually(|| guest.reconnecting()).await);
+    // Longer than the host's time, which the guest spends without the service.
+    tokio::time::sleep(joining::HOST_GRACE * 2).await;
+    drop(host);
+    let asked = |world: &fake_service::World| {
+        world
+            .calls
+            .iter()
+            .filter(|call| call.ends_with("/tickets"))
+            .count()
+    };
+    let before = {
+        let mut world = lock(&fake.world);
+        world.session.as_mut().unwrap().3 = true;
+        world.stalled = false;
+        asked(&world)
+    };
+    assert!(eventually(|| asked(&lock(&fake.world)) > before).await);
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    assert!(!guest.gave_up(), "the host gets its time from now on");
+    assert!(
+        eventually(|| guest.gave_up()).await,
+        "and the guest ends once it is over"
+    );
+}
+
 #[tokio::test(flavor = "multi_thread")]
 async fn a_lapsed_lease_cuts_guests_off_and_opens_a_new_session() {
     let fake =
@@ -501,6 +566,8 @@ async fn a_lapsed_lease_cuts_guests_off_and_opens_a_new_session() {
     assert!(eventually(|| host.status().reopening).await);
     assert_eq!(host.ended(), None, "the world keeps running");
     assert!(eventually(|| !guest.connected()).await);
+    // The world is opening again: the guest's game waits, it is not told closed.
+    assert_eq!(guest.rejoin_state(), crate::worlds::rejoin::State::Away);
 
     // Back again: a new session on a fresh endpoint, never the lapsed one.
     lock(&fake.world).stalled = false;

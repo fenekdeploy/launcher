@@ -349,6 +349,8 @@ export function SkinEditor({
 
   // The current frame stays in sight in its row.
   useEffect(() => {
+    // One frame has nothing to scroll to, and the page would move down to it.
+    if (list.length < 2) return;
     frameList.current
       ?.querySelector('[aria-pressed="true"]')
       ?.scrollIntoView({ block: 'nearest', inline: 'nearest' });

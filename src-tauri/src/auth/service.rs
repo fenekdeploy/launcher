@@ -170,7 +170,7 @@ fn vault_key(profile_id: &str) -> String {
 fn superseded() -> LauncherError {
     LauncherError::new(
         ErrorCode::AuthCancelled,
-        "This sign-in was replaced by a newer account action.",
+        "This sign-in was canceled because you did something else with your accounts.",
     )
 }
 

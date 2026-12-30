@@ -1,11 +1,12 @@
-import { fireEvent, render as draw, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render as draw, screen, waitFor } from '@testing-library/react';
 import { openRows } from '../../test/rows';
 import { mockIPC } from '@tauri-apps/api/mocks';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { FrameSample, SmoothPreview, SmoothRecord } from '../../lib/contracts';
 import { loadLanguage, setLanguage } from '../../lib/strings';
 import { instanceFixture } from '../../test/fixtures';
 import { SmoothCard } from './SmoothCard';
+import { askSmooth } from './smoothAsk';
 import { smootherLine } from './smoothText';
 
 /** Renders and opens the option rows, as a player presses them to read. */
@@ -70,6 +71,35 @@ describe('SmoothCard', () => {
   afterEach(async () => {
     await loadLanguage('en');
     setLanguage('en');
+  });
+
+  it('turns on when the uninstaller’s button asked for it, then lets the game start', async () => {
+    const calls: string[] = [];
+    let fails = true;
+    const instance = instanceFixture({ id: 'i-1', loader: fabric });
+    mockIPC((cmd) => {
+      calls.push(cmd);
+      // eslint-disable-next-line @typescript-eslint/only-throw-error -- as the core answers
+      if (cmd === 'smooth_on' && fails) throw { code: 'NETWORK_ERROR', message: 'Offline.' };
+      return cmd === 'smooth_on' ? instance : null;
+    });
+    const then = vi.fn();
+    askSmooth('i-2', then);
+    draw(<SmoothCard instance={instance} />);
+    expect(calls).not.toContain('smooth_on');
+    // An error stays on the card, and no game starts.
+    act(() => {
+      askSmooth('i-1', then);
+    });
+    expect(await screen.findByRole('alert')).toBeVisible();
+    expect(then).not.toHaveBeenCalled();
+    fails = false;
+    act(() => {
+      askSmooth('i-1', then);
+    });
+    await waitFor(() => {
+      expect(then).toHaveBeenCalledOnce();
+    });
   });
 
   it('says what slows the computer and what it will do, and turns on with the switch', async () => {

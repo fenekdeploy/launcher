@@ -11,6 +11,7 @@
 pub mod help;
 pub mod scrub;
 pub mod solutions;
+pub mod uninstall;
 
 use std::collections::HashMap;
 use std::fs;
@@ -218,8 +219,8 @@ impl Poster for HttpPoster {
             if let Some(work) = work {
                 request = request.header("Launcher-Work", work);
             }
-            let response = request.send().await.map_err(|e| {
-                crate::net::map_transport_error(&e)
+            let response = crate::connectivity::send(request).await.map_err(|e| {
+                e.launcher_error()
                     .safe_details
                     .and_then(|d| d.get("transport").map(|t| format!("{t:?}")))
                     .unwrap_or_else(|| "transport".to_owned())
@@ -650,17 +651,19 @@ fn world_report(root: &DataRoot, world_id: &str) -> LauncherResult<WorldReport> 
     })
 }
 
-/// The nicks a server log names when players come and go.
+/// The nicks a server log names when players come and go, as the game prints its lines
+/// and as [`crate::console::fold_text`] does (`[thread/LEVEL] logger: …`), and a player's
+/// own game in its copy of the chat.
 fn log_nicks(log: &str) -> Vec<String> {
     static NICK: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
         regex::Regex::new(
-            r"\]: ([A-Za-z0-9_]{2,16})(?:\[/[^\]]*\] logged in| joined the game| left the game| lost connection)",
+            r"(?m)(?:\](?:: | [\w.$/-]+: )(?:\[System\] )?(?:\[CHAT\] )?|\[CDATA\[(?:\[System\] )?\[CHAT\] )(?:([A-Za-z0-9_]{2,16})(?:\[/[^\]]*\] logged in| joined the game| left the game| lost connection)|UUID of player ([A-Za-z0-9_]{2,16}) is )",
         )
         .expect("valid")
     });
     let mut found: Vec<String> = NICK
         .captures_iter(log)
-        .filter_map(|c| c.get(1).map(|m| m.as_str().to_owned()))
+        .filter_map(|c| c.get(1).or(c.get(2)).map(|m| m.as_str().to_owned()))
         .collect();
     found.sort();
     found.dedup();
@@ -794,9 +797,32 @@ impl Reports {
         scrub_context(state, root, home)
     }
 
-    /// Builds what a report about `subject` would hold, scrubbed.
+    /// Builds what a report about `subject` would hold, scrubbed, and keeps it for
+    /// [`Self::send`].
     pub fn preview(
         &self,
+        state: &AppState,
+        subject: &Subject,
+        home: Option<&Path>,
+    ) -> LauncherResult<Preview> {
+        let preview = Self::compose(state, subject, home)?;
+        let mut previews = self.previews.lock().unwrap_or_else(PoisonError::into_inner);
+        if previews.len() > 20 {
+            previews.clear();
+        }
+        previews.insert(preview.id.clone(), preview.clone());
+        drop(previews);
+        let opened = if preview.source == "game" {
+            "opened_game"
+        } else {
+            "opened_launcher"
+        };
+        crate::stats::event(state, crate::stats::Area::Report, opened);
+        Ok(preview)
+    }
+
+    /// What a report about `subject` holds, scrubbed.
+    fn compose(
         state: &AppState,
         subject: &Subject,
         home: Option<&Path>,
@@ -811,6 +837,17 @@ impl Reports {
         if let Some(world) = &world {
             cx.names.extend(world.guests.iter().cloned());
         }
+        // So does the log of a game with a world open to friends: its own server writes
+        // there who came and left.
+        let output = match subject {
+            Subject::Game { run_id, .. } => {
+                read_text(&root.run_logs(valid_uuid(run_id)?).join("output.log"))
+                    .map(|text| crate::console::fold_text(&text))
+            }
+            _ => None,
+        };
+        cx.names
+            .extend(output.as_deref().map(log_nicks).unwrap_or_default());
         let mut removed = scrub::Counts::default();
         let mut files = Vec::new();
         let mut add_file = |name: &str, text: &str, optional: bool| {
@@ -844,8 +881,6 @@ impl Reports {
                     .unwrap_or(Value::Null);
                 let diagnosis: Option<crate::launch::crash::CrashDiagnosis> =
                     serde_json::from_value(kept["diagnosis"].clone()).ok();
-                let output = read_text(&logs.join("output.log"))
-                    .map(|text| crate::console::fold_text(&text));
                 if let Some(text) = &output {
                     add_file("output.log", &start_and_end(text), false);
                 }
@@ -1053,27 +1088,14 @@ impl Reports {
                 }
             }
         };
-        let preview = Preview {
+        Ok(Preview {
             id: uuid::Uuid::new_v4().to_string(),
             // After the scrubbing, whose marks can be longer than what they hide.
             signature: within_limit(preview.signature),
             files,
             removed,
             ..preview
-        };
-        let mut previews = self.previews.lock().unwrap_or_else(PoisonError::into_inner);
-        if previews.len() > 20 {
-            previews.clear();
-        }
-        previews.insert(preview.id.clone(), preview.clone());
-        drop(previews);
-        let opened = if preview.source == "game" {
-            "opened_game"
-        } else {
-            "opened_launcher"
-        };
-        crate::stats::event(state, crate::stats::Area::Report, opened);
-        Ok(preview)
+        })
     }
 
     /// Puts the chosen files of a preview in the outbox and tries to send it.
@@ -1208,7 +1230,7 @@ impl Reports {
             let _ = fs::remove_file(&meta_path);
             return Delivery::Queued;
         };
-        if state.network() == crate::state::dto::NetworkStatus::Offline {
+        if state.offline() {
             return Delivery::Queued;
         }
         // The work, again with what the service asks once if it asks more.
@@ -1308,7 +1330,7 @@ impl Reports {
         let Some(root) = state.data_root() else {
             return;
         };
-        if state.network() == crate::state::dto::NetworkStatus::Offline {
+        if state.offline() {
             return;
         }
         let dir = outbox(&root);

@@ -1660,6 +1660,10 @@ describe('ModsView', () => {
   });
 
   describe('modpacks', () => {
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
     const packProject: ModsProject = { ...project, kind: 'modpack', slug: 'pack', title: 'Pack' };
     const packVersion: ModsVersion = {
       ...version,
@@ -1707,6 +1711,137 @@ describe('ModsView', () => {
         state: 'preparing',
         error: null,
       }),
+    });
+
+    /** The catalog as it answers a phone: one pack of each fit, `light` in two pages. */
+    const onPhones = (query: Record<string, unknown>): ModsSearchPage => {
+      const hit = (n: number, title: string, mods: number, packFit: ModsHit['packFit']) => ({
+        ...(page.hits[0] as ModsHit),
+        id: `00000000-0000-4000-8000-0000000001${String(10 + n)}`,
+        kind: 'modpack' as const,
+        slug: `p${String(n)}`,
+        title,
+        mods,
+        packFit: packFit ?? null,
+      });
+      const all = [
+        hit(0, 'Huge', 493, 'computer'),
+        hit(1, 'Big', 120, 'heavy'),
+        hit(2, 'Small', 24, 'light'),
+        hit(3, 'Tiny', 1, 'light'),
+      ].filter((h) => query.fit === undefined || h.packFit === query.fit);
+      const from = query.offset as number;
+      return { total: all.length, hits: all.slice(from, from + 1) };
+    };
+
+    it('starts on a phone with the packs that suit it, the rest one switch away', async () => {
+      vi.spyOn(window.navigator, 'userAgent', 'get').mockReturnValue(
+        'Mozilla/5.0 (Linux; Android 16) AppleWebKit/537.36',
+      );
+      const calls = setup(
+        {
+          ...answers(() => ready),
+          mods_search: (args) => onPhones(args.query as Record<string, unknown>),
+        },
+        'modpack',
+        null,
+      );
+      const light = await screen.findByRole('region', { name: 'Light' });
+      expect(await within(light).findByText('Small')).toBeVisible();
+      expect(within(light).getByText('24 mods')).toBeVisible();
+      expect(within(light).queryByText('Fabric')).toBeNull();
+      expect(screen.queryByText('Big')).toBeNull();
+      fireEvent.click(screen.getByRole('radio', { name: 'Heavy' }));
+      expect(await screen.findByText('120 mods')).toBeVisible();
+      expect(screen.queryByText('Small')).toBeNull();
+      fireEvent.click(screen.getByRole('radio', { name: 'For a computer' }));
+      const computer = await screen.findByRole('region', { name: 'For a computer' });
+      expect(await within(computer).findByText('Huge')).toBeVisible();
+
+      // Back from a pack's page the same packs are on screen.
+      fireEvent.click(within(computer).getByRole('button', { name: /^Huge/ }));
+      fireEvent.click(await screen.findByRole('button', { name: 'Back to results' }));
+      expect(await screen.findByRole('radio', { name: 'For a computer' })).toBeChecked();
+      expect(screen.getByText('Huge')).toBeVisible();
+
+      // A search lists them all, each with its label.
+      fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'pack' } });
+      fireEvent.submit(screen.getByRole('search'));
+      await waitFor(() => {
+        expect(screen.queryByRole('radio', { name: 'Heavy' })).toBeNull();
+      });
+      const last = named('mods_search', calls).at(-1)?.args.query as Record<string, unknown>;
+      expect(last).toMatchObject({ text: 'pack' });
+      expect(last.fit).toBeUndefined();
+    });
+
+    it('grows the phone’s packs as the end of the list nears, without a button', async () => {
+      vi.spyOn(window.navigator, 'userAgent', 'get').mockReturnValue(
+        'Mozilla/5.0 (Linux; Android 16) AppleWebKit/537.36',
+      );
+      vi.stubGlobal(
+        'IntersectionObserver',
+        class {
+          constructor(private readonly told: (entries: { isIntersecting: boolean }[]) => void) {}
+          observe() {
+            this.told([{ isIntersecting: true }]);
+          }
+          unobserve() {}
+          disconnect() {}
+        },
+      );
+      try {
+        setup(
+          { mods_search: (args) => onPhones(args.query as Record<string, unknown>) },
+          'modpack',
+          null,
+        );
+        expect(await screen.findByText('Small')).toBeVisible();
+        expect(await screen.findByText('Tiny')).toBeVisible();
+        expect(screen.queryByRole('button', { name: 'Show more' })).toBeNull();
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    });
+
+    it('says so on a phone when no pack suits it', async () => {
+      vi.spyOn(window.navigator, 'userAgent', 'get').mockReturnValue(
+        'Mozilla/5.0 (Linux; Android 16) AppleWebKit/537.36',
+      );
+      setup({ mods_search: () => ({ total: 0, hits: [] }) }, 'modpack', null);
+      expect(await screen.findByText('No modpacks here yet.')).toBeVisible();
+      expect(screen.getByRole('radio', { name: 'Heavy' })).toBeVisible();
+    });
+
+    it('asks a computer’s catalog for no fit', async () => {
+      const calls = setup({}, 'modpack', null);
+      expect(await screen.findByRole('heading', { name: 'All modpacks' })).toBeVisible();
+      for (const call of named('mods_search', calls))
+        expect((call.args.query as Record<string, unknown>).fit).toBeUndefined();
+      expect(screen.queryByRole('region', { name: 'Heavy' })).toBeNull();
+    });
+
+    it('offers to keep a pack too big for the phone for the computer', async () => {
+      const calls = setup(
+        {
+          ...answers(() => ready),
+          mods_project: () => ({
+            ...packProject,
+            phoneFit: { mods: 493, fit: 'computer', needsMib: 8192, getsMib: 2048 },
+          }),
+        },
+        'modpack',
+        null,
+      );
+      fireEvent.click(await screen.findByRole('button', { name: /^Sodium/ }));
+      const article = await screen.findByRole('article', { name: 'Pack' });
+      expect(
+        await screen.findByText(/has 493 mods\. It needs about 8 GB.* gets about 2 GB/),
+      ).toBeVisible();
+      expect(within(article).getByRole('button', { name: 'Save for the computer' })).toBeVisible();
+      fireEvent.click(await within(article).findByRole('button', { name: 'Install anyway' }));
+      expect(await screen.findByRole('dialog', { name: 'Install Pack' })).toBeVisible();
+      expect(named('mods_pack', calls).length).toBeGreaterThan(0);
     });
 
     it('offers a CurseForge modpack (a zip) for install too', async () => {
@@ -1905,7 +2040,7 @@ describe('ModsView', () => {
                 Promise.reject({
                   code: 'invalid_input',
                   message:
-                    'This code leads to a different pack, not the one this installation was made from.',
+                    'This code is for a different pack, not the one this installation was made from.',
                 }),
         },
         'installed',
@@ -1919,7 +2054,7 @@ describe('ModsView', () => {
       expect(save).toBeDisabled();
       fireEvent.change(field, { target: { value: 'abcd-efgh' } });
       fireEvent.click(save);
-      expect(await within(dialog).findByText(/leads to a different pack/)).toBeVisible();
+      expect(await within(dialog).findByText(/is for a different pack/)).toBeVisible();
       newest = () => ({ state: 'latest' });
       fireEvent.change(field, { target: { value: 'k7qm-3xrp' } });
       fireEvent.click(save);
@@ -2428,6 +2563,24 @@ describe('Catalog', () => {
       const staleStrip = await screen.findByRole('region', { name: 'Collections' });
       expect(within(staleStrip).getByRole('button', { name: 'Popular this week' })).toBeVisible();
       expect(named('mods_collections', staleCalls)).toHaveLength(1);
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
+  it('asks for the collections again after the clock went back', async () => {
+    let now = 1_000_000_000;
+    const clock = vi.spyOn(Date, 'now').mockImplementation(() => now);
+    try {
+      const first = setup({ mods_collections: () => [] });
+      await waitFor(() => {
+        expect(named('mods_collections', first)).toHaveLength(1);
+      });
+      await screen.findByRole('article', { name: 'Sodium' });
+      cleanup();
+      now = 1_000_000;
+      setup({ mods_collections: () => [collection({})] });
+      expect(await screen.findByRole('region', { name: 'Collections' })).toBeVisible();
     } finally {
       clock.mockRestore();
     }
@@ -3066,6 +3219,33 @@ describe('Catalog', () => {
     fireEvent.click(retry);
     // The notice goes while the search runs: the focus waits on the list's heading.
     expect(screen.getByRole('heading', { name: 'All mods' })).toHaveFocus();
+    expect(await screen.findByText('Sodium')).toBeVisible();
+    expect(named('mods_search', calls)).toHaveLength(2);
+  });
+
+  it('asks again by itself, once, when the internet returns', async () => {
+    let fail = true;
+    const calls = setup({
+      mods_search: () => {
+        if (fail) throw new Error('offline');
+        return page;
+      },
+    });
+    cleanup();
+    calls.length = 0;
+    const at = (network: 'offline' | 'online') => (
+      <ModsView
+        snapshot={snapshotFixture({ instances: [fabric], network })}
+        instanceId={fabric.id}
+        section="mod"
+        onSection={vi.fn()}
+        onInstance={vi.fn()}
+      />
+    );
+    const { rerender } = render(at('offline'));
+    expect(await screen.findByText('No internet')).toBeVisible();
+    fail = false;
+    rerender(at('online'));
     expect(await screen.findByText('Sodium')).toBeVisible();
     expect(named('mods_search', calls)).toHaveLength(2);
   });

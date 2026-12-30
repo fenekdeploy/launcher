@@ -25,7 +25,8 @@
   display: none;
 }
 
-:root[data-android] .row > button[data-closes]:only-child {
+:root[data-android] .row > button[data-closes]:only-child,
+:global([data-from-below]) .row > button:only-child {
   flex: 1 1 100%;
   min-height: 2.75rem;
 }
@@ -66,4 +67,30 @@
   inline-size: 100%;
   min-height: 2.75rem;
   margin-block: var(--space-1);
+}
+
+/* The answers at the foot of a phone's sheet stay in sight while the rest scrolls. */
+:global([data-from-below]) > .row:last-child,
+:global([data-from-below]) > :is(form, div):last-child > .row:last-child {
+  position: sticky;
+  inset-block-end: calc(-1 * var(--sheet-foot));
+  z-index: 2;
+  margin-block-end: calc(-1 * var(--sheet-foot));
+  padding-block: var(--space-2) var(--sheet-foot);
+  background: var(--color-surface-raised);
+}
+
+@media (min-width: 601px) and (max-width: 1000px) and (max-height: 500px) {
+  /* A phone on its side has the width: three buttons share one line. */
+  :root[data-android] :is(.row, .phoneRow):has(> button:nth-of-type(3)) > button {
+    flex: 1 1 0;
+  }
+}
+
+/* Beside an open keyboard the field needs the room (Dialog.module.css). */
+@media (max-height: 260px) {
+  :global([data-from-below]) > .row:last-child,
+  :global([data-from-below]) > :is(form, div):last-child > .row:last-child {
+    position: static;
+  }
 }

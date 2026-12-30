@@ -476,11 +476,14 @@ export function SkinStage({
 
   return (
     <div className={styles.stage} data-view-open={viewOpen || undefined}>
-      <div className={styles.stageHead}>
-        {/* Trying on or worn shows in the picture and the grid; only a warning is said. */}
-        {noMod && <span className={styles.stageTag}>{s.tag.noMod}</span>}
-        {headEnd}
-      </div>
+      {/* No line kept over the picture when nothing stands in it. */}
+      {(noMod || headEnd != null) && (
+        <div className={styles.stageHead}>
+          {/* Trying on or worn shows in the picture and the grid; only a warning is said. */}
+          {noMod && <span className={styles.stageTag}>{s.tag.noMod}</span>}
+          {headEnd}
+        </div>
+      )}
       <div className={styles.view} data-background={background} data-flat={flat || undefined}>
         {flat ? (
           <div className={styles.flat}>

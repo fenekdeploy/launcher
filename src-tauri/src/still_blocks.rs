@@ -1,7 +1,7 @@
 //! The pack that held animated blocks still on Adreno 5xx phones, taken out again.
 //! Launchers up to 1.2.5 wrote `fenek-still` into an installation's `resourcepacks/` and
 //! turned it on; the game's texture updates now go through rows of 64 pixels there instead
-//! (`phone_pace::pitch_uploads`), so the blocks move. Each phone launch takes the pack out
+//! (`phone_pace::uploads`), so the blocks move. Each phone launch takes the pack out
 //! of an installation that has it; this goes once those launchers are gone.
 
 use std::io;

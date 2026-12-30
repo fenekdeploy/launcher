@@ -125,7 +125,7 @@
 }
 
 .list.tall {
-  max-height: 21rem;
+  max-height: clamp(11rem, 100vh - 24rem, 21rem);
 }
 
 .row {
@@ -259,5 +259,43 @@
   .row[aria-pressed='true'] {
     outline: 2px solid Highlight;
     outline-offset: -2px;
+  }
+}
+
+@media (min-width: 601px) and (max-width: 1000px) and (max-height: 500px) {
+  :root[data-android] .picker {
+    gap: var(--space-2);
+  }
+
+  :root[data-android] .tabs {
+    margin-inline: 0;
+    padding-inline: 0;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  :root[data-android] .count,
+  :root[data-android] .hint {
+    display: none;
+  }
+
+  :root[data-android] .list.tall,
+  :root[data-android] .list {
+    max-height: calc(max(21rem, 100dvh - 5.25rem) - 7.75rem);
+  }
+
+  :root[data-android] .row {
+    flex-wrap: nowrap;
+  }
+
+  :root[data-android] .date {
+    flex-basis: auto;
+    margin-inline-start: auto;
+  }
+}
+
+@media (min-width: 601px) and (max-width: 1000px) and (max-height: 380px) {
+  :root[data-android] .list.tall {
+    max-height: 15rem;
   }
 }

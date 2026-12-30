@@ -76,6 +76,14 @@ pub const PHONE_LIGHT_BELOW_MIB: Knob = Knob {
     min: 3 * 1024,
     max: 12 * 1024,
 };
+/// Below this a phone is small for the catalog's modpacks (`mods::phone_word`): a 4 GB one
+/// reports about 3.6 GiB, a 6 GB one about 5.5.
+pub const PHONE_SMALL_BELOW_MIB: Knob = Knob {
+    name: "phoneSmallBelowMib",
+    built_in: 5 * 1024,
+    min: 2 * 1024,
+    max: 7 * 1024,
+};
 pub const PHONE_LIGHT_BELOW: Knob = Knob {
     name: "phoneLightBelowKhz",
     built_in: PHONE_LIGHT_BELOW_KHZ,

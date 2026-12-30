@@ -113,10 +113,44 @@
 }
 
 .asSheet > .dialog {
+  --sheet-pad: var(--space-6);
+  --sheet-foot: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+
   width: 100%;
-  padding: var(--space-6) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+  max-height: calc(100% - var(--space-6));
+  padding: 0 calc(var(--space-4) + env(safe-area-inset-right, 0px)) var(--sheet-foot)
+    calc(var(--space-4) + env(safe-area-inset-left, 0px));
   border: 0;
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  scroll-padding-block: 4rem 5rem;
+}
+
+/* The title with its cross and the answers stay in sight while what is between scrolls. */
+.asSheet > .dialog > .head {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  padding-block: var(--sheet-pad) var(--space-1);
+  background: var(--color-surface-raised);
+}
+
+@media (min-width: 601px) and (max-width: 1000px) and (max-height: 500px) {
+  .asSheet > .dialog {
+    --sheet-pad: var(--space-3);
+
+    max-height: 100%;
+  }
+}
+
+/* A phone on its side with the keyboard open: the field alone fits, the rest scrolls. */
+@media (max-height: 260px) {
+  .asSheet > .dialog {
+    scroll-padding-block: var(--space-2);
+  }
+
+  .asSheet > .dialog > .head {
+    position: static;
+  }
 }
 
 .screenHead {

@@ -1,7 +1,7 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { mockIPC } from '@tauri-apps/api/mocks';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { WorldsSolo, WorldsState } from '../../lib/contracts';
+import type { WorldsMissingMod, WorldsSolo, WorldsState } from '../../lib/contracts';
 import { instanceFixture } from '../../test/fixtures';
 import { onShowFriends } from '../friends/showChat';
 import { forgetFriendsView } from '../friends/useFriends';
@@ -30,11 +30,15 @@ function withSolo(solo: Partial<WorldsSolo>): WorldsState {
       open: null,
       opening: false,
       failed: null,
-      notInCatalog: [],
+      missingMods: [],
       limit: 8,
       ...solo,
     },
   };
+}
+
+function missing(state: WorldsMissingMod['state'], ...names: string[]): WorldsMissingMod[] {
+  return names.map((name) => ({ name, state }));
 }
 
 type Call = { cmd: string; args: Record<string, unknown> };
@@ -114,7 +118,9 @@ describe('SoloBand', () => {
     expect(screen.getByText('You’re in “⁨My island⁩”')).toBeInTheDocument();
     expect(screen.getByText('Single player · Minecraft 1.21.4')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Invite friends' }));
-    expect(await screen.findByRole('dialog', { name: 'Invite to the world' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('dialog', { name: 'Invite friends to your world' }),
+    ).toBeInTheDocument();
     // Showing the window opens nothing yet.
     expect(called(calls, 'worlds_solo_open')).toHaveLength(0);
     fireEvent.click(await screen.findByRole('button', { name: 'Invite Guest_One' }));
@@ -244,21 +250,22 @@ describe('SoloBand', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it('names the mods friends could not install and allows opening anyway', async () => {
+  it('names the mods the catalog did not find and allows opening anyway', async () => {
     const calls = answer();
     render(
       <SoloBand
-        state={withSolo({ notInCatalog: ['my-private-tweaks-1.4.jar', 'shaderfix-beta.jar'] })}
+        state={withSolo({
+          missingMods: missing('not_found', 'BelowLand-1.20.1-2.3.jar', 'shaderfix-fabric.jar'),
+        })}
         instances={[instance]}
       />,
     );
-    expect(
-      screen.getByRole('region', { name: 'Friends can’t install these mods automatically' }),
-    ).toBeInTheDocument();
-    expect(screen.getByText('my-private-tweaks-1.4.jar')).toBeInTheDocument();
-    expect(screen.getByText('shaderfix-beta.jar')).toBeInTheDocument();
+    const band = screen.getByRole('region', { name: 'We couldn’t find 2 mods' });
+    expect(band).toHaveTextContent('\u2068BelowLand\u2069, \u2068shaderfix\u2069');
+    expect(band).toHaveTextContent('Friends will have to install them themselves.');
     expect(screen.queryByRole('button', { name: 'Invite friends' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Show files' }));
+    fireEvent.click(screen.getByRole('button', { name: 'More' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Show files' }));
     await waitFor(() => {
       const request = called(calls, 'open_instance_folder')[0]?.args.request as {
         payload: Record<string, unknown>;
@@ -267,25 +274,72 @@ describe('SoloBand', () => {
     });
     // Opening anyway sends manualMods: true to worlds_solo_open.
     fireEvent.click(screen.getByRole('button', { name: 'Open anyway' }));
-    expect(await screen.findByRole('dialog', { name: 'Invite to the world' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('dialog', { name: 'Invite friends to your world' }),
+    ).toBeInTheDocument();
     fireEvent.click(await screen.findByRole('button', { name: 'Invite Guest_One' }));
     await waitFor(() => {
       expect(called(calls, 'worlds_solo_open')[0]?.args).toEqual({ manualMods: true });
     });
   });
 
+  it('counts the mods that came while the rest are looked for, and lists them all', () => {
+    answer();
+    const names = Array.from({ length: 14 }, (_, i) => `Mod${String.fromCharCode(65 + i)}-1.0.jar`);
+    const mods = [
+      ...missing('ready', ...names.slice(0, 3)),
+      ...missing('checking', ...names.slice(3, 9)),
+      ...missing('searching', ...names.slice(9)),
+    ];
+    render(<SoloBand state={withSolo({ missingMods: mods })} instances={[instance]} />);
+    const band = screen.getByRole('region', { name: 'Looking for mods: 3 of 14 ready' });
+    expect(within(band).getByRole('progressbar')).toHaveAttribute('value', '3');
+    fireEvent.click(within(band).getByRole('button', { name: 'and 11 more' }));
+    const list = within(screen.getByRole('dialog', { name: 'Mods outside the catalog: 14' }));
+    expect(list.getAllByRole('listitem')).toHaveLength(14);
+    expect(list.getAllByText('Ready')).toHaveLength(3);
+    expect(list.getAllByText('Checking')).toHaveLength(6);
+    expect(list.getAllByText('Looking')).toHaveLength(5);
+  });
+
+  it('waits for one mod, opens anyway from the menu, and invites once it is there', async () => {
+    answer();
+    const { rerender } = render(
+      <SoloBand
+        state={withSolo({ missingMods: missing('searching', 'BelowLand-2.3.jar') })}
+        instances={[instance]}
+      />,
+    );
+    expect(screen.getByText('Looking for \u2068BelowLand\u2069')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Open anyway' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'More' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Open anyway' }));
+    expect(
+      await screen.findByRole('dialog', { name: 'Invite friends to your world' }),
+    ).toBeInTheDocument();
+    rerender(
+      <SoloBand
+        state={withSolo({ missingMods: missing('ready', 'BelowLand-2.3.jar') })}
+        instances={[instance]}
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'Invite friends' })).toBeInTheDocument();
+  });
+
   it('hard-blocks harmful mods without an Open anyway option', () => {
     answer();
     render(
       <SoloBand
-        state={withSolo({ harmfulMods: ['bad-mod.jar'], notInCatalog: ['other.jar'] })}
+        state={withSolo({
+          harmfulMods: ['bad-mod-1.0.jar'],
+          missingMods: missing('not_found', 'other.jar'),
+        })}
         instances={[instance]}
       />,
     );
-    expect(
-      screen.getByRole('region', { name: 'These mods are blocked as harmful' }),
-    ).toBeInTheDocument();
-    expect(screen.getByText('bad-mod.jar')).toBeInTheDocument();
+    const band = screen.getByRole('region', { name: '\u2068bad-mod\u2069 is dangerous' });
+    // The file to remove, by its whole name.
+    expect(band).toHaveTextContent('bad-mod-1.0.jar');
     expect(screen.queryByRole('button', { name: 'Open anyway' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Invite friends' })).toBeNull();
   });
@@ -295,7 +349,7 @@ describe('SoloBand', () => {
     render(
       <SoloBand
         state={withSolo({
-          notInCatalog: ['x.jar'],
+          missingMods: missing('not_found', 'x.jar'),
           open: { room: ROOM, folder: 'New World', players: [], backupAt: null },
         })}
         instances={[instance]}
@@ -315,7 +369,8 @@ describe('SoloBand', () => {
   it('says on a phone how many friends it lets in, and that the game slows', () => {
     answer();
     render(<SoloBand state={withSolo({ limit: 2 })} instances={[instance]} />);
-    expect(screen.getByText(/До 2 друзей за раз|Up to 2 friends at a time/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /You’re in/ }));
+    expect(screen.getByText(/Up to 2 friends at a time/)).toBeTruthy();
     expect(screen.getByRole('button', { name: /Позвать друзей|Invite friends/ })).toBeTruthy();
   });
 

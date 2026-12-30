@@ -19,6 +19,7 @@ import { useRestorePoint } from '../undo/restorePoint';
 import { UndoChange } from '../undo/UndoChange';
 import { updateEach } from '../mods/updateAll';
 import { PersonalFrame } from './PersonalFrame';
+import { versionPair } from './versionPair';
 import { relativeTime } from './when';
 import { setUpdateRun, useUpdateRun } from './updateRuns';
 import styles from './Personal.module.css';
@@ -57,7 +58,18 @@ function gameLine(instance: InstanceSummary): string {
   return parts.join(' · ');
 }
 
-function Files({ updates }: { updates: readonly FeedModUpdate[] }) {
+/** From which version to which, without the game and the loader the card's line names. */
+function Versions({ update, game }: { update: FeedModUpdate; game: string }) {
+  const { from, to } = versionPair(update.fromNumber, update.toNumber, game);
+  return (
+    <span className={styles.fileVersion} dir="ltr">
+      {from !== '' && `${from} → `}
+      <b>{to}</b>
+    </span>
+  );
+}
+
+function Files({ updates, game }: { updates: readonly FeedModUpdate[]; game: string }) {
   const rest = updates.slice(SHOWN);
   return (
     <ul className={styles.files}>
@@ -68,12 +80,11 @@ function Files({ updates }: { updates: readonly FeedModUpdate[] }) {
           ) : (
             <span className={styles.fileBlank} aria-hidden="true" />
           )}
-          <span className={styles.fileName} dir="auto">
-            {update.title}
-          </span>
-          <span className={styles.fileVersion} dir="ltr">
-            {update.fromNumber !== '' && `${update.fromNumber} → `}
-            <b>{update.toNumber}</b>
+          <span className={styles.fileText}>
+            <span className={styles.fileName} dir="auto">
+              {update.title}
+            </span>
+            <Versions update={update} game={game} />
           </span>
         </li>
       ))}
@@ -258,7 +269,7 @@ export function ModUpdatesCard({ card, instance, held, ...actions }: Props) {
       title={t.title({ name, count: offered.length })}
       line={`${gameLine(instance)} · ${t.fits}`}
     >
-      <Files updates={offered} />
+      <Files updates={offered} game={instance.versionId} />
       {updating && (
         <div className={styles.progress}>
           <ProgressBar value={run.done} max={run.total} label={t.updatingButton} />

@@ -274,7 +274,7 @@ impl WorldServer for SoloServer {
         // The player's own nick never plays as a guest of their own world.
         if nick.same(&self.host) {
             return Err(crate::error::LauncherError::invalid_input(
-                "The host’s nick can’t join as a guest.",
+                "The host’s nick isn’t available to guests.",
             ));
         }
         // Files another account played under this nick stay with it.

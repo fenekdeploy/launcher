@@ -46,6 +46,9 @@ pub const RESET_REFUSED: u32 = 2;
 /// Close code of a connection that let no one play for [`IDLE_CONNECTION`]:
 /// the guest opens a new one, without telling the player, when it is needed.
 pub const CLOSE_IDLE: u32 = 3;
+/// Close code of every connection when the host lost its session with the service
+/// while its world still runs: it is opening the room again, and guests wait for it.
+pub const CLOSE_REOPENING: u32 = 4;
 /// How long a connection may stay with no admitted stream. Each holds one of
 /// [`CONNECTIONS_TOTAL`], which computers that never play must not keep.
 pub const IDLE_CONNECTION: Duration = Duration::from_secs(10 * 60);
@@ -111,6 +114,13 @@ impl TunnelHost {
                 true
             }
             None => false,
+        }
+    }
+
+    /// Closes every guest's connection with `code`, so each knows why.
+    pub fn close_all(&self, code: u32, reason: &[u8]) {
+        for (_, connection) in lock(&self.shared.connections).values() {
+            connection.close(VarInt::from_u32(code), reason);
         }
     }
 

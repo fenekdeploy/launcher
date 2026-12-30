@@ -334,13 +334,13 @@ pub fn validate_manifest(manifest: &HandoffManifest, expected_sha256: &str) -> L
     if manifest.format != FORMAT {
         return Err(LauncherError::new(
             ErrorCode::UnsupportedVersionMetadata,
-            "This world handoff uses an unsupported format.",
+            "This world can’t be handed over because its format isn’t supported.",
         ));
     }
     if !sha256_text(expected_sha256) || manifest.sha256()? != expected_sha256 {
         return Err(LauncherError::new(
             ErrorCode::UnsupportedVersionMetadata,
-            "The world handoff manifest does not match what the room promised.",
+            "The list of transferred world files doesn’t match the one the room sent earlier.",
         ));
     }
     world::validate_name(&manifest.name)?;

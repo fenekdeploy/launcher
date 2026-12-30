@@ -53,6 +53,12 @@
   background: var(--color-hover);
 }
 
+/* In a phone's sheet a quiet Cancel is a button like the one beside it. */
+:global([data-from-below]) .ghost[data-closes] {
+  border-color: var(--color-border-strong);
+  color: var(--color-text);
+}
+
 /* Deletes or stops: the danger color on a border, a tint only on hover. Never filled:
    the filled button is a question's main answer. */
 .danger {

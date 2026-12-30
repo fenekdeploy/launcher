@@ -433,11 +433,11 @@ impl Skins {
         {
             return Ok(catalog.clone());
         }
-        let response = self
+        let request = self
             .http
             .get(format!("{}/v1/decor", base()))
-            .header(reqwest::header::ACCEPT, "application/json")
-            .send()
+            .header(reqwest::header::ACCEPT, "application/json");
+        let response = crate::connectivity::send(request)
             .await
             .map_err(|_| SkinsProblem::Network)?;
         if response.status().as_u16() != 200 {
@@ -482,10 +482,8 @@ impl Skins {
                 return Ok(bytes);
             }
         }
-        let response = self
-            .http
-            .get(format!("{}/v1/decor/files/{hash}", base()))
-            .send()
+        let request = self.http.get(format!("{}/v1/decor/files/{hash}", base()));
+        let response = crate::connectivity::send(request)
             .await
             .map_err(|_| SkinsProblem::Network)?;
         if response.status().as_u16() != 200 {

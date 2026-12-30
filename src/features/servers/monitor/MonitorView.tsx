@@ -2,7 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'rea
 import { Button } from '../../../components/Button';
 import { Icon } from '../../../components/Icon';
 import { Loading, LoadingGrid } from '../../../components/Loading';
-import { Notice } from '../../../components/Notice';
+import { LoadFailed } from '../../../components/LoadFailed';
 import { Screen } from '../../../components/Screen';
 import { Segmented } from '../../../components/Segmented';
 import { StateDot } from '../../../components/StateDot';
@@ -61,7 +61,8 @@ import { trust, useTrusted } from '../trusted';
 import type { PlayLink } from '../../../lib/siteLinks';
 import { Sparkline } from './Sparkline';
 import { useMonitorDetails, useMonitorMenu, useMonitorPage, useReleases } from './useMonitor';
-import { ServersEmpty } from '../ServersEmpty';
+import { PictureCard } from '../../../components/PictureCard';
+import { ServersPicture } from '../ServersPicture';
 import { ConfirmEmail } from '../../accounts/ConfirmEmail';
 import styles from './Monitor.module.css';
 
@@ -1194,9 +1195,15 @@ export function MonitorView({
   const [filtersOpen, setFiltersOpen] = useState(false);
   const filtersId = useId();
   const backButton = (
-    <button type="button" className={styles.back} onClick={onBack}>
+    <button
+      type="button"
+      className={styles.back}
+      aria-label={m.back}
+      title={m.back}
+      onClick={onBack}
+    >
       <Icon name="back" size={18} mirror />
-      {m.back}
+      <span className={phone ? undefined : styles.backWord}>{m.back}</span>
     </button>
   );
   const filterCount =
@@ -1254,7 +1261,9 @@ export function MonitorView({
         page === null || none ? undefined : phone ? (
           <Tag tone="neutral">{count(counts?.get('all') ?? page.total)}</Tag>
         ) : (
-          <Tag tone="neutral">{m.total({ count: counts?.get('all') ?? page.total })}</Tag>
+          <span className={styles.headCount}>
+            <Tag tone="neutral">{m.total({ count: counts?.get('all') ?? page.total })}</Tag>
+          </span>
         )
       }
       actions={
@@ -1298,7 +1307,8 @@ export function MonitorView({
       }
     >
       {none ? (
-        <ServersEmpty
+        <PictureCard
+          picture={<ServersPicture />}
           title={m.emptyTitle}
           text={m.emptyText}
           actions={
@@ -1362,20 +1372,14 @@ export function MonitorView({
               </div>
             )}
             {state === 'failed' || state === 'busy' ? (
-              <Notice tone="danger">
-                <span className={styles.failed}>
-                  {state === 'busy' ? m.busy : m.failed}
-                  <Button
-                    size="small"
-                    variant="secondary"
-                    onClick={() => {
-                      setRefreshes((n) => n + 1);
-                    }}
-                  >
-                    {m.retry}
-                  </Button>
-                </span>
-              </Notice>
+              <LoadFailed
+                strip={page !== null}
+                network={snapshot.network}
+                text={state === 'busy' ? m.busy : m.failed}
+                onRetry={() => {
+                  setRefreshes((n) => n + 1);
+                }}
+              />
             ) : page === null ? (
               <Loading label={m.loading} />
             ) : null}

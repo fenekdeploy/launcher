@@ -59,7 +59,6 @@
       "tester": "테스트 계정",
       "loading": "프로그램 불러오는 중…",
       "unreachable": "지금은 프로그램 서비스에 연결할 수 없어요.",
-      "retry": "다시 시도",
       "closed": "아직 프로그램이 시작되지 않았어요.",
       "rules": "규칙",
       "signIn": "런처 계정으로 로그인",
@@ -323,7 +322,7 @@
         "update": "업데이트",
         "later": "나중에"
       },
-      "helpTip": "조회수에 지급 단가를 곱한 금액이 잠시 보류된 뒤 지급돼요. 영상은 하루에 최대 10개까지 제출할 수 있고, 동시에 활성 상태로 유지할 수 있는 영상은 최대 50개예요."
+      "helpTip": "조회수에 지급 단가를 곱한 금액이 지급되며, 지급까지는 조금 기다려야 해요. 영상은 하루에 최대 10개까지 제출할 수 있고, 동시에 활성 상태로 유지할 수 있는 영상은 최대 50개예요."
     },
     "palette": {
       "find": "찾기",
@@ -2655,7 +2654,7 @@
       "graphicsShaders": "1.12 미만 버전의 Iris, Oculus, OptiFine은 OpenGL에서만 작동해요",
       "zinkUsual": "일반",
       "zinkName": "Zink",
-      "zinkAsk": "Zink를 사용하면 게임이 몇 배 더 느려져요. 예를 들어 초당 60프레임 대신 10프레임만 나올 수 있어요. 셰이더가 필요할 때만 켜세요.",
+      "zinkAsk": "Zink를 사용하면 게임이 더 느려지고, 셰이더까지 사용하면 초당 약 10프레임으로 훨씬 느려져요. 셰이더가 필요할 때만 켜세요.",
       "zinkTurnOn": "Zink 켜기",
       "zinkHint": "Zink는 OpenGL 4.6을 완전히 지원해 OptiFine과 Iris 셰이더를 사용할 수 있지만, 게임이 더 느려져요. 게임을 처음 실행할 때 약 10 MB를 다운로드해요.",
       "playElsewhere": {
@@ -2852,7 +2851,7 @@
       "phoneRendererAuto": "자동",
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
-      "phoneRendererHint": "자동으로 설정하면 Minecraft 1.17 이상 모드팩에서는 MobileGlues를, 1.16 이하 모드팩에서는 GL4ES를 사용해요. 게임이나 모드의 화면이 제대로 표시되지 않을 때만 바꾸세요.",
+      "phoneRendererHint": "자동으로 설정하면 Minecraft 1.17 이상에서는 MobileGlues를, 1.16 이하에서는 GL4ES를 사용해요. 게임이나 모드의 화면이 제대로 표시되지 않을 때만 바꾸세요.",
       "phoneRendererWarnMobileglues": "MobileGlues는 이전 버전인 OpenGL 2.1을 지원하지 않아 Minecraft 1.16 이하에서는 화면이 안 나올 수 있어요. GL4ES 또는 자동으로 설정하세요.",
       "memoryUnit": "MiB",
       "memoryOutside": "이 컴퓨터에서는 최대 메모리를 {min, number, ::group-off}~{max, number, ::group-off} MiB로 설정해야 해요.",
@@ -3520,11 +3519,13 @@
           "other": "기타"
         },
         "details": "자세한 내용 (선택)",
-        "detailsExample": "예: 채팅에서 계정 비밀번호를 요구해요"
+        "detailsExample": "예: 채팅에서 계정 비밀번호를 요구해요",
+        "needReason": "무엇이 문제인지 선택해 주세요."
       },
       "logsWait": "아직 로그를 찾고 있어요. 잠시 기다리거나 체크를 해제하고 로그 없이 보내 주세요.",
       "logsFailed": "로그를 찾지 못했어요. ‘보내기’를 다시 누르거나 체크를 해제하고 로그 없이 보내 주세요.",
-      "refused": "서비스에서 의견을 받지 못해 전송되지 않았어요. 작성한 내용은 그대로 있으니 파일을 일부 빼고 다시 시도해 주세요."
+      "refused": "서비스에서 의견을 받지 못해 전송되지 않았어요. 작성한 내용은 그대로 있으니 파일을 일부 빼고 다시 시도해 주세요.",
+      "already": "런처에 이미 있는 기능일 수 있어요"
     },
     "deleteInstance": {
       "delete": "설치본 삭제",
@@ -5061,7 +5062,11 @@
         "sourceCheckedLabel": "카탈로그에서 확인 완료",
         "sourceCheckedTip": "카탈로그에서 확인했어요. 파일은 저희 서버에 저장되어 있으며 안전 검사를 통과했어요.",
         "trailer": "트레일러",
-        "trailerPlay": "트레일러 보기"
+        "trailerPlay": "트레일러 보기",
+        "tooBig": "이 모드팩에는 모드가 {count, plural, other {#개}} 있어요. 메모리가 약 {needs}GB 필요하지만, 이 휴대폰에서 게임이 쓸 수 있는 메모리는 약 {gets}GB예요.",
+        "forComputer": "컴퓨터용으로 저장",
+        "savedForComputer": "컴퓨터용으로 저장됨",
+        "installAnyway": "그래도 설치"
       },
       "add": {
         "title": "{name}에 {title} 추가",
@@ -5370,7 +5375,6 @@
       },
       "requests": {
         "hint": "카탈로그에 추가해 달라고 요청한 항목과 진행 상황을 확인하세요.",
-        "none": "아직 요청이 없어요.",
         "refresh": "새로 고침",
         "states": {
           "queued": "대기 중",
@@ -6143,7 +6147,6 @@
         "sharedNone": "아직 공유한 항목이 없어요.",
         "ready": "공유 가능",
         "readyHelp": "모드가 있는 설치본과 아직 공유하지 않은 내 파일이에요.",
-        "readyNone": "새로 공유할 항목이 없어요.",
         "requests": "내 요청",
         "changed": "변경 사항 있음",
         "checking": "검토 중",
@@ -6276,7 +6279,25 @@
         "newVersion": "새 버전",
         "whoFixed": "모드팩을 받을 사람은 모드팩 제작자만 정할 수 있어."
       },
-      "modpackIsInstallation": "모드팩은 자체 Minecraft 버전, 모드 로더, 모드를 갖춘 새 설치본으로 설치돼요."
+      "modpackIsInstallation": "모드팩은 자체 Minecraft 버전, 모드 로더, 모드를 갖춘 새 설치본으로 설치돼요.",
+      "packFit": {
+        "forPhone": "이 휴대폰에 맞게",
+        "tabs": {
+          "light": "가벼움",
+          "heavy": "무거움",
+          "computer": "컴퓨터용"
+        },
+        "fitHow": "휴대폰의 메모리와 프로세서, 모드팩에 들어 있는 모드 수를 기준으로 나눠요.",
+        "heavyHow": "실행에 오래 걸리거나 끊길 수 있어요. 아직 모드 수를 세지 않은 모드팩은 목록 끝에 있어요.",
+        "computerHow": "모드가 아주 많아서 휴대폰에서는 대체로 메모리가 부족해요. 그래도 설치할 수는 있어요.",
+        "none": "아직 모드팩이 없어요.",
+        "mods": "{count, plural, other {모드 #개}}",
+        "words": {
+          "light": "가벼움",
+          "heavy": "무거움",
+          "computer": "컴퓨터용"
+        }
+      }
     },
     "worlds": {
       "title": "친구와 함께하는 세계",
@@ -6345,13 +6366,6 @@
         "players": "{count, plural, =0 {아직 플레이 중인 사람이 없어요} other {#명: {names}}}",
         "health": "{tps} TPS, 틱당 {ms} ms",
         "behind": "{count, plural, other {최근 10분 동안 서버 처리가 #번 지연됐어요}}",
-        "phases": {
-          "starting": "시작 중",
-          "ready": "열림",
-          "stopping": "저장 후 닫는 중",
-          "exited": "닫힘",
-          "restarting": "다시 시작 중"
-        },
         "ended": {
           "stopped": "세계가 저장되고 닫혔어요.",
           "server_exited": "세계 서버가 중지됐어요.",
@@ -6369,7 +6383,6 @@
         "titleUnknownStopping": "내 세계 저장 후 닫는 중",
         "titleUnknownClosed": "내 세계 닫힘",
         "titleRestarting": "‘{room}’ 다시 시작 중",
-        "restarting": "{why, select, hung {{time}에 서버가 멈췄어요} other {{time}에 서버가 비정상 종료됐어요}}. 런처가 서버를 다시 시작하고 있어요. 친구들은 게임에서 기다리면 자동으로 다시 접속돼요.",
         "restarted": "{why, select, hung {{time}에 서버가 멈춰 다시 시작했어요.} other {{time}에 서버가 비정상 종료되어 다시 시작했어요.}}",
         "restartMod": "‘{mod}’ 모드가 원인일 수 있어요.",
         "restartCount": "최근 1시간 동안 다시 시작한 횟수: {count}/{limit}회.",
@@ -6390,21 +6403,33 @@
           "saved": "세계가 저장됐어요.",
           "lastMinutes": "최근 몇 분 동안의 진행 상황은 저장되지 않았을 수 있어요."
         },
-        "memory": "메모리: {used} / {max}"
+        "memory": "메모리: {used} / {max}",
+        "titleStarting": "{room} 시작 중",
+        "titleUnknownStarting": "내 세계 시작 중",
+        "closesNext": "저장이 끝나면 세계가 닫혀요.",
+        "titleReopening": "{room} 다시 여는 중",
+        "titleUnknownReopening": "내 세계 다시 여는 중",
+        "reopeningShort": "연결이 끊겼어요. 친구들은 자동으로 다시 연결돼요.",
+        "titleUnknownRestarting": "내 세계 다시 시작 중",
+        "crashed": "{why, select, hung {{time}에 서버가 멈췄어요.} other {{time}에 서버가 비정상 종료됐어요.}}",
+        "friendsReturn": "친구들은 자동으로 다시 연결돼요."
       },
       "guest": {
         "title": "{room} 방에서",
         "connected": "호스트에 연결됐어요. '플레이'를 눌러 게임을 시작하세요.",
         "lost": "호스트와의 연결이 끊겼어요.",
-        "path": {
-          "direct": "연결: 호스트 컴퓨터에 직접 연결됐어요.",
-          "relay": "연결: 컴퓨터끼리 직접 연결할 수 없어 런처의 중계 서버를 통해 연결됐어요.",
-          "relayIn": "연결: 컴퓨터끼리 직접 연결할 수 없어 {city}에 있는 런처의 중계 서버를 통해 연결됐어요."
-        },
         "reconnecting": "호스트와의 연결이 끊겼어요. 다시 연결 중…",
         "again": "다시 연결",
         "titleUnknown": "친구의 세계에서",
-        "restarting": "세계를 다시 시작하고 있어요. 게임 중이라면 세계가 열리는 대로 자동으로 다시 연결돼요."
+        "restarting": "세계를 다시 시작하고 있어요. 게임 중이라면 세계가 열리는 대로 자동으로 다시 연결돼요.",
+        "titleLost": "{room} 방과의 연결이 끊겼어요",
+        "titleRefused": "{room} 방에 들어갈 수 없어요",
+        "route": {
+          "direct": "호스트에 직접 연결됨",
+          "relay": "중계 서버를 통해 연결됨",
+          "relayIn": "중계 서버를 통해 연결됨: {city}"
+        },
+        "relayWhy": "컴퓨터끼리 직접 연결할 수 없어서 저희 중계 서버를 통해 연결했어요."
       },
       "refusals": {
         "BAD_FRAME": "호스트의 런처가 이 런처와 통신하지 못했어요. 두 런처를 모두 업데이트해 주세요.",
@@ -6644,7 +6669,6 @@
         "title": "내 싱글플레이 세계",
         "hint": "친구와 함께하는 세계로 복사할 수 있어요. 원본은 원래 설치본에 그대로 남아요.",
         "meta": "{installation}, {game}",
-        "none": "설치본에 아직 싱글플레이 세계가 없어요.",
         "importNamed": "{name} 가져오기",
         "metaSize": "{installation}, {game}, {size}"
       },
@@ -6804,7 +6828,18 @@
         "prepButton": "미리 다운로드",
         "prepDone": "모두 다운로드했어요. 세계가 열리면 몇 초 만에 참여할 수 있어요.",
         "notify": "세계가 열리면 알림 받기",
-        "closedTitle": "세계가 닫혀 있어요"
+        "closedTitle": "세계가 닫혀 있어요",
+        "metaOne": "{mod} 모드 대기 중",
+        "metaMany": "모드 {total, number}개 중 {ready, number}개 준비됨",
+        "notMade": "세계가 생성되지 않았어요",
+        "note": "{count, plural, other {모드를 찾아 확인하고 있어요. 준비가 끝나면 세계가 자동으로 생성돼요.}}",
+        "slow": "{count, plural, other {확인이 오래 걸리고 있지만, 세계는 자동으로 생성될 거예요. 기다리기 싫으시면 친구에게 이 모드를 설치해 달라고 한 뒤, 싱글플레이 세계에서 친구를 초대하세요.}}",
+        "busy": "모드가 준비됐어요. 게임을 종료하면 세계가 자동으로 생성돼요.",
+        "missingOne": "{mod} 모드를 찾지 못했어요. 그래도 이 모드로 함께 플레이할 수 있어요. 친구에게도 이 모드를 설치해 달라고 한 뒤, 싱글플레이 세계에서 친구를 초대하세요.",
+        "missingMany": "이 모드들을 찾지 못했어요. 그래도 이 모드들로 함께 플레이할 수 있어요. 친구에게도 이 모드들을 설치해 달라고 한 뒤, 싱글플레이 세계에서 친구를 초대하세요.",
+        "stop": "취소",
+        "remove": "제거",
+        "play": "게임 열기"
       },
       "signedOut": {
         "ownTitle": "친구와 함께하는 나만의 세계",
@@ -6812,10 +6847,6 @@
         "signInAgain": "런처 계정의 로그인이 만료됐어요. 다시 로그인해 주세요.",
         "serversTitle": "온라인 서버",
         "serversText": "각자의 커뮤니티가 있는 대형 서버예요. 런처 계정 없이도 즐길 수 있어요.",
-        "serversLoading": "서버 찾는 중…",
-        "serversOfflineTitle": "인터넷 연결 없음",
-        "serversOfflineText": "런처가 인터넷에 다시 연결되면 여기에 서버가 표시돼요.",
-        "serversNone": "지금은 표시할 서버가 없어요.",
         "moreTitle": "런처 계정의 다른 혜택",
         "skinsTitle": "스킨과 망토",
         "skinsText": "HD와 애니메이션도 지원해요. 런처 모드를 설치한 모든 플레이어에게 보여요.",
@@ -6890,8 +6921,6 @@
         "offHint": "설정에서 모드가 꺼져 있어요. 켜면 다음에 게임을 시작할 때부터 적용돼요.",
         "turnedOn": "런처 모드가 켜졌어요. 친구를 초대하려면 게임을 다시 시작하세요.",
         "turnOn": "켜기",
-        "modsTitle": "이 모드는 친구에게 자동으로 설치되지 않아요",
-        "modsHint": "이 모드들은 런처 카탈로그에 없어요. ‘모드’ 탭에서 링크로 추가하거나 설치본에서 제거하세요. 친구에게 이미 같은 모드가 있다면 그대로 세계를 열어도 돼요.",
         "showFiles": "파일 보기",
         "tag": "싱글플레이 세계",
         "openWhile": "{owner} 님이 플레이하는 동안 공개",
@@ -6899,10 +6928,20 @@
         "phoneLimit": "한 번에 친구 {count, plural, other {최대 #명}}까지 함께할 수 있어요. 휴대폰에서 세계와 내 게임을 동시에 실행하므로 발열이 심해지고 배터리가 더 빨리 닳아요.",
         "phoneWeakTitle": "이 휴대폰에서는 친구에게 세계를 열 수 없어요",
         "phoneWeakHint": "이 휴대폰에서 서버와 게임을 함께 실행하면 너무 느려져요. 대신 친구의 세계로 초대받아 함께 플레이할 수 있어요.",
-        "harmfulTitle": "유해한 모드로 차단되었어요",
-        "harmfulHint": "친구에게 세계를 열기 전에 설치본에서 이 모드들을 제거하세요.",
         "openAnyway": "그래도 열기",
-        "tooManyInvites": "이 세계에 아직 유효한 초대가 20개 있어 더 보낼 수 없어요. 초대는 각각 하루 동안 유효하니 나중에 다시 시도해 주세요."
+        "tooManyInvites": "이 세계에 아직 유효한 초대가 20개 있어 더 보낼 수 없어요. 초대는 각각 하루 동안 유효하니 나중에 다시 시도해 주세요.",
+        "phoneWeakShort": "대신 친구에게 세계로 초대해 달라고 해 보세요.",
+        "harmfulOne": "{mod} 모드는 위험해요",
+        "harmfulMany": "위험한 모드: {count, number}개",
+        "harmfulRemove": "{count, plural, other {친구를 초대하려면 해당 모드를 삭제하세요.}}",
+        "waitOne": "{mod} 모드 찾는 중",
+        "waitMany": "모드 찾는 중: {total, number}개 중 {ready, number}개 준비됨",
+        "waitHint": "확인이 끝나면 친구를 초대할 수 있어요.",
+        "missingOne": "{mod} 모드를 찾지 못했어요",
+        "missingMany": "{count, plural, other {모드 #개를 찾지 못했어요}}",
+        "missingHint": "{count, plural, other {친구가 해당 모드를 직접 설치해야 해요.}}",
+        "failedTitle": "친구에게 세계를 공개하지 못했어요",
+        "again": "다시 시도"
       },
       "openCount": "열림 · {max}명 중 {online}명",
       "playingCount": "{max}명 중 {online}명",
@@ -6925,10 +6964,6 @@
         "stopAndStart": "세계 닫고 넘기기",
         "starting": "준비 중…",
         "betterAction": "{nick} 님에게 넘기기",
-        "sourceTitle": "{nick} 님에게 호스팅 넘기는 중",
-        "sourceTitleUnknown": "호스팅 넘기는 중",
-        "targetTitle": "{nick} 님이 호스팅을 넘기려고 해요",
-        "targetTitleUnknown": "이 세계의 호스팅 받기",
         "offerMeta": "{size} · {files, plural, other {파일 #개}}",
         "offerHint": "이 컴퓨터에서 수락하면 세계를 다운로드하고 호스트가 돼요. 세계를 처음 열기 전에 Minecraft EULA에 동의해야 해요. 전송이 끝날 때까지 Fenek을 닫지 마세요.",
         "phoneOnly": "이 세계를 넘겨받아 호스팅하려면 컴퓨터에서 Fenek을 여세요.",
@@ -6942,16 +6977,31 @@
         "expired": "수락하기 전에 호스팅 이전 요청이 만료되었어요.",
         "phases": {
           "preparing": "세계를 백업하고 전송 준비 중…",
-          "waiting": "새 호스트가 자신의 컴퓨터에서 수락하기를 기다리는 중…",
-          "sending": "세계 파일 전송 중…",
-          "receiving": "세계 파일 다운로드 및 확인 중…",
-          "committing": "방 소유권 이전 중…",
-          "done": "호스팅을 넘겼어요.",
-          "failed": "호스팅을 넘기지 못했어요."
-        }
+          "committing": "방 소유권 이전 중…"
+        },
+        "targetTitle": "{nick} 님이 ‘{room}’ 세계를 넘기려고 해요",
+        "offerShort": "이제부터 이 컴퓨터에서 실행돼요.",
+        "sending": "‘{room}’ 세계 넘기는 중",
+        "receiving": "‘{room}’ 세계 다운로드 중",
+        "handed": "‘{room}’ 세계를 넘겼어요",
+        "taken": "이제 ‘{room}’ 세계의 주인이 되셨어요",
+        "notDone": "‘{room}’ 세계를 넘기지 못했어요",
+        "waitingFor": "{nick} 님이 자신의 컴퓨터에서 수락하기를 기다리는 중…",
+        "acceptAgain": "다시 수락"
       },
       "keptOnPhone": "이 휴대폰에 저장됨",
-      "phoneRoom": "방을 열려면 컴퓨터가 필요해요. 휴대폰에서는 게임 안에서 친구를 초대하세요. 싱글플레이 세계에 들어가서 ‘친구 초대’를 누르면 돼요."
+      "phoneRoom": "방을 열려면 컴퓨터가 필요해요. 휴대폰에서는 게임 안에서 친구를 초대하세요. 싱글플레이 세계에 들어가서 ‘친구 초대’를 누르면 돼요.",
+      "disconnectShort": "나가기",
+      "missing": {
+        "more": "{count, plural, other {외 #개}}",
+        "title": "카탈로그에 없는 모드: {count, number}개",
+        "states": {
+          "searching": "찾는 중",
+          "checking": "확인 중",
+          "ready": "완료",
+          "not_found": "찾지 못함"
+        }
+      }
     },
     "advancements": {
       "title": "발전 과제",
@@ -7174,7 +7224,6 @@
       "paging": "서버 목록 페이지",
       "loading": "서버 목록 불러오는 중",
       "failed": "서버 목록을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.",
-      "retry": "다시 시도",
       "nothing": "검색 결과가 없어요. 검색어나 필터를 바꿔 보세요.",
       "reset": "필터 초기화",
       "detailsLoading": "상세 정보 불러오는 중",
@@ -7855,7 +7904,12 @@
       "noticeZypper": "이 런처는 .rpm 패키지로 설치됐으며, 저희 zypper용 저장소에서 업데이트를 받아요.",
       "availableBodyRestart": "지금 업데이트를 다운로드한 뒤 런처를 다시 시작해서 설치해.",
       "readyBodyRestart": "업데이트 다운로드와 확인이 끝났어요. 이 런처는 설치 폴더 밖에 있어서 런처를 다시 시작해야 업데이트가 설치돼요.",
-      "readyShortRestart": "다운로드 완료. 런처를 다시 시작하면 설치돼."
+      "readyShortRestart": "다운로드 완료. 런처를 다시 시작하면 설치돼.",
+      "space": {
+        "needsSpace": "업데이트에 공간이 필요해요",
+        "barTitle": "업데이트 공간 부족",
+        "barSub": "{need}가 필요하지만 남은 공간은 {free}예요."
+      }
     },
     "downloads": {
       "title": "다운로드",
@@ -8499,7 +8553,8 @@
       },
       "safetyTipShort": "비밀번호나 이메일·문자로 받은 코드는 친구에게도 절대 알려주지 마세요.",
       "askTitle": "로그인하고 페넥에게 질문하기",
-      "askSignedOut": "질문을 저장했어요. 로그인하면 여기에서 다시 볼 수 있어요. 계정은 무료예요."
+      "askSignedOut": "질문을 저장했어요. 로그인하면 여기에서 다시 볼 수 있어요. 계정은 무료예요.",
+      "askFirst": "모드를 사용하거나 게임이 갑자기 꺼지는 문제를 해결할 때, 친구와 함께 플레이할 때 도움을 받을 수 있어요. 계정은 무료예요."
     },
     "voice": {
       "call": "통화",
@@ -9641,7 +9696,8 @@
         "noSpace": "휴대전화에 이 파일을 저장할 공간이 부족해요.",
         "tooLarge": "파일이 너무 커서 런처에서 처리할 수 없어요.",
         "unreadable": "파일을 읽지 못했어요.",
-        "addShaderPack": "셰이더 추가"
+        "addShaderPack": "셰이더 추가",
+        "bedrockWorld": "이 세계는 휴대전화나 콘솔용 Minecraft(Bedrock Edition)에서 만든 세계예요. Java Edition에서는 열 수 없어요."
       },
       "folderFallback": {
         "titles": {
@@ -9963,7 +10019,8 @@
         "warning": "방금 직접 입력한 내용이 아니라면 ‘나중에’를 누르세요."
       },
       "journal": {
-        "fatalAlert": "내부 오류로 런처가 종료되었어요.\n\n오류 기록이 저장되었어요. 보고서를 보내려면 런처를 다시 실행해 주세요."
+        "fatalAlert": "내부 오류로 런처가 종료되었어요.\n\n오류 기록이 저장되었어요. 보고서를 보내려면 런처를 다시 실행해 주세요.",
+        "noWebview": "Windows 구성 요소인 WebView2가 없어 런처를 실행할 수 없어요.\n\nFenek Launcher를 다시 설치하면 복구돼요. 세계와 모드는 그대로 있으니 안심하세요."
       },
       "discord": {
         "getLauncher": "런처 다운로드",
@@ -10522,7 +10579,7 @@
       "spare": {
         "title": "불필요한 런처 파일 · {size}",
         "text": "어떤 설치본에서도 더 이상 쓰지 않는 게임 버전, 라이브러리, Java와 다운로드가 끝나지 않은 파일이에요. 세계, 모드, 스크린샷은 그대로 둬요.",
-        "short": "쓰지 않는 게임 버전, Java와 다운로드가 끝나지 않은 파일이에요. 세계와 모드는 그대로 둬요.",
+        "short": "쓰지 않는 게임 버전이에요. 세계와 모드는 그대로 둬요.",
         "button": "정리",
         "clearing": "정리 중…"
       },
@@ -10545,7 +10602,7 @@
         "title": "시스템 저장 공간",
         "text": "용량이 큰 파일, 임시 파일, 사용하지 않는 앱을 시스템에서 확인할 수 있어요.",
         "phoneTitle": "휴대폰 저장 공간",
-        "phoneText": "Android에서 무엇이 공간을 차지하는지 확인할 수 있어요.",
+        "phoneText": "무엇이 공간을 차지하는지 확인할 수 있어요.",
         "button": "열기"
       },
       "takes": "약 {size} 필요",
@@ -10553,7 +10610,10 @@
       "waitsOther": "공간이 충분해지면 런처가 진행 중이던 작업을 자동으로 마저 끝내요.",
       "hintMove": "{disk} 디스크가 거의 꽉 찼어요. {other} 디스크에는 {free}가 남아 있어요. 게임을 그쪽으로 옮길까요?",
       "hintMoveButton": "{other}(으)로 이동",
-      "hintLow": "{where, select, phone {휴대폰에} none {디스크에} other {{disk} 디스크에}} 공간이 거의 없어요. {free}만 남아 있어요."
+      "hintLow": "{where, select, phone {휴대폰에} none {디스크에} other {{disk} 디스크에}} 공간이 거의 없어요. {free}만 남아 있어요.",
+      "leadUpdate": "런처 업데이트에 {need}가 필요하지만, {where, select, phone {휴대폰에는} none {디스크에는} other {{disk} 디스크에는}} {free}만 남아 있어요.",
+      "waitsUpdate": "공간이 충분해지면 업데이트가 자동으로 계속돼요.",
+      "waitsUpdatePhone": "그다음에는 업데이트가 자동으로 계속돼요."
     },
     "startup": {
       "title": "실행 중",
@@ -10592,6 +10652,37 @@
       "help2": "표시되는 macOS 또는 Safari 업데이트를 설치하세요.",
       "help3": "런처를 다시 여세요.",
       "helpKeep": "파일, 세계, 설정은 그대로 유지돼요."
+    },
+    "loadFailed": {
+      "offlineTitle": "인터넷 연결 없음",
+      "offlineText": "인터넷 없이도 플레이할 수 있어요. 다시 연결되면 페이지가 자동으로 열려요.",
+      "title": "페이지를 불러오지 못했어요",
+      "retry": "다시 시도"
+    },
+    "signInWays": {
+      "noGameText": "다른 이메일 계정으로 게임을 구매하셨나요? 그 계정으로 로그인해 주세요. 휴대폰이나 콘솔용 Minecraft(Bedrock)는 별도 게임이라 여기서는 사용할 수 없어요.",
+      "buy": "게임 구매",
+      "other": "다른 계정으로 로그인",
+      "byNick": "닉네임으로 플레이",
+      "childTitle": "어린이 계정이에요",
+      "childText": "어른에게 Microsoft 가족 설정에서 온라인 플레이를 허용해 달라고 부탁한 뒤 다시 로그인해 주세요.",
+      "family": "가족 설정",
+      "termsTitle": "Xbox 약관에 동의해 주세요",
+      "termsText": "xbox.com에서 이 계정으로 로그인하고 약관에 동의한 뒤 여기서 다시 로그인해 주세요.",
+      "xbox": "xbox.com 열기",
+      "declinedTitle": "휴대폰에서 로그인이 취소됐어요",
+      "declinedText": "실수로 취소하셨다면 새 코드를 받아 주세요.",
+      "offlineTitle": "코드를 받지 못했어요",
+      "retry": "다시 시도",
+      "savedReauth": "{name} 계정으로 다시 로그인해 주세요",
+      "savedReauthText": "Microsoft에서 다시 로그인해 달라고 해요. 로그인하기 전에는 게임을 실행할 수 없어요.",
+      "savedNoGame": "{name} 계정에 더 이상 게임이 없어요",
+      "savedNoGameText": "Game Pass 구독이 만료되었을 수 있어요. 구독을 갱신하거나 게임을 구매한 계정으로 로그인해 주세요.",
+      "savedRestricted": "{name} 계정이 제한됐어요",
+      "setupNick": "닉네임만 정하면 돼요",
+      "setupNickText": "게임은 구매했지만, 닉네임이 없으면 실행할 수 없어요.",
+      "setupXbox": "Xbox 프로필만 만들면 돼요",
+      "savedRestrictedText": "어른에게 Microsoft 가족 설정에서 온라인 플레이를 허용해 달라고 부탁해 주세요."
     }
   },
   "errors": {
@@ -10744,7 +10835,7 @@
     "Deleting the old data folder": "이전 데이터 폴더 삭제",
     "Couldn’t save details of an interrupted operation.": "중단된 작업의 세부 정보를 저장하지 못했어요.",
     "Couldn’t download {what} (HTTP {status}).": "{what} 다운로드에 실패했어요(HTTP {status}).",
-    "The map stopped drawing.": "지도 그리기가 중단됐어요.",
+    "The map stopped rendering.": "지도 그리기가 중단됐어요.",
     "Duplicating stopped.": "복제가 중단됐어요.",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "각 JVM 옵션은 \"-\"로 시작해야 하며, 값은 \"=\" 뒤에 입력해야 해요: {option}",
     "Each part of the feed can only be hidden once.": "소식의 각 부분은 한 번만 숨길 수 있어요.",
@@ -10821,7 +10912,7 @@
     "mod loader metadata": "모드 로더 메타데이터",
     "There’s no Java program at this path.": "이 경로에서 Java 프로그램을 찾을 수 없어요.",
     "No RTX Remix release found.": "RTX Remix 릴리스를 찾을 수 없어요.",
-    "The mirror has no address for this.": "미러에 주소가 없어요.",
+    "The mirror doesn’t have this file.": "미러에 주소가 없어요.",
     "No modpacks were found in this launcher’s folder.": "이 런처의 폴더에서 모드팩을 찾을 수 없어요.",
     "There’s no client for this source.": "이 출처에 맞는 클라이언트가 없어요.",
     "There’s no download waiting for an answer.": "응답을 기다리는 다운로드가 없어요.",
@@ -11041,7 +11132,7 @@
     "The host changed the room's mods. Press Play again to get them.": "호스트가 방의 모드를 변경했어요. 받으려면 ‘플레이’를 다시 눌러 주세요.",
     "The host’s address doesn’t match.": "호스트 주소가 일치하지 않아요.",
     "Can’t reach the host’s computer.": "호스트의 컴퓨터에 연결할 수 없어요.",
-    "The host’s nick can’t join as a guest.": "호스트의 닉네임으로는 게스트로 참여할 수 없어요.",
+    "The host’s nick isn’t available to guests.": "호스트의 닉네임으로는 게스트로 참여할 수 없어요.",
     "The icon can’t be larger than 512 KB.": "아이콘은 512 KB 이하여야 해요.",
     "Couldn’t read the icon.": "아이콘을 읽지 못했어요.",
     "The icon must be a PNG, JPEG or WebP picture no larger than 2048 pixels.": "아이콘은 2048픽셀 이하의 PNG, JPEG 또는 WebP 이미지여야 해요.",
@@ -11113,7 +11204,7 @@
     "Couldn’t read the modpack.": "모드팩을 읽지 못했어요.",
     "Couldn’t save the modpack.": "모드팩을 저장하지 못했어요.",
     "Couldn’t connect to the mods catalog.": "모드 카탈로그 클라이언트를 생성하지 못했어요.",
-    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or pick its version for this installation’s lwjgl3ify.": "mods 폴더에 이 설치본의 {version} 버전과 다른 lwjgl3ify 빌드가 있어요. mods 폴더에서 해당 빌드를 제거하거나 설치본의 lwjgl3ify 버전을 해당 버전으로 바꾸세요.",
+    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or choose the same lwjgl3ify version in this installation’s settings.": "mods 폴더에 이 설치본의 {version} 버전과 다른 lwjgl3ify 빌드가 있어요. mods 폴더에서 해당 빌드를 제거하거나 설치본의 lwjgl3ify 버전을 해당 버전으로 바꾸세요.",
     "The monthly limit can’t be more than {max} MiB.": "월간 한도는 최대 {max} MiB까지 설정할 수 있어요.",
     "The new folder can’t be inside the current data folder or contain it.": "새 폴더는 현재 데이터 폴더 안에 있거나 현재 데이터 폴더를 포함할 수 없어요.",
     "The file you opened isn’t there anymore. Open it again.": "열었던 파일이 더 이상 없어요. 다시 여세요.",
@@ -11222,7 +11313,7 @@
     "The world server stopped while starting.": "세계 서버가 시작 도중 종료됐어요.",
     "The world server with the new mods didn’t shut down properly.": "새 모드가 적용된 세계 서버가 정상적으로 종료되지 않았어요.",
     "Couldn’t set up protection for the world server.": "세계 서버의 보호 기능을 설정하지 못했어요.",
-    "The world server's settings are too large for a world.": "세계 서버의 설정 크기가 세계에 허용된 한도를 넘었어요.",
+    "The world server’s settings take up too much space.": "세계 서버의 설정 크기가 세계에 허용된 한도를 넘었어요.",
     "The world update stopped.": "세계 업데이트가 중단됐어요.",
     "The world’s data pack folder isn’t actually a folder.": "세계의 데이터 팩 폴더 경로에 폴더가 아닌 항목이 있어요.",
     "The world's earlier mods are gone. Restore one of its backups.": "세계에 이전에 사용하던 모드가 없어졌어요. 세계의 백업 중 하나를 복원하세요.",
@@ -11246,7 +11337,6 @@
     "There’s no folder with this code. Check the code and try again.": "이 코드에 해당하는 폴더가 없어요. 코드를 확인하고 다시 시도하세요.",
     "There’s no game log to share yet.": "아직 공유할 게임 로그가 없어요.",
     "There’s no gamepad mod for this version of the game yet.": "이 게임 버전에는 아직 게임패드 모드가 없어요.",
-    "There’s nothing here the launcher can bring in: no instance from another launcher, no mods folder and no game folder.": "여기에는 가져올 수 있는 설치본이 없어요. 다른 런처의 설치본도, 모드 폴더도, 게임 폴더도 없어요.",
     "There’s no pack with this code. Check the code and try again.": "이 코드에 해당하는 모드팩이 없어요. 코드를 확인하고 다시 시도하세요.",
     "There’s no sign-in with that identifier.": "해당 식별자의 로그인 기록이 없어요.",
     "There’s no unfinished search.": "진행 중이던 검색이 없어요.",
@@ -11286,12 +11376,12 @@
     "This backup is too old to become a new installation.": "이 백업은 너무 오래되어 새 설치본으로 만들 수 없어요.",
     "This backup doesn’t exist anymore.": "이 백업이 더 이상 존재하지 않아요.",
     "This block can’t be added to this installation.": "이 모드 묶음은 이 설치본에 추가할 수 없어요.",
-    "This change to your favourites can’t be made.": "즐겨찾기를 이렇게 변경할 수 없어요.",
+    "The launcher can’t change your favorites this way.": "즐겨찾기를 이렇게 변경할 수 없어요.",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "이 자녀 계정을 Microsoft 가족 그룹에 추가하거나 보호자가 온라인 플레이를 허용해야 해요.",
     "This code has expired. Show a new one on the computer.": "이 코드는 더 이상 유효하지 않아요. 컴퓨터에서 새 코드를 표시하세요.",
-    "This code leads to a different pack, not the one this installation was made from.": "이 코드는 이 설치본의 원본 모드팩이 아닌 다른 모드팩으로 연결돼요.",
-    "This code no longer leads to a pack. Ask for a new one.": "이 코드는 더 이상 모드팩으로 연결되지 않아요. 새 코드를 요청하세요.",
-    "This code now leads to a different version of the pack. Open the code again.": "이제 이 코드는 모드팩의 다른 버전으로 연결돼요. 코드를 다시 여세요.",
+    "This code is for a different pack, not the one this installation was made from.": "이 코드는 이 설치본의 원본 모드팩이 아닌 다른 모드팩으로 연결돼요.",
+    "This pack code no longer works. Ask for a new one.": "이 코드는 더 이상 모드팩으로 연결되지 않아요. 새 코드를 요청하세요.",
+    "This code is now for a different version of the pack. Enter the code again.": "이제 이 코드는 모드팩의 다른 버전으로 연결돼요. 코드를 다시 여세요.",
     "Couldn’t find this collection. Only public collections can be read, so check that it isn’t private.": "컬렉션을 찾지 못했어요. 공개 컬렉션만 불러올 수 있으니 비공개로 설정되어 있지 않은지 확인하세요.",
     "This computer has {physicalMib} MiB of memory. The game ({gameMib} MiB), the world server ({serverMib} MiB) and the system ({reserveMib} MiB) need more. Give the server or the game less memory.": "이 컴퓨터의 메모리는 {physicalMib} MiB예요. 게임({gameMib} MiB), 세계 서버({serverMib} MiB), 시스템({reserveMib} MiB)에 필요한 메모리의 합이 이보다 커요. 서버나 게임에 할당한 메모리를 줄이세요.",
     "This computer is already in a room. Leave it first.": "이 컴퓨터는 이미 방에 참여 중이에요. 먼저 방에서 나가세요.",
@@ -11315,8 +11405,8 @@
     "This folder can’t be turned into an installation.": "이 폴더로는 설치본을 만들 수 없어요.",
     "This folder has too many files with that name.": "이 폴더에 해당 이름의 파일이 너무 많아요.",
     "This folder isn’t a Minecraft world.": "이 폴더는 Minecraft 세계가 아니에요.",
-    "This game run doesn’t exist.": "해당 게임 실행 기록이 없어요.",
-    "This game run is unknown.": "알 수 없는 게임 실행 기록이에요.",
+    "This game session doesn’t exist.": "해당 게임 실행 기록이 없어요.",
+    "The launcher doesn’t recognize this game session.": "알 수 없는 게임 실행 기록이에요.",
     "This game version isn’t available while safe chat is on, because it doesn’t have our mod that hides bad words and links.": "안전한 채팅이 켜져 있으면 이 게임 버전을 사용할 수 없어요. 나쁜 말과 링크를 숨겨 주는 런처 전용 모드가 없는 버전이에요.",
     "This installation already exists.": "이미 존재하는 설치본이에요.",
     "This installation can’t have any more pinned files.": "이 설치본은 더 이상 파일을 고정할 수 없어요.",
@@ -11334,7 +11424,7 @@
     "This installation is too large to export as a modpack.": "이 설치본은 용량이 너무 커서 모드팩으로 내보낼 수 없어요.",
     "This installation needs Java 9 or newer. Choose another Java for it, or Auto.": "이 설치본에는 Java 9 이상이 필요해요. 다른 Java나 '자동'을 선택해 주세요.",
     "This installation record was written by a newer launcher.": "이 설치본의 기록은 더 최신 버전의 런처에서 작성되었어요.",
-    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app does not have it yet: it comes with an update.": "이 설치본은 launchwrapper(Forge 1.12.2 이하, LiteLoader)로 실행되며, 휴대폰용 Java 8이 필요해요. 현재 앱 버전에는 아직 포함되어 있지 않으며, 업데이트로 추가될 예정이에요.",
+    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app doesn’t have it yet. It will be added in an update.": "이 설치본은 launchwrapper(Forge 1.12.2 이하, LiteLoader)로 실행되며, 휴대폰용 Java 8이 필요해요. 현재 앱 버전에는 아직 포함되어 있지 않으며, 업데이트로 추가될 예정이에요.",
     "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which runs on Java 8 only. Choose Java 8 for it, or Auto.": "이 설치본은 Java 8에서만 작동하는 launchwrapper(Forge 1.12.2 이하, LiteLoader)로 실행돼요. Java 8이나 '자동'을 선택해 주세요.",
     "This installation uses the game's shared server list.": "이 설치본은 게임의 공용 서버 목록을 사용해요.",
     "This installation was created by a newer launcher and is read-only here.": "이 설치본은 더 최신 버전의 런처에서 만들어져서 여기서는 읽기만 할 수 있어요.",
@@ -11424,7 +11514,7 @@
     "This screenshot no longer exists.": "이 스크린샷은 더 이상 없어요.",
     "This search can’t be done.": "이 검색을 수행할 수 없어요.",
     "This server is not in the game's server list.": "이 서버는 게임의 서버 목록에 없어요.",
-    "This sign-in was replaced by a newer account action.": "새 계정 작업이 시작되어 이 로그인은 대체되었어요.",
+    "This sign-in was canceled because you did something else with your accounts.": "새 계정 작업이 시작되어 이 로그인은 대체되었어요.",
     "This theme isn’t one of the built-in themes or one of yours.": "이 테마는 기본 제공 테마에도 내 테마에도 없어요.",
     "This value is out of range.": "허용 범위를 벗어난 값이에요.",
     "This version has changed. Try again.": "이 버전이 변경되었어요. 다시 시도해 주세요.",
@@ -11569,7 +11659,7 @@
     "The public mirror is paused for now.": "공개 미러가 잠시 중단된 상태예요.",
     "The review service could not be reached. Try again later.": "리뷰 서비스에 연결하지 못했어요. 나중에 다시 시도해 주세요.",
     "The room's installation no longer exists.": "이 방의 설치본이 더 이상 존재하지 않아요.",
-    "This computer has no graphics driver to install.": "이 컴퓨터에 설치할 수 있는 그래픽 드라이버가 없어요.",
+    "There’s no suitable graphics driver for this computer.": "이 컴퓨터에 설치할 수 있는 그래픽 드라이버가 없어요.",
     "This computer is not in that room now.": "이 컴퓨터는 현재 해당 방에 참여하고 있지 않아요.",
     "This is not available on a phone.": "휴대폰에서는 사용할 수 없어요.",
     "This isn’t a supported transaction link.": "지원하지 않는 거래 링크예요.",
@@ -11580,7 +11670,7 @@
     "Write a few words first.": "먼저 몇 마디 적어 주세요.",
     "Couldn’t connect the cloud: the sign-in was declined.": "로그인이 거부되어 클라우드에 연결하지 못했어요.",
     "The cloud didn’t finish signing you in.": "클라우드 로그인을 완료하지 못했어요.",
-    "This build of the launcher can’t connect this cloud.": "이 런처 빌드에서는 이 클라우드에 연결할 수 없어요.",
+    "This build of the launcher can’t connect to this cloud service.": "이 런처 빌드에서는 이 클라우드에 연결할 수 없어요.",
     "Sync doesn’t know this world.": "동기화에 등록되지 않은 세계예요.",
     "Video languages must be up to 8 unique known language tags.": "동영상 언어는 지원되는 언어 중에서 중복 없이 최대 8개까지 선택할 수 있어요.",
     "A world’s view distance must be between 4 and 16 chunks.": "세계의 렌더 거리는 4~16청크여야 해요.",
@@ -11604,10 +11694,10 @@
     "The current host refused the world handoff.": "현재 호스트가 세계 전송을 거절했어요.",
     "The transferred world files failed verification.": "전송된 세계 파일의 무결성 검사에 실패했어요.",
     "The world handoff contains an invalid file entry.": "세계 전송 목록에 올바르지 않은 파일 항목이 있어요.",
-    "The world handoff manifest does not match what the room promised.": "세계 전송 파일 목록이 방에서 알린 목록과 달라요.",
+    "The list of transferred world files doesn’t match the one the room sent earlier.": "세계 전송 파일 목록이 방에서 알린 목록과 달라요.",
     "The world handoff size does not match its files.": "세계 전송 크기가 실제 파일 크기와 맞지 않아요.",
     "The world handoff was cancelled.": "세계 전송이 취소됐어요.",
-    "This world handoff uses an unsupported format.": "이 세계 전송은 지원하지 않는 형식을 사용해요.",
+    "This world can’t be handed over because its format isn’t supported.": "이 세계 전송은 지원하지 않는 형식을 사용해요.",
     "This file isn’t a Minecraft mod (.jar).": "이 파일은 Minecraft 모드(.jar)가 아니에요.",
     "Drag in just one folder, zip or .mrpack.": "폴더, zip 또는 .mrpack 중 하나만 끌어다 놓으세요.",
     "Too many files selected.": "파일을 너무 많이 선택했어요.",
@@ -11650,7 +11740,7 @@
     "The check found a problem in a friend’s mod, so it was removed from this installation. Press Play again to start without it.": "검사 중 친구의 모드에서 문제가 발견되어 이 설치본에서 제거했어요. 해당 모드 없이 게임을 시작하려면 ‘플레이’를 다시 눌러 주세요.",
     "The file couldn’t be added to this installation.": "이 설치본에 파일을 추가하지 못했어요.",
     "The modpack’s name or description has words or a link that can’t be shown to everyone. Change them and publish again.": "모드팩 이름이나 설명에 모두에게 공개할 수 없는 단어나 링크가 있어요. 수정한 뒤 다시 게시해 주세요.",
-    "This code leads to a pack, not to a single file.": "이 코드는 개별 파일이 아닌 모드팩으로 연결돼요.",
+    "This code is for a pack, not a single file.": "이 코드는 개별 파일이 아닌 모드팩으로 연결돼요.",
     "This file can’t be added here.": "이 파일은 여기에 추가할 수 없어요.",
     "This file is still being checked, and this computer’s sandbox can’t turn off the internet for it. Try again once the check is done.": "아직 파일을 검사 중인데, 이 컴퓨터의 샌드박스에서는 해당 파일의 인터넷 연결을 차단할 수 없어요. 검사가 끝난 뒤 다시 시도해 주세요.",
     "This file is still being checked. Try again in a few minutes.": "아직 파일을 검사 중이에요. 몇 분 후에 다시 시도해 주세요.",
@@ -11714,6 +11804,8 @@
     "There is not enough free disk space for the download.": "다운로드에 필요한 디스크 공간이 부족해요.",
     "Too many native libraries for LabyMod.": "LabyMod용 네이티브 라이브러리가 너무 많아요.",
     "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "이 방의 모드팩에 목록에 없는 모드가 포함되어 있어 설치할 수 없어요. 방 주인에게 모드를 적용한 세계를 다시 열어 달라고 해 주세요.",
-    "Your device’s clock is wrong. Set the right date and time, then try again.": "이 기기의 날짜와 시간이 맞지 않아요. 올바른 날짜와 시간으로 설정한 뒤 다시 시도해 주세요."
+    "Your device’s clock is wrong. Set the right date and time, then try again.": "이 기기의 날짜와 시간이 맞지 않아요. 올바른 날짜와 시간으로 설정한 뒤 다시 시도해 주세요.",
+    "There’s nothing to bring in here. Choose another launcher’s folder, a mods folder or a zip with a world.": "여기에는 가져올 항목이 없어요. 다른 런처의 폴더, 모드가 들어 있는 폴더 또는 세계가 들어 있는 zip 파일을 선택해 주세요.",
+    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "이 세계는 휴대폰이나 콘솔용 Minecraft(Bedrock Edition)에서 만든 세계예요. Java Edition에서는 열 수 없어요."
   }
 }

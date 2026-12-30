@@ -165,13 +165,15 @@ const AGENT_CLASSES: &[&str] = &[
     "to/fenek/compat/ClosedServers.class",
     "to/fenek/compat/WorldGate.class",
     "to/fenek/compat/LowWrites.class",
-    // Older signed jars know no `labymod=`, `spawn=`, `ticks=` and `flywheel`.
+    // Older signed jars know no `labymod=`, `spawn=`, `ticks=`, `flywheel`,
+    // `low-files` and `main-thread`.
     "to/fenek/compat/LabyModGuard.class",
     "to/fenek/compat/SpawnChunks.class",
     "to/fenek/compat/SpawnLand.class",
     "to/fenek/compat/CatchUp.class",
     "to/fenek/compat/FlywheelLevel.class",
     "to/fenek/compat/LowFiles.class",
+    "to/fenek/compat/MainThread.class",
 ];
 
 /// The agent in use: the signed one from the update server while it holds and fits
@@ -517,6 +519,29 @@ pub fn low_files_option(
     let jar = agent_jar(root).ok()?;
     let jar = agent_text(&jar)?;
     Some(format!("-javaagent:{jar}=low-files"))
+}
+
+/// An old game's window calls on macOS's main thread:
+/// `-javaagent:<agent>=main-thread` (`MainThread.java`). LWJGL 2 (Minecraft before 1.13)
+/// ties its OpenGL context to the window from the game's own thread, for which AppKit now
+/// and then ends the game as the window opens. `None` on another system or for a newer
+/// game, or when the agent cannot be written or its path does not fit an option. `None`
+/// too when Java's `arguments` start the game on the main thread itself: the calls are
+/// there already, and macOS ends a game that waits there for its own thread.
+pub fn main_thread_option<'a>(
+    root: &DataRoot,
+    libraries: &[crate::install::plan::PlannedArtifact],
+    mut arguments: impl Iterator<Item = &'a String>,
+) -> Option<String> {
+    if !cfg!(target_os = "macos")
+        || !crate::launch::phone::lwjgl2(libraries)
+        || arguments.any(|argument| argument == "-XstartOnFirstThread")
+    {
+        return None;
+    }
+    let jar = agent_jar(root).ok()?;
+    let jar = agent_text(&jar)?;
+    Some(format!("-javaagent:{jar}=main-thread"))
 }
 
 /// LabyMod's guard: `-javaagent:<agent>=labymod=<file>`, which keeps LabyMod to

@@ -18,6 +18,10 @@
 //! - `--uninstall`: removes the launcher instead (the app list runs
 //!   `launcher-uninstall.exe --uninstall`); with `--silent` without a window, and the
 //!   games, mods and worlds always stay. Only `--silent` and `--lang` go with it.
+//! - `--mend=<webview|restarted>`: the uninstaller's window mends the launcher at once
+//! and opens it, and does not offer to remove it. `webview`: started by a
+//!   launcher that found no WebView2; `restarted`: its own start after the restart the
+//!   player asked for. Only with `--uninstall` and a window.
 //!
 //! - `--prepare-folder=<folder>` (at most two) with `--grant=<SID>`: only the
 //!   installer itself starts this, elevated, to make folders an administrator must
@@ -51,6 +55,15 @@ pub struct Updating {
     pub launcher: Option<String>,
     /// `Some(true)` = dark, `Some(false)` = light, `None` = system theme.
     pub dark: Option<bool>,
+}
+
+/// Who asked the uninstaller to mend the launcher at once (`--mend`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Mend {
+    /// The launcher, which found no WebView2 to open its window with.
+    Webview,
+    /// The uninstaller itself, before Windows was restarted for it.
+    Restarted,
 }
 
 /// One WebView2 download the daily check looks at (`--check-webview`).
@@ -113,6 +126,8 @@ pub struct Args {
     pub language: Option<&'static str>,
     pub run: bool,
     pub uninstall: bool,
+    /// Mend the launcher at once instead of looking at it first.
+    pub mend: Option<Mend>,
     /// The elevated run that makes folders for the player.
     pub prepare: Option<Prepare>,
     /// Branded updating splash that runs the update package silently.
@@ -143,6 +158,7 @@ impl Default for Args {
             language: None,
             run: false,
             uninstall: false,
+            mend: None,
             prepare: None,
             updating: None,
             check_webview: None,
@@ -264,6 +280,15 @@ pub fn parse<I: IntoIterator<Item = String>>(args: I) -> Result<Args, ArgsError>
             "--no-shortcuts" => flag(&mut out.shortcuts, false)?,
             "--run" => flag(&mut out.run, true)?,
             "--uninstall" => flag(&mut out.uninstall, true)?,
+            "--mend" => {
+                out.mend = Some(match text()?.as_str() {
+                    "webview" => Mend::Webview,
+                    "restarted" => Mend::Restarted,
+                    _ => {
+                        return Err(ArgsError("--mend must be webview or restarted.".into()));
+                    }
+                });
+            }
             "--dir" => out.dir = Some(text()?),
             "--data-dir" => out.data_dir = Some(text()?),
             "--lang" => {
@@ -316,7 +341,7 @@ pub fn parse<I: IntoIterator<Item = String>>(args: I) -> Result<Args, ArgsError>
     }
     let install_only = install_only(&out);
     if any_updating {
-        if !updating_flag || out.uninstall || out.silent || install_only {
+        if !updating_flag || out.uninstall || out.mend.is_some() || out.silent || install_only {
             return Err(ArgsError(
                 "--updating takes only --pid, --version, --package, --launcher, --lang and --theme.".into(),
             ));
@@ -374,7 +399,23 @@ pub fn uninstall_only(out: &Args) -> Result<(), ArgsError> {
             "--uninstall takes only --silent and --lang.".into(),
         ));
     }
+    if out.mend.is_some() && (!out.uninstall || out.silent) {
+        return Err(ArgsError(
+            "--mend goes with --uninstall and a window.".into(),
+        ));
+    }
     Ok(())
+}
+
+/// The longest command Windows runs from `RunOnce`.
+const MAX_RUN_ONCE: usize = 260;
+
+/// What Windows runs once after the restart: the uninstaller at `exe`, mending in the
+/// window's language. `None` for a path it could not run whole.
+pub fn after_restart(exe: &str, lang: &str) -> Option<String> {
+    let command = format!("\"{exe}\" --uninstall --mend=restarted --lang={lang}");
+    let fits = command.encode_utf16().count() <= MAX_RUN_ONCE;
+    (fits && !exe.contains('"')).then_some(command)
 }
 
 #[cfg(test)]
@@ -432,6 +473,17 @@ mod tests {
     }
 
     #[test]
+    fn the_restart_comes_back_to_the_mending() {
+        let exe = r"C:\Users\Alex Fox\AppData\Local\Fenek Launcher\launcher-uninstall.exe";
+        let command = after_restart(exe, "pt-BR").unwrap();
+        let rest = command.strip_prefix(&format!("\"{exe}\" ")).unwrap();
+        let back = args(&rest.split(' ').collect::<Vec<_>>()).unwrap();
+        assert!(back.uninstall && back.mend == Some(Mend::Restarted) && !back.silent);
+        assert!(after_restart(r#"C:\a" /x "b.exe"#, "en").is_none());
+        assert!(after_restart(&format!(r"C:\{}.exe", "a".repeat(260)), "en").is_none());
+    }
+
+    #[test]
     fn uninstall_takes_only_silent_and_language() {
         let a = args(&["--uninstall", "--silent", "--lang=ru"]).unwrap();
         assert!(a.uninstall && a.silent);
@@ -456,6 +508,10 @@ mod tests {
             &["--uninstall", "--portable"],
             &["--uninstall", "--autostart"],
             &["--uninstall=yes"],
+            &["--mend=webview"],
+            &["--uninstall", "--mend=webview", "--silent"],
+            &["--uninstall", "--mend"],
+            &["--uninstall", "--mend=1"],
         ] {
             assert!(args(bad).is_err(), "{bad:?}");
         }

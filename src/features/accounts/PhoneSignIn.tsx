@@ -10,6 +10,8 @@ import { ipc } from '../../lib/ipc';
 import { localizeError, strings } from '../../lib/strings';
 import { useCommand } from '../../lib/useCommand';
 import styles from './PhoneSignIn.module.css';
+import { WaysNotice } from './SignInWays';
+import { type Ways, deadEnd, useWays } from './useWays';
 
 const p = strings.phoneSignIn;
 
@@ -50,6 +52,8 @@ interface CodeWindowProps {
   /** Why the sign-in ended, in words. */
   failed: string | null;
   asking: boolean;
+  /** Why it ended and what gets past it, in place of the dead code. */
+  ended?: Ways | null;
   onNewCode: () => void;
   onClose: () => void;
 }
@@ -68,6 +72,7 @@ export function CodeWindow({
   startError,
   failed,
   asking,
+  ended = null,
   onNewCode,
   onClose,
 }: CodeWindowProps) {
@@ -87,11 +92,18 @@ export function CodeWindow({
   const page = code === null ? '' : pageName(code.verificationUri);
   return (
     <Dialog title={title} describedBy={leadId} onClose={onClose}>
-      {code === null ? (
+      {ended !== null ? (
+        <WaysNotice {...ended} buttons={null} />
+      ) : code === null ? (
         startError === null ? (
           <Loading label={getting} />
         ) : (
-          <Notice tone="danger">{startError}</Notice>
+          <WaysNotice
+            title={strings.signInWays.offlineTitle}
+            text={startError}
+            buttons={null}
+            failed={null}
+          />
         )
       ) : (
         <div className={styles.body}>
@@ -140,7 +152,13 @@ export function CodeWindow({
         </div>
       )}
       <div className={forms.actions}>
-        {code !== null && dead && (
+        {ended?.buttons}
+        {code === null && startError !== null && (
+          <Button variant="primary" disabled={asking} onClick={onNewCode}>
+            {strings.signInWays.retry}
+          </Button>
+        )}
+        {ended === null && code !== null && dead && (
           <Button variant="primary" disabled={asking} onClick={onNewCode}>
             {p.newCode}
           </Button>
@@ -189,12 +207,19 @@ export function PhoneSignIn({
   const [seen, setSeen] = useState<string | null>(null);
   if (running && seen !== phone.operationId) setSeen(phone.operationId);
   const ended = phone !== null && seen === phone.operationId && !running;
-  // It ended with no error: an account was added or renewed, so the window is done.
+  // It ended with no error: an account was added or renewed, so the window is done. So it
+  // is when only the nick is left: that has a window of its own.
+  const done = ended && (account.loginError === null || account.nickSetup !== null);
   useEffect(() => {
-    if (ended && account.loginError === null) onClose();
-  }, [ended, account.loginError, onClose]);
+    if (done) onClose();
+  }, [done, onClose]);
 
   const failed = ended ? account.loginError : running ? account.loginPhoneError : null;
+  const again = () => {
+    setPhone(null);
+    ask();
+  };
+  const ways = useWays(deadEnd(failed), again, undefined, 'normal');
   const close = () => {
     if (running && !cancel.pending) void cancel.run(phone.operationId);
     onClose();
@@ -209,10 +234,8 @@ export function PhoneSignIn({
       startError={start.error}
       failed={failed === null ? null : localizeError(failed)}
       asking={start.pending}
-      onNewCode={() => {
-        setPhone(null);
-        ask();
-      }}
+      ended={ways}
+      onNewCode={again}
       onClose={close}
     />
   );

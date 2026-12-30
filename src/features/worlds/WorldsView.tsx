@@ -12,6 +12,7 @@ import { Screen } from '../../components/Screen';
 import { useFocusBack } from '../../components/useFocusBack';
 import type { AppSnapshot, LocalWorld, WorldsImportable, WorldsRoom } from '../../lib/contracts';
 import { ipc } from '../../lib/ipc';
+import { markStep } from '../../lib/onboarding';
 import { strings } from '../../lib/strings';
 import { CreateWorld } from './CreateWorld';
 import { Devices } from './Devices';
@@ -21,6 +22,7 @@ import { FriendsNow } from './FriendsNow';
 import { RoomPage } from './RoomPage';
 import { RoomRow } from './RoomRow';
 import { SinglePlayerWorlds } from './SinglePlayerWorlds';
+import { WaitingWorld } from './WaitingWorld';
 import { WorldsActivity } from './WorldsActivity';
 import { WorldsAd } from './WorldsAd';
 import { WorldsSignedOut } from './WorldsSignedOut';
@@ -63,7 +65,8 @@ export function WorldsView({
   onNeedMods,
 }: Props) {
   const t = strings.worlds;
-  const signedIn = snapshot.account.launcherAccount.id !== null;
+  const me = snapshot.account.launcherAccount.id;
+  const signedIn = me !== null;
   const state = useWorldsState();
   const [rooms, setRooms] = useState<WorldsRoom[] | null>(null);
   const [local, setLocal] = useState<LocalWorld[]>([]);
@@ -140,8 +143,8 @@ export function WorldsView({
   }, []);
 
   useEffect(() => {
-    if (signedIn) void load();
-  }, [signedIn, load]);
+    if (me !== null) void load();
+  }, [me, load]);
 
   useEffect(() => {
     if (signedIn && room === null) void loadSaves();
@@ -191,6 +194,24 @@ export function WorldsView({
     changing.current = busy;
   }, [busy, load]);
 
+  // A world that waited for its mods is made: its room shows at once.
+  const waiting = state.waiting ?? [];
+  const waitingIds = waiting.map((w) => w.id).join(' ');
+  // Whose each one is: with another account signed in, or none, the list goes unmade.
+  const waited = useRef(new Map<string, string | null>());
+  const dropped = useRef(new Set<string>());
+  useEffect(() => {
+    const now = waitingIds.split(' ').filter((id) => id !== '');
+    const before = waited.current;
+    const made = [...before].filter(
+      ([id, owner]) => owner === me && !now.includes(id) && !dropped.current.has(id),
+    );
+    waited.current = new Map(now.map((id) => [id, before.get(id) ?? me]));
+    if (made.length === 0) return;
+    markStep('world');
+    void load();
+  }, [waitingIds, me, load]);
+
   if (!signedIn) return <WorldsSignedOut snapshot={snapshot} />;
 
   if (room !== null) {
@@ -200,7 +221,7 @@ export function WorldsView({
         room={room}
         listed={rooms?.find((r) => r.id === room) ?? null}
         rooms={rooms ?? []}
-        me={snapshot.account.launcherAccount.id}
+        me={me}
         local={local}
         instances={snapshot.instances}
         install={roomInstall(snapshot, room)}
@@ -226,7 +247,7 @@ export function WorldsView({
 
   // No room yet: what worlds with friends are takes the rooms' place, with its own
   // Create and Join.
-  const welcome = rooms !== null && rooms.length === 0 && error === null;
+  const welcome = rooms !== null && rooms.length === 0 && error === null && waiting.length === 0;
   const openCreate = () => {
     setDialog({ kind: 'create' });
   };
@@ -320,13 +341,29 @@ export function WorldsView({
           {welcome ? (
             <WorldsWelcome onCreate={openCreate} onCode={openCode} />
           ) : (
-            <Panel title={t.rooms} level={3} count={rooms === null ? undefined : rooms.length}>
+            <Panel
+              title={t.rooms}
+              level={3}
+              count={rooms === null ? undefined : rooms.length + waiting.length}
+            >
               {error !== null && <Notice tone="danger">{error}</Notice>}
               {rooms === null ? (
                 <Loading label={t.loading} />
               ) : (
-                rooms.length > 0 && (
+                rooms.length + waiting.length > 0 && (
                   <ul className={styles.roomList}>
+                    {waiting.map((world) => (
+                      <WaitingWorld
+                        key={world.id}
+                        world={world}
+                        instance={snapshot.instances.find((i) => i.id === world.instanceId) ?? null}
+                        running={snapshot.currentRun !== null}
+                        onDrop={() => {
+                          dropped.current.add(world.id);
+                          void ipc.worldsWaitingDrop(world.id).catch(() => undefined);
+                        }}
+                      />
+                    ))}
                     {rooms.map((item) => (
                       <RoomRow
                         key={item.id}
@@ -397,7 +434,7 @@ export function WorldsView({
           onImported={(imported) => {
             setDialog(null);
             void load();
-            setRoom(imported.id);
+            if (imported !== null) setRoom(imported.id);
           }}
         />
       )}

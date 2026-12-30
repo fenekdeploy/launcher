@@ -1,7 +1,7 @@
 // What the phone lab asks of the game engine before the game (stage 3b),
 // run with our Java runtime from adb's shell, without a window:
 //   - LWJGL's libraries load (core, stb, FreeType), and stb resizes as the games before
-//     LWJGL 3.4 ask it to;
+//     LWJGL 3.4 ask it to, and their message box answers;
 //   - desktop OpenGL through MobileGlues on an off-screen EGL surface: the version the
 //     game needs, a #version 150 shader like the game's, a drawn triangle read back;
 //   - OpenAL Soft renders sound into memory (its loopback device).
@@ -30,6 +30,7 @@ import org.lwjgl.stb.STBPerlin;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
 import org.lwjgl.util.freetype.FreeType;
+import org.lwjgl.util.tinyfd.TinyFileDialogs;
 
 public final class EngineCheck {
   public static void main(String[] args) {
@@ -55,6 +56,14 @@ public final class EngineCheck {
       if (STBImageResize.nstbir_resize_uint8(
               MemoryUtil.memAddress(from), 2, 2, 0, MemoryUtil.memAddress(to), 1, 1, 0, 7) != 0)
         fail("stb resize took 7 channels");
+    }
+    // The message box as the games and mods before LWJGL 3.4 ask for it: it answers with
+    // the default button at once, and never waits on a console. "OK or Cancel" is always
+    // cancelled, since nobody pressed OK.
+    if (!TinyFileDialogs.tinyfd_messageBox("check", "yes", "yesno", "warning", true)
+        || TinyFileDialogs.tinyfd_messageBox("check", "no", "ok", "error", false)
+        || TinyFileDialogs.tinyfd_messageBox("check", "cancel", "okcancel", "info", true)) {
+      fail("tinyfd");
     }
     try (MemoryStack stack = stackPush()) {
       PointerBuffer library = stack.mallocPointer(1);

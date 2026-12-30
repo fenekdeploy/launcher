@@ -59,7 +59,6 @@
       "tester": "テストアカウント",
       "loading": "報酬プログラムを読み込み中…",
       "unreachable": "現在、報酬プログラムのサービスに接続できません。",
-      "retry": "再試行",
       "closed": "報酬プログラムはまだ始まっていません。",
       "rules": "ルール",
       "signIn": "ランチャーのアカウントにログイン",
@@ -323,7 +322,7 @@
         "update": "更新",
         "later": "後で"
       },
-      "helpTip": "再生回数に単価をかけた金額が報酬となり、支払いまで少しの間保留されます。動画の申請は1日10本まで、同時に報酬の対象にできる動画は50本までです。"
+      "helpTip": "再生回数に単価をかけた金額が報酬となり、支払いまでは少し時間がかかります。動画の申請は1日10本まで、同時に報酬の対象にできる動画は50本までです。"
     },
     "palette": {
       "find": "検索",
@@ -2655,7 +2654,7 @@
       "graphicsShaders": "1.12より前のIris、Oculus、OptiFineはOpenGLでのみ使えます",
       "zinkUsual": "通常",
       "zinkName": "Zink",
-      "zinkAsk": "Zinkを使うと、ゲームの動作が数倍遅くなります。例えば、毎秒60フレームから10フレームに下がります。シェーダーが必要な場合だけ有効にしてください。",
+      "zinkAsk": "Zinkを使うとゲームの動作が遅くなり、シェーダーも使うと毎秒約10フレームまで大きく下がります。シェーダーが必要な場合だけ有効にしてください。",
       "zinkTurnOn": "Zinkを有効にする",
       "zinkHint": "ZinkはOpenGL 4.6に完全対応しているため、OptiFineやIrisのシェーダーが使えますが、ゲームの動作は遅くなります。初回起動時に約10 MBをダウンロードします。",
       "playElsewhere": {
@@ -2852,7 +2851,7 @@
       "phoneRendererAuto": "自動",
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
-      "phoneRendererHint": "「自動」では、Minecraft 1.17以降のModパックにはMobileGlues、1.16以前のModパックにはGL4ESを選びます。ゲームやModの表示に問題がある場合だけ変更してください。",
+      "phoneRendererHint": "「自動」では、Minecraft 1.17以降にはMobileGlues、1.16以前にはGL4ESを選びます。ゲームやModの表示に問題がある場合だけ変更してください。",
       "phoneRendererWarnMobileglues": "MobileGluesは古いOpenGL 2.1に対応していないため、Minecraft 1.16以前では画面に何も表示されないことがあります。GL4ESまたは「自動」を選んでください。",
       "memoryUnit": "MiB",
       "memoryOutside": "このパソコンでは、最大メモリを {min, number, ::group-off}～{max, number, ::group-off} MiB に設定してください。",
@@ -3520,11 +3519,13 @@
           "other": "その他"
         },
         "details": "詳しい内容（任意）",
-        "detailsExample": "例：チャットでアカウントのパスワードを聞かれる"
+        "detailsExample": "例：チャットでアカウントのパスワードを聞かれる",
+        "needReason": "問題の内容を選んでください。"
       },
       "logsWait": "ログを検索中です。少し待つか、チェックを外してログなしで送信してください。",
       "logsFailed": "ログが見つかりませんでした。もう一度「送信」を押すか、チェックを外してログなしで送信してください。",
-      "refused": "サービスがレビューを受け付けられなかったため、送信されませんでした。入力した文章は残っています。添付ファイルをいくつか削除して、もう一度お試しください。"
+      "refused": "サービスがレビューを受け付けられなかったため、送信されませんでした。入力した文章は残っています。添付ファイルをいくつか削除して、もう一度お試しください。",
+      "already": "ランチャーにすでにある機能かもしれません"
     },
     "deleteInstance": {
       "delete": "インスタンスを削除",
@@ -5061,7 +5062,11 @@
         "sourceCheckedLabel": "カタログで確認済み",
         "sourceCheckedTip": "カタログで確認済み：ファイルは安全性の検査に合格し、こちらのサーバーに保存されています。",
         "trailer": "トレーラー",
-        "trailerPlay": "トレーラーを見る"
+        "trailerPlay": "トレーラーを見る",
+        "tooBig": "このModパックには{count, plural, other {#個のMod}}が入っています。約{needs} GBのメモリが必要ですが、このスマホでゲームに使えるメモリは約{gets} GBです。",
+        "forComputer": "パソコン用に保存",
+        "savedForComputer": "パソコン用に保存済み",
+        "installAnyway": "そのままインストール"
       },
       "add": {
         "title": "{title}を{name}に追加",
@@ -5370,7 +5375,6 @@
       },
       "requests": {
         "hint": "カタログへの追加をリクエストしたものと、その進み具合を確認できます。",
-        "none": "リクエストはまだありません。",
         "refresh": "更新",
         "states": {
           "queued": "順番待ち",
@@ -6143,7 +6147,6 @@
         "sharedNone": "まだ何も共有していません。",
         "ready": "共有できるもの",
         "readyHelp": "Mod入りのインスタンスや自分のファイルのうち、まだ共有していないものです。",
-        "readyNone": "新しく共有できるものはありません。",
         "requests": "自分のリクエスト",
         "changed": "変更あり",
         "checking": "確認中",
@@ -6276,7 +6279,25 @@
         "newVersion": "新しいバージョン",
         "whoFixed": "Modパックを誰に配るか決められるのは、作成者だけだよ。"
       },
-      "modpackIsInstallation": "Modパックは、専用のMinecraftバージョン・Modローダー・Modを含む新しいインスタンスとしてインストールされます。"
+      "modpackIsInstallation": "Modパックは、専用のMinecraftバージョン・Modローダー・Modを含む新しいインスタンスとしてインストールされます。",
+      "packFit": {
+        "forPhone": "このスマホ向け",
+        "tabs": {
+          "light": "軽い",
+          "heavy": "重い",
+          "computer": "PC向け"
+        },
+        "fitHow": "スマホのメモリやプロセッサー、Modパックに入っているModの数をもとに分けています。",
+        "heavyHow": "起動に時間がかかったり、動きがカクついたりすることがあります。Modの数をまだ確認できていないModパックは、リストの最後に表示されます。",
+        "computerHow": "Modの数が多く、スマホではメモリが足りなくなることがほとんどです。それでもインストールはできます。",
+        "none": "ここにはまだModパックがありません。",
+        "mods": "{count, plural, other {Mod #個}}",
+        "words": {
+          "light": "軽い",
+          "heavy": "重い",
+          "computer": "PC向け"
+        }
+      }
     },
     "worlds": {
       "title": "友達と遊ぶワールド",
@@ -6345,13 +6366,6 @@
         "players": "{count, plural, =0 {まだ誰もプレイしていません} other {#人がプレイ中：{names}}}",
         "health": "{tps} TPS（1ティックに{ms} ms）",
         "behind": "{count, plural, other {過去10分間でサーバーの処理遅延が#回発生}}",
-        "phases": {
-          "starting": "起動中",
-          "ready": "公開中",
-          "stopping": "保存して終了中",
-          "exited": "終了",
-          "restarting": "再起動中"
-        },
         "ended": {
           "stopped": "ワールドを保存して終了しました。",
           "server_exited": "ワールドのサーバーが停止しました。",
@@ -6369,7 +6383,6 @@
         "titleUnknownStopping": "あなたのワールドを保存して終了中",
         "titleUnknownClosed": "あなたのワールドは終了しました",
         "titleRestarting": "「{room}」を再起動中",
-        "restarting": "{why, select, hung {{time}にサーバーがフリーズしました} other {{time}にサーバーがクラッシュしました}}。ランチャーがサーバーを再起動しています。フレンドはゲーム内で待っていれば、自動で再接続されます。",
         "restarted": "{why, select, hung {{time}にサーバーがフリーズしたため、再起動しました。} other {{time}にサーバーがクラッシュしたため、再起動しました。}}",
         "restartMod": "Mod「{mod}」が原因かもしれません。",
         "restartCount": "この1時間の再起動：{count}回（上限{limit}回）。",
@@ -6390,21 +6403,33 @@
           "saved": "ワールドは保存されています。",
           "lastMinutes": "直前の数分間のデータは保存されていない可能性があります。"
         },
-        "memory": "メモリ：{used} / {max}"
+        "memory": "メモリ：{used} / {max}",
+        "titleStarting": "「{room}」を起動中",
+        "titleUnknownStarting": "あなたのワールドを起動中",
+        "closesNext": "保存が終わるとワールドは終了します。",
+        "titleReopening": "「{room}」を開き直しています",
+        "titleUnknownReopening": "あなたのワールドを開き直しています",
+        "reopeningShort": "接続が切れました。フレンドは自動で再接続されます。",
+        "titleUnknownRestarting": "あなたのワールドを再起動中",
+        "crashed": "{why, select, hung {{time}にサーバーがフリーズしました。} other {{time}にサーバーがクラッシュしました。}}",
+        "friendsReturn": "フレンドは自動で再接続されます。"
       },
       "guest": {
         "title": "ルーム「{room}」に参加中",
         "connected": "ホストに接続しました。「プレイ」を押すとゲームが起動します。",
         "lost": "ホストとの接続が切れました。",
-        "path": {
-          "direct": "接続方法：ホストのパソコンに直接接続。",
-          "relay": "接続方法：パソコン同士を直接接続できないため、ランチャーの中継サーバー経由で接続。",
-          "relayIn": "接続方法：パソコン同士を直接接続できないため、{city}にあるランチャーの中継サーバー経由で接続。"
-        },
         "reconnecting": "ホストとの接続が切れました。再接続しています…",
         "again": "再接続",
         "titleUnknown": "フレンドのワールドに参加中",
-        "restarting": "ワールドを再起動しています。ゲームを開いている場合は、ワールドが開くと自動で再接続されます。"
+        "restarting": "ワールドを再起動しています。ゲームを開いている場合は、ワールドが開くと自動で再接続されます。",
+        "titleLost": "ルーム「{room}」との接続が切れました",
+        "titleRefused": "ルーム「{room}」に参加できませんでした",
+        "route": {
+          "direct": "ホストに直接接続中",
+          "relay": "中継サーバー経由で接続中",
+          "relayIn": "中継サーバー経由で接続中：{city}"
+        },
+        "relayWhy": "パソコン同士を直接接続できなかったため、ランチャーの中継サーバーを経由して接続しています。"
       },
       "refusals": {
         "BAD_FRAME": "ホスト側のランチャーがこのランチャーからの通信を認識できませんでした。両方のランチャーを更新してください。",
@@ -6644,7 +6669,6 @@
         "title": "自分のシングルプレイワールド",
         "hint": "友達と遊ぶワールドにコピーできます。元のワールドはインスタンスに残ります。",
         "meta": "{installation}, {game}",
-        "none": "インスタンスにはまだシングルプレイワールドがありません。",
         "importNamed": "{name}をインポート",
         "metaSize": "{installation}, {game}, {size}"
       },
@@ -6804,7 +6828,18 @@
         "prepButton": "先にダウンロード",
         "prepDone": "すべてダウンロード済みです。ワールドが開いたら数秒で参加できます。",
         "notify": "ワールドが開いたら通知",
-        "closedTitle": "ワールドは非公開"
+        "closedTitle": "ワールドは非公開",
+        "metaOne": "Mod {mod}を待機中",
+        "metaMany": "Modの準備完了：{total, number}個中{ready, number}個",
+        "notMade": "ワールドは未作成",
+        "note": "{count, plural, other {Modを探して確認しています。準備ができると、ワールドが自動で作成されます。}}",
+        "slow": "{count, plural, other {確認に時間がかかっていますが、ワールドは自動で作成されます。待ちたくない場合は、フレンドにも対象のModをすべてインストールしてもらい、自分のシングルプレイのワールドに招待してください。}}",
+        "busy": "Modの準備ができました。ゲームを終了すると、ワールドが自動で作成されます。",
+        "missingOne": "Mod {mod}が見つかりませんでした。このModを使って一緒に遊ぶことはできます。フレンドにも同じModをインストールしてもらい、シングルプレイのワールドから招待してください。",
+        "missingMany": "これらのModが見つかりませんでした。これらのModを使って一緒に遊ぶことはできます。フレンドにも同じModをインストールしてもらい、シングルプレイのワールドから招待してください。",
+        "stop": "キャンセル",
+        "remove": "削除",
+        "play": "ゲームを開く"
       },
       "signedOut": {
         "ownTitle": "自分のワールドで友達と遊ぼう",
@@ -6812,10 +6847,6 @@
         "signInAgain": "ランチャーのアカウントのログイン期限が切れました。もう一度ログインしてください。",
         "serversTitle": "オンラインのサーバー",
         "serversText": "それぞれのコミュニティがある大きなサーバーです。ランチャーのアカウントは不要です。",
-        "serversLoading": "サーバーを探しています…",
-        "serversOfflineTitle": "インターネット未接続",
-        "serversOfflineText": "ランチャーがオンラインに戻ると、ここにサーバーが表示されます。",
-        "serversNone": "今は表示できるサーバーがありません。",
         "moreTitle": "ランチャーのアカウントでできること",
         "skinsTitle": "スキンとマント",
         "skinsText": "HDやアニメーションに対応。ランチャーのModを使っているみんなに表示されます。",
@@ -6890,8 +6921,6 @@
         "offHint": "設定でModがオフになっています。オンにすると、次にゲームを起動したときから使えます。",
         "turnedOn": "ランチャーのModをオンにしました。フレンドを招待するには、ゲームを再起動してください。",
         "turnOn": "オンにする",
-        "modsTitle": "フレンドに自動インストールされないMod",
-        "modsHint": "これらのModはランチャーのカタログにありません。「Mod」タブでリンクから追加するか、インスタンスから削除してください。フレンドに同じModが入っていれば、そのままワールドを公開できます。",
         "showFiles": "ファイルを表示",
         "tag": "シングルプレイのワールド",
         "openWhile": "{owner}がプレイ中のみ公開",
@@ -6899,10 +6928,20 @@
         "phoneLimit": "同時に参加できるフレンドは{count, plural, other {#人}}までです。スマートフォンでワールドとゲームの両方を動かすため、本体が熱くなりやすく、バッテリーの消費も早くなります。",
         "phoneWeakTitle": "このスマートフォンではフレンドに公開できません",
         "phoneWeakHint": "このスマートフォンでは、サーバーとゲームを同時に動かすと動作が遅くなりすぎます。代わりに、フレンドのワールドに招待してもらいましょう。",
-        "harmfulTitle": "有害と判断されブロックされたMod",
-        "harmfulHint": "フレンドにワールドを公開する前に、これらのModをインスタンスから削除してください。",
         "openAnyway": "そのまま公開",
-        "tooManyInvites": "このワールドへの有効な招待がすでに20件あるため、今はこれ以上招待できません。招待の有効期限はそれぞれ24時間です。時間をおいてもう一度試してください。"
+        "tooManyInvites": "このワールドへの有効な招待がすでに20件あるため、今はこれ以上招待できません。招待の有効期限はそれぞれ24時間です。時間をおいてもう一度試してください。",
+        "phoneWeakShort": "代わりに、フレンドのワールドに招待してもらいましょう。",
+        "harmfulOne": "{mod}は危険なModです",
+        "harmfulMany": "危険なMod：{count, number}個",
+        "harmfulRemove": "{count, plural, other {フレンドを招待するには、危険なModを削除してください。}}",
+        "waitOne": "{mod}を検索中",
+        "waitMany": "Modを検索中：{total, number}個中{ready, number}個が準備完了",
+        "waitHint": "確認が終わると、フレンドを招待できます。",
+        "missingOne": "{mod}が見つかりませんでした",
+        "missingMany": "{count, plural, other {#個のModが見つかりませんでした}}",
+        "missingHint": "{count, plural, other {フレンドは見つからなかったModを自分でインストールする必要があります。}}",
+        "failedTitle": "ワールドをフレンドに公開できませんでした",
+        "again": "再試行"
       },
       "openCount": "公開中 · {online}/{max}人",
       "playingCount": "{online}/{max}人",
@@ -6925,10 +6964,6 @@
         "stopAndStart": "ワールドを閉じて引き継ぐ",
         "starting": "準備中…",
         "betterAction": "{nick}に引き継ぐ",
-        "sourceTitle": "{nick}にホストを引き継ぎ中",
-        "sourceTitleUnknown": "ホストを引き継ぎ中",
-        "targetTitle": "{nick}からホスト引き継ぎの申し出",
-        "targetTitleUnknown": "このワールドのホストを引き受ける",
         "offerMeta": "{size} · {files, plural, other {#ファイル}}",
         "offerHint": "このパソコンで承諾すると、ワールドをダウンロードしてホストになります。初めて開く前にMinecraftのEULAに同意する必要があります。転送が終わるまでFenekを閉じないでください。",
         "phoneOnly": "このワールドを受け取ってホストになるには、パソコンでFenekを開いてください。",
@@ -6942,16 +6977,31 @@
         "expired": "承諾される前に、引き継ぎの申し出の有効期限が切れました。",
         "phases": {
           "preparing": "ワールドのバックアップを作成し、転送を準備中…",
-          "waiting": "新しいホストがパソコンで承諾するのを待っています…",
-          "sending": "ワールドのファイルを送信中…",
-          "receiving": "ワールドのファイルをダウンロードして確認中…",
-          "committing": "ルームの所有権を移行中…",
-          "done": "引き継ぎが完了しました。",
-          "failed": "引き継ぎに失敗しました。"
-        }
+          "committing": "ルームの所有権を移行中…"
+        },
+        "targetTitle": "{nick}からワールド「{room}」を引き継ぎます",
+        "offerShort": "これからはこのパソコンでワールドが動きます。",
+        "sending": "「{room}」を引き渡し中",
+        "receiving": "「{room}」をダウンロード中",
+        "handed": "「{room}」の引き継ぎ完了",
+        "taken": "「{room}」のホストになりました",
+        "notDone": "「{room}」を引き渡せませんでした",
+        "waitingFor": "{nick}がパソコンで承諾するのを待っています…",
+        "acceptAgain": "再度承諾"
       },
       "keptOnPhone": "このスマホに保存",
-      "phoneRoom": "ルームを公開するにはパソコンが必要です。スマホではゲームから直接友達を招待できます。シングルプレイのワールドに入って「友達を招待」をタップしてください。"
+      "phoneRoom": "ルームを公開するにはパソコンが必要です。スマホではゲームから直接友達を招待できます。シングルプレイのワールドに入って「友達を招待」をタップしてください。",
+      "disconnectShort": "退出",
+      "missing": {
+        "more": "{count, plural, other {ほか#件}}",
+        "title": "カタログにないMod：{count, number}件",
+        "states": {
+          "searching": "検索中",
+          "checking": "確認中",
+          "ready": "完了",
+          "not_found": "見つかりません"
+        }
+      }
     },
     "advancements": {
       "title": "進捗",
@@ -7174,7 +7224,6 @@
       "paging": "一覧のページ",
       "loading": "一覧を読み込み中",
       "failed": "一覧を読み込めませんでした。接続を確認して、もう一度お試しください。",
-      "retry": "再試行",
       "nothing": "見つかりませんでした。検索条件やフィルターを変えてみてください。",
       "reset": "フィルターをリセット",
       "detailsLoading": "詳細を読み込み中",
@@ -7855,7 +7904,12 @@
       "noticeZypper": "このランチャーは.rpmパッケージからインストールされており、zypper用の公式リポジトリから更新を受け取ります。",
       "availableBodyRestart": "更新をインストールするには、今すぐダウンロードしてからランチャーを再起動してね。",
       "readyBodyRestart": "更新のダウンロードと確認が完了しました。このランチャーはインストール先のフォルダーにないため、更新のインストールには再起動が必要です。",
-      "readyShortRestart": "ダウンロード済み。インストールするにはランチャーを再起動してね。"
+      "readyShortRestart": "ダウンロード済み。インストールするにはランチャーを再起動してね。",
+      "space": {
+        "needsSpace": "更新には空き容量が必要です",
+        "barTitle": "更新に必要な空き容量がありません",
+        "barSub": "必要な容量は {need} ですが、空き容量は {free} です。"
+      }
     },
     "downloads": {
       "title": "ダウンロード",
@@ -8499,7 +8553,8 @@
       },
       "safetyTipShort": "パスワードやメール・SMSで届くコードは、フレンドにも絶対に教えないでください。",
       "askTitle": "フェネックに聞くにはログイン",
-      "askSignedOut": "質問を保存しました。ログインすると、ここに表示されます。アカウントは無料です。"
+      "askSignedOut": "質問を保存しました。ログインすると、ここに表示されます。アカウントは無料です。",
+      "askFirst": "Modやクラッシュ、フレンドとのプレイで困ったときにサポートしてくれます。アカウントは無料です。"
     },
     "voice": {
       "call": "通話",
@@ -9641,7 +9696,8 @@
         "noSpace": "このファイルを保存するには、スマートフォンの空き容量が足りません。",
         "tooLarge": "ファイルが大きすぎるため、ランチャーで扱えません。",
         "unreadable": "ファイルを読み込めませんでした。",
-        "addShaderPack": "シェーダーを追加"
+        "addShaderPack": "シェーダーを追加",
+        "bedrockWorld": "このワールドは、スマートフォンやゲーム機向けのMinecraft（Bedrock Edition）のものです。Java Editionでは開けません。"
       },
       "folderFallback": {
         "titles": {
@@ -9963,7 +10019,8 @@
         "warning": "たった今、自分で入力した内容でなければ、「今はしない」を押してください。"
       },
       "journal": {
-        "fatalAlert": "内部エラーによりランチャーが停止しました。\n\nエラーの記録は保存されています。レポートを送信するには、ランチャーをもう一度起動してください。"
+        "fatalAlert": "内部エラーによりランチャーが停止しました。\n\nエラーの記録は保存されています。レポートを送信するには、ランチャーをもう一度起動してください。",
+        "noWebview": "Windowsのコンポーネント「WebView2」が見つからないため、ランチャーを起動できません。\n\nFenek Launcherを再インストールすると、WebView2を復元できます。ワールドやModはそのまま残っています。"
       },
       "discord": {
         "getLauncher": "ランチャーをダウンロード",
@@ -10522,7 +10579,7 @@
       "spare": {
         "title": "ランチャーの不要なファイル · {size}",
         "text": "どのインスタンスでも使われなくなったゲームのバージョン、ライブラリ、Javaと、ダウンロードが未完了のファイルを削除します。ワールド、Mod、スクリーンショットは残ります。",
-        "short": "使われていないゲームのバージョンやJava、ダウンロードが未完了のファイルを削除します。ワールドとModは残ります。",
+        "short": "使われていないゲームのバージョンを削除します。ワールドとModは残ります。",
         "button": "削除",
         "clearing": "削除中…"
       },
@@ -10545,7 +10602,7 @@
         "title": "システムのストレージ",
         "text": "サイズの大きなファイルや一時ファイル、使っていないアプリをシステムで確認できます。",
         "phoneTitle": "スマートフォンのストレージ",
-        "phoneText": "何が容量を使っているかをAndroidで確認できます。",
+        "phoneText": "何が容量を使っているかを確認できます。",
         "button": "開く"
       },
       "takes": "約{size}使用します",
@@ -10553,7 +10610,10 @@
       "waitsOther": "空き容量が足りるようになると、ランチャーが自動で作業を再開して完了します。",
       "hintMove": "ディスク{disk}の空き容量が残りわずかです。{other}には{free}の空き容量があります。ゲームをそちらに移動しますか？",
       "hintMoveButton": "{other}に移動",
-      "hintLow": "{where, select, phone {スマートフォン} none {ディスク} other {ディスク{disk}}}の空き容量が残りわずかです：空き{free}。"
+      "hintLow": "{where, select, phone {スマートフォン} none {ディスク} other {ディスク{disk}}}の空き容量が残りわずかです：空き{free}。",
+      "leadUpdate": "ランチャーの更新には{need}必要ですが、{where, select, phone {スマートフォン} none {ディスク} other {ディスク{disk}}}の空き容量は{free}しかありません。",
+      "waitsUpdate": "空き容量が足りるようになると、更新が自動で再開します。",
+      "waitsUpdatePhone": "その後、更新が自動で再開します。"
     },
     "startup": {
       "title": "起動中",
@@ -10592,6 +10652,37 @@
       "help2": "表示されたmacOSまたはSafariのアップデートをインストールしてください。",
       "help3": "ランチャーをもう一度開いてください。",
       "helpKeep": "ファイル、ワールド、設定が消えることはありません。"
+    },
+    "loadFailed": {
+      "offlineTitle": "インターネット未接続",
+      "offlineText": "オフラインでも遊べます。接続が復旧すると、このページは自動で読み込まれます。",
+      "title": "読み込めませんでした",
+      "retry": "再試行"
+    },
+    "signInWays": {
+      "noGameText": "別のメールアドレスでゲームを購入しましたか？ そのアカウントでサインインしてください。スマートフォンやゲーム機のMinecraft（Bedrock）は別のゲームなので、ここでは使えません。",
+      "buy": "ゲームを購入",
+      "other": "別のアカウントでサインイン",
+      "byNick": "プレイヤー名で遊ぶ",
+      "childTitle": "子ども用アカウントです",
+      "childText": "Microsoftのファミリー設定でオンラインプレイを許可するよう、大人の方にお願いしてください。その後、もう一度サインインしてください。",
+      "family": "ファミリー設定",
+      "termsTitle": "Xboxの利用規約への同意が必要です",
+      "termsText": "このアカウントでxbox.comにサインインし、利用規約に同意してください。その後、ここでもう一度サインインしてください。",
+      "xbox": "xbox.comを開く",
+      "declinedTitle": "スマートフォンでサインインがキャンセルされました",
+      "declinedText": "間違えてキャンセルした場合は、新しいコードを取得してください。",
+      "offlineTitle": "コードを取得できませんでした",
+      "retry": "再試行",
+      "savedReauth": "{name}に再サインインしてください",
+      "savedReauthText": "サインインの有効期限が切れたため、Microsoftへの再サインインが必要です。サインインするまでゲームは起動できません。",
+      "savedNoGame": "{name}でゲームを利用できなくなりました",
+      "savedNoGameText": "Game Passの有効期限が切れた可能性があります。サブスクリプションを更新するか、ゲームを購入したアカウントでサインインしてください。",
+      "savedRestricted": "{name}は制限されています",
+      "setupNick": "あとはプレイヤー名を決めるだけ",
+      "setupNickText": "ゲームは購入済みですが、プレイヤー名を設定しないと起動できません。",
+      "setupXbox": "あとはXboxプロフィールを作るだけ",
+      "savedRestrictedText": "Microsoftのファミリー設定でオンラインプレイを許可するよう、大人の方にお願いしてください。"
     }
   },
   "errors": {
@@ -10744,7 +10835,7 @@
     "Deleting the old data folder": "古いデータフォルダーの削除",
     "Couldn’t save details of an interrupted operation.": "中断された操作の詳細を保存できませんでした。",
     "Couldn’t download {what} (HTTP {status}).": "{what}のダウンロードに失敗しました（HTTP {status}）。",
-    "The map stopped drawing.": "マップの描画が停止しました。",
+    "The map stopped rendering.": "マップの描画が停止しました。",
     "Duplicating stopped.": "複製が中断されました。",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "各JVMオプションは「-」で始め、値は「=」の後に指定してください: {option}",
     "Each part of the feed can only be hidden once.": "フィードの各部分を非表示にできるのは1回だけです。",
@@ -10821,7 +10912,7 @@
     "mod loader metadata": "Modローダーのメタデータ",
     "There’s no Java program at this path.": "このパスにJavaが見つかりません。",
     "No RTX Remix release found.": "RTX Remixのリリースが見つかりません。",
-    "The mirror has no address for this.": "ミラーにアドレスがありません。",
+    "The mirror doesn’t have this file.": "ミラーにアドレスがありません。",
     "No modpacks were found in this launcher’s folder.": "このランチャーのフォルダーにModパックが見つかりません。",
     "There’s no client for this source.": "このダウンロード元に対応するクライアントがありません。",
     "There’s no download waiting for an answer.": "応答待ちのダウンロードはありません。",
@@ -11041,7 +11132,7 @@
     "The host changed the room's mods. Press Play again to get them.": "ホストがルームのModを変更しました。ダウンロードするには、もう一度「プレイ」を押してください。",
     "The host’s address doesn’t match.": "ホストのアドレスが一致しません。",
     "Can’t reach the host’s computer.": "ホストのパソコンに接続できません。",
-    "The host’s nick can’t join as a guest.": "ホストと同じプレイヤー名ではゲストとして参加できません。",
+    "The host’s nick isn’t available to guests.": "ホストと同じプレイヤー名ではゲストとして参加できません。",
     "The icon can’t be larger than 512 KB.": "アイコンは512 KB以下にしてください。",
     "Couldn’t read the icon.": "アイコンを読み取れませんでした。",
     "The icon must be a PNG, JPEG or WebP picture no larger than 2048 pixels.": "アイコンには2048ピクセル以下のPNG、JPEG、WebP画像を使ってください。",
@@ -11113,7 +11204,7 @@
     "Couldn’t read the modpack.": "Modパックを読み込めませんでした。",
     "Couldn’t save the modpack.": "Modパックを書き込めませんでした。",
     "Couldn’t connect to the mods catalog.": "Modカタログのクライアントを作成できませんでした。",
-    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or pick its version for this installation’s lwjgl3ify.": "modsフォルダーに、このインスタンスの{version}とは異なるlwjgl3ifyのビルドがあります。modsフォルダーから削除するか、インスタンスのlwjgl3ifyをそのバージョンに変更してください。",
+    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or choose the same lwjgl3ify version in this installation’s settings.": "modsフォルダーに、このインスタンスの{version}とは異なるlwjgl3ifyのビルドがあります。modsフォルダーから削除するか、インスタンスのlwjgl3ifyをそのバージョンに変更してください。",
     "The monthly limit can’t be more than {max} MiB.": "月間上限は{max} MiB以下にしてください。",
     "The new folder can’t be inside the current data folder or contain it.": "新しいフォルダーは、現在のデータフォルダーの中にも、それを含む場所にも指定できません。",
     "The file you opened isn’t there anymore. Open it again.": "開いたファイルが見つからなくなりました。もう一度開いてください。",
@@ -11222,7 +11313,7 @@
     "The world server stopped while starting.": "ワールドのサーバーが起動中に停止しました。",
     "The world server with the new mods didn’t shut down properly.": "新しいModを入れたワールドのサーバーが正常に終了しませんでした。",
     "Couldn’t set up protection for the world server.": "ワールドのサーバーの保護を設定できませんでした。",
-    "The world server's settings are too large for a world.": "サーバー設定のサイズがワールドの上限を超えています。",
+    "The world server’s settings take up too much space.": "サーバー設定のサイズがワールドの上限を超えています。",
     "The world update stopped.": "ワールドの更新が停止しました。",
     "The world’s data pack folder isn’t actually a folder.": "ワールドのデータパックフォルダーが、フォルダーではありません。",
     "The world's earlier mods are gone. Restore one of its backups.": "ワールドで以前使っていたModがありません。ワールドのバックアップから復元してください。",
@@ -11246,7 +11337,6 @@
     "There’s no folder with this code. Check the code and try again.": "このコードのフォルダーはありません。コードを確認して、もう一度お試しください。",
     "There’s no game log to share yet.": "共有できるゲームログはまだありません。",
     "There’s no gamepad mod for this version of the game yet.": "このゲームバージョンに対応するゲームパッド用Modはまだありません。",
-    "There’s nothing here the launcher can bring in: no instance from another launcher, no mods folder and no game folder.": "ここには取り込めるインスタンスがありません。他のランチャーのインスタンス、Modフォルダー、ゲームフォルダーのいずれも見つかりませんでした。",
     "There’s no pack with this code. Check the code and try again.": "このコードのModパックはありません。コードを確認して、もう一度お試しください。",
     "There’s no sign-in with that identifier.": "その識別子のサインインはありません。",
     "There’s no unfinished search.": "未完了の検索はありません。",
@@ -11286,12 +11376,12 @@
     "This backup is too old to become a new installation.": "このバックアップは古すぎるため、新しいインスタンスを作成できません。",
     "This backup doesn’t exist anymore.": "このバックアップはすでに削除されています。",
     "This block can’t be added to this installation.": "このModグループはこのインスタンスに追加できません。",
-    "This change to your favourites can’t be made.": "お気に入りをこのように変更することはできません。",
+    "The launcher can’t change your favorites this way.": "お気に入りをこのように変更することはできません。",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "この子ども用アカウントをMicrosoft ファミリーに追加するか、保護者がオンラインプレイを許可する必要があります。",
     "This code has expired. Show a new one on the computer.": "このコードは期限切れです。コンピューターで新しいコードを表示してください。",
-    "This code leads to a different pack, not the one this installation was made from.": "このコードは、このインスタンスの作成元とは別のModパックを指しています。",
-    "This code no longer leads to a pack. Ask for a new one.": "このコードでModパックにアクセスすることはできなくなりました。新しいコードをもらってください。",
-    "This code now leads to a different version of the pack. Open the code again.": "このコードが指すModパックのバージョンが変わりました。コードをもう一度開いてください。",
+    "This code is for a different pack, not the one this installation was made from.": "このコードは、このインスタンスの作成元とは別のModパックを指しています。",
+    "This pack code no longer works. Ask for a new one.": "このコードでModパックにアクセスすることはできなくなりました。新しいコードをもらってください。",
+    "This code is now for a different version of the pack. Enter the code again.": "このコードが指すModパックのバージョンが変わりました。コードをもう一度開いてください。",
     "Couldn’t find this collection. Only public collections can be read, so check that it isn’t private.": "コレクションが見つかりませんでした。読み込めるのは公開コレクションのみです。非公開になっていないか確認してください。",
     "This computer has {physicalMib} MiB of memory. The game ({gameMib} MiB), the world server ({serverMib} MiB) and the system ({reserveMib} MiB) need more. Give the server or the game less memory.": "このコンピューターのメモリは{physicalMib} MiBです。ゲーム（{gameMib} MiB）、ワールドのサーバー（{serverMib} MiB）、システム（{reserveMib} MiB）に必要な量がこれを超えています。サーバーかゲームへのメモリ割り当てを減らしてください。",
     "This computer is already in a room. Leave it first.": "このコンピューターはすでにルームに参加しています。先に退出してください。",
@@ -11315,8 +11405,8 @@
     "This folder can’t be turned into an installation.": "このフォルダーからはインスタンスを作成できません。",
     "This folder has too many files with that name.": "このフォルダーにはその名前のファイルが多すぎます。",
     "This folder isn’t a Minecraft world.": "このフォルダーはMinecraftのワールドではありません。",
-    "This game run doesn’t exist.": "このゲームの起動記録は存在しません。",
-    "This game run is unknown.": "このゲームの起動は認識されていません。",
+    "This game session doesn’t exist.": "このゲームの起動記録は存在しません。",
+    "The launcher doesn’t recognize this game session.": "このゲームの起動は認識されていません。",
     "This game version isn’t available while safe chat is on, because it doesn’t have our mod that hides bad words and links.": "安全なチャットがオンの間は、このゲームバージョンを利用できません。不適切な言葉やリンクを隠すランチャー独自のModが対応していないためです。",
     "This installation already exists.": "このインスタンスはすでに存在します。",
     "This installation can’t have any more pinned files.": "このインスタンスに固定できるファイル数の上限に達しています。",
@@ -11334,7 +11424,7 @@
     "This installation is too large to export as a modpack.": "このインスタンスはサイズが大きすぎるため、Modパックとしてエクスポートできません。",
     "This installation needs Java 9 or newer. Choose another Java for it, or Auto.": "このインスタンスにはJava 9以降が必要です。別のJavaか「自動」を選んでください。",
     "This installation record was written by a newer launcher.": "このインスタンスの記録は、新しいバージョンのランチャーで作成されています。",
-    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app does not have it yet: it comes with an update.": "このインスタンスはlaunchwrapper（1.12.2以前のForge、LiteLoader）で起動するため、スマートフォン用のJava 8が必要です。このバージョンのアプリにはまだ含まれていません。今後のアップデートで追加されます。",
+    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app doesn’t have it yet. It will be added in an update.": "このインスタンスはlaunchwrapper（1.12.2以前のForge、LiteLoader）で起動するため、スマートフォン用のJava 8が必要です。このバージョンのアプリにはまだ含まれていません。今後のアップデートで追加されます。",
     "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which runs on Java 8 only. Choose Java 8 for it, or Auto.": "このインスタンスはlaunchwrapper（1.12.2以前のForge、LiteLoader）で起動するため、Java 8でのみ動作します。Java 8か「自動」を選んでください。",
     "This installation uses the game's shared server list.": "このインスタンスはゲーム共通のサーバーリストを使用しています。",
     "This installation was created by a newer launcher and is read-only here.": "このインスタンスは新しいバージョンのランチャーで作成されているため、ここでは読み取り専用です。",
@@ -11424,7 +11514,7 @@
     "This screenshot no longer exists.": "このスクリーンショットはもう存在しません。",
     "This search can’t be done.": "この検索は実行できません。",
     "This server is not in the game's server list.": "このサーバーはゲームのサーバーリストにありません。",
-    "This sign-in was replaced by a newer account action.": "このサインインは、その後に行われたアカウント操作に置き換えられました。",
+    "This sign-in was canceled because you did something else with your accounts.": "このサインインは、その後に行われたアカウント操作に置き換えられました。",
     "This theme isn’t one of the built-in themes or one of yours.": "このテーマは、プリセットにも自分のテーマにもありません。",
     "This value is out of range.": "値が許容範囲外です。",
     "This version has changed. Try again.": "このバージョンは変更されています。もう一度お試しください。",
@@ -11569,7 +11659,7 @@
     "The public mirror is paused for now.": "公開ミラーは一時的に停止中です。",
     "The review service could not be reached. Try again later.": "レビューサービスに接続できませんでした。後でもう一度お試しください。",
     "The room's installation no longer exists.": "このルームのインスタンスはもう存在しません。",
-    "This computer has no graphics driver to install.": "このパソコンに対応するグラフィックスドライバーはありません。",
+    "There’s no suitable graphics driver for this computer.": "このパソコンに対応するグラフィックスドライバーはありません。",
     "This computer is not in that room now.": "このパソコンは現在、そのルームに参加していません。",
     "This is not available on a phone.": "スマートフォンでは利用できません。",
     "This isn’t a supported transaction link.": "この取引リンクには対応していません。",
@@ -11580,7 +11670,7 @@
     "Write a few words first.": "まずはひと言入力してください。",
     "Couldn’t connect the cloud: the sign-in was declined.": "サインインが拒否されたため、クラウドに接続できませんでした。",
     "The cloud didn’t finish signing you in.": "クラウドへのログインが完了しませんでした。",
-    "This build of the launcher can’t connect this cloud.": "このビルドのランチャーでは、このクラウドに接続できません。",
+    "This build of the launcher can’t connect to this cloud service.": "このビルドのランチャーでは、このクラウドに接続できません。",
     "Sync doesn’t know this world.": "このワールドは同期に登録されていません。",
     "Video languages must be up to 8 unique known language tags.": "動画の言語は、対応している言語から重複なしで8つまで選べます。",
     "A world’s view distance must be between 4 and 16 chunks.": "ワールドの描画距離は4～16チャンクにしてください。",
@@ -11604,10 +11694,10 @@
     "The current host refused the world handoff.": "現在のホストがワールドの転送を拒否しました。",
     "The transferred world files failed verification.": "転送されたワールドのファイルの整合性を確認できませんでした。",
     "The world handoff contains an invalid file entry.": "ワールドの転送データに無効なファイル情報が含まれています。",
-    "The world handoff manifest does not match what the room promised.": "転送するファイルの一覧が、ルームから事前に通知された内容と一致しません。",
+    "The list of transferred world files doesn’t match the one the room sent earlier.": "転送するファイルの一覧が、ルームから事前に通知された内容と一致しません。",
     "The world handoff size does not match its files.": "ワールドの転送サイズが、ファイルの合計サイズと一致しません。",
     "The world handoff was cancelled.": "ワールドの転送がキャンセルされました。",
-    "This world handoff uses an unsupported format.": "このワールドの転送形式には対応していません。",
+    "This world can’t be handed over because its format isn’t supported.": "このワールドの転送形式には対応していません。",
     "This file isn’t a Minecraft mod (.jar).": "このファイルはMinecraftのMod（.jar）ではありません。",
     "Drag in just one folder, zip or .mrpack.": "フォルダー、zip、.mrpackのいずれか1つだけをドラッグしてください。",
     "Too many files selected.": "選択したファイルが多すぎます。",
@@ -11650,7 +11740,7 @@
     "The check found a problem in a friend’s mod, so it was removed from this installation. Press Play again to start without it.": "チェックで友達のModに問題が見つかったため、このインスタンスから削除されました。もう一度「プレイ」を押すと、そのModなしでゲームを起動できます。",
     "The file couldn’t be added to this installation.": "このインスタンスにファイルを追加できませんでした。",
     "The modpack’s name or description has words or a link that can’t be shown to everyone. Change them and publish again.": "Modパックの名前か説明に、一般公開できない言葉やリンクが含まれています。修正してから、もう一度公開してください。",
-    "This code leads to a pack, not to a single file.": "このコードは単体のファイルではなく、Modパックのコードです。",
+    "This code is for a pack, not a single file.": "このコードは単体のファイルではなく、Modパックのコードです。",
     "This file can’t be added here.": "このファイルはここには追加できません。",
     "This file is still being checked, and this computer’s sandbox can’t turn off the internet for it. Try again once the check is done.": "このファイルはまだチェック中ですが、このパソコンのサンドボックスでは、このファイルのインターネット接続を遮断できません。チェックが終わってから、もう一度お試しください。",
     "This file is still being checked. Try again in a few minutes.": "このファイルはまだチェック中です。数分後にもう一度お試しください。",
@@ -11714,6 +11804,8 @@
     "There is not enough free disk space for the download.": "ダウンロードに必要なディスクの空き容量が足りません。",
     "Too many native libraries for LabyMod.": "LabyModのネイティブライブラリが多すぎます。",
     "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "このルームのModパックにはリストにないModが含まれているため、インストールできません。Modを入れたワールドをもう一度開くよう、オーナーに頼んでください。",
-    "Your device’s clock is wrong. Set the right date and time, then try again.": "このデバイスの時計がずれています。正しい日付と時刻に設定してから、もう一度試してください。"
+    "Your device’s clock is wrong. Set the right date and time, then try again.": "このデバイスの時計がずれています。正しい日付と時刻に設定してから、もう一度試してください。",
+    "There’s nothing to bring in here. Choose another launcher’s folder, a mods folder or a zip with a world.": "ここには取り込めるものがありません。別のランチャーのフォルダー、Modが入ったフォルダー、またはワールドが入ったzipファイルを選んでください。",
+    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "このワールドはスマートフォンやゲーム機向けのMinecraft（Bedrock Edition）のものです。Java Editionでは開けません。"
   }
 }

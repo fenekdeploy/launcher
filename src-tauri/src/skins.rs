@@ -1287,8 +1287,8 @@ impl Skins {
             }
             Payload::Json(json) => request = request.json(&json),
         }
-        let response = request.send().await.map_err(|e| {
-            crate::net::log_transport_failure("skins", &e);
+        let response = crate::connectivity::send(request).await.map_err(|e| {
+            e.log("skins");
             SkinsProblem::Network
         })?;
         let status = response.status().as_u16();
@@ -1340,7 +1340,9 @@ impl Skins {
         if let Some(body) = post {
             request = request.json(&body);
         }
-        let response = request.send().await.map_err(|_| SkinsProblem::Network)?;
+        let response = crate::connectivity::send(request)
+            .await
+            .map_err(|_| SkinsProblem::Network)?;
         let status = response.status().as_u16();
         let bytes = body_within(response, MAX_ANSWER_BYTES)
             .await
@@ -1432,11 +1434,11 @@ impl Skins {
         if !is_nick(nick) {
             return Err(SkinsProblem::Invalid);
         }
-        let response = self
+        let request = self
             .http
             .get(format!("{}/v1/profile/{nick}", base()))
-            .header(reqwest::header::ACCEPT, "application/json")
-            .send()
+            .header(reqwest::header::ACCEPT, "application/json");
+        let response = crate::connectivity::send(request)
             .await
             .map_err(|_| SkinsProblem::Network)?;
         let status = response.status().as_u16();
@@ -1872,11 +1874,11 @@ impl Skins {
     /// A page of the catalog: anyone may look, no account is needed.
     pub async fn catalog(&self, query: &CatalogQuery) -> Result<CatalogPage, SkinsProblem> {
         let path = catalog_path(query)?;
-        let response = self
+        let request = self
             .http
             .get(format!("{}{path}", base()))
-            .header(reqwest::header::ACCEPT, "application/json")
-            .send()
+            .header(reqwest::header::ACCEPT, "application/json");
+        let response = crate::connectivity::send(request)
             .await
             .map_err(|_| SkinsProblem::Network)?;
         let status = response.status().as_u16();
@@ -1898,8 +1900,8 @@ impl Skins {
         if !is_hash(hash) {
             return Err(SkinsProblem::Server);
         }
-        let response = picture_time(self.http.get(format!("{}/v1/textures/{hash}", base())))
-            .send()
+        let request = picture_time(self.http.get(format!("{}/v1/textures/{hash}", base())));
+        let response = crate::connectivity::send(request)
             .await
             .map_err(|_| SkinsProblem::Network)?;
         if response.status().as_u16() != 200 {
@@ -2143,12 +2145,12 @@ impl Skins {
             }
         }
         for batch in ask.chunks(PROFILES_AT_ONCE) {
-            let response = self
+            let request = self
                 .http
                 .post(format!("{}/v1/profiles", base()))
                 .header(reqwest::header::ACCEPT, "application/json")
-                .json(&serde_json::json!({ "nicks": batch }))
-                .send()
+                .json(&serde_json::json!({ "nicks": batch }));
+            let response = crate::connectivity::send(request)
                 .await
                 .map_err(|_| SkinsProblem::Network)?;
             let status = response.status().as_u16();

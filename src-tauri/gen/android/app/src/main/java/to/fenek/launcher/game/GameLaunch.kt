@@ -49,6 +49,9 @@ class GameLaunch(
   // A native patch (phone.rs, natives_home): libraries this game needs that the
   // APK lacks, every file checked by the core for this game (src-tauri/src/phone_natives.rs).
   val nativesHome: File? = null,
+  // Files of mods this process loads our Android builds for (phone.rs, mod_libraries),
+  //a line each as android/game/host/libraries.c reads them.
+  val modLibraries: String = "",
   // What the game screen shows while the game starts (phone.rs, title, facts and cover):
   // the installation's name, its facts line and the picture the interface drew for it
   // (src-tauri/src/icons.rs, COVER_FILE), checked again by GameStart as it opens it.
@@ -59,16 +62,27 @@ class GameLaunch(
   // Whether the launcher's screen closed while this game plays (phone.rs, leave_launcher):
   // the game screen opens it again when the game ends (MainActivity.leaveForGame).
   val leaveLauncher: Boolean = false,
-  // Whether MobileGlues sends the game's texture updates through rows of 64 pixels
-  // (phone.rs pitch_uploads): GameActivity's LAUNCHER_UPLOADS.
-  val pitchUploads: Boolean = false,
+  // How MobileGlues sends the game's texture updates (phone.rs uploads): as
+  // they come (empty) or one of UPLOADS. GameActivity's LAUNCHER_UPLOADS.
+  val uploads: String = "",
+  // On a loader of modules, the LWJGL modules the game's own version has (phone.rs,
+  // own_lwjgl): of the engine's only these go to the game. Null gives it all of them.
+  val lwjglModules: Set<String>? = null,
 ) {
+  /** The folders of [modLibraries]' builds. */
+  val modLibraryFolders: List<String>
+    get() = modLibraries.lines().filter { it.isNotEmpty() }.map { File(it.split(' ', limit = 3)[2]).parent!! }.distinct()
+
   companion object {
     private const val FORMAT = 4
+    // phone_pace.rs, Uploads.
+    private val UPLOADS = setOf("pitch", "batch")
     // The Javas a phone has (runtime/app.rs, MAJORS); 25 is the APK's own.
     val JAVAS = setOf(8, 17, 21, 25)
     val RENDERERS = setOf("mobileglues", "gl4es", "zink")
     private val SHA256 = Regex("^[0-9a-f]{64}$")
+    // MAX_FILE_BYTES in src-tauri/src/phone_natives.rs.
+    private const val LIBRARY_BYTES = 64L * 1024 * 1024
     private val LIBRARY = Regex("^lib[a-z0-9][a-z0-9_+.-]{0,57}\\.so$")
     private const val MAX_BYTES = 1024 * 1024
     private const val MAX_ITEMS = 512
@@ -296,6 +310,7 @@ class GameLaunch(
       check(nativesHome == null || nativesHomeOk(nativesHome, listOf(run, dir))) {
         "a native patch outside the launcher's runtimes"
       }
+      val modLibraries = modLibraries(json.optJSONArray("mod_libraries"), listOf(run, dir)) { own(context, it) }
       val title = shown(json.optString("title", ""))
       val facts = shown(json.optString("facts", ""))
       val cover =
@@ -304,9 +319,10 @@ class GameLaunch(
       val dark = if (json.isNull("dark") || !json.has("dark")) null else json.opt("dark") as? Boolean
       return GameLaunch(
         run, dir, jvm, classpath, modulePath, lwjgl2, main, strings(json.getJSONArray("args")), renderer, touch, hosts,
-        safeLinks, links, java, javaHome, resolution, pace, mesaHome, nativesHome, title, facts, cover, dark,
+        safeLinks, links, java, javaHome, resolution, pace, mesaHome, nativesHome, modLibraries, title, facts, cover, dark,
         json.optBoolean("leave_launcher", false),
-        json.optBoolean("pitch_uploads", false),
+        json.optString("uploads", "").takeIf { it in UPLOADS } ?: "",
+        json.optJSONArray("lwjgl_modules")?.let { strings(it).toSet() },
       )
     }
 
@@ -384,6 +400,23 @@ class GameLaunch(
       val files = home.listFiles() ?: return false
       return files.isNotEmpty() && files.size <= 8 &&
         files.all { it.isFile && it.canonicalFile == it.absoluteFile && LIBRARY.matches(it.name) }
+    }
+
+    // At most 128 files, each a size, a sum and our build in a folder of nativesHomeOk.
+    internal fun modLibraries(list: JSONArray?, gameDirs: List<File>, own: (String) -> File): String {
+      if (list == null) return ""
+      check(list.length() <= 128) { "too many libraries of mods" }
+      return (0 until list.length()).joinToString("\n") { at ->
+        val swap = list.getJSONObject(at)
+        val size = swap.getLong("size")
+        val sum = swap.getString("sha256")
+        val library = own(swap.getString("path"))
+        check(size in 1..LIBRARY_BYTES && SHA256.matches(sum)) { "a library of a mod without its sum" }
+        check(LIBRARY.matches(library.name) && library.isFile && nativesHomeOk(library.parentFile!!, gameDirs)) {
+          "a library of a mod outside the launcher's runtimes"
+        }
+        "$size $sum ${library.path}"
+      }
     }
 
     internal fun own(context: Context, path: String): File {

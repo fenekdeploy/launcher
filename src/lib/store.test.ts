@@ -92,6 +92,7 @@ describe('reconcile', () => {
         revision: 5,
         timestamp: '',
         activeOperation: null,
+        busyInstances: [],
         result: {
           operationId: 'op-1',
           instanceId: null,
@@ -128,7 +129,9 @@ describe('reconcile', () => {
         timestamp: '',
         currentRun: null,
         lastRun: null,
-        activeOperation: { kind: 'install', instanceId: instance.id, operationId: 'op' },
+        activeOperation: { kind: 'install', instanceId: 'other', operationId: 'op' },
+        // Copied beside the other installation's install.
+        busyInstances: ['other', instance.id],
         queue: [],
         network: 'offline',
         mirroredHosts: ['maven.minecraftforge.net'],

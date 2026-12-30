@@ -356,8 +356,8 @@ impl Renderer {
         width: u32,
         height: u32,
     ) -> Option<ID2D1Bitmap> {
-        let (most_w, most_h) = crate::look::PNG_SIZE;
-        let (width, height) = (width.clamp(1, 2 * most_w), height.clamp(1, 2 * most_h));
+        let (most_w, most_h) = scene.size();
+        let (width, height) = (width.clamp(1, 4 * most_w), height.clamp(1, 4 * most_h));
         let key = (scene, dark, width, height);
         if let Some((_, bitmap)) = self.pictures.iter().find(|(made, _)| *made == key) {
             return Some(bitmap.clone());
@@ -637,6 +637,24 @@ impl Renderer {
                             D2D1_BITMAP_INTERPOLATION_MODE_LINEAR,
                             None,
                         );
+                    }
+                }
+                Kind::Ring { color: c, width } => {
+                    brush.SetColor(&color(*c));
+                    let inner = r.inset(width / 2.0);
+                    let circle = D2D1_ROUNDED_RECT {
+                        rect: rect_f(inner),
+                        radiusX: inner.w / 2.0,
+                        radiusY: inner.h / 2.0,
+                    };
+                    rt.DrawRoundedRectangle(&circle, brush, *width, None);
+                }
+                Kind::Tail(c) => {
+                    brush.SetColor(&color(*c));
+                    let (x, y) = (r.x + r.w / 2.0, r.y + r.h / 2.0);
+                    let corners = [(x, r.y), (r.right(), y), (x, r.bottom()), (r.x, y)];
+                    if let Ok(shape) = self.polygon(&corners, true) {
+                        rt.FillGeometry(&shape, brush, None);
                     }
                 }
                 Kind::Field {

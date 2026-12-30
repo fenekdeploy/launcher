@@ -58,7 +58,7 @@ pub struct Shot {
 
 /// A screen the launcher can show: its way and the part to ring, as the interface
 /// walks them (`src/app/guide.ts`).
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Way {
     /// The launcher's screen (`fenek://open/<launcher>`).
     pub launcher: String,
@@ -205,6 +205,17 @@ pub fn way(shot: &Shot) -> Option<Way> {
         open: open.clone(),
         ring: rings.get(&shot.ring)?.clone(),
     })
+}
+
+/// The place a topic of the uninstaller's help is about (`uninstall_help`), from the same
+/// data: its `uninstall` list names a screen and a part of it for each topic.
+pub fn uninstall_way(topic: &str) -> Option<Way> {
+    let shot = |data: &Value| -> Option<Shot> {
+        serde_json::from_value(data.get("uninstall")?.get(topic)?.clone()).ok()
+    };
+    crate::signed_data::current(crate::signed_data::HELP_GUIDE)
+        .and_then(|data| way(&shot(&data)?))
+        .or_else(|| way(&shot(&serde_json::from_str(BUILT_IN).ok()?)?))
 }
 
 fn built_in() -> Option<Screens> {

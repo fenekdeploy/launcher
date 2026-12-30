@@ -462,7 +462,8 @@ button.face {
 }
 
 /* The folded rail (as Friends.module.css folds at 1040 px): the face and the end. */
-@media (min-width: 601px) and (max-width: 1040px) {
+@media (min-width: 601px) and (max-width: 1040px) and (min-height: 501px),
+  (min-width: 1001px) and (max-width: 1040px) {
   .rail {
     justify-items: center;
     padding: var(--space-1);

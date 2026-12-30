@@ -80,57 +80,59 @@ export function NewSummary({
   }
 
   return (
-    <aside className={styles.summary} aria-label={t.summaryLabel}>
-      <div className={styles.preview}>
-        <InstanceTile id="new" size={56} look={look} />
-        <span className={styles.previewText}>
-          <strong className={styles.previewName} dir="auto">
-            {name === '' ? t.title : name}
-          </strong>
-          {line !== '' && (
-            <bdi className={styles.muted} dir="ltr">
-              {line}
-            </bdi>
-          )}
-        </span>
-      </div>
-      <ul className={styles.facts}>
-        <SummaryFact icon="downloads" title={download.title} hint={download.hint} live />
-        <SummaryFact icon="java" {...javaFact(plan)} />
-        {/* Always there, so its answer coming in moves nothing below. */}
-        <SummaryFact
-          icon="memory"
-          title={
-            memoryMib === null
-              ? t.memoryUnknown
-              : t.memoryTitle({ size: formatBytes(memoryMib * MIB) })
-          }
-          hint={
-            memoryMib === null
-              ? t.memoryPending
-              : fixedHeapMib !== null || recommendation === null
-                ? t.memoryFixedHint
-                : t.memoryHintFor({ reason: workloadLabel(recommendation.workload) })
-          }
-        />
-        <li className={styles.fact}>
-          <span className={styles.factIcon} aria-hidden="true">
-            <Icon name="skins" size={18} />
+    <>
+      <aside className={styles.summary} aria-label={t.summaryLabel}>
+        <div className={styles.preview}>
+          <InstanceTile id="new" size={56} look={look} />
+          <span className={styles.previewText}>
+            <strong className={styles.previewName} dir="auto">
+              {name === '' ? t.title : name}
+            </strong>
+            {line !== '' && (
+              <bdi className={styles.muted} dir="ltr">
+                {line}
+              </bdi>
+            )}
           </span>
-          <Switch
-            className={styles.factSwitch}
-            label={
-              <span className={styles.factTitle}>
-                <strong>{strings.details.launcherSkins}</strong>
-                <HelpTip label={strings.details.launcherSkins}>{t.skinsHint}</HelpTip>
-              </span>
+        </div>
+        <ul className={styles.facts}>
+          <SummaryFact icon="downloads" title={download.title} hint={download.hint} live />
+          <SummaryFact icon="java" {...javaFact(plan)} />
+          {/* Always there, so its answer coming in moves nothing below. */}
+          <SummaryFact
+            icon="memory"
+            title={
+              memoryMib === null
+                ? t.memoryUnknown
+                : t.memoryTitle({ size: formatBytes(memoryMib * MIB) })
             }
-            checked={launcherSkins}
-            onChange={onLauncherSkins}
+            hint={
+              memoryMib === null
+                ? t.memoryPending
+                : fixedHeapMib !== null || recommendation === null
+                  ? t.memoryFixedHint
+                  : t.memoryHintFor({ reason: workloadLabel(recommendation.workload) })
+            }
           />
-        </li>
-      </ul>
-      {error !== null && <Notice tone="danger">{error}</Notice>}
+          <li className={styles.fact}>
+            <span className={styles.factIcon} aria-hidden="true">
+              <Icon name="skins" size={18} />
+            </span>
+            <Switch
+              className={styles.factSwitch}
+              label={
+                <span className={styles.factTitle}>
+                  <strong>{strings.details.launcherSkins}</strong>
+                  <HelpTip label={strings.details.launcherSkins}>{t.skinsHint}</HelpTip>
+                </span>
+              }
+              checked={launcherSkins}
+              onChange={onLauncherSkins}
+            />
+          </li>
+        </ul>
+        {error !== null && <Notice tone="danger">{error}</Notice>}
+      </aside>
       <div className={styles.summaryFoot}>
         <Button
           variant="primary"
@@ -144,7 +146,7 @@ export function NewSummary({
         </Button>
         <p className={styles.note}>{t.isolationShort}</p>
       </div>
-    </aside>
+    </>
   );
 }
 

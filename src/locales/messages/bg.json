@@ -59,7 +59,6 @@
       "tester": "Тестов акаунт",
       "loading": "Зареждане на програмата…",
       "unreachable": "Услугата на програмата в момента е недостъпна.",
-      "retry": "Опитай пак",
       "closed": "Програмата още не е започнала.",
       "rules": "Правила",
       "signIn": "Влез в акаунта си в лаунчера",
@@ -323,7 +322,7 @@
         "update": "Обнови",
         "later": "По-късно"
       },
-      "helpTip": "Гледанията се умножават по тарифата ти, а сумата се задържа за кратко преди изплащане. Можеш да изпращаш до 10 видеа на ден и да имаш до 50 активни видеа едновременно."
+      "helpTip": "Гледанията се умножават по тарифата ти, а до изплащането трябва да изчакаш малко. Можеш да изпращаш до 10 видеа на ден и да имаш до 50 активни видеа едновременно."
     },
     "palette": {
       "find": "Търсене",
@@ -2655,7 +2654,7 @@
       "graphicsShaders": "Iris преди версия 1.12, Oculus и OptiFine работят само с OpenGL",
       "zinkUsual": "Стандартна",
       "zinkName": "Zink",
-      "zinkAsk": "С Zink играта върви няколко пъти по-бавно: например с 10 кадъра в секунда вместо с 60. Включи го само ако ти трябват шейдъри.",
+      "zinkAsk": "С Zink играта върви по-бавно, а с шейдъри — много по-бавно: около 10 кадъра в секунда. Включи го само ако ти трябват шейдъри.",
       "zinkTurnOn": "Включи Zink",
       "zinkHint": "Zink осигурява пълна поддръжка на OpenGL 4.6, така че шейдърите на OptiFine и Iris работят, но играта върви по-бавно. При първото стартиране на играта се изтеглят около 10 MB.",
       "playElsewhere": {
@@ -3520,11 +3519,13 @@
           "other": "Друго"
         },
         "details": "Подробности (по желание)",
-        "detailsExample": "Например: някой в чата иска паролата за акаунта ти"
+        "detailsExample": "Например: някой в чата иска паролата за акаунта ти",
+        "needReason": "Избери какво не е наред."
       },
       "logsWait": "Още търсим дневниците ти. Изчакай малко или махни отметката, за да изпратиш отзива без тях.",
       "logsFailed": "Не успяхме да намерим дневниците ти. Натисни „Изпрати“ отново или махни отметката, за да изпратиш отзива без тях.",
-      "refused": "Услугата не прие отзива ти и той не беше изпратен. Текстът ти е още тук. Премахни някои файлове и опитай отново."
+      "refused": "Услугата не прие отзива ти и той не беше изпратен. Текстът ти е още тук. Премахни някои файлове и опитай отново.",
+      "already": "Може вече да го има в лаунчера"
     },
     "deleteInstance": {
       "delete": "Изтрий инсталацията",
@@ -5061,7 +5062,11 @@
         "sourceCheckedLabel": "Проверено от каталога",
         "sourceCheckedTip": "Проверено от каталога: файлът се съхранява на нашите сървъри и е преминал проверка за безопасност.",
         "trailer": "Трейлър",
-        "trailerPlay": "Гледай трейлъра"
+        "trailerPlay": "Гледай трейлъра",
+        "tooBig": "Този модпак съдържа {count, plural, one {# мод} other {# мода}}. Нужни са му около {needs} ГБ памет, а на този телефон играта разполага с около {gets} ГБ.",
+        "forComputer": "Запази за компютъра",
+        "savedForComputer": "Запазен за компютъра",
+        "installAnyway": "Инсталирай въпреки това"
       },
       "add": {
         "title": "Добавяне на {title} в {name}",
@@ -5370,7 +5375,6 @@
       },
       "requests": {
         "hint": "Какво поиска да се добави в каталога и докъде е стигнала всяка заявка.",
-        "none": "Все още няма заявки.",
         "refresh": "Опресни",
         "states": {
           "queued": "Изчакване",
@@ -6143,7 +6147,6 @@
         "sharedNone": "Още не си споделил нищо.",
         "ready": "За споделяне",
         "readyHelp": "Твоите инсталации с модове и собствени файлове, които още не си споделил.",
-        "readyNone": "Няма нищо ново за споделяне.",
         "requests": "Моите заявки",
         "changed": "Има промени",
         "checking": "Проверява се",
@@ -6276,7 +6279,25 @@
         "newVersion": "Нова версия",
         "whoFixed": "Само създателят на модпака решава кой да го получи."
       },
-      "modpackIsInstallation": "Модпакът се инсталира като нова инсталация със собствена версия на Minecraft, зареждач на модове и модове."
+      "modpackIsInstallation": "Модпакът се инсталира като нова инсталация със собствена версия на Minecraft, зареждач на модове и модове.",
+      "packFit": {
+        "forPhone": "За този телефон",
+        "tabs": {
+          "light": "Леки",
+          "heavy": "Тежки",
+          "computer": "За компютър"
+        },
+        "fitHow": "Преценяваме според паметта и процесора на телефона ти и броя модове в модпака.",
+        "heavyHow": "Може да се стартират бавно и да насичат. Модпаковете, в които още не сме преброили модовете, са в края на списъка.",
+        "computerHow": "В тях има толкова много модове, че паметта на телефона обикновено не стига. Все пак можеш да инсталираш всеки от тях.",
+        "none": "Тук все още няма модпакове.",
+        "mods": "{count, plural, one {# мод} other {# мода}}",
+        "words": {
+          "light": "Лек",
+          "heavy": "Тежък",
+          "computer": "За компютър"
+        }
+      }
     },
     "worlds": {
       "title": "Светове с приятели",
@@ -6345,13 +6366,6 @@
         "players": "{count, plural, =0 {Още никой не играе} one {# играч: {names}} other {# играчи: {names}}}",
         "health": "{tps} TPS, {ms} ms на тик",
         "behind": "{count, plural, one {Сървърът изостана # път през последните 10 минути} other {Сървърът изостана # пъти през последните 10 минути}}",
-        "phases": {
-          "starting": "Стартиране",
-          "ready": "Отворен",
-          "stopping": "Запазване и затваряне",
-          "exited": "Затворен",
-          "restarting": "Рестартиране"
-        },
         "ended": {
           "stopped": "Светът е затворен и запазен.",
           "server_exited": "Сървърът на света спря.",
@@ -6369,7 +6383,6 @@
         "titleUnknownStopping": "Твоят свят се запазва и затваря",
         "titleUnknownClosed": "Твоят свят е затворен",
         "titleRestarting": "„{room}“ се рестартира",
-        "restarting": "{why, select, hung {Сървърът блокира в {time}} other {Сървърът се срина в {time}}}. Лаунчерът го стартира отново. Приятелите ти могат да изчакат в играта и ще се свържат автоматично.",
         "restarted": "{why, select, hung {Сървърът блокира в {time} и беше рестартиран.} other {Сървърът се срина в {time} и беше рестартиран.}}",
         "restartMod": "Модът „{mod}“ може да е причината.",
         "restartCount": "Рестартирания за този час: {count} от {limit}.",
@@ -6390,21 +6403,33 @@
           "saved": "Светът ти е запазен.",
           "lastMinutes": "Последните няколко минути може да не са запазени."
         },
-        "memory": "Памет: {used} от {max}"
+        "memory": "Памет: {used} от {max}",
+        "titleStarting": "„{room}“ се стартира",
+        "titleUnknownStarting": "Твоят свят се стартира",
+        "closesNext": "Светът ще се затвори, щом се запази.",
+        "titleReopening": "„{room}“ се отваря отново",
+        "titleUnknownReopening": "Твоят свят се отваря отново",
+        "reopeningShort": "Връзката прекъсна. Приятелите ти ще се свържат автоматично.",
+        "titleUnknownRestarting": "Твоят свят се рестартира",
+        "crashed": "{why, select, hung {Сървърът блокира в {time}.} other {Сървърът се срина в {time}.}}",
+        "friendsReturn": "Приятелите ти ще се свържат автоматично."
       },
       "guest": {
         "title": "В „{room}“",
         "connected": "Има връзка с домакина. Натисни „Играй“, за да стартираш играта.",
         "lost": "Връзката с домакина прекъсна.",
-        "path": {
-          "direct": "Връзка: директно с компютъра на домакина.",
-          "relay": "Връзка: през нашия междинен сървър. Не успяхме да свържем компютрите директно.",
-          "relayIn": "Връзка: през нашия междинен сървър в {city}. Не успяхме да свържем компютрите директно."
-        },
         "reconnecting": "Връзката с домакина прекъсна. Повторно свързване…",
         "again": "Свържи се пак",
         "titleUnknown": "В свят на приятел",
-        "restarting": "Светът се рестартира. Ако си в играта, тя ще се свърже отново автоматично, щом светът се отвори."
+        "restarting": "Светът се рестартира. Ако си в играта, тя ще се свърже отново автоматично, щом светът се отвори.",
+        "titleLost": "Връзката с „{room}“ прекъсна",
+        "titleRefused": "Неуспешно влизане в „{room}“",
+        "route": {
+          "direct": "Пряка връзка с домакина",
+          "relay": "Връзка през междинен сървър",
+          "relayIn": "Връзка през междинен сървър: {city}"
+        },
+        "relayWhy": "Не успяхме да свържем компютрите пряко, затова връзката минава през наш междинен сървър."
       },
       "refusals": {
         "BAD_FRAME": "Лаунчерът на домакина не успя да разпознае твоя лаунчер. Обновете и двата.",
@@ -6644,7 +6669,6 @@
         "title": "Твоите светове за сам играч",
         "hint": "Можеш да ги копираш в светове с приятели. Оригиналът остава в своята инсталация.",
         "meta": "{installation}, {game}",
-        "none": "В инсталациите ти още няма светове за сам играч.",
         "importNamed": "Импортирай {name}",
         "metaSize": "{installation}, {game}, {size}"
       },
@@ -6804,7 +6828,18 @@
         "prepButton": "Изтегли отрано",
         "prepDone": "Всичко е изтеглено. Ще влезеш за секунди, когато светът се отвори.",
         "notify": "Извести ме, когато светът се отвори",
-        "closedTitle": "Светът е затворен"
+        "closedTitle": "Светът е затворен",
+        "metaOne": "изчаква се модът {mod}",
+        "metaMany": "готови модове: {ready, number} от {total, number}",
+        "notMade": "светът не е създаден",
+        "note": "{count, plural, one {Търсим мода и го проверяваме. Светът ти ще се създаде автоматично, щом всичко е готово.} other {Търсим модовете и ги проверяваме. Светът ти ще се създаде автоматично, щом всичко е готово.}}",
+        "slow": "{count, plural, one {Проверката се бави, но светът ти ще се създаде автоматично. Не ти се чака? Помоли приятеля си да инсталира този мод, а после го покани от своя свят за един играч.} other {Проверката се бави, но светът ти ще се създаде автоматично. Не ти се чака? Помоли приятеля си да инсталира тези модове, а после го покани от своя свят за един играч.}}",
+        "busy": "Модовете са готови. Светът ти ще се създаде автоматично, щом затвориш играта.",
+        "missingOne": "Не намерихме мода {mod}. Пак можете да играете заедно с него: помоли приятеля си също да го инсталира, а после го покани от своя свят за един играч.",
+        "missingMany": "Не намерихме тези модове. Пак можете да играете заедно с тях: помоли приятеля си също да ги инсталира, а после го покани от своя свят за един играч.",
+        "stop": "Отказ",
+        "remove": "Премахни",
+        "play": "Отвори играта"
       },
       "signedOut": {
         "ownTitle": "Твой свят с приятели",
@@ -6812,10 +6847,6 @@
         "signInAgain": "Сесията ти в акаунта на лаунчера е изтекла. Влез отново.",
         "serversTitle": "Сървъри онлайн",
         "serversText": "Големи сървъри със собствени общности. Не ти трябва акаунт в лаунчера.",
-        "serversLoading": "Търсене на сървъри…",
-        "serversOfflineTitle": "Няма интернет връзка",
-        "serversOfflineText": "Сървърите ще се появят тук, когато лаунчерът отново е онлайн.",
-        "serversNone": "В момента няма сървъри за показване.",
         "moreTitle": "Какво още дава акаунтът в лаунчера",
         "skinsTitle": "Облици и наметала",
         "skinsText": "HD и анимирани — виждат ги всички с мода на лаунчера.",
@@ -6890,8 +6921,6 @@
         "offHint": "Модът е изключен в „Настройки“. Включи го и той ще заработи при следващото стартиране на играта.",
         "turnedOn": "Модът на лаунчера е включен. Рестартирай играта, за да поканиш приятели.",
         "turnOn": "Включи",
-        "modsTitle": "Тези модове няма да се инсталират автоматично при приятелите",
-        "modsHint": "Тези модове не са в каталога на лаунчера. Добавете ги чрез връзка в раздела „Модове“, премахнете ги от инсталацията или отворете света въпреки това, ако приятелите ви вече имат същите модове.",
         "showFiles": "Покажи файловете",
         "tag": "Свят за един играч",
         "openWhile": "Отворен, докато {owner} играе",
@@ -6899,10 +6928,20 @@
         "phoneLimit": "До {count, plural, one {# приятел} other {# приятели}} едновременно: телефонът поддържа и света, и играта ти, затова загрява повече и батерията се изтощава по-бързо.",
         "phoneWeakTitle": "Този телефон не може да поддържа свят за приятели",
         "phoneWeakHint": "Сървърът и играта работят твърде бавно едновременно на този телефон. Вместо това приятелите ти могат да те поканят в своя свят.",
-        "harmfulTitle": "Тези модове са блокирани като вредоносни",
-        "harmfulHint": "Премахнете ги от инсталацията, преди да отворите света за приятели.",
         "openAnyway": "Отваряне въпреки това",
-        "tooManyInvites": "Вече има 20 активни покани за този свят. Всяка важи 24 часа, затова опитай отново по-късно."
+        "tooManyInvites": "Вече има 20 активни покани за този свят. Всяка важи 24 часа, затова опитай отново по-късно.",
+        "phoneWeakShort": "Вместо това помоли приятелите си да те поканят в своя свят.",
+        "harmfulOne": "Модът {mod} е опасен",
+        "harmfulMany": "Опасни модове: {count, number}",
+        "harmfulRemove": "{count, plural, one {Премахни го, за да каниш приятели.} other {Премахни ги, за да каниш приятели.}}",
+        "waitOne": "Търсим мода {mod}",
+        "waitMany": "Търсим модове: {ready, number} от {total, number} са готови",
+        "waitHint": "След проверката ще можеш да каниш приятели.",
+        "missingOne": "Не намерихме мода {mod}",
+        "missingMany": "{count, plural, one {Не намерихме # мод} other {Не намерихме # мода}}",
+        "missingHint": "{count, plural, one {Приятелите ти ще трябва сами да го инсталират.} other {Приятелите ти ще трябва сами да ги инсталират.}}",
+        "failedTitle": "Не успяхме да отворим света за приятели",
+        "again": "Опитай пак"
       },
       "openCount": "Отворен · {online} от {max}",
       "playingCount": "{online} от {max}",
@@ -6925,10 +6964,6 @@
         "stopAndStart": "Затваряне и прехвърляне",
         "starting": "Подготовка…",
         "betterAction": "Прехвърляне на {nick}",
-        "sourceTitle": "Прехвърляне на хостинга на {nick}",
-        "sourceTitleUnknown": "Прехвърляне на хостинга",
-        "targetTitle": "{nick} предлага да ви прехвърли хостинга",
-        "targetTitleUnknown": "Получаване на хостинга на този свят",
         "offerMeta": "{size} · {files, plural, one {# файл} other {# файла}}",
         "offerHint": "Приемете прехвърлянето на този компютър, за да изтеглите света и да станете негов хост. Преди първото отваряне ще трябва да приемете EULA на Minecraft. Не затваряйте Fenek, докато прехвърлянето не приключи.",
         "phoneOnly": "Отворете Fenek на компютър, за да приемете този свят и да го хоствате.",
@@ -6942,16 +6977,31 @@
         "expired": "Срокът на предложението за прехвърляне изтече, преди то да бъде прието.",
         "phases": {
           "preparing": "Създаване на резервно копие и подготовка за прехвърляне…",
-          "waiting": "Изчакване на новия хост да приеме прехвърлянето на своя компютър…",
-          "sending": "Изпращане на файловете на света…",
-          "receiving": "Изтегляне и проверка на файловете на света…",
-          "committing": "Прехвърляне на правата на собственик на стаята…",
-          "done": "Прехвърлянето завърши.",
-          "failed": "Неуспешно прехвърляне."
-        }
+          "committing": "Прехвърляне на правата на собственик на стаята…"
+        },
+        "targetTitle": "{nick} ти прехвърля света „{room}“",
+        "offerShort": "Отсега нататък той ще работи на твоя компютър.",
+        "sending": "Прехвърляне на „{room}“",
+        "receiving": "Изтегляне на „{room}“",
+        "handed": "„{room}“ е прехвърлен",
+        "taken": "„{room}“ вече е твой",
+        "notDone": "„{room}“ не бе прехвърлен",
+        "waitingFor": "Чакаме {nick} да приеме прехвърлянето на своя компютър…",
+        "acceptAgain": "Повторно приемане"
       },
       "keptOnPhone": "На този телефон",
-      "phoneRoom": "За да отвориш стая, ти трябва компютър. От телефон можеш да поканиш приятели направо от играта: влез в свят за един играч и натисни „Покани приятели“."
+      "phoneRoom": "За да отвориш стая, ти трябва компютър. От телефон можеш да поканиш приятели направо от играта: влез в свят за един играч и натисни „Покани приятели“.",
+      "disconnectShort": "Излез",
+      "missing": {
+        "more": "{count, plural, one {и още #} other {и още #}}",
+        "title": "Модове извън каталога: {count, number}",
+        "states": {
+          "searching": "Търсене",
+          "checking": "Проверка",
+          "ready": "Готово",
+          "not_found": "Не е намерен"
+        }
+      }
     },
     "advancements": {
       "title": "Напредъци",
@@ -7174,7 +7224,6 @@
       "paging": "Страници на каталога",
       "loading": "Зареждане на каталога",
       "failed": "Каталогът не се зареди. Провери връзката си и опитай пак.",
-      "retry": "Опитай пак",
       "nothing": "Няма резултати. Промени търсенето или филтрите.",
       "reset": "Изчисти филтрите",
       "detailsLoading": "Зареждане на подробности",
@@ -7855,7 +7904,12 @@
       "noticeZypper": "Това копие е инсталирано от .rpm пакет и получава обновявания от нашето хранилище за zypper.",
       "availableBodyRestart": "Изтегли обновяването сега, после рестартирай лаунчера, за да се инсталира.",
       "readyBodyRestart": "Обновяването е изтеглено и проверено. Това копие на лаунчера не е в папката за инсталиране, затова рестартирай лаунчера, за да се инсталира обновяването.",
-      "readyShortRestart": "Изтеглено. Рестартирай лаунчера, за да се инсталира."
+      "readyShortRestart": "Изтеглено. Рестартирай лаунчера, за да се инсталира.",
+      "space": {
+        "needsSpace": "Нужно е място за обновяването",
+        "barTitle": "Няма достатъчно място за обновяването",
+        "barSub": "Нужно е {need}, а има само {free} свободно място."
+      }
     },
     "downloads": {
       "title": "Изтегляния",
@@ -8499,7 +8553,8 @@
       },
       "safetyTipShort": "Не казвай на никого паролата си или кодовете от имейли и SMS-и, дори на приятели.",
       "askTitle": "Влез, за да питаш Фенек",
-      "askSignedOut": "Запазихме въпроса ти. Ще го видиш тук, след като влезеш. Акаунтът е безплатен."
+      "askSignedOut": "Запазихме въпроса ти. Ще го видиш тук, след като влезеш. Акаунтът е безплатен.",
+      "askFirst": "Може да ти помогне с модове, сривове и игра с приятели. Акаунтът е безплатен."
     },
     "voice": {
       "call": "Позвъни",
@@ -9641,7 +9696,8 @@
         "noSpace": "На телефона няма достатъчно място за този файл.",
         "tooLarge": "Файлът е твърде голям за лаунчера.",
         "unreadable": "Файлът не може да бъде прочетен.",
-        "addShaderPack": "Добави шейдъри"
+        "addShaderPack": "Добави шейдъри",
+        "bedrockWorld": "Този свят е от Minecraft за телефони и конзоли (Bedrock Edition). Java Edition не може да го отвори."
       },
       "folderFallback": {
         "titles": {
@@ -9963,7 +10019,8 @@
         "run": "Изпълни"
       },
       "journal": {
-        "fatalAlert": "Лаунчерът спря поради вътрешна грешка.\n\nИнформацията за грешката е запазена. Стартирайте лаунчера отново, за да изпратите доклад."
+        "fatalAlert": "Лаунчерът спря поради вътрешна грешка.\n\nИнформацията за грешката е запазена. Стартирайте лаунчера отново, за да изпратите доклад.",
+        "noWebview": "Лаунчерът не може да стартира, защото липсва компонентът WebView2 на Windows.\n\nИнсталирай Fenek Launcher отново, за да го възстановиш. Световете и модовете ти са запазени."
       },
       "discord": {
         "getLauncher": "Изтегли лаунчера",
@@ -10522,7 +10579,7 @@
       "spare": {
         "title": "Ненужни файлове на лаунчера · {size}",
         "text": "Версии на играта, библиотеки и Java, които вече не са нужни на никоя инсталация, както и недоизтеглени файлове. Световете, модовете и снимките на екрана остават.",
-        "short": "Неизползвани версии на играта и Java, както и недоизтеглени файлове. Световете и модовете остават.",
+        "short": "Неизползвани версии на играта. Световете и модовете остават.",
         "button": "Изчисти",
         "clearing": "Изчистване…"
       },
@@ -10545,7 +10602,7 @@
         "title": "Системна памет",
         "text": "Системата ще покаже големите и временните файлове и приложенията, които не използваш.",
         "phoneTitle": "Памет на телефона",
-        "phoneText": "Android ще покаже какво заема място.",
+        "phoneText": "Ще покаже какво заема място.",
         "button": "Отвори"
       },
       "takes": "Ще заеме около {size}",
@@ -10553,7 +10610,10 @@
       "waitsOther": "Щом има достатъчно място, лаунчерът ще довърши започнатото автоматично.",
       "hintMove": "Диск {disk} е почти пълен. На {other} има {free} свободно място. Да преместим игрите там?",
       "hintMoveButton": "Премести на {other}",
-      "hintLow": "{where, select, phone {В паметта на телефона} none {На диска} other {На диск {disk}}} почти няма място: остават {free}."
+      "hintLow": "{where, select, phone {В паметта на телефона} none {На диска} other {На диск {disk}}} почти няма място: остават {free}.",
+      "leadUpdate": "За обновяването на лаунчера са нужни {need}, а {where, select, phone {в паметта на телефона} none {на диска} other {на диск {disk}}} има само {free} свободно място.",
+      "waitsUpdate": "Щом има достатъчно място, обновяването ще продължи автоматично.",
+      "waitsUpdatePhone": "След това обновяването ще продължи автоматично."
     },
     "startup": {
       "title": "Стартиране",
@@ -10592,6 +10652,37 @@
       "help2": "Инсталирай предложеното обновяване на macOS или Safari.",
       "help3": "Отвори лаунчера отново.",
       "helpKeep": "Файловете, световете и настройките ти ще се запазят."
+    },
+    "loadFailed": {
+      "offlineTitle": "Няма интернет",
+      "offlineText": "Можеш да играеш и без интернет. Когато връзката се възстанови, страницата ще се зареди сама.",
+      "title": "Страницата не се зареди",
+      "retry": "Опитай пак"
+    },
+    "signInWays": {
+      "noGameText": "Купи играта с друг имейл? Влез с този акаунт. Minecraft за телефон или конзола (Bedrock) е отделна игра и не става за тук.",
+      "buy": "Купи играта",
+      "other": "Влез с друг акаунт",
+      "byNick": "Играй с ник",
+      "childTitle": "Това е детски акаунт",
+      "childText": "Помоли възрастен да разреши играта в мрежа в семейните настройки на Microsoft. След това влез отново.",
+      "family": "Семейни настройки",
+      "termsTitle": "Остава да приемеш условията на Xbox",
+      "termsText": "Влез с този акаунт в xbox.com и приеми условията. След това влез отново тук.",
+      "xbox": "Отвори xbox.com",
+      "declinedTitle": "Влизането е отменено от телефона",
+      "declinedText": "Стана случайно? Вземи нов код.",
+      "offlineTitle": "Не успяхме да получим код",
+      "retry": "Опитай пак",
+      "savedReauth": "Влез отново в {name}",
+      "savedReauthText": "Сесията ти е изтекла и Microsoft иска да влезеш отново. Играта няма да се стартира, докато не влезеш.",
+      "savedNoGame": "Играта вече не е налична в акаунта {name}",
+      "savedNoGameText": "Може абонаментът ти за Game Pass да е изтекъл. Поднови го или влез с акаунта, с който е купена играта.",
+      "savedRestricted": "Акаунтът {name} е с ограничения",
+      "setupNick": "Остава да избереш ник",
+      "setupNickText": "Имаш купена игра, но тя няма да се стартира без ник.",
+      "setupXbox": "Остава да създадеш Xbox профил",
+      "savedRestrictedText": "Помоли възрастен да разреши играта в мрежа в семейните настройки на Microsoft."
     }
   },
   "errors": {
@@ -10744,7 +10835,7 @@
     "Deleting the old data folder": "Изтриване на старата папка с данни",
     "Couldn’t save details of an interrupted operation.": "Неуспешно запазване на данните за прекъснатата операция.",
     "Couldn’t download {what} (HTTP {status}).": "Неуспешно изтегляне на {what} (HTTP {status}).",
-    "The map stopped drawing.": "Изчертаването на картата спря.",
+    "The map stopped rendering.": "Изчертаването на картата спря.",
     "Duplicating stopped.": "Дублирането беше спряно.",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "Всеки параметър на JVM трябва да започва с „-“, а стойността му да е след „=“: {option}",
     "Each part of the feed can only be hidden once.": "Всяка част от лентата може да се скрие само веднъж.",
@@ -10818,7 +10909,7 @@
     "mod loader metadata": "метаданни на зареждача на модове",
     "There’s no Java program at this path.": "На този път не е намерена програма Java.",
     "No RTX Remix release found.": "Не е намерено издание на RTX Remix.",
-    "The mirror has no address for this.": "Няма адрес на огледалния сървър.",
+    "The mirror doesn’t have this file.": "Няма адрес на огледалния сървър.",
     "There’s no client for this source.": "Няма клиент за този източник.",
     "There’s no download waiting for an answer.": "Няма изтегляне, което чака отговор.",
     "Couldn’t find a free folder for the launcher’s data.": "Не е намерена свободна папка за данните на лаунчера.",
@@ -11037,7 +11128,7 @@
     "The host changed the room's mods. Press Play again to get them.": "Домакинът промени модовете в стаята. Натисни „Играй“ отново, за да ги получиш.",
     "The host’s address doesn’t match.": "Адресът на домакина не съвпада.",
     "Can’t reach the host’s computer.": "Компютърът на домакина е недостъпен.",
-    "The host’s nick can’t join as a guest.": "Не можеш да влезеш като гост с ника на домакина.",
+    "The host’s nick isn’t available to guests.": "Не можеш да влезеш като гост с ника на домакина.",
     "The icon can’t be larger than 512 KB.": "Иконата не може да е по-голяма от 512 KB.",
     "Couldn’t read the icon.": "Иконата не можа да се прочете.",
     "The icon must be a PNG, JPEG or WebP picture no larger than 2048 pixels.": "Иконата трябва да е изображение PNG, JPEG или WebP с размер до 2048 пиксела.",
@@ -11109,7 +11200,7 @@
     "Couldn’t read the modpack.": "Неуспешно прочитане на модпака.",
     "Couldn’t save the modpack.": "Неуспешно записване на модпака.",
     "Couldn’t connect to the mods catalog.": "Неуспешно създаване на клиент за каталога с модове.",
-    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or pick its version for this installation’s lwjgl3ify.": "В папката mods има друга компилация на lwjgl3ify, различна от {version} в тази инсталация. Премахни я от папката mods или избери нейната версия за lwjgl3ify в инсталацията.",
+    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or choose the same lwjgl3ify version in this installation’s settings.": "В папката mods има друга компилация на lwjgl3ify, различна от {version} в тази инсталация. Премахни я от папката mods или избери нейната версия за lwjgl3ify в инсталацията.",
     "The monthly limit can’t be more than {max} MiB.": "Месечният лимит може да е най-много {max} MiB.",
     "The new folder can’t be inside the current data folder or contain it.": "Новата папка не може да е в текущата папка с данни или да я съдържа.",
     "The file you opened isn’t there anymore. Open it again.": "Отвореният файл вече не е там. Отвори го отново.",
@@ -11218,7 +11309,7 @@
     "The world server stopped while starting.": "Сървърът на света спря по време на стартирането.",
     "The world server with the new mods didn’t shut down properly.": "Сървърът на света с новите модове не се изключи правилно.",
     "Couldn’t set up protection for the world server.": "Неуспешно настройване на защитата на сървъра на света.",
-    "The world server's settings are too large for a world.": "Настройките на сървъра на света са твърде големи за един свят.",
+    "The world server’s settings take up too much space.": "Настройките на сървъра на света са твърде големи за един свят.",
     "The world update stopped.": "Обновяването на света спря.",
     "The world’s data pack folder isn’t actually a folder.": "Папката за пакети с данни на света не е папка.",
     "The world's earlier mods are gone. Restore one of its backups.": "Предишните модове на света вече липсват. Възстанови едно от резервните му копия.",
@@ -11242,7 +11333,6 @@
     "There’s no folder with this code. Check the code and try again.": "Няма папка с този код. Провери кода и опитай отново.",
     "There’s no game log to share yet.": "Все още няма дневник на играта за споделяне.",
     "There’s no gamepad mod for this version of the game yet.": "Все още няма мод за геймпад за тази версия на играта.",
-    "There’s nothing here the launcher can bring in: no instance from another launcher, no mods folder and no game folder.": "Тук няма инсталация, която лаунчерът може да прехвърли: нито инсталация от друг лаунчер, нито папка с модове, нито папка на играта.",
     "There’s no pack with this code. Check the code and try again.": "Няма модпак с този код. Провери кода и опитай отново.",
     "There’s no sign-in with that identifier.": "Няма влизане с този идентификатор.",
     "There’s no unfinished search.": "Няма незавършено търсене.",
@@ -11282,12 +11372,12 @@
     "This backup is too old to become a new installation.": "Това резервно копие е твърде старо, за да се създаде нова инсталация от него.",
     "This backup doesn’t exist anymore.": "Това резервно копие вече не съществува.",
     "This block can’t be added to this installation.": "Тази група модове не може да се добави към тази инсталация.",
-    "This change to your favourites can’t be made.": "Тази промяна в любимите не може да бъде направена.",
+    "The launcher can’t change your favorites this way.": "Тази промяна в любимите не може да бъде направена.",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "Този детски акаунт трябва да се добави към семейство в Microsoft или родител трябва да разреши играта онлайн.",
     "This code has expired. Show a new one on the computer.": "Този код вече не е валиден. Покажи нов код на компютъра.",
-    "This code leads to a different pack, not the one this installation was made from.": "Този код води към друг модпак, а не към този, от който е създадена инсталацията.",
-    "This code no longer leads to a pack. Ask for a new one.": "Този код вече не води към модпак. Поискай нов код.",
-    "This code now leads to a different version of the pack. Open the code again.": "Този код вече води към друга версия на модпака. Отвори кода отново.",
+    "This code is for a different pack, not the one this installation was made from.": "Този код води към друг модпак, а не към този, от който е създадена инсталацията.",
+    "This pack code no longer works. Ask for a new one.": "Този код вече не води към модпак. Поискай нов код.",
+    "This code is now for a different version of the pack. Enter the code again.": "Този код вече води към друга версия на модпака. Отвори кода отново.",
     "Couldn’t find this collection. Only public collections can be read, so check that it isn’t private.": "Колекцията не е намерена. Могат да се четат само публични колекции: провери дали не е частна.",
     "This computer has {physicalMib} MiB of memory. The game ({gameMib} MiB), the world server ({serverMib} MiB) and the system ({reserveMib} MiB) need more. Give the server or the game less memory.": "Този компютър има {physicalMib} MiB памет. Играта ({gameMib} MiB), сървърът на света ({serverMib} MiB) и системата ({reserveMib} MiB) се нуждаят от повече. Задели по-малко памет за сървъра или играта.",
     "This computer is already in a room. Leave it first.": "Този компютър вече е в стая. Първо я напусни.",
@@ -11311,8 +11401,8 @@
     "This folder can’t be turned into an installation.": "От тази папка не може да се създаде инсталация.",
     "This folder has too many files with that name.": "В тази папка има твърде много файлове с това име.",
     "This folder isn’t a Minecraft world.": "Тази папка не е свят на Minecraft.",
-    "This game run doesn’t exist.": "Няма такова стартиране на играта.",
-    "This game run is unknown.": "Това стартиране на играта е неизвестно.",
+    "This game session doesn’t exist.": "Няма такова стартиране на играта.",
+    "The launcher doesn’t recognize this game session.": "Това стартиране на играта е неизвестно.",
     "This game version isn’t available while safe chat is on, because it doesn’t have our mod that hides bad words and links.": "Тази версия на играта не е достъпна, докато е включен безопасният чат: за нея няма наш мод, който скрива лошите думи и връзките.",
     "This installation already exists.": "Тази инсталация вече съществува.",
     "This installation can’t have any more pinned files.": "В тази инсталация вече е достигнат максималният брой закачени файлове.",
@@ -11330,7 +11420,7 @@
     "This installation is too large to export as a modpack.": "Тази инсталация е твърде голяма за експортиране като модпак.",
     "This installation needs Java 9 or newer. Choose another Java for it, or Auto.": "Тази инсталация изисква Java 9 или по-нова. Избери друга Java за нея или „Автоматично“.",
     "This installation record was written by a newer launcher.": "Записът за тази инсталация е създаден от по-нова версия на лаунчера.",
-    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app does not have it yet: it comes with an update.": "Тази инсталация се стартира чрез launchwrapper (Forge до 1.12.2, LiteLoader), който изисква Java 8 за телефона. Тази версия на приложението още я няма — ще бъде добавена с обновление.",
+    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app doesn’t have it yet. It will be added in an update.": "Тази инсталация се стартира чрез launchwrapper (Forge до 1.12.2, LiteLoader), който изисква Java 8 за телефона. Тази версия на приложението още я няма — ще бъде добавена с обновление.",
     "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which runs on Java 8 only. Choose Java 8 for it, or Auto.": "Тази инсталация се стартира чрез launchwrapper (Forge до 1.12.2, LiteLoader), който работи само с Java 8. Избери Java 8 за нея или „Автоматично“.",
     "This installation uses the game's shared server list.": "Тази инсталация използва общия списък със сървъри на играта.",
     "This installation was created by a newer launcher and is read-only here.": "Тази инсталация е създадена от по-нова версия на лаунчера и тук е достъпна само за четене.",
@@ -11420,7 +11510,7 @@
     "This screenshot no longer exists.": "Тази снимка на екрана вече не съществува.",
     "This search can’t be done.": "Това търсене не е възможно.",
     "This server is not in the game's server list.": "Този сървър не е в списъка със сървъри на играта.",
-    "This sign-in was replaced by a newer account action.": "Това влизане е заменено от по-ново действие с акаунта.",
+    "This sign-in was canceled because you did something else with your accounts.": "Това влизане е заменено от по-ново действие с акаунта.",
     "This theme isn’t one of the built-in themes or one of yours.": "Тази тема не е нито сред готовите, нито сред твоите теми.",
     "This value is out of range.": "Тази стойност е извън допустимите граници.",
     "This version has changed. Try again.": "Тази версия е променена. Опитай отново.",
@@ -11569,7 +11659,7 @@
     "The public mirror is paused for now.": "Публичният огледален сървър временно не работи.",
     "The review service could not be reached. Try again later.": "Неуспешно свързване с услугата за отзиви. Опитайте по-късно.",
     "The room's installation no longer exists.": "Инсталацията на тази стая вече не съществува.",
-    "This computer has no graphics driver to install.": "Няма подходящ видеодрайвер за този компютър.",
+    "There’s no suitable graphics driver for this computer.": "Няма подходящ видеодрайвер за този компютър.",
     "This computer is not in that room now.": "Този компютър в момента не е в тази стая.",
     "This is not available on a phone.": "Това не е достъпно на телефон.",
     "This isn’t a supported transaction link.": "Тази връзка към транзакция не се поддържа.",
@@ -11580,7 +11670,7 @@
     "Write a few words first.": "Първо напишете няколко думи.",
     "Couldn’t connect the cloud: the sign-in was declined.": "Облакът не е свързан: влизането е отказано.",
     "The cloud didn’t finish signing you in.": "Входът в облака не завърши.",
-    "This build of the launcher can’t connect this cloud.": "Тази компилация на лаунчера не може да се свърже с този облак.",
+    "This build of the launcher can’t connect to this cloud service.": "Тази компилация на лаунчера не може да се свърже с този облак.",
     "Sync doesn’t know this world.": "Синхронизацията не разпознава този свят.",
     "Video languages must be up to 8 unique known language tags.": "Можеш да избереш до 8 различни разпознати езика за видеата.",
     "A world’s view distance must be between 4 and 16 chunks.": "Разстоянието на видимост в света трябва да е от 4 до 16 чанка.",
@@ -11604,10 +11694,10 @@
     "The current host refused the world handoff.": "Текущият хост отказа прехвърлянето на света.",
     "The transferred world files failed verification.": "Прехвърлените файлове на света не преминаха проверката за цялост.",
     "The world handoff contains an invalid file entry.": "Списъкът с файлове за прехвърляне на света съдържа невалиден запис.",
-    "The world handoff manifest does not match what the room promised.": "Списъкът с файлове за прехвърляне не съвпада с обявения от стаята.",
+    "The list of transferred world files doesn’t match the one the room sent earlier.": "Списъкът с файлове за прехвърляне не съвпада с обявения от стаята.",
     "The world handoff size does not match its files.": "Размерът на прехвърляния свят не съвпада с размера на файловете му.",
     "The world handoff was cancelled.": "Прехвърлянето на света беше отменено.",
-    "This world handoff uses an unsupported format.": "Това прехвърляне на света използва неподдържан формат.",
+    "This world can’t be handed over because its format isn’t supported.": "Това прехвърляне на света използва неподдържан формат.",
     "This file isn’t a Minecraft mod (.jar).": "Този файл не е мод за Minecraft (.jar).",
     "Drag in just one folder, zip or .mrpack.": "Плъзнете само една папка, един zip или един .mrpack файл.",
     "Too many files selected.": "Избрани са твърде много файлове.",
@@ -11650,7 +11740,7 @@
     "The check found a problem in a friend’s mod, so it was removed from this installation. Press Play again to start without it.": "При проверката беше открит проблем в мод от приятел, затова модът беше премахнат от тази инсталация. Натисни „Играй“ отново, за да стартираш играта без него.",
     "The file couldn’t be added to this installation.": "Файлът не можа да бъде добавен към тази инсталация.",
     "The modpack’s name or description has words or a link that can’t be shown to everyone. Change them and publish again.": "Името или описанието на модпака съдържа думи или връзка, които не могат да се показват на всички. Редактирай ги и публикувай отново.",
-    "This code leads to a pack, not to a single file.": "Този код води към модпак, а не към отделен файл.",
+    "This code is for a pack, not a single file.": "Този код води към модпак, а не към отделен файл.",
     "This file can’t be added here.": "Този файл не може да се добави тук.",
     "This file is still being checked, and this computer’s sandbox can’t turn off the internet for it. Try again once the check is done.": "Файлът все още се проверява, а изолираната среда на този компютър не може да му спре достъпа до интернет. Опитай отново, когато проверката приключи.",
     "This file is still being checked. Try again in a few minutes.": "Файлът все още се проверява. Опитай отново след няколко минути.",
@@ -11714,6 +11804,8 @@
     "There is not enough free disk space for the download.": "Няма достатъчно свободно място на диска за изтеглянето.",
     "Too many native libraries for LabyMod.": "Твърде много нативни библиотеки за LabyMod.",
     "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "Не можеш да инсталираш модпака на тази стая, защото съдържа модове, които не са в списъка му. Помоли собственика да отвори отново света с модове.",
-    "Your device’s clock is wrong. Set the right date and time, then try again.": "Часовникът на устройството ти не е верен. Задай правилните дата и час и опитай отново."
+    "Your device’s clock is wrong. Set the right date and time, then try again.": "Часовникът на устройството ти не е верен. Задай правилните дата и час и опитай отново.",
+    "There’s nothing to bring in here. Choose another launcher’s folder, a mods folder or a zip with a world.": "Тук няма нищо за прехвърляне. Избери папка на друг лаунчер, папка с модове или ZIP архив със свят.",
+    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "Този свят е от Minecraft за телефони и конзоли (Bedrock Edition). Java Edition не може да го отвори."
   }
 }

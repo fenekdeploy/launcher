@@ -14,39 +14,29 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 
 /**
- * "The world is restarting…" in place of "Connection lost" for Minecraft 1.20.2 to
- * 1.21.1: it waits for the launcher's word ({@link Rejoin#state}) and joins the same address
- * again once the world is open.
+ * "The world is restarting…" and "Connection to the world lost" in place of
+ * "Connection lost" for Minecraft 1.20.2 to 1.21.1: it waits for the launcher's
+ * word ({@link Rejoin.Wait}) and joins the same address again once the world is open.
  */
 public final class RestartScreen extends Screen {
-    /** With no word of a restart this long, the game's own screen comes back. */
-    static final int SILENT_TICKS = 20 * 30;
-    /** A world said open all along may have restarted between two looks: one try then. */
-    static final int OPEN_TRY_TICKS = 20 * 30;
-    /** The longest wait: the launcher holds the room 5 minutes at most. */
-    static final int MOST_TICKS = 20 * 60 * 6;
-    private static final int LOOK_EVERY = 20;
-
     /** The game's own screen this one gave way to: never replaced again. */
     private static Screen givenUp;
 
     private final Screen lost;
     private final ServerData server;
     private final Rejoin.Text text;
-    private int ticks;
-    private int silent;
-    private boolean sawRestart;
-    private boolean closed;
+    private final Rejoin.Wait wait;
 
     RestartScreen(Screen lost, ServerData server, String lang) {
         this(lost, server, Rejoin.Text.of(lang));
     }
 
     private RestartScreen(Screen lost, ServerData server, Rejoin.Text text) {
-        super(Component.literal(text.title));
+        super(Component.literal(text.lostTitle));
         this.lost = lost;
         this.server = server;
         this.text = text;
+        this.wait = Rejoin.Wait.of(text);
     }
 
     @Override
@@ -57,28 +47,18 @@ public final class RestartScreen extends Screen {
 
     @Override
     public void tick() {
-        ticks++;
-        if (closed || ticks % LOOK_EVERY != 0) {
+        if (!wait.looks()) {
             return;
         }
         Rejoin.Word word = Rejoin.word();
-        Rejoin.State state = word.state;
-        if (state == Rejoin.State.RESTARTING) {
-            sawRestart = true;
-        }
-        boolean join = sawRestart || ticks >= OPEN_TRY_TICKS;
-        if (state == Rejoin.State.OPEN && join && server != null && word.address != null) {
+        Rejoin.Wait.Next next = wait.next(word);
+        if (next == Rejoin.Wait.Next.JOIN && server != null) {
             Joined.rejoining = true;
             connect(new JoinMultiplayerScreen(new TitleScreen()), minecraft,
                     ServerAddress.parseString(word.address), server);
             return;
         }
-        if (state == Rejoin.State.CLOSED) {
-            closed = true;
-            return;
-        }
-        silent = state == Rejoin.State.RESTARTING || state == Rejoin.State.OPEN ? 0 : silent + LOOK_EVERY;
-        if (silent >= SILENT_TICKS || ticks >= MOST_TICKS) {
+        if (next == Rejoin.Wait.Next.GIVE_UP) {
             givenUp = lost;
             minecraft.setScreen(lost);
         }
@@ -89,16 +69,10 @@ public final class RestartScreen extends Screen {
         super.render(graphics, mouseX, mouseY, partial);
         int x = width / 2;
         int y = height / 2 - 52;
-        graphics.drawCenteredString(font, closed ? text.closedTitle : text.title, x, y, 0xFFFFFF);
-        if (closed) {
-            graphics.drawCenteredString(font, text.closed, x, y + 24, 0xAAAAAA);
-            return;
-        }
-        graphics.drawCenteredString(font, text.why, x, y + 24, 0xAAAAAA);
-        graphics.drawCenteredString(font, text.back, x, y + 36, 0xAAAAAA);
-        int seconds = ticks / 20;
-        graphics.drawCenteredString(font, String.format(text.waited, seconds / 60, seconds % 60), x, y + 60,
-                0xFFFFFF);
+        graphics.drawCenteredString(font, wait.title(), x, y, 0xFFFFFF);
+        graphics.drawCenteredString(font, wait.why(), x, y + 24, 0xAAAAAA);
+        graphics.drawCenteredString(font, wait.back(), x, y + 36, 0xAAAAAA);
+        graphics.drawCenteredString(font, wait.waited(), x, y + 60, 0xFFFFFF);
     }
 
     /**
@@ -225,12 +199,14 @@ public final class RestartScreen extends Screen {
             server = null;
             address = null;
             rejoining = false;
+            Rejoin.Wait.over();
         }
 
         /** The game is in a world: its server kept, and counted once when it came back by itself. */
         static void inWorld(Minecraft game) {
             ServerData data = game.getCurrentServer();
             server = data;
+            Rejoin.Wait.over();
             if (data == null) {
                 address = null;
             } else {

@@ -157,7 +157,7 @@ pub fn start<R: Runtime>(app: &AppHandle<R>, scenario: Scenario) -> LauncherResu
         graphics_restarted: false,
         window_retry: false,
         window_restarted: false,
-        mac_lwjgl2: false,
+        mac_window_ahead: false,
         window_opened: false,
         startup: None,
     };

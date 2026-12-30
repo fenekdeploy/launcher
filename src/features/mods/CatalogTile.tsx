@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import { Icon } from '../../components/Icon';
 import { StatusBadge } from '../../components/StatusBadge';
-import type { ModsHit } from '../../lib/contracts';
+import type { ModsHit, PackFit } from '../../lib/contracts';
 import { strings } from '../../lib/strings';
 import { avatarTone, initial } from '../feed/mosaic';
 import { compact, ourPicture } from './helpers';
@@ -9,6 +9,12 @@ import { Bookmark } from './favs/Bookmark';
 import styles from './Catalog.module.css';
 
 const TONES = [styles.tone0, styles.tone1, styles.tone2, styles.tone3, styles.tone4];
+
+const FIT_TONES: Record<PackFit, string | undefined> = {
+  light: styles.chipSuccess,
+  heavy: styles.chipWarning,
+  computer: undefined,
+};
 
 /** A project's icon: the catalog's picture, else a letter on a color of its own. */
 export function ProjectIcon({
@@ -104,11 +110,23 @@ export function CatalogTile({ hit, onAdd, busy = false, onOpen }: TileProps) {
                 {hit.sources.includes('own') && hit.kind !== 'modpack' && (
                   <span className={styles.loaderChip}>{t.project.madeByPlayer}</span>
                 )}
-                {loaders.map((name) => (
-                  <span key={name} className={styles.loaderChip}>
-                    {name}
-                  </span>
-                ))}
+                {hit.packFit != null && hit.mods != null ? (
+                  // On a phone whether it will play says more than its loader.
+                  <>
+                    <span
+                      className={[styles.chip, FIT_TONES[hit.packFit]].filter(Boolean).join(' ')}
+                    >
+                      {t.packFit.words[hit.packFit]}
+                    </span>
+                    <span className={styles.loaderChip}>{t.packFit.mods({ count: hit.mods })}</span>
+                  </>
+                ) : (
+                  loaders.map((name) => (
+                    <span key={name} className={styles.loaderChip}>
+                      {name}
+                    </span>
+                  ))
+                )}
               </>
             )}
           </span>
@@ -128,7 +146,9 @@ export function CatalogTile({ hit, onAdd, busy = false, onOpen }: TileProps) {
               aria-describedby={titleId}
               disabled={busy}
               onClick={onAdd}
+              aria-label={t.catalog.add}
             >
+              <Icon name="plus" size={18} className={styles.addIcon} />
               <span className={styles.actionLabel}>{t.catalog.add}</span>
             </button>
           )}

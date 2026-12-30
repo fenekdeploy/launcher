@@ -76,7 +76,7 @@ const MAX_PROFILES_FILE: u64 = 16 * 1024 * 1024;
 
 fn unreadable() -> LauncherError {
     LauncherError::invalid_input(
-        "There’s nothing here the launcher can bring in: no instance from another launcher, no mods folder and no game folder.",
+        "There’s nothing to bring in here. Choose another launcher’s folder, a mods folder or a zip with a world.",
     )
 }
 
@@ -1064,6 +1064,21 @@ pub struct BatchView {
     /// The phone's free space, for a move from another phone launcher:
     /// the window ticks the builds that fit.
     pub free_bytes: Option<u64>,
+    /// The file was no installation but a world, a mod or a pack: nothing is found here,
+    /// and the "Open file" sheet has it (`Opened::hand_over`).
+    pub handed: bool,
+}
+
+impl BatchView {
+    /// The answer for a file the "Open file" sheet took.
+    pub fn handed_over() -> Self {
+        Self {
+            found: Vec::new(),
+            skipped: 0,
+            free_bytes: None,
+            handed: true,
+        }
+    }
 }
 
 impl Batch {
@@ -1072,6 +1087,7 @@ impl Batch {
             found: self.picked.iter().map(|p| p.found.clone()).collect(),
             skipped: self.skipped,
             free_bytes: None,
+            handed: false,
         }
     }
 }

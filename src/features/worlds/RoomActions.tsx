@@ -134,13 +134,15 @@ export function RoomPlayButtons({
     state.hosting?.room === roomId && state.hosting.ended !== null && !state.hosting.reopening;
   const guest = state.guest?.room === roomId ? state.guest : null;
   const lost = guest !== null && !guest.connected && !guest.reconnecting;
-  // Play waits for the server, the connection and the mods question, and keeps the
-  // focus meanwhile; the ways out wait only for each other.
-  const canPlay = hosting
-    ? state.hosting?.phase === 'ready'
-    : guest?.connected === true &&
-      actions.consent === null &&
-      (!actions.customMods || actions.chosenInstance !== null);
+  // No Play while the world starts or closes, or the connection comes back: the
+  // band takes the focus. It waits for the mods question and keeps the focus meanwhile;
+  // the ways out wait only for each other.
+  const phase = state.hosting?.phase;
+  const playable = hosting ? phase === 'ready' : guest?.connected === true;
+  const canPlay =
+    playable &&
+    (hosting ||
+      (actions.consent === null && (!actions.customMods || actions.chosenInstance !== null)));
   const playPending = actions.busy || actions.leaving || !canPlay || undefined;
   const leaving = actions.leaving || undefined;
   const playButton = (
@@ -162,10 +164,12 @@ export function RoomPlayButtons({
     <>
       {hosting && (
         <>
-          {playButton}
-          <Button size={size} aria-disabled={leaving} onClick={actions.stopHosting}>
-            {t.stopHosting}
-          </Button>
+          {playable && playButton}
+          {phase !== 'stopping' && (
+            <Button size={size} aria-disabled={leaving} onClick={actions.stopHosting}>
+              {t.stopHosting}
+            </Button>
+          )}
         </>
       )}
       {ended && (
@@ -173,7 +177,7 @@ export function RoomPlayButtons({
           {t.close}
         </Button>
       )}
-      {guest !== null && !lost && playButton}
+      {guest !== null && playable && playButton}
       {lost && (
         <Button variant="primary" size={size} aria-disabled={leaving} onClick={actions.joinAgain}>
           {t.guest.again}
@@ -181,7 +185,7 @@ export function RoomPlayButtons({
       )}
       {guest !== null && (
         <Button size={size} aria-disabled={leaving} onClick={actions.disconnect}>
-          {t.disconnect}
+          {onPhone() ? t.disconnectShort : t.disconnect}
         </Button>
       )}
       {actions.pin}

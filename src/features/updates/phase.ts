@@ -1,12 +1,14 @@
 import type { UpdateView } from '../../lib/contracts';
 import { onPhone } from '../../lib/phone';
 import { strings } from '../../lib/strings';
+import { spaceText } from './updateSpace';
 
 const t = strings.updates.settings.phases;
 
 /** Where the update stands, as a sentence; null when there is nothing to say. */
 export function phaseText(update: UpdateView): string | null {
   const version = update.version;
+  if (update.space !== null) return spaceText(update.space);
   if (update.phase === 'failed') return t.failed;
   if (update.phase === 'idle' || version === null) return null;
   switch (update.phase) {
@@ -26,6 +28,9 @@ export function phaseText(update: UpdateView): string | null {
 export function inSheet(update: UpdateView): boolean {
   return (
     onPhone() &&
-    (update.phase === 'available' || update.phase === 'downloading' || update.phase === 'ready')
+    (update.space !== null ||
+      update.phase === 'available' ||
+      update.phase === 'downloading' ||
+      update.phase === 'ready')
   );
 }

@@ -1,10 +1,11 @@
 // "Mine" in Mods (stage 4): what the player shared, with "Changed" and
 // "Update" when its installation changed since, what they could share next,
 // and their requests to the catalog.
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { MoreMenu, type MenuItem } from '../../../app/MoreMenu';
 import { Button } from '../../../components/Button';
 import { Icon } from '../../../components/Icon';
+import { InstanceTile } from '../../../components/InstanceTile';
 import { Loading } from '../../../components/Loading';
 import { Panel } from '../../../components/Panel';
 import { Tag } from '../../../components/Tag';
@@ -36,6 +37,8 @@ export function MineSection({
   const t = strings.mods.mine;
   const [mine, setMine] = useState<Mine | null>(null);
   const [error, setError] = useState<unknown>(null);
+  const emptyId = useId();
+  const [noRequests, setNoRequests] = useState(false);
   // Why hiding or showing a pack failed, kept apart so a reload does not hide it.
   const [failed, setFailed] = useState<unknown>(null);
   // Only the latest load's answer lands: an older, slower one is dropped.
@@ -65,10 +68,23 @@ export function MineSection({
         error === null && <Loading label={strings.mods.loading} />
       ) : (
         <>
-          <Panel title={t.shared} count={mine.shared.length} level={3} help={t.sharedHelp}>
-            {mine.shared.length === 0 ? (
-              <p className={s.muted}>{t.sharedNone}</p>
-            ) : (
+          {mine.shared.length === 0 && mine.ready.length === 0 && noRequests && (
+            <section className={catalog.choose} aria-labelledby={emptyId}>
+              <span className={catalog.emptyPicture} aria-hidden="true">
+                <InstanceTile
+                  id="mine"
+                  size={56}
+                  look={{ kind: 'art', key: 'chest', ground: null }}
+                />
+              </span>
+              <h3 id={emptyId} className={catalog.emptyTitle}>
+                {t.sharedNone}
+              </h3>
+              <p className={catalog.chooseHint}>{t.sharedHelp}</p>
+            </section>
+          )}
+          {mine.shared.length > 0 && (
+            <Panel title={t.shared} count={mine.shared.length} level={3} help={t.sharedHelp}>
               <ul className={s.list}>
                 {mine.shared.map((row) => (
                   <SharedRow
@@ -83,12 +99,10 @@ export function MineSection({
                   />
                 ))}
               </ul>
-            )}
-          </Panel>
-          <Panel title={t.ready} count={mine.ready.length} level={3} help={t.readyHelp}>
-            {mine.ready.length === 0 ? (
-              <p className={s.muted}>{t.readyNone}</p>
-            ) : (
+            </Panel>
+          )}
+          {mine.ready.length > 0 && (
+            <Panel title={t.ready} count={mine.ready.length} level={3} help={t.readyHelp}>
               <ul className={s.list}>
                 {mine.ready.map((row) => (
                   <ReadyRow
@@ -98,16 +112,12 @@ export function MineSection({
                   />
                 ))}
               </ul>
-            )}
-          </Panel>
+            </Panel>
+          )}
         </>
       )}
       {/* Signed out, the notice above says it once for the whole screen. */}
-      {error === null && (
-        <Panel title={t.requests} level={3} help={strings.mods.requests.hint}>
-          <RequestsSection onOpen={onOpen} />
-        </Panel>
-      )}
+      {error === null && <RequestsSection onOpen={onOpen} onNone={setNoRequests} />}
     </div>
   );
 }

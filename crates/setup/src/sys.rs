@@ -10,7 +10,7 @@ use windows::Win32::Foundation::{CloseHandle, ERROR_SUCCESS, HWND, LPARAM, STILL
 use windows::Win32::System::Com::CoTaskMemFree;
 use windows::Win32::System::Registry::{
     HKEY, HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE, REG_SZ, RRF_RT_REG_DWORD, RRF_RT_REG_SZ,
-    RegGetValueW, RegSetKeyValueW,
+    RegDeleteKeyValueW, RegGetValueW, RegSetKeyValueW,
 };
 use windows::Win32::System::Threading::{
     GetExitCodeProcess, OpenProcess, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION,
@@ -19,9 +19,9 @@ use windows::Win32::System::Threading::{
 use windows::Win32::UI::Shell::{
     FOLDERID_Desktop, FOLDERID_Documents, FOLDERID_Downloads, FOLDERID_LocalAppData,
     FOLDERID_Music, FOLDERID_Pictures, FOLDERID_Profile, FOLDERID_ProgramData,
-    FOLDERID_ProgramFiles, FOLDERID_ProgramFilesX86, FOLDERID_Public, FOLDERID_RoamingAppData,
-    FOLDERID_SavedGames, FOLDERID_System, FOLDERID_Videos, FOLDERID_Windows, KF_FLAG_DEFAULT,
-    SHGetKnownFolderPath,
+    FOLDERID_ProgramFiles, FOLDERID_ProgramFilesX86, FOLDERID_Programs, FOLDERID_Public,
+    FOLDERID_RoamingAppData, FOLDERID_SavedGames, FOLDERID_System, FOLDERID_Videos,
+    FOLDERID_Windows, KF_FLAG_DEFAULT, SHGetKnownFolderPath,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
     EnumWindows, GetWindowThreadProcessId, IsWindowVisible, MB_ICONINFORMATION, MB_OK, MessageBoxW,
@@ -99,6 +99,27 @@ pub fn desktop() -> Option<PathBuf> {
     known(&FOLDERID_Desktop).map(PathBuf::from)
 }
 
+/// Where the package puts the launcher's own shortcuts: the desktop and the Start menu.
+pub fn own_shortcut_folders() -> Vec<PathBuf> {
+    [&FOLDERID_Desktop, &FOLDERID_Programs]
+        .into_iter()
+        .filter_map(known)
+        .map(PathBuf::from)
+        .collect()
+}
+
+/// Everywhere a shortcut to the launcher may be: those, and what the player pinned to
+/// the taskbar and the Start menu.
+pub fn shortcut_folders() -> Vec<PathBuf> {
+    let mut folders = own_shortcut_folders();
+    if let Some(roaming) = roaming_appdata() {
+        let pinned =
+            Path::new(&roaming).join(r"Microsoft\Internet Explorer\Quick Launch\User Pinned");
+        folders.extend(["TaskBar", "StartMenu"].map(|name| pinned.join(name)));
+    }
+    folders
+}
+
 /// Folders that never become the launcher's own: a folder of ours goes inside.
 pub fn shared_folders() -> Vec<String> {
     [
@@ -158,13 +179,58 @@ fn reg_string(root: HKEY, key: &str, value: Option<&str>) -> Option<String> {
 
 /// The NSIS package's entry in Windows' list of apps, removed with it.
 const UNINSTALL_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\Fenek Launcher";
+
 /// Writes the player's own `Run` value (HKCU, no administrator): what starts when
 /// they sign in to Windows. Whether Windows took it.
 pub fn set_run_value(name: &str, command: &str) -> bool {
     const RUN: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
-    let key = HSTRING::from(RUN);
+    set_own_string(RUN, name, command)
+}
+
+/// What Windows starts once at the player's next sign-in (HKCU, no administrator).
+const RUN_ONCE: &str = r"Software\Microsoft\Windows\CurrentVersion\RunOnce";
+/// Our value there: the mending that goes on after a restart.
+const MEND_VALUE: &str = "Fenek Launcher repair";
+
+/// Has Windows run `command` once at the next sign-in. Whether it took it.
+pub fn mend_after_restart(command: &str) -> bool {
+    set_own_string(RUN_ONCE, MEND_VALUE, command)
+}
+
+/// Takes that back; nothing when there is none.
+pub fn forget_mend_after_restart() {
+    let (key, name) = (HSTRING::from(RUN_ONCE), HSTRING::from(MEND_VALUE));
+    // SAFETY: both strings live through the call.
+    unsafe {
+        let _ = RegDeleteKeyValueW(HKEY_CURRENT_USER, &key, &name);
+    }
+}
+
+/// Restarts Windows the way its own menu does: a program with unsaved work may still
+/// ask. Whether Windows agreed.
+pub fn restart_windows() -> bool {
+    use std::os::windows::process::CommandExt;
+    let Some(dir) = system_dir() else {
+        return false;
+    };
+    std::process::Command::new(std::path::Path::new(&dir).join("shutdown.exe"))
+        .args(["/r", "/t", "0"])
+        .current_dir(&dir)
+        .creation_flags(windows::Win32::System::Threading::CREATE_NO_WINDOW.0)
+        .status()
+        .is_ok_and(|s| s.success())
+}
+
+/// Writes the version Windows' list of apps shows for the launcher.
+pub fn set_installed_version(version: &str) -> bool {
+    set_own_string(UNINSTALL_KEY, "DisplayVersion", version)
+}
+
+/// Writes a text value under the player's own registry key (HKCU).
+fn set_own_string(key: &str, name: &str, text: &str) -> bool {
+    let key = HSTRING::from(key);
     let name = HSTRING::from(name);
-    let data: Vec<u16> = command.encode_utf16().chain(Some(0)).collect();
+    let data: Vec<u16> = text.encode_utf16().chain(Some(0)).collect();
     let Ok(bytes) = u32::try_from(data.len() * 2) else {
         return false;
     };

@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { Icon } from '../../components/Icon';
 import { Notice } from '../../components/Notice';
 import a11y from '../../components/a11y.module.css';
 import { type PickOption, PickList } from '../../components/PickList';
@@ -7,6 +8,7 @@ import { ipc } from '../../lib/ipc';
 import { strings } from '../../lib/strings';
 import { useCommand } from '../../lib/useCommand';
 import { onPhone } from '../../lib/phone';
+import { useSideways } from '../../lib/phoneScreen';
 import { PlayerFace, PlayerTag } from '../accounts/PlayerTag';
 import { useMicrosoftHeads } from '../accounts/useMicrosoftHeads';
 import { useOwnSkin } from '../skins/useOwnSkin';
@@ -59,6 +61,15 @@ export function PlayAs({
   // the fennec for a name without a skin.
   const ownSkin = useOwnSkin(compact ? launcher.nick : null);
   const heads = useMicrosoftHeads(compact ? account.accounts : []);
+  // A phone has no room for "No nick set" beside Play, upright (it cut the installation's
+  // name to a letter) or on its side: a figure stands there.
+  const figure = useSideways() || onPhone();
+  const nobody = (first: boolean) => (
+    <>
+      <Icon name="account" size={20} />
+      <span className={a11y.visuallyHidden}>{playerText({ kind: 'none' }, first)}</span>
+    </>
+  );
   const face = (player: Player, first: boolean) => (
     <PlayerFace
       player={player}
@@ -72,7 +83,9 @@ export function PlayAs({
     value,
     label: <PlayerTag player={player} isDefault={first} />,
     text: playerText(player, first),
-    ...(compact && player.kind !== 'none' ? { face: face(player, first) } : {}),
+    ...(!compact || (player.kind === 'none' && !figure)
+      ? {}
+      : { face: player.kind === 'none' ? nobody(first) : face(player, first) }),
   });
   const options: PickOption[] = [
     option('', defaultPlayer(account), true),

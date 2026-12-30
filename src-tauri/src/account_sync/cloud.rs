@@ -131,7 +131,9 @@ impl Web for Http {
             if let Some(token) = request.token {
                 builder = builder.bearer_auth(token);
             }
-            let mut response = builder.send().await.map_err(|_| CloudProblem::Later)?;
+            let mut response = crate::connectivity::send(builder)
+                .await
+                .map_err(|_| CloudProblem::Later)?;
             let status = response.status().as_u16();
             let location = response
                 .headers()

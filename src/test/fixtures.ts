@@ -249,6 +249,7 @@ export function snapshotFixture(overrides: Partial<AppSnapshot> = {}): AppSnapsh
       total: null,
       error: null,
       whatsNew: null,
+      space: null,
       rolledBack: null,
       needsPermission: false,
       installKind: 'self',

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-worlds-waiting-drop"
+description = "Enables the worlds_waiting_drop command without any pre-configured scope."
+commands.allow = ["worlds_waiting_drop"]
+
+[[permission]]
+identifier = "deny-worlds-waiting-drop"
+description = "Denies the worlds_waiting_drop command without any pre-configured scope."
+commands.deny = ["worlds_waiting_drop"]

@@ -23,6 +23,7 @@ import { MAX_BLOCKS, MAX_BLOCKS_WEAK } from './moods/selection';
 import { InstallPanel } from './InstallPanel';
 import { InstanceDetails } from './InstanceDetails';
 import { InstanceList } from './InstanceList';
+import { isHeld } from './held';
 import { groupsOf } from './shelf';
 import { InstanceSettings } from './InstanceSettings';
 import styles from './Instances.module.css';
@@ -308,7 +309,7 @@ export function InstancesView({
           new Intl.Collator(numberLocale(), { sensitivity: 'base' }).compare,
         )}
         headingRef={settingsHeading}
-        busy={snapshot.activeOperation !== null}
+        busy={isHeld(selected.id, snapshot)}
         onOpenBackups={onOpenBackups}
         onMakeSimilar={() => {
           leaveGuarded(() => {
@@ -422,7 +423,7 @@ export function InstancesView({
                     }
               }
               onOpenScreenshots={onOpenScreenshots}
-              busy={snapshot.activeOperation !== null}
+              busy={isHeld(selected.id, snapshot)}
               onDeleted={setDeleted}
               activeOperation={snapshot.activeOperation}
               queue={snapshot.queue}

@@ -119,7 +119,7 @@ export function LogShareDialog({
 
   if (link !== null)
     return (
-      <Dialog title={t.title} wide sheet onClose={onClose} closable={!pending}>
+      <Dialog title={t.title} wide onClose={onClose} closable={!pending}>
         {deleted ? (
           <Notice tone="info">{t.deleted}</Notice>
         ) : (
@@ -199,7 +199,6 @@ export function LogShareDialog({
     <Dialog
       title={t.title}
       wide
-      sheet
       help={t.privacy}
       initialFocus="dialog"
       closable={!pending}

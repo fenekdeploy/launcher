@@ -35,6 +35,8 @@ pub struct Node {
 
 /// Titles are set at least this large.
 const HEADING_SIZE: f32 = 20.0;
+/// A number drawn from this size on is a figure, not a heading.
+const NUMBER_SIZE: f32 = 48.0;
 
 /// Marks that only steer the direction of text: a reader needs none of them.
 fn readable(text: &str) -> String {
@@ -58,9 +60,10 @@ fn role_of(action: Action, link: bool) -> Role {
         | Action::ToggleDesktop
         | Action::TogglePortable
         | Action::ToggleAutostart
-        | Action::ToggleEverything => Role::CheckBox,
+        | Action::ToggleEverything
+        | Action::ToggleLogs => Role::CheckBox,
         Action::Reason(_) | Action::PickLanguage(_) => Role::RadioButton,
-        Action::LanguageSearch | Action::Note => Role::Edit,
+        Action::LanguageSearch | Action::Note | Action::Words => Role::Edit,
         _ => Role::Button,
     }
 }
@@ -84,6 +87,8 @@ pub struct Context<'a> {
     pub search: (&'a str, &'a str),
     /// The uninstaller's answer field: its name (the question) and what was typed.
     pub note: (&'a str, &'a str),
+    /// What the "?" beside the logs tells: a mark is no name.
+    pub logs_help: &'a str,
 }
 
 /// The screen as a reader goes through it. `targets` are the window's focus targets
@@ -96,6 +101,7 @@ pub fn nodes(items: &[Item], targets: &[(Rect, Action)], cx: Context<'_>) -> Vec
         list,
         search,
         note,
+        logs_help,
     } = cx;
     // A scrolled-away language, and the screen under the open list, are not read.
     let items: Vec<Item> = items
@@ -143,8 +149,9 @@ pub fn nodes(items: &[Item], targets: &[(Rect, Action)], cx: Context<'_>) -> Vec
                 Action::Language => format!("{language}: {words}"),
                 Action::LanguageSearch if search.1.is_empty() => search.0.to_owned(),
                 Action::LanguageSearch => format!("{}: {}", search.0, readable(search.1)),
-                Action::Note if note.1.is_empty() => note.0.to_owned(),
-                Action::Note => format!("{}: {}", note.0, readable(note.1)),
+                Action::Note | Action::Words if note.1.is_empty() => note.0.to_owned(),
+                Action::Note | Action::Words => format!("{}: {}", note.0, readable(note.1)),
+                Action::LogsHelp => logs_help.to_owned(),
                 _ => words,
             }
         };
@@ -197,7 +204,7 @@ pub fn nodes(items: &[Item], targets: &[(Rect, Action)], cx: Context<'_>) -> Vec
                         action: None,
                         on: None,
                         value: None,
-                        heading: font.size >= HEADING_SIZE,
+                        heading: (HEADING_SIZE..NUMBER_SIZE).contains(&font.size),
                     });
                 }
                 for span in spans {
@@ -244,6 +251,7 @@ mod tests {
             list: language_panel(m),
             search: ("Найти язык", ""),
             note: ("Почему удаляете?", ""),
+            logs_help: "Что отправим",
         }
     }
     use crate::ui::layout::tests::{Rough, all_samples};

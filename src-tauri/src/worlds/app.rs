@@ -223,6 +223,8 @@ pub struct WorldsView {
     pub maintenance: bool,
     /// The game that runs now, as "Invite friends" sees it.
     pub solo: Option<super::solo::SoloView>,
+    /// New worlds waiting for mods the catalog is still looking for.
+    pub waiting: Vec<super::waiting::WaitingView>,
     /// Active or recently finished stopped-world host handoff on this computer.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub handoff: Option<HandoffStatus>,
@@ -360,7 +362,7 @@ pub enum Unfit {
     NoLoader,
     /// OptiFine has no server.
     NoServer,
-    /// Worlds with its loader were not tried on this release yet.
+    /// Worlds with its loader do not work on this release, or it is a snapshot.
     Untested,
 }
 
@@ -391,7 +393,7 @@ pub fn unfit(loader: Option<&crate::loader::LoaderChoice>, minecraft: &str) -> O
     };
     if pack::tested_releases(loader.kind).is_none() {
         Some(Unfit::NoServer)
-    } else if pack::tested(loader.kind, minecraft) {
+    } else if pack::offered(loader.kind, minecraft) {
         None
     } else {
         Some(Unfit::Untested)
@@ -552,6 +554,8 @@ pub struct Worlds {
     emit: Emit,
     /// The player's own single-player game opened for friends.
     pub(super) solo: super::solo::Solo,
+    /// New worlds that wait for their mods.
+    pub(super) waiting: super::waiting::Waiting,
 }
 
 pub(super) fn busy() -> LauncherError {
@@ -565,6 +569,13 @@ pub(super) fn changing() -> LauncherError {
     LauncherError::new(
         ErrorCode::AppBusy,
         "A world is being copied. Wait for it to finish.",
+    )
+}
+
+pub(super) fn called_off() -> LauncherError {
+    LauncherError::new(
+        ErrorCode::OperationCancelled,
+        "The world change was interrupted.",
     )
 }
 
@@ -716,6 +727,7 @@ impl Worlds {
             inner: Mutex::new(Inner::default()),
             emit,
             solo: super::solo::Solo::default(),
+            waiting: super::waiting::Waiting::default(),
         })
     }
 
@@ -839,16 +851,16 @@ impl Worlds {
 
     pub fn view(&self) -> WorldsView {
         // The game's view first: its lock is never held with this one.
-        let solo = self.solo.view();
-        view_of(&lock(&self.inner), solo)
+        let (solo, waiting) = (self.solo.view(), self.waiting.view());
+        view_of(&lock(&self.inner), solo, waiting)
     }
 
     pub(super) fn tell(&self) {
-        let solo = self.solo.view();
+        let (solo, waiting) = (self.solo.view(), self.waiting.view());
         let view = {
             let mut inner = lock(&self.inner);
             inner.told = Some(Instant::now());
-            view_of(&inner, solo)
+            view_of(&inner, solo, waiting)
         };
         (self.emit)(&view);
     }
@@ -1302,7 +1314,8 @@ impl Worlds {
     /// installation must not be running; the original stays as it is. A world
     /// of an installation with a mod loader takes its mods (W12). A room the
     /// service refuses leaves no world behind.
-    pub async fn import(
+    #[allow(clippy::too_many_arguments)]
+    pub(super) async fn import(
         &self,
         state: &AppState,
         mods: &crate::mods::Mods,
@@ -1310,7 +1323,8 @@ impl Worlds {
         save: String,
         name: String,
         description: &str,
-    ) -> LauncherResult<Room> {
+        wanted: &(dyn Fn() -> bool + Sync),
+    ) -> Result<Room, pack::Unbuilt> {
         check_description(description)?;
         let root = self.root()?.clone();
         let instance = state
@@ -1318,11 +1332,9 @@ impl Worlds {
             .ok_or_else(LauncherError::instance_not_found)?;
         let created = {
             let _claim = self.claim(None)?;
-            let permit = state.activity().try_acquire(
-                OperationKind::Backup,
-                Some(instance.id),
-                uuid::Uuid::new_v4().to_string(),
-            )?;
+            let permit = state
+                .activity()
+                .hold_instance(OperationKind::Backup, instance.id)?;
             let built = match &instance.loader {
                 Some(loader) => Some(build_pack(state, mods, &root, &instance, loader).await?),
                 None => None,
@@ -1336,14 +1348,14 @@ impl Worlds {
             drop(permit);
             created?
         };
-        self.open_room(&root, &created, description).await
+        Ok(self.open_room(&root, &created, description, wanted).await?)
     }
 
     /// Creates a world on this computer and its room; with `from`, a world
     /// with the mods of that installation, on its Minecraft version (W12). A
     /// room the service refuses leaves no world behind.
     #[allow(clippy::too_many_arguments)]
-    pub async fn create(
+    pub(super) async fn create(
         &self,
         state: &AppState,
         mods: &crate::mods::Mods,
@@ -1352,7 +1364,8 @@ impl Worlds {
         minecraft: &str,
         settings: WorldSettings,
         from: Option<InstanceId>,
-    ) -> LauncherResult<Room> {
+        wanted: &(dyn Fn() -> bool + Sync),
+    ) -> Result<Room, pack::Unbuilt> {
         let root = self.root()?.clone();
         check_description(description)?;
         let created = match from {
@@ -1370,11 +1383,9 @@ impl Worlds {
                     LauncherError::invalid_input("This installation has no mod loader.")
                 })?;
                 // Its files are read while the world is made: not while it runs.
-                let permit = state.activity().try_acquire(
-                    OperationKind::Backup,
-                    Some(instance.id),
-                    uuid::Uuid::new_v4().to_string(),
-                )?;
+                let permit = state
+                    .activity()
+                    .hold_instance(OperationKind::Backup, instance.id)?;
                 let built = build_pack(state, mods, &root, &instance, &loader).await?;
                 let (root, name) = (root.clone(), name.to_owned());
                 let created = blocking(move || {
@@ -1386,33 +1397,45 @@ impl Worlds {
                 created?
             }
         };
-        self.open_room(&root, &created, description).await
+        Ok(self.open_room(&root, &created, description, wanted).await?)
     }
 
-    /// The room of a world just made here; refused, the world goes again.
+    /// The room of a world just made here. Refused, or not `wanted` any more (called off,
+    /// or another player signed in, while its files were made), the world goes again.
     async fn open_room(
         &self,
         root: &DataRoot,
         created: &world::WorldFile,
         description: &str,
+        wanted: &(dyn Fn() -> bool + Sync),
     ) -> LauncherResult<Room> {
-        match self
-            .client
-            .create_room(
-                &created.name,
-                description.trim(),
-                &created.id.to_string(),
-                &created.minecraft,
-                super::service::RoomKind::World,
-            )
-            .await
-        {
-            Ok(room) => Ok(room),
-            Err(problem) => {
-                let _ = std::fs::remove_dir_all(root.world_dir(created.id));
-                Err(problem.into())
+        let made = if wanted() {
+            self.client
+                .create_room(
+                    &created.name,
+                    description.trim(),
+                    &created.id.to_string(),
+                    &created.minecraft,
+                    super::service::RoomKind::World,
+                )
+                .await
+                .map_err(LauncherError::from)
+        } else {
+            Err(called_off())
+        };
+        let refused = match made {
+            Ok(room) if wanted() => return Ok(room),
+            Ok(room) => {
+                // A room that cannot be taken back keeps its world.
+                if self.client.delete_room(&room.id).await.is_err() {
+                    return Ok(room);
+                }
+                called_off()
             }
-        }
+            Err(error) => error,
+        };
+        let _ = std::fs::remove_dir_all(root.world_dir(created.id));
+        Err(refused)
     }
 
     /// The world of a room this computer keeps, if any.
@@ -1482,11 +1505,9 @@ impl Worlds {
             .loader
             .clone()
             .ok_or_else(LauncherError::instance_not_found)?;
-        let permit = state.activity().try_acquire(
-            OperationKind::Backup,
-            Some(instance.id),
-            uuid::Uuid::new_v4().to_string(),
-        )?;
+        let permit = state
+            .activity()
+            .hold_instance(OperationKind::Backup, instance.id)?;
         let built = build_pack(state, mods, &root, &instance, &loader).await?;
         let preview = blocking(move || update::preview(&root, &found, &built)).await;
         drop(permit);
@@ -1551,11 +1572,9 @@ impl Worlds {
             .clone()
             .ok_or_else(LauncherError::instance_not_found)?;
         let staged = {
-            let permit = state.activity().try_acquire(
-                OperationKind::Backup,
-                Some(instance.id),
-                uuid::Uuid::new_v4().to_string(),
-            )?;
+            let permit = state
+                .activity()
+                .hold_instance(OperationKind::Backup, instance.id)?;
             let built = build_pack(state, mods, &root, &instance, &loader).await?;
             let (root, expected) = (root.clone(), expected.to_owned());
             let staged =
@@ -2302,10 +2321,7 @@ impl Worlds {
     pub async fn disconnect(&self) {
         let guest = lock(&self.inner).guest.take();
         if let Some(guest) = guest {
-            match Arc::try_unwrap(guest) {
-                Ok(guest) => guest.leave().await,
-                Err(guest) => drop(guest),
-            }
+            guest.leave().await;
         }
         self.tell();
     }
@@ -2366,6 +2382,8 @@ impl Worlds {
         self.solo_close().await;
         // No backup on the way out: the next session's backup covers it.
         self.stop_hosting_and(false).await;
+        // Games of rooms still running are told so, not left with a stale "open".
+        super::rejoin::close_all();
     }
 
     /// Current local host handoff progress, if any.
@@ -2908,7 +2926,6 @@ impl Worlds {
                         let _ = std::fs::remove_dir_all(&blobs);
                         return Err(error);
                     }
-                    crate::mods::online(state)?;
                     let harmful = mods.harmful().await?;
                     if let Err(error) = pack::check_catalog(&mods.client, &harmful, p).await {
                         let _ = std::fs::remove_dir_all(&blobs);
@@ -3102,7 +3119,7 @@ async fn build_pack(
     root: &DataRoot,
     instance: &crate::storage::models::InstanceFile,
     loader: &crate::loader::LoaderChoice,
-) -> LauncherResult<pack::Built> {
+) -> Result<pack::Built, pack::Unbuilt> {
     pack::check_supported(loader, &instance.version_id)?;
     mods.content.ensure_idle(instance.id)?;
     crate::mods::online(state)?;
@@ -3201,7 +3218,11 @@ async fn watch_hosting(worlds: std::sync::Weak<Worlds>, hosting: Arc<Hosting>) {
     }
 }
 
-fn view_of(inner: &Inner, solo: Option<super::solo::SoloView>) -> WorldsView {
+fn view_of(
+    inner: &Inner,
+    solo: Option<super::solo::SoloView>,
+    waiting: Vec<super::waiting::WaitingView>,
+) -> WorldsView {
     WorldsView {
         preparing: inner.preparing.clone(),
         hosting: inner.hosting.as_ref().map(|h| {
@@ -3253,6 +3274,7 @@ fn view_of(inner: &Inner, solo: Option<super::solo::SoloView>) -> WorldsView {
         failed: inner.failed.clone(),
         maintenance: inner.maintenance,
         solo,
+        waiting,
         handoff: inner.handoff.clone(),
     }
 }
@@ -3367,7 +3389,7 @@ mod tests {
 
     #[test]
     fn an_idle_view_is_empty() {
-        let view = view_of(&Inner::default(), None);
+        let view = view_of(&Inner::default(), None, Vec::new());
         assert_eq!(view, WorldsView::default());
         let json = serde_json::to_value(&view).unwrap();
         assert_eq!(
@@ -3378,7 +3400,8 @@ mod tests {
                 "guest": null,
                 "failed": null,
                 "maintenance": false,
-                "solo": null
+                "solo": null,
+                "waiting": []
             })
         );
     }

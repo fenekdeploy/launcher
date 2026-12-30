@@ -47,6 +47,8 @@ struct Fake {
     numbers: HashMap<String, String>,
     /// SHA-256s the catalog knows but holds for a check.
     held: HashSet<String>,
+    /// SHA-1s it was asked to look for.
+    asked: std::sync::Mutex<Vec<String>>,
 }
 
 impl Fake {
@@ -108,6 +110,15 @@ impl Catalog for Fake {
                 })
             })
             .collect())
+    }
+
+    async fn find(
+        &self,
+        files: &[(String, Option<u64>)],
+    ) -> LauncherResult<Vec<(String, crate::mods::FindState)>> {
+        let mut asked = self.asked.lock().unwrap();
+        asked.extend(files.iter().map(|(sha1, _)| sha1.clone()));
+        Err(not_found())
     }
 }
 
@@ -244,6 +255,7 @@ async fn a_mod_the_catalog_lacks_or_holds_back_stops_the_world() {
     .await
     .err()
     .unwrap();
+    let error = LauncherError::from(error);
     assert_eq!(error.code, ErrorCode::InvalidInput);
     assert_eq!(
         error.message,
@@ -255,6 +267,7 @@ async fn a_mod_the_catalog_lacks_or_holds_back_stops_the_world() {
     let error = build(&s.catalog, &harmful, &s.game, &fabric(), Settings::Kept)
         .await
         .err()
+        .map(LauncherError::from)
         .unwrap();
     assert!(
         error.message.contains("harmful: minimap.jar."),
@@ -813,7 +826,7 @@ fn sides_come_from_the_jar_then_the_catalog() {
 }
 
 #[test]
-fn only_tested_loaders_and_releases_are_offered() {
+fn releases_are_offered_unless_they_are_known_not_to_work() {
     let choice = |kind, version: &str| LoaderChoice {
         kind,
         version: version.into(),
@@ -849,6 +862,18 @@ fn only_tested_loaders_and_releases_are_offered() {
             );
         }
     }
+    // A release nobody tried yet is offered at once; one that failed is not.
+    let neoforge = choice(LoaderKind::NeoForge, "26.4.0.34-beta");
+    for release in ["26.4", "26.4.1", "26.5", "27.1", "1.21.9"] {
+        assert!(check_supported(&neoforge, release).is_ok(), "{release}");
+    }
+    let forge = choice(LoaderKind::Forge, "1.20.3-49.0.2");
+    assert!(check_supported(&forge, "1.20.3").is_err());
+    assert!(check_supported(&forge, "1.10.2").is_ok());
+    // A guest and a single-player host run no server of ours.
+    assert!(check_loader(&forge).is_ok());
+    assert!(check_loader(&choice(LoaderKind::OptiFine, "1.20.1_HD_U_I6")).is_err());
+    assert!(check_loader(&choice(LoaderKind::Forge, "../49.0.2")).is_err());
     let refused = check_supported(&choice(LoaderKind::Fabric, "0.17.2"), "1.6.4").unwrap_err();
     assert_eq!(
         refused.message,
@@ -869,15 +894,8 @@ fn the_tested_releases_are_releases_in_order() {
     let parsed: TestedFile = serde_json::from_str(TESTED_FILE).unwrap();
     assert_eq!(
         file.as_object().unwrap().keys().collect::<Vec<_>>(),
-        ["on_every_change", "tested"]
+        ["broken", "on_every_change", "tested"]
     );
-    let release = |v: &str| {
-        let parts: Vec<&str> = v.split('.').collect();
-        (2..=3).contains(&parts.len())
-            && parts
-                .iter()
-                .all(|p| !p.is_empty() && p.len() <= 3 && p.bytes().all(|b| b.is_ascii_digit()))
-    };
     for kind in [
         LoaderKind::Fabric,
         LoaderKind::Quilt,
@@ -886,8 +904,13 @@ fn the_tested_releases_are_releases_in_order() {
     ] {
         let tested = &parsed.tested[&kind];
         let every = &parsed.on_every_change[&kind];
-        for list in [tested, every] {
-            assert!(list.iter().all(|v| release(v)), "{kind:?} {list:?}");
+        let broken = parsed.broken.get(&kind).cloned().unwrap_or_default();
+        assert!(
+            !broken.iter().any(|v| tested.contains(v)),
+            "{kind:?}: a release that passed is taken out of `broken`"
+        );
+        for list in [tested, every, &broken] {
+            assert!(list.iter().all(|v| is_release(v)), "{kind:?} {list:?}");
             assert!(
                 list.windows(2)
                     .all(|w| crate::loader::compare_versions(&w[0], &w[1])
@@ -1112,21 +1135,56 @@ async fn the_room_pack_is_published_once_per_generation() {
     assert_eq!(asked.lock().unwrap().len(), count);
 }
 
+fn missing_names(check: &SoloCheck) -> Vec<&str> {
+    check.uncatalogued.iter().map(|m| m.name.as_str()).collect()
+}
+
 #[tokio::test]
 async fn a_players_own_installation_names_what_the_catalog_lacks() {
     let s = setup();
     assert!(
-        uncatalogued(&s.catalog, &HashSet::new(), &s.game)
+        solo_check(&s.catalog, &HashSet::new(), &s.game)
             .await
             .unwrap()
+            .uncatalogued
             .is_empty()
     );
     put(&s.game.join("mods/handmade.jar"), b"mine");
     put(&s.game.join("mods/Another.jar"), b"also mine");
     let harmful: HashSet<String> = [sha1_of(&s.jars["minimap.jar"])].into();
-    let names = uncatalogued(&s.catalog, &harmful, &s.game).await.unwrap();
+    let check = solo_check(&s.catalog, &harmful, &s.game).await.unwrap();
     // Sorted without regard to case; the launcher's own mod is never named.
-    assert_eq!(names, ["Another.jar", "handmade.jar", "minimap.jar"]);
+    assert_eq!(missing_names(&check), ["Another.jar", "handmade.jar"]);
+    assert_eq!(check.harmful, ["minimap.jar"]);
+}
+
+#[tokio::test]
+async fn the_catalog_is_asked_to_look_for_mods_it_has_never_seen() {
+    let mut s = setup();
+    put(&s.game.join("mods/handmade.jar"), b"mine");
+    put(&s.game.join("mods/Bad.jar"), b"harmful");
+    s.catalog.held.insert(sha256_of(&s.jars["minimap.jar"]));
+    let harmful: HashSet<String> = [sha1_of(b"harmful")].into();
+    let mut missing = solo_check(&s.catalog, &harmful, &s.game)
+        .await
+        .unwrap()
+        .uncatalogued;
+    let states =
+        |missing: &[MissingMod]| -> Vec<MissingState> { missing.iter().map(|m| m.state).collect() };
+    // No answer to the ask yet: it is looked for. One held is being checked.
+    assert_eq!(
+        states(&missing),
+        [MissingState::Searching, MissingState::Checking]
+    );
+    // Neither what it holds for a check nor what it blocks is asked about.
+    assert_eq!(*s.catalog.asked.lock().unwrap(), [sha1_of(b"mine")]);
+
+    // Looked at again: found and checked, both are the catalog's; the jars are not read.
+    fs::remove_dir_all(s.game.join("mods")).unwrap();
+    s.catalog.held.clear();
+    s.catalog.add(77, b"mine", "required", "required");
+    look_again(&s.catalog, &mut missing).await;
+    assert_eq!(states(&missing), [MissingState::Ready, MissingState::Ready]);
 }
 
 #[tokio::test]
@@ -1248,7 +1306,7 @@ async fn solo_skips_uncatalogued_client_and_server_mods_and_reads_mods_toml() {
     let check2 = solo_check(&s.catalog, &HashSet::new(), &s.game)
         .await
         .unwrap();
-    assert_eq!(check2.uncatalogued, ["forge-content.jar"]);
+    assert_eq!(missing_names(&check2), ["forge-content.jar"]);
     fs::remove_file(s.game.join("mods/forge-content.jar")).unwrap();
 
     // build_solo drops uncatalogued client/server jars and keeps catalogued ones.

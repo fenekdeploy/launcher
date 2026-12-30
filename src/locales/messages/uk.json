@@ -58,7 +58,6 @@
       "railToday": "{balance} · +{today} сьогодні",
       "loading": "Завантажуємо програму…",
       "unreachable": "Сервіс програми зараз недоступний.",
-      "retry": "Повторити",
       "closed": "Програма ще не відкрита.",
       "rules": "Правила",
       "welcome": {
@@ -323,7 +322,7 @@
         "update": "Оновити",
         "later": "Пізніше"
       },
-      "helpTip": "Кількість переглядів множиться на вашу ставку, а нараховані кошти ненадовго затримуються перед виплатою. Ви можете додавати до 10 відео на день і мати до 50 активних відео одночасно."
+      "helpTip": "Кількість переглядів множиться на вашу ставку, а до виплати потрібно трохи зачекати. Ви можете додавати до 10 відео на день і мати до 50 активних відео одночасно."
     },
     "palette": {
       "find": "Знайти",
@@ -2651,7 +2650,7 @@
       "graphicsShaders": "Iris до версії 1.12, Oculus і OptiFine працюють лише на OpenGL",
       "zinkUsual": "Звичайна",
       "zinkName": "Zink",
-      "zinkAsk": "Із Zink гра працює в кілька разів повільніше: наприклад, 10 кадрів на секунду замість 60. Умикайте його, лише якщо потрібні шейдери.",
+      "zinkAsk": "Із Zink гра працює повільніше, а з шейдерами — набагато повільніше: близько 10 кадрів на секунду. Умикайте його, лише якщо потрібні шейдери.",
       "zinkTurnOn": "Увімкнути Zink",
       "zinkHint": "Zink дає повну підтримку OpenGL 4.6: з ним працюють шейдери OptiFine та Iris, але гра працює повільніше. Під час першого запуску завантажиться близько 10 МБ.",
       "playElsewhere": {
@@ -2852,7 +2851,7 @@
       "phoneRendererAuto": "Авто",
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
-      "phoneRendererHint": "«Авто» вибирає MobileGlues для збірок на Minecraft 1.17 і новіших версіях, а GL4ES — для 1.16 і старіших. Змінюйте лише тоді, коли гра або мод неправильно відображає графіку.",
+      "phoneRendererHint": "«Авто» вибирає MobileGlues для Minecraft 1.17 і новіших версій, а GL4ES — для 1.16 і старіших. Змінюйте лише тоді, коли гра або мод неправильно відображає графіку.",
       "phoneRendererWarnMobileglues": "MobileGlues не підтримує старий OpenGL 2.1, тому в Minecraft 1.16 і старіших версіях екран може залишитися порожнім. Виберіть GL4ES або «Авто».",
       "memoryUnit": "МіБ",
       "memoryOutside": "На цьому комп’ютері максимальний обсяг пам’яті має бути від {min, number, ::group-off} до {max, number, ::group-off} МіБ.",
@@ -3520,11 +3519,13 @@
           "other": "Інше"
         },
         "details": "Подробиці (необов’язково)",
-        "detailsExample": "Наприклад: у чаті просять пароль від облікового запису"
+        "detailsExample": "Наприклад: у чаті просять пароль від облікового запису",
+        "needReason": "Виберіть, що не так."
       },
       "logsWait": "Ще шукаємо журнали. Трохи зачекайте або зніміть позначку, щоб надіслати без них.",
       "logsFailed": "Не вдалося знайти журнали. Натисніть «Надіслати» ще раз або зніміть позначку, щоб надіслати без них.",
-      "refused": "Сервіс не прийняв відгук, тому його не надіслано. Ваш текст залишився тут. Видаліть зайві файли й спробуйте ще раз."
+      "refused": "Сервіс не прийняв відгук, тому його не надіслано. Ваш текст залишився тут. Видаліть зайві файли й спробуйте ще раз.",
+      "already": "Здається, це вже є в лаунчері"
     },
     "deleteInstance": {
       "delete": "Видалити інсталяцію",
@@ -5058,7 +5059,11 @@
         "sourceCheckedLabel": "Перевірено каталогом",
         "sourceCheckedTip": "Перевірено каталогом: файл зберігається на наших серверах і пройшов перевірку безпеки.",
         "trailer": "Трейлер",
-        "trailerPlay": "Дивитися трейлер"
+        "trailerPlay": "Дивитися трейлер",
+        "tooBig": "У збірці {count, plural, one {# мод} few {# моди} many {# модів} other {# мода}}. Їй потрібно близько {needs} ГБ пам’яті, а на цьому телефоні гра отримає близько {gets} ГБ.",
+        "forComputer": "Відкласти для комп’ютера",
+        "savedForComputer": "Відкладено для комп’ютера",
+        "installAnyway": "Усе одно встановити"
       },
       "add": {
         "title": "Додати {title} до «{name}»",
@@ -5367,7 +5372,6 @@
       },
       "requests": {
         "hint": "Що ви просили додати до каталогу та на якому етапі кожен запит.",
-        "none": "Запитів поки немає.",
         "refresh": "Оновити",
         "states": {
           "queued": "У черзі",
@@ -5843,7 +5847,7 @@
         "gone": "{count, plural, one {# проєкту} few {# проєктів} many {# проєктів} other {# проєкту}} більше немає в каталозі.",
         "removeGone": "Прибрати їх",
         "loadFailed": "Не вдалося завантажити проєкти з цієї папки.",
-        "tryAgain": "Спробувати ще",
+        "tryAgain": "Повторити",
         "folderTitleNew": "Нова папка",
         "folderTitleRename": "Перейменувати папку",
         "folderName": "Назва",
@@ -6143,7 +6147,6 @@
         "sharedNone": "Ви ще нічим не поділилися.",
         "ready": "Можна поділитися",
         "readyHelp": "Ваші інсталяції з модами та власні файли, якими ви ще не ділилися.",
-        "readyNone": "Поки немає нічого нового.",
         "requests": "Мої запити",
         "changed": "Є зміни",
         "checking": "Перевіряється",
@@ -6276,7 +6279,25 @@
         "newVersion": "Нова версія",
         "whoFixed": "Лише творець збірки вирішує, хто її отримає."
       },
-      "modpackIsInstallation": "Збірка встановлюється як нова інсталяція з власною версією Minecraft, завантажувачем модів і модами."
+      "modpackIsInstallation": "Збірка встановлюється як нова інсталяція з власною версією Minecraft, завантажувачем модів і модами.",
+      "packFit": {
+        "forPhone": "Для цього телефона",
+        "tabs": {
+          "light": "Легкі",
+          "heavy": "Важкі",
+          "computer": "Для комп’ютера"
+        },
+        "fitHow": "Враховуємо пам’ять і процесор телефона та кількість модів у збірці.",
+        "heavyHow": "Можуть довго запускатися й пригальмовувати. Збірки, у яких ми ще не порахували моди, — наприкінці списку.",
+        "computerHow": "У них стільки модів, що телефону зазвичай бракує пам’яті. Та встановити таку збірку все одно можна.",
+        "none": "Тут поки немає збірок.",
+        "mods": "{count, plural, one {# мод} few {# моди} many {# модів} other {# мода}}",
+        "words": {
+          "light": "Легка",
+          "heavy": "Важка",
+          "computer": "Для комп’ютера"
+        }
+      }
     },
     "worlds": {
       "title": "Світи з друзями",
@@ -6318,13 +6339,6 @@
         "players": "{count, plural, =0 {Поки ніхто не грає} few {# гравці: {names}} many {# гравців: {names}} one {# гравець: {names}} other {# гравця: {names}}}",
         "health": "{tps} TPS, {ms} мс на такт",
         "behind": "{count, plural, one {Сервер відставав # раз за останні 10 хвилин} few {Сервер відставав # рази за останні 10 хвилин} many {Сервер відставав # разів за останні 10 хвилин} other {Сервер відставав # разу за останні 10 хвилин}}",
-        "phases": {
-          "starting": "Запуск",
-          "ready": "Відкрито",
-          "stopping": "Збереження й закриття",
-          "exited": "Закрито",
-          "restarting": "Перезапуск"
-        },
         "ended": {
           "stopped": "Світ закрито та збережено.",
           "server_exited": "Сервер світу зупинився.",
@@ -6339,7 +6353,6 @@
         "titleUnknown": "Ваш світ відкрито",
         "titleUnknownStopping": "Ваш світ зберігається й закривається",
         "titleUnknownClosed": "Ваш світ закрито",
-        "restarting": "{why, select, hung {Сервер завис о {time}} other {Сервер аварійно завершив роботу о {time}}}. Лаунчер запускає його знову. Друзі можуть зачекати в грі й приєднаються автоматично.",
         "restarted": "{why, select, hung {Сервер завис о {time}, і його перезапущено.} other {Сервер аварійно завершив роботу о {time}, і його перезапущено.}}",
         "restartMod": "Схоже, причиною став мод «{mod}».",
         "restartCount": "Перезапусків за годину: {count} із {limit}.",
@@ -6364,21 +6377,33 @@
         "titleStopping": "Світ «{room}» зберігається й закривається",
         "titleClosed": "Світ «{room}» закрито",
         "titleRestarting": "Світ «{room}» перезапускається",
-        "memory": "Пам’ять: {used} із {max}"
+        "memory": "Пам’ять: {used} із {max}",
+        "titleStarting": "Світ «{room}» запускається",
+        "titleUnknownStarting": "Ваш світ запускається",
+        "closesNext": "Світ закриється, щойно збережеться.",
+        "titleReopening": "Світ «{room}» відкривається знову",
+        "titleUnknownReopening": "Ваш світ відкривається знову",
+        "reopeningShort": "Зв’язок зник. Друзі приєднаються автоматично.",
+        "titleUnknownRestarting": "Ваш світ перезапускається",
+        "crashed": "{why, select, hung {Сервер завис о {time}.} other {Сервер аварійно завершив роботу о {time}.}}",
+        "friendsReturn": "Друзі приєднаються автоматично."
       },
       "guest": {
         "title": "У кімнаті «{room}»",
         "connected": "З’єднання з хостом установлено. Натисніть «Грати», щоб запустити гру.",
         "lost": "З’єднання з хостом утрачено.",
-        "path": {
-          "direct": "З’єднання: напряму з комп’ютером хоста.",
-          "relay": "З’єднання: через наш сервер-посередник, бо напряму з’єднати комп’ютери не вдалося.",
-          "relayIn": "З’єднання: через наш сервер-посередник ({city}), бо напряму з’єднати комп’ютери не вдалося."
-        },
         "reconnecting": "З’єднання з хостом утрачено. Підключаємося знову…",
         "again": "Приєднатися знову",
         "titleUnknown": "У світі друга",
-        "restarting": "Світ перезапускається. Якщо ви в грі, вона підключиться сама, щойно світ відкриється."
+        "restarting": "Світ перезапускається. Якщо ви в грі, вона підключиться сама, щойно світ відкриється.",
+        "titleLost": "З’єднання зі світом «{room}» утрачено",
+        "titleRefused": "Не вдалося увійти у світ «{room}»",
+        "route": {
+          "direct": "Пряме з’єднання з хостом",
+          "relay": "З’єднання через ретранслятор",
+          "relayIn": "З’єднання через ретранслятор: {city}"
+        },
+        "relayWhy": "Не вдалося з’єднати комп’ютери напряму, тому з’єднання проходить через наш ретранслятор."
       },
       "refusals": {
         "BAD_FRAME": "Лаунчер хоста не зрозумів ваш лаунчер. Оновіть обидва.",
@@ -6628,7 +6653,6 @@
       "local": {
         "title": "Ваші одиночні світи",
         "hint": "Їх можна скопіювати у світи з друзями: оригінал залишиться у своїй інсталяції.",
-        "none": "У ваших інсталяціях ще немає одиночних світів.",
         "importNamed": "Імпортувати {name}",
         "meta": "{installation}, {game}",
         "metaSize": "{installation}, {game}, {size}"
@@ -6797,7 +6821,18 @@
         "prepButton": "Завантажити наперед",
         "prepDone": "Усе завантажено. Коли світ відкриють, вхід займе лічені секунди.",
         "notify": "Сповістити, коли світ відкриють",
-        "closedTitle": "Світ закритий"
+        "closedTitle": "Світ закритий",
+        "metaOne": "чекаємо на мод {mod}",
+        "metaMany": "готово модів: {ready, number} із {total, number}",
+        "notMade": "світ не створено",
+        "note": "{count, plural, =1 {Шукаємо мод і перевіряємо його. Світ створиться автоматично, щойно все буде готово.} one {Шукаємо моди й перевіряємо їх. Світ створиться автоматично, щойно все буде готово.} few {Шукаємо моди й перевіряємо їх. Світ створиться автоматично, щойно все буде готово.} many {Шукаємо моди й перевіряємо їх. Світ створиться автоматично, щойно все буде готово.} other {Шукаємо моди й перевіряємо їх. Світ створиться автоматично, щойно все буде готово.}}",
+        "slow": "{count, plural, =1 {Перевірка затягнулася, але світ створиться автоматично. Не хочете чекати? Нехай друг установить цей мод, а потім запросіть його у свій одиночний світ.} one {Перевірка затягнулася, але світ створиться автоматично. Не хочете чекати? Нехай друг установить ці моди, а потім запросіть його у свій одиночний світ.} few {Перевірка затягнулася, але світ створиться автоматично. Не хочете чекати? Нехай друг установить ці моди, а потім запросіть його у свій одиночний світ.} many {Перевірка затягнулася, але світ створиться автоматично. Не хочете чекати? Нехай друг установить ці моди, а потім запросіть його у свій одиночний світ.} other {Перевірка затягнулася, але світ створиться автоматично. Не хочете чекати? Нехай друг установить ці моди, а потім запросіть його у свій одиночний світ.}}",
+        "busy": "Моди готові. Світ створиться автоматично, щойно ви закриєте гру.",
+        "missingOne": "Не вдалося знайти мод {mod}. З ним усе одно можна грати разом: попросіть друга теж установити цей мод, а потім запросіть його у свій одиночний світ.",
+        "missingMany": "Не вдалося знайти ці моди. З ними все одно можна грати разом: попросіть друга теж установити ці моди, а потім запросіть його у свій одиночний світ.",
+        "stop": "Скасувати",
+        "remove": "Прибрати",
+        "play": "Відкрити гру"
       },
       "signedOut": {
         "ownTitle": "Свій світ із друзями",
@@ -6805,10 +6840,6 @@
         "signInAgain": "Сеанс входу в обліковий запис лаунчера завершився. Увійдіть знову.",
         "serversTitle": "Сервери в мережі",
         "serversText": "Великі сервери зі своїми спільнотами. Обліковий запис лаунчера не потрібен.",
-        "serversLoading": "Шукаємо сервери…",
-        "serversOfflineTitle": "Немає з’єднання з інтернетом",
-        "serversOfflineText": "Сервери з’являться тут, коли лаунчер знову буде в мережі.",
-        "serversNone": "Зараз тут немає серверів.",
         "skinsTitle": "Скіни та плащі",
         "skinsText": "HD та анімовані — їх бачать усі, хто має мод лаунчера.",
         "friendsTitle": "Друзі та чати",
@@ -6883,8 +6914,6 @@
         "offHint": "Мод вимкнено в налаштуваннях. Якщо його ввімкнути, він запрацює під час наступного запуску гри.",
         "turnedOn": "Мод лаунчера ввімкнено. Перезапустіть гру, щоб запросити друзів.",
         "turnOn": "Увімкнути",
-        "modsTitle": "Ці моди не встановляться у друзів автоматично",
-        "modsHint": "Цих модів немає в каталозі лаунчера. Додайте їх за посиланням на вкладці «Моди», видаліть з інсталяції або все одно відкрийте світ, якщо у друзів уже є ті самі моди.",
         "showFiles": "Показати файли",
         "tag": "Одиночний світ",
         "openWhile": "Відкритий, поки {owner} у грі",
@@ -6892,10 +6921,20 @@
         "phoneLimit": "До {count, plural, one {# друга} few {# друзів} many {# друзів} other {# друга}} одночасно: телефон підтримує і світ, і вашу гру, тому сильніше нагрівається та швидше розряджається.",
         "phoneWeakTitle": "Цей телефон не потягне світ із друзями",
         "phoneWeakHint": "Сервер і гра разом працюють на цьому телефоні надто повільно. Натомість друзі можуть запросити вас у свій світ.",
-        "harmfulTitle": "Ці моди заблоковано як шкідливі",
-        "harmfulHint": "Видаліть їх з інсталяції, перш ніж відкривати світ для друзів.",
         "openAnyway": "Усе одно відкрити",
-        "tooManyInvites": "У цей світ уже надіслано 20 запрошень, більше поки не можна. Кожне діє добу, тож спробуйте пізніше."
+        "tooManyInvites": "У цей світ уже надіслано 20 запрошень, більше поки не можна. Кожне діє добу, тож спробуйте пізніше.",
+        "phoneWeakShort": "Краще попросіть друзів запросити вас у свій світ.",
+        "harmfulOne": "Мод {mod} небезпечний",
+        "harmfulMany": "Небезпечні моди: {count, number}",
+        "harmfulRemove": "{count, plural, =1 {Видаліть його, щоб запросити друзів.} one {Видаліть їх, щоб запросити друзів.} few {Видаліть їх, щоб запросити друзів.} many {Видаліть їх, щоб запросити друзів.} other {Видаліть їх, щоб запросити друзів.}}",
+        "waitOne": "Шукаємо мод {mod}",
+        "waitMany": "Шукаємо моди: готово {ready, number} із {total, number}",
+        "waitHint": "Перевіримо його, і можна буде запросити друзів.",
+        "missingOne": "Не вдалося знайти мод {mod}",
+        "missingMany": "{count, plural, one {Не вдалося знайти # мод} few {Не вдалося знайти # моди} many {Не вдалося знайти # модів} other {Не вдалося знайти # мода}}",
+        "missingHint": "{count, plural, =1 {Друзям доведеться встановити його самостійно.} one {Друзям доведеться встановити їх самостійно.} few {Друзям доведеться встановити їх самостійно.} many {Друзям доведеться встановити їх самостійно.} other {Друзям доведеться встановити їх самостійно.}}",
+        "failedTitle": "Не вдалося відкрити світ для друзів",
+        "again": "Повторити"
       },
       "restartingNow": "Перезапуск",
       "installing": "Гра для цієї кімнати ще встановлюється. Натисніть «Грати», коли встановлення завершиться.",
@@ -6925,10 +6964,6 @@
         "stopAndStart": "Закрити світ і передати",
         "starting": "Підготовка…",
         "betterAction": "Передати {nick}",
-        "sourceTitle": "Передача хостингу учаснику {nick}",
-        "sourceTitleUnknown": "Передача хостингу",
-        "targetTitle": "{nick} пропонує передати вам хостинг",
-        "targetTitleUnknown": "Отримання хостингу цього світу",
         "offerMeta": "{size} · {files, plural, one {# файл} few {# файли} many {# файлів} other {# файла}}",
         "offerHint": "Прийміть передачу на цьому комп’ютері, щоб завантажити світ і стати його хостом. Перед першим відкриттям потрібно буде прийняти EULA Minecraft. Не закривайте Fenek до завершення передачі.",
         "phoneOnly": "Відкрийте Fenek на комп’ютері, щоб прийняти цей світ і запускати його.",
@@ -6942,16 +6977,31 @@
         "expired": "Термін дії пропозиції передачі минув, перш ніж її прийняли.",
         "phases": {
           "preparing": "Створюємо резервну копію світу й готуємо передачу…",
-          "waiting": "Чекаємо, поки новий хост прийме передачу на своєму комп’ютері…",
-          "sending": "Надсилаємо файли світу…",
-          "receiving": "Завантажуємо й перевіряємо файли світу…",
-          "committing": "Передаємо права власника кімнати…",
-          "done": "Передачу завершено.",
-          "failed": "Не вдалося передати хостинг."
-        }
+          "committing": "Передаємо права власника кімнати…"
+        },
+        "targetTitle": "{nick} передає вам світ «{room}»",
+        "offerShort": "Відтепер він працюватиме на вашому комп’ютері.",
+        "sending": "Передаємо світ «{room}»",
+        "receiving": "Завантажуємо світ «{room}»",
+        "handed": "Світ «{room}» передано",
+        "taken": "Світ «{room}» тепер ваш",
+        "notDone": "Не вдалося передати світ «{room}»",
+        "waitingFor": "Чекаємо, поки {nick} прийме передачу на своєму комп’ютері…",
+        "acceptAgain": "Прийняти знову"
       },
       "keptOnPhone": "На цьому телефоні",
-      "phoneRoom": "Щоб відкрити кімнату, потрібен комп’ютер. А з телефона запрошуйте друзів просто з гри: зайдіть у світ для одного гравця й натисніть «Запросити друзів»."
+      "phoneRoom": "Щоб відкрити кімнату, потрібен комп’ютер. А з телефона запрошуйте друзів просто з гри: зайдіть у світ для одного гравця й натисніть «Запросити друзів».",
+      "disconnectShort": "Вийти",
+      "missing": {
+        "more": "{count, plural, one {і ще #} few {і ще #} many {і ще #} other {і ще #}}",
+        "title": "Моди не з каталогу: {count, number}",
+        "states": {
+          "searching": "Шукаємо",
+          "checking": "Перевіряємо",
+          "ready": "Готово",
+          "not_found": "Не знайдено"
+        }
+      }
     },
     "advancements": {
       "title": "Досягнення",
@@ -7194,7 +7244,6 @@
       "paging": "Сторінки каталогу",
       "loading": "Завантаження каталогу",
       "failed": "Не вдалося завантажити каталог. Перевірте з’єднання та спробуйте ще раз.",
-      "retry": "Спробувати знову",
       "nothing": "Нічого не знайдено. Змініть пошуковий запит або фільтри.",
       "reset": "Скинути фільтри",
       "detailsLoading": "Завантаження подробиць",
@@ -7855,7 +7904,12 @@
       "noticeZypper": "Цю копію встановлено з пакунка .rpm. Вона отримує оновлення з нашого репозиторію для zypper.",
       "availableBodyRestart": "Завантаж оновлення, а потім перезапусти лаунчер, щоб установити його.",
       "readyBodyRestart": "Оновлення завантажено й перевірено. Ця копія лаунчера розташована не в папці встановлення, тому оновлення встановиться лише після перезапуску лаунчера.",
-      "readyShortRestart": "Завантажено. Перезапусти лаунчер, щоб установити."
+      "readyShortRestart": "Завантажено. Перезапусти лаунчер, щоб установити.",
+      "space": {
+        "needsSpace": "Для оновлення потрібне місце",
+        "barTitle": "Бракує місця для оновлення",
+        "barSub": "Потрібно {need}, а вільно лише {free}."
+      }
     },
     "downloads": {
       "title": "Завантаження",
@@ -8499,7 +8553,8 @@
       },
       "safetyTipShort": "Нікому не кажіть свій пароль і коди з листів та SMS, навіть друзям.",
       "askTitle": "Увійдіть, щоб запитати Фенека",
-      "askSignedOut": "Ми зберегли ваше запитання. Після входу ви побачите його тут. Обліковий запис безкоштовний."
+      "askSignedOut": "Ми зберегли ваше запитання. Після входу ви побачите його тут. Обліковий запис безкоштовний.",
+      "askFirst": "Він допоможе з модами, вильотами та грою з друзями. Обліковий запис безкоштовний."
     },
     "voice": {
       "call": "Зателефонувати",
@@ -9641,7 +9696,8 @@
         "noSpace": "На телефоні бракує місця для цього файлу.",
         "tooLarge": "Файл завеликий для лаунчера.",
         "unreadable": "Не вдалося прочитати файл.",
-        "addShaderPack": "Додати шейдери"
+        "addShaderPack": "Додати шейдери",
+        "bedrockWorld": "Цей світ із Minecraft для телефонів і консолей (Bedrock Edition). Java Edition не може його відкрити."
       },
       "folderFallback": {
         "titles": {
@@ -9963,7 +10019,8 @@
         "warning": "Якщо ви щойно не вводили це самі, натисніть «Не зараз»."
       },
       "journal": {
-        "fatalAlert": "Лаунчер припинив роботу через внутрішню помилку.\n\nЗапис про неї збережено: запустіть лаунчер знову, щоб надіслати звіт."
+        "fatalAlert": "Лаунчер припинив роботу через внутрішню помилку.\n\nЗапис про неї збережено: запустіть лаунчер знову, щоб надіслати звіт.",
+        "noWebview": "Лаунчер не запускається: у Windows відсутній компонент WebView2.\n\nУстановіть Fenek Launcher ще раз, щоб відновити цей компонент. Ваші світи й моди залишаться на місці."
       },
       "discord": {
         "getLauncher": "Завантажити лаунчер",
@@ -10522,7 +10579,7 @@
       "spare": {
         "title": "Зайве в лаунчері · {size}",
         "text": "Версії гри, бібліотеки та Java, які більше не потрібні жодній інсталяції, а також недозавантажені файли. Світи, моди та знімки екрана залишаться.",
-        "short": "Непотрібні версії гри, Java та недозавантажені файли. Світи й моди залишаться.",
+        "short": "Непотрібні версії гри. Світи й моди залишаться.",
         "button": "Прибрати",
         "clearing": "Прибираємо…"
       },
@@ -10545,7 +10602,7 @@
         "title": "Сховище системи",
         "text": "Система покаже великі й тимчасові файли та програми, якими ви не користуєтеся.",
         "phoneTitle": "Пам’ять телефона",
-        "phoneText": "Android покаже, що займає пам’ять.",
+        "phoneText": "Покаже, що займає пам’ять.",
         "button": "Відкрити"
       },
       "takes": "Займе близько {size}",
@@ -10553,7 +10610,10 @@
       "waitsOther": "Щойно місця вистачатиме, лаунчер сам завершить розпочате.",
       "hintMove": "На диску {disk} майже немає місця. На {other} вільно {free}. Перенести ігри туди?",
       "hintMoveButton": "Перенести на {other}",
-      "hintLow": "{where, select, phone {У пам’яті телефона} none {На диску} other {На диску {disk}}} майже немає місця: вільно {free}."
+      "hintLow": "{where, select, phone {У пам’яті телефона} none {На диску} other {На диску {disk}}} майже немає місця: вільно {free}.",
+      "leadUpdate": "Для оновлення лаунчера потрібно {need}, а {where, select, phone {у пам’яті телефона} none {на диску} other {на диску {disk}}} вільно лише {free}.",
+      "waitsUpdate": "Щойно місця вистачатиме, оновлення продовжиться автоматично.",
+      "waitsUpdatePhone": "Після цього оновлення продовжиться автоматично."
     },
     "startup": {
       "title": "Запуск",
@@ -10592,6 +10652,37 @@
       "help2": "Установіть запропоноване оновлення macOS або Safari.",
       "help3": "Знову відкрийте лаунчер.",
       "helpKeep": "Ваші файли, світи й налаштування збережуться."
+    },
+    "loadFailed": {
+      "offlineTitle": "Немає інтернету",
+      "offlineText": "Грати можна й без нього. Коли зв’язок відновиться, сторінка завантажиться сама.",
+      "title": "Не вдалося завантажити",
+      "retry": "Повторити"
+    },
+    "signInWays": {
+      "noGameText": "Купуючи гру, ви вказали іншу адресу електронної пошти? Увійдіть у той обліковий запис. Minecraft для телефона чи консолі (Bedrock) — окрема гра, яка тут не підходить.",
+      "buy": "Купити гру",
+      "other": "Увійти в інший обліковий запис",
+      "byNick": "Грати під ніком",
+      "childTitle": "Це дитячий обліковий запис",
+      "childText": "Попросіть дорослого дозволити мережеву гру в сімейних налаштуваннях Microsoft. Потім увійдіть знову.",
+      "family": "Сімейні налаштування",
+      "termsTitle": "Залишилося прийняти умови Xbox",
+      "termsText": "Увійдіть у цей обліковий запис на xbox.com і прийміть умови. Потім увійдіть тут знову.",
+      "xbox": "Відкрити xbox.com",
+      "declinedTitle": "Вхід скасовано на телефоні",
+      "declinedText": "Якщо це сталося випадково, отримайте новий код.",
+      "offlineTitle": "Не вдалося отримати код",
+      "retry": "Повторити",
+      "savedReauth": "Увійдіть знову в обліковий запис {name}",
+      "savedReauthText": "Microsoft просить увійти ще раз. Поки ви не ввійдете, гра не запуститься.",
+      "savedNoGame": "В обліковому записі {name} більше немає гри",
+      "savedNoGameText": "Можливо, закінчилася передплата Game Pass. Подовжте її або ввійдіть в обліковий запис, на якому куплено гру.",
+      "savedRestricted": "Обліковий запис {name} має обмеження",
+      "setupNick": "Залишилося придумати нік",
+      "setupNickText": "Гру куплено, але без ніка вона не запуститься.",
+      "setupXbox": "Залишилося створити профіль Xbox",
+      "savedRestrictedText": "Попросіть дорослого дозволити мережеву гру в сімейних налаштуваннях Microsoft."
     }
   },
   "errors": {
@@ -10725,7 +10816,7 @@
     "Deleting the old data folder": "Видалення старої папки даних",
     "Couldn’t save details of an interrupted operation.": "Не вдалося зберегти відомості про перервану операцію.",
     "Couldn’t download {what} (HTTP {status}).": "Не вдалося завантажити {what} (HTTP {status}).",
-    "The map stopped drawing.": "Малювання мапи зупинилося.",
+    "The map stopped rendering.": "Малювання мапи зупинилося.",
     "Duplicating stopped.": "Дублювання зупинено.",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "Кожен параметр JVM має починатися з «-», а значення слід писати після «=»: {option}",
     "Each part of the feed can only be hidden once.": "Кожну частину стрічки можна приховати лише один раз.",
@@ -10799,7 +10890,7 @@
     "Moving to the phone stopped.": "Перенесення на телефон зупинено.",
     "There’s no Java program at this path.": "За цим шляхом не знайдено програму Java.",
     "No RTX Remix release found.": "Випуск RTX Remix не знайдено.",
-    "The mirror has no address for this.": "На дзеркалі немає адреси.",
+    "The mirror doesn’t have this file.": "На дзеркалі немає адреси.",
     "No modpacks were found in this launcher’s folder.": "У папці цього лаунчера не знайдено збірок.",
     "There’s no client for this source.": "Немає клієнта для цього джерела.",
     "There’s no download waiting for an answer.": "Жодне завантаження не очікує на відповідь.",
@@ -11016,7 +11107,7 @@
     "The host changed the room's mods. Press Play again to get them.": "Господар змінив моди кімнати. Натисніть «Грати» ще раз, щоб завантажити їх.",
     "The host’s address doesn’t match.": "Адреса господаря не збігається.",
     "Can’t reach the host’s computer.": "Комп’ютер господаря недоступний.",
-    "The host’s nick can’t join as a guest.": "З ніком господаря не можна приєднатися як гість.",
+    "The host’s nick isn’t available to guests.": "З ніком господаря не можна приєднатися як гість.",
     "The icon can’t be larger than 512 KB.": "Розмір значка не може перевищувати 512 КБ.",
     "Couldn’t read the icon.": "Не вдалося прочитати значок.",
     "The icon must be a PNG, JPEG or WebP picture no larger than 2048 pixels.": "Значок має бути зображенням PNG, JPEG або WebP розміром не більше 2048 пікселів.",
@@ -11194,7 +11285,7 @@
     "The world server stopped while starting.": "Сервер світу зупинився під час запуску.",
     "The world server with the new mods didn’t shut down properly.": "Сервер світу з новими модами завершив роботу з помилкою.",
     "Couldn’t set up protection for the world server.": "Не вдалося налаштувати захист сервера світу.",
-    "The world server's settings are too large for a world.": "Налаштування сервера світу завеликі для світу.",
+    "The world server’s settings take up too much space.": "Налаштування сервера світу завеликі для світу.",
     "The world update stopped.": "Оновлення світу зупинилося.",
     "The world’s data pack folder isn’t actually a folder.": "На місці папки з наборами даних світу — не папка.",
     "The world's earlier mods are gone. Restore one of its backups.": "Попередніх модів світу більше немає. Відновіть одну з його резервних копій.",
@@ -11218,7 +11309,6 @@
     "There’s no folder with this code. Check the code and try again.": "Папки з таким кодом немає. Перевірте код і спробуйте знову.",
     "There’s no game log to share yet.": "Ще немає журналу гри, яким можна поділитися.",
     "There’s no gamepad mod for this version of the game yet.": "Для цієї версії гри ще немає мода для ґеймпада.",
-    "There’s nothing here the launcher can bring in: no instance from another launcher, no mods folder and no game folder.": "Тут немає інсталяції, яку лаунчер може перенести: ні інсталяції іншого лаунчера, ні папки з модами, ні папки гри.",
     "There’s no pack with this code. Check the code and try again.": "Збірки з таким кодом немає. Перевірте код і спробуйте знову.",
     "There’s no sign-in with that identifier.": "Входу з таким ідентифікатором немає.",
     "There’s no unfinished search.": "Немає незавершеного пошуку.",
@@ -11257,12 +11347,12 @@
     "This backup is too old to become a new installation.": "Ця резервна копія застаріла: з неї не можна створити нову інсталяцію.",
     "This backup doesn’t exist anymore.": "Цієї резервної копії більше немає.",
     "This block can’t be added to this installation.": "Цей блок не можна додати до цієї інсталяції.",
-    "This change to your favourites can’t be made.": "Таку зміну в обраному зробити не можна.",
+    "The launcher can’t change your favorites this way.": "Таку зміну в обраному зробити не можна.",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "Цей дитячий обліковий запис потрібно додати до родини Microsoft, або хтось із батьків має дозволити мережеву гру.",
     "This code has expired. Show a new one on the computer.": "Цей код більше не діє. Покажіть новий на комп’ютері.",
-    "This code leads to a different pack, not the one this installation was made from.": "Цей код веде до іншої збірки, а не до тієї, з якої створено інсталяцію.",
-    "This code no longer leads to a pack. Ask for a new one.": "Цей код більше не веде до збірки. Попросіть новий.",
-    "This code now leads to a different version of the pack. Open the code again.": "Тепер цей код веде до іншої версії збірки. Відкрийте код знову.",
+    "This code is for a different pack, not the one this installation was made from.": "Цей код веде до іншої збірки, а не до тієї, з якої створено інсталяцію.",
+    "This pack code no longer works. Ask for a new one.": "Цей код більше не веде до збірки. Попросіть новий.",
+    "This code is now for a different version of the pack. Enter the code again.": "Тепер цей код веде до іншої версії збірки. Відкрийте код знову.",
     "Couldn’t find this collection. Only public collections can be read, so check that it isn’t private.": "Колекцію не знайдено. Можна читати лише публічні колекції: перевірте, чи вона не приватна.",
     "This computer has {physicalMib} MiB of memory. The game ({gameMib} MiB), the world server ({serverMib} MiB) and the system ({reserveMib} MiB) need more. Give the server or the game less memory.": "На цьому комп’ютері {physicalMib} МіБ пам’яті. Грі ({gameMib} МіБ), серверу світу ({serverMib} МіБ) і системі ({reserveMib} МіБ) потрібно більше. Виділіть серверу або грі менше пам’яті.",
     "This computer is already in a room. Leave it first.": "Цей комп’ютер уже в кімнаті. Спершу вийдіть із неї.",
@@ -11286,8 +11376,8 @@
     "This folder can’t be turned into an installation.": "Із цієї папки не можна створити інсталяцію.",
     "This folder has too many files with that name.": "У цій папці забагато файлів із такою назвою.",
     "This folder isn’t a Minecraft world.": "Ця папка — не світ Minecraft.",
-    "This game run doesn’t exist.": "Такого запуску гри немає.",
-    "This game run is unknown.": "Цей запуск гри невідомий.",
+    "This game session doesn’t exist.": "Такого запуску гри немає.",
+    "The launcher doesn’t recognize this game session.": "Цей запуск гри невідомий.",
     "This game version isn’t available while safe chat is on, because it doesn’t have our mod that hides bad words and links.": "Поки ввімкнено безпечний чат, ця версія гри недоступна: у ній немає нашого мода, який приховує погані слова й посилання.",
     "This installation already exists.": "Така інсталяція вже існує.",
     "This is not a backup of a deleted world.": "Це не резервна копія видаленого світу.",
@@ -11359,7 +11449,7 @@
     "This screenshot no longer exists.": "Цього знімка екрана більше немає.",
     "This search can’t be done.": "Такий пошук неможливий.",
     "This server is not in the game's server list.": "Цього сервера немає в списку серверів гри.",
-    "This sign-in was replaced by a newer account action.": "Цей вхід замінено новішою дією з обліковим записом.",
+    "This sign-in was canceled because you did something else with your accounts.": "Цей вхід замінено новішою дією з обліковим записом.",
     "This theme isn’t one of the built-in themes or one of yours.": "Такої теми немає ні серед готових, ні серед ваших.",
     "This value is out of range.": "Значення поза допустимими межами.",
     "This version has changed. Try again.": "Ця версія змінилася. Спробуйте ще раз.",
@@ -11487,7 +11577,7 @@
     "Sign in to your launcher account to add to the catalog.": "Увійдіть в обліковий запис лаунчера, щоб додавати до каталогу.",
     "The installation's mods folder is a link or a file. lwjgl3ify's jar goes into the installation's own mods folder, so make it a regular folder.": "Папка mods інсталяції — це посилання або файл. Jar-файл lwjgl3ify має бути у власній папці mods інсталяції, тому зробіть її звичайною папкою.",
     "Couldn’t remove the leftovers of an interrupted Java install.": "Не вдалося видалити залишки перерваного встановлення Java.",
-    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or pick its version for this installation’s lwjgl3ify.": "У папці mods інша збірка lwjgl3ify, не {version}, вибрана для цієї інсталяції. Видаліть її з папки mods або виберіть її версію для lwjgl3ify інсталяції.",
+    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or choose the same lwjgl3ify version in this installation’s settings.": "У папці mods інша збірка lwjgl3ify, не {version}, вибрана для цієї інсталяції. Видаліть її з папки mods або виберіть її версію для lwjgl3ify інсталяції.",
     "There are no mood-based installations for this Minecraft version. Choose another one.": "Для цієї версії Minecraft немає інсталяцій за настроєм. Виберіть іншу.",
     "This installation can’t have any more pinned files.": "У цій інсталяції вже закріплено максимально дозволену кількість файлів.",
     "This installation can’t be made from that folder.": "Таку інсталяцію не можна створити з папки.",
@@ -11504,7 +11594,7 @@
     "This installation is too large to export as a modpack.": "Ця інсталяція завелика, щоб зберегти її як збірку.",
     "This installation needs Java 9 or newer. Choose another Java for it, or Auto.": "Цій інсталяції потрібна Java 9 або новіша. Виберіть для неї іншу Java або «Авто».",
     "This installation record was written by a newer launcher.": "Запис інсталяції створено новішою версією лаунчера.",
-    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app does not have it yet: it comes with an update.": "Ця інсталяція запускається через launchwrapper (Forge до 1.12.2, LiteLoader), якому потрібна Java 8 для телефона. У цій версії застосунку її ще немає: вона з’явиться з оновленням.",
+    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app doesn’t have it yet. It will be added in an update.": "Ця інсталяція запускається через launchwrapper (Forge до 1.12.2, LiteLoader), якому потрібна Java 8 для телефона. У цій версії застосунку її ще немає: вона з’явиться з оновленням.",
     "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which runs on Java 8 only. Choose Java 8 for it, or Auto.": "Ця інсталяція запускається через launchwrapper (Forge до 1.12.2, LiteLoader), який працює лише на Java 8. Виберіть для неї Java 8 або «Авто».",
     "This installation uses the game's shared server list.": "Ця інсталяція використовує спільний список серверів гри.",
     "This installation was created by a newer launcher and is read-only here.": "Цю інсталяцію створено новішою версією лаунчера. Тут вона доступна лише для читання.",
@@ -11569,7 +11659,7 @@
     "The public mirror is paused for now.": "Публічне дзеркало тимчасово не працює.",
     "The review service could not be reached. Try again later.": "Не вдалося зв’язатися із сервісом відгуків. Спробуйте пізніше.",
     "The room's installation no longer exists.": "Інсталяція цієї кімнати більше не існує.",
-    "This computer has no graphics driver to install.": "Для цього комп’ютера немає відповідного відеодрайвера.",
+    "There’s no suitable graphics driver for this computer.": "Для цього комп’ютера немає відповідного відеодрайвера.",
     "This computer is not in that room now.": "Цей комп’ютер зараз не в тій кімнаті.",
     "This is not available on a phone.": "На телефоні це недоступно.",
     "This isn’t a supported transaction link.": "Це посилання на транзакцію не підтримується.",
@@ -11580,7 +11670,7 @@
     "Write a few words first.": "Спершу напишіть кілька слів.",
     "Couldn’t connect the cloud: the sign-in was declined.": "Не вдалося підключити хмару: у вході відмовлено.",
     "The cloud didn’t finish signing you in.": "Хмара не завершила вхід.",
-    "This build of the launcher can’t connect this cloud.": "Ця збірка лаунчера не може підключити цю хмару.",
+    "This build of the launcher can’t connect to this cloud service.": "Ця збірка лаунчера не може підключити цю хмару.",
     "Sync doesn’t know this world.": "Цей світ невідомий синхронізації.",
     "Video languages must be up to 8 unique known language tags.": "Можна вибрати до 8 різних мов відео з переліку відомих.",
     "A world’s view distance must be between 4 and 16 chunks.": "Відстань промальовування світу має бути від 4 до 16 чанків.",
@@ -11604,10 +11694,10 @@
     "The current host refused the world handoff.": "Поточний хост відхилив передавання світу.",
     "The transferred world files failed verification.": "Передані файли світу не пройшли перевірку цілісності.",
     "The world handoff contains an invalid file entry.": "У даних передавання світу виявлено неприпустимий запис файлу.",
-    "The world handoff manifest does not match what the room promised.": "Список файлів для передавання не відповідає заявленому в кімнаті.",
+    "The list of transferred world files doesn’t match the one the room sent earlier.": "Список файлів для передавання не відповідає заявленому в кімнаті.",
     "The world handoff size does not match its files.": "Розмір передавання світу не збігається з розміром його файлів.",
     "The world handoff was cancelled.": "Передавання світу скасовано.",
-    "This world handoff uses an unsupported format.": "Формат цього передавання світу не підтримується.",
+    "This world can’t be handed over because its format isn’t supported.": "Формат цього передавання світу не підтримується.",
     "This file isn’t a Minecraft mod (.jar).": "Цей файл — не мод Minecraft (.jar).",
     "Drag in just one folder, zip or .mrpack.": "Перетягніть лише одну папку, zip або .mrpack.",
     "Too many files selected.": "Вибрано забагато файлів.",
@@ -11650,7 +11740,7 @@
     "The check found a problem in a friend’s mod, so it was removed from this installation. Press Play again to start without it.": "Під час перевірки в моді друга виявлено проблему, тому його видалено з цієї інсталяції. Натисніть «Грати» ще раз, щоб запустити гру без нього.",
     "The file couldn’t be added to this installation.": "Не вдалося додати файл до цієї інсталяції.",
     "The modpack’s name or description has words or a link that can’t be shown to everyone. Change them and publish again.": "У назві або описі збірки є слова чи посилання, які не можна показувати всім. Виправте їх і опублікуйте знову.",
-    "This code leads to a pack, not to a single file.": "Цей код веде до збірки, а не до окремого файлу.",
+    "This code is for a pack, not a single file.": "Цей код веде до збірки, а не до окремого файлу.",
     "This file can’t be added here.": "Цей файл не можна додати сюди.",
     "This file is still being checked, and this computer’s sandbox can’t turn off the internet for it. Try again once the check is done.": "Файл ще перевіряється, а пісочниця на цьому комп’ютері не може вимкнути для нього доступ до інтернету. Спробуйте, коли перевірка завершиться.",
     "This file is still being checked. Try again in a few minutes.": "Файл ще перевіряється. Спробуйте за кілька хвилин.",
@@ -11714,6 +11804,8 @@
     "There is not enough free disk space for the download.": "Для завантаження бракує місця на диску.",
     "Too many native libraries for LabyMod.": "Забагато нативних бібліотек для LabyMod.",
     "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "У збірці цієї кімнати є моди, яких немає в її списку, тому встановити її не можна. Попросіть власника знову відкрити світ із модами.",
-    "Your device’s clock is wrong. Set the right date and time, then try again.": "Годинник на цьому пристрої показує неправильний час. Установіть правильні дату й час і спробуйте ще раз."
+    "Your device’s clock is wrong. Set the right date and time, then try again.": "Годинник на цьому пристрої показує неправильний час. Установіть правильні дату й час і спробуйте ще раз.",
+    "There’s nothing to bring in here. Choose another launcher’s folder, a mods folder or a zip with a world.": "Тут немає чого переносити. Підійде папка іншого лаунчера, папка з модами або zip зі світом.",
+    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "Цей світ із Minecraft для телефонів і консолей (Bedrock Edition). Java Edition не зможе його відкрити."
   }
 }

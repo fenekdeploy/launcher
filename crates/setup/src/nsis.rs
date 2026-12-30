@@ -339,7 +339,7 @@ pub fn extract(
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
 
     /// Unique empty folders for a test's output.
@@ -394,7 +394,7 @@ mod tests {
     }
 
     /// A package of `files` (name, contents) behind a small program, as Tauri makes it.
-    fn package(dir: &Path, files: &[(&str, &[u8])], crc: bool) -> PathBuf {
+    pub(crate) fn package(dir: &Path, files: &[(&str, &[u8])], crc: bool) -> PathBuf {
         let mut data = Vec::new();
         let mut places = Vec::new();
         for (name, body) in files {

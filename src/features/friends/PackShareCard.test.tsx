@@ -30,7 +30,7 @@ function backend({
       // eslint-disable-next-line @typescript-eslint/only-throw-error
       if (failing) throw { code: 'SERVICE_UNAVAILABLE', message: 'down' };
       // eslint-disable-next-line @typescript-eslint/only-throw-error
-      if (gone) throw { code: 'INVALID_INPUT', message: 'This code no longer leads to a pack.' };
+      if (gone) throw { code: 'INVALID_INPUT', message: 'This pack code no longer works.' };
       return share;
     }
     // The pack's project: without it the card shows the pack's letter.

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { ModsHit } from '../../lib/contracts';
 import { ipc } from '../../lib/ipc';
+import { onPhone } from './onPhone';
 import { popularPacks } from './packsMemory';
 
 /** Modpacks in the list: the column beside the own installation has room for these. */
@@ -17,8 +18,9 @@ export interface PopularPacksState {
 }
 
 /**
- * The catalog's most downloaded modpacks, the last ones found this run at once. A failed
- * search is tried again a few times before it counts as failed.
+ * The catalog's most downloaded modpacks (on a phone, of those that suit it), the last
+ * ones found this run at once. A failed search is tried again a few times before it
+ * counts as failed.
  */
 export function usePopularPacks(): PopularPacksState {
   const [packs, setPacks] = useState<ModsHit[]>(() => popularPacks.last);
@@ -35,6 +37,8 @@ export function usePopularPacks(): PopularPacksState {
           loader: null,
           category: null,
           sort: 'downloads',
+          // A phone starts from packs it can play.
+          ...(onPhone() ? { fit: 'light' as const } : {}),
           offset: 0,
           limit: SHOWN,
         })

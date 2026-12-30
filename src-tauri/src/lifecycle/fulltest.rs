@@ -52,6 +52,24 @@ pub fn data_folder(window: &str) -> Option<std::path::PathBuf> {
     )
 }
 
+/// The variable that names a file with a number of bytes: the free space the update
+/// check is to believe, since a test cannot fill the disk of a shared computer.
+pub const FREE_VARIABLE: &str = "LAUNCHER_FULLTEST_FREE";
+
+/// The free space the test names, read anew each time.
+pub fn free_space() -> Option<u64> {
+    free_from(std::path::Path::new(&std::env::var_os(FREE_VARIABLE)?))
+}
+
+fn free_from(file: &std::path::Path) -> Option<u64> {
+    let text = std::fs::read_to_string(file).ok()?;
+    let digits = text.trim();
+    if digits.is_empty() || !digits.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    digits.parse().ok()
+}
+
 fn arguments_for(value: Option<&str>) -> Option<String> {
     let value = value?;
     if value.is_empty() || value.len() > 5 || !value.bytes().all(|b| b.is_ascii_digit()) {
@@ -342,6 +360,17 @@ pub mod bridge {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_free_space_is_a_plain_number_in_a_file() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("free");
+        assert_eq!(free_from(&file), None);
+        for (text, free) in [("52428800\n", Some(52_428_800)), ("", None), ("-1", None)] {
+            std::fs::write(&file, text).unwrap();
+            assert_eq!(free_from(&file), free, "{text:?}");
+        }
+    }
 
     #[test]
     fn only_a_plain_port_opens_debugging() {

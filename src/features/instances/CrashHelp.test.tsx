@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type {
   AppSnapshot,
   ContentJobView,
+  CrashAction,
   CrashDiagnosis,
   CrashKind,
   InstanceSummary,
@@ -292,6 +293,36 @@ describe('CrashHelp', () => {
     expect(question).toMatch(/What should I do\?$/);
   });
 
+  it('tells Fenek which library a crash outside Java names, and never a path', () => {
+    mockIPC(() => null);
+    const asked = (module: string) => {
+      const crash: CrashDiagnosis = {
+        ...diagnosis,
+        kind: 'phone_crash',
+        details: { module, signal: 'SIGSEGV' },
+        suspects: [],
+        notes: [],
+      };
+      const view = render(
+        <CrashHelp
+          instance={instanceFixture({ id: 'i-1' })}
+          run={{ ...run, diagnosis: crash }}
+          onEditSettings={() => undefined}
+          onOpenBackups={() => undefined}
+          busy={false}
+        />,
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'Ask Fenek' }));
+      view.unmount();
+      return handed()?.question ?? '';
+    };
+    const question = asked('libjvm.so');
+    expect(question).toContain('libjvm.so');
+    expect(question).toContain('SIGSEGV');
+    expect(question).toMatch(/What should I do\?$/);
+    expect(asked('/data/user/0/alex/libjvm.so')).not.toContain('alex');
+  });
+
   it('offers the mod the game needs from the catalog, and only when it has one', async () => {
     const missing: CrashDiagnosis = {
       ...diagnosis,
@@ -441,6 +472,65 @@ describe('CrashHelp', () => {
     ]);
     pressRow('Send a report');
     expect(screen.getByRole('dialog', { name: 'Report to the developers' })).toBeVisible();
+  });
+
+  it('presses the fix the uninstaller’s button named, once, and plays', async () => {
+    const calls: string[] = [];
+    let answer: unknown = null;
+    mockIPC((cmd) => {
+      calls.push(cmd);
+      return cmd === 'mods_fix' ? answer : null;
+    });
+    const onPlay = vi.fn();
+    const card = (over: Partial<CrashDiagnosis>, press: CrashAction) => (
+      <CrashHelp
+        instance={instanceFixture({ id: 'i-1' })}
+        run={{ ...run, diagnosis: { ...diagnosis, notes: [], ...over } }}
+        onEditSettings={() => undefined}
+        onOpenBackups={() => undefined}
+        onPlay={onPlay}
+        busy={false}
+        press={press}
+      />
+    );
+    const mixin: Partial<CrashDiagnosis> = {
+      kind: 'mixin_failed',
+      details: { modId: 'broken' },
+      actions: ['disable_mod', 'open_mods'],
+      fix: { disable: 'broken-1.0.jar' },
+    };
+    const view = render(card(mixin, 'disable_mod'));
+    await waitFor(() => {
+      expect(onPlay).toHaveBeenCalledWith('i-1');
+    });
+    view.rerender(card(mixin, 'disable_mod'));
+    expect(calls.filter((c) => c === 'mods_set_enabled')).toHaveLength(1);
+    expect(onPlay).toHaveBeenCalledOnce();
+    view.unmount();
+    // A pinned mod waits for the player's own word.
+    answer = {
+      modId: 'sodium',
+      projectId: 'p-1',
+      title: 'Sodium',
+      icon: null,
+      versionId: 'v-2',
+      number: '0.6.0',
+      installed: 'mods/sodium.jar',
+      replaces: null,
+      pinned: true,
+    };
+    render(
+      card(
+        {
+          kind: 'missing_dependency',
+          details: { dependencyId: 'sodium' },
+          actions: ['update_mod'],
+        },
+        'update_mod',
+      ),
+    );
+    expect(await screen.findByRole('button', { name: /Unpin and update/ })).toBeVisible();
+    expect(onPlay).toHaveBeenCalledOnce();
   });
 
   it('fixes in one click: turns the mod off and back on, gives memory, puts in Java', async () => {

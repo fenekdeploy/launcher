@@ -10,6 +10,7 @@ import { strings } from '../../lib/strings';
 import { leaveGuarded } from '../../lib/unsaved';
 import { useCommand } from '../../lib/useCommand';
 import { noteLines, notesFor } from './notes';
+import { openUpdateSpace, spaceText } from './updateSpace';
 import styles from './Updates.module.css';
 
 const t = strings.updates;
@@ -81,14 +82,14 @@ export function UpdatePanel({ update }: { update: UpdateView }) {
     downloading: t.downloading,
     ready: onPhone ? t.readyShortPhone : update.restartOnly ? t.readyShortRestart : t.readyShort,
     notice: t.noticeBody,
-    failed: t.settings.phases.failed,
+    failed: update.space !== null ? spaceText(update.space) : t.settings.phases.failed,
   }[update.phase];
 
   return (
     <Panel title={t.whatsNew({ version: update.version })} level={3}>
       {update.mandatory && <Notice tone="warning">{t.mandatory}</Notice>}
       <Notes notes={update.notes} />
-      {update.phase === 'failed' && update.error !== null && (
+      {update.space === null && update.phase === 'failed' && update.error !== null && (
         <Notice tone="danger">{t.errors[update.error]}</Notice>
       )}
       {error !== null && <Notice tone="danger">{error}</Notice>}
@@ -118,13 +119,24 @@ export function UpdatePanel({ update }: { update: UpdateView }) {
             {onPhone ? t.install : t.restartNow}
           </Button>
         )}
+        {update.space !== null && (
+          <Button
+            variant="primary"
+            size="small"
+            onClick={() => {
+              if (update.space !== null) openUpdateSpace(update.space);
+            }}
+          >
+            {strings.space.button}
+          </Button>
+        )}
         {(update.phase === 'notice' ||
-          (update.phase === 'failed' && update.downloadUrl !== null)) && (
+          (update.space === null && update.phase === 'failed' && update.downloadUrl !== null)) && (
           <Button size="small" aria-disabled={open.pending || undefined} onClick={press(open)}>
             {t.openDownload}
           </Button>
         )}
-        {update.phase === 'failed' && (
+        {update.space === null && update.phase === 'failed' && (
           <Button size="small" aria-disabled={check.pending || undefined} onClick={press(check)}>
             {t.tryAgain}
           </Button>

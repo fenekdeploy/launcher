@@ -95,7 +95,9 @@ pub fn device() -> Option<phone::Device> {
     let gpu = answer.get("gpu")?.as_str()?;
     let driver = answer.get("driver")?.as_str()?;
     let android = answer.get("android")?.as_u64()?;
-    let device = phone::Device::new(gpu, driver, u32::try_from(android).unwrap_or(0));
+    let says = |key| answer.get(key).and_then(serde_json::Value::as_bool) == Some(true);
+    let device = phone::Device::new(gpu, driver, u32::try_from(android).unwrap_or(0))
+        .on(says("chromebook"), says("x86"));
     if !device.gpu_name.is_empty() {
         let _ = DEVICE.set(device.clone());
     }

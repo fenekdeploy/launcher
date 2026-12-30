@@ -92,9 +92,18 @@ impl Read for Body {
         let len = u32::try_from(buf.len()).unwrap_or(u32::MAX);
         // SAFETY: reads at most `len` bytes into `buf`.
         unsafe { WinHttpReadData(self.request.0, buf.as_mut_ptr().cast(), len, &mut n) }
-            .map_err(io::Error::other)?;
+            .map_err(|e| io::Error::from_raw_os_error(number_of(&e) as i32))?;
         Ok(n as usize)
     }
+}
+
+/// Windows' own number of an error (12007: the name was not found).
+fn number_of(e: &windows::core::Error) -> u32 {
+    e.code().0 as u32 & 0xffff
+}
+
+fn offline(e: windows::core::Error) -> NetError {
+    NetError::Offline(number_of(&e))
 }
 
 /// A header as text, at most 8 KB.
@@ -265,7 +274,7 @@ impl Http for WinHttp {
         unsafe {
             let connect = Handle(WinHttpConnect(self.session.0, &host, url.port, 0));
             if connect.0.is_null() {
-                return Err(NetError::Offline);
+                return Err(offline(windows::core::Error::from_thread()));
             }
             let request = Handle(WinHttpOpenRequest(
                 connect.0,
@@ -277,7 +286,7 @@ impl Http for WinHttp {
                 WINHTTP_FLAG_SECURE,
             ));
             if request.0.is_null() {
-                return Err(NetError::Offline);
+                return Err(offline(windows::core::Error::from_thread()));
             }
             set_u32(
                 request.0,
@@ -295,10 +304,10 @@ impl Http for WinHttp {
                     .encode_utf16()
                     .collect();
                 WinHttpAddRequestHeaders(request.0, &headers, WINHTTP_ADDREQ_FLAG_ADD)
-                    .map_err(|_| NetError::Offline)?;
+                    .map_err(offline)?;
             }
-            WinHttpSendRequest(request.0, None, None, 0, 0, 0).map_err(|_| NetError::Offline)?;
-            WinHttpReceiveResponse(request.0, null_mut()).map_err(|_| NetError::Offline)?;
+            WinHttpSendRequest(request.0, None, None, 0, 0, 0).map_err(offline)?;
+            WinHttpReceiveResponse(request.0, null_mut()).map_err(offline)?;
             let status = status(request.0);
             // The redirects must have ended on an address we would ask ourselves.
             let final_url = final_url(request.0)

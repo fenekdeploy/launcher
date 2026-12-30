@@ -31,9 +31,11 @@ export function groupName(id: string): string | null {
 /** "14 Nov", with the year when it is not this one: `at` in Unix seconds. */
 export function day(at: number, now = Date.now()): string {
   const date = new Date(at * 1000);
-  return new Intl.DateTimeFormat(numberLocale(), {
+  const text = new Intl.DateTimeFormat(numberLocale(), {
     ...(date.getFullYear() === new Date(now).getFullYear() ? {} : { year: 'numeric' as const }),
     month: 'short',
     day: 'numeric',
   }).format(date);
+  // Kept on one line: "28 Dec" never leaves its month alone on the next.
+  return text.replace(/\s/g, '\u00a0');
 }

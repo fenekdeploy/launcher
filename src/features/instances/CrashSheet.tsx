@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Dialog } from '../../components/Dialog';
-import type { CrashDiagnosis, InstanceSummary, RunSummary } from '../../lib/contracts';
+import type { CrashAction, CrashDiagnosis, InstanceSummary, RunSummary } from '../../lib/contracts';
 import { crashText } from '../diagnostics/crashText';
 import { emoteUrl } from '../friends/emotes';
 import { onShowChat } from '../friends/showChat';
@@ -15,6 +15,8 @@ interface CrashSheetProps {
   busy: boolean;
   /** Opens the mod the game needs at once (pressed in the console). */
   install?: boolean;
+  /** The fix the player already asked for in the uninstaller. */
+  press?: CrashAction | null;
   onEditSettings: () => void;
   onOpenBackups: () => void;
   onPlay: (instanceId: string) => void;
@@ -30,6 +32,7 @@ export function CrashSheet({
   run,
   busy,
   install = false,
+  press = null,
   onEditSettings,
   onOpenBackups,
   onPlay,
@@ -44,13 +47,7 @@ export function CrashSheet({
     <img className={styles.picture} src={emoteUrl('fenek_dizzy')} alt="" draggable={false} />
   );
   return (
-    <Dialog
-      title={crashText(run.diagnosis).title}
-      wide
-      sheet
-      initialFocus="dialog"
-      onClose={onClose}
-    >
+    <Dialog title={crashText(run.diagnosis).title} wide initialFocus="dialog" onClose={onClose}>
       <div className={styles.body}>
         {!onPhone() && picture}
         <div className={styles.text}>
@@ -72,6 +69,7 @@ export function CrashSheet({
               </>
             }
             install={install}
+            press={press}
           />
         </div>
       </div>

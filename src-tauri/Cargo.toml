@@ -1,6 +1,6 @@
 [package]
 name = "launcher"
-version = "1.2.9"
+version = "1.3.0"
 description = "Independent desktop launcher for Minecraft: Java Edition"
 # The first author is the Linux package's maintainer, which Debian wants with a mail address.
 authors = ["Fenek Launcher contributors <support@fenek.to>"]
@@ -164,7 +164,7 @@ gio = "=0.18.4"
 # The Flatpak vault (auth/portal_vault.rs, audit NV-07): the Secret portal over D-Bus,
 # a key from its secret and the entries sealed with it. All three already in the tree
 # (notify-rust and single-instance, iroh, the keyring's secret service).
-zbus = "=5.19.0"
+zbus = "=5.19.1"
 hkdf = "=0.12.4"
 aes-gcm = { version = "=0.10.3", default-features = false, features = ["aes", "alloc"] }
 
@@ -203,3 +203,12 @@ strip = true
 # several times smaller while the launcher's own code stays fully debuggable.
 [profile.dev.package."*"]
 debug = false
+
+# Hashing and unpacking are optimised in dev builds too: without it the first Play after an
+# installation spent 9 seconds hashing Java's files on a phone in the lab, whose APK is a
+# dev build, and a release build does the same in a moment.
+[profile.dev.package]
+sha1 = { opt-level = 3, debug = false }
+sha2 = { opt-level = 3, debug = false }
+miniz_oxide = { opt-level = 3, debug = false }
+zlib-rs = { opt-level = 3, debug = false }

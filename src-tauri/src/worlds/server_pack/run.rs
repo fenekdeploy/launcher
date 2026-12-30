@@ -281,11 +281,7 @@ pub async fn preview(
             check_loader(instance.loader.as_ref(), &instance.version_id)?;
             let items = match &instance.loader {
                 Some(loader) => {
-                    let permit = state.activity().try_acquire(
-                        OperationKind::Backup,
-                        Some(id),
-                        Uuid::new_v4().to_string(),
-                    )?;
+                    let permit = state.activity().hold_instance(OperationKind::Backup, id)?;
                     let built = built_of(state, mods, root, &instance, loader).await;
                     drop(permit);
                     items(&built?.pack.files)
@@ -443,11 +439,7 @@ pub async fn gather(
                 Some(folder) => Some(crate::worlds::saves::world_dir(&root.game_dir(id), folder)?),
                 None => None,
             };
-            let permit = state.activity().try_acquire(
-                OperationKind::Backup,
-                Some(id),
-                Uuid::new_v4().to_string(),
-            )?;
+            let permit = state.activity().hold_instance(OperationKind::Backup, id)?;
             let built = match &instance.loader {
                 Some(loader) => Some(built_of(state, mods, root, &instance, loader).await?),
                 None => None,

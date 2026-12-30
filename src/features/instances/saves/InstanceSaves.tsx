@@ -43,7 +43,7 @@ interface Told {
  * The installation's worlds ("Installation worlds"): the last played three with
  * what each is, "Play" straight into one, its details and its menu (copy, icon,
  * zip, another installation, delete with "Bring back"), and "All worlds" with "Add
- * from zip". Changes wait while anything runs (`busy`); the core refuses them then too.
+ * from zip". Changes wait while the installation is held (`busy`); the core refuses them then too.
  */
 export function InstanceSaves({
   instance,

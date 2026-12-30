@@ -22,7 +22,11 @@ export function AchievementsStrip() {
         <span className={styles.stripLabel}>{t.title}</span>
         <strong className={styles.stripValue}>
           {t.count({ done: summary.earned, total: summary.total })}
-          {unseen > 0 && <span className={styles.freshCount}>{t.newCount({ count: unseen })}</span>}
+          {unseen > 0 && (
+            <span className={styles.freshCount}>
+              {t.fresh} {unseen}
+            </span>
+          )}
         </strong>
         {summary.game + summary.mods > 0 && (
           <span className={styles.stripLabel}>

@@ -196,6 +196,16 @@
   background: var(--color-surface);
 }
 
+/* One column: the foot below goes on from the card. */
+@container new-installation (max-width: 39.99rem) {
+  .summary {
+    padding-block-end: var(--space-4);
+    border-block-end: 0;
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+}
+
 .preview {
   display: flex;
   align-items: center;
@@ -292,17 +302,15 @@
   min-width: 0;
 }
 
-/* Create and download at the column's foot, level with the card's end; while the card
-   goes on below the window, the button stays at the window's foot, above the play bar. */
+/* Create and download: the result's foot. In one narrow column it goes on from the
+   result's card. */
 .summaryFoot {
-  position: sticky;
-  inset-block-end: 0;
   display: grid;
   gap: var(--space-2);
-  margin-block-start: auto;
-  margin-inline: calc(-1 * var(--space-6));
-  margin-block-end: calc(-1 * var(--space-6));
-  padding: var(--space-3) var(--space-6) var(--space-6);
+  margin-block-start: calc(-1 * var(--space-4));
+  padding: 0 var(--space-6) var(--space-6);
+  border: 1px solid var(--color-border);
+  border-block-start: 0;
   border-end-start-radius: var(--radius-lg);
   border-end-end-radius: var(--radius-lg);
   background: var(--color-surface);
@@ -318,6 +326,62 @@
   color: var(--color-text-muted);
   font-size: var(--font-size-xs);
   text-align: center;
+}
+
+@container new-installation (min-width: 60rem) {
+  .card {
+    grid-area: 1 / 1;
+  }
+
+  .summary {
+    grid-area: 1 / 2;
+    padding-block-end: 8rem;
+  }
+
+  .summaryFoot {
+    grid-area: 1 / 2;
+    position: sticky;
+    inset-block-end: 0;
+    align-self: end;
+    margin: 1px;
+    padding-block-start: var(--space-3);
+    border: 0;
+  }
+}
+
+/* The result under the card: Create stands in the card, at the foot of its second
+   column, so it is in the window from the start. */
+@container new-installation (min-width: 40rem) and (max-width: 59.99rem) {
+  .layout {
+    position: relative;
+  }
+
+  .card {
+    grid-area: 1 / 1;
+  }
+
+  .summary {
+    grid-area: 2 / 1;
+  }
+
+  /* Room for it under the column's last choice. */
+  .column:last-child {
+    padding-block-end: 7.25rem;
+  }
+
+  .summaryFoot {
+    grid-area: 1 / 1;
+    position: sticky;
+    inset-block-end: 0;
+    align-self: end;
+    justify-self: end;
+    border: 0;
+    inline-size: calc((100% - 3 * var(--space-6)) / 2);
+    margin: 0;
+    margin-inline-end: var(--space-6);
+    margin-block-end: 2px;
+    padding: var(--space-3) 0 var(--space-4);
+  }
 }
 
 /* ---------------------------------------------------------------- By mood */
@@ -351,4 +415,73 @@
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
   border-radius: var(--radius-sm);
+}
+
+@media (min-width: 601px) and (max-width: 1000px) and (max-height: 500px) {
+  /* The whole choice on one screen: the card as tall as the page leaves, the versions
+     scroll inside it, and Create stands at the foot of its second column. */
+  :root[data-android] .page {
+    --card: max(21rem, calc(100dvh - 5.25rem));
+
+    gap: var(--space-3);
+  }
+
+  :root[data-android] .header {
+    flex-wrap: nowrap;
+  }
+
+  :root[data-android] .layout {
+    position: relative;
+  }
+
+  :root[data-android] .card {
+    block-size: var(--card);
+    padding: var(--space-3) var(--space-4);
+  }
+
+  :root[data-android] .columns {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 4fr);
+    gap: var(--space-4);
+  }
+
+  :root[data-android] .card .legend {
+    margin-block-end: 0;
+  }
+
+  :root[data-android] .group > .legend {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+
+  :root[data-android] .column {
+    gap: var(--space-2);
+  }
+
+  :root[data-android] .summaryFoot {
+    position: absolute;
+    inset-block: calc(var(--card) - 3.25rem) auto;
+    inset-inline-end: var(--space-4);
+    inline-size: calc((100% - 3 * var(--space-4)) * 4 / 9);
+    margin: 0;
+    background: none;
+    padding: 0;
+    border: 0;
+  }
+
+  :root[data-android] .summaryFoot .note {
+    display: none;
+  }
+
+  :root[data-android] .summaryFoot .create {
+    inline-size: 100%;
+    min-block-size: 2.5rem;
+    block-size: 2.5rem;
+    margin: 0;
+  }
+}
+
+@media (min-width: 601px) and (max-width: 1000px) and (max-height: 380px) {
+  :root[data-android] .page {
+    --card: 22.75rem;
+  }
 }

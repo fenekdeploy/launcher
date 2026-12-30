@@ -148,7 +148,7 @@ describe('achievements', () => {
     await act(() => checkAchievements());
     const strip = screen.getByRole('button', { name: 'Open achievements' });
     expect(strip).toHaveTextContent('2 of 18');
-    expect(strip).toHaveTextContent('3 new');
+    expect(strip).toHaveTextContent('New 3');
     expect(strip).toHaveTextContent('Minecraft 12 · mods 4');
     expect(strip.querySelectorAll('img')).toHaveLength(2);
     // Opened: nothing is new any more.

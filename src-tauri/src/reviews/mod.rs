@@ -20,6 +20,7 @@ use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 
 use crate::error::{LauncherError, LauncherResult};
+use crate::help_guide::Shot;
 use crate::reports::scrub;
 use crate::state::AppState;
 use crate::storage::paths::DataRoot;
@@ -32,6 +33,9 @@ pub const MIN_MESSAGE_CHARS: usize = 3;
 pub const MAX_MESSAGE_CHARS: usize = 5000;
 /// A short subject the player gives the review ("Crash with shaders").
 pub const MAX_SUBJECT_CHARS: usize = 80;
+/// The longest sentence of a hint, and how long after sending one is asked for.
+const MAX_HINT_CHARS: usize = 200;
+const HINT_MINUTES: i64 = 10;
 const MAX_IMAGES: usize = 5;
 /// Five of the player's own and the eight logs the launcher may add.
 const MAX_TEXTS: usize = 13;
@@ -177,6 +181,35 @@ pub struct Sent {
     /// A system notification was already shown for the current answer.
     #[serde(default)]
     pub reply_notified: bool,
+    /// The launcher's screen the button under the answer opens.
+    #[serde(default)]
+    pub reply_show: Option<Shot>,
+    /// What Fenek found right after the review was sent.
+    #[serde(default)]
+    pub hint: Option<Hint>,
+    #[serde(default)]
+    pub hint_seen: bool,
+}
+
+/// "The launcher may already have this": a sentence and the launcher's screen it is about.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Hint {
+    pub text: String,
+    pub show: Shot,
+}
+
+/// The service's hint, only one line of words and a screen this launcher shows.
+fn hint_of(answer: &Value) -> Option<Hint> {
+    let mut hint: Hint = serde_json::from_value(answer.clone()).ok()?;
+    hint.text = one_line(&sanitize_reply(&hint.text))?;
+    (hint.text.chars().count() <= MAX_HINT_CHARS && crate::help_guide::way(&hint.show).is_some())
+        .then_some(hint)
+}
+
+/// A place of the service's answer that this launcher shows.
+fn shot_of(value: &Value) -> Option<Shot> {
+    let shot: Shot = serde_json::from_value(value.clone()).ok()?;
+    crate::help_guide::way(&shot).is_some().then_some(shot)
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -189,6 +222,15 @@ struct SentFile {
 }
 
 impl SentFile {
+    /// What the player has not seen yet: the team's answers, and places Fenek found
+    /// after the form was left.
+    fn unseen(&self) -> usize {
+        self.reviews
+            .iter()
+            .filter(|r| (r.reply.is_some() && !r.reply_seen) || (r.hint.is_some() && !r.hint_seen))
+            .count()
+    }
+
     /// Whether a review waits for an answer, or for another one, and the last check is
     /// old enough to ask the service again.
     fn check_due(&self) -> bool {
@@ -547,20 +589,20 @@ impl Reviews {
         }
         // The run: the one asked for, else the last one if it was this
         // installation's (or any, without one) and recent.
-        let run = match run_id {
-            Some(id) => Some(
-                uuid::Uuid::parse_str(id)
-                    .map_err(|_| LauncherError::invalid_input("This game run doesn’t exist."))?,
-            ),
-            None => state.snapshot().last_run.and_then(|last| {
-                let ours = instance.is_none_or(|id| last.instance_id == Some(id));
-                let fresh = Utc::now().signed_duration_since(last.started_at)
-                    < chrono::Duration::days(RECENT_DAYS);
-                (ours && fresh)
-                    .then(|| uuid::Uuid::parse_str(&last.run_id).ok())
-                    .flatten()
-            }),
-        };
+        let run =
+            match run_id {
+                Some(id) => Some(uuid::Uuid::parse_str(id).map_err(|_| {
+                    LauncherError::invalid_input("This game session doesn’t exist.")
+                })?),
+                None => state.snapshot().last_run.and_then(|last| {
+                    let ours = instance.is_none_or(|id| last.instance_id == Some(id));
+                    let fresh = Utc::now().signed_duration_since(last.started_at)
+                        < chrono::Duration::days(RECENT_DAYS);
+                    (ours && fresh)
+                        .then(|| uuid::Uuid::parse_str(&last.run_id).ok())
+                        .flatten()
+                }),
+            };
         if let Some(run) = run {
             let dir = root.run_logs(run);
             if let Some(text) = read_text(&dir.join("output.log"), 8 * 1024 * 1024) {
@@ -849,7 +891,7 @@ impl Reviews {
         else {
             return Delivery::Queued;
         };
-        if state.network() == crate::state::dto::NetworkStatus::Offline {
+        if state.offline() {
             return Delivery::Queued;
         }
         let console = state.console();
@@ -877,6 +919,9 @@ impl Reviews {
                         replied: None,
                         reply_seen: false,
                         reply_notified: false,
+                        reply_show: None,
+                        hint: None,
+                        hint_seen: false,
                     },
                 );
                 file.reviews.truncate(MAX_SENT);
@@ -1008,7 +1053,7 @@ impl Reviews {
         let Some(root) = state.data_root() else {
             return;
         };
-        if state.network() == crate::state::dto::NetworkStatus::Offline {
+        if state.offline() {
             return;
         }
         let dir = outbox(&root);
@@ -1057,9 +1102,7 @@ impl Reviews {
         let mut file = read_sent(&root);
         let due = file.check_due();
         let signed_in = accounts.signed_in(state).is_some();
-        if ((refresh && (!file.reviews.is_empty() || signed_in)) || due)
-            && state.network() != crate::state::dto::NetworkStatus::Offline
-        {
+        if ((refresh && (!file.reviews.is_empty() || signed_in)) || due) && !state.offline() {
             let _busy = self.busy.lock().await;
             file = read_sent(&root);
             if self.check(state, accounts, &mut file, refresh).await {
@@ -1070,11 +1113,7 @@ impl Reviews {
         let waiting = fs::read_dir(outbox(&root))
             .map(|e| e.flatten().count())
             .unwrap_or(0);
-        let unseen = file
-            .reviews
-            .iter()
-            .filter(|r| r.reply.is_some() && !r.reply_seen)
-            .count();
+        let unseen = file.unseen();
         let reviews = file
             .reviews
             .into_iter()
@@ -1099,7 +1138,7 @@ impl Reviews {
         accounts: &dyn Accounts,
     ) -> Option<PollOutcome> {
         let root = state.data_root()?;
-        if state.network() == crate::state::dto::NetworkStatus::Offline {
+        if state.offline() {
             return None;
         }
         if !read_sent(&root).check_due() {
@@ -1110,11 +1149,7 @@ impl Reviews {
         if !file.check_due() {
             return None;
         }
-        let before_unseen = file
-            .reviews
-            .iter()
-            .filter(|r| r.reply.is_some() && !r.reply_seen)
-            .count();
+        let before_unseen = file.unseen();
         if !self.check(state, accounts, &mut file, false).await {
             return None;
         }
@@ -1122,11 +1157,7 @@ impl Reviews {
         if write_sent(&root, &file).is_err() {
             return None;
         }
-        let unseen = file
-            .reviews
-            .iter()
-            .filter(|r| r.reply.is_some() && !r.reply_seen)
-            .count();
+        let unseen = file.unseen();
         let fresh_replies: Vec<FreshReply> = file
             .reviews
             .iter()
@@ -1285,6 +1316,43 @@ impl Reviews {
         write_sent(&root, &file)
     }
 
+    /// Asks whether the launcher already has what the review just sent wishes for:
+    /// the service waits for Fenek's look at it, 25 seconds at most. The answer is kept with
+    /// the review, so it is under My reviews also when the player left the form.
+    pub async fn hint(&self, state: &AppState) -> Option<Hint> {
+        let root = state.data_root()?;
+        let review = read_sent(&root).reviews.into_iter().next()?;
+        let fresh = Utc::now().signed_duration_since(review.sent_at)
+            < chrono::Duration::minutes(HINT_MINUTES);
+        if !fresh || review.key.is_empty() || review.hint.is_some() {
+            return None;
+        }
+        let headers = vec![("x-review-key", review.key)];
+        let path = format!("/v1/reviews/{}/hint", review.id);
+        // Not under `busy`: a check or another sending does not wait for it.
+        let answer = self.transport.call("POST", &path, None, headers).await;
+        let Ok((200, body)) = answer else {
+            return None;
+        };
+        let hint = hint_of(&serde_json::from_slice(&body).ok()?)?;
+        let _busy = self.busy.lock().await;
+        let mut file = read_sent(&root);
+        file.reviews.iter_mut().find(|r| r.id == review.id)?.hint = Some(hint.clone());
+        write_sent(&root, &file).ok()?;
+        Some(hint)
+    }
+
+    /// The player saw Fenek's places under the sent form; answers keep their mark.
+    pub async fn hints_seen(&self, state: &AppState) -> LauncherResult<()> {
+        let root = state.require_data_root()?;
+        let _busy = self.busy.lock().await;
+        let mut file = read_sent(&root);
+        for review in &mut file.reviews {
+            review.hint_seen = review.hint.is_some();
+        }
+        write_sent(&root, &file)
+    }
+
     /// The player has read the answers.
     pub async fn seen(&self, state: &AppState) -> LauncherResult<()> {
         let root = state.require_data_root()?;
@@ -1294,6 +1362,7 @@ impl Reviews {
         for review in &mut file.reviews {
             review.reply_seen = true;
             review.reply_notified = true;
+            review.hint_seen = review.hint.is_some();
         }
         write_sent(&root, &file)
     }
@@ -1395,6 +1464,7 @@ fn apply_status_items(reviews: &mut Vec<Sent>, answer: &Value, allow_import: boo
                 review.reply_seen = false;
                 review.reply_notified = false;
                 review.replied = replied;
+                review.reply_show = shot_of(&item["show"]);
             }
         } else if allow_import && status != "gone" {
             let sent_at = item["received"]
@@ -1419,6 +1489,9 @@ fn apply_status_items(reviews: &mut Vec<Sent>, answer: &Value, allow_import: boo
                 replied,
                 reply_seen: !has_reply,
                 reply_notified: !has_reply,
+                reply_show: shot_of(&item["show"]),
+                hint: None,
+                hint_seen: false,
             });
             imported = true;
         }

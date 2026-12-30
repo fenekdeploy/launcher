@@ -107,9 +107,13 @@ pub fn accepted(entry: &GamepadMod, number: &str) -> bool {
 pub async fn pick<C: crate::mods::Catalog>(
     catalog: &C,
     target: &crate::mods::content::Target,
+    phone: Option<&OnPhone>,
 ) -> crate::error::LauncherResult<Option<(&'static GamepadMod, String)>> {
     use crate::mods::content;
     for entry in MODS {
+        if phone.is_some_and(|p| p.stops(entry.project, &target.game)) {
+            continue;
+        }
         let found = match content::fitting(catalog, entry.project, "mod", target).await {
             Ok(found) => found,
             // A project the catalog does not have: the next one.
@@ -125,6 +129,71 @@ pub async fn pick<C: crate::mods::Catalog>(
         }
     }
     Ok(None)
+}
+
+/// Games whose Controllable has its gamepad library for computers only.
+const STOPS_CONTROLLABLE: &[&str] = &[
+    "1.12.2", "1.13.2", "1.14.2", "1.14.3", "1.14.4", "1.15", "1.15.1", "1.15.2", "1.16.1",
+    "1.16.2",
+];
+
+/// Which controller mods stop a phone's game at start (`gamepadPhone` of the signed
+/// `mod-knowledge`, with [`OnPhone::built_in`] behind it).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OnPhone {
+    /// Mods that do not start without a native library of their own.
+    needs_library: Vec<String>,
+    /// Mods with no version that starts in a game: the mod and its games.
+    stops: Vec<(String, Vec<String>)>,
+}
+
+impl OnPhone {
+    /// The list in use; none on a computer.
+    pub fn in_use() -> Option<Self> {
+        cfg!(target_os = "android").then(crate::signed_data::mod_knowledge::gamepad_phone)
+    }
+
+    /// The same as `shared/mod-knowledge.json`, which a test checks.
+    pub fn built_in() -> Self {
+        let games = STOPS_CONTROLLABLE.iter().map(|&g| g.to_owned()).collect();
+        Self {
+            needs_library: vec!["controllable".to_owned()],
+            stops: vec![("controllable".to_owned(), games)],
+        }
+    }
+
+    pub fn new(needs_library: Vec<String>, stops: Vec<(String, Vec<String>)>) -> Self {
+        Self {
+            needs_library,
+            stops,
+        }
+    }
+
+    /// No version of `project` starts in `game`.
+    fn stops(&self, project: &str, game: &str) -> bool {
+        self.stops
+            .iter()
+            .any(|(id, games)| id == project && games.iter().any(|g| g == game))
+    }
+
+    /// Nothing to turn on: Controllable is the only controller mod for Forge.
+    pub fn none_for(&self, game: &str, loader: Option<LoaderKind>) -> bool {
+        loader == Some(LoaderKind::Forge) && self.stops("controllable", game)
+    }
+
+    /// The jar added for `project` would stop the game: it needs its native library, has
+    /// it for computers only, and we have none for phones in its place.
+    pub fn stopped_by(&self, project: &str, local: &[LocalJar]) -> bool {
+        self.needs_library.iter().any(|id| id == project)
+            && local.iter().any(|jar| {
+                jar.natives.computers_only()
+                    && jar
+                        .manifests
+                        .iter()
+                        .flat_map(|m| &m.mods)
+                        .any(|m| !m.nested && m.id == project)
+            })
+    }
 }
 
 /// The controller mod the folder has already, by its mod ID.
@@ -202,6 +271,20 @@ mod tests {
                 breaks: vec![],
             }],
         }
+    }
+
+    #[test]
+    fn a_mod_with_a_library_for_computers_only_stops_a_phone() {
+        let mut own = jar("mods/controllable-0.11.2-1.12.2.jar", "controllable");
+        let phone = OnPhone::built_in();
+        // 0.16 to 0.18 bring no library of their own.
+        assert!(!phone.stopped_by("controllable", std::slice::from_ref(&own)));
+        own.natives = mod_meta::Natives::from_words(["windows", "macos", "linux"]);
+        assert!(phone.stopped_by("controllable", std::slice::from_ref(&own)));
+        // Controlify plays on without its library, and another mod's is not its own.
+        own.manifests[0].mods[0].id = "controlify".to_owned();
+        assert!(!phone.stopped_by("controlify", std::slice::from_ref(&own)));
+        assert!(!phone.stopped_by("controllable", &[own]));
     }
 
     #[test]
@@ -317,7 +400,7 @@ mod tests {
             let target = target(game, loader);
             let catalog = &catalog;
             async move {
-                pick(catalog, &target)
+                pick(catalog, &target, None)
                     .await
                     .unwrap()
                     .map(|(m, v)| (m.project, v))
@@ -341,6 +424,25 @@ mod tests {
             Some("controllable")
         );
         assert_eq!(picked("1.8.9", LoaderKind::Forge).await, None);
+    }
+
+    #[tokio::test]
+    async fn a_phone_gets_no_mod_that_stops_its_game() {
+        let phone = OnPhone::built_in();
+        let catalog = Fake(vec![
+            ("controllable", "Controllable 0.11.2", "1.12.2", "forge"),
+            ("controllable", "Controllable 0.16.5", "1.16.5", "forge"),
+        ]);
+        let (old, new) = (
+            target("1.12.2", LoaderKind::Forge),
+            target("1.16.5", LoaderKind::Forge),
+        );
+        assert!(pick(&catalog, &old, Some(&phone)).await.unwrap().is_none());
+        assert!(pick(&catalog, &old, None).await.unwrap().is_some());
+        assert!(pick(&catalog, &new, Some(&phone)).await.unwrap().is_some());
+        assert!(phone.none_for("1.12.2", Some(LoaderKind::Forge)));
+        assert!(!phone.none_for("1.16.5", Some(LoaderKind::Forge)));
+        assert!(!phone.none_for("1.12.2", None));
     }
 
     #[test]

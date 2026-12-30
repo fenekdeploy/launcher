@@ -325,6 +325,13 @@ pub async fn sort<C: super::Catalog>(
             known.insert(found.hash);
         }
     }
+    let unseen = gathered
+        .iter()
+        .filter(|g| mod_code(&g.path) && !is_skins_mod(&g.path))
+        .filter_map(|g| g.hashes.as_ref())
+        .filter(|h| !known.contains(&h.2))
+        .map(|h| h.0.clone());
+    super::look_for(catalog, unseen).await;
     let mut check = PublishCheck::default();
     let (mut linked, mut bundled, mut own) = (Vec::new(), Vec::new(), Vec::new());
     for g in gathered {

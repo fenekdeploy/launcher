@@ -267,11 +267,21 @@ export function FriendsCorner({
       stop();
     };
   }, []);
+  /** Opens the sheet itself. Signed out, it is about friends again after a look at Fenek. */
+  const openFriends = () => {
+    if (view?.signedIn !== true && handed() === null)
+      setPlace((now) => (now.room === FENEK ? { ...now, room: null } : now));
+    setOpen(true);
+  };
+  const openFriendsRef = useRef(openFriends);
+  useEffect(() => {
+    openFriendsRef.current = openFriends;
+  });
   // Another screen asked for the sheet itself.
   useEffect(
     () =>
       onShowFriends(() => {
-        setOpen(true);
+        openFriendsRef.current();
       }),
     [],
   );
@@ -358,8 +368,11 @@ export function FriendsCorner({
         aria-expanded={open}
         title={t.open}
         onClick={() => {
-          if (open) close();
-          else setOpen(true);
+          if (open) {
+            close();
+            return;
+          }
+          openFriends();
         }}
       >
         <Icon name="friends" className={styles.railIcon} />
@@ -670,25 +683,25 @@ function FriendsSheet({
   } else if (!view.signedIn) {
     // Minecraft's own friends need no launcher account: with a Microsoft account
     // saved, the sheet is their list, under a word on what signing in adds.
-    body = mcShown(mcView) ? (
-      <MinecraftTab
-        onOpenAccounts={onOpenAccounts}
-        play={mcPlay}
-        note={
-          <Notice tone="info" dismissKey="friends.mcSignedOut">
-            {t.mc.signedOut}{' '}
-            <Button size="small" onClick={onOpenAccounts}>
-              {t.signIn}
-            </Button>
-          </Notice>
-        }
-      />
-    ) : (
-      <SignedOut
-        asking={place.room === FENEK && handed() !== null}
-        onOpenAccounts={onOpenAccounts}
-      />
-    );
+    // Someone who came to ask Fenek needs our account all the same.
+    const asking = place.tab === 'chats' && place.room === FENEK;
+    body =
+      !asking && mcShown(mcView) ? (
+        <MinecraftTab
+          onOpenAccounts={onOpenAccounts}
+          play={mcPlay}
+          note={
+            <Notice tone="info" dismissKey="friends.mcSignedOut">
+              {t.mc.signedOut}{' '}
+              <Button size="small" onClick={onOpenAccounts}>
+                {t.signIn}
+              </Button>
+            </Notice>
+          }
+        />
+      ) : (
+        <SignedOut asking={asking} kept={handed() !== null} onOpenAccounts={onOpenAccounts} />
+      );
   } else {
     const label = (item: Tab) => {
       const count =

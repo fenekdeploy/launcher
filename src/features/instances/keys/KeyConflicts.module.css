@@ -186,6 +186,5 @@
 }
 
 .foot {
-  display: flex;
-  justify-content: flex-start;
+  composes: row from '../../../components/ButtonRow.module.css';
 }

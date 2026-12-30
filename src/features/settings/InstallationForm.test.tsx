@@ -397,7 +397,7 @@ describe('InstallationForm', () => {
     expect(screen.getByRole('tooltip')).toHaveTextContent(/Zink gives you full OpenGL 4\.6/);
     // Picking zink first asks, and Cancel keeps Auto.
     fireEvent.click(screen.getByRole('radio', { name: 'Zink' }));
-    expect(screen.getByRole('alertdialog')).toHaveTextContent(/several times slower/);
+    expect(screen.getByRole('alertdialog')).toHaveTextContent(/runs slower with Zink/);
     expect(screen.getByRole('radio', { name: 'Auto' })).toBeChecked();
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(screen.queryByRole('alertdialog')).toBeNull();

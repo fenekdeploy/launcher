@@ -10,6 +10,7 @@ import { strings } from '../../lib/strings';
 import { leaveGuarded } from '../../lib/unsaved';
 import { useCommand } from '../../lib/useCommand';
 import { notesFor } from './notes';
+import { openUpdateSpace, spaceText } from './updateSpace';
 import styles from './Updates.module.css';
 
 const t = strings.updates;
@@ -107,6 +108,7 @@ export function UpdateDialog({ update, onClose }: { update: UpdateView; onClose:
     }
   };
 
+  const { space } = update;
   const notes = notesFor(update.notes);
   const percent =
     update.total !== null && update.total > 0
@@ -174,7 +176,8 @@ export function UpdateDialog({ update, onClose }: { update: UpdateView; onClose:
           {t.notesLead} <bdi>{notes}</bdi>
         </p>
       )}
-      {update.phase === 'failed' && update.error !== null && (
+      {space !== null && <Notice tone="warning">{spaceText(space)}</Notice>}
+      {space === null && update.phase === 'failed' && update.error !== null && (
         <Notice tone="danger">{t.errors[update.error]}</Notice>
       )}
       {moveError !== null && <Notice tone="danger">{moveStrings[moveError]}</Notice>}
@@ -216,12 +219,24 @@ export function UpdateDialog({ update, onClose }: { update: UpdateView; onClose:
             {command === null ? t.openDownload : t.downloadManually}
           </Button>
         )}
-        {update.phase === 'failed' && update.downloadUrl !== null && (
+        {space !== null && (
+          <Button
+            variant="primary"
+            size="small"
+            onClick={() => {
+              onClose();
+              openUpdateSpace(space);
+            }}
+          >
+            {strings.space.button}
+          </Button>
+        )}
+        {space === null && update.phase === 'failed' && update.downloadUrl !== null && (
           <Button variant="primary" size="small" onClick={() => void open.run()}>
             {t.openDownload}
           </Button>
         )}
-        {update.phase === 'failed' && (
+        {space === null && update.phase === 'failed' && (
           <Button size="small" disabled={check.pending} onClick={() => void check.run()}>
             {t.tryAgain}
           </Button>

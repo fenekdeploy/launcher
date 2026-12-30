@@ -2,6 +2,7 @@ package to.fenek.skins.rejoin;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -21,6 +22,7 @@ class RejoinTest {
         assertEquals("127.0.0.1:41234", open.address);
         assertEquals(Rejoin.State.OPEN, open.state);
         assertEquals(Rejoin.State.RESTARTING, Rejoin.parse("\nrestarting\n").state);
+        assertEquals(Rejoin.State.AWAY, Rejoin.parse("127.0.0.1:41234\naway\n").state);
         assertNull(Rejoin.parse("\nrestarting\n").address);
         assertEquals("127.0.0.1:5", Rejoin.parse("localhost:5\nclosed").address);
         // Open needs an address; anything not loopback is no word at all.
@@ -76,6 +78,106 @@ class RejoinTest {
                 System.setProperty(Invite.PROPERTY, before);
             }
         }
+    }
+
+    /** Seconds of the wait with one word; what it said to do last, or at once when not to stay. */
+    private static Rejoin.Wait.Next waits(Rejoin.Wait wait, String word, int seconds) {
+        for (int tick = 0; tick < seconds * 20; tick++) {
+            if (wait.looks()) {
+                Rejoin.Wait.Next next = wait.next(Rejoin.parse(word));
+                if (next != Rejoin.Wait.Next.STAY) {
+                    return next;
+                }
+            }
+        }
+        return Rejoin.Wait.Next.STAY;
+    }
+
+    private static final String AWAY = "127.0.0.1:5\naway\n";
+    private static final String OPEN = "127.0.0.1:5\nopen\n";
+    private static final String RESTARTING = "127.0.0.1:5\nrestarting\n";
+    private static final String CLOSED = "127.0.0.1:5\nclosed\n";
+
+    @Test
+    void aBrokenWayIsWaitedForAndTheWorldJoinedOnceItIsOpen() {
+        Rejoin.Text text = Rejoin.Text.of("en_us");
+        Rejoin.Wait wait = new Rejoin.Wait(text);
+        assertEquals("", wait.why());
+        assertEquals(Rejoin.Wait.Next.STAY, waits(wait, AWAY, 150));
+        assertEquals(text.lostTitle, wait.title());
+        assertEquals(text.lostWhy, wait.why());
+        assertEquals("Waiting 2:30", wait.waited());
+        assertEquals(Rejoin.Wait.Next.JOIN, waits(wait, OPEN, 1));
+    }
+
+    @Test
+    void theReasonIsTheOneTheLauncherGives() {
+        Rejoin.Text text = Rejoin.Text.of("en_us");
+        Rejoin.Wait wait = new Rejoin.Wait(text);
+        // Said open so far: the world is lost, and why is not known yet.
+        assertEquals(Rejoin.Wait.Next.STAY, waits(wait, OPEN, 2));
+        assertEquals(text.lostTitle, wait.title());
+        assertEquals("", wait.why());
+        assertEquals(Rejoin.Wait.Next.STAY, waits(wait, RESTARTING, 2));
+        assertEquals(text.title, wait.title());
+        assertEquals(text.why, wait.why());
+    }
+
+    @Test
+    void openAllAlongIsTriedOnceAfterAWhile() {
+        Rejoin.Wait wait = new Rejoin.Wait(Rejoin.Text.of("en_us"));
+        assertEquals(Rejoin.Wait.Next.STAY, waits(wait, OPEN, 29));
+        assertEquals(Rejoin.Wait.Next.JOIN, waits(wait, OPEN, 1));
+    }
+
+    @Test
+    void aClosedWorldStaysClosedUnlessItsHostComesBackAtOnce() {
+        Rejoin.Text text = Rejoin.Text.of("en_us");
+        Rejoin.Wait soon = new Rejoin.Wait(text);
+        assertEquals(Rejoin.Wait.Next.STAY, waits(soon, CLOSED, 10));
+        assertEquals(text.closedTitle, soon.title());
+        assertEquals("", soon.waited());
+        assertEquals(Rejoin.Wait.Next.JOIN, waits(soon, OPEN, 1));
+        Rejoin.Wait late = new Rejoin.Wait(text);
+        assertEquals(Rejoin.Wait.Next.STAY, waits(late, CLOSED, 600));
+        assertEquals(Rejoin.Wait.Next.STAY, waits(late, OPEN, 60));
+        assertEquals(text.closedTitle, late.title());
+    }
+
+    @Test
+    void aFailedJoinGoesOnWaitingInsteadOfStartingOver() {
+        Rejoin.Wait.over();
+        Rejoin.Text text = Rejoin.Text.of("en_us");
+        Rejoin.Wait wait = Rejoin.Wait.of(text);
+        assertEquals(Rejoin.Wait.Next.JOIN, waits(wait, OPEN, 30));
+        // The join failed: the game's lost screen comes again and gets the same wait.
+        assertSame(wait, Rejoin.Wait.of(text));
+        assertEquals(Rejoin.Wait.Next.STAY, waits(wait, OPEN, 300));
+        assertEquals(Rejoin.Wait.Next.GIVE_UP, waits(wait, OPEN, 30));
+        assertNotSame(wait, Rejoin.Wait.of(text), "a wait given up is not taken again");
+        Rejoin.Wait.over();
+    }
+
+    @Test
+    void aBrokenWayIsJoinedOncePerBreak() {
+        Rejoin.Wait.over();
+        Rejoin.Wait wait = Rejoin.Wait.of(Rejoin.Text.of("en_us"));
+        assertEquals(Rejoin.Wait.Next.STAY, waits(wait, AWAY, 5));
+        assertEquals(Rejoin.Wait.Next.JOIN, waits(wait, OPEN, 1));
+        assertEquals(Rejoin.Wait.Next.STAY, waits(wait, OPEN, 60));
+        assertEquals(Rejoin.Wait.Next.STAY, waits(wait, AWAY, 5));
+        assertEquals(Rejoin.Wait.Next.JOIN, waits(wait, OPEN, 1));
+        Rejoin.Wait.over();
+        assertNotSame(wait, Rejoin.Wait.of(Rejoin.Text.of("en_us")));
+        Rejoin.Wait.over();
+    }
+
+    @Test
+    void theWaitEnds() {
+        assertEquals(Rejoin.Wait.Next.GIVE_UP, waits(new Rejoin.Wait(Rejoin.Text.of("en_us")), "", 30));
+        Rejoin.Wait wait = new Rejoin.Wait(Rejoin.Text.of("en_us"));
+        assertEquals(Rejoin.Wait.Next.STAY, waits(wait, AWAY, 359));
+        assertEquals(Rejoin.Wait.Next.GIVE_UP, waits(wait, AWAY, 1));
     }
 
     @Test

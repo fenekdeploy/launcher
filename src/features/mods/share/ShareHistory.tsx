@@ -207,7 +207,6 @@ function RestoreDialog({
       title={t.restoreTitle({ version: step.number })}
       onClose={working ? () => undefined : onClose}
       closable={!working}
-      sheet={onPhone()}
       initialFocus="dialog"
     >
       <p>{t.restoreText({ version: step.number, number: history.next })}</p>

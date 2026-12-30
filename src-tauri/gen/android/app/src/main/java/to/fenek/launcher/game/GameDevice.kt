@@ -1,9 +1,11 @@
 package to.fenek.launcher.game
 
+import android.content.Context
 import android.opengl.EGL14
 import android.opengl.EGLConfig
 import android.opengl.GLES20
 import android.os.Build
+import java.io.File
 
 // The phone's graphics chip by OpenGL ES's own name for it ("Adreno (TM) 720", "Mali-G52
 // MC2") and the Android version (stage 10). The core turns the name into one of a
@@ -18,18 +20,20 @@ object GameDevice {
 
   // The chip's name, and OpenGL ES's own words for the driver's version, kept as a number
   // only (phone_shaders.rs). Both empty while a hung driver has not answered: it is waited
-  // for once, since the screen stands still meanwhile, and its late answer is kept.
+  // for once, since the screen stands still meanwhile, and its late answer is kept. An
+  // answer without a name is not kept: the core asks again a few times (android.rs, device).
   @Synchronized
   fun words(): Pair<String, String> {
     words?.let { return it }
-    if (reading != null) return Pair("", "")
+    if (reading?.isAlive == true) return Pair("", "")
     // On a thread of its own: an EGL context is current per thread, and the app's own
     // threads draw with theirs.
     val thread =
       Thread(
         {
           val said = runCatching { read() }.getOrNull()
-          words = Pair(clean(said?.first), clean(said?.second))
+          val gpu = clean(said?.first)
+          if (gpu.isNotEmpty()) words = Pair(gpu, clean(said?.second))
         },
         "gpu-name",
       )
@@ -42,6 +46,24 @@ object GameDevice {
   private fun clean(text: String?) = text.orEmpty().filter { it in ' '..'~' }.trim().take(MAX_NAME)
 
   fun android(): Int = Build.VERSION.SDK_INT
+
+  // Whether Android runs inside ChromeOS (its container's own feature names).
+  fun chromebook(context: Context): Boolean =
+    context.packageManager.hasSystemFeature("org.chromium.arc") ||
+      context.packageManager.hasSystemFeature("org.chromium.arc.device_management")
+
+  // Whether the system is built for an Intel or AMD processor and translates our ARM code: a
+  // Chromebook, or an Android emulator on a computer. Asked of the system's own C library
+  // (the machine in its ELF header, 62), since a translated app may be told it runs on ARM.
+  val x86: Boolean by lazy {
+    runCatching {
+        File("/system/lib64/libc.so").inputStream().use { file ->
+          val head = ByteArray(20)
+          file.read(head) == head.size && head[18].toInt() == 62 && head[19].toInt() == 0
+        }
+      }
+      .getOrDefault(false)
+  }
 
   private fun read(): Pair<String?, String?>? {
     val display = EGL14.eglGetDisplay(EGL14.EGL_DEFAULT_DISPLAY)

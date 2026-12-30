@@ -292,3 +292,22 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* Nothing to pick from: a picture over the words. */
+.none {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  padding-block: var(--space-4) var(--space-6);
+  color: var(--color-text-2);
+  text-align: center;
+}
+
+.none p {
+  margin: 0;
+}
+
+/* A phone: the colors in one line under their name. */
+:root[data-android] [data-from-below] .grounds > .label {
+  flex: 1 1 100%;
+}

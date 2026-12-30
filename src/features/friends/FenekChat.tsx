@@ -1,19 +1,11 @@
-import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { type MenuItem, MoreMenu } from '../../app/MoreMenu';
 import { usePhoneBack } from '../../app/useBackCloses';
 import { Button } from '../../components/Button';
 import { Confirm } from '../../components/Confirm';
 import { HelpTip } from '../../components/HelpTip';
 import { Icon } from '../../components/Icon';
-import { launcherName } from '../../app/guide';
-import { wayWords } from '../../app/guideWords';
-import type {
-  FenekAction,
-  FenekReason,
-  FenekShot,
-  FenekWay,
-  InstanceSummary,
-} from '../../lib/contracts';
+import type { FenekAction, FenekReason, FenekWay, InstanceSummary } from '../../lib/contracts';
 import { fenekProblem, ipc } from '../../lib/ipc';
 import { language, strings } from '../../lib/strings';
 import { isoTime, messageTime } from './chatTime';
@@ -25,7 +17,6 @@ import {
   clearConversation,
   earlierTurns,
   handed,
-  FENEK_PICTURE,
   type FenekConversation,
   type FenekLine,
   loadConversation,
@@ -37,73 +28,14 @@ import {
 } from './fenekStore';
 import styles from './Friends.module.css';
 import { EmojiPicker } from './EmojiPicker';
+import { FenekAvatar } from './FenekAvatar';
 import { FenekActCard } from './FenekActCard';
 import { FenekPicks, FenekProjectCard } from './FenekProjects';
 import type { ActContext, ActHands } from './fenekActions';
 import { givesSecret } from './secrets';
+import { ShowButton } from './ShowButton';
 
 const t = strings.friends.fenek;
-
-/** "Show me: Settings › Language": the screen a step of the answer's help page shows,
- * when this launcher shows it; `instead` (the answer's plain button) while the core looks
- * it up and for a screen it does not show. */
-function ShowButton({
-  shot,
-  onShow,
-  instead,
-}: {
-  shot: FenekShot;
-  onShow: (way: FenekWay) => void;
-  instead: ReactNode;
-}) {
-  const [way, setWay] = useState<FenekWay | null>(null);
-  useEffect(() => {
-    let live = true;
-    ipc.fenekShowWay(shot).then(
-      (found) => {
-        if (live) setWay(found);
-      },
-      () => undefined,
-    );
-    return () => {
-      live = false;
-    };
-  }, [shot]);
-  if (way === null) return instead;
-  const words = wayWords(way.open, way.ring, launcherName);
-  const place = [words.path.at(-1), words.part].filter(
-    (w, i, all): w is string => typeof w === 'string' && all.indexOf(w) === i,
-  );
-  if (place.length === 0) return instead;
-  return (
-    <Button
-      size="small"
-      onClick={() => {
-        void ipc.statsFenek('show').catch(() => undefined);
-        onShow(way);
-      }}
-    >
-      <Icon name="next" size={16} />
-      {t.show({ place: place.join(' › ') })}
-    </Button>
-  );
-}
-
-/** Fenek's picture, in the list and the chat. */
-export function FenekAvatar({ size }: { size: number }) {
-  return (
-    <img
-      src={FENEK_PICTURE}
-      alt=""
-      aria-hidden="true"
-      width={size}
-      height={size}
-      decoding="async"
-      draggable={false}
-      className={styles.fenekAvatar}
-    />
-  );
-}
 
 /** Fenek's row, pinned first among the chats. */
 export function FenekRow({ chosen, onOpen }: { chosen: boolean; onOpen: () => void }) {

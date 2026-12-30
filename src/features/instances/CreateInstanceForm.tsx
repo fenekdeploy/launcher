@@ -374,7 +374,7 @@ export function CreateInstanceForm({
                   />
                 )}
               </Field>
-              <IconPicks auto={auto} value={picture} onChange={setPicture} count={4} />
+              <IconPicks auto={auto} value={picture} onChange={setPicture} count={3} />
             </div>
           </div>
         </div>

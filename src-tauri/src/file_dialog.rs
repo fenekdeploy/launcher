@@ -85,7 +85,6 @@ impl Picked {
 #[derive(Debug)]
 pub struct PickedGuard(Option<PathBuf>);
 
-#[cfg(test)]
 impl PickedGuard {
     /// A guard that keeps no copy (a computer's own file).
     pub fn none() -> Self {

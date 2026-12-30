@@ -40,7 +40,7 @@ export interface StageFocus {
 export function focusForSlot(slot: DecorSlot): StageFocus {
   switch (slot) {
     case 'head':
-      return { target: [0, 13.5, 0], distance: 26, yaw: 0.35, pitch: 0.12 };
+      return { target: [0, 15.5, 0], distance: 32, yaw: 0.35, pitch: 0.12 };
     case 'face':
       return { target: [0, 12, 0], distance: 22, yaw: 0.25, pitch: 0.05 };
     case 'neck':
@@ -50,7 +50,7 @@ export function focusForSlot(slot: DecorSlot): StageFocus {
     case 'chest':
       return { target: [0, 4.5, 0], distance: 26, yaw: 0.3, pitch: 0.05 };
     case 'back':
-      return { target: [0, 3, 0], distance: 34, yaw: Math.PI - 0.45, pitch: 0.1 };
+      return { target: [0, 4.5, 0], distance: 40, yaw: Math.PI - 0.45, pitch: 0.1 };
     case 'tail':
       return { target: [0, -3.5, 0], distance: 28, yaw: Math.PI - 0.55, pitch: 0.08 };
     case 'waist':

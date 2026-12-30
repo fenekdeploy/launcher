@@ -304,15 +304,24 @@ fn write_choices(plan: &Plan) -> Result<(), Failure> {
 /// with no gap between the two. With the game look's version it opens that version's
 /// new installation (`look.rs`).
 pub fn open_launcher(plan: &Plan) -> bool {
-    let exe = Path::new(&plan.program_dir).join(LAUNCHER_EXE);
-    let mut command = Command::new(exe);
-    command.current_dir(&plan.program_dir);
-    if let Some(link) = &plan.open_link {
-        command.arg(link);
-    }
+    open_and_wait(&plan.program_dir, plan.open_link.as_deref().as_slice()).is_ok()
+}
+
+/// Opens the launcher in `dir` with `args` and waits for its window.
+/// `Err` holds why none came: Windows' number when it did not start, its exit code when
+/// it closed again, 0 when it runs without one.
+pub fn open_and_wait(dir: &str, args: &[&str]) -> Result<(), u32> {
+    let mut command = Command::new(Path::new(dir).join(LAUNCHER_EXE));
+    command.current_dir(dir).args(args);
     match command.spawn() {
-        Ok(child) => sys::wait_for_window(child.id(), Duration::from_secs(30)),
-        Err(_) => false,
+        Ok(mut child) => {
+            if sys::wait_for_window(child.id(), Duration::from_secs(30)) {
+                return Ok(());
+            }
+            let ended = child.try_wait().ok().flatten().and_then(|s| s.code());
+            Err(ended.unwrap_or(0) as u32)
+        }
+        Err(e) => Err(crate::moved::number(&e).unwrap_or(0)),
     }
 }
 

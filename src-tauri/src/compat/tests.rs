@@ -230,6 +230,49 @@ fn a_game_with_glfw_keeps_low_file_numbers_for_its_window_on_linux() {
 }
 
 #[test]
+fn an_old_game_on_a_mac_makes_its_window_calls_on_the_main_thread() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = DataRoot::new(temp.path().to_path_buf()).unwrap();
+    let library = |name: &str| crate::install::plan::PlannedArtifact {
+        role: crate::storage::models::ArtifactRole::Library,
+        path: "shared/libraries/a/artifact.jar".to_owned(),
+        url: "https://libraries.minecraft.net/x.jar".to_owned(),
+        sha1: crate::storage::paths::Sha1::parse(&"0".repeat(40)).unwrap(),
+        size: 1,
+        provenance: Some(name.to_owned()),
+    };
+    assert_eq!(
+        main_thread_option(&root, &[library("org.lwjgl:lwjgl:3.3.1")], [].iter()),
+        None
+    );
+    let option = main_thread_option(
+        &root,
+        &[library("org.lwjgl.lwjgl:lwjgl:2.9.2-nightly-20140822")],
+        ["-Xmx2G".to_owned()].iter(),
+    );
+    // A player's own argument already has the game on the main thread.
+    assert_eq!(
+        main_thread_option(
+            &root,
+            &[library("org.lwjgl.lwjgl:lwjgl:2.9.2-nightly-20140822")],
+            ["-XstartOnFirstThread".to_owned()].iter(),
+        ),
+        None
+    );
+    if cfg!(target_os = "macos") {
+        let jar = agent_jar(&root).unwrap();
+        assert_eq!(
+            option.unwrap(),
+            format!("-javaagent:{}=main-thread", jar.display())
+        );
+    } else {
+        assert_eq!(option, None);
+    }
+    let source = include_str!("../../../java/compat-agent/src/to/fenek/compat/MainThread.java");
+    assert!(source.contains("OPTION = \"main-thread\";"));
+}
+
+#[test]
 fn the_low_write_check_goes_through_the_agent_only_in_the_windows_sandbox() {
     let temp = tempfile::tempdir().unwrap();
     let root = DataRoot::new(temp.path().to_path_buf()).unwrap();

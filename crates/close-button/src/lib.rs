@@ -26,6 +26,12 @@ pub fn has_visible_window_in_tree(root_pid: u32) -> bool {
     imp::has_visible_window_in_tree(root_pid)
 }
 
+/// Whether Windows is ending this session (shutdown, restart, sign-out): a program started
+/// now is ended with it, at any moment. `false` on other systems.
+pub fn session_ending() -> bool {
+    imp::session_ending()
+}
+
 #[cfg(windows)]
 mod imp {
     use windows::Win32::Foundation::{CloseHandle, HANDLE, HWND, LPARAM, RECT, WPARAM};
@@ -34,9 +40,9 @@ mod imp {
         TH32CS_SNAPPROCESS,
     };
     use windows::Win32::UI::WindowsAndMessaging::{
-        EnumWindows, GW_OWNER, GWL_EXSTYLE, GetClientRect, GetWindow, GetWindowLongW,
-        GetWindowThreadProcessId, IsWindowVisible, PostMessageW, SC_CLOSE, WM_SYSCOMMAND,
-        WS_EX_TOOLWINDOW,
+        EnumWindows, GW_OWNER, GWL_EXSTYLE, GetClientRect, GetSystemMetrics, GetWindow,
+        GetWindowLongW, GetWindowThreadProcessId, IsWindowVisible, PostMessageW, SC_CLOSE,
+        SM_SHUTTINGDOWN, WM_SYSCOMMAND, WS_EX_TOOLWINDOW,
     };
     use windows::core::BOOL;
 
@@ -201,6 +207,12 @@ mod imp {
         let _ = unsafe { EnumWindows(Some(visit_visible), LPARAM((&raw mut search) as isize)) };
         search.found
     }
+
+    #[allow(unsafe_code)]
+    pub fn session_ending() -> bool {
+        // SAFETY: a plain query without pointers.
+        unsafe { GetSystemMetrics(SM_SHUTTINGDOWN) != 0 }
+    }
 }
 
 /// Elsewhere the launcher asks with a signal (`lifecycle::close`).
@@ -213,6 +225,10 @@ mod imp {
     pub fn has_visible_window_in_tree(_root_pid: u32) -> bool {
         false
     }
+
+    pub fn session_ending() -> bool {
+        false
+    }
 }
 
 #[cfg(test)]
@@ -222,6 +238,12 @@ mod tests {
     fn nothing_is_pressed_without_a_window() {
         assert!(!super::press(0));
         assert!(!super::press(std::process::id()));
+    }
+
+    /// The tests run in a session that stays.
+    #[test]
+    fn the_session_is_not_ending() {
+        assert!(!super::session_ending());
     }
 
     /// A test runner process without a GUI window, and PID 0, report no visible window.

@@ -59,7 +59,6 @@
       "tester": "Tài khoản thử nghiệm",
       "loading": "Đang tải chương trình…",
       "unreachable": "Hiện không thể kết nối với dịch vụ của chương trình.",
-      "retry": "Thử lại",
       "closed": "Chương trình chưa mở.",
       "rules": "Quy định",
       "signIn": "Đăng nhập tài khoản trình khởi chạy",
@@ -323,7 +322,7 @@
         "update": "Cập nhật",
         "later": "Để sau"
       },
-      "helpTip": "Tiền được tính bằng lượt xem nhân với mức trả của bạn và được giữ lại một thời gian ngắn trước khi thanh toán. Bạn có thể gửi tối đa 10 video mỗi ngày và có tối đa 50 video đang hoạt động cùng lúc."
+      "helpTip": "Tiền được tính bằng lượt xem nhân với mức trả của bạn. Bạn cần chờ một thời gian ngắn trước khi nhận tiền. Bạn có thể gửi tối đa 10 video mỗi ngày và có tối đa 50 video đang hoạt động cùng lúc."
     },
     "palette": {
       "find": "Tìm",
@@ -2655,7 +2654,7 @@
       "graphicsShaders": "Iris trước phiên bản 1.12, Oculus và OptiFine chỉ hoạt động với OpenGL",
       "zinkUsual": "Thông thường",
       "zinkName": "Zink",
-      "zinkAsk": "Với Zink, trò chơi chạy chậm hơn vài lần: ví dụ chỉ 10 khung hình/giây thay vì 60. Chỉ bật nếu bạn cần shader.",
+      "zinkAsk": "Với Zink, trò chơi chạy chậm hơn, còn khi dùng shader thì chậm hơn nhiều: chỉ khoảng 10 khung hình/giây. Chỉ bật nếu bạn cần shader.",
       "zinkTurnOn": "Bật Zink",
       "zinkHint": "Zink hỗ trợ đầy đủ OpenGL 4.6, giúp dùng được shader OptiFine và Iris, nhưng trò chơi sẽ chạy chậm hơn. Khoảng 10 MB sẽ được tải xuống khi khởi động trò chơi lần đầu.",
       "playElsewhere": {
@@ -2852,7 +2851,7 @@
       "phoneRendererAuto": "Tự động",
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
-      "phoneRendererHint": "“Tự động” chọn MobileGlues cho các modpack dùng Minecraft 1.17 trở lên và GL4ES cho phiên bản 1.16 trở xuống. Chỉ đổi nếu trò chơi hoặc mod hiển thị hình ảnh bị lỗi.",
+      "phoneRendererHint": "“Tự động” chọn MobileGlues cho Minecraft 1.17 trở lên và GL4ES cho phiên bản 1.16 trở xuống. Chỉ đổi nếu trò chơi hoặc mod hiển thị hình ảnh bị lỗi.",
       "phoneRendererWarnMobileglues": "MobileGlues không hỗ trợ OpenGL 2.1 cũ nên Minecraft 1.16 trở xuống có thể chỉ hiện màn hình trống. Hãy chọn GL4ES hoặc “Tự động”.",
       "memoryUnit": "MiB",
       "memoryOutside": "Trên máy tính này, bộ nhớ tối đa phải từ {min, number, ::group-off} đến {max, number, ::group-off} MiB.",
@@ -3520,11 +3519,13 @@
           "other": "Khác"
         },
         "details": "Chi tiết (tùy chọn)",
-        "detailsExample": "Ví dụ: có người trong chat đòi mật khẩu tài khoản của bạn"
+        "detailsExample": "Ví dụ: có người trong chat đòi mật khẩu tài khoản của bạn",
+        "needReason": "Chọn vấn đề bạn gặp phải."
       },
       "logsWait": "Vẫn đang tìm nhật ký của bạn. Vui lòng đợi một chút hoặc bỏ chọn ô để gửi mà không kèm nhật ký.",
       "logsFailed": "Không tìm thấy nhật ký của bạn. Nhấn “Gửi” lần nữa hoặc bỏ chọn ô để gửi mà không kèm nhật ký.",
-      "refused": "Dịch vụ không chấp nhận góp ý nên chưa gửi được. Nội dung bạn viết vẫn còn ở đây. Hãy bỏ bớt tệp rồi thử lại."
+      "refused": "Dịch vụ không chấp nhận góp ý nên chưa gửi được. Nội dung bạn viết vẫn còn ở đây. Hãy bỏ bớt tệp rồi thử lại.",
+      "already": "Có vẻ trình khởi chạy đã có tính năng này"
     },
     "deleteInstance": {
       "delete": "Xóa bản cài đặt",
@@ -5061,7 +5062,11 @@
         "sourceCheckedLabel": "Đã được danh mục kiểm tra",
         "sourceCheckedTip": "Đã được danh mục kiểm tra: tệp được lưu trên máy chủ của chúng tôi và đã qua kiểm tra an toàn.",
         "trailer": "Trailer",
-        "trailerPlay": "Xem trailer"
+        "trailerPlay": "Xem trailer",
+        "tooBig": "Modpack này có {count, plural, other {# mod}}. Cần khoảng {needs} GB bộ nhớ, nhưng trên điện thoại này, trò chơi chỉ được cấp khoảng {gets} GB.",
+        "forComputer": "Để dành cho máy tính",
+        "savedForComputer": "Đã để dành cho máy tính",
+        "installAnyway": "Vẫn cài đặt"
       },
       "add": {
         "title": "Thêm {title} vào {name}",
@@ -5370,7 +5375,6 @@
       },
       "requests": {
         "hint": "Những gì bạn đã yêu cầu thêm vào danh mục và tiến độ của từng yêu cầu.",
-        "none": "Chưa có yêu cầu nào.",
         "refresh": "Làm mới",
         "states": {
           "queued": "Đang chờ",
@@ -6143,7 +6147,6 @@
         "sharedNone": "Bạn chưa chia sẻ gì.",
         "ready": "Sẵn sàng chia sẻ",
         "readyHelp": "Các bản cài đặt có mod và tệp riêng của bạn chưa được chia sẻ.",
-        "readyNone": "Chưa có gì mới để chia sẻ.",
         "requests": "Yêu cầu của tôi",
         "changed": "Có thay đổi",
         "checking": "Đang kiểm tra",
@@ -6276,7 +6279,25 @@
         "newVersion": "Phiên bản mới",
         "whoFixed": "Chỉ người tạo modpack mới được quyết định ai sẽ nhận được modpack đó."
       },
-      "modpackIsInstallation": "Modpack được cài thành một bản cài đặt mới với phiên bản Minecraft, trình tải mod và các mod riêng."
+      "modpackIsInstallation": "Modpack được cài thành một bản cài đặt mới với phiên bản Minecraft, trình tải mod và các mod riêng.",
+      "packFit": {
+        "forPhone": "Cho điện thoại này",
+        "tabs": {
+          "light": "Nhẹ",
+          "heavy": "Nặng",
+          "computer": "Cho máy tính"
+        },
+        "fitHow": "Chúng tôi dựa vào bộ nhớ và bộ xử lý của điện thoại, cùng số mod trong modpack.",
+        "heavyHow": "Các modpack này có thể khởi động lâu và hơi giật. Những modpack mà chúng tôi chưa đếm số mod nằm ở cuối danh sách.",
+        "computerHow": "Các modpack này có nhiều mod đến mức điện thoại thường không đủ bộ nhớ. Bạn vẫn có thể cài đặt bất kỳ modpack nào.",
+        "none": "Chưa có modpack nào ở đây.",
+        "mods": "{count, plural, other {# mod}}",
+        "words": {
+          "light": "Nhẹ",
+          "heavy": "Nặng",
+          "computer": "Cho máy tính"
+        }
+      }
     },
     "worlds": {
       "title": "Thế giới cùng bạn bè",
@@ -6345,13 +6366,6 @@
         "players": "{count, plural, =0 {Chưa có ai chơi} other {# người chơi: {names}}}",
         "health": "{tps} TPS (mỗi tick mất {ms} ms)",
         "behind": "{count, plural, other {Máy chủ xử lý chậm # lần trong 10 phút qua}}",
-        "phases": {
-          "starting": "Đang khởi động",
-          "ready": "Đang mở",
-          "stopping": "Đang lưu và đóng",
-          "exited": "Đã đóng",
-          "restarting": "Đang khởi động lại"
-        },
         "ended": {
           "stopped": "Thế giới đã được đóng và lưu.",
           "server_exited": "Máy chủ của thế giới đã dừng.",
@@ -6369,7 +6383,6 @@
         "titleUnknownStopping": "Thế giới của bạn đang lưu và đóng",
         "titleUnknownClosed": "Thế giới của bạn đã đóng",
         "titleRestarting": "“{room}” đang khởi động lại",
-        "restarting": "{why, select, hung {Máy chủ bị treo lúc {time}} other {Máy chủ gặp sự cố lúc {time}}}. Trình khởi chạy đang khởi động lại máy chủ. Bạn bè có thể chờ trong trò chơi và sẽ tự động kết nối lại.",
         "restarted": "{why, select, hung {Máy chủ bị treo lúc {time} và đã được khởi động lại.} other {Máy chủ gặp sự cố lúc {time} và đã được khởi động lại.}}",
         "restartMod": "Mod “{mod}” có thể là nguyên nhân.",
         "restartCount": "Số lần khởi động lại trong giờ qua: {count}/{limit}.",
@@ -6390,21 +6403,33 @@
           "saved": "Thế giới của bạn đã được lưu.",
           "lastMinutes": "Vài phút cuối có thể chưa được lưu."
         },
-        "memory": "Bộ nhớ: {used}/{max}"
+        "memory": "Bộ nhớ: {used}/{max}",
+        "titleStarting": "{room} đang khởi động",
+        "titleUnknownStarting": "Thế giới của bạn đang khởi động",
+        "closesNext": "Thế giới sẽ đóng ngay khi lưu xong.",
+        "titleReopening": "{room} đang mở lại",
+        "titleUnknownReopening": "Thế giới của bạn đang mở lại",
+        "reopeningShort": "Đã mất kết nối. Bạn bè sẽ tự động kết nối lại.",
+        "titleUnknownRestarting": "Thế giới của bạn đang khởi động lại",
+        "crashed": "{why, select, hung {Máy chủ bị treo lúc {time}.} other {Máy chủ gặp sự cố lúc {time}.}}",
+        "friendsReturn": "Bạn bè sẽ tự động kết nối lại."
       },
       "guest": {
         "title": "Trong {room}",
         "connected": "Đã kết nối với chủ phòng. Nhấn «Chơi» để mở trò chơi.",
         "lost": "Đã mất kết nối với chủ phòng.",
-        "path": {
-          "direct": "Kết nối: trực tiếp với máy tính của chủ phòng.",
-          "relay": "Kết nối: qua máy chủ chuyển tiếp của chúng tôi vì không thể kết nối trực tiếp giữa hai máy tính.",
-          "relayIn": "Kết nối: qua máy chủ chuyển tiếp của chúng tôi tại {city} vì không thể kết nối trực tiếp giữa hai máy tính."
-        },
         "reconnecting": "Đã mất kết nối với chủ phòng. Đang kết nối lại…",
         "again": "Kết nối lại",
         "titleUnknown": "Trong thế giới của bạn bè",
-        "restarting": "Thế giới đang khởi động lại. Nếu bạn đang trong trò chơi, trò chơi sẽ tự kết nối lại ngay khi thế giới mở lại."
+        "restarting": "Thế giới đang khởi động lại. Nếu bạn đang trong trò chơi, trò chơi sẽ tự kết nối lại ngay khi thế giới mở lại.",
+        "titleLost": "Mất kết nối với {room}",
+        "titleRefused": "Không thể vào {room}",
+        "route": {
+          "direct": "Kết nối trực tiếp với chủ phòng",
+          "relay": "Kết nối qua máy chủ trung gian",
+          "relayIn": "Kết nối qua máy chủ trung gian: {city}"
+        },
+        "relayWhy": "Không thể kết nối trực tiếp hai máy tính, nên kết nối được chuyển qua máy chủ trung gian của chúng tôi."
       },
       "refusals": {
         "BAD_FRAME": "Trình khởi chạy của chủ phòng không hiểu dữ liệu từ trình khởi chạy của bạn. Hãy cập nhật cả hai.",
@@ -6644,7 +6669,6 @@
         "title": "Thế giới chơi đơn của bạn",
         "hint": "Bạn có thể sao chép chúng thành thế giới chơi cùng bạn bè. Bản gốc vẫn nằm trong bản cài đặt ban đầu.",
         "meta": "{installation}, {game}",
-        "none": "Các bản cài đặt của bạn chưa có thế giới chơi đơn nào.",
         "importNamed": "Nhập {name}",
         "metaSize": "{installation}, {game}, {size}"
       },
@@ -6804,7 +6828,18 @@
         "prepButton": "Tải trước",
         "prepDone": "Đã tải xong mọi thứ. Khi thế giới mở, bạn sẽ chỉ mất vài giây để tham gia.",
         "notify": "Báo khi thế giới mở",
-        "closedTitle": "Thế giới đã đóng"
+        "closedTitle": "Thế giới đã đóng",
+        "metaOne": "đang chờ mod {mod}",
+        "metaMany": "mod đã sẵn sàng: {ready, number}/{total, number}",
+        "notMade": "chưa tạo được thế giới",
+        "note": "{count, plural, other {Đang tìm và kiểm tra mod. Thế giới của bạn sẽ tự động được tạo khi mọi thứ sẵn sàng.}}",
+        "slow": "{count, plural, =1 {Việc kiểm tra hơi lâu, nhưng thế giới của bạn vẫn sẽ tự động được tạo. Bạn không muốn chờ? Hãy nhờ bạn của bạn cài mod này, rồi vào thế giới chơi đơn của mình để mời người đó.} other {Việc kiểm tra hơi lâu, nhưng thế giới của bạn vẫn sẽ tự động được tạo. Bạn không muốn chờ? Hãy nhờ bạn của bạn cài các mod này, rồi vào thế giới chơi đơn của mình để mời người đó.}}",
+        "busy": "Các mod đã sẵn sàng. Thế giới sẽ tự động được tạo ngay khi bạn đóng trò chơi.",
+        "missingOne": "Không tìm thấy mod {mod}. Bạn vẫn có thể chơi cùng bạn bè với mod này: hãy nhờ họ cài mod đó, rồi vào thế giới chơi đơn của bạn để mời họ.",
+        "missingMany": "Không tìm thấy các mod này. Bạn vẫn có thể chơi cùng bạn bè với các mod đó: hãy nhờ họ cài các mod này, rồi vào thế giới chơi đơn của bạn để mời họ.",
+        "stop": "Hủy",
+        "remove": "Gỡ bỏ",
+        "play": "Mở trò chơi"
       },
       "signedOut": {
         "ownTitle": "Thế giới riêng cùng bạn bè",
@@ -6812,10 +6847,6 @@
         "signInAgain": "Bạn đã đăng xuất khỏi tài khoản trình khởi chạy. Vui lòng đăng nhập lại.",
         "serversTitle": "Máy chủ trực tuyến",
         "serversText": "Các máy chủ lớn với cộng đồng riêng. Không cần tài khoản trình khởi chạy.",
-        "serversLoading": "Đang tìm máy chủ…",
-        "serversOfflineTitle": "Không có kết nối Internet",
-        "serversOfflineText": "Các máy chủ sẽ xuất hiện ở đây khi trình khởi chạy có kết nối mạng trở lại.",
-        "serversNone": "Hiện không có máy chủ nào để hiển thị.",
         "moreTitle": "Tiện ích khác khi có tài khoản trình khởi chạy",
         "skinsTitle": "Ngoại hình và áo choàng",
         "skinsText": "Có bản HD và có hiệu ứng động. Ai cài mod của trình khởi chạy cũng thấy được.",
@@ -6890,8 +6921,6 @@
         "offHint": "Mod đang tắt trong Cài đặt. Khi bật, mod sẽ hoạt động từ lần khởi động trò chơi tiếp theo.",
         "turnedOn": "Đã bật mod của trình khởi chạy. Khởi động lại trò chơi để mời bạn bè.",
         "turnOn": "Bật",
-        "modsTitle": "Bạn bè không thể tự động cài các mod này",
-        "modsHint": "Các mod này không có trong danh mục của trình khởi chạy. Hãy thêm chúng bằng liên kết trong thẻ Mod, xóa chúng khỏi bản cài đặt hoặc vẫn mở thế giới nếu bạn bè đã cài các mod giống hệt.",
         "showFiles": "Hiện tệp",
         "tag": "Thế giới chơi đơn",
         "openWhile": "Mở khi {owner} đang chơi",
@@ -6899,10 +6928,20 @@
         "phoneLimit": "Tối đa {count, plural, other {# người bạn}} cùng lúc: điện thoại chạy cả thế giới lẫn trò chơi của bạn nên sẽ nóng hơn và nhanh hết pin hơn.",
         "phoneWeakTitle": "Điện thoại này không đủ sức mở thế giới cho bạn bè",
         "phoneWeakHint": "Chạy cả máy chủ và trò chơi cùng lúc trên điện thoại này sẽ quá chậm. Thay vào đó, bạn bè có thể mời bạn vào thế giới của họ.",
-        "harmfulTitle": "Các mod này bị chặn vì có mã độc",
-        "harmfulHint": "Xóa chúng khỏi bản cài đặt trước khi mở thế giới cho bạn bè.",
         "openAnyway": "Vẫn mở",
-        "tooManyInvites": "Đã có 20 lời mời vào thế giới này còn hiệu lực nên chưa thể gửi thêm. Mỗi lời mời có hiệu lực trong 24 giờ, hãy thử lại sau."
+        "tooManyInvites": "Đã có 20 lời mời vào thế giới này còn hiệu lực nên chưa thể gửi thêm. Mỗi lời mời có hiệu lực trong 24 giờ, hãy thử lại sau.",
+        "phoneWeakShort": "Thay vào đó, hãy nhờ bạn bè mời bạn vào thế giới của họ.",
+        "harmfulOne": "Mod {mod} nguy hiểm",
+        "harmfulMany": "Mod nguy hiểm: {count, number}",
+        "harmfulRemove": "{count, plural, other {Gỡ mod nguy hiểm để mời bạn bè.}}",
+        "waitOne": "Đang tìm mod {mod}",
+        "waitMany": "Đang tìm mod: đã có {ready, number}/{total, number}",
+        "waitHint": "Kiểm tra xong là bạn có thể mời bạn bè.",
+        "missingOne": "Không tìm thấy mod {mod}",
+        "missingMany": "{count, plural, other {Không tìm thấy # mod}}",
+        "missingHint": "{count, plural, other {Bạn bè sẽ phải tự cài mod còn thiếu.}}",
+        "failedTitle": "Không thể mở thế giới cho bạn bè",
+        "again": "Thử lại"
       },
       "openCount": "Đang mở · {online}/{max}",
       "playingCount": "{online}/{max}",
@@ -6925,10 +6964,6 @@
         "stopAndStart": "Đóng thế giới và chuyển",
         "starting": "Đang chuẩn bị…",
         "betterAction": "Chuyển cho {nick}",
-        "sourceTitle": "Đang chuyển quyền chủ phòng cho {nick}",
-        "sourceTitleUnknown": "Đang chuyển quyền chủ phòng",
-        "targetTitle": "{nick} muốn chuyển quyền chủ phòng cho bạn",
-        "targetTitleUnknown": "Đang nhận quyền chủ phòng của thế giới này",
         "offerMeta": "{size} · {files, plural, other {# tệp}}",
         "offerHint": "Chấp nhận trên máy tính này để tải thế giới về và trở thành chủ phòng. Bạn cần chấp nhận EULA Minecraft trước khi mở thế giới lần đầu. Đừng đóng Fenek cho đến khi chuyển xong.",
         "phoneOnly": "Mở Fenek trên máy tính để nhận và chạy thế giới này.",
@@ -6942,16 +6977,31 @@
         "expired": "Lời đề nghị chuyển quyền chủ phòng đã hết hạn trước khi được chấp nhận.",
         "phases": {
           "preparing": "Đang sao lưu thế giới và chuẩn bị chuyển…",
-          "waiting": "Đang chờ chủ phòng mới chấp nhận trên máy tính của họ…",
-          "sending": "Đang gửi các tệp thế giới…",
-          "receiving": "Đang tải xuống và kiểm tra các tệp thế giới…",
-          "committing": "Đang chuyển quyền sở hữu phòng…",
-          "done": "Đã chuyển xong.",
-          "failed": "Chuyển không thành công."
-        }
+          "committing": "Đang chuyển quyền sở hữu phòng…"
+        },
+        "targetTitle": "{nick} đang chuyển thế giới «{room}» cho bạn",
+        "offerShort": "Từ giờ, thế giới này sẽ chạy trên máy tính của bạn.",
+        "sending": "Đang chuyển thế giới «{room}»",
+        "receiving": "Đang tải thế giới «{room}»",
+        "handed": "Đã chuyển thế giới «{room}»",
+        "taken": "Thế giới «{room}» giờ là của bạn",
+        "notDone": "Không chuyển được thế giới «{room}»",
+        "waitingFor": "Đang chờ {nick} chấp nhận trên máy tính của họ…",
+        "acceptAgain": "Chấp nhận lại"
       },
       "keptOnPhone": "Trên điện thoại này",
-      "phoneRoom": "Bạn cần máy tính để mở phòng. Trên điện thoại, hãy mời bạn bè ngay trong trò chơi: vào một thế giới chơi đơn rồi nhấn “Mời bạn bè”."
+      "phoneRoom": "Bạn cần máy tính để mở phòng. Trên điện thoại, hãy mời bạn bè ngay trong trò chơi: vào một thế giới chơi đơn rồi nhấn “Mời bạn bè”.",
+      "disconnectShort": "Rời",
+      "missing": {
+        "more": "{count, plural, other {và # mod nữa}}",
+        "title": "Mod ngoài danh mục: {count, number}",
+        "states": {
+          "searching": "Đang tìm",
+          "checking": "Đang kiểm tra",
+          "ready": "Sẵn sàng",
+          "not_found": "Không tìm thấy"
+        }
+      }
     },
     "advancements": {
       "title": "Tiến trình",
@@ -7174,7 +7224,6 @@
       "paging": "Các trang danh sách",
       "loading": "Đang tải danh sách",
       "failed": "Không tải được danh sách. Hãy kiểm tra kết nối và thử lại.",
-      "retry": "Thử lại",
       "nothing": "Không tìm thấy kết quả. Hãy đổi từ khóa hoặc bộ lọc.",
       "reset": "Đặt lại bộ lọc",
       "detailsLoading": "Đang tải chi tiết",
@@ -7855,7 +7904,12 @@
       "noticeZypper": "Trình khởi chạy bạn đang dùng được cài từ gói .rpm và nhận bản cập nhật từ kho phần mềm của chúng tôi dành cho zypper.",
       "availableBodyRestart": "Tải bản cập nhật ngay, rồi khởi động lại trình khởi chạy để cài đặt.",
       "readyBodyRestart": "Bản cập nhật đã được tải xuống và kiểm tra. Trình khởi chạy bạn đang dùng không nằm trong thư mục cài đặt, nên bạn cần khởi động lại trình khởi chạy để cài bản cập nhật.",
-      "readyShortRestart": "Đã tải xong. Khởi động lại trình khởi chạy để cài đặt."
+      "readyShortRestart": "Đã tải xong. Khởi động lại trình khởi chạy để cài đặt.",
+      "space": {
+        "needsSpace": "Bản cập nhật cần dung lượng trống",
+        "barTitle": "Không đủ dung lượng để cập nhật",
+        "barSub": "Cần {need}, nhưng chỉ còn trống {free}."
+      }
     },
     "downloads": {
       "title": "Tải xuống",
@@ -8499,7 +8553,8 @@
       },
       "safetyTipShort": "Đừng cho ai biết mật khẩu hay mã trong email và tin nhắn SMS, kể cả bạn bè.",
       "askTitle": "Đăng nhập để hỏi Fenek",
-      "askSignedOut": "Câu hỏi của bạn đã được lưu. Bạn sẽ thấy câu hỏi ở đây sau khi đăng nhập. Tài khoản hoàn toàn miễn phí."
+      "askSignedOut": "Câu hỏi của bạn đã được lưu. Bạn sẽ thấy câu hỏi ở đây sau khi đăng nhập. Tài khoản hoàn toàn miễn phí.",
+      "askFirst": "Trợ lý có thể giúp bạn cài mod, xử lý lỗi văng game và chơi cùng bạn bè. Tài khoản hoàn toàn miễn phí."
     },
     "voice": {
       "call": "Gọi",
@@ -9641,7 +9696,8 @@
         "noSpace": "Điện thoại không đủ dung lượng cho tệp này.",
         "tooLarge": "Tệp quá lớn, trình khởi chạy không xử lý được.",
         "unreadable": "Không đọc được tệp.",
-        "addShaderPack": "Thêm gói shader"
+        "addShaderPack": "Thêm gói shader",
+        "bedrockWorld": "Thế giới này thuộc Minecraft trên điện thoại hoặc máy chơi game (Bedrock Edition). Java Edition không mở được thế giới này."
       },
       "folderFallback": {
         "titles": {
@@ -9963,7 +10019,8 @@
         "warning": "Nếu bạn không tự nhập nội dung này ngay trước đó, hãy nhấn «Để sau»."
       },
       "journal": {
-        "fatalAlert": "Trình khởi chạy đã dừng do lỗi nội bộ.\n\nThông tin lỗi đã được lưu lại. Vui lòng mở lại trình khởi chạy để gửi báo cáo."
+        "fatalAlert": "Trình khởi chạy đã dừng do lỗi nội bộ.\n\nThông tin lỗi đã được lưu lại. Vui lòng mở lại trình khởi chạy để gửi báo cáo.",
+        "noWebview": "Trình khởi chạy không thể khởi động vì Windows thiếu thành phần WebView2.\n\nVui lòng cài đặt lại Fenek Launcher để khôi phục thành phần này. Thế giới và mod của bạn vẫn còn nguyên."
       },
       "discord": {
         "getLauncher": "Tải trình khởi chạy",
@@ -10522,7 +10579,7 @@
       "spare": {
         "title": "Tệp thừa của trình khởi chạy · {size}",
         "text": "Các phiên bản trò chơi, thư viện và Java không còn bản cài đặt nào dùng đến, cùng các tệp tải dở. Thế giới, mod và ảnh chụp màn hình vẫn được giữ lại.",
-        "short": "Các phiên bản trò chơi và Java không dùng đến, cùng các tệp tải dở. Thế giới và mod vẫn được giữ lại.",
+        "short": "Các phiên bản trò chơi không dùng đến. Thế giới và mod vẫn được giữ lại.",
         "button": "Dọn",
         "clearing": "Đang dọn…"
       },
@@ -10545,7 +10602,7 @@
         "title": "Bộ nhớ hệ thống",
         "text": "Hệ thống sẽ hiển thị các tệp lớn, tệp tạm và ứng dụng bạn không dùng đến.",
         "phoneTitle": "Bộ nhớ điện thoại",
-        "phoneText": "Android sẽ hiển thị những gì đang chiếm bộ nhớ.",
+        "phoneText": "Hiển thị những gì đang chiếm bộ nhớ.",
         "button": "Mở"
       },
       "takes": "Cần khoảng {size}",
@@ -10553,7 +10610,10 @@
       "waitsOther": "Trình khởi chạy sẽ tự hoàn tất công việc đang dở ngay khi có đủ dung lượng.",
       "hintMove": "Ổ đĩa {disk} gần đầy. Ổ đĩa {other} còn trống {free}. Chuyển trò chơi sang đó nhé?",
       "hintMoveButton": "Chuyển sang {other}",
-      "hintLow": "{where, select, phone {Bộ nhớ điện thoại} none {Ổ đĩa} other {Ổ đĩa {disk}}} gần đầy: còn trống {free}."
+      "hintLow": "{where, select, phone {Bộ nhớ điện thoại} none {Ổ đĩa} other {Ổ đĩa {disk}}} gần đầy: còn trống {free}.",
+      "leadUpdate": "Bản cập nhật trình khởi chạy cần {need}, nhưng {where, select, phone {bộ nhớ điện thoại} none {ổ đĩa} other {ổ đĩa {disk}}} chỉ còn trống {free}.",
+      "waitsUpdate": "Quá trình cập nhật sẽ tự tiếp tục ngay khi có đủ dung lượng.",
+      "waitsUpdatePhone": "Sau đó, quá trình cập nhật sẽ tự tiếp tục."
     },
     "startup": {
       "title": "Đang khởi chạy",
@@ -10592,6 +10652,37 @@
       "help2": "Cài đặt bản cập nhật macOS hoặc Safari được đề xuất.",
       "help3": "Mở lại trình khởi chạy.",
       "helpKeep": "Các tệp, thế giới và cài đặt của bạn sẽ không bị mất."
+    },
+    "loadFailed": {
+      "offlineTitle": "Không có Internet",
+      "offlineText": "Bạn vẫn có thể chơi khi không có mạng. Trang này sẽ tự tải khi có mạng trở lại.",
+      "title": "Không tải được trang",
+      "retry": "Thử lại"
+    },
+    "signInWays": {
+      "noGameText": "Bạn đã mua trò chơi bằng email khác? Hãy đăng nhập bằng tài khoản đó. Minecraft trên điện thoại hoặc máy chơi game (Bedrock) là trò chơi riêng, không dùng được ở đây.",
+      "buy": "Mua trò chơi",
+      "other": "Dùng tài khoản khác",
+      "byNick": "Chơi bằng tên người chơi",
+      "childTitle": "Đây là tài khoản trẻ em",
+      "childText": "Hãy nhờ người lớn cho phép chơi trực tuyến trong cài đặt gia đình Microsoft, rồi đăng nhập lại.",
+      "family": "Cài đặt gia đình",
+      "termsTitle": "Còn bước chấp nhận điều khoản Xbox",
+      "termsText": "Hãy đăng nhập vào xbox.com bằng tài khoản này và chấp nhận điều khoản, rồi quay lại đây đăng nhập lần nữa.",
+      "xbox": "Mở xbox.com",
+      "declinedTitle": "Đã hủy đăng nhập trên điện thoại",
+      "declinedText": "Nếu bạn lỡ tay hủy, hãy lấy mã mới.",
+      "offlineTitle": "Không lấy được mã",
+      "retry": "Thử lại",
+      "savedReauth": "Đăng nhập lại vào {name}",
+      "savedReauthText": "Phiên đăng nhập đã hết hạn. Microsoft yêu cầu bạn đăng nhập lại thì mới có thể khởi động trò chơi.",
+      "savedNoGame": "{name} không còn sở hữu trò chơi",
+      "savedNoGameText": "Có thể gói Game Pass của bạn đã hết hạn. Hãy gia hạn hoặc đăng nhập bằng tài khoản đã mua trò chơi.",
+      "savedRestricted": "Tài khoản {name} bị hạn chế",
+      "setupNick": "Chỉ cần chọn tên người chơi",
+      "setupNickText": "Bạn đã mua trò chơi, nhưng cần có tên người chơi mới khởi động được.",
+      "setupXbox": "Còn bước tạo hồ sơ Xbox",
+      "savedRestrictedText": "Hãy nhờ người lớn cho phép chơi trực tuyến trong cài đặt gia đình Microsoft."
     }
   },
   "errors": {
@@ -10744,7 +10835,7 @@
     "Deleting the old data folder": "Xóa thư mục dữ liệu cũ",
     "Couldn’t save details of an interrupted operation.": "Không thể lưu thông tin về thao tác bị gián đoạn.",
     "Couldn’t download {what} (HTTP {status}).": "Không thể tải xuống {what} (HTTP {status}).",
-    "The map stopped drawing.": "Đã dừng vẽ bản đồ.",
+    "The map stopped rendering.": "Đã dừng vẽ bản đồ.",
     "Duplicating stopped.": "Đã dừng tạo bản sao.",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "Mỗi tùy chọn JVM phải bắt đầu bằng \"-\", giá trị phải nằm sau \"=\": {option}",
     "Each part of the feed can only be hidden once.": "Mỗi phần của bảng tin chỉ có thể ẩn một lần.",
@@ -10821,7 +10912,7 @@
     "mod loader metadata": "siêu dữ liệu trình tải mod",
     "There’s no Java program at this path.": "Không tìm thấy chương trình Java tại đường dẫn này.",
     "No RTX Remix release found.": "Không tìm thấy bản phát hành RTX Remix.",
-    "The mirror has no address for this.": "Không có địa chỉ trên máy chủ tải dự phòng.",
+    "The mirror doesn’t have this file.": "Không có địa chỉ trên máy chủ tải dự phòng.",
     "No modpacks were found in this launcher’s folder.": "Không tìm thấy modpack nào trong thư mục của trình khởi chạy này.",
     "There’s no client for this source.": "Không có ứng dụng khách cho nguồn này.",
     "There’s no download waiting for an answer.": "Không có lượt tải xuống nào đang chờ phản hồi.",
@@ -11041,7 +11132,7 @@
     "The host changed the room's mods. Press Play again to get them.": "Chủ phòng đã thay đổi mod của phòng. Nhấn Chơi lần nữa để tải chúng.",
     "The host’s address doesn’t match.": "Địa chỉ của chủ phòng không khớp.",
     "Can’t reach the host’s computer.": "Không thể kết nối với máy tính của chủ phòng.",
-    "The host’s nick can’t join as a guest.": "Không thể dùng tên người chơi của chủ phòng để tham gia với tư cách khách.",
+    "The host’s nick isn’t available to guests.": "Không thể dùng tên người chơi của chủ phòng để tham gia với tư cách khách.",
     "The icon can’t be larger than 512 KB.": "Biểu tượng không được lớn hơn 512 KB.",
     "Couldn’t read the icon.": "Không thể đọc biểu tượng.",
     "The icon must be a PNG, JPEG or WebP picture no larger than 2048 pixels.": "Biểu tượng phải là ảnh PNG, JPEG hoặc WebP có kích thước không quá 2048 pixel.",
@@ -11113,7 +11204,7 @@
     "Couldn’t read the modpack.": "Không thể đọc modpack.",
     "Couldn’t save the modpack.": "Không thể ghi modpack.",
     "Couldn’t connect to the mods catalog.": "Không thể tạo ứng dụng khách cho danh mục mod.",
-    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or pick its version for this installation’s lwjgl3ify.": "Thư mục mods chứa bản dựng lwjgl3ify khác với {version} của bản cài đặt này. Hãy xóa bản dựng đó khỏi thư mục mods hoặc chọn phiên bản đó cho lwjgl3ify của bản cài đặt.",
+    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or choose the same lwjgl3ify version in this installation’s settings.": "Thư mục mods chứa bản dựng lwjgl3ify khác với {version} của bản cài đặt này. Hãy xóa bản dựng đó khỏi thư mục mods hoặc chọn phiên bản đó cho lwjgl3ify của bản cài đặt.",
     "The monthly limit can’t be more than {max} MiB.": "Giới hạn hằng tháng không được vượt quá {max} MiB.",
     "The new folder can’t be inside the current data folder or contain it.": "Thư mục mới không được nằm trong hoặc chứa thư mục dữ liệu hiện tại.",
     "The file you opened isn’t there anymore. Open it again.": "Tệp đã mở không còn ở đó. Hãy mở lại tệp.",
@@ -11222,7 +11313,7 @@
     "The world server stopped while starting.": "Máy chủ thế giới đã dừng trong lúc khởi động.",
     "The world server with the new mods didn’t shut down properly.": "Máy chủ thế giới dùng các mod mới đã gặp lỗi khi tắt.",
     "Couldn’t set up protection for the world server.": "Không thể thiết lập bảo vệ cho máy chủ thế giới.",
-    "The world server's settings are too large for a world.": "Dữ liệu cài đặt máy chủ quá lớn đối với một thế giới.",
+    "The world server’s settings take up too much space.": "Dữ liệu cài đặt máy chủ quá lớn đối với một thế giới.",
     "The world update stopped.": "Quá trình cập nhật thế giới đã dừng.",
     "The world’s data pack folder isn’t actually a folder.": "Đường dẫn thư mục gói dữ liệu của thế giới không trỏ đến một thư mục.",
     "The world's earlier mods are gone. Restore one of its backups.": "Các mod trước đây của thế giới không còn nữa. Hãy khôi phục một bản sao lưu của thế giới.",
@@ -11246,7 +11337,6 @@
     "There’s no folder with this code. Check the code and try again.": "Không có thư mục nào ứng với mã này. Hãy kiểm tra mã rồi thử lại.",
     "There’s no game log to share yet.": "Chưa có nhật ký trò chơi để chia sẻ.",
     "There’s no gamepad mod for this version of the game yet.": "Chưa có mod hỗ trợ tay cầm cho phiên bản trò chơi này.",
-    "There’s nothing here the launcher can bring in: no instance from another launcher, no mods folder and no game folder.": "Ở đây không có bản cài đặt nào có thể nhập: không có bản cài đặt từ trình khởi chạy khác, thư mục mod hay thư mục trò chơi.",
     "There’s no pack with this code. Check the code and try again.": "Không có modpack nào ứng với mã này. Hãy kiểm tra mã rồi thử lại.",
     "There’s no sign-in with that identifier.": "Không có phiên đăng nhập nào với mã định danh đó.",
     "There’s no unfinished search.": "Không có lượt tìm kiếm nào còn dang dở.",
@@ -11286,12 +11376,12 @@
     "This backup is too old to become a new installation.": "Bản sao lưu này quá cũ để tạo thành bản cài đặt mới.",
     "This backup doesn’t exist anymore.": "Bản sao lưu này không còn tồn tại.",
     "This block can’t be added to this installation.": "Không thể thêm nhóm mod này vào bản cài đặt này.",
-    "This change to your favourites can’t be made.": "Không thể thực hiện thay đổi này với danh sách yêu thích.",
+    "The launcher can’t change your favorites this way.": "Không thể thực hiện thay đổi này với danh sách yêu thích.",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "Tài khoản trẻ em này cần được thêm vào gia đình Microsoft hoặc được phụ huynh cho phép chơi trực tuyến.",
     "This code has expired. Show a new one on the computer.": "Mã này đã hết hiệu lực. Hãy hiển thị mã mới trên máy tính.",
-    "This code leads to a different pack, not the one this installation was made from.": "Mã này dẫn đến modpack khác, không phải modpack dùng để tạo bản cài đặt này.",
-    "This code no longer leads to a pack. Ask for a new one.": "Mã này không còn dẫn đến modpack nào. Hãy xin mã mới.",
-    "This code now leads to a different version of the pack. Open the code again.": "Mã này hiện dẫn đến phiên bản khác của modpack. Hãy mở lại mã.",
+    "This code is for a different pack, not the one this installation was made from.": "Mã này dẫn đến modpack khác, không phải modpack dùng để tạo bản cài đặt này.",
+    "This pack code no longer works. Ask for a new one.": "Mã này không còn dẫn đến modpack nào. Hãy xin mã mới.",
+    "This code is now for a different version of the pack. Enter the code again.": "Mã này hiện dẫn đến phiên bản khác của modpack. Hãy mở lại mã.",
     "Couldn’t find this collection. Only public collections can be read, so check that it isn’t private.": "Không tìm thấy bộ sưu tập này. Chỉ có thể đọc bộ sưu tập công khai: hãy kiểm tra xem nó có đang ở chế độ riêng tư không.",
     "This computer has {physicalMib} MiB of memory. The game ({gameMib} MiB), the world server ({serverMib} MiB) and the system ({reserveMib} MiB) need more. Give the server or the game less memory.": "Máy tính này có {physicalMib} MiB bộ nhớ. Trò chơi ({gameMib} MiB), máy chủ thế giới ({serverMib} MiB) và hệ thống ({reserveMib} MiB) cần nhiều hơn mức đó. Hãy giảm bộ nhớ cấp cho máy chủ hoặc trò chơi.",
     "This computer is already in a room. Leave it first.": "Máy tính này đã ở trong một phòng. Hãy rời phòng đó trước.",
@@ -11315,8 +11405,8 @@
     "This folder can’t be turned into an installation.": "Không thể tạo bản cài đặt từ thư mục này.",
     "This folder has too many files with that name.": "Thư mục này có quá nhiều tệp mang tên đó.",
     "This folder isn’t a Minecraft world.": "Thư mục này không phải thế giới Minecraft.",
-    "This game run doesn’t exist.": "Lần chạy trò chơi này không tồn tại.",
-    "This game run is unknown.": "Không nhận diện được lần chạy trò chơi này.",
+    "This game session doesn’t exist.": "Lần chạy trò chơi này không tồn tại.",
+    "The launcher doesn’t recognize this game session.": "Không nhận diện được lần chạy trò chơi này.",
     "This game version isn’t available while safe chat is on, because it doesn’t have our mod that hides bad words and links.": "Không thể dùng phiên bản trò chơi này khi bật trò chuyện an toàn: phiên bản này không có mod của chúng tôi để ẩn từ ngữ xấu và liên kết.",
     "This installation already exists.": "Bản cài đặt này đã tồn tại.",
     "This installation can’t have any more pinned files.": "Bản cài đặt này đã đạt giới hạn số tệp được ghim.",
@@ -11334,7 +11424,7 @@
     "This installation is too large to export as a modpack.": "Bản cài đặt này quá lớn để xuất thành modpack.",
     "This installation needs Java 9 or newer. Choose another Java for it, or Auto.": "Bản cài đặt này cần Java 9 trở lên. Hãy chọn Java khác hoặc chọn Tự động.",
     "This installation record was written by a newer launcher.": "Bản ghi của bản cài đặt này được tạo bằng phiên bản trình khởi chạy mới hơn.",
-    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app does not have it yet: it comes with an update.": "Bản cài đặt này khởi chạy qua launchwrapper (Forge đến 1.12.2, LiteLoader), cần Java 8 dành cho điện thoại. Phiên bản ứng dụng này chưa có Java đó; Java sẽ được bổ sung trong bản cập nhật.",
+    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app doesn’t have it yet. It will be added in an update.": "Bản cài đặt này khởi chạy qua launchwrapper (Forge đến 1.12.2, LiteLoader), cần Java 8 dành cho điện thoại. Phiên bản ứng dụng này chưa có Java đó; Java sẽ được bổ sung trong bản cập nhật.",
     "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which runs on Java 8 only. Choose Java 8 for it, or Auto.": "Bản cài đặt này khởi chạy qua launchwrapper (Forge đến 1.12.2, LiteLoader), chỉ chạy trên Java 8. Hãy chọn Java 8 hoặc Tự động.",
     "This installation uses the game's shared server list.": "Bản cài đặt này dùng danh sách máy chủ chung của trò chơi.",
     "This installation was created by a newer launcher and is read-only here.": "Bản cài đặt này được tạo bằng phiên bản trình khởi chạy mới hơn nên ở đây chỉ có thể đọc.",
@@ -11424,7 +11514,7 @@
     "This screenshot no longer exists.": "Ảnh chụp màn hình này không còn tồn tại.",
     "This search can’t be done.": "Không thể thực hiện tìm kiếm này.",
     "This server is not in the game's server list.": "Máy chủ này không có trong danh sách máy chủ của trò chơi.",
-    "This sign-in was replaced by a newer account action.": "Lần đăng nhập này đã bị thay thế bởi một thao tác tài khoản mới hơn.",
+    "This sign-in was canceled because you did something else with your accounts.": "Lần đăng nhập này đã bị thay thế bởi một thao tác tài khoản mới hơn.",
     "This theme isn’t one of the built-in themes or one of yours.": "Chủ đề này không nằm trong các chủ đề có sẵn hay chủ đề của bạn.",
     "This value is out of range.": "Giá trị này nằm ngoài phạm vi cho phép.",
     "This version has changed. Try again.": "Phiên bản này đã thay đổi. Hãy thử lại.",
@@ -11569,7 +11659,7 @@
     "The public mirror is paused for now.": "Máy chủ tải dự phòng công cộng đang tạm nghỉ.",
     "The review service could not be reached. Try again later.": "Không kết nối được với dịch vụ đánh giá. Hãy thử lại sau.",
     "The room's installation no longer exists.": "Bản cài đặt của phòng này không còn tồn tại.",
-    "This computer has no graphics driver to install.": "Không có trình điều khiển đồ họa phù hợp cho máy tính này.",
+    "There’s no suitable graphics driver for this computer.": "Không có trình điều khiển đồ họa phù hợp cho máy tính này.",
     "This computer is not in that room now.": "Máy tính này hiện không tham gia phòng đó.",
     "This is not available on a phone.": "Tính năng này không có trên điện thoại.",
     "This isn’t a supported transaction link.": "Liên kết giao dịch này không được hỗ trợ.",
@@ -11580,7 +11670,7 @@
     "Write a few words first.": "Hãy viết vài lời trước.",
     "Couldn’t connect the cloud: the sign-in was declined.": "Không thể kết nối với đám mây: yêu cầu đăng nhập bị từ chối.",
     "The cloud didn’t finish signing you in.": "Dịch vụ đám mây chưa hoàn tất đăng nhập.",
-    "This build of the launcher can’t connect this cloud.": "Bản dựng trình khởi chạy này không thể kết nối với dịch vụ đám mây này.",
+    "This build of the launcher can’t connect to this cloud service.": "Bản dựng trình khởi chạy này không thể kết nối với dịch vụ đám mây này.",
     "Sync doesn’t know this world.": "Đồng bộ chưa nhận diện được thế giới này.",
     "Video languages must be up to 8 unique known language tags.": "Bạn có thể chọn tối đa 8 ngôn ngữ video được hỗ trợ, không trùng nhau.",
     "A world’s view distance must be between 4 and 16 chunks.": "Khoảng cách kết xuất của thế giới phải từ 4 đến 16 chunk.",
@@ -11604,10 +11694,10 @@
     "The current host refused the world handoff.": "Chủ phòng hiện tại đã từ chối chuyển giao thế giới.",
     "The transferred world files failed verification.": "Các tệp thế giới đã chuyển không vượt qua được bước kiểm tra tính toàn vẹn.",
     "The world handoff contains an invalid file entry.": "Danh sách tệp chuyển giao thế giới có mục không hợp lệ.",
-    "The world handoff manifest does not match what the room promised.": "Danh sách tệp chuyển giao không khớp với thông tin phòng đã cung cấp.",
+    "The list of transferred world files doesn’t match the one the room sent earlier.": "Danh sách tệp chuyển giao không khớp với thông tin phòng đã cung cấp.",
     "The world handoff size does not match its files.": "Dung lượng chuyển giao thế giới không khớp với dung lượng các tệp.",
     "The world handoff was cancelled.": "Đã hủy chuyển giao thế giới.",
-    "This world handoff uses an unsupported format.": "Lượt chuyển giao thế giới này dùng định dạng không được hỗ trợ.",
+    "This world can’t be handed over because its format isn’t supported.": "Lượt chuyển giao thế giới này dùng định dạng không được hỗ trợ.",
     "This file isn’t a Minecraft mod (.jar).": "Tệp này không phải mod Minecraft (.jar).",
     "Drag in just one folder, zip or .mrpack.": "Chỉ kéo vào một thư mục, một tệp zip hoặc một tệp .mrpack.",
     "Too many files selected.": "Đã chọn quá nhiều tệp.",
@@ -11650,7 +11740,7 @@
     "The check found a problem in a friend’s mod, so it was removed from this installation. Press Play again to start without it.": "Quá trình kiểm tra phát hiện vấn đề trong mod của người bạn nên mod đó đã bị xóa khỏi bản cài đặt này. Hãy nhấn «Chơi» lần nữa để khởi động trò chơi mà không có mod đó.",
     "The file couldn’t be added to this installation.": "Không thể thêm tệp vào bản cài đặt này.",
     "The modpack’s name or description has words or a link that can’t be shown to everyone. Change them and publish again.": "Tên hoặc mô tả modpack có từ ngữ hoặc liên kết không phù hợp để hiển thị công khai. Hãy chỉnh sửa rồi đăng lại.",
-    "This code leads to a pack, not to a single file.": "Mã này dẫn đến một modpack, không phải một tệp riêng lẻ.",
+    "This code is for a pack, not a single file.": "Mã này dẫn đến một modpack, không phải một tệp riêng lẻ.",
     "This file can’t be added here.": "Không thể thêm tệp này vào đây.",
     "This file is still being checked, and this computer’s sandbox can’t turn off the internet for it. Try again once the check is done.": "Tệp này vẫn đang được kiểm tra, nhưng môi trường cách ly trên máy tính này không thể chặn kết nối internet của tệp. Hãy thử lại sau khi kiểm tra xong.",
     "This file is still being checked. Try again in a few minutes.": "Tệp này vẫn đang được kiểm tra. Hãy thử lại sau vài phút.",
@@ -11714,6 +11804,8 @@
     "There is not enough free disk space for the download.": "Không đủ dung lượng trống trên ổ đĩa để tải xuống.",
     "Too many native libraries for LabyMod.": "Có quá nhiều thư viện gốc cho LabyMod.",
     "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "Không thể cài modpack của phòng này vì có mod không nằm trong danh sách. Hãy nhờ chủ phòng mở lại thế giới có mod.",
-    "Your device’s clock is wrong. Set the right date and time, then try again.": "Đồng hồ trên thiết bị này đang sai. Hãy đặt lại ngày giờ cho đúng rồi thử lại."
+    "Your device’s clock is wrong. Set the right date and time, then try again.": "Đồng hồ trên thiết bị này đang sai. Hãy đặt lại ngày giờ cho đúng rồi thử lại.",
+    "There’s nothing to bring in here. Choose another launcher’s folder, a mods folder or a zip with a world.": "Ở đây không có gì để nhập. Hãy chọn thư mục của trình khởi chạy khác, thư mục chứa mod hoặc tệp zip chứa thế giới.",
+    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "Thế giới này thuộc Minecraft dành cho điện thoại và máy chơi game (Bedrock Edition). Java Edition không mở được thế giới này."
   }
 }

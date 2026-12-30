@@ -163,17 +163,6 @@ export function RoomIconDialog({
       </div>
       <div className={dialog.actions}>
         <Button
-          variant="ghost"
-          disabled={busy || chosen === null}
-          onClick={() => {
-            save(null);
-          }}
-        >
-          {t.auto}
-        </Button>
-        <span className={styles.grow} />
-        <Button onClick={onClose}>{strings.worlds.cancel}</Button>
-        <Button
           variant="primary"
           aria-busy={busy || undefined}
           onClick={() => {
@@ -181,6 +170,17 @@ export function RoomIconDialog({
           }}
         >
           {m.save}
+        </Button>
+        <Button onClick={onClose}>{strings.worlds.cancel}</Button>
+        <span className={styles.grow} />
+        <Button
+          variant="ghost"
+          disabled={busy || chosen === null}
+          onClick={() => {
+            save(null);
+          }}
+        >
+          {t.auto}
         </Button>
       </div>
     </Dialog>

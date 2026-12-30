@@ -14,7 +14,6 @@ import type {
   AppSnapshot,
   ExternalLink,
   MicrosoftAccount,
-  NickSetup,
   ProfileRef,
 } from '../../lib/contracts';
 import { focusLost } from '../../lib/focus';
@@ -219,7 +218,9 @@ function MicrosoftRow({
   const said =
     account.error !== null && state !== 'verified_access' ? localizeError(account.error) : null;
   const error = signOut.error ?? (check.error === said ? null : check.error);
-  const signIn = state === 'reauth_required' && canSignIn;
+  const signIn = state === 'reauth_required' && canSignIn && !isDefault;
+  // The default player's trouble and its way out stand over the screen (SavedProblem).
+  const above = isDefault && state !== 'verified_access' && state !== 'refreshing';
   const waiting = busy || signOut.pending || check.pending;
   const open = (link: ExternalLink) => {
     opening.clear();
@@ -328,23 +329,26 @@ function MicrosoftRow({
                 {strings.phoneSignIn.pendingPhone}
               </Button>
             )}
-            {state !== 'refreshing' && state !== 'reauth_required' && checkable.has(state) && (
-              <Button
-                size="small"
-                disabled={waiting}
-                onClick={() => void check.run(account.profileId)}
-              >
-                {t.checkAgain}
-              </Button>
-            )}
+            {!above &&
+              state !== 'refreshing' &&
+              state !== 'reauth_required' &&
+              checkable.has(state) && (
+                <Button
+                  size="small"
+                  disabled={waiting}
+                  onClick={() => void check.run(account.profileId)}
+                >
+                  {t.checkAgain}
+                </Button>
+              )}
           </div>
         )}
-        {problem && (
+        {problem && !above && (
           <p className={styles.hint} role={state === 'refreshing' ? 'status' : undefined}>
             {said ?? t.stateHint[state as keyof typeof t.stateHint]}
           </p>
         )}
-        {problem && <Links links={helpLinks[state] ?? []} />}
+        {problem && !above && <Links links={helpLinks[state] ?? []} />}
         {error !== null && <Notice tone="danger">{error}</Notice>}
         {opening.error !== null && <Notice tone="danger">{opening.error}</Notice>}
       </>
@@ -366,43 +370,14 @@ function MicrosoftRow({
   );
 }
 
-/** The account just signed in that owns Minecraft but cannot play yet: no nick,
- * or first no Xbox profile, which is made once at xbox.com (the launcher checks again
- * when its window is back, NickWindow). */
-function SetupRow({ setup }: { setup: NickSetup }) {
-  const n = strings.accounts.nick;
-  const opening = useShownError();
+/** The account just signed in that owns Minecraft but cannot play yet: what is
+ * left to do stands over the screen (SetupProblem). */
+function SetupRow() {
   return (
     <li className={[styles.row, styles.pendingRow].join(' ')}>
       <SkinHead texture={null} size={40} className={styles.faded} />
       <div className={styles.pendingText}>
-        <strong>{n.rowTitle}</strong>
-        {setup === 'xbox' && <span className={styles.hint}>{n.rowXbox}</span>}
-        <div className={forms.actions}>
-          {setup === 'nick' ? (
-            <Button
-              variant="primary"
-              size="small"
-              onClick={() => {
-                openNick(null);
-              }}
-            >
-              {n.rowPick}
-            </Button>
-          ) : (
-            <Button
-              variant="primary"
-              size="small"
-              onClick={() => {
-                opening.clear();
-                void ipc.openExternal('xbox_profile').catch(opening.catcher);
-              }}
-            >
-              {n.xboxButton}
-            </Button>
-          )}
-        </div>
-        {opening.error !== null && <Notice tone="danger">{opening.error}</Notice>}
+        <strong>{strings.accounts.nick.rowTitle}</strong>
       </div>
     </li>
   );
@@ -735,7 +710,7 @@ export function PlayersTable({
               }}
             />
           ))}
-          {!signingIn && account.nickSetup !== null && <SetupRow setup={account.nickSetup} />}
+          {!signingIn && account.nickSetup !== null && <SetupRow />}
           {naming && <NewName mode={modeOf(settings.notokenOffline)} onClose={onNamingEnd} />}
         </ul>
       </div>

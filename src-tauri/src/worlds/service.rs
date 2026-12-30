@@ -935,7 +935,9 @@ impl WorldsClient {
             if let Some(body) = body {
                 request = request.json(body);
             }
-            let response = request.send().await.map_err(|_| Problem::Network)?;
+            let response = crate::connectivity::send(request)
+                .await
+                .map_err(|_| Problem::Network)?;
             let status = response.status();
             let server_now = response
                 .headers()

@@ -4,6 +4,7 @@ import { Confirm } from '../../../components/Confirm';
 import { Fact, Facts } from '../../../components/Facts';
 import { Icon } from '../../../components/Icon';
 import { Loading } from '../../../components/Loading';
+import { LoadFailed } from '../../../components/LoadFailed';
 import { Notice } from '../../../components/Notice';
 import { ProgressBar } from '../../../components/ProgressBar';
 import { Screen } from '../../../components/Screen';
@@ -1056,14 +1057,7 @@ export function MyServers({
             <LauncherSignIn account={snapshot.account.launcherAccount} />
           </>
         ) : problem !== null && mine === null ? (
-          <Notice tone="danger">
-            <span className={styles.failed}>
-              {m.problems[problem]}
-              <Button size="small" variant="secondary" onClick={reload}>
-                {m.retry}
-              </Button>
-            </span>
-          </Notice>
+          <LoadFailed network={snapshot.network} text={m.problems[problem]} onRetry={reload} />
         ) : mine === null ? (
           <Loading label={y.loading} />
         ) : open !== undefined && chosen !== null ? (

@@ -75,7 +75,8 @@ pub struct LoadedDocument<T> {
 #[derive(Debug)]
 pub struct Store {
     root: DataRoot,
-    _lock: DataRootLock,
+    /// `None` for a look that changes nothing ([`Store::observe`]).
+    _lock: Option<DataRootLock>,
 }
 
 impl Store {
@@ -97,9 +98,18 @@ impl Store {
             ),
             LockError::Io(io) => LauncherError::from_io(&io, "Locking the launcher data folder"),
         })?;
-        let store = Self { root, _lock: lock };
+        let store = Self {
+            root,
+            _lock: Some(lock),
+        };
         store.remove_stale_temps();
         Ok(store)
+    }
+
+    /// The folder as it is, with no lock, no folder made and nothing cleaned up: another
+    /// launcher may be using it.
+    pub fn observe(root: DataRoot) -> Self {
+        Self { root, _lock: None }
     }
 
     pub fn root(&self) -> &DataRoot {

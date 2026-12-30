@@ -1,8 +1,7 @@
 //! The worlds of an installation on its page ("Installation worlds"): the
 //! list, a world's details, and the changes made from its menu. Every change
-//! takes the activity permit of the installation, so none runs while its game
-//! does (a world open to friends, is in that game) or while anything
-//! else changes files.
+//! holds the installation, so none runs while its game does (a world open to
+//! friends, is in that game) or while anything else changes its files.
 
 use crate::stats::SaveStep as Step;
 use serde::{Deserialize, Serialize};
@@ -22,14 +21,11 @@ use crate::worlds::{level_rules, saves};
 fn with_permit<T>(
     state: &AppState,
     instance: InstanceId,
-    request_id: &str,
     work: impl FnOnce() -> LauncherResult<T>,
 ) -> LauncherResult<T> {
-    let permit = state.activity().try_acquire(
-        OperationKind::Backup,
-        Some(instance),
-        request_id.to_owned(),
-    )?;
+    let permit = state
+        .activity()
+        .hold_instance(OperationKind::Backup, instance)?;
     state.announce_runs();
     let result = work();
     drop(permit);
@@ -152,14 +148,11 @@ pub async fn save_set_datapack<R: Runtime>(
     request: MutationRequest<SaveDatapackPayload>,
 ) -> LauncherResult<()> {
     crate::state::ledger::validate_request_id(&request.request_id)?;
-    let MutationRequest {
-        request_id,
-        payload,
-    } = request;
+    let payload = request.payload;
     blocking(app, move |state| {
         let root = state.require_data_root()?;
         state.require_instance(payload.instance_id)?;
-        with_permit(state, payload.instance_id, &request_id, || {
+        with_permit(state, payload.instance_id, || {
             let dir = saves::world_dir(&root.game_dir(payload.instance_id), &payload.save)?;
             let step = if payload.on {
                 Step::PackOn
@@ -192,15 +185,12 @@ pub async fn save_duplicate<R: Runtime>(
     request: MutationRequest<SaveNamePayload>,
 ) -> LauncherResult<String> {
     crate::state::ledger::validate_request_id(&request.request_id)?;
-    let MutationRequest {
-        request_id,
-        payload,
-    } = request;
+    let payload = request.payload;
     let name = saves::valid_new_name(&payload.name)?;
     blocking(app, move |state| {
         let root = state.require_data_root()?;
         state.require_instance(payload.instance_id)?;
-        with_permit(state, payload.instance_id, &request_id, || {
+        with_permit(state, payload.instance_id, || {
             let copied =
                 saves::duplicate(&root.game_dir(payload.instance_id), &payload.save, &name);
             counted(state, Step::Copied, copied)
@@ -216,15 +206,12 @@ pub async fn save_rename<R: Runtime>(
     request: MutationRequest<SaveNamePayload>,
 ) -> LauncherResult<()> {
     crate::state::ledger::validate_request_id(&request.request_id)?;
-    let MutationRequest {
-        request_id,
-        payload,
-    } = request;
+    let payload = request.payload;
     let name = saves::valid_new_name(&payload.name)?;
     blocking(app, move |state| {
         let root = state.require_data_root()?;
         state.require_instance(payload.instance_id)?;
-        with_permit(state, payload.instance_id, &request_id, || {
+        with_permit(state, payload.instance_id, || {
             let dir = saves::world_dir(&root.game_dir(payload.instance_id), &payload.save)?;
             counted(state, Step::Renamed, saves::rename(&dir, &name))
         })
@@ -279,14 +266,11 @@ pub async fn save_set_rules<R: Runtime>(
     request: MutationRequest<SaveRulesPayload>,
 ) -> LauncherResult<level_rules::WorldRules> {
     crate::state::ledger::validate_request_id(&request.request_id)?;
-    let MutationRequest {
-        request_id,
-        payload,
-    } = request;
+    let payload = request.payload;
     blocking(app, move |state| {
         let root = state.require_data_root()?;
         state.require_instance(payload.instance_id)?;
-        with_permit(state, payload.instance_id, &request_id, || {
+        with_permit(state, payload.instance_id, || {
             let dir = saves::world_dir(&root.game_dir(payload.instance_id), &payload.save)?;
             let copies = level_rules::copies_dir(root.path());
             let key = level_rules::copy_key(&payload.instance_id.to_string(), &payload.save);
@@ -323,10 +307,7 @@ pub async fn save_set_icon<R: Runtime>(
 ) -> LauncherResult<()> {
     use base64::Engine as _;
     crate::state::ledger::validate_request_id(&request.request_id)?;
-    let MutationRequest {
-        request_id,
-        payload,
-    } = request;
+    let payload = request.payload;
     let bad = || LauncherError::invalid_input("This picture can’t be used as a world icon.");
     if payload.png.len() > saves::ICON_BYTES.div_ceil(3) * 4 {
         return Err(bad());
@@ -338,7 +319,7 @@ pub async fn save_set_icon<R: Runtime>(
     blocking(app, move |state| {
         let root = state.require_data_root()?;
         state.require_instance(payload.instance_id)?;
-        with_permit(state, payload.instance_id, &request_id, || {
+        with_permit(state, payload.instance_id, || {
             let dir = saves::world_dir(&root.game_dir(payload.instance_id), &payload.save)?;
             counted(state, Step::Icon, saves::set_icon(&dir, &png))
         })
@@ -388,15 +369,10 @@ pub async fn save_export<R: Runtime>(
     let written = target.path().to_path_buf();
     blocking(app, move |state| {
         let root = state.require_data_root()?;
-        with_permit(
-            state,
-            instance_id,
-            &uuid::Uuid::new_v4().to_string(),
-            || {
-                let dir = saves::world_dir(&root.game_dir(instance_id), &save)?;
-                counted(state, Step::ZipSaved, saves::export(&dir, &save, &written))
-            },
-        )
+        with_permit(state, instance_id, || {
+            let dir = saves::world_dir(&root.game_dir(instance_id), &save)?;
+            counted(state, Step::ZipSaved, saves::export(&dir, &save, &written))
+        })
     })
     .await?;
     let file_name = target.finish().await.map_err(zip_location)?;
@@ -436,15 +412,10 @@ pub async fn save_import_zip<R: Runtime>(
     let (path, _copy) = picked.into_parts();
     blocking(app, move |state| {
         let root = state.require_data_root()?;
-        with_permit(
-            state,
-            instance_id,
-            &uuid::Uuid::new_v4().to_string(),
-            || {
-                let added = saves::import_zip(&root.game_dir(instance_id), &path).map(Some);
-                counted(state, Step::ZipAdded, added)
-            },
-        )
+        with_permit(state, instance_id, || {
+            let added = saves::import_zip(&root.game_dir(instance_id), &path).map(Some);
+            counted(state, Step::ZipAdded, added)
+        })
     })
     .await
 }
@@ -480,14 +451,11 @@ pub async fn save_delete<R: Runtime>(
     request: MutationRequest<SaveDeletePayload>,
 ) -> LauncherResult<SaveDeleted> {
     crate::state::ledger::validate_request_id(&request.request_id)?;
-    let MutationRequest {
-        request_id,
-        payload,
-    } = request;
+    let payload = request.payload;
     blocking(app, move |state| {
         let root = state.require_data_root()?;
         let instance = state.require_instance(payload.instance_id)?;
-        let deleted = with_permit(state, payload.instance_id, &request_id, || {
+        let deleted = with_permit(state, payload.instance_id, || {
             let dir = saves::world_dir(&root.game_dir(payload.instance_id), &payload.save)?;
             let mut backup_id = None;
             if !payload.without_copy {

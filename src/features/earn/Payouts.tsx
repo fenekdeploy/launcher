@@ -250,9 +250,6 @@ export function PayoutDialog({
           </Notice>
         )}
         <div className={[dialog.actions, styles.payoutActions].join(' ')}>
-          <Button disabled={busy} onClick={onClose}>
-            {t.cancel}
-          </Button>
           <Button
             type="submit"
             variant="primary"
@@ -261,6 +258,9 @@ export function PayoutDialog({
           >
             <Icon name="wallet" size={16} />
             {busy ? t.sending : t.send({ amount: isolate(usd(micro ?? 0)) })}
+          </Button>
+          <Button disabled={busy} onClick={onClose}>
+            {t.cancel}
           </Button>
         </div>
       </form>

@@ -54,6 +54,10 @@ describe('GuardPanel', () => {
     await waitFor(() => {
       expect(calls).toHaveLength(1);
     });
+    // The button takes no click until the first change is answered.
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Turn off' })).toBeEnabled();
+    });
     fireEvent.click(screen.getByRole('button', { name: 'Turn off' }));
     await waitFor(() => {
       expect(calls).toHaveLength(2);

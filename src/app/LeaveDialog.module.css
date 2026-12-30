@@ -20,21 +20,12 @@
 
 /* The answers in one row, Stay set apart at the end. */
 .answers {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
+  composes: row from '../components/ButtonRow.module.css';
   margin-block-start: var(--space-2);
 }
 
 .stay {
   margin-inline-start: auto;
-}
-
-/* A phone: one answer a line, as wide as the sheet, Save first. */
-:root[data-android] .answers {
-  flex-direction: column;
-  align-items: stretch;
 }
 
 :root[data-android] .stay {

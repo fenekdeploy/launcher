@@ -239,7 +239,7 @@ export function DuplicateInstance({
                   {t.retry}
                 </Button>
               )}
-              <Button variant="ghost" size="small" onClick={cancel}>
+              <Button data-closes variant="ghost" size="small" onClick={cancel}>
                 {t.cancel}
               </Button>
             </>

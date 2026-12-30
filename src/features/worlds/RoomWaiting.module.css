@@ -266,3 +266,26 @@
   font-weight: 600;
   overflow-wrap: anywhere;
 }
+
+@media (min-width: 601px) and (max-width: 1000px) and (max-height: 500px) {
+  /* A phone on its side: the way in stands beside the words, as wide as its own. */
+  :global(:root[data-android]) .card,
+  :global(:root[data-android]) .card[data-open] {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  :global(:root[data-android]) .card[data-open] {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  :global(:root[data-android]) .actions,
+  :global(:root[data-android]) .card[data-open] .actions {
+    grid-row: 1;
+    grid-column: -2 / -1;
+    align-self: center;
+  }
+
+  :global(:root[data-android]) .buttons > button:not(.chat) {
+    padding-inline: var(--space-6);
+  }
+}

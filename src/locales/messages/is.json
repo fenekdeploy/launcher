@@ -59,7 +59,6 @@
       "tester": "Prófunaraðgangur",
       "loading": "Hleð verkefninu…",
       "unreachable": "Ekki næst samband við þjónustu verkefnisins eins og er.",
-      "retry": "Reyna aftur",
       "closed": "Verkefnið er ekki hafið enn.",
       "rules": "Reglur",
       "signIn": "Skrá inn í ræsiforritið",
@@ -323,7 +322,7 @@
         "update": "Uppfæra",
         "later": "Seinna"
       },
-      "helpTip": "Upphæðin fæst með því að margfalda áhorfin með taxtanum þínum og henni er haldið eftir í stuttan tíma fyrir útborgun. Þú getur sent inn allt að 10 myndbönd á dag og haft allt að 50 virk myndbönd í einu."
+      "helpTip": "Upphæðin fæst með því að margfalda áhorfin með taxtanum þínum og þú þarft að bíða stutt eftir útborgun. Þú getur sent inn allt að 10 myndbönd á dag og haft allt að 50 virk myndbönd í einu."
     },
     "palette": {
       "find": "Finna",
@@ -2655,7 +2654,7 @@
       "graphicsShaders": "Iris fyrir útgáfu 1.12, Oculus og OptiFine virka aðeins með OpenGL",
       "zinkUsual": "Venjuleg",
       "zinkName": "Zink",
-      "zinkAsk": "Með Zink keyrir leikurinn margfalt hægar: til dæmis á 10 römmum á sekúndu í stað 60. Kveiktu aðeins á því ef þú þarft shadera.",
+      "zinkAsk": "Með Zink keyrir leikurinn hægar og með shaderum mun hægar: um 10 ramma á sekúndu. Kveiktu aðeins á því ef þú þarft shadera.",
       "zinkTurnOn": "Kveikja á Zink",
       "zinkHint": "Zink styður OpenGL 4.6 að fullu, svo shaderar fyrir OptiFine og Iris virka, en leikurinn keyrir hægar. Um 10 MB verður hlaðið niður við fyrstu ræsingu.",
       "playElsewhere": {
@@ -2852,7 +2851,7 @@
       "phoneRendererAuto": "Sjálfvirkt",
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
-      "phoneRendererHint": "Ef „Sjálfvirkt“ er valið notar ræsiforritið MobileGlues fyrir Minecraft 1.17 og nýrri útgáfur og GL4ES fyrir 1.16 og eldri útgáfur. Breytið þessu aðeins ef myndvillur koma upp í leiknum eða í modi.",
+      "phoneRendererHint": "Ef „Sjálfvirkt“ er valið notar ræsiforritið MobileGlues fyrir Minecraft 1.17 og nýrri útgáfur og GL4ES fyrir 1.16 og eldri útgáfur. Breyttu þessu aðeins ef myndvillur koma upp í leiknum eða í modi.",
       "phoneRendererWarnMobileglues": "MobileGlues styður ekki eldri OpenGL 2.1, svo skjárinn gæti verið auður í Minecraft 1.16 og eldri útgáfum. Veljið GL4ES eða „Sjálfvirkt“.",
       "memoryUnit": "MiB",
       "memoryOutside": "Á þessari tölvu verður hámarksminni að vera milli {min, number, ::group-off} og {max, number, ::group-off} MiB.",
@@ -3520,11 +3519,13 @@
           "other": "Eitthvað annað"
         },
         "details": "Nánar (valfrjálst)",
-        "detailsExample": "Til dæmis: einhver í spjallinu biður um lykilorðið að aðganginum þínum"
+        "detailsExample": "Til dæmis: einhver í spjallinu biður um lykilorðið að aðganginum þínum",
+        "needReason": "Veldu hvað er að."
       },
       "logsWait": "Enn er verið að leita að annálunum ykkar. Bíðið aðeins eða takið hakið úr reitnum til að senda án þeirra.",
       "logsFailed": "Ekki tókst að finna annálana ykkar. Ýtið aftur á „Senda“ eða takið hakið úr reitnum til að senda án þeirra.",
-      "refused": "Þjónustan gat ekki tekið við umsögninni og hún var því ekki send. Textinn ykkar er enn hér. Fjarlægið nokkrar skrár og reynið aftur."
+      "refused": "Þjónustan gat ekki tekið við umsögninni og hún var því ekki send. Textinn ykkar er enn hér. Fjarlægið nokkrar skrár og reynið aftur.",
+      "already": "Þetta gæti þegar verið í ræsiforritinu"
     },
     "deleteInstance": {
       "delete": "Eyða uppsetningu",
@@ -5150,7 +5151,6 @@
       },
       "requests": {
         "hint": "Það sem þú hefur beðið um að bæta í safnið og staða hverrar beiðni.",
-        "none": "Engar beiðnir enn.",
         "refresh": "Endurnýja",
         "states": {
           "queued": "Í bið",
@@ -5975,7 +5975,11 @@
         "sourceCheckedLabel": "Yfirfarið af safninu",
         "sourceCheckedTip": "Yfirfarið af safninu: skráin er geymd á netþjónunum okkar og hefur staðist öryggisprófun.",
         "trailer": "Sýnishorn",
-        "trailerPlay": "Horfa á sýnishorn"
+        "trailerPlay": "Horfa á sýnishorn",
+        "tooBig": "Þessi modpakki inniheldur {count, plural, one {# mod} other {# mod}}. Hann þarf um {needs} GB af vinnsluminni en í þessum síma fær leikurinn um {gets} GB.",
+        "forComputer": "Geyma fyrir tölvu",
+        "savedForComputer": "Geymdur fyrir tölvu",
+        "installAnyway": "Setja samt upp"
       },
       "ownShare": {
         "button": "Deila",
@@ -6143,7 +6147,6 @@
         "sharedNone": "Þú hefur ekki deilt neinu enn.",
         "ready": "Tilbúið til deilingar",
         "readyHelp": "Uppsetningar þínar með modum og þínar eigin skrár sem þú hefur ekki deilt enn.",
-        "readyNone": "Ekkert nýtt til að deila.",
         "requests": "Beiðnir mínar",
         "changed": "Breytingar",
         "checking": "Í yfirferð",
@@ -6276,7 +6279,25 @@
         "newVersion": "Ný útgáfa",
         "whoFixed": "Aðeins höfundur modpakkans ákveður hver fær hann."
       },
-      "modpackIsInstallation": "Modpakki er settur upp sem ný uppsetning með eigin Minecraft-útgáfu, modhleðara og modum."
+      "modpackIsInstallation": "Modpakki er settur upp sem ný uppsetning með eigin Minecraft-útgáfu, modhleðara og modum.",
+      "packFit": {
+        "forPhone": "Fyrir þennan síma",
+        "tabs": {
+          "light": "Léttir",
+          "heavy": "Þungir",
+          "computer": "Fyrir tölvu"
+        },
+        "fitHow": "Við miðum við minni og örgjörva símans og fjölda moda í pakkanum.",
+        "heavyHow": "Þessir pakkar geta verið lengi að ræsast og höktað í spilun. Modpakkar sem við höfum ekki enn talið modin í eru neðst á listanum.",
+        "computerHow": "Í þessum pökkum eru svo mörg mod að minni símans dugar yfirleitt ekki til. Þú getur samt sett þá upp.",
+        "none": "Engir modpakkar hér enn.",
+        "mods": "{count, plural, one {# mod} other {# mod}}",
+        "words": {
+          "light": "Léttur",
+          "heavy": "Þungur",
+          "computer": "Fyrir tölvu"
+        }
+      }
     },
     "worlds": {
       "title": "Heimar með vinum",
@@ -6345,13 +6366,6 @@
         "players": "{count, plural, =0 {Enginn er að spila enn} one {# spilari: {names}} other {# spilarar: {names}}}",
         "health": "{tps} TPS, {ms} ms á leikjatakt",
         "behind": "{count, plural, one {Netþjónninn dróst aftur úr # sinni síðustu 10 mínúturnar} other {Netþjónninn dróst aftur úr # sinnum síðustu 10 mínúturnar}}",
-        "phases": {
-          "starting": "Ræsist",
-          "ready": "Opinn",
-          "stopping": "Vistar og lokar",
-          "exited": "Lokaður",
-          "restarting": "Endurræsist"
-        },
         "ended": {
           "stopped": "Heiminum var lokað og hann vistaður.",
           "server_exited": "Netþjónn heimsins stöðvaðist.",
@@ -6369,7 +6383,6 @@
         "titleUnknownStopping": "Verið er að vista og loka heiminum þínum",
         "titleUnknownClosed": "Heimurinn þinn er lokaður",
         "titleRestarting": "„{room}“ endurræsist",
-        "restarting": "{why, select, hung {Netþjónninn fraus kl. {time}} other {Netþjónninn hrundi kl. {time}}}. Ræsiforritið er að ræsa hann aftur. Vinir þínir geta beðið í leiknum og tengjast sjálfkrafa aftur.",
         "restarted": "{why, select, hung {Netþjónninn fraus kl. {time} og var endurræstur.} other {Netþjónninn hrundi kl. {time} og var endurræstur.}}",
         "restartMod": "Modið „{mod}“ virðist hafa valdið þessu.",
         "restartCount": "Endurræsingar á þessari klukkustund: {count} af {limit}.",
@@ -6390,21 +6403,33 @@
           "saved": "Heimurinn þinn er vistaður.",
           "lastMinutes": "Það sem gerðist síðustu mínúturnar gæti ekki hafa vistast."
         },
-        "memory": "Minni: {used} af {max}"
+        "memory": "Minni: {used} af {max}",
+        "titleStarting": "„{room}“ er að ræsast",
+        "titleUnknownStarting": "Heimurinn þinn er að ræsast",
+        "closesNext": "Heiminum verður lokað um leið og hann hefur verið vistaður.",
+        "titleReopening": "„{room}“ er að opnast aftur",
+        "titleUnknownReopening": "Heimurinn þinn er að opnast aftur",
+        "reopeningShort": "Sambandið rofnaði. Vinir þínir tengjast aftur sjálfkrafa.",
+        "titleUnknownRestarting": "Heimurinn þinn endurræsist",
+        "crashed": "{why, select, hung {Netþjónninn fraus kl. {time}.} other {Netþjónninn hrundi kl. {time}.}}",
+        "friendsReturn": "Vinir þínir tengjast aftur sjálfkrafa."
       },
       "guest": {
         "title": "Í {room}",
         "connected": "Tenging við gestgjafann er virk. Ýttu á „Spila“ til að ræsa leikinn.",
         "lost": "Tengingin við gestgjafann rofnaði.",
-        "path": {
-          "direct": "Tenging: beint við tölvu gestgjafans.",
-          "relay": "Tenging: um millinetþjóninn okkar þar sem ekki tókst að tengja tölvurnar beint saman.",
-          "relayIn": "Tenging: um millinetþjóninn okkar ({city}) þar sem ekki tókst að tengja tölvurnar beint saman."
-        },
         "reconnecting": "Tengingin við gestgjafann rofnaði. Tengist aftur…",
         "again": "Tengjast aftur",
         "titleUnknown": "Í heimi vinar",
-        "restarting": "Verið er að endurræsa heiminn. Ef þú ert í leiknum tengist hann sjálfkrafa aftur um leið og heimurinn opnast."
+        "restarting": "Verið er að endurræsa heiminn. Ef þú ert í leiknum tengist hann sjálfkrafa aftur um leið og heimurinn opnast.",
+        "titleLost": "Tengingin við {room} rofnaði",
+        "titleRefused": "Tókst ekki að tengjast {room}",
+        "route": {
+          "direct": "Bein tenging við gestgjafann",
+          "relay": "Tenging um milliliðaþjón",
+          "relayIn": "Tenging um milliliðaþjón: {city}"
+        },
+        "relayWhy": "Ekki tókst að tengja tölvurnar beint saman, svo tengingin fer um milliliðaþjóninn okkar."
       },
       "refusals": {
         "BAD_FRAME": "Ræsiforrit gestgjafans skildi ekki ræsiforritið þitt. Uppfærðu þau bæði.",
@@ -6644,7 +6669,6 @@
         "title": "Einspilunarheimarnir þínir",
         "hint": "Þú getur afritað þá yfir í heima með vinum. Upprunalegi heimurinn verður áfram í sinni uppsetningu.",
         "meta": "{installation}, {game}",
-        "none": "Engir einspilunarheimar eru í uppsetningunum þínum enn sem komið er.",
         "importNamed": "Flytja inn {name}",
         "metaSize": "{installation}, {game}, {size}"
       },
@@ -6804,7 +6828,17 @@
         "prepButton": "Sækja fyrirfram",
         "prepDone": "Allt hefur verið sótt. Það tekur aðeins nokkrar sekúndur að tengjast þegar heimurinn opnast.",
         "notify": "Láta mig vita þegar heimurinn opnast",
-        "closedTitle": "Heimurinn er lokaður"
+        "closedTitle": "Heimurinn er lokaður",
+        "metaOne": "bíðum eftir {mod}",
+        "metaMany": "mod tilbúin: {ready, number} af {total, number}",
+        "notMade": "heimurinn var ekki búinn til",
+        "note": "{count, plural, one {Við leitum að modinu og athugum það. Heimurinn þinn verður búinn til sjálfkrafa þegar allt er tilbúið.} other {Við leitum að modunum og athugum þau. Heimurinn þinn verður búinn til sjálfkrafa þegar allt er tilbúið.}}",
+        "busy": "Modin eru tilbúin. Heimurinn þinn verður búinn til sjálfkrafa um leið og þú lokar leiknum.",
+        "missingOne": "Modið {mod} fannst ekki. Þið getið samt spilað saman með þetta mod: biddu vin þinn um að setja það líka upp og bjóddu honum svo í einspilunarheiminn þinn.",
+        "missingMany": "Þessi mod fundust ekki. Þið getið samt spilað saman með þessi mod: biddu vin þinn um að setja þau líka upp og bjóddu honum svo í einspilunarheiminn þinn.",
+        "stop": "Hætta við",
+        "remove": "Fjarlægja",
+        "play": "Opna leikinn"
       },
       "signedOut": {
         "ownTitle": "Þinn heimur með vinum",
@@ -6812,10 +6846,6 @@
         "signInAgain": "Innskráningin á aðganginn þinn í ræsiforritinu er útrunnin. Skráðu þig inn aftur.",
         "serversTitle": "Netþjónar á netinu",
         "serversText": "Stórir netþjónar með eigin samfélög. Enginn aðgangur í ræsiforritinu nauðsynlegur.",
-        "serversLoading": "Leita að netþjónum…",
-        "serversOfflineTitle": "Engin nettenging",
-        "serversOfflineText": "Netþjónar birtast hér þegar ræsiforritið tengist netinu aftur.",
-        "serversNone": "Engir netþjónar til að sýna núna.",
         "moreTitle": "Fleiri kostir aðgangs í ræsiforritinu",
         "skinsTitle": "Ásýndir og skikkjur",
         "skinsText": "Í HD og með hreyfingum. Allir með mod ræsiforritsins sjá þær.",
@@ -6890,8 +6920,6 @@
         "offHint": "Slökkt er á modinu í stillingum. Kveiktu á því og það virkar næst þegar þú ræsir leikinn.",
         "turnedOn": "Kveikt er á modi ræsiforritsins. Endurræstu leikinn til að bjóða vinum.",
         "turnOn": "Kveikja",
-        "modsTitle": "Þessi mod setjast ekki sjálfkrafa upp hjá vinum",
-        "modsHint": "Þessi mod eru ekki í safni ræsiforritsins. Bættu þeim við með tengli á flipanum Mod, fjarlægðu þau úr uppsetningunni eða opnaðu heiminn samt ef vinir þínir eru þegar með sömu mod.",
         "showFiles": "Sýna skrár",
         "tag": "Einspilunarheimur",
         "openWhile": "Opinn meðan {owner} spilar",
@@ -6899,10 +6927,20 @@
         "phoneWeakTitle": "Þessi sími ræður ekki við heim fyrir vini",
         "phoneWeakHint": "Netþjónninn og leikurinn keyra of hægt saman á þessum síma. Vinir þínir geta boðið þér í sinn heim í staðinn.",
         "phoneLimit": "Allt að {count, plural, one {# vinur} other {# vinir}} í einu: síminn keyrir bæði heiminn og leikinn þinn, svo hann hitnar meira og rafhlaðan tæmist hraðar.",
-        "harmfulTitle": "Þessi mod eru lokuð vegna skaðlegs innihalds",
-        "harmfulHint": "Fjarlægðu þau úr uppsetningunni áður en þú opnar heiminn fyrir vinum.",
         "openAnyway": "Opna samt",
-        "tooManyInvites": "Það eru þegar 20 virk boð í þennan heim. Hvert boð gildir í sólarhring. Reyndu aftur síðar."
+        "tooManyInvites": "Það eru þegar 20 virk boð í þennan heim. Hvert boð gildir í sólarhring. Reyndu aftur síðar.",
+        "phoneWeakShort": "Biddu frekar vini þína að bjóða þér í sinn heim.",
+        "harmfulOne": "Modið {mod} er hættulegt",
+        "harmfulMany": "Hættuleg mod: {count, number}",
+        "harmfulRemove": "{count, plural, =1 {Fjarlægðu það til að bjóða vinum.} one {Fjarlægðu þau til að bjóða vinum.} other {Fjarlægðu þau til að bjóða vinum.}}",
+        "waitOne": "Leita að modinu {mod}",
+        "waitMany": "Leita að modum: {ready, number} af {total, number} tilbúin",
+        "waitHint": "Þú getur boðið vinum þegar athuguninni er lokið.",
+        "missingOne": "Modið {mod} fannst ekki",
+        "missingMany": "{count, plural, one {# mod fannst ekki} other {# mod fundust ekki}}",
+        "missingHint": "{count, plural, =1 {Vinir þínir þurfa að setja það upp sjálfir.} one {Vinir þínir þurfa að setja þau upp sjálfir.} other {Vinir þínir þurfa að setja þau upp sjálfir.}}",
+        "failedTitle": "Ekki tókst að opna heiminn fyrir vinum",
+        "again": "Reyna aftur"
       },
       "openCount": "Opinn · {online} af {max}",
       "playingCount": "{online} af {max}",
@@ -6925,10 +6963,6 @@
         "stopAndStart": "Loka heimi og framselja",
         "starting": "Undirbúningur…",
         "betterAction": "Framselja til {nick}",
-        "sourceTitle": "Hýsing færð til {nick}",
-        "sourceTitleUnknown": "Hýsing færð",
-        "targetTitle": "{nick} vill fela þér hýsinguna",
-        "targetTitleUnknown": "Tekið við hýsingu heimsins",
         "offerMeta": "{size} · {files, plural, one {# skrá} other {# skrár}}",
         "offerHint": "Samþykktu á þessari tölvu til að sækja heiminn og gerast gestgjafi hans. Þú þarft að samþykkja notendaleyfissamning Minecraft (EULA) áður en heimurinn er opnaður í fyrsta sinn. Hafðu Fenek opið þar til flutningnum er lokið.",
         "phoneOnly": "Opnaðu Fenek á tölvu til að taka við þessum heimi og hýsa hann.",
@@ -6942,16 +6976,31 @@
         "expired": "Tilboðið um flutning rann út áður en það var samþykkt.",
         "phases": {
           "preparing": "Afrit tekið af heiminum og flutningur undirbúinn…",
-          "waiting": "Beðið eftir að nýi gestgjafinn samþykki á tölvunni sinni…",
-          "sending": "Skrár heimsins sendar…",
-          "receiving": "Skrár heimsins sóttar og yfirfarnar…",
-          "committing": "Eignarhald herbergisins fært…",
-          "done": "Flutningi lokið.",
-          "failed": "Flutningur mistókst."
-        }
+          "committing": "Eignarhald herbergisins fært…"
+        },
+        "targetTitle": "{nick} er að afhenda þér heiminn „{room}“",
+        "offerShort": "Héðan í frá verður hann hýstur á tölvunni þinni.",
+        "sending": "Afhendi heiminn „{room}“",
+        "receiving": "Sæki heiminn „{room}“",
+        "handed": "Heimurinn „{room}“ hefur verið afhentur",
+        "taken": "Heimurinn „{room}“ er nú þinn",
+        "notDone": "Ekki tókst að afhenda heiminn „{room}“",
+        "waitingFor": "Bíð eftir að {nick} samþykki flutninginn á tölvunni sinni…",
+        "acceptAgain": "Samþykkja aftur"
       },
       "keptOnPhone": "Á þessum síma",
-      "phoneRoom": "Það þarf tölvu til að opna herbergi. Í síma bjóðið þið vinum beint úr leiknum: Farið inn í einspilunarheim og ýtið á „Bjóða vinum“."
+      "phoneRoom": "Það þarf tölvu til að opna herbergi. Í síma bjóðið þið vinum beint úr leiknum: Farið inn í einspilunarheim og ýtið á „Bjóða vinum“.",
+      "disconnectShort": "Yfirgefa",
+      "missing": {
+        "more": "{count, plural, one {og # í viðbót} other {og # í viðbót}}",
+        "title": "Mod utan skrárinnar: {count, number}",
+        "states": {
+          "searching": "Leita",
+          "checking": "Athuga",
+          "ready": "Tilbúið",
+          "not_found": "Fannst ekki"
+        }
+      }
     },
     "advancements": {
       "title": "Afrek",
@@ -7174,7 +7223,6 @@
       "paging": "Síður skrárinnar",
       "loading": "Hleð netþjónaskrá",
       "failed": "Ekki tókst að hlaða netþjónaskránni. Athugaðu nettenginguna og reyndu aftur.",
-      "retry": "Reyna aftur",
       "nothing": "Ekkert fannst. Breyttu leitinni eða síunum.",
       "reset": "Endurstilla síur",
       "detailsLoading": "Hleð upplýsingar",
@@ -7855,7 +7903,12 @@
       "noticeZypper": "Þetta eintak var sett upp úr .rpm-pakka og fær uppfærslur úr hugbúnaðarsafninu okkar fyrir zypper.",
       "availableBodyRestart": "Sæktu uppfærsluna núna og endurræstu svo ræsiforritið til að setja hana upp.",
       "readyBodyRestart": "Uppfærslan hefur verið sótt og yfirfarin. Þetta eintak ræsiforritsins er ekki í uppsetningarmöppunni, svo þú þarft að endurræsa ræsiforritið til að setja upp uppfærsluna.",
-      "readyShortRestart": "Niðurhali lokið. Endurræstu ræsiforritið til að setja upp uppfærsluna."
+      "readyShortRestart": "Niðurhali lokið. Endurræstu ræsiforritið til að setja upp uppfærsluna.",
+      "space": {
+        "needsSpace": "Uppfærslan þarf pláss",
+        "barTitle": "Ekki nóg pláss fyrir uppfærsluna",
+        "barSub": "Það þarf {need}, en laust pláss er aðeins {free}."
+      }
     },
     "downloads": {
       "title": "Niðurhal",
@@ -8499,7 +8552,8 @@
       },
       "safetyTipShort": "Aldrei gefa neinum upp lykilorðið þitt eða kóða úr tölvupósti og SMS-skilaboðum, ekki einu sinni vinum.",
       "askTitle": "Skráðu þig inn til að spyrja Fenek",
-      "askSignedOut": "Við höfum vistað spurninguna þína. Hún birtist hér þegar þú skráir þig inn. Aðgangurinn er ókeypis."
+      "askSignedOut": "Við höfum vistað spurninguna þína. Hún birtist hér þegar þú skráir þig inn. Aðgangurinn er ókeypis.",
+      "askFirst": "Hann getur hjálpað til við að leysa vandamál með mod og hrun og auðveldað þér að spila með vinum. Aðgangur er ókeypis."
     },
     "voice": {
       "call": "Hringja",
@@ -9641,7 +9695,8 @@
         "noSpace": "Það er ekki nóg pláss í símanum fyrir þessa skrá.",
         "tooLarge": "Skráin er of stór fyrir ræsiforritið.",
         "unreadable": "Ekki tókst að lesa skrána.",
-        "addShaderPack": "Bæta við shader-pakka"
+        "addShaderPack": "Bæta við shader-pakka",
+        "bedrockWorld": "Þessi heimur er úr Minecraft fyrir síma og leikjatölvur (Bedrock Edition). Java Edition getur ekki opnað hann."
       },
       "folderFallback": {
         "titles": {
@@ -9963,7 +10018,8 @@
         "warning": "Ef þú slóst þetta ekki inn sjálf(ur) rétt í þessu skaltu ýta á «Ekki núna»."
       },
       "journal": {
-        "fatalAlert": "Ræsiforritið stöðvaðist vegna innri villu.\n\nUpplýsingar um villuna voru vistaðar. Ræstu ræsiforritið aftur til að senda villuskýrslu."
+        "fatalAlert": "Ræsiforritið stöðvaðist vegna innri villu.\n\nUpplýsingar um villuna voru vistaðar. Ræstu ræsiforritið aftur til að senda villuskýrslu.",
+        "noWebview": "Ræsiforritið fer ekki í gang því WebView2 vantar í Windows.\n\nSettu Fenek Launcher upp aftur til að endurheimta WebView2. Heimarnir þínir og moddin eru óhult."
       },
       "discord": {
         "getLauncher": "Sækja ræsiforritið",
@@ -10522,7 +10578,7 @@
       "spare": {
         "title": "Ónotaðar skrár ræsiforrits · {size}",
         "text": "Leikjaútgáfur, söfn og Java sem engin uppsetning þarf lengur, ásamt skrám sem hafa ekki verið sóttar að fullu. Heimum, modum og skjáskotum verður ekki eytt.",
-        "short": "Ónotaðar leikjaútgáfur, Java og skrár sem hafa ekki verið sóttar að fullu. Heimum og modum verður ekki eytt.",
+        "short": "Ónotaðar leikjaútgáfur. Heimum og modum verður ekki eytt.",
         "button": "Hreinsa",
         "clearing": "Hreinsa…"
       },
@@ -10545,7 +10601,7 @@
         "title": "Geymsla kerfis",
         "text": "Kerfið sýnir stórar skrár, tímabundnar skrár og ónotuð forrit.",
         "phoneTitle": "Geymsla síma",
-        "phoneText": "Android sýnir hvað tekur pláss.",
+        "phoneText": "Sýnir hvað tekur pláss.",
         "button": "Opna"
       },
       "takes": "Tekur um {size}",
@@ -10553,7 +10609,10 @@
       "waitsOther": "Ræsiforritið klárar sjálfkrafa það sem það byrjaði á þegar nóg pláss er laust.",
       "hintMove": "Diskur {disk} er næstum fullur. Á {other} eru {free} laus. Viltu færa leikina þangað?",
       "hintMoveButton": "Færa á {other}",
-      "hintLow": "{where, select, phone {Í símanum} none {Á disknum} other {Á diski {disk}}} er næstum ekkert pláss eftir: {free} laus."
+      "hintLow": "{where, select, phone {Í símanum} none {Á disknum} other {Á diski {disk}}} er næstum ekkert pláss eftir: {free} laus.",
+      "leadUpdate": "Uppfærsla ræsiforritsins þarf {need}, en laust pláss er aðeins {free} {where, select, phone {í símanum} none {á disknum} other {á diski {disk}}}.",
+      "waitsUpdate": "Uppfærslan heldur sjálfkrafa áfram þegar nóg pláss er laust.",
+      "waitsUpdatePhone": "Eftir það heldur uppfærslan sjálfkrafa áfram."
     },
     "startup": {
       "title": "Ræsing",
@@ -10592,6 +10651,37 @@
       "help2": "Setjið upp þá uppfærslu fyrir macOS eða Safari sem er í boði.",
       "help3": "Opnið ræsiforritið aftur.",
       "helpKeep": "Skrár, heimar og stillingar glatast ekki."
+    },
+    "loadFailed": {
+      "offlineTitle": "Engin nettenging",
+      "offlineText": "Þú getur samt spilað án nettengingar. Síðan hleðst sjálfkrafa þegar tengingin kemst aftur á.",
+      "title": "Ekki tókst að hlaða síðunni",
+      "retry": "Reyna aftur"
+    },
+    "signInWays": {
+      "noGameText": "Keyptirðu leikinn með öðru netfangi? Skráðu þig inn með þeim aðgangi. Minecraft í síma eða leikjatölvu (Bedrock) er annar leikur og gildir ekki hér.",
+      "buy": "Kaupa leikinn",
+      "other": "Nota annan aðgang",
+      "byNick": "Spila með notandanafni",
+      "childTitle": "Þetta er barnaaðgangur",
+      "childText": "Biddu fullorðinn um að leyfa netspilun í fjölskyldustillingum Microsoft. Skráðu þig svo inn aftur.",
+      "family": "Fjölskyldustillingar",
+      "termsTitle": "Enn á eftir að samþykkja Xbox-skilmálana",
+      "termsText": "Skráðu þig inn á xbox.com með þessum aðgangi og samþykktu skilmálana. Skráðu þig svo inn hér aftur.",
+      "xbox": "Opna xbox.com",
+      "declinedTitle": "Hætt við innskráningu í símanum",
+      "declinedText": "Var það óvart? Fáðu nýjan kóða.",
+      "offlineTitle": "Ekki tókst að sækja kóða",
+      "retry": "Reyna aftur",
+      "savedReauth": "Skráðu þig aftur inn á {name}",
+      "savedReauthText": "Innskráningin er útrunnin og Microsoft biður þig um að skrá þig inn aftur. Leikurinn fer ekki í gang fyrr en þú gerir það.",
+      "savedNoGame": "Leikurinn er ekki lengur á aðganginum {name}",
+      "savedNoGameText": "Game Pass-áskriftin gæti verið útrunnin. Endurnýjaðu hana eða skráðu þig inn með aðganginum sem leikurinn var keyptur á.",
+      "savedRestricted": "Aðgangurinn {name} er takmarkaður",
+      "setupNick": "Veldu bara notandanafn",
+      "setupNickText": "Þú átt leikinn en hann fer ekki í gang án notandanafns.",
+      "setupXbox": "Bara eftir að búa til Xbox-prófíl",
+      "savedRestrictedText": "Biddu fullorðinn um að leyfa netspilun í fjölskyldustillingum Microsoft."
     }
   },
   "errors": {
@@ -10744,7 +10834,7 @@
     "Deleting the old data folder": "Eyði gömlu gagnamöppunni",
     "Couldn’t save details of an interrupted operation.": "Ekki tókst að vista upplýsingar um aðgerðina sem var rofin.",
     "Couldn’t download {what} (HTTP {status}).": "Ekki tókst að sækja {what} (HTTP {status}).",
-    "The map stopped drawing.": "Teikning kortsins stöðvaðist.",
+    "The map stopped rendering.": "Teikning kortsins stöðvaðist.",
     "Duplicating stopped.": "Tvíföldun var stöðvuð.",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "Hver JVM-stilling verður að byrja á „-“ og gildi hennar að koma á eftir „=“: {option}",
     "Each part of the feed can only be hidden once.": "Aðeins er hægt að fela hvern hluta fréttanna einu sinni.",
@@ -10821,7 +10911,7 @@
     "mod loader metadata": "lýsigögn modhleðara",
     "There’s no Java program at this path.": "Ekkert Java-forrit fannst á þessari slóð.",
     "No RTX Remix release found.": "Engin útgáfa af RTX Remix fannst.",
-    "The mirror has no address for this.": "Ekkert vistfang er á spegilþjóninum.",
+    "The mirror doesn’t have this file.": "Ekkert vistfang er á spegilþjóninum.",
     "No modpacks were found in this launcher’s folder.": "Engir modpakkar fundust í möppu þessa ræsiforrits.",
     "There’s no client for this source.": "Ekkert biðlaraforrit er til fyrir þessa veitu.",
     "There’s no download waiting for an answer.": "Ekkert niðurhal bíður eftir svari.",
@@ -11040,7 +11130,7 @@
     "The host changed the room's mods. Press Play again to get them.": "Gestgjafinn breytti modum herbergisins. Ýttu aftur á „Spila“ til að sækja þau.",
     "The host’s address doesn’t match.": "Vistfang gestgjafans passar ekki.",
     "Can’t reach the host’s computer.": "Ekki næst samband við tölvu gestgjafans.",
-    "The host’s nick can’t join as a guest.": "Ekki er hægt að tengjast sem gestur með notandanafni gestgjafans.",
+    "The host’s nick isn’t available to guests.": "Ekki er hægt að tengjast sem gestur með notandanafni gestgjafans.",
     "The icon can’t be larger than 512 KB.": "Táknið má ekki vera stærra en 512 KB.",
     "Couldn’t read the icon.": "Ekki tókst að lesa táknið.",
     "The icon must be a PNG, JPEG or WebP picture no larger than 2048 pixels.": "Táknið verður að vera PNG-, JPEG- eða WebP-mynd, ekki stærri en 2048 mynddílar.",
@@ -11112,7 +11202,7 @@
     "Couldn’t read the modpack.": "Ekki tókst að lesa modpakkann.",
     "Couldn’t save the modpack.": "Ekki tókst að vista modpakkann.",
     "Couldn’t connect to the mods catalog.": "Ekki tókst að búa til biðlara fyrir modaskrána.",
-    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or pick its version for this installation’s lwjgl3ify.": "Í möppunni mods er önnur útgáfa af lwjgl3ify en {version}, sem þessi uppsetning notar. Fjarlægðu hana úr möppunni mods eða veldu sömu útgáfu fyrir lwjgl3ify í uppsetningunni.",
+    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or choose the same lwjgl3ify version in this installation’s settings.": "Í möppunni mods er önnur útgáfa af lwjgl3ify en {version}, sem þessi uppsetning notar. Fjarlægðu hana úr möppunni mods eða veldu sömu útgáfu fyrir lwjgl3ify í uppsetningunni.",
     "The monthly limit can’t be more than {max} MiB.": "Mánaðarhámarkið má ekki vera meira en {max} MiB.",
     "The new folder can’t be inside the current data folder or contain it.": "Nýja mappan má hvorki vera inni í núverandi gagnamöppu né innihalda hana.",
     "The file you opened isn’t there anymore. Open it again.": "Skráin sem var opnuð er ekki lengur til staðar. Opnaðu hana aftur.",
@@ -11221,7 +11311,7 @@
     "The world server stopped while starting.": "Netþjónn heimsins stöðvaðist við ræsingu.",
     "The world server with the new mods didn’t shut down properly.": "Netþjónn heimsins með nýju modunum lokaðist ekki rétt.",
     "Couldn’t set up protection for the world server.": "Ekki tókst að setja upp vörn fyrir netþjón heimsins.",
-    "The world server's settings are too large for a world.": "Stillingar netþjóns heimsins eru of stórar fyrir heim.",
+    "The world server’s settings take up too much space.": "Stillingar netþjóns heimsins eru of stórar fyrir heim.",
     "The world update stopped.": "Uppfærsla heimsins stöðvaðist.",
     "The world’s data pack folder isn’t actually a folder.": "Gagnapakkamappa heimsins er ekki mappa.",
     "The world's earlier mods are gone. Restore one of its backups.": "Fyrri mod heimsins eru horfin. Endurheimtu eitt af afritum hans.",
@@ -11245,7 +11335,6 @@
     "There’s no folder with this code. Check the code and try again.": "Engin mappa er með þennan kóða. Athugaðu kóðann og reyndu aftur.",
     "There’s no game log to share yet.": "Engin leikjaskrá er til að deila enn.",
     "There’s no gamepad mod for this version of the game yet.": "Ekkert mod fyrir leikjastýringu er til fyrir þessa útgáfu leiksins enn.",
-    "There’s nothing here the launcher can bring in: no instance from another launcher, no mods folder and no game folder.": "Hér er engin uppsetning sem ræsiforritið getur flutt inn: hvorki uppsetning úr öðru ræsiforriti, modmappa né leikjamappa.",
     "There’s no pack with this code. Check the code and try again.": "Enginn modpakki er með þennan kóða. Athugaðu kóðann og reyndu aftur.",
     "There’s no sign-in with that identifier.": "Engin innskráning er með þetta auðkenni.",
     "There’s no unfinished search.": "Engin ólokin leit er til.",
@@ -11285,12 +11374,12 @@
     "This backup is too old to become a new installation.": "Þetta afrit er of gamalt til að búa til nýja uppsetningu úr því.",
     "This backup doesn’t exist anymore.": "Þetta afrit er ekki lengur til.",
     "This block can’t be added to this installation.": "Ekki er hægt að bæta þessum modhópi við þessa uppsetningu.",
-    "This change to your favourites can’t be made.": "Ekki er hægt að gera þessa breytingu á eftirlætinu þínu.",
+    "The launcher can’t change your favorites this way.": "Ekki er hægt að gera þessa breytingu á eftirlætinu þínu.",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "Bæta þarf þessum barnaaðgangi við Microsoft-fjölskyldu eða foreldri þarf að leyfa netspilun.",
     "This code has expired. Show a new one on the computer.": "Þessi kóði er ekki lengur gildur. Birtu nýjan kóða á tölvunni.",
-    "This code leads to a different pack, not the one this installation was made from.": "Þessi kóði vísar á annan modpakka en þann sem uppsetningin var búin til úr.",
-    "This code no longer leads to a pack. Ask for a new one.": "Þessi kóði vísar ekki lengur á modpakka. Biddu um nýjan kóða.",
-    "This code now leads to a different version of the pack. Open the code again.": "Þessi kóði vísar nú á aðra útgáfu modpakkans. Opnaðu kóðann aftur.",
+    "This code is for a different pack, not the one this installation was made from.": "Þessi kóði vísar á annan modpakka en þann sem uppsetningin var búin til úr.",
+    "This pack code no longer works. Ask for a new one.": "Þessi kóði vísar ekki lengur á modpakka. Biddu um nýjan kóða.",
+    "This code is now for a different version of the pack. Enter the code again.": "Þessi kóði vísar nú á aðra útgáfu modpakkans. Opnaðu kóðann aftur.",
     "Couldn’t find this collection. Only public collections can be read, so check that it isn’t private.": "Safnið fannst ekki. Aðeins er hægt að lesa opinber söfn: athugaðu hvort það sé einkasafn.",
     "This computer has {physicalMib} MiB of memory. The game ({gameMib} MiB), the world server ({serverMib} MiB) and the system ({reserveMib} MiB) need more. Give the server or the game less memory.": "Þessi tölva er með {physicalMib} MiB af vinnsluminni. Leikurinn ({gameMib} MiB), netþjónn heimsins ({serverMib} MiB) og kerfið ({reserveMib} MiB) þurfa meira. Úthlutaðu netþjóninum eða leiknum minna minni.",
     "This computer is already in a room. Leave it first.": "Þessi tölva er þegar í herbergi. Farðu fyrst úr því.",
@@ -11314,8 +11403,8 @@
     "This folder can’t be turned into an installation.": "Ekki er hægt að búa til uppsetningu úr þessari möppu.",
     "This folder has too many files with that name.": "Þessi mappa inniheldur of margar skrár með þessu nafni.",
     "This folder isn’t a Minecraft world.": "Þessi mappa er ekki Minecraft-heimur.",
-    "This game run doesn’t exist.": "Þessi keyrsla leiksins er ekki til.",
-    "This game run is unknown.": "Þessi keyrsla leiksins er óþekkt.",
+    "This game session doesn’t exist.": "Þessi keyrsla leiksins er ekki til.",
+    "The launcher doesn’t recognize this game session.": "Þessi keyrsla leiksins er óþekkt.",
     "This game version isn’t available while safe chat is on, because it doesn’t have our mod that hides bad words and links.": "Þessi leikjaútgáfa er ekki í boði á meðan öruggt spjall er virkt: hún er ekki með modið okkar sem felur ljót orð og tengla.",
     "This installation already exists.": "Þessi uppsetning er þegar til.",
     "This installation can’t have any more pinned files.": "Þessi uppsetning er þegar með hámarksfjölda festra skráa.",
@@ -11333,7 +11422,7 @@
     "This installation is too large to export as a modpack.": "Þessi uppsetning er of stór til að flytja út sem modpakka.",
     "This installation needs Java 9 or newer. Choose another Java for it, or Auto.": "Þessi uppsetning þarf Java 9 eða nýrra. Veldu aðra Java-útgáfu fyrir hana eða „Sjálfvirkt“.",
     "This installation record was written by a newer launcher.": "Færsla þessarar uppsetningar var búin til með nýrri útgáfu ræsiforritsins.",
-    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app does not have it yet: it comes with an update.": "Þessi uppsetning ræsist með launchwrapper (Forge til og með 1.12.2, LiteLoader), sem þarf Java 8 fyrir símann. Java 8 fylgir ekki þessari útgáfu appsins enn en kemur með uppfærslu.",
+    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app doesn’t have it yet. It will be added in an update.": "Þessi uppsetning ræsist með launchwrapper (Forge til og með 1.12.2, LiteLoader), sem þarf Java 8 fyrir símann. Java 8 fylgir ekki þessari útgáfu appsins enn en kemur með uppfærslu.",
     "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which runs on Java 8 only. Choose Java 8 for it, or Auto.": "Þessi uppsetning ræsist með launchwrapper (Forge til og með 1.12.2, LiteLoader), sem virkar aðeins með Java 8. Veldu Java 8 fyrir hana eða „Sjálfvirkt“.",
     "This installation uses the game's shared server list.": "Þessi uppsetning notar sameiginlegan netþjónalista leiksins.",
     "This installation was created by a newer launcher and is read-only here.": "Þessi uppsetning var búin til með nýrri útgáfu ræsiforritsins og er aðeins til lestrar hér.",
@@ -11423,7 +11512,7 @@
     "This screenshot no longer exists.": "Þetta skjáskot er ekki lengur til.",
     "This search can’t be done.": "Þessi leit er ekki möguleg.",
     "This server is not in the game's server list.": "Þessi netþjónn er ekki á netþjónalista leiksins.",
-    "This sign-in was replaced by a newer account action.": "Nýrri aðgerð á aðganginum kom í stað þessarar innskráningar.",
+    "This sign-in was canceled because you did something else with your accounts.": "Nýrri aðgerð á aðganginum kom í stað þessarar innskráningar.",
     "This theme isn’t one of the built-in themes or one of yours.": "Þetta þema er hvorki meðal tilbúnu þemanna né þinna eigin.",
     "This value is out of range.": "Þetta gildi er utan leyfilegra marka.",
     "This version has changed. Try again.": "Þessi útgáfa hefur breyst. Reyndu aftur.",
@@ -11569,7 +11658,7 @@
     "The public mirror is paused for now.": "Opinberi spegilþjónninn er tímabundið í hléi.",
     "The review service could not be reached. Try again later.": "Ekki náðist samband við umsagnaþjónustuna. Reyndu aftur síðar.",
     "The room's installation no longer exists.": "Uppsetning þessa herbergis er ekki lengur til.",
-    "This computer has no graphics driver to install.": "Enginn hentugur skjákortsrekill er í boði fyrir þessa tölvu.",
+    "There’s no suitable graphics driver for this computer.": "Enginn hentugur skjákortsrekill er í boði fyrir þessa tölvu.",
     "This computer is not in that room now.": "Þessi tölva er ekki í þessu herbergi núna.",
     "This is not available on a phone.": "Þetta er ekki í boði í síma.",
     "This isn’t a supported transaction link.": "Þessi færslutengill er ekki studdur.",
@@ -11580,7 +11669,7 @@
     "Write a few words first.": "Skrifaðu nokkur orð fyrst.",
     "Couldn’t connect the cloud: the sign-in was declined.": "Ekki tókst að tengjast skýinu: innskráningu var hafnað.",
     "The cloud didn’t finish signing you in.": "Ekki tókst að ljúka innskráningu í skýið.",
-    "This build of the launcher can’t connect this cloud.": "Þessi smíði ræsiforritsins getur ekki tengst þessu skýi.",
+    "This build of the launcher can’t connect to this cloud service.": "Þessi smíði ræsiforritsins getur ekki tengst þessu skýi.",
     "Sync doesn’t know this world.": "Samstillingin þekkir ekki þennan heim.",
     "Video languages must be up to 8 unique known language tags.": "Þú getur valið allt að 8 mismunandi tungumál fyrir myndskeið úr þeim sem eru í boði.",
     "A world’s view distance must be between 4 and 16 chunks.": "Sjónlengd heimsins verður að vera á bilinu 4–16 bútar.",
@@ -11604,10 +11693,10 @@
     "The current host refused the world handoff.": "Núverandi hýsill hafnaði flutningi heimsins.",
     "The transferred world files failed verification.": "Skrár heimsins sem voru fluttar stóðust ekki heilleikaprófun.",
     "The world handoff contains an invalid file entry.": "Ógild skráarfærsla fannst í flutningi heimsins.",
-    "The world handoff manifest does not match what the room promised.": "Skráalistinn fyrir flutninginn stemmir ekki við það sem herbergið gaf upp.",
+    "The list of transferred world files doesn’t match the one the room sent earlier.": "Skráalistinn fyrir flutninginn stemmir ekki við það sem herbergið gaf upp.",
     "The world handoff size does not match its files.": "Stærð heimsflutningsins stemmir ekki við stærð skráa hans.",
     "The world handoff was cancelled.": "Hætt var við flutning heimsins.",
-    "This world handoff uses an unsupported format.": "Þessi heimsflutningur er á sniði sem er ekki stutt.",
+    "This world can’t be handed over because its format isn’t supported.": "Þessi heimsflutningur er á sniði sem er ekki stutt.",
     "This file isn’t a Minecraft mod (.jar).": "Þessi skrá er ekki Minecraft-mod (.jar).",
     "Drag in just one folder, zip or .mrpack.": "Dragðu aðeins inn eina möppu, eina zip-skrá eða eina .mrpack-skrá.",
     "Too many files selected.": "Of margar skrár valdar.",
@@ -11650,7 +11739,7 @@
     "The check found a problem in a friend’s mod, so it was removed from this installation. Press Play again to start without it.": "Við athugun fannst vandamál í modi frá vini og því var það fjarlægt úr þessari uppsetningu. Ýttu aftur á „Spila“ til að ræsa leikinn án þess.",
     "The file couldn’t be added to this installation.": "Ekki tókst að bæta skránni við þessa uppsetningu.",
     "The modpack’s name or description has words or a link that can’t be shown to everyone. Change them and publish again.": "Í heiti eða lýsingu modpakkans eru orð eða tengill sem má ekki birta öllum. Breyttu því og birtu aftur.",
-    "This code leads to a pack, not to a single file.": "Þessi kóði vísar á modpakka, ekki staka skrá.",
+    "This code is for a pack, not a single file.": "Þessi kóði vísar á modpakka, ekki staka skrá.",
     "This file can’t be added here.": "Ekki er hægt að bæta þessari skrá við hér.",
     "This file is still being checked, and this computer’s sandbox can’t turn off the internet for it. Try again once the check is done.": "Enn er verið að athuga þessa skrá og sandkassinn á þessari tölvu getur ekki lokað fyrir netaðgang hennar. Reyndu aftur þegar athuguninni er lokið.",
     "This file is still being checked. Try again in a few minutes.": "Enn er verið að athuga þessa skrá. Reyndu aftur eftir nokkrar mínútur.",
@@ -11714,6 +11803,8 @@
     "There is not enough free disk space for the download.": "Ekki er nóg laust pláss á diskinum fyrir niðurhalið.",
     "Too many native libraries for LabyMod.": "Of mörg vélamálssöfn fyrir LabyMod.",
     "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "Ekki er hægt að setja upp modpakka þessa herbergis því hann inniheldur mod sem eru ekki á listanum hans. Biddu eigandann að opna heiminn aftur með modum.",
-    "Your device’s clock is wrong. Set the right date and time, then try again.": "Klukkan í tækinu þínu er röng. Stilltu rétta dagsetningu og tíma og reyndu svo aftur."
+    "Your device’s clock is wrong. Set the right date and time, then try again.": "Klukkan í tækinu þínu er röng. Stilltu rétta dagsetningu og tíma og reyndu svo aftur.",
+    "There’s nothing to bring in here. Choose another launcher’s folder, a mods folder or a zip with a world.": "Hér er ekkert til að flytja inn. Veldu möppu annars ræsiforrits, möppu með modum eða zip-skrá með heimi.",
+    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "Þessi heimur er úr Minecraft fyrir síma og leikjatölvur (Bedrock Edition). Java Edition getur ekki opnað hann."
   }
 }

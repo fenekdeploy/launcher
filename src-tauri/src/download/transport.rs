@@ -282,12 +282,12 @@ impl HttpTransport {
                     Route::Origin => url.clone(),
                     Route::Mirror => self.routing.mirror_url(url).ok_or_else(|| {
                         Failure::Fatal(LauncherError::internal(
-                            "The mirror has no address for this.",
+                            "The mirror doesn’t have this file.",
                         ))
                     })?,
                     Route::Public => self.public.url_for(source, url).ok_or_else(|| {
                         Failure::Fatal(LauncherError::internal(
-                            "The mirror has no address for this.",
+                            "The mirror doesn’t have this file.",
                         ))
                     })?,
                 };
@@ -302,7 +302,12 @@ impl HttpTransport {
         } else {
             request
         };
-        request.send().await.map_err(|e| classify(&e))
+        crate::connectivity::send(request)
+            .await
+            .map_err(|e| match e.error() {
+                Some(error) => classify(error),
+                None => Failure::transient(e.launcher_error()),
+            })
     }
 }
 

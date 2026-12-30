@@ -112,7 +112,8 @@
   display: grid;
   flex: none;
   place-items: center;
-  inline-size: 2.5rem;
+  /* Wider among the launcher's badges, so the names stand in one line. */
+  inline-size: var(--advancement-picture, 2.5rem);
   block-size: 2.5rem;
   border-radius: var(--radius-sm);
   background: var(--color-surface-sunken);
@@ -249,7 +250,5 @@
 }
 
 .offerActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
+  composes: row from '../../components/ButtonRow.module.css';
 }

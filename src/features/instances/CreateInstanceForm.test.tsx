@@ -688,7 +688,7 @@ describe('CreateInstanceForm', () => {
     const onDone = vi.fn();
     const calls = setup(catalog('available'), { onDone });
     expect(await screen.findByText('Selected: 1.21.1')).toBeVisible();
-    fireEvent.click(screen.getByRole('radio', { name: 'Chest' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Diamond' }));
     fireEvent.click(screen.getByRole('switch', { name: /Launcher skins/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Create and download' }));
     await waitFor(() => {
@@ -697,7 +697,7 @@ describe('CreateInstanceForm', () => {
     const sent = calls.map((c) => c.cmd);
     expect(sent.filter((c) => c === 'create_instance')).toHaveLength(1);
     expect(calls.find((c) => c.cmd === 'set_instance_icon')?.args).toMatchObject({
-      request: { payload: { instanceId: 'made', icon: { kind: 'art', key: 'chest' } } },
+      request: { payload: { instanceId: 'made', icon: { kind: 'art', key: 'diamond' } } },
     });
     expect(calls.find((c) => c.cmd === 'update_instance_settings')?.args).toMatchObject({
       request: { payload: { instanceId: 'made', launcherSkins: false } },

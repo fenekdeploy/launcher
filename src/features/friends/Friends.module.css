@@ -538,6 +538,30 @@
   font-weight: 700;
 }
 
+/* Signed out, come to ask Fenek: in the middle of the sheet. */
+.askFenek {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  inline-size: min(26rem, 100%);
+  margin: auto;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.askFenek > .inline {
+  justify-content: center;
+  margin-block-start: var(--space-3);
+}
+
+:global(:root[data-android]) .askFenek > .inline {
+  justify-self: stretch;
+}
+
+:global(:root[data-android]) .askFenek > .inline > button {
+  flex: 1 1 100%;
+}
+
 .steps {
   display: grid;
   gap: var(--space-4);
@@ -1535,7 +1559,8 @@
 }
 
 /* The icon-only rail of a narrow window (App.module.css). */
-@media (min-width: 601px) and (max-width: 1040px) {
+@media (min-width: 601px) and (max-width: 1040px) and (min-height: 501px),
+  (min-width: 1001px) and (max-width: 1040px) {
   .railButton {
     justify-content: center;
     padding-inline: 0;
@@ -2726,6 +2751,10 @@ button.shotPicture:focus-visible {
    upright, and an open chat takes the whole height: the sheet's own head and tabs step
    aside until its back arrow returns to the list. */
 @media (max-height: 500px) {
+  :global(:root[data-android]) .askFenek > .inline > button {
+    flex: 0 1 auto;
+  }
+
   :global(:root[data-android]) .sheet {
     gap: var(--space-2);
     padding-block: var(--space-2);

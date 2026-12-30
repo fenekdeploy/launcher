@@ -59,7 +59,6 @@
       "tester": "පරීක්ෂණ ගිණුම",
       "loading": "වැඩසටහන පූරණය වෙමින්…",
       "unreachable": "දැනට වැඩසටහනේ සේවාවට සම්බන්ධ විය නොහැක.",
-      "retry": "නැවත උත්සාහ කරන්න",
       "closed": "වැඩසටහන තවමත් ආරම්භ වී නැත.",
       "rules": "නීති",
       "signIn": "ඔබේ ලෝන්චර් ගිණුමට පිවිසෙන්න",
@@ -323,7 +322,7 @@
         "update": "යාවත්කාලීන කරන්න",
         "later": "පසුව"
       },
-      "helpTip": "වීඩියෝ බැලූ වාර ගණන ඔබේ ගෙවීම් අනුපාතයෙන් ගුණ කර ලැබෙන මුදල, ගෙවීමට පෙර කෙටි කාලයක් රඳවා තබාගනී. දිනකට වීඩියෝ 10ක් දක්වා ඉදිරිපත් කළ හැකි අතර, එකවර සක්‍රියව තබාගත හැක්කේ වීඩියෝ 50ක් දක්වා පමණි."
+      "helpTip": "වීඩියෝ බැලූ වාර ගණන ඔබේ ගෙවීම් අනුපාතයෙන් ගුණ කර මුදල ගණනය කෙරේ. මුදල් ලැබෙන තෙක් ටික වේලාවක් බලා සිටිය යුතුය. දිනකට වීඩියෝ 10ක් දක්වා ඉදිරිපත් කළ හැකි අතර, එකවර වීඩියෝ 50ක් දක්වා සක්‍රියව තබාගත හැක."
     },
     "palette": {
       "find": "සොයන්න",
@@ -2655,7 +2654,7 @@
       "graphicsShaders": "1.12 ට පෙර Iris අනුවාද, Oculus සහ OptiFine ක්‍රියා කරන්නේ OpenGL මත පමණයි",
       "zinkUsual": "සාමාන්‍ය",
       "zinkName": "Zink",
-      "zinkAsk": "Zink සමඟ ක්‍රීඩාව කිහිප ගුණයකින් මන්දගාමී වෙනවා. උදාහරණයක් ලෙස තත්පරයට රාමු 60 වෙනුවට 10ක්. ෂේඩර් අවශ්‍ය නම් පමණක් එය සක්‍රිය කරන්න.",
+      "zinkAsk": "Zink සමඟ ක්‍රීඩාව මන්දගාමී වෙනවා. ෂේඩර් සමඟ තවත් මන්දගාමී වෙනවා: තත්පරයට රාමු 10ක් පමණයි. ෂේඩර් අවශ්‍ය නම් පමණක් එය සක්‍රිය කරන්න.",
       "zinkTurnOn": "Zink සක්‍රිය කරන්න",
       "zinkHint": "Zink මඟින් සම්පූර්ණ OpenGL 4.6 සහාය ලැබෙන නිසා OptiFine සහ Iris ෂේඩර් ක්‍රියා කරනවා. නමුත් ක්‍රීඩාව මන්දගාමී වෙනවා. මුල් වරට ක්‍රීඩාව අරඹන විට 10 MB පමණ බාගැනෙනවා.",
       "playElsewhere": {
@@ -3520,11 +3519,13 @@
           "other": "වෙනත් දෙයක්"
         },
         "details": "වැඩි විස්තර (අනිවාර්ය නැත)",
-        "detailsExample": "උදා: චැට් එකේ කෙනෙක් ඔබේ ගිණුමේ මුරපදය ඉල්ලනවා"
+        "detailsExample": "උදා: චැට් එකේ කෙනෙක් ඔබේ ගිණුමේ මුරපදය ඉල්ලනවා",
+        "needReason": "ගැටලුව කුමක්දැයි තෝරන්න."
       },
       "logsWait": "තවමත් ලොග් සොයමින් පවතිනවා. මඳක් රැඳී සිටින්න, නැත්නම් ලොග් නැතිව යවන්න හරි ලකුණ ඉවත් කරන්න.",
       "logsFailed": "ලොග් සොයාගන්න බැරි වුණා. නැවත “යවන්න” ඔබන්න, නැත්නම් ලොග් නැතිව යවන්න හරි ලකුණ ඉවත් කරන්න.",
-      "refused": "සේවාව ඔබේ අදහස භාරගත්තේ නැති නිසා එය යැවුණේ නැහැ. ඔබ ලියූ පණිවිඩය තවමත් මෙහි තිබෙනවා. ගොනු කිහිපයක් ඉවත් කර නැවත උත්සාහ කරන්න."
+      "refused": "සේවාව ඔබේ අදහස භාරගත්තේ නැති නිසා එය යැවුණේ නැහැ. ඔබ ලියූ පණිවිඩය තවමත් මෙහි තිබෙනවා. ගොනු කිහිපයක් ඉවත් කර නැවත උත්සාහ කරන්න.",
+      "already": "මේක දැනටමත් ලෝන්චරයේ තියෙනවා වගේ"
     },
     "deleteInstance": {
       "delete": "ක්‍රීඩා පිටපත මකන්න",
@@ -5061,7 +5062,11 @@
         "sourceCheckedLabel": "නාමාවලියෙන් පරීක්ෂා කර ඇත",
         "sourceCheckedTip": "නාමාවලියෙන් පරීක්ෂා කර ඇත: ගොනුව අපේ සර්වර්වල ගබඩා කර ඇති අතර ආරක්ෂක පරීක්ෂාවෙන් සමත් වී තිබෙනවා.",
         "trailer": "පූර්ව ප්‍රචාරක පටය",
-        "trailerPlay": "පූර්ව ප්‍රචාරක පටය බලන්න"
+        "trailerPlay": "පූර්ව ප්‍රචාරක පටය බලන්න",
+        "tooBig": "මෙම මොඩ් පැක් එකේ {count, plural, one {මොඩ් #ක්} other {මොඩ් #ක්}} තිබෙනවා. එයට මතකය GB {needs}ක් පමණ අවශ්‍යයි. ඒත් මේ දුරකථනයේ ක්‍රීඩාවට ලැබෙන්නේ GB {gets}ක් පමණයි.",
+        "forComputer": "පරිගණකයේ භාවිතයට වෙන් කර තබන්න",
+        "savedForComputer": "පරිගණකයේ භාවිතයට වෙන් කර තැබුවා",
+        "installAnyway": "කෙසේ හෝ ස්ථාපනය කරන්න"
       },
       "add": {
         "title": "{name} වෙත {title} එක් කරන්න",
@@ -5370,7 +5375,6 @@
       },
       "requests": {
         "hint": "නාමාවලියට එක් කරන්න ඔබ ඉල්ලූ දේවල් සහ එක් එක් ඉල්ලීමේ ප්‍රගතිය.",
-        "none": "තවම ඉල්ලීම් නැහැ.",
         "refresh": "නැවුම් කරන්න",
         "states": {
           "queued": "පොරොත්තුවේ",
@@ -6143,7 +6147,6 @@
         "sharedNone": "ඔබ තවම කිසිවක් බෙදාගෙන නැහැ.",
         "ready": "බෙදාගත හැකි දෑ",
         "readyHelp": "ඔබ තවම බෙදාගෙන නැති, මොඩ් සහිත ඔබේ ක්‍රීඩා පිටපත් සහ ඔබේම ගොනු.",
-        "readyNone": "බෙදාගන්න අලුත් දෙයක් නැහැ.",
         "requests": "මගේ ඉල්ලීම්",
         "changed": "වෙනස් වී ඇත",
         "checking": "පරීක්ෂා කෙරෙමින්",
@@ -6276,7 +6279,25 @@
         "newVersion": "අලුත් අනුවාදය",
         "whoFixed": "මොඩ් පැක් එක ලැබෙන්නේ කාටද කියලා තීරණය කරන්නේ ඒක හදපු කෙනා විතරයි."
       },
-      "modpackIsInstallation": "මොඩ් පැක් එකක් ස්ථාපනය වෙන්නේ එයටම අයත් Minecraft අනුවාදයක්, මොඩ් ලෝඩරයක් සහ මොඩ් සහිත නව ක්‍රීඩා පිටපතක් ලෙසයි."
+      "modpackIsInstallation": "මොඩ් පැක් එකක් ස්ථාපනය වෙන්නේ එයටම අයත් Minecraft අනුවාදයක්, මොඩ් ලෝඩරයක් සහ මොඩ් සහිත නව ක්‍රීඩා පිටපතක් ලෙසයි.",
+      "packFit": {
+        "forPhone": "මේ දුරකථනයට",
+        "tabs": {
+          "light": "සැහැල්ලු",
+          "heavy": "බර",
+          "computer": "පරිගණකයකට"
+        },
+        "fitHow": "අපි බලන්නේ දුරකථනයේ මතකය, ප්‍රොසෙසරය සහ මොඩ් පැක් එකේ ඇති මොඩ් ගණනයි.",
+        "heavyHow": "මේවා පටන් ගන්න වෙලා යන්නත්, ක්‍රීඩා කරද්දී හිර වෙන්නත් පුළුවන්. අපි තවම මොඩ් ගණන් කරලා නැති මොඩ් පැක් තියෙන්නේ ලැයිස්තුවේ අගට.",
+        "computerHow": "මේවායේ මොඩ් ගොඩක් තියෙන නිසා දුරකථනයක මතකය සාමාන්‍යයෙන් මදි වෙනවා. ඒත් මේ ඕනෑම එකක් ස්ථාපනය කරන්න පුළුවන්.",
+        "none": "මෙතැන තවම මොඩ් පැක් නැහැ.",
+        "mods": "{count, plural, one {මොඩ් #ක්} other {මොඩ් #ක්}}",
+        "words": {
+          "light": "සැහැල්ලු",
+          "heavy": "බර",
+          "computer": "පරිගණකයකට"
+        }
+      }
     },
     "worlds": {
       "title": "මිතුරන් සමඟ ලෝක",
@@ -6345,13 +6366,6 @@
         "players": "{count, plural, =0 {තවම කිසිවෙක් ක්‍රීඩා කරන්නේ නැහැ} one {ක්‍රීඩකයා #යි: {names}} other {ක්‍රීඩකයන් #යි: {names}}}",
         "health": "{tps} TPS, එක් ටික් එකකට {ms} ms",
         "behind": "{count, plural, one {පසුගිය මිනිත්තු 10 තුළ සර්වරය # වරක් ප්‍රමාද වුණා} other {පසුගිය මිනිත්තු 10 තුළ සර්වරය වාර #ක් ප්‍රමාද වුණා}}",
-        "phases": {
-          "starting": "ආරම්භ වෙමින්",
-          "ready": "විවෘතයි",
-          "stopping": "සුරකිමින් වසමින්",
-          "exited": "වසා ඇත",
-          "restarting": "යළි ඇරඹෙමින්"
-        },
         "ended": {
           "stopped": "ලෝකය වසා සුරැකුවා.",
           "server_exited": "ලෝකයේ සර්වරය නැවතුණා.",
@@ -6369,7 +6383,6 @@
         "titleUnknownStopping": "ඔබේ ලෝකය සුරකිමින් වසමින් පවතී",
         "titleUnknownClosed": "ඔබේ ලෝකය වසා ඇත",
         "titleRestarting": "“{room}” යළි ඇරඹෙමින්",
-        "restarting": "{why, select, hung {{time}ට සර්වරය හිර වුණා} other {{time}ට සර්වරය බිඳ වැටුණා}}. ලෝන්චරය එය නැවත ආරම්භ කරනවා. ඔබේ මිතුරන්ට ක්‍රීඩාව තුළ රැඳී සිටින්න පුළුවන්. ඔවුන් ස්වයංක්‍රීයව නැවත සම්බන්ධ වේවි.",
         "restarted": "{why, select, hung {{time}ට සර්වරය හිර වී නැවත ආරම්භ කළා.} other {{time}ට සර්වරය බිඳ වැටී නැවත ආරම්භ කළා.}}",
         "restartMod": "පෙනෙන විදිහට මෙය සිදු වුණේ “{mod}” මොඩ් එක නිසයි.",
         "restartCount": "මේ පැයේ යළි ඇරඹීම්: {limit}න් {count}යි.",
@@ -6390,21 +6403,33 @@
           "saved": "ඔබේ ලෝකය සුරැකී තිබෙනවා.",
           "lastMinutes": "අවසන් මිනිත්තු කිහිපය සුරැකී නොතිබෙන්න පුළුවන්."
         },
-        "memory": "මතකය: {max}න් {used}යි"
+        "memory": "මතකය: {max}න් {used}යි",
+        "titleStarting": "“{room}” ඇරඹෙමින්",
+        "titleUnknownStarting": "ඔබේ ලෝකය ඇරඹෙමින්",
+        "closesNext": "සුරැකුණු විගස ලෝකය වැසේවි.",
+        "titleReopening": "“{room}” නැවත විවෘත වෙමින්",
+        "titleUnknownReopening": "ඔබේ ලෝකය නැවත විවෘත වෙමින්",
+        "reopeningShort": "සම්බන්ධතාව නැති වුණා. ඔබේ මිතුරන් ස්වයංක්‍රීයව නැවත සම්බන්ධ වේවි.",
+        "titleUnknownRestarting": "ඔබේ ලෝකය යළි ඇරඹෙමින්",
+        "crashed": "{why, select, hung {{time}ට සර්වරය හිර වුණා.} other {{time}ට සර්වරය බිඳ වැටුණා.}}",
+        "friendsReturn": "ඔබේ මිතුරන් ස්වයංක්‍රීයව නැවත සම්බන්ධ වේවි."
       },
       "guest": {
         "title": "{room} කාමරයේ",
         "connected": "සත්කාරකයාට සම්බන්ධයි. ක්‍රීඩාව ඇරඹීමට «ක්‍රීඩා කරන්න» ඔබන්න.",
         "lost": "සත්කාරකයා සමඟ සම්බන්ධතාව බිඳ වැටුණා.",
-        "path": {
-          "direct": "සම්බන්ධතාව: සත්කාරකයාගේ පරිගණකයට කෙළින්ම.",
-          "relay": "සම්බන්ධතාව: අපගේ අතරමැදි සර්වරය හරහා. පරිගණක කෙළින්ම සම්බන්ධ කරන්න බැරි වුණා.",
-          "relayIn": "සම්බන්ධතාව: {city} හි අපගේ අතරමැදි සර්වරය හරහා. පරිගණක කෙළින්ම සම්බන්ධ කරන්න බැරි වුණා."
-        },
         "reconnecting": "සත්කාරකයා සමඟ සම්බන්ධතාව බිඳ වැටුණා. නැවත සම්බන්ධ වෙමින්…",
         "again": "නැවත සම්බන්ධ වන්න",
         "titleUnknown": "යාළුවෙකුගේ ලෝකයේ",
-        "restarting": "ලෝකය නැවත ආරම්භ වෙමින් පවතිනවා. ඔබ ක්‍රීඩාව තුළ නම්, ලෝකය විවෘත වූ වහාම ක්‍රීඩාව ඉබේම නැවත සම්බන්ධ වේවි."
+        "restarting": "ලෝකය නැවත ආරම්භ වෙමින් පවතිනවා. ඔබ ක්‍රීඩාව තුළ නම්, ලෝකය විවෘත වූ වහාම ක්‍රීඩාව ඉබේම නැවත සම්බන්ධ වේවි.",
+        "titleLost": "«{room}» ලෝකය සමඟ සම්බන්ධතාව බිඳ වැටුණා",
+        "titleRefused": "«{room}» ලෝකයට එක් වීමට බැරි වුණා",
+        "route": {
+          "direct": "සත්කාරකයාට සෘජුව සම්බන්ධයි",
+          "relay": "අතරමැදි සර්වරයක් හරහා සම්බන්ධයි",
+          "relayIn": "අතරමැදි සර්වරයක් හරහා සම්බන්ධයි: {city}"
+        },
+        "relayWhy": "පරිගණක දෙක සෘජුව සම්බන්ධ කිරීමට බැරි වුණු නිසා, සම්බන්ධතාව අපේ අතරමැදි සර්වරය හරහා යනවා."
       },
       "refusals": {
         "BAD_FRAME": "ලෝකය විවෘත කළ කෙනාගේ ලෝන්චරයට ඔබේ ලෝන්චරය තේරුම් ගන්න බැරි වුණා. ලෝන්චර් දෙකම යාවත්කාලීන කරන්න.",
@@ -6644,7 +6669,6 @@
         "title": "ඔබ තනිව ක්‍රීඩා කරන ලෝක",
         "hint": "මේවා මිතුරන් සමඟ ක්‍රීඩා කරන ලෝක වෙත පිටපත් කරන්න පුළුවන්. මුල් ලෝකය එහි ක්‍රීඩා පිටපතේම තියෙනවා.",
         "meta": "{installation}, {game}",
-        "none": "ඔබේ ක්‍රීඩා පිටපත්වල තවම තනිව ක්‍රීඩා කරන ලෝක නැහැ.",
         "importNamed": "{name} ආයාත කරන්න",
         "metaSize": "{installation}, {game}, {size}"
       },
@@ -6804,7 +6828,18 @@
         "prepButton": "දැන්ම බාගන්න",
         "prepDone": "සියල්ල බාගෙන අවසන්. ලෝකය විවෘත වූ විට තත්පර කිහිපයකින් එක් විය හැකියි.",
         "notify": "ලෝකය විවෘත වූ විට මට දන්වන්න",
-        "closedTitle": "ලෝකය වසා ඇත"
+        "closedTitle": "ලෝකය වසා ඇත",
+        "metaOne": "{mod} මොඩ් එක ලැබෙන තුරු රැඳී සිටී",
+        "metaMany": "සූදානම් මොඩ්: {total, number}න් {ready, number}ක්",
+        "notMade": "ලෝකය නිර්මාණය වී නැත",
+        "note": "{count, plural, one {මොඩ් එක සොයා පරීක්ෂා කරමින් සිටී. එය සූදානම් වූ සැණින් ඔබේ ලෝකය ස්වයංක්‍රීයව නිර්මාණය වේවි.} other {මොඩ් සොයා පරීක්ෂා කරමින් සිටී. ඒවා සූදානම් වූ සැණින් ඔබේ ලෝකය ස්වයංක්‍රීයව නිර්මාණය වේවි.}}",
+        "slow": "{count, plural, one {පරීක්ෂාවට ටිකක් කල් ගියත් ඔබේ ලෝකය ස්වයංක්‍රීයව නිර්මාණය වේවි. බලා සිටින්න කැමති නැද්ද? මේ මොඩ් එක ස්ථාපනය කරගන්නැයි මිතුරාට කියන්න. ඉන්පසු ඔබ තනිව ක්‍රීඩා කරන ලෝකයට ගොස් මිතුරාට ආරාධනා කරන්න.} other {පරීක්ෂාවට ටිකක් කල් ගියත් ඔබේ ලෝකය ස්වයංක්‍රීයව නිර්මාණය වේවි. බලා සිටින්න කැමති නැද්ද? මේ මොඩ් ස්ථාපනය කරගන්නැයි මිතුරාට කියන්න. ඉන්පසු ඔබ තනිව ක්‍රීඩා කරන ලෝකයට ගොස් මිතුරාට ආරාධනා කරන්න.}}",
+        "busy": "මොඩ් සූදානම්. ඔබ ක්‍රීඩාව වැසූ සැණින් ලෝකය ස්වයංක්‍රීයව නිර්මාණය වේවි.",
+        "missingOne": "{mod} මොඩ් එක සොයාගත නොහැකි විය. එය සමඟ එකට ක්‍රීඩා කරන්න තවමත් පුළුවන්: මිතුරාටත් මේ මොඩ් එක ස්ථාපනය කරගන්නැයි කියන්න. ඉන්පසු ඔබ තනිව ක්‍රීඩා කරන ලෝකයට ගොස් මිතුරාට ආරාධනා කරන්න.",
+        "missingMany": "මේ මොඩ් සොයාගත නොහැකි විය. ඒවා සමඟ එකට ක්‍රීඩා කරන්න තවමත් පුළුවන්: මිතුරාටත් මේ මොඩ් ස්ථාපනය කරගන්නැයි කියන්න. ඉන්පසු ඔබ තනිව ක්‍රීඩා කරන ලෝකයට ගොස් මිතුරාට ආරාධනා කරන්න.",
+        "stop": "අවලංගු කරන්න",
+        "remove": "ඉවත් කරන්න",
+        "play": "ක්‍රීඩාව විවෘත කරන්න"
       },
       "signedOut": {
         "ownTitle": "යාළුවන් එක්ක ඔබේම ලෝකයක්",
@@ -6812,10 +6847,6 @@
         "signInAgain": "ඔබේ ලෝන්චර් ගිණුමේ පිවිසුම් කාලය ඉකුත් වී ඇත. නැවත පිවිසෙන්න.",
         "serversTitle": "මාර්ගගත සර්වර්",
         "serversText": "තමන්ගේම ක්‍රීඩක ප්‍රජාවන් ඇති විශාල සර්වර්. ලෝන්චර් ගිණුමක් අවශ්‍ය නැහැ.",
-        "serversLoading": "සර්වර් සොයමින්…",
-        "serversOfflineTitle": "අන්තර්ජාල සම්බන්ධතාවක් නැහැ",
-        "serversOfflineText": "ලෝන්චරය නැවත අන්තර්ජාලයට සම්බන්ධ වූ විට සර්වර් මෙහි දිස් වේ.",
-        "serversNone": "දැනට පෙන්වීමට සර්වර් නැහැ.",
         "moreTitle": "ලෝන්චර් ගිණුමකින් ලැබෙන තවත් දේ",
         "skinsTitle": "ස්කින් සහ කේප්",
         "skinsText": "HD සහ සජීවිකරණ සහිතයි. ලෝන්චරයේ මොඩ් එක ඇති හැමෝටම පෙනෙනවා.",
@@ -6890,8 +6921,6 @@
         "offHint": "සැකසුම් තුළ මොඩ් එක අක්‍රියයි. එය සක්‍රිය කළොත් ඊළඟ වර ක්‍රීඩාව අරඹන විට ක්‍රියා කරයි.",
         "turnedOn": "ලෝන්චර් මොඩ් එක සක්‍රියයි. යහළුවන්ට අඬගසන්න ක්‍රීඩාව නැවත අරඹන්න.",
         "turnOn": "සක්‍රිය කරන්න",
-        "modsTitle": "මේ මොඩ් යහළුවන්ට ස්වයංක්‍රීයව ස්ථාපනය වන්නේ නැහැ",
-        "modsHint": "මේ මොඩ් ලෝන්චරයේ නාමාවලියේ නැහැ. «මොඩ්» ටැබයේ සබැඳියකින් ඒවා එක් කරන්න, නැතිනම් ක්‍රීඩා පිටපතින් ඉවත් කරන්න. යහළුවන් ළඟ දැනටමත් මේ මොඩ් තිබේ නම්, එලෙසම ලෝකය විවෘත කරන්න පුළුවන්.",
         "showFiles": "ගොනු පෙන්වන්න",
         "tag": "තනි ක්‍රීඩා ලෝකය",
         "openWhile": "{owner} ක්‍රීඩා කරන තුරු විවෘතයි",
@@ -6899,10 +6928,20 @@
         "phoneLimit": "වරකට උපරිම {count, plural, one {එක් යහළුවෙකුට} other {යහළුවන් # දෙනෙකුට}} එක් විය හැකියි: දුරකථනය ලෝකයත් ඔබේ ක්‍රීඩාවත් දෙකම ධාවනය කරන නිසා වැඩිපුර රත් වන අතර බැටරියත් ඉක්මනින් බැස යයි.",
         "phoneWeakTitle": "මේ දුරකථනයට යහළුවන් සඳහා ලෝකයක් ධාවනය කළ නොහැකියි",
         "phoneWeakHint": "මේ දුරකථනයේ සර්වර් එකත් ක්‍රීඩාවත් එකවර ධාවනය වන්නේ ඉතා සෙමින්. ඒ වෙනුවට යහළුවන්ට ඔබව ඔවුන්ගේ ලෝකයට අඬගසන්න පුළුවන්.",
-        "harmfulTitle": "අහිතකර නිසා මේ මොඩ් අවහිර කර තිබෙනවා",
-        "harmfulHint": "ලෝකය යහළුවන්ට විවෘත කිරීමට පෙර ඒවා ක්‍රීඩා පිටපතින් ඉවත් කරන්න.",
         "openAnyway": "එසේ වුවත් විවෘත කරන්න",
-        "tooManyInvites": "මේ ලෝකයට දැනටමත් වලංගු ආරාධනා 20ක් තිබෙන නිසා තව ආරාධනා යවන්න බැහැ. එක් ආරාධනාවක් දවසක් පුරා වලංගුයි. පසුව නැවත උත්සාහ කරන්න."
+        "tooManyInvites": "මේ ලෝකයට දැනටමත් වලංගු ආරාධනා 20ක් තිබෙන නිසා තව ආරාධනා යවන්න බැහැ. එක් ආරාධනාවක් දවසක් පුරා වලංගුයි. පසුව නැවත උත්සාහ කරන්න.",
+        "phoneWeakShort": "ඒ වෙනුවට ඔබට ඔවුන්ගේ ලෝකයට ආරාධනා කරන්නැයි යහළුවන්ගෙන් ඉල්ලන්න.",
+        "harmfulOne": "{mod} මොඩ් එක අනතුරුදායකයි",
+        "harmfulMany": "අනතුරුදායක මොඩ්: {count, number}",
+        "harmfulRemove": "{count, plural, one {යහළුවන්ට ආරාධනා කිරීමට එය ඉවත් කරන්න.} other {යහළුවන්ට ආරාධනා කිරීමට ඒවා ඉවත් කරන්න.}}",
+        "waitOne": "{mod} මොඩ් එක සොයමින්",
+        "waitMany": "මොඩ් සොයමින්: {total, number}න් {ready, number}ක් සූදානම්",
+        "waitHint": "එය පරීක්ෂා කළ පසු යහළුවන්ට ආරාධනා කරන්න පුළුවන්.",
+        "missingOne": "{mod} මොඩ් එක හමු වුණේ නැහැ",
+        "missingMany": "{count, plural, one {මොඩ් #ක් හමු වුණේ නැහැ} other {මොඩ් #ක් හමු වුණේ නැහැ}}",
+        "missingHint": "{count, plural, one {යහළුවන්ට එය තමන්ම ස්ථාපනය කරගන්න සිදු වේවි.} other {යහළුවන්ට ඒවා තමන්ම ස්ථාපනය කරගන්න සිදු වේවි.}}",
+        "failedTitle": "ලෝකය යහළුවන්ට විවෘත කරන්න බැරි වුණා",
+        "again": "නැවත උත්සාහ කරන්න"
       },
       "openCount": "විවෘතයි · {max}න් {online}යි",
       "playingCount": "{max}න් {online}යි",
@@ -6925,10 +6964,6 @@
         "stopAndStart": "ලෝකය වසා පවරන්න",
         "starting": "සූදානම් කරමින්…",
         "betterAction": "{nick} වෙත පවරන්න",
-        "sourceTitle": "හෝස්ට් කිරීම {nick} වෙත පවරමින්",
-        "sourceTitleUnknown": "හෝස්ට් කිරීම පවරමින්",
-        "targetTitle": "{nick} ඔබට හෝස්ට් කිරීම පැවරීමට යෝජනා කරයි",
-        "targetTitleUnknown": "මේ ලෝකයේ හෝස්ට් කිරීම භාරගනිමින්",
         "offerMeta": "{size} · {files, plural, one {ගොනුව #යි} other {ගොනු #යි}}",
         "offerHint": "ලෝකය බාගත කර එහි හෝස්ට් වීමට මේ පරිගණකයෙන් පැවරීම පිළිගන්න. පළමු වරට එය විවෘත කිරීමට පෙර Minecraft EULA පිළිගත යුතුයි. පැවරීම අවසන් වන තුරු Fenek වසන්න එපා.",
         "phoneOnly": "මේ ලෝකය භාරගෙන හෝස්ට් කිරීමට පරිගණකයකින් Fenek විවෘත කරන්න.",
@@ -6942,16 +6977,31 @@
         "expired": "පැවරීමේ යෝජනාව පිළිගැනීමට පෙර එහි කාලය ඉකුත් විය.",
         "phases": {
           "preparing": "ලෝකයේ උපස්ථයක් සාදා පැවරීමට සූදානම් කරමින්…",
-          "waiting": "නව හෝස්ට් තම පරිගණකයෙන් පැවරීම පිළිගන්නා තුරු රැඳී සිටිමින්…",
-          "sending": "ලෝකයේ ගොනු යවමින්…",
-          "receiving": "ලෝකයේ ගොනු බාගත කර පරීක්ෂා කරමින්…",
-          "committing": "කාමරයේ හිමිකම පවරමින්…",
-          "done": "පැවරීම අවසන්.",
-          "failed": "පැවරීම අසාර්ථකයි."
-        }
+          "committing": "කාමරයේ හිමිකම පවරමින්…"
+        },
+        "targetTitle": "{nick} ඔබට «{room}» ලෝකය පවරමින් සිටී",
+        "offerShort": "මෙතැන් සිට එය ක්‍රියාත්මක වන්නේ ඔබේ පරිගණකයේයි.",
+        "sending": "«{room}» ලෝකය පවරමින්",
+        "receiving": "«{room}» ලෝකය බාගනිමින්",
+        "handed": "«{room}» ලෝකය පවරා ඇත",
+        "taken": "«{room}» ලෝකය දැන් ඔබේයි",
+        "notDone": "«{room}» ලෝකය පවරන්න බැරි වුණා",
+        "waitingFor": "{nick} තමන්ගේ පරිගණකයෙන් පැවරීම පිළිගන්නා තුරු රැඳී සිටිමින්…",
+        "acceptAgain": "නැවත පිළිගන්න"
       },
       "keptOnPhone": "මේ දුරකථනයේ",
-      "phoneRoom": "කාමරයක් විවෘත කිරීමට පරිගණකයක් අවශ්‍යයි. දුරකථනයකින් නම් ක්‍රීඩාව තුළින්ම මිතුරන්ට ආරාධනා කරන්න: තනිව ක්‍රීඩා කරන ලෝකයකට පිවිස “යාළුවන්ට ආරාධනා කරන්න” බොත්තමට තට්ටු කරන්න."
+      "phoneRoom": "කාමරයක් විවෘත කිරීමට පරිගණකයක් අවශ්‍යයි. දුරකථනයකින් නම් ක්‍රීඩාව තුළින්ම මිතුරන්ට ආරාධනා කරන්න: තනිව ක්‍රීඩා කරන ලෝකයකට පිවිස “යාළුවන්ට ආරාධනා කරන්න” බොත්තමට තට්ටු කරන්න.",
+      "disconnectShort": "පිටවන්න",
+      "missing": {
+        "more": "{count, plural, one {සහ තවත් #ක්} other {සහ තවත් #ක්}}",
+        "title": "නාමාවලියේ නැති මොඩ්: {count, number}",
+        "states": {
+          "searching": "සොයමින්",
+          "checking": "පරීක්ෂා කරමින්",
+          "ready": "සූදානම්",
+          "not_found": "හමු නොවුණි"
+        }
+      }
     },
     "advancements": {
       "title": "ප්‍රගතීන්",
@@ -7174,7 +7224,6 @@
       "paging": "ලැයිස්තුවේ පිටු",
       "loading": "ලැයිස්තුව පූරණය වෙමින්",
       "failed": "ලැයිස්තුව පූරණය කළ නොහැකි වුණා. ඔබේ සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.",
-      "retry": "නැවත උත්සාහ කරන්න",
       "nothing": "කිසිවක් හමු වුණේ නැහැ. සෙවුම හෝ පෙරහන් වෙනස් කරන්න.",
       "reset": "පෙරහන් යළි සකසන්න",
       "detailsLoading": "විස්තර පූරණය වෙමින්",
@@ -7855,7 +7904,12 @@
       "noticeZypper": "මෙම පිටපත ස්ථාපනය කර ඇත්තේ .rpm පැකේජයකිනි. එයට යාවත්කාලීන ලැබෙන්නේ zypper සඳහා ඇති අපේ පැකේජ ගබඩාවෙනි.",
       "availableBodyRestart": "දැන් යාවත්කාලීනය බාගන්න. ඉන්පසු එය ස්ථාපනය කිරීමට ලෝන්චරය නැවත අරඹන්න.",
       "readyBodyRestart": "යාවත්කාලීනය බාගෙන පරීක්ෂා කර ඇත. ලෝන්චරයේ මෙම පිටපත තිබෙන්නේ එය ස්ථාපනය කළ ෆෝල්ඩරයේ නොවන නිසා, යාවත්කාලීනය ස්ථාපනය කිරීමට ලෝන්චරය නැවත අරඹන්න.",
-      "readyShortRestart": "බාගෙන ඇත. එය ස්ථාපනය කිරීමට ලෝන්චරය නැවත අරඹන්න."
+      "readyShortRestart": "බාගෙන ඇත. එය ස්ථාපනය කිරීමට ලෝන්චරය නැවත අරඹන්න.",
+      "space": {
+        "needsSpace": "යාවත්කාලීනයට ඉඩ අවශ්‍යයි",
+        "barTitle": "යාවත්කාලීනයට ඉඩ මදි",
+        "barSub": "{need} අවශ්‍යයි, නමුත් හිස්ව ඇත්තේ {free} පමණයි."
+      }
     },
     "downloads": {
       "title": "බාගැනීම්",
@@ -8499,7 +8553,8 @@
       },
       "safetyTipShort": "ඔබේ මුරපදය හෝ ඊමේල් සහ SMS මඟින් ලැබෙන කේත කිසිවෙකුට කියන්න එපා. යහළුවන්ටවත් කියන්න එපා.",
       "askTitle": "ෆෙනෙක්ගෙන් අහන්න පිවිසෙන්න",
-      "askSignedOut": "ඔබේ ප්‍රශ්නය සුරැකුවා. පිවිසුණාම එය මෙතැන පෙනේවි. ගිණුම නොමිලේ."
+      "askSignedOut": "ඔබේ ප්‍රශ්නය සුරැකුවා. පිවිසුණාම එය මෙතැන පෙනේවි. ගිණුම නොමිලේ.",
+      "askFirst": "මොඩ් ගැන, ක්‍රීඩාව හදිසියේ වැසී යන එක ගැන සහ යහළුවන් එක්ක ක්‍රීඩා කරන එක ගැන එයින් උදව් ගන්න පුළුවන්. ගිණුම නොමිලේ."
     },
     "voice": {
       "call": "අමතන්න",
@@ -9641,7 +9696,8 @@
         "noSpace": "මේ ගොනුව සඳහා දුරකථනයේ ඉඩ මදි.",
         "tooLarge": "මේ ගොනුව ලෝන්චරයට හැසිරවිය නොහැකි තරම් විශාලයි.",
         "unreadable": "ගොනුව කියවන්න බැරි වුණා.",
-        "addShaderPack": "ෂේඩර් පැක් එක එක් කරන්න"
+        "addShaderPack": "ෂේඩර් පැක් එක එක් කරන්න",
+        "bedrockWorld": "මේ ලෝකය දුරකථන හා කොන්සෝල් සඳහා ඇති Minecraft (Bedrock Edition) එකේ ලෝකයක්. Java Edition එකෙන් ඒක අරින්න බැහැ."
       },
       "folderFallback": {
         "titles": {
@@ -9963,7 +10019,8 @@
         "warning": "ඔබම දැන් මෙය ටයිප් කළේ නැත්නම්, «දැන් එපා» ඔබන්න."
       },
       "journal": {
-        "fatalAlert": "අභ්‍යන්තර දෝෂයක් නිසා ලෝන්චරය නතර වුණා.\n\nදෝෂය ගැන සටහනක් සුරැකුණා. වාර්තාවක් යැවීමට ලෝන්චරය නැවත විවෘත කරන්න."
+        "fatalAlert": "අභ්‍යන්තර දෝෂයක් නිසා ලෝන්චරය නතර වුණා.\n\nදෝෂය ගැන සටහනක් සුරැකුණා. වාර්තාවක් යැවීමට ලෝන්චරය නැවත විවෘත කරන්න.",
+        "noWebview": "Windows හි WebView2 කොටස නැති නිසා ලෝන්චරය විවෘත කරන්න බැහැ.\n\nඑය නැවත ලබාගැනීමට Fenek Launcher නැවත ස්ථාපනය කරන්න. ඔබේ ලෝක සහ මොඩ් ආරක්ෂිතයි."
       },
       "discord": {
         "getLauncher": "ලෝන්චරය බාගන්න",
@@ -10522,7 +10579,7 @@
       "spare": {
         "title": "ලෝන්චරයේ අනවශ්‍ය ගොනු · {size}",
         "text": "කිසිම ක්‍රීඩා පිටපතකට තවදුරටත් අවශ්‍ය නැති ක්‍රීඩා අනුවාද, ලයිබ්‍රරි සහ Java සමඟ බාගැනීම අවසන් නොවූ ගොනු. ලෝක, මොඩ් සහ තිර රූ ඉවත් කරන්නේ නැහැ.",
-        "short": "භාවිත නොවන ක්‍රීඩා අනුවාද, Java සහ බාගැනීම අවසන් නොවූ ගොනු. ලෝක සහ මොඩ් ඉවත් කරන්නේ නැහැ.",
+        "short": "භාවිත නොවන ක්‍රීඩා අනුවාද. ලෝක සහ මොඩ් ඉවත් කරන්නේ නැහැ.",
         "button": "ඉවත් කරන්න",
         "clearing": "ඉවත් කරනවා…"
       },
@@ -10545,7 +10602,7 @@
         "title": "පද්ධති ආචයනය",
         "text": "විශාල ගොනු, තාවකාලික ගොනු සහ ඔබ භාවිත නොකරන යෙදුම් පද්ධතියෙන් පෙන්වනවා.",
         "phoneTitle": "දුරකථන ආචයනය",
-        "phoneText": "ඉඩ ගන්නේ මොනවාද කියලා Android පෙන්වනවා.",
+        "phoneText": "ඉඩ ගන්නේ මොනවාද කියලා පෙන්වනවා.",
         "button": "විවෘත කරන්න"
       },
       "takes": "{size} පමණ ඉඩක් ගන්නවා",
@@ -10553,7 +10610,10 @@
       "waitsOther": "ප්‍රමාණවත් ඉඩ ලැබුණු ගමන් ලෝන්චරය පටන් ගත් වැඩේ ඉබේම අවසන් කරනවා.",
       "hintMove": "{disk} තැටිය පිරෙන්න ළඟයි. {other} තැටියේ {free} හිස්ව තියෙනවා. ක්‍රීඩා එතැනට ගෙන යන්නද?",
       "hintMoveButton": "{other} වෙත ගෙන යන්න",
-      "hintLow": "{where, select, phone {දුරකථන මතකය} none {තැටිය} other {{disk} තැටිය}} පිරෙන්න ළඟයි: හිස්ව ඇත්තේ {free} පමණයි."
+      "hintLow": "{where, select, phone {දුරකථන මතකය} none {තැටිය} other {{disk} තැටිය}} පිරෙන්න ළඟයි: හිස්ව ඇත්තේ {free} පමණයි.",
+      "leadUpdate": "ලෝන්චරය යාවත්කාලීන කරන්න {need} අවශ්‍යයි. ඒත් {where, select, phone {දුරකථන මතකයේ} none {තැටියේ} other {{disk} තැටියේ}} හිස්ව ඇත්තේ {free} පමණයි.",
+      "waitsUpdate": "ප්‍රමාණවත් ඉඩ ලැබුණු ගමන් යාවත්කාලීන කිරීම ඉබේම ඉදිරියට යනවා.",
+      "waitsUpdatePhone": "ඊට පස්සේ යාවත්කාලීන කිරීම ඉබේම ඉදිරියට යනවා."
     },
     "startup": {
       "title": "ආරම්භ කරමින්",
@@ -10592,6 +10652,37 @@
       "help2": "එහි ලබා දෙන macOS හෝ Safari යාවත්කාලීනය ස්ථාපනය කරන්න.",
       "help3": "ලෝන්චරය නැවත විවෘත කරන්න.",
       "helpKeep": "ඔබේ ගොනු, ලෝක සහ සැකසුම් නැති වෙන්නේ නැහැ."
+    },
+    "loadFailed": {
+      "offlineTitle": "අන්තර්ජාලය නැහැ",
+      "offlineText": "අන්තර්ජාලය නැතිවත් සෙල්ලම් කරන්න පුළුවන්. සම්බන්ධතාව ආයෙත් ලැබුණාම මේ පිටුව ඉබේම පූරණය වෙයි.",
+      "title": "පිටුව පූරණය කරන්න බැරි වුණා",
+      "retry": "නැවත උත්සාහ කරන්න"
+    },
+    "signInWays": {
+      "noGameText": "ක්‍රීඩාව මිලදී ගත්තේ වෙනත් ඊමේල් ලිපිනයකින්ද? ඒ ගිණුමට පිවිසෙන්න. දුරකථනයේ හෝ කොන්සෝලයේ ඇති Minecraft (Bedrock) වෙනම ක්‍රීඩාවක් නිසා මෙහි භාවිත කළ නොහැකියි.",
+      "buy": "ක්‍රීඩාව මිලදී ගන්න",
+      "other": "වෙනත් ගිණුමකට පිවිසෙන්න",
+      "byNick": "නික් එකකින් ක්‍රීඩා කරන්න",
+      "childTitle": "මෙය ළමා ගිණුමක්",
+      "childText": "Microsoft පවුලේ සැකසුම්වලින් මාර්ගගතව ක්‍රීඩා කිරීමට අවසර දෙන්නැයි වැඩිහිටියෙකුගෙන් ඉල්ලන්න. ඉන්පසු නැවත පිවිසෙන්න.",
+      "family": "පවුලේ සැකසුම්",
+      "termsTitle": "තව Xbox කොන්දේසි පිළිගත යුතුයි",
+      "termsText": "xbox.com වෙත ගොස් මේ ගිණුමට පිවිස කොන්දේසි පිළිගන්න. ඉන්පසු මෙහි නැවත පිවිසෙන්න.",
+      "xbox": "xbox.com විවෘත කරන්න",
+      "declinedTitle": "දුරකථනයෙන් පිවිසීම අවලංගු කර ඇත",
+      "declinedText": "අත්වැරදීමකින් එසේ වුණා නම්, අලුත් කේතයක් ලබාගන්න.",
+      "offlineTitle": "කේතයක් ලබාගත නොහැකි විය",
+      "retry": "නැවත උත්සාහ කරන්න",
+      "savedReauth": "{name} ගිණුමට නැවත පිවිසෙන්න",
+      "savedReauthText": "ඔබේ පිවිසුමේ කාලය ඉකුත් වී ඇති නිසා Microsoft නැවත පිවිසෙන්නැයි ඉල්ලනවා. ඔබ පිවිසෙන තුරු ක්‍රීඩාව ආරම්භ කළ නොහැකියි.",
+      "savedNoGame": "{name} ගිණුමේ තවදුරටත් ක්‍රීඩාව නැහැ",
+      "savedNoGameText": "ඔබේ Game Pass දායකත්වය අවසන් වී තිබිය හැකියි. එය අලුත් කරන්න, නැතිනම් ක්‍රීඩාව මිලදී ගත් ගිණුමට පිවිසෙන්න.",
+      "savedRestricted": "{name} ගිණුමට සීමා පනවා ඇත",
+      "setupNick": "දැන් නික් එකක් තෝරන්න විතරයි තියෙන්නේ",
+      "setupNickText": "ක්‍රීඩාව මිලදී ගෙන තිබුණත්, නික් එකක් නැතිව එය ආරම්භ කළ නොහැකියි.",
+      "setupXbox": "තව Xbox පැතිකඩක් හදන්න විතරයි",
+      "savedRestrictedText": "Microsoft පවුලේ සැකසුම්වලින් මාර්ගගතව ක්‍රීඩා කිරීමට අවසර දෙන්නැයි වැඩිහිටියෙකුගෙන් ඉල්ලන්න."
     }
   },
   "errors": {
@@ -10744,7 +10835,7 @@
     "Deleting the old data folder": "පැරණි දත්ත ෆෝල්ඩරය මකමින්",
     "Couldn’t save details of an interrupted operation.": "අතරමග නතර වූ ක්‍රියාවේ විස්තර සුරැකීමට නොහැකි විය.",
     "Couldn’t download {what} (HTTP {status}).": "{what} බාගැනීමට නොහැකි විය (HTTP {status}).",
-    "The map stopped drawing.": "සිතියම ඇඳීම නතර විය.",
+    "The map stopped rendering.": "සිතියම ඇඳීම නතර විය.",
     "Duplicating stopped.": "පිටපත් කිරීම නතර කෙරිණි.",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "සෑම JVM විකල්පයක්ම \"-\" වලින් ආරම්භ විය යුතුයි. අගයක් ඇත්නම් එය \"=\" ට පසුව ලියන්න: {option}",
     "Each part of the feed can only be hidden once.": "පුවත් කොටසේ එක් එක් කොටස සැඟවිය හැක්කේ එක් වරක් පමණයි.",
@@ -10821,7 +10912,7 @@
     "mod loader metadata": "මොඩ් ලෝඩර් පාරදත්ත",
     "There’s no Java program at this path.": "මෙම මාර්ගයේ Java වැඩසටහනක් හමු නොවීය.",
     "No RTX Remix release found.": "RTX Remix නිකුතුවක් හමු නොවීය.",
-    "The mirror has no address for this.": "මිරර් සේවාදායකයේ ලිපිනයක් නැත.",
+    "The mirror doesn’t have this file.": "මිරර් සේවාදායකයේ ලිපිනයක් නැත.",
     "No modpacks were found in this launcher’s folder.": "මෙම ලෝන්චරයේ ෆෝල්ඩරයේ මොඩ් පැක් හමු නොවීය.",
     "There’s no client for this source.": "මෙම මූලාශ්‍රය සඳහා ක්ලයන්ට් එකක් නැත.",
     "There’s no download waiting for an answer.": "පිළිතුරක් බලාපොරොත්තුවෙන් ඇති බාගැනීමක් නැත.",
@@ -11041,7 +11132,7 @@
     "The host changed the room's mods. Press Play again to get them.": "සත්කාරකයා කාමරයේ මොඩ් වෙනස් කර තිබෙනවා. ඒවා ලබාගැනීමට නැවත «ක්‍රීඩා කරන්න» ඔබන්න.",
     "The host’s address doesn’t match.": "සත්කාරකයාගේ ලිපිනය ගැළපෙන්නේ නැහැ.",
     "Can’t reach the host’s computer.": "සත්කාරකයාගේ පරිගණකයට සම්බන්ධ විය නොහැකියි.",
-    "The host’s nick can’t join as a guest.": "සත්කාරකයාගේ නික් එකෙන් අමුත්තෙකු ලෙස එක් විය නොහැකියි.",
+    "The host’s nick isn’t available to guests.": "සත්කාරකයාගේ නික් එකෙන් අමුත්තෙකු ලෙස එක් විය නොහැකියි.",
     "The icon can’t be larger than 512 KB.": "නිරූපකය 512 KB ට වඩා විශාල විය නොහැකියි.",
     "Couldn’t read the icon.": "නිරූපකය කියවීමට බැරි වුණා.",
     "The icon must be a PNG, JPEG or WebP picture no larger than 2048 pixels.": "නිරූපකය පික්සල 2048 නොඉක්මවන PNG, JPEG හෝ WebP රූපයක් විය යුතුයි.",
@@ -11113,7 +11204,7 @@
     "Couldn’t read the modpack.": "මොඩ් පැක් එක කියවිය නොහැකි විය.",
     "Couldn’t save the modpack.": "මොඩ් පැක් එක ලිවිය නොහැකි විය.",
     "Couldn’t connect to the mods catalog.": "මොඩ් නාමාවලියේ සේවාලාභියා සෑදිය නොහැකි විය.",
-    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or pick its version for this installation’s lwjgl3ify.": "mods ෆෝල්ඩරයේ ඇත්තේ මෙම ක්‍රීඩා පිටපතේ {version} නොව වෙනත් lwjgl3ify ගොඩනැගුමකි. එය mods ෆෝල්ඩරයෙන් ඉවත් කරන්න, නැත්නම් ක්‍රීඩා පිටපතේ lwjgl3ify සඳහා එහි අනුවාදය තෝරන්න.",
+    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or choose the same lwjgl3ify version in this installation’s settings.": "mods ෆෝල්ඩරයේ ඇත්තේ මෙම ක්‍රීඩා පිටපතේ {version} නොව වෙනත් lwjgl3ify ගොඩනැගුමකි. එය mods ෆෝල්ඩරයෙන් ඉවත් කරන්න, නැත්නම් ක්‍රීඩා පිටපතේ lwjgl3ify සඳහා එහි අනුවාදය තෝරන්න.",
     "The monthly limit can’t be more than {max} MiB.": "මාසික සීමාව උපරිම වශයෙන් {max} MiB විය හැක.",
     "The new folder can’t be inside the current data folder or contain it.": "අලුත් ෆෝල්ඩරය වත්මන් දත්ත ෆෝල්ඩරය ඇතුළත තිබිය නොහැකි අතර, වත්මන් දත්ත ෆෝල්ඩරය එය ඇතුළත තිබියද නොහැක.",
     "The file you opened isn’t there anymore. Open it again.": "විවෘත කළ ගොනුව දැන් එහි නැත. එය නැවත විවෘත කරන්න.",
@@ -11222,7 +11313,7 @@
     "The world server stopped while starting.": "ආරම්භ වෙමින් තිබියදී ලෝකයේ සර්වරය නැවතුණා.",
     "The world server with the new mods didn’t shut down properly.": "නව මොඩ් සහිත ලෝකයේ සර්වරය නිසි ලෙස වැසුණේ නැහැ.",
     "Couldn’t set up protection for the world server.": "ලෝකයේ සර්වරයේ ආරක්ෂාව සකස් කළ නොහැකි වුණා.",
-    "The world server's settings are too large for a world.": "ලෝකයේ සර්වරයේ සැකසුම් ලෝකයක් සඳහා විශාල වැඩියි.",
+    "The world server’s settings take up too much space.": "ලෝකයේ සර්වරයේ සැකසුම් ලෝකයක් සඳහා විශාල වැඩියි.",
     "The world update stopped.": "ලෝකය යාවත්කාලීන කිරීම නැවතුණා.",
     "The world’s data pack folder isn’t actually a folder.": "ලෝකයේ දත්ත පැක් ෆෝල්ඩරය තිබිය යුතු තැන ඇත්තේ ෆෝල්ඩරයක් නොවෙයි.",
     "The world's earlier mods are gone. Restore one of its backups.": "ලෝකයේ කලින් තිබුණු මොඩ් දැන් නැහැ. එහි උපස්ථයක් ප්‍රතිසාධනය කරන්න.",
@@ -11246,7 +11337,6 @@
     "There’s no folder with this code. Check the code and try again.": "මෙම කේතය සහිත ෆෝල්ඩරයක් නැහැ. කේතය පරීක්ෂා කර නැවත උත්සාහ කරන්න.",
     "There’s no game log to share yet.": "බෙදා ගැනීමට ක්‍රීඩා ලොගයක් තවම නැහැ.",
     "There’s no gamepad mod for this version of the game yet.": "මෙම ක්‍රීඩා අනුවාදය සඳහා ගේම්පෑඩ් මොඩ් එකක් තවම නැහැ.",
-    "There’s nothing here the launcher can bring in: no instance from another launcher, no mods folder and no game folder.": "ලෝන්චරයට ගෙන ආ හැකි ක්‍රීඩා පිටපතක් මෙතැන නැහැ: වෙනත් ලෝන්චරයක ක්‍රීඩා පිටපතක්වත්, මොඩ් ෆෝල්ඩරයක්වත්, ක්‍රීඩා ෆෝල්ඩරයක්වත් නැහැ.",
     "There’s no pack with this code. Check the code and try again.": "මෙම කේතය සහිත මොඩ් පැක් එකක් නැහැ. කේතය පරීක්ෂා කර නැවත උත්සාහ කරන්න.",
     "There’s no sign-in with that identifier.": "එම හඳුනාගැනීමේ අංකය සහිත පිවිසීමක් නැහැ.",
     "There’s no unfinished search.": "අවසන් නොකළ සෙවීමක් නැහැ.",
@@ -11286,12 +11376,12 @@
     "This backup is too old to become a new installation.": "නව ක්‍රීඩා පිටපතක් සෑදීමට මෙම උපස්ථය පැරණි වැඩියි.",
     "This backup doesn’t exist anymore.": "මෙම උපස්ථය දැන් නැහැ.",
     "This block can’t be added to this installation.": "මෙම මොඩ් කණ්ඩායම මෙම ක්‍රීඩා පිටපතට එක් කළ නොහැකියි.",
-    "This change to your favourites can’t be made.": "ඔබේ ප්‍රියතම දෑ වෙත මෙම වෙනස කළ නොහැකියි.",
+    "The launcher can’t change your favorites this way.": "ඔබේ ප්‍රියතම දෑ වෙත මෙම වෙනස කළ නොහැකියි.",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "මෙම ළමා ගිණුම Microsoft පවුලකට එක් කළ යුතුයි, නැත්නම් දෙමාපියෙකු සබැඳි ක්‍රීඩාවට අවසර දිය යුතුයි.",
     "This code has expired. Show a new one on the computer.": "මෙම කේතය දැන් වලංගු නැහැ. පරිගණකයේ නව කේතයක් පෙන්වන්න.",
-    "This code leads to a different pack, not the one this installation was made from.": "මෙම කේතය යොමු වන්නේ මෙම ක්‍රීඩා පිටපත සෑදූ මොඩ් පැක් එකට නොව වෙනත් එකකටයි.",
-    "This code no longer leads to a pack. Ask for a new one.": "මෙම කේතය දැන් මොඩ් පැක් එකකට යොමු වන්නේ නැහැ. අලුත් කේතයක් ඉල්ලා ගන්න.",
-    "This code now leads to a different version of the pack. Open the code again.": "මෙම කේතය දැන් මොඩ් පැක් එකේ වෙනත් අනුවාදයකට යොමු වෙනවා. කේතය නැවත විවෘත කරන්න.",
+    "This code is for a different pack, not the one this installation was made from.": "මෙම කේතය යොමු වන්නේ මෙම ක්‍රීඩා පිටපත සෑදූ මොඩ් පැක් එකට නොව වෙනත් එකකටයි.",
+    "This pack code no longer works. Ask for a new one.": "මෙම කේතය දැන් මොඩ් පැක් එකකට යොමු වන්නේ නැහැ. අලුත් කේතයක් ඉල්ලා ගන්න.",
+    "This code is now for a different version of the pack. Enter the code again.": "මෙම කේතය දැන් මොඩ් පැක් එකේ වෙනත් අනුවාදයකට යොමු වෙනවා. කේතය නැවත විවෘත කරන්න.",
     "Couldn’t find this collection. Only public collections can be read, so check that it isn’t private.": "මෙම එකතුව හමු වුණේ නැහැ. කියවිය හැක්කේ පොදු එකතු පමණයි: එය පෞද්ගලික එකක් නොවන බව පරීක්ෂා කරන්න.",
     "This computer has {physicalMib} MiB of memory. The game ({gameMib} MiB), the world server ({serverMib} MiB) and the system ({reserveMib} MiB) need more. Give the server or the game less memory.": "මෙම පරිගණකයේ මතකය {physicalMib} MiB යි. ක්‍රීඩාවට ({gameMib} MiB), ලෝකයේ සර්වරයට ({serverMib} MiB) සහ පද්ධතියට ({reserveMib} MiB) ඊට වඩා අවශ්‍යයි. සර්වරයට හෝ ක්‍රීඩාවට වෙන් කළ මතකය අඩු කරන්න.",
     "This computer is already in a room. Leave it first.": "මෙම පරිගණකය දැනටමත් කාමරයක තිබෙනවා. මුලින් එයින් ඉවත් වන්න.",
@@ -11315,8 +11405,8 @@
     "This folder can’t be turned into an installation.": "මෙම ෆෝල්ඩරයෙන් ක්‍රීඩා පිටපතක් සෑදිය නොහැකියි.",
     "This folder has too many files with that name.": "මෙම ෆෝල්ඩරයේ එම නම ඇති ගොනු වැඩියි.",
     "This folder isn’t a Minecraft world.": "මෙම ෆෝල්ඩරය Minecraft ලෝකයක් නොවෙයි.",
-    "This game run doesn’t exist.": "ක්‍රීඩාව එසේ ධාවනය කළ අවස්ථාවක් නැහැ.",
-    "This game run is unknown.": "ක්‍රීඩාව ධාවනය කළ මෙම අවස්ථාව ගැන තොරතුරු නැහැ.",
+    "This game session doesn’t exist.": "ක්‍රීඩාව එසේ ධාවනය කළ අවස්ථාවක් නැහැ.",
+    "The launcher doesn’t recognize this game session.": "ක්‍රීඩාව ධාවනය කළ මෙම අවස්ථාව ගැන තොරතුරු නැහැ.",
     "This game version isn’t available while safe chat is on, because it doesn’t have our mod that hides bad words and links.": "ආරක්ෂිත කතාබහ සක්‍රියව ඇති විට මෙම ක්‍රීඩා අනුවාදය භාවිත කළ නොහැකියි: නරක වචන සහ සබැඳි සඟවන අපේ මොඩ් එක එහි නැහැ.",
     "This installation already exists.": "මෙවැනි ක්‍රීඩා පිටපතක් දැනටමත් තිබෙනවා.",
     "This installation can’t have any more pinned files.": "මෙම ක්‍රීඩා පිටපතේ ඇමිණිය හැකි උපරිම ගොනු ගණන දැනටමත් අමුණා ඇත.",
@@ -11334,7 +11424,7 @@
     "This installation is too large to export as a modpack.": "මොඩ් පැක් එකක් ලෙස නිර්යාත කිරීමට මෙම ක්‍රීඩා පිටපත විශාල වැඩියි.",
     "This installation needs Java 9 or newer. Choose another Java for it, or Auto.": "මෙම ක්‍රීඩා පිටපතට Java 9 හෝ ඊට අලුත් අනුවාදයක් අවශ්‍යයි. ඒ සඳහා වෙනත් Java එකක් හෝ «ස්වයංක්‍රීය» තෝරන්න.",
     "This installation record was written by a newer launcher.": "මෙම ක්‍රීඩා පිටපතේ වාර්තාව සාදා ඇත්තේ ලෝන්චරයේ වඩා අලුත් අනුවාදයකිනි.",
-    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app does not have it yet: it comes with an update.": "මෙම ක්‍රීඩා පිටපත ආරම්භ වන්නේ launchwrapper (1.12.2 දක්වා Forge, LiteLoader) හරහායි. එයට දුරකථනය සඳහා Java 8 අවශ්‍යයි. යෙදුමේ මෙම අනුවාදයේ එය තවම නැත. එය යාවත්කාලීනයකින් ලැබෙනු ඇත.",
+    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app doesn’t have it yet. It will be added in an update.": "මෙම ක්‍රීඩා පිටපත ආරම්භ වන්නේ launchwrapper (1.12.2 දක්වා Forge, LiteLoader) හරහායි. එයට දුරකථනය සඳහා Java 8 අවශ්‍යයි. යෙදුමේ මෙම අනුවාදයේ එය තවම නැත. එය යාවත්කාලීනයකින් ලැබෙනු ඇත.",
     "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which runs on Java 8 only. Choose Java 8 for it, or Auto.": "මෙම ක්‍රීඩා පිටපත ආරම්භ වන්නේ Java 8 මත පමණක් ක්‍රියා කරන launchwrapper (1.12.2 දක්වා Forge, LiteLoader) හරහායි. ඒ සඳහා Java 8 හෝ «ස්වයංක්‍රීය» තෝරන්න.",
     "This installation uses the game's shared server list.": "මෙම ක්‍රීඩා පිටපත භාවිත කරන්නේ ක්‍රීඩාවේ පොදු සර්වර් ලැයිස්තුවයි.",
     "This installation was created by a newer launcher and is read-only here.": "මෙම ක්‍රීඩා පිටපත සාදා ඇත්තේ ලෝන්චරයේ වඩා අලුත් අනුවාදයකිනි. මෙහිදී එය කියවීමට පමණක් හැකිය.",
@@ -11424,7 +11514,7 @@
     "This screenshot no longer exists.": "මෙම තිර රුව තවදුරටත් නැත.",
     "This search can’t be done.": "මෙවැනි සෙවීමක් කළ නොහැක.",
     "This server is not in the game's server list.": "මෙම සර්වර් එක ක්‍රීඩාවේ සර්වර් ලැයිස්තුවේ නැත.",
-    "This sign-in was replaced by a newer account action.": "මෙම පිවිසීම වෙනුවට ගිණුමේ වඩා අලුත් ක්‍රියාවක් යොදාගෙන ඇත.",
+    "This sign-in was canceled because you did something else with your accounts.": "මෙම පිවිසීම වෙනුවට ගිණුමේ වඩා අලුත් ක්‍රියාවක් යොදාගෙන ඇත.",
     "This theme isn’t one of the built-in themes or one of yours.": "මෙම තේමාව සූදානම් කළ තේමා අතර හෝ ඔබේ තේමා අතර නැත.",
     "This value is out of range.": "මෙම අගය අවසර ඇති සීමාවෙන් පිටතයි.",
     "This version has changed. Try again.": "මෙම අනුවාදය වෙනස් වී ඇත. නැවත උත්සාහ කරන්න.",
@@ -11569,7 +11659,7 @@
     "The public mirror is paused for now.": "පොදු මිරර් සේවාදායකය තාවකාලිකව නවතා තිබෙනවා.",
     "The review service could not be reached. Try again later.": "සමාලෝචන සේවාවට සම්බන්ධ වෙන්න බැරි වුණා. පසුව නැවත උත්සාහ කරන්න.",
     "The room's installation no longer exists.": "මේ කාමරයේ ක්‍රීඩා පිටපත දැන් නැහැ.",
-    "This computer has no graphics driver to install.": "මේ පරිගණකයට ස්ථාපනය කිරීමට සුදුසු ග්‍රැෆික් ධාවකයක් නැහැ.",
+    "There’s no suitable graphics driver for this computer.": "මේ පරිගණකයට ස්ථාපනය කිරීමට සුදුසු ග්‍රැෆික් ධාවකයක් නැහැ.",
     "This computer is not in that room now.": "මේ පරිගණකය දැන් ඒ කාමරයේ නැහැ.",
     "This is not available on a phone.": "මෙය දුරකථනයක භාවිත කරන්න බැහැ.",
     "This isn’t a supported transaction link.": "මේ ගනුදෙනු සබැඳියට සහාය දක්වන්නේ නැහැ.",
@@ -11580,7 +11670,7 @@
     "Write a few words first.": "මුලින් වචන කිහිපයක් ලියන්න.",
     "Couldn’t connect the cloud: the sign-in was declined.": "ක්ලවුඩ් සේවාවට සම්බන්ධ වෙන්න බැරි වුණා: පුරනය වීම ප්‍රතික්ෂේප වුණා.",
     "The cloud didn’t finish signing you in.": "ක්ලවුඩ් සේවාව පිවිසීම සම්පූර්ණ කළේ නැහැ.",
-    "This build of the launcher can’t connect this cloud.": "ලෝන්චරයේ මේ සංස්කරණයට මේ ක්ලවුඩ් සේවාව සම්බන්ධ කළ නොහැකියි.",
+    "This build of the launcher can’t connect to this cloud service.": "ලෝන්චරයේ මේ සංස්කරණයට මේ ක්ලවුඩ් සේවාව සම්බන්ධ කළ නොහැකියි.",
     "Sync doesn’t know this world.": "සමමුහුර්තකරණය මෙම ලෝකය හඳුනන්නේ නැත.",
     "Video languages must be up to 8 unique known language tags.": "වීඩියෝ සඳහා හඳුනාගත් භාෂා අතරින් එකිනෙකට වෙනස් භාෂා 8ක් දක්වා තෝරාගන්න පුළුවන්.",
     "A world’s view distance must be between 4 and 16 chunks.": "ලෝකයේ දර්ශන දුර චන්ක් 4 සිට 16 දක්වා විය යුතුයි.",
@@ -11604,10 +11694,10 @@
     "The current host refused the world handoff.": "වත්මන් සත්කාරකයා ලෝකය මාරු කිරීම ප්‍රතික්ෂේප කළා.",
     "The transferred world files failed verification.": "මාරු කළ ලෝකයේ ගොනු අඛණ්ඩතා පරීක්ෂාව සමත් වුණේ නැහැ.",
     "The world handoff contains an invalid file entry.": "ලෝකය මාරු කිරීමේ ගොනු ලැයිස්තුවේ වලංගු නොවන සටහනක් තිබෙනවා.",
-    "The world handoff manifest does not match what the room promised.": "මාරු කරන ගොනු ලැයිස්තුව කාමරයෙන් කලින් දැනුම් දුන් ලැයිස්තුවට ගැළපෙන්නේ නැහැ.",
+    "The list of transferred world files doesn’t match the one the room sent earlier.": "මාරු කරන ගොනු ලැයිස්තුව කාමරයෙන් කලින් දැනුම් දුන් ලැයිස්තුවට ගැළපෙන්නේ නැහැ.",
     "The world handoff size does not match its files.": "ලෝකය මාරු කිරීම සඳහා දක්වා ඇති ප්‍රමාණය එහි ගොනුවල ප්‍රමාණයට ගැළපෙන්නේ නැහැ.",
     "The world handoff was cancelled.": "ලෝකය මාරු කිරීම අවලංගු කළා.",
-    "This world handoff uses an unsupported format.": "මේ ලෝකය මාරු කිරීමට භාවිත කරන ආකෘතියට සහාය දක්වන්නේ නැහැ.",
+    "This world can’t be handed over because its format isn’t supported.": "මේ ලෝකය මාරු කිරීමට භාවිත කරන ආකෘතියට සහාය දක්වන්නේ නැහැ.",
     "This file isn’t a Minecraft mod (.jar).": "මේ ගොනුව Minecraft මොඩ් එකක් (.jar) නොවේ.",
     "Drag in just one folder, zip or .mrpack.": "එක් ෆෝල්ඩරයක්, zip ගොනුවක් හෝ .mrpack ගොනුවක් පමණක් මෙතැනට ඇද දමන්න.",
     "Too many files selected.": "ඕනෑවට වඩා ගොනු තෝරා තිබෙනවා.",
@@ -11650,7 +11740,7 @@
     "The check found a problem in a friend’s mod, so it was removed from this installation. Press Play again to start without it.": "පරීක්ෂාවේදී මිතුරෙකුගේ මොඩ් එකක ගැටලුවක් හමු වූ නිසා එය මේ ක්‍රීඩා පිටපතෙන් ඉවත් කළා. එය නැතිව ක්‍රීඩාව ආරම්භ කිරීමට නැවත «ක්‍රීඩා කරන්න» ඔබන්න.",
     "The file couldn’t be added to this installation.": "මේ ක්‍රීඩා පිටපතට ගොනුව එක් කිරීමට බැරි වුණා.",
     "The modpack’s name or description has words or a link that can’t be shown to everyone. Change them and publish again.": "මොඩ් පැක් එකේ නමේ හෝ විස්තරයේ හැමෝටම පෙන්විය නොහැකි වචන හෝ සබැඳියක් තිබෙනවා. ඒවා වෙනස් කර නැවත පළ කරන්න.",
-    "This code leads to a pack, not to a single file.": "මේ කේතය අදාළ වන්නේ මොඩ් පැක් එකකට මිස තනි ගොනුවකට නොවේ.",
+    "This code is for a pack, not a single file.": "මේ කේතය අදාළ වන්නේ මොඩ් පැක් එකකට මිස තනි ගොනුවකට නොවේ.",
     "This file can’t be added here.": "මේ ගොනුව මෙතැනට එක් කළ නොහැකියි.",
     "This file is still being checked, and this computer’s sandbox can’t turn off the internet for it. Try again once the check is done.": "මේ ගොනුව තවමත් පරීක්ෂා කරනවා. මේ පරිගණකයේ සෑන්ඩ්බොක්ස් එකට එම ගොනුවේ අන්තර්ජාල ප්‍රවේශය නතර කළ නොහැකියි. පරීක්ෂාව අවසන් වූ පසු නැවත උත්සාහ කරන්න.",
     "This file is still being checked. Try again in a few minutes.": "මේ ගොනුව තවමත් පරීක්ෂා කරනවා. මිනිත්තු කිහිපයකින් නැවත උත්සාහ කරන්න.",
@@ -11714,6 +11804,8 @@
     "There is not enough free disk space for the download.": "බාගැනීමට තැටියේ ප්‍රමාණවත් ඉඩක් නැහැ.",
     "Too many native libraries for LabyMod.": "LabyMod සඳහා නේටිව් ලයිබ්‍රරි ඕනෑවට වඩා තිබෙනවා.",
     "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "මේ කාමරයේ මොඩ් පැක් එකේ ලැයිස්තුවේ නැති මොඩ් තිබෙන නිසා එය ස්ථාපනය කළ නොහැකියි. මොඩ් සමඟ ලෝකය නැවත විවෘත කරන්නැයි හිමිකරුගෙන් ඉල්ලන්න.",
-    "Your device’s clock is wrong. Set the right date and time, then try again.": "ඔබේ උපාංගයේ ඔරලෝසුව වැරදියි. නිවැරදි දිනය සහ වේලාව සකසා නැවත උත්සාහ කරන්න."
+    "Your device’s clock is wrong. Set the right date and time, then try again.": "ඔබේ උපාංගයේ ඔරලෝසුව වැරදියි. නිවැරදි දිනය සහ වේලාව සකසා නැවත උත්සාහ කරන්න.",
+    "There’s nothing to bring in here. Choose another launcher’s folder, a mods folder or a zip with a world.": "මෙතැනින් ගෙන ඒමට කිසිවක් නැහැ. වෙනත් ලෝන්චරයක ෆෝල්ඩරයක්, මොඩ් තිබෙන ෆෝල්ඩරයක් හෝ ලෝකයක් ඇතුළත් zip ගොනුවක් තෝරන්න.",
+    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "මේ ලෝකය දුරකථන හා කොන්සෝල් සඳහා ඇති Minecraft (Bedrock Edition) වෙතින් ගත් එකක්. Java Edition තුළ එය විවෘත කරන්න බැහැ."
   }
 }

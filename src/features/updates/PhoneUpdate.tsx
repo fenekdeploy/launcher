@@ -9,6 +9,7 @@ import { strings } from '../../lib/strings';
 import { leaveGuarded } from '../../lib/unsaved';
 import { useCommand } from '../../lib/useCommand';
 import { noteLines, notesFor } from './notes';
+import { openUpdateSpace, spaceText } from './updateSpace';
 import styles from './PhoneUpdate.module.css';
 
 const t = strings.updates;
@@ -24,14 +25,17 @@ export function PhoneUpdate({ update, onClose }: { update: UpdateView; onClose: 
   const install = useCommand(() => ipc.restartToUpdate());
   // Android's installer refused the update (no room, blocked, another signature): said
   // where the press's own errors go.
+  const { space } = update;
   const refused =
-    update.phase === 'failed' && update.error !== null ? t.errors[update.error] : null;
+    space === null && update.phase === 'failed' && update.error !== null
+      ? t.errors[update.error]
+      : null;
   const error = download.error ?? install.error ?? refused;
   const version = update.version ?? '';
 
   if (update.phase === 'ready' && update.needsPermission) {
     return (
-      <Dialog sheet title={s.allowTitle} initialFocus="dialog" onClose={onClose}>
+      <Dialog title={s.allowTitle} initialFocus="dialog" onClose={onClose}>
         {/* Android's own row, drawn: what to turn on there. */}
         <div className={styles.picture} aria-hidden="true">
           <div className={styles.appRow}>
@@ -73,13 +77,7 @@ export function PhoneUpdate({ update, onClose }: { update: UpdateView; onClose: 
   ].join(' · ');
 
   return (
-    <Dialog
-      sheet
-      title={s.title({ version })}
-      initialFocus="dialog"
-      onClose={onClose}
-      help={s.help}
-    >
+    <Dialog title={s.title({ version })} initialFocus="dialog" onClose={onClose} help={s.help}>
       {update.mandatory && <Notice tone="warning">{t.mandatory}</Notice>}
       <p className={styles.facts}>{facts}</p>
       {notes === null ? (
@@ -95,8 +93,19 @@ export function PhoneUpdate({ update, onClose }: { update: UpdateView; onClose: 
         </ul>
       )}
       {error !== null && <Notice tone="danger">{error}</Notice>}
+      {space !== null && <Notice tone="warning">{spaceText(space)}</Notice>}
       <div className={styles.actions}>
-        {update.phase === 'downloading' ? (
+        {space !== null ? (
+          <Button
+            variant="primary"
+            onClick={() => {
+              onClose();
+              openUpdateSpace(space);
+            }}
+          >
+            {strings.space.button}
+          </Button>
+        ) : update.phase === 'downloading' ? (
           <div className={styles.progress} role="status">
             <span
               className={styles.fill}

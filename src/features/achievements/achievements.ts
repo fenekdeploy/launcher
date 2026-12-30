@@ -1,7 +1,7 @@
 // The achievements the whole interface shares: how many are new to the
 // player (the count on the rail's Accounts and in the profile's strip), the
-// achievements screen opened from Accounts, and the ones just earned, shown one
-// by one. The core works out what is earned; a check runs at start, after each
+// achievements screen opened from Accounts, and the ones just earned, shown
+// together. The core works out what is earned; a check runs at start, after each
 // game, when a word the achievements count is noted, and when Accounts opens.
 import { useSyncExternalStore } from 'react';
 import type { AchievementItem, AchievementsCheck } from '../../lib/contracts';
@@ -97,12 +97,7 @@ export function closeAchievements(): void {
   set({ page: false });
 }
 
-/** The toast shown is closed; the next waits its turn. */
-export function dismissToast(): void {
-  set({ toasts: state.toasts.slice(1) });
-}
-
-/** The reward window is closed: everything it showed was seen. */
+/** The toast or the reward window goes: everything it named was shown. */
 export function dismissToasts(): void {
   set({ toasts: [] });
 }

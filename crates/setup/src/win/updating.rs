@@ -91,7 +91,7 @@ fn our_package(path: &Path) -> bool {
 }
 
 /// Whether the launcher `exe` is the one installed, in the folder the registry names.
-fn registered_here(exe: &Path) -> bool {
+pub(super) fn registered_here(exe: &Path) -> bool {
     let real = |p: &Path| p.canonicalize().ok();
     let (Some(folder), Some(installed)) = (
         exe.parent().and_then(real),

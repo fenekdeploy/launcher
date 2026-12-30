@@ -28,8 +28,9 @@ use self::channel::{Game, ModError};
 use self::server::{Requests, SoloServer};
 use super::app::{self, Worlds};
 use super::hosting::{self, RoomHost, WorldServer};
-use super::pack as hosting_pack;
+use super::pack::{self as hosting_pack, MissingMod};
 use super::service::{Room, RoomKind, SessionPack};
+use super::waiting::LOOK_AGAIN;
 use crate::backup::store::{Reason, Scope, Store};
 use crate::error::{ErrorCode, LauncherError, LauncherResult};
 use crate::state::AppState;
@@ -140,9 +141,10 @@ pub struct SoloView {
     pub opening: bool,
     /// Why the last opening failed, as a problem name or error code.
     pub failed: Option<String>,
-    /// Mod jars of the installation friends could not install: the catalog
-    /// does not have them (at most [`mods::MAX_NAMES`] and `…`).
-    pub not_in_catalog: Vec<String>,
+    /// Mod jars of the installation friends could not install when it was looked at: the
+    /// catalog did not have them. Each with how its search stands; once every one is
+    /// ready, friends can be invited.
+    pub missing_mods: Vec<MissingMod>,
     /// Mod jars the catalog blocks as harmful (cannot be opened even manually).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub harmful_mods: Vec<String>,
@@ -181,12 +183,36 @@ struct Inner {
     written: Option<(String, u64)>,
     /// The run whose mods were looked up in the catalog, or are being.
     checked: Option<String>,
-    /// What the catalog lacks of the run's mods, by run.
-    uncatalogued: Option<(String, Vec<String>)>,
+    /// What the catalog lacked of the run's mods, by run.
+    missing: Option<(String, Vec<MissingMod>)>,
+    /// When those still on their way are looked at again.
+    look_again: Option<Instant>,
     /// Jars the catalog blocks as harmful, by run.
     harmful: Option<(String, Vec<String>)>,
     /// [`guest_limit`], once a look at the game has found it.
     limit: Option<u32>,
+}
+
+impl Inner {
+    fn found_missing(&mut self, run: &str, mut missing: Vec<MissingMod>) {
+        missing.truncate(self::mods::MAX_NAMES);
+        self.missing = Some((run.to_owned(), missing));
+        self.look_again = Some(Instant::now() + LOOK_AGAIN);
+    }
+
+    /// The run whose mods are due another look, now marked as looked at.
+    fn missing_due(&mut self, now: Instant) -> Option<(String, Vec<MissingMod>)> {
+        if self.open.is_some() || self.opening || self.look_again.is_none_or(|at| now < at) {
+            return None;
+        }
+        let run = &self.seen.as_ref()?.run;
+        let (of, missing) = self.missing.as_ref()?;
+        if of != run || !missing.iter().any(MissingMod::on_the_way) {
+            return None;
+        }
+        self.look_again = Some(now + LOOK_AGAIN);
+        Some((of.clone(), missing.clone()))
+    }
 }
 
 /// The player's own game as a room, kept in [`Worlds`].
@@ -221,11 +247,11 @@ impl Solo {
             }),
             opening: inner.opening,
             failed: inner.failed.clone(),
-            not_in_catalog: inner
-                .uncatalogued
+            missing_mods: inner
+                .missing
                 .as_ref()
                 .filter(|(run, _)| *run == seen.run)
-                .map(|(_, names)| names.clone())
+                .map(|(_, mods)| mods.clone())
                 .unwrap_or_default(),
             harmful_mods: inner
                 .harmful
@@ -739,10 +765,7 @@ impl Worlds {
             let mut inner = lock(&self.solo.inner);
             inner.checked = Some(run.to_owned());
             inner.harmful = Some((run.to_owned(), self::mods::listed(check.harmful.clone())));
-            inner.uncatalogued = Some((
-                run.to_owned(),
-                self::mods::listed(check.uncatalogued.clone()),
-            ));
+            inner.found_missing(run, check.uncatalogued.clone());
         }
         if !check.harmful.is_empty() {
             return Err(named(
@@ -762,7 +785,8 @@ impl Worlds {
         else {
             return Ok(None);
         };
-        hosting_pack::check_supported(loader, &instance.version_id)?;
+        // The game itself is the server here, so a release our servers fail on is fine.
+        hosting_pack::check_loader(loader)?;
         let pack = self::mods::room_pack(root, world, built, &instance.version_id, publish).await?;
         Ok(Some(pack))
     }
@@ -813,7 +837,30 @@ impl Worlds {
                 return;
             }
             inner.harmful = Some((run.clone(), self::mods::listed(check.harmful)));
-            inner.uncatalogued = Some((run, self::mods::listed(check.uncatalogued)));
+            inner.found_missing(&run, check.uncatalogued);
+        }
+        self.tell();
+    }
+
+    /// Looks again at the mods the catalog is still looking for.
+    async fn solo_look_again(
+        &self,
+        mods: &crate::mods::Mods,
+        run: String,
+        mut missing: Vec<MissingMod>,
+    ) {
+        let before = missing.clone();
+        hosting_pack::look_again(&mods.client, &mut missing).await;
+        if missing == before {
+            return;
+        }
+        {
+            let mut inner = lock(&self.solo.inner);
+            // Opening it meanwhile looked at them all anew.
+            if inner.missing.as_ref() != Some(&(run.clone(), before)) {
+                return;
+            }
+            inner.missing = Some((run, missing));
         }
         self.tell();
     }
@@ -897,6 +944,18 @@ pub async fn watch<R: tauri::Runtime>(app: tauri::AppHandle<R>, worlds: Arc<Worl
                     .solo_check(&app.state::<AppState>(), &mods, run, instance)
                     .await;
             });
+        }
+        if crate::mods::online(&state).is_ok()
+            && let Some(mods) = app.try_state::<Arc<crate::mods::Mods>>()
+        {
+            let due = lock(&worlds.solo.inner).missing_due(Instant::now());
+            if let Some((run, missing)) = due {
+                let (mods, worlds) = (Arc::clone(&mods), Arc::clone(&worlds));
+                tauri::async_runtime::spawn(async move {
+                    worlds.solo_look_again(&mods, run, missing).await;
+                });
+            }
+            worlds.look_at_waiting(&app, &mods);
         }
     }
 }

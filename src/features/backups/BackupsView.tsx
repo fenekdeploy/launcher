@@ -34,6 +34,7 @@ import { dateForName, fitName } from '../instances/duplicateName';
 import { InstanceList } from '../instances/InstanceList';
 import { gameLabel } from '../instances/loaderLabel';
 import { GROUNDS } from '../instances/icons/installIcon';
+import { isHeld } from '../instances/held';
 import styles from './Backups.module.css';
 
 const t = strings.backups;
@@ -597,7 +598,12 @@ export function BackupsView({
   const ours = operation !== null && (operation.kind === 'backup' || operation.kind === 'restore');
   if (startedHere && !working && !ours) setStartedHere(false);
   const own = working || (startedHere && ours);
-  const waiting = operation !== null && !own;
+  // Another installation's game or download goes on beside a backup.
+  const waitsFor = (id: string) => !own && isHeld(id, snapshot);
+  const waiting =
+    instance === undefined
+      ? !own && operation !== null && operation.instanceId === null
+      : waitsFor(instance.id);
   const error = create.error ?? restore.error ?? restoreAsNew.error ?? remove.error;
 
   const all = overview?.backups ?? [];
@@ -724,7 +730,7 @@ export function BackupsView({
         actionVariant={action === 'restore' ? 'primary' : 'danger'}
         cancel={strings.createForm.cancel}
         pending={false}
-        held={own || waiting}
+        held={own || waitsFor(backup.instanceId)}
         onYes={() => {
           setAsking(null);
           start(at);
@@ -811,7 +817,7 @@ export function BackupsView({
               backup={backup}
               orphan
               own={own}
-              waiting={waiting}
+              waiting={waitsFor(backup.instanceId)}
               onAsk={(action, button) => {
                 askAbout(backup, 'deleted', action, button);
               }}

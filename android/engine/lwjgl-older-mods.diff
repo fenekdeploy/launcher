@@ -1,0 +1,190 @@
+diff --git a/modules/lwjgl/core/src/main/java/org/lwjgl/system/CustomBuffer.java b/modules/lwjgl/core/src/main/java/org/lwjgl/system/CustomBuffer.java
+index 1507a39c..aac9c87d 100644
+--- a/modules/lwjgl/core/src/main/java/org/lwjgl/system/CustomBuffer.java
++++ b/modules/lwjgl/core/src/main/java/org/lwjgl/system/CustomBuffer.java
+@@ -373,7 +373,14 @@ public abstract class CustomBuffer<SELF extends CustomBuffer<SELF>> extends Poin
+ 
+     protected abstract SELF self();
+ 
+-    protected abstract SELF create(long address, @Nullable ByteBuffer container, int mark, int position, int limit, int capacity);
++    @SuppressWarnings("unchecked")
++    protected SELF create(long address, @Nullable ByteBuffer container, int mark, int position, int limit, int capacity) {
++        CustomBuffer<?> made = wrap((Class<? extends CustomBuffer<?>>)getClass(), address, capacity, container);
++        made.mark = mark;
++        made.position = position;
++        made.limit = limit;
++        return (SELF)made;
++    }
+ 
+     protected final int nextGetIndex() {
+         if (position < limit) {
+diff --git a/modules/lwjgl/core/src/main/java/org/lwjgl/system/Pointer.java b/modules/lwjgl/core/src/main/java/org/lwjgl/system/Pointer.java
+index 5e42eb46..f7387393 100644
+--- a/modules/lwjgl/core/src/main/java/org/lwjgl/system/Pointer.java
++++ b/modules/lwjgl/core/src/main/java/org/lwjgl/system/Pointer.java
+@@ -50,6 +50,63 @@ public interface Pointer {
+     /** Default {@link Pointer} implementation. */
+     abstract class Default implements Pointer {
+ 
++        @Deprecated protected static final sun.misc.Unsafe UNSAFE;
++
++        static {
++            try {
++                java.lang.reflect.Field unsafe = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
++                unsafe.setAccessible(true);
++                UNSAFE = (sun.misc.Unsafe)unsafe.get(null);
++            } catch (ReflectiveOperationException e) {
++                throw new ExceptionInInitializerError(e);
++            }
++        }
++
++        /** Apart, so that only a module made for LWJGL 3.3 has Java 24 and newer warn of it. */
++        private static final class Address {
++            static final long OFFSET;
++
++            static {
++                try {
++                    OFFSET = UNSAFE.objectFieldOffset(Default.class.getDeclaredField("address"));
++                } catch (NoSuchFieldException e) {
++                    throw new ExceptionInInitializerError(e);
++                }
++            }
++        }
++
++        @SuppressWarnings("unchecked")
++        static <T extends Default> T made(Class<? extends T> type, long address) {
++            try {
++                T made = (T)UNSAFE.allocateInstance(type);
++                UNSAFE.putLong(made, Address.OFFSET, address);
++                return made;
++            } catch (InstantiationException e) {
++                throw new UnsupportedOperationException(e);
++            }
++        }
++
++        @Deprecated
++        protected static <T extends CustomBuffer<?>> T wrap(Class<? extends T> type, long address, int capacity) {
++            return wrap(type, address, capacity, null);
++        }
++
++        @Deprecated
++        protected static <S extends CustomBuffer<?>, T extends CustomBuffer<?>> T wrap(Class<T> type, S buffer) {
++            return wrap(type, buffer.address(), buffer.remaining(), buffer.container);
++        }
++
++        @Deprecated
++        protected static <T extends CustomBuffer<?>> T wrap(Class<? extends T> type, long address, int capacity, java.nio.@Nullable ByteBuffer container) {
++            T made = made(type, address);
++            CustomBuffer<?> buffer = made;
++            buffer.container = container;
++            buffer.mark = -1;
++            buffer.limit = capacity;
++            buffer.capacity = capacity;
++            return made;
++        }
++
+         // Removed final due to JDK-8139758. TODO: Restore if the fix is backported to JDK 8.
+         protected long address;
+ 
+diff --git a/modules/lwjgl/core/src/main/java/org/lwjgl/system/Struct.java b/modules/lwjgl/core/src/main/java/org/lwjgl/system/Struct.java
+index 657037c1..cc88f5cf 100644
+--- a/modules/lwjgl/core/src/main/java/org/lwjgl/system/Struct.java
++++ b/modules/lwjgl/core/src/main/java/org/lwjgl/system/Struct.java
+@@ -46,7 +46,28 @@ public abstract class Struct<SELF extends Struct<SELF>> extends Pointer.Default
+      * @param address   the struct memory address
+      * @param container an optional container buffer, to be referenced strongly by the struct instance.
+      */
+-    protected abstract SELF create(long address, @Nullable ByteBuffer container);
++    @SuppressWarnings("unchecked")
++    protected SELF create(long address, @Nullable ByteBuffer container) {
++        return (SELF)wrap((Class<? extends Struct<?>>)getClass(), address, container);
++    }
++
++    @Deprecated
++    protected static <T extends Struct<?>> T wrap(Class<? extends T> type, long address) {
++        return made(type, address);
++    }
++
++    @Deprecated
++    protected static <S extends Struct<?>, T extends Struct<?>> T wrap(Class<T> type, S value) {
++        return wrap(type, value.address(), value.container);
++    }
++
++    @Deprecated
++    protected static <T extends Struct<?>> T wrap(Class<? extends T> type, long address, @Nullable ByteBuffer container) {
++        T made = made(type, address);
++        Struct<?> struct = made;
++        struct.container = container;
++        return made;
++    }
+ 
+     /** Returns {@code sizeof(struct)}. */
+     public abstract int sizeof();
+diff --git a/modules/lwjgl/core11/src/main/java/org/lwjgl/system/Pointer.java b/modules/lwjgl/core11/src/main/java/org/lwjgl/system/Pointer.java
+index 938d1242..ecaaf5cf 100644
+--- a/modules/lwjgl/core11/src/main/java/org/lwjgl/system/Pointer.java
++++ b/modules/lwjgl/core11/src/main/java/org/lwjgl/system/Pointer.java
+@@ -50,6 +50,63 @@ public interface Pointer {
+     /** Default {@link Pointer} implementation. */
+     abstract class Default implements Pointer {
+ 
++        @Deprecated protected static final sun.misc.Unsafe UNSAFE;
++
++        static {
++            try {
++                java.lang.reflect.Field unsafe = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
++                unsafe.setAccessible(true);
++                UNSAFE = (sun.misc.Unsafe)unsafe.get(null);
++            } catch (ReflectiveOperationException e) {
++                throw new ExceptionInInitializerError(e);
++            }
++        }
++
++        /** Apart, so that only a module made for LWJGL 3.3 has Java 24 and newer warn of it. */
++        private static final class Address {
++            static final long OFFSET;
++
++            static {
++                try {
++                    OFFSET = UNSAFE.objectFieldOffset(Default.class.getDeclaredField("address"));
++                } catch (NoSuchFieldException e) {
++                    throw new ExceptionInInitializerError(e);
++                }
++            }
++        }
++
++        @SuppressWarnings("unchecked")
++        static <T extends Default> T made(Class<? extends T> type, long address) {
++            try {
++                T made = (T)UNSAFE.allocateInstance(type);
++                UNSAFE.putLong(made, Address.OFFSET, address);
++                return made;
++            } catch (InstantiationException e) {
++                throw new UnsupportedOperationException(e);
++            }
++        }
++
++        @Deprecated
++        protected static <T extends CustomBuffer<?>> T wrap(Class<? extends T> type, long address, int capacity) {
++            return wrap(type, address, capacity, null);
++        }
++
++        @Deprecated
++        protected static <S extends CustomBuffer<?>, T extends CustomBuffer<?>> T wrap(Class<T> type, S buffer) {
++            return wrap(type, buffer.address(), buffer.remaining(), buffer.container);
++        }
++
++        @Deprecated
++        protected static <T extends CustomBuffer<?>> T wrap(Class<? extends T> type, long address, int capacity, java.nio.@Nullable ByteBuffer container) {
++            T made = made(type, address);
++            CustomBuffer<?> buffer = made;
++            buffer.container = container;
++            buffer.mark = -1;
++            buffer.limit = capacity;
++            buffer.capacity = capacity;
++            return made;
++        }
++
+         protected final long address; // final in JDK 11+ version
+ 
+         protected Default(long address) {

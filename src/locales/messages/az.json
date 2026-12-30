@@ -59,7 +59,6 @@
       "tester": "Test hesabı",
       "loading": "Proqram yüklənir…",
       "unreachable": "Proqramın xidməti hazırda əlçatan deyil.",
-      "retry": "Yenidən sına",
       "closed": "Proqram hələ açılmayıb.",
       "rules": "Qaydalar",
       "signIn": "Launcher hesabına daxil ol",
@@ -323,7 +322,7 @@
         "update": "Yenilə",
         "later": "Sonra"
       },
-      "helpTip": "Baxış sayı tarifinizə vurulur və ödənişdən əvvəl qısa müddət gözləmədə saxlanılır. Gündə ən çox 10 video göndərə bilərsiniz, eyni anda isə ən çox 50 aktiv videonuz ola bilər."
+      "helpTip": "Baxış sayı tarifinizə vurulur. Ödənişi almaq üçün bir az gözləməlisiniz. Gündə ən çox 10 video göndərə bilərsiniz, eyni anda isə ən çox 50 aktiv videonuz ola bilər."
     },
     "palette": {
       "findHint": "Tap ({keys})",
@@ -2655,7 +2654,7 @@
       "graphicsShaders": "1.12-dən əvvəlki Iris versiyaları, Oculus və OptiFine yalnız OpenGL ilə işləyir",
       "zinkUsual": "Adi",
       "zinkName": "Zink",
-      "zinkAsk": "Zink ilə oyun bir neçə dəfə yavaş işləyir: məsələn, saniyədə 60 kadr əvəzinə 10 kadr. Yalnız şeyderlərə ehtiyacın varsa aktiv et.",
+      "zinkAsk": "Zink ilə oyun daha yavaş işləyir, şeyderlərlə isə xeyli yavaşlayır: saniyədə təxminən 10 kadr. Yalnız şeyderlərə ehtiyacınız varsa, Zink-i aktiv edin.",
       "zinkTurnOn": "Zink-i aktiv et",
       "zinkHint": "Zink tam OpenGL 4.6 dəstəyi verir: OptiFine və Iris şeyderləri işləyir, amma oyun yavaşlayır. Oyunu ilk dəfə başladanda təxminən 10 MB endiriləcək.",
       "playElsewhere": {
@@ -2852,7 +2851,7 @@
       "phoneRendererAuto": "Avtomatik",
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
-      "phoneRendererHint": "«Avtomatik» Minecraft 1.17 və daha yeni versiyalardakı mod paketləri üçün MobileGlues, 1.16 və daha köhnə versiyalardakılar üçün isə GL4ES seçir. Bu ayarı yalnız oyunda və ya modda görüntü xətaları varsa dəyişin.",
+      "phoneRendererHint": "«Avtomatik» Minecraft 1.17 və daha yeni versiyalar üçün MobileGlues, 1.16 və daha köhnə versiyalar üçün isə GL4ES seçir. Bu ayarı yalnız oyunda və ya modda görüntü xətaları varsa, dəyişin.",
       "phoneRendererWarnMobileglues": "MobileGlues köhnə OpenGL 2.1-i dəstəkləmir, buna görə Minecraft 1.16 və daha köhnə versiyalarda ekran boş qala bilər. GL4ES və ya «Avtomatik» variantını seçin.",
       "memoryUnit": "MiB",
       "memoryOutside": "Bu kompüterdə maksimum yaddaş {min, number, ::group-off}–{max, number, ::group-off} MiB arasında olmalıdır.",
@@ -3507,11 +3506,13 @@
           "other": "Başqa səbəb"
         },
         "details": "Təfərrüatlar (istəyə görə)",
-        "detailsExample": "Məsələn: çatda hesabın şifrəsini istəyirlər"
+        "detailsExample": "Məsələn: çatda hesabın şifrəsini istəyirlər",
+        "needReason": "Problemin nə olduğunu seçin."
       },
       "logsWait": "Jurnallar hələ axtarılır. Bir az gözləyin və ya onlarsız göndərmək üçün işarəni götürün.",
       "logsFailed": "Jurnallar tapılmadı. Yenidən «Göndər» düyməsinə basın və ya onlarsız göndərmək üçün işarəni götürün.",
-      "refused": "Xidmət rəyi qəbul etmədiyi üçün rəy göndərilmədi. Mətniniz buradadır. Bəzi faylları silib yenidən cəhd edin."
+      "refused": "Xidmət rəyi qəbul etmədiyi üçün rəy göndərilmədi. Mətniniz buradadır. Bəzi faylları silib yenidən cəhd edin.",
+      "already": "Deyəsən, bu artıq Launcher-də var"
     },
     "deleteInstance": {
       "delete": "Oyun nüsxəsini sil",
@@ -5048,7 +5049,11 @@
         "sourceCheckedLabel": "Kataloq yoxlayıb",
         "sourceCheckedTip": "Kataloq yoxlayıb: fayl serverlərimizdə saxlanılır və təhlükəsizlik yoxlamasından keçib.",
         "trailer": "Treyler",
-        "trailerPlay": "Treylerə bax"
+        "trailerPlay": "Treylerə bax",
+        "tooBig": "Bu mod paketində {count, plural, one {# mod} other {# mod}} var. Ona təxminən {needs} GB yaddaş lazımdır, amma bu telefonda oyuna təxminən {gets} GB ayrılır.",
+        "forComputer": "Kompüter üçün saxla",
+        "savedForComputer": "Kompüter üçün saxlanıldı",
+        "installAnyway": "Yenə də quraşdır"
       },
       "add": {
         "title": "{title} → {name}: əlavə et",
@@ -5357,7 +5362,6 @@
       },
       "requests": {
         "hint": "Kataloqa əlavə edilməsini istədiyiniz layihələr və hər sorğunun gedişatı.",
-        "none": "Hələ sorğu yoxdur.",
         "refresh": "Yenilə",
         "states": {
           "queued": "Növbədə",
@@ -6130,7 +6134,6 @@
         "sharedNone": "Hələ heç nə paylaşmamısınız.",
         "ready": "Paylaşmağa hazır",
         "readyHelp": "Modlu oyun nüsxələriniz və hələ paylaşmadığınız öz fayllarınız.",
-        "readyNone": "Paylaşmağa yeni heç nə yoxdur.",
         "requests": "Sorğularım",
         "changed": "Dəyişiklik var",
         "checking": "Yoxlanılır",
@@ -6263,7 +6266,25 @@
         "newVersion": "Yeni versiya",
         "whoFixed": "Mod paketini kimin alacağına yalnız onu yaradan qərar verir."
       },
-      "modpackIsInstallation": "Mod paketi öz Minecraft versiyası, mod yükləyicisi və modları olan yeni oyun nüsxəsi kimi quraşdırılır."
+      "modpackIsInstallation": "Mod paketi öz Minecraft versiyası, mod yükləyicisi və modları olan yeni oyun nüsxəsi kimi quraşdırılır.",
+      "packFit": {
+        "forPhone": "Bu telefon üçün",
+        "tabs": {
+          "light": "Yüngül",
+          "heavy": "Ağır",
+          "computer": "Kompüter üçün"
+        },
+        "fitHow": "Telefonun yaddaşını və prosessorunu, mod paketindəki modların sayını nəzərə alırıq.",
+        "heavyHow": "Gec açıla və dona bilərlər. Modlarını hələ saymadığımız mod paketləri siyahının sonundadır.",
+        "computerHow": "Bunlarda o qədər çox mod var ki, adətən telefonun yaddaşı çatmır. Yenə də bu mod paketlərindən istənilən birini quraşdırmaq olar.",
+        "none": "Burada hələ mod paketi yoxdur.",
+        "mods": "{count, plural, one {# mod} other {# mod}}",
+        "words": {
+          "light": "Yüngül",
+          "heavy": "Ağır",
+          "computer": "Kompüter üçün"
+        }
+      }
     },
     "worlds": {
       "title": "Dostlarla dünyalar",
@@ -6332,13 +6353,6 @@
         "players": "{count, plural, =0 {Hələ heç kim oynamır} one {# oyunçu: {names}} other {# oyunçu: {names}}}",
         "health": "{tps} TPS (bir tik {ms} ms çəkir)",
         "behind": "{count, plural, one {Server son 10 dəqiqədə # dəfə gecikib} other {Server son 10 dəqiqədə # dəfə gecikib}}",
-        "phases": {
-          "starting": "Başladılır",
-          "ready": "Açıqdır",
-          "stopping": "Saxlanır və bağlanır",
-          "exited": "Bağlıdır",
-          "restarting": "Yenidən başladılır"
-        },
         "ended": {
           "stopped": "Dünya bağlandı və saxlanıldı.",
           "server_exited": "Dünyanın serveri dayandı.",
@@ -6356,7 +6370,6 @@
         "titleUnknownStopping": "Dünyanız saxlanır və bağlanır",
         "titleUnknownClosed": "Dünyanız bağlıdır",
         "titleRestarting": "“{room}” yenidən başladılır",
-        "restarting": "{why, select, hung {Server dondu (saat {time})} other {Server çökdü (saat {time})}}. Launcher onu yenidən başladır. Dostlarınız oyunda gözləyə bilər, onlar avtomatik qoşulacaq.",
         "restarted": "{why, select, hung {Server {time} vaxtında dondu və yenidən başladıldı.} other {Server {time} vaxtında çökdü və yenidən başladıldı.}}",
         "restartMod": "Buna “{mod}” modu səbəb olmuş ola bilər.",
         "restartCount": "Bu saat ərzində yenidən başlatmalar: {count} / {limit}.",
@@ -6377,21 +6390,33 @@
           "saved": "Dünyanız saxlanılıb.",
           "lastMinutes": "Son bir neçə dəqiqədəki dəyişikliklər saxlanılmamış ola bilər."
         },
-        "memory": "Yaddaş: {used} / {max}"
+        "memory": "Yaddaş: {used} / {max}",
+        "titleStarting": "“{room}” başladılır",
+        "titleUnknownStarting": "Dünyanız başladılır",
+        "closesNext": "Dünya saxlanılan kimi bağlanacaq.",
+        "titleReopening": "“{room}” yenidən açılır",
+        "titleUnknownReopening": "Dünyanız yenidən açılır",
+        "reopeningShort": "Əlaqə kəsildi. Dostlarınız avtomatik qoşulacaq.",
+        "titleUnknownRestarting": "Dünyanız yenidən başladılır",
+        "crashed": "{why, select, hung {Saat {time} olanda server dondu.} other {Saat {time} olanda server çökdü.}}",
+        "friendsReturn": "Dostlarınız avtomatik qoşulacaq."
       },
       "guest": {
         "title": "«{room}» otağında",
         "connected": "Otaq sahibi ilə əlaqə quruldu. Oyunu başlatmaq üçün «Oyna» düyməsinə basın.",
         "lost": "Otaq sahibi ilə əlaqə kəsildi.",
-        "path": {
-          "direct": "Bağlantı: birbaşa otaq sahibinin kompüterinə.",
-          "relay": "Bağlantı: vasitəçi serverimiz üzərindən. Kompüterlər arasında birbaşa bağlantı qurmaq mümkün olmadı.",
-          "relayIn": "Bağlantı: vasitəçi serverimiz ({city}) üzərindən. Kompüterlər arasında birbaşa bağlantı qurmaq mümkün olmadı."
-        },
         "reconnecting": "Otaq sahibi ilə əlaqə kəsildi. Yenidən qoşulur…",
         "again": "Yenidən qoşul",
         "titleUnknown": "Dostun dünyasında",
-        "restarting": "Dünya yenidən başladılır. Oyundasınızsa, dünya açılan kimi oyun avtomatik qoşulacaq."
+        "restarting": "Dünya yenidən başladılır. Oyundasınızsa, dünya açılan kimi oyun avtomatik qoşulacaq.",
+        "titleLost": "«{room}» dünyası ilə əlaqə kəsildi",
+        "titleRefused": "«{room}» dünyasına qoşulmaq alınmadı",
+        "route": {
+          "direct": "Otaq sahibi ilə birbaşa bağlantı",
+          "relay": "Vasitəçi server üzərindən bağlantı",
+          "relayIn": "Vasitəçi server üzərindən bağlantı: {city}"
+        },
+        "relayWhy": "Kompüterlər arasında birbaşa bağlantı qurmaq alınmadı, buna görə bağlantı vasitəçi serverimiz üzərindən qurulur."
       },
       "refusals": {
         "BAD_FRAME": "Dünyanı açan oyunçunun Launcher-i sizin Launcher-i anlaya bilmədi. Hər ikisini yeniləyin.",
@@ -6631,7 +6656,6 @@
         "title": "Təkoyunçulu dünyalarınız",
         "hint": "Onları dostlarla oynadığınız dünyalara köçürə bilərsiniz. Əsli öz oyun nüsxəsində qalır.",
         "meta": "{installation}, {game}",
-        "none": "Oyun nüsxələrinizdə hələ təkoyunçulu dünya yoxdur.",
         "importNamed": "{name} idxal et",
         "metaSize": "{installation}, {game}, {size}"
       },
@@ -6791,7 +6815,18 @@
         "prepButton": "İndidən endir",
         "prepDone": "Hər şey endirilib. Dünya açılanda saniyələr içində qoşula biləcəksiniz.",
         "notify": "Dünya açılanda xəbər ver",
-        "closedTitle": "Dünya bağlıdır"
+        "closedTitle": "Dünya bağlıdır",
+        "metaOne": "{mod} modu gözlənilir",
+        "metaMany": "hazır modlar: {ready, number}/{total, number}",
+        "notMade": "dünya yaradılmayıb",
+        "note": "{count, plural, one {Modu axtarır və yoxlayırıq. Hər şey hazır olanda dünyanız avtomatik yaradılacaq.} other {Modları axtarır və yoxlayırıq. Hər şey hazır olanda dünyanız avtomatik yaradılacaq.}}",
+        "slow": "{count, plural, one {Yoxlama uzanır, amma dünyanız yenə də avtomatik yaradılacaq. Gözləmək istəmirsiniz? Dostunuzdan bu modu quraşdırmağı xahiş edin, sonra onu təkoyunçulu dünyanızdan dəvət edin.} other {Yoxlama uzanır, amma dünyanız yenə də avtomatik yaradılacaq. Gözləmək istəmirsiniz? Dostunuzdan bu modları quraşdırmağı xahiş edin, sonra onu təkoyunçulu dünyanızdan dəvət edin.}}",
+        "busy": "Modlar hazırdır. Oyunu bağlayan kimi dünyanız avtomatik yaradılacaq.",
+        "missingOne": "{mod} modu tapılmadı. Bu modla yenə də birlikdə oynaya bilərsiniz: dostunuzdan da onu quraşdırmağı xahiş edin, sonra onu təkoyunçulu dünyanızdan dəvət edin.",
+        "missingMany": "Bu modlar tapılmadı. Bu modlarla yenə də birlikdə oynaya bilərsiniz: dostunuzdan da onları quraşdırmağı xahiş edin, sonra onu təkoyunçulu dünyanızdan dəvət edin.",
+        "stop": "Ləğv et",
+        "remove": "Sil",
+        "play": "Oyunu aç"
       },
       "signedOut": {
         "ownTitle": "Dostlarla öz dünyan",
@@ -6799,10 +6834,6 @@
         "signInAgain": "Launcher hesabına giriş müddətin bitib. Yenidən daxil ol.",
         "serversTitle": "Onlayn serverlər",
         "serversText": "Öz icmaları olan böyük serverlər. Launcher hesabı lazım deyil.",
-        "serversLoading": "Serverlər axtarılır…",
-        "serversOfflineTitle": "İnternet bağlantısı yoxdur",
-        "serversOfflineText": "Launcher yenidən internetə qoşulanda serverlər burada görünəcək.",
-        "serversNone": "Hazırda göstəriləcək server yoxdur.",
         "moreTitle": "Launcher hesabı daha nə verir?",
         "skinsTitle": "Görünüşlər və plaşlar",
         "skinsText": "HD və animasiyalı seçimlər. Launcher modu olan hər kəs onları görür.",
@@ -6877,8 +6908,6 @@
         "offHint": "Mod Ayarlarda söndürülüb. Onu yandırsanız, oyunu növbəti dəfə açanda işləyəcək.",
         "turnedOn": "Launcher modu yandırıldı. Dostlarınızı dəvət etmək üçün oyunu yenidən başladın.",
         "turnOn": "Yandır",
-        "modsTitle": "Bu modlar dostlarda avtomatik quraşdırılmayacaq",
-        "modsHint": "Bu modlar Launcher-in kataloqunda yoxdur. Onları «Modlar» bölməsində keçidlə əlavə edin, oyun nüsxəsindən silin və ya dostlarınızda eyni modlar artıq varsa, dünyanı belə açın.",
         "showFiles": "Faylları göstər",
         "tag": "Təkoyunçulu dünya",
         "openWhile": "{owner} oynadığı müddətdə açıqdır",
@@ -6886,10 +6915,20 @@
         "phoneLimit": "Eyni vaxtda ən çox {count, plural, one {# dost} other {# dost}}: telefon həm dünyanı, həm də oyununuzu işlətdiyi üçün daha çox qızır və enerjisi daha tez tükənir.",
         "phoneWeakTitle": "Bu telefon dostlarla oynamaq üçün dünya işlədə bilmir",
         "phoneWeakHint": "Server və oyun bu telefonda birlikdə çox yavaş işləyir. Əvəzində dostlarınız sizi öz dünyalarına dəvət edə bilər.",
-        "harmfulTitle": "Bu modlar zərərli olduğu üçün bloklanıb",
-        "harmfulHint": "Dünyanı dostlara açmazdan əvvəl bu modları oyun nüsxəsindən silin.",
         "openAnyway": "Yenə də aç",
-        "tooManyInvites": "Bu dünyaya artıq 20 dəvət göndərilib, hələlik daha çox göndərmək olmaz. Hər dəvət 24 saat qüvvədə qalır. Bir az sonra yenidən cəhd edin."
+        "tooManyInvites": "Bu dünyaya artıq 20 dəvət göndərilib, hələlik daha çox göndərmək olmaz. Hər dəvət 24 saat qüvvədə qalır. Bir az sonra yenidən cəhd edin.",
+        "phoneWeakShort": "Əvəzində dostlarınızdan sizi öz dünyalarına dəvət etmələrini istəyin.",
+        "harmfulOne": "{mod} modu təhlükəlidir",
+        "harmfulMany": "Təhlükəli modlar: {count, number}",
+        "harmfulRemove": "{count, plural, one {Dostlarınızı dəvət etmək üçün onu silin.} other {Dostlarınızı dəvət etmək üçün onları silin.}}",
+        "waitOne": "{mod} modu axtarılır",
+        "waitMany": "Modlar axtarılır: hazır modların sayı: {ready, number}/{total, number}",
+        "waitHint": "Yoxlama bitəndən sonra dostlarınızı dəvət edə bilərsiniz.",
+        "missingOne": "{mod} modu tapılmadı",
+        "missingMany": "{count, plural, one {# mod tapılmadı} other {# mod tapılmadı}}",
+        "missingHint": "{count, plural, one {Dostlarınız onu özləri quraşdırmalı olacaqlar.} other {Dostlarınız onları özləri quraşdırmalı olacaqlar.}}",
+        "failedTitle": "Dünya dostlara açıla bilmədi",
+        "again": "Yenidən cəhd et"
       },
       "openCount": "Açıqdır · {online} / {max}",
       "playingCount": "{online} / {max}",
@@ -6912,10 +6951,6 @@
         "stopAndStart": "Dünyanı bağla və ötür",
         "starting": "Hazırlanır…",
         "betterAction": "{nick} adlı üzvə ötür",
-        "sourceTitle": "Hostluq {nick} adlı üzvə ötürülür",
-        "sourceTitleUnknown": "Hostluq ötürülür",
-        "targetTitle": "{nick} hostluğu sizə ötürmək istəyir",
-        "targetTitleUnknown": "Bu dünyanın hostluğu qəbul edilir",
         "offerMeta": "{size} · {files, plural, one {# fayl} other {# fayl}}",
         "offerHint": "Dünyanı endirmək və onun hostu olmaq üçün bu kompüterdə təklifi qəbul edin. Dünyanı ilk dəfə açmazdan əvvəl Minecraft EULA-sını qəbul etməlisiniz. Ötürmə bitənədək Fenek-i bağlamayın.",
         "phoneOnly": "Bu dünyanı qəbul edib işlətmək üçün Fenek-i kompüterdə açın.",
@@ -6929,16 +6964,31 @@
         "expired": "Ötürmə təklifinin vaxtı qəbul edilmədən bitdi.",
         "phases": {
           "preparing": "Dünyanın ehtiyat nüsxəsi yaradılır və ötürmə hazırlanır…",
-          "waiting": "Yeni hostun öz kompüterində ötürməni qəbul etməsi gözlənilir…",
-          "sending": "Dünya faylları göndərilir…",
-          "receiving": "Dünya faylları endirilir və yoxlanılır…",
-          "committing": "Otağın sahiblik hüquqları ötürülür…",
-          "done": "Ötürmə tamamlandı.",
-          "failed": "Ötürmə alınmadı."
-        }
+          "committing": "Otağın sahiblik hüquqları ötürülür…"
+        },
+        "targetTitle": "{nick} «{room}» dünyasını sizə ötürür",
+        "offerShort": "Bundan sonra dünya sizin kompüterinizdə işləyəcək.",
+        "sending": "«{room}» dünyası ötürülür",
+        "receiving": "«{room}» dünyası endirilir",
+        "handed": "«{room}» dünyası ötürüldü",
+        "taken": "«{room}» dünyası artıq sizindir",
+        "notDone": "«{room}» dünyası ötürülmədi",
+        "waitingFor": "{nick} adlı üzvün öz kompüterində ötürməni qəbul etməsi gözlənilir…",
+        "acceptAgain": "Yenidən qəbul et"
       },
       "keptOnPhone": "Bu telefonda",
-      "phoneRoom": "Otaq açmaq üçün kompüter lazımdır. Telefonda isə dostlarınızı birbaşa oyundan dəvət edin: təkoyunçulu dünyaya daxil olun və «Dostları dəvət et» düyməsinə basın."
+      "phoneRoom": "Otaq açmaq üçün kompüter lazımdır. Telefonda isə dostlarınızı birbaşa oyundan dəvət edin: təkoyunçulu dünyaya daxil olun və «Dostları dəvət et» düyməsinə basın.",
+      "disconnectShort": "Çıx",
+      "missing": {
+        "more": "{count, plural, one {və daha # mod} other {və daha # mod}}",
+        "title": "Kataloqda olmayan modlar: {count, number}",
+        "states": {
+          "searching": "Axtarılır",
+          "checking": "Yoxlanılır",
+          "ready": "Hazırdır",
+          "not_found": "Tapılmadı"
+        }
+      }
     },
     "advancements": {
       "title": "Nailiyyətlər",
@@ -7161,7 +7211,6 @@
       "paging": "Kataloq səhifələri",
       "loading": "Kataloq yüklənir",
       "failed": "Kataloq yüklənmədi. Bağlantını yoxla və yenidən cəhd et.",
-      "retry": "Yenidən cəhd et",
       "nothing": "Heç nə tapılmadı. Axtarışı və ya filtrləri dəyiş.",
       "reset": "Filtrləri sıfırla",
       "detailsLoading": "Məlumat yüklənir",
@@ -7842,7 +7891,12 @@
       "noticeZypper": "Bu nüsxə .rpm paketindən quraşdırılıb və yeniləmələri zypper üçün repozitoriyamızdan alır.",
       "availableBodyRestart": "Yeniləməni indi yüklə, sonra quraşdırmaq üçün Launcher-i yenidən başlat.",
       "readyBodyRestart": "Yeniləmə yüklənib və yoxlanılıb. Launcher-in bu nüsxəsi quraşdırma qovluğunda deyil, ona görə yeniləmə yalnız Launcher yenidən başladıqdan sonra quraşdırılacaq.",
-      "readyShortRestart": "Yüklənib. Quraşdırmaq üçün Launcher-i yenidən başlat."
+      "readyShortRestart": "Yüklənib. Quraşdırmaq üçün Launcher-i yenidən başlat.",
+      "space": {
+        "needsSpace": "Yeniləmə üçün yer lazımdır",
+        "barTitle": "Yeniləmə üçün yer çatmır",
+        "barSub": "{need} lazımdır, amma yalnız {free} boş yer var."
+      }
     },
     "downloads": {
       "title": "Yükləmələr",
@@ -8486,7 +8540,8 @@
       },
       "safetyTipShort": "Şifrənizi, e-poçt və SMS ilə gələn kodları heç kimə, hətta dostlarınıza da deməyin.",
       "askTitle": "Fenekdən soruşmaq üçün daxil olun",
-      "askSignedOut": "Sualınızı yadda saxladıq. Hesabınıza daxil olduqdan sonra onu burada görəcəksiniz. Hesab pulsuzdur."
+      "askSignedOut": "Sualınızı yadda saxladıq. Hesabınıza daxil olduqdan sonra onu burada görəcəksiniz. Hesab pulsuzdur.",
+      "askFirst": "Modlarla və oyunun qəfil bağlanması ilə bağlı problemləri həll etməkdə, eləcə də dostlarınızla oynamaqda sizə kömək edə bilər. Hesab pulsuzdur."
     },
     "voice": {
       "call": "Zəng et",
@@ -9628,7 +9683,8 @@
         "noSpace": "Telefonda bu fayl üçün kifayət qədər yer yoxdur.",
         "tooLarge": "Fayl Launcher üçün çox böyükdür.",
         "unreadable": "Faylı oxumaq mümkün olmadı.",
-        "addShaderPack": "Şeyder əlavə et"
+        "addShaderPack": "Şeyder əlavə et",
+        "bedrockWorld": "Bu dünya Minecraft-ın telefon və konsollar üçün versiyasındandır (Bedrock Edition). Java Edition onu aça bilmir."
       },
       "folderFallback": {
         "titles": {
@@ -9963,7 +10019,8 @@
         "warning": "Bunu indicə özünüz daxil etməmisinizsə, «İndi yox» düyməsinə basın."
       },
       "journal": {
-        "fatalAlert": "Daxili xəta səbəbindən Launcher dayandı.\n\nXəta qeydə alındı: hesabat göndərmək üçün Launcher-i yenidən başladın."
+        "fatalAlert": "Daxili xəta səbəbindən Launcher dayandı.\n\nXəta qeydə alındı: hesabat göndərmək üçün Launcher-i yenidən başladın.",
+        "noWebview": "Windows-un WebView2 komponenti olmadığı üçün Launcher işə düşmür.\n\nOnu bərpa etmək üçün Fenek Launcher-i yenidən quraşdırın. Dünyalarınız və modlarınız yerindədir."
       },
       "discord": {
         "getLauncher": "Launcher-i yüklə",
@@ -10522,7 +10579,7 @@
       "spare": {
         "title": "Launcher-də lazımsız fayllar · {size}",
         "text": "Heç bir oyun nüsxəsinə artıq lazım olmayan oyun versiyaları, kitabxanalar və Java, eləcə də yarımçıq yüklənmiş fayllar. Dünyalar, modlar və ekran görünüşləri qalacaq.",
-        "short": "İstifadə olunmayan oyun versiyaları, Java və yarımçıq yüklənmiş fayllar. Dünyalar və modlar qalacaq.",
+        "short": "İstifadə olunmayan oyun versiyaları. Dünyalar və modlar qalacaq.",
         "button": "Sil",
         "clearing": "Silinir…"
       },
@@ -10545,7 +10602,7 @@
         "title": "Sistem yaddaşı",
         "text": "Sistem böyük və müvəqqəti faylları, eləcə də istifadə etmədiyiniz tətbiqləri göstərəcək.",
         "phoneTitle": "Telefon yaddaşı",
-        "phoneText": "Android yaddaşda nəyin yer tutduğunu göstərəcək.",
+        "phoneText": "Yaddaşda nəyin yer tutduğunu göstərəcək.",
         "button": "Aç"
       },
       "takes": "Təxminən {size} yer tutacaq",
@@ -10553,7 +10610,10 @@
       "waitsOther": "Kifayət qədər yer olan kimi Launcher başladığı işi avtomatik tamamlayacaq.",
       "hintMove": "{disk} diski demək olar ki, doludur. {other} diskində {free} boş yer var. Oyunları ora köçürək?",
       "hintMoveButton": "{other} diskinə köçür",
-      "hintLow": "{where, select, phone {Telefonun yaddaşında} none {Diskdə} other {{disk} diskində}} yer demək olar ki, qalmayıb: cəmi {free} boş yer var."
+      "hintLow": "{where, select, phone {Telefonun yaddaşında} none {Diskdə} other {{disk} diskində}} yer demək olar ki, qalmayıb: cəmi {free} boş yer var.",
+      "leadUpdate": "Launcher-i yeniləmək üçün {need} yer lazımdır, amma {where, select, phone {telefonun yaddaşında} none {diskdə} other {{disk} diskində}} cəmi {free} boş yer var.",
+      "waitsUpdate": "Kifayət qədər yer olan kimi yeniləmə avtomatik davam edəcək.",
+      "waitsUpdatePhone": "Bundan sonra yeniləmə avtomatik davam edəcək."
     },
     "startup": {
       "title": "Başladılır",
@@ -10592,6 +10652,37 @@
       "help2": "Təklif olunan macOS və ya Safari yeniləməsini quraşdırın.",
       "help3": "Launcher-i yenidən açın.",
       "helpKeep": "Fayllarınız, dünyalarınız və parametrləriniz itməyəcək."
+    },
+    "loadFailed": {
+      "offlineTitle": "İnternet yoxdur",
+      "offlineText": "İnternetsiz də oynamaq olar. Bağlantı bərpa olunanda səhifə özü yüklənəcək.",
+      "title": "Səhifə yüklənmədi",
+      "retry": "Yenidən cəhd et"
+    },
+    "signInWays": {
+      "noGameText": "Oyunu başqa e-poçt ünvanı ilə almısınız? Həmin hesaba daxil olun. Telefon və ya konsol üçün Minecraft (Bedrock) ayrı oyundur və burada işləmir.",
+      "buy": "Oyunu al",
+      "other": "Başqa hesaba daxil ol",
+      "byNick": "Niklə oyna",
+      "childTitle": "Bu, uşaq hesabıdır",
+      "childText": "Bir böyükdən Microsoft ailə ayarlarında onlayn oyuna icazə verməsini xahiş edin. Sonra yenidən daxil olun.",
+      "family": "Ailə ayarları",
+      "termsTitle": "Xbox şərtlərini qəbul etmək qalıb",
+      "termsText": "xbox.com saytında bu hesaba daxil olub şərtləri qəbul edin. Sonra burada yenidən daxil olun.",
+      "xbox": "xbox.com saytını aç",
+      "declinedTitle": "Giriş telefonda ləğv edilib",
+      "declinedText": "Bu, təsadüfən olubsa, yeni kod alın.",
+      "offlineTitle": "Kodu almaq mümkün olmadı",
+      "retry": "Yenidən cəhd et",
+      "savedReauth": "{name} hesabına yenidən daxil olun",
+      "savedReauthText": "Giriş sessiyanız bitib. Microsoft yenidən daxil olmağınızı istəyir. Daxil olana qədər oyun açılmayacaq.",
+      "savedNoGame": "{name} hesabında artıq oyun yoxdur",
+      "savedNoGameText": "Game Pass abunəliyiniz bitmiş ola bilər. Onu uzadın və ya oyunun alındığı hesaba daxil olun.",
+      "savedRestricted": "{name} hesabına məhdudiyyət qoyulub",
+      "setupNick": "Bir nik seçmək qalıb",
+      "setupNickText": "Oyun alınıb, amma niksiz açılmayacaq.",
+      "setupXbox": "Xbox profili yaratmaq qalıb",
+      "savedRestrictedText": "Bir böyükdən Microsoft ailə ayarlarında onlayn oyuna icazə verməsini xahiş edin."
     }
   },
   "errors": {
@@ -10744,7 +10835,7 @@
     "Deleting the old data folder": "Köhnə məlumat qovluğunun silinməsi",
     "Couldn’t save details of an interrupted operation.": "Yarımçıq qalmış əməliyyatın təfərrüatlarını saxlamaq mümkün olmadı.",
     "Couldn’t download {what} (HTTP {status}).": "{what} yüklənə bilmədi (HTTP {status}).",
-    "The map stopped drawing.": "Xəritənin çəkilməsi dayandı.",
+    "The map stopped rendering.": "Xəritənin çəkilməsi dayandı.",
     "Duplicating stopped.": "Nüsxələmə dayandırıldı.",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "Hər JVM parametri \"-\" ilə başlamalı, dəyəri isə \"=\" işarəsindən sonra yazılmalıdır: {option}",
     "Each part of the feed can only be hidden once.": "Xəbər lentinin hər hissəsini yalnız bir dəfə gizlətmək olar.",
@@ -10821,7 +10912,7 @@
     "mod loader metadata": "mod yükləyicisinin metaməlumatları",
     "There’s no Java program at this path.": "Bu yolda Java proqramı tapılmadı.",
     "No RTX Remix release found.": "RTX Remix buraxılışı tapılmadı.",
-    "The mirror has no address for this.": "Güzgü serverində ünvan yoxdur.",
+    "The mirror doesn’t have this file.": "Güzgü serverində ünvan yoxdur.",
     "There’s no client for this source.": "Bu mənbə üçün müştəri proqramı yoxdur.",
     "There’s no download waiting for an answer.": "Cavab gözləyən yükləmə yoxdur.",
     "Couldn’t find a free folder for the launcher’s data.": "Launcher məlumatları üçün boş qovluq tapılmadı.",
@@ -11040,7 +11131,7 @@
     "The host changed the room's mods. Press Play again to get them.": "Otaq sahibi otağın modlarını dəyişdi. Onları yükləmək üçün yenidən «Oyna» düyməsinə basın.",
     "The host’s address doesn’t match.": "Otaq sahibinin ünvanı uyğun gəlmir.",
     "Can’t reach the host’s computer.": "Otaq sahibinin kompüterinə qoşulmaq mümkün deyil.",
-    "The host’s nick can’t join as a guest.": "Otaq sahibinin niki ilə qonaq kimi qoşulmaq olmaz.",
+    "The host’s nick isn’t available to guests.": "Otaq sahibinin niki ilə qonaq kimi qoşulmaq olmaz.",
     "The icon can’t be larger than 512 KB.": "İkonun ölçüsü 512 KB-dan böyük ola bilməz.",
     "Couldn’t read the icon.": "İkonu oxumaq mümkün olmadı.",
     "The icon must be a PNG, JPEG or WebP picture no larger than 2048 pixels.": "İkon ölçüləri 2048 pikseldən böyük olmayan PNG, JPEG və ya WebP şəkli olmalıdır.",
@@ -11112,7 +11203,7 @@
     "Couldn’t read the modpack.": "Mod paketini oxumaq mümkün olmadı.",
     "Couldn’t save the modpack.": "Mod paketini yazmaq mümkün olmadı.",
     "Couldn’t connect to the mods catalog.": "Mod kataloqunun müştərisini yaratmaq mümkün olmadı.",
-    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or pick its version for this installation’s lwjgl3ify.": "mods qovluğundakı lwjgl3ify yığımı bu oyun nüsxəsinin {version} versiyasından fərqlidir. Onu mods qovluğundan silin və ya oyun nüsxəsinin lwjgl3ify ayarında həmin versiyanı seçin.",
+    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or choose the same lwjgl3ify version in this installation’s settings.": "mods qovluğundakı lwjgl3ify yığımı bu oyun nüsxəsinin {version} versiyasından fərqlidir. Onu mods qovluğundan silin və ya oyun nüsxəsinin lwjgl3ify ayarında həmin versiyanı seçin.",
     "The monthly limit can’t be more than {max} MiB.": "Aylıq limit ən çox {max} MiB ola bilər.",
     "The new folder can’t be inside the current data folder or contain it.": "Yeni qovluq cari məlumat qovluğunun içində ola və ya onu özündə saxlaya bilməz.",
     "The file you opened isn’t there anymore. Open it again.": "Açılmış fayl artıq yerində deyil. Onu yenidən açın.",
@@ -11221,7 +11312,7 @@
     "The world server stopped while starting.": "Dünyanın serveri başladılarkən dayandı.",
     "The world server with the new mods didn’t shut down properly.": "Yeni modlarla işləyən dünya serveri xəta ilə dayandı.",
     "Couldn’t set up protection for the world server.": "Dünya serverinin qorunmasını qurmaq mümkün olmadı.",
-    "The world server's settings are too large for a world.": "Dünya serverinin ayarları dünya üçün çox böyükdür.",
+    "The world server’s settings take up too much space.": "Dünya serverinin ayarları dünya üçün çox böyükdür.",
     "The world update stopped.": "Dünyanın yenilənməsi dayandı.",
     "The world’s data pack folder isn’t actually a folder.": "Dünyanın məlumat paketləri qovluğunun yerində qovluq olmayan obyekt var.",
     "The world's earlier mods are gone. Restore one of its backups.": "Dünyanın əvvəlki modları artıq yoxdur. Onun ehtiyat nüsxələrindən birini bərpa edin.",
@@ -11245,7 +11336,6 @@
     "There’s no folder with this code. Check the code and try again.": "Bu kodla qovluq yoxdur. Kodu yoxlayıb yenidən cəhd edin.",
     "There’s no game log to share yet.": "Hələ paylaşılacaq oyun jurnalı yoxdur.",
     "There’s no gamepad mod for this version of the game yet.": "Oyunun bu versiyası üçün hələ gamepad modu yoxdur.",
-    "There’s nothing here the launcher can bring in: no instance from another launcher, no mods folder and no game folder.": "Burada Launcher-in köçürə biləcəyi oyun nüsxəsi yoxdur: nə başqa Launcher-dən oyun nüsxəsi, nə mod qovluğu, nə də oyun qovluğu var.",
     "There’s no pack with this code. Check the code and try again.": "Bu kodla mod paketi yoxdur. Kodu yoxlayıb yenidən cəhd edin.",
     "There’s no sign-in with that identifier.": "Bu identifikatorla giriş yoxdur.",
     "There’s no unfinished search.": "Yarımçıq axtarış yoxdur.",
@@ -11285,12 +11375,12 @@
     "This backup is too old to become a new installation.": "Bu ehtiyat nüsxə yeni oyun nüsxəsi yaratmaq üçün çox köhnədir.",
     "This backup doesn’t exist anymore.": "Bu ehtiyat nüsxə artıq yoxdur.",
     "This block can’t be added to this installation.": "Bu mod qrupunu bu oyun nüsxəsinə əlavə etmək olmaz.",
-    "This change to your favourites can’t be made.": "Sevimlilərdə bu dəyişikliyi etmək olmaz.",
+    "The launcher can’t change your favorites this way.": "Sevimlilərdə bu dəyişikliyi etmək olmaz.",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "Bu uşaq hesabı Microsoft ailəsinə əlavə edilməli və ya valideyn onlayn oyuna icazə verməlidir.",
     "This code has expired. Show a new one on the computer.": "Bu kod artıq keçərli deyil. Kompüterdə yeni kod göstərin.",
-    "This code leads to a different pack, not the one this installation was made from.": "Bu kod oyun nüsxəsinin yaradıldığı mod paketinə deyil, başqa mod paketinə aparır.",
-    "This code no longer leads to a pack. Ask for a new one.": "Bu kod artıq mod paketinə aparmır. Yeni kod istəyin.",
-    "This code now leads to a different version of the pack. Open the code again.": "Bu kod indi mod paketinin başqa versiyasına aparır. Kodu yenidən açın.",
+    "This code is for a different pack, not the one this installation was made from.": "Bu kod oyun nüsxəsinin yaradıldığı mod paketinə deyil, başqa mod paketinə aparır.",
+    "This pack code no longer works. Ask for a new one.": "Bu kod artıq mod paketinə aparmır. Yeni kod istəyin.",
+    "This code is now for a different version of the pack. Enter the code again.": "Bu kod indi mod paketinin başqa versiyasına aparır. Kodu yenidən açın.",
     "Couldn’t find this collection. Only public collections can be read, so check that it isn’t private.": "Kolleksiya tapılmadı. Yalnız hər kəsə açıq kolleksiyalar oxuna bilər: onun məxfi olmadığını yoxlayın.",
     "This computer has {physicalMib} MiB of memory. The game ({gameMib} MiB), the world server ({serverMib} MiB) and the system ({reserveMib} MiB) need more. Give the server or the game less memory.": "Bu kompüterdə {physicalMib} MiB yaddaş var. Oyuna ({gameMib} MiB), dünya serverinə ({serverMib} MiB) və sistemə ({reserveMib} MiB) daha çox yaddaş lazımdır. Serverə və ya oyuna daha az yaddaş ayırın.",
     "This computer is already in a room. Leave it first.": "Bu kompüter artıq otaqdadır. Əvvəlcə həmin otaqdan çıxın.",
@@ -11314,8 +11404,8 @@
     "This folder can’t be turned into an installation.": "Bu qovluqdan oyun nüsxəsi yaratmaq olmaz.",
     "This folder has too many files with that name.": "Bu qovluqda eyni adlı çox sayda fayl var.",
     "This folder isn’t a Minecraft world.": "Bu qovluq Minecraft dünyası deyil.",
-    "This game run doesn’t exist.": "Oyunun belə başladılması yoxdur.",
-    "This game run is unknown.": "Oyunun bu başladılması tanınmır.",
+    "This game session doesn’t exist.": "Oyunun belə başladılması yoxdur.",
+    "The launcher doesn’t recognize this game session.": "Oyunun bu başladılması tanınmır.",
     "This game version isn’t available while safe chat is on, because it doesn’t have our mod that hides bad words and links.": "Təhlükəsiz çat aktiv olduqda bu oyun versiyası əlçatan deyil: onda pis sözləri və keçidləri gizlədən modumuz yoxdur.",
     "This installation already exists.": "Belə oyun nüsxəsi artıq mövcuddur.",
     "This installation can’t have any more pinned files.": "Bu oyun nüsxəsində bərkidilmiş faylların sayı artıq həddə çatıb.",
@@ -11333,7 +11423,7 @@
     "This installation is too large to export as a modpack.": "Bu oyun nüsxəsi mod paketi kimi ixrac etmək üçün çox böyükdür.",
     "This installation needs Java 9 or newer. Choose another Java for it, or Auto.": "Bu oyun nüsxəsinə Java 9 və ya daha yenisi lazımdır. Onun üçün başqa Java və ya «Avtomatik» seçin.",
     "This installation record was written by a newer launcher.": "Bu oyun nüsxəsinin qeydi Launcher-in daha yeni versiyasında yaradılıb.",
-    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app does not have it yet: it comes with an update.": "Bu oyun nüsxəsi launchwrapper (1.12.2-yə qədər Forge, LiteLoader) vasitəsilə açılır. Bunun üçün telefonda Java 8 lazımdır. Tətbiqin bu versiyasında o hələ yoxdur, yeniləmə ilə gələcək.",
+    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app doesn’t have it yet. It will be added in an update.": "Bu oyun nüsxəsi launchwrapper (1.12.2-yə qədər Forge, LiteLoader) vasitəsilə açılır. Bunun üçün telefonda Java 8 lazımdır. Tətbiqin bu versiyasında o hələ yoxdur, yeniləmə ilə gələcək.",
     "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which runs on Java 8 only. Choose Java 8 for it, or Auto.": "Bu oyun nüsxəsi yalnız Java 8 ilə işləyən launchwrapper (1.12.2-yə qədər Forge, LiteLoader) vasitəsilə açılır. Onun üçün Java 8 və ya «Avtomatik» seçin.",
     "This installation uses the game's shared server list.": "Bu oyun nüsxəsi oyunun ortaq server siyahısından istifadə edir.",
     "This installation was created by a newer launcher and is read-only here.": "Bu oyun nüsxəsi Launcher-in daha yeni versiyasında yaradılıb və burada yalnız oxuna bilər.",
@@ -11423,7 +11513,7 @@
     "This screenshot no longer exists.": "Bu ekran görünüşü artıq yoxdur.",
     "This search can’t be done.": "Belə axtarış mümkün deyil.",
     "This server is not in the game's server list.": "Bu server oyunun server siyahısında yoxdur.",
-    "This sign-in was replaced by a newer account action.": "Bu giriş hesabla bağlı daha yeni əməliyyatla əvəzlənib.",
+    "This sign-in was canceled because you did something else with your accounts.": "Bu giriş hesabla bağlı daha yeni əməliyyatla əvəzlənib.",
     "This theme isn’t one of the built-in themes or one of yours.": "Bu mövzu nə hazır mövzular, nə də sizin mövzularınız arasında var.",
     "This value is out of range.": "Bu dəyər icazə verilən hədlərdən kənardadır.",
     "This version has changed. Try again.": "Bu versiya dəyişib. Yenidən cəhd edin.",
@@ -11569,7 +11659,7 @@
     "The public mirror is paused for now.": "İctimai güzgü serverinin işi müvəqqəti dayandırılıb.",
     "The review service could not be reached. Try again later.": "Rəy xidməti ilə əlaqə yaratmaq mümkün olmadı. Bir az sonra yenidən cəhd edin.",
     "The room's installation no longer exists.": "Bu otağın oyun nüsxəsi artıq mövcud deyil.",
-    "This computer has no graphics driver to install.": "Bu kompüter üçün uyğun qrafik drayveri yoxdur.",
+    "There’s no suitable graphics driver for this computer.": "Bu kompüter üçün uyğun qrafik drayveri yoxdur.",
     "This computer is not in that room now.": "Bu kompüter hazırda həmin otaqda deyil.",
     "This is not available on a phone.": "Bu funksiya telefonda mövcud deyil.",
     "This isn’t a supported transaction link.": "Bu əməliyyat keçidi dəstəklənmir.",
@@ -11580,7 +11670,7 @@
     "Write a few words first.": "Əvvəlcə bir neçə söz yazın.",
     "Couldn’t connect the cloud: the sign-in was declined.": "Buluda qoşulmaq mümkün olmadı: giriş rədd edildi.",
     "The cloud didn’t finish signing you in.": "Bulud xidməti girişi tamamlaya bilmədi.",
-    "This build of the launcher can’t connect this cloud.": "Launcher-in bu yığımı bu bulud xidmətinə qoşula bilmir.",
+    "This build of the launcher can’t connect to this cloud service.": "Launcher-in bu yığımı bu bulud xidmətinə qoşula bilmir.",
     "Sync doesn’t know this world.": "Sinxronizasiya bu dünyanı tanımır.",
     "Video languages must be up to 8 unique known language tags.": "Video üçün tanınan dillərdən ən çox 8 fərqli dil seçmək olar.",
     "A world’s view distance must be between 4 and 16 chunks.": "Dünyanın görüntüləmə məsafəsi 4–16 çank arasında olmalıdır.",
@@ -11604,10 +11694,10 @@
     "The current host refused the world handoff.": "Hazırkı host dünyanın ötürülməsini rədd etdi.",
     "The transferred world files failed verification.": "Ötürülən dünya faylları bütövlük yoxlamasından keçmədi.",
     "The world handoff contains an invalid file entry.": "Dünyanın ötürmə siyahısında yanlış fayl qeydi var.",
-    "The world handoff manifest does not match what the room promised.": "Ötürülən faylların siyahısı otağın bildirdiyi siyahı ilə uyğun gəlmir.",
+    "The list of transferred world files doesn’t match the one the room sent earlier.": "Ötürülən faylların siyahısı otağın bildirdiyi siyahı ilə uyğun gəlmir.",
     "The world handoff size does not match its files.": "Dünya üçün göstərilən ötürmə ölçüsü fayllarının ölçüsü ilə uyğun gəlmir.",
     "The world handoff was cancelled.": "Dünyanın ötürülməsi ləğv edildi.",
-    "This world handoff uses an unsupported format.": "Bu dünyanın ötürmə formatı dəstəklənmir.",
+    "This world can’t be handed over because its format isn’t supported.": "Bu dünyanın ötürmə formatı dəstəklənmir.",
     "This file isn’t a Minecraft mod (.jar).": "Bu fayl Minecraft modu (.jar) deyil.",
     "Drag in just one folder, zip or .mrpack.": "Yalnız bir qovluq, zip və ya .mrpack faylı sürükləyib buraxın.",
     "Too many files selected.": "Həddən çox fayl seçilib.",
@@ -11650,7 +11740,7 @@
     "The check found a problem in a friend’s mod, so it was removed from this installation. Press Play again to start without it.": "Yoxlama zamanı dostunuzun modunda problem aşkarlandı, ona görə də mod bu oyun nüsxəsindən silindi. Oyunu onsuz başlatmaq üçün yenidən «Oyna» düyməsinə basın.",
     "The file couldn’t be added to this installation.": "Faylı bu oyun nüsxəsinə əlavə etmək mümkün olmadı.",
     "The modpack’s name or description has words or a link that can’t be shown to everyone. Change them and publish again.": "Mod paketinin adında və ya təsvirində hər kəsə göstərilməsi uyğun olmayan sözlər və ya keçid var. Onları dəyişdirib yenidən dərc edin.",
-    "This code leads to a pack, not to a single file.": "Bu kod tək bir fayla yox, mod paketinə aiddir.",
+    "This code is for a pack, not a single file.": "Bu kod tək bir fayla yox, mod paketinə aiddir.",
     "This file can’t be added here.": "Bu faylı buraya əlavə etmək olmaz.",
     "This file is still being checked, and this computer’s sandbox can’t turn off the internet for it. Try again once the check is done.": "Bu fayl hələ yoxlanılır və bu kompüterdəki təcrid olunmuş mühit onun internetə çıxışını bağlaya bilmir. Yoxlama bitəndən sonra yenidən cəhd edin.",
     "This file is still being checked. Try again in a few minutes.": "Bu fayl hələ yoxlanılır. Bir neçə dəqiqə sonra yenidən cəhd edin.",
@@ -11714,6 +11804,8 @@
     "There is not enough free disk space for the download.": "Yükləmə üçün diskdə kifayət qədər boş yer yoxdur.",
     "Too many native libraries for LabyMod.": "LabyMod üçün həddən çox yerli kitabxana var.",
     "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "Bu otağın mod paketində siyahıda olmayan modlar var, ona görə də paketi quraşdırmaq olmaz. Sahibindən dünyanı modlarla yenidən açmasını xahiş edin.",
-    "Your device’s clock is wrong. Set the right date and time, then try again.": "Bu cihazın saatı düzgün deyil. Tarix və saatı düzəldin, sonra yenidən cəhd edin."
+    "Your device’s clock is wrong. Set the right date and time, then try again.": "Bu cihazın saatı düzgün deyil. Tarix və saatı düzəldin, sonra yenidən cəhd edin.",
+    "There’s nothing to bring in here. Choose another launcher’s folder, a mods folder or a zip with a world.": "Burada köçürüləcək heç nə yoxdur. Başqa Launcher-in qovluğunu, modlar olan qovluğu və ya dünya olan zip arxivini seçin.",
+    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "Bu dünya Minecraft-ın telefon və konsollar üçün versiyasındandır (Bedrock Edition). Java Edition onu aça bilmir."
   }
 }

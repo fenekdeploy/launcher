@@ -10,16 +10,18 @@ import { formatBytes } from '../../lib/format';
 import { describeIpcError, ipc, skinsProblem } from '../../lib/ipc';
 import { strings } from '../../lib/strings';
 import { gameLabel } from '../instances/loaderLabel';
+import { onPhone } from '../instances/onPhone';
 import { giveOpenedSkin } from '../skins/openedSkin';
 import { takeFixed } from '../skins/takeFixed';
 import { SafetyFindingsList } from '../mods/ModSafetyDialog';
+import { onAskOpened } from './askOpened';
 import { installationsFor } from './installationsFor';
 
 /**
  * The sheet for a file another app opened in the launcher on a phone («Open
- * with»): its name and size, what it is by its content, one step and Cancel. Nothing is
- * put anywhere before the press. The page asks for the file whenever it comes to the
- * front.
+ * with»), or one the import dialog was given that is no installation: its name and size,
+ * what it is by its content, one step and Cancel. Nothing is put anywhere before the
+ * press. The page asks for the file whenever it comes to the front.
  */
 export function OpenedSheet({
   instances,
@@ -43,7 +45,9 @@ export function OpenedSheet({
     };
     asked();
     document.addEventListener('visibilitychange', asked);
+    const off = onAskOpened(asked);
     return () => {
+      off();
       document.removeEventListener('visibilitychange', asked);
     };
   }, []);
@@ -60,7 +64,9 @@ export function OpenedSheet({
           ? t.tooLarge
           : answer.problem === 'unreadable'
             ? t.unreadable
-            : t.notOpened;
+            : answer.problem === 'bedrockWorld'
+              ? t.bedrockWorld
+              : t.notOpened;
     return (
       <Dialog title={t.title} onClose={close}>
         <p className={dialog.body}>{text}</p>
@@ -187,7 +193,11 @@ function OpenedFile({
         </Notice>
       )}
       {safetyStructural && <p className={dialog.hint}>{safetyStrings.structuralHint}</p>}
-      {safetyUnverified && <Notice tone="warning">{safetyStrings.unverifiedPhoneNotice}</Notice>}
+      {safetyUnverified && (
+        <Notice tone="warning">
+          {onPhone() ? safetyStrings.unverifiedPhoneNotice : safetyStrings.unverifiedDesktopBody}
+        </Notice>
+      )}
       {file.kind === 'mod' && !file.inCatalog && safety === undefined && (
         <p className={dialog.hint}>{t.notFromCatalog}</p>
       )}

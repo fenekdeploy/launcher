@@ -144,6 +144,11 @@ pub fn unpack(
         .collect::<Result<_, _>>()
         .map_err(|_| bad_map())?;
     let root = world_root(&names).ok_or_else(bad_map)?;
+    if is_bedrock(&names) {
+        return Err(LauncherError::invalid_input(
+            "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.",
+        ));
+    }
     // A link the game put in place of saves/ is never followed.
     match fs::symlink_metadata(saves) {
         Ok(meta) if meta.is_dir() => {}
@@ -170,6 +175,15 @@ pub fn unpack(
         return Err(disk(&e));
     }
     Ok(name)
+}
+
+/// Whether the archive's world is Minecraft Bedrock's: its land is a database in `db`
+/// beside `level.dat`, where Java Edition keeps `region`.
+pub fn is_bedrock(names: &[String]) -> bool {
+    world_root(names).is_some_and(|root| {
+        let db = format!("{root}db/");
+        names.iter().any(|n| n.replace('\\', "/").starts_with(&db))
+    })
 }
 
 fn unpack_into<R: Read + std::io::Seek>(

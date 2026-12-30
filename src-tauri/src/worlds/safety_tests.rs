@@ -379,7 +379,7 @@ fn an_import_copies_the_world_and_leaves_the_original() {
     assert_eq!(world::list(&root).len(), 1);
 
     // An installation with a loader worlds with mods run is listed with it;
-    // another loader, or a release not tested with it, is not (W12).
+    // another loader, or a release older than its servers, is not (W12).
     let loader = |kind, version: &str| {
         Some(crate::loader::LoaderChoice {
             kind,
@@ -395,9 +395,9 @@ fn an_import_copies_the_world_and_leaves_the_original() {
         loader(crate::loader::LoaderKind::OptiFine, "1.20.1_HD_U_I6"),
     );
     assert!(importable(&root, &[optifine]).is_empty());
-    let mut untested = fabric.clone();
-    untested.version_id = "1.13.2".into();
-    assert!(importable(&root, &[untested]).is_empty());
+    let mut old = fabric.clone();
+    old.version_id = "1.13.2".into();
+    assert!(importable(&root, &[old]).is_empty());
 }
 
 #[test]

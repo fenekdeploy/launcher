@@ -291,7 +291,8 @@
 }
 
 /* The icon-only rail of a narrow window (App.module.css). */
-@media (min-width: 601px) and (max-width: 1040px) {
+@media (min-width: 601px) and (max-width: 1040px) and (min-height: 501px),
+  (min-width: 1001px) and (max-width: 1040px) {
   .railButton {
     justify-content: center;
     padding-inline: 0;

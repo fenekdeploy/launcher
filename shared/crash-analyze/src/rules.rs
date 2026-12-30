@@ -24,42 +24,64 @@ fn re(pattern: &str) -> Regex {
     Regex::new(pattern).expect("crash pattern")
 }
 
-/// The bundled `shared/crash-patterns.json` entries `(kind, pattern)`, read once.
-pub fn bundled_patterns() -> &'static [(String, String)] {
-    static BUNDLED: LazyLock<Vec<(String, String)>> = LazyLock::new(read_bundled_patterns);
-    &BUNDLED
+/// A cause of a crash our server adds to the built-in rules (`shared/crash-patterns.json`).
+///A cause that is about a mod names it: in the entry itself, or by a named
+/// group of the pattern (`(?P<mod>…)`), the same three words in both.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct CrashPattern {
+    pub kind: String,
+    pub pattern: String,
+    /// The ID of the mod that broke the game.
+    pub r#mod: Option<String>,
+    /// The ID of the mod that is missing or has the wrong version.
+    pub needs: Option<String>,
+    /// The version of it the game asks for.
+    pub version: Option<String>,
 }
 
-fn read_bundled_patterns() -> Vec<(String, String)> {
-    const MAX_PATTERNS: usize = 64;
-    const MAX_PATTERN_CHARS: usize = 512;
-    let Ok(data) = serde_json::from_str::<serde_json::Value>(BUNDLED_PATTERNS_JSON) else {
-        return Vec::new();
-    };
-    let Some(list) = data.get("patterns").and_then(serde_json::Value::as_array) else {
-        return Vec::new();
-    };
-    list.iter()
-        .take(MAX_PATTERNS)
-        .filter_map(|p| {
-            let kind = p.get("kind")?.as_str()?;
-            let pattern = p.get("pattern")?.as_str()?;
-            (!pattern.is_empty() && pattern.chars().count() <= MAX_PATTERN_CHARS)
-                .then(|| (kind.to_owned(), pattern.to_owned()))
-        })
-        .collect()
+impl CrashPattern {
+    /// The most patterns, and the longest one.
+    pub const MAX: usize = 64;
+    pub const MAX_CHARS: usize = 512;
+
+    /// The well-formed entries of `{"patterns": [{"kind", "pattern", "mod"?, "needs"?,
+    /// "version"?}]}`, in order; the others are left out.
+    pub fn read(data: &serde_json::Value) -> Vec<Self> {
+        let Some(list) = data.get("patterns").and_then(serde_json::Value::as_array) else {
+            return Vec::new();
+        };
+        list.iter()
+            .take(Self::MAX)
+            .filter_map(|entry| {
+                let word = |key: &str| entry.get(key).and_then(serde_json::Value::as_str);
+                let pattern = word("pattern")?;
+                (!pattern.is_empty() && pattern.chars().count() <= Self::MAX_CHARS).then(|| Self {
+                    kind: word("kind").unwrap_or_default().to_owned(),
+                    pattern: pattern.to_owned(),
+                    r#mod: word("mod").map(str::to_owned),
+                    needs: word("needs").map(str::to_owned),
+                    version: word("version").map(str::to_owned),
+                })
+            })
+            .collect()
+    }
+}
+
+/// The bundled `shared/crash-patterns.json` entries, read once.
+pub fn bundled_patterns() -> &'static [CrashPattern] {
+    static BUNDLED: LazyLock<Vec<CrashPattern>> = LazyLock::new(|| {
+        serde_json::from_str(BUNDLED_PATTERNS_JSON)
+            .map(|data| CrashPattern::read(&data))
+            .unwrap_or_default()
+    });
+    &BUNDLED
 }
 
 /// Lines of the game output without log4j's XML wrapping.
 fn plain(output: &[String]) -> Vec<String> {
-    static TAG: LazyLock<Regex> = LazyLock::new(|| re(r"</?log4j:[A-Za-z]+[^>]*>"));
     output
         .iter()
-        .map(|line| {
-            let text = TAG.replace_all(line, "");
-            let text = text.replace("<![CDATA[", "").replace("]]>", "");
-            text.trim_end().to_owned()
-        })
+        .map(|line| crate::meta::untagged(line))
         .filter(|line| !line.trim().is_empty())
         .collect()
 }
@@ -350,6 +372,24 @@ fn of_a_world(description: &str) -> bool {
         .any(|w| description.contains(w))
 }
 
+/// Whether the cut-short stream of `lines[at]` was no archive: its stack trace is there and
+/// reads no zip or jar. The game reads worlds, players and saved data so, and names no file.
+fn of_other_data(lines: &[String], at: usize) -> bool {
+    static STREAM: LazyLock<Regex> =
+        LazyLock::new(|| re(r"(?i:unexpected end of ZLIB input stream)"));
+    static ARCHIVE: LazyLock<Regex> =
+        LazyLock::new(|| re(r"\bjava\.util\.(?:zip\.Zip|jar\.)|zipfs|ZipFileSystem|JarFile"));
+    if !STREAM.is_match(&lines[at]) {
+        return false;
+    }
+    let mut frames = lines[at + 1..]
+        .iter()
+        .map(|l| l.trim_start())
+        .take_while(|l| l.starts_with("at "))
+        .peekable();
+    frames.peek().is_some() && !frames.any(|l| ARCHIVE.is_match(l))
+}
+
 fn corrupt_files(cx: &Context) -> Option<CoreDiagnosis> {
     static ZIP: LazyLock<Regex> = LazyLock::new(|| {
         re(
@@ -367,7 +407,12 @@ fn corrupt_files(cx: &Context) -> Option<CoreDiagnosis> {
     {
         return None;
     }
-    let (line, _) = cx.find(&ZIP)?;
+    let line = cx
+        .lines
+        .iter()
+        .enumerate()
+        .find(|(at, l)| ZIP.is_match(l) && !of_other_data(&cx.lines, *at))
+        .map(|(_, l)| l.clone())?;
     let path = cx
         .lines
         .iter()
@@ -520,6 +565,17 @@ fn loader_dependencies(cx: &Context) -> Option<CoreDiagnosis> {
         )
     });
     static LEGACY_HAVE: LazyLock<Regex> = LazyLock::new(|| re(r": need \S+: have (.+?)\s*$"));
+    // Forge for 1.12.2 and older starts a mod's Mixin through its tweaker and has no Mixin
+    // of its own: without the mod that brings it, the game ends before any mod loads. The
+    // output names each file that asked for it, and the game's version.
+    static NO_MIXIN: LazyLock<Regex> = LazyLock::new(|| {
+        re(r"ClassNotFoundException: org\.spongepowered\.asm\.launch\.MixinTweaker\b")
+    });
+    static ASKS_MIXIN: LazyLock<Regex> = LazyLock::new(|| {
+        re(r"Loading tweaker org\.spongepowered\.asm\.launch\.MixinTweaker from (.+?\.jar)\s*$")
+    });
+    static FML_1_7: LazyLock<Regex> =
+        LazyLock::new(|| re(r"Forge Mod Loader version \S+ for Minecraft 1\.7\.10 "));
     static LEGACY_DUPLICATE: LazyLock<Regex> =
         LazyLock::new(|| re(r"Found a duplicate mod (\S+) at \[(.+?)\]?\s*$"));
     static LANGUAGE: LazyLock<Regex> = LazyLock::new(|| {
@@ -714,6 +770,26 @@ fn loader_dependencies(cx: &Context) -> Option<CoreDiagnosis> {
         if d.kind == CrashKind::LoaderTooOld {
             d.actions.push(CrashAction::LoaderSettings);
         }
+        return Some(d);
+    }
+    if let Some((line, _)) = cx.find(&NO_MIXIN)
+        && let Some((asks, c)) = cx.find(&ASKS_MIXIN)
+    {
+        let (name, id) = if cx.find(&FML_1_7).is_some() {
+            ("UniMixins", "unimixins")
+        } else {
+            ("MixinBooter", "mixinbooter")
+        };
+        let mut d = diagnosis(
+            CrashKind::MissingDependency,
+            &[
+                ("mod", file_name(&c[1])),
+                ("dependency", name.to_owned()),
+                ("dependencyId", id.to_owned()),
+            ],
+            vec![asks, line],
+        );
+        d.actions = vec![CrashAction::OpenMods];
         return Some(d);
     }
     if let Some((line, c)) = cx.find(&LEGACY_DUPLICATE) {
@@ -1296,6 +1372,9 @@ fn clean_library_name(raw: &str) -> String {
         .to_owned()
 }
 
+/// The lines at the end of a log that can say why the program ended itself.
+const LAST_WORDS: usize = 5;
+
 fn graphics(cx: &Context) -> Option<CoreDiagnosis> {
     static OPENGL: LazyLock<Regex> = LazyLock::new(|| {
         re(
@@ -1326,6 +1405,8 @@ fn graphics(cx: &Context) -> Option<CoreDiagnosis> {
             re(r#"([^/\s:'"(]+\.(?:dylib|jnilib))[^\n]*incompatible architecture \(have"#),
         ]
     });
+    static VULKAN_LOADER_ERROR: LazyLock<Regex> =
+        LazyLock::new(|| re(r"^\s*\[Vulkan Loader\] ERROR:.*\[VUID-"));
     static RIVATUNER: LazyLock<Regex> = LazyLock::new(|| re(r"RivaTuner Statistics Server"));
     // Not the card: Windows refused the full screen's resolution (a GLFW platform error,
     // the same number as a failed OpenGL context), and a shader a resource pack brings
@@ -1366,6 +1447,27 @@ fn graphics(cx: &Context) -> Option<CoreDiagnosis> {
             &[("program", "RivaTuner Statistics Server".to_owned())],
             vec![line],
         ));
+    }
+    // The Vulkan loader ends the program itself where the driver or an overlay's layer
+    // hands it a bad object; it says so and aborts, with no report (a player's 26.4,
+    // 2026-12-28). The same words earlier in a log are only a warning.
+    if matches!(
+        (cx.exit.code, cx.exit.signal),
+        (Some(-1_073_740_791 | 134), _) | (_, Some(6))
+    ) && let Some(line) = cx
+        .lines
+        .iter()
+        .rev()
+        .take(LAST_WORDS)
+        .find(|line| VULKAN_LOADER_ERROR.is_match(line))
+    {
+        let mut d = diagnosis(
+            CrashKind::GraphicsDriver,
+            &[("module", "vulkan-1".to_owned()), ("vendor", String::new())],
+            vec![line.clone()],
+        );
+        d.details.insert("backend".to_owned(), "vulkan".to_owned());
+        return Some(d);
     }
     if let Some(d) = mod_native_incompatible(cx) {
         return Some(d);
@@ -2018,25 +2120,86 @@ pub(crate) fn compiled_count() -> usize {
         .len()
 }
 
+/// The causes a signed pattern may name only together with the mod's ID.
+pub const SIGNED_MOD_KINDS: &[CrashKind] = &[CrashKind::ModFailedToLoad];
+
+/// The causes a signed pattern may name only together with the IDs of both mods: the one
+/// that asks and the one it lacks.
+pub const SIGNED_NEEDS_KINDS: &[CrashKind] = &[
+    CrashKind::MissingDependency,
+    CrashKind::WrongDependencyVersion,
+];
+
+/// A mod's ID as the loaders write it. Whatever a log says beside a pattern reaches a
+/// player only in this form.
+fn is_mod_id(id: &str) -> bool {
+    (2..=64).contains(&id.len())
+        && id
+            .bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b"_-.".contains(&b))
+}
+
+/// A version or a range of them (`>=1.2.3-beta.1`, `[4.15.0,)`, `1.21.x`), as a log or our
+/// list names it. Each part begins with a number and a dot leads to one, so neither a
+/// sentence nor an address passes.
+fn is_version(version: &str) -> bool {
+    let number = |part: &str| {
+        let part = part.strip_prefix('v').unwrap_or(part);
+        part.starts_with(|c: char| c.is_ascii_digit())
+            && part
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b"._-+*".contains(&b))
+            && part.split('.').skip(1).all(|piece| {
+                piece.starts_with(|c: char| c.is_ascii_digit()) || matches!(piece, "x" | "*")
+            })
+    };
+    let mut parts = version
+        .split([',', ' '])
+        .map(|part| part.trim_matches(&['[', ']', '(', ')', '<', '>', '=', '~', '^'][..]))
+        .filter(|part| !part.is_empty())
+        .peekable();
+    version.len() <= 64 && parts.peek().is_some() && parts.all(number)
+}
+
 /// The first signed pattern (`shared/crash-patterns.json`) a line matches, with
-/// the cause it names: only one of [`SIGNED_KINDS`].
-fn signed_patterns(cx: &Context, entries: &[(String, String)]) -> Option<CoreDiagnosis> {
-    for (kind, pattern) in entries {
-        let Ok(kind) = serde_json::from_value::<CrashKind>(serde_json::Value::String(kind.clone()))
-        else {
-            continue;
-        };
-        if !SIGNED_KINDS.contains(&kind) {
-            continue;
+/// the cause it names: one of [`SIGNED_KINDS`], or one about a mod whose ID is known. A
+/// line that names no sound ID is passed over for the next one that matches.
+fn signed_patterns(cx: &Context, entries: &[CrashPattern]) -> Option<CoreDiagnosis> {
+    entries.iter().find_map(|entry| {
+        let kind = CrashKind::from_str_name(&entry.kind)?;
+        let about_mod = SIGNED_MOD_KINDS.contains(&kind);
+        let about_need = SIGNED_NEEDS_KINDS.contains(&kind);
+        if !about_mod && !about_need && !SIGNED_KINDS.contains(&kind) {
+            return None;
         }
-        let Some(pattern) = compiled(pattern) else {
-            continue;
-        };
-        if let Some((line, _)) = cx.find(&pattern) {
+        let pattern = compiled(&entry.pattern)?;
+        if !about_mod && !about_need {
+            let (line, _) = cx.find(&pattern)?;
             return Some(diagnosis(kind, &[], vec![line]));
         }
-    }
-    None
+        cx.all(&pattern).find_map(|(line, found)| {
+            let word = |given: &Option<String>, group: &str, ok: fn(&str) -> bool| {
+                given
+                    .as_deref()
+                    .or_else(|| found.name(group).map(|m| m.as_str()))
+                    .filter(|w| ok(w))
+                    .map(str::to_owned)
+            };
+            let by = word(&entry.r#mod, "mod", is_mod_id)?;
+            let mut details = vec![("modId", by.clone())];
+            if about_need {
+                let needs = word(&entry.needs, "needs", is_mod_id)?;
+                details.push(("mod", by));
+                details.push(("dependency", needs.clone()));
+                details.push(("dependencyId", needs));
+                let version = word(&entry.version, "version", is_version);
+                details.push(("required", version.unwrap_or_default()));
+            }
+            let mut d = diagnosis(kind, &details, vec![line.to_owned()]);
+            d.actions = vec![CrashAction::OpenMods];
+            Some(d)
+        })
+    })
 }
 
 /// SIGBUS on the system the game ran on.
@@ -2175,10 +2338,7 @@ fn ours(cx: &Context, d: &CoreDiagnosis) -> bool {
 /// exited with code 0 counts only when it wrote a crash report (Forge's mod
 /// error screen ends that way when the player closes it), or printed a fatal
 /// startup message (`gave_up`).
-pub fn diagnose_with(
-    input: &CrashInput<'_>,
-    patterns: &[(String, String)],
-) -> Option<CoreDiagnosis> {
+pub fn diagnose_with(input: &CrashInput<'_>, patterns: &[CrashPattern]) -> Option<CoreDiagnosis> {
     let report: Vec<String> = input
         .crash_report
         .as_ref()
@@ -2396,7 +2556,7 @@ pub fn diagnose_text(text: &str) -> Option<CoreDiagnosis> {
 }
 
 /// Same as [`diagnose_text`], with an explicit pattern list.
-pub fn diagnose_text_with(text: &str, patterns: &[(String, String)]) -> Option<CoreDiagnosis> {
+pub fn diagnose_text_with(text: &str, patterns: &[CrashPattern]) -> Option<CoreDiagnosis> {
     let exit_code = infer_exit_code(text);
     let max_heap_mib = infer_max_heap_mib(text);
 
@@ -2476,6 +2636,37 @@ mod tests {
     use std::cell::Cell;
 
     use super::*;
+
+    #[test]
+    fn a_version_is_numbers_and_never_words_or_an_address() {
+        for good in [
+            "1.2.3",
+            "v2",
+            ">=1.2.3-beta.1+mc1.20.1",
+            "[4.15.0,)",
+            "[1.0, 2.0)",
+            "1.21.x",
+            "0.6.*",
+            "21.1.0-rc1",
+        ] {
+            assert!(is_version(good), "{good}");
+        }
+        let long = "1".repeat(65);
+        for bad in [
+            "",
+            ",)",
+            "any",
+            "1 (evil.com)",
+            "1.evil.com",
+            "1 or newer",
+            "1/2",
+            "<b>1",
+            "1\n2",
+            &long,
+        ] {
+            assert!(!is_version(bad), "{bad}");
+        }
+    }
 
     #[test]
     fn suspects_keep_order_skip_loaders_and_repeats() {

@@ -36,7 +36,6 @@ export function LeaveDialog() {
   if (!open) return null;
   return (
     <Dialog
-      sheet
       title={t.title}
       closable={!answering}
       onClose={leaveAnswers.stay}

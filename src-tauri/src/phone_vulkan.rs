@@ -304,7 +304,7 @@ pub const EARLY: std::time::Duration = std::time::Duration::from_secs(180);
 
 /// How long the game has to show a frame after it said Vulkan.
 pub const BLACK_SECONDS: u64 = 20;
-/// The SDL3 stand-in's line at its first frame on Vulkan (`android/game/sdl/sdl.c`).
+/// The SDL3 stand-in's line at its first frame on Vulkan (`android/game/vulkan/gamevulkan.c`).
 pub const FIRST_FRAME: &str = "gamehost: first frame on vulkan";
 
 /// Whether `line` is the stand-in's first-frame line, alone on its line.

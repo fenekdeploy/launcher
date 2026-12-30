@@ -55,7 +55,7 @@ use crate::loader::{LoaderChoice, LoaderKind};
 use crate::mods::content::Target;
 use crate::mods::pack::{ExportChoice, gather, hashes_of, known_path, loader_dependency};
 use crate::mods::publish::{MAX_OVERRIDE, MAX_OVERRIDES, Published, overridable};
-use crate::mods::{CDN_HOST, Catalog, FILES_HOST, Project};
+use crate::mods::{CDN_HOST, Catalog, FILES_HOST, FindState, Project};
 use crate::storage::paths::{DataRoot, InstanceId, Sha1, Sha256, WorldId};
 
 /// Mods one world takes at most.
@@ -68,16 +68,17 @@ const MAX_NAMED: usize = 20;
 const INDEX: &str = "modrinth.index.json";
 const ROOM_META: &str = "catalog.json";
 
-/// The releases whose server with each loader passed the live test in CI
-/// (`World server <loader> <version>`), from `tested.json`; others are refused
-/// before anything is downloaded. Snapshots never: loaders and mods rarely
-/// follow them. Every change runs the test for `on_every_change`, the nightly
-/// run for all of `tested`, and a release joins `tested` only once it passed.
+/// What our live test knows of each loader's servers (`World server <loader>
+/// <version>`). `tested` passed it: every change runs the test for `on_every_change`,
+/// the nightly run for all of `tested`. `broken` failed it, and those releases are
+/// refused before anything is downloaded. Any other release from the oldest tested one
+/// on is offered, so a new one waits for nobody.
 const TESTED_FILE: &str = include_str!("tested.json");
 
 #[derive(Default, Deserialize)]
 struct TestedFile {
     tested: HashMap<LoaderKind, Vec<String>>,
+    broken: HashMap<LoaderKind, Vec<String>>,
     #[cfg_attr(not(test), allow(dead_code))]
     on_every_change: HashMap<LoaderKind, Vec<String>>,
 }
@@ -93,23 +94,52 @@ pub(crate) fn tested_releases(kind: LoaderKind) -> Option<&'static [String]> {
     tested_file().tested.get(&kind).map(Vec::as_slice)
 }
 
-/// Whether worlds with this loader are offered for this release. A debug build (the
-/// live test, never a release) may be told with `LAUNCHER_WORLDS_ANY_RELEASE=1` to take
-/// any release: that is the nightly check of a release before it joins `tested.json`.
-pub fn tested(kind: LoaderKind, minecraft: &str) -> bool {
-    (cfg!(debug_assertions) && std::env::var("LAUNCHER_WORLDS_ANY_RELEASE").is_ok_and(|v| v == "1"))
-        || tested_releases(kind).is_some_and(|releases| releases.iter().any(|r| r == minecraft))
+/// A release's number, such as 1.21.1; a snapshot has another form.
+fn is_release(version: &str) -> bool {
+    let parts: Vec<&str> = version.split('.').collect();
+    (2..=3).contains(&parts.len())
+        && parts
+            .iter()
+            .all(|p| !p.is_empty() && p.len() <= 3 && p.bytes().all(|b| b.is_ascii_digit()))
 }
 
-/// Refuses a loader or release worlds with mods do not support yet.
-pub fn check_supported(loader: &LoaderChoice, minecraft: &str) -> LauncherResult<()> {
+/// Whether worlds with this loader are offered for this release: from the oldest tested
+/// one on, except those known not to work. Snapshots never: loaders and mods rarely
+/// follow them. A debug build (the live test, never a release) may be told with
+/// `LAUNCHER_WORLDS_ANY_RELEASE=1` to take any release: that is the nightly check of a
+/// release that is broken now.
+pub fn offered(kind: LoaderKind, minecraft: &str) -> bool {
+    if cfg!(debug_assertions)
+        && std::env::var("LAUNCHER_WORLDS_ANY_RELEASE").is_ok_and(|v| v == "1")
+    {
+        return true;
+    }
+    let Some(oldest) = tested_releases(kind).and_then(<[String]>::first) else {
+        return false;
+    };
+    is_release(minecraft)
+        && crate::loader::compare_versions(minecraft, oldest) != std::cmp::Ordering::Less
+        && !tested_file()
+            .broken
+            .get(&kind)
+            .is_some_and(|releases| releases.iter().any(|r| r == minecraft))
+}
+
+/// Refuses a loader that no world with friends runs.
+pub fn check_loader(loader: &LoaderChoice) -> LauncherResult<()> {
     loader.validate()?;
     if loader.kind == LoaderKind::OptiFine {
         return Err(LauncherError::invalid_input(
             "OptiFine doesn’t have a server version. A world with mods needs Fabric, Quilt, Forge or NeoForge.",
         ));
     }
-    if !tested(loader.kind, minecraft) {
+    Ok(())
+}
+
+/// Refuses a loader or release whose server does not run with mods.
+pub fn check_supported(loader: &LoaderChoice, minecraft: &str) -> LauncherResult<()> {
+    check_loader(loader)?;
+    if !offered(loader.kind, minecraft) {
         return Err(LauncherError::templated(
             ErrorCode::InvalidInput,
             "Worlds with {loader} mods aren’t available for Minecraft {version} yet.",
@@ -814,8 +844,149 @@ struct Looked {
     known: HashMap<String, crate::mods::Found>,
     /// Jars the catalog holds back as harmful, by name.
     harmful: Vec<String>,
-    /// Jars the catalog does not have, by name.
-    missing: Vec<String>,
+    /// Jars the catalog does not have, or holds until they are checked.
+    missing: Vec<MissingMod>,
+}
+
+/// Where a mod the catalog lacks stands on its way there.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum MissingState {
+    Searching,
+    /// Found: its project is being added, or its files checked.
+    Checking,
+    /// In the catalog now.
+    Ready,
+    NotFound,
+}
+
+/// A mod jar the catalog did not have when the installation was looked at.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct MissingMod {
+    pub name: String,
+    pub state: MissingState,
+    #[serde(skip)]
+    sha1: String,
+    #[serde(skip)]
+    sha256: String,
+    /// Its own description says it runs on one side only: guests of a player's own game
+    /// do not need it.
+    #[serde(skip)]
+    one_sided: bool,
+}
+
+impl MissingMod {
+    /// More may still change: the catalog has it on the way.
+    pub fn on_the_way(&self) -> bool {
+        matches!(self.state, MissingState::Searching | MissingState::Checking)
+    }
+
+    #[cfg(test)]
+    pub fn of(name: &str, state: MissingState) -> Self {
+        Self {
+            name: name.to_owned(),
+            state,
+            sha1: "0".repeat(40),
+            sha256: "0".repeat(64),
+            one_sided: false,
+        }
+    }
+}
+
+/// Why no pack was built: mods the catalog lacks, or anything else.
+#[derive(Debug)]
+pub enum Unbuilt {
+    Missing(Vec<MissingMod>),
+    Failed(LauncherError),
+}
+
+impl From<LauncherError> for Unbuilt {
+    fn from(error: LauncherError) -> Self {
+        Self::Failed(error)
+    }
+}
+
+impl From<Unbuilt> for LauncherError {
+    fn from(why: Unbuilt) -> Self {
+        match why {
+            Unbuilt::Missing(missing) => not_in_catalog(&missing),
+            Unbuilt::Failed(error) => error,
+        }
+    }
+}
+
+fn not_in_catalog(missing: &[MissingMod]) -> LauncherError {
+    let names: Vec<&str> = missing.iter().map(|m| m.name.as_str()).collect();
+    LauncherError::templated(
+        ErrorCode::InvalidInput,
+        "These mods are not in the catalog: {files}. Add them with a link on the Mods tab, or remove them from the installation.",
+        crate::error::params([("files", named(&names).into())]),
+    )
+}
+
+fn harmful_mods(files: &[&str]) -> LauncherError {
+    LauncherError::templated(
+        ErrorCode::InvalidInput,
+        "The catalog blocks these mods as harmful: {files}. Remove them from the installation.",
+        crate::error::params([("files", named(files).into())]),
+    )
+}
+
+/// The refusal of mods whose check ended badly while a world waited for them. `harmful`
+/// holds the SHA-1 of files the catalog holds back.
+pub fn found_harmful(missing: &[MissingMod], harmful: &HashSet<String>) -> Option<LauncherError> {
+    let bad: Vec<&str> = missing
+        .iter()
+        .filter(|m| harmful.contains(&m.sha1))
+        .map(|m| m.name.as_str())
+        .collect();
+    (!bad.is_empty()).then(|| harmful_mods(&bad))
+}
+
+/// Looks at mods on their way to the catalog again, without reading the jars again. Offline
+/// or refused, they stay as they were.
+pub async fn look_again<C: Catalog>(catalog: &C, missing: &mut [MissingMod]) {
+    let hashes: Vec<String> = missing
+        .iter()
+        .filter(|m| m.on_the_way())
+        .map(|m| m.sha256.clone())
+        .collect();
+    let mut here: HashMap<String, bool> = HashMap::new();
+    for chunk in hashes.chunks(200) {
+        let Ok(found) = catalog.lookup(chunk).await else {
+            return;
+        };
+        here.extend(
+            found
+                .into_iter()
+                .map(|f| (f.hash.to_ascii_lowercase(), f.held)),
+        );
+    }
+    let unseen = missing
+        .iter()
+        .filter(|m| m.on_the_way() && !here.contains_key(&m.sha256))
+        .map(|m| m.sha1.clone());
+    let looks = crate::mods::look_for(catalog, unseen).await;
+    for one in missing.iter_mut().filter(|m| m.on_the_way()) {
+        one.state = match here.get(&one.sha256) {
+            Some(false) => MissingState::Ready,
+            Some(true) => MissingState::Checking,
+            None => match looks.get(&one.sha1) {
+                Some(look) => look_state(*look),
+                None => one.state,
+            },
+        };
+    }
+}
+
+/// The state of a file the catalog's own list does not have yet.
+fn look_state(look: FindState) -> MissingState {
+    match look {
+        // Its project is there; this very file follows.
+        FindState::Known | FindState::Found => MissingState::Checking,
+        FindState::Searching => MissingState::Searching,
+        FindState::No => MissingState::NotFound,
+    }
 }
 
 /// Reads the installation in `game` and looks its mod jars up in the catalog
@@ -842,20 +1013,44 @@ async fn look_up<C: Catalog>(
         .map(str::to_owned)
         .collect();
     let mut known: HashMap<String, crate::mods::Found> = HashMap::new();
+    let mut held: HashSet<String> = HashSet::new();
     let hashes: Vec<String> = jars.iter().map(|c| c.sha256.clone()).collect();
     for chunk in hashes.chunks(200) {
         for f in catalog.lookup(chunk).await? {
-            if !f.held {
-                known.insert(f.hash.to_ascii_lowercase(), f);
+            let hash = f.hash.to_ascii_lowercase();
+            if f.held {
+                held.insert(hash);
+            } else {
+                known.insert(hash, f);
             }
         }
     }
-    let missing: Vec<String> = jars
+    let unseen = jars
+        .iter()
+        .filter(|c| !known.contains_key(&c.sha256) && !held.contains(&c.sha256))
+        .filter(|c| !harmful.contains(&c.sha1))
+        .map(|c| c.sha1.clone());
+    let looks = crate::mods::look_for(catalog, unseen).await;
+    let mut missing: Vec<MissingMod> = jars
         .iter()
         .filter(|c| !known.contains_key(&c.sha256))
-        .filter_map(|c| mod_name(&c.path))
-        .map(str::to_owned)
+        .filter_map(|c| {
+            Some(MissingMod {
+                name: mod_name(&c.path)?.to_owned(),
+                state: if held.contains(&c.sha256) {
+                    MissingState::Checking
+                } else {
+                    looks
+                        .get(&c.sha1)
+                        .map_or(MissingState::Searching, |look| look_state(*look))
+                },
+                sha1: c.sha1.clone(),
+                sha256: c.sha256.clone(),
+                one_sided: matches!(c.jar_side, Some(JarSide::Stated(_))),
+            })
+        })
         .collect();
+    missing.sort_by_key(|m| m.name.to_lowercase());
     Ok(Looked {
         found,
         known,
@@ -871,7 +1066,7 @@ pub struct SoloCheck {
     pub harmful: Vec<String>,
     /// Uncatalogued jars that may be required on guests (not declared
     /// client-only or server-only in their jar metadata).
-    pub uncatalogued: Vec<String>,
+    pub uncatalogued: Vec<MissingMod>,
 }
 
 /// Checks a single-player installation's mod jars against the catalog: harmful
@@ -887,18 +1082,8 @@ pub async fn solo_check<C: Catalog>(
     let mut bad = looked.harmful;
     bad.sort_unstable_by_key(|n| n.to_lowercase());
     bad.dedup();
-    let mut missing: Vec<String> = looked
-        .found
-        .iter()
-        .filter(|c| mod_name(&c.path).is_some())
-        .filter(|c| !harmful.contains(&c.sha1))
-        .filter(|c| !looked.known.contains_key(&c.sha256))
-        .filter(|c| !matches!(c.jar_side, Some(JarSide::Stated(_))))
-        .filter_map(|c| mod_name(&c.path))
-        .map(str::to_owned)
-        .collect();
-    missing.sort_unstable_by_key(|n| n.to_lowercase());
-    missing.dedup();
+    let mut missing = looked.missing;
+    missing.retain(|m| !m.one_sided && !harmful.contains(&m.sha1));
     Ok(SoloCheck {
         harmful: bad,
         uncatalogued: missing,
@@ -921,24 +1106,6 @@ pub async fn solo_harmful(harmful: &HashSet<String>, game: &Path) -> LauncherRes
     bad.sort_unstable_by_key(|n| n.to_lowercase());
     bad.dedup();
     Ok(bad)
-}
-
-/// The mod jars of the installation in `game` friends could not install:
-/// those the catalog does not have or holds back, by name, sorted.
-pub async fn uncatalogued<C: Catalog>(
-    catalog: &C,
-    harmful: &HashSet<String>,
-    game: &Path,
-) -> LauncherResult<Vec<String>> {
-    let check = solo_check(catalog, harmful, game).await?;
-    let mut names: Vec<String> = check
-        .harmful
-        .into_iter()
-        .chain(check.uncatalogued)
-        .collect();
-    names.sort_unstable_by_key(|n| n.to_lowercase());
-    names.dedup();
-    Ok(names)
 }
 
 /// Whether a pack carries the installation's settings next to its mods.
@@ -964,31 +1131,16 @@ pub async fn build_solo<C: Catalog>(
         mut found,
         known,
         harmful: bad,
-        ..
+        missing,
     } = look_up(catalog, harmful, game).await?;
     found.retain(|c| mod_name(&c.path).is_some());
     if !bad.is_empty() {
         let bad: Vec<&str> = bad.iter().map(String::as_str).collect();
-        return Err(LauncherError::templated(
-            ErrorCode::InvalidInput,
-            "The catalog blocks these mods as harmful: {files}. Remove them from the installation.",
-            crate::error::params([("files", named(&bad).into())]),
-        ));
+        return Err(harmful_mods(&bad));
     }
-    let missing: Vec<String> = found
-        .iter()
-        .filter(|c| !known.contains_key(&c.sha256))
-        .filter(|c| !matches!(c.jar_side, Some(JarSide::Stated(_))))
-        .filter_map(|c| mod_name(&c.path))
-        .map(str::to_owned)
-        .collect();
-    if !missing.is_empty() {
-        let missing: Vec<&str> = missing.iter().map(String::as_str).collect();
-        return Err(LauncherError::templated(
-            ErrorCode::InvalidInput,
-            "These mods are not in the catalog: {files}. Add them with a link on the Mods tab, or remove them from the installation.",
-            crate::error::params([("files", named(&missing).into())]),
-        ));
+    let needed: Vec<MissingMod> = missing.into_iter().filter(|m| !m.one_sided).collect();
+    if !needed.is_empty() {
+        return Err(not_in_catalog(&needed));
     }
     // Drop uncatalogued client-only / server-only jars so only catalogued jars
     // enter the published room pack.
@@ -1009,7 +1161,7 @@ pub async fn build<C: Catalog>(
     game: &Path,
     loader: &LoaderChoice,
     settings: Settings,
-) -> LauncherResult<Built> {
+) -> Result<Built, Unbuilt> {
     let Looked {
         mut found,
         known,
@@ -1021,21 +1173,12 @@ pub async fn build<C: Catalog>(
     }
     if !bad.is_empty() {
         let bad: Vec<&str> = bad.iter().map(String::as_str).collect();
-        return Err(LauncherError::templated(
-            ErrorCode::InvalidInput,
-            "The catalog blocks these mods as harmful: {files}. Remove them from the installation.",
-            crate::error::params([("files", named(&bad).into())]),
-        ));
+        return Err(Unbuilt::Failed(harmful_mods(&bad)));
     }
     if !missing.is_empty() {
-        let missing: Vec<&str> = missing.iter().map(String::as_str).collect();
-        return Err(LauncherError::templated(
-            ErrorCode::InvalidInput,
-            "These mods are not in the catalog: {files}. Add them with a link on the Mods tab, or remove them from the installation.",
-            crate::error::params([("files", named(&missing).into())]),
-        ));
+        return Err(Unbuilt::Missing(missing));
     }
-    assemble(catalog, found, known, loader).await
+    Ok(assemble(catalog, found, known, loader).await?)
 }
 
 async fn assemble<C: Catalog>(

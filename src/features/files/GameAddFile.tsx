@@ -30,7 +30,7 @@ export function GameAddFile({
   return (
     <>
       {error !== undefined && (
-        <Dialog title={t.title} onClose={done} closable={!busy} sheet>
+        <Dialog title={t.title} onClose={done} closable={!busy}>
           <Notice tone="danger">{error}</Notice>
           <div className={dialog.actions}>
             <Button

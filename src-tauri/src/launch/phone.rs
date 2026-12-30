@@ -36,6 +36,9 @@ pub struct PhoneLaunch {
     /// add the engine's LWJGL 2 layer (lwjglx), whose `org.lwjgl` packages would clash
     /// with LWJGL 3's in a loader's module layer (`lwjgl2` in `GameActivity.kt`).
     pub lwjgl2: bool,
+    /// For a loader that makes a module of every jar on the classpath, the only LWJGL
+    /// modules the game process adds ([`own_lwjgl`]); every one of the engine's otherwise.
+    pub lwjgl_modules: Option<Vec<String>>,
     pub main: String,
     /// The game's arguments; they carry the access token.
     pub args: Vec<String>,
@@ -65,6 +68,10 @@ pub struct PhoneLaunch {
     /// file for this game: `runtimes/app-natives/<key>`. The game process finds its
     /// libraries before the APK's own.
     pub natives_home: Option<PathBuf>,
+    /// Files of mods the game process loads our Android builds for
+    /// (`crate::phone_mod_libraries::have`), each checked for this game in
+    /// `runtimes/app-natives/<key>/`.
+    pub mod_libraries: Vec<crate::phone_mod_libraries::Swap>,
     /// The game's resolution, percent of each side: the game screen draws a frame
     /// this much of the screen and stretches it over the whole screen. 50 to 100 in steps
     /// of 5; the game screen takes 100 for anything else.
@@ -84,9 +91,9 @@ pub struct PhoneLaunch {
     /// its web view's memory, and opens again when the game ends
     /// (`crate::phone_pace::leave_launcher`, `MainActivity.kt`, `GameActivity.kt`).
     pub leave_launcher: bool,
-    /// Whether MobileGlues sends the game's texture updates through rows of 64 pixels
-    /// (`crate::phone_pace::pitch_uploads`, `LAUNCHER_UPLOADS` in `GameActivity.kt`).
-    pub pitch_uploads: bool,
+    /// How MobileGlues sends the game's texture updates
+    /// (`crate::phone_pace::uploads`, `LAUNCHER_UPLOADS` in `GameActivity.kt`).
+    pub uploads: crate::phone_pace::Uploads,
     /// Whether launchwrapper opens the game as an applet ([`applet`]): its Java 8 must
     /// carry Caciocavallo. The game process gives every Java 8 game that AWT, so it is
     /// not sent.
@@ -141,6 +148,11 @@ impl PhoneLaunch {
             .is_some_and(|home| !home.starts_with(runtimes.join(crate::runtime::app::DIR)))
         {
             return Err(invalid());
+        }
+        // Forge 1.16.5 brings module options for the newer Javas it runs on too, and has
+        // Java 8 pass over what it does not know: there they are left out.
+        if major == 8 && self.jvm.iter().any(|o| o == IGNORE_UNKNOWN) {
+            self.jvm.retain(|o| !o.starts_with("--"));
         }
         if major == 8
             && (!self.module_path.is_empty() || self.jvm.iter().any(|o| o.starts_with("--")))
@@ -907,6 +919,22 @@ pub const EXIT_REASONS: [&str; 12] = [
 const MAX_FRAMES: usize = 8;
 
 impl PhoneExit {
+    /// Whether nothing went wrong: the player closed the game (swiped it away), or Android
+    /// ended it while it was out of sight, as it does any app there. Memory that ran out
+    /// stays a cause of its own.
+    pub fn put_away(&self) -> bool {
+        match self.reason.as_str() {
+            "user" | "freezer" | "package_updated" => true,
+            "other" | "signaled" => self.out_of_sight(),
+            _ => false,
+        }
+    }
+
+    /// Whether the process was behind other apps when it ended.
+    fn out_of_sight(&self) -> bool {
+        matches!(self.importance.as_str(), "service" | "cached" | "gone")
+    }
+
     /// The answer with only what it may hold: a known reason, a signal from 1 to 64,
     /// and at most eight plain file names (another becomes `?`). None for junk.
     pub fn checked(self) -> Option<Self> {
@@ -1007,9 +1035,8 @@ impl LauncherExit {
     /// in the launcher to fix, so not offered.
     pub fn quiet(&self) -> bool {
         // Too much processor time for an app out of sight: the player saw nothing close.
-        let out_of_sight = matches!(self.exit.importance.as_str(), "service" | "cached" | "gone");
         if self.exit.reason == "resources" {
-            return out_of_sight;
+            return self.exit.out_of_sight();
         }
         matches!(
             self.exit.reason.as_str(),
@@ -1057,6 +1084,8 @@ pub struct Device {
     pub driver: String,
     /// Android's API level.
     pub android: u32,
+    /// What it is when it is no phone or tablet: one of [`HOSTS`].
+    pub host: Option<&'static str>,
 }
 
 impl Device {
@@ -1076,8 +1105,37 @@ impl Device {
             } else {
                 0
             },
+            host: None,
         }
     }
+
+    /// `chromebook`: Android says it runs inside ChromeOS. `x86`: the system is built for an
+    /// Intel or AMD processor, so our ARM code runs there through a translation.
+    pub fn on(mut self, chromebook: bool, x86: bool) -> Self {
+        self.host = match (chromebook, x86) {
+            (true, false) => Some("chromebook-arm"),
+            (true, true) => Some("chromebook-x86"),
+            (false, true) => Some("emulator-x86"),
+            (false, false) => None,
+        };
+        self
+    }
+
+    /// The word its launches and crashes are counted under: one of [`GPU_FAMILIES`] or
+    /// [`HOSTS`]. A Chromebook's or an emulator's graphics say little ("other"), and their
+    /// crashes come from the translation, so they stand apart from the phones.
+    pub fn run_word(&self) -> &'static str {
+        self.host.unwrap_or(self.gpu)
+    }
+}
+
+/// Where Android runs when it is no phone or tablet: a Chromebook by its processor, or an
+/// Android emulator on a computer.
+pub const HOSTS: [&str; 3] = ["chromebook-arm", "chromebook-x86", "emulator-x86"];
+
+/// The word a game's start and crash are counted under in the statistics.
+pub fn run_word() -> &'static str {
+    device().map_or("unknown", |d| d.run_word())
 }
 
 /// The phone's graphics chip family for the statistics; `unknown` when it could not be read.
@@ -1234,12 +1292,42 @@ const REFUSED_D: &[&str] = &[
 /// instead: Sodium 0.6 refuses to start on 3.4.3 (its check `issue2561`, link
 /// caffeinemc gh-2561). Its authors made the check switchable by this property; the
 /// rest of Sodium's checks stay on.
-pub const ENGINE_PROPERTIES: &[&str] = &["-Dsodium.checks.issue2561=false"];
+///
+/// VulkanMod carries the Vulkan modules of LWJGL 3.3 as mods inside its jar. Their
+/// classes with the engine's 3.4.3 libraries end the game in the memory allocator, and
+/// their own libraries are for computers. Fabric Loader leaves out the mods named here, so
+/// the mod gets the engine's modules.
+pub const ENGINE_PROPERTIES: &[&str] = &[
+    "-Dsodium.checks.issue2561=false",
+    concat!(
+        "-Dfabric.debug.disableModIds=",
+        "org_lwjgl_lwjgl-vulkan,",
+        "org_lwjgl_lwjgl-vulkan_natives-macos,",
+        "org_lwjgl_lwjgl-vulkan_natives-macos-arm64,",
+        "org_lwjgl_lwjgl-vma,",
+        "org_lwjgl_lwjgl-vma_natives-linux,",
+        "org_lwjgl_lwjgl-vma_natives-linux-arm64,",
+        "org_lwjgl_lwjgl-vma_natives-macos,",
+        "org_lwjgl_lwjgl-vma_natives-macos-arm64,",
+        "org_lwjgl_lwjgl-vma_natives-windows,",
+        "org_lwjgl_lwjgl-vma_natives-windows-arm64,",
+        "org_lwjgl_lwjgl-shaderc,",
+        "org_lwjgl_lwjgl-shaderc_natives-linux,",
+        "org_lwjgl_lwjgl-shaderc_natives-linux-arm64,",
+        "org_lwjgl_lwjgl-shaderc_natives-macos,",
+        "org_lwjgl_lwjgl-shaderc_natives-macos-arm64,",
+        "org_lwjgl_lwjgl-shaderc_natives-windows,",
+        "org_lwjgl_lwjgl-shaderc_natives-windows-arm64",
+    ),
+];
 
 /// The module options a loader's module layer needs (Forge, NeoForge: stage 13),
 /// as the game process passes them, `--name=value`. They only add modules, open or export
 /// packages between modules; the module path itself goes as [`PhoneLaunch::module_path`].
 const MODULE_OPTIONS: &[&str] = &["--add-modules", "--add-opens", "--add-exports"];
+
+/// The option that has Java pass over the options it does not know.
+const IGNORE_UNKNOWN: &str = "-XX:+IgnoreUnrecognizedVMOptions";
 
 /// A module option's value: module and package names, `/`, `=` and `,` only.
 fn module_value(value: &str) -> bool {
@@ -1398,6 +1486,28 @@ pub fn lwjgl2(libraries: &[PlannedArtifact]) -> bool {
         .filter(|library| is_lwjgl(library))
         .filter_map(|library| library.provenance.as_deref())
         .any(|name| name.starts_with("org.lwjgl.lwjgl:lwjgl:2."))
+}
+
+/// The LWJGL modules the game's own version has (`lwjgl`, `lwjgl-opengl`, …), for a loader
+/// that makes a module of every jar on the classpath (Forge, NeoForge). There a
+/// mod that brings a module the game lacks clashes with the engine's copy of it: Embers
+/// Text API with `lwjgl-freetype` on Forge 1.20.1 ended in "Modules org.lwjgl.freetype and
+/// emberstextapi export package …". `None` where the game takes all the engine has.
+pub fn own_lwjgl(
+    loader: Option<crate::loader::LoaderKind>,
+    libraries: &[PlannedArtifact],
+) -> Option<Vec<String>> {
+    use crate::loader::LoaderKind;
+    if !matches!(loader, Some(LoaderKind::Forge | LoaderKind::NeoForge)) || lwjgl2(libraries) {
+        return None;
+    }
+    let modules: std::collections::BTreeSet<_> = libraries
+        .iter()
+        .filter_map(|library| library.provenance.as_deref()?.strip_prefix("org.lwjgl:"))
+        .filter_map(|name| name.split(':').next())
+        .map(str::to_owned)
+        .collect();
+    (!modules.is_empty()).then(|| modules.into_iter().collect())
 }
 
 /// Whether the game shows Forge's loading screen (FML `SplashProgress`: Forge up to
@@ -1575,6 +1685,7 @@ pub fn prepare_with(
             classpath,
             module_path,
             lwjgl2: false,
+            lwjgl_modules: None,
             main: compiled.main_class.clone(),
             args: compiled.game_args.clone(),
             renderer,
@@ -1586,6 +1697,7 @@ pub fn prepare_with(
             java_home: None,
             mesa_home: None,
             natives_home: None,
+            mod_libraries: Vec::new(),
             resolution: crate::phone_resolution::MAX_PERCENT,
             pace: crate::phone_pace::PhonePace::default(),
             title: String::new(),
@@ -1593,7 +1705,7 @@ pub fn prepare_with(
             cover: None,
             dark: None,
             leave_launcher: false,
-            pitch_uploads: false,
+            uploads: crate::phone_pace::Uploads::Direct,
             applet: false,
         },
         left_out,
@@ -1953,6 +2065,25 @@ mod tests {
         assert!(!super::lwjgl2(&lwjgl3));
         assert!(!super::lwjgl2(&sdl));
         assert!(!super::lwjgl2(&older));
+        // A loader of modules gets the game's own LWJGL modules alone.
+        use crate::loader::LoaderKind;
+        let own = |loader, libraries: &[PlannedArtifact]| super::own_lwjgl(loader, libraries);
+        assert_eq!(own(Some(LoaderKind::Fabric), &sdl), None);
+        assert_eq!(own(None, &sdl), None);
+        assert_eq!(own(Some(LoaderKind::Forge), &lwjgl2), None);
+        assert_eq!(own(Some(LoaderKind::Forge), &[]), None);
+        let twice = [
+            library("org.lwjgl:lwjgl-stb:3.3.1", "a"),
+            library("org.lwjgl:lwjgl-stb:3.3.1:natives-linux", "b"),
+            library("org.lwjgl:lwjgl:3.3.1", "c"),
+            library("com.example:lwjgl-freetype:3.3.1", "d"),
+        ];
+        for loader in [LoaderKind::Forge, LoaderKind::NeoForge] {
+            assert_eq!(
+                own(Some(loader), &twice),
+                Some(vec!["lwjgl".to_owned(), "lwjgl-stb".to_owned()])
+            );
+        }
     }
 
     #[test]
@@ -2000,7 +2131,8 @@ mod tests {
         assert_eq!(
             phone.jvm,
             [
-                "-Dsodium.checks.issue2561=false",
+                ENGINE_PROPERTIES[0],
+                ENGINE_PROPERTIES[1],
                 "-Xmx2048M",
                 "-Xms512M",
                 "-Dminecraft.launcher.brand=launcher",
@@ -2036,7 +2168,8 @@ mod tests {
         assert_eq!(
             phone.jvm,
             [
-                "-Dsodium.checks.issue2561=false",
+                ENGINE_PROPERTIES[0],
+                ENGINE_PROPERTIES[1],
                 "-Dsodium.checks.issue2561=true"
             ]
         );
@@ -2278,11 +2411,13 @@ mod tests {
                 "java_home": null,
                 "mesa_home": null,
                 "natives_home": null,
+                "mod_libraries": [],
                 "dir": "/data/game",
-                "jvm": ["-Dsodium.checks.issue2561=false"],
+                "jvm": ENGINE_PROPERTIES,
                 "classpath": ["/d/client.jar"],
                 "module_path": [],
                 "lwjgl2": false,
+                "lwjgl_modules": null,
                 "main": "net.minecraft.client.main.Main",
                 "args": ["--accessToken", "secret"],
                 "renderer": "mobileglues",
@@ -2296,7 +2431,7 @@ mod tests {
                 "cover": null,
                 "dark": null,
                 "leave_launcher": false,
-                "pitch_uploads": false,
+                "uploads": "",
             })
         );
     }
@@ -2477,6 +2612,24 @@ mod tests {
             .on_java(&Path::new(home).join("bin/java"), Path::new(RUNTIMES))
             .unwrap_err();
         assert_eq!(err.code, ErrorCode::UnsupportedPlatform);
+        // Unless the version says that a Java may not know them, as Forge 1.16.5 does.
+        let mut forge = opened.clone();
+        forge.jvm.push(IGNORE_UNKNOWN.into());
+        let newer = Path::new("/data/files/runtimes/app/android-arm64/17/jre/a/bin/java");
+        let kept = forge.clone().on_java(newer, Path::new(RUNTIMES)).unwrap();
+        assert_eq!(kept.jvm, forge.jvm);
+        let eight = forge
+            .clone()
+            .on_java(&Path::new(home).join("bin/java"), Path::new(RUNTIMES))
+            .unwrap();
+        assert!(eight.jvm.iter().any(|o| o == IGNORE_UNKNOWN));
+        assert!(!eight.jvm.iter().any(|o| o.starts_with("--")));
+        forge.module_path.push("/d/bsl.jar".into());
+        assert!(
+            forge
+                .on_java(&Path::new(home).join("bin/java"), Path::new(RUNTIMES))
+                .is_err()
+        );
         assert!(
             opened
                 .on_java(
@@ -2577,7 +2730,8 @@ mod tests {
         assert_eq!(
             phone.jvm,
             [
-                "-Dsodium.checks.issue2561=false",
+                ENGINE_PROPERTIES[0],
+                ENGINE_PROPERTIES[1],
                 "-DlibraryDirectory=/d/libraries",
                 "--add-modules=ALL-MODULE-PATH",
                 "--add-opens=java.base/java.util.jar=cpw.mods.securejarhandler",
@@ -3149,6 +3303,46 @@ mod tests {
         assert_eq!(device.gpu, "adreno-7xx");
         assert_eq!(Device::new(&"x".repeat(500), "", 1000).gpu_name.len(), 96);
         assert_eq!(Device::new("", "", 1000).android, 0);
+    }
+
+    #[test]
+    fn a_chromebook_and_an_emulator_are_counted_apart_from_the_phones() {
+        let device = |chromebook, x86| Device::new("Mali-G57", "", 33).on(chromebook, x86);
+        assert_eq!(device(false, false).run_word(), "mali-valhall");
+        assert_eq!(device(true, false).run_word(), "chromebook-arm");
+        assert_eq!(device(true, true).run_word(), "chromebook-x86");
+        assert_eq!(device(false, true).run_word(), "emulator-x86");
+        // The chip's family stays for what is chosen by it.
+        assert_eq!(device(true, true).gpu, "mali-valhall");
+        for (chromebook, x86) in [(true, false), (true, true), (false, true)] {
+            assert!(HOSTS.contains(&device(chromebook, x86).run_word()));
+        }
+    }
+
+    #[test]
+    fn a_game_put_away_is_no_crash() {
+        let exit = |reason: &str, importance: &str| PhoneExit {
+            reason: reason.to_owned(),
+            importance: importance.to_owned(),
+            ..PhoneExit::default()
+        };
+        assert!(exit("user", "foreground").put_away());
+        assert!(exit("other", "cached").put_away());
+        assert!(exit("signaled", "service").put_away());
+        // On the screen, or nobody knows where: something ended a game being played.
+        for (reason, importance) in [
+            ("other", "foreground"),
+            ("other", ""),
+            ("signaled", "foreground_service"),
+            ("low_memory", "cached"),
+            ("crash_native", "cached"),
+            ("anr", "cached"),
+        ] {
+            assert!(
+                !exit(reason, importance).put_away(),
+                "{reason} {importance}"
+            );
+        }
     }
 
     #[test]

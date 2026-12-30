@@ -50,15 +50,15 @@ fn the_built_in_releases_read() {
     let all = releases();
     assert_eq!(
         all.iter().map(|r| r.version.as_str()).collect::<Vec<_>>(),
-        ["0.1.1", "0.1.0"]
+        ["0.2.0", "0.1.1", "0.1.0"]
     );
     let allowed = |at: &str| SourcePolicy::RtxRemix.allows(&url::Url::parse(at).unwrap());
     let newest = release().expect("shared/rtx-remix.json reads");
-    assert_eq!(newest.version, "0.1.1");
+    assert_eq!(newest.version, "0.2.0");
     assert_eq!(newest.game, "1.21.1");
     assert_eq!(newest.geforce, Driver(616, 92));
     assert_eq!(newest.spark, Driver(621, 1));
-    // 0.1.1's jar is a release file of its own, with NVIDIA's pack and world.
+    // Its jar is a release file of its own, with NVIDIA's pack and world.
     assert!(newest.archive.is_none());
     assert!(allowed(&newest.jar.at) && newest.jar.at.ends_with(".jar"));
     assert_eq!(newest.download(), &newest.jar);
@@ -129,7 +129,7 @@ use crate::net::SourcePolicy;
 #[test]
 fn a_list_with_anything_off_is_refused() {
     let good = PINS.to_owned();
-    assert_eq!(parse(&good).map(|r| r.len()), Some(2));
+    assert_eq!(parse(&good).map(|r| r.len()), Some(3));
     let url = &release_of("0.1.0").unwrap().archive.as_ref().unwrap().at;
     let jar_url = &release().unwrap().jar.at;
     let world_url = &release().unwrap().world.as_ref().unwrap().0.at;
@@ -787,7 +787,7 @@ mod signed_list {
     #[test]
     fn a_list_is_used_while_it_holds_and_is_not_behind_the_launcher() {
         let built = built_in();
-        let newer = [with_version(&built[0], "0.1.10"), built[0].clone()];
+        let newer = [with_version(&built[0], "0.2.10"), built[0].clone()];
         let older = [with_version(&built[0], "0.1.0")];
         let same = [built[0].clone()];
         assert_eq!(choose(built, None, NOW), built);
@@ -810,7 +810,7 @@ mod signed_list {
         let first = keys.signed(now - 10, now + DAY, repository_releases());
         assert_eq!(
             take(&root, &keys.public(), &first, now),
-            Taken::New("0.1.1".into())
+            Taken::New("0.2.0".into())
         );
         assert!(temp.path().join("rtx").join("list.json").exists());
         assert_eq!(take(&root, &keys.public(), &first, now), Taken::Same);

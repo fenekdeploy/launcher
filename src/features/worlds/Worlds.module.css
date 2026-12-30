@@ -187,7 +187,8 @@
 }
 
 @container screen (min-width: 56rem) {
-  .columns {
+  /* The second column only with something in it: no empty third of the screen. */
+  .columns:not(:has(> .column:last-child:empty)) {
     grid-template-columns: minmax(0, 1fr) 22.5rem;
   }
 }
@@ -198,143 +199,14 @@
   min-inline-size: 0;
 }
 
-/* What this computer does now: one band, its tone the state's. */
-.band {
-  display: grid;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-}
-
-/* Focused when the button that had the focus went with a state; it shows no ring. */
-.band:focus {
-  outline: none;
-}
-
-/* Tinted grounds keep a transparent edge, which forced colors draw. */
-.bandSuccess {
-  border-color: transparent;
-  background: var(--color-success-bg);
-}
-
-.bandWarning {
-  border-color: transparent;
-  background: var(--color-warning-bg);
-}
-
-.bandRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-3);
-}
-
-.bandText {
-  display: grid;
-  flex: 1 1 16rem;
-  gap: 0.125rem;
-  min-inline-size: 0;
-}
-
-.bandTitleRow {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-}
-
-.bandFacts {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
-}
-
-.bandTitle {
-  margin: 0;
-  font-size: var(--font-size-md);
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
-.bandHint {
-  margin: 0;
-  color: var(--color-text-2);
-  font-size: var(--font-size-sm);
-  overflow-wrap: anywhere;
-}
-
-.bandProgress {
-  display: grid;
-  gap: var(--space-1);
-  margin-block-start: var(--space-1);
-}
-
-.bandActions {
-  composes: row from '../../components/ButtonRow.module.css';
-}
-
-:root[data-android] .bandActions {
-  flex: 1 1 100%;
-}
-
-:root[data-android] .bandActions > button {
-  flex-grow: 1;
-  min-height: 2.75rem;
-}
-
-.bandActions:empty {
+.column:empty {
   display: none;
 }
 
+/* What is asked or said under the band's row, across it. */
 .bandWide {
   display: grid;
-  flex: 1 1 100%;
   gap: var(--space-2);
-}
-
-/* A notice on a tinted band keeps its own edge: on the surface, in its tone's color. */
-.bandSuccess .bandWide > *,
-.bandWarning .bandWide > * {
-  border-color: var(--color-border);
-  background: var(--color-surface);
-}
-
-/* A world that closed: why, then the ways out, the likely fix first. */
-.closed {
-  display: grid;
-  gap: var(--space-3);
-}
-
-.closedHead {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.closedHead > svg {
-  flex: none;
-}
-
-.closedWarn {
-  color: var(--color-warning-text);
-}
-
-.closedTitle {
-  flex: 1 1 auto;
-  min-inline-size: 0;
-  margin: 0;
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
-.closedHead > button {
-  margin-block: 0;
-}
-
-.closedWhy {
-  margin: 0;
-  color: var(--color-text-2);
 }
 
 .ways {
@@ -406,7 +278,26 @@
 .iconPicks {
   max-block-size: 15rem;
   overflow-y: auto;
-  padding: 2px;
+  margin: -4px;
+  padding: 4px;
+}
+
+/* A phone: even from edge to edge; a cut row says that there is more below. */
+:root[data-android] .iconPicks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(3rem, 1fr));
+  max-block-size: 16rem;
+}
+
+:root[data-android] .iconPicks > button {
+  inline-size: auto;
+  block-size: 3.25rem;
+}
+
+@media (min-width: 601px) and (max-width: 1000px) and (max-height: 500px) {
+  :root[data-android] .iconPicks {
+    max-block-size: none;
+  }
 }
 
 .rowLine {
@@ -1272,7 +1163,7 @@
 /* ------------------------------------------------ before the launcher account */
 
 /* Worlds without the launcher account (variants 1 and 3 of the first-run board): the
-   own world and a server side by side once there is room, then what the account opens. */
+   own world, the servers under it while there are some, then what the account opens. */
 .firstRun {
   container: first-run / inline-size;
   display: grid;
@@ -1283,12 +1174,6 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
-}
-
-@container first-run (min-width: 46rem) {
-  .pathsTwo {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
 }
 
 .ownPath,
@@ -1308,13 +1193,11 @@
   box-shadow: inset 0 0 0 1px var(--color-accent);
 }
 
-/* The picture takes the height the card has left beside a taller server card, so the
-   card ends with its words, not with empty space. It is cut to its box from the
-   middle and never spills onto the words. */
+/* The picture follows the card's width but leaves the sign-in under it in the window. It
+   is cut to its box from the middle and never spills onto the words. */
 .ownPicture {
   position: relative;
-  flex: 1 1 auto;
-  min-block-size: clamp(9rem, 26cqi, 15rem);
+  block-size: clamp(9rem, min(34cqi, 36vh), 20rem);
   overflow: hidden;
   line-height: 0;
 }
@@ -1367,79 +1250,6 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
   gap: var(--space-4) var(--space-3);
   margin-block-start: var(--space-1);
-}
-
-/* Where the servers will be while they are asked for, or why they cannot come: the
-   tiles' shapes, unseen, keep the height the tiles will have; the words sit over them. */
-.pathWaiting {
-  position: relative;
-}
-
-.ghostTile {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  visibility: hidden;
-}
-
-/* The words under a tile: its text on two lines, the server, its tags and address. */
-.ghostWords {
-  block-size: calc(2 * 1.35 * var(--font-size-md) + 3 * 1.5rem + 3 * var(--space-2));
-}
-
-.pathOver {
-  position: absolute;
-  inset: 0;
-}
-
-.pathOffline {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  padding: var(--space-6) var(--space-4);
-  border: 1px dashed var(--color-border-strong);
-  border-radius: var(--radius-md);
-  text-align: center;
-}
-
-.pathOfflineIcon {
-  display: grid;
-  place-items: center;
-  inline-size: 3rem;
-  block-size: 3rem;
-  margin-block-end: var(--space-1);
-  border-radius: var(--radius-pill);
-  background: var(--color-surface-sunken);
-  color: var(--color-text-muted);
-}
-
-.pathOfflineTitle {
-  font-weight: 600;
-}
-
-.pathOfflineText {
-  max-inline-size: 22rem;
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-}
-
-.pathHint {
-  display: flex;
-  gap: var(--space-2);
-  align-items: flex-start;
-  margin: auto 0 0;
-  padding-block-start: var(--space-2);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-  line-height: 1.45;
-}
-
-.pathHint > svg {
-  flex: none;
-  margin-block-start: 0.125rem;
 }
 
 .opens {
@@ -1577,4 +1387,51 @@
   padding-block: var(--space-3) var(--space-4);
   border-block-start: 1px solid var(--color-border);
   background: var(--color-surface-solid);
+}
+
+@media (min-width: 601px) and (max-width: 1000px) and (max-height: 500px) {
+  :root[data-android] .ownPath {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+
+  :root[data-android] .ownPicture {
+    block-size: 100%;
+  }
+
+  :root[data-android] .ownPicture > .ownArt {
+    object-position: 30% 50%;
+  }
+
+  /* The width of a computer's row: the buttons at its end, the facts under the name. */
+  :root[data-android] .roomRow {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  :root[data-android] .roomTile {
+    grid-row: 1 / span 2;
+    grid-column: 1;
+    align-self: center;
+  }
+
+  :root[data-android] .roomRow > :not(.roomTile, .rowLine) {
+    grid-column: 2;
+  }
+
+  :root[data-android] .roomRow > .rowActions:not(.rowLine) {
+    grid-area: 1 / 3 / span 2;
+    align-self: center;
+    margin: 0;
+  }
+}
+
+/* A phone: "Sign out" stands at the end of its computer's two lines. */
+:root[data-android] .device:not([data-asking]) {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+:root[data-android] .device:not([data-asking]) > div {
+  grid-row: 1 / 3;
+  grid-column: 2;
+  align-self: center;
 }

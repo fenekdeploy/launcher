@@ -434,11 +434,9 @@ pub async fn world_advancements_move(
     let player = advancements_player(&launcher, instance_id)?
         .ok_or_else(|| LauncherError::invalid_input("There’s nothing to move in this world."))?;
     let known = known_players(&state);
-    let permit = state.activity().try_acquire(
-        crate::storage::models::OperationKind::Backup,
-        Some(instance_id),
-        request.request_id.clone(),
-    )?;
+    let permit = state
+        .activity()
+        .hold_instance(crate::storage::models::OperationKind::Backup, instance_id)?;
     state.announce_runs();
     let moved = tauri::async_runtime::spawn_blocking(move || {
         let save = crate::worlds::saves::world_dir(&root.game_dir(instance_id), &world)?;
@@ -520,11 +518,18 @@ pub async fn world_copy(
         return Err(LauncherError::instance_not_found());
     }
     let target = state.require_instance(to)?;
-    let permit = state.activity().try_acquire(
-        crate::storage::models::OperationKind::Backup,
-        Some(to),
-        request.request_id.clone(),
-    )?;
+    if to == instance_id {
+        return Err(LauncherError::invalid_input("This world name is invalid."));
+    }
+    // Another installation's game may go on, but not the one this world is in, nor may
+    // anything change the world while it is read.
+    let from = state
+        .activity()
+        .hold_instance(crate::storage::models::OperationKind::Backup, instance_id)?;
+    let permit = state
+        .activity()
+        .hold_instance(crate::storage::models::OperationKind::Backup, to)?;
+    state.announce_runs();
     let copied = tauri::async_runtime::spawn_blocking(move || {
         let world = world_version(&root, instance_id, &save)?;
         let game = crate::game_settings::data_version::of(&root, to, &target.version_id);
@@ -537,7 +542,8 @@ pub async fn world_copy(
     })
     .await
     .map_err(|_| LauncherError::internal("Copying the world was interrupted."));
-    drop(permit);
+    drop((from, permit));
+    state.announce_runs();
     copied?
 }
 
@@ -2685,7 +2691,7 @@ pub(crate) async fn harmful_before_launch(
     let Some(root) = state.data_root() else {
         return Ok(());
     };
-    let harmful = mods.harmful_best_effort().await;
+    let harmful = mods.harmful_best_effort(state).await;
     if harmful.is_empty() {
         return Ok(());
     }
@@ -2719,6 +2725,7 @@ pub(crate) async fn harmful_before_launch(
 /// Debug builds started with `LAUNCHER_NOTOKEN_PROFILE` always play as that
 /// test profile.
 #[tauri::command]
+#[allow(clippy::too_many_arguments)]
 pub async fn launch_game(
     launcher: State<'_, Launcher>,
     mods: State<'_, Arc<crate::mods::Mods>>,
@@ -2726,9 +2733,15 @@ pub async fn launch_game(
     monitor: State<'_, Arc<crate::monitor::Monitor>>,
     stats: State<'_, Arc<crate::stats::Stats>>,
     state: State<'_, AppState>,
+    connection: State<'_, Arc<crate::connectivity::Monitor>>,
     request: MutationRequest<LaunchPayload>,
 ) -> LauncherResult<crate::state::dto::RunSummary> {
     game_runs_here()?;
+    // A game started as if offline cannot join servers later, so the connection that may
+    // have just come back is looked at first.
+    connection
+        .look_again(&state, crate::connectivity::LOOK_AGAIN)
+        .await;
     let launcher = launcher.get()?;
     let id = request.payload.instance_id;
     // Only a server the catalog listed counts by its number.
@@ -4201,29 +4214,16 @@ pub async fn crash_ask<R: Runtime>(
         .map(|_| root.game_dir(instance_id).join("mods"));
     let home = app.path().home_dir().ok();
     let worker = app.clone();
-    let (dir, at) = (mods_dir.clone(), root.clone());
+    let (moddable, at) = (mods_dir.is_some(), root.clone());
     let question = tauri::async_runtime::spawn_blocking(move || {
         let state = worker.state::<AppState>();
         let cx = crate::reports::scrub_context(&state, &at, home.as_deref());
         let log = help::log_of(&at.run_logs(run), &cx);
-        let titles: std::collections::HashMap<String, String> = dir
-            .as_ref()
-            .map(|_| {
-                crate::mods::content::list(&at, instance_id)
-                    .items
-                    .into_iter()
-                    .filter(|i| i.folder == "mods" && i.enabled)
-                    .filter_map(|i| {
-                        let file = i.path.rsplit('/').next()?.to_owned();
-                        Some((file, i.title?))
-                    })
-                    .collect()
-            })
-            .unwrap_or_default();
-        let mods = dir
-            .as_deref()
-            .map(|d| help::mods_in(d, &titles))
-            .unwrap_or_default();
+        let mods = if moddable {
+            help::mods_of(&at, instance_id)
+        } else {
+            Vec::new()
+        };
         (log, mods)
     })
     .await
@@ -4250,6 +4250,7 @@ pub async fn crash_ask<R: Runtime>(
             .as_ref()
             .map(|i| i.version_id.chars().take(40).collect())
             .unwrap_or_default(),
+        leaving: None,
     };
     // A launcher account with a confirmed email asks more a day.
     let state = app.state::<AppState>();
@@ -4368,6 +4369,19 @@ pub async fn reviews_mine<R: Runtime>(
     reviews_of(&app)
         .mine(&app.state::<AppState>(), &*accounts, refresh)
         .await
+}
+
+/// Whether the launcher already has what the review just sent asks for; none also when
+/// the service does not answer.
+#[tauri::command]
+pub async fn reviews_hint<R: Runtime>(app: AppHandle<R>) -> Option<crate::reviews::Hint> {
+    reviews_of(&app).hint(&app.state::<AppState>()).await
+}
+
+/// The player saw the place shown under the sent review.
+#[tauri::command]
+pub async fn reviews_hints_seen<R: Runtime>(app: AppHandle<R>) -> LauncherResult<()> {
+    reviews_of(&app).hints_seen(&app.state::<AppState>()).await
 }
 
 /// The player has read the answers to their reviews.
@@ -4512,6 +4526,16 @@ pub async fn download_update<R: Runtime>(app: AppHandle<R>) -> crate::update::Up
     let updates = Arc::clone(&app.state::<Arc<crate::update::Updates>>());
     updates.download(&app).await;
     app.state::<AppState>().update()
+}
+
+/// What an update stopped by a full disk still waits for; with room, it goes on.
+#[tauri::command]
+pub async fn update_space<R: Runtime>(
+    app: AppHandle<R>,
+) -> LauncherResult<Option<crate::update::space::UpdateSpace>> {
+    let updates = Arc::clone(&app.state::<Arc<crate::update::Updates>>());
+    let handle = app.clone();
+    blocking(app, move |_| Ok(updates.room_again(&handle))).await
 }
 
 /// Installs the downloaded update and starts the new version. Off the main
@@ -6189,9 +6213,10 @@ pub(crate) fn mods<R: Runtime>(app: &AppHandle<R>) -> Arc<crate::mods::Mods> {
 #[tauri::command]
 pub async fn mods_search<R: Runtime>(
     app: AppHandle<R>,
-    query: crate::mods::SearchQuery,
+    mut query: crate::mods::SearchQuery,
 ) -> LauncherResult<crate::mods::SearchPage> {
-    crate::mods::online(&app.state::<AppState>())?;
+    let state = app.state::<AppState>();
+    query.device = crate::mods::phone_word(state.physical_mib());
     mods(&app).client.search(&players_hidden(query)).await
 }
 
@@ -6209,7 +6234,6 @@ pub async fn mods_categories<R: Runtime>(
     app: AppHandle<R>,
     query: crate::mods::SearchQuery,
 ) -> LauncherResult<Vec<crate::mods::CategoryCount>> {
-    crate::mods::online(&app.state::<AppState>())?;
     mods(&app).client.categories(&players_hidden(query)).await
 }
 
@@ -6221,7 +6245,6 @@ pub async fn mods_similar<R: Runtime>(
     game: Option<String>,
     loader: Option<String>,
 ) -> LauncherResult<Vec<crate::mods::Hit>> {
-    crate::mods::online(&app.state::<AppState>())?;
     mods(&app)
         .client
         .similar(&project, game.as_deref(), loader.as_deref())
@@ -6236,7 +6259,6 @@ pub async fn mods_review<R: Runtime>(
     project: String,
     lang: Option<String>,
 ) -> LauncherResult<Option<crate::mods::review::Review>> {
-    crate::mods::online(&app.state::<AppState>())?;
     mods(&app).client.review(&project, lang.as_deref()).await
 }
 
@@ -6249,7 +6271,6 @@ pub async fn mods_collections<R: Runtime>(
     loader: Option<String>,
 ) -> LauncherResult<Vec<crate::mods::Collection>> {
     let state = app.state::<AppState>();
-    crate::mods::online(&state)?;
     let lang = crate::i18n::tag(state.settings().language.as_str());
     mods(&app)
         .client
@@ -6270,7 +6291,6 @@ pub async fn mods_versions_page<R: Runtime>(
     project: String,
     query: crate::mods::VersionsQuery,
 ) -> LauncherResult<crate::mods::VersionPage> {
-    crate::mods::online(&app.state::<AppState>())?;
     mods(&app).client.versions_page(&project, &query).await
 }
 
@@ -6282,11 +6302,21 @@ pub async fn mods_project<R: Runtime>(
     project: String,
     lang: Option<String>,
 ) -> LauncherResult<crate::mods::Project> {
-    crate::mods::online(&app.state::<AppState>())?;
-    let found = mods(&app)
+    let state = app.state::<AppState>();
+    let mut found = mods(&app)
         .client
-        .project_in(&project, lang.as_deref())
+        .project_in(
+            &project,
+            lang.as_deref(),
+            crate::mods::phone_word(state.physical_mib()),
+        )
         .await?;
+    if let Some(fit) = &mut found.phone_fit
+        && let Some(memory) = state.pack_memory(fit.mods)
+    {
+        fit.needs_mib = Some(memory.wanted_mib.unwrap_or(memory.mib));
+        fit.gets_mib = Some(memory.mib);
+    }
     // A player's project the parent hid from the catalog opens no
     // page, even by a link.
     crate::mods::refuse_hidden_player(found.sources.iter().map(|s| s.source.as_str()))?;
@@ -6302,7 +6332,6 @@ pub async fn mods_versions<R: Runtime>(
     loader: Option<String>,
 ) -> LauncherResult<Vec<crate::mods::Version>> {
     use crate::mods::Catalog;
-    crate::mods::online(&app.state::<AppState>())?;
     mods(&app)
         .client
         .versions(&project, game.as_deref(), loader.as_deref())
@@ -6316,7 +6345,6 @@ pub async fn mods_version<R: Runtime>(
     version: String,
 ) -> LauncherResult<crate::mods::Version> {
     use crate::mods::Catalog;
-    crate::mods::online(&app.state::<AppState>())?;
     mods(&app).client.version(&version).await
 }
 
@@ -6327,7 +6355,6 @@ pub async fn mods_fetch_version<R: Runtime>(
     version: String,
 ) -> LauncherResult<()> {
     use crate::mods::Catalog;
-    crate::mods::online(&app.state::<AppState>())?;
     mods(&app).client.fetch(&version).await
 }
 
@@ -6336,7 +6363,6 @@ pub async fn mods_fetch_version<R: Runtime>(
 pub async fn mods_imports<R: Runtime>(
     app: AppHandle<R>,
 ) -> LauncherResult<Vec<crate::mods::ImportRequest>> {
-    crate::mods::online(&app.state::<AppState>())?;
     mods(&app).client.imports(&app).await
 }
 
@@ -6346,7 +6372,6 @@ pub async fn mods_import<R: Runtime>(
     app: AppHandle<R>,
     input: String,
 ) -> LauncherResult<crate::mods::ImportRequest> {
-    crate::mods::online(&app.state::<AppState>())?;
     mods(&app).client.import(&app, &input).await
 }
 
@@ -6355,7 +6380,6 @@ pub async fn mods_import_state<R: Runtime>(
     app: AppHandle<R>,
     request: String,
 ) -> LauncherResult<crate::mods::ImportRequest> {
-    crate::mods::online(&app.state::<AppState>())?;
     mods(&app).client.import_state(&app, &request).await
 }
 
@@ -6367,7 +6391,6 @@ pub async fn mods_choose<R: Runtime>(
     source: String,
     id: String,
 ) -> LauncherResult<crate::mods::ImportRequest> {
-    crate::mods::online(&app.state::<AppState>())?;
     mods(&app).client.choose(&app, &request, &source, &id).await
 }
 
@@ -6391,7 +6414,6 @@ async fn mods_plan_for<R: Runtime>(
 ) -> LauncherResult<(crate::storage::paths::DataRoot, crate::mods::content::Plan)> {
     use crate::mods::content;
     let state = app.state::<AppState>();
-    crate::mods::online(&state)?;
     let (root, instance) = content::instance_of(&state, payload.instance_id)?;
     let target = content::Target::of(&instance);
     let mut lock = content::load_lock(&root, payload.instance_id);
@@ -7338,7 +7360,7 @@ pub async fn open_driver_page<R: Runtime>(
     let page = page.ok_or_else(|| {
         crate::error::LauncherError::new(
             crate::error::ErrorCode::UnsupportedPlatform,
-            "This computer has no graphics driver to install.",
+            "There’s no suitable graphics driver for this computer.",
         )
     })?;
     app.opener()
@@ -7605,7 +7627,8 @@ pub async fn gamepad_on<R: Runtime>(
         target.loader = Some(choice.kind);
         target.loader_version = Some(choice.version.clone());
     }
-    let (entry, version) = gamepad::pick(&mods.client, &target)
+    let phone = gamepad::OnPhone::in_use();
+    let (entry, version) = gamepad::pick(&mods.client, &target, phone.as_ref())
         .await?
         .ok_or_else(gamepad_none)?;
     let files = {
@@ -7632,6 +7655,17 @@ pub async fn gamepad_on<R: Runtime>(
         }
         Err(_) => return Err(gamepad_in_the_way()),
     };
+    // A phone's game plays a gamepad without a mod too, but not with one that stops it.
+    if let Some(phone) = &phone {
+        let (mods, folder) = (Arc::clone(&mods), root.clone());
+        let local = run_blocking(move || mods.content.local_jars(&folder, id))
+            .await
+            .unwrap_or_default();
+        if phone.stopped_by(entry.project, &local) {
+            run_blocking(move || smooth_remove(&root, id, &added)).await?;
+            return Err(gamepad_none());
+        }
+    }
     let record = GamepadRecord {
         since: chrono::Utc::now(),
         part: entry.project.to_owned(),
@@ -7720,7 +7754,6 @@ pub async fn mods_world_plan<R: Runtime>(
     payload: ModsWorldPayload,
 ) -> LauncherResult<crate::mods::world::WorldPlan> {
     let state = app.state::<AppState>();
-    crate::mods::online(&state)?;
     let (root, _) = crate::mods::content::instance_of(&state, payload.instance_id)?;
     let game = root.game_dir(payload.instance_id);
     let mut plan = crate::mods::world::plan(&mods(&app).client, &game, &payload.version).await?;
@@ -7758,7 +7791,6 @@ async fn install_world<R: Runtime>(
     let claim = mods.content.claim_with_cancel(id, cancel.clone())?;
     let state = app.state::<AppState>();
     state.activity().ensure_instance_idle(id)?;
-    crate::mods::online(&state)?;
     let (root, _) = crate::mods::content::instance_of(&state, id)?;
     let result = mods
         .content
@@ -7819,12 +7851,13 @@ fn nothing_picked() -> crate::error::LauncherError {
 /// Picks a Prism Launcher or MultiMC instance or a folder of them, a game
 /// or mods folder, or a zip of one in the native dialog, and reads what it
 /// holds. The core keeps it for `mods_enqueue_import`. `Ok(None)` when the
-/// dialog was closed.
+/// dialog was closed. With `hand_over`, a world, mod or pack goes to the "Open file" sheet.
 #[tauri::command]
 pub async fn mods_import_pick<R: Runtime>(
     app: AppHandle<R>,
     folder: bool,
     title: Option<String>,
+    hand_over: Option<bool>,
 ) -> LauncherResult<Option<crate::mods::import::BatchView>> {
     use tauri_plugin_dialog::DialogExt;
     let fallback = if folder {
@@ -7842,7 +7875,12 @@ pub async fn mods_import_pick<R: Runtime>(
             return Ok(None);
         };
         let (path, copy) = picked.into_parts();
-        let view = read_import(&app, path).await?;
+        let view = match read_import(&app, path.clone()).await {
+            Err(e) if hand_over == Some(true) => {
+                return hand_to_sheet(&app, path, copy, e).await.map(Some);
+            }
+            read => read?,
+        };
         // A phone's copy is read again by `mods_import_create`: it stays until the next pick.
         *import_copy() = Some(copy);
         return Ok(Some(view));
@@ -7877,7 +7915,37 @@ pub async fn mods_import_dropped<R: Runtime>(
     app: AppHandle<R>,
 ) -> LauncherResult<crate::mods::import::BatchView> {
     let path = crate::dropped::take_one(&app.state::<crate::dropped::Dropped>())?;
-    read_import(&app, path).await
+    match read_import(&app, path.clone()).await {
+        Err(e) => hand_to_sheet(&app, path, crate::file_dialog::PickedGuard::none(), e).await,
+        read => read,
+    }
+}
+
+/// A file that is no installation (`error`): the "Open file" sheet takes a world, a mod or a
+/// pack, so the player is not turned away with a file the launcher can use.
+async fn hand_to_sheet<R: Runtime>(
+    app: &AppHandle<R>,
+    path: std::path::PathBuf,
+    copy: crate::file_dialog::PickedGuard,
+    error: crate::error::LauncherError,
+) -> LauncherResult<crate::mods::import::BatchView> {
+    if error.code != crate::error::ErrorCode::InvalidInput {
+        return Err(error);
+    }
+    let handle = app.clone();
+    let taken = tauri::async_runtime::spawn_blocking(move || {
+        path.is_file()
+            && handle
+                .state::<crate::opened::Opened>()
+                .hand_over(path, copy)
+    })
+    .await
+    .unwrap_or(false);
+    if taken {
+        Ok(crate::mods::import::BatchView::handed_over())
+    } else {
+        Err(error)
+    }
 }
 
 /// A usual place of another launcher's instances, without its path.
@@ -8561,7 +8629,6 @@ pub async fn mods_pack<R: Runtime>(
     prepare: bool,
 ) -> LauncherResult<crate::mods::pack::PackInfo> {
     let state = app.state::<AppState>();
-    crate::mods::online(&state)?;
     let mut info = mods(&app).client.pack(&version, prepare).await?;
     // A metered connection: the pack says why it asks first.
     if info.ready()
@@ -8594,7 +8661,6 @@ pub async fn mods_pack_items<R: Runtime>(
     app: AppHandle<R>,
     version: String,
 ) -> LauncherResult<Vec<crate::mods::pack::PackItem>> {
-    crate::mods::online(&app.state::<AppState>())?;
     let info = mods(&app).client.pack(&version, false).await?;
     if !info.ready() {
         return Err(crate::error::LauncherError::invalid_input(
@@ -8717,7 +8783,7 @@ async fn pack_meta(
             let shared = client.shared(code).await?;
             if shared.version != found.id || shared.project != found.project_id {
                 return Err(crate::error::LauncherError::invalid_input(
-                    "This code now leads to a different version of the pack. Open the code again.",
+                    "This code is now for a different version of the pack. Enter the code again.",
                 ));
             }
             crate::mods::pack::PackMeta {
@@ -9800,7 +9866,6 @@ pub async fn mods_moods<R: Runtime>(
     game: Option<String>,
 ) -> LauncherResult<crate::mods::mood::Moods> {
     let state = app.state::<AppState>();
-    crate::mods::online(&state)?;
     let lang = crate::i18n::tag(state.settings().language.as_str());
     mods(&app).client.moods(game.as_deref(), lang).await
 }
@@ -9823,7 +9888,6 @@ pub async fn mods_mood_plan<R: Runtime>(
     payload: ModsMoodChoice,
 ) -> LauncherResult<crate::mods::mood::MoodPlan> {
     let state = app.state::<AppState>();
-    crate::mods::online(&state)?;
     let set = mods(&app)
         .client
         .mood_set(&payload.mood, &payload.game, &payload.blocks)
@@ -9903,7 +9967,6 @@ pub async fn mods_enqueue_mood_install<R: Runtime>(
     request: MutationRequest<ModsMoodInstancePayload>,
 ) -> LauncherResult<ModsPackQueued> {
     crate::state::ledger::validate_request_id(&request.request_id)?;
-    crate::mods::online(&app.state::<AppState>())?;
     let payload = request.payload;
     let set = mods(&app)
         .client
@@ -10136,7 +10199,6 @@ pub async fn mods_mood_news<R: Runtime>(
     let Ok(memory) = mood_of(&root, &instance) else {
         return Ok(mood::MoodNews::default());
     };
-    crate::mods::online(&state)?;
     let mods = mods(&app);
     let lang = crate::i18n::tag(state.settings().language.as_str());
     let moods = mods.client.moods(Some(&memory.game), lang).await?;
@@ -10205,7 +10267,6 @@ pub(crate) async fn mood_add<R: Runtime>(
     let claim = mods.content.claim_with_cancel(id, cancel.clone())?;
     let state = app.state::<AppState>();
     state.activity().ensure_instance_idle(id)?;
-    crate::mods::online(&state)?;
     let (root, instance) = content::instance_of(&state, id)?;
     let mut memory = mood_of(&root, &instance)?;
     let lang = crate::i18n::tag(state.settings().language.as_str());
@@ -10315,7 +10376,6 @@ async fn mood_update<R: Runtime>(
     let claim = mods.content.claim_with_cancel(id, cancel.clone())?;
     let state = app.state::<AppState>();
     state.activity().ensure_instance_idle(id)?;
-    crate::mods::online(&state)?;
     let (root, instance) = content::instance_of(&state, id)?;
     let mut memory = mood_of(&root, &instance)?;
     let set = mods
@@ -11534,7 +11594,6 @@ pub async fn mods_shared<R: Runtime>(
     app: AppHandle<R>,
     code: String,
 ) -> LauncherResult<crate::mods::share::Share> {
-    crate::mods::online(&app.state::<AppState>())?;
     mods(&app).client.shared(&code).await
 }
 
@@ -11611,7 +11670,6 @@ pub async fn mods_pack_newest<R: Runtime>(
     instance_id: crate::storage::paths::InstanceId,
 ) -> LauncherResult<crate::mods::pack::Newest> {
     let state = app.state::<AppState>();
-    crate::mods::online(&state)?;
     let (root, instance) = crate::mods::content::instance_of(&state, instance_id)?;
     let Some(pack) = crate::mods::content::load_lock(&root, instance_id).pack else {
         return Err(crate::error::LauncherError::invalid_input(
@@ -11632,7 +11690,6 @@ pub async fn mods_pack_code<R: Runtime>(
 ) -> LauncherResult<crate::mods::pack::PackSummary> {
     use crate::mods::share::read_code;
     let state = app.state::<AppState>();
-    crate::mods::online(&state)?;
     let unknown = || {
         crate::error::LauncherError::invalid_input(
             "There’s no pack with this code. Check the code and try again.",
@@ -11649,7 +11706,7 @@ pub async fn mods_pack_code<R: Runtime>(
     let lead = mods.client.lead(&code).await?.ok_or_else(unknown)?;
     if lead.project != pack.project_id {
         return Err(crate::error::LauncherError::invalid_input(
-            "This code leads to a different pack, not the one this installation was made from.",
+            "This code is for a different pack, not the one this installation was made from.",
         ));
     }
     let claim = mods.content.claim(instance_id)?;
@@ -11719,7 +11776,6 @@ pub async fn mods_pack_changes<R: Runtime>(
 ) -> LauncherResult<crate::mods::changes::Changes> {
     use crate::mods::Catalog;
     let state = app.state::<AppState>();
-    crate::mods::online(&state)?;
     if !crate::mods::our_id(&version) {
         return Err(crate::error::LauncherError::invalid_input(
             "This version is not in the catalog.",
@@ -11987,7 +12043,6 @@ pub async fn mods_share_members<R: Runtime>(
     app: AppHandle<R>,
     code: String,
 ) -> LauncherResult<crate::mods::share::Members> {
-    crate::mods::online(&app.state::<AppState>())?;
     let friends: Vec<(String, String)> = app
         .try_state::<std::sync::Arc<crate::friends::Friends>>()
         .map(|friends| {
@@ -12024,7 +12079,6 @@ pub async fn mods_share_history<R: Runtime>(
     code: String,
 ) -> LauncherResult<crate::mods::share::History> {
     let state = app.state::<AppState>();
-    crate::mods::online(&state)?;
     let me = state.accounts_file().launcher_account.map(|a| a.id);
     let friends = friends_named(&app);
     mods(&app)
@@ -12043,8 +12097,6 @@ pub async fn mods_share_restore<R: Runtime>(
     version: String,
     base: String,
 ) -> LauncherResult<crate::mods::share::Restored> {
-    let state = app.state::<AppState>();
-    crate::mods::online(&state)?;
     let client = &mods(&app).client;
     let history = client.history(&app, &code, None, &[]).await?;
     if history.version != base {
@@ -12070,7 +12122,6 @@ pub async fn mods_share_authors<R: Runtime>(
     code: String,
 ) -> LauncherResult<crate::mods::share::Authors> {
     let state = app.state::<AppState>();
-    crate::mods::online(&state)?;
     let me = state.accounts_file().launcher_account.map(|a| a.id);
     let friends = friends_named(&app);
     mods(&app)
@@ -12086,7 +12137,6 @@ pub async fn mods_share_author_add<R: Runtime>(
     code: String,
     account: String,
 ) -> LauncherResult<crate::mods::share::AuthorAdded> {
-    crate::mods::online(&app.state::<AppState>())?;
     mods(&app).client.add_author(&app, &code, &account).await
 }
 
@@ -12097,7 +12147,6 @@ pub async fn mods_share_author_remove<R: Runtime>(
     code: String,
     account: String,
 ) -> LauncherResult<()> {
-    crate::mods::online(&app.state::<AppState>())?;
     mods(&app).client.remove_author(&app, &code, &account).await
 }
 
@@ -12110,7 +12159,6 @@ pub async fn mods_versions_changes<R: Runtime>(
     after: String,
 ) -> LauncherResult<crate::mods::changes::Changes> {
     use crate::mods::Catalog;
-    crate::mods::online(&app.state::<AppState>())?;
     if !crate::mods::our_id(&before) || !crate::mods::our_id(&after) {
         return Err(crate::error::LauncherError::invalid_input(
             "This version is not in the catalog.",
@@ -12243,7 +12291,6 @@ pub async fn mods_share_member_remove<R: Runtime>(
     code: String,
     account: String,
 ) -> LauncherResult<()> {
-    crate::mods::online(&app.state::<AppState>())?;
     mods(&app).client.remove_member(&app, &code, &account).await
 }
 
@@ -12258,7 +12305,6 @@ pub async fn mods_share_changes<R: Runtime>(
 ) -> LauncherResult<Option<crate::mods::changes::Changes>> {
     use crate::mods::{publish, share};
     let state = app.state::<AppState>();
-    crate::mods::online(&state)?;
     let (root, instance) = crate::mods::content::instance_of(&state, instance_id)?;
     let lock = crate::mods::content::load_lock(&root, instance_id);
     // Compared with what this update replaces: the pack shown to everyone, or
@@ -12329,7 +12375,6 @@ pub async fn mods_share_changes<R: Runtime>(
 pub async fn mods_shares<R: Runtime>(
     app: AppHandle<R>,
 ) -> LauncherResult<Vec<crate::mods::share::Share>> {
-    crate::mods::online(&app.state::<AppState>())?;
     mods(&app).client.shares(&app).await
 }
 
@@ -12339,7 +12384,6 @@ pub async fn mods_shares<R: Runtime>(
 pub async fn mods_mine<R: Runtime>(app: AppHandle<R>) -> LauncherResult<crate::mods::mine::Mine> {
     use crate::mods::mine;
     let state = app.state::<AppState>();
-    crate::mods::online(&state)?;
     let mods = mods(&app);
     let own = mods.client.own_packs(&app).await?;
     let codes = mods.client.shares(&app).await?;
@@ -12360,7 +12404,6 @@ pub async fn mods_mine<R: Runtime>(app: AppHandle<R>) -> LauncherResult<crate::m
 /// Takes a code back: it leads nowhere from then on.
 #[tauri::command]
 pub async fn mods_unshare<R: Runtime>(app: AppHandle<R>, code: String) -> LauncherResult<()> {
-    crate::mods::online(&app.state::<AppState>())?;
     mods(&app).client.unshare(&app, &code).await
 }
 
@@ -12371,7 +12414,6 @@ pub async fn mods_pack_hidden<R: Runtime>(
     project: String,
     hidden: bool,
 ) -> LauncherResult<String> {
-    crate::mods::online(&app.state::<AppState>())?;
     mods(&app).client.set_hidden(&app, &project, hidden).await
 }
 
@@ -12383,7 +12425,6 @@ pub async fn mods_report<R: Runtime>(
     reason: String,
     text: String,
 ) -> LauncherResult<()> {
-    crate::mods::online(&app.state::<AppState>())?;
     mods(&app)
         .client
         .report(&app, &project, &reason, &text)
@@ -12442,7 +12483,6 @@ pub async fn mods_harmful<R: Runtime>(
     app: AppHandle<R>,
     instance_id: crate::storage::paths::InstanceId,
 ) -> LauncherResult<Vec<String>> {
-    crate::mods::online(&app.state::<AppState>())?;
     let mods = mods(&app);
     let harmful = mods.harmful().await?;
     blocking(app, move |state| {
@@ -15485,26 +15525,38 @@ pub async fn worlds_activity<R: Runtime>(
 /// installation's mod jars once, then the catalog keeps them.
 const ROOMS_NAMED: usize = 3;
 
-/// A new world on this computer and its room.
+/// A new world on this computer and its room; none while it waits for mods the catalog
+/// is looking for (`waiting` of the state).
 #[tauri::command]
 pub async fn worlds_create<R: Runtime>(
     app: AppHandle<R>,
     mods: State<'_, Arc<crate::mods::Mods>>,
     payload: WorldsCreatePayload,
-) -> LauncherResult<crate::worlds::service::Room> {
+) -> LauncherResult<Option<crate::worlds::service::Room>> {
     let result = worlds(&app)
-        .create(
+        .make(
             &app.state::<AppState>(),
             &mods,
-            &payload.name,
-            &payload.description,
-            &payload.minecraft,
-            payload.settings,
-            payload.instance_id,
+            crate::worlds::waiting::NewWorld::Create {
+                name: payload.name,
+                description: payload.description,
+                minecraft: payload.minecraft,
+                settings: payload.settings,
+                from: payload.instance_id,
+            },
         )
         .await;
-    count_world(&app.state::<AppState>(), &result, "created");
+    // One that waits is counted once it is made.
+    if !matches!(result, Ok(None)) {
+        count_world(&app.state::<AppState>(), &result, "created");
+    }
     result
+}
+
+/// Calls off a world waiting for its mods, or puts away one that was not made.
+#[tauri::command]
+pub async fn worlds_waiting_drop<R: Runtime>(app: AppHandle<R>, id: String) {
+    worlds(&app).forget_waiting(&id);
 }
 
 /// A world created, hosted or joined, or the code of why not (stage
@@ -15613,7 +15665,7 @@ pub async fn worlds_map<R: Runtime>(
 ) -> LauncherResult<Option<String>> {
     tauri::async_runtime::spawn_blocking(move || worlds(&app).map(&app.state::<AppState>(), &of))
         .await
-        .map_err(|_| crate::error::LauncherError::internal("The map stopped drawing."))?
+        .map_err(|_| crate::error::LauncherError::internal("The map stopped rendering."))?
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -15625,21 +15677,24 @@ pub struct WorldsImportPayload {
     pub description: String,
 }
 
-/// A new world from a copy of a single-player world, and its room.
+/// A new world from a copy of a single-player world, and its room; none while it waits for
+/// its mods, as a created one.
 #[tauri::command]
 pub async fn worlds_import<R: Runtime>(
     app: AppHandle<R>,
     mods: State<'_, Arc<crate::mods::Mods>>,
     payload: WorldsImportPayload,
-) -> LauncherResult<crate::worlds::service::Room> {
+) -> LauncherResult<Option<crate::worlds::service::Room>> {
     worlds(&app)
-        .import(
+        .make(
             &app.state::<AppState>(),
             &mods,
-            payload.instance_id,
-            payload.save,
-            payload.name,
-            &payload.description,
+            crate::worlds::waiting::NewWorld::Import {
+                instance: payload.instance_id,
+                save: payload.save,
+                name: payload.name,
+                description: payload.description,
+            },
         )
         .await
 }
@@ -16636,7 +16691,6 @@ async fn room_pack_instance<R: Runtime>(
     if !pack.valid() {
         return Err(room_pack_changed());
     }
-    crate::mods::online(&state)?;
     let mods = mods(app);
     let info = mods.client.pack(&pack.version, false).await?;
     if !info.ready() || info.archive.as_ref().map(|a| a.sha256.as_str()) != Some(&pack.sha256) {
@@ -16646,7 +16700,7 @@ async fn room_pack_instance<R: Runtime>(
     if info.game.as_deref() != Some(room.minecraft.as_str()) {
         return Err(room_pack_changed());
     }
-    crate::worlds::pack::check_supported(&loader, &room.minecraft)?;
+    crate::worlds::pack::check_loader(&loader)?;
     let version = mods.client.version(&pack.version).await?;
     if version.id != pack.version {
         return Err(room_pack_changed());

@@ -11,6 +11,10 @@ import { describeIpcError, ipc, subscribeBackendEvents } from './ipc';
 export type Reconciliation =
   { kind: 'apply'; snapshot: AppSnapshot } | { kind: 'ignore' } | { kind: 'refetch' };
 
+function withBusy({ instances }: AppSnapshot, busy: readonly string[]) {
+  return instances.map((i) => ({ ...i, busy: busy.includes(i.id) }));
+}
+
 /** Pure reconciliation of one event against the current snapshot. */
 export function reconcile(snapshot: AppSnapshot, event: BackendEvent): Reconciliation {
   const { payload } = event;
@@ -51,9 +55,8 @@ export function reconcile(snapshot: AppSnapshot, event: BackendEvent): Reconcili
     case 'account_state_changed':
       return { kind: 'apply', snapshot: { ...base, account: event.payload.account } };
     case 'operation_finished': {
-      const { result, activeOperation } = event.payload;
-      const busyId = activeOperation?.instanceId ?? null;
-      const instances = snapshot.instances.map((i) => ({ ...i, busy: i.id === busyId }));
+      const { result, activeOperation, busyInstances } = event.payload;
+      const instances = withBusy(snapshot, busyInstances);
       const operationProgress =
         snapshot.operationProgress?.operationId === result.operationId
           ? null
@@ -72,6 +75,7 @@ export function reconcile(snapshot: AppSnapshot, event: BackendEvent): Reconcili
         currentRun,
         lastRun,
         activeOperation,
+        busyInstances,
         queue,
         preparingPacks,
         contentJobs,
@@ -83,8 +87,7 @@ export function reconcile(snapshot: AppSnapshot, event: BackendEvent): Reconcili
         update,
         parental,
       } = event.payload;
-      const busyId = activeOperation?.instanceId ?? null;
-      const instances = snapshot.instances.map((i) => ({ ...i, busy: i.id === busyId }));
+      const instances = withBusy(snapshot, busyInstances);
       return {
         kind: 'apply',
         snapshot: {

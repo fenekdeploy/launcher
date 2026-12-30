@@ -16,11 +16,14 @@ pub mod world;
 
 pub use crash_analyze::{
     ANALYZER_VERSION, CLOSED_BY_PLAYER, CONSOLE_QUESTION_LIMIT, CoreDiagnosis, CrashAction,
-    CrashInput, CrashKind, CrashNote, ExitInfo, RunFile, SIGNED_KINDS, closed_by_its_window,
-    driver_vendor, is_console_question,
+    CrashInput, CrashKind, CrashNote, ExitInfo, RunFile, closed_by_its_window, driver_vendor,
+    is_console_question,
 };
 #[cfg(test)]
-use crash_analyze::{MAX_EVIDENCE, MAX_EVIDENCE_CHARS, heap_options};
+use crash_analyze::{
+    CrashPattern, MAX_EVIDENCE, MAX_EVIDENCE_CHARS, SIGNED_KINDS, SIGNED_MOD_KINDS,
+    SIGNED_NEEDS_KINDS, heap_options,
+};
 pub use fix::CrashFix;
 
 /// Kept in a run's log folder after a crash.
@@ -162,7 +165,10 @@ pub fn diagnose(input: &CrashInput<'_>) -> Option<CrashDiagnosis> {
 }
 
 /// [`diagnose`] with the signed patterns given.
-fn diagnose_with(input: &CrashInput<'_>, patterns: &[(String, String)]) -> Option<CrashDiagnosis> {
+fn diagnose_with(
+    input: &CrashInput<'_>,
+    patterns: &[crash_analyze::CrashPattern],
+) -> Option<CrashDiagnosis> {
     crash_analyze::diagnose_with(input, patterns).map(CrashDiagnosis::from)
 }
 
@@ -320,9 +326,13 @@ pub fn phone_mod_crash_word(diagnosis: &CrashDiagnosis, gpu_family: &str) -> Opt
                 .map(String::as_str)
                 .find(|id| crate::stats::usage::mod_id_fine(id))
         })?;
-    let has_glibc = diagnosis.evidence.iter().any(|line| {
-        line.contains("libc.so.6") || line.contains("ld-linux") || line.contains("GLIBC_")
-    });
+    let has_glibc = diagnosis
+        .details
+        .get("area")
+        .is_some_and(|area| area == "android_native")
+        || diagnosis.evidence.iter().any(|line| {
+            line.contains("libc.so.6") || line.contains("ld-linux") || line.contains("GLIBC_")
+        });
     let kind = if has_glibc {
         "glibc"
     } else {

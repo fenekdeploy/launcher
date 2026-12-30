@@ -27,6 +27,12 @@ public final class GameCheck {
     System.out.println("game check java " + Runtime.version().feature()
         + ", cores " + Runtime.getRuntime().availableProcessors());
 
+    // A mod that wants AWT's windows must not get them: this Java has none (gamehost.c,
+    // keep_awt_headless).
+    System.setProperty("java.awt.headless", "false");
+    if (!java.awt.GraphicsEnvironment.isHeadless()) fail("AWT looks for windows");
+    javax.imageio.ImageIO.getReaderFormatNames();
+
     // The window as the game opens it: through GLFW, here our stand-in
     // (android/game/glfw), on MobileGlues' EGL.
     GLFWErrorCallback.createPrint(System.out).set();

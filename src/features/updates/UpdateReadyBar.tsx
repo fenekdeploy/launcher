@@ -9,13 +9,15 @@ import { strings } from '../../lib/strings';
 import { leaveGuarded } from '../../lib/unsaved';
 import { useCommand } from '../../lib/useCommand';
 import { openUpdate } from './openUpdate';
+import { openUpdateSpace, spaceNumbers } from './updateSpace';
 import styles from './Updates.module.css';
 
 const t = strings.updates;
 
 /** Desktop Workbench banner shown when an update is ready to install or mandatory,
  * so the player sees a one-click Restart button without hunting in the rail.
- * Dismissible per version ("Later") while the rail badge stays available. */
+ * Dismissible per version ("Later") while the rail badge stays available; a version put
+ * off for want of room says so once more when it is ready. */
 export function UpdateReadyBar({
   update,
   inGame = false,
@@ -23,16 +25,53 @@ export function UpdateReadyBar({
   update: UpdateView;
   inGame?: boolean;
 }) {
-  const [dismissedVersion, setDismissedVersion] = useState<string | null>(null);
+  const [dismissed, setDismissed] = useState<string | null>(null);
   const restart = useCommand(() => ipc.restartToUpdate());
 
   if (onPhone() || inGame || update.version === null) return null;
+  const { space } = update;
+  const shown = `${update.version} ${space === null ? 'ready' : 'space'}`;
+  if (space !== null && dismissed !== shown) {
+    return (
+      <section className={[styles.readyBar, styles.readyBarMandatory].join(' ')} role="status">
+        <div className={styles.readyBarRow}>
+          <div className={styles.readyBarLead}>
+            <Icon name="update" size={18} className={styles.readyBarIcon} />
+            <div className={styles.readyBarText}>
+              <strong className={styles.readyBarTitle}>{t.space.barTitle}</strong>
+              <span className={styles.readyBarSub}>{spaceNumbers(space)}</span>
+            </div>
+          </div>
+          <div className={styles.readyBarActions}>
+            <Button
+              variant="primary"
+              size="small"
+              onClick={() => {
+                openUpdateSpace(space);
+              }}
+            >
+              {strings.space.button}
+            </Button>
+            <Button
+              variant="secondary"
+              size="small"
+              onClick={() => {
+                setDismissed(shown);
+              }}
+            >
+              {t.readyBarLater}
+            </Button>
+          </div>
+        </div>
+      </section>
+    );
+  }
   const ready = update.phase === 'ready' && update.misplaced === null;
   const showMandatory =
     update.mandatory &&
     (update.phase === 'available' || update.phase === 'notice' || update.phase === 'ready');
   if (!ready && !showMandatory) return null;
-  if (dismissedVersion === update.version) return null;
+  if (dismissed === shown) return null;
 
   const title = update.mandatory
     ? t.readyBarMandatory({ version: update.version })
@@ -89,7 +128,7 @@ export function UpdateReadyBar({
               variant="secondary"
               size="small"
               onClick={() => {
-                setDismissedVersion(update.version);
+                setDismissed(shown);
               }}
             >
               {t.readyBarLater}

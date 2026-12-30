@@ -664,6 +664,25 @@ describe('MonitorView', () => {
     expect(await screen.findByRole('button', { name: 'More about Server 1' })).toBeVisible();
   });
 
+  it('keeps the list in sight when the next answer fails, under a strip in place of the picture', async () => {
+    backend({ pages: (query) => (query.online ? 'offline' : onePage([server('1')])) });
+    const view = (network: 'online' | 'offline') => (
+      <MonitorView snapshot={snapshotFixture({ network })} onBack={() => undefined} />
+    );
+    const { rerender } = render(view('online'));
+    await screen.findByText('1–1 of 1');
+    fireEvent.click(screen.getByRole('switch', { name: 'Online only' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent("Couldn't load the catalog");
+    expect(screen.queryByRole('heading', { name: 'Couldn’t load this page' })).toBeNull();
+    expect(names()).toEqual(['Server 1']);
+    rerender(view('offline'));
+    expect(screen.getByRole('alert')).toHaveTextContent('No internet');
+    fireEvent.click(screen.getByRole('switch', { name: 'Online only' }));
+    await waitFor(() => {
+      expect(screen.queryByRole('alert')).toBeNull();
+    });
+  });
+
   it('offers to reset the filters when nothing fits', async () => {
     const calls = backend({
       pages: (query) => (query.online ? onePage([]) : onePage([server('1')])),

@@ -462,6 +462,26 @@ impl Routing {
         }
     }
 
+    /// The internet was away and is back: the origins that failed meanwhile are asked
+    /// again. What was measured of their speed stays.
+    pub fn forget_failures(&self) {
+        let now = Instant::now();
+        let back = {
+            let mut hosts = self.hosts();
+            let mut back = false;
+            for health in hosts.values_mut() {
+                let before = health.mirrored(now);
+                health.failures.clear();
+                health.down_until = None;
+                back |= before && !health.mirrored(now);
+            }
+            back
+        };
+        if back {
+            self.changed();
+        }
+    }
+
     /// Hosts whose downloads go to the mirror now, sorted.
     pub fn mirrored(&self) -> Vec<String> {
         if self.mode() == DownloadSource::OriginOnly {
@@ -562,6 +582,20 @@ mod tests {
         assert_eq!(routing.first(host), Route::Origin);
         assert!(routing.mirrored().is_empty());
         assert_eq!(*changes.lock().unwrap(), 2, "down, then up");
+    }
+
+    #[test]
+    fn failures_of_an_outage_do_not_outlive_it() {
+        let routing = Routing::new(MIRROR_BASE);
+        let [down, half] = ["libraries.minecraft.net", "maven.fabricmc.net"];
+        routing.origin_failed(down);
+        routing.origin_failed(down);
+        routing.origin_failed(half);
+        assert_eq!(routing.first(down), Route::Mirror);
+        routing.forget_failures();
+        assert_eq!(routing.first(down), Route::Origin);
+        routing.origin_failed(half);
+        assert_eq!(routing.first(half), Route::Origin, "one failure again");
     }
 
     #[test]

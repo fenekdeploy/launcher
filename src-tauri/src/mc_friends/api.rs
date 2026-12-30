@@ -99,7 +99,9 @@ impl Api {
         if let Some(body) = body {
             request = request.json(&body);
         }
-        let mut response = request.send().await.map_err(|_| Fault::Network)?;
+        let mut response = crate::connectivity::send(request)
+            .await
+            .map_err(|_| Fault::Network)?;
         let header = |name| {
             response
                 .headers()

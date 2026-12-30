@@ -334,12 +334,19 @@ fn junk_names_and_busy_installations_are_refused() {
     assert_eq!(made.display_name, "<img src=x> ../../etc");
     assert!(root.instance_dir(made.id).join("instance.json").is_file());
 
+    // Another installation's game does not hold it, its own does.
+    let other = state
+        .activity()
+        .try_acquire(OperationKind::Launch, Some(made.id), "other game")
+        .unwrap();
+    assert!(duplicate(&state, id, "Beside a game", both()).is_ok());
+    drop(other);
     let _busy = state
         .activity()
         .try_acquire(OperationKind::Launch, Some(id), "game")
         .unwrap();
     let error = duplicate(&state, id, "Copy 2", both()).unwrap_err();
-    assert_eq!(error.code, ErrorCode::AppBusy);
+    assert_eq!(error.code, ErrorCode::InstanceBusy);
 
     let error = duplicate(&state, InstanceId::generate(), "Copy", both()).unwrap_err();
     assert_eq!(error.code, ErrorCode::InstanceNotFound);

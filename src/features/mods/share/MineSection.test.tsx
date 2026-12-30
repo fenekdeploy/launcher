@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { mockIPC } from '@tauri-apps/api/mocks';
 import { describe, expect, it, vi } from 'vitest';
 import type { Mine, MineShared } from '../../../lib/contracts';
@@ -73,7 +73,23 @@ describe('MineSection', () => {
       instanceId: INSTANCE,
       path: 'resourcepacks/dark-grass.zip',
     });
-    expect(screen.getByRole('heading', { name: 'My requests' })).toBeVisible();
+    // No requests: no empty block for them.
+    await waitFor(() => {
+      expect(screen.queryByRole('heading', { name: 'My requests' })).toBeNull();
+    });
+  });
+
+  it('shows one empty block when nothing is shared, waits or was asked for', async () => {
+    mockIPC((cmd) => {
+      if (cmd === 'mods_mine') return { shared: [], ready: [] };
+      if (cmd === 'mods_imports') return [];
+      return null;
+    });
+    render(<MineSection onShare={vi.fn()} onOpen={vi.fn()} />);
+    expect(
+      await screen.findByRole('region', { name: 'You haven’t shared anything yet.' }),
+    ).toBeVisible();
+    expect(screen.getAllByRole('heading')).toHaveLength(1);
   });
 
   it('hides a pack once however often it is pressed, and says when that fails', async () => {

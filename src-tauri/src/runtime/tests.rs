@@ -501,7 +501,7 @@ async fn mojang_runtime_installs_from_its_manifest_and_is_reused() {
     assert!(f.marker().exists());
 
     // Damage is found by the tree receipt and rebuilt from the same manifest.
-    fs::write(installed.dir.join("lib/libjli.so"), b"tampered!!!!!!").unwrap();
+    fs::write(installed.dir.join("lib/libjli.so"), b"tampered bytes").unwrap();
     assert_eq!(
         verify_installed(&f.root, &package).unwrap(),
         Verification::Invalid("lib/libjli.so".into())
@@ -512,6 +512,22 @@ async fn mojang_runtime_installs_from_its_manifest_and_is_reused() {
         fs::read(installed.dir.join("lib/libjli.so")).unwrap(),
         b"native library"
     );
+    // The damaged file has the right size, so only its hash gives it away; the other
+    // files come from the damaged Java, not from the network.
+    let report = repaired.archive_download.clone().unwrap();
+    assert_eq!((report.downloaded_files, report.reused_files), (2, 2));
+    assert_eq!(f.server.hits(&notices), 1);
+
+    // A file that is gone is the only one downloaded again.
+    fs::remove_file(installed.dir.join("lib/libjli.so")).unwrap();
+    let repaired = f.ensure(&package).await.unwrap();
+    let report = repaired.archive_download.clone().unwrap();
+    assert_eq!((report.downloaded_files, report.reused_files), (2, 2));
+    assert!(matches!(
+        verify_installed(&f.root, &package).unwrap(),
+        Verification::Valid(_)
+    ));
+    assert!(f.leftovers().is_empty(), "{:?}", f.leftovers());
 }
 
 #[tokio::test]

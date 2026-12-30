@@ -1060,6 +1060,54 @@ async fn offline_requests_wait_in_the_queue_until_the_connection_returns() {
     );
 }
 
+#[tokio::test(flavor = "multi_thread")]
+async fn an_install_cut_off_for_long_goes_on_when_the_connection_returns() {
+    use crate::state::dto::NetworkStatus;
+    let f = Fixture::new().await;
+    let a = f.create("A");
+    // The line breaks under the file, and the launcher knows why.
+    let broken = |_| Reply::Short {
+        declared: 50_000,
+        body: vec![1; 10],
+    };
+    f.server.route("/lib.jar", broken);
+    f.state.set_network(NetworkStatus::Offline);
+    assert_eq!(
+        f.run(OperationKind::Install, a).await.outcome,
+        Outcome::Failed
+    );
+    for _ in 0..100 {
+        if !f.state.queue().is_empty() {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    assert_eq!(f.state.queue().len(), 1, "asked for again by itself");
+
+    let library = f.library.clone();
+    f.server
+        .route("/lib.jar", move |_| Reply::Body(library.clone()));
+    f.state.set_network(NetworkStatus::Online);
+    f.service.start_queued();
+    assert!(f.state.queue().is_empty());
+    let running = f.state.activity().current().expect("started");
+    assert_eq!(
+        f.wait(&running.operation_id).await.outcome,
+        Outcome::Succeeded
+    );
+    assert!(f.state.queue().is_empty());
+
+    // A failure with the internet there is the player's to retry.
+    std::fs::write(f.library_path(), b"corrupted").unwrap();
+    f.server.route("/lib.jar", broken);
+    assert_eq!(
+        f.run(OperationKind::Repair, a).await.outcome,
+        Outcome::Failed
+    );
+    tokio::time::sleep(Duration::from_millis(100)).await;
+    assert!(f.state.queue().is_empty());
+}
+
 fn active_entry(operation_id: &str) -> Active {
     Active {
         operation_id: operation_id.to_owned(),
@@ -1106,6 +1154,8 @@ struct HookState {
     state: Arc<AppState>,
     prepare: Mutex<Option<PrepareFn>>,
     launched: Arc<Mutex<Vec<InstanceId>>>,
+    /// What a look at the connection finds.
+    found: crate::state::dto::NetworkStatus,
 }
 
 impl StateAccess for HookState {
@@ -1126,6 +1176,51 @@ impl StateAccess for HookState {
 
     fn launch_after_install(&self, instance_id: InstanceId) {
         lock_or(&self.launched).push(instance_id);
+    }
+
+    fn look_at_connection(&self) -> BoxFuture<'_, ()> {
+        self.state.set_network(self.found);
+        Box::pin(async {})
+    }
+}
+
+/// The install ends before the launcher has noticed that the internet is gone: it looks,
+/// and only then decides whose turn it is to try again.
+#[tokio::test(flavor = "multi_thread")]
+async fn an_install_that_ends_first_looks_at_the_connection() {
+    use crate::state::dto::NetworkStatus;
+    for found in [NetworkStatus::Offline, NetworkStatus::Online] {
+        let f = Fixture::new().await;
+        let a = f.create("A");
+        f.server.route("/lib.jar", |_| Reply::Short {
+            declared: 50_000,
+            body: vec![1; 10],
+        });
+        f.state.set_network(NetworkStatus::Online);
+        let service = InstallService::new(
+            Arc::new(HookState {
+                state: Arc::clone(&f.state),
+                prepare: Mutex::new(None),
+                launched: Arc::default(),
+                found,
+            }),
+            Arc::clone(&f.source) as Arc<dyn PlanSource>,
+            HttpTransport::loopback(),
+            fast_config(),
+        );
+        let started = service
+            .start(&Uuid::new_v4().to_string(), OperationKind::Install, a)
+            .unwrap();
+        let ended = f.wait(&started.operation_id).await;
+        assert_eq!(ended.outcome, Outcome::Failed);
+        let offline = found == NetworkStatus::Offline;
+        for _ in 0..if offline { 100 } else { 5 } {
+            if !f.state.queue().is_empty() {
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+        assert_eq!(f.state.queue().len(), usize::from(offline));
     }
 }
 
@@ -1157,6 +1252,7 @@ async fn prepare_instance_runs_before_game_install_merges_stats_and_launches() {
             }))
         }))),
         launched: Arc::clone(&launched),
+        found: crate::state::dto::NetworkStatus::Online,
     });
     let service = InstallService::new(
         host,
@@ -1236,6 +1332,7 @@ async fn prepare_instance_skip_and_failure_preserve_ready_health() {
             }))
         }))),
         launched: Arc::clone(&launched),
+        found: crate::state::dto::NetworkStatus::Online,
     });
     let service = InstallService::new(
         Arc::clone(&host) as Arc<dyn StateAccess>,

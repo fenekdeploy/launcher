@@ -1022,7 +1022,7 @@
 }
 
 .installName {
-  flex: 1;
+  flex: 1 1 auto;
   min-inline-size: 0;
   overflow: hidden;
   font-size: var(--font-size-sm);
@@ -1031,10 +1031,12 @@
   white-space: nowrap;
 }
 
-/* Narrower than a field, the marks saying what the words said (a fifth wider since the owner's
-   2026-10-28 review, so more of the name shows). */
-.installs .install [role='combobox'] {
-  max-inline-size: 9.6rem;
+/* The player's field takes the row's free room, so a nick is cut only when the
+   installation's name leaves it none. */
+.installs .installName + div {
+  flex: 1000 0 9.6rem;
+  min-inline-size: 0;
+  max-inline-size: max-content;
 }
 
 /* "Default:" and the default player, as the list shows it. */
@@ -1090,4 +1092,20 @@
   inline-size: var(--control-height);
   padding-inline: 0;
   justify-content: center;
+}
+
+@media (min-width: 601px) and (max-width: 1000px) and (max-height: 500px) {
+  :root[data-android] .hero {
+    padding-block: var(--space-3);
+  }
+
+  :root[data-android] .heroBody {
+    max-inline-size: none;
+    gap: var(--space-3);
+  }
+}
+
+/* Android: no line kept for a wait that is not there. */
+:root[data-android] .signInWait:empty {
+  position: absolute;
 }

@@ -276,7 +276,9 @@ impl Transport for Http {
                     .header(reqwest::header::CONTENT_TYPE, "application/json")
                     .body(body);
             }
-            let mut response = request.send().await.map_err(|e| e.to_string())?;
+            let mut response = crate::connectivity::send(request)
+                .await
+                .map_err(|e| e.to_string())?;
             let status = response.status().as_u16();
             let mut bytes = Vec::new();
             while let Some(chunk) = response.chunk().await.map_err(|e| e.to_string())? {

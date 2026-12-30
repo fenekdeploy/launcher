@@ -59,7 +59,6 @@
       "tester": "Testovací účet",
       "loading": "Načítava sa program…",
       "unreachable": "Služba programu je momentálne nedostupná.",
-      "retry": "Skúsiť znova",
       "closed": "Program ešte nie je spustený.",
       "rules": "Pravidlá",
       "signIn": "Prihlásiť sa do účtu launchera",
@@ -323,7 +322,7 @@
         "update": "Aktualizovať",
         "later": "Neskôr"
       },
-      "helpTip": "Počet pozretí sa vynásobí vašou sadzbou a odmena sa pred vyplatením na chvíľu pozdrží. Denne môžete pridať až 10 videí a naraz mať až 50 aktívnych videí."
+      "helpTip": "Počet pozretí sa vynásobí vašou sadzbou a na vyplatenie treba chvíľu počkať. Denne môžete pridať až 10 videí a naraz mať až 50 aktívnych videí."
     },
     "palette": {
       "find": "Nájsť",
@@ -2852,7 +2851,7 @@
       "phoneRendererAuto": "Automaticky",
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
-      "phoneRendererHint": "Voľba „Automaticky“ vyberie MobileGlues pre Minecraft 1.17 a novší a GL4ES pre 1.16 a staršie verzie. Toto nastavenie meňte len vtedy, ak hra alebo mod nesprávne vykresľuje grafiku.",
+      "phoneRendererHint": "Voľba „Automaticky“ vyberie MobileGlues pre Minecraft 1.17 a novšie verzie a GL4ES pre 1.16 a staršie verzie. Toto nastavenie meňte len vtedy, ak hra alebo mod nesprávne vykresľuje grafiku.",
       "phoneRendererWarnMobileglues": "MobileGlues nepodporuje starší OpenGL 2.1, takže v Minecrafte 1.16 a starších verziách môže obrazovka zostať prázdna. Vyberte GL4ES alebo „Automaticky“.",
       "memoryUnit": "MiB",
       "memoryOutside": "Na tomto počítači musí byť maximum pamäte od {min, number, ::group-off} do {max, number, ::group-off} MiB.",
@@ -3520,11 +3519,13 @@
           "other": "Niečo iné"
         },
         "details": "Podrobnosti (nepovinné)",
-        "detailsExample": "Napríklad: niekto si v čete pýta heslo k vášmu účtu"
+        "detailsExample": "Napríklad: niekto si v čete pýta heslo k vášmu účtu",
+        "needReason": "Vyberte, čo nie je v poriadku."
       },
       "logsWait": "Záznamy sa ešte hľadajú. Chvíľu počkajte alebo zrušte začiarknutie, aby sa hodnotenie odoslalo bez nich.",
       "logsFailed": "Záznamy sa nepodarilo nájsť. Znova stlačte „Odoslať“ alebo zrušte začiarknutie, aby sa hodnotenie odoslalo bez nich.",
-      "refused": "Služba hodnotenie neprijala, preto sa neodoslalo. Váš text tu zostal. Odstráňte niektoré súbory a skúste to znova."
+      "refused": "Služba hodnotenie neprijala, preto sa neodoslalo. Váš text tu zostal. Odstráňte niektoré súbory a skúste to znova.",
+      "already": "Toto už možno v launcheri je"
     },
     "deleteInstance": {
       "delete": "Odstrániť inštaláciu",
@@ -5061,7 +5062,11 @@
         "sourceCheckedLabel": "Overené katalógom",
         "sourceCheckedTip": "Overené katalógom: súbor je uložený na našich serveroch a prešiel bezpečnostnou kontrolou.",
         "trailer": "Trailer",
-        "trailerPlay": "Pozrieť trailer"
+        "trailerPlay": "Pozrieť trailer",
+        "tooBig": "Tento modpack obsahuje {count, plural, one {# mod} few {# mody} many {# modu} other {# modov}}. Potrebuje približne {needs} GB pamäte, ale na tomto telefóne má hra k dispozícii približne {gets} GB.",
+        "forComputer": "Odložiť na počítač",
+        "savedForComputer": "Odložené na počítač",
+        "installAnyway": "Aj tak nainštalovať"
       },
       "add": {
         "title": "Pridať {title} do {name}",
@@ -5370,7 +5375,6 @@
       },
       "requests": {
         "hint": "Čo si žiadal pridať do katalógu a v akom stave sú tvoje žiadosti.",
-        "none": "Zatiaľ žiadne žiadosti.",
         "refresh": "Obnoviť",
         "states": {
           "queued": "Čaká",
@@ -6143,7 +6147,6 @@
         "sharedNone": "Zatiaľ ste nič nezdieľali.",
         "ready": "Pripravené na zdieľanie",
         "readyHelp": "Vaše inštalácie s modmi a vaše vlastné súbory, ktoré ste ešte nezdieľali.",
-        "readyNone": "Zatiaľ nič nové na zdieľanie.",
         "requests": "Moje žiadosti",
         "changed": "Zmenené",
         "checking": "Kontroluje sa",
@@ -6276,7 +6279,25 @@
         "newVersion": "Nová verzia",
         "whoFixed": "Len tvorca modpacku rozhoduje, kto ho dostane."
       },
-      "modpackIsInstallation": "Modpack sa nainštaluje ako nová inštalácia s vlastnou verziou Minecraftu, mod loaderom a modmi."
+      "modpackIsInstallation": "Modpack sa nainštaluje ako nová inštalácia s vlastnou verziou Minecraftu, mod loaderom a modmi.",
+      "packFit": {
+        "forPhone": "Pre tento telefón",
+        "tabs": {
+          "light": "Nenáročné",
+          "heavy": "Náročné",
+          "computer": "Pre počítač"
+        },
+        "fitHow": "Riadime sa pamäťou a procesorom telefónu a počtom modov v modpacku.",
+        "heavyHow": "Môžu sa dlho spúšťať a zasekávať. Modpacky, v ktorých sme ešte nespočítali mody, sú na konci zoznamu.",
+        "computerHow": "Tieto modpacky obsahujú toľko modov, že telefónu zvyčajne nestačí pamäť. Aj tak si môžete nainštalovať ktorýkoľvek z nich.",
+        "none": "Zatiaľ tu nie sú žiadne modpacky.",
+        "mods": "{count, plural, one {# mod} few {# mody} many {# modu} other {# modov}}",
+        "words": {
+          "light": "Nenáročný",
+          "heavy": "Náročný",
+          "computer": "Pre počítač"
+        }
+      }
     },
     "worlds": {
       "title": "Svety s priateľmi",
@@ -6345,13 +6366,6 @@
         "players": "{count, plural, =0 {Zatiaľ nikto nehrá} one {# hráč: {names}} few {# hráči: {names}} many {# hráča: {names}} other {# hráčov: {names}}}",
         "health": "{tps} TPS, {ms} ms na tik",
         "behind": "{count, plural, one {Server za posledných 10 minút nestíhal # raz} few {Server za posledných 10 minút nestíhal # razy} many {Server za posledných 10 minút nestíhal # razu} other {Server za posledných 10 minút nestíhal # ráz}}",
-        "phases": {
-          "starting": "Spúšťa sa",
-          "ready": "Otvorený",
-          "stopping": "Ukladá a zatvára sa",
-          "exited": "Zatvorený",
-          "restarting": "Reštartuje sa"
-        },
         "ended": {
           "stopped": "Svet bol zatvorený a uložený.",
           "server_exited": "Server sveta sa zastavil.",
@@ -6369,7 +6383,6 @@
         "titleUnknownStopping": "Tvoj svet sa ukladá a zatvára",
         "titleUnknownClosed": "Tvoj svet je zatvorený",
         "titleRestarting": "Svet „{room}“ sa reštartuje",
-        "restarting": "{why, select, hung {Server zamrzol o {time}} other {Server spadol o {time}}}. Launcher ho znova spúšťa. Kamaráti môžu počkať v hre a automaticky sa pripoja späť.",
         "restarted": "{why, select, hung {Server zamrzol o {time} a bol reštartovaný.} other {Server spadol o {time} a bol reštartovaný.}}",
         "restartMod": "Vyzerá to, že to spôsobil mod „{mod}“.",
         "restartCount": "Reštarty za túto hodinu: {count} z {limit}.",
@@ -6390,21 +6403,33 @@
           "saved": "Váš svet je uložený.",
           "lastMinutes": "Posledných pár minút sa možno neuložilo."
         },
-        "memory": "Pamäť: {used} z {max}"
+        "memory": "Pamäť: {used} z {max}",
+        "titleStarting": "Svet „{room}“ sa spúšťa",
+        "titleUnknownStarting": "Váš svet sa spúšťa",
+        "closesNext": "Svet sa zatvorí hneď po uložení.",
+        "titleReopening": "Svet „{room}“ sa znova otvára",
+        "titleUnknownReopening": "Váš svet sa znova otvára",
+        "reopeningShort": "Spojenie sa prerušilo. Kamaráti sa automaticky pripoja späť.",
+        "titleUnknownRestarting": "Váš svet sa reštartuje",
+        "crashed": "{why, select, hung {Server zamrzol o {time}.} other {Server spadol o {time}.}}",
+        "friendsReturn": "Kamaráti sa automaticky pripoja späť."
       },
       "guest": {
         "title": "V miestnosti {room}",
         "connected": "Spojenie s hostiteľom je nadviazané. Stlačením Hrať spustíš hru.",
         "lost": "Spojenie s hostiteľom sa prerušilo.",
-        "path": {
-          "direct": "Pripojenie: priamo k počítaču hostiteľa.",
-          "relay": "Pripojenie: cez náš sprostredkovací server. Priame spojenie medzi počítačmi sa nepodarilo nadviazať.",
-          "relayIn": "Pripojenie: cez náš sprostredkovací server ({city}). Priame spojenie medzi počítačmi sa nepodarilo nadviazať."
-        },
         "reconnecting": "Spojenie s hostiteľom sa prerušilo. Pripája sa znova…",
         "again": "Pripojiť znova",
         "titleUnknown": "Vo svete kamaráta",
-        "restarting": "Svet sa reštartuje. Ak si v hre, hra sa automaticky znova pripojí, len čo bude svet opäť dostupný."
+        "restarting": "Svet sa reštartuje. Ak si v hre, hra sa automaticky znova pripojí, len čo bude svet opäť dostupný.",
+        "titleLost": "Spojenie so svetom „{room}“ sa prerušilo",
+        "titleRefused": "Nepodarilo sa pripojiť do sveta „{room}“",
+        "route": {
+          "direct": "Priame spojenie s hostiteľom",
+          "relay": "Spojenie cez prenosový server",
+          "relayIn": "Spojenie cez prenosový server: {city}"
+        },
+        "relayWhy": "Počítače sa nepodarilo spojiť priamo, preto spojenie prebieha cez náš prenosový server."
       },
       "refusals": {
         "BAD_FRAME": "Launcher hostiteľa nerozumel tvojmu Launcheru. Aktualizuj oba.",
@@ -6644,7 +6669,6 @@
         "title": "Tvoje svety pre jedného hráča",
         "hint": "Môžeš ich skopírovať medzi svety s priateľmi. Originál zostane vo svojej inštalácii.",
         "meta": "{installation}, {game}",
-        "none": "V tvojich inštaláciách zatiaľ nie sú žiadne svety pre jedného hráča.",
         "importNamed": "Importovať {name}",
         "metaSize": "{installation}, {game}, {size}"
       },
@@ -6804,7 +6828,18 @@
         "prepButton": "Stiahnuť vopred",
         "prepDone": "Všetko je stiahnuté. Keď sa svet otvorí, pripojenie potrvá len pár sekúnd.",
         "notify": "Upozorniť ma na otvorenie sveta",
-        "closedTitle": "Svet je zatvorený"
+        "closedTitle": "Svet je zatvorený",
+        "metaOne": "čaká sa na mod {mod}",
+        "metaMany": "pripravené mody: {ready, number} z {total, number}",
+        "notMade": "svet sa nevytvoril",
+        "note": "{count, plural, one {Hľadáme mod a kontrolujeme ho. Keď bude pripravený, svet sa automaticky vytvorí.} few {Hľadáme mody a kontrolujeme ich. Keď budú pripravené, svet sa automaticky vytvorí.} many {Hľadáme mody a kontrolujeme ich. Keď budú pripravené, svet sa automaticky vytvorí.} other {Hľadáme mody a kontrolujeme ich. Keď budú pripravené, svet sa automaticky vytvorí.}}",
+        "slow": "{count, plural, one {Kontrola trvá dlhšie, ale svet sa automaticky vytvorí. Nechcete čakať? Nech si priateľ nainštaluje tento mod. Potom ho pozvite do svojho sveta pre jedného hráča.} few {Kontrola trvá dlhšie, ale svet sa automaticky vytvorí. Nechcete čakať? Nech si priateľ nainštaluje tieto mody. Potom ho pozvite do svojho sveta pre jedného hráča.} many {Kontrola trvá dlhšie, ale svet sa automaticky vytvorí. Nechcete čakať? Nech si priateľ nainštaluje tieto mody. Potom ho pozvite do svojho sveta pre jedného hráča.} other {Kontrola trvá dlhšie, ale svet sa automaticky vytvorí. Nechcete čakať? Nech si priateľ nainštaluje tieto mody. Potom ho pozvite do svojho sveta pre jedného hráča.}}",
+        "busy": "Mody sú pripravené. Svet sa automaticky vytvorí, keď zavriete hru.",
+        "missingOne": "Mod {mod} sa nepodarilo nájsť. Aj s týmto modom môžete hrať spolu: požiadajte priateľa, aby si ho tiež nainštaloval, a potom ho pozvite do svojho sveta pre jedného hráča.",
+        "missingMany": "Tieto mody sa nepodarilo nájsť. Aj s týmito modmi môžete hrať spolu: požiadajte priateľa, aby si ich tiež nainštaloval, a potom ho pozvite do svojho sveta pre jedného hráča.",
+        "stop": "Zrušiť",
+        "remove": "Odstrániť",
+        "play": "Otvoriť hru"
       },
       "signedOut": {
         "ownTitle": "Vlastný svet s priateľmi",
@@ -6812,10 +6847,6 @@
         "signInAgain": "Platnosť prihlásenia do účtu launchera vypršala. Prihlás sa znova.",
         "serversTitle": "Online servery",
         "serversText": "Veľké servery s vlastnými komunitami. Účet launchera nepotrebuješ.",
-        "serversLoading": "Hľadajú sa servery…",
-        "serversOfflineTitle": "Bez internetu",
-        "serversOfflineText": "Servery sa tu zobrazia, keď bude launcher znova online.",
-        "serversNone": "Momentálne tu nie sú žiadne servery.",
         "moreTitle": "Čo ešte ponúka účet launchera",
         "skinsTitle": "Skiny a plášte",
         "skinsText": "V HD aj animované. Uvidia ich všetci s modom launchera.",
@@ -6890,8 +6921,6 @@
         "offHint": "Mod je v nastaveniach vypnutý. Keď ho zapneš, začne fungovať pri ďalšom spustení hry.",
         "turnedOn": "Mod launchera je zapnutý. Reštartuj hru a môžeš pozvať priateľov.",
         "turnOn": "Zapnúť",
-        "modsTitle": "Tieto mody sa priateľom nenainštalujú automaticky",
-        "modsHint": "Tieto mody nie sú v katalógu launchera. Pridajte ich cez odkaz na karte Mody, odstráňte ich z inštalácie alebo svet aj tak otvorte, ak už priatelia majú rovnaké mody.",
         "showFiles": "Zobraziť súbory",
         "tag": "Svet pre jedného hráča",
         "openWhile": "Otvorený, kým {owner} hrá",
@@ -6899,10 +6928,20 @@
         "phoneLimit": "Naraz {count, plural, one {sa môže pripojiť najviac # priateľ} few {sa môžu pripojiť najviac # priatelia} many {sa môže pripojiť najviac # priateľa} other {sa môže pripojiť najviac # priateľov}}: na telefóne beží svet aj tvoja hra, preto sa viac zahrieva a batéria sa vybíja rýchlejšie.",
         "phoneWeakTitle": "Tento telefón nezvládne svet pre priateľov",
         "phoneWeakHint": "Server a hra na tomto telefóne bežia spolu príliš pomaly. Priatelia ťa namiesto toho môžu pozvať do svojho sveta.",
-        "harmfulTitle": "Tieto mody sú zablokované ako škodlivé",
-        "harmfulHint": "Pred otvorením sveta pre priateľov ich odstráňte z inštalácie.",
         "openAnyway": "Aj tak otvoriť",
-        "tooManyInvites": "Do tohto sveta už bolo odoslaných 20 pozvánok, ďalšie zatiaľ poslať nemožno. Každá platí 24 hodín, skúste to neskôr."
+        "tooManyInvites": "Do tohto sveta už bolo odoslaných 20 pozvánok, ďalšie zatiaľ poslať nemožno. Každá platí 24 hodín, skúste to neskôr.",
+        "phoneWeakShort": "Radšej nech vás priatelia pozvú do svojho sveta.",
+        "harmfulOne": "Mod {mod} je nebezpečný",
+        "harmfulMany": "Nebezpečné mody: {count, number}",
+        "harmfulRemove": "{count, plural, one {Odstráňte ho, aby ste mohli pozvať priateľov.} few {Odstráňte ich, aby ste mohli pozvať priateľov.} many {Odstráňte ich, aby ste mohli pozvať priateľov.} other {Odstráňte ich, aby ste mohli pozvať priateľov.}}",
+        "waitOne": "Hľadá sa mod {mod}",
+        "waitMany": "Hľadajú sa mody: hotovo {ready, number} z {total, number}",
+        "waitHint": "Po kontrole budete môcť pozvať priateľov.",
+        "missingOne": "Mod {mod} sa nenašiel",
+        "missingMany": "{count, plural, one {Nenašiel sa # mod} few {Nenašli sa # mody} many {Nenašlo sa # modu} other {Nenašlo sa # modov}}",
+        "missingHint": "{count, plural, one {Priatelia si ho budú musieť nainštalovať sami.} few {Priatelia si ich budú musieť nainštalovať sami.} many {Priatelia si ich budú musieť nainštalovať sami.} other {Priatelia si ich budú musieť nainštalovať sami.}}",
+        "failedTitle": "Svet sa nepodarilo otvoriť pre priateľov",
+        "again": "Skúsiť znova"
       },
       "openCount": "Otvorený · {online} z {max}",
       "playingCount": "{online} z {max}",
@@ -6925,10 +6964,6 @@
         "stopAndStart": "Zatvoriť svet a odovzdať",
         "starting": "Príprava…",
         "betterAction": "Odovzdať hráčovi {nick}",
-        "sourceTitle": "Odovzdávanie hostingu hráčovi {nick}",
-        "sourceTitleUnknown": "Odovzdávanie hostingu",
-        "targetTitle": "{nick} vám chce odovzdať hosting",
-        "targetTitleUnknown": "Preberanie hostingu tohto sveta",
         "offerMeta": "{size} · {files, plural, one {# súbor} few {# súbory} many {# súboru} other {# súborov}}",
         "offerHint": "Prijmite prenos na tomto počítači, aby ste si stiahli svet a stali sa jeho hostiteľom. Pred prvým otvorením bude potrebné prijať licenčnú zmluvu Minecraft EULA. Nezatvárajte Fenek, kým sa prenos nedokončí.",
         "phoneOnly": "Otvorte Fenek na počítači, aby ste mohli prijať tento svet a hostiť ho.",
@@ -6942,16 +6977,31 @@
         "expired": "Platnosť ponuky na odovzdanie vypršala skôr, než bola prijatá.",
         "phases": {
           "preparing": "Vytvára sa záloha sveta a pripravuje sa prenos…",
-          "waiting": "Čaká sa, kým nový hostiteľ prijme prenos na svojom počítači…",
-          "sending": "Odosielajú sa súbory sveta…",
-          "receiving": "Sťahujú a overujú sa súbory sveta…",
-          "committing": "Odovzdávajú sa práva vlastníka miestnosti…",
-          "done": "Odovzdávanie dokončené.",
-          "failed": "Odovzdávanie zlyhalo."
-        }
+          "committing": "Odovzdávajú sa práva vlastníka miestnosti…"
+        },
+        "targetTitle": "{nick} vám odovzdáva svet „{room}“",
+        "offerShort": "Odteraz bude bežať na vašom počítači.",
+        "sending": "Odovzdávanie sveta „{room}“",
+        "receiving": "Sťahovanie sveta „{room}“",
+        "handed": "Svet „{room}“ bol odovzdaný",
+        "taken": "Svet „{room}“ je teraz váš",
+        "notDone": "Svet „{room}“ sa nepodarilo odovzdať",
+        "waitingFor": "Čaká sa, kým {nick} prijme prenos na svojom počítači…",
+        "acceptAgain": "Prijať znova"
       },
       "keptOnPhone": "Na tomto telefóne",
-      "phoneRoom": "Na otvorenie miestnosti potrebujete počítač. Na telefóne pozvite priateľov priamo z hry: otvorte svet pre jedného hráča a ťuknite na „Pozvať priateľov“."
+      "phoneRoom": "Na otvorenie miestnosti potrebujete počítač. Na telefóne pozvite priateľov priamo z hry: otvorte svet pre jedného hráča a ťuknite na „Pozvať priateľov“.",
+      "disconnectShort": "Odísť",
+      "missing": {
+        "more": "{count, plural, one {a ešte # ďalší} few {a ešte # ďalšie} many {a ešte # ďalšieho} other {a ešte # ďalších}}",
+        "title": "Mody mimo katalógu: {count, number}",
+        "states": {
+          "searching": "Hľadá sa",
+          "checking": "Kontroluje sa",
+          "ready": "Hotovo",
+          "not_found": "Nenašiel sa"
+        }
+      }
     },
     "advancements": {
       "title": "Pokroky",
@@ -7174,7 +7224,6 @@
       "paging": "Strany katalógu",
       "loading": "Načítava sa katalóg",
       "failed": "Katalóg sa nepodarilo načítať. Skontroluj pripojenie a skús to znova.",
-      "retry": "Skúsiť znova",
       "nothing": "Nič sa nenašlo. Zmeň vyhľadávanie alebo filtre.",
       "reset": "Obnoviť filtre",
       "detailsLoading": "Načítavajú sa podrobnosti",
@@ -7855,7 +7904,12 @@
       "noticeZypper": "Táto kópia Launchera bola nainštalovaná z balíka .rpm a dostáva aktualizácie z nášho repozitára pre zypper.",
       "availableBodyRestart": "Stiahni aktualizáciu a potom reštartuj Launcher, aby sa nainštalovala.",
       "readyBodyRestart": "Aktualizácia je stiahnutá a overená. Táto kópia Launchera nie je v inštalačnom priečinku, preto sa aktualizácia nainštaluje až po reštartovaní Launchera.",
-      "readyShortRestart": "Stiahnuté. Reštartuj Launcher, aby sa aktualizácia nainštalovala."
+      "readyShortRestart": "Stiahnuté. Reštartuj Launcher, aby sa aktualizácia nainštalovala.",
+      "space": {
+        "needsSpace": "Aktualizácia potrebuje miesto",
+        "barTitle": "Nedostatok miesta na aktualizáciu",
+        "barSub": "Treba {need}, no voľných je len {free}."
+      }
     },
     "downloads": {
       "title": "Sťahovania",
@@ -8499,7 +8553,8 @@
       },
       "safetyTipShort": "Nikomu neprezrádzajte svoje heslo ani kódy z e-mailov a SMS, ani priateľom.",
       "askTitle": "Prihláste sa a spýtajte sa Feneka",
-      "askSignedOut": "Vašu otázku sme uložili. Po prihlásení ju nájdete tu. Účet je zadarmo."
+      "askSignedOut": "Vašu otázku sme uložili. Po prihlásení ju nájdete tu. Účet je zadarmo.",
+      "askFirst": "Pomôže vám s modmi, pádmi hry aj hraním s priateľmi. Účet je zadarmo."
     },
     "voice": {
       "call": "Zavolať",
@@ -9641,7 +9696,8 @@
         "noSpace": "V telefóne nie je dosť miesta na tento súbor.",
         "tooLarge": "Súbor je pre launcher príliš veľký.",
         "unreadable": "Súbor sa nepodarilo prečítať.",
-        "addShaderPack": "Pridať shadery"
+        "addShaderPack": "Pridať shadery",
+        "bedrockWorld": "Tento svet je z Minecraftu pre telefóny a konzoly (Bedrock Edition). Java Edition ho nedokáže otvoriť."
       },
       "folderFallback": {
         "titles": {
@@ -9963,7 +10019,8 @@
         "warning": "Ak ste to práve nezadali sami, stlačte „Teraz nie“."
       },
       "journal": {
-        "fatalAlert": "Launcher sa zastavil pre vnútornú chybu.\n\nZáznam o chybe sa uložil. Ak chcete odoslať hlásenie, spustite Launcher znova."
+        "fatalAlert": "Launcher sa zastavil pre vnútornú chybu.\n\nZáznam o chybe sa uložil. Ak chcete odoslať hlásenie, spustite Launcher znova.",
+        "noWebview": "Launcher sa nedá spustiť, pretože vo Windowse chýba súčasť WebView2.\n\nNainštalujte Fenek Launcher znova a chýbajúca súčasť sa obnoví. Vaše svety a mody sú v bezpečí."
       },
       "discord": {
         "getLauncher": "Stiahnuť Launcher",
@@ -10522,7 +10579,7 @@
       "spare": {
         "title": "Nepotrebné súbory Launchera · {size}",
         "text": "Verzie hry, knižnice a Java, ktoré už nepotrebuje žiadna inštalácia, a nedokončené sťahovania. Svety, mody a snímky obrazovky zostanú.",
-        "short": "Nepotrebné verzie hry, Java a nedokončené sťahovania. Svety a mody zostanú.",
+        "short": "Nepotrebné verzie hry. Svety a mody zostanú.",
         "button": "Odstrániť",
         "clearing": "Odstraňuje sa…"
       },
@@ -10545,7 +10602,7 @@
         "title": "Systémové úložisko",
         "text": "Systém zobrazí veľké a dočasné súbory aj aplikácie, ktoré nepoužívate.",
         "phoneTitle": "Úložisko telefónu",
-        "phoneText": "Android zobrazí, čo zaberá miesto.",
+        "phoneText": "Zobrazí, čo zaberá miesto.",
         "button": "Otvoriť"
       },
       "takes": "Zaberie približne {size}",
@@ -10553,7 +10610,10 @@
       "waitsOther": "Keď bude miesta dosť, Launcher automaticky dokončí, čo začal.",
       "hintMove": "Disk {disk} je takmer plný. Na disku {other} je voľných {free}. Presunúť tam hry?",
       "hintMoveButton": "Presunúť na {other}",
-      "hintLow": "{where, select, phone {V pamäti telefónu} none {Na disku} other {Na disku {disk}}} už takmer nie je miesto: voľných je {free}."
+      "hintLow": "{where, select, phone {V pamäti telefónu} none {Na disku} other {Na disku {disk}}} už takmer nie je miesto: voľných je {free}.",
+      "leadUpdate": "Aktualizácia Launchera potrebuje {need}, ale {where, select, phone {v pamäti telefónu} none {na disku} other {na disku {disk}}} je voľných len {free}.",
+      "waitsUpdate": "Keď bude miesta dosť, aktualizácia bude automaticky pokračovať.",
+      "waitsUpdatePhone": "Potom bude aktualizácia automaticky pokračovať."
     },
     "startup": {
       "title": "Spúšťanie",
@@ -10592,6 +10652,37 @@
       "help2": "Nainštalujte ponúkanú aktualizáciu macOS alebo Safari.",
       "help3": "Znova otvorte Launcher.",
       "helpKeep": "O svoje súbory, svety ani nastavenia neprídete."
+    },
+    "loadFailed": {
+      "offlineTitle": "Bez internetu",
+      "offlineText": "Hrať môžete aj bez neho. Keď sa pripojenie obnoví, stránka sa načíta sama.",
+      "title": "Stránku sa nepodarilo načítať",
+      "retry": "Skúsiť znova"
+    },
+    "signInWays": {
+      "noGameText": "Kúpili ste si hru cez iný e-mail? Prihláste sa do daného účtu. Minecraft na telefóne či konzole (Bedrock) je samostatná hra a tu nefunguje.",
+      "buy": "Kúpiť hru",
+      "other": "Prihlásiť sa do iného účtu",
+      "byNick": "Hrať s prezývkou",
+      "childTitle": "Toto je detský účet",
+      "childText": "Požiadajte dospelého, aby v rodinných nastaveniach Microsoftu povolil hru online. Potom sa znova prihláste.",
+      "family": "Rodinné nastavenia",
+      "termsTitle": "Ešte treba prijať podmienky Xboxu",
+      "termsText": "Prihláste sa týmto účtom na xbox.com a prijmite podmienky. Potom sa tu znova prihláste.",
+      "xbox": "Otvoriť xbox.com",
+      "declinedTitle": "Prihlásenie bolo zrušené na telefóne",
+      "declinedText": "Ak sa to stalo omylom, vyžiadajte si nový kód.",
+      "offlineTitle": "Nepodarilo sa získať kód",
+      "retry": "Skúsiť znova",
+      "savedReauth": "Znova sa prihláste do účtu {name}",
+      "savedReauthText": "Microsoft žiada opätovné prihlásenie. Kým sa neprihlásite, hra sa nespustí.",
+      "savedNoGame": "Účet {name} už nemá hru",
+      "savedNoGameText": "Možno vám vypršalo predplatné Game Pass. Obnovte si ho alebo sa prihláste do účtu, na ktorom je hra kúpená.",
+      "savedRestricted": "Účet {name} má obmedzenia",
+      "setupNick": "Už len vybrať prezývku",
+      "setupNickText": "Hru už máte kúpenú, ale bez prezývky sa nespustí.",
+      "setupXbox": "Už len vytvoriť profil Xbox",
+      "savedRestrictedText": "Požiadajte dospelého, aby v rodinných nastaveniach Microsoftu povolil hru online."
     }
   },
   "errors": {
@@ -10744,7 +10835,7 @@
     "Deleting the old data folder": "Odstraňovanie starého priečinka s údajmi",
     "Couldn’t save details of an interrupted operation.": "Podrobnosti o prerušenej operácii sa nepodarilo uložiť.",
     "Couldn’t download {what} (HTTP {status}).": "Sťahovanie {what} zlyhalo (HTTP {status}).",
-    "The map stopped drawing.": "Vykresľovanie mapy sa zastavilo.",
+    "The map stopped rendering.": "Vykresľovanie mapy sa zastavilo.",
     "Duplicating stopped.": "Duplikovanie bolo zastavené.",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "Každý parameter JVM musí začínať znakom „-“, hodnota sa píše za „=“: {option}",
     "Each part of the feed can only be hidden once.": "Každú časť Noviniek možno skryť iba raz.",
@@ -10821,7 +10912,7 @@
     "mod loader metadata": "metaúdaje mod loadera",
     "There’s no Java program at this path.": "Na tejto ceste sa nenašiel program Java.",
     "No RTX Remix release found.": "Nenašlo sa žiadne vydanie RTX Remix.",
-    "The mirror has no address for this.": "Na zrkadle nie je žiadna adresa.",
+    "The mirror doesn’t have this file.": "Na zrkadle nie je žiadna adresa.",
     "No modpacks were found in this launcher’s folder.": "V priečinku tohto launchera sa nenašli žiadne modpacky.",
     "There’s no client for this source.": "Pre tento zdroj nie je dostupný klient.",
     "There’s no download waiting for an answer.": "Žiadne sťahovanie nečaká na odpoveď.",
@@ -11041,7 +11132,7 @@
     "The host changed the room's mods. Press Play again to get them.": "Hostiteľ zmenil mody miestnosti. Znova stlač Hrať a stiahni ich.",
     "The host’s address doesn’t match.": "Adresa hostiteľa sa nezhoduje.",
     "Can’t reach the host’s computer.": "Počítač hostiteľa je nedostupný.",
-    "The host’s nick can’t join as a guest.": "S prezývkou hostiteľa sa nedá pripojiť ako hosť.",
+    "The host’s nick isn’t available to guests.": "S prezývkou hostiteľa sa nedá pripojiť ako hosť.",
     "The icon can’t be larger than 512 KB.": "Ikona nesmie byť väčšia než 512 KB.",
     "Couldn’t read the icon.": "Nepodarilo sa načítať ikonu.",
     "The icon must be a PNG, JPEG or WebP picture no larger than 2048 pixels.": "Ikona musí byť obrázok PNG, JPEG alebo WebP s rozmermi najviac 2048 pixelov.",
@@ -11113,7 +11204,7 @@
     "Couldn’t read the modpack.": "Nepodarilo sa prečítať modpack.",
     "Couldn’t save the modpack.": "Nepodarilo sa zapísať modpack.",
     "Couldn’t connect to the mods catalog.": "Nepodarilo sa vytvoriť klienta katalógu modov.",
-    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or pick its version for this installation’s lwjgl3ify.": "V priečinku mods je iná zostava lwjgl3ify než {version} nastavená pre túto inštaláciu. Odstráň ju z priečinka mods alebo pre lwjgl3ify v inštalácii vyber jej verziu.",
+    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or choose the same lwjgl3ify version in this installation’s settings.": "V priečinku mods je iná zostava lwjgl3ify než {version} nastavená pre túto inštaláciu. Odstráň ju z priečinka mods alebo pre lwjgl3ify v inštalácii vyber jej verziu.",
     "The monthly limit can’t be more than {max} MiB.": "Mesačný limit môže byť najviac {max} MiB.",
     "The new folder can’t be inside the current data folder or contain it.": "Nový priečinok nemôže byť v aktuálnom priečinku s údajmi ani ho obsahovať.",
     "The file you opened isn’t there anymore. Open it again.": "Otvorený súbor už nie je na pôvodnom mieste. Otvor ho znova.",
@@ -11222,7 +11313,7 @@
     "The world server stopped while starting.": "Server sveta sa počas spúšťania zastavil.",
     "The world server with the new mods didn’t shut down properly.": "Server sveta s novými modmi sa nevypol správne.",
     "Couldn’t set up protection for the world server.": "Nepodarilo sa nastaviť ochranu servera sveta.",
-    "The world server's settings are too large for a world.": "Nastavenia servera sveta sú pre svet príliš veľké.",
+    "The world server’s settings take up too much space.": "Nastavenia servera sveta sú pre svet príliš veľké.",
     "The world update stopped.": "Aktualizácia sveta sa zastavila.",
     "The world’s data pack folder isn’t actually a folder.": "Priečinok dátových balíkov sveta nie je priečinok.",
     "The world's earlier mods are gone. Restore one of its backups.": "Pôvodné mody sveta už nie sú k dispozícii. Obnov jednu zo záloh sveta.",
@@ -11246,7 +11337,6 @@
     "There’s no folder with this code. Check the code and try again.": "Priečinok s týmto kódom neexistuje. Skontroluj kód a skús to znova.",
     "There’s no game log to share yet.": "Zatiaľ nie je k dispozícii žiadny denník hry na zdieľanie.",
     "There’s no gamepad mod for this version of the game yet.": "Pre túto verziu hry zatiaľ neexistuje mod na hranie s gamepadom.",
-    "There’s nothing here the launcher can bring in: no instance from another launcher, no mods folder and no game folder.": "Nie je tu žiadna inštalácia, ktorú by launcher mohol preniesť: ani inštalácia z iného launchera, ani priečinok s modmi, ani priečinok hry.",
     "There’s no pack with this code. Check the code and try again.": "Modpack s týmto kódom neexistuje. Skontroluj kód a skús to znova.",
     "There’s no sign-in with that identifier.": "Prihlásenie s týmto identifikátorom neexistuje.",
     "There’s no unfinished search.": "Nie je tu žiadne nedokončené vyhľadávanie.",
@@ -11286,12 +11376,12 @@
     "This backup is too old to become a new installation.": "Táto záloha je príliš stará na vytvorenie novej inštalácie.",
     "This backup doesn’t exist anymore.": "Táto záloha už neexistuje.",
     "This block can’t be added to this installation.": "Túto skupinu modov nemožno pridať do tejto inštalácie.",
-    "This change to your favourites can’t be made.": "Túto zmenu obľúbených nemožno vykonať.",
+    "The launcher can’t change your favorites this way.": "Túto zmenu obľúbených nemožno vykonať.",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "Tento detský účet treba pridať do rodiny Microsoft alebo musí rodič povoliť hranie online.",
     "This code has expired. Show a new one on the computer.": "Tento kód už neplatí. Zobraz si na počítači nový.",
-    "This code leads to a different pack, not the one this installation was made from.": "Tento kód vedie k inému modpacku, nie k tomu, z ktorého bola vytvorená táto inštalácia.",
-    "This code no longer leads to a pack. Ask for a new one.": "Tento kód už nevedie k modpacku. Požiadaj o nový.",
-    "This code now leads to a different version of the pack. Open the code again.": "Tento kód teraz vedie k inej verzii modpacku. Otvor kód znova.",
+    "This code is for a different pack, not the one this installation was made from.": "Tento kód vedie k inému modpacku, nie k tomu, z ktorého bola vytvorená táto inštalácia.",
+    "This pack code no longer works. Ask for a new one.": "Tento kód už nevedie k modpacku. Požiadaj o nový.",
+    "This code is now for a different version of the pack. Enter the code again.": "Tento kód teraz vedie k inej verzii modpacku. Otvor kód znova.",
     "Couldn’t find this collection. Only public collections can be read, so check that it isn’t private.": "Táto kolekcia sa nenašla. Načítať sa dajú len verejné kolekcie. Skontroluj, či nie je súkromná.",
     "This computer has {physicalMib} MiB of memory. The game ({gameMib} MiB), the world server ({serverMib} MiB) and the system ({reserveMib} MiB) need more. Give the server or the game less memory.": "Tento počítač má {physicalMib} MiB pamäte. Hra ({gameMib} MiB), server sveta ({serverMib} MiB) a systém ({reserveMib} MiB) potrebujú viac. Prideľ serveru alebo hre menej pamäte.",
     "This computer is already in a room. Leave it first.": "Tento počítač už je v miestnosti. Najprv ju opusť.",
@@ -11315,8 +11405,8 @@
     "This folder can’t be turned into an installation.": "Z tohto priečinka nemožno vytvoriť inštaláciu.",
     "This folder has too many files with that name.": "V tomto priečinku je príliš veľa súborov s týmto názvom.",
     "This folder isn’t a Minecraft world.": "Tento priečinok nie je svet Minecraftu.",
-    "This game run doesn’t exist.": "Toto spustenie hry neexistuje.",
-    "This game run is unknown.": "Toto spustenie hry nie je známe.",
+    "This game session doesn’t exist.": "Toto spustenie hry neexistuje.",
+    "The launcher doesn’t recognize this game session.": "Toto spustenie hry nie je známe.",
     "This game version isn’t available while safe chat is on, because it doesn’t have our mod that hides bad words and links.": "Kým je zapnutý bezpečný chat, táto verzia hry nie je dostupná. Nemá náš mod, ktorý skrýva nevhodné slová a odkazy.",
     "This installation already exists.": "Táto inštalácia už existuje.",
     "This installation can’t have any more pinned files.": "Táto inštalácia už má maximálny počet pripnutých súborov.",
@@ -11334,7 +11424,7 @@
     "This installation is too large to export as a modpack.": "Táto inštalácia je príliš veľká na export ako modpack.",
     "This installation needs Java 9 or newer. Choose another Java for it, or Auto.": "Táto inštalácia vyžaduje Javu 9 alebo novšiu. Vyber pre ňu inú Javu alebo možnosť „Automaticky“.",
     "This installation record was written by a newer launcher.": "Záznam tejto inštalácie vytvorila novšia verzia launchera.",
-    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app does not have it yet: it comes with an update.": "Táto inštalácia sa spúšťa cez launchwrapper (Forge do 1.12.2, LiteLoader), ktorý potrebuje Javu 8 pre telefón. Táto verzia aplikácie ju ešte nemá. Príde s aktualizáciou.",
+    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app doesn’t have it yet. It will be added in an update.": "Táto inštalácia sa spúšťa cez launchwrapper (Forge do 1.12.2, LiteLoader), ktorý potrebuje Javu 8 pre telefón. Táto verzia aplikácie ju ešte nemá. Príde s aktualizáciou.",
     "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which runs on Java 8 only. Choose Java 8 for it, or Auto.": "Táto inštalácia sa spúšťa cez launchwrapper (Forge do 1.12.2, LiteLoader), ktorý funguje iba s Javou 8. Vyber pre ňu Javu 8 alebo možnosť „Automaticky“.",
     "This installation uses the game's shared server list.": "Táto inštalácia používa spoločný zoznam serverov hry.",
     "This installation was created by a newer launcher and is read-only here.": "Túto inštaláciu vytvorila novšia verzia launchera. Tu je dostupná iba na čítanie.",
@@ -11424,7 +11514,7 @@
     "This screenshot no longer exists.": "Táto snímka obrazovky už neexistuje.",
     "This search can’t be done.": "Takéto vyhľadávanie nie je možné.",
     "This server is not in the game's server list.": "Tento server nie je v zozname serverov hry.",
-    "This sign-in was replaced by a newer account action.": "Toto prihlásenie nahradila novšia akcia s účtom.",
+    "This sign-in was canceled because you did something else with your accounts.": "Toto prihlásenie nahradila novšia akcia s účtom.",
     "This theme isn’t one of the built-in themes or one of yours.": "Táto téma nie je medzi predvolenými ani medzi tvojimi témami.",
     "This value is out of range.": "Táto hodnota je mimo povoleného rozsahu.",
     "This version has changed. Try again.": "Táto verzia sa zmenila. Skús to znova.",
@@ -11569,7 +11659,7 @@
     "The public mirror is paused for now.": "Verejné zrkadlo je dočasne pozastavené.",
     "The review service could not be reached. Try again later.": "Nepodarilo sa spojiť so službou na hodnotenia. Skúste to neskôr.",
     "The room's installation no longer exists.": "Inštalácia tejto miestnosti už neexistuje.",
-    "This computer has no graphics driver to install.": "Pre tento počítač nie je dostupný vhodný grafický ovládač.",
+    "There’s no suitable graphics driver for this computer.": "Pre tento počítač nie je dostupný vhodný grafický ovládač.",
     "This computer is not in that room now.": "Tento počítač teraz nie je v danej miestnosti.",
     "This is not available on a phone.": "Toto nie je dostupné v telefóne.",
     "This isn’t a supported transaction link.": "Tento odkaz na transakciu nie je podporovaný.",
@@ -11580,7 +11670,7 @@
     "Write a few words first.": "Najprv napíšte pár slov.",
     "Couldn’t connect the cloud: the sign-in was declined.": "Cloud sa nepodarilo pripojiť: prihlásenie bolo zamietnuté.",
     "The cloud didn’t finish signing you in.": "Cloud nedokončil prihlásenie.",
-    "This build of the launcher can’t connect this cloud.": "Toto zostavenie launchera sa nedokáže pripojiť k tomuto cloudu.",
+    "This build of the launcher can’t connect to this cloud service.": "Toto zostavenie launchera sa nedokáže pripojiť k tomuto cloudu.",
     "Sync doesn’t know this world.": "Synchronizácia tento svet nepozná.",
     "Video languages must be up to 8 unique known language tags.": "Môžeš vybrať najviac 8 rôznych podporovaných jazykov videa.",
     "A world’s view distance must be between 4 and 16 chunks.": "Vzdialenosť vykresľovania Sveta musí byť od 4 do 16 chunkov.",
@@ -11604,10 +11694,10 @@
     "The current host refused the world handoff.": "Aktuálny hostiteľ odmietol prenos sveta.",
     "The transferred world files failed verification.": "Prenesené súbory sveta neprešli kontrolou integrity.",
     "The world handoff contains an invalid file entry.": "Prenos sveta obsahuje neplatný záznam súboru.",
-    "The world handoff manifest does not match what the room promised.": "Zoznam prenášaných súborov nezodpovedá tomu, čo oznámila miestnosť.",
+    "The list of transferred world files doesn’t match the one the room sent earlier.": "Zoznam prenášaných súborov nezodpovedá tomu, čo oznámila miestnosť.",
     "The world handoff size does not match its files.": "Veľkosť prenosu sveta nezodpovedá veľkosti jeho súborov.",
     "The world handoff was cancelled.": "Prenos sveta bol zrušený.",
-    "This world handoff uses an unsupported format.": "Tento prenos sveta používa nepodporovaný formát.",
+    "This world can’t be handed over because its format isn’t supported.": "Tento prenos sveta používa nepodporovaný formát.",
     "This file isn’t a Minecraft mod (.jar).": "Tento súbor nie je mod pre Minecraft (.jar).",
     "Drag in just one folder, zip or .mrpack.": "Presuňte sem iba jeden priečinok, súbor zip alebo .mrpack.",
     "Too many files selected.": "Je vybraných príliš veľa súborov.",
@@ -11650,7 +11740,7 @@
     "The check found a problem in a friend’s mod, so it was removed from this installation. Press Play again to start without it.": "Kontrola odhalila problém v kamarátovom mode, preto bol z tejto inštalácie odstránený. Stlačte znova „Hrať“, aby ste spustili hru bez neho.",
     "The file couldn’t be added to this installation.": "Súbor sa nepodarilo pridať do tejto inštalácie.",
     "The modpack’s name or description has words or a link that can’t be shown to everyone. Change them and publish again.": "Názov alebo opis modpacku obsahuje slová alebo odkaz, ktoré nemožno zobrazovať všetkým. Upravte ich a zverejnite modpack znova.",
-    "This code leads to a pack, not to a single file.": "Tento kód vedie k modpacku, nie k jednotlivému súboru.",
+    "This code is for a pack, not a single file.": "Tento kód vedie k modpacku, nie k jednotlivému súboru.",
     "This file can’t be added here.": "Tento súbor sa sem nedá pridať.",
     "This file is still being checked, and this computer’s sandbox can’t turn off the internet for it. Try again once the check is done.": "Tento súbor sa ešte kontroluje a sandbox na tomto počítači mu nedokáže zablokovať prístup na internet. Skúste to znova po dokončení kontroly.",
     "This file is still being checked. Try again in a few minutes.": "Tento súbor sa ešte kontroluje. Skúste to znova o pár minút.",
@@ -11714,6 +11804,8 @@
     "There is not enough free disk space for the download.": "Na stiahnutie nie je dosť voľného miesta na disku.",
     "Too many native libraries for LabyMod.": "Príliš veľa natívnych knižníc pre LabyMod.",
     "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "Modpack tejto miestnosti sa nedá nainštalovať, pretože obsahuje mody, ktoré nie sú v jeho zozname. Požiadajte vlastníka, aby znova otvoril svet s modmi.",
-    "Your device’s clock is wrong. Set the right date and time, then try again.": "Hodiny na tomto zariadení nie sú nastavené správne. Nastavte správny dátum a čas a skúste to znova."
+    "Your device’s clock is wrong. Set the right date and time, then try again.": "Hodiny na tomto zariadení nie sú nastavené správne. Nastavte správny dátum a čas a skúste to znova.",
+    "There’s nothing to bring in here. Choose another launcher’s folder, a mods folder or a zip with a world.": "Nie je tu čo preniesť. Vyberte priečinok iného launchera, priečinok s modmi alebo zip so svetom.",
+    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "Tento svet je z Minecraftu pre telefóny a konzoly (Bedrock Edition). Java Edition ho nedokáže otvoriť."
   }
 }

@@ -232,6 +232,31 @@ fn a_world_file_cut_short_is_no_broken_mod() {
 }
 
 #[test]
+fn a_saved_file_cut_short_in_the_log_is_no_broken_mod() {
+    // 1.12.2 names no class of its own; Windows ended it as not responding.
+    let saved = "[12:00:01] [Server thread/WARN]: Failed to load player data\n\
+         java.io.EOFException: Unexpected end of ZLIB input stream\n\
+         \tat java.util.zip.InflaterInputStream.fill(InflaterInputStream.java:240) ~[?:1.8.0_51]\n\
+         \tat java.util.zip.GZIPInputStream.read(GZIPInputStream.java:117) ~[?:1.8.0_51]\n\
+         \tat gi.a(SourceFile:25) ~[1.12.2.jar:?]\n";
+    assert_eq!(run(-805_306_369, saved).kind, CrashKind::OutOfMemory);
+    assert_ne!(run(1, saved).kind, CrashKind::CorruptModFile);
+    // An archive's own classes in the trace, or no trace at all: a damaged jar.
+    for jar in [
+        "Caused by: java.io.EOFException: Unexpected end of ZLIB input stream\n\
+         \tat java.util.zip.ZipFile$ZipFileInflaterInputStream.fill(ZipFile.java:401)\n",
+        "Caused by: java.io.EOFException: Unexpected end of ZLIB input stream\n",
+    ] {
+        assert_eq!(run(1, jar).kind, CrashKind::CorruptModFile);
+        // The saved file's lines before it change nothing.
+        assert_eq!(
+            run(1, &format!("{saved}{jar}")).kind,
+            CrashKind::CorruptModFile
+        );
+    }
+}
+
+#[test]
 fn fabric_corrupt_mod_jar() {
     let d = run(1, include_str!("fixtures/fabric-corrupt-jar.log"));
     assert_eq!(d.kind, CrashKind::CorruptModFile);
@@ -766,6 +791,20 @@ fn a_missing_vulkan_loader_is_the_driver_and_the_game_goes_to_opengl() {
 }
 
 #[test]
+fn the_vulkan_loader_that_ends_the_game_is_the_driver() {
+    let said = "[Render thread/INFO] com.mojang.blaze3d.platform.SdlDebug: SDL [SYSTEM]: App name: Minecraft\n\
+                [Vulkan Loader] ERROR:          vkGetPhysicalDeviceProperties: Invalid physicalDevice [VUID-vkGetPhysicalDeviceProperties-physicalDevice-parameter]";
+    // 0xC0000409: the loader's own abort.
+    let d = run(-1_073_740_791, said);
+    assert_eq!(d.kind, CrashKind::GraphicsDriver);
+    assert_eq!(detail(&d, "backend"), "vulkan");
+    // The game ended another way, or long after: only a warning.
+    assert_ne!(run(1, said).kind, CrashKind::GraphicsDriver);
+    let later = format!("{said}{}", "\n[Render thread/INFO] x: Saving".repeat(20));
+    assert_eq!(run(-1_073_740_791, &later).kind, CrashKind::NativeCrash);
+}
+
+#[test]
 fn android_startup_lwjgl_probes_do_not_hide_real_vulkan_opengl_crash() {
     let out = output(
         "java.lang.UnsatisfiedLinkError: no pojavexec in java.library.path: /data/app/~~abc==/to.fenek.launcher-xyz==/lib/arm64\n\
@@ -1241,6 +1280,29 @@ fn forge_52_missing_dependency() {
 }
 
 #[test]
+fn an_old_forge_mod_without_the_mod_that_brings_mixin() {
+    let log = |game: &str| {
+        format!(
+            "[main/INFO] FML: Forge Mod Loader version 14.23.5.2860 for Minecraft {game} loading\n\
+             [main/INFO] FML: Loading tweaker org.spongepowered.asm.launch.MixinTweaker from BedBreakBegone-1.0.2.jar\n\
+             [main/INFO] LaunchWrapper: Loading tweak class name org.spongepowered.asm.launch.MixinTweaker\n\
+             [main/ERROR] LaunchWrapper: Unable to launch\n\
+             java.lang.ClassNotFoundException: org.spongepowered.asm.launch.MixinTweaker\n\
+             \tat java.net.URLClassLoader.findClass(URLClassLoader.java:387)"
+        )
+    };
+    let d = run(1, &log("1.12.2"));
+    assert_eq!(d.kind, CrashKind::MissingDependency);
+    assert_eq!(detail(&d, "mod"), "BedBreakBegone-1.0.2.jar");
+    assert_eq!(detail(&d, "dependency"), "MixinBooter");
+    assert_eq!(detail(&d, "dependencyId"), "mixinbooter");
+    assert_eq!(d.actions[0], CrashAction::UpdateMod);
+    // MixinBooter starts at 1.8.
+    let d = run(1, &log("1.7.10"));
+    assert_eq!(detail(&d, "dependencyId"), "unimixins");
+}
+
+#[test]
 fn neoforge_screen_texts_without_the_mod_id_table() {
     let d = run(
         1,
@@ -1517,18 +1579,43 @@ fn legacy_forge_wrong_dependency_version() {
     assert_eq!(detail(&d, "found"), "4.8.5");
 }
 
+/// Reproduced: games that loaded and were closed by the player: NeoForge keeping one of
+/// two equal jars, NeoForge warning about a Forge mod (the player went on), Forge 52 with
+/// JEI.
+const NORMAL_GAMES: [&str; 3] = [
+    include_str!("fixtures/clean-neoforge-same-mod-twice.log"),
+    include_str!("fixtures/clean-neoforge-forge-mod-warning.log"),
+    include_str!("fixtures/clean-forge-normal-game.log"),
+];
+
 #[test]
 fn clean_exits_of_normal_games_stay_unexplained() {
-    // Reproduced: games that loaded and were closed by the player: NeoForge
-    // keeping one of two equal jars, NeoForge warning about a Forge mod (the
-    // player went on), Forge 52 with JEI.
-    for text in [
-        include_str!("fixtures/clean-neoforge-same-mod-twice.log"),
-        include_str!("fixtures/clean-neoforge-forge-mod-warning.log"),
-        include_str!("fixtures/clean-forge-normal-game.log"),
-    ] {
+    for text in NORMAL_GAMES {
         let lines = output(text);
         assert_eq!(diagnose(&input(failed(0), &lines)), None);
+    }
+}
+
+/// A pattern of the server's list that is too wide would blame a mod in a healthy game.
+#[test]
+fn no_pattern_of_our_list_fits_a_normal_game() {
+    use crash_analyze::{bundled_patterns, diagnose_text_with};
+    let blames = |entry: &CrashPattern, text: &str| {
+        let list = std::slice::from_ref(entry);
+        diagnose_text_with(text, list) != diagnose_text_with(text, &[])
+    };
+    for text in NORMAL_GAMES {
+        for entry in bundled_patterns() {
+            assert!(!blames(entry, text), "too wide: {}", entry.pattern);
+        }
+        // The check sees one that is.
+        let wide = CrashPattern {
+            kind: "mod_failed_to_load".to_owned(),
+            pattern: ".".to_owned(),
+            r#mod: Some("sodium".to_owned()),
+            ..CrashPattern::default()
+        };
+        assert!(blames(&wide, text));
     }
 }
 
@@ -1842,10 +1929,21 @@ fn a_26_2_graphics_crash_names_the_backend_it_failed_on() {
 
 // ----------------------------------------------- signed patterns ----
 
-fn patterns(list: &[(&str, &str)]) -> Vec<(String, String)> {
+fn patterns(list: &[(&str, &str)]) -> Vec<CrashPattern> {
     list.iter()
-        .map(|(k, p)| (k.to_string(), p.to_string()))
+        .map(|(kind, pattern)| CrashPattern {
+            kind: (*kind).to_owned(),
+            pattern: (*pattern).to_owned(),
+            ..CrashPattern::default()
+        })
         .collect()
+}
+
+/// The cause of `text` with this signed list, as the server writes it.
+fn with_list(text: &str, list: serde_json::Value) -> CrashDiagnosis {
+    let lines = output(text);
+    let list = CrashPattern::read(&serde_json::json!({ "patterns": list }));
+    diagnose_with(&input(failed(1), &lines), &list).expect("diagnosis")
 }
 
 fn with_patterns(code: i32, text: &str, list: &[(&str, &str)]) -> Option<CrashDiagnosis> {
@@ -1927,6 +2025,67 @@ fn signed_patterns_name_only_detail_free_causes() {
 }
 
 #[test]
+fn a_signed_pattern_names_the_mod_that_broke_the_game() {
+    let line = "IllegalStateException: Sodium Extra cannot hook the renderer\n";
+    let d = with_list(
+        line,
+        serde_json::json!([{ "kind": "mod_failed_to_load", "pattern": "Sodium Extra cannot hook",
+            "mod": "sodium-extra" }]),
+    );
+    assert_eq!(d.kind, CrashKind::ModFailedToLoad);
+    assert_eq!(detail(&d, "modId"), "sodium-extra");
+    assert!(d.actions.contains(&CrashAction::OpenMods));
+
+    // The log names it: a named group takes it from the line.
+    let d = with_list(
+        "render hook of <lithium> is gone\n",
+        serde_json::json!([{ "kind": "mod_failed_to_load", "pattern": "hook of <(?P<mod>[^>]+)>" }]),
+    );
+    assert_eq!(detail(&d, "modId"), "lithium");
+
+    // A line whose words are no ID does not hide the one below it.
+    let d = with_list(
+        "render hook of <Some Class> is gone\nrender hook of <lithium> is gone\n",
+        serde_json::json!([{ "kind": "mod_failed_to_load", "pattern": "hook of <(?P<mod>[^>]+)>" }]),
+    );
+    assert_eq!(detail(&d, "modId"), "lithium");
+    assert_eq!(d.evidence, ["render hook of <lithium> is gone"]);
+}
+
+#[test]
+fn a_signed_pattern_names_the_mod_the_game_lacks() {
+    let d = with_list(
+        "example_mod wants library geckolib 4.7 or newer\n",
+        serde_json::json!([{ "kind": "wrong_dependency_version",
+            "pattern": r"(?P<mod>\w+) wants library (?P<needs>\w+) (?P<version>[\d.]+)" }]),
+    );
+    assert_eq!(d.kind, CrashKind::WrongDependencyVersion);
+    assert_eq!(detail(&d, "modId"), "example_mod");
+    assert_eq!(detail(&d, "dependencyId"), "geckolib");
+    assert_eq!(detail(&d, "required"), "4.7");
+    // The launcher offers the version from the catalog, as for its own rules.
+    assert_eq!(d.actions.first(), Some(&CrashAction::UpdateMod));
+}
+
+#[test]
+fn a_signed_pattern_about_a_mod_without_a_sound_id_is_skipped() {
+    let text = "the mod <b>Bad Mod</b> broke\n";
+    for entry in [
+        serde_json::json!({ "kind": "mod_failed_to_load", "pattern": "broke" }),
+        serde_json::json!({ "kind": "mod_failed_to_load", "pattern": "broke", "mod": "" }),
+        serde_json::json!({ "kind": "mod_failed_to_load", "pattern": "broke", "mod": "../x" }),
+        serde_json::json!({ "kind": "mod_failed_to_load", "pattern": "broke", "mod": 5 }),
+        serde_json::json!({ "kind": "mod_failed_to_load", "pattern": "mod (?P<mod>.+) broke" }),
+        serde_json::json!({ "kind": "missing_dependency", "pattern": "broke", "mod": "sodium" }),
+        serde_json::json!({ "kind": "missing_dependency", "pattern": "broke", "needs": "sodium" }),
+        serde_json::json!({ "kind": "mixin_failed", "pattern": "broke", "mod": "sodium" }),
+    ] {
+        let d = with_list(text, serde_json::json!([entry]));
+        assert_eq!(d.kind, CrashKind::Unknown, "{entry}");
+    }
+}
+
+#[test]
 fn a_bad_or_huge_signed_pattern_is_skipped() {
     let text = "something strange happened\n";
     let huge = "(a{1000}){1000}|strange".to_owned();
@@ -1964,16 +2123,26 @@ fn the_repository_s_crash_patterns_compile_and_name_signed_causes() {
     let file: serde_json::Value =
         serde_json::from_str(include_str!("../../../../shared/crash-patterns.json")).unwrap();
     let list = file["patterns"].as_array().expect("patterns");
-    let entries = crate::signed_data::crash_patterns::entries_in(&file);
+    let entries = CrashPattern::read(&file);
     assert_eq!(entries.len(), list.len(), "every entry is well formed");
-    for (kind, pattern) in &entries {
-        let kind: CrashKind = serde_json::from_value(serde_json::json!(kind)).expect(kind);
-        assert!(SIGNED_KINDS.contains(&kind), "{kind:?}");
-        regex::RegexBuilder::new(pattern)
+    for entry in &entries {
+        let kind = CrashKind::from_str_name(&entry.kind).expect(&entry.kind);
+        let built = regex::RegexBuilder::new(&entry.pattern)
             .size_limit(256 * 1024)
             .dfa_size_limit(256 * 1024)
             .build()
-            .expect(pattern);
+            .expect(&entry.pattern);
+        let named = |given: &Option<String>, group: &str| {
+            given.is_some() || built.capture_names().flatten().any(|name| name == group)
+        };
+        assert!(
+            SIGNED_KINDS.contains(&kind)
+                || SIGNED_MOD_KINDS.contains(&kind) && named(&entry.r#mod, "mod")
+                || SIGNED_NEEDS_KINDS.contains(&kind)
+                    && named(&entry.r#mod, "mod")
+                    && named(&entry.needs, "needs"),
+            "{kind:?}"
+        );
     }
 }
 

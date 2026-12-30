@@ -296,6 +296,28 @@ pub const DOWNLOAD_SPEEDS: [&str; 5] = ["0-1", "1-5", "5-20", "20-50", "50+"];
 pub const FREE_SPACE: [&str; 6] = ["0-5", "5-20", "20-50", "50-100", "100-500", "500+"];
 /// A phone's graphics chip by family (stage 10): its launches and its crashes.
 pub const PHONE_GPUS: [&str; 15] = crate::launch::phone::GPU_FAMILIES;
+/// What a phone's game starts and crashes are counted under: the chip's family, or in its
+/// place a Chromebook by its processor or an Android emulator on a computer.
+pub const PHONE_RUNS: [&str; 18] = [
+    "adreno-old",
+    "adreno-5xx",
+    "adreno-6xx",
+    "adreno-7xx",
+    "adreno-8xx",
+    "mali-old",
+    "mali-midgard",
+    "mali-bifrost",
+    "mali-valhall",
+    "mali-5th",
+    "powervr",
+    "xclipse",
+    "maleoon",
+    "other",
+    "unknown",
+    "chromebook-arm",
+    "chromebook-x86",
+    "emulator-x86",
+];
 /// Anonymous Android per-GPU mod crash kinds (Layer 4): fixed allowlist shared with the stats service.
 pub const PHONE_MOD_CRASH_KINDS: [&str; 7] =
     ["glibc", "native", "gl", "mixin", "oom", "early", "other"];
@@ -763,9 +785,9 @@ pub const EVENT_AREAS: [(&str, &[&str], u32); 80] = [
     ("start", &START_TIMES, 20),
     ("download", &DOWNLOAD_SPEEDS, 50),
     ("space", &FREE_SPACE, 1),
-    ("phone_gpu", &PHONE_GPUS, MAX_RUNS),
+    ("phone_gpu", &PHONE_RUNS, MAX_RUNS),
     ("phone_title", &PHONE_TITLE_TIMES, MAX_RUNS),
-    ("phone_crash", &PHONE_GPUS, 50),
+    ("phone_crash", &PHONE_RUNS, 50),
     ("phone_resolution", &PHONE_RESOLUTIONS, MAX_RUNS),
     ("phone_pace", &PHONE_PACES, MAX_RUNS),
     ("report", &REPORTS, 20),

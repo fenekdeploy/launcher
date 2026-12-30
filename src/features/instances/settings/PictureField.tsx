@@ -5,6 +5,7 @@ import type { IconChoice, InstanceSummary } from '../../../lib/contracts';
 import { ipc } from '../../../lib/ipc';
 import { strings } from '../../../lib/strings';
 import { IconPicks } from '../IconPicks';
+import { InstanceTile } from '../../../components/InstanceTile';
 import type { InstallIconKey } from '../icons/art';
 import { ColourPicker } from '../icons/ColourPicker';
 import { GROUNDS, autoKey, isInstallIconKey } from '../icons/installIcon';
@@ -189,7 +190,10 @@ export function PictureField({
           }}
         >
           {worlds.length === 0 ? (
-            <p className={iconStyles.hint}>{ti.noWorlds}</p>
+            <div className={iconStyles.none}>
+              <InstanceTile id="" size={56} look={{ kind: 'art', key: 'compass', ground: null }} />
+              <p>{ti.noWorlds}</p>
+            </div>
           ) : (
             <ul className={iconStyles.worlds} aria-label={ti.worlds}>
               {worlds.map((w) => (

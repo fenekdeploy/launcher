@@ -17,6 +17,7 @@
   inline-size: min(30rem, calc(100vw - 2rem));
   max-block-size: calc(100vh - 2rem);
   overflow: hidden;
+  outline: none;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface-solid);
@@ -286,6 +287,57 @@
 :root[data-android] .momentFoot {
   flex-direction: column;
   padding: var(--space-3) var(--space-4) var(--space-4);
+}
+
+/* A phone on its side: the figure on one side, what was earned and the buttons on the other. */
+@media (min-width: 601px) and (max-width: 1000px) and (max-height: 500px) {
+  :root[data-android] .scrim {
+    place-items: center;
+  }
+
+  :root[data-android] .moment {
+    grid-template: auto minmax(0, 1fr) auto / 15rem minmax(0, 1fr);
+    inline-size: min(41rem, calc(100vw - 2rem));
+    max-block-size: calc(100vh - 1.5rem);
+    border-radius: var(--radius-lg);
+    animation-name: rise;
+  }
+
+  :root[data-android] .stage,
+  :root[data-android] .tallMoment .stage,
+  :root[data-android] .stage.manyStage {
+    grid-row: 1 / -1;
+    block-size: auto;
+    min-block-size: 17.5rem;
+    border-block-end: 0;
+    border-inline-end: 1px solid var(--color-border-soft);
+  }
+
+  :root[data-android] .momentHead {
+    align-items: flex-start;
+    padding: var(--space-3) calc(var(--space-6) * 2) var(--space-2) var(--space-4);
+    text-align: start;
+  }
+
+  :global([dir='rtl'][data-android]) .momentHead {
+    padding: var(--space-3) var(--space-4) var(--space-2) calc(var(--space-6) * 2);
+  }
+
+  :root[data-android] .momentHeadText {
+    justify-items: start;
+  }
+
+  :root[data-android] .badgeHolder {
+    margin-block-start: 0;
+  }
+
+  :root[data-android] .momentBody {
+    align-content: start;
+  }
+
+  :root[data-android] .momentFoot {
+    flex-direction: row;
+  }
 }
 
 @keyframes fade {

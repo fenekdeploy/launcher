@@ -21,13 +21,21 @@ import type {
   DecorMine,
   Trophy,
 } from '../../lib/contracts';
+import { usePhoneBack } from '../../app/useBackCloses';
 import { onPhone } from '../../lib/phone';
+import { useSideways } from '../../lib/phoneScreen';
 import { strings } from '../../lib/strings';
 import { handOverDecor, useStageDecor } from '../skins/decorData';
 import { type StageFocus, Stage3D, type Frames, webglAvailable } from '../skins/stage3d';
 import { loadImage, plainSkin, reducedMotion } from '../skins/textures';
 import { Badge } from './parts';
-import { NO_LOOKS, useStageTrophies, useTrophyView, wearTrophies } from './trophies';
+import {
+  NO_LOOKS,
+  useStageTrophies,
+  useTrophyView,
+  wearTrophies,
+  withWornTrophies,
+} from './trophies';
 import {
   type Rewards,
   TrophyLooksContext,
@@ -360,6 +368,27 @@ export function RewardMoment({
   onSignIn: () => void;
 }) {
   const phone = onPhone();
+  const sideways = useSideways();
+  const box = useRef<HTMLElement>(null);
+  usePhoneBack(true, onClose, 'popup');
+  useEffect(() => {
+    const before = document.activeElement;
+    box.current?.focus();
+    return () => {
+      if (before instanceof HTMLElement && before.isConnected) before.focus();
+    };
+  }, []);
+  useEffect(() => {
+    const close = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      event.preventDefault();
+      onClose();
+    };
+    window.addEventListener('keydown', close);
+    return () => {
+      window.removeEventListener('keydown', close);
+    };
+  }, [onClose]);
   const got: Got[] = earned.flatMap((a) =>
     (rewards.get(a.id) ?? []).map((item) => ({ achievement: a, item })),
   );
@@ -413,7 +442,14 @@ export function RewardMoment({
     if (busy) return;
     setBusy(true);
     setFailed(false);
-    wearRewards(list, catalog)
+    // "Put them all on" is all the figure shows, the trophies too.
+    wearRewards(
+      list,
+      catalog,
+      list === items && stageTrophies.length > 0
+        ? (worn) => withWornTrophies(stageTrophies, worn)
+        : undefined,
+    )
       .then((m: DecorMine) => {
         setMine(m);
         setWaving(true);
@@ -427,12 +463,15 @@ export function RewardMoment({
       });
   };
   const canWear = mine !== null;
-  const allWorn = canWear && items.every((i) => mine.worn.includes(i.id));
+  const allWorn =
+    canWear &&
+    items.every((i) => mine.worn.includes(i.id)) &&
+    stageTrophies.every((s) => mine.trophies.some((w) => w.of === s.of));
   const listed = many && !open ? got.slice(0, MAX_ROWS) : got;
   const badges = earned.filter((a) => rewards.has(a.id));
   const shownBadges = [...badges, ...trophied, ...without].slice(0, MAX_BADGES);
   const hiddenBadges = earned.length - shownBadges.length;
-  const badgeSize = single ? 88 : phone ? 56 : 64;
+  const badgeSize = sideways ? 48 : single ? 88 : phone ? 56 : 64;
   const pick = () => {
     handOverDecor(onePerSlot(items).map((i) => i.id));
     onClose();
@@ -442,6 +481,8 @@ export function RewardMoment({
   return (
     <div className={styles.scrim}>
       <section
+        ref={box}
+        tabIndex={-1}
         className={[styles.moment, !single && styles.tallMoment].filter(Boolean).join(' ')}
         role="dialog"
         aria-modal="true"
@@ -457,8 +498,22 @@ export function RewardMoment({
               catalog={catalog}
               items={onStage}
               trophies={stageTrophies}
-              width={phone ? 328 : 456}
-              height={many ? (phone ? 220 : 240) : single ? (phone ? 240 : 260) : phone ? 240 : 280}
+              width={sideways ? 240 : phone ? 328 : 456}
+              height={
+                sideways
+                  ? 280
+                  : many
+                    ? phone
+                      ? 220
+                      : 240
+                    : single
+                      ? phone
+                        ? 240
+                        : 260
+                      : phone
+                        ? 240
+                        : 280
+              }
               waving={waving}
             />
           </TrophyLooksContext.Provider>

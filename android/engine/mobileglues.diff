@@ -1,5 +1,66 @@
+diff --git a/MobileGlues-cpp/CMakeLists.txt b/MobileGlues-cpp/CMakeLists.txt
+index 0426186..bef31dd 100644
+--- a/MobileGlues-cpp/CMakeLists.txt
++++ b/MobileGlues-cpp/CMakeLists.txt
+@@ -109,6 +109,7 @@ add_library(${CMAKE_PROJECT_NAME} SHARED
+     egl/context.cpp
+     gl/pixel.cpp
+     gl/transfer.cpp
++    gl/upload_batch.cpp
+     gl/random_string_gen.cpp
+     gl/ExtWrappers/DSAWrapper.cpp
+     gl/ExtWrappers/MultiBindWrapper.cpp
+diff --git a/MobileGlues-cpp/gl/framebuffer.cpp b/MobileGlues-cpp/gl/framebuffer.cpp
+index cb2585a..cfb329e 100644
+--- a/MobileGlues-cpp/gl/framebuffer.cpp
++++ b/MobileGlues-cpp/gl/framebuffer.cpp
+@@ -11,6 +11,7 @@
+ #include <memory>
+ #include <ska/flat_hash_map.hpp>
+ #include "log.h"
++#include "texture.h"
+ #include "../config/settings.h"
+ #include "FSR1/FSR1.h"
+ 
+@@ -295,6 +296,7 @@ void reattach(GLenum target, GLenum attachment, const attachment_t& a) {
+ 
+ void glFramebufferTexture2D(GLenum target, GLenum attachment, GLenum textarget, GLuint texture, GLint level) {
+     update_attachment(target, attachment, {attach_kind_t::Texture2D, textarget, texture, level, 0});
++    if (textarget == GL_TEXTURE_2D) mg_texture_drawn_into(texture);
+     GLES.glFramebufferTexture2D(target, attachment, textarget, texture, level);
+ }
+ void glFramebufferTexture(GLenum target, GLenum attachment, GLuint texture, GLint level) {
+@@ -302,6 +304,7 @@ void glFramebufferTexture(GLenum target, GLenum attachment, GLuint texture, GLin
+     // whole texture, whatever its target is, and recording it as a 2D attachment
+     // meant a replay re-attached an array or 3D texture as if it were flat.
+     update_attachment(target, attachment, {attach_kind_t::TextureAll, 0, texture, level, 0});
++    mg_texture_drawn_into(texture);
+     GLES.glFramebufferTexture(target, attachment, texture, level);
+ }
+ // Wrapped rather than passed straight through, so the record knows about them.
+diff --git a/MobileGlues-cpp/gl/gl_native.cpp b/MobileGlues-cpp/gl/gl_native.cpp
+index 9c0ec31..bfc9d94 100644
+--- a/MobileGlues-cpp/gl/gl_native.cpp
++++ b/MobileGlues-cpp/gl/gl_native.cpp
+@@ -36,8 +36,6 @@ NATIVE_FUNCTION_HEAD(void, glClearDepthf, GLfloat d) NATIVE_FUNCTION_END_NO_RETU
+ NATIVE_FUNCTION_HEAD(void, glClearStencil, GLint s) NATIVE_FUNCTION_END_NO_RETURN(void, glClearStencil, s)
+ NATIVE_FUNCTION_HEAD(void, glColorMask, GLboolean red, GLboolean green, GLboolean blue, GLboolean alpha) NATIVE_FUNCTION_END_NO_RETURN(void, glColorMask, red,green,blue,alpha)
+ NATIVE_FUNCTION_HEAD(void, glCompileShader, GLuint shader) NATIVE_FUNCTION_END_NO_RETURN(void, glCompileShader, shader)
+-NATIVE_FUNCTION_HEAD(void, glCompressedTexImage2D, GLenum target, GLint level, GLenum internalformat, GLsizei width, GLsizei height, GLint border, GLsizei imageSize, const void *data) NATIVE_FUNCTION_END_NO_RETURN(void, glCompressedTexImage2D, target,level,internalformat,width,height,border,imageSize,data)
+-NATIVE_FUNCTION_HEAD(void, glCompressedTexSubImage2D, GLenum target, GLint level, GLint xoffset, GLint yoffset, GLsizei width, GLsizei height, GLenum format, GLsizei imageSize, const void *data) NATIVE_FUNCTION_END_NO_RETURN(void, glCompressedTexSubImage2D, target,level,xoffset,yoffset,width,height,format,imageSize,data)
+ //NATIVE_FUNCTION_HEAD(void, glCopyTexImage2D, GLenum target, GLint level, GLenum internalformat, GLint x, GLint y, GLsizei width, GLsizei height, GLint border) NATIVE_FUNCTION_END_NO_RETURN(void, glCopyTexImage2D, target,level,internalformat,x,y,width,height,border)
+ //NATIVE_FUNCTION_HEAD(void, glCopyTexSubImage2D, GLenum target, GLint level, GLint xoffset, GLint yoffset, GLint x, GLint y, GLsizei width, GLsizei height) NATIVE_FUNCTION_END_NO_RETURN(void, glCopyTexSubImage2D, target,level,xoffset,yoffset,x,y,width,height)
+ //NATIVE_FUNCTION_HEAD(GLuint, glCreateProgram) NATIVE_FUNCTION_END(GLuint, glCreateProgram)
+@@ -327,7 +325,6 @@ NATIVE_FUNCTION_HEAD(void, glVertexAttribIFormat, GLuint attribindex, GLint size
+ NATIVE_FUNCTION_HEAD(void, glVertexAttribBinding, GLuint attribindex, GLuint bindingindex) NATIVE_FUNCTION_END_NO_RETURN(void, glVertexAttribBinding, attribindex,bindingindex)
+ NATIVE_FUNCTION_HEAD(void, glVertexBindingDivisor, GLuint bindingindex, GLuint divisor) NATIVE_FUNCTION_END_NO_RETURN(void, glVertexBindingDivisor, bindingindex,divisor)
+ NATIVE_FUNCTION_HEAD(void, glBlendBarrier) NATIVE_FUNCTION_END_NO_RETURN(void, glBlendBarrier)
+-NATIVE_FUNCTION_HEAD(void, glCopyImageSubData, GLuint srcName, GLenum srcTarget, GLint srcLevel, GLint srcX, GLint srcY, GLint srcZ, GLuint dstName, GLenum dstTarget, GLint dstLevel, GLint dstX, GLint dstY, GLint dstZ, GLsizei srcWidth, GLsizei srcHeight, GLsizei srcDepth) NATIVE_FUNCTION_END_NO_RETURN(void, glCopyImageSubData, srcName,srcTarget,srcLevel,srcX,srcY,srcZ,dstName,dstTarget,dstLevel,dstX,dstY,dstZ,srcWidth,srcHeight,srcDepth)
+ NATIVE_FUNCTION_HEAD(void, glDebugMessageControl, GLenum source, GLenum type, GLenum severity, GLsizei count, const GLuint *ids, GLboolean enabled) NATIVE_FUNCTION_END_NO_RETURN(void, glDebugMessageControl, source,type,severity,count,ids,enabled)
+ NATIVE_FUNCTION_HEAD(void, glDebugMessageInsert, GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar *buf) NATIVE_FUNCTION_END_NO_RETURN(void, glDebugMessageInsert, source,type,id,severity,length,buf)
+ NATIVE_FUNCTION_HEAD(void, glDebugMessageCallback, GLDEBUGPROC callback, const void *userParam) NATIVE_FUNCTION_END_NO_RETURN(void, glDebugMessageCallback, callback,userParam)
 diff --git a/MobileGlues-cpp/gl/glsl/glsl_for_es.cpp b/MobileGlues-cpp/gl/glsl/glsl_for_es.cpp
-index c7eee88..5365c41 100644
+index c7eee88..b773721 100644
 --- a/MobileGlues-cpp/gl/glsl/glsl_for_es.cpp
 +++ b/MobileGlues-cpp/gl/glsl/glsl_for_es.cpp
 @@ -249,7 +249,12 @@ std::string process_uniform_declarations(const std::string& glslCode) {
@@ -275,7 +336,82 @@ index c7eee88..5365c41 100644
  std::string GLSLtoGLSLES(const char* glsl_code, GLenum glsl_type, uint essl_version, uint glsl_version,
                           int& return_code) {
      std::string sha256_string(glsl_code);
-@@ -868,6 +1125,9 @@ std::string GLSLtoGLSLES_2(const char* glsl_code, GLenum glsl_type, uint essl_ve
+@@ -635,6 +892,53 @@ void inject_mg_macro_definition(std::string& glslCode) {
+     glslCode.insert(insertionPos, macro_definitions);
+ }
+ 
++// Drops a fragment shader's own declaration of gl_FragDepth ("layout(depth_less) out float
++// gl_FragDepth;"). glslang refuses it below #version 420, also where the shader found
++// GL_ARB_conservative_depth defined and then left its #extension line out, as desktop
++// drivers allow. The hint never reaches the phone either way: SPIRV-Cross leaves it out of
++// OpenGL ES.
++static void drop_depth_declaration(std::string& glsl) {
++    if (glsl.find("gl_FragDepth") == std::string::npos) return;
++    // The same text with its comments and preprocessor lines blank: they may stand between
++    // the declaration's words, and a declaration inside one is none.
++    std::string code = glsl;
++    bool line_start = true;
++    for (size_t i = 0; i < code.size();) {
++        size_t end = i;
++        if (code.compare(i, 2, "/*") == 0) {
++            end = code.find("*/", i + 2);
++            end = end == std::string::npos ? code.size() : end + 2;
++        } else if (code.compare(i, 2, "//") == 0 || (line_start && code[i] == '#')) {
++            for (end = code.find('\n', i); end != std::string::npos &&
++                 code[end - (code[end - 1] == '\r' ? 2 : 1)] == '\\';)
++                end = code.find('\n', end + 1);
++            if (end == std::string::npos) end = code.size();
++        }
++        if (end == i) {
++            if (code[i] == '\n') line_start = true;
++            else if (code[i] != ' ' && code[i] != '\t' && code[i] != '\r') line_start = false;
++            ++i;
++            continue;
++        }
++        std::fill(code.begin() + i, code.begin() + end, ' ');
++        i = end;
++    }
++    // libc++'s regex throws on a text that takes it too many steps: the shader stays as it is.
++    try {
++        static const std::regex declaration(
++            R"((?:\blayout\s*\(\s*depth_(?:any|greater|less|unchanged)\s*\)\s*)?\bout\s+(?:highp\s+)?float\s+gl_FragDepth\s*;)");
++        std::string kept = glsl;
++        for (std::sregex_iterator m(code.begin(), code.end(), declaration), none; m != none; ++m) {
++            const size_t from = static_cast<size_t>(m->position());
++            for (size_t i = from; i < from + static_cast<size_t>(m->length()); ++i) {
++                if (!isspace(static_cast<unsigned char>(code[i]))) kept[i] = ' ';
++            }
++        }
++        glsl = std::move(kept);
++    } catch (const std::regex_error&) {
++    }
++}
++
+ std::string preprocess_glsl(const std::string& glsl, GLenum shaderType) {
+     std::string ret = glsl;
+     // Remove lines beginning with `#line`
+@@ -643,6 +947,8 @@ std::string preprocess_glsl(const std::string& glsl, GLenum shaderType) {
+     replace_all(ret, "#ifdef GL_ARB_derivative_control", "#if 0");
+     replace_all(ret, "#ifndef GL_ARB_derivative_control", "#if 1");
+ 
++    if (shaderType == GL_FRAGMENT_SHADER) drop_depth_declaration(ret);
++
+     // Polyfill transpose()
+     replace_all(ret, "const mat3 rotInverse = transpose(rot);",
+                 "const mat3 rotInverse = mat3(rot[0][0], rot[1][0], rot[2][0], rot[0][1], rot[1][1], rot[2][1], "
+@@ -723,7 +1029,10 @@ std::vector<unsigned int> glsl_to_spirv(GLenum shader_type, int glsl_version, co
+ 
+     TBuiltInResource TBuiltInResource_resources = InitResources();
+ 
+-    if (!shader.parse(&TBuiltInResource_resources, glsl_version, true, EShMsgDefault)) {
++    // Relaxed: a macro written over several lines (a backslash at the line's end) is an error
++    // to glslang below #version 420, while desktop drivers take it in any version. The
++    // refused shader used to reach the phone's driver as desktop GLSL.
++    if (!shader.parse(&TBuiltInResource_resources, glsl_version, true, EShMsgRelaxedErrors)) {
+         LOG_D("GLSL Compiling ERROR: \n%s", shader.getInfoLog())
+         errc = -1;
+         return {};
+@@ -868,6 +1177,9 @@ std::string GLSLtoGLSLES_2(const char* glsl_code, GLenum glsl_type, uint essl_ve
          essl = removeLayoutBinding(essl);
      }
      essl = processOutColorLocations(essl);
@@ -297,6 +433,34 @@ index 017a228..a077e30 100644
  
  #endif
 \ No newline at end of file
+diff --git a/MobileGlues-cpp/gl/multidraw.cpp b/MobileGlues-cpp/gl/multidraw.cpp
+index b925887..a846a12 100644
+--- a/MobileGlues-cpp/gl/multidraw.cpp
++++ b/MobileGlues-cpp/gl/multidraw.cpp
+@@ -10,6 +10,7 @@
+ #include "buffer.h"
+ #include "enable.h"
+ #include "restart.h"
++#include "upload_batch.h"
+ #include "../egl/context.h"
+ #include <algorithm>
+ #include <atomic>
+@@ -1189,6 +1190,7 @@ void mg_glMultiDrawElements_multiarrays(GLenum mode, const GLsizei* count, GLenu
+ 
+     prepareForDraw();
+ 
++    mg_upload_batch_before_draw();
+     const bool probing = (g_mda_state == md_probe_state_t::Unprobed);
+     if (probing) mg_md_drain();
+ 
+@@ -1753,6 +1755,7 @@ void mg_glMultiDrawArrays_multiarrays(GLenum mode, const GLint* first, const GLs
+ 
+     prepareForDraw();
+ 
++    mg_upload_batch_before_draw();
+     const bool probing = (g_arrays_mda_state == md_probe_state_t::Unprobed);
+     if (probing) mg_md_drain();
+ 
 diff --git a/MobileGlues-cpp/gl/shader.cpp b/MobileGlues-cpp/gl/shader.cpp
 index cf4043d..b04ba8d 100644
 --- a/MobileGlues-cpp/gl/shader.cpp
@@ -357,21 +521,289 @@ index cf4043d..b04ba8d 100644
          GLchar infoLog[512];
          GLES.glGetShaderInfoLog(shader, 512, nullptr, infoLog);
 diff --git a/MobileGlues-cpp/gl/texture.cpp b/MobileGlues-cpp/gl/texture.cpp
-index f4dd2f7..728dd9f 100644
+index f4dd2f7..6081a93 100644
 --- a/MobileGlues-cpp/gl/texture.cpp
 +++ b/MobileGlues-cpp/gl/texture.cpp
-@@ -1478,7 +1478,10 @@ void glTexSubImage2D(GLenum target, GLint level, GLint xoffset, GLint yoffset, G
+@@ -16,6 +16,7 @@
+ #include <cmath>
+ #include <cstdlib>
+ #include <cstring>
++#include <map>
+ #include <vector>
+ 
+ #ifdef __ANDROID__
+@@ -30,6 +31,7 @@
+ #include "framebuffer.h"
+ #include "log.h"
+ #include "transfer.h"
++#include "upload_batch.h"
+ #include "pixel.h"
+ #include "mg.h"
+ #include <GL/gl.h>
+@@ -878,6 +880,144 @@ void glTexImage1D(GLenum target, GLint level, GLint internalFormat, GLsizei widt
+     CHECK_GL_ERROR
+ }
+ 
++// The four-channel format, and the type an allocation of it takes, for a three-channel one
++// that OpenGL ES does not promise to draw into. False for every other format.
++static bool four_channels_for(GLenum internal_format, GLenum* wide, GLenum* type) {
++    switch (internal_format) {
++    case GL_RGB16: // kept by internal_convert only with GL_EXT_texture_norm16
++        *wide = GL_RGBA16;
++        *type = GL_UNSIGNED_SHORT;
++        return true;
++    case GL_RGB16F:
++        *wide = GL_RGBA16F;
++        *type = GL_HALF_FLOAT;
++        return true;
++    case GL_RGB32F:
++        *wide = GL_RGBA32F;
++        *type = GL_FLOAT;
++        return true;
++    default:
++        return false;
++    }
++}
++
++// Whether this phone's driver draws into the three-channel format after all (some do, by
++// GL_EXT_color_buffer_half_float), asked once a format: then the texture stays as it is.
++// The caller unbinds the unpack buffer first and binds GL_TEXTURE_2D again after.
++static bool driver_draws_into(GLenum internal_format, GLenum type) {
++    static std::mutex lock;
++    static std::map<GLenum, bool> answers;
++    std::lock_guard<std::mutex> guard(lock);
++    const auto known = answers.find(internal_format);
++    if (known != answers.end()) return known->second;
++
++    GLint bound = 0;
++    GLuint texture = 0, framebuffer = 0;
++    GLES.glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &bound);
++    GLES.glGenTextures(1, &texture);
++    GLES.glBindTexture(GL_TEXTURE_2D, texture);
++    GLES.glTexImage2D(GL_TEXTURE_2D, 0, (GLint)internal_format, 4, 4, 0, GL_RGB, type, nullptr);
++    GLES.glGenFramebuffers(1, &framebuffer);
++    GLES.glBindFramebuffer(GL_DRAW_FRAMEBUFFER, framebuffer);
++    GLES.glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, texture, 0);
++    const bool drawn = GLES.glCheckFramebufferStatus(GL_DRAW_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE;
++    GLES.glBindFramebuffer(GL_DRAW_FRAMEBUFFER, (GLuint)bound);
++    GLES.glDeleteFramebuffers(1, &framebuffer);
++    GLES.glDeleteTextures(1, &texture);
++    return answers[internal_format] = drawn;
++}
++
++void mg_texture_drawn_into(GLuint texture) {
++    TextureObject* tex = texture ? mgGetTexObjectByID(texture) : nullptr;
++    GLenum wide = 0, type = 0;
++    if (!tex || !tex->rgb_empty || !four_channels_for(tex->internal_format, &wide, &type)) return;
++
++    // The driver's own bindings, asked rather than looked up: this happens once a texture.
++    GLint bound = 0, unpack = 0;
++    GLES.glGetIntegerv(GL_TEXTURE_BINDING_2D, &bound);
++    GLES.glGetIntegerv(GL_PIXEL_UNPACK_BUFFER_BINDING, &unpack);
++    if (unpack) GLES.glBindBuffer(GL_PIXEL_UNPACK_BUFFER, 0);
++    const bool widen = !driver_draws_into(tex->internal_format, type);
++    if (widen) {
++        GLES.glBindTexture(GL_TEXTURE_2D, texture);
++        for (GLint level = 0; level <= tex->rgb_last_level; ++level) {
++            GLES.glTexImage2D(GL_TEXTURE_2D, level, (GLint)wide, std::max(1, tex->rgb_width >> level),
++                              std::max(1, tex->rgb_height >> level), 0, GL_RGBA, type, nullptr);
++        }
++        // An alpha the application reads as something else already stays its own.
++        GLint alpha = GL_ALPHA;
++        GLES.glGetTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_SWIZZLE_A, &alpha);
++        tex->rgb_alpha_set = alpha == GL_ALPHA;
++        if (tex->rgb_alpha_set) GLES.glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_SWIZZLE_A, GL_ONE);
++    }
++    GLES.glBindTexture(GL_TEXTURE_2D, (GLuint)bound);
++    if (unpack) GLES.glBindBuffer(GL_PIXEL_UNPACK_BUFFER, (GLuint)unpack);
++    CHECK_GL_ERROR
++    tex->rgb_empty = false;
++    if (!widen) return;
++
++    tex->internal_format = wide;
++    tex->format = GL_RGBA;
++    tex->rgb_as_rgba = true;
++}
++
++// Something else than an empty glTexImage2D has written into the texture, or given it
++// storage: it is no longer to be allocated anew. When level 0 itself is a new one, the
++// alpha of a widened texture reads as the application's own again. The texture is the one
++// bound to GL_TEXTURE_2D.
++static void rgb_no_longer_empty(TextureObject* tex, bool new_level_0) {
++    if (!tex) return;
++    tex->rgb_empty = false;
++    if (!new_level_0 || !tex->rgb_as_rgba) return;
++    GLint alpha = GL_ALPHA; // not GL_ONE any more: the application has set its own since
++    if (tex->rgb_alpha_set) GLES.glGetTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_SWIZZLE_A, &alpha);
++    if (alpha == GL_ONE) GLES.glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_SWIZZLE_A, GL_ALPHA);
++    tex->rgb_alpha_set = false;
++    tex->rgb_as_rgba = false;
++}
++
++// These three only passed through to the driver before; the texture's record has to hear.
++void glCompressedTexImage2D(GLenum target, GLint level, GLenum internalformat, GLsizei width, GLsizei height,
++                            GLint border, GLsizei imageSize, const void* data) {
++    LOG()
++    GLES.glCompressedTexImage2D(target, level, internalformat, width, height, border, imageSize, data);
++    if (target == GL_TEXTURE_2D) rgb_no_longer_empty(mgGetTexObjectByTarget(target), level == 0);
++    CHECK_GL_ERROR
++}
++
++void glCompressedTexSubImage2D(GLenum target, GLint level, GLint xoffset, GLint yoffset, GLsizei width,
++                               GLsizei height, GLenum format, GLsizei imageSize, const void* data) {
++    LOG()
++    GLES.glCompressedTexSubImage2D(target, level, xoffset, yoffset, width, height, format, imageSize, data);
++    if (target == GL_TEXTURE_2D) rgb_no_longer_empty(mgGetTexObjectByTarget(target), false);
++    CHECK_GL_ERROR
++}
++
++extern "C" GLAPI GLAPIENTRY void glCopyImageSubData(GLuint srcName, GLenum srcTarget, GLint srcLevel, GLint srcX, GLint srcY, GLint srcZ,
++                        GLuint dstName, GLenum dstTarget, GLint dstLevel, GLint dstX, GLint dstY, GLint dstZ,
++                        GLsizei srcWidth, GLsizei srcHeight, GLsizei srcDepth) {
++    LOG()
++    GLES.glCopyImageSubData(srcName, srcTarget, srcLevel, srcX, srcY, srcZ, dstName, dstTarget, dstLevel, dstX, dstY,
++                            dstZ, srcWidth, srcHeight, srcDepth);
++    if (dstTarget == GL_TEXTURE_2D && dstName) rgb_no_longer_empty(mgGetTexObjectByID(dstName), false);
++    CHECK_GL_ERROR
++}
++
++// The ARB names the pass-through macro gave them (gl/gl_native.cpp).
++extern "C" {
++GLAPI GLAPIENTRY void glCompressedTexImage2DARB(GLenum target, GLint level, GLenum internalformat, GLsizei width,
++                                                GLsizei height, GLint border, GLsizei imageSize, const void* data)
++    __attribute__((alias("glCompressedTexImage2D")));
++GLAPI GLAPIENTRY void glCompressedTexSubImage2DARB(GLenum target, GLint level, GLint xoffset, GLint yoffset,
++                                                   GLsizei width, GLsizei height, GLenum format, GLsizei imageSize,
++                                                   const void* data)
++    __attribute__((alias("glCompressedTexSubImage2D")));
++GLAPI GLAPIENTRY void glCopyImageSubDataARB(GLuint srcName, GLenum srcTarget, GLint srcLevel, GLint srcX, GLint srcY,
++                                            GLint srcZ, GLuint dstName, GLenum dstTarget, GLint dstLevel, GLint dstX,
++                                            GLint dstY, GLint dstZ, GLsizei srcWidth, GLsizei srcHeight,
++                                            GLsizei srcDepth) __attribute__((alias("glCopyImageSubData")));
++}
++
+ void glTexImage2D(GLenum target, GLint level, GLint internalFormat, GLsizei width, GLsizei height, GLint border,
+                   GLenum format, GLenum type, const GLvoid* pixels) {
+     LOG()
+@@ -944,8 +1084,34 @@ void glTexImage2D(GLenum target, GLint level, GLint internalFormat, GLsizei widt
+ 
+     tex->format = format;
+ 
++    GLenum wide = 0, wide_type = 0;
++    const bool empty_rgb = rtarget == GL_TEXTURE_2D && !fix.has_data() && width > 0 && height > 0 &&
++                           four_channels_for((GLenum)internalFormat, &wide, &wide_type);
++    // A smaller level of a widened texture has to be of level 0's format, or none is sampled.
++    if (empty_rgb && level > 0 && tex->rgb_as_rgba) {
++        tex->internal_format = wide;
++        tex->format = GL_RGBA;
++        GLES.glTexImage2D(target, level, (GLint)wide, width, height, border, GL_RGBA, wide_type, nullptr);
++        CHECK_GL_ERROR
++        return;
++    }
++
+     GLES.glTexImage2D(target, level, internalFormat, width, height, border, format, type, fix.pixels);
+ 
++    if (empty_rgb && level > 0 && tex->rgb_empty && level == tex->rgb_last_level + 1) {
++        tex->rgb_last_level = level; // still all empty: widened together
++    } else if (rtarget == GL_TEXTURE_2D) {
++        const bool widened = tex->rgb_as_rgba;
++        rgb_no_longer_empty(tex, level == 0);
++        tex->rgb_empty = level == 0 && empty_rgb;
++        tex->rgb_width = width;
++        tex->rgb_height = height;
++        tex->rgb_last_level = 0;
++        // Allocated anew, as a framebuffer that follows the window's size is. It is still
++        // attached where it was, so a three-channel one gets its fourth channel again here.
++        if (widened && tex->rgb_empty) mg_texture_drawn_into(tex->texture);
++    }
++
+     CHECK_GL_ERROR
+ }
+ 
+@@ -1044,6 +1210,7 @@ void glTexStorage2D(GLenum target, GLsizei levels, GLenum internalFormat, GLsize
+     GET_TEXTURE_OBJECT(target);
+     tex->target = ConvertGLEnumToTextureTarget(target);
+     tex->internal_format = internalFormat;
++    if (target == GL_TEXTURE_2D) rgb_no_longer_empty(tex, true); // cannot be allocated anew
+     tex->width = width;
+     tex->height = height;
+     tex->depth = 1;
+@@ -1239,6 +1406,7 @@ void glCopyTexImage2D(GLenum target, GLint level, GLenum internalFormat, GLint x
+     tex->width = width;
+     tex->height = height;
+     tex->depth = 1;
++    if (target == GL_TEXTURE_2D) rgb_no_longer_empty(tex, level == 0);
+     tex->swizzle_param[0] = GL_RED;
+     tex->swizzle_param[1] = GL_GREEN;
+     tex->swizzle_param[2] = GL_BLUE;
+@@ -1340,6 +1508,7 @@ void glCopyTexSubImage2D(GLenum target, GLint level, GLint xoffset, GLint yoffse
+ 
+     } else {
+         GLES.glCopyTexSubImage2D(target, level, xoffset, yoffset, x, y, width, height);
++        if (target == GL_TEXTURE_2D) rgb_no_longer_empty(copy_dst, false);
+     }
+ 
+     CHECK_GL_ERROR
+@@ -1470,6 +1639,15 @@ void glTexSubImage2D(GLenum target, GLint level, GLint xoffset, GLint yoffset, G
+     // changed as a side effect of an upload, wrong the moment the application
+     // uploads RGBA to the same texture, renders into it, or swizzles it itself.
+     mg_upload_fix_t fix(width, height, 1, format, type, pixels, /*want_format=*/0, /*three_d=*/false);
++    if (target == GL_TEXTURE_2D) {
++        TextureObject* tex = mgGetTexObjectByTarget(target);
++        rgb_no_longer_empty(tex, false);
++        if (tex && tex->rgb_as_rgba && (fix.format == GL_RGB || fix.type == GL_UNSIGNED_BYTE)) {
++            TX_WARN_ONCE("glTexSubImage2D: texture %u was given a fourth channel to be drawn into, the driver will "
++                         "refuse this upload of %s + %s",
++                         tex->texture, glEnumToString(fix.format), glEnumToString(fix.type));
++        }
++    }
+     // A dropped conversion leaves pixels null, and glTexSubImage2D has no
+     // allocate-only form: with the unpack buffer unbound the driver would read
+     // client memory from address zero.
+@@ -1478,7 +1656,11 @@ void glTexSubImage2D(GLenum target, GLint level, GLint xoffset, GLint yoffset, G
          return;
      }
  
 -    GLES.glTexSubImage2D(target, level, xoffset, yoffset, width, height, fix.format, fix.type, fix.pixels);
-+    if (!mg_upload_sub_through_buffer(target, level, xoffset, yoffset, width, height, fix.format, fix.type,
++    if (!mg_upload_batch(target, level, xoffset, yoffset, width, height, fix.format, fix.type, fix.pixels) &&
++        !mg_upload_sub_through_buffer(target, level, xoffset, yoffset, width, height, fix.format, fix.type,
 +                                      fix.pixels, fix.converted())) {
 +        GLES.glTexSubImage2D(target, level, xoffset, yoffset, width, height, fix.format, fix.type, fix.pixels);
 +    }
  
      CHECK_GL_ERROR
  }
+diff --git a/MobileGlues-cpp/gl/texture.h b/MobileGlues-cpp/gl/texture.h
+index 6080c4a..a749eba 100644
+--- a/MobileGlues-cpp/gl/texture.h
++++ b/MobileGlues-cpp/gl/texture.h
+@@ -105,8 +105,26 @@ public:
+     GLsizei width;
+     GLsizei height;
+     GLsizei depth;
++    // Level 0 is a three-channel format with nothing put into it yet: what
++    // mg_texture_drawn_into may still give a fourth channel. Its size, and the last of
++    // the smaller levels allocated empty after it.
++    bool rgb_empty = false;
++    GLsizei rgb_width = 0;
++    GLsizei rgb_height = 0;
++    GLint rgb_last_level = 0;
++    // It has been given one; alpha is swizzled to 1, as a three-channel texture reads.
++    bool rgb_as_rgba = false;
++    // That swizzle is ours, to be taken back.
++    bool rgb_alpha_set = false;
+ };
+ 
++// A colour attachment has to be a format OpenGL ES can draw into, and GL_RGB16,
++// GL_RGB16F and GL_RGB32F are not among those it promises (desktop drivers all take
++// them), so the framebuffer stayed incomplete. Called before a texture is attached:
++// one of these that is still empty, on a driver that cannot draw into it, becomes its
++// four-channel sibling.
++void mg_texture_drawn_into(GLuint texture);
++
+ // How many texture units this layer can actually track. Anything the driver
+ // offers beyond this the layer cannot honour, so it must not be advertised
+ // either -- see the GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS case in gl/getter.cpp.
 diff --git a/MobileGlues-cpp/gl/transfer.cpp b/MobileGlues-cpp/gl/transfer.cpp
 index 36f82d9..7950946 100644
 --- a/MobileGlues-cpp/gl/transfer.cpp
@@ -548,3 +980,457 @@ index 13d1d61..6003051 100644
  #endif // __cplusplus
  
  #ifdef __cplusplus
+diff --git a/MobileGlues-cpp/gl/upload_batch.cpp b/MobileGlues-cpp/gl/upload_batch.cpp
+new file mode 100644
+index 0000000..c88c864
+--- /dev/null
++++ b/MobileGlues-cpp/gl/upload_batch.cpp
+@@ -0,0 +1,390 @@
++// MobileGlues - gl/upload_batch.cpp
++// Copyright (c) 2025-2026 MobileGL-Dev
++// Licensed under the GNU Lesser General Public License v2.1:
++//   https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt
++// SPDX-License-Identifier: LGPL-2.1-only
++// End of Source File Header
++
++// See gl/upload_batch.h.
++
++#include "upload_batch.h"
++
++#include <GL/gl.h>
++#include <algorithm>
++#include <android/log.h>
++#include <cstdlib>
++#include <cstring>
++#include <type_traits>
++#include <unordered_set>
++#include <vector>
++
++#include "../gles/loader.h"
++
++namespace {
++
++// A texture is worth a copy of its own here when this many updates of parts of it come
++// with nothing drawn between, this many times over. Loading fills a texture once; only
++// animated sprites come back every tick.
++constexpr int kBurst = 12;
++constexpr int kBursts = 3;
++// The sides of a texture's first level worth it: a sprite atlas, not a font page or the
++// light map, and not one whose copy would cost a phone too much memory (22 MB with mips).
++constexpr GLint kMinSide = 512;
++constexpr GLint kMaxSide = 2048;
++constexpr GLint kMaxLevels = 12;
++// Two updates go as one when that sends at most this many pixels nobody asked for: a copy
++// costs the driver about as much as moving 256 KB.
++constexpr long kSlack = 64 * 1024;
++// So many waiting parts of a level are joined at once.
++constexpr size_t kMaxParts = 256;
++
++// The driver's own functions, from before observe() was put in front of some.
++gles_func_t real;
++bool ready = false;
++
++struct part_t {
++    GLint x0, y0, x1, y1;
++    long area() const { return static_cast<long>(x1 - x0) * (y1 - y0); }
++};
++
++part_t joined(const part_t& a, const part_t& b) {
++    return {std::min(a.x0, b.x0), std::min(a.y0, b.y0), std::max(a.x1, b.x1), std::max(a.y1, b.y1)};
++}
++
++struct level_t {
++    GLint width = 0, height = 0;
++    std::vector<uint8_t> pixels; // RGBA, tight rows; empty until the level is first updated
++    std::vector<part_t> parts;   // written here, not yet sent
++};
++
++struct batch_t {
++    // The texture that seems to hold animated sprites, how many updates it had since
++    // something was last drawn, and in how many such spells it had enough.
++    GLuint seen = 0;
++    int updates = 0, bursts = 0;
++    // The texture kept here.
++    GLuint texture = 0;
++    bool waiting = false;
++    level_t levels[kMaxLevels];
++    // Textures something else than an update writes to: never kept.
++    std::unordered_set<GLuint> others;
++    unsigned long flushes = 0, told = 1, taken = 0, sent = 0, bytes = 0;
++};
++thread_local batch_t batch;
++
++GLint get(GLenum name) {
++    GLint value = 0;
++    real.glGetIntegerv(name, &value);
++    return value;
++}
++
++// Sets pixel store values and puts the driver's own back at the end.
++class store_t {
++public:
++    explicit store_t(bool pack) {
++        static constexpr GLenum kPack[4] = {GL_PACK_ALIGNMENT, GL_PACK_ROW_LENGTH, GL_PACK_SKIP_ROWS, GL_PACK_SKIP_PIXELS};
++        static constexpr GLenum kUnpack[4] = {GL_UNPACK_ALIGNMENT, GL_UNPACK_ROW_LENGTH, GL_UNPACK_SKIP_ROWS,
++                                       GL_UNPACK_SKIP_PIXELS};
++        names_ = pack ? kPack : kUnpack;
++        for (int i = 0; i < 4; i++) was_[i] = now_[i] = get(names_[i]);
++    }
++    void set(GLint row_length) {
++        const GLint want[4] = {4, row_length, 0, 0};
++        put(want);
++    }
++    ~store_t() { put(was_); }
++
++private:
++    void put(const GLint* want) {
++        for (int i = 0; i < 4; i++) {
++            if (now_[i] != want[i]) real.glPixelStorei(names_[i], want[i]);
++            now_[i] = want[i];
++        }
++    }
++    const GLenum* names_;
++    GLint was_[4], now_[4];
++};
++
++// Reads a part of a level of `texture` through a framebuffer of its own.
++bool read(GLuint texture, GLint level, const part_t& part, uint8_t* to) {
++    if (get(GL_PIXEL_PACK_BUFFER_BINDING) != 0) return false;
++    const GLint read_fb = get(GL_READ_FRAMEBUFFER_BINDING);
++    GLuint fb = 0;
++    real.glGenFramebuffers(1, &fb);
++    if (fb == 0) return false;
++    real.glBindFramebuffer(GL_READ_FRAMEBUFFER, fb);
++    real.glFramebufferTexture2D(GL_READ_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, texture, level);
++    const bool whole = real.glCheckFramebufferStatus(GL_READ_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE;
++    if (whole) {
++        store_t store(true);
++        store.set(0);
++        real.glReadPixels(part.x0, part.y0, part.x1 - part.x0, part.y1 - part.y0, GL_RGBA, GL_UNSIGNED_BYTE, to);
++    }
++    real.glBindFramebuffer(GL_READ_FRAMEBUFFER, static_cast<GLuint>(read_fb));
++    real.glDeleteFramebuffers(1, &fb);
++    return whole;
++}
++
++void join(std::vector<part_t>& parts) {
++    for (bool again = true; again;) {
++        again = false;
++        for (size_t i = 0; i < parts.size(); i++) {
++            for (size_t j = i + 1; j < parts.size();) {
++                const part_t both = joined(parts[i], parts[j]);
++                if (both.area() - parts[i].area() - parts[j].area() <= kSlack) {
++                    parts[i] = both;
++                    parts[j] = parts.back();
++                    parts.pop_back();
++                    again = true;
++                } else {
++                    j++;
++                }
++            }
++        }
++    }
++}
++
++void send() {
++    batch.waiting = false;
++    const GLint bound = get(GL_TEXTURE_BINDING_2D);
++    const GLint buffer = get(GL_PIXEL_UNPACK_BUFFER_BINDING);
++    if (static_cast<GLuint>(bound) != batch.texture) real.glBindTexture(GL_TEXTURE_2D, batch.texture);
++    if (buffer != 0) real.glBindBuffer(GL_PIXEL_UNPACK_BUFFER, 0);
++    // For the game's log at 1, 10, 100, ... times: what was sent, and the bytes of its
++    // first part that the texture holds otherwise.
++    const bool tell = ++batch.flushes == batch.told;
++    long differs = -1;
++    {
++        store_t store(false);
++        for (GLint l = 0; l < kMaxLevels; l++) {
++            level_t& level = batch.levels[l];
++            if (level.parts.empty()) continue;
++            join(level.parts);
++            store.set(level.width);
++            const auto at = [&](const part_t& p, GLint y) {
++                return level.pixels.data() + (static_cast<size_t>(y) * level.width + p.x0) * 4;
++            };
++            for (const part_t& p : level.parts) {
++                real.glTexSubImage2D(GL_TEXTURE_2D, l, p.x0, p.y0, p.x1 - p.x0, p.y1 - p.y0, GL_RGBA,
++                                     GL_UNSIGNED_BYTE, at(p, p.y0));
++                batch.sent++;
++                batch.bytes += static_cast<unsigned long>(p.area()) * 4;
++            }
++            if (tell && differs < 0) {
++                const part_t p = level.parts[0];
++                const size_t row = static_cast<size_t>(p.x1 - p.x0) * 4;
++                std::vector<uint8_t> got(static_cast<size_t>(p.area()) * 4);
++                if (read(batch.texture, l, p, got.data())) {
++                    differs = 0;
++                    for (GLint y = p.y0; y < p.y1; y++) {
++                        const uint8_t* a = got.data() + static_cast<size_t>(y - p.y0) * row;
++                        const uint8_t* b = at(p, y);
++                        for (size_t i = 0; i < row; i++) differs += a[i] != b[i];
++                    }
++                }
++            }
++            level.parts.clear();
++        }
++    }
++    if (buffer != 0) real.glBindBuffer(GL_PIXEL_UNPACK_BUFFER, static_cast<GLuint>(buffer));
++    if (static_cast<GLuint>(bound) != batch.texture) real.glBindTexture(GL_TEXTURE_2D, static_cast<GLuint>(bound));
++    if (tell) {
++        __android_log_print(ANDROID_LOG_INFO, "game",
++                            "texture updates together: %lu times, %lu updates sent as %lu, %lu KB, "
++                            "read back: %ld bytes differ",
++                            batch.flushes, batch.taken, batch.sent, batch.bytes / 1024, differs);
++        batch.told *= 10;
++    }
++}
++
++// Before anything that reads a texture or writes to one in another way.
++void observe() {
++    if (batch.waiting) send();
++    if (batch.updates == 0) return;
++    if (batch.updates >= kBurst) batch.bursts++;
++    batch.updates = 0;
++}
++
++void forget() {
++    for (level_t& level : batch.levels) level = level_t();
++    batch.texture = 0;
++    batch.waiting = false;
++}
++
++// Something else than an update writes to `texture`, now or from now on.
++void written_otherwise(GLuint texture) {
++    if (texture == 0) return;
++    if (texture == batch.texture) forget();
++    if (texture == batch.seen) batch.seen = 0;
++    batch.others.insert(texture);
++}
++
++void bound_written_otherwise(GLenum target) {
++    if (target != GL_TEXTURE_2D || (batch.texture == 0 && batch.seen == 0)) return;
++    const auto bound = static_cast<GLuint>(get(GL_TEXTURE_BINDING_2D));
++    if (bound == batch.texture || bound == batch.seen) written_otherwise(bound);
++}
++
++// A texture gone or made anew under its old name.
++void anew(GLuint texture) {
++    if (texture == batch.texture) forget();
++    if (texture == batch.seen) batch.seen = 0;
++    batch.others.erase(texture);
++}
++
++// Puts observe() in front of a driver's function, and `Then` with its arguments after it.
++template <auto Function, auto Then> struct before_t;
++template <class R, class... A, R (*gles_func_t::*Function)(A...), auto Then> struct before_t<Function, Then> {
++    static R call(A... args) {
++        observe();
++        if constexpr (!std::is_null_pointer_v<decltype(Then)>) Then(args...);
++        return (real.*Function)(args...);
++    }
++    static void install() {
++        if (GLES.*Function != nullptr) GLES.*Function = &call;
++    }
++};
++
++template <auto... Functions> void only_observe() { (before_t<Functions, nullptr>::install(), ...); }
++
++template <auto Function, auto Then> void observe_and() { before_t<Function, Then>::install(); }
++
++constexpr auto on_target = [](GLenum target, auto...) { bound_written_otherwise(target); };
++constexpr auto on_new = [](GLenum target, auto...) {
++    if (target == GL_TEXTURE_2D) anew(static_cast<GLuint>(get(GL_TEXTURE_BINDING_2D)));
++};
++
++bool level_ready(GLuint texture, GLint l) {
++    level_t& level = batch.levels[l];
++    if (!level.pixels.empty()) return true;
++    GLint width = 0, height = 0, format = 0;
++    real.glGetTexLevelParameteriv(GL_TEXTURE_2D, l, GL_TEXTURE_WIDTH, &width);
++    real.glGetTexLevelParameteriv(GL_TEXTURE_2D, l, GL_TEXTURE_HEIGHT, &height);
++    real.glGetTexLevelParameteriv(GL_TEXTURE_2D, l, GL_TEXTURE_INTERNAL_FORMAT, &format);
++    if ((format != GL_RGBA8 && format != GL_RGBA) || width <= 0 || height <= 0 || width > kMaxSide ||
++        height > kMaxSide)
++        return false;
++    for (const GLenum size : {GL_TEXTURE_RED_SIZE, GL_TEXTURE_ALPHA_SIZE}) {
++        GLint bits = 0;
++        real.glGetTexLevelParameteriv(GL_TEXTURE_2D, l, size, &bits);
++        if (bits != 8) return false;
++    }
++    std::vector<uint8_t> pixels(static_cast<size_t>(width) * height * 4);
++    if (!read(texture, l, {0, 0, width, height}, pixels.data())) return false;
++    level.width = width;
++    level.height = height;
++    level.pixels = std::move(pixels);
++    return true;
++}
++
++} // namespace
++
++void mg_upload_batch_init() {
++    const char* how = getenv("LAUNCHER_UPLOADS");
++    if (how == nullptr || strcmp(how, "batch") != 0) return;
++    if (GLES.glGetTexLevelParameteriv == nullptr || GLES.glReadPixels == nullptr) return;
++    real = GLES;
++    ready = true;
++    using g = gles_func_t;
++    only_observe<&g::glDrawArrays, &g::glDrawElements, &g::glDrawRangeElements, &g::glDrawArraysInstanced,
++                 &g::glDrawElementsInstanced, &g::glDrawElementsBaseVertex, &g::glDrawRangeElementsBaseVertex,
++                 &g::glDrawElementsInstancedBaseVertex, &g::glDrawArraysIndirect, &g::glDrawElementsIndirect,
++                 &g::glMultiDrawArraysIndirectEXT, &g::glMultiDrawElementsIndirectEXT,
++                 &g::glMultiDrawElementsBaseVertexEXT, &g::glDispatchCompute, &g::glDispatchComputeIndirect,
++                 &g::glBlitFramebuffer, &g::glReadPixels, &g::glReadnPixels, &g::glCopyTexSubImage3D, &g::glFlush,
++                 &g::glFinish, &g::glFenceSync>();
++    observe_and<&g::glTexImage2D, on_new>();
++    observe_and<&g::glTexStorage2D, on_new>();
++    observe_and<&g::glCompressedTexImage2D, on_new>();
++    observe_and<&g::glCopyTexImage2D, on_new>();
++    observe_and<&g::glGenerateMipmap, on_target>();
++    observe_and<&g::glCopyTexSubImage2D, on_target>();
++    observe_and<&g::glCompressedTexSubImage2D, on_target>();
++    observe_and<&g::glDeleteTextures, [](GLsizei n, const GLuint* textures) {
++        for (GLsizei i = 0; textures != nullptr && i < n; i++) anew(textures[i]);
++    }>();
++    observe_and<&g::glFramebufferTexture2D,
++                [](GLenum, GLenum, GLenum, GLuint texture, GLint) { written_otherwise(texture); }>();
++    observe_and<&g::glFramebufferTexture, [](GLenum, GLenum, GLuint texture, GLint) { written_otherwise(texture); }>();
++    observe_and<&g::glBindImageTexture, [](GLuint, GLuint texture, GLint, GLboolean, GLint, GLenum, GLenum) {
++        written_otherwise(texture);
++    }>();
++    observe_and<&g::glCopyImageSubData, [](GLuint, GLenum, GLint, GLint, GLint, GLint, GLuint to, GLenum target,
++                                           auto...) {
++        if (target == GL_TEXTURE_2D) written_otherwise(to);
++    }>();
++}
++
++void mg_upload_batch_before_draw() {
++    if (ready) observe();
++}
++
++bool mg_upload_batch(GLenum target, GLint level, GLint xoffset, GLint yoffset, GLsizei width, GLsizei height,
++                     GLenum format, GLenum type, const void* pixels) {
++    if (!ready || target != GL_TEXTURE_2D) return false;
++    const auto texture = static_cast<GLuint>(get(GL_TEXTURE_BINDING_2D));
++    if (texture == 0 || batch.others.count(texture) != 0) return false;
++
++    // What can't wait here goes to the driver, after what waits; the copy is then behind.
++    const auto direct = [&] {
++        if (texture == batch.texture) {
++            if (batch.waiting) send();
++            written_otherwise(texture);
++        }
++        return false;
++    };
++    if (format != GL_RGBA || type != GL_UNSIGNED_BYTE || level < 0 || level >= kMaxLevels || width <= 0 ||
++        height <= 0 || xoffset < 0 || yoffset < 0 || pixels == nullptr || get(GL_PIXEL_UNPACK_BUFFER_BINDING) != 0)
++        return direct();
++
++    if (texture != batch.texture) {
++        if (texture != batch.seen) {
++            // Another texture's updates in between don't make this one start again.
++            if (batch.seen != 0 && batch.updates > 0) return false;
++            GLint w = 0, h = 0;
++            real.glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_WIDTH, &w);
++            real.glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_HEIGHT, &h);
++            if (w < kMinSide || h < kMinSide || w > kMaxSide || h > kMaxSide) return false;
++            batch.seen = texture;
++            batch.bursts = 0;
++            batch.updates = 0;
++        }
++        batch.updates++;
++        if (batch.bursts < kBursts) return false;
++        // One texture at a time: another takes its place only when the one kept had no
++        // update meanwhile (each of its updates starts the count again).
++        if (batch.texture != 0) {
++            if (batch.waiting) send();
++            forget();
++        }
++        batch.texture = texture;
++        batch.bursts = 0;
++        batch.updates = 0;
++    }
++    if (!level_ready(texture, level)) return direct();
++    level_t& to = batch.levels[level];
++    if (width > to.width - xoffset || height > to.height - yoffset) return direct();
++
++    const GLint alignment = get(GL_UNPACK_ALIGNMENT), row_length = get(GL_UNPACK_ROW_LENGTH);
++    const size_t row = static_cast<size_t>(row_length > 0 ? row_length : width) * 4;
++    const size_t align = alignment > 0 ? static_cast<size_t>(alignment) : 4;
++    const size_t stride = (row + align - 1) / align * align;
++    const uint8_t* from = static_cast<const uint8_t*>(pixels) +
++                          static_cast<size_t>(get(GL_UNPACK_SKIP_ROWS)) * stride +
++                          static_cast<size_t>(get(GL_UNPACK_SKIP_PIXELS)) * 4;
++    for (GLsizei y = 0; y < height; y++) {
++        memcpy(to.pixels.data() + (static_cast<size_t>(yoffset + y) * to.width + xoffset) * 4,
++               from + static_cast<size_t>(y) * stride, static_cast<size_t>(width) * 4);
++    }
++    if (to.parts.size() >= kMaxParts) join(to.parts);
++    if (to.parts.size() >= kMaxParts) {
++        part_t all = to.parts[0];
++        for (const part_t& p : to.parts) all = joined(all, p);
++        to.parts.assign(1, all);
++    }
++    to.parts.push_back({xoffset, yoffset, xoffset + width, yoffset + height});
++    batch.taken++;
++    batch.bursts = 0;
++    batch.waiting = true;
++    return true;
++}
+diff --git a/MobileGlues-cpp/gl/upload_batch.h b/MobileGlues-cpp/gl/upload_batch.h
+new file mode 100644
+index 0000000..349c9c9
+--- /dev/null
++++ b/MobileGlues-cpp/gl/upload_batch.h
+@@ -0,0 +1,34 @@
++// MobileGlues - gl/upload_batch.h
++// Copyright (c) 2025-2026 MobileGL-Dev
++// Licensed under the GNU Lesser General Public License v2.1:
++//   https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt
++// SPDX-License-Identifier: LGPL-2.1-only
++// End of Source File Header
++#ifndef MOBILEGLUES_GL_UPLOAD_BATCH_H_
++#define MOBILEGLUES_GL_UPLOAD_BATCH_H_
++
++#include <GL/gl.h>
++
++// A game's many small glTexSubImage2D sent as a few large ones, when the launcher asks for
++// it (LAUNCHER_UPLOADS=batch, on the phones its rules name). Minecraft up to 1.21 updates
++// every animated sprite of its block atlas each tick, one call for each size of each; on
++// PowerVR behind ANGLE every one becomes a job the driver prepares on the processor, half
++// of the drawing thread's time on a Pixel 11.
++//
++// The texture's pixels are kept here too: updates are written there, and just before
++// something reads the texture the changed parts go to the driver, those close to each
++// other as one. A texture that something else writes to as well (a framebuffer, a copy,
++// an image) is left alone.
++
++// Once the driver's functions are loaded: puts the sending in front of those that read a
++// texture or write to one. Without the launcher's word nothing changes.
++void mg_upload_batch_init();
++
++// Takes an update of the bound texture, or returns false, and the caller sends it itself.
++bool mg_upload_batch(GLenum target, GLint level, GLint xoffset, GLint yoffset, GLsizei width, GLsizei height,
++                     GLenum format, GLenum type, const void* pixels);
++
++// Before a draw through a function that is not in the table `GLES`: sends what waits.
++void mg_upload_batch_before_draw();
++
++#endif // MOBILEGLUES_GL_UPLOAD_BATCH_H_
+diff --git a/MobileGlues-cpp/gles/loader.cpp b/MobileGlues-cpp/gles/loader.cpp
+index 726ff47..5645020 100644
+--- a/MobileGlues-cpp/gles/loader.cpp
++++ b/MobileGlues-cpp/gles/loader.cpp
+@@ -21,6 +21,7 @@
+ #include "../gl/getter.h"
+ #include "../config/settings.h"
+ #include "../gl/texture.h"
++#include "../gl/upload_batch.h"
+ #include "../gl/framebuffer.h"
+ 
+ #define DEBUG 0
+@@ -696,4 +697,5 @@ void init_target_gles() {
+             g_gles_func.glDrawElementsBaseVertex = nullptr;
+         }
+     }
++    mg_upload_batch_init();
+ }

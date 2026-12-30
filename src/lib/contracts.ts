@@ -350,6 +350,8 @@ export interface InstanceSummary {
   smooth: SmoothRecord | null;
   /** What "Gamepad" added; null while it is off. */
   gamepad: GamepadRecord | null;
+  /** A phone's game no controller mod starts in: nothing to turn on. */
+  gamepadNone?: boolean;
   /** An installation made for NVIDIA's RTX Remix; null for any other. */
   rtx: RtxRecord | null;
   /** How the last counted game ran, on this computer only. */
@@ -1296,6 +1298,16 @@ export type UpdatePhase = 'idle' | 'available' | 'downloading' | 'ready' | 'noti
 export type UpdateInstallKind =
   'self' | 'deb' | 'rpm' | 'zypper' | 'flatpak' | 'external' | 'store';
 
+/** The room an update waits for, on the disk that is short of it. */
+export interface UpdateSpace {
+  need: number;
+  free: number;
+  /** The launcher's data is on that disk: clearing or moving it makes room. */
+  dataDisk: boolean;
+  /** The disk's name on Windows ("C:"). */
+  disk: string | null;
+}
+
 export interface UpdateView {
   /** This build has the update key and looks for updates. */
   configured: boolean;
@@ -1310,6 +1322,9 @@ export interface UpdateView {
   total: number | null;
   /** Why the last step failed. */
   error: 'network' | 'signature' | 'install' | 'storage' | 'blocked' | 'conflict' | null;
+  /** Why there is no room (`storage`), when the launcher measured it; the update goes on by
+   * itself once there is. */
+  space: UpdateSpace | null;
   /** Notes of the version now running, shown once after an update. */
   whatsNew: { version: string; notes: Record<string, string> } | null;
   /** The launcher went back to `version`: `failed` did not start. */
@@ -2383,10 +2398,10 @@ export interface PhonePickResult {
   pending?: SafetyPrompt;
 }
 
-/** A file opened on a phone, or why none is shown. */
+/** A file opened in the launcher, or why none is shown. */
 export type OpenedAnswer =
   | ({ problem: 'file' } & OpenedView)
-  | { problem: 'noSpace' | 'tooLarge' | 'unreadable' | 'notOpened' };
+  | { problem: 'noSpace' | 'tooLarge' | 'unreadable' | 'notOpened' | 'bedrockWorld' };
 
 export interface PickedFile {
   name: string;
@@ -3792,6 +3807,8 @@ export interface GameStateChangedEvent extends EventEnvelope {
   currentRun: RunSummary | null;
   lastRun: RunSummary | null;
   activeOperation: ActiveActivity | null;
+  /** Every installation kept busy, also beside the active operation. */
+  busyInstances: string[];
   queue: QueuedOperation[];
   preparingPacks?: PreparingPackView[];
   contentJobs?: ContentJobView[];
@@ -3821,6 +3838,8 @@ export interface AccountStateChangedEvent extends EventEnvelope {
 export interface OperationFinishedEvent extends EventEnvelope {
   result: OperationResult;
   activeOperation: ActiveActivity | null;
+  /** Every installation kept busy, also beside the active operation. */
+  busyInstances: string[];
 }
 
 export type BackendEvent =
@@ -4378,6 +4397,17 @@ export interface SentReview {
   reply: string | null;
   replied: string | null;
   replySeen: boolean;
+  /** The launcher's screen the button under the answer opens. */
+  replyShow?: FenekShot | null;
+  /** What Fenek found right after the review was sent. */
+  hint?: ReviewHint | null;
+  hintSeen?: boolean;
+}
+
+/** "The launcher may already have this": a sentence and the screen it is about. */
+export interface ReviewHint {
+  text: string;
+  show: FenekShot;
 }
 
 export interface MyReviews {
@@ -4645,7 +4675,7 @@ export interface SiteLink {
 
 /** Every link kind emitted by the core (`src-tauri/src/site_link.rs`). */
 export type CoreSiteLinkKind =
-  ModsKind | 'server' | 'share' | 'open' | 'play' | 'instance' | 'version';
+  ModsKind | 'server' | 'share' | 'open' | 'play' | 'instance' | 'version' | 'help';
 
 /** Raw link returned by `site_link_take` (`src-tauri/src/site_link.rs::SiteLink`). */
 export interface CoreSiteLink {
@@ -4657,6 +4687,12 @@ export interface CoreSiteLink {
   from?: string;
   /** `instance`: start the game immediately when verified by shortcut/tile. */
   start?: boolean;
+  /** `instance`: turn "Smooth play" on first, as the uninstaller's help was asked to. */
+  smooth?: boolean;
+  /** `help`: the crash whose window opens, with the fix to press. */
+  crash?: { runId: string; instanceId: string; fix?: CrashAction };
+  /** `help`: the way to the place the topic is about. */
+  way?: FenekWay;
 }
 export type ModsSource = 'modrinth' | 'curseforge' | 'packwiz' | 'own' | 'external' | 'studio';
 /** `trending`: the most downloads gained in the last week. */
@@ -4677,12 +4713,17 @@ export interface ModsSearchQuery {
   since?: number | null;
   /** One of the catalog's collections, by its ID. */
   collection?: string | null;
+  /** On a phone, only modpacks that suit it so. */
+  fit?: PackFit | null;
   sort: ModsSort | null;
   offset: number;
   limit: number | null;
   /** The interface's language for translated summaries; set by `ipc`. */
   lang?: string | null;
 }
+
+/** How a modpack suits the phone, by its mods and the phone's strength. */
+export type PackFit = 'light' | 'heavy' | 'computer';
 
 /** A project in a list. */
 export interface ModsHit {
@@ -4711,6 +4752,9 @@ export interface ModsHit {
   /** Our review's first sentence in the interface's language, once the review is in all
    * of the site's languages: shown over the summary. */
   pitch?: string | null;
+  /** On a phone, a modpack's mods and how it suits it, once the catalog read it. */
+  mods?: number | null;
+  packFit?: PackFit | null;
 }
 
 /** One of the player's folders of favourites. */
@@ -4939,6 +4983,17 @@ export interface ModsProject {
   translation?: ModsTranslation | null;
   /** A modpack's graphics in 26.2+, as its author set them. */
   graphics?: PackGraphics;
+  /** On a phone, how this modpack suits it. */
+  phoneFit?: ModsPhoneFit;
+}
+
+/** A modpack against this phone (`mods::PhoneFit`): the memory such a pack asks for and the
+ * game gets here by itself, in MiB. */
+export interface ModsPhoneFit {
+  mods: number;
+  fit: PackFit;
+  needsMib: number | null;
+  getsMib: number | null;
 }
 
 /** A project's short trailer in one language (`mods::Trailer`): its YouTube video
@@ -5551,6 +5606,8 @@ export interface ModsImportBatch {
   skipped: number;
   /** The phone's free space, for a move from another phone launcher. */
   freeBytes: number | null;
+  /** No installation but a world, a mod or a pack, which the "Open file" sheet has now. */
+  handed: boolean;
 }
 
 /** A usual place of another launcher's instances that holds some. */
@@ -7405,6 +7462,27 @@ export interface WorldsHandoffStatus {
 
 export type WorldsRoomKind = 'world' | 'single';
 
+/** A mod jar the catalog lacked, and where its search stands: looked for, found
+ * and being checked, in the catalog now, or nowhere to be found. */
+export interface WorldsMissingMod {
+  name: string;
+  state: 'searching' | 'checking' | 'ready' | 'not_found';
+}
+
+/** A new world waiting for its mods: made by itself once the catalog has them. */
+export interface WorldsWaiting {
+  id: string;
+  name: string;
+  instanceId: string;
+  mods: WorldsMissingMod[];
+  /** The mods are there, but the installation's game or another change holds its files. */
+  blocked: boolean;
+  /** The mods' check takes long: the player hears how to play together meanwhile. */
+  slow: boolean;
+  /** Why it was not made: a mod turned out harmful, or the making itself failed. */
+  failed: LauncherError | null;
+}
+
 /** The game that runs now, as "Invite friends" sees it. */
 export interface WorldsSolo {
   instanceId: string;
@@ -7425,9 +7503,9 @@ export interface WorldsSolo {
   opening: boolean;
   /** Why the last opening failed: a problem name or an error code. */
   failed: string | null;
-  /** Mod jars friends could not install, by name: the catalog lacks them (at most 30, then
-   * `…`). */
-  notInCatalog: string[];
+  /** Mod jars friends could not install when the installation was looked at: the catalog
+   * lacked them. Friends can be invited once every one is ready. */
+  missingMods: WorldsMissingMod[];
   /** Mod jars the catalog blocks as harmful (cannot be opened even manually). */
   harmfulMods?: string[];
   /** Friends at once this device lets in: 8 on a computer (the mod's), fewer on a phone by
@@ -7866,6 +7944,8 @@ export interface WorldsState {
   solo?: WorldsSolo | null;
   /** Active or recently finished stopped-world host handoff on this computer. */
   handoff?: WorldsHandoffStatus | null;
+  /** New worlds that wait for their mods, in the order they were asked for. */
+  waiting?: WorldsWaiting[];
 }
 
 /** Where one of our relays stands: never its address. */

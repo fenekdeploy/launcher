@@ -233,7 +233,7 @@ impl Share {
 }
 
 fn gone() -> LauncherError {
-    LauncherError::invalid_input("This code no longer leads to a pack. Ask for a new one.")
+    LauncherError::invalid_input("This pack code no longer works. Ask for a new one.")
 }
 
 fn unknown() -> LauncherError {

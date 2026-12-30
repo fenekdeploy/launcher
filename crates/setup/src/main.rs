@@ -42,6 +42,8 @@ mod elevate;
 mod engine;
 mod fonts;
 mod found;
+mod health;
+mod help;
 #[cfg(test)]
 mod imports;
 mod log;
@@ -54,6 +56,7 @@ mod place;
 mod plan;
 mod reason;
 mod remove;
+mod repair;
 mod report;
 #[cfg(windows)]
 mod sys;

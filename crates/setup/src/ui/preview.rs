@@ -194,10 +194,9 @@ pub fn page(model: &layout::Model, items: &[Item]) -> String {
             Kind::Picture(scene) => {
                 let _ = write!(
                     out,
-                    r#"<div style="{pos}"><img src="file://{}/art/png/{}-{}.png" width="100%" height="100%" alt=""></div>"#,
+                    r#"<div style="{pos}"><img src="file://{}/art/png/{}" width="100%" height="100%" alt=""></div>"#,
                     env!("CARGO_MANIFEST_DIR"),
-                    scene.name(),
-                    if t.dark { "night" } else { "day" }
+                    scene.file(t.dark)
                 );
             }
             Kind::Icon { icon, color } => {
@@ -205,6 +204,20 @@ pub fn page(model: &layout::Model, items: &[Item]) -> String {
                     out,
                     r#"<div style="{pos}">{}</div>"#,
                     icon_svg(*icon, *color, rtl)
+                );
+            }
+            Kind::Ring { color, width } => {
+                let _ = write!(
+                    out,
+                    r#"<div style="{pos}border:{width}px solid {};border-radius:50%"></div>"#,
+                    css(*color)
+                );
+            }
+            Kind::Tail(color) => {
+                let _ = write!(
+                    out,
+                    r#"<div style="{pos}background:{};transform:rotate(45deg) scale(.7)"></div>"#,
+                    css(*color)
                 );
             }
             Kind::Progress {

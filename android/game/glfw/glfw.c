@@ -6,7 +6,9 @@
 // MobileGlues gives the game desktop OpenGL. Input is what the activity queued.
 //
 // Written from GLFW's documented API (3.4 and the IME additions LWJGL 3.4 binds); none of
-// GLFW's own code. What a phone does not have (more monitors, gamma, joysticks for now,
+// GLFW's own code. A window without OpenGL (GLFW_NO_API), which a mod that draws with
+// Vulkan asks for (VulkanMod), goes to the phone's own driver (android/game/vulkan). What a
+// phone does not have (more monitors, gamma, joysticks for now,
 // window placement) answers like a platform without it.
 
 #include <EGL/egl.h>
@@ -21,6 +23,7 @@
 #include <time.h>
 
 #include "../host/gamehost.h"
+#include "../vulkan/gamevulkan.h"
 
 #define EXPORT __attribute__((visibility("default")))
 #define LOG_ERROR(...) __android_log_print(ANDROID_LOG_ERROR, "game", __VA_ARGS__)
@@ -42,6 +45,7 @@
 #define GLFW_VERSION_UNAVAILABLE 0x00010007
 #define GLFW_PLATFORM_ERROR 0x00010008
 #define GLFW_FORMAT_UNAVAILABLE 0x00010009
+#define GLFW_NO_WINDOW_CONTEXT 0x0001000A
 #define GLFW_FEATURE_UNAVAILABLE 0x0001000C
 
 #define GLFW_PLATFORM_NULL 0x00060005
@@ -57,6 +61,7 @@
 #define GLFW_OPENGL_PROFILE 0x00022008
 #define GLFW_CONTEXT_CREATION_API 0x0002200B
 #define GLFW_OPENGL_API 0x00030001
+#define GLFW_NO_API 0
 #define GLFW_OPENGL_CORE_PROFILE 0x00032001
 #define GLFW_OPENGL_COMPAT_PROFILE 0x00032002
 #define GLFW_EGL_CONTEXT_API 0x00036002
@@ -158,6 +163,7 @@ struct window {
   // EGL, on the activity's window or, while there is none, a 1x1 pbuffer.
   EGLSurface surface;
   EGLContext context;
+  int vulkan;  // no EGL at all: it would hold the window against the swapchain
   ANativeWindow *native;
   uint32_t generation;
   // The last change of the screen's window that the log told, and whether it told any.
@@ -202,6 +208,7 @@ static struct {
   int zink;  // desktop OpenGL from our Mesa's zink on Turnip, with Mesa's own EGL
   struct {
     int major, minor, profile;
+    int vulkan;  // GLFW_CLIENT_API is GLFW_NO_API
   } hints;  // the OpenGL the game asks for: what zink makes; MobileGlues and gl4es ignore it
   struct {
     int major, minor, profile;
@@ -210,7 +217,7 @@ static struct {
   int lwjgl2;        // LWJGL 2's layer (1.6 to 1.12): a size is told again (window.retell)
   EGLDisplay display;
   EGLConfig config;
-} glfw = {.monitors = {&glfw.monitor}, .hints = {1, 0, 0}};
+} glfw = {.monitors = {&glfw.monitor}, .hints = {.major = 1}};
 
 static __thread window *current;
 
@@ -371,10 +378,16 @@ static int in_mesa(char *path, size_t size, const char *name) {
 static void *load_mesa(void) {
   static const char *const order[] = {"libc++_shared.so", "libhardware.so", "libgallium_dri.so"};
   char path[PATH_MAX];
+  // Turnip draws straight to memory, not tile by tile: on the lab's Adreno 720 only the
+  // first tile of a frame arrived (black or striped but for a corner). A lab try alone asks
+  // for the tiles, to compare the two on other chips.
+  const char *tiles = getenv("LAUNCHER_ZINK_TILES");
+  int in_tiles = tiles != NULL && strcmp(tiles, "1") == 0;
   if (!in_mesa(path, sizeof path, "libvulkan_freedreno.so") ||
       setenv("ZINK_ICD_PATH", path, 1) != 0 ||
       setenv("MESA_LOADER_DRIVER_OVERRIDE", "zink", 1) != 0 ||
-      setenv("MESA_ANDROID_ZINK_NO_DRM", "1", 1) != 0) {
+      setenv("MESA_ANDROID_ZINK_NO_DRM", "1", 1) != 0 ||
+      (in_tiles ? unsetenv("TU_DEBUG") : setenv("TU_DEBUG", "sysmem", 1)) != 0) {
     return NULL;
   }
   for (size_t i = 0; i < sizeof order / sizeof order[0]; i++) {
@@ -401,12 +414,8 @@ static int egl_failed(void) {
   return 0;
 }
 
-static int load_egl(void) {
-  if (glfw.egl != NULL) return 1;
-  // The game's OpenGL sits beside this library, in the app's own library folder:
-  // MobileGlues, which is its own EGL too; for the versions before 1.17 gl4es, whose
-  // context is the system's EGL; or on Adreno, by the installation's choice, our Mesa's
-  // zink, with Mesa's own EGL (LAUNCHER_GL, set by the game screen).
+// What the game screen set for this game.
+static void read_settings(void) {
   const char *gl = getenv("LAUNCHER_GL");
   glfw.gl4es = gl != NULL && strcmp(gl, "gl4es") == 0;
   glfw.zink = gl != NULL && strcmp(gl, "zink") == 0;
@@ -414,6 +423,15 @@ static int load_egl(void) {
   glfw.pause_hidden = hidden != NULL && strcmp(hidden, "pause") == 0;
   const char *lwjgl2 = getenv("LAUNCHER_LWJGL2");
   glfw.lwjgl2 = lwjgl2 != NULL && strcmp(lwjgl2, "1") == 0;
+}
+
+// At the first OpenGL window, never for a game on Vulkan: it needs none of this.
+static int load_egl(void) {
+  if (glfw.egl != NULL) return 1;
+  // The game's OpenGL sits beside this library, in the app's own library folder:
+  // MobileGlues, which is its own EGL too; for the versions before 1.17 gl4es, whose
+  // context is the system's EGL; or on Adreno, by the installation's choice, our Mesa's
+  // zink, with Mesa's own EGL (LAUNCHER_GL).
   char path[PATH_MAX];
   if (glfw.zink) {
     glfw.egl = load_mesa();
@@ -585,8 +603,44 @@ static void query_size(window *w) {
   tell_size(w);
 }
 
+// Numbers only, once for each change of the screen's window, into the game's output (which
+// a report carries, and Android's log shows): whether the game draws on the window or not.
+static void say_window(window *w) {
+  if (w->window_said && w->generation == w->generation_said) return;
+  w->window_said = 1;
+  w->generation_said = w->generation;
+  fprintf(stderr, "glfw: window %d at change %u, %d %d\n", w->native != NULL, w->generation,
+          w->width, w->height);
+  fflush(stderr);
+}
+
+// A Vulkan window's size: its surface follows the activity's window by itself.
+static void follow_vulkan_window(window *w) {
+  uint32_t generation = gamehost_window_generation();
+  if (generation == w->generation) return;
+  gamehost_window_release(w->native);
+  w->generation = generation;
+  w->native = gamehost_window_wait(0);
+  if (w->native != NULL) {
+    int width = ANativeWindow_getWidth(w->native);
+    int height = ANativeWindow_getHeight(w->native);
+    if (width > 0 && height > 0) {
+      w->width = width;
+      w->height = height;
+      glfw.monitor.mode.width = width;
+      glfw.monitor.mode.height = height;
+    }
+  }
+  tell_size(w);
+  say_window(w);
+}
+
 // The surface on whatever window the activity has now: called on the context's thread.
 static void follow_window(window *w) {
+  if (w->vulkan) {
+    follow_vulkan_window(w);
+    return;
+  }
   uint32_t generation = gamehost_window_generation();
   if (w->surface != EGL_NO_SURFACE && generation == w->generation) return;
   int was_current = current == w;
@@ -638,16 +692,7 @@ static void follow_window(window *w) {
     egl.SwapInterval(glfw.display, w->swap_interval);
   }
   query_size(w);
-  if (!w->window_said || generation != w->generation_said) {
-    // Numbers only, once for each change of the screen's window, into the game's output
-    // (which a report carries, and Android's log shows): whether the game draws on the
-    // window or on the stand-in.
-    w->window_said = 1;
-    w->generation_said = generation;
-    fprintf(stderr, "glfw: window %d at change %u, %d %d\n", w->native != NULL, generation,
-            w->width, w->height);
-    fflush(stderr);
-  }
+  say_window(w);
   if (w->on.refresh != NULL && w->native != NULL) w->on.refresh(w);
 }
 
@@ -656,10 +701,7 @@ static void follow_window(window *w) {
 
 EXPORT int glfwInit(void) {
   if (glfw.ready) return GLFW_TRUE;
-  if (!load_egl()) {
-    error(GLFW_PLATFORM_ERROR, glfw.zink ? "zink does not load" : "MobileGlues does not load");
-    return GLFW_FALSE;
-  }
+  read_settings();
   // The screen's size for the monitor: the activity's window, which is there by now.
   GLFWvidmode mode = {1920, 1080, 8, 8, 8, gamehost_refresh_rate()};
   ANativeWindow *native = gamehost_window_wait(10);
@@ -679,9 +721,11 @@ EXPORT void glfwTerminate(void) {
   if (glfw.window != NULL) {
     window *w = glfw.window;
     if (current == w) current = NULL;
-    egl.MakeCurrent(glfw.display, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
-    egl.DestroySurface(glfw.display, w->surface);
-    egl.DestroyContext(glfw.display, w->context);
+    if (!w->vulkan) {
+      egl.MakeCurrent(glfw.display, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
+      egl.DestroySurface(glfw.display, w->surface);
+      egl.DestroyContext(glfw.display, w->context);
+    }
     gamehost_window_release(w->native);
     free(w->title);
     free(w);
@@ -818,6 +862,7 @@ EXPORT void glfwDefaultWindowHints(void) {
   glfw.hints.major = 1;
   glfw.hints.minor = 0;
   glfw.hints.profile = 0;
+  glfw.hints.vulkan = 0;
 }
 
 EXPORT void glfwWindowHint(int hint, int value) {
@@ -825,6 +870,7 @@ EXPORT void glfwWindowHint(int hint, int value) {
     case GLFW_CONTEXT_VERSION_MAJOR: glfw.hints.major = value; break;
     case GLFW_CONTEXT_VERSION_MINOR: glfw.hints.minor = value; break;
     case GLFW_OPENGL_PROFILE: glfw.hints.profile = value; break;
+    case GLFW_CLIENT_API: glfw.hints.vulkan = value == GLFW_NO_API; break;
     default: break;
   }
 }
@@ -884,7 +930,11 @@ EXPORT window *glfwCreateWindow(int width, int height, const char *title, monito
     error(GLFW_PLATFORM_ERROR, "the phone has one game window");
     return NULL;
   }
-  if (!start_egl()) {
+  if (!glfw.hints.vulkan && !load_egl()) {
+    error(GLFW_PLATFORM_ERROR, glfw.zink ? "zink does not load" : "MobileGlues does not load");
+    return NULL;
+  }
+  if (!glfw.hints.vulkan && !start_egl()) {
     error(GLFW_API_UNAVAILABLE, "EGL does not start");
     return NULL;
   }
@@ -898,19 +948,27 @@ EXPORT window *glfwCreateWindow(int width, int height, const char *title, monito
   w->swap_interval = 1;
   w->generation = gamehost_window_generation() - 1;  // follow_window takes the window now
   w->surface = EGL_NO_SURFACE;
-  if (glfw.zink) {
+  if (glfw.hints.vulkan) {
+    w->vulkan = 1;
+    w->context = EGL_NO_CONTEXT;
+  } else if (glfw.zink) {
     w->context = zink_context();
   } else {
     // EGL_CONTEXT_CLIENT_VERSION: OpenGL ES 3 for MobileGlues, 2 for gl4es.
     const EGLint attributes[] = {0x3098, glfw.gl4es ? 2 : 3, EGL_NONE};
     w->context = egl.CreateContext(glfw.display, glfw.config, EGL_NO_CONTEXT, attributes);
   }
-  if (w->context == EGL_NO_CONTEXT) {
+  if (!w->vulkan && w->context == EGL_NO_CONTEXT) {
     free(w->title);
     free(w);
     error(GLFW_VERSION_UNAVAILABLE, glfw.zink ? "no OpenGL context" : "no OpenGL ES context");
     return NULL;
   }
+  // Until the window's own size is known, the screen's: a game started while its player is
+  // in the launcher or another app has no window yet, and one told 0 by 0 makes its first
+  // framebuffer of that size and crashes (1.16.5: GL_FRAMEBUFFER_INCOMPLETE_ATTACHMENT).
+  w->width = glfw.monitor.mode.width;
+  w->height = glfw.monitor.mode.height;
   glfw.window = w;
   follow_window(w);
   if (w->native == NULL) LOG_ERROR("glfw: the game's window has no screen yet");
@@ -925,8 +983,10 @@ EXPORT void glfwDestroyWindow(window *w) {
     egl.MakeCurrent(glfw.display, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
     current = NULL;
   }
-  egl.DestroySurface(glfw.display, w->surface);
-  egl.DestroyContext(glfw.display, w->context);
+  if (!w->vulkan) {
+    egl.DestroySurface(glfw.display, w->surface);
+    egl.DestroyContext(glfw.display, w->context);
+  }
   gamehost_window_release(w->native);
   gamehost_set_grabbed(0);
   free(w->title);
@@ -1036,7 +1096,7 @@ EXPORT int glfwGetWindowAttrib(window *w, int attribute) {
     case GLFW_ICONIFIED: return w->native == NULL;
     case GLFW_VISIBLE: return GLFW_TRUE;
     case GLFW_HOVERED: return GLFW_TRUE;
-    case GLFW_CLIENT_API: return GLFW_OPENGL_API;
+    case GLFW_CLIENT_API: return w->vulkan ? GLFW_NO_API : GLFW_OPENGL_API;
     case GLFW_CONTEXT_CREATION_API: return GLFW_EGL_CONTEXT_API;
     case GLFW_CONTEXT_VERSION_MAJOR: return glfw.zink ? glfw.made.major : 3;
     case GLFW_CONTEXT_VERSION_MINOR: return glfw.zink ? glfw.made.minor : 2;
@@ -1088,8 +1148,14 @@ CALLBACK_SETTER(glfwSetDropCallback, drop_fn, drop)
 
 EXPORT void glfwMakeContextCurrent(window *w) {
   if (w == NULL) {
-    egl.MakeCurrent(glfw.display, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
+    if (current != NULL) {
+      egl.MakeCurrent(glfw.display, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
+    }
     current = NULL;
+    return;
+  }
+  if (w->vulkan) {
+    error(GLFW_NO_WINDOW_CONTEXT, "the window has no OpenGL context");
     return;
   }
   follow_window(w);
@@ -1105,6 +1171,10 @@ EXPORT window *glfwGetCurrentContext(void) { return current; }
 
 EXPORT void glfwSwapBuffers(window *w) {
   if (w == NULL) return;
+  if (w->vulkan) {
+    error(GLFW_NO_WINDOW_CONTEXT, "the window has no OpenGL context");
+    return;
+  }
   if (current == w) follow_window(w);
   if (w->native == NULL) {
     // Nothing on the screen while the game is in the background: no need to hurry.
@@ -1152,7 +1222,8 @@ EXPORT void glfwSwapInterval(int interval) {
 }
 
 EXPORT glfw_proc glfwGetProcAddress(const char *name) {
-  if (name == NULL || glfw.egl == NULL) return NULL;
+  if (name == NULL) return NULL;
+  if (glfw.egl == NULL && (!glfw.ready || !load_egl())) return NULL;
   void *found = egl.glx_get_proc_address ? egl.glx_get_proc_address(name) : NULL;
   if (found == NULL) found = mg_symbol(name);
   if (found == NULL) found = (void *)egl.GetProcAddress(name);
@@ -1314,7 +1385,7 @@ static void follow_pad(void);
 EXPORT void glfwPollEvents(void) {
   window *w = glfw.window;
   if (w == NULL) return;
-  if (current == w) follow_window(w);
+  if (current == w || w->vulkan) follow_window(w);
   if (w->told_width == w->width && w->told_height == w->height) retell_size(w);
   tell_size(w);
   follow_pad();
@@ -1637,26 +1708,36 @@ EXPORT const char *glfwGetClipboardString(window *w) {
   return glfw.clipboard;
 }
 
-// Vulkan: not through this stand-in.
-EXPORT int glfwVulkanSupported(void) { return GLFW_FALSE; }
+// Vulkan, for a mod that draws with it (android/game/vulkan).
+EXPORT int glfwVulkanSupported(void) { return gamevulkan_load() ? GLFW_TRUE : GLFW_FALSE; }
 EXPORT void glfwInitVulkanLoader(void *loader) { (void)loader; }
 EXPORT const char **glfwGetRequiredInstanceExtensions(uint32_t *count) {
-  if (count) *count = 0;
-  error(GLFW_API_UNAVAILABLE, "no Vulkan");
-  return NULL;
+  if (!gamevulkan_load()) {
+    if (count) *count = 0;
+    error(GLFW_API_UNAVAILABLE, "no Vulkan");
+    return NULL;
+  }
+  return (const char **)gamevulkan_extensions(count);
 }
 EXPORT glfw_proc glfwGetInstanceProcAddress(void *instance, const char *name) {
-  (void)instance, (void)name;
-  return NULL;
+  return (glfw_proc)vkGetInstanceProcAddr((VkInstance)instance, name);
 }
+// Every queue of an Android device presents (the platform's own rule).
 EXPORT int glfwGetPhysicalDevicePresentationSupport(void *instance, void *device,
                                                     uint32_t family) {
   (void)instance, (void)device, (void)family;
-  return GLFW_FALSE;
+  return gamevulkan_load() ? GLFW_TRUE : GLFW_FALSE;
 }
 EXPORT int glfwCreateWindowSurface(void *instance, window *w, const void *allocator,
                                    void *surface) {
-  (void)instance, (void)w, (void)allocator, (void)surface;
-  error(GLFW_API_UNAVAILABLE, "no Vulkan");
-  return -7;  // VK_ERROR_EXTENSION_NOT_PRESENT
+  (void)allocator;
+  if (w == NULL || !w->vulkan) {
+    error(GLFW_INVALID_VALUE, "the window has an OpenGL context");
+    return VK_ERROR_NATIVE_WINDOW_IN_USE_KHR;
+  }
+  gamevulkan_draws_on();
+  const char *refused = gamevulkan_create_surface(instance, surface);
+  if (refused == NULL) return VK_SUCCESS;
+  error(GLFW_PLATFORM_ERROR, refused);
+  return VK_ERROR_INITIALIZATION_FAILED;
 }

@@ -1,0 +1,27 @@
+/* The ways on under a refused sign-in's words: three fit a computer's line there, where
+   beside the words they would squeeze them. */
+.ways {
+  composes: row from '../../components/ButtonRow.module.css';
+  margin-block-start: var(--space-2);
+}
+
+/* On a phone held upright they start under the notice's icon, as wide as it. */
+@media (max-width: 600px) {
+  :root[data-android] .ways {
+    margin-inline-start: calc(-18px - 0.625rem);
+  }
+
+  :root[data-android] .ways > button:only-child {
+    flex: 1 1 100%;
+    min-height: 2.75rem;
+  }
+}
+
+/* On its side a phone has a computer's width: each as wide as its words, under the text.
+   `.ways` thrice outweighs ButtonRow's own rule for three buttons. */
+@media (min-width: 601px) and (max-width: 1000px) and (max-height: 500px) {
+  :root[data-android] .ways.ways.ways > button:nth-of-type(n) {
+    flex: 0 0 auto;
+    min-height: 2.25rem;
+  }
+}

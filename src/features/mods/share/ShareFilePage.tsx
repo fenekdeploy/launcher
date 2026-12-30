@@ -29,7 +29,7 @@ import { sharePageOf, shownShareCode } from '../../../lib/siteLinks';
 import { language, strings } from '../../../lib/strings';
 import heart from '../../achievements/icons/community.webp';
 import { ConfirmEmail } from '../../accounts/ConfirmEmail';
-import { FenekAvatar } from '../../friends/FenekChat';
+import { FenekAvatar } from '../../friends/FenekAvatar';
 import { FriendsPart, LinkPart } from '../../friends/ShareWithFriends';
 import { galleryUrl } from '../../gallery/galleryUrl';
 import { onPhone } from '../../instances/onPhone';

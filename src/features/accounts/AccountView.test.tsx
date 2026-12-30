@@ -345,7 +345,11 @@ describe('Accounts: the players table', () => {
   );
 
   it('asks an account whose sign-in ended to sign in again, in its row', async () => {
-    const { calls } = setup({ ...players, accounts: [microsoft({ state: 'reauth_required' })] });
+    const { calls } = setup({
+      ...players,
+      accounts: [microsoft({ state: 'reauth_required' })],
+      defaultProfile: { kind: 'notoken', id: 'nt-1' },
+    });
     const steve = row('Steve_Test');
     expect(within(steve).getByText('Sign-in required')).toBeVisible();
     expect(within(steve).getByText(/Microsoft needs you to sign/)).toBeVisible();
@@ -990,7 +994,9 @@ describe('Accounts: sign-in from a phone', () => {
         snapshot={{ ...snapshot, account: { ...running, loginPhoneError: declined } }}
       />,
     );
-    expect(within(dialog).getByText('Sign-in was declined on the other device.')).toBeVisible();
+    expect(within(dialog).getByText('Sign-in was cancelled on the phone')).toBeVisible();
+    // The dead code goes with it.
+    expect(within(dialog).queryByText('WXYZ-2345')).toBeNull();
     fireEvent.click(within(dialog).getByRole('button', { name: 'New code' }));
     await waitFor(() => {
       expect(named('begin_phone_login', calls)).toHaveLength(2);
@@ -1022,6 +1028,121 @@ describe('Accounts: sign-in from a phone', () => {
       },
     });
     expect(screen.getByRole('button', { name: 'Sign in from your phone' })).toBeVisible();
+  });
+
+  it('keeps the code window when the first sign-in ends, and says why in it', async () => {
+    const { calls, rerender, snapshot } = setup({}, {}, { begin_phone_login: phone });
+    fireEvent.click(
+      within(screen.getByRole('region', { name: 'How to run the game' })).getByRole('button', {
+        name: 'From the phone',
+      }),
+    );
+    const dialog = await screen.findByRole('dialog');
+    await within(dialog).findByText('WXYZ-2345');
+    const running = { loginOperationId: 'op-p', loginState: 'signing_in' as const };
+    rerender(
+      <AccountView snapshot={{ ...snapshot, account: { ...snapshot.account, ...running } }} />,
+    );
+    const loginError = refusal('NO_GAME_ACCESS', 'This account does not own Minecraft.');
+    rerender(
+      <AccountView snapshot={{ ...snapshot, account: { ...snapshot.account, loginError } }} />,
+    );
+    const now = screen.getByRole('dialog');
+    expect(within(now).getByText(strings.welcome.noGameTitle)).toBeVisible();
+    expect(named('begin_phone_login', calls)).toHaveLength(1);
+    fireEvent.click(within(now).getByRole('button', { name: 'Use a different account' }));
+    await waitFor(() => {
+      expect(named('begin_phone_login', calls)).toHaveLength(2);
+    });
+  });
+
+  it('offers another try when no code came', async () => {
+    const { calls } = setup(players, {}, { begin_phone_login: new Error('no network') });
+    choose('Add player', 'Microsoft from your phone');
+    const dialog = await screen.findByRole('dialog');
+    expect(await within(dialog).findByText('Couldn’t get a code')).toBeVisible();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Try again' }));
+    await waitFor(() => {
+      expect(named('begin_phone_login', calls)).toHaveLength(2);
+    });
+  });
+});
+
+function refusal(code: LauncherError['code'], message: string): LauncherError {
+  return { code, message, retryable: false, diagnosticId: 'd-9' };
+}
+
+describe('Accounts: what gets past a refused sign-in', () => {
+  const child =
+    'This child account must be added to a Microsoft family, or a parent must allow online play.';
+  const terms =
+    'This account hasn’t accepted the Xbox terms yet. Sign in at xbox.com to accept them.';
+
+  it('leads an account without the game to the shop, another account or a nick', async () => {
+    const { calls } = setup({
+      ...players,
+      loginError: refusal('NO_GAME_ACCESS', 'This account does not own Minecraft.'),
+    });
+    expect(screen.getByText(strings.welcome.noGameTitle)).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Buy the game' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Use a different account' }));
+    await waitFor(() => {
+      expect(named('open_external', calls).map((c) => c.args)).toEqual([{ link: 'buy_minecraft' }]);
+      expect(named('begin_login', calls)).toHaveLength(1);
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Play with a nick' }));
+    expect(screen.getByRole('textbox')).toHaveFocus();
+  });
+
+  it.each([
+    [child, 'This is a child account', 'Family settings', 'family_settings'],
+    [terms, 'You still need to accept the Xbox terms', 'Open xbox.com', 'xbox_profile'],
+  ])('opens the page that lifts "%s"', async (message, title, button, link) => {
+    const { calls } = setup({ loginError: refusal('AUTH_ACCOUNT_RESTRICTED', message) });
+    expect(screen.getByText(title)).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: button }));
+    await waitFor(() => {
+      expect(named('open_external', calls).map((c) => c.args)).toEqual([{ link }]);
+    });
+  });
+
+  it('says over the screen, once, what is wrong with the default account', async () => {
+    const { calls } = setup({ ...players, accounts: [microsoft({ state: 'reauth_required' })] });
+    expect(screen.getByText('Sign in to Steve_Test again')).toBeVisible();
+    expect(within(row('Steve_Test')).queryByRole('button', { name: 'Sign in again' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in again' }));
+    await waitFor(() => {
+      expect(named('begin_login', calls)).toHaveLength(1);
+    });
+  });
+
+  it('offers the game or another account when the default one lost it', () => {
+    setup({ ...players, accounts: [microsoft({ state: 'no_access' })] });
+    expect(screen.getByText('Steve_Test doesn’t have the game anymore')).toBeVisible();
+    for (const name of ['Use a different account', 'Buy the game', 'Check again'])
+      expect(screen.getAllByRole('button', { name })).toHaveLength(1);
+  });
+
+  it.each([
+    ['profile_setup_required', 'Open Xbox account', 'xbox_profile'],
+    ['app_not_approved', 'Minecraft help', 'minecraft_help'],
+  ] as const)('leads the default account out of %s', async (state, name, link) => {
+    const { calls } = setup({ ...players, accounts: [microsoft({ state })] });
+    expect(screen.getAllByRole('button', { name: 'Check again' })).toHaveLength(1);
+    // The first one stands in the notice over the screen; the help panel has its own below.
+    fireEvent.click(screen.getAllByRole('button', { name })[0] as HTMLElement);
+    await waitFor(() => {
+      expect(named('open_external', calls).map((c) => c.args)).toEqual([{ link }]);
+    });
+  });
+
+  it('says over the screen that only an Xbox profile is left', async () => {
+    const { calls } = setup({ ...players, nickSetup: 'xbox' });
+    expect(screen.getByText('One thing left: an Xbox profile')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: strings.accounts.nick.xboxButton }));
+    await waitFor(() => {
+      expect(named('open_external', calls).map((c) => c.args)).toEqual([{ link: 'xbox_profile' }]);
+    });
   });
 });
 

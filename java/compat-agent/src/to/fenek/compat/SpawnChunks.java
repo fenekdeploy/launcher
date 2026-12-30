@@ -91,7 +91,7 @@ final class SpawnChunks implements ClassFileTransformer {
                 }
                 server = true;
                 done = world || !lowered.ticket;
-                System.out.println(TAKEN + radius);
+                System.out.println(TAKEN + lowered.radius);
                 return lowered.bytes;
             }
             byte[] tickets =

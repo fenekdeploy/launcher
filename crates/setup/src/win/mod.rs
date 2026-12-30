@@ -1,10 +1,13 @@
 //! The installer's window on Windows.
 #![allow(unsafe_code)]
 
+mod ask;
 mod http;
+mod mend;
 mod render;
+mod scan;
 pub(crate) mod shell;
-mod trust;
+pub mod trust;
 mod uia;
 mod unwork;
 pub mod updating;

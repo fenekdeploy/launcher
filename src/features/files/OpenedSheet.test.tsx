@@ -3,6 +3,7 @@ import { mockIPC } from '@tauri-apps/api/mocks';
 import { describe, expect, it } from 'vitest';
 import type { OpenedAnswer } from '../../lib/contracts';
 import { instanceFixture } from '../../test/fixtures';
+import { askOpened } from './askOpened';
 import { OpenedSheet } from './OpenedSheet';
 import { installationsFor } from './installationsFor';
 
@@ -57,6 +58,24 @@ function opened(answer: OpenedAnswer | null) {
 }
 
 describe('OpenedSheet', () => {
+  it('asks again when the import dialog hands a file over', async () => {
+    let waits: OpenedAnswer | null = null;
+    mockIPC((cmd) => (cmd === 'phone_opened_file' ? waits : null));
+    render(
+      <OpenedSheet
+        instances={[vanilla]}
+        onOpenPack={() => undefined}
+        onOpenSkins={() => undefined}
+      />,
+    );
+    waits = file({ name: 'Home.zip', kind: 'world', loader: null });
+    askOpened();
+    expect(await screen.findByRole('button', { name: 'Add world' })).toBeInTheDocument();
+    waits = { problem: 'bedrockWorld' };
+    askOpened();
+    expect(await screen.findByText(/Java Edition can’t open it/)).toBeInTheDocument();
+  });
+
   it('puts a mod only where the player presses, a fitting installation first', async () => {
     const calls = opened(file({}));
     render(

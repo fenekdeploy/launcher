@@ -14,7 +14,8 @@ import java.io.File;
  * long a weak phone catches its world up before a frame ({@link CatchUp});
  * {@code flywheel} gives Create's drawing library room for all it writes on a phone
  * ({@link FlywheelLevel}); {@code low-files} keeps low file numbers for the window of a
- * large pack on Linux ({@link LowFiles});
+ * large pack on Linux ({@link LowFiles}); {@code main-thread} keeps an old game's window
+ * calls to macOS's main thread ({@link MainThread});
  * anything else is compatibility mode's.
  *
  * <p>Compatibility mode: Mesa's OpenGL for a graphics card whose driver gives
@@ -74,6 +75,10 @@ public final class Agent {
             LowFiles.install(inst);
             return;
         }
+        if (MainThread.OPTION.equals(options)) {
+            MainThread.install(inst);
+            return;
+        }
         premain(options);
     }
 
@@ -109,6 +114,10 @@ public final class Agent {
         }
         if (LowFiles.OPTION.equals(options)) {
             System.out.println(LowFiles.FAILED + "no instrumentation");
+            return;
+        }
+        if (MainThread.OPTION.equals(options)) {
+            System.out.println(MainThread.FAILED + "no instrumentation");
             return;
         }
         String failed = load(options);

@@ -283,6 +283,16 @@ describe('ServersView', () => {
     expect(await screen.findByRole('option', { name: /Server 1/ })).toBeVisible();
   });
 
+  it('asks for the servers again when the internet is back', async () => {
+    const fail = { on: true };
+    backend([ad('1')], fail);
+    const { rerender } = render(<ServersView snapshot={snapshotFixture({ network: 'offline' })} />);
+    expect(await screen.findByRole('button', { name: 'Try again' })).toBeVisible();
+    fail.on = false;
+    rerender(<ServersView snapshot={snapshotFixture({ network: 'online' })} />);
+    expect(await screen.findByRole('option', { name: /Server 1/ })).toBeVisible();
+  });
+
   it('says when there are no servers', async () => {
     backend([]);
     render(<ServersView snapshot={snapshotFixture()} />);

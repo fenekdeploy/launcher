@@ -59,7 +59,6 @@
       "tester": "ٹیسٹ اکاؤنٹ",
       "loading": "پروگرام لوڈ ہو رہا ہے…",
       "unreachable": "ابھی پروگرام کی سروس سے رابطہ نہیں ہو پا رہا۔",
-      "retry": "دوبارہ کوشش کریں",
       "closed": "پروگرام ابھی شروع نہیں ہوا۔",
       "rules": "قواعد",
       "signIn": "لانچر اکاؤنٹ میں لاگ ان کریں",
@@ -323,7 +322,7 @@
         "update": "اپ ڈیٹ کریں",
         "later": "بعد میں"
       },
-      "helpTip": "ویوز کو آپ کے ریٹ سے ضرب دے کر کمائی کا حساب کیا جاتا ہے اور ادائیگی سے پہلے رقم کچھ وقت کے لیے روک لی جاتی ہے۔ آپ روزانہ 10 تک ویڈیوز جمع کرا سکتے ہیں اور ایک وقت میں 50 تک ویڈیوز فعال رکھ سکتے ہیں۔"
+      "helpTip": "آپ کے ویوز کو آپ کے ریٹ سے ضرب دے کر کمائی کا حساب کیا جاتا ہے، اور ادائیگی کے لیے تھوڑا انتظار کرنا ہوتا ہے۔ آپ روزانہ 10 تک ویڈیوز جمع کرا سکتے ہیں اور ایک وقت میں 50 تک ویڈیوز فعال رکھ سکتے ہیں۔"
     },
     "palette": {
       "find": "تلاش کریں",
@@ -2655,7 +2654,7 @@
       "graphicsShaders": "Iris کے 1.12 سے پہلے کے ورژن، Oculus اور OptiFine صرف OpenGL پر کام کرتے ہیں",
       "zinkUsual": "عام",
       "zinkName": "Zink",
-      "zinkAsk": "Zink کے ساتھ گیم کئی گنا سست چلتی ہے: مثلاً 60 کے بجائے 10 فریم فی سیکنڈ۔ اسے صرف تب آن کریں جب شیڈر چاہیے ہوں۔",
+      "zinkAsk": "Zink کے ساتھ گیم سست چلتی ہے، اور شیڈرز کے ساتھ بہت زیادہ سست: تقریباً 10 فریم فی سیکنڈ۔ اسے صرف تب آن کریں جب شیڈرز چاہیے ہوں۔",
       "zinkTurnOn": "Zink آن کریں",
       "zinkHint": "Zink مکمل OpenGL 4.6 فراہم کرتا ہے، اس لیے OptiFine اور Iris کے شیڈر کام کرتے ہیں، مگر گیم سست چلتی ہے۔ پہلی بار گیم شروع کرنے پر تقریباً 10 MB ڈاؤن لوڈ ہوگا۔",
       "playElsewhere": {
@@ -3520,11 +3519,13 @@
           "other": "کوئی اور مسئلہ"
         },
         "details": "تفصیل (اختیاری)",
-        "detailsExample": "مثلاً: چیٹ میں کوئی آپ کے اکاؤنٹ کا پاس ورڈ مانگ رہا ہے"
+        "detailsExample": "مثلاً: چیٹ میں کوئی آپ کے اکاؤنٹ کا پاس ورڈ مانگ رہا ہے",
+        "needReason": "منتخب کریں کہ کیا مسئلہ ہے۔"
       },
       "logsWait": "لاگز ابھی تلاش ہو رہے ہیں۔ تھوڑا انتظار کریں یا ان کے بغیر بھیجنے کے لیے نشان ہٹا دیں۔",
       "logsFailed": "لاگز نہیں مل سکے۔ دوبارہ «بھیجیں» دبائیں یا ان کے بغیر بھیجنے کے لیے نشان ہٹا دیں۔",
-      "refused": "سروس نے آپ کی رائے قبول نہیں کی، اس لیے یہ بھیجی نہیں گئی۔ آپ کا پیغام یہیں موجود ہے۔ کچھ فائلیں ہٹا کر دوبارہ کوشش کریں۔"
+      "refused": "سروس نے آپ کی رائے قبول نہیں کی، اس لیے یہ بھیجی نہیں گئی۔ آپ کا پیغام یہیں موجود ہے۔ کچھ فائلیں ہٹا کر دوبارہ کوشش کریں۔",
+      "already": "شاید یہ لانچر میں پہلے سے موجود ہے"
     },
     "deleteInstance": {
       "delete": "انسٹالیشن حذف کریں",
@@ -5061,7 +5062,11 @@
         "sourceCheckedLabel": "کیٹلاگ نے جانچ لیا",
         "sourceCheckedTip": "کیٹلاگ نے جانچ لیا: فائل ہمارے سرورز پر محفوظ ہے اور سیکیورٹی جانچ میں کامیاب رہی ہے۔",
         "trailer": "ٹریلر",
-        "trailerPlay": "ٹریلر دیکھیں"
+        "trailerPlay": "ٹریلر دیکھیں",
+        "tooBig": "اس موڈ پیک میں {count, plural, one {# موڈ ہے} other {# موڈز ہیں}}۔ اسے تقریباً {needs} GB میموری چاہیے، مگر اس فون پر گیم کو تقریباً {gets} GB ملے گی۔",
+        "forComputer": "کمپیوٹر کے لیے محفوظ کریں",
+        "savedForComputer": "کمپیوٹر کے لیے محفوظ ہے",
+        "installAnyway": "پھر بھی انسٹال کریں"
       },
       "add": {
         "title": "{title} کو {name} میں شامل کریں",
@@ -5370,7 +5375,6 @@
       },
       "requests": {
         "hint": "آپ نے کیٹلاگ میں کیا شامل کرنے کو کہا اور ہر درخواست کہاں تک پہنچی ہے۔",
-        "none": "ابھی کوئی درخواست نہیں۔",
         "refresh": "تازہ کریں",
         "states": {
           "queued": "انتظار میں",
@@ -6143,7 +6147,6 @@
         "sharedNone": "آپ نے ابھی تک کچھ شیئر نہیں کیا۔",
         "ready": "شیئر کرنے کو تیار",
         "readyHelp": "موڈ والی آپ کی انسٹالیشنز اور آپ کی اپنی فائلیں جو ابھی شیئر نہیں کی گئیں۔",
-        "readyNone": "شیئر کرنے کے لیے کچھ نیا نہیں۔",
         "requests": "میری درخواستیں",
         "changed": "تبدیلیاں ہوئی ہیں",
         "checking": "جانچ جاری ہے",
@@ -6276,7 +6279,25 @@
         "newVersion": "نیا ورژن",
         "whoFixed": "صرف موڈ پیک بنانے والا طے کرتا ہے کہ یہ کسے ملے گا۔"
       },
-      "modpackIsInstallation": "موڈ پیک ایک نئی انسٹالیشن کے طور پر انسٹال ہوتا ہے، جس کا اپنا Minecraft ورژن، موڈ لوڈر اور موڈز ہوتے ہیں۔"
+      "modpackIsInstallation": "موڈ پیک ایک نئی انسٹالیشن کے طور پر انسٹال ہوتا ہے، جس کا اپنا Minecraft ورژن، موڈ لوڈر اور موڈز ہوتے ہیں۔",
+      "packFit": {
+        "forPhone": "اس فون کے لیے",
+        "tabs": {
+          "light": "ہلکے",
+          "heavy": "بھاری",
+          "computer": "کمپیوٹر کے لیے"
+        },
+        "fitHow": "ہم فون کی میموری اور پروسیسر کے ساتھ موڈ پیک میں موڈز کی تعداد بھی دیکھتے ہیں۔",
+        "heavyHow": "یہ شروع ہونے میں وقت لے سکتے ہیں اور اٹک اٹک کر چل سکتے ہیں۔ جن موڈ پیکس میں ہم نے ابھی موڈز نہیں گنے، وہ فہرست کے آخر میں ہیں۔",
+        "computerHow": "ان میں اتنے موڈز ہیں کہ فون کی میموری عموماً کم پڑ جاتی ہے۔ پھر بھی ان میں سے کوئی بھی موڈ پیک انسٹال کیا جا سکتا ہے۔",
+        "none": "یہاں ابھی کوئی موڈ پیک نہیں ہے۔",
+        "mods": "{count, plural, one {# موڈ} other {# موڈز}}",
+        "words": {
+          "light": "ہلکا",
+          "heavy": "بھاری",
+          "computer": "کمپیوٹر کے لیے"
+        }
+      }
     },
     "worlds": {
       "title": "دوستوں کے ساتھ ورلڈز",
@@ -6345,13 +6366,6 @@
         "players": "{count, plural, =0 {ابھی کوئی نہیں کھیل رہا} one {# کھلاڑی: {names}} other {# کھلاڑی: {names}}}",
         "health": "{tps} TPS، ہر ٹِک میں {ms} ms",
         "behind": "{count, plural, one {پچھلے 10 منٹ میں سرور کی رفتار # بار سست ہوئی} other {پچھلے 10 منٹ میں سرور کی رفتار # بار سست ہوئی}}",
-        "phases": {
-          "starting": "شروع ہو رہا ہے",
-          "ready": "کھلا ہے",
-          "stopping": "محفوظ اور بند ہو رہا ہے",
-          "exited": "بند ہے",
-          "restarting": "دوبارہ شروع ہو رہا ہے"
-        },
         "ended": {
           "stopped": "ورلڈ بند اور محفوظ کر دیا گیا ہے۔",
           "server_exited": "ورلڈ کا سرور رک گیا۔",
@@ -6369,7 +6383,6 @@
         "titleUnknownStopping": "آپ کا ورلڈ محفوظ اور بند ہو رہا ہے",
         "titleUnknownClosed": "آپ کا ورلڈ بند ہے",
         "titleRestarting": "ورلڈ «{room}» دوبارہ شروع ہو رہا ہے",
-        "restarting": "{why, select, hung {سرور {time} پر ہینگ ہو گیا تھا} other {سرور {time} پر کریش ہو گیا تھا}}۔ لانچر اسے دوبارہ شروع کر رہا ہے۔ آپ کے دوست گیم میں انتظار کر سکتے ہیں اور خود بخود دوبارہ جڑ جائیں گے۔",
         "restarted": "{why, select, hung {سرور {time} پر ہینگ ہو گیا تھا اور اسے دوبارہ شروع کر دیا گیا ہے۔} other {سرور {time} پر کریش ہو گیا تھا اور اسے دوبارہ شروع کر دیا گیا ہے۔}}",
         "restartMod": "لگتا ہے اس کی وجہ موڈ «{mod}» تھا۔",
         "restartCount": "اس گھنٹے میں دوبارہ آغاز: {limit} میں سے {count}۔",
@@ -6390,21 +6403,33 @@
           "saved": "آپ کی ورلڈ محفوظ کر لی گئی ہے۔",
           "lastMinutes": "شاید آخری چند منٹ محفوظ نہ ہوئے ہوں۔"
         },
-        "memory": "میموری: {max} میں سے {used}"
+        "memory": "میموری: {max} میں سے {used}",
+        "titleStarting": "ورلڈ «{room}» شروع ہو رہا ہے",
+        "titleUnknownStarting": "آپ کا ورلڈ شروع ہو رہا ہے",
+        "closesNext": "ورلڈ محفوظ ہوتے ہی بند ہو جائے گا۔",
+        "titleReopening": "ورلڈ «{room}» دوبارہ کھل رہا ہے",
+        "titleUnknownReopening": "آپ کا ورلڈ دوبارہ کھل رہا ہے",
+        "reopeningShort": "رابطہ ٹوٹ گیا۔ آپ کے دوست خود بخود دوبارہ جڑ جائیں گے۔",
+        "titleUnknownRestarting": "آپ کا ورلڈ دوبارہ شروع ہو رہا ہے",
+        "crashed": "{why, select, hung {سرور {time} پر ہینگ ہو گیا۔} other {سرور {time} پر کریش ہو گیا۔}}",
+        "friendsReturn": "آپ کے دوست خود بخود دوبارہ جڑ جائیں گے۔"
       },
       "guest": {
         "title": "روم {room} میں",
         "connected": "میزبان سے کنکشن قائم ہے۔ گیم شروع کرنے کے لیے «کھیلیں» دبائیں۔",
         "lost": "میزبان سے کنکشن ٹوٹ گیا۔",
-        "path": {
-          "direct": "کنکشن: براہِ راست میزبان کے کمپیوٹر سے۔",
-          "relay": "کنکشن: ہمارے ریلے سرور کے ذریعے۔ کمپیوٹرز کے درمیان براہِ راست کنکشن نہیں بن سکا۔",
-          "relayIn": "کنکشن: {city} میں ہمارے ریلے سرور کے ذریعے۔ کمپیوٹرز کے درمیان براہِ راست کنکشن نہیں بن سکا۔"
-        },
         "reconnecting": "میزبان سے کنکشن ٹوٹ گیا۔ دوبارہ جڑ رہے ہیں…",
         "again": "دوبارہ جڑیں",
         "titleUnknown": "دوست کے ورلڈ میں",
-        "restarting": "ورلڈ دوبارہ شروع ہو رہا ہے۔ اگر آپ گیم میں ہیں تو ورلڈ کھلتے ہی گیم خود دوبارہ جڑ جائے گی۔"
+        "restarting": "ورلڈ دوبارہ شروع ہو رہا ہے۔ اگر آپ گیم میں ہیں تو ورلڈ کھلتے ہی گیم خود دوبارہ جڑ جائے گی۔",
+        "titleLost": "ورلڈ «{room}» سے کنکشن ٹوٹ گیا",
+        "titleRefused": "ورلڈ «{room}» میں شامل نہیں ہو سکے",
+        "route": {
+          "direct": "میزبان سے براہ راست کنکشن ہے",
+          "relay": "ریلے سرور کے ذریعے کنکشن ہے",
+          "relayIn": "ریلے سرور کے ذریعے کنکشن ہے: {city}"
+        },
+        "relayWhy": "کمپیوٹر آپس میں براہ راست نہیں جڑ سکے، اس لیے کنکشن ہمارے ریلے سرور کے ذریعے قائم ہے۔"
       },
       "refusals": {
         "BAD_FRAME": "میزبان کا لانچر آپ کے لانچر کی بات سمجھ نہیں سکا۔ دونوں لانچر اپ ڈیٹ کریں۔",
@@ -6644,7 +6669,6 @@
         "title": "آپ کے سنگل پلیئر ورلڈز",
         "hint": "آپ انہیں دوستوں کے ساتھ کھیلنے والے ورلڈز میں کاپی کر سکتے ہیں۔ اصل ورلڈ اپنی انسٹالیشن میں رہتا ہے۔",
         "meta": "{installation}, {game}",
-        "none": "آپ کی انسٹالیشنز میں ابھی کوئی سنگل پلیئر ورلڈ نہیں ہے۔",
         "importNamed": "{name} امپورٹ کریں",
         "metaSize": "{installation}, {game}, {size}"
       },
@@ -6804,7 +6828,18 @@
         "prepButton": "ابھی ڈاؤن لوڈ کریں",
         "prepDone": "سب کچھ ڈاؤن لوڈ ہو گیا۔ ورلڈ کھلنے پر آپ چند سیکنڈ میں شامل ہو سکیں گے۔",
         "notify": "ورلڈ کھلنے پر مجھے بتائیں",
-        "closedTitle": "ورلڈ بند ہے"
+        "closedTitle": "ورلڈ بند ہے",
+        "metaOne": "موڈ {mod} کا انتظار ہے",
+        "metaMany": "تیار موڈز: {total, number} میں سے {ready, number}",
+        "notMade": "ورلڈ نہیں بنا",
+        "note": "{count, plural, one {ہم موڈ تلاش کر کے اسے چیک کر رہے ہیں۔ اس کے تیار ہوتے ہی آپ کا ورلڈ خود بن جائے گا۔} other {ہم موڈز تلاش کر کے انہیں چیک کر رہے ہیں۔ ان کے تیار ہوتے ہی آپ کا ورلڈ خود بن جائے گا۔}}",
+        "slow": "{count, plural, one {چیک کرنے میں وقت لگ رہا ہے، لیکن آپ کا ورلڈ خود بن جائے گا۔ انتظار نہیں کرنا چاہتے؟ دوست سے یہ موڈ انسٹال کرنے کو کہیں، پھر اسے اپنے سنگل پلیئر ورلڈ میں بلائیں۔} other {چیک کرنے میں وقت لگ رہا ہے، لیکن آپ کا ورلڈ خود بن جائے گا۔ انتظار نہیں کرنا چاہتے؟ دوست سے یہ موڈز انسٹال کرنے کو کہیں، پھر اسے اپنے سنگل پلیئر ورلڈ میں بلائیں۔}}",
+        "busy": "موڈز تیار ہیں۔ آپ کے گیم بند کرتے ہی ورلڈ خود بن جائے گا۔",
+        "missingOne": "موڈ {mod} نہیں ملا۔ آپ پھر بھی اس موڈ کے ساتھ مل کر کھیل سکتے ہیں: دوست سے بھی یہ موڈ انسٹال کرنے کو کہیں، پھر اسے اپنے سنگل پلیئر ورلڈ میں بلائیں۔",
+        "missingMany": "یہ موڈز نہیں ملے۔ آپ پھر بھی ان موڈز کے ساتھ مل کر کھیل سکتے ہیں: دوست سے بھی یہ موڈز انسٹال کرنے کو کہیں، پھر اسے اپنے سنگل پلیئر ورلڈ میں بلائیں۔",
+        "stop": "منسوخ کریں",
+        "remove": "ہٹائیں",
+        "play": "گیم کھولیں"
       },
       "signedOut": {
         "ownTitle": "دوستوں کے ساتھ اپنی ورلڈ",
@@ -6812,10 +6847,6 @@
         "signInAgain": "لانچر اکاؤنٹ میں آپ کے لاگ اِن کی مدت ختم ہو گئی ہے۔ دوبارہ لاگ اِن کریں۔",
         "serversTitle": "آن لائن سرورز",
         "serversText": "بڑے سرورز، جن کی اپنی کمیونٹیز ہیں۔ لانچر اکاؤنٹ کی ضرورت نہیں۔",
-        "serversLoading": "سرورز تلاش کیے جا رہے ہیں…",
-        "serversOfflineTitle": "انٹرنیٹ کنکشن نہیں ہے",
-        "serversOfflineText": "لانچر دوبارہ آن لائن ہونے پر سرورز یہاں نظر آئیں گے۔",
-        "serversNone": "ابھی دکھانے کے لیے کوئی سرور نہیں ہے۔",
         "moreTitle": "لانچر اکاؤنٹ کے مزید فائدے",
         "skinsTitle": "اسکنز اور کیپس",
         "skinsText": "HD اور اینیمیٹڈ اسکنز اور کیپس، جو لانچر موڈ استعمال کرنے والے سبھی کھلاڑیوں کو نظر آتے ہیں۔",
@@ -6890,8 +6921,6 @@
         "offHint": "سیٹنگز میں موڈ بند ہے۔ اسے آن کریں تو یہ اگلی بار گیم شروع کرنے پر کام کرے گا۔",
         "turnedOn": "لانچر کا موڈ آن ہے۔ دوستوں کو بلانے کے لیے گیم دوبارہ شروع کریں۔",
         "turnOn": "آن کریں",
-        "modsTitle": "دوستوں کے پاس یہ موڈز خودکار طور پر انسٹال نہیں ہوں گے",
-        "modsHint": "یہ موڈز لانچر کے کیٹلاگ میں نہیں ہیں۔ «موڈز» ٹیب میں لنک کے ذریعے انہیں شامل کریں، انسٹالیشن سے ہٹا دیں، یا اگر دوستوں کے پاس یہی موڈز پہلے سے ہیں تو ورلڈ ایسے ہی کھول دیں۔",
         "showFiles": "فائلیں دکھائیں",
         "tag": "اکیلے کھیلنے کا ورلڈ",
         "openWhile": "جب تک {owner} کھیل رہے ہیں، کھلا ہے",
@@ -6899,10 +6928,20 @@
         "phoneLimit": "ایک وقت میں زیادہ سے زیادہ {count, plural, one {# دوست} other {# دوست}}: فون ورلڈ اور آپ کی گیم دونوں چلاتا ہے، اس لیے زیادہ گرم ہوتا ہے اور بیٹری جلدی ختم ہوتی ہے۔",
         "phoneWeakTitle": "یہ فون دوستوں کے لیے ورلڈ نہیں چلا سکتا",
         "phoneWeakHint": "اس فون پر سرور اور گیم ایک ساتھ بہت سست چلتے ہیں۔ اس کے بجائے آپ کے دوست آپ کو اپنے ورلڈ میں بلا سکتے ہیں۔",
-        "harmfulTitle": "یہ موڈز نقصان دہ ہونے کی وجہ سے بلاک ہیں",
-        "harmfulHint": "ورلڈ دوستوں کے لیے کھولنے سے پہلے انہیں انسٹالیشن سے ہٹا دیں۔",
         "openAnyway": "پھر بھی کھولیں",
-        "tooManyInvites": "اس ورلڈ کے لیے پہلے ہی 20 دعوت نامے بھیجے جا چکے ہیں جو ابھی کارآمد ہیں۔ فی الحال مزید نہیں بھیج سکتے۔ ہر دعوت نامہ 24 گھنٹے تک کارآمد رہتا ہے، کچھ دیر بعد دوبارہ کوشش کریں۔"
+        "tooManyInvites": "اس ورلڈ کے لیے پہلے ہی 20 دعوت نامے بھیجے جا چکے ہیں جو ابھی کارآمد ہیں۔ فی الحال مزید نہیں بھیج سکتے۔ ہر دعوت نامہ 24 گھنٹے تک کارآمد رہتا ہے، کچھ دیر بعد دوبارہ کوشش کریں۔",
+        "phoneWeakShort": "بہتر ہے اپنے دوستوں سے کہیں کہ آپ کو اپنے ورلڈ میں بلائیں۔",
+        "harmfulOne": "موڈ {mod} خطرناک ہے",
+        "harmfulMany": "خطرناک موڈز: {count, number}",
+        "harmfulRemove": "{count, plural, one {دوستوں کو بلانے کے لیے اسے ہٹائیں۔} other {دوستوں کو بلانے کے لیے انہیں ہٹائیں۔}}",
+        "waitOne": "موڈ {mod} تلاش کیا جا رہا ہے",
+        "waitMany": "موڈز کی تلاش جاری ہے: {total, number} میں سے {ready, number} تیار",
+        "waitHint": "جانچ مکمل ہونے پر آپ دوستوں کو بلا سکیں گے۔",
+        "missingOne": "موڈ {mod} نہیں ملا",
+        "missingMany": "{count, plural, one {# موڈ نہیں ملا} other {# موڈز نہیں ملے}}",
+        "missingHint": "{count, plural, one {دوستوں کو اسے خود انسٹال کرنا ہوگا۔} other {دوستوں کو انہیں خود انسٹال کرنا ہوگا۔}}",
+        "failedTitle": "ورلڈ دوستوں کے لیے نہیں کھل سکا",
+        "again": "دوبارہ کوشش کریں"
       },
       "openCount": "کھلا ہے · {max} میں سے {online}",
       "playingCount": "{max} میں سے {online}",
@@ -6925,10 +6964,6 @@
         "stopAndStart": "ورلڈ بند کر کے منتقل کریں",
         "starting": "تیاری جاری ہے…",
         "betterAction": "{nick} کو منتقل کریں",
-        "sourceTitle": "ہوسٹنگ {nick} کو منتقل ہو رہی ہے",
-        "sourceTitleUnknown": "ہوسٹنگ منتقل ہو رہی ہے",
-        "targetTitle": "{nick} آپ کو ہوسٹنگ منتقل کرنا چاہتے ہیں",
-        "targetTitleUnknown": "اس ورلڈ کی ہوسٹنگ موصول ہو رہی ہے",
         "offerMeta": "{size} · {files, plural, one {# فائل} other {# فائلیں}}",
         "offerHint": "ورلڈ ڈاؤن لوڈ کرنے اور اس کا ہوسٹ بننے کے لیے اس کمپیوٹر پر پیشکش قبول کریں۔ پہلی بار ورلڈ کھولنے سے پہلے آپ کو Minecraft کا EULA قبول کرنا ہوگا۔ منتقلی مکمل ہونے تک Fenek کھلا رکھیں۔",
         "phoneOnly": "یہ ورلڈ وصول کرنے اور چلانے کے لیے کمپیوٹر پر Fenek کھولیں۔",
@@ -6942,16 +6977,31 @@
         "expired": "قبول کیے جانے سے پہلے ہی منتقلی کی پیشکش کی مدت ختم ہو گئی۔",
         "phases": {
           "preparing": "ورلڈ کا بیک اپ بنایا جا رہا ہے اور منتقلی کی تیاری جاری ہے…",
-          "waiting": "نئے ہوسٹ کے اپنے کمپیوٹر پر منتقلی قبول کرنے کا انتظار ہے…",
-          "sending": "ورلڈ کی فائلیں بھیجی جا رہی ہیں…",
-          "receiving": "ورلڈ کی فائلیں ڈاؤن لوڈ اور چیک کی جا رہی ہیں…",
-          "committing": "روم کی ملکیت منتقل کی جا رہی ہے…",
-          "done": "منتقلی مکمل ہو گئی۔",
-          "failed": "منتقلی ناکام ہو گئی۔"
-        }
+          "committing": "روم کی ملکیت منتقل کی جا رہی ہے…"
+        },
+        "targetTitle": "{nick} آپ کو ورلڈ «{room}» منتقل کر رہے ہیں",
+        "offerShort": "اب یہ آپ کے کمپیوٹر پر چلے گا۔",
+        "sending": "ورلڈ «{room}» منتقل ہو رہا ہے",
+        "receiving": "ورلڈ «{room}» ڈاؤن لوڈ ہو رہا ہے",
+        "handed": "ورلڈ «{room}» منتقل ہو گیا",
+        "taken": "ورلڈ «{room}» اب آپ کا ہے",
+        "notDone": "ورلڈ «{room}» منتقل نہیں ہو سکا",
+        "waitingFor": "{nick} کے اپنے کمپیوٹر پر منتقلی قبول کرنے کا انتظار ہے…",
+        "acceptAgain": "دوبارہ قبول کریں"
       },
       "keptOnPhone": "اس فون پر",
-      "phoneRoom": "روم کھولنے کے لیے کمپیوٹر چاہیے۔ فون پر دوستوں کو گیم سے ہی دعوت دیں: سنگل پلیئر ورلڈ میں جائیں اور «دوستوں کو بلائیں» پر ٹیپ کریں۔"
+      "phoneRoom": "روم کھولنے کے لیے کمپیوٹر چاہیے۔ فون پر دوستوں کو گیم سے ہی دعوت دیں: سنگل پلیئر ورلڈ میں جائیں اور «دوستوں کو بلائیں» پر ٹیپ کریں۔",
+      "disconnectShort": "نکلیں",
+      "missing": {
+        "more": "{count, plural, one {اور # مزید} other {اور # مزید}}",
+        "title": "کیٹلاگ سے باہر کے موڈ: {count, number}",
+        "states": {
+          "searching": "تلاش جاری ہے",
+          "checking": "جانچ جاری ہے",
+          "ready": "تیار",
+          "not_found": "نہیں ملا"
+        }
+      }
     },
     "advancements": {
       "title": "کامیابیاں",
@@ -7174,7 +7224,6 @@
       "paging": "کیٹلاگ کے صفحات",
       "loading": "کیٹلاگ لوڈ ہو رہا ہے",
       "failed": "کیٹلاگ لوڈ نہیں ہو سکا۔ اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں۔",
-      "retry": "دوبارہ کوشش کریں",
       "nothing": "کچھ نہیں ملا۔ تلاش یا فلٹرز بدلیں۔",
       "reset": "فلٹرز ری سیٹ کریں",
       "detailsLoading": "تفصیلات لوڈ ہو رہی ہیں",
@@ -7855,7 +7904,12 @@
       "noticeZypper": "یہ کاپی .rpm پیکیج سے انسٹال ہوئی ہے اور اسے zypper کے لیے ہماری ریپوزٹری سے اپ ڈیٹس ملتی ہیں۔",
       "availableBodyRestart": "ابھی اپ ڈیٹ ڈاؤن لوڈ کرو، پھر اسے انسٹال کرنے کے لیے لانچر دوبارہ شروع کرو۔",
       "readyBodyRestart": "اپ ڈیٹ ڈاؤن لوڈ ہو گئی ہے اور اس کی جانچ بھی ہو چکی ہے۔ لانچر کی یہ کاپی اس کے انسٹالیشن فولڈر میں نہیں ہے، اس لیے اپ ڈیٹ لانچر دوبارہ شروع ہونے کے بعد ہی انسٹال ہو گی۔",
-      "readyShortRestart": "ڈاؤن لوڈ ہو گئی۔ انسٹال کرنے کے لیے لانچر دوبارہ شروع کرو۔"
+      "readyShortRestart": "ڈاؤن لوڈ ہو گئی۔ انسٹال کرنے کے لیے لانچر دوبارہ شروع کرو۔",
+      "space": {
+        "needsSpace": "اپ ڈیٹ کے لیے جگہ چاہیے",
+        "barTitle": "اپ ڈیٹ کے لیے جگہ کم ہے",
+        "barSub": "{need} جگہ چاہیے، مگر صرف {free} خالی ہے۔"
+      }
     },
     "downloads": {
       "title": "ڈاؤن لوڈز",
@@ -8499,7 +8553,8 @@
       },
       "safetyTipShort": "اپنا پاس ورڈ اور ای میل یا SMS سے ملنے والے کوڈ کسی کو نہ بتائیں، دوستوں کو بھی نہیں۔",
       "askTitle": "فینک سے پوچھنے کے لیے سائن اِن کریں",
-      "askSignedOut": "ہم نے آپ کا سوال محفوظ کر لیا ہے۔ سائن اِن کرنے کے بعد یہ آپ کو یہیں نظر آئے گا۔ اکاؤنٹ مفت ہے۔"
+      "askSignedOut": "ہم نے آپ کا سوال محفوظ کر لیا ہے۔ سائن اِن کرنے کے بعد یہ آپ کو یہیں نظر آئے گا۔ اکاؤنٹ مفت ہے۔",
+      "askFirst": "یہ موڈز اور گیم کریش ہونے سے متعلق مسائل حل کرنے میں اور دوستوں کے ساتھ کھیلنے میں مدد کر سکتا ہے۔ اکاؤنٹ مفت ہے۔"
     },
     "voice": {
       "call": "کال کریں",
@@ -9641,7 +9696,8 @@
         "noSpace": "فون میں اس فائل کے لیے کافی جگہ نہیں ہے۔",
         "tooLarge": "فائل لانچر کے لیے بہت بڑی ہے۔",
         "unreadable": "فائل پڑھی نہیں جا سکی۔",
-        "addShaderPack": "شیڈرز شامل کریں"
+        "addShaderPack": "شیڈرز شامل کریں",
+        "bedrockWorld": "یہ ورلڈ فون یا کنسول والے Minecraft (Bedrock Edition) کا ہے۔ Java Edition اسے نہیں کھول سکتا۔"
       },
       "folderFallback": {
         "titles": {
@@ -9963,7 +10019,8 @@
         "warning": "اگر آپ نے ابھی خود یہ ٹائپ نہیں کیا تو «ابھی نہیں» دبائیں۔"
       },
       "journal": {
-        "fatalAlert": "اندرونی خرابی کی وجہ سے لانچر بند ہو گیا۔\n\nخرابی کا ریکارڈ محفوظ کر لیا گیا ہے۔ رپورٹ بھیجنے کے لیے لانچر دوبارہ چلائیں۔"
+        "fatalAlert": "اندرونی خرابی کی وجہ سے لانچر بند ہو گیا۔\n\nخرابی کا ریکارڈ محفوظ کر لیا گیا ہے۔ رپورٹ بھیجنے کے لیے لانچر دوبارہ چلائیں۔",
+        "noWebview": "لانچر شروع نہیں ہو سکتا کیونکہ Windows کا ایک جزو، WebView2، موجود نہیں ہے۔\n\nاسے بحال کرنے کے لیے Fenek Launcher دوبارہ انسٹال کریں۔ آپ کے ورلڈز اور موڈز محفوظ ہیں۔"
       },
       "discord": {
         "getLauncher": "لانچر ڈاؤن لوڈ کریں",
@@ -10522,7 +10579,7 @@
       "spare": {
         "title": "لانچر کی غیر ضروری فائلیں · {size}",
         "text": "گیم کے وہ ورژن، لائبریریاں اور Java جن کی اب کسی انسٹالیشن کو ضرورت نہیں، اور ادھورے ڈاؤن لوڈ۔ ورلڈز، موڈز اور اسکرین شاٹس نہیں ہٹائے جائیں گے۔",
-        "short": "گیم کے غیر ضروری ورژن، Java اور ادھورے ڈاؤن لوڈ۔ ورلڈز اور موڈز نہیں ہٹائے جائیں گے۔",
+        "short": "گیم کے غیر ضروری ورژن۔ ورلڈز اور موڈز نہیں ہٹائے جائیں گے۔",
         "button": "ہٹائیں",
         "clearing": "ہٹایا جا رہا ہے…"
       },
@@ -10545,7 +10602,7 @@
         "title": "سسٹم اسٹوریج",
         "text": "سسٹم بڑی اور عارضی فائلیں، اور وہ ایپس دکھائے گا جو آپ استعمال نہیں کرتے۔",
         "phoneTitle": "فون اسٹوریج",
-        "phoneText": "Android دکھائے گا کہ کون سی چیزیں جگہ لے رہی ہیں۔",
+        "phoneText": "دکھائے گا کہ کون سی چیزیں جگہ لے رہی ہیں۔",
         "button": "کھولیں"
       },
       "takes": "تقریباً {size} جگہ لے گا",
@@ -10553,7 +10610,10 @@
       "waitsOther": "کافی جگہ ہوتے ہی لانچر خود بخود باقی کام مکمل کر لے گا۔",
       "hintMove": "ڈسک {disk} تقریباً بھر گئی ہے۔ {other} پر {free} جگہ خالی ہے۔ گیمز وہاں منتقل کریں؟",
       "hintMoveButton": "{other} پر منتقل کریں",
-      "hintLow": "{where, select, phone {فون کی میموری میں} none {ڈسک پر} other {ڈسک {disk} پر}} جگہ بہت کم رہ گئی ہے: صرف {free} خالی ہے۔"
+      "hintLow": "{where, select, phone {فون کی میموری میں} none {ڈسک پر} other {ڈسک {disk} پر}} جگہ بہت کم رہ گئی ہے: صرف {free} خالی ہے۔",
+      "leadUpdate": "لانچر کی اپ ڈیٹ کے لیے {need} جگہ چاہیے، مگر {where, select, phone {فون کی میموری میں} none {ڈسک پر} other {ڈسک {disk} پر}} صرف {free} خالی ہے۔",
+      "waitsUpdate": "کافی جگہ ہوتے ہی اپ ڈیٹ خود بخود جاری ہو جائے گی۔",
+      "waitsUpdatePhone": "اس کے بعد اپ ڈیٹ خود بخود جاری ہو جائے گی۔"
     },
     "startup": {
       "title": "شروع ہو رہا ہے",
@@ -10592,6 +10652,37 @@
       "help2": "وہاں macOS یا Safari کی جو اپ ڈیٹ ملے، اسے انسٹال کریں۔",
       "help3": "لانچر دوبارہ کھولیں۔",
       "helpKeep": "آپ کی فائلیں، ورلڈز اور ترتیبات محفوظ رہیں گی۔"
+    },
+    "loadFailed": {
+      "offlineTitle": "انٹرنیٹ نہیں ہے",
+      "offlineText": "آپ انٹرنیٹ کے بغیر بھی کھیل سکتے ہیں۔ انٹرنیٹ بحال ہوتے ہی یہ صفحہ خود بخود لوڈ ہو جائے گا۔",
+      "title": "صفحہ لوڈ نہیں ہو سکا",
+      "retry": "دوبارہ کوشش"
+    },
+    "signInWays": {
+      "noGameText": "کھیل کسی اور ای میل سے خریدا تھا؟ اس اکاؤنٹ میں سائن ان کریں۔ فون یا کنسول والا Minecraft (Bedrock) الگ کھیل ہے، وہ یہاں نہیں چلے گا۔",
+      "buy": "کھیل خریدیں",
+      "other": "دوسرے اکاؤنٹ سے سائن ان کریں",
+      "byNick": "نک نیم سے کھیلیں",
+      "childTitle": "یہ بچے کا اکاؤنٹ ہے",
+      "childText": "کسی بڑے سے کہیں کہ Microsoft کی فیملی سیٹنگز میں آن لائن کھیلنے کی اجازت دیں۔ پھر دوبارہ سائن ان کریں۔",
+      "family": "فیملی سیٹنگز",
+      "termsTitle": "ابھی Xbox کی شرائط قبول کرنی ہیں",
+      "termsText": "xbox.com پر اسی اکاؤنٹ میں سائن ان کرکے شرائط قبول کریں۔ پھر یہاں دوبارہ سائن ان کریں۔",
+      "xbox": "xbox.com کھولیں",
+      "declinedTitle": "فون پر سائن ان منسوخ ہوگیا",
+      "declinedText": "اگر غلطی سے ایسا ہوا تو نیا کوڈ حاصل کریں۔",
+      "offlineTitle": "کوڈ حاصل نہیں ہوسکا",
+      "retry": "دوبارہ کوشش کریں",
+      "savedReauth": "{name} میں دوبارہ سائن ان کریں",
+      "savedReauthText": "آپ کے سائن ان کی مدت ختم ہوگئی ہے۔ Microsoft دوبارہ سائن ان کرنے کو کہہ رہا ہے۔ سائن ان کیے بغیر کھیل نہیں چلے گا۔",
+      "savedNoGame": "{name} اکاؤنٹ پر اب کھیل نہیں ہے",
+      "savedNoGameText": "شاید آپ کی Game Pass سبسکرپشن ختم ہوگئی ہے۔ اس کی تجدید کریں یا اس اکاؤنٹ میں سائن ان کریں جس پر کھیل خریدا گیا تھا۔",
+      "savedRestricted": "{name} اکاؤنٹ پر پابندیاں ہیں",
+      "setupNick": "بس نک نیم چننا باقی ہے",
+      "setupNickText": "آپ نے کھیل خریدا ہوا ہے، لیکن نک نیم کے بغیر یہ نہیں چلے گا۔",
+      "setupXbox": "بس Xbox پروفائل بنانا باقی ہے",
+      "savedRestrictedText": "کسی بڑے سے کہیں کہ Microsoft کی فیملی سیٹنگز میں آن لائن کھیلنے کی اجازت دیں۔"
     }
   },
   "errors": {
@@ -10744,7 +10835,7 @@
     "Deleting the old data folder": "ڈیٹا کا پرانا فولڈر حذف کرنا",
     "Couldn’t save details of an interrupted operation.": "ادھورے رہ جانے والے عمل کی تفصیلات محفوظ نہیں ہو سکیں۔",
     "Couldn’t download {what} (HTTP {status}).": "{what} ڈاؤن لوڈ نہیں ہو سکا (HTTP {status})۔",
-    "The map stopped drawing.": "نقشہ بننا رک گیا۔",
+    "The map stopped rendering.": "نقشہ بننا رک گیا۔",
     "Duplicating stopped.": "نقل بنانا روک دیا گیا۔",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "ہر JVM آپشن \"-\" سے شروع ہونا چاہیے، اور اس کی ویلیو \"=\" کے بعد لکھی جائے: {option}",
     "Each part of the feed can only be hidden once.": "فیڈ کے ہر حصے کو صرف ایک بار چھپایا جا سکتا ہے۔",
@@ -10821,7 +10912,7 @@
     "mod loader metadata": "موڈ لوڈر کا میٹا ڈیٹا",
     "There’s no Java program at this path.": "اس پاتھ پر Java پروگرام نہیں ملا۔",
     "No RTX Remix release found.": "RTX Remix کی کوئی ریلیز نہیں ملی۔",
-    "The mirror has no address for this.": "مرر پر کوئی پتہ نہیں ہے۔",
+    "The mirror doesn’t have this file.": "مرر پر کوئی پتہ نہیں ہے۔",
     "No modpacks were found in this launcher’s folder.": "اس لانچر کے فولڈر میں کوئی موڈ پیک نہیں ملا۔",
     "There’s no client for this source.": "اس ذریعے کے لیے کوئی کلائنٹ نہیں ہے۔",
     "There’s no download waiting for an answer.": "کوئی ڈاؤن لوڈ جواب کا منتظر نہیں ہے۔",
@@ -11041,7 +11132,7 @@
     "The host changed the room's mods. Press Play again to get them.": "میزبان نے روم کے موڈز بدل دیے ہیں۔ انہیں حاصل کرنے کے لیے دوبارہ «کھیلیں» دبائیں۔",
     "The host’s address doesn’t match.": "میزبان کا پتہ میل نہیں کھاتا۔",
     "Can’t reach the host’s computer.": "میزبان کے کمپیوٹر سے رابطہ نہیں ہو سکتا۔",
-    "The host’s nick can’t join as a guest.": "میزبان کے نک نیم سے مہمان کے طور پر شامل نہیں ہو سکتے۔",
+    "The host’s nick isn’t available to guests.": "میزبان کے نک نیم سے مہمان کے طور پر شامل نہیں ہو سکتے۔",
     "The icon can’t be larger than 512 KB.": "آئیکن کا سائز 512 KB سے زیادہ نہیں ہو سکتا۔",
     "Couldn’t read the icon.": "آئیکن نہیں پڑھا جا سکا۔",
     "The icon must be a PNG, JPEG or WebP picture no larger than 2048 pixels.": "آئیکن PNG، JPEG یا WebP تصویر ہونی چاہیے، جس کا سائز 2048 پکسلز سے زیادہ نہ ہو۔",
@@ -11113,7 +11204,7 @@
     "Couldn’t read the modpack.": "موڈ پیک پڑھا نہیں جا سکا۔",
     "Couldn’t save the modpack.": "موڈ پیک لکھا نہیں جا سکا۔",
     "Couldn’t connect to the mods catalog.": "موڈز کیٹلاگ کا کلائنٹ بنایا نہیں جا سکا۔",
-    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or pick its version for this installation’s lwjgl3ify.": "mods فولڈر میں lwjgl3ify کی بلڈ اس انسٹالیشن کے {version} سے مختلف ہے۔ اسے mods فولڈر سے ہٹائیں، یا انسٹالیشن کے lwjgl3ify کے لیے اسی کا ورژن منتخب کریں۔",
+    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or choose the same lwjgl3ify version in this installation’s settings.": "mods فولڈر میں lwjgl3ify کی بلڈ اس انسٹالیشن کے {version} سے مختلف ہے۔ اسے mods فولڈر سے ہٹائیں، یا انسٹالیشن کے lwjgl3ify کے لیے اسی کا ورژن منتخب کریں۔",
     "The monthly limit can’t be more than {max} MiB.": "ماہانہ حد زیادہ سے زیادہ {max} MiB ہو سکتی ہے۔",
     "The new folder can’t be inside the current data folder or contain it.": "نیا فولڈر موجودہ ڈیٹا فولڈر کے اندر نہیں ہو سکتا، اور نہ ہی موجودہ ڈیٹا فولڈر اس کے اندر ہو سکتا ہے۔",
     "The file you opened isn’t there anymore. Open it again.": "کھولی گئی فائل اب وہاں موجود نہیں ہے۔ اسے دوبارہ کھولیں۔",
@@ -11222,7 +11313,7 @@
     "The world server stopped while starting.": "ورلڈ کا سرور شروع ہوتے وقت بند ہو گیا۔",
     "The world server with the new mods didn’t shut down properly.": "نئے موڈز والا ورلڈ سرور صحیح طرح بند نہیں ہوا۔",
     "Couldn’t set up protection for the world server.": "ورلڈ کے سرور کی حفاظت کا انتظام نہیں ہو سکا۔",
-    "The world server's settings are too large for a world.": "ورلڈ کے سرور کی سیٹنگز کا حجم ورلڈ کے لیے بہت بڑا ہے۔",
+    "The world server’s settings take up too much space.": "ورلڈ کے سرور کی سیٹنگز کا حجم ورلڈ کے لیے بہت بڑا ہے۔",
     "The world update stopped.": "ورلڈ کی اپ ڈیٹ رک گئی۔",
     "The world’s data pack folder isn’t actually a folder.": "ورلڈ کے ڈیٹا پیک فولڈر کی جگہ کوئی فولڈر نہیں ہے۔",
     "The world's earlier mods are gone. Restore one of its backups.": "ورلڈ کے پرانے موڈز اب موجود نہیں ہیں۔ اس کا کوئی بیک اپ بحال کریں۔",
@@ -11246,7 +11337,6 @@
     "There’s no folder with this code. Check the code and try again.": "اس کوڈ والا کوئی فولڈر نہیں ہے۔ کوڈ چیک کر کے دوبارہ کوشش کریں۔",
     "There’s no game log to share yet.": "ابھی شیئر کرنے کے لیے گیم کا کوئی لاگ نہیں ہے۔",
     "There’s no gamepad mod for this version of the game yet.": "گیم کے اس ورژن کے لیے ابھی گیم پیڈ موڈ موجود نہیں ہے۔",
-    "There’s nothing here the launcher can bring in: no instance from another launcher, no mods folder and no game folder.": "یہاں ایسی کوئی انسٹالیشن نہیں جسے لانچر منتقل کر سکے: نہ کسی دوسرے لانچر کی انسٹالیشن، نہ موڈز کا فولڈر، نہ گیم کا فولڈر۔",
     "There’s no pack with this code. Check the code and try again.": "اس کوڈ والا کوئی موڈ پیک نہیں ہے۔ کوڈ چیک کر کے دوبارہ کوشش کریں۔",
     "There’s no sign-in with that identifier.": "اس شناختی کوڈ والا کوئی سائن ان موجود نہیں ہے۔",
     "There’s no unfinished search.": "کوئی نامکمل تلاش موجود نہیں ہے۔",
@@ -11286,12 +11376,12 @@
     "This backup is too old to become a new installation.": "یہ بیک اپ اتنا پرانا ہے کہ اس سے نئی انسٹالیشن نہیں بنائی جا سکتی۔",
     "This backup doesn’t exist anymore.": "یہ بیک اپ اب موجود نہیں ہے۔",
     "This block can’t be added to this installation.": "موڈز کا یہ گروپ اس انسٹالیشن میں شامل نہیں کیا جا سکتا۔",
-    "This change to your favourites can’t be made.": "آپ کے پسندیدہ میں یہ تبدیلی نہیں کی جا سکتی۔",
+    "The launcher can’t change your favorites this way.": "آپ کے پسندیدہ میں یہ تبدیلی نہیں کی جا سکتی۔",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "بچے کے اس اکاؤنٹ کو Microsoft فیملی میں شامل کرنا ہوگا، یا والدین میں سے کسی کو آن لائن کھیلنے کی اجازت دینی ہوگی۔",
     "This code has expired. Show a new one on the computer.": "یہ کوڈ اب کارآمد نہیں ہے۔ کمپیوٹر پر نیا کوڈ دکھائیں۔",
-    "This code leads to a different pack, not the one this installation was made from.": "یہ کوڈ کسی اور موڈ پیک کا ہے، اس کا نہیں جس سے یہ انسٹالیشن بنائی گئی تھی۔",
-    "This code no longer leads to a pack. Ask for a new one.": "یہ کوڈ اب کسی موڈ پیک سے منسلک نہیں ہے۔ نیا کوڈ مانگیں۔",
-    "This code now leads to a different version of the pack. Open the code again.": "یہ کوڈ اب موڈ پیک کے کسی اور ورژن سے منسلک ہے۔ کوڈ دوبارہ کھولیں۔",
+    "This code is for a different pack, not the one this installation was made from.": "یہ کوڈ کسی اور موڈ پیک کا ہے، اس کا نہیں جس سے یہ انسٹالیشن بنائی گئی تھی۔",
+    "This pack code no longer works. Ask for a new one.": "یہ کوڈ اب کسی موڈ پیک سے منسلک نہیں ہے۔ نیا کوڈ مانگیں۔",
+    "This code is now for a different version of the pack. Enter the code again.": "یہ کوڈ اب موڈ پیک کے کسی اور ورژن سے منسلک ہے۔ کوڈ دوبارہ کھولیں۔",
     "Couldn’t find this collection. Only public collections can be read, so check that it isn’t private.": "یہ کلیکشن نہیں ملا۔ صرف عوامی کلیکشن پڑھے جا سکتے ہیں: چیک کریں کہ یہ نجی تو نہیں ہے۔",
     "This computer has {physicalMib} MiB of memory. The game ({gameMib} MiB), the world server ({serverMib} MiB) and the system ({reserveMib} MiB) need more. Give the server or the game less memory.": "اس کمپیوٹر میں {physicalMib} MiB میموری ہے۔ گیم ({gameMib} MiB)، ورلڈ کے سرور ({serverMib} MiB) اور سسٹم ({reserveMib} MiB) کو اس سے زیادہ چاہیے۔ سرور یا گیم کے لیے کم میموری مختص کریں۔",
     "This computer is already in a room. Leave it first.": "یہ کمپیوٹر پہلے ہی ایک روم میں ہے۔ پہلے اس سے نکلیں۔",
@@ -11315,8 +11405,8 @@
     "This folder can’t be turned into an installation.": "اس فولڈر سے انسٹالیشن نہیں بنائی جا سکتی۔",
     "This folder has too many files with that name.": "اس فولڈر میں اس نام کی بہت زیادہ فائلیں ہیں۔",
     "This folder isn’t a Minecraft world.": "یہ فولڈر Minecraft کا ورلڈ نہیں ہے۔",
-    "This game run doesn’t exist.": "گیم کو اس بار چلانے کا کوئی ریکارڈ موجود نہیں ہے۔",
-    "This game run is unknown.": "گیم کو اس بار چلانے کا ریکارڈ نامعلوم ہے۔",
+    "This game session doesn’t exist.": "گیم کو اس بار چلانے کا کوئی ریکارڈ موجود نہیں ہے۔",
+    "The launcher doesn’t recognize this game session.": "گیم کو اس بار چلانے کا ریکارڈ نامعلوم ہے۔",
     "This game version isn’t available while safe chat is on, because it doesn’t have our mod that hides bad words and links.": "محفوظ چیٹ آن ہونے پر گیم کا یہ ورژن دستیاب نہیں ہے: اس میں ہمارا وہ موڈ نہیں ہے جو برے الفاظ اور لنکس چھپاتا ہے۔",
     "This installation already exists.": "یہ انسٹالیشن پہلے سے موجود ہے۔",
     "This installation can’t have any more pinned files.": "اس انسٹالیشن میں پن کی گئی فائلوں کی حد پوری ہو چکی ہے۔",
@@ -11334,7 +11424,7 @@
     "This installation is too large to export as a modpack.": "اس انسٹالیشن کا سائز اتنا بڑا ہے کہ اسے موڈ پیک کے طور پر ایکسپورٹ نہیں کیا جا سکتا۔",
     "This installation needs Java 9 or newer. Choose another Java for it, or Auto.": "اس انسٹالیشن کو Java 9 یا اس سے نیا ورژن چاہیے۔ اس کے لیے دوسری Java یا «خودکار» منتخب کریں۔",
     "This installation record was written by a newer launcher.": "اس انسٹالیشن کا ریکارڈ لانچر کے زیادہ نئے ورژن نے بنایا ہے۔",
-    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app does not have it yet: it comes with an update.": "یہ انسٹالیشن launchwrapper (Forge 1.12.2 تک، LiteLoader) کے ذریعے چلتی ہے، جسے فون پر Java 8 چاہیے۔ ایپ کے اس ورژن میں یہ ابھی موجود نہیں؛ یہ اپ ڈیٹ کے ساتھ آئے گی۔",
+    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app doesn’t have it yet. It will be added in an update.": "یہ انسٹالیشن launchwrapper (Forge 1.12.2 تک، LiteLoader) کے ذریعے چلتی ہے، جسے فون پر Java 8 چاہیے۔ ایپ کے اس ورژن میں یہ ابھی موجود نہیں؛ یہ اپ ڈیٹ کے ساتھ آئے گی۔",
     "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which runs on Java 8 only. Choose Java 8 for it, or Auto.": "یہ انسٹالیشن launchwrapper (Forge 1.12.2 تک، LiteLoader) کے ذریعے چلتی ہے، جو صرف Java 8 پر کام کرتا ہے۔ اس کے لیے Java 8 یا «خودکار» منتخب کریں۔",
     "This installation uses the game's shared server list.": "یہ انسٹالیشن گیم کے سرورز کی مشترکہ فہرست استعمال کرتی ہے۔",
     "This installation was created by a newer launcher and is read-only here.": "یہ انسٹالیشن لانچر کے زیادہ نئے ورژن میں بنائی گئی تھی اور یہاں اس میں تبدیلی نہیں کی جا سکتی۔",
@@ -11424,7 +11514,7 @@
     "This screenshot no longer exists.": "یہ اسکرین شاٹ اب موجود نہیں ہے۔",
     "This search can’t be done.": "یہ تلاش ممکن نہیں ہے۔",
     "This server is not in the game's server list.": "یہ سرور گیم کے سرورز کی فہرست میں نہیں ہے۔",
-    "This sign-in was replaced by a newer account action.": "اکاؤنٹ پر ایک نئی کارروائی نے اس سائن ان کی جگہ لے لی ہے۔",
+    "This sign-in was canceled because you did something else with your accounts.": "اکاؤنٹ پر ایک نئی کارروائی نے اس سائن ان کی جگہ لے لی ہے۔",
     "This theme isn’t one of the built-in themes or one of yours.": "یہ تھیم نہ تیار شدہ تھیمز میں ہے، نہ آپ کی اپنی تھیمز میں۔",
     "This value is out of range.": "یہ قدر اجازت یافتہ حد سے باہر ہے۔",
     "This version has changed. Try again.": "یہ ورژن بدل گیا ہے۔ دوبارہ کوشش کریں۔",
@@ -11563,7 +11653,7 @@
     "The public mirror is paused for now.": "عوامی مرر عارضی طور پر بند ہے۔",
     "The review service could not be reached. Try again later.": "جائزوں کی سروس سے رابطہ نہیں ہو سکا۔ بعد میں دوبارہ کوشش کریں۔",
     "The room's installation no longer exists.": "اس روم کی انسٹالیشن اب موجود نہیں ہے۔",
-    "This computer has no graphics driver to install.": "اس کمپیوٹر کے لیے کوئی موزوں گرافکس ڈرائیور دستیاب نہیں ہے۔",
+    "There’s no suitable graphics driver for this computer.": "اس کمپیوٹر کے لیے کوئی موزوں گرافکس ڈرائیور دستیاب نہیں ہے۔",
     "This computer is not in that room now.": "یہ کمپیوٹر اس وقت اس روم میں شامل نہیں ہے۔",
     "This is not available on a phone.": "یہ فون پر دستیاب نہیں ہے۔",
     "This isn’t a supported transaction link.": "ٹرانزیکشن کے اس لنک کی معاونت نہیں کی جاتی۔",
@@ -11580,7 +11670,7 @@
     "Write a few words first.": "پہلے چند الفاظ لکھیں۔",
     "Couldn’t connect the cloud: the sign-in was declined.": "کلاؤڈ سے رابطہ نہیں ہو سکا: سائن ان مسترد ہو گیا۔",
     "The cloud didn’t finish signing you in.": "کلاؤڈ پر سائن اِن مکمل نہیں ہو سکا۔",
-    "This build of the launcher can’t connect this cloud.": "لانچر کی یہ بلڈ اس کلاؤڈ کو منسلک نہیں کر سکتی۔",
+    "This build of the launcher can’t connect to this cloud service.": "لانچر کی یہ بلڈ اس کلاؤڈ کو منسلک نہیں کر سکتی۔",
     "Sync doesn’t know this world.": "سنک اس ورلڈ کو نہیں پہچانتا۔",
     "Video languages must be up to 8 unique known language tags.": "ویڈیو کے لیے زیادہ سے زیادہ 8 الگ الگ تسلیم شدہ زبانیں منتخب کی جا سکتی ہیں۔",
     "A world’s view distance must be between 4 and 16 chunks.": "ورلڈ میں نظر آنے کا فاصلہ 4 سے 16 چنکس کے درمیان ہونا چاہیے۔",
@@ -11604,10 +11694,10 @@
     "The current host refused the world handoff.": "موجودہ ہوسٹ نے ورلڈ کی منتقلی مسترد کر دی۔",
     "The transferred world files failed verification.": "منتقل شدہ ورلڈ کی فائلوں کی سالمیت کی تصدیق نہیں ہو سکی۔",
     "The world handoff contains an invalid file entry.": "ورلڈ کی منتقلی میں ایک فائل کا اندراج درست نہیں ہے۔",
-    "The world handoff manifest does not match what the room promised.": "منتقل ہونے والی فائلوں کی فہرست روم کی بتائی ہوئی فہرست سے میل نہیں کھاتی۔",
+    "The list of transferred world files doesn’t match the one the room sent earlier.": "منتقل ہونے والی فائلوں کی فہرست روم کی بتائی ہوئی فہرست سے میل نہیں کھاتی۔",
     "The world handoff size does not match its files.": "ورلڈ کی منتقلی کا سائز اس کی فائلوں کے سائز سے میل نہیں کھاتا۔",
     "The world handoff was cancelled.": "ورلڈ کی منتقلی منسوخ کر دی گئی۔",
-    "This world handoff uses an unsupported format.": "ورلڈ کی اس منتقلی کا فارمیٹ سپورٹ نہیں کیا جاتا۔",
+    "This world can’t be handed over because its format isn’t supported.": "ورلڈ کی اس منتقلی کا فارمیٹ سپورٹ نہیں کیا جاتا۔",
     "This file isn’t a Minecraft mod (.jar).": "یہ فائل Minecraft کا موڈ (.jar) نہیں ہے۔",
     "Drag in just one folder, zip or .mrpack.": "صرف ایک فولڈر، zip یا .mrpack فائل گھسیٹ کر لائیں۔",
     "Too many files selected.": "بہت زیادہ فائلیں منتخب کی گئی ہیں۔",
@@ -11650,7 +11740,7 @@
     "The check found a problem in a friend’s mod, so it was removed from this installation. Press Play again to start without it.": "جانچ میں دوست کے موڈ میں مسئلہ ملا، اس لیے اسے اس انسٹالیشن سے ہٹا دیا گیا۔ اس کے بغیر گیم شروع کرنے کے لیے دوبارہ «کھیلیں» دبائیں۔",
     "The file couldn’t be added to this installation.": "فائل اس انسٹالیشن میں شامل نہیں کی جا سکی۔",
     "The modpack’s name or description has words or a link that can’t be shown to everyone. Change them and publish again.": "موڈ پیک کے نام یا تفصیل میں ایسے الفاظ یا لنک ہیں جو سب کو نہیں دکھائے جا سکتے۔ انہیں بدل کر دوبارہ شائع کریں۔",
-    "This code leads to a pack, not to a single file.": "یہ کوڈ موڈ پیک کا ہے، کسی ایک فائل کا نہیں۔",
+    "This code is for a pack, not a single file.": "یہ کوڈ موڈ پیک کا ہے، کسی ایک فائل کا نہیں۔",
     "This file can’t be added here.": "یہ فائل یہاں شامل نہیں کی جا سکتی۔",
     "This file is still being checked, and this computer’s sandbox can’t turn off the internet for it. Try again once the check is done.": "اس فائل کی ابھی جانچ ہو رہی ہے، اور اس کمپیوٹر کا سینڈ باکس اس کے لیے انٹرنیٹ بند نہیں کر سکتا۔ جانچ مکمل ہونے کے بعد دوبارہ کوشش کریں۔",
     "This file is still being checked. Try again in a few minutes.": "اس فائل کی ابھی جانچ ہو رہی ہے۔ چند منٹ بعد دوبارہ کوشش کریں۔",
@@ -11714,6 +11804,8 @@
     "There is not enough free disk space for the download.": "ڈاؤن لوڈ کے لیے ڈسک پر کافی خالی جگہ نہیں ہے۔",
     "Too many native libraries for LabyMod.": "LabyMod کے لیے نیٹو لائبریریاں بہت زیادہ ہیں۔",
     "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "اس روم کا موڈ پیک انسٹال نہیں ہو سکتا کیونکہ اس میں ایسے موڈ ہیں جو اس کی فہرست میں نہیں ہیں۔ مالک سے کہیں کہ موڈز کے ساتھ ورلڈ دوبارہ کھولیں۔",
-    "Your device’s clock is wrong. Set the right date and time, then try again.": "آپ کے آلے کی گھڑی غلط وقت دکھا رہی ہے۔ صحیح تاریخ اور وقت سیٹ کریں، پھر دوبارہ کوشش کریں۔"
+    "Your device’s clock is wrong. Set the right date and time, then try again.": "آپ کے آلے کی گھڑی غلط وقت دکھا رہی ہے۔ صحیح تاریخ اور وقت سیٹ کریں، پھر دوبارہ کوشش کریں۔",
+    "There’s nothing to bring in here. Choose another launcher’s folder, a mods folder or a zip with a world.": "یہاں منتقل کرنے کے لیے کچھ نہیں ہے۔ کسی دوسرے لانچر کا فولڈر، موڈز کا فولڈر یا ورلڈ والی zip فائل منتخب کریں۔",
+    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "یہ ورلڈ فون یا کنسول والے Minecraft (Bedrock Edition) کا ہے۔ Java Edition اسے نہیں کھول سکتی۔"
   }
 }

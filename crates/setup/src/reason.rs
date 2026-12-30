@@ -1,44 +1,31 @@
 //! "Why are you uninstalling?" on the uninstaller's last screen (stage 4b), decided as
 //! text and tested on every system.
 //!
-//! One answer of six, sent to stats.lapi.sh only when the player presses
-//! "Send", and asked only while the launcher's anonymous statistics are on
-//! (nothing turns them back on). The answer carries no ID: a random batch used
-//! once, the day, the work the service asks for (`services/stats/src/pow.rs`), the
-//! reason, whether everything was erased, and the launcher's version.
+//! One record of a run goes to stats.lapi.sh when the window closes, only while the
+//! launcher's anonymous statistics are on (nothing turns them back on): how it ended
+//! and the reason picked, once "Done" is pressed. It carries no ID: a
+//! random batch used once, the day, the work the service asks for
+//! (`services/stats/src/pow.rs`), whether everything was erased, and the launcher's version.
+//! The player's own words and the logs go to the crash service (`report.rs`).
 
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use crate::health::Trouble;
 use crate::remove::Read;
 
-/// The words the service counts, in the order the question shows them.
-pub const REASONS: [&str; 6] = [
+/// The words the services count, in the order the question shows them.
+pub const REASONS: [&str; 9] = [
     "crash",
     "slow",
+    "sign_in",
+    "friends",
+    "virus",
+    "hard",
     "missing",
     "other_launcher",
     "temporary",
-    "other",
 ];
-
-/// How the uninstaller asks: one of the six answers (sent here, counted), or the
-/// player's own words.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-#[allow(dead_code)]
-pub enum Ask {
-    Reasons,
-    Text,
-}
-
-impl Default for Ask {
-    fn default() -> Self {
-        ASK
-    }
-}
-
-/// The way the uninstaller asks now.
-pub const ASK: Ask = Ask::Text;
 
 /// The name the work is done for (the same on every way in).
 pub const HOST: &str = "stats.lapi.sh";
@@ -161,7 +148,7 @@ pub fn batch_id(bits: u128) -> String {
     let mut b = bits.to_be_bytes();
     b[6] = (b[6] & 0x0f) | 0x40;
     b[8] = (b[8] & 0x3f) | 0x80;
-    let hex: String = b.iter().map(|x| format!("{x:02x}")).collect();
+    let hex = hex(&b);
     format!(
         "{}-{}-{}-{}-{}",
         &hex[..8],
@@ -203,6 +190,11 @@ pub fn random_bits() -> u128 {
         .and_then(|mut f| f.read_exact(&mut b))
         .expect("/dev/urandom");
     u128::from_le_bytes(b)
+}
+
+/// Bytes in lower-case hexadecimal.
+pub fn hex(bytes: &[u8]) -> String {
+    bytes.iter().map(|b| format!("{b:02x}")).collect()
 }
 
 /// SHA-256 (FIPS 180-4).
@@ -297,23 +289,66 @@ pub fn solve(batch: &str, day: &str, bits: u32) -> String {
         .unwrap_or_default()
 }
 
-/// The request's body.
-pub fn body(
-    batch: &str,
-    day: &str,
-    nonce: &str,
-    reason: usize,
-    erased: bool,
-    version: &str,
-) -> String {
+/// How the uninstaller's window ended.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Ended {
+    /// Closed with the launcher still there.
+    Kept,
+    Removed,
+    /// The removal did not work out.
+    Failed,
+    Mended,
+    /// The launcher opened at what the help named.
+    Helped,
+    /// The mending did not work out, and nothing after it.
+    Stuck,
+}
+
+impl Ended {
+    /// The word the statistics count.
+    pub fn word(self) -> &'static str {
+        match self {
+            Ended::Kept => "kept",
+            Ended::Removed => "removed",
+            Ended::Failed => "failed",
+            Ended::Mended => "mended",
+            Ended::Helped => "helped",
+            Ended::Stuck => "stuck",
+        }
+    }
+}
+
+/// One run of the uninstaller, counted once when its window closes.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct End {
+    pub ended: Ended,
+    /// What the look at the launcher said: `None` when it did not finish in time,
+    /// `Some(None)` when all was well.
+    pub found: Option<Option<Trouble>>,
+    /// The answer picked, by its place in [`REASONS`], once "Done" is pressed.
+    pub reason: Option<usize>,
+    /// The games, mods and worlds are gone too.
+    pub erased: bool,
+    /// The launcher's version that last ran.
+    pub version: String,
+}
+
+/// The body of a run's record; its reason is "none" without an answer.
+pub fn end_body(batch: &str, day: &str, nonce: &str, end: &End) -> String {
     serde_json::json!({
         "schema": 1,
         "batch": batch,
         "day": day,
         "nonce": nonce,
-        "reason": REASONS.get(reason).copied().unwrap_or("other"),
-        "erased": erased,
-        "version": version,
+        "reason": end.reason.and_then(|i| REASONS.get(i)).copied().unwrap_or("none"),
+        "erased": end.erased,
+        "version": end.version,
+        "ended": end.ended.word(),
+        "found": match end.found {
+            None => "unknown",
+            Some(None) => "fine",
+            Some(Some(trouble)) => trouble.word(),
+        },
     })
     .to_string()
 }
@@ -347,29 +382,25 @@ pub fn reply(status: u16, body: &str) -> Reply {
 mod tests {
     use super::*;
 
-    fn hex(d: [u8; 32]) -> String {
-        d.iter().map(|b| format!("{b:02x}")).collect()
-    }
-
     #[test]
     fn sha256_gives_the_standard_digests() {
         assert_eq!(
-            hex(sha256(b"")),
+            hex(&sha256(b"")),
             "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
         );
         assert_eq!(
-            hex(sha256(b"abc")),
+            hex(&sha256(b"abc")),
             "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
         );
         assert_eq!(
-            hex(sha256(
+            hex(&sha256(
                 b"abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq"
             )),
             "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1"
         );
         let million = vec![b'a'; 1_000_000];
         assert_eq!(
-            hex(sha256(&million)),
+            hex(&sha256(&million)),
             "cdc76e5c9914fb9281a1c7e284d73e67f1809a48a497200e046d39ccc7112cd0"
         );
     }
@@ -494,14 +525,37 @@ mod tests {
 
     #[test]
     fn the_body_and_the_answers_are_read_strictly() {
-        let text = body("b", "2026-11-01", "42", 3, true, "0.1.0");
+        let end = |found| End {
+            ended: Ended::Mended,
+            found,
+            version: "1.2.9".to_owned(),
+            reason: None,
+            erased: false,
+        };
+        for (found, word) in [
+            (None, "unknown"),
+            (Some(None), "fine"),
+            (Some(Some(Trouble::Damaged)), "damaged"),
+        ] {
+            let text = end_body("b", "2026-12-28", "42", &end(found));
+            let v: serde_json::Value = serde_json::from_str(&text).unwrap();
+            assert_eq!(v["found"], word);
+            assert_eq!(v["ended"], "mended");
+            assert_eq!(v["reason"], "none");
+            assert_eq!(v["erased"], false);
+            assert_eq!(v["version"], "1.2.9");
+        }
+        let left = End {
+            ended: Ended::Removed,
+            reason: Some(7),
+            erased: true,
+            ..end(None)
+        };
+        let text = end_body("b", "2026-12-28", "42", &left);
         let v: serde_json::Value = serde_json::from_str(&text).unwrap();
         assert_eq!(v["reason"], "other_launcher");
         assert_eq!(v["erased"], true);
         assert_eq!(v["schema"], 1);
-        let v: serde_json::Value =
-            serde_json::from_str(&body("b", "d", "1", 99, false, "")).unwrap();
-        assert_eq!(v["reason"], "other");
         assert_eq!(reply(204, ""), Reply::Taken);
         assert_eq!(reply(200, "<html>"), Reply::Failed);
         assert!(

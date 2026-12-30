@@ -577,7 +577,9 @@ impl Friends {
         if let Some(body) = body {
             request = request.json(&body);
         }
-        let response = request.send().await.map_err(|_| FriendsProblem::Network)?;
+        let response = crate::connectivity::send(request)
+            .await
+            .map_err(|_| FriendsProblem::Network)?;
         let status = response.status().as_u16();
         let bytes = crate::launcher_account::body_within(response, 64 * 1024)
             .await
@@ -605,13 +607,13 @@ impl Friends {
         body: Value,
     ) -> Result<Result<Value, (u16, Value)>, FriendsProblem> {
         let token = self.token(app).await?;
-        let response = self
+        let request = self
             .http
             .request(reqwest::Method::POST, format!("{}{path}", base()))
             .bearer_auth(token)
             .header(reqwest::header::ACCEPT, "application/json")
-            .json(&body)
-            .send()
+            .json(&body);
+        let response = crate::connectivity::send(request)
             .await
             .map_err(|_| FriendsProblem::Network)?;
         let status = response.status().as_u16();
@@ -649,7 +651,9 @@ impl Friends {
         if let Some(body) = body {
             request = request.json(&body);
         }
-        let response = request.send().await.map_err(|_| FriendsProblem::Network)?;
+        let response = crate::connectivity::send(request)
+            .await
+            .map_err(|_| FriendsProblem::Network)?;
         let status = response.status().as_u16();
         let bytes = crate::launcher_account::body_within(response, max)
             .await
@@ -685,7 +689,7 @@ impl Friends {
         loop {
             let state = app.state::<AppState>();
             let signed_in = state.accounts_file().launcher_account.is_some();
-            let offline = state.network() == crate::state::dto::NetworkStatus::Offline;
+            let offline = state.offline();
             if !signed_in {
                 #[cfg(target_os = "android")]
                 push::drop_token();
@@ -1966,15 +1970,15 @@ impl Friends {
             return Err(FriendsProblem::Invalid);
         }
         let token = self.token(app).await?;
-        let response = self
+        let request = self
             .http
             .post(format!("{}/v1/messages/{message}/report/picture", base()))
             .bearer_auth(token)
             .header(reqwest::header::ACCEPT, "application/json")
             .header(reqwest::header::CONTENT_TYPE, "image/png")
             .timeout(Duration::from_secs(180))
-            .body(png)
-            .send()
+            .body(png);
+        let response = crate::connectivity::send(request)
             .await
             .map_err(|_| FriendsProblem::Network)?;
         let status = response.status().as_u16();

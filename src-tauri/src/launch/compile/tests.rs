@@ -1136,7 +1136,13 @@ fn the_token_reaches_the_game_but_not_its_command_line() {
             .unwrap();
         assert!(child.wait().unwrap().success(), "{out}");
         let mut lines = out.lines();
-        assert_eq!(lines.next(), Some("launcher.entry.Main"));
+        // On a Mac, AppKit's own arguments follow.
+        let command = if cfg!(target_os = "macos") {
+            "launcher.entry.Main -ApplePersistenceIgnoreState YES"
+        } else {
+            "launcher.entry.Main"
+        };
+        assert_eq!(lines.next(), Some(command));
         let args: Vec<&str> = lines.collect();
         assert!(
             args.windows(2)

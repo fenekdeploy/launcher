@@ -149,7 +149,7 @@ export function FolderFallbackSheet() {
 
   return (
     <>
-      <Dialog title={title} onClose={close} describedBy={introId} closable={!busy} sheet>
+      <Dialog title={title} onClose={close} describedBy={introId} closable={!busy}>
         <p className={styles.subtitle}>
           <span className={styles.icon} aria-hidden="true">
             <Icon name="folder" />

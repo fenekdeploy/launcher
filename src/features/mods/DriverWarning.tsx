@@ -63,7 +63,7 @@ export function DriverWarning() {
         >
           {t.start}
         </Button>
-        <Button variant="ghost" size="small" onClick={notNow}>
+        <Button data-closes variant="ghost" size="small" onClick={notNow}>
           {t.cancel}
         </Button>
       </div>

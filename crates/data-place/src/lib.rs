@@ -312,6 +312,8 @@ pub fn cloud_attributes(path: &Path) -> bool {
     }
 }
 
+pub mod room;
+
 mod java;
 pub use java::{
     JavaPathProblem, ansi_holds, default_place, holds_launcher_data, java_path_problem,

@@ -12,9 +12,15 @@ const MAX_TEXT: u64 = 1024 * 1024;
 /// Largest jar inside a jar that is opened, how many are opened in all, how
 /// many bytes they unpack to together, and how deep.
 const MAX_NESTED_SIZE: u64 = 32 * 1024 * 1024;
+/// A jar inside a mod that is read for its native libraries: rocksdbjni alone has 34 MB.
+const MAX_LIBRARY_JAR: u64 = 96 * 1024 * 1024;
 const MAX_NESTED: usize = 256;
 const MAX_NESTED_TOTAL: u64 = 256 * 1024 * 1024;
 const MAX_DEPTH: usize = 3;
+/// Most entry names of one jar looked through for a library.
+const MAX_LIBRARY_ENTRIES: usize = 100_000;
+/// Most libraries told of one mod, the jars inside it counted.
+const MAX_LIBRARIES_FOUND: usize = 4096;
 /// Most mods, needs and ranges kept from one jar.
 const MAX_MODS: usize = 512;
 const MAX_NEEDS: usize = 4096;
@@ -162,6 +168,103 @@ pub fn carries_module<R: Read + Seek>(reader: R, module: &str) -> bool {
                 .strip_prefix(module)
                 .is_some_and(|rest| rest.is_empty() || rest.starts_with('.'))
         })
+}
+
+/// Shorter names of libraries stand in too many others to tell a mod by.
+const MIN_LIBRARY_STEM: usize = 6;
+
+/// Whether a mod's jar, or a jar inside it, carries the native library the game loaded
+/// from `file`. A mod unpacks its library under its own name with something added: a
+/// number after it (`libzstd-jni_dh-1.6.0-1214.so`) or words before it
+/// (`libtmp1libjunixsocket-native-2.6.2.so`).
+pub fn carries_library<R: Read + Seek>(reader: R, file: &str) -> bool {
+    let file = file.to_ascii_lowercase();
+    libraries(reader).iter().any(|(name, _)| {
+        if !crate::natives::is_library_name(name) {
+            return false;
+        }
+        let stem = name
+            .rsplit_once('.')
+            .map_or(name.as_str(), |(stem, _)| stem);
+        stem.len() >= MIN_LIBRARY_STEM && file.contains(&stem.to_ascii_lowercase())
+    })
+}
+
+/// The endings of an archive a mod may pack its native libraries into (Sable:
+/// `sable_rapier_binaries.zip.l4z`).
+const PACKED: [&str; 10] = [
+    ".zip", ".l4z", ".lz4", ".zst", ".xz", ".gz", ".br", ".7z", ".tar", ".bin",
+];
+
+/// The native libraries of a mod's jar and of the jars inside it, and the archives that may
+/// hold some, which nobody opens here: the file name and the size of each, unpacked.
+pub fn libraries<R: Read + Seek>(reader: R) -> Vec<(String, u64)> {
+    libraries_within(reader, &mut Budget::new(MAX_NESTED, MAX_NESTED_TOTAL))
+}
+
+/// [`libraries`] spending the jars inside from a budget the caller shares between all the
+/// mods of a game. Once it is spent, the jars inside stay closed.
+pub fn libraries_within<R: Read + Seek>(reader: R, budget: &mut Budget) -> Vec<(String, u64)> {
+    let mut found = Vec::new();
+    if let Ok(mut zip) = crate::archive::open(reader) {
+        libraries_in(&mut zip, 0, budget, &mut found);
+    }
+    found
+}
+
+fn libraries_in<R: Read + Seek>(
+    zip: &mut zip::ZipArchive<R>,
+    depth: usize,
+    budget: &mut Budget,
+    found: &mut Vec<(String, u64)>,
+) {
+    let mut inside = Vec::new();
+    let mut natives = Vec::new();
+    for name in zip.file_names().flatten().take(MAX_LIBRARY_ENTRIES) {
+        let lower = name.to_ascii_lowercase();
+        if lower.ends_with(".jar") {
+            inside.push(name.to_string());
+        } else if crate::natives::is_library_name(&lower)
+            || PACKED.iter().any(|end| lower.ends_with(end))
+        {
+            natives.push(name.to_string());
+        }
+    }
+    for path in natives {
+        if found.len() >= MAX_LIBRARIES_FOUND {
+            return;
+        }
+        if path.len() <= MAX_PATH
+            && let Ok(entry) = zip.by_name(&path)
+        {
+            let name = path.rsplit('/').next().unwrap_or(&path);
+            found.push((name.to_owned(), entry.size()));
+        }
+    }
+    if depth + 1 >= MAX_DEPTH {
+        return;
+    }
+    for path in inside {
+        if budget.spent() {
+            return;
+        }
+        budget.jars -= 1;
+        let Some(jar) = bytes(zip, &path, MAX_LIBRARY_JAR.min(budget.bytes)) else {
+            // Left closed for what others took: the answer is not the whole one.
+            if budget.bytes < MAX_LIBRARY_JAR
+                && zip
+                    .by_name(&path)
+                    .is_ok_and(|jar| jar.size() > budget.bytes)
+            {
+                budget.bytes = 0;
+            }
+            continue;
+        };
+        budget.bytes -= jar.len() as u64;
+        if let Ok(mut inner) = crate::archive::open(Cursor::new(jar)) {
+            libraries_in(&mut inner, depth + 1, budget, found);
+        }
+    }
 }
 
 fn module_of_file(path: &str) -> String {

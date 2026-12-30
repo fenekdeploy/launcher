@@ -8,6 +8,7 @@ import type {
 } from '../../lib/contracts';
 import { describeIpcError, ipc } from '../../lib/ipc';
 import { strings } from '../../lib/strings';
+import { useReturns } from '../../lib/useReturns';
 import { loadersFor } from './loaderLabel';
 
 const tl = strings.loaders;
@@ -55,7 +56,7 @@ export function useNewInstallation({ initialVersion, initialLoader, network }: O
     lastCatalog === null ? '' : firstVersion(lastCatalog, initialVersion),
   );
   const [catalog, setCatalog] = useState<CatalogView | null>(lastCatalog);
-  const [checking, setChecking] = useState(lastCatalog === null);
+  const [asking, setAsking] = useState(lastCatalog === null);
   // Mod loader: the game versions each loader supports, its versions
   // per game version (by `kind:game`), and the user's pick among them.
   const [loaderKind, setLoaderKind] = useState<LoaderKind | 'none'>(initialLoader ?? 'none');
@@ -65,7 +66,8 @@ export function useNewInstallation({ initialVersion, initialLoader, network }: O
   const [versionsByKey, setVersionsByKey] = useState<Record<string, LoaderVersion[]>>({});
   const [pickedByKey, setPickedByKey] = useState<Record<string, string>>({});
   const [loaderError, setLoaderError] = useState<{ key: string; message: string } | null>(null);
-  // Bumped by Try again: the loader requests run again for what is not cached.
+  // Bumped by Try again: the loader requests run again for what is not cached, as they do
+  // when the internet returns.
   const [loaderAttempt, setLoaderAttempt] = useState(0);
 
   const loaderKey = loaderKind === 'none' ? '' : `${loaderKind}:${versionId}`;
@@ -107,8 +109,13 @@ export function useNewInstallation({ initialVersion, initialLoader, network }: O
     picked.current = true;
     setVersionId(id);
   }, []);
+  // Back online: the version list is checked again, and the badge says so until that
+  // answer, whatever an earlier request brings meanwhile.
+  const returns = useReturns(network);
+  const [answeredReturn, setAnsweredReturn] = useState(0);
+  const checking = asking || answeredReturn < returns;
   const fetchCatalog = useCallback(
-    (refresh: boolean) => {
+    (refresh: boolean, after: number) => {
       const asked = ++catalogAsked.current;
       return ipc
         .listSupportedVersions(refresh)
@@ -132,30 +139,26 @@ export function useNewInstallation({ initialVersion, initialLoader, network }: O
           if (asked === catalogAsked.current) setCatalog(lastCatalog);
         })
         .finally(() => {
-          if (asked === catalogAsked.current) setChecking(false);
+          if (asked !== catalogAsked.current) return;
+          setAsking(false);
+          setAnsweredReturn((answered) => Math.max(answered, after));
         });
     },
     [initialVersion],
   );
 
   useEffect(() => {
-    void fetchCatalog(false);
+    void fetchCatalog(false, 0);
   }, [fetchCatalog]);
 
   const loadCatalog = (refresh: boolean) => {
-    setChecking(true);
-    return fetchCatalog(refresh);
+    setAsking(true);
+    return fetchCatalog(refresh, returns);
   };
 
-  // Back online: check the version list again, and say so while it runs.
-  const wasOffline = useRef(network === 'offline');
   useEffect(() => {
-    if (network === 'online' && wasOffline.current) {
-      setChecking(true);
-      void fetchCatalog(true);
-    }
-    wasOffline.current = network === 'offline';
-  }, [network, fetchCatalog]);
+    if (returns > 0) void fetchCatalog(true, returns);
+  }, [returns, fetchCatalog]);
 
   /** Moves the selection to the newest supported release when needed. */
   const keepSupported = useCallback(
@@ -190,7 +193,7 @@ export function useNewInstallation({ initialVersion, initialLoader, network }: O
     return () => {
       current = false;
     };
-  }, [loaderKind, gamesByKind, keepSupported, loaderAttempt]);
+  }, [loaderKind, gamesByKind, keepSupported, loaderAttempt, returns]);
 
   // The loader's list can arrive before the catalog (a loader chosen from the
   // command palette): the selection moves once both are there.
@@ -224,7 +227,7 @@ export function useNewInstallation({ initialVersion, initialLoader, network }: O
     return () => {
       current = false;
     };
-  }, [loaderKind, versionId, loaderGames, loaderKey, versionsByKey, loaderAttempt]);
+  }, [loaderKind, versionId, loaderGames, loaderKey, versionsByKey, loaderAttempt, returns]);
 
   /** Asks again for what failed; nothing failed is cached, so it is fetched anew. */
   const retryLoader = () => {

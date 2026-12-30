@@ -56,6 +56,41 @@ pub fn opens_game_window(text: &str) -> bool {
     shows_game_window(text) || WINDOW_OPEN_MARKERS.iter().any(|m| text.contains(m))
 }
 
+/// When a game on LWJGL 2 on a Mac has its window. It logs "LWJGL Version:", one of the
+/// [`WINDOW_OPEN_MARKERS`], just before it makes the window, and macOS may end it right
+/// then: only what the game logs after that shows that the window is there.
+#[derive(Debug, Default)]
+pub struct MacWindow {
+    named: bool,
+    since: u8,
+}
+
+impl MacWindow {
+    /// A mod may still log a line or two before the window.
+    const LINES: u8 = 3;
+
+    /// Whether the window is open once the run has printed `text`. Java's crash report
+    /// (`#`) and our agents' own words do not count.
+    pub fn opened_by(&mut self, text: &str) -> bool {
+        // The wrapper's line comes before the game's own first word.
+        if shows_game_window(text) && !text.contains("Launching wrapped minecraft") {
+            return true;
+        }
+        if text.contains("LWJGL Version:") {
+            self.named = true;
+            return false;
+        }
+        // One entry of the XML log is several lines; its message is the one with the words.
+        let of_game = text.starts_with('[')
+            || text.trim_start().starts_with("<log4j:Message")
+            || text.contains("[INFO]");
+        if self.named && of_game && !text.contains("[launcher-") {
+            self.since += 1;
+        }
+        self.since >= Self::LINES
+    }
+}
+
 pub const MAX_FILE_BYTES: u64 = 10 * 1024 * 1024;
 pub const MAX_FILES: usize = 5;
 pub const MAX_RUNS: usize = 20;
@@ -204,6 +239,53 @@ mod tests {
             "[INFO] [FabricLoader/GameProvider]: Loading Minecraft b1.7.3 with Fabric Loader 0.20.1"
         ));
         assert!(shows_game_window("Starting up SoundSystem..."));
+    }
+
+    #[test]
+    fn an_old_games_window_on_a_mac_opens_after_it_names_lwjgl() {
+        let mut window = MacWindow::default();
+        // A crash as the window opens, with our agent's word before it.
+        for line in [
+            "[main/INFO] LaunchWrapper: Launching wrapped minecraft",
+            "[Client thread/INFO] net.minecraft.client.Minecraft: Setting user: Steve",
+            "[Client thread/INFO] net.minecraft.client.Minecraft: LWJGL Version: 2.9.2",
+            "[Client thread/INFO] STDOUT: [launcher-compat] window calls on the main thread",
+            "#",
+            "# A fatal error has been detected by the Java Runtime Environment:",
+            "#  SIGILL (0x4) at pc=0x00007ff81659dc6f, pid=1, tid=259",
+        ] {
+            assert!(!window.opened_by(line), "{line}");
+        }
+        let game = "[Client thread/INFO] FML: MinecraftForge v14.23.5.2859 Initialized";
+        assert!(!window.opened_by(game) && !window.opened_by(game));
+        assert!(window.opened_by(game));
+        assert!(MacWindow::default().opened_by("Starting up SoundSystem..."));
+    }
+
+    #[test]
+    fn an_xml_log_counts_one_line_of_each_entry_for_the_mac_window() {
+        let mut window = MacWindow::default();
+        let mut entry = |words: &str| {
+            let message = format!("  <log4j:Message><![CDATA[{words}]]></log4j:Message>");
+            let mut opened = false;
+            for line in [
+                "<log4j:Event logger=\"net.minecraft.client.Minecraft\" level=\"INFO\">",
+                message.as_str(),
+                "</log4j:Event>",
+            ] {
+                opened |= window.opened_by(line);
+            }
+            opened
+        };
+        for words in [
+            "LWJGL Version: 2.9.2",
+            "[launcher-compat] window calls on the main thread",
+            "MinecraftForge v14.23.5.2859 Initialized",
+            "Loaded 3 options",
+        ] {
+            assert!(!entry(words), "{words}");
+        }
+        assert!(entry("Found 0 mods to load"));
     }
 
     #[test]

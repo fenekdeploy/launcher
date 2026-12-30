@@ -1783,7 +1783,8 @@ mod tests {
         let store = Store::new(&dir.path().join("data"));
         let started = Instant::now();
         let mut rounds = 0;
-        while rounds < 2000 && started.elapsed() < Duration::from_millis(1500) {
+        // A busy disk takes a round slowly: it still gets the rounds the race needs.
+        while rounds < 2000 && (rounds <= 10 || started.elapsed() < Duration::from_millis(1500)) {
             rounds += 1;
             if let Ok((found, _)) = walk(&world) {
                 assert!(found.iter().all(|(p, _, _)| !p.contains("marker")));
@@ -1800,7 +1801,6 @@ mod tests {
         }
         stop.store(true, Ordering::Relaxed);
         swapper.join().unwrap();
-        assert!(rounds > 10, "{rounds}");
         assert!(store.object_file(&marker).is_none());
     }
 

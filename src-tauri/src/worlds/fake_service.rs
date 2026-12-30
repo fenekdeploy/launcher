@@ -7,7 +7,7 @@
 
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD as B64;
@@ -77,6 +77,10 @@ pub struct World {
     pub quest_progress: HashMap<String, Value>,
     /// The owner keeps the room's quests to the host's launcher.
     pub quests_off: bool,
+    /// How long a session lives without a renewal, as at the real service;
+    /// none keeps it until it is stopped.
+    pub lease: Option<Duration>,
+    renewed: Option<Instant>,
     jtis: HashSet<String>,
     next: u64,
 }
@@ -105,6 +109,16 @@ impl World {
         }
     }
 
+    /// Ends the session, and its players' admissions with it.
+    fn end_session(&mut self) {
+        if let Some(session) = self.session.as_mut() {
+            session.3 = true;
+        }
+        for admission in &mut self.admissions {
+            admission.released = true;
+        }
+    }
+
     pub fn open_admissions(&self) -> usize {
         self.admissions.iter().filter(|a| !a.released).count()
     }
@@ -125,7 +139,12 @@ pub struct Fake {
 
 /// Starts the fake with `accounts` as (account id, nick, owner).
 pub async fn start(accounts: &[(&str, &str, bool)]) -> Fake {
-    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    start_on("127.0.0.1:0", accounts).await
+}
+
+/// The same on `address`.
+pub async fn start_on(address: &str, accounts: &[(&str, &str, bool)]) -> Fake {
+    let listener = tokio::net::TcpListener::bind(address).await.unwrap();
     let base = format!("http://{}", listener.local_addr().unwrap());
     let world = Arc::new(Mutex::new(World::default()));
     for (id, nick, owner) in accounts {
@@ -241,6 +260,11 @@ fn handle(world: &Mutex<World>, base: &str, head: &str, body: &str) -> (u16, Str
     let mut world = lock(world);
     let mut first = head.lines().next().unwrap_or("").split(' ');
     let (method, path) = (first.next().unwrap_or(""), first.next().unwrap_or(""));
+    if let (Some(lease), Some(renewed)) = (world.lease, world.renewed)
+        && renewed.elapsed() > lease
+    {
+        world.end_session();
+    }
     world.calls.push(format!("{method} {path}"));
     let token = header(head, "authorization")
         .and_then(|v| v.strip_prefix("Bearer ").map(str::to_owned))
@@ -335,10 +359,12 @@ fn handle(world: &Mutex<World>, base: &str, head: &str, body: &str) -> (u16, Str
             if !me.owner {
                 return refuse("forbidden");
             }
+            world.end_session();
             let epoch = world.session.as_ref().map_or(1, |s| s.1 + 1);
             let id = world.id();
             let endpoint = body["endpoint"].as_str().unwrap_or("").to_owned();
             world.session = Some((id.clone(), epoch, endpoint.clone(), false));
+            world.renewed = Some(Instant::now());
             world.gates = body["gates"].as_array().cloned().unwrap_or_default();
             (
                 200,
@@ -357,6 +383,7 @@ fn handle(world: &Mutex<World>, base: &str, head: &str, body: &str) -> (u16, Str
             }
             match *action {
                 "renew" => {
+                    world.renewed = Some(Instant::now());
                     world.reported_players = body["players"].as_u64();
                     world.reported_restarting = body["restarting"].as_bool();
                     if let Some(guests) = body["guests"].as_array() {
@@ -389,9 +416,7 @@ fn handle(world: &Mutex<World>, base: &str, head: &str, body: &str) -> (u16, Str
                     )
                 }
                 "stop" => {
-                    if let Some(s) = world.session.as_mut() {
-                        s.3 = true;
-                    }
+                    world.end_session();
                     (200, json!({ "ok": true }).to_string())
                 }
                 "admissions" => {

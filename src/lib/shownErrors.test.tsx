@@ -7,6 +7,7 @@ import {
   categoryOf,
   forgetShown,
   noteCommand,
+  noteOffline,
   rememberShown,
   shownError,
   subcategoryOf,
@@ -107,6 +108,24 @@ describe('Report this error', () => {
       diagnosticId: 'd-10',
     });
     expect(shownError(failed)?.diagnosticId).toBe('d-10');
+  });
+
+  it('is not offered for a failed request while there is no internet', () => {
+    // The same text a while ago, with internet, had something to report.
+    localizeError({ code: 'NETWORK_ERROR', message: 'The network failed.', diagnosticId: 'd-10' });
+    noteOffline(true);
+    const failed = localizeError({
+      code: 'NETWORK_ERROR',
+      message: 'The network failed.',
+      diagnosticId: 'd-11',
+    });
+    expect(shownError(failed)).toBeNull();
+    const full = localizeError({
+      code: 'DISK_FULL',
+      message: 'The disk is full.',
+      diagnosticId: 'd-12',
+    });
+    expect(shownError(full)?.diagnosticId).toBe('d-12');
   });
 
   it('stays away from other notices', () => {

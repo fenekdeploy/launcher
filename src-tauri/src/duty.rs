@@ -509,7 +509,7 @@ async fn stand_by<R: Runtime>(
         stop_standing(state, standby);
         return;
     }
-    if app_state.network() == crate::state::dto::NetworkStatus::Offline {
+    if app_state.offline() {
         return;
     }
     if standby

@@ -285,3 +285,9 @@ export function playerReady(instanceId: string | null): boolean {
   for (const listener of wantedListeners) listener();
   return false;
 }
+
+/** Accounts shows where a player is added: "Play with a nick" under a refused sign-in. */
+export function askForPlayer(): void {
+  wantedAt = Date.now();
+  for (const listener of wantedListeners) listener();
+}

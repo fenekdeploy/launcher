@@ -1,4 +1,10 @@
-import type { ModsCollection, ModsKind, ModsSearchPage, ModsSort } from '../../lib/contracts';
+import type {
+  ModsCollection,
+  ModsKind,
+  ModsSearchPage,
+  ModsSort,
+  PackFit,
+} from '../../lib/contracts';
 
 /** The filters as the player is typing them. */
 export interface Filters {
@@ -12,6 +18,8 @@ export interface Filters {
 export interface Committed extends Filters {
   categories: string[];
   collection: ModsCollection | null;
+  /** The packs a phone looks through, by how they suit it. */
+  fit: PackFit;
 }
 
 /** Where the catalog was: brought back when the player returns to it in this run. */
@@ -56,6 +64,7 @@ export function searchKey(kind: ModsKind, committed: Committed): string {
     committed.sort,
     [...committed.categories].sort(),
     committed.collection?.id ?? null,
+    ...(kind === 'modpack' ? [committed.fit] : []),
   ]);
 }
 

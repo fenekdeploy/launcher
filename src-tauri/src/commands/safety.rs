@@ -169,7 +169,9 @@ pub async fn mods_safety_before_launch<R: Runtime>(
     instance_id: InstanceId,
 ) -> LauncherResult<Option<SafetyPrompt>> {
     let mods_state = mods(&app);
-    let harmful: Arc<HashSet<String>> = mods_state.harmful_best_effort().await;
+    let harmful: Arc<HashSet<String>> = mods_state
+        .harmful_best_effort(&app.state::<AppState>())
+        .await;
     let mods_for_scan = Arc::clone(&mods_state);
     blocking(app, move |state: &AppState| {
         let root = state.require_data_root()?;
@@ -200,7 +202,9 @@ pub async fn mods_safety_resolve_prelaunch<R: Runtime>(
     }
 
     if action != PrelaunchSafetyAction::RemoveAndPlay {
-        let harmful = mods_state.harmful_best_effort().await;
+        let harmful = mods_state
+            .harmful_best_effort(&app.state::<AppState>())
+            .await;
         let blocked: Vec<String> = sha1_set
             .iter()
             .filter(|sha| harmful.contains(*sha))

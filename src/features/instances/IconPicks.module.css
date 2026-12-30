@@ -70,3 +70,11 @@
   inline-size: 3.25rem;
   block-size: 3.25rem;
 }
+
+@media (min-width: 601px) and (max-width: 1000px) and (max-height: 500px) {
+  /* A phone on its side: smaller squares, so the row keeps to one line. */
+  :root[data-android] .pictures .pick {
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+  }
+}

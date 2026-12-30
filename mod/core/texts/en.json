@@ -12,6 +12,8 @@
   "rejoin.back": "You’ll rejoin the world automatically. No need to press anything.",
   "rejoin.closed": "The host closed the world, or its server crashed too often. Come back when it opens again.",
   "rejoin.closedTitle": "The world is closed",
+  "rejoin.lostTitle": "Connection to the world lost",
+  "rejoin.lostWhy": "Your internet or the host’s went down.",
   "rejoin.menu": "Back to menu",
   "rejoin.title": "The world is restarting…",
   "rejoin.waited": "Waiting {time}",

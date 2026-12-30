@@ -10,8 +10,12 @@ import {
   useState,
 } from 'react';
 import { Button } from '../../components/Button';
+import { Segmented } from '../../components/Segmented';
+import { HelpTip } from '../../components/HelpTip';
 import { Icon } from '../../components/Icon';
+import { LoadFailed } from '../../components/LoadFailed';
 import { Notice } from '../../components/Notice';
+import a11y from '../../components/a11y.module.css';
 import forms from '../../components/forms.module.css';
 import { Switch } from '../../components/Switch';
 import type {
@@ -22,19 +26,23 @@ import type {
   ModsSearchPage,
   ModsSearchQuery,
   ModsSort,
+  PackFit,
   SiteLink,
+  NetworkStatus,
 } from '../../lib/contracts';
 import { describeIpcError, ipc } from '../../lib/ipc';
 import { siteLinkOf } from '../../lib/siteLinks';
 import { numberLocale, strings } from '../../lib/strings';
 import { daysAgo } from '../../lib/time';
 import { withoutPart, type UnderstoodPart } from '../../lib/understood';
+import { useReturns } from '../../lib/useReturns';
 import { BackToTop } from './BackToTop';
 import { CatalogTile, TileSkeletons } from './CatalogTile';
 import { GameVersionInput } from './GameVersionInput';
+import { onPhone } from '../instances/onPhone';
 import { CategoryPanel } from './CategoryPanel';
 import { CollectionsStrip } from './CollectionsStrip';
-import { COLLECTIONS_FRESH_MS, categoryCountsRead, collectionTitle } from './collections';
+import { categoryCountsRead, collectionTitle, readLately } from './collections';
 import { MAX_CATEGORIES, categoryName, categoryOf } from './catalogCategories';
 import {
   type Committed,
@@ -50,9 +58,12 @@ import { installable, loaderOf, loadersFor, validGame } from './helpers';
 import styles from './Catalog.module.css';
 import { pageScrollTop, scrollPageTo } from '../../lib/pageScroll';
 
-/** The launcher on an Android phone. */
-const onPhone = () => typeof navigator !== 'undefined' && navigator.userAgent.includes('Android');
 const PAGE = 20;
+const FITS: readonly PackFit[] = ['light', 'heavy', 'computer'];
+/** Packs of one fit a phone reads at a time, as its list scrolls. */
+const FIT_PAGE = 12;
+/** After how many projects a phone's list shows the collections. */
+const AMONG = 6;
 /** The list stops here; a narrower search shows the rest. */
 const MAX_HITS = 500;
 /** The list follows the words this long after the last letter typed. */
@@ -92,6 +103,17 @@ function sortFor(before: Committed, text: string, collection: ModsCollection | n
   // A collection's own order is `relevance` too.
   if (had && !has && before.sort === 'relevance' && collection === null) return 'downloads';
   return before.sort;
+}
+
+/** Nothing narrows the list but its game version, loader and order. */
+function browsed(c: Committed): boolean {
+  return c.text.trim() === '' && c.categories.length === 0 && c.collection === null;
+}
+
+/** A phone looking through the modpacks sees the ones that suit it, the rest one switch
+ * away. A search or a category lists them all, each with its label. */
+function fitted(kind: ModsKind, c: Committed): boolean {
+  return kind === 'modpack' && onPhone() && browsed(c);
 }
 
 /** The search for one page of the list. */
@@ -139,6 +161,7 @@ function merged(before: ModsHit[], found: ModsHit[]): ModsHit[] {
 }
 
 interface Props {
+  network: NetworkStatus;
   kind: ModsKind;
   instance: InstanceSummary | null;
   onOpen: (projectId: string) => void;
@@ -160,6 +183,7 @@ interface Props {
  * version and loader. The place is kept for the rest of the run.
  */
 export function SearchSection({
+  network,
   kind,
   instance,
   onOpen,
@@ -185,7 +209,7 @@ export function SearchSection({
       },
   );
   const [committed, setCommitted] = useState<Committed>(
-    () => place?.committed ?? { ...draft, categories: [], collection: null },
+    () => place?.committed ?? { ...draft, categories: [], collection: null, fit: 'light' },
   );
   const [page, setPage] = useState<Shown | null>(() =>
     place?.page == null ? null : { ...place.page, for: place.committed, ended: false },
@@ -232,7 +256,15 @@ export function SearchSection({
     (next: Committed, offset: number) => {
       const current = ++generation.current;
       void ipc
-        .modsSearch(queryOf(kind, next, offset))
+        .modsSearch(
+          fitted(kind, next)
+            ? {
+                ...queryOf(kind, next, offset),
+                fit: next.fit,
+                limit: FIT_PAGE,
+              }
+            : queryOf(kind, next, offset),
+        )
         .then((found) => {
           if (current !== generation.current) return;
           const total = Math.min(found.total, capOf(next.collection) ?? found.total);
@@ -256,7 +288,8 @@ export function SearchSection({
               ended: hits.length === before.hits.length,
             };
           });
-          if (next.categories.length === 0 && offset === 0) {
+          // What suits the phone is a part of the kind, not its total.
+          if (next.categories.length === 0 && offset === 0 && !fitted(kind, next)) {
             setBaseTotal({ key: searchKey(kind, next), total });
           }
         })
@@ -287,8 +320,7 @@ export function SearchSection({
   // How many projects each category holds, for the search without its categories.
   useEffect(() => {
     if (!validGame(committed.game.trim())) return;
-    const cached = categoryCountsRead.get(baseKey);
-    if (cached !== undefined && Date.now() - cached.at < COLLECTIONS_FRESH_MS) return;
+    if (readLately(categoryCountsRead.get(baseKey)?.at)) return;
     let live = true;
     ipc
       .modsCategories({ ...queryOf(kind, committed, 0), categories: [], limit: null })
@@ -351,6 +383,7 @@ export function SearchSection({
     setMoreFailed(false);
     fetchPage(page.for, page.hits.length);
   }, [page, more, pending, error, fetchPage]);
+  const forPhone = fitted(kind, committed);
   const watching = typeof IntersectionObserver !== 'undefined';
   useEffect(() => {
     const target = end.current;
@@ -393,6 +426,16 @@ export function SearchSection({
     },
     [placeKey, kind],
   );
+
+  // Asked here, not by the picture: offline it stands alone and online among the filters,
+  // so it is a new one the moment the internet returns.
+  const returns = useReturns(network);
+  useEffect(() => {
+    const { committed: now, page: p, error: failed } = latest.current;
+    if (returns > 0 && failed !== null && p === null) search(now);
+    // `search` is made anew on every render, from the refs and the kind.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [returns]);
 
   // How far down the list got, for later runs; written as it grows, since a run can
   // end with the catalog on screen.
@@ -457,20 +500,23 @@ export function SearchSection({
     );
   };
 
-  const browsing =
-    committed.text.trim() === '' &&
-    committed.categories.length === 0 &&
-    committed.collection === null;
-  const title =
-    committed.collection !== null ? (
-      <bdi>{collectionTitle(committed.collection)}</bdi>
-    ) : committed.categories.length === 1 ? (
-      categoryName(committed.categories[0] ?? '')
-    ) : committed.categories.length > 1 ? (
-      c.categoriesChosen({ count: committed.categories.length })
-    ) : (
-      c.allOf[kind]
-    );
+  const browsing = browsed(committed);
+  const fitHow = {
+    light: t.packFit.fitHow,
+    heavy: t.packFit.heavyHow,
+    computer: t.packFit.computerHow,
+  };
+  const title = forPhone ? (
+    t.packFit.tabs[committed.fit]
+  ) : committed.collection !== null ? (
+    <bdi>{collectionTitle(committed.collection)}</bdi>
+  ) : committed.categories.length === 1 ? (
+    categoryName(committed.categories[0] ?? '')
+  ) : committed.categories.length > 1 ? (
+    c.categoriesChosen({ count: committed.categories.length })
+  ) : (
+    c.allOf[kind]
+  );
   // What the list on screen found, for the search it answers.
   const foundOf = (shown: Shown) => {
     const g = shown.for.game.trim();
@@ -512,6 +558,22 @@ export function SearchSection({
     committed.categories.length +
     (committed.game.trim() !== '' ? 1 : 0) +
     (committed.loader !== '' ? 1 : 0);
+
+  const collections = browsing && (
+    <CollectionsStrip
+      kind={kind}
+      game={game === '' ? null : game}
+      loader={committed.loader === '' ? null : committed.loader}
+      instance={instance}
+      onPick={pickCollection}
+    />
+  );
+  // The list's last project keeps the focus while a button that asks for more is gone.
+  const pressMore = () => {
+    const names = tiles.current?.querySelectorAll<HTMLElement>('h4 button');
+    names?.[names.length - 1]?.focus({ preventScroll: true });
+    loadMore();
+  };
 
   const categoryPanel = (
     <CategoryPanel
@@ -592,6 +654,23 @@ export function SearchSection({
     <>{instance !== null && <Switch label={c.fitsOnly} checked={fits} onChange={fitsToggle} />}</>
   );
 
+  const again = () => {
+    search(committed);
+    // The error and its button go while the search runs.
+    heading.current?.focus();
+  };
+  // Without internet there is nothing to search in either: the picture alone.
+  if (error !== null && page === null && network === 'offline')
+    return (
+      <div
+        role="tabpanel"
+        aria-labelledby={tabId}
+        className={[styles.panel, styles.alone].join(' ')}
+      >
+        <LoadFailed asksItself network={network} text={error} onRetry={again} />
+      </div>
+    );
+
   return (
     <>
       {/* First in the focus order, as it is drawn: beside the tabs, or under them. On a
@@ -666,6 +745,18 @@ export function SearchSection({
               computer's screen. */}
           {phone && filtersOpen && (
             <div id={filtersId} className={styles.filterBox}>
+              <div className={styles.filterHead}>
+                {t.filterToggle}
+                <Button
+                  aria-label={strings.dialogClose}
+                  title={strings.dialogClose}
+                  onClick={() => {
+                    setFiltersOpen(false);
+                  }}
+                >
+                  <Icon name="x" size={18} />
+                </Button>
+              </div>
               {categoryPanel}
               {gameField}
               {loaderPills}
@@ -679,12 +770,7 @@ export function SearchSection({
             </p>
           )}
         </form>
-        {!phone && (
-          <div className={styles.filters}>
-            {loaderPills}
-            {sortField}
-          </div>
-        )}
+        {!phone && <div className={styles.filters}>{loaderPills}</div>}
         {!phone && switches}
         {(used.length > 0 || picked) && (
           <div className={styles.applied} role="group" aria-label={c.applied}>
@@ -760,41 +846,49 @@ export function SearchSection({
         )}
         {searchNote !== null && <p className={styles.muted}>{searchNote}</p>}
 
-        {browsing && (
-          <CollectionsStrip
-            kind={kind}
-            game={game === '' ? null : game}
-            loader={committed.loader === '' ? null : committed.loader}
-            instance={instance}
-            onPick={pickCollection}
-          />
-        )}
-
         <section className={styles.block} aria-labelledby={headingId}>
           <div className={styles.blockHead}>
-            <h3 id={headingId} ref={heading} tabIndex={-1} className={styles.blockTitle}>
+            <h3
+              id={headingId}
+              ref={heading}
+              tabIndex={-1}
+              className={forPhone ? a11y.visuallyHidden : styles.blockTitle}
+            >
               {title}
             </h3>
+            {forPhone && (
+              <span className={styles.fitTabs}>
+                <Segmented
+                  compact
+                  label={t.packFit.forPhone}
+                  options={FITS.map((value) => ({ value, label: t.packFit.tabs[value] }))}
+                  value={committed.fit}
+                  onChange={(value) => {
+                    commit({ fit: value });
+                  }}
+                />
+                <HelpTip label={t.packFit.tabs[committed.fit]}>{fitHow[committed.fit]}</HelpTip>
+              </span>
+            )}
             {pending === 'first' && <LoadingGrid className={styles.headGrid} />}
-            <span className={styles.muted} role="status">
+            <span className={forPhone ? a11y.visuallyHidden : styles.muted} role="status">
               {status}
             </span>
+            {!phone && sortField}
           </div>
-          {error !== null && (
-            <Notice tone="danger">
-              <span className={styles.noticeRow}>
-                {error}
-                <Button
-                  size="small"
-                  onClick={() => {
-                    search(committed);
-                    // The notice and its button go while the search runs.
-                    heading.current?.focus();
-                  }}
-                >
+          {error !== null && page === null && (
+            <LoadFailed asksItself network={network} text={error} onRetry={again} />
+          )}
+          {error !== null && page !== null && (
+            <Notice
+              tone="danger"
+              actions={
+                <Button size="small" onClick={again}>
                   {c.tryAgain}
                 </Button>
-              </span>
+              }
+            >
+              {error}
             </Notice>
           )}
           {page === null && pending === 'first' && (
@@ -833,6 +927,9 @@ export function SearchSection({
                       }}
                     />
                   </li>
+                  {browsing && index === Math.min(AMONG, page.hits.length) - 1 && (
+                    <li className={styles.among}>{collections}</li>
+                  )}
                 </Fragment>
               ))}
               {pending === 'more' && <TileSkeletons count={3} />}
@@ -840,8 +937,8 @@ export function SearchSection({
           )}
           {page !== null && page.hits.length === 0 && !loading && error === null && (
             <div className={styles.empty}>
-              <p className={styles.emptyTitle}>{t.nothing}</p>
-              <p className={styles.muted}>{c.nothingHint}</p>
+              <p className={styles.emptyTitle}>{forPhone ? t.packFit.none : t.nothing}</p>
+              {!forPhone && <p className={styles.muted}>{c.nothingHint}</p>}
               <div className={styles.emptyActions}>
                 {!browsing && <Button onClick={reset}>{c.reset}</Button>}
                 {fits && (
@@ -856,15 +953,19 @@ export function SearchSection({
                   </Button>
                 )}
               </div>
-              <p className={styles.muted}>{t.notInCatalog}</p>
-              <Button
-                variant="primary"
-                onClick={() => {
-                  onAddToCatalog(committed.text.trim());
-                }}
-              >
-                {c.askCatalog}
-              </Button>
+              {!forPhone && (
+                <>
+                  <p className={styles.muted}>{t.notInCatalog}</p>
+                  <Button
+                    variant="primary"
+                    onClick={() => {
+                      onAddToCatalog(committed.text.trim());
+                    }}
+                  >
+                    {c.askCatalog}
+                  </Button>
+                </>
+              )}
             </div>
           )}
           {page !== null && page.hits.length > 0 && (
@@ -880,19 +981,10 @@ export function SearchSection({
               ) : moreFailed ? (
                 <>
                   {c.loadFailed}
-                  <Button
-                    onClick={() => {
-                      // The button goes while the page comes: the list's last project keeps the focus.
-                      const names = tiles.current?.querySelectorAll<HTMLElement>('h4 button');
-                      names?.[names.length - 1]?.focus();
-                      loadMore();
-                    }}
-                  >
-                    {c.tryAgain}
-                  </Button>
+                  <Button onClick={pressMore}>{c.tryAgain}</Button>
                 </>
               ) : more && !watching ? (
-                <Button onClick={loadMore}>{t.more}</Button>
+                <Button onClick={pressMore}>{t.more}</Button>
               ) : page.hits.length >= MAX_HITS && page.total > MAX_HITS ? (
                 c.capped({ count: number(MAX_HITS) })
               ) : null}
@@ -900,6 +992,7 @@ export function SearchSection({
           )}
           <div ref={end} className={styles.sentinel} />
         </section>
+        {page?.hits.length === 0 && collections}
         <BackToTop target={searchBox} />
       </div>
     </>

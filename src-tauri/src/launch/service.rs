@@ -676,7 +676,7 @@ impl LaunchService {
             graphics_restarted: false,
             window_retry: false,
             window_restarted: false,
-            mac_lwjgl2: false,
+            mac_window_ahead: false,
             window_opened: true,
             startup: None,
         });
@@ -1077,7 +1077,7 @@ impl LaunchService {
             graphics_restarted: restarted,
             window_retry: false,
             window_restarted,
-            mac_lwjgl2: false,
+            mac_window_ahead: false,
             window_opened: false,
             startup: None,
         });
@@ -1683,12 +1683,13 @@ impl LaunchService {
                         crate::stats::event(state, crate::stats::Area::PcDriver, &word);
                     }
                 }
-                // A phone's game by its graphics chip's family only (stage 10).
+                // A phone's game by its graphics chip's family only (stage 10), a
+                // Chromebook's or an emulator's under a word of its own.
                 if cfg!(target_os = "android") {
                     crate::stats::event(
                         state,
                         crate::stats::Area::PhoneGpu,
-                        super::phone::gpu_word(),
+                        super::phone::run_word(),
                     );
                     // And by its resolution: "auto" or the player's own, and the
                     // percent.
@@ -1932,7 +1933,7 @@ impl LaunchService {
                             ErrorCode::UnsupportedPlatform,
                             "This installation starts through launchwrapper (Forge up to 1.12.2, \
                          LiteLoader), which needs Java 8 for the phone. This version \
-                         of the app does not have it yet: it comes with an update.",
+                         of the app doesn’t have it yet. It will be added in an update.",
                         )
                         .with_detail("engine", "launchwrapper".to_owned())
                         .with_detail("java", major.to_string())
@@ -2301,6 +2302,16 @@ impl LaunchService {
         {
             compat_jvm.push(option);
         }
+        // An old game's window on a Mac. LabyMod's guard takes no other agent here either.
+        if labymod_guard.is_none()
+            && let Some(option) = crate::compat::main_thread_option(
+                root,
+                &plan.libraries,
+                plan.jvm_arguments.iter().chain(&jvm_arguments),
+            )
+        {
+            compat_jvm.push(option);
+        }
         check_cancel()?;
         let compiled = compile::compile(&LaunchInputs {
             plan: &plan,
@@ -2382,7 +2393,7 @@ impl LaunchService {
         if cfg!(target_os = "macos") && super::phone::lwjgl2(&plan.libraries) {
             self.host
                 .app_state()
-                .update_run(&run.to_string(), |summary| summary.mac_lwjgl2 = true);
+                .update_run(&run.to_string(), |summary| summary.mac_window_ahead = true);
         }
         if phone {
             if super::phone::forge_splash(
@@ -2454,6 +2465,10 @@ impl LaunchService {
             // game its web view's memory (`phone_pace::leave_launcher`).
             launch.leave_launcher = crate::phone_pace::leave_launcher(tier);
             launch.lwjgl2 = super::phone::lwjgl2(&plan.libraries);
+            launch.lwjgl_modules = super::phone::own_lwjgl(
+                plan.loader.as_ref().map(|loader| loader.kind),
+                &plan.libraries,
+            );
             launch.applet = super::phone::applet(&plan.main_class, &plan.game_arguments);
             let mut launch = launch.on_java(&java, &root.runtimes_dir())?;
             // Java's class cache (`GameCds.kt`) takes no class of a signed jar: the game's
@@ -2506,10 +2521,9 @@ impl LaunchService {
                 crate::smooth::this_phone_tier(self.host.app_state().physical_mib()),
                 this_phone,
             );
-            // Texture updates in rows of 64 pixels where the phone's driver is slow on any
-            // other rows; the pack older launchers held animated blocks still with
-            // there is taken out.
-            launch.pitch_uploads = crate::phone_pace::pitch_uploads(this_phone);
+            // Texture updates the way the phone's driver is quick at; the pack
+            // older launchers held animated blocks still with is taken out.
+            launch.uploads = crate::phone_pace::uploads(this_phone);
             {
                 let game = root.game_dir(instance_id);
                 match tokio::task::spawn_blocking(move || crate::still_blocks::take_out(&game))
@@ -2552,23 +2566,26 @@ impl LaunchService {
             // Native patches: libraries this game needs that this APK lacks,
             // checked file by file before every game and downloaded the first time;
             // without them the game starts as it would.
-            if let Some(game) = self
+            let mut natives_in_use = Vec::new();
+            if let Some((game, loader)) = self
                 .host
                 .app_state()
                 .instance(instance_id)
-                .map(|f| f.version_id.clone())
+                .map(|f| (f.version_id.clone(), f.loader.as_ref().map(|l| l.kind)))
             {
                 let list = crate::phone_natives::list();
                 if let Some(patch) = crate::phone_natives::for_game(
                     &list,
                     &game,
+                    loader,
                     self.host.app_state().app_version(),
                 ) {
-                    match crate::phone_natives::have(root, self.phone_natives.as_ref(), patch, cancel)
+                    match crate::phone_natives::have(root, self.phone_natives.as_ref(), patch, &[], cancel)
                         .await
                     {
                         Some(dir) => {
                             launch = launch.with_natives(dir, &root.runtimes_dir())?;
+                            natives_in_use.push(crate::phone_natives::key(patch));
                             console.info(format!("Native patch {} added to the game", patch.id));
                         }
                         None => console.warn(format!(
@@ -2576,6 +2593,48 @@ impl LaunchService {
                             patch.id
                         )),
                     }
+                }
+                check_cancel()?;
+            }
+            // Libraries that this game's mods carry only for computers: ours are
+            // loaded in their place; without one its mod fails as it would.
+            let libraries = crate::phone_mod_libraries::list();
+            if plan.loader.is_some() && !libraries.is_empty() {
+                let mods = game_dir.join("mods");
+                let stop = cancel.clone();
+                let needed = tokio::task::spawn_blocking(move || {
+                    crate::phone_mod_libraries::needed(&mods, &libraries, &stop)
+                })
+                .await
+                .unwrap_or_default();
+                check_cancel()?;
+                let version = self.host.app_state().app_version();
+                let (newer, needed): (Vec<_>, Vec<_>) =
+                    needed.into_iter().partition(|l| l.needs_newer(version));
+                for library in newer {
+                    console.warn(format!(
+                        "A mod's library {} needs launcher {} or newer: update the launcher",
+                        library.file.name,
+                        library.since.unwrap_or_default()
+                    ));
+                }
+                let ready = crate::phone_mod_libraries::have(
+                    root,
+                    self.phone_natives.as_ref(),
+                    &needed,
+                    &natives_in_use,
+                    cancel,
+                )
+                .await;
+                if !ready.swaps.is_empty() {
+                    console.info("Libraries of mods built for the phone added to the game");
+                }
+                launch.mod_libraries = ready.swaps;
+                launch.jvm.extend(ready.options);
+                for name in ready.missing {
+                    console.warn(format!(
+                        "A mod's library could not be downloaded or checked: {name}"
+                    ));
                 }
                 check_cancel()?;
             }
@@ -2753,7 +2812,16 @@ impl LaunchService {
         .map_err(|_| LauncherError::internal("A Java check stopped unexpectedly."))??
         {
             Verification::Valid(installed) => *installed,
-            _ => return Err(repair_needed("runtime")),
+            damaged => {
+                // The file tells an antivirus or a failing disk from an error of ours.
+                let what = match damaged {
+                    Verification::Invalid(path) => format!("{path} is missing or changed"),
+                    _ => "its folder is missing".to_owned(),
+                };
+                let console = self.host.app_state().console();
+                console.warn(format!("The game's Java is damaged: {what}"));
+                return Err(repair_needed("runtime"));
+            }
         };
         if installed.receipt.tree_receipt_sha256 != lock.runtime.tree_receipt_sha256 {
             return Err(repair_needed("runtime receipt"));
@@ -3049,6 +3117,7 @@ impl LaunchService {
         let untrusted_run = run_id.to_owned();
         let mut window_notified = false;
         let window_run = run_id.to_owned();
+        let mut mac_window = cfg!(target_os = "macos").then(super::logs::MacWindow::default);
         // How the start goes until the window opens, compared with the
         // installation's last start; a crash search's run is not the player's start.
         let mut startup = (!probe).then(|| {
@@ -3102,6 +3171,14 @@ impl LaunchService {
                     .app_state()
                     .update_run(&window_run, |run| run.window_opened = true);
                 console_host.game_window_opened(&window_run);
+            }
+            if let Some(window) = &mut mac_window
+                && window.opened_by(&line.text)
+            {
+                mac_window = None;
+                console_host
+                    .app_state()
+                    .update_run(&window_run, |run| run.mac_window_ahead = false);
             }
             sink_clock.line(
                 &line.text,
@@ -3332,7 +3409,12 @@ impl LaunchService {
             let dropped = lock_or(&tail).dropped();
             let start = lines.len().saturating_sub(SUMMARY_TAIL_LINES);
             let degraded = lock_or(&log).degraded();
-            let stopped = lock_or(&stop_requested).remove(&finish_id);
+            // On a phone, a game swiped away or ended behind other apps is stopped too.
+            let stopped = lock_or(&stop_requested).remove(&finish_id)
+                || phone_run
+                    .as_deref()
+                    .and_then(super::phone::PhoneExit::read)
+                    .is_some_and(|exit| exit.put_away());
             let exit = outcome.status.as_ref().ok().map(super::crash::ExitInfo::of);
             // The player's own Stop needs no explanation.
             let asked = asked.load(std::sync::atomic::Ordering::SeqCst);
@@ -3463,7 +3545,11 @@ impl LaunchService {
                 }
                 if cfg!(target_os = "android") {
                     let gpu = super::phone::gpu_word();
-                    crate::stats::event(state, crate::stats::Area::PhoneCrash, gpu);
+                    crate::stats::event(
+                        state,
+                        crate::stats::Area::PhoneCrash,
+                        super::phone::run_word(),
+                    );
                     if let Some(word) = super::crash::phone_mod_crash_word(d, gpu) {
                         crate::stats::event(state, crate::stats::Area::PhoneModCrash, &word);
                     }
@@ -3746,6 +3832,8 @@ impl LaunchService {
             );
             // Under the parental control a crash search's run counts too.
             if !probe || crate::parental::shared().has_pin() {
+                // Both of the last day of a game open for longer.
+                let seconds = seconds.min(crate::play_history::MAX_RUN_SECONDS);
                 let game = crate::play_history::Entry {
                     instance_id,
                     started_at: finished_at.timestamp() - i64::from(seconds),
@@ -4277,8 +4365,7 @@ fn mac_window_crash(
     state: RunState,
     kind: Option<super::crash::CrashKind>,
 ) -> bool {
-    run.mac_lwjgl2
-        && !run.window_opened
+    run.mac_window_ahead
         && state == RunState::Failed
         && kind == Some(super::crash::CrashKind::NativeCrash)
 }

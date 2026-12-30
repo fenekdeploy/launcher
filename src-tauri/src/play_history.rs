@@ -251,13 +251,16 @@ pub fn played_between(entries: &[Entry], instance: Option<InstanceId>, from: i64
     entries
         .iter()
         .filter(|e| instance.is_none_or(|id| e.instance_id == id))
-        .map(|e| overlap(e.started_at, e.started_at + i64::from(e.seconds), from, to))
+        .map(|e| {
+            let end = e.started_at.saturating_add(i64::from(e.seconds));
+            overlap(e.started_at, end, from, to)
+        })
         .sum()
 }
 
 /// Seconds `[start, end)` and `[from, to)` share.
 pub fn overlap(start: i64, end: i64, from: i64, to: i64) -> u64 {
-    u64::try_from(end.min(to) - start.max(from)).unwrap_or(0)
+    u64::try_from(end.min(to).saturating_sub(start.max(from))).unwrap_or(0)
 }
 
 /// One installation's playing time: today, the last 7 days and each of them.
@@ -531,6 +534,18 @@ mod tests {
     fn utc_bounds(day: NaiveDate) -> (i64, i64) {
         let from = day.and_hms_opt(0, 0, 0).unwrap().and_utc().timestamp();
         (from, from + DAY)
+    }
+
+    #[test]
+    fn a_broken_entry_counts_nothing() {
+        let mut entry = game(InstanceId::generate(), 0, 60);
+        for started_at in [i64::MAX, i64::MIN] {
+            entry.started_at = started_at;
+            assert_eq!(
+                played_between(std::slice::from_ref(&entry), None, 0, 86_400),
+                0
+            );
+        }
     }
 
     #[test]

@@ -654,7 +654,7 @@
   background: var(--color-surface-raised);
 }
 
-:root[data-android] .actions > button:last-child {
+:root[data-android] .actions > button:not(:only-child):last-child {
   flex: none;
   inline-size: 2.75rem;
   padding: 0;

@@ -78,14 +78,69 @@ pub enum Scene {
     Oops,
     /// Fenek waves goodbye with a bundle: removed.
     Bye,
+    /// One of the launcher's chat emotes, on the uninstaller's screens.
+    Emote(Emote),
 }
 
-/// The pictures' size in pixels (`scripts/installer-art.mjs`).
-pub const PNG_SIZE: (u32, u32) = (477, 400);
+/// The emotes with their files in `art/png/` (`EMOTES` in `scripts/installer-art.mjs`).
+macro_rules! emotes {
+    ($($(#[$doc:meta])* $name:ident = $file:literal,)*) => {
+        #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+        pub enum Emote { $($(#[$doc])* $name,)* }
+
+        impl Emote {
+            #[cfg(test)]
+            pub const ALL: &[Emote] = &[$(Emote::$name,)*];
+
+            #[cfg(test)]
+            fn file(self) -> &'static str {
+                match self { $(Emote::$name => concat!($file, ".png"),)* }
+            }
+
+            fn png(self) -> &'static [u8] {
+                match self {
+                    $(Emote::$name => include_bytes!(concat!("../art/png/", $file, ".png")),)*
+                }
+            }
+        }
+    };
+}
+
+emotes! {
+    Grass = "block_grass",
+    Cool = "fenek_cool",
+    Dizzy = "fenek_dizzy",
+    Hi = "fenek_hi",
+    Idea = "fenek_idea",
+    /// Fenek in glasses: he reads the game's log.
+    Nerdy = "fenek_nerdy",
+    /// Fenek peeks over an edge: the uninstaller looks at the launcher.
+    Peek = "fenek_peek",
+    Question = "fenek_question",
+    Think = "fenek_think",
+    Wink = "fenek_wink",
+    Backpack = "mech_backpack",
+    Clock = "mech_clock",
+    Craft = "play_craft",
+    /// An inventory with no room left: the disk is full.
+    Full = "play_full_inv",
+    Lag = "play_lag",
+    Lost = "play_lost",
+    Shield = "play_shield",
+    Fistbump = "react_fistbump",
+    Highfive = "react_highfive",
+    Globe = "world_globe",
+    Portal = "world_portal",
+}
+
+/// The drawings' size in pixels (`scripts/installer-art.mjs`).
+const ART: (u32, u32) = (477, 400);
+/// The emotes' size.
+const EMOTE: (u32, u32) = (128, 128);
 
 impl Scene {
     #[cfg(test)]
-    pub const ALL: [Scene; 5] = [
+    const DRAWN: [Scene; 5] = [
         Scene::Idle,
         Scene::Build,
         Scene::Done,
@@ -93,19 +148,29 @@ impl Scene {
         Scene::Bye,
     ];
 
-    /// Its drawing's name in `art/`.
+    /// Its file in `art/png/`.
     #[cfg(test)]
-    pub fn name(self) -> &'static str {
-        match self {
+    pub fn file(self, dark: bool) -> String {
+        let drawing = match self {
             Scene::Idle => "idle",
             Scene::Build => "build",
             Scene::Done => "done",
             Scene::Oops => "oops",
             Scene::Bye => "bye",
+            Scene::Emote(emote) => return emote.file().to_owned(),
+        };
+        format!("{drawing}-{}.png", if dark { "night" } else { "day" })
+    }
+
+    /// Its size in pixels.
+    pub fn size(self) -> (u32, u32) {
+        match self {
+            Scene::Emote(_) => EMOTE,
+            _ => ART,
         }
     }
 
-    /// Its PNG: the day picture, or the evening one for the dark theme.
+    /// Its PNG: the day picture, or the evening one for the dark theme. An emote has one.
     pub fn png(self, dark: bool) -> &'static [u8] {
         match (self, dark) {
             (Scene::Idle, false) => include_bytes!("../art/png/idle-day.png"),
@@ -118,12 +183,14 @@ impl Scene {
             (Scene::Oops, true) => include_bytes!("../art/png/oops-night.png"),
             (Scene::Bye, false) => include_bytes!("../art/png/bye-day.png"),
             (Scene::Bye, true) => include_bytes!("../art/png/bye-night.png"),
+            (Scene::Emote(emote), _) => emote.png(),
         }
     }
 
     /// The width of the picture drawn `height` tall.
-    pub fn width_at(height: f32) -> f32 {
-        (height * PNG_SIZE.0 as f32 / PNG_SIZE.1 as f32).round()
+    pub fn width_at(self, height: f32) -> f32 {
+        let (w, h) = self.size();
+        (height * w as f32 / h as f32).round()
     }
 }
 
@@ -200,15 +267,17 @@ mod tests {
 
     #[test]
     fn every_picture_is_a_png_of_its_size() {
-        for scene in Scene::ALL {
+        let emotes = Emote::ALL.iter().map(|e| Scene::Emote(*e));
+        for scene in Scene::DRAWN.into_iter().chain(emotes) {
             for dark in [false, true] {
                 let png = scene.png(dark);
                 assert_eq!(&png[..8], b"\x89PNG\r\n\x1a\n", "{scene:?}");
                 let width = u32::from_be_bytes(png[16..20].try_into().unwrap());
                 let height = u32::from_be_bytes(png[20..24].try_into().unwrap());
-                assert_eq!((width, height), PNG_SIZE, "{scene:?} {dark}");
+                assert_eq!((width, height), scene.size(), "{scene:?} {dark}");
             }
         }
-        assert_eq!(Scene::width_at(200.0), 239.0);
+        assert_eq!(Scene::Idle.width_at(200.0), 239.0);
+        assert_eq!(Scene::Emote(Emote::Peek).width_at(180.0), 180.0);
     }
 }

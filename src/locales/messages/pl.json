@@ -19,7 +19,6 @@
       "tester": "Konto testowe",
       "loading": "Wczytywanie programu…",
       "unreachable": "Usługa programu jest teraz niedostępna.",
-      "retry": "Ponów",
       "closed": "Program jeszcze nie ruszył.",
       "rules": "Zasady",
       "signIn": "Zaloguj się na konto Launchera",
@@ -283,7 +282,7 @@
         "update": "Aktualizuj",
         "later": "Później"
       },
-      "helpTip": "Liczbę wyświetleń mnożymy przez twoją stawkę, a naliczoną kwotę na krótko wstrzymujemy przed wypłatą. Możesz zgłosić do 10 filmów dziennie i mieć do 50 aktywnych filmów naraz."
+      "helpTip": "Liczbę wyświetleń mnożymy przez ustaloną dla Państwa stawkę, a na wypłatę trzeba chwilę poczekać. Można zgłosić do 10 filmów dziennie i mieć do 50 aktywnych filmów naraz."
     },
     "palette": {
       "find": "Szukaj",
@@ -2363,9 +2362,9 @@
       "graphicsShaders": "Iris w wersjach przed 1.12, Oculus i OptiFine działają tylko z OpenGL",
       "zinkUsual": "Zwykła",
       "zinkName": "Zink",
-      "zinkAsk": "Z Zink gra działa kilka razy wolniej: na przykład 10 klatek na sekundę zamiast 60. Włącz go tylko wtedy, gdy potrzebujesz shaderów.",
+      "zinkAsk": "Po włączeniu Zink gra działa wolniej, a z shaderami znacznie wolniej: około 10 klatek na sekundę. Proszę włączyć Zink tylko wtedy, gdy potrzebne są shadery.",
       "zinkTurnOn": "Włącz Zink",
-      "zinkHint": "Zink zapewnia pełną obsługę OpenGL 4.6, więc działają z nim shadery OptiFine i Iris, ale gra jest wolniejsza. Przy pierwszym uruchomieniu gry zostanie pobrane około 10 MB.",
+      "zinkHint": "Zink zapewnia pełną obsługę OpenGL 4.6, więc działają z nim shadery OptiFine i Iris, ale gra działa wolniej. Przy pierwszym uruchomieniu gry zostanie pobrane około 10 MB.",
       "playElsewhere": {
         "title": "Graj w innej instalacji",
         "body": "Otworzy się tam kopia świata „{name}”, a oryginalny świat zostanie tutaj.",
@@ -2560,7 +2559,7 @@
       "phoneRendererAuto": "Auto",
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
-      "phoneRendererHint": "Tryb Auto wybiera MobileGlues dla modpacków do wersji Minecraft 1.17 i nowszych, a GL4ES dla modpacków do wersji 1.16 i starszych. Proszę zmieniać to ustawienie tylko wtedy, gdy w grze lub modzie występują błędy renderowania.",
+      "phoneRendererHint": "Tryb Auto wybiera MobileGlues dla Minecraft 1.17 i nowszych, a GL4ES dla 1.16 i starszych. Proszę zmieniać to ustawienie tylko wtedy, gdy w grze lub modzie występują błędy wyświetlania grafiki.",
       "phoneRendererWarnMobileglues": "MobileGlues nie obsługuje starszego OpenGL 2.1, więc w Minecraft 1.16 i starszych wersjach ekran może być pusty. Proszę wybrać GL4ES lub tryb Auto.",
       "memoryUnit": "MiB",
       "memoryOutside": "Na tym komputerze maksymalna pamięć musi wynosić od {min, number, ::group-off} do {max, number, ::group-off} MiB.",
@@ -3215,11 +3214,13 @@
           "other": "Coś innego"
         },
         "details": "Szczegóły (opcjonalnie)",
-        "detailsExample": "Na przykład: ktoś na czacie prosi o hasło do konta"
+        "detailsExample": "Na przykład: ktoś na czacie prosi o hasło do konta",
+        "needReason": "Proszę wskazać, co jest nie tak."
       },
       "logsWait": "Nadal szukamy dzienników. Proszę chwilę poczekać lub odznaczyć pole, aby wysłać opinię bez dzienników.",
       "logsFailed": "Nie udało się znaleźć dzienników. Proszę ponownie kliknąć „Wyślij” lub odznaczyć pole, aby wysłać opinię bez dzienników.",
-      "refused": "Serwis nie przyjął opinii, więc nie została wysłana. Treść wiadomości nadal tu jest. Proszę usunąć część plików i spróbować ponownie."
+      "refused": "Serwis nie przyjął opinii, więc nie została wysłana. Treść wiadomości nadal tu jest. Proszę usunąć część plików i spróbować ponownie.",
+      "already": "Chyba już jest w Launcherze"
     },
     "deleteInstance": {
       "delete": "Usuń instalację",
@@ -4510,7 +4511,11 @@
         "sourceCheckedLabel": "Sprawdzone przez katalog",
         "sourceCheckedTip": "Sprawdzone przez katalog: plik jest przechowywany na naszych serwerach i przeszedł kontrolę bezpieczeństwa.",
         "trailer": "Zwiastun",
-        "trailerPlay": "Obejrzyj zwiastun"
+        "trailerPlay": "Obejrzyj zwiastun",
+        "tooBig": "Ten modpack zawiera {count, plural, one {# mod} few {# mody} many {# modów} other {# moda}}. Potrzebuje około {needs} GB pamięci, a na tym telefonie gra ma do dyspozycji około {gets} GB.",
+        "forComputer": "Zachowaj na komputer",
+        "savedForComputer": "Zachowano na komputer",
+        "installAnyway": "Zainstaluj mimo to"
       },
       "problems": {
         "intro": "Z plików modów wynika, że gra może się nie uruchomić z tych powodów:",
@@ -4785,7 +4790,6 @@
       },
       "requests": {
         "hint": "Twoje prośby o dodanie do katalogu i postęp każdej z nich.",
-        "none": "Nie ma jeszcze żadnych próśb.",
         "refresh": "Odśwież",
         "states": {
           "queued": "Oczekuje",
@@ -5614,7 +5618,6 @@
         "sharedNone": "Nie masz jeszcze udostępnionych treści.",
         "ready": "Do udostępnienia",
         "readyHelp": "Twoje instalacje z modami i własne pliki, które nie zostały jeszcze udostępnione.",
-        "readyNone": "Nic nowego do udostępnienia.",
         "requests": "Moje zgłoszenia",
         "changed": "Są zmiany",
         "checking": "W trakcie weryfikacji",
@@ -5747,7 +5750,25 @@
         "newVersion": "Nowa wersja",
         "whoFixed": "Tylko twórca modpacka decyduje, kto go otrzyma."
       },
-      "modpackIsInstallation": "Modpack jest instalowany jako nowa instalacja z własną wersją Minecraft, loaderem modów i modami."
+      "modpackIsInstallation": "Modpack jest instalowany jako nowa instalacja z własną wersją Minecraft, loaderem modów i modami.",
+      "packFit": {
+        "forPhone": "Na ten telefon",
+        "tabs": {
+          "light": "Lekkie",
+          "heavy": "Ciężkie",
+          "computer": "Na komputer"
+        },
+        "fitHow": "Bierzemy pod uwagę pamięć i procesor twojego telefonu oraz liczbę modów w modpacku.",
+        "heavyHow": "Mogą się długo uruchamiać i przycinać. Modpacki, w których jeszcze nie policzyliśmy modów, są na końcu listy.",
+        "computerHow": "Mają tyle modów, że w telefonie zwykle brakuje pamięci. Mimo to możesz zainstalować każdy z nich.",
+        "none": "Nie ma tu jeszcze modpacków.",
+        "mods": "{count, plural, one {# mod} few {# mody} many {# modów} other {# moda}}",
+        "words": {
+          "light": "Lekki",
+          "heavy": "Ciężki",
+          "computer": "Na komputer"
+        }
+      }
     },
     "worlds": {
       "stages": {
@@ -5763,13 +5784,6 @@
         "players": "{count, plural, =0 {Nikt jeszcze nie gra} one {# gracz: {names}} few {# gracze: {names}} many {# graczy: {names}} other {# gracza: {names}}}",
         "health": "{tps} TPS (jeden tick trwa {ms} ms)",
         "behind": "{count, plural, one {Serwer nie nadążał # raz w ciągu ostatnich 10 minut} few {Serwer nie nadążał # razy w ciągu ostatnich 10 minut} many {Serwer nie nadążał # razy w ciągu ostatnich 10 minut} other {Serwer nie nadążał # raza w ciągu ostatnich 10 minut}}",
-        "phases": {
-          "starting": "Uruchamianie",
-          "ready": "Otwarty",
-          "stopping": "Zapisywanie i zamykanie",
-          "exited": "Zamknięty",
-          "restarting": "Ponowne uruchamianie"
-        },
         "ended": {
           "stopped": "Świat został zamknięty i zapisany.",
           "server_exited": "Serwer świata się zatrzymał.",
@@ -5787,7 +5801,6 @@
         "titleUnknownStopping": "Zapisywanie i zamykanie twojego świata",
         "titleUnknownClosed": "Twój świat jest zamknięty",
         "titleRestarting": "Ponowne uruchamianie świata „{room}”",
-        "restarting": "{why, select, hung {Serwer zawiesił się o {time}} other {Serwer uległ awarii o {time}}}. Launcher uruchamia go ponownie. Znajomi mogą zaczekać w grze i połączą się automatycznie.",
         "restarted": "{why, select, hung {Serwer zawiesił się o {time} i został uruchomiony ponownie.} other {Serwer uległ awarii o {time} i został uruchomiony ponownie.}}",
         "restartMod": "Przyczyną mógł być mod „{mod}”.",
         "restartCount": "Ponowne uruchomienia w ciągu godziny: {count} z {limit}.",
@@ -5808,21 +5821,33 @@
           "saved": "Świat został zapisany.",
           "lastMinutes": "Ostatnie kilka minut gry mogło się nie zapisać."
         },
-        "memory": "Pamięć: {used} z {max}"
+        "memory": "Pamięć: {used} z {max}",
+        "titleStarting": "Uruchamianie świata „{room}”",
+        "titleUnknownStarting": "Uruchamianie Państwa świata",
+        "closesNext": "Świat zamknie się, gdy tylko zostanie zapisany.",
+        "titleReopening": "Ponowne otwieranie świata „{room}”",
+        "titleUnknownReopening": "Ponowne otwieranie Państwa świata",
+        "reopeningShort": "Połączenie zostało przerwane. Znajomi połączą się automatycznie.",
+        "titleUnknownRestarting": "Ponowne uruchamianie Państwa świata",
+        "crashed": "{why, select, hung {Serwer zawiesił się o {time}.} other {Serwer uległ awarii o {time}.}}",
+        "friendsReturn": "Znajomi połączą się automatycznie."
       },
       "guest": {
         "title": "W pokoju „{room}”",
         "connected": "Połączono z hostem. Kliknij „Graj”, aby uruchomić grę.",
         "lost": "Utracono połączenie z hostem.",
-        "path": {
-          "direct": "Połączenie: bezpośrednio z komputerem hosta.",
-          "relay": "Połączenie: przez nasz serwer pośredniczący, bo nie udało się połączyć komputerów bezpośrednio.",
-          "relayIn": "Połączenie: przez nasz serwer pośredniczący ({city}), bo nie udało się połączyć komputerów bezpośrednio."
-        },
         "reconnecting": "Utracono połączenie z hostem. Ponowne łączenie…",
         "again": "Dołącz ponownie",
         "titleUnknown": "W świecie znajomego",
-        "restarting": "Świat uruchamia się ponownie. Jeśli jesteś w grze, połączy się ona automatycznie, gdy tylko świat będzie dostępny."
+        "restarting": "Świat uruchamia się ponownie. Jeśli jesteś w grze, połączy się ona automatycznie, gdy tylko świat będzie dostępny.",
+        "titleLost": "Utracono połączenie ze światem „{room}”",
+        "titleRefused": "Nie udało się dołączyć do świata „{room}”",
+        "route": {
+          "direct": "Bezpośrednie połączenie z hostem",
+          "relay": "Połączenie przez serwer pośredniczący",
+          "relayIn": "Połączenie przez serwer pośredniczący: {city}"
+        },
+        "relayWhy": "Nie udało się połączyć komputerów bezpośrednio, więc połączenie przechodzi przez nasz serwer pośredniczący."
       },
       "refusals": {
         "BAD_FRAME": "Launcher gospodarza nie rozpoznał danych z twojego Launchera. Zaktualizujcie oba.",
@@ -5956,7 +5981,6 @@
         "title": "Twoje światy jednoosobowe",
         "hint": "Możesz je skopiować do światów ze znajomymi. Oryginał zostanie w swojej instalacji.",
         "meta": "{installation}, {game}",
-        "none": "W twoich instalacjach nie ma jeszcze światów jednoosobowych.",
         "importNamed": "Importuj {name}",
         "metaSize": "{installation}, {game}, {size}"
       },
@@ -6092,10 +6116,6 @@
         "signInAgain": "Sesja konta Launchera wygasła. Zaloguj się ponownie.",
         "serversTitle": "Serwery online",
         "serversText": "Duże serwery z własnymi społecznościami. Nie potrzebujesz konta Launchera.",
-        "serversLoading": "Szukanie serwerów…",
-        "serversOfflineTitle": "Brak połączenia z internetem",
-        "serversOfflineText": "Serwery pojawią się tutaj, gdy Launcher znów połączy się z internetem.",
-        "serversNone": "Na razie nie ma tu serwerów.",
         "moreTitle": "Co jeszcze daje konto Launchera",
         "skinsTitle": "Skórki i peleryny",
         "skinsText": "W HD i animowane — widoczne dla wszystkich z modem Launchera.",
@@ -6169,8 +6189,6 @@
         "offHint": "Mod jest wyłączony w Ustawieniach. Włącz go, a zacznie działać przy następnym uruchomieniu gry.",
         "turnedOn": "Mod Launchera jest włączony. Uruchom grę ponownie, aby zaprosić znajomych.",
         "turnOn": "Włącz",
-        "modsTitle": "Te mody nie zainstalują się znajomym automatycznie",
-        "modsHint": "Tych modów nie ma w katalogu Launchera. Dodaj je przez link w zakładce „Mody”, usuń z instalacji lub otwórz świat mimo to, jeśli znajomi mają już te same mody.",
         "showFiles": "Pokaż pliki",
         "tag": "Świat jednoosobowy",
         "openWhile": "Otwarty, gdy {owner} gra",
@@ -6179,10 +6197,20 @@
         "phoneWeakHint": "Serwer i gra działają razem zbyt wolno na tym telefonie. Zamiast tego znajomi mogą zaprosić cię do swojego świata.",
         "phoneLimit": "Do {count, plural, one {# znajomego} few {# znajomych} many {# znajomych} other {# znajomego}} naraz: telefon obsługuje jednocześnie świat i twoją grę, więc bardziej się nagrzewa, a bateria szybciej się rozładowuje.",
         "players": "{count, plural, =0 {Żaden znajomy jeszcze nie dołączył} one {# gracz: {names}} few {# graczy: {names}} many {# graczy: {names}} other {# gracza: {names}}}",
-        "harmfulTitle": "Te mody zablokowano jako szkodliwe",
-        "harmfulHint": "Usuń je z instalacji, zanim otworzysz świat dla znajomych.",
         "openAnyway": "Otwórz mimo to",
-        "tooManyInvites": "Do tego świata wysłano już 20 zaproszeń. Na razie nie można wysłać więcej. Każde jest ważne przez dobę. Proszę spróbować ponownie później."
+        "tooManyInvites": "Do tego świata wysłano już 20 zaproszeń. Na razie nie można wysłać więcej. Każde jest ważne przez dobę. Proszę spróbować ponownie później.",
+        "phoneWeakShort": "Lepiej, żeby to znajomi zaprosili Państwa do swojego świata.",
+        "harmfulOne": "Mod {mod} jest niebezpieczny",
+        "harmfulMany": "Niebezpieczne mody: {count, number}",
+        "harmfulRemove": "{count, plural, one {Aby zaprosić znajomych, proszę go usunąć.} few {Aby zaprosić znajomych, proszę je usunąć.} many {Aby zaprosić znajomych, proszę je usunąć.} other {Aby zaprosić znajomych, proszę je usunąć.}}",
+        "waitOne": "Szukanie moda {mod}",
+        "waitMany": "Szukanie modów: gotowe {ready, number} z {total, number}",
+        "waitHint": "Po sprawdzeniu moda będzie można zaprosić znajomych.",
+        "missingOne": "Nie znaleziono moda {mod}",
+        "missingMany": "{count, plural, one {Nie znaleziono # moda} few {Nie znaleziono # modów} many {Nie znaleziono # modów} other {Nie znaleziono # moda}}",
+        "missingHint": "{count, plural, one {Znajomi będą musieli sami go zainstalować.} few {Znajomi będą musieli sami je zainstalować.} many {Znajomi będą musieli sami je zainstalować.} other {Znajomi będą musieli sami je zainstalować.}}",
+        "failedTitle": "Nie udało się otworzyć świata dla znajomych",
+        "again": "Spróbuj ponownie"
       },
       "title": "Światy ze znajomymi",
       "heroAlt": "Gracze przy domu nad jeziorem: gospodarz macha przy drzwiach, znajomy stoi przy ognisku, a kolejny idzie ścieżką.",
@@ -6372,7 +6400,18 @@
         "prepButton": "Pobierz teraz",
         "prepDone": "Wszystko pobrane. Gdy świat się otworzy, dołączenie zajmie kilka sekund.",
         "notify": "Powiadom mnie o otwarciu świata",
-        "closedTitle": "Świat jest zamknięty"
+        "closedTitle": "Świat jest zamknięty",
+        "metaOne": "czekamy na mod {mod}",
+        "metaMany": "gotowe mody: {ready, number} z {total, number}",
+        "notMade": "świat nie został utworzony",
+        "note": "{count, plural, one {Szukamy moda i go sprawdzamy. Świat utworzy się automatycznie, gdy wszystko będzie gotowe.} few {Szukamy modów i je sprawdzamy. Świat utworzy się automatycznie, gdy wszystko będzie gotowe.} many {Szukamy modów i je sprawdzamy. Świat utworzy się automatycznie, gdy wszystko będzie gotowe.} other {Szukamy modów i je sprawdzamy. Świat utworzy się automatycznie, gdy wszystko będzie gotowe.}}",
+        "slow": "{count, plural, one {Sprawdzanie trwa dłużej, ale świat utworzy się automatycznie. Nie chcą Państwo czekać? Proszę poprosić znajomego o zainstalowanie tego moda, a potem zaprosić go do swojego świata w trybie jednoosobowym.} few {Sprawdzanie trwa dłużej, ale świat utworzy się automatycznie. Nie chcą Państwo czekać? Proszę poprosić znajomego o zainstalowanie tych modów, a potem zaprosić go do swojego świata w trybie jednoosobowym.} many {Sprawdzanie trwa dłużej, ale świat utworzy się automatycznie. Nie chcą Państwo czekać? Proszę poprosić znajomego o zainstalowanie tych modów, a potem zaprosić go do swojego świata w trybie jednoosobowym.} other {Sprawdzanie trwa dłużej, ale świat utworzy się automatycznie. Nie chcą Państwo czekać? Proszę poprosić znajomego o zainstalowanie tych modów, a potem zaprosić go do swojego świata w trybie jednoosobowym.}}",
+        "busy": "Mody są gotowe. Świat utworzy się automatycznie po zamknięciu gry.",
+        "missingOne": "Nie udało się znaleźć moda {mod}. Nadal można grać razem z tym modem. Proszę poprosić znajomego, by też go zainstalował, a potem zaprosić go do swojego świata w trybie jednoosobowym.",
+        "missingMany": "Nie udało się znaleźć tych modów. Nadal można grać razem z tymi modami. Proszę poprosić znajomego, by też je zainstalował, a potem zaprosić go do swojego świata w trybie jednoosobowym.",
+        "stop": "Anuluj",
+        "remove": "Usuń",
+        "play": "Otwórz grę"
       },
       "roomMeta": "{owner} · Minecraft {version} · {members, plural, one {# uczestnik} few {# uczestników} many {# uczestników} other {# uczestnika}}",
       "openCount": "Otwarty · {online} z {max}",
@@ -6396,10 +6435,6 @@
         "stopAndStart": "Zamknij świat i przekaż",
         "starting": "Przygotowywanie…",
         "betterAction": "Przekaż graczowi {nick}",
-        "sourceTitle": "Przekazywanie hostingu graczowi {nick}",
-        "sourceTitleUnknown": "Przekazywanie hostingu",
-        "targetTitle": "{nick} chce przekazać ci hosting",
-        "targetTitleUnknown": "Przejmowanie hostingu świata",
         "offerMeta": "{size} · {files, plural, one {# plik} few {# pliki} many {# plików} other {# pliku}}",
         "offerHint": "Zaakceptuj na tym komputerze, aby pobrać świat i zostać jego hostem. Przed pierwszym otwarciem świata musisz zaakceptować umowę EULA Minecraft. Nie zamykaj Fenek do końca przesyłania.",
         "phoneOnly": "Otwórz Fenek na komputerze, aby przyjąć ten świat i go hostować.",
@@ -6413,16 +6448,31 @@
         "expired": "Propozycja przekazania wygasła, zanim została przyjęta.",
         "phases": {
           "preparing": "Tworzymy kopię zapasową świata i przygotowujemy przesyłanie…",
-          "waiting": "Czekamy, aż nowy host zaakceptuje przekazanie na swoim komputerze…",
-          "sending": "Wysyłamy pliki świata…",
-          "receiving": "Pobieramy i sprawdzamy pliki świata…",
-          "committing": "Przekazujemy prawa właściciela pokoju…",
-          "done": "Przekazywanie zakończone.",
-          "failed": "Przekazywanie nie powiodło się."
-        }
+          "committing": "Przekazujemy prawa właściciela pokoju…"
+        },
+        "targetTitle": "{nick} przekazuje Państwu świat „{room}”",
+        "offerShort": "Od teraz będzie działać na Państwa komputerze.",
+        "sending": "Przekazujemy świat „{room}”",
+        "receiving": "Pobieramy świat „{room}”",
+        "handed": "Świat „{room}” został przekazany",
+        "taken": "Świat „{room}” należy teraz do Państwa",
+        "notDone": "Nie udało się przekazać świata „{room}”",
+        "waitingFor": "Czekamy, aż {nick} przyjmie świat na swoim komputerze…",
+        "acceptAgain": "Przyjmij ponownie"
       },
       "keptOnPhone": "Na tym telefonie",
-      "phoneRoom": "Do otwarcia pokoju potrzebny jest komputer. Na telefonie można zaprosić znajomych bezpośrednio z gry. W tym celu należy wejść do świata w trybie jednoosobowym i nacisnąć „Zaproś znajomych”."
+      "phoneRoom": "Do otwarcia pokoju potrzebny jest komputer. Na telefonie można zaprosić znajomych bezpośrednio z gry. W tym celu należy wejść do świata w trybie jednoosobowym i nacisnąć „Zaproś znajomych”.",
+      "disconnectShort": "Wyjdź",
+      "missing": {
+        "more": "{count, plural, one {i jeszcze #} few {i jeszcze #} many {i jeszcze #} other {i jeszcze #}}",
+        "title": "Mody spoza katalogu: {count, number}",
+        "states": {
+          "searching": "Szukamy",
+          "checking": "Sprawdzamy",
+          "ready": "Gotowe",
+          "not_found": "Nie znaleziono"
+        }
+      }
     },
     "advancements": {
       "title": "Postępy",
@@ -7086,7 +7136,6 @@
       "paging": "Strony katalogu",
       "loading": "Wczytywanie katalogu",
       "failed": "Nie udało się wczytać katalogu. Sprawdź połączenie i spróbuj ponownie.",
-      "retry": "Spróbuj ponownie",
       "nothing": "Nic nie znaleziono. Zmień wyszukiwanie lub filtry.",
       "reset": "Resetuj filtry",
       "detailsLoading": "Wczytywanie szczegółów",
@@ -7271,7 +7320,12 @@
       "noticeZypper": "Ta kopia została zainstalowana z pakietu .rpm i otrzymuje aktualizacje z naszego repozytorium dla zyppera.",
       "availableBodyRestart": "Pobierz aktualizację, a potem uruchom Launcher ponownie, aby ją zainstalować.",
       "readyBodyRestart": "Aktualizacja została pobrana i sprawdzona. Ta kopia Launchera znajduje się poza folderem instalacji, więc aktualizacja zainstaluje się dopiero po ponownym uruchomieniu Launchera.",
-      "readyShortRestart": "Pobrano. Uruchom Launcher ponownie, aby zainstalować aktualizację."
+      "readyShortRestart": "Pobrano. Uruchom Launcher ponownie, aby zainstalować aktualizację.",
+      "space": {
+        "needsSpace": "Aktualizacja wymaga miejsca",
+        "barTitle": "Za mało miejsca na aktualizację",
+        "barSub": "Potrzeba {need}, a wolne miejsce to tylko {free}."
+      }
     },
     "friends": {
       "tabs": {
@@ -7866,7 +7920,8 @@
       },
       "safetyTipShort": "Proszę nikomu nie podawać hasła ani kodów z e-maili i SMS-ów, nawet znajomym.",
       "askTitle": "Aby zapytać Fenka, proszę się zalogować",
-      "askSignedOut": "Zapisaliśmy pytanie. Po zalogowaniu będzie je tutaj widać. Konto jest darmowe."
+      "askSignedOut": "Zapisaliśmy pytanie. Po zalogowaniu będzie je tutaj widać. Konto jest darmowe.",
+      "askFirst": "Pomoże z modami, awariami gry i graniem ze znajomymi. Konto jest darmowe."
     },
     "voice": {
       "call": "Zadzwoń",
@@ -8988,7 +9043,8 @@
         "noSpace": "Na telefonie brakuje miejsca na ten plik.",
         "tooLarge": "Ten plik jest za duży dla launchera.",
         "unreadable": "Nie udało się odczytać pliku.",
-        "addShaderPack": "Dodaj shadery"
+        "addShaderPack": "Dodaj shadery",
+        "bedrockWorld": "Ten świat pochodzi z wersji gry Minecraft na telefony i konsole (Bedrock Edition). Nie da się go otworzyć w Java Edition."
       },
       "folderFallback": {
         "titles": {
@@ -9963,7 +10019,8 @@
         "warning": "Jeśli nie wpisałeś tego przed chwilą samodzielnie, kliknij „Nie teraz”."
       },
       "journal": {
-        "fatalAlert": "Launcher przestał działać z powodu błędu wewnętrznego.\n\nInformacje o błędzie zostały zapisane. Proszę ponownie uruchomić launcher, aby wysłać raport."
+        "fatalAlert": "Launcher przestał działać z powodu błędu wewnętrznego.\n\nInformacje o błędzie zostały zapisane. Proszę ponownie uruchomić launcher, aby wysłać raport.",
+        "noWebview": "Launcher nie może się uruchomić, ponieważ w systemie Windows brakuje składnika WebView2.\n\nProszę ponownie zainstalować Fenek Launcher, aby go przywrócić. Światy i mody są bezpieczne."
       },
       "discord": {
         "getLauncher": "Pobierz launcher",
@@ -10522,7 +10579,7 @@
       "spare": {
         "title": "Zbędne pliki Launchera · {size}",
         "text": "Wersje gry, biblioteki i Java, których nie potrzebuje już żadna instalacja, oraz niedokończone pobrania. Światy, mody i zrzuty ekranu zostają.",
-        "short": "Nieużywane wersje gry i Java oraz niedokończone pobrania. Światy i mody zostają.",
+        "short": "Nieużywane wersje gry. Światy i mody zostają.",
         "button": "Usuń",
         "clearing": "Usuwanie…"
       },
@@ -10545,7 +10602,7 @@
         "title": "Pamięć systemu",
         "text": "System pokaże duże pliki, pliki tymczasowe i nieużywane aplikacje.",
         "phoneTitle": "Pamięć telefonu",
-        "phoneText": "Android pokaże, co zajmuje pamięć.",
+        "phoneText": "Pokaże, co zajmuje miejsce.",
         "button": "Otwórz"
       },
       "takes": "Zajmie około {size}",
@@ -10553,7 +10610,10 @@
       "waitsOther": "Gdy tylko będzie dość miejsca, Launcher sam dokończy rozpoczęte zadanie.",
       "hintMove": "Dysk {disk} jest prawie pełny. Na dysku {other} jest {free} wolnego miejsca. Przenieść tam gry?",
       "hintMoveButton": "Przenieś na {other}",
-      "hintLow": "{where, select, phone {W pamięci telefonu} none {Na dysku} other {Na dysku {disk}}} prawie nie ma miejsca: wolne {free}."
+      "hintLow": "{where, select, phone {W pamięci telefonu} none {Na dysku} other {Na dysku {disk}}} prawie nie ma miejsca: wolne {free}.",
+      "leadUpdate": "Aktualizacja Launchera wymaga {need}, a {where, select, phone {w pamięci telefonu} none {na dysku} other {na dysku {disk}}} jest tylko {free} wolnego miejsca.",
+      "waitsUpdate": "Gdy tylko będzie dość miejsca, aktualizacja wznowi się automatycznie.",
+      "waitsUpdatePhone": "Potem aktualizacja wznowi się automatycznie."
     },
     "startup": {
       "title": "Uruchamianie",
@@ -10592,6 +10652,37 @@
       "help2": "Zainstaluj dostępne tam uaktualnienie macOS lub Safari.",
       "help3": "Otwórz ponownie Launcher.",
       "helpKeep": "Twoje pliki, światy i ustawienia pozostaną bez zmian."
+    },
+    "loadFailed": {
+      "offlineTitle": "Brak internetu",
+      "offlineText": "Bez internetu też możesz grać. Gdy połączenie wróci, strona załaduje się sama.",
+      "title": "Nie udało się wczytać strony",
+      "retry": "Spróbuj ponownie"
+    },
+    "signInWays": {
+      "noGameText": "Czy kupili Państwo grę na inny adres e-mail? Proszę zalogować się na tamto konto. Minecraft na telefon lub konsolę (Bedrock) to osobna gra — ta wersja tutaj nie działa.",
+      "buy": "Kup grę",
+      "other": "Użyj innego konta",
+      "byNick": "Graj pod nickiem",
+      "childTitle": "To konto dziecka",
+      "childText": "Proszę poprosić osobę dorosłą o zezwolenie na grę online w ustawieniach rodzinnych Microsoft, a następnie ponownie się zalogować.",
+      "family": "Ustawienia rodzinne",
+      "termsTitle": "Zaakceptuj jeszcze warunki Xbox",
+      "termsText": "Proszę zalogować się na to konto w witrynie xbox.com i zaakceptować warunki, a następnie zalogować się tutaj ponownie.",
+      "xbox": "Otwórz xbox.com",
+      "declinedTitle": "Logowanie anulowano na telefonie",
+      "declinedText": "Jeśli to pomyłka, proszę pobrać nowy kod.",
+      "offlineTitle": "Nie udało się pobrać kodu",
+      "retry": "Spróbuj ponownie",
+      "savedReauth": "Proszę ponownie zalogować się na konto {name}",
+      "savedReauthText": "Microsoft prosi o ponowne zalogowanie. Bez tego gra się nie uruchomi.",
+      "savedNoGame": "Na koncie {name} nie ma już gry",
+      "savedNoGameText": "Być może subskrypcja Game Pass wygasła. Proszę ją odnowić lub zalogować się na konto, na którym kupiono grę.",
+      "savedRestricted": "Konto {name} ma ograniczenia",
+      "setupNick": "Wybierz jeszcze nick",
+      "setupNickText": "Gra jest kupiona, ale bez nicku się nie uruchomi.",
+      "setupXbox": "Utwórz jeszcze profil Xbox",
+      "savedRestrictedText": "Proszę poprosić osobę dorosłą o zezwolenie na grę online w ustawieniach rodzinnych Microsoft."
     }
   },
   "errors": {
@@ -10701,7 +10792,7 @@
     "Deleting the old data folder": "Usuwanie starego folderu danych",
     "Couldn’t save details of an interrupted operation.": "Nie udało się zapisać szczegółów przerwanej operacji.",
     "Couldn’t download {what} (HTTP {status}).": "Nie udało się pobrać {what} (HTTP {status}).",
-    "The map stopped drawing.": "Rysowanie mapy zostało zatrzymane.",
+    "The map stopped rendering.": "Rysowanie mapy zostało zatrzymane.",
     "Duplicating stopped.": "Duplikowanie zostało zatrzymane.",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "Każdy parametr JVM musi zaczynać się od „-”, a jego wartość musi być po „=”: {option}",
     "Each part of the feed can only be hidden once.": "Każdą część Aktualności można ukryć tylko raz.",
@@ -10778,7 +10869,7 @@
     "mod loader metadata": "metadane Loadera modów",
     "There’s no Java program at this path.": "Nie znaleziono programu Java pod tą ścieżką.",
     "No RTX Remix release found.": "Nie znaleziono wydania RTX Remix.",
-    "The mirror has no address for this.": "Brak adresu na serwerze lustrzanym.",
+    "The mirror doesn’t have this file.": "Brak adresu na serwerze lustrzanym.",
     "No modpacks were found in this launcher’s folder.": "W folderze tego launchera nie znaleziono modpacków.",
     "There’s no client for this source.": "Brak klienta dla tego źródła.",
     "There’s no download waiting for an answer.": "Żadne pobieranie nie czeka na odpowiedź.",
@@ -10980,7 +11071,7 @@
     "The host changed the room's mods. Press Play again to get them.": "Host zmienił mody pokoju. Kliknij ponownie „Graj”, aby je pobrać.",
     "The host’s address doesn’t match.": "Adres hosta się nie zgadza.",
     "Can’t reach the host’s computer.": "Nie można połączyć się z komputerem hosta.",
-    "The host’s nick can’t join as a guest.": "Nie można dołączyć jako gość z nickiem hosta.",
+    "The host’s nick isn’t available to guests.": "Nie można dołączyć jako gość z nickiem hosta.",
     "The icon can’t be larger than 512 KB.": "Ikona nie może być większa niż 512 KB.",
     "Couldn’t read the icon.": "Nie udało się odczytać ikony.",
     "The icon must be a PNG, JPEG or WebP picture no larger than 2048 pixels.": "Ikona musi być obrazem PNG, JPEG lub WebP o wymiarach nie większych niż 2048 pikseli.",
@@ -11052,7 +11143,7 @@
     "Couldn’t read the modpack.": "Nie udało się odczytać modpacka.",
     "Couldn’t save the modpack.": "Nie udało się zapisać modpacka.",
     "Couldn’t connect to the mods catalog.": "Nie udało się utworzyć klienta katalogu modów.",
-    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or pick its version for this installation’s lwjgl3ify.": "W folderze mods jest inna kompilacja lwjgl3ify niż {version} używana w tej instalacji. Usuń ją z folderu mods lub wybierz jej wersję jako lwjgl3ify tej instalacji.",
+    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or choose the same lwjgl3ify version in this installation’s settings.": "W folderze mods jest inna kompilacja lwjgl3ify niż {version} używana w tej instalacji. Usuń ją z folderu mods lub wybierz jej wersję jako lwjgl3ify tej instalacji.",
     "The monthly limit can’t be more than {max} MiB.": "Miesięczny limit może wynosić najwyżej {max} MiB.",
     "The new folder can’t be inside the current data folder or contain it.": "Nowy folder nie może znajdować się w obecnym folderze danych ani go zawierać.",
     "The file you opened isn’t there anymore. Open it again.": "Otwartego pliku już nie ma. Otwórz go ponownie.",
@@ -11161,7 +11252,7 @@
     "The world server stopped while starting.": "Serwer świata zatrzymał się podczas uruchamiania.",
     "The world server with the new mods didn’t shut down properly.": "Serwer świata z nowymi modami nie wyłączył się prawidłowo.",
     "Couldn’t set up protection for the world server.": "Nie udało się skonfigurować ochrony serwera świata.",
-    "The world server's settings are too large for a world.": "Ustawienia serwera świata są zbyt duże dla świata.",
+    "The world server’s settings take up too much space.": "Ustawienia serwera świata są zbyt duże dla świata.",
     "The world update stopped.": "Aktualizacja świata została przerwana.",
     "The world’s data pack folder isn’t actually a folder.": "Folder paczek danych świata nie jest folderem.",
     "The world's earlier mods are gone. Restore one of its backups.": "Poprzednich modów świata już nie ma. Przywróć jedną z jego kopii zapasowych.",
@@ -11185,7 +11276,6 @@
     "There’s no folder with this code. Check the code and try again.": "Nie ma folderu z takim kodem. Sprawdź kod i spróbuj ponownie.",
     "There’s no game log to share yet.": "Nie ma jeszcze dziennika gry do udostępnienia.",
     "There’s no gamepad mod for this version of the game yet.": "Nie ma jeszcze moda do obsługi pada dla tej wersji gry.",
-    "There’s nothing here the launcher can bring in: no instance from another launcher, no mods folder and no game folder.": "Nie ma tu instalacji, którą launcher może przenieść: ani instalacji z innego launchera, ani folderu z modami, ani folderu gry.",
     "There’s no pack with this code. Check the code and try again.": "Nie ma modpacka z takim kodem. Sprawdź kod i spróbuj ponownie.",
     "There’s no sign-in with that identifier.": "Nie ma logowania o takim identyfikatorze.",
     "There’s no unfinished search.": "Nie ma niedokończonego wyszukiwania.",
@@ -11225,12 +11315,12 @@
     "This backup is too old to become a new installation.": "Ta kopia zapasowa jest zbyt stara, by utworzyć z niej nową instalację.",
     "This backup doesn’t exist anymore.": "Ta kopia zapasowa już nie istnieje.",
     "This block can’t be added to this installation.": "Nie można dodać tej grupy modów do tej instalacji.",
-    "This change to your favourites can’t be made.": "Nie można wprowadzić tej zmiany w ulubionych.",
+    "The launcher can’t change your favorites this way.": "Nie można wprowadzić tej zmiany w ulubionych.",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "To konto dziecka trzeba dodać do rodziny Microsoft lub rodzic musi zezwolić na grę online.",
     "This code has expired. Show a new one on the computer.": "Ten kod już nie działa. Wyświetl nowy na komputerze.",
-    "This code leads to a different pack, not the one this installation was made from.": "Ten kod prowadzi do innego modpacka niż ten, z którego utworzono tę instalację.",
-    "This code no longer leads to a pack. Ask for a new one.": "Ten kod nie prowadzi już do modpacka. Poproś o nowy.",
-    "This code now leads to a different version of the pack. Open the code again.": "Ten kod prowadzi teraz do innej wersji modpacka. Otwórz kod ponownie.",
+    "This code is for a different pack, not the one this installation was made from.": "Ten kod prowadzi do innego modpacka niż ten, z którego utworzono tę instalację.",
+    "This pack code no longer works. Ask for a new one.": "Ten kod nie prowadzi już do modpacka. Poproś o nowy.",
+    "This code is now for a different version of the pack. Enter the code again.": "Ten kod prowadzi teraz do innej wersji modpacka. Otwórz kod ponownie.",
     "Couldn’t find this collection. Only public collections can be read, so check that it isn’t private.": "Nie znaleziono tej kolekcji. Można odczytywać tylko publiczne kolekcje. Sprawdź, czy nie jest prywatna.",
     "This computer has {physicalMib} MiB of memory. The game ({gameMib} MiB), the world server ({serverMib} MiB) and the system ({reserveMib} MiB) need more. Give the server or the game less memory.": "Ten komputer ma {physicalMib} MiB pamięci. Gra ({gameMib} MiB), serwer świata ({serverMib} MiB) i system ({reserveMib} MiB) potrzebują więcej. Przydziel serwerowi lub grze mniej pamięci.",
     "This computer is already in a room. Leave it first.": "Ten komputer jest już w pokoju. Najpierw go opuść.",
@@ -11254,8 +11344,8 @@
     "This folder can’t be turned into an installation.": "Nie można utworzyć instalacji z tego folderu.",
     "This folder has too many files with that name.": "W tym folderze jest zbyt wiele plików o tej nazwie.",
     "This folder isn’t a Minecraft world.": "Ten folder nie jest światem Minecraft.",
-    "This game run doesn’t exist.": "Nie ma takiego uruchomienia gry.",
-    "This game run is unknown.": "To uruchomienie gry jest nieznane.",
+    "This game session doesn’t exist.": "Nie ma takiego uruchomienia gry.",
+    "The launcher doesn’t recognize this game session.": "To uruchomienie gry jest nieznane.",
     "This game version isn’t available while safe chat is on, because it doesn’t have our mod that hides bad words and links.": "Ta wersja gry jest niedostępna przy włączonym bezpiecznym czacie. Nie ma dla niej naszego moda, który ukrywa wulgaryzmy i linki.",
     "This installation already exists.": "Taka instalacja już istnieje.",
     "This installation can’t have any more pinned files.": "Ta instalacja ma już maksymalną liczbę przypiętych plików.",
@@ -11273,7 +11363,7 @@
     "This installation is too large to export as a modpack.": "Ta instalacja jest zbyt duża, by wyeksportować ją jako modpack.",
     "This installation needs Java 9 or newer. Choose another Java for it, or Auto.": "Ta instalacja wymaga Javy 9 lub nowszej. Wybierz dla niej inną Javę lub „Auto”.",
     "This installation record was written by a newer launcher.": "Dane tej instalacji zostały zapisane przez nowszą wersję launchera.",
-    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app does not have it yet: it comes with an update.": "Ta instalacja uruchamia się przez launchwrapper (Forge do 1.12.2, LiteLoader), który na telefonie wymaga Javy 8. Ta wersja aplikacji jeszcze jej nie zawiera. Pojawi się ona w aktualizacji.",
+    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app doesn’t have it yet. It will be added in an update.": "Ta instalacja uruchamia się przez launchwrapper (Forge do 1.12.2, LiteLoader), który na telefonie wymaga Javy 8. Ta wersja aplikacji jeszcze jej nie zawiera. Pojawi się ona w aktualizacji.",
     "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which runs on Java 8 only. Choose Java 8 for it, or Auto.": "Ta instalacja uruchamia się przez launchwrapper (Forge do 1.12.2, LiteLoader), który działa tylko na Javie 8. Wybierz dla niej Javę 8 lub „Auto”.",
     "This installation uses the game's shared server list.": "Ta instalacja korzysta ze wspólnej listy serwerów gry.",
     "This installation was created by a newer launcher and is read-only here.": "Ta instalacja została utworzona przez nowszą wersję launchera i tutaj jest dostępna tylko do odczytu.",
@@ -11363,7 +11453,7 @@
     "This screenshot no longer exists.": "Ten zrzut ekranu już nie istnieje.",
     "This search can’t be done.": "Takie wyszukiwanie nie jest możliwe.",
     "This server is not in the game's server list.": "Tego serwera nie ma na liście serwerów gry.",
-    "This sign-in was replaced by a newer account action.": "To logowanie zostało zastąpione nowszą czynnością dotyczącą konta.",
+    "This sign-in was canceled because you did something else with your accounts.": "To logowanie zostało zastąpione nowszą czynnością dotyczącą konta.",
     "This theme isn’t one of the built-in themes or one of yours.": "Tego motywu nie ma ani wśród gotowych motywów, ani wśród twoich.",
     "This value is out of range.": "Ta wartość jest poza dozwolonym zakresem.",
     "This version has changed. Try again.": "Ta wersja się zmieniła. Spróbuj ponownie.",
@@ -11569,7 +11659,7 @@
     "The public mirror is paused for now.": "Publiczny serwer lustrzany jest tymczasowo wstrzymany.",
     "The review service could not be reached. Try again later.": "Nie udało się połączyć z serwisem opinii. Spróbuj ponownie później.",
     "The room's installation no longer exists.": "Instalacja tego pokoju już nie istnieje.",
-    "This computer has no graphics driver to install.": "Brak odpowiedniego sterownika graficznego dla tego komputera.",
+    "There’s no suitable graphics driver for this computer.": "Brak odpowiedniego sterownika graficznego dla tego komputera.",
     "This computer is not in that room now.": "Ten komputer nie jest teraz w tym pokoju.",
     "This is not available on a phone.": "To nie jest dostępne na telefonie.",
     "This isn’t a supported transaction link.": "Ten link do transakcji nie jest obsługiwany.",
@@ -11580,7 +11670,7 @@
     "Write a few words first.": "Najpierw napisz kilka słów.",
     "Couldn’t connect the cloud: the sign-in was declined.": "Nie udało się połączyć z chmurą: logowanie zostało odrzucone.",
     "The cloud didn’t finish signing you in.": "Chmura nie dokończyła logowania.",
-    "This build of the launcher can’t connect this cloud.": "Ta kompilacja Launchera nie może połączyć się z tą chmurą.",
+    "This build of the launcher can’t connect to this cloud service.": "Ta kompilacja Launchera nie może połączyć się z tą chmurą.",
     "Sync doesn’t know this world.": "Synchronizacja nie rozpoznaje tego świata.",
     "Video languages must be up to 8 unique known language tags.": "Możesz wybrać maksymalnie 8 różnych obsługiwanych języków filmów.",
     "A world’s view distance must be between 4 and 16 chunks.": "Zasięg renderowania świata musi wynosić od 4 do 16 chunków.",
@@ -11603,10 +11693,10 @@
     "The current host refused the world handoff.": "Obecny host odrzucił przekazanie świata.",
     "The transferred world files failed verification.": "Przesłane pliki świata nie przeszły kontroli integralności.",
     "The world handoff contains an invalid file entry.": "Lista plików przekazywanego świata zawiera nieprawidłowy wpis.",
-    "The world handoff manifest does not match what the room promised.": "Lista przesyłanych plików nie zgadza się z listą podaną przez pokój.",
+    "The list of transferred world files doesn’t match the one the room sent earlier.": "Lista przesyłanych plików nie zgadza się z listą podaną przez pokój.",
     "The world handoff size does not match its files.": "Rozmiar transferu świata nie zgadza się z rozmiarem jego plików.",
     "The world handoff was cancelled.": "Przekazywanie świata zostało anulowane.",
-    "This world handoff uses an unsupported format.": "Format przekazywanego świata nie jest obsługiwany.",
+    "This world can’t be handed over because its format isn’t supported.": "Format przekazywanego świata nie jest obsługiwany.",
     "Couldn’t connect to the current host. Make sure both launchers are open.": "Nie udało się połączyć z obecnym hostem. Upewnij się, że oba launchery są otwarte.",
     "This file isn’t a Minecraft mod (.jar).": "Ten plik nie jest modem do Minecrafta (.jar).",
     "Drag in just one folder, zip or .mrpack.": "Przeciągnij tylko jeden folder, plik zip lub .mrpack.",
@@ -11650,7 +11740,7 @@
     "The check found a problem in a friend’s mod, so it was removed from this installation. Press Play again to start without it.": "Podczas sprawdzania wykryto problem z modem znajomego, więc usunięto go z tej instalacji. Kliknij ponownie „Graj”, aby uruchomić grę bez niego.",
     "The file couldn’t be added to this installation.": "Nie udało się dodać pliku do tej instalacji.",
     "The modpack’s name or description has words or a link that can’t be shown to everyone. Change them and publish again.": "Nazwa lub opis modpacka zawiera słowa albo link, których nie można pokazywać wszystkim. Popraw je i opublikuj ponownie.",
-    "This code leads to a pack, not to a single file.": "Ten kod prowadzi do modpacka, a nie do pojedynczego pliku.",
+    "This code is for a pack, not a single file.": "Ten kod prowadzi do modpacka, a nie do pojedynczego pliku.",
     "This file can’t be added here.": "Nie można tu dodać tego pliku.",
     "This file is still being checked, and this computer’s sandbox can’t turn off the internet for it. Try again once the check is done.": "Plik jest jeszcze sprawdzany, a piaskownica na tym komputerze nie może zablokować mu dostępu do internetu. Spróbuj ponownie po zakończeniu sprawdzania.",
     "This file is still being checked. Try again in a few minutes.": "Plik jest jeszcze sprawdzany. Spróbuj ponownie za kilka minut.",
@@ -11714,6 +11804,8 @@
     "There is not enough free disk space for the download.": "Za mało wolnego miejsca na dysku, aby pobrać pliki.",
     "Too many native libraries for LabyMod.": "Za dużo bibliotek natywnych dla LabyMod.",
     "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "Nie można zainstalować modpacka tego pokoju, ponieważ zawiera mody, których nie ma na jego liście. Proszę poprosić właściciela o ponowne otwarcie świata z modami.",
-    "Your device’s clock is wrong. Set the right date and time, then try again.": "Zegar na tym urządzeniu jest źle ustawiony. Proszę ustawić prawidłową datę i godzinę, a potem spróbować ponownie."
+    "Your device’s clock is wrong. Set the right date and time, then try again.": "Zegar na tym urządzeniu jest źle ustawiony. Proszę ustawić prawidłową datę i godzinę, a potem spróbować ponownie.",
+    "There’s nothing to bring in here. Choose another launcher’s folder, a mods folder or a zip with a world.": "Nie ma tu nic do przeniesienia. Wybierz folder innego Launchera, folder z modami lub plik zip ze światem.",
+    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "Ten świat pochodzi z wersji gry Minecraft na telefony i konsole (Bedrock Edition). Nie można go otworzyć w Java Edition."
   }
 }

@@ -200,16 +200,16 @@ export function AboutView({ snapshot }: { snapshot: AppSnapshot | null }) {
           />
           {/* The one place that says the launcher is independent of Mojang. */}
           <p className={styles.independent}>{strings.independentNotice}</p>
+        </div>
+        <div className={styles.column}>
+          {snapshot !== null && <UpdatePanel update={snapshot.update} />}
+          <SystemInfoPanel state={state} onRetry={reload} level={3} />
           <Panel title={t.officialTitle} level={3}>
             <div className={styles.actions}>
               <LinkButton link="minecraft_eula" label={t.eula} />
               <LinkButton link="minecraft_help" label={t.help} />
             </div>
           </Panel>
-        </div>
-        <div className={styles.column}>
-          {snapshot !== null && <UpdatePanel update={snapshot.update} />}
-          <SystemInfoPanel state={state} onRetry={reload} level={3} />
         </div>
       </div>
     </Screen>

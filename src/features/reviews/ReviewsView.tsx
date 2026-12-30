@@ -27,9 +27,11 @@ import { useFocusBack } from '../../components/useFocusBack';
 import type {
   AppSnapshot,
   Delivery,
+  FenekWay,
   Gallery,
   MyReviews,
   ReviewFile,
+  ReviewHint,
   ReviewKind,
   ReviewStatus,
   ScrubCounts,
@@ -42,6 +44,9 @@ import { shortWhen } from '../../lib/time';
 import { gameLabel } from '../instances/loaderLabel';
 import { galleryUrl } from '../gallery/galleryUrl';
 import tree from '../../../shared/reviews-categories.json';
+import { FenekAvatar } from '../friends/FenekAvatar';
+import { ShowButton } from '../friends/ShowButton';
+import { useWay } from '../friends/useWay';
 import type { ReviewPrefill } from './openReview';
 import styles from './Reviews.module.css';
 
@@ -199,11 +204,17 @@ function sum(a: ScrubCounts, b: ScrubCounts): ScrubCounts {
 
 const NO_COUNTS: ScrubCounts = { chatLines: 0, names: 0, addresses: 0, worlds: 0, ids: 0 };
 
+/** Its answer, or the place Fenek found for it, is not read yet. */
+function isFresh(review: SentReview): boolean {
+  return (
+    (review.reply !== null && !review.replySeen) ||
+    (review.hint != null && review.hintSeen !== true)
+  );
+}
+
 /** The reviews whose answer is not read yet. */
 function unread(mine: MyReviews | null): Set<number> {
-  return new Set(
-    (mine?.reviews ?? []).filter((r) => r.reply !== null && !r.replySeen).map((r) => r.id),
-  );
+  return new Set((mine?.reviews ?? []).filter(isFresh).map((r) => r.id));
 }
 
 const TAG_TONES: Record<ReviewStatus, TagTone> = {
@@ -231,6 +242,8 @@ interface ReviewsViewProps {
   initialTab?: ReviewsTab | undefined;
   /** How many answers are not read yet (the dot on More). */
   onUnseen: (count: number) => void;
+  /** Opens a launcher screen and rings its part; without it no place is shown. */
+  onShow?: ((way: FenekWay) => void) | undefined;
   /** Back to where it was opened over, such as the welcome, which has no rail. */
   onBack?: (() => void) | undefined;
 }
@@ -244,6 +257,7 @@ export function ReviewsView({
   prefill,
   initialTab = 'new',
   onUnseen,
+  onShow,
   onBack,
 }: ReviewsViewProps) {
   const id = useId();
@@ -294,7 +308,11 @@ export function ReviewsView({
         : {
             ...old,
             unseen: 0,
-            reviews: old.reviews.map((r) => (r.reply === null ? r : { ...r, replySeen: true })),
+            reviews: old.reviews.map((r) => ({
+              ...r,
+              replySeen: r.replySeen || r.reply !== null,
+              hintSeen: r.hint != null,
+            })),
           },
     );
     onUnseen(0);
@@ -359,6 +377,10 @@ export function ReviewsView({
                   sent.current = true;
                   void refreshMine(false);
                 }}
+                onHint={() => {
+                  void refreshMine(false);
+                }}
+                onShow={onShow}
                 onShowMine={() => {
                   showMine(null);
                 }}
@@ -379,6 +401,7 @@ export function ReviewsView({
             onSeen={markSeen}
             opening={opening}
             onOpened={opened}
+            onShow={onShow}
             fallback={mineTab}
           />
         )}
@@ -391,17 +414,22 @@ interface ReviewFormProps {
   snapshot: AppSnapshot;
   prefill: ReviewPrefill | null;
   onSent: () => void;
+  /** Fenek found a place for the sent review, now kept under My reviews. */
+  onHint: () => void;
+  onShow: ((way: FenekWay) => void) | undefined;
   onShowMine: () => void;
 }
 
-function ReviewForm({ snapshot, prefill, onSent, onShowMine }: ReviewFormProps) {
+function ReviewForm({ snapshot, prefill, onSent, onHint, onShow, onShowMine }: ReviewFormProps) {
   const filesId = useId();
   const previewId = useId();
   const doneId = useId();
   const saved = prefill === null ? loadDraft() : null;
   /** The server a complaint is about: the form then asks only what is wrong. */
   const complaint = prefill?.complaint ?? null;
-  const [reason, setReason] = useState<string>(tree.complaintReasons[0] ?? 'other');
+  // Nothing is chosen for the player: a reason marked beforehand goes as if it were theirs.
+  const [reason, setReason] = useState<string | null>(null);
+  const reasons = useRef<HTMLDivElement>(null);
   const [kind, setKind] = useState<ReviewKind>(prefill?.kind ?? saved?.kind ?? 'bug');
   const [category, setCategory] = useState(prefill?.category ?? saved?.category ?? 'launch');
   const [subcategory, setSubcategory] = useState(
@@ -448,6 +476,16 @@ function ReviewForm({ snapshot, prefill, onSent, onShowMine }: ReviewFormProps) 
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [delivery, setDelivery] = useState<Delivery | null>(null);
+  /** The launcher's place for what the sent review asks for. */
+  const [hint, setHint] = useState<ReviewHint | null>(null);
+  const hintWay = useWay(hint?.show ?? null);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
   const fileInput = useRef<HTMLInputElement>(null);
   const chooseButton = useRef<HTMLButtonElement>(null);
   const galleryButton = useRef<HTMLButtonElement>(null);
@@ -663,16 +701,30 @@ function ReviewForm({ snapshot, prefill, onSent, onShowMine }: ReviewFormProps) 
   const before = complaint !== null ? (prefill?.message ?? '') : '';
   const room = Math.max(0, MAX_MESSAGE - (before === '' ? 0 : before.length + 2));
   // Why it cannot go yet, said when Send is pressed: a hint under "?" is easy to miss.
-  // A complaint goes with its filled-in words alone.
+  // A complaint goes with its filled-in words alone, once it says what is wrong.
   const missing =
-    complaint === null && (chars < MIN_MESSAGE || category === '') ? t.needWords : null;
-  // The words' note goes once there are enough of them.
-  const shownError = error === t.needWords && missing === null ? null : error;
+    complaint !== null
+      ? reason === null
+        ? t.complaint.needReason
+        : null
+      : chars < MIN_MESSAGE || category === ''
+        ? t.needWords
+        : null;
+  // The note goes once what it asks for is there.
+  const asks = error === t.needWords || error === t.complaint.needReason;
+  const shownError = asks && missing === null ? null : error;
 
   const send = () => {
     if (sending) return;
     if (missing !== null || chars > room) {
       if (missing !== null) setError(missing);
+      // The reasons may be scrolled away from «Send»: back to them, with the note below.
+      if (missing === t.complaint.needReason) {
+        reasons.current?.querySelector('input')?.focus({ preventScroll: true });
+        const box = reasons.current?.parentElement;
+        // jsdom has no scrollIntoView.
+        if (typeof box?.scrollIntoView === 'function') box.scrollIntoView({ block: 'center' });
+      }
       return;
     }
     // The box says the logs go with it: not without them.
@@ -714,6 +766,20 @@ function ReviewForm({ snapshot, prefill, onSent, onShowMine }: ReviewFormProps) 
         setDelivery(result);
         if (complaint === null) saveDraft(null);
         onSent();
+        if (result !== 'sent' || complaint !== null || onShow === undefined) return;
+        // Asked beside the thanks, which waits for nothing. After the form is left, the
+        // place is under My reviews, marked as new.
+        ipc
+          .reviewsHint()
+          .then(async (found) => {
+            if (found === null) return;
+            if (mounted.current) {
+              setHint(found);
+              await ipc.reviewsHintsSeen();
+            }
+            onHint();
+          })
+          .catch(() => undefined);
       })
       .catch((reason: unknown) => {
         setError(describeIpcError(reason));
@@ -724,16 +790,33 @@ function ReviewForm({ snapshot, prefill, onSent, onShowMine }: ReviewFormProps) 
   };
 
   if (delivery !== null) {
+    // Shown whole or not at all: a screen this launcher does not show has no button.
+    const already = hintWay === null ? null : hint;
     return (
       <div className={styles.done}>
         {/* The button the focus goes to says it too: the notice comes with it. */}
         <div id={doneId}>
           <Notice tone="info">{delivery === 'sent' ? t.sent : t.queued}</Notice>
         </div>
+        <p role="status" className={a11y.visuallyHidden}>
+          {already === null ? '' : `${t.already}. ${already.text}`}
+        </p>
+        {already !== null && (
+          <div className={styles.already}>
+            <FenekAvatar size={40} />
+            <div className={styles.alreadyText}>
+              <h3>{t.already}</h3>
+              <p dir="auto">{already.text}</p>
+            </div>
+          </div>
+        )}
         <div className={forms.actions}>
+          {already !== null && onShow !== undefined && (
+            <ShowButton shot={already.show} onShow={onShow} variant="primary" short={onPhone()} />
+          )}
           <Button
             ref={showMineButton}
-            variant="primary"
+            variant={already === null ? 'primary' : 'secondary'}
             aria-describedby={doneId}
             onClick={onShowMine}
           >
@@ -752,7 +835,7 @@ function ReviewForm({ snapshot, prefill, onSent, onShowMine }: ReviewFormProps) 
       {complaint !== null && (
         <fieldset className={forms.choices} disabled={sending}>
           <legend>{t.complaint.legend({ name: complaint })}</legend>
-          <div className={styles.choiceColumn}>
+          <div ref={reasons} className={styles.choiceColumn}>
             {tree.complaintReasons.map((choice) => (
               <Choice
                 key={choice}
@@ -766,6 +849,7 @@ function ReviewForm({ snapshot, prefill, onSent, onShowMine }: ReviewFormProps) 
                 }}
               />
             ))}
+            {shownError === t.complaint.needReason && <Notice tone="danger">{shownError}</Notice>}
           </div>
         </fieldset>
       )}
@@ -1115,7 +1199,9 @@ function ReviewForm({ snapshot, prefill, onSent, onShowMine }: ReviewFormProps) 
       )}
 
       <p className={styles.hint}>{t.privacy}</p>
-      {shownError !== null && <Notice tone="danger">{shownError}</Notice>}
+      {shownError !== null && shownError !== t.complaint.needReason && (
+        <Notice tone="danger">{shownError}</Notice>
+      )}
       <div className={forms.actions}>
         <Button
           variant="primary"
@@ -1225,7 +1311,7 @@ function RecentReview({ review, onOpen }: { review: SentReview; onOpen: () => vo
   const titleId = useId();
   const numberId = useId();
   // Shown here, an answer is not read yet: it is read under My reviews.
-  const fresh = review.reply !== null && !review.replySeen;
+  const fresh = isFresh(review);
   return (
     <li className={styles.recentItem}>
       <span className={styles.recentName}>
@@ -1267,6 +1353,7 @@ interface MyReviewsListProps {
   /** A review to show: the focus goes to it. */
   opening: number | null;
   onOpened: () => void;
+  onShow: ((way: FenekWay) => void) | undefined;
   /** Where the focus goes when the list it was in is gone: the tab. */
   fallback: RefObject<HTMLElement | null>;
 }
@@ -1279,6 +1366,7 @@ function MyReviewsList({
   onSeen,
   opening,
   onOpened,
+  onShow,
   fallback,
 }: MyReviewsListProps) {
   const [checking, setChecking] = useState(true);
@@ -1410,6 +1498,7 @@ function MyReviewsList({
               removing={removing === review.id}
               held={removing !== null}
               failed={failed?.id === review.id ? failed.text : null}
+              onShow={onShow}
               onAsk={(button) => {
                 opener.current = button;
                 setFailed(null);
@@ -1438,6 +1527,7 @@ interface MyReviewProps {
   /** A delete is under way, this one's or another's. */
   held: boolean;
   failed: string | null;
+  onShow: ((way: FenekWay) => void) | undefined;
   onAsk: (button: HTMLElement) => void;
   onYes: () => void;
   onNo: () => void;
@@ -1450,10 +1540,13 @@ function MyReview({
   removing,
   held,
   failed,
+  onShow,
   onAsk,
   onYes,
   onNo,
 }: MyReviewProps) {
+  // The team's answer takes the place of Fenek's.
+  const hint = review.reply === null ? (review.hint ?? null) : null;
   const titleId = useId();
   const numberId = useId();
   const number = t.number({ id: review.id, date: dayOf(review.sentAt) });
@@ -1494,6 +1587,20 @@ function MyReview({
             {review.replied !== null ? ` · ${dayOf(review.replied)}` : ''}
           </p>
           <p dir="auto">{review.reply}</p>
+          {review.replyShow != null && onShow !== undefined && (
+            <div className={styles.replyShow}>
+              <ShowButton shot={review.replyShow} onShow={onShow} short={onPhone()} />
+            </div>
+          )}
+        </div>
+      )}
+      {hint !== null && onShow !== undefined && (
+        <div className={styles.reply}>
+          <p className={styles.replyHead}>{t.already}</p>
+          <p dir="auto">{hint.text}</p>
+          <div className={styles.replyShow}>
+            <ShowButton shot={hint.show} onShow={onShow} short={onPhone()} />
+          </div>
         </div>
       )}
       {asking && (

@@ -324,7 +324,9 @@ class GamePlugin(private val activity: Activity) : Plugin(activity) {
           .put("gpu", gpu)
           .put("driver", driver)
           .put("android", GameDevice.android())
-          .put("model", GameDevice.model()),
+          .put("model", GameDevice.model())
+          .put("chromebook", GameDevice.chromebook(activity))
+          .put("x86", GameDevice.x86),
       )
     } catch (e: Exception) {
       invoke.reject(e.javaClass.simpleName)

@@ -2,7 +2,13 @@
 // One store, so the install's notice, the launch bar and any other DISK_FULL error open
 // the same window, and the install goes on by itself once there is room.
 import { useSyncExternalStore } from 'react';
-import type { AppSnapshot, InstallSize, InstanceSummary, LauncherError } from '../../lib/contracts';
+import type {
+  AppSnapshot,
+  InstallSize,
+  InstanceSummary,
+  LauncherError,
+  UpdateSpace,
+} from '../../lib/contracts';
 
 export interface SpaceAsk {
   /** The bytes the work needs (with the launcher's reserve), when the error said. */
@@ -15,6 +21,8 @@ export interface SpaceAsk {
   name: string | null;
   /** Other work the disk stopped (a mod, a world, a pack): done again once there is room. */
   retry?: () => Promise<unknown>;
+  /** The launcher's own update, on the disk that is short of room for it. */
+  update?: UpdateSpace;
 }
 
 /** How long an install waits for room after the window opened. */
@@ -54,7 +62,8 @@ export function openSpace(ask: SpaceAsk) {
     ...state,
     open: ask,
     waiting:
-      (ask.instanceId === null && ask.retry === undefined) || ask.need === null
+      (ask.instanceId === null && ask.retry === undefined && ask.update === undefined) ||
+      ask.need === null
         ? state.waiting
         : { ...ask, until: Date.now() + WAIT_MS },
   });

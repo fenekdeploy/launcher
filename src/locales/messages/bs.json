@@ -59,7 +59,6 @@
       "tester": "Testni račun",
       "loading": "Učitavanje programa…",
       "unreachable": "Usluga programa trenutno nije dostupna.",
-      "retry": "Pokušaj ponovo",
       "closed": "Program još nije otvoren.",
       "rules": "Pravila",
       "signIn": "Prijavi se na račun pokretača",
@@ -323,7 +322,7 @@
         "update": "Ažuriraj",
         "later": "Kasnije"
       },
-      "helpTip": "Broj pregleda množi se tvojom tarifom, a zarada se kratko zadržava prije isplate. Možeš poslati do 10 videa dnevno i imati do 50 aktivnih videa istovremeno."
+      "helpTip": "Broj pregleda množi se tvojom tarifom, a na isplatu treba malo pričekati. Možeš poslati do 10 videa dnevno i imati do 50 aktivnih videa istovremeno."
     },
     "palette": {
       "find": "Pronađi",
@@ -2655,7 +2654,7 @@
       "graphicsShaders": "Iris prije verzije 1.12, Oculus i OptiFine rade samo na OpenGL-u",
       "zinkUsual": "Standardna",
       "zinkName": "Zink",
-      "zinkAsk": "Uz Zink igra radi nekoliko puta sporije: naprimjer, 10 sličica u sekundi umjesto 60. Uključi ga samo ako ti trebaju šejderi.",
+      "zinkAsk": "Uz Zink igra radi sporije, a sa šejderima mnogo sporije: oko 10 sličica u sekundi. Uključi ga samo ako ti trebaju šejderi.",
       "zinkTurnOn": "Uključi Zink",
       "zinkHint": "Zink pruža punu podršku za OpenGL 4.6, pa OptiFine i Iris šejderi rade, ali igra radi sporije. Pri prvom pokretanju igre preuzima se oko 10 MB.",
       "playElsewhere": {
@@ -3520,11 +3519,13 @@
           "other": "Nešto drugo"
         },
         "details": "Detalji (neobavezno)",
-        "detailsExample": "Naprimjer: neko u chatu traži lozinku tvog računa"
+        "detailsExample": "Naprimjer: neko u chatu traži lozinku tvog računa",
+        "needReason": "Odaberi šta nije u redu."
       },
       "logsWait": "Još tražimo tvoje zapisnike. Sačekaj malo ili ukloni kvačicu iz kućice da pošalješ poruku bez njih.",
       "logsFailed": "Nismo uspjeli pronaći tvoje zapisnike. Ponovo pritisni „Pošalji“ ili ukloni kvačicu iz kućice da pošalješ poruku bez njih.",
-      "refused": "Usluga nije prihvatila tvoj osvrt, pa nije poslan. Tvoja poruka je još ovdje. Ukloni neke datoteke i pokušaj ponovo."
+      "refused": "Usluga nije prihvatila tvoj osvrt, pa nije poslan. Tvoja poruka je još ovdje. Ukloni neke datoteke i pokušaj ponovo.",
+      "already": "Možda ovo već postoji u pokretaču"
     },
     "deleteInstance": {
       "delete": "Izbriši instalaciju",
@@ -5061,7 +5062,11 @@
         "sourceCheckedLabel": "Provjereno u katalogu",
         "sourceCheckedTip": "Provjereno u katalogu: datoteka je pohranjena na našim serverima i prošla je sigurnosnu provjeru.",
         "trailer": "Trejler",
-        "trailerPlay": "Pogledaj trejler"
+        "trailerPlay": "Pogledaj trejler",
+        "tooBig": "Ovaj modpack ima {count, plural, one {# mod} few {# moda} other {# modova}}. Potrebno mu je oko {needs} GB memorije, a na ovom telefonu igra dobija oko {gets} GB.",
+        "forComputer": "Sačuvaj za računar",
+        "savedForComputer": "Sačuvano za računar",
+        "installAnyway": "Ipak instaliraj"
       },
       "add": {
         "title": "Dodaj {title} u {name}",
@@ -5370,7 +5375,6 @@
       },
       "requests": {
         "hint": "Šta ste tražili da se doda u katalog i dokle je stigao svaki zahtjev.",
-        "none": "Još nema zahtjeva.",
         "refresh": "Osvježi",
         "states": {
           "queued": "Na čekanju",
@@ -6143,7 +6147,6 @@
         "sharedNone": "Još nemaš objava.",
         "ready": "Spremno za dijeljenje",
         "readyHelp": "Tvoje instalacije s modovima i tvoje datoteke koje još ne dijeliš s drugima.",
-        "readyNone": "Nema ničeg novog za dijeljenje.",
         "requests": "Moji zahtjevi",
         "changed": "Izmijenjeno",
         "checking": "U provjeri",
@@ -6276,7 +6279,25 @@
         "newVersion": "Nova verzija",
         "whoFixed": "Samo autor modpacka bira ko će ga dobiti."
       },
-      "modpackIsInstallation": "Modpack se instalira kao nova instalacija s vlastitom verzijom Minecrafta, učitavačem modova i modovima."
+      "modpackIsInstallation": "Modpack se instalira kao nova instalacija s vlastitom verzijom Minecrafta, učitavačem modova i modovima.",
+      "packFit": {
+        "forPhone": "Za ovaj telefon",
+        "tabs": {
+          "light": "Lagani",
+          "heavy": "Zahtjevni",
+          "computer": "Za računar"
+        },
+        "fitHow": "Gledamo memoriju i procesor tvog telefona te broj modova u modpacku.",
+        "heavyHow": "Mogu se sporo pokretati i zastajkivati. Modpackovi u kojima još nismo prebrojali modove nalaze se na kraju liste.",
+        "computerHow": "Imaju toliko modova da telefonu obično ponestane memorije. Ipak možeš instalirati bilo koji od njih.",
+        "none": "Ovdje još nema modpackova.",
+        "mods": "{count, plural, one {# mod} few {# moda} other {# modova}}",
+        "words": {
+          "light": "Lagan",
+          "heavy": "Zahtjevan",
+          "computer": "Za računar"
+        }
+      }
     },
     "worlds": {
       "title": "Svjetovi s prijateljima",
@@ -6345,13 +6366,6 @@
         "players": "{count, plural, =0 {Još niko ne igra} one {# igrač: {names}} few {# igrača: {names}} other {# igrača: {names}}}",
         "health": "{tps} TPS, {ms} ms po tiku",
         "behind": "{count, plural, one {Server je kasnio # put u posljednjih 10 minuta} few {Server je kasnio # puta u posljednjih 10 minuta} other {Server je kasnio # puta u posljednjih 10 minuta}}",
-        "phases": {
-          "starting": "Pokretanje",
-          "ready": "Otvoren",
-          "stopping": "Spremanje i zatvaranje",
-          "exited": "Zatvoren",
-          "restarting": "Ponovno pokretanje"
-        },
         "ended": {
           "stopped": "Svijet je zatvoren i spremljen.",
           "server_exited": "Server svijeta je prestao raditi.",
@@ -6369,7 +6383,6 @@
         "titleUnknownStopping": "Tvoj svijet se sprema i zatvara",
         "titleUnknownClosed": "Tvoj svijet je zatvoren",
         "titleRestarting": "Svijet „{room}“ se ponovo pokreće",
-        "restarting": "{why, select, hung {Server se zamrznuo u {time}} other {Server se srušio u {time}}}. Pokretač ga ponovo pokreće. Prijatelji mogu sačekati u igri i automatski će se ponovo povezati.",
         "restarted": "{why, select, hung {Server se zamrznuo u {time} i ponovo je pokrenut.} other {Server se srušio u {time} i ponovo je pokrenut.}}",
         "restartMod": "Uzrok je možda mod „{mod}“.",
         "restartCount": "Ponovna pokretanja u ovom satu: {count} od {limit}.",
@@ -6390,21 +6403,33 @@
           "saved": "Tvoj svijet je spremljen.",
           "lastMinutes": "Posljednjih nekoliko minuta možda nije spremljeno."
         },
-        "memory": "Memorija: {used} od {max}"
+        "memory": "Memorija: {used} od {max}",
+        "titleStarting": "Svijet „{room}“ se pokreće",
+        "titleUnknownStarting": "Tvoj svijet se pokreće",
+        "closesNext": "Svijet će se zatvoriti čim se spremi.",
+        "titleReopening": "Svijet „{room}“ se ponovo otvara",
+        "titleUnknownReopening": "Tvoj svijet se ponovo otvara",
+        "reopeningShort": "Veza je prekinuta. Tvoji prijatelji će se automatski ponovo povezati.",
+        "titleUnknownRestarting": "Tvoj svijet se ponovo pokreće",
+        "crashed": "{why, select, hung {Server se zamrznuo u {time}.} other {Server se srušio u {time}.}}",
+        "friendsReturn": "Tvoji prijatelji će se automatski ponovo povezati."
       },
       "guest": {
         "title": "U sobi „{room}“",
         "connected": "Veza s domaćinom je uspostavljena. Pritisni „Igraj“ da pokreneš igru.",
         "lost": "Veza s domaćinom je prekinuta.",
-        "path": {
-          "direct": "Veza: direktno s računarom domaćina.",
-          "relay": "Veza: preko našeg posredničkog servera. Direktna veza između računara nije uspjela.",
-          "relayIn": "Veza: preko našeg posredničkog servera ({city}). Direktna veza između računara nije uspjela."
-        },
         "reconnecting": "Veza s domaćinom je prekinuta. Ponovno povezivanje…",
         "again": "Poveži se ponovo",
         "titleUnknown": "U svijetu prijatelja",
-        "restarting": "Svijet se ponovo pokreće. Ako si u igri, ona će se automatski povezati čim se svijet otvori."
+        "restarting": "Svijet se ponovo pokreće. Ako si u igri, ona će se automatski povezati čim se svijet otvori.",
+        "titleLost": "Prekinuta veza sa svijetom „{room}“",
+        "titleRefused": "Nije uspjelo pridruživanje svijetu „{room}“",
+        "route": {
+          "direct": "Direktna veza s domaćinom",
+          "relay": "Veza preko posredničkog servera",
+          "relayIn": "Veza preko posredničkog servera: {city}"
+        },
+        "relayWhy": "Računari se nisu mogli direktno povezati, pa veza ide preko našeg posredničkog servera."
       },
       "refusals": {
         "BAD_FRAME": "Pokretač domaćina nije razumio tvoj pokretač. Ažurirajte oba.",
@@ -6644,7 +6669,6 @@
         "title": "Tvoji svjetovi za jednog igrača",
         "hint": "Možeš ih kopirati u svjetove s prijateljima. Original ostaje u svojoj instalaciji.",
         "meta": "{installation}, {game}",
-        "none": "U tvojim instalacijama još nema svjetova za jednog igrača.",
         "importNamed": "Uvezi {name}",
         "metaSize": "{installation}, {game}, {size}"
       },
@@ -6804,7 +6828,18 @@
         "prepButton": "Preuzmi sada",
         "prepDone": "Sve je preuzeto. Pridruživanje će trajati samo nekoliko sekundi kad se svijet otvori.",
         "notify": "Obavijesti me kad se svijet otvori",
-        "closedTitle": "Svijet je zatvoren"
+        "closedTitle": "Svijet je zatvoren",
+        "metaOne": "čekamo mod {mod}",
+        "metaMany": "spremni modovi: {ready, number} od {total, number}",
+        "notMade": "svijet nije kreiran",
+        "note": "{count, plural, =1 {Tražimo mod i provjeravamo ga. Tvoj svijet će se automatski kreirati čim sve bude spremno.} one {Tražimo modove i provjeravamo ih. Tvoj svijet će se automatski kreirati čim sve bude spremno.} few {Tražimo modove i provjeravamo ih. Tvoj svijet će se automatski kreirati čim sve bude spremno.} other {Tražimo modove i provjeravamo ih. Tvoj svijet će se automatski kreirati čim sve bude spremno.}}",
+        "slow": "{count, plural, =1 {Provjera traje duže nego obično, ali tvoj svijet će se ipak automatski kreirati. Ne želiš čekati? Zamoli prijatelja da instalira ovaj mod, pa ga pozovi u svoj svijet za jednog igrača.} one {Provjera traje duže nego obično, ali tvoj svijet će se ipak automatski kreirati. Ne želiš čekati? Zamoli prijatelja da instalira ove modove, pa ga pozovi u svoj svijet za jednog igrača.} few {Provjera traje duže nego obično, ali tvoj svijet će se ipak automatski kreirati. Ne želiš čekati? Zamoli prijatelja da instalira ove modove, pa ga pozovi u svoj svijet za jednog igrača.} other {Provjera traje duže nego obično, ali tvoj svijet će se ipak automatski kreirati. Ne želiš čekati? Zamoli prijatelja da instalira ove modove, pa ga pozovi u svoj svijet za jednog igrača.}}",
+        "busy": "Modovi su spremni. Tvoj svijet će se automatski kreirati čim zatvoriš igru.",
+        "missingOne": "Nismo pronašli mod {mod}. I dalje možete igrati zajedno s ovim modom: zamoli prijatelja da ga i on instalira, pa ga pozovi u svoj svijet za jednog igrača.",
+        "missingMany": "Nismo pronašli ove modove. I dalje možete igrati zajedno s njima: zamoli prijatelja da ih i on instalira, pa ga pozovi u svoj svijet za jednog igrača.",
+        "stop": "Otkaži",
+        "remove": "Ukloni",
+        "play": "Otvori igru"
       },
       "signedOut": {
         "ownTitle": "Tvoj svijet s prijateljima",
@@ -6812,10 +6847,6 @@
         "signInAgain": "Prijava na tvoj račun pokretača je istekla. Prijavi se ponovo.",
         "serversTitle": "Serveri na mreži",
         "serversText": "Veliki serveri sa svojim zajednicama. Račun pokretača nije potreban.",
-        "serversLoading": "Traženje servera…",
-        "serversOfflineTitle": "Nema internetske veze",
-        "serversOfflineText": "Serveri će se pojaviti ovdje kada pokretač ponovo bude na mreži.",
-        "serversNone": "Trenutno nema servera za prikaz.",
         "moreTitle": "Šta još nudi račun pokretača",
         "skinsTitle": "Izgledi i plaštevi",
         "skinsText": "HD i animirani, vidljivi svima koji imaju mod pokretača.",
@@ -6890,8 +6921,6 @@
         "offHint": "Mod je isključen u Postavkama. Uključi ga i radit će od sljedećeg pokretanja igre.",
         "turnedOn": "Mod pokretača je uključen. Ponovo pokreni igru da pozoveš prijatelje.",
         "turnOn": "Uključi",
-        "modsTitle": "Ovi modovi se ne instaliraju automatski kod prijatelja",
-        "modsHint": "Ovih modova nema u katalogu pokretača. Dodajte ih putem linka na kartici Modovi, uklonite ih iz instalacije ili ipak otvorite svijet ako prijatelji već imaju iste modove.",
         "showFiles": "Prikaži datoteke",
         "tag": "Svijet za jednog igrača",
         "openWhile": "Otvoren dok {owner} igra",
@@ -6899,10 +6928,20 @@
         "phoneLimit": "Do {count, plural, one {# prijatelja} few {# prijatelja} other {# prijatelja}} istovremeno: telefon pokreće i svijet i tvoju igru, pa se više zagrijava i brže troši bateriju.",
         "phoneWeakTitle": "Ovaj telefon ne može pokrenuti svijet za prijatelje",
         "phoneWeakHint": "Server i igra zajedno rade presporo na ovom telefonu. Umjesto toga, prijatelji te mogu pozvati u svoj svijet.",
-        "harmfulTitle": "Ovi modovi su blokirani jer su štetni",
-        "harmfulHint": "Uklonite ih iz instalacije prije nego što otvorite svijet za prijatelje.",
         "openAnyway": "Ipak otvori",
-        "tooManyInvites": "Za ovaj svijet već postoji 20 aktivnih pozivnica. Svaka važi 24 sata, pa pokušaj ponovo kasnije."
+        "tooManyInvites": "Za ovaj svijet već postoji 20 aktivnih pozivnica. Svaka važi 24 sata, pa pokušaj ponovo kasnije.",
+        "phoneWeakShort": "Zamoli prijatelje da te radije pozovu u svoj svijet.",
+        "harmfulOne": "Mod {mod} je opasan",
+        "harmfulMany": "Opasni modovi: {count, number}",
+        "harmfulRemove": "{count, plural, =1 {Ukloni ga da pozoveš prijatelje.} one {Ukloni ih da pozoveš prijatelje.} few {Ukloni ih da pozoveš prijatelje.} other {Ukloni ih da pozoveš prijatelje.}}",
+        "waitOne": "Tražimo mod {mod}",
+        "waitMany": "Tražimo modove: spremno {ready, number} od {total, number}",
+        "waitHint": "Nakon provjere možeš pozvati prijatelje.",
+        "missingOne": "Nismo pronašli mod {mod}",
+        "missingMany": "{count, plural, one {Nismo pronašli # mod} few {Nismo pronašli # moda} other {Nismo pronašli # modova}}",
+        "missingHint": "{count, plural, =1 {Prijatelji će ga morati sami instalirati.} one {Prijatelji će ih morati sami instalirati.} few {Prijatelji će ih morati sami instalirati.} other {Prijatelji će ih morati sami instalirati.}}",
+        "failedTitle": "Nije uspjelo otvaranje svijeta za prijatelje",
+        "again": "Pokušaj ponovo"
       },
       "openCount": "Otvoren · {online} od {max}",
       "playingCount": "{online} od {max}",
@@ -6925,10 +6964,6 @@
         "stopAndStart": "Zatvori svijet i prenesi",
         "starting": "Priprema…",
         "betterAction": "Prenesi članu {nick}",
-        "sourceTitle": "Prijenos hostinga članu {nick}",
-        "sourceTitleUnknown": "Prijenos hostinga",
-        "targetTitle": "{nick} vam želi prenijeti hosting",
-        "targetTitleUnknown": "Preuzimanje hostinga ovog svijeta",
         "offerMeta": "{size} · {files, plural, one {# datoteka} few {# datoteke} other {# datoteka}}",
         "offerHint": "Prihvatite prijenos na ovom računaru da preuzmete svijet i postanete njegov domaćin. Prije prvog otvaranja morat ćete prihvatiti Minecraft EULA. Ne zatvarajte Fenek dok se prijenos ne završi.",
         "phoneOnly": "Otvorite Fenek na računaru da prihvatite ovaj svijet i pokrećete ga.",
@@ -6942,16 +6977,31 @@
         "expired": "Ponuda za prijenos je istekla prije nego što je prihvaćena.",
         "phases": {
           "preparing": "Pravimo rezervnu kopiju svijeta i pripremamo prijenos…",
-          "waiting": "Čekamo da novi domaćin prihvati prijenos na svom računaru…",
-          "sending": "Šaljemo datoteke svijeta…",
-          "receiving": "Preuzimamo i provjeravamo datoteke svijeta…",
-          "committing": "Prenosimo vlasništvo nad sobom…",
-          "done": "Prijenos je završen.",
-          "failed": "Prijenos nije uspio."
-        }
+          "committing": "Prenosimo vlasništvo nad sobom…"
+        },
+        "targetTitle": "{nick} ti predaje svijet „{room}“",
+        "offerShort": "Od sada će se pokretati na tvom računaru.",
+        "sending": "Prenosimo svijet „{room}“",
+        "receiving": "Preuzimamo svijet „{room}“",
+        "handed": "Svijet „{room}“ je prenesen",
+        "taken": "Svijet „{room}“ je sada tvoj",
+        "notDone": "Svijet „{room}“ nije prenesen",
+        "waitingFor": "Čekamo da {nick} prihvati prijenos na svom računaru…",
+        "acceptAgain": "Prihvati ponovo"
       },
       "keptOnPhone": "Na ovom telefonu",
-      "phoneRoom": "Za otvaranje sobe treba ti računar. Na telefonu pozovi prijatelje direktno iz igre: uđi u svijet za jednog igrača i dodirni „Pozovi prijatelje“."
+      "phoneRoom": "Za otvaranje sobe treba ti računar. Na telefonu pozovi prijatelje direktno iz igre: uđi u svijet za jednog igrača i dodirni „Pozovi prijatelje“.",
+      "disconnectShort": "Izađi",
+      "missing": {
+        "more": "{count, plural, one {i još #} few {i još #} other {i još #}}",
+        "title": "Modovi izvan kataloga: {count, number}",
+        "states": {
+          "searching": "Tražim",
+          "checking": "Provjeravam",
+          "ready": "Spremno",
+          "not_found": "Nije pronađen"
+        }
+      }
     },
     "advancements": {
       "title": "Dostignuća",
@@ -7174,7 +7224,6 @@
       "paging": "Stranice kataloga",
       "loading": "Učitavanje kataloga",
       "failed": "Nije moguće učitati katalog. Provjeri vezu i pokušaj ponovo.",
-      "retry": "Pokušaj ponovo",
       "nothing": "Nema rezultata. Promijeni pretragu ili filtere.",
       "reset": "Poništi filtere",
       "detailsLoading": "Učitavanje detalja",
@@ -7855,7 +7904,12 @@
       "noticeZypper": "Ova kopija je instalirana iz .rpm paketa i prima ažuriranja iz našeg repozitorija za zypper.",
       "availableBodyRestart": "Preuzmi ažuriranje, a zatim ponovo pokreni pokretač da ga instaliraš.",
       "readyBodyRestart": "Ažuriranje je preuzeto i provjereno. Ova kopija pokretača nije u instalacijskoj mapi, pa moraš ponovo pokrenuti pokretač da se ažuriranje instalira.",
-      "readyShortRestart": "Preuzeto. Ponovo pokreni pokretač da instaliraš ažuriranje."
+      "readyShortRestart": "Preuzeto. Ponovo pokreni pokretač da instaliraš ažuriranje.",
+      "space": {
+        "needsSpace": "Za ažuriranje je potreban prostor",
+        "barTitle": "Nema dovoljno prostora za ažuriranje",
+        "barSub": "Potrebno je {need}, a slobodno je samo {free}."
+      }
     },
     "downloads": {
       "title": "Preuzimanja",
@@ -8499,7 +8553,8 @@
       },
       "safetyTipShort": "Nikome ne otkrivaj svoju lozinku ni kodove iz e-pošte i SMS poruka, čak ni prijateljima.",
       "askTitle": "Prijavi se da pitaš Feneka",
-      "askSignedOut": "Sačuvali smo tvoje pitanje. Bit će ovdje kada se prijaviš. Račun je besplatan."
+      "askSignedOut": "Sačuvali smo tvoje pitanje. Bit će ovdje kada se prijaviš. Račun je besplatan.",
+      "askFirst": "Može ti pomoći s modovima, rušenjem igre i igranjem s prijateljima. Račun je besplatan."
     },
     "voice": {
       "call": "Pozovi",
@@ -9641,7 +9696,8 @@
         "noSpace": "Na telefonu nema dovoljno prostora za ovu datoteku.",
         "tooLarge": "Datoteka je prevelika za pokretač.",
         "unreadable": "Nije moguće pročitati datoteku.",
-        "addShaderPack": "Dodaj šejdere"
+        "addShaderPack": "Dodaj šejdere",
+        "bedrockWorld": "Ovaj svijet je iz Minecrafta za telefone i konzole (Bedrock Edition). Java Edition ga ne može otvoriti."
       },
       "folderFallback": {
         "titles": {
@@ -9963,7 +10019,8 @@
         "warning": "Ako ovo niste upravo sami unijeli, pritisnite «Ne sada»."
       },
       "journal": {
-        "fatalAlert": "Pokretač je prestao raditi zbog interne greške.\n\nZapis o grešci je sačuvan: ponovo pokrenite pokretač da pošaljete izvještaj."
+        "fatalAlert": "Pokretač je prestao raditi zbog interne greške.\n\nZapis o grešci je sačuvan: ponovo pokrenite pokretač da pošaljete izvještaj.",
+        "noWebview": "Pokretač se ne može pokrenuti jer nedostaje WebView2, komponenta sistema Windows.\n\nPonovo instaliraj Fenek Launcher da vratiš tu komponentu. Tvoji svjetovi i modovi su na sigurnom."
       },
       "discord": {
         "getLauncher": "Preuzmi pokretač",
@@ -10522,7 +10579,7 @@
       "spare": {
         "title": "Nepotrebne datoteke pokretača · {size}",
         "text": "Verzije igre, biblioteke i Java koje više ne koristi nijedna instalacija, kao i nedovršena preuzimanja. Svjetovi, modovi i snimci ekrana ostaju.",
-        "short": "Verzije igre i Java koje se ne koriste, kao i nedovršena preuzimanja. Svjetovi i modovi ostaju.",
+        "short": "Verzije igre koje ne koristiš. Svjetovi i modovi ostaju.",
         "button": "Očisti",
         "clearing": "Čišćenje…"
       },
@@ -10545,15 +10602,18 @@
         "title": "Sistemska pohrana",
         "text": "Sistem će prikazati velike i privremene datoteke te aplikacije koje ne koristiš.",
         "phoneTitle": "Memorija telefona",
-        "phoneText": "Android će prikazati šta zauzima memoriju.",
+        "phoneText": "Prikazuje šta zauzima prostor.",
         "button": "Otvori"
       },
       "takes": "Zauzima oko {size}",
       "freeNow": "Na disku je slobodno {free}",
-      "waitsOther": "Pokretač će sam završiti započeto čim bude dovoljno prostora.",
+      "waitsOther": "Pokretač će sam nastaviti gdje je stao čim bude dovoljno prostora.",
       "hintMove": "Disk {disk} je skoro pun. Na disku {other} ima {free} slobodnog prostora. Želiš li premjestiti igre tamo?",
       "hintMoveButton": "Premjesti na {other}",
-      "hintLow": "{where, select, phone {U memoriji telefona} none {Na disku} other {Na disku {disk}}} skoro da nema prostora: slobodno je {free}."
+      "hintLow": "{where, select, phone {U memoriji telefona} none {Na disku} other {Na disku {disk}}} skoro da nema prostora: slobodno je {free}.",
+      "leadUpdate": "Za ažuriranje pokretača treba {need}, a {where, select, phone {u memoriji telefona} none {na disku} other {na disku {disk}}} ima samo {free} slobodnog prostora.",
+      "waitsUpdate": "Ažuriranje će se samo nastaviti čim bude dovoljno prostora.",
+      "waitsUpdatePhone": "Nakon toga će se ažuriranje samo nastaviti."
     },
     "startup": {
       "title": "Pokretanje",
@@ -10592,6 +10652,37 @@
       "help2": "Instaliraj ponuđeno ažuriranje za macOS ili Safari.",
       "help3": "Ponovo otvori pokretač.",
       "helpKeep": "Tvoje datoteke, svjetovi i postavke neće biti izgubljeni."
+    },
+    "loadFailed": {
+      "offlineTitle": "Nema interneta",
+      "offlineText": "Možeš igrati i bez interneta. Stranica će se sama učitati kad se veza ponovo uspostavi.",
+      "title": "Učitavanje nije uspjelo",
+      "retry": "Pokušaj ponovo"
+    },
+    "signInWays": {
+      "noGameText": "Igra je kupljena preko druge e-mail adrese? Prijavi se tim računom. Minecraft za telefon ili konzolu (Bedrock) je zasebna igra i ne možeš ga koristiti ovdje.",
+      "buy": "Kupi igru",
+      "other": "Koristi drugi račun",
+      "byNick": "Igraj s nadimkom",
+      "childTitle": "Ovo je dječiji račun",
+      "childText": "Zamoli odraslu osobu da dozvoli mrežno igranje u porodičnim postavkama Microsofta, pa se ponovo prijavi.",
+      "family": "Porodične postavke",
+      "termsTitle": "Još prihvati uslove za Xbox",
+      "termsText": "Prijavi se ovim računom na xbox.com i prihvati uslove, pa se ponovo prijavi ovdje.",
+      "xbox": "Otvori xbox.com",
+      "declinedTitle": "Prijava je otkazana na telefonu",
+      "declinedText": "Slučajno? Zatraži novi kod.",
+      "offlineTitle": "Nismo uspjeli dobiti kod",
+      "retry": "Pokušaj ponovo",
+      "savedReauth": "Ponovo se prijavi na {name}",
+      "savedReauthText": "Prijava je istekla i Microsoft traži da se ponovo prijaviš. Do tada se igra neće pokrenuti.",
+      "savedNoGame": "Na računu {name} više nema igre",
+      "savedNoGameText": "Možda ti je istekla pretplata na Game Pass. Obnovi je ili se prijavi računom na kojem je igra kupljena.",
+      "savedRestricted": "Račun {name} je ograničen",
+      "setupNick": "Još odaberi nadimak",
+      "setupNickText": "Imaš kupljenu igru, ali se bez nadimka neće pokrenuti.",
+      "setupXbox": "Još napravi Xbox profil",
+      "savedRestrictedText": "Zamoli odraslu osobu da dozvoli mrežno igranje u porodičnim postavkama Microsofta."
     }
   },
   "errors": {
@@ -10743,7 +10834,7 @@
     "Deleting the old data folder": "Brisanje stare mape s podacima",
     "Couldn’t save details of an interrupted operation.": "Nije moguće sačuvati detalje prekinute radnje.",
     "Couldn’t download {what} (HTTP {status}).": "Preuzimanje nije uspjelo: {what} (HTTP {status}).",
-    "The map stopped drawing.": "Iscrtavanje karte je zaustavljeno.",
+    "The map stopped rendering.": "Iscrtavanje karte je zaustavljeno.",
     "Duplicating stopped.": "Pravljenje duplikata je zaustavljeno.",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "Svaki JVM parametar mora počinjati znakom \"-\", a vrijednost se piše nakon \"=\": {option}",
     "Each part of the feed can only be hidden once.": "Svaki dio Novosti može se sakriti samo jednom.",
@@ -10820,7 +10911,7 @@
     "mod loader metadata": "metapodaci učitavača modova",
     "There’s no Java program at this path.": "Na ovoj putanji nije pronađen program Java.",
     "No RTX Remix release found.": "Nije pronađeno izdanje RTX Remix.",
-    "The mirror has no address for this.": "Na zrcalnom serveru nema adrese.",
+    "The mirror doesn’t have this file.": "Na zrcalnom serveru nema adrese.",
     "No modpacks were found in this launcher’s folder.": "U folderu ovog pokretača nisu pronađeni modpackovi.",
     "There’s no client for this source.": "Nema klijenta za ovaj izvor.",
     "There’s no download waiting for an answer.": "Nijedno preuzimanje ne čeka odgovor.",
@@ -11039,7 +11130,7 @@
     "The host changed the room's mods. Press Play again to get them.": "Domaćin je promijenio modove sobe. Ponovo pritisni „Igraj” da ih preuzmeš.",
     "The host’s address doesn’t match.": "Adresa domaćina se ne podudara.",
     "Can’t reach the host’s computer.": "Računar domaćina nije dostupan.",
-    "The host’s nick can’t join as a guest.": "Nije moguće pridružiti se kao gost s nadimkom domaćina.",
+    "The host’s nick isn’t available to guests.": "Nije moguće pridružiti se kao gost s nadimkom domaćina.",
     "The icon can’t be larger than 512 KB.": "Ikona ne smije biti veća od 512 KB.",
     "Couldn’t read the icon.": "Nije moguće pročitati ikonu.",
     "The icon must be a PNG, JPEG or WebP picture no larger than 2048 pixels.": "Ikona mora biti PNG, JPEG ili WebP slika dimenzija do 2048 piksela.",
@@ -11111,7 +11202,7 @@
     "Couldn’t read the modpack.": "Nije moguće pročitati modpack.",
     "Couldn’t save the modpack.": "Nije moguće zapisati modpack.",
     "Couldn’t connect to the mods catalog.": "Nije moguće kreirati klijent za katalog modova.",
-    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or pick its version for this installation’s lwjgl3ify.": "U mapi mods nalazi se druga verzija lwjgl3ify, a ne {version} koju koristi ova instalacija. Ukloni je iz mape mods ili odaberi tu verziju za lwjgl3ify ove instalacije.",
+    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or choose the same lwjgl3ify version in this installation’s settings.": "U mapi mods nalazi se druga verzija lwjgl3ify, a ne {version} koju koristi ova instalacija. Ukloni je iz mape mods ili odaberi tu verziju za lwjgl3ify ove instalacije.",
     "The monthly limit can’t be more than {max} MiB.": "Mjesečno ograničenje može biti najviše {max} MiB.",
     "The new folder can’t be inside the current data folder or contain it.": "Nova mapa ne može biti unutar trenutne mape s podacima niti je sadržavati.",
     "The file you opened isn’t there anymore. Open it again.": "Otvorena datoteka više nije tu. Otvori je ponovo.",
@@ -11219,7 +11310,7 @@
     "The world server stopped while starting.": "Server svijeta se zaustavio tokom pokretanja.",
     "The world server with the new mods didn’t shut down properly.": "Server svijeta s novim modovima nije se pravilno ugasio.",
     "Couldn’t set up protection for the world server.": "Nije moguće postaviti zaštitu servera svijeta.",
-    "The world server's settings are too large for a world.": "Postavke servera svijeta su prevelike za svijet.",
+    "The world server’s settings take up too much space.": "Postavke servera svijeta su prevelike za svijet.",
     "The world update stopped.": "Ažuriranje svijeta je zaustavljeno.",
     "The world’s data pack folder isn’t actually a folder.": "Mapa paketa podataka svijeta nije mapa.",
     "The world's earlier mods are gone. Restore one of its backups.": "Ranijih modova svijeta više nema. Vrati jednu od njegovih rezervnih kopija.",
@@ -11243,7 +11334,6 @@
     "There’s no folder with this code. Check the code and try again.": "Nema mape s ovim kodom. Provjeri kod i pokušaj ponovo.",
     "There’s no game log to share yet.": "Još nema dnevnika igre za dijeljenje.",
     "There’s no gamepad mod for this version of the game yet.": "Za ovu verziju igre još nema moda za kontroler.",
-    "There’s nothing here the launcher can bring in: no instance from another launcher, no mods folder and no game folder.": "Ovdje nema instalacije koju pokretač može prenijeti: ni instalacije iz drugog pokretača, ni mape s modovima, ni mape igre.",
     "There’s no pack with this code. Check the code and try again.": "Nema modpacka s ovim kodom. Provjeri kod i pokušaj ponovo.",
     "There’s no sign-in with that identifier.": "Nema prijave s tim identifikatorom.",
     "There’s no unfinished search.": "Nema nedovršene pretrage.",
@@ -11283,12 +11373,12 @@
     "This backup is too old to become a new installation.": "Ova rezervna kopija je prestara da bi se od nje napravila nova instalacija.",
     "This backup doesn’t exist anymore.": "Ova rezervna kopija više ne postoji.",
     "This block can’t be added to this installation.": "Ovu grupu modova nije moguće dodati u ovu instalaciju.",
-    "This change to your favourites can’t be made.": "Ovu promjenu omiljenih stavki nije moguće napraviti.",
+    "The launcher can’t change your favorites this way.": "Ovu promjenu omiljenih stavki nije moguće napraviti.",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "Ovaj dječiji račun treba dodati u Microsoft porodicu ili roditelj mora dozvoliti igranje na mreži.",
     "This code has expired. Show a new one on the computer.": "Ovaj kod više ne važi. Prikaži novi na računaru.",
-    "This code leads to a different pack, not the one this installation was made from.": "Ovaj kod vodi do drugog modpacka, a ne onog od kojeg je napravljena ova instalacija.",
-    "This code no longer leads to a pack. Ask for a new one.": "Ovaj kod više ne vodi do modpacka. Zatraži novi.",
-    "This code now leads to a different version of the pack. Open the code again.": "Ovaj kod sada vodi do druge verzije modpacka. Ponovo otvori kod.",
+    "This code is for a different pack, not the one this installation was made from.": "Ovaj kod vodi do drugog modpacka, a ne onog od kojeg je napravljena ova instalacija.",
+    "This pack code no longer works. Ask for a new one.": "Ovaj kod više ne vodi do modpacka. Zatraži novi.",
+    "This code is now for a different version of the pack. Enter the code again.": "Ovaj kod sada vodi do druge verzije modpacka. Ponovo otvori kod.",
     "Couldn’t find this collection. Only public collections can be read, so check that it isn’t private.": "Ova kolekcija nije pronađena. Mogu se učitati samo javne kolekcije: provjeri da nije privatna.",
     "This computer has {physicalMib} MiB of memory. The game ({gameMib} MiB), the world server ({serverMib} MiB) and the system ({reserveMib} MiB) need more. Give the server or the game less memory.": "Ovaj računar ima {physicalMib} MiB memorije. Igri ({gameMib} MiB), serveru svijeta ({serverMib} MiB) i sistemu ({reserveMib} MiB) treba više. Dodijeli manje memorije serveru ili igri.",
     "This computer is already in a room. Leave it first.": "Ovaj računar je već u sobi. Prvo izađi iz nje.",
@@ -11312,8 +11402,8 @@
     "This folder can’t be turned into an installation.": "Od ove mape nije moguće napraviti instalaciju.",
     "This folder has too many files with that name.": "U ovoj mapi ima previše datoteka s tim nazivom.",
     "This folder isn’t a Minecraft world.": "Ova mapa nije Minecraft svijet.",
-    "This game run doesn’t exist.": "Ovo pokretanje igre ne postoji.",
-    "This game run is unknown.": "Ovo pokretanje igre nije poznato.",
+    "This game session doesn’t exist.": "Ovo pokretanje igre ne postoji.",
+    "The launcher doesn’t recognize this game session.": "Ovo pokretanje igre nije poznato.",
     "This game version isn’t available while safe chat is on, because it doesn’t have our mod that hides bad words and links.": "Ova verzija igre nije dostupna dok je uključen sigurni chat: nema naš mod koji skriva neprikladne riječi i veze.",
     "This installation already exists.": "Ova instalacija već postoji.",
     "This installation can’t have any more pinned files.": "Ova instalacija već ima najveći dozvoljeni broj zakačenih datoteka.",
@@ -11331,7 +11421,7 @@
     "This installation is too large to export as a modpack.": "Ova instalacija je prevelika za izvoz kao modpack.",
     "This installation needs Java 9 or newer. Choose another Java for it, or Auto.": "Ova instalacija zahtijeva Javu 9 ili noviju. Odaberite drugu Javu ili „Automatski“.",
     "This installation record was written by a newer launcher.": "Zapis ove instalacije napravljen je novijom verzijom pokretača.",
-    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app does not have it yet: it comes with an update.": "Ova instalacija se pokreće putem launchwrappera (Forge do 1.12.2, LiteLoader), kojem je na telefonu potrebna Java 8. Ova verzija aplikacije je još nema: stiže s ažuriranjem.",
+    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app doesn’t have it yet. It will be added in an update.": "Ova instalacija se pokreće putem launchwrappera (Forge do 1.12.2, LiteLoader), kojem je na telefonu potrebna Java 8. Ova verzija aplikacije je još nema: stiže s ažuriranjem.",
     "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which runs on Java 8 only. Choose Java 8 for it, or Auto.": "Ova instalacija se pokreće putem launchwrappera (Forge do 1.12.2, LiteLoader), koji radi samo na Javi 8. Odaberite Javu 8 ili „Automatski“.",
     "This installation uses the game's shared server list.": "Ova instalacija koristi zajednički spisak servera igre.",
     "This installation was created by a newer launcher and is read-only here.": "Ova instalacija je napravljena novijom verzijom pokretača i ovdje je dostupna samo za čitanje.",
@@ -11416,7 +11506,7 @@
     "This screen can’t be saved as the last one opened.": "Ovaj odjeljak se ne može zapamtiti kao posljednji otvoreni.",
     "This search can’t be done.": "Ova pretraga nije moguća.",
     "This server is not in the game's server list.": "Ovog servera nema na spisku servera igre.",
-    "This sign-in was replaced by a newer account action.": "Ovu prijavu zamijenila je novija radnja s računom.",
+    "This sign-in was canceled because you did something else with your accounts.": "Ovu prijavu zamijenila je novija radnja s računom.",
     "This theme isn’t one of the built-in themes or one of yours.": "Ove teme nema ni među gotovim ni među vašim temama.",
     "This value is out of range.": "Ova vrijednost je izvan dozvoljenog raspona.",
     "This version has changed. Try again.": "Ova verzija se promijenila. Pokušajte ponovo.",
@@ -11561,7 +11651,7 @@
     "The public mirror is paused for now.": "Javni zrcalni server privremeno je pauziran.",
     "The review service could not be reached. Try again later.": "Nije moguće povezati se sa servisom za recenzije. Pokušajte ponovo kasnije.",
     "The room's installation no longer exists.": "Instalacija ove sobe više ne postoji.",
-    "This computer has no graphics driver to install.": "Za ovaj računar nema odgovarajućeg grafičkog upravljačkog programa.",
+    "There’s no suitable graphics driver for this computer.": "Za ovaj računar nema odgovarajućeg grafičkog upravljačkog programa.",
     "This computer is not in that room now.": "Ovaj računar trenutno nije u toj sobi.",
     "This is not available on a phone.": "Ovo nije dostupno na telefonu.",
     "This isn’t a supported transaction link.": "Ovaj link za transakciju nije podržan.",
@@ -11572,7 +11662,7 @@
     "Write a few words first.": "Prvo napišite nekoliko riječi.",
     "Couldn’t connect the cloud: the sign-in was declined.": "Povezivanje s oblakom nije uspjelo: prijava je odbijena.",
     "The cloud didn’t finish signing you in.": "Prijava u oblak nije završena.",
-    "This build of the launcher can’t connect this cloud.": "Ova verzija pokretača ne može povezati ovaj oblak.",
+    "This build of the launcher can’t connect to this cloud service.": "Ova verzija pokretača ne može povezati ovaj oblak.",
     "Sync doesn’t know this world.": "Sinhronizacija ne prepoznaje ovaj svijet.",
     "Video languages must be up to 8 unique known language tags.": "Možeš odabrati najviše 8 različitih podržanih jezika videa.",
     "A world’s view distance must be between 4 and 16 chunks.": "Udaljenost iscrtavanja svijeta mora biti između 4 i 16 chunkova.",
@@ -11596,10 +11686,10 @@
     "The current host refused the world handoff.": "Trenutni domaćin odbio je prijenos svijeta.",
     "The transferred world files failed verification.": "Prenesene datoteke svijeta nisu prošle provjeru integriteta.",
     "The world handoff contains an invalid file entry.": "Prijenos svijeta sadrži neispravan zapis datoteke.",
-    "The world handoff manifest does not match what the room promised.": "Spisak datoteka za prijenos ne odgovara onome koji je soba najavila.",
+    "The list of transferred world files doesn’t match the one the room sent earlier.": "Spisak datoteka za prijenos ne odgovara onome koji je soba najavila.",
     "The world handoff size does not match its files.": "Veličina prijenosa svijeta ne odgovara veličini njegovih datoteka.",
     "The world handoff was cancelled.": "Prijenos svijeta je otkazan.",
-    "This world handoff uses an unsupported format.": "Ovaj prijenos svijeta koristi nepodržan format.",
+    "This world can’t be handed over because its format isn’t supported.": "Ovaj prijenos svijeta koristi nepodržan format.",
     "This file isn’t a Minecraft mod (.jar).": "Ova datoteka nije mod za Minecraft (.jar).",
     "Drag in just one folder, zip or .mrpack.": "Prevucite samo jednu mapu, zip ili .mrpack.",
     "Too many files selected.": "Odabrano je previše datoteka.",
@@ -11650,7 +11740,7 @@
     "The check found a problem in a friend’s mod, so it was removed from this installation. Press Play again to start without it.": "Provjerom je otkriven problem u prijateljevom modu pa je uklonjen iz ove instalacije. Ponovo pritisni „Igraj“ da pokreneš igru bez njega.",
     "The file couldn’t be added to this installation.": "Nije moguće dodati datoteku u ovu instalaciju.",
     "The modpack’s name or description has words or a link that can’t be shown to everyone. Change them and publish again.": "Naziv ili opis modpacka sadrži riječi ili link koji nisu prikladni za sve. Izmijeni ih i ponovo objavi modpack.",
-    "This code leads to a pack, not to a single file.": "Ovaj kod vodi do modpacka, a ne do pojedinačne datoteke.",
+    "This code is for a pack, not a single file.": "Ovaj kod vodi do modpacka, a ne do pojedinačne datoteke.",
     "This file can’t be added here.": "Ovu datoteku nije moguće dodati ovdje.",
     "This file is still being checked, and this computer’s sandbox can’t turn off the internet for it. Try again once the check is done.": "Provjera ove datoteke još traje, a izolirano okruženje na ovom računaru ne može joj onemogućiti pristup internetu. Pokušaj ponovo kad se provjera završi.",
     "This file is still being checked. Try again in a few minutes.": "Provjera ove datoteke još traje. Pokušaj ponovo za nekoliko minuta.",
@@ -11714,6 +11804,8 @@
     "There is not enough free disk space for the download.": "Nema dovoljno slobodnog prostora na disku za preuzimanje.",
     "Too many native libraries for LabyMod.": "Previše nativnih biblioteka za LabyMod.",
     "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "Ne možeš instalirati modpack ove sobe jer sadrži modove koji nisu na njegovom spisku. Zamoli vlasnika da ponovo otvori svijet s modovima.",
-    "Your device’s clock is wrong. Set the right date and time, then try again.": "Sat na tvom uređaju nije tačan. Postavi tačan datum i vrijeme pa pokušaj ponovo."
+    "Your device’s clock is wrong. Set the right date and time, then try again.": "Sat na tvom uređaju nije tačan. Postavi tačan datum i vrijeme pa pokušaj ponovo.",
+    "There’s nothing to bring in here. Choose another launcher’s folder, a mods folder or a zip with a world.": "Ovdje nema ničega za prijenos. Odaberi mapu drugog pokretača, mapu s modovima ili zip sa svijetom.",
+    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "Ovaj svijet je iz Minecrafta za telefone i konzole (Bedrock Edition). Java Edition ga ne može otvoriti."
   }
 }

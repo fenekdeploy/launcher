@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # The game's part of the APK (stage 3c), written into the app's
 # source folder before Gradle builds it:
-#   - jniLibs/arm64-v8a: the game host (android/game/host) and our GLFW and SDL3
-#     stand-ins (android/game/glfw, android/game/sdl), built here with the pinned NDK, and
+#   - jniLibs/arm64-v8a: the game host (android/game/host), the game's Vulkan
+#     (android/game/vulkan) and our GLFW and SDL3 stand-ins (android/game/glfw,
+#     android/game/sdl), built here with the pinned NDK, and
 #     the engine's libraries (android/engine/build.sh);
 #   - assets/game: the Java runtime (android/jre/build.sh) without its programs, LWJGL's
 #     jars, ASM for older mod loaders (asm/), the engine's licences (licenses/), the phone lab's check (android/game/check),
@@ -32,7 +33,7 @@ libs="$main/jniLibs/arm64-v8a"
 assets="$main/assets/game"
 rm -rf "$assets"
 mkdir -p "$libs" "$assets/jre" "$assets/lwjgl" "$assets/check"
-rm -f "$libs"/libgamehost.so "$libs"/libglfw.so "$libs"/libSDL3.so "$libs"/liblwjgl*.so "$libs"/libopenal.so "$libs"/libmobileglues.so \
+rm -f "$libs"/libgamehost.so "$libs"/libgamevulkan.so "$libs"/libglfw.so "$libs"/libSDL3.so "$libs"/liblwjgl*.so "$libs"/libopenal.so "$libs"/libmobileglues.so \
   "$libs"/libfreetype.so "$libs"/libshaderc.so "$libs"/libspirv-cross.so \
   "$libs"/libgl4es.so "$libs"/libvkcheck.so "$libs"/libzink.so
 work=$(mktemp -d)
@@ -43,14 +44,22 @@ trap 'rm -rf "$work"' EXIT
   -Wall -Wextra -Werror -Wshadow -Wconversion -Wno-sign-conversion \
   -fstack-protector-strong -D_FORTIFY_SOURCE=2 -fvisibility=hidden \
   -Wl,-z,relro,-z,now -Wl,--no-undefined -Wl,--build-id=none \
-  -o "$libs/libgamehost.so" "$here/host/gamehost.c" -landroid -llog -ldl
+  -o "$libs/libgamehost.so" "$here/host/gamehost.c" "$here/host/libraries.c" -landroid -llog -ldl
 "$toolchain/bin/llvm-strip" --strip-unneeded "$libs/libgamehost.so"
+# The game's Vulkan (android/game/vulkan), for both window stand-ins and for LWJGL.
+"$toolchain/bin/aarch64-linux-android$api-clang" -std=c11 -shared -fPIC -O2 \
+  -Wall -Wextra -Werror -Wshadow -Wconversion -Wno-sign-conversion \
+  -fstack-protector-strong -D_FORTIFY_SOURCE=2 -fvisibility=hidden \
+  -Wl,-z,relro,-z,now -Wl,--no-undefined -Wl,--build-id=none \
+  -Wl,-soname,libgamevulkan.so \
+  -o "$libs/libgamevulkan.so" "$here/vulkan/gamevulkan.c" -L"$libs" -lgamehost -landroid -llog -ldl
+"$toolchain/bin/llvm-strip" --strip-unneeded "$libs/libgamevulkan.so"
 # Our GLFW stand-in (android/game/glfw), which the game's LWJGL loads as libglfw.so.
 "$toolchain/bin/aarch64-linux-android$api-clang" -std=c11 -shared -fPIC -O2 \
   -Wall -Wextra -Werror -Wshadow -Wconversion -Wno-sign-conversion \
   -fstack-protector-strong -D_FORTIFY_SOURCE=2 -fvisibility=hidden \
   -Wl,-z,relro,-z,now -Wl,--no-undefined -Wl,--build-id=none \
-  -o "$libs/libglfw.so" "$here/glfw/glfw.c" -L"$libs" -lgamehost -landroid -llog -ldl
+  -o "$libs/libglfw.so" "$here/glfw/glfw.c" -L"$libs" -lgamehost -lgamevulkan -landroid -llog -ldl
 "$toolchain/bin/llvm-strip" --strip-unneeded "$libs/libglfw.so"
 # The OpenGL library LWJGL is given for zink (android/game/zink, stage 8): it hands
 # over the functions of our Mesa, which is downloaded, never in the APK.
@@ -169,6 +178,11 @@ cp -R "$work/engine/licenses" "$assets/licenses"
 cp "$work/engine/versions.txt" "$assets/licenses/versions.txt"
 mkdir -p "$assets/licenses/asm"
 cp "$here/licenses/asm/LICENSE.txt" "$assets/licenses/asm/LICENSE.txt"
+# Of the libraries a phone downloads for its mods (android/mod-libraries/build.sh).
+for part in zstd zstd-jni sqlite-jdbc; do
+  mkdir -p "$assets/licenses/$part"
+  cp "$here/licenses/$part/LICENSE.txt" "$assets/licenses/$part/LICENSE.txt"
+done
 for entry in "${ASM_JARS[@]}"; do
   read -r artifact sha256 <<< "$entry"
   echo "asm org.ow2.asm:$artifact:$ASM_VERSION sha256:$sha256" >> "$assets/licenses/versions.txt"
@@ -211,7 +225,7 @@ fi
 } > "$work/sdl-stubs.c"
 "$cc" "${sdl_flags[@]}" -shared -Wl,-z,relro,-z,now -Wl,--no-undefined -Wl,--build-id=none \
   -Wl,-soname,libSDL3.so -o "$libs/libSDL3.so" "$work/sdl.o" "$work/sdl-stubs.c" \
-  -L"$libs" -lgamehost -landroid -llog -ldl
+  -L"$libs" -lgamehost -lgamevulkan -landroid -llog -ldl
 "$toolchain/bin/llvm-strip" --strip-unneeded "$libs/libSDL3.so"
 "$toolchain/bin/llvm-nm" -D --defined-only --format=just-symbols "$libs/libSDL3.so" |
   LC_ALL=C sort -u > "$work/sdl-exported.txt"

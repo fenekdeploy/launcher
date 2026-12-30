@@ -299,6 +299,33 @@ fn busy_here(
     Ok(())
 }
 
+/// An install or repair that ended because the internet went away is asked for again by
+/// itself, first in line, and starts when the connection is back, as one asked
+/// for offline does.
+fn requeue_offline(state: &AppState, kind: OperationKind, instance_id: InstanceId) {
+    let mut queue = state.queue();
+    if !state.offline()
+        || !matches!(kind, OperationKind::Install | OperationKind::Repair)
+        || busy_here(state, &queue, instance_id).is_err()
+        || state.require_instance(instance_id).is_err()
+    {
+        return;
+    }
+    queue.insert(
+        0,
+        crate::state::dto::QueuedOperation {
+            queue_id: Uuid::new_v4().to_string(),
+            instance_id,
+            kind,
+            queued_at: Utc::now(),
+        },
+    );
+    state
+        .console()
+        .info("The internet went away: it goes on when the connection returns");
+    state.set_queue(queue);
+}
+
 /// Progress and cancellation handles passed to [`StateAccess::prepare_instance`].
 pub struct PrepareContext<'a> {
     pub root: &'a crate::storage::paths::DataRoot,
@@ -332,6 +359,11 @@ pub trait StateAccess: Send + Sync + 'static {
         _ctx: PrepareContext<'a>,
     ) -> BoxFuture<'a, LauncherResult<Option<PreparedInstance>>> {
         Box::pin(async { Ok(None) })
+    }
+
+    /// Looks whether the internet can be reached, after a request that got no answer.
+    fn look_at_connection(&self) -> BoxFuture<'_, ()> {
+        Box::pin(async {})
     }
 
     /// An install or repair recorded its result; the UI host may need to show it.
@@ -397,7 +429,7 @@ pub struct InstallService {
     requests: Mutex<Requests>,
     /// Held across every read-change-write of the queue and its request bookkeeping,
     /// so two requests at once can't both read the old queue and drop each other.
-    queue_gate: Mutex<()>,
+    queue_gate: Arc<Mutex<()>>,
 }
 
 fn lock_or<T>(mutex: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
@@ -430,7 +462,7 @@ impl InstallService {
             config,
             active: Arc::default(),
             requests: Mutex::default(),
-            queue_gate: Mutex::default(),
+            queue_gate: Arc::default(),
         }
     }
 
@@ -511,6 +543,7 @@ impl InstallService {
         };
         let active = Arc::clone(&self.active);
         let own = operation_id.clone();
+        let queue_gate = Arc::clone(&self.queue_gate);
         tokio::spawn(async move {
             let (outcome, report) = operation.run().await;
             // Clear this operation's entry before the permit goes: once it is
@@ -519,7 +552,17 @@ impl InstallService {
             clear_active(&active, &own);
             drop(permit);
             let launch_after = outcome.is_ok() && report.launch_after;
+            let cut_off = matches!(&outcome, Err(e) if e.code == ErrorCode::NetworkError);
             operation.finish(outcome, report);
+            if cut_off {
+                // An install can fail before the launcher has noticed that the internet
+                // is gone.
+                if !operation.state().offline() {
+                    operation.host.look_at_connection().await;
+                }
+                let _gate = lock_or(&queue_gate);
+                requeue_offline(operation.state(), operation.kind, operation.instance_id);
+            }
             if launch_after {
                 operation.host.launch_after_install(operation.instance_id);
             }
@@ -559,7 +602,7 @@ impl InstallService {
         }
         let mut queue = state.queue();
         // Offline, a request waits in the queue for the connection.
-        let offline = state.network() == crate::state::dto::NetworkStatus::Offline;
+        let offline = state.offline();
         if queue.is_empty() && state.activity().current().is_none() && !offline {
             return self.start(request_id, kind, instance_id);
         }
@@ -695,7 +738,7 @@ impl InstallService {
     /// periodically; does nothing while any operation or game holds the permit.
     pub fn start_queued(&self) {
         let state = self.host.app_state();
-        if state.network() == crate::state::dto::NetworkStatus::Offline {
+        if state.offline() {
             return;
         }
         let _gate = lock_or(&self.queue_gate);

@@ -69,6 +69,28 @@ function mount(props: Parameters<typeof Page>[0] = {}) {
   return { root, opener, dialog: screen.getByRole('dialog', { name: 'Question' }) };
 }
 
+describe('Dialog with a row that stays at the foot', () => {
+  it('opens at its start when the first focus stands in that row', () => {
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+    const Held = () => {
+      const ok = useRef<HTMLButtonElement>(null);
+      return (
+        <Dialog title="Question" initialFocus={ok} onClose={() => {}}>
+          <div style={{ position: 'sticky' }}>
+            <button ref={ok} type="button">
+              OK
+            </button>
+          </div>
+        </Dialog>
+      );
+    };
+    render(<Held />);
+    expect(screen.getByRole('button', { name: 'OK' })).toHaveFocus();
+    expect(focus).toHaveBeenLastCalledWith({ preventScroll: true });
+    focus.mockRestore();
+  });
+});
+
 describe('Dialog', () => {
   it('is a modal on the page body, the page under it out of reach', () => {
     const { root, dialog } = mount();
@@ -430,6 +452,25 @@ describe('Dialog close cross', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Back' }));
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(screen.getByRole('button', { name: 'Help: New world' })).toBeInTheDocument();
+    agent.mockRestore();
+  });
+
+  it('rises from the bottom edge of a phone by itself, a picture never', () => {
+    const agent = vi
+      .spyOn(navigator, 'userAgent', 'get')
+      .mockReturnValue('Mozilla/5.0 (Linux; Android 14)');
+    const { rerender } = render(
+      <Dialog title="Export" onClose={() => undefined}>
+        <button type="button">Save</button>
+      </Dialog>,
+    );
+    expect(screen.getByRole('dialog')).toHaveAttribute('data-from-below');
+    rerender(
+      <Dialog title="Export" full onClose={() => undefined}>
+        <button type="button">Save</button>
+      </Dialog>,
+    );
+    expect(screen.getByRole('dialog')).not.toHaveAttribute('data-from-below');
     agent.mockRestore();
   });
 

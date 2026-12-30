@@ -4,7 +4,7 @@ import { Notice } from '../../components/Notice';
 import type { HelperOutcome } from '../../lib/contracts';
 import { describeIpcError, ipc } from '../../lib/ipc';
 import { language, strings } from '../../lib/strings';
-import { FenekAvatar } from '../friends/FenekChat';
+import { FenekAvatar } from '../friends/FenekAvatar';
 import { onPhone } from './onPhone';
 import styles from './CrashHelp.module.css';
 

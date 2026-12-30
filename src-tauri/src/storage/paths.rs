@@ -291,6 +291,12 @@ impl DataRoot {
         self.root.join("cache").join("feed")
     }
 
+    /// The catalog's list of harmful mod files as last read, for a start of the game
+    /// without the internet.
+    pub fn harmful_mods(&self) -> PathBuf {
+        self.root.join("cache").join("harmful-mods.txt")
+    }
+
     /// The YouTube channels a player added to the feed. Kept on this
     /// computer only.
     pub fn feed_channels(&self) -> PathBuf {

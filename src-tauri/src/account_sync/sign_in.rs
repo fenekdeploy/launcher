@@ -189,7 +189,7 @@ impl CloudSignIn {
         self.app.as_ref().ok_or_else(|| {
             LauncherError::new(
                 ErrorCode::AuthNotConfigured,
-                "This build of the launcher can’t connect this cloud.",
+                "This build of the launcher can’t connect to this cloud service.",
             )
         })
     }

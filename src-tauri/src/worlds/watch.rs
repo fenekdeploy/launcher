@@ -137,7 +137,7 @@ async fn look<R: Runtime>(app: &AppHandle<R>, worlds: &Worlds, seen: &mut Seen) 
         seen.forget();
         return LookOutcome::Ok;
     }
-    if state.network() == crate::state::dto::NetworkStatus::Offline || state.quiet() {
+    if state.offline() || state.quiet() {
         return LookOutcome::Ok;
     }
     // Signed out: the next answer is a first look. Offline or a lost answer:

@@ -2,6 +2,8 @@ import { useId, useState } from 'react';
 import { Button } from '../../../components/Button';
 import { Choice } from '../../../components/Choice';
 import { Dialog } from '../../../components/Dialog';
+import { InstanceTile } from '../../../components/InstanceTile';
+import iconStyles from '../../instances/icons/InstanceIconForm.module.css';
 import { Notice } from '../../../components/Notice';
 import forms from '../../../components/forms.module.css';
 import type { FavOp } from '../../../lib/contracts';
@@ -75,7 +77,10 @@ export function SaveInstalledDialog({
     <Dialog title={t.saveInstalledTitle({ name })} onClose={onClose}>
       <div className={forms.form}>
         {unique.length === 0 ? (
-          <Notice tone="info">{t.saveInstalledNone}</Notice>
+          <div className={iconStyles.none}>
+            <InstanceTile id="" size={56} look={{ kind: 'art', key: 'chest', ground: null }} />
+            <p>{t.saveInstalledNone}</p>
+          </div>
         ) : (
           <>
             <p className={styles.lead}>{t.saveInstalledText({ count: unique.length })}</p>

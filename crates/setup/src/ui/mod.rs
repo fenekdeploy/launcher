@@ -73,6 +73,15 @@ impl Color {
         Self(self.0, a)
     }
 
+    /// Under a shade of black, as the launcher's pressed main button is.
+    pub const fn shaded(self) -> Self {
+        const fn part(c: u32) -> u32 {
+            c * 82 / 100
+        }
+        let (r, g, b) = (self.0 >> 16, (self.0 >> 8) & 0xff, self.0 & 0xff);
+        Self(part(r) << 16 | part(g) << 8 | part(b), self.1)
+    }
+
     pub fn r(&self) -> f32 {
         ((self.0 >> 16) & 0xff) as f32 / 255.0
     }
@@ -121,14 +130,39 @@ pub enum Action {
     ToggleEverything,
     /// The uninstaller's "Uninstall".
     Remove,
+    /// "Fix it", "Restore shortcut" and the try after a failed one: the launcher is
+    /// mended instead of removed (`win::mend`).
+    Mend,
+    /// "Restart": Windows restarts, and the mending goes on after it (`win::mend`).
+    Restart,
+    /// "Free up space": Windows' own page for it.
+    FreeSpace,
+    /// One of the six tiles "Something wrong? We can help".
+    Tile(u8),
+    /// The launcher opens at this place.
+    Help(crate::help::Topic),
+    /// "Ask Fenek" what went wrong, and the field for the player's own words.
+    AskFenek,
+    Words,
+    /// "It says I don't own the game".
+    NotBought,
+    /// Microsoft's page for a new password.
+    Password,
+    /// The launcher file's own report at VirusTotal.
+    VirusTotal,
+    /// The site's page on whether the launcher is safe.
+    Safety,
     /// The data folder in Explorer, before it is erased.
     OpenFolder,
-    /// An answer to "Why are you uninstalling?", by its place in `reason::REASONS`.
+    /// An answer to "Why are you leaving?", by its place in `reason::REASONS`.
     Reason(u8),
-    /// "Send" the answer.
-    Send,
-    /// The uninstaller's field for the answer in the player's words.
+    /// The uninstaller's field for the player's own words.
     Note,
+    /// "Send logs so we can find the problem", and the "?" beside it.
+    ToggleLogs,
+    LogsHelp,
+    /// "Done": the answer goes, and the window closes.
+    Done,
     /// "Tell us" on a failure: the report (`report.rs`).
     Report,
     /// "Open Discord" once the report is sent.
@@ -242,6 +276,8 @@ pub enum Icon {
     Shield,
     /// A speech bubble: "Tell us".
     Chat,
+    /// A row that opens something.
+    Onward,
 }
 
 /// A part of an icon, on a 20 × 20 grid, drawn with a 1.46 pixel round stroke: the
@@ -344,6 +380,8 @@ impl Icon {
                 Line(6.67, 13.33, 3.33, 16.67),
                 Line(3.33, 16.67, 3.33, 4.17),
             ],
+            Icon::Onward if rtl => vec![Bend([(12.5, 4.17), (6.67, 10.0), (12.5, 15.83)])],
+            Icon::Onward => vec![Bend([(7.5, 4.17), (13.33, 10.0), (7.5, 15.83)])],
             Icon::Folder => vec![
                 Bend([(2.5, 4.17), (7.71, 4.17), (9.38, 5.83)]),
                 Bend([(9.38, 5.83), (17.5, 5.83), (17.5, 16.67)]),
@@ -389,6 +427,13 @@ pub enum Kind {
         icon: Icon,
         color: Color,
     },
+    /// A ring `width` wide inside the rectangle.
+    Ring {
+        color: Color,
+        width: f32,
+    },
+    /// The corner of a speech bubble: a square standing on its tip.
+    Tail(Color),
     /// A row of blocks (`blocks`); `None`: still unknown, a run of lit blocks goes
     /// along the row.
     Progress {

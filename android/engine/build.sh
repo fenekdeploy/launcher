@@ -33,14 +33,18 @@ here=$(cd "$(dirname "$0")" && pwd)
 # its build.xml and miniz.c, which take android/engine/lwjgl-build.diff and 3.4.3's own
 # (the fork's miniz change is for Android before API 24). The same patch puts back the
 # #endif of the fork's Android guard in liburing's compat.h, which the three-way apply
-# drops next to the #endif 3.4.3 added there. The result is checked against the tree of
+# drops next to the #endif 3.4.3 added there. The fork's GLFWVulkan.java stays out too: it
+# makes a Vulkan surface itself from a window that would have to be Android's own, while
+# upstream's asks GLFW, which here is our stand-in (android/game/glfw).
+# android/engine/lwjgl-older-mods.diff gives the core back what LWJGL's modules of 3.3 and
+# older call in it (Pointer's UNSAFE and wrap): mods bring such modules. The result is checked against the tree of
 # a merge of 3.4.3 into the fork's branch, made and read by hand.
 LWJGL_UPSTREAM=https://github.com/LWJGL/lwjgl3
 LWJGL_UPSTREAM_COMMIT=30fac9b95f99cda97312232be25ba55297bf9951 # tag 3.4.3
 LWJGL_UPSTREAM_BASE=b800ccffab14396fc529ddb6c931b7c5c5226763 # tag 3.4.1
 LWJGL_REPO=https://github.com/AngelAuraMC/lwjgl3
 LWJGL_COMMIT=702c2102a2876cdf67d1d57f6819fa2d458217d9 # branch wip/rebase_3.4.1
-LWJGL_TREE=2f4586fdfd577e956c0b594e46b5c21b36a81208
+LWJGL_TREE=893a7badba2fd927e811820f040a801026b11f6d
 LWJGL_VERSION=3.4.3
 LIBFFI_URL=https://github.com/libffi/libffi/releases/download/v3.8.0/libffi-3.8.0.tar.gz
 LIBFFI_SHA256=7da3e2d9a171eb0a038f592ecad3ff2bb2550f3496d87b3b29ad0cf4430c0db4
@@ -189,8 +193,14 @@ done
 # compiler) lets an output array be indexed by a constant only. And 8-bit texture
 # updates through a buffer with rows of 64 pixels where the launcher sets
 # LAUNCHER_UPLOADS=pitch (Adreno 5xx); off unless that variable is set.
+# With LAUNCHER_UPLOADS=batch (PowerVR behind ANGLE) the many small updates of
+# animated sprites go to the driver as a few large ones (gl/upload_batch.cpp).
 # And a shader the driver has refused is tried once more with its matrices spelled out,
 # for old PowerVR compilers.
+# For mods' own graphics (Cosmic Horizons stopped at the title screen): a shader's macros
+# over several lines and its own declaration of gl_FragDepth are taken in every #version,
+# as desktop drivers take them, and an empty three-channel texture (GL_RGB16, GL_RGB16F,
+# GL_RGB32F) that is drawn into gets a fourth channel where the driver needs one.
 git -c core.hooksPath=/dev/null -C "$work/mobileglues" apply --whitespace=nowarn "$here/mobileglues.diff"
 # Its default folder is shared storage (/sdcard/MG), where another app could leave a
 # config.json or a shader cache for it to read. Ours has no default: without MG_DIR_PATH
@@ -389,12 +399,14 @@ checkout "$LWJGL_UPSTREAM" "$LWJGL_UPSTREAM_COMMIT" "$src"
 git -C "$src" fetch --quiet --no-auto-maintenance --depth 1 "$LWJGL_UPSTREAM" "$LWJGL_UPSTREAM_BASE"
 git -C "$src" fetch --quiet --no-auto-maintenance --depth 1 "$LWJGL_REPO" "$LWJGL_COMMIT"
 git -C "$src" diff --binary "$LWJGL_UPSTREAM_BASE" "$LWJGL_COMMIT" -- . ':(exclude)build.xml' \
-  ':(exclude)modules/lwjgl/core/src/main/c/dependencies/miniz/miniz.c' |
+  ':(exclude)modules/lwjgl/core/src/main/c/dependencies/miniz/miniz.c' \
+  ':(exclude)modules/lwjgl/glfw/src/generated/java/org/lwjgl/glfw/GLFWVulkan.java' |
   git -C "$src" apply --3way --index --whitespace=nowarn > "$work/lwjgl.apply.log" 2>&1 || {
   grep -v '^Applied patch' "$work/lwjgl.apply.log" | tail -40
   exit 1
 }
 git -C "$src" apply --index "$here/lwjgl-build.diff"
+git -C "$src" apply --index "$here/lwjgl-older-mods.diff"
 [ "$(git -C "$src" write-tree)" = "$LWJGL_TREE" ] || {
   echo "::error::LWJGL 3.4.3 with the fork's changes is not the checked tree" >&2
   exit 1
@@ -480,6 +492,38 @@ grep -q 'public static int nstbir_resize_uint8(long input_pixels' "$resize" || {
   echo "::error::LWJGL's STBImageResize did not get stb_image_resize 1's nstbir_resize_uint8" >&2
   exit 1
 }
+# LWJGL 3.4's tinyfd takes the message box's default button as a number and answers one,
+# where 3.3 and older took and gave a boolean. The games on those (Minecraft 1.13 to
+# 1.21) and their mods call the old shape and stopped with NoSuchMethodError (Memory
+# Settings warns about little memory with it, before the title screen). It comes back
+# next to the new one.
+# A phone has none of the programs tinyfd shows a box with, and without them it asks on
+# a console nobody can answer: the box's words go to the game's log instead, and the
+# answer is the default button. A box with "OK" and "Cancel" offers to do something, and
+# nobody agreed to it, so it is cancelled: Memory Settings has OK as its default, and OK
+# opens a hosting company's page and ends the game.
+dialogs="$src/modules/lwjgl/tinyfd/src/generated/java/org/lwjgl/util/tinyfd/TinyFileDialogs.java"
+perl -0pi -e '
+  s{public static native (int ntinyfd_messageBox\(long aTitle, long aMessage, long aDialogType, long aIconType, int aDefaultButton\));\n}{public static $1 \{
+        System.err.println("[tinyfd] " + memUTF8Safe(aTitle) + ": " + memUTF8Safe(aMessage));
+        return "okcancel".equals(memUTF8Safe(aDialogType)) ? 0 : aDefaultButton;
+    \}
+
+    \@Deprecated
+    public static boolean tinyfd_messageBox(\@Nullable ByteBuffer aTitle, \@Nullable ByteBuffer aMessage, ByteBuffer aDialogType, ByteBuffer aIconType, boolean aDefaultButton) \{
+        return tinyfd_messageBox(aTitle, aMessage, aDialogType, aIconType, aDefaultButton ? 1 : 0) != 0;
+    \}
+
+    \@Deprecated
+    public static boolean tinyfd_messageBox(\@Nullable CharSequence aTitle, \@Nullable CharSequence aMessage, CharSequence aDialogType, CharSequence aIconType, boolean aDefaultButton) \{
+        return tinyfd_messageBox(aTitle, aMessage, aDialogType, aIconType, aDefaultButton ? 1 : 0) != 0;
+    \}
+}' "$dialogs"
+if grep -q 'native int ntinyfd_messageBox(' "$dialogs" ||
+  [ "$(grep -c 'public static boolean tinyfd_messageBox(' "$dialogs")" != 2 ]; then
+  echo "::error::LWJGL's TinyFileDialogs did not get the message box of LWJGL 3.3" >&2
+  exit 1
+fi
 native="$src/bin/libs/native/linux/arm64/org/lwjgl"
 mkdir -p "$native/freetype" "$src/bin/libs/java" "$src/bin/classes/generator" \
   "$src/bin/classes/templates/META-INF"
@@ -548,6 +592,11 @@ javap -cp "$jars/lwjgl-glfw.jar" org.lwjgl.glfw.GLFWImage |
 javap -cp "$jars/lwjgl-stb.jar" org.lwjgl.stb.STBImageResize |
   grep 'public static int nstbir_resize_uint8(long, int, int, int, long, int, int, int, int)' >/dev/null || {
   echo "::error::LWJGL's stb lost stb_image_resize 1's nstbir_resize_uint8" >&2
+  exit 1
+}
+javap -cp "$jars/lwjgl-tinyfd.jar" org.lwjgl.util.tinyfd.TinyFileDialogs |
+  grep 'public static boolean tinyfd_messageBox(java.lang.CharSequence, java.lang.CharSequence, java.lang.CharSequence, java.lang.CharSequence, boolean)' >/dev/null || {
+  echo "::error::LWJGL's tinyfd lost the message box of LWJGL 3.3" >&2
   exit 1
 }
 javap -cp "$jars/lwjgl-opengl.jar" org.lwjgl.opengl.GL11 | grep 'glGetFloat(int, java.nio.FloatBuffer)' >/dev/null || {
@@ -656,7 +705,7 @@ cp "$lib"/*.so "$pack/lib/"
 cp "$jars"/*.jar "$pack/lwjgl/"
 # Each part: name, version, where its source is and the commit or SHA-256 built.
 {
-  echo "lwjgl $LWJGL_VERSION $LWJGL_UPSTREAM $LWJGL_UPSTREAM_COMMIT with $LWJGL_REPO $LWJGL_COMMIT over $LWJGL_UPSTREAM_BASE, patch:android/engine/lwjgl-build.diff:sha256:$(sha256sum "$here/lwjgl-build.diff" | cut -d' ' -f1), tree $LWJGL_TREE, the structs' mallocStack and callocStack and a dlopen that is a call (android/engine/build.sh)"
+  echo "lwjgl $LWJGL_VERSION $LWJGL_UPSTREAM $LWJGL_UPSTREAM_COMMIT with $LWJGL_REPO $LWJGL_COMMIT over $LWJGL_UPSTREAM_BASE, patch:android/engine/lwjgl-build.diff:sha256:$(sha256sum "$here/lwjgl-build.diff" | cut -d' ' -f1), patch:android/engine/lwjgl-older-mods.diff:sha256:$(sha256sum "$here/lwjgl-older-mods.diff" | cut -d' ' -f1), tree $LWJGL_TREE, the structs' mallocStack and callocStack, tinyfd's old message box and a dlopen that is a call (android/engine/build.sh)"
   echo "openal-soft $OPENAL_TAG $OPENAL_REPO $OPENAL_COMMIT"
   echo "mobileglues - $MG_REPO $MG_COMMIT patch:android/engine/mobileglues.diff:sha256:$(sha256sum "$here/mobileglues.diff" | cut -d' ' -f1)"
   for submodule in "${MG_SUBMODULES[@]}"; do

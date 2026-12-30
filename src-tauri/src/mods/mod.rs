@@ -479,17 +479,68 @@ pub struct Hit {
     /// Our review's first sentence in the language searched in, once the review is in
     /// all of the site's languages: the tile shows it over the summary.
     pub pitch: Option<String>,
+    /// A modpack's mods and how it suits this phone (`light`, `heavy`, `computer`), as the
+    /// catalog says it to a phone.
+    pub mods: Option<u32>,
+    /// Not `fit`: a folder's card has one of its own beside this hit's fields.
+    pub pack_fit: Option<&'static str>,
+}
+
+/// How a modpack suits a phone, in the catalog's words.
+const FITS: &[&str] = &["light", "heavy", "computer"];
+
+/// The catalog's `mods` and `fit`: both, or neither.
+fn pack_fit(value: &Value) -> Option<(u32, &'static str)> {
+    let mods = value["mods"]
+        .as_u64()
+        .and_then(|m| u32::try_from(m).ok())
+        .filter(|m| (1..=10_000).contains(m))?;
+    let word = value["fit"].as_str()?;
+    let fit = FITS.iter().find(|f| **f == word)?;
+    Some((mods, *fit))
+}
+
+/// What a phone tells the catalog about itself: how strong it is, one of four words. A
+/// computer tells nothing.
+pub fn phone_word(physical_mib: Option<u64>) -> Option<&'static str> {
+    crate::smooth::PHONE
+        .then(|| phone_word_for(crate::smooth::this_phone_tier(physical_mib), physical_mib))
+}
+
+/// [`phone_word`] of a phone of `tier`: a light one with too little memory for a large pack
+/// is `small`, whatever its processor.
+fn phone_word_for(tier: crate::smooth::Tier, physical_mib: Option<u64>) -> &'static str {
+    let small = physical_mib.is_some_and(|mib| mib < crate::smooth::PHONE_SMALL_BELOW_MIB.get());
+    if small && tier == crate::smooth::Tier::Light {
+        "small"
+    } else {
+        crate::pc_fps::tier_word(tier)
+    }
+}
+
+/// A modpack against this phone: its mods, how it suits it, and the memory such a
+/// pack asks for and the game gets here, in MiB.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PhoneFit {
+    pub mods: u32,
+    pub fit: &'static str,
+    pub needs_mib: Option<u32>,
+    pub gets_mib: Option<u32>,
 }
 
 impl Hit {
     fn from(value: &Value) -> Option<Self> {
         let id = value["id"].as_str().filter(|i| our_id(i))?.to_owned();
+        let fit = pack_fit(value);
         Some(Self {
             id,
             kind: kind(value["kind"].as_str()?)?,
             slug: line(value["slug"].as_str().unwrap_or_default(), 64),
             title: line(value["title"].as_str().unwrap_or_default(), 256),
             summary: line(value["summary"].as_str().unwrap_or_default(), 512),
+            mods: fit.map(|(mods, _)| mods),
+            pack_fit: fit.map(|(_, fit)| fit),
             icon: value["iconThumb"].as_str().and_then(our_picture),
             downloads: value["downloads"].as_i64().unwrap_or(0).max(0),
             status: status(&value["status"]),
@@ -708,6 +759,9 @@ pub struct Project {
     /// A modpack's graphics in 26.2+, as its author set them.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub graphics: Option<crate::graphics::PackGraphics>,
+    /// On a phone, how this modpack suits it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub phone_fit: Option<PhoneFit>,
 }
 
 fn side(value: &Value) -> String {
@@ -787,6 +841,12 @@ impl Project {
                 .collect(),
             trailers: trailers(&value["trailers"]),
             translation: translation(value),
+            phone_fit: pack_fit(value).map(|(mods, fit)| PhoneFit {
+                mods,
+                fit,
+                needs_mib: None,
+                gets_mib: None,
+            }),
             graphics: {
                 let g = crate::graphics::PackGraphics::from_catalog(&value["graphics"]);
                 (g.pc.is_some() || g.phone.is_some()).then_some(g)
@@ -1365,6 +1425,21 @@ impl Found {
     }
 }
 
+/// Asks the catalog to look for files it does not have, so the player need not add
+/// their mods with a link: once found and checked they are its own. Where each look stands,
+/// by SHA-1; empty when the catalog gave no answer.
+pub async fn look_for<C: Catalog>(
+    catalog: &C,
+    sha1s: impl Iterator<Item = String>,
+) -> HashMap<String, FindState> {
+    let ask: Vec<(String, Option<u64>)> = sha1s.map(|sha1| (sha1, None)).collect();
+    let mut looks = HashMap::new();
+    for chunk in ask.chunks(200) {
+        looks.extend(catalog.find(chunk).await.unwrap_or_default());
+    }
+    looks
+}
+
 /// A file on CurseForge by its numbers.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct CurseforgeFile {
@@ -1410,7 +1485,7 @@ impl FindState {
     }
 
     /// How long an answer is kept, so a window opened again does not ask
-    /// again (the catalog takes ten looks an hour from an address).
+    /// again (the catalog takes 40 looks an hour from an address).
     fn holds(self) -> std::time::Duration {
         match self {
             Self::Known | Self::No => std::time::Duration::from_secs(30 * 60),
@@ -1486,6 +1561,11 @@ pub struct SearchQuery {
     /// The interface's language: hits' summaries come translated into it
     /// when the catalog has them (others are not sent).
     pub lang: Option<String>,
+    /// On a phone, only modpacks that suit it so ([`FITS`]); a computer has none.
+    pub fit: Option<String>,
+    /// [`phone_word`], never the interface's.
+    #[serde(skip)]
+    pub device: Option<&'static str>,
     /// No players' projects: the parent chose so, never the interface.
     #[serde(skip)]
     pub no_players: bool,
@@ -1515,6 +1595,17 @@ impl SearchQuery {
                     return Err(bad());
                 }
                 q.append_pair("kind", kind);
+            }
+            if let Some(fit) = &self.fit
+                && (!FITS.contains(&fit.as_str()) || self.kind.as_deref() != Some("modpack"))
+            {
+                return Err(bad());
+            }
+            if let Some(device) = self.device {
+                q.append_pair("device", device);
+                if let Some(fit) = &self.fit {
+                    q.append_pair("fit", fit);
+                }
             }
             if let Some(game) = &self.game {
                 if !game_version(game) {
@@ -1924,18 +2015,21 @@ impl Client {
         let retry = (built.method() == reqwest::Method::GET)
             .then(|| built.try_clone())
             .flatten();
-        match self.pool_client().execute(built).await {
+        match crate::connectivity::through(self.pool_client().execute(built)).await {
             Ok(response) => Ok(response),
             Err(first) => {
-                if let Some(again) = retry {
+                // Offline nobody was asked, and nobody would be now.
+                if let Some(again) = retry.filter(|_| first.error().is_some()) {
                     self.reset_pool();
                     tokio::time::sleep(std::time::Duration::from_millis(300)).await;
-                    self.pool_client().execute(again).await.map_err(|e| {
-                        crate::net::log_transport_failure("mods", &e);
-                        network()
-                    })
+                    crate::connectivity::through(self.pool_client().execute(again))
+                        .await
+                        .map_err(|e| {
+                            e.log("mods");
+                            network()
+                        })
                 } else {
-                    crate::net::log_transport_failure("mods", &first);
+                    first.log("mods");
                     Err(network())
                 }
             }
@@ -1979,14 +2073,25 @@ impl Client {
 
     /// A project's page, with its translation into `lang` (any of the launcher's) when
     /// the catalog has one; asking in a language makes the catalog translate it.
-    pub async fn project_in(&self, id: &str, lang: Option<&str>) -> LauncherResult<Project> {
+    /// `device` is [`phone_word`].
+    pub async fn project_in(
+        &self,
+        id: &str,
+        lang: Option<&str>,
+        device: Option<&'static str>,
+    ) -> LauncherResult<Project> {
         if !project_ref(id) {
             return Err(not_found());
         }
-        let path = match translation_language(lang) {
-            Some(lang) => format!("/v1/projects/{id}?lang={lang}"),
-            None => format!("/v1/projects/{id}"),
-        };
+        let asked: Vec<String> = [
+            translation_language(lang).map(|lang| format!("lang={lang}")),
+            device.map(|device| format!("device={device}")),
+        ]
+        .into_iter()
+        .flatten()
+        .collect();
+        let mark = if asked.is_empty() { "" } else { "?" };
+        let path = format!("/v1/projects/{id}{mark}{}", asked.join("&"));
         let value = self.get(&path, MAX_ANSWER_BYTES).await?;
         Project::from(&value).ok_or_else(server)
     }
@@ -2523,14 +2628,11 @@ impl Client {
 
     /// Sends a request; its status and JSON answer, whatever the status.
     async fn answer(request: reqwest::RequestBuilder, max: usize) -> LauncherResult<(u16, Value)> {
-        let response = request
-            .header(reqwest::header::ACCEPT, "application/json")
-            .send()
-            .await
-            .map_err(|e| {
-                crate::net::log_transport_failure("mods", &e);
-                network()
-            })?;
+        let request = request.header(reqwest::header::ACCEPT, "application/json");
+        let response = crate::connectivity::send(request).await.map_err(|e| {
+            e.log("mods");
+            network()
+        })?;
         let status = response.status().as_u16();
         let bytes = crate::launcher_account::body_within(response, max)
             .await
@@ -2709,7 +2811,7 @@ impl Catalog for Client {
     }
 
     async fn project(&self, id: &str) -> LauncherResult<Project> {
-        self.project_in(id, None).await
+        self.project_in(id, None, None).await
     }
 
     async fn versions(
@@ -2975,6 +3077,12 @@ impl Catalog for Client {
 const MAX_HARMFUL_PAGES: usize = 40;
 /// How long the list of harmful files is kept before it is read again.
 const HARMFUL_FRESH: std::time::Duration = std::time::Duration::from_secs(3600);
+/// How long a start of the game waits for a newer list when an older one is kept.
+const HARMFUL_WAIT: std::time::Duration = std::time::Duration::from_secs(4);
+/// How long after an unanswered ask a start takes what is kept without asking.
+const HARMFUL_AGAIN: std::time::Duration = std::time::Duration::from_secs(20);
+/// The largest list read from disk: every page full, a line each.
+const MAX_HARMFUL_FILE_BYTES: u64 = MAX_HARMFUL_PAGES as u64 * 1000 * 41;
 
 impl Client {
     /// The SHA-1 of every file the catalog holds back as harmful
@@ -2993,9 +3101,7 @@ impl Client {
             }
             let value = self.send(self.http.get(url), MAX_ANSWER_BYTES).await?;
             for f in value["files"].as_array().into_iter().flatten().take(1000) {
-                if let Some(sha1) = f["sha1"].as_str().filter(|h| {
-                    h.len() == 40 && h.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
-                }) {
+                if let Some(sha1) = f["sha1"].as_str().filter(|h| is_sha1(h)) {
                     out.insert(sha1.to_owned());
                 }
             }
@@ -3027,6 +3133,10 @@ pub struct Mods {
     pub import_places: std::sync::Mutex<Vec<std::path::PathBuf>>,
     /// The harmful files' SHA-1 and when they were read.
     harmful: std::sync::Mutex<Option<(std::time::Instant, Arc<HashSet<String>>)>>,
+    /// When a start of the game last asked for that list and got no answer.
+    harmful_failed: std::sync::Mutex<Option<std::time::Instant>>,
+    /// The list last written to the disk, so a start writes only a newer one.
+    harmful_kept: std::sync::Mutex<Option<Arc<HashSet<String>>>>,
     /// One change of the favourites at a time: a sync and a press
     /// never interleave over `favourites.json`.
     pub favs: tauri::async_runtime::Mutex<()>,
@@ -3050,6 +3160,8 @@ impl Mods {
             import: std::sync::Mutex::new(Vec::new()),
             import_places: std::sync::Mutex::new(Vec::new()),
             harmful: std::sync::Mutex::new(None),
+            harmful_failed: std::sync::Mutex::new(None),
+            harmful_kept: std::sync::Mutex::new(None),
             favs: tauri::async_runtime::Mutex::new(()),
             preparing: std::sync::Mutex::new(HashMap::new()),
             queued_imports: std::sync::Mutex::new(HashMap::new()),
@@ -3079,24 +3191,141 @@ impl Mods {
         Ok(list)
     }
 
-    /// Returns the harmful SHA-1 set, falling back to the last cached copy (or empty)
-    /// when offline so offline launches and previews never block on the network.
-    pub async fn harmful_best_effort(&self) -> Arc<HashSet<String>> {
-        if let Ok(list) = self.harmful().await {
-            return list;
+    /// The harmful files' SHA-1 for a start of the game, which must not wait on the
+    /// network: the list just read, else asked for a few seconds at most, else
+    /// the last one kept on disk. Only a launcher that never read the list waits for it as
+    /// long as any request.
+    pub async fn harmful_best_effort(&self, state: &AppState) -> Arc<HashSet<String>> {
+        self.harmful_for_launch(state.data_root().as_ref(), HARMFUL_WAIT)
+            .await
+    }
+
+    async fn harmful_for_launch(
+        &self,
+        root: Option<&crate::storage::paths::DataRoot>,
+        wait: std::time::Duration,
+    ) -> Arc<HashSet<String>> {
+        let lock = || {
+            self.harmful
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+        };
+        let in_memory = lock().clone();
+        if let Some((read, list)) = &in_memory
+            && read.elapsed() < HARMFUL_FRESH
+        {
+            // Read by something else than a start: kept for the next one offline too.
+            if let Some(root) = root {
+                self.keep_harmful(root, list).await;
+            }
+            return Arc::clone(list);
         }
-        self.harmful
+        let kept = match (in_memory, root) {
+            (Some((_, list)), _) => Some(list),
+            (None, Some(root)) => {
+                let root = root.clone();
+                tokio::task::spawn_blocking(move || kept_harmful(&root))
+                    .await
+                    .ok()
+                    .flatten()
+                    .map(Arc::new)
+            }
+            (None, None) => None,
+        };
+        // Play asks twice in a row (the question before it and the start itself): the
+        // second does not wait again for what just did not answer.
+        let just_failed = self
+            .harmful_failed
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .is_some_and(|at| at.elapsed() < HARMFUL_AGAIN);
+        if just_failed {
+            return kept.unwrap_or_default();
+        }
+        let asked = if kept.is_some() {
+            tokio::time::timeout(wait, self.harmful())
+                .await
+                .ok()
+                .and_then(Result::ok)
+        } else {
+            self.harmful().await.ok()
+        };
+        *self
+            .harmful_failed
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner) =
+            asked.is_none().then(std::time::Instant::now);
+        match asked {
+            Some(list) => {
+                if let Some(root) = root {
+                    self.keep_harmful(root, &list).await;
+                }
+                list
+            }
+            None => kept.unwrap_or_default(),
+        }
+    }
+
+    /// Keeps the list for the next start without the internet, off the threads that serve
+    /// everything else: it can hold tens of thousands of lines.
+    async fn keep_harmful(
+        &self,
+        root: &crate::storage::paths::DataRoot,
+        list: &Arc<HashSet<String>>,
+    ) {
+        let is_kept = crate::sync::lock(&self.harmful_kept)
             .as_ref()
-            .map(|(_, list)| Arc::clone(list))
-            .unwrap_or_else(|| Arc::new(HashSet::new()))
+            .is_some_and(|kept| Arc::ptr_eq(kept, list));
+        if is_kept {
+            return;
+        }
+        let (root, new) = (root.clone(), Arc::clone(list));
+        let written = tokio::task::spawn_blocking(move || keep_harmful(&root, &new)).await;
+        if written.unwrap_or(false) {
+            *crate::sync::lock(&self.harmful_kept) = Some(Arc::clone(list));
+        }
     }
 }
 
-/// Fails at once while the launcher knows it is offline.
+/// Whether `hash` is a SHA-1 as the catalog writes it.
+fn is_sha1(hash: &str) -> bool {
+    hash.len() == 40 && hash.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
+}
+
+/// The harmful list kept on disk: one SHA-1 a line. None when there is no whole one.
+fn kept_harmful(root: &crate::storage::paths::DataRoot) -> Option<HashSet<String>> {
+    use std::io::Read as _;
+    let mut text = String::new();
+    std::fs::File::open(root.harmful_mods())
+        .ok()?
+        .take(MAX_HARMFUL_FILE_BYTES + 1)
+        .read_to_string(&mut text)
+        .ok()?;
+    if text.len() as u64 > MAX_HARMFUL_FILE_BYTES || !text.lines().all(is_sha1) {
+        return None;
+    }
+    Some(text.lines().map(str::to_owned).collect())
+}
+
+/// Writes the list to the disk; false when it could not be written.
+fn keep_harmful(root: &crate::storage::paths::DataRoot, list: &HashSet<String>) -> bool {
+    if kept_harmful(root).as_ref() == Some(list) {
+        return true;
+    }
+    let mut lines: Vec<&str> = list.iter().map(String::as_str).collect();
+    lines.sort_unstable();
+    let path = root.harmful_mods();
+    if let Some(parent) = path.parent() {
+        let _ = std::fs::create_dir_all(parent);
+    }
+    crate::storage::atomic::write(&path, lines.join("\n").as_bytes()).is_ok()
+}
+
+/// Refuses while the launcher knows it is offline: only for what changes or
+/// gathers something of its own before its first request. The requests themselves are
+/// refused at once by [`crate::connectivity::send`].
 pub fn online(state: &AppState) -> LauncherResult<()> {
-    if state.network() == crate::state::dto::NetworkStatus::Offline {
+    if state.offline() {
         Err(network())
     } else {
         Ok(())

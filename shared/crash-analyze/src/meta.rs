@@ -57,6 +57,58 @@ pub fn level(line: &str) -> LogLevel {
     }
 }
 
+/// A line of the game's output without log4j's XML wrapping.
+pub(crate) fn untagged(line: &str) -> String {
+    static TAG: LazyLock<Regex> = LazyLock::new(|| re(r"</?log4j:[A-Za-z]+[^>]*>"));
+    let text = TAG.replace_all(line, "");
+    let text = text.replace("<![CDATA[", "").replace("]]>", "");
+    text.trim_end().to_owned()
+}
+
+/// The lines of the game's output as its console shows them, each with the level it was
+/// logged at. A message's further lines have the level of its first, and what the game or
+/// Java prints past the logger counts as a warning at least.
+pub fn unwrapped(text: &str) -> Vec<(LogLevel, String)> {
+    static EVENT: LazyLock<Regex> = LazyLock::new(|| re(r#"<log4j:Event [^>]*\blevel="([A-Z]+)""#));
+    let named = |name: &str| match name {
+        "ERROR" | "FATAL" => LogLevel::Error,
+        "WARN" => LogLevel::Warn,
+        _ => LogLevel::Plain,
+    };
+    let printed = |line: &str| match level(line) {
+        LogLevel::Error => LogLevel::Error,
+        _ if line.starts_with('#') => LogLevel::Error,
+        _ => LogLevel::Warn,
+    };
+    let mut out = Vec::new();
+    // The level of the message being read: an event's, or a line's with its own time.
+    let mut held: Option<LogLevel> = None;
+    for raw in text.lines() {
+        if let Some(event) = EVENT.captures(raw) {
+            held = Some(named(&event[1]));
+        }
+        let mut line = untagged(raw);
+        // The tag's own indent is not the message's.
+        if raw.trim_start().starts_with("<log4j:") {
+            line = line.trim_start().to_owned();
+        }
+        let timed = line
+            .strip_prefix('[')
+            .is_some_and(|l| l.starts_with(|c: char| c.is_ascii_digit()));
+        if timed {
+            held = Some(level(&line));
+        }
+        if !line.trim().is_empty() {
+            let at = held.unwrap_or_else(|| printed(&line));
+            out.push((at, line));
+        }
+        if raw.contains("</log4j:Event>") {
+            held = None;
+        }
+    }
+    out
+}
+
 /// Counts distinct error runs (a message + its stacktrace counts as 1) and warning lines.
 pub fn count_levels(text: &str) -> (usize, usize) {
     let mut errors = 0usize;

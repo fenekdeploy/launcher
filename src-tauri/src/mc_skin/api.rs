@@ -80,7 +80,9 @@ impl Api {
             Body::Json(json) => request.json(&json),
             Body::Form(kind, bytes) => request.header(CONTENT_TYPE, kind).body(bytes),
         };
-        let mut response = request.send().await.map_err(|_| Fault::Network)?;
+        let mut response = crate::connectivity::send(request)
+            .await
+            .map_err(|_| Fault::Network)?;
         let status = response.status();
         if response
             .content_length()

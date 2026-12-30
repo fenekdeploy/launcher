@@ -1,0 +1,171 @@
+/* What this computer does now in a world: one quiet card for every state. */
+.band {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+/* Focused when the button that had the focus went with a state; it shows no ring. */
+.band:focus {
+  outline: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.picture {
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  flex: none;
+  border-radius: var(--radius-md);
+}
+
+.text {
+  display: grid;
+  flex: 1 1 0;
+  gap: 0.125rem;
+  min-inline-size: 0;
+}
+
+/* The mark and the "?" stand by the title's first line. */
+.head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.head > :not(.title) {
+  flex: none;
+}
+
+.warn {
+  margin-block-start: 0.2em;
+  color: var(--color-warning-text);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.hint {
+  margin: 0;
+  color: var(--color-text-2);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.facts {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  overflow-wrap: anywhere;
+}
+
+.progress {
+  margin-block-start: var(--space-2);
+}
+
+.actions {
+  composes: row from '../../components/ButtonRow.module.css';
+  flex: none;
+}
+
+.actions:empty {
+  display: none;
+}
+
+/* "⋯" alone. */
+.corner {
+  flex: none;
+}
+
+.menuButton {
+  composes: moreButton from './Worlds.module.css';
+  block-size: 2rem;
+  inline-size: 2rem;
+}
+
+.more {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.more:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list > li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block: var(--space-2);
+  border-block-end: 1px solid var(--color-border);
+  font-size: var(--font-size-sm);
+}
+
+.list > li:last-child {
+  border: 0;
+}
+
+.list bdi {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.list span {
+  flex: none;
+  color: var(--color-text-muted);
+}
+
+/* A phone: the text beside the picture, the buttons in a row of their own under it. */
+:root[data-android] .row {
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+:root[data-android] .actions {
+  flex: 1 1 100%;
+}
+
+:root[data-android] .actions > button {
+  flex: 1 1 0;
+  min-inline-size: fit-content;
+  min-block-size: 2.75rem;
+}
+
+:root[data-android] .actions .menuButton {
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+}
+
+:root[data-android] .corner {
+  margin: -0.5rem -0.5rem 0 0;
+}
+
+:root[data-android] .corner button {
+  border-color: transparent;
+}

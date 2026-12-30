@@ -69,19 +69,36 @@ pub struct SiteLink {
     /// once the key matched, or for a start from the command line.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub start: bool,
+    /// `instance`: turn "Smooth play" on before its game starts. Only the uninstaller's
+    /// help asks for it (`uninstall_help`), never a link.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub smooth: bool,
+    /// `help`: the crash whose window opens, with the fix to press.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub crash: Option<crate::uninstall_help::Asked>,
+    /// `help`: the way to the place the topic is about.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub way: Option<crate::help_guide::Way>,
+    /// `help`: the ID of the mod the topic is about; never sent on.
+    #[serde(skip)]
+    pub about: Option<String>,
     /// `instance`: the key the link carried, until `arrive` compares it; never sent on.
     #[serde(skip)]
     key: Option<String>,
 }
 
 impl SiteLink {
-    fn new(kind: &'static str, slug: String) -> Self {
+    pub(crate) fn new(kind: &'static str, slug: String) -> Self {
         Self {
             kind,
             slug,
             build: None,
             from: None,
             start: false,
+            smooth: false,
+            crash: None,
+            way: None,
+            about: None,
             key: None,
         }
     }
@@ -98,6 +115,9 @@ const OPEN: &str = "open";
 const PLAY: &str = "play";
 /// The kind of an installation's link.
 pub const INSTANCE: &str = "instance";
+/// The kind of a start by the uninstaller's help (`uninstall_help`): a topic of its
+/// list, only from the command line.
+pub const HELP: &str = "help";
 /// The kind of a game version's link: the new-installation form with it chosen.
 const VERSION: &str = "version";
 /// Where a link to play says it was put (shared/server-builds.json `froms`).
@@ -213,6 +233,18 @@ pub fn instance_in_args(args: &[String]) -> Option<SiteLink> {
         from: Some(start.from.word()),
         start: true,
         ..SiteLink::new(INSTANCE, start.id.to_string())
+    })
+}
+
+/// `--help-with <topic> [<mod>]`, as the uninstaller starts the launcher: what the player's answer
+/// there needs. A start from a link never takes it.
+pub fn help_in_args(args: &[String]) -> Option<SiteLink> {
+    if from_link(args) {
+        return None;
+    }
+    crate::uninstall_help::topic_in_args(args).map(|(topic, about)| SiteLink {
+        about,
+        ..SiteLink::new(HELP, topic.to_owned())
     })
 }
 
@@ -417,6 +449,9 @@ pub fn arrive<R: Runtime>(app: &AppHandle<R>, link: Option<SiteLink>) -> bool {
         note("A site link was refused");
         return false;
     };
+    if link.kind == HELP {
+        link = crate::uninstall_help::ready(app, link);
+    }
     // An installation's link starts its game only with its key; one the player does not
     // have opens nothing.
     if link.kind == INSTANCE {

@@ -59,7 +59,6 @@
       "tester": "ટેસ્ટ એકાઉન્ટ",
       "loading": "પ્રોગ્રામ લોડ થઈ રહ્યો છે…",
       "unreachable": "અત્યારે પ્રોગ્રામની સેવા ઉપલબ્ધ નથી.",
-      "retry": "ફરી પ્રયાસ કરો",
       "closed": "પ્રોગ્રામ હજી શરૂ થયો નથી.",
       "rules": "નિયમો",
       "signIn": "તમારા લૉન્ચર એકાઉન્ટમાં સાઇન ઇન કરો",
@@ -323,7 +322,7 @@
         "update": "અપડેટ કરો",
         "later": "પછી"
       },
-      "helpTip": "વ્યૂઝની સંખ્યાને તમારા દરથી ગુણવામાં આવે છે અને ચુકવણી પહેલાં રકમ થોડા સમય માટે રોકી રાખવામાં આવે છે. તમે દરરોજ વધુમાં વધુ 10 વિડિયો મોકલી શકો છો અને એકસાથે વધુમાં વધુ 50 સક્રિય વિડિયો રાખી શકો છો."
+      "helpTip": "વ્યૂઝની સંખ્યાને તમારા દરથી ગુણવામાં આવે છે અને પૈસા મળતાં થોડો સમય લાગે છે. તમે દરરોજ વધુમાં વધુ 10 વિડિયો મોકલી શકો છો અને એકસાથે વધુમાં વધુ 50 સક્રિય વિડિયો રાખી શકો છો."
     },
     "palette": {
       "find": "શોધો",
@@ -2655,7 +2654,7 @@
       "graphicsShaders": "1.12 પહેલાંનાં Iris વર્ઝન, Oculus અને OptiFine ફક્ત OpenGL પર જ ચાલે છે",
       "zinkUsual": "સામાન્ય",
       "zinkName": "Zink",
-      "zinkAsk": "Zink સાથે ગેમ ઘણી ધીમી ચાલે છે: જેમ કે સેકન્ડ દીઠ 60 ને બદલે 10 ફ્રેમ. શેડરની જરૂર હોય તો જ તેને ચાલુ કરો.",
+      "zinkAsk": "Zink સાથે ગેમ ધીમી ચાલે છે, અને શેડર સાથે તો ઘણી ધીમી: સેકન્ડ દીઠ લગભગ 10 ફ્રેમ. શેડરની જરૂર હોય તો જ તેને ચાલુ કરો.",
       "zinkTurnOn": "Zink ચાલુ કરો",
       "zinkHint": "Zink સંપૂર્ણ OpenGL 4.6 સપોર્ટ આપે છે, જેથી OptiFine અને Iris શેડર ચાલે છે, પણ ગેમ ધીમી ચાલે છે. પહેલી વાર ગેમ શરૂ કરતી વખતે લગભગ 10 MB ડાઉનલોડ થશે.",
       "playElsewhere": {
@@ -3520,11 +3519,13 @@
           "other": "બીજું કંઈક"
         },
         "details": "વિગતો (વૈકલ્પિક)",
-        "detailsExample": "જેમ કે: ચેટમાં કોઈ તમારા એકાઉન્ટનો પાસવર્ડ માગે છે"
+        "detailsExample": "જેમ કે: ચેટમાં કોઈ તમારા એકાઉન્ટનો પાસવર્ડ માગે છે",
+        "needReason": "શું વાંધો છે તે પસંદ કરો."
       },
       "logsWait": "હજુ તમારા લૉગ શોધી રહ્યા છીએ. થોડી વાર રાહ જુઓ અથવા લૉગ વિના મોકલવા માટે ટિક હટાવો.",
       "logsFailed": "તમારા લૉગ મળ્યા નહીં. ફરી ‘મોકલો’ દબાવો અથવા લૉગ વિના મોકલવા માટે ટિક હટાવો.",
-      "refused": "સેવા તમારો અભિપ્રાય સ્વીકારી શકી નહીં, એટલે તે મોકલાયો નથી. તમારો સંદેશ અહીં જ છે. થોડી ફાઇલો દૂર કરીને ફરી પ્રયાસ કરો."
+      "refused": "સેવા તમારો અભિપ્રાય સ્વીકારી શકી નહીં, એટલે તે મોકલાયો નથી. તમારો સંદેશ અહીં જ છે. થોડી ફાઇલો દૂર કરીને ફરી પ્રયાસ કરો.",
+      "already": "લાગે છે કે આ લૉન્ચરમાં પહેલેથી જ છે"
     },
     "deleteInstance": {
       "delete": "ઇન્સ્ટોલેશન કાઢી નાખો",
@@ -5061,7 +5062,11 @@
         "sourceCheckedLabel": "કેટલોગે ચકાસેલું",
         "sourceCheckedTip": "કેટલોગે ચકાસેલું: ફાઇલ અમારા સર્વર પર સંગ્રહિત છે અને સુરક્ષાની તપાસમાં પાસ થઈ છે.",
         "trailer": "ટ્રેલર",
-        "trailerPlay": "ટ્રેલર જુઓ"
+        "trailerPlay": "ટ્રેલર જુઓ",
+        "tooBig": "આ મોડપેકમાં {count, plural, one {# મોડ છે} other {# મોડ છે}}. તેને આશરે {needs} GB મેમરી જોઈએ, પણ આ ફોન પર ગેમને આશરે {gets} GB જ મળશે.",
+        "forComputer": "કમ્પ્યુટર માટે સાચવો",
+        "savedForComputer": "કમ્પ્યુટર માટે સાચવ્યું",
+        "installAnyway": "તેમ છતાં ઇન્સ્ટોલ કરો"
       },
       "add": {
         "title": "{name}માં {title} ઉમેરો",
@@ -5370,7 +5375,6 @@
       },
       "requests": {
         "hint": "તમે કેટલોગમાં શું ઉમેરવા કહ્યું છે અને દરેક વિનંતી ક્યાં સુધી પહોંચી છે.",
-        "none": "હજી કોઈ વિનંતી નથી.",
         "refresh": "રિફ્રેશ",
         "states": {
           "queued": "રાહમાં",
@@ -6143,7 +6147,6 @@
         "sharedNone": "તમે હજી કંઈ શેર કર્યું નથી.",
         "ready": "શેર કરવા તૈયાર",
         "readyHelp": "મોડ સાથેનાં તમારાં ઇન્સ્ટોલેશન અને તમારી પોતાની ફાઇલો, જે તમે હજી શેર કર્યાં નથી.",
-        "readyNone": "શેર કરવા માટે હજી કંઈ નવું નથી.",
         "requests": "મારી વિનંતીઓ",
         "changed": "ફેરફાર થયા છે",
         "checking": "તપાસ ચાલુ છે",
@@ -6276,7 +6279,25 @@
         "newVersion": "નવું વર્ઝન",
         "whoFixed": "મોડપેક કોને મળશે એ ફક્ત તેને બનાવનાર જ નક્કી કરે છે."
       },
-      "modpackIsInstallation": "મોડપેક નવા ઇન્સ્ટોલેશન તરીકે ઇન્સ્ટોલ થાય છે, જેમાં Minecraftનું પોતાનું વર્ઝન, મોડ લોડર અને મોડ્સ હોય છે."
+      "modpackIsInstallation": "મોડપેક નવા ઇન્સ્ટોલેશન તરીકે ઇન્સ્ટોલ થાય છે, જેમાં Minecraftનું પોતાનું વર્ઝન, મોડ લોડર અને મોડ્સ હોય છે.",
+      "packFit": {
+        "forPhone": "આ ફોન માટે",
+        "tabs": {
+          "light": "હળવા",
+          "heavy": "ભારે",
+          "computer": "કમ્પ્યુટર માટે"
+        },
+        "fitHow": "અમે ફોનની મેમરી અને પ્રોસેસર તેમજ મોડપેકમાં કેટલા મોડ છે તે ધ્યાનમાં લઈએ છીએ.",
+        "heavyHow": "આ મોડપેક શરૂ થતાં વાર લાગી શકે છે અને રમતી વખતે અટકી અટકીને ચાલી શકે છે. જે મોડપેકના મોડ અમે હજી ગણ્યા નથી, તે યાદીના અંતે છે.",
+        "computerHow": "આમાં એટલા બધા મોડ છે કે ફોનની મેમરી સામાન્ય રીતે ઓછી પડે છે. છતાં આમાંથી કોઈ પણ મોડપેક ઇન્સ્ટોલ કરી શકાય છે.",
+        "none": "અહીં હજી કોઈ મોડપેક નથી.",
+        "mods": "{count, plural, one {# મોડ} other {# મોડ}}",
+        "words": {
+          "light": "હળવો",
+          "heavy": "ભારે",
+          "computer": "કમ્પ્યુટર માટે"
+        }
+      }
     },
     "worlds": {
       "title": "મિત્રો સાથેના વર્લ્ડ",
@@ -6345,13 +6366,6 @@
         "players": "{count, plural, =0 {હજી કોઈ રમી રહ્યું નથી} one {# ખેલાડી: {names}} other {# ખેલાડીઓ: {names}}}",
         "health": "{tps} TPS, દરેક ટિક દીઠ {ms} ms",
         "behind": "{count, plural, one {છેલ્લી 10 મિનિટમાં સર્વર # વાર પાછળ પડ્યું} other {છેલ્લી 10 મિનિટમાં સર્વર # વાર પાછળ પડ્યું}}",
-        "phases": {
-          "starting": "શરૂ થઈ રહ્યું છે",
-          "ready": "ખુલ્લું છે",
-          "stopping": "સેવ કરીને બંધ થાય છે",
-          "exited": "બંધ છે",
-          "restarting": "ફરી શરૂ થાય છે"
-        },
         "ended": {
           "stopped": "વર્લ્ડ બંધ કરીને સેવ કર્યું છે.",
           "server_exited": "વર્લ્ડનું સર્વર બંધ થઈ ગયું.",
@@ -6369,7 +6383,6 @@
         "titleUnknownStopping": "તમારું વર્લ્ડ સેવ થઈને બંધ થઈ રહ્યું છે",
         "titleUnknownClosed": "તમારું વર્લ્ડ બંધ છે",
         "titleRestarting": "“{room}” ફરી શરૂ થઈ રહ્યું છે",
-        "restarting": "{why, select, hung {સર્વર {time} વાગ્યે અટકી ગયું હતું} other {સર્વર {time} વાગ્યે ક્રેશ થયું હતું}}. લૉન્ચર તેને ફરી શરૂ કરી રહ્યું છે. તમારા મિત્રો ગેમમાં રાહ જોઈ શકે છે અને આપમેળે પાછા જોડાઈ જશે.",
         "restarted": "{why, select, hung {સર્વર {time} વાગ્યે અટકી ગયું હતું અને તેને ફરી શરૂ કરવામાં આવ્યું છે.} other {સર્વર {time} વાગ્યે ક્રેશ થયું હતું અને તેને ફરી શરૂ કરવામાં આવ્યું છે.}}",
         "restartMod": "આનું કારણ “{mod}” મોડ હોઈ શકે છે.",
         "restartCount": "આ કલાકમાં ફરી શરૂ થયું: {limit}માંથી {count} વાર.",
@@ -6390,21 +6403,33 @@
           "saved": "તમારું વર્લ્ડ સેવ કરેલું છે.",
           "lastMinutes": "છેલ્લી થોડી મિનિટોની પ્રગતિ સેવ ન થઈ હોય એવું બની શકે."
         },
-        "memory": "મેમરી: {max}માંથી {used}"
+        "memory": "મેમરી: {max}માંથી {used}",
+        "titleStarting": "“{room}” શરૂ થઈ રહ્યું છે",
+        "titleUnknownStarting": "તમારું વર્લ્ડ શરૂ થઈ રહ્યું છે",
+        "closesNext": "વર્લ્ડ સેવ થતાં જ બંધ થઈ જશે.",
+        "titleReopening": "“{room}” ફરી ખૂલી રહ્યું છે",
+        "titleUnknownReopening": "તમારું વર્લ્ડ ફરી ખૂલી રહ્યું છે",
+        "reopeningShort": "કનેક્શન તૂટી ગયું છે. તમારા મિત્રો આપમેળે ફરી જોડાઈ જશે.",
+        "titleUnknownRestarting": "તમારું વર્લ્ડ ફરી શરૂ થઈ રહ્યું છે",
+        "crashed": "{why, select, hung {સર્વર {time} વાગ્યે અટકી ગયું હતું.} other {સર્વર {time} વાગ્યે ક્રેશ થયું હતું.}}",
+        "friendsReturn": "તમારા મિત્રો આપમેળે ફરી જોડાઈ જશે."
       },
       "guest": {
         "title": "{room} રૂમમાં",
         "connected": "હોસ્ટ સાથે જોડાણ થઈ ગયું છે. ગેમ શરૂ કરવા માટે «રમો» દબાવો.",
         "lost": "હોસ્ટ સાથેનું જોડાણ તૂટી ગયું.",
-        "path": {
-          "direct": "જોડાણ: સીધું હોસ્ટના કમ્પ્યુટર સાથે.",
-          "relay": "જોડાણ: અમારા રિલે સર્વર દ્વારા. કમ્પ્યુટરોને સીધાં જોડી શકાયાં નથી.",
-          "relayIn": "જોડાણ: {city}માં અમારા રિલે સર્વર દ્વારા. કમ્પ્યુટરોને સીધાં જોડી શકાયાં નથી."
-        },
         "reconnecting": "હોસ્ટ સાથેનું જોડાણ તૂટી ગયું. ફરી જોડાઈ રહ્યા છીએ…",
         "again": "ફરી જોડાઓ",
         "titleUnknown": "મિત્રના વર્લ્ડમાં",
-        "restarting": "વર્લ્ડ ફરી શરૂ થઈ રહ્યું છે. જો તમે ગેમમાં છો, તો વર્લ્ડ ખુલતાં જ ગેમ આપમેળે ફરી જોડાઈ જશે."
+        "restarting": "વર્લ્ડ ફરી શરૂ થઈ રહ્યું છે. જો તમે ગેમમાં છો, તો વર્લ્ડ ખુલતાં જ ગેમ આપમેળે ફરી જોડાઈ જશે.",
+        "titleLost": "«{room}» વર્લ્ડ સાથેનું જોડાણ તૂટી ગયું",
+        "titleRefused": "«{room}» વર્લ્ડમાં જોડાઈ શકાયું નહીં",
+        "route": {
+          "direct": "હોસ્ટ સાથે સીધું જોડાણ",
+          "relay": "રિલે દ્વારા જોડાણ",
+          "relayIn": "રિલે દ્વારા જોડાણ: {city}"
+        },
+        "relayWhy": "કમ્પ્યુટરોને સીધાં જોડી શકાયાં નહીં, એટલે જોડાણ અમારા રિલે સર્વર દ્વારા થાય છે."
       },
       "refusals": {
         "BAD_FRAME": "હોસ્ટનું લૉન્ચર તમારા લૉન્ચરને સમજી શક્યું નહીં. બંને લૉન્ચર અપડેટ કરો.",
@@ -6644,7 +6669,6 @@
         "title": "તમારા સિંગલ-પ્લેયર વર્લ્ડ",
         "hint": "તમે તેમને મિત્રો સાથેના વર્લ્ડમાં કૉપિ કરી શકો છો. મૂળ વર્લ્ડ તેના ઇન્સ્ટોલેશનમાં જ રહેશે.",
         "meta": "{installation}, {game}",
-        "none": "તમારા ઇન્સ્ટોલેશનમાં હજી કોઈ સિંગલ-પ્લેયર વર્લ્ડ નથી.",
         "importNamed": "{name} ઇમ્પોર્ટ કરો",
         "metaSize": "{installation}, {game}, {size}"
       },
@@ -6804,7 +6828,18 @@
         "prepButton": "અગાઉથી ડાઉનલોડ કરો",
         "prepDone": "બધું ડાઉનલોડ થઈ ગયું છે. વર્લ્ડ ખૂલે ત્યારે સેકન્ડોમાં જોડાઈ શકશો.",
         "notify": "વર્લ્ડ ખૂલે ત્યારે મને જણાવો",
-        "closedTitle": "વર્લ્ડ બંધ છે"
+        "closedTitle": "વર્લ્ડ બંધ છે",
+        "metaOne": "{mod} મોડની રાહ જોવાઈ રહી છે",
+        "metaMany": "તૈયાર મોડ: {total, number}માંથી {ready, number}",
+        "notMade": "વર્લ્ડ બન્યું નથી",
+        "note": "{count, plural, one {મોડ શોધીને તેની તપાસ કરી રહ્યા છીએ. તે તૈયાર થતાં જ તમારું વર્લ્ડ આપમેળે બની જશે.} other {મોડ શોધીને તેમની તપાસ કરી રહ્યા છીએ. બધા તૈયાર થતાં જ તમારું વર્લ્ડ આપમેળે બની જશે.}}",
+        "slow": "{count, plural, one {તપાસમાં વાર લાગી રહી છે, પણ તમારું વર્લ્ડ આપમેળે બની જશે. રાહ નથી જોવી? તમારા મિત્રને આ મોડ ઇન્સ્ટોલ કરવા કહો, પછી તમારા સિંગલ-પ્લેયર વર્લ્ડમાંથી તેમને આમંત્રણ આપો.} other {તપાસમાં વાર લાગી રહી છે, પણ તમારું વર્લ્ડ આપમેળે બની જશે. રાહ નથી જોવી? તમારા મિત્રને આ મોડ ઇન્સ્ટોલ કરવા કહો, પછી તમારા સિંગલ-પ્લેયર વર્લ્ડમાંથી તેમને આમંત્રણ આપો.}}",
+        "busy": "મોડ તૈયાર છે. તમે ગેમ બંધ કરશો કે તરત જ તમારું વર્લ્ડ આપમેળે બની જશે.",
+        "missingOne": "{mod} મોડ મળ્યો નહીં. આ મોડ સાથે પણ તમે સાથે રમી શકો છો: તમારા મિત્રને પણ તે ઇન્સ્ટોલ કરવા કહો, પછી તમારા સિંગલ-પ્લેયર વર્લ્ડમાંથી તેમને આમંત્રણ આપો.",
+        "missingMany": "આ મોડ મળ્યા નહીં. આ મોડ સાથે પણ તમે સાથે રમી શકો છો: તમારા મિત્રને પણ તે ઇન્સ્ટોલ કરવા કહો, પછી તમારા સિંગલ-પ્લેયર વર્લ્ડમાંથી તેમને આમંત્રણ આપો.",
+        "stop": "રદ કરો",
+        "remove": "દૂર કરો",
+        "play": "ગેમ ખોલો"
       },
       "signedOut": {
         "ownTitle": "મિત્રો સાથે તમારું પોતાનું વર્લ્ડ",
@@ -6812,10 +6847,6 @@
         "signInAgain": "લૉન્ચર એકાઉન્ટમાં તમારા સાઇન ઇનની સમયમર્યાદા પૂરી થઈ ગઈ છે. ફરી સાઇન ઇન કરો.",
         "serversTitle": "ઑનલાઇન સર્વર",
         "serversText": "પોતાના સમુદાયો ધરાવતા મોટા સર્વર. લૉન્ચર એકાઉન્ટની જરૂર નથી.",
-        "serversLoading": "સર્વર શોધી રહ્યાં છીએ…",
-        "serversOfflineTitle": "ઇન્ટરનેટ કનેક્શન નથી",
-        "serversOfflineText": "લૉન્ચર ફરી ઑનલાઇન થશે ત્યારે અહીં સર્વર દેખાશે.",
-        "serversNone": "અત્યારે બતાવવા માટે કોઈ સર્વર નથી.",
         "moreTitle": "લૉન્ચર એકાઉન્ટના બીજા ફાયદા",
         "skinsTitle": "સ્કિન અને કેપ",
         "skinsText": "HD અને એનિમેટેડ સ્કિન અને કેપ. લૉન્ચરનો મોડ વાપરતા બધાને દેખાય છે.",
@@ -6890,8 +6921,6 @@
         "offHint": "સેટિંગ્સમાં મોડ બંધ છે. તેને ચાલુ કરશો તો આગલી વાર ગેમ શરૂ કરશો ત્યારે તે કામ કરશે.",
         "turnedOn": "લૉન્ચરનો મોડ ચાલુ છે. મિત્રોને બોલાવવા ગેમ ફરી શરૂ કરો.",
         "turnOn": "ચાલુ કરો",
-        "modsTitle": "મિત્રો પાસે આ મોડ આપમેળે ઇન્સ્ટોલ નહીં થાય",
-        "modsHint": "આ મોડ લૉન્ચરના કૅટલોગમાં નથી. ‘મોડ’ ટૅબમાં લિંકથી તેમને ઉમેરો, ઇન્સ્ટોલેશનમાંથી દૂર કરો અથવા મિત્રો પાસે આ જ મોડ પહેલેથી હોય તો વર્લ્ડ એમ જ ખોલો.",
         "showFiles": "ફાઇલો બતાવો",
         "tag": "સિંગલ-પ્લેયર વર્લ્ડ",
         "openWhile": "{owner} રમે ત્યાં સુધી ખુલ્લું",
@@ -6899,10 +6928,20 @@
         "phoneLimit": "એક સમયે વધુમાં વધુ {count, plural, one {# મિત્ર} other {# મિત્રો}}: ફોન પર વર્લ્ડ અને તમારી ગેમ બંને ચાલે છે, એટલે તે વધુ ગરમ થાય છે અને બૅટરી ઝડપથી ખલાસ થાય છે.",
         "phoneWeakTitle": "આ ફોન મિત્રો માટે વર્લ્ડ ચલાવી શકે તેમ નથી",
         "phoneWeakHint": "આ ફોન પર સર્વર અને ગેમ એકસાથે ખૂબ ધીમા ચાલે છે. તેના બદલે તમારા મિત્રો તમને તેમના વર્લ્ડમાં બોલાવી શકે છે.",
-        "harmfulTitle": "આ મોડ હાનિકારક હોવાથી બ્લૉક કરેલા છે",
-        "harmfulHint": "મિત્રો માટે વર્લ્ડ ખોલતાં પહેલાં આ મોડ ઇન્સ્ટોલેશનમાંથી દૂર કરો.",
         "openAnyway": "તો પણ ખોલો",
-        "tooManyInvites": "આ વર્લ્ડ માટેનાં 20 આમંત્રણો હજી સક્રિય છે, એટલે અત્યારે વધુ મોકલી શકશો નહીં. દરેક આમંત્રણ 24 કલાક સુધી ચાલે છે. થોડી વાર પછી ફરી પ્રયાસ કરો."
+        "tooManyInvites": "આ વર્લ્ડ માટેનાં 20 આમંત્રણો હજી સક્રિય છે, એટલે અત્યારે વધુ મોકલી શકશો નહીં. દરેક આમંત્રણ 24 કલાક સુધી ચાલે છે. થોડી વાર પછી ફરી પ્રયાસ કરો.",
+        "phoneWeakShort": "તેના બદલે મિત્રોને કહો કે તેઓ તમને તેમના વર્લ્ડમાં બોલાવે.",
+        "harmfulOne": "{mod} મોડ જોખમી છે",
+        "harmfulMany": "જોખમી મોડ: {count, number}",
+        "harmfulRemove": "{count, plural, one {મિત્રોને બોલાવવા તેને દૂર કરો.} other {મિત્રોને બોલાવવા તેમને દૂર કરો.}}",
+        "waitOne": "{mod} મોડ શોધાઈ રહ્યો છે",
+        "waitMany": "મોડ શોધાઈ રહ્યા છે: {total, number}માંથી {ready, number} તૈયાર",
+        "waitHint": "તેની તપાસ થઈ જાય પછી મિત્રોને બોલાવી શકશો.",
+        "missingOne": "{mod} મોડ મળ્યો નહીં",
+        "missingMany": "{count, plural, one {# મોડ મળ્યો નહીં} other {# મોડ મળ્યા નહીં}}",
+        "missingHint": "{count, plural, one {મિત્રોએ તેને જાતે ઇન્સ્ટોલ કરવો પડશે.} other {મિત્રોએ તેમને જાતે ઇન્સ્ટોલ કરવા પડશે.}}",
+        "failedTitle": "મિત્રો માટે વર્લ્ડ ખોલી શકાયું નહીં",
+        "again": "ફરી પ્રયાસ કરો"
       },
       "openCount": "ખુલ્લું · {max}માંથી {online}",
       "playingCount": "{max}માંથી {online}",
@@ -6925,10 +6964,6 @@
         "stopAndStart": "વર્લ્ડ બંધ કરીને સોંપો",
         "starting": "તૈયારી થાય છે…",
         "betterAction": "{nick}ને સોંપો",
-        "sourceTitle": "{nick}ને હોસ્ટિંગ સોંપાઈ રહ્યું છે",
-        "sourceTitleUnknown": "હોસ્ટિંગ સોંપાઈ રહ્યું છે",
-        "targetTitle": "{nick} તમને હોસ્ટિંગ સોંપવા માંગે છે",
-        "targetTitleUnknown": "આ વર્લ્ડનું હોસ્ટિંગ મળી રહ્યું છે",
         "offerMeta": "{size} · {files, plural, one {# ફાઇલ} other {# ફાઇલો}}",
         "offerHint": "વર્લ્ડ ડાઉનલોડ કરવા અને તેના હોસ્ટ બનવા માટે આ કમ્પ્યુટર પર સ્વીકારો. પહેલી વાર વર્લ્ડ ખોલતાં પહેલાં તમારે Minecraft EULA સ્વીકારવો પડશે. બધું મોકલાઈ જાય ત્યાં સુધી Fenek ખુલ્લું રાખો.",
         "phoneOnly": "આ વર્લ્ડ સ્વીકારવા અને તેને હોસ્ટ કરવા કમ્પ્યુટર પર Fenek ખોલો.",
@@ -6942,16 +6977,31 @@
         "expired": "હોસ્ટિંગ સોંપવાનો પ્રસ્તાવ સ્વીકારાય તે પહેલાં તેની સમયમર્યાદા પૂરી થઈ ગઈ.",
         "phases": {
           "preparing": "વર્લ્ડનું બેકઅપ અને મોકલવાની તૈયારી થાય છે…",
-          "waiting": "નવા હોસ્ટ પોતાના કમ્પ્યુટર પર સ્વીકારે તેની રાહ જોવાય છે…",
-          "sending": "વર્લ્ડની ફાઇલો મોકલાઈ રહી છે…",
-          "receiving": "વર્લ્ડની ફાઇલો ડાઉનલોડ કરીને તપાસાઈ રહી છે…",
-          "committing": "રૂમની માલિકી સોંપાઈ રહી છે…",
-          "done": "સોંપવાનું પૂરું થયું.",
-          "failed": "સોંપી શકાયું નહીં."
-        }
+          "committing": "રૂમની માલિકી સોંપાઈ રહી છે…"
+        },
+        "targetTitle": "{nick} તમને «{room}» વર્લ્ડ સોંપી રહ્યા છે",
+        "offerShort": "હવેથી તે તમારા કમ્પ્યુટર પર ચાલશે.",
+        "sending": "«{room}» વર્લ્ડ સોંપાઈ રહ્યું છે",
+        "receiving": "«{room}» વર્લ્ડ ડાઉનલોડ થાય છે",
+        "handed": "«{room}» વર્લ્ડ સોંપાઈ ગયું",
+        "taken": "«{room}» વર્લ્ડ હવે તમારું છે",
+        "notDone": "«{room}» વર્લ્ડ સોંપી શકાયું નથી",
+        "waitingFor": "{nick} પોતાના કમ્પ્યુટર પર સ્વીકારે તેની રાહ જોવાય છે…",
+        "acceptAgain": "ફરી સ્વીકારો"
       },
       "keptOnPhone": "આ ફોન પર",
-      "phoneRoom": "રૂમ ખોલવા માટે કમ્પ્યુટર જોઈએ. ફોન પર ગેમમાંથી જ મિત્રોને બોલાવો: સિંગલ-પ્લેયર વર્લ્ડમાં જાઓ અને ‘મિત્રોને બોલાવો’ પર ટૅપ કરો."
+      "phoneRoom": "રૂમ ખોલવા માટે કમ્પ્યુટર જોઈએ. ફોન પર ગેમમાંથી જ મિત્રોને બોલાવો: સિંગલ-પ્લેયર વર્લ્ડમાં જાઓ અને ‘મિત્રોને બોલાવો’ પર ટૅપ કરો.",
+      "disconnectShort": "નીકળો",
+      "missing": {
+        "more": "{count, plural, one {અને બીજો #} other {અને બીજા #}}",
+        "title": "કેટલોગમાં ન હોય એવા મોડ: {count, number}",
+        "states": {
+          "searching": "શોધ ચાલુ છે",
+          "checking": "તપાસ ચાલુ છે",
+          "ready": "તૈયાર",
+          "not_found": "ન મળ્યો"
+        }
+      }
     },
     "advancements": {
       "title": "સિદ્ધિઓ",
@@ -7174,7 +7224,6 @@
       "paging": "સૂચિનાં પાનાં",
       "loading": "સૂચિ લોડ થાય છે",
       "failed": "સૂચિ લોડ થઈ શકી નહીં. તમારું કનેક્શન તપાસો અને ફરી પ્રયાસ કરો.",
-      "retry": "ફરી પ્રયાસ કરો",
       "nothing": "કંઈ મળ્યું નહીં. શોધ કે ફિલ્ટર બદલો.",
       "reset": "ફિલ્ટર રીસેટ કરો",
       "detailsLoading": "વિગતો લોડ થાય છે",
@@ -7855,7 +7904,12 @@
       "noticeZypper": "આ કૉપી .rpm પૅકેજમાંથી ઇન્સ્ટોલ કરેલી છે અને તેને zypper માટેની અમારી રિપોઝિટરીમાંથી અપડેટ મળે છે.",
       "availableBodyRestart": "હમણાં અપડેટ ડાઉનલોડ કર, પછી તેને ઇન્સ્ટોલ કરવા લૉન્ચર રીસ્ટાર્ટ કર.",
       "readyBodyRestart": "અપડેટ ડાઉનલોડ થઈ ગયું છે અને તેની ચકાસણી થઈ ગઈ છે. લૉન્ચરની આ કૉપી તેના ઇન્સ્ટોલેશન ફોલ્ડરમાં નથી, એટલે લૉન્ચર રીસ્ટાર્ટ કર્યા પછી જ અપડેટ ઇન્સ્ટોલ થશે.",
-      "readyShortRestart": "ડાઉનલોડ થઈ ગયું. ઇન્સ્ટોલ કરવા લૉન્ચર રીસ્ટાર્ટ કર."
+      "readyShortRestart": "ડાઉનલોડ થઈ ગયું. ઇન્સ્ટોલ કરવા લૉન્ચર રીસ્ટાર્ટ કર.",
+      "space": {
+        "needsSpace": "અપડેટ માટે જગ્યા જોઈએ",
+        "barTitle": "અપડેટ માટે પૂરતી જગ્યા નથી",
+        "barSub": "{need} જગ્યા જોઈએ, પણ માત્ર {free} ખાલી છે."
+      }
     },
     "downloads": {
       "title": "ડાઉનલોડ",
@@ -8499,7 +8553,8 @@
       },
       "safetyTipShort": "તમારો પાસવર્ડ કે ઇમેઇલ અને SMSમાં આવેલા કોડ કોઈને ક્યારેય ન જણાવો, મિત્રોને પણ નહીં.",
       "askTitle": "ફેનેકને પૂછવા સાઇન ઇન કરો",
-      "askSignedOut": "અમે તમારો પ્રશ્ન સાચવી રાખ્યો છે. સાઇન ઇન કર્યા પછી તે અહીં દેખાશે. એકાઉન્ટ મફત છે."
+      "askSignedOut": "અમે તમારો પ્રશ્ન સાચવી રાખ્યો છે. સાઇન ઇન કર્યા પછી તે અહીં દેખાશે. એકાઉન્ટ મફત છે.",
+      "askFirst": "તે મોડ વિશે, ગેમ ક્રેશ થાય ત્યારે અને મિત્રો સાથે રમવામાં મદદ કરી શકે છે. એકાઉન્ટ મફત છે."
     },
     "voice": {
       "call": "કૉલ કરો",
@@ -9641,7 +9696,8 @@
         "noSpace": "આ ફાઇલ માટે ફોનમાં પૂરતી જગ્યા નથી.",
         "tooLarge": "લૉન્ચર માટે આ ફાઇલ ખૂબ મોટી છે.",
         "unreadable": "ફાઇલ વાંચી શકાઈ નહીં.",
-        "addShaderPack": "શેડર ઉમેરો"
+        "addShaderPack": "શેડર ઉમેરો",
+        "bedrockWorld": "આ વર્લ્ડ ફોન કે કન્સોલ માટેના Minecraft (Bedrock Edition)નું છે. Java Editionમાં તે ખોલી શકાતું નથી."
       },
       "folderFallback": {
         "titles": {
@@ -9963,7 +10019,8 @@
         "warning": "જો તમે હમણાં જ આ જાતે ટાઇપ ન કર્યું હોય, તો «હમણાં નહીં» દબાવો."
       },
       "journal": {
-        "fatalAlert": "આંતરિક ભૂલને કારણે લૉન્ચર બંધ થઈ ગયું.\n\nભૂલની નોંધ સાચવેલી છે. રિપોર્ટ મોકલવા માટે લૉન્ચર ફરી શરૂ કરો."
+        "fatalAlert": "આંતરિક ભૂલને કારણે લૉન્ચર બંધ થઈ ગયું.\n\nભૂલની નોંધ સાચવેલી છે. રિપોર્ટ મોકલવા માટે લૉન્ચર ફરી શરૂ કરો.",
+        "noWebview": "Windowsનો WebView2 ઘટક ન હોવાથી લૉન્ચર શરૂ થઈ શકતું નથી.\n\nતેને પાછું મેળવવા Fenek Launcher ફરી ઇન્સ્ટોલ કરો. તમારા વર્લ્ડ અને મોડ સુરક્ષિત છે."
       },
       "discord": {
         "getLauncher": "લૉન્ચર ડાઉનલોડ કરો",
@@ -10522,7 +10579,7 @@
       "spare": {
         "title": "લૉન્ચરની બિનજરૂરી ફાઇલો · {size}",
         "text": "ગેમનાં વર્ઝન, લાઇબ્રેરીઓ અને Java જેની હવે કોઈ ઇન્સ્ટોલેશનને જરૂર નથી, તેમજ અધૂરા ડાઉનલોડ. વર્લ્ડ, મોડ અને સ્ક્રીનશોટ યથાવત્ રહેશે.",
-        "short": "બિનજરૂરી ગેમ વર્ઝન, Java અને અધૂરા ડાઉનલોડ. વર્લ્ડ અને મોડ યથાવત્ રહેશે.",
+        "short": "ગેમનાં બિનજરૂરી વર્ઝન. વર્લ્ડ અને મોડ યથાવત્ રહેશે.",
         "button": "દૂર કરો",
         "clearing": "દૂર કરી રહ્યા છીએ…"
       },
@@ -10545,7 +10602,7 @@
         "title": "સિસ્ટમ સ્ટોરેજ",
         "text": "સિસ્ટમ મોટી ફાઇલો, હંગામી ફાઇલો અને તમે ન વાપરતા હો તેવી ઍપ બતાવશે.",
         "phoneTitle": "ફોન સ્ટોરેજ",
-        "phoneText": "Android બતાવશે કે શેનાથી જગ્યા ભરાઈ છે.",
+        "phoneText": "શેનાથી જગ્યા ભરાઈ છે તે બતાવશે.",
         "button": "ખોલો"
       },
       "takes": "લગભગ {size} જગ્યા રોકશે",
@@ -10553,7 +10610,10 @@
       "waitsOther": "પૂરતી જગ્યા થતાં જ લૉન્ચર શરૂ કરેલું કામ આપમેળે પૂરું કરશે.",
       "hintMove": "ડિસ્ક {disk} લગભગ ભરાઈ ગઈ છે. {other} પર {free} ખાલી છે. ગેમ ત્યાં ખસેડવી છે?",
       "hintMoveButton": "{other} પર ખસેડો",
-      "hintLow": "{where, select, phone {ફોનની મેમરીમાં} none {ડિસ્ક પર} other {ડિસ્ક {disk} પર}} લગભગ જગ્યા બચી નથી: ફક્ત {free} ખાલી છે."
+      "hintLow": "{where, select, phone {ફોનની મેમરીમાં} none {ડિસ્ક પર} other {ડિસ્ક {disk} પર}} લગભગ જગ્યા બચી નથી: ફક્ત {free} ખાલી છે.",
+      "leadUpdate": "લૉન્ચર અપડેટ કરવા માટે {need} જોઈએ, પણ {where, select, phone {ફોનની મેમરીમાં} none {ડિસ્ક પર} other {ડિસ્ક {disk} પર}} ફક્ત {free} ખાલી છે.",
+      "waitsUpdate": "પૂરતી જગ્યા થતાં જ અપડેટ આપમેળે આગળ વધશે.",
+      "waitsUpdatePhone": "ત્યાર પછી અપડેટ આપમેળે આગળ વધશે."
     },
     "startup": {
       "title": "શરૂ થઈ રહ્યું છે",
@@ -10592,6 +10652,37 @@
       "help2": "ત્યાં સૂચવેલું macOS કે Safariનું અપડેટ ઇન્સ્ટોલ કરો.",
       "help3": "લૉન્ચર ફરી ખોલો.",
       "helpKeep": "તમારી ફાઇલો, વર્લ્ડ અને સેટિંગ્સ ખોવાશે નહીં."
+    },
+    "loadFailed": {
+      "offlineTitle": "ઇન્ટરનેટ નથી",
+      "offlineText": "ઇન્ટરનેટ વિના પણ રમી શકાય છે. કનેક્શન પાછું આવશે ત્યારે આ પેજ આપમેળે લોડ થઈ જશે.",
+      "title": "પેજ લોડ ન થયું",
+      "retry": "ફરી પ્રયાસ કરો"
+    },
+    "signInWays": {
+      "noGameText": "બીજા ઈમેલથી ગેમ ખરીદી છે? એ એકાઉન્ટમાં સાઇન ઇન કરો. ફોન કે કન્સોલ પરની Minecraft (Bedrock) અલગ ગેમ છે, તે અહીં નહીં ચાલે.",
+      "buy": "ગેમ ખરીદો",
+      "other": "બીજું એકાઉન્ટ વાપરો",
+      "byNick": "નિકનેમથી રમો",
+      "childTitle": "આ બાળકનું એકાઉન્ટ છે",
+      "childText": "કોઈ પુખ્ત વ્યક્તિને Microsoftની કુટુંબ સેટિંગ્સમાં ઑનલાઇન રમવાની મંજૂરી આપવા કહો. પછી ફરી સાઇન ઇન કરો.",
+      "family": "ફેમિલી સેટિંગ્સ",
+      "termsTitle": "હજુ Xboxની શરતો સ્વીકારવાની બાકી છે",
+      "termsText": "xbox.com પર આ એકાઉન્ટમાં સાઇન ઇન કરીને શરતો સ્વીકારો. પછી અહીં ફરી સાઇન ઇન કરો.",
+      "xbox": "xbox.com ખોલો",
+      "declinedTitle": "ફોન પર સાઇન ઇન રદ થયું",
+      "declinedText": "ભૂલથી રદ થયું હોય તો નવો કોડ મેળવો.",
+      "offlineTitle": "કોડ મેળવી શકાયો નહીં",
+      "retry": "ફરી પ્રયાસ કરો",
+      "savedReauth": "{name} એકાઉન્ટમાં ફરી સાઇન ઇન કરો",
+      "savedReauthText": "સાઇન ઇનની મુદત પૂરી થઈ છે. Microsoft ફરી સાઇન ઇન કરવાનું કહે છે. તમે સાઇન ઇન નહીં કરો ત્યાં સુધી ગેમ શરૂ નહીં થાય.",
+      "savedNoGame": "{name} એકાઉન્ટમાં હવે ગેમ નથી",
+      "savedNoGameText": "કદાચ તમારું Game Pass સબ્સ્ક્રિપ્શન પૂરું થઈ ગયું છે. તેને રિન્યૂ કરો અથવા જે એકાઉન્ટથી ગેમ ખરીદી છે તેમાં સાઇન ઇન કરો.",
+      "savedRestricted": "{name} એકાઉન્ટ પર પ્રતિબંધો છે",
+      "setupNick": "બસ, એક નિકનેમ પસંદ કરો",
+      "setupNickText": "ગેમ ખરીદેલી છે, પણ નિકનેમ વિના તે શરૂ નહીં થાય.",
+      "setupXbox": "હવે ફક્ત Xbox પ્રોફાઇલ બનાવવાની બાકી છે",
+      "savedRestrictedText": "કોઈ પુખ્ત વ્યક્તિને Microsoftની કુટુંબ સેટિંગ્સમાં ઑનલાઇન રમવાની મંજૂરી આપવા કહો."
     }
   },
   "errors": {
@@ -10744,7 +10835,7 @@
     "Deleting the old data folder": "જૂનું ડેટા ફોલ્ડર કાઢી રહ્યા છીએ",
     "Couldn’t save details of an interrupted operation.": "અધવચ્ચે અટકેલા કામની વિગતો સાચવી શકાઈ નથી.",
     "Couldn’t download {what} (HTTP {status}).": "{what} ડાઉનલોડ થઈ શક્યું નથી (HTTP {status}).",
-    "The map stopped drawing.": "નકશો દોરવાનું અટકી ગયું.",
+    "The map stopped rendering.": "નકશો દોરવાનું અટકી ગયું.",
     "Duplicating stopped.": "નકલ બનાવવાનું અટકાવી દેવાયું.",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "દરેક JVM વિકલ્પની શરૂઆત \"-\" થી થવી જોઈએ અને તેનું મૂલ્ય \"=\" પછી લખવું જોઈએ: {option}",
     "Each part of the feed can only be hidden once.": "ફીડનો દરેક ભાગ ફક્ત એક જ વાર છુપાવી શકાય છે.",
@@ -10821,7 +10912,7 @@
     "mod loader metadata": "મોડ લોડરનો મેટાડેટા",
     "There’s no Java program at this path.": "આ પાથ પર Java પ્રોગ્રામ મળ્યો નથી.",
     "No RTX Remix release found.": "RTX Remix રિલીઝ મળી નથી.",
-    "The mirror has no address for this.": "મિરર પર સરનામું નથી.",
+    "The mirror doesn’t have this file.": "મિરર પર સરનામું નથી.",
     "No modpacks were found in this launcher’s folder.": "આ લૉન્ચરના ફોલ્ડરમાં કોઈ મોડપેક મળ્યાં નથી.",
     "There’s no client for this source.": "આ સ્રોત માટે કોઈ ક્લાયન્ટ નથી.",
     "There’s no download waiting for an answer.": "કોઈ ડાઉનલોડ જવાબની રાહ જોતું નથી.",
@@ -11041,7 +11132,7 @@
     "The host changed the room's mods. Press Play again to get them.": "હોસ્ટે રૂમના મોડ બદલ્યા છે. તેમને મેળવવા ફરી «રમો» દબાવો.",
     "The host’s address doesn’t match.": "હોસ્ટનું સરનામું મેળ ખાતું નથી.",
     "Can’t reach the host’s computer.": "હોસ્ટના કમ્પ્યુટર સાથે જોડાઈ શકાતું નથી.",
-    "The host’s nick can’t join as a guest.": "હોસ્ટના નિકનેમથી મહેમાન તરીકે જોડાઈ શકાતું નથી.",
+    "The host’s nick isn’t available to guests.": "હોસ્ટના નિકનેમથી મહેમાન તરીકે જોડાઈ શકાતું નથી.",
     "The icon can’t be larger than 512 KB.": "આઇકન 512 KB કરતાં મોટું ન હોવું જોઈએ.",
     "Couldn’t read the icon.": "આઇકન વાંચી શકાયું નથી.",
     "The icon must be a PNG, JPEG or WebP picture no larger than 2048 pixels.": "આઇકન PNG, JPEG અથવા WebP ચિત્ર હોવું જોઈએ અને 2048 પિક્સેલથી મોટું ન હોવું જોઈએ.",
@@ -11113,7 +11204,7 @@
     "Couldn’t read the modpack.": "મોડપેક વાંચી શકાયું નથી.",
     "Couldn’t save the modpack.": "મોડપેક લખી શકાયું નથી.",
     "Couldn’t connect to the mods catalog.": "મોડ કૅટલૉગનો ક્લાયન્ટ બનાવી શકાયો નથી.",
-    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or pick its version for this installation’s lwjgl3ify.": "mods ફોલ્ડરમાં lwjgl3ifyનું બિલ્ડ આ ઇન્સ્ટોલેશનના {version} કરતાં જુદું છે. તેને mods ફોલ્ડરમાંથી દૂર કરો અથવા ઇન્સ્ટોલેશનના lwjgl3ify માટે તેની આવૃત્તિ પસંદ કરો.",
+    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or choose the same lwjgl3ify version in this installation’s settings.": "mods ફોલ્ડરમાં lwjgl3ifyનું બિલ્ડ આ ઇન્સ્ટોલેશનના {version} કરતાં જુદું છે. તેને mods ફોલ્ડરમાંથી દૂર કરો અથવા ઇન્સ્ટોલેશનના lwjgl3ify માટે તેની આવૃત્તિ પસંદ કરો.",
     "The monthly limit can’t be more than {max} MiB.": "માસિક મર્યાદા વધુમાં વધુ {max} MiB હોઈ શકે.",
     "The new folder can’t be inside the current data folder or contain it.": "નવું ફોલ્ડર હાલના ડેટા ફોલ્ડરની અંદર ન હોઈ શકે કે હાલનું ડેટા ફોલ્ડર તેની અંદર ન હોઈ શકે.",
     "The file you opened isn’t there anymore. Open it again.": "ખોલેલી ફાઇલ હવે ત્યાં નથી. તેને ફરી ખોલો.",
@@ -11222,7 +11313,7 @@
     "The world server stopped while starting.": "શરૂ થતી વખતે વર્લ્ડનું સર્વર બંધ થઈ ગયું.",
     "The world server with the new mods didn’t shut down properly.": "નવા મોડ સાથેનું વર્લ્ડનું સર્વર યોગ્ય રીતે બંધ થયું નથી.",
     "Couldn’t set up protection for the world server.": "વર્લ્ડના સર્વરનું સુરક્ષા સેટઅપ કરી શકાયું નથી.",
-    "The world server's settings are too large for a world.": "વર્લ્ડના સર્વરની સેટિંગ્સનું કદ વર્લ્ડ માટે ખૂબ મોટું છે.",
+    "The world server’s settings take up too much space.": "વર્લ્ડના સર્વરની સેટિંગ્સનું કદ વર્લ્ડ માટે ખૂબ મોટું છે.",
     "The world update stopped.": "વર્લ્ડનું અપડેટ અટકી ગયું.",
     "The world’s data pack folder isn’t actually a folder.": "વર્લ્ડના ડેટા પેક ફોલ્ડરની જગ્યાએ ફોલ્ડર નથી.",
     "The world's earlier mods are gone. Restore one of its backups.": "વર્લ્ડના જૂના મોડ હવે નથી. તેના કોઈ એક બેકઅપને પુનઃસ્થાપિત કરો.",
@@ -11246,7 +11337,6 @@
     "There’s no folder with this code. Check the code and try again.": "આ કોડવાળું કોઈ ફોલ્ડર નથી. કોડ તપાસીને ફરી પ્રયાસ કરો.",
     "There’s no game log to share yet.": "શેર કરવા માટે હજી ગેમનો કોઈ લૉગ નથી.",
     "There’s no gamepad mod for this version of the game yet.": "ગેમની આ આવૃત્તિ માટે હજી ગેમપેડ મોડ નથી.",
-    "There’s nothing here the launcher can bring in: no instance from another launcher, no mods folder and no game folder.": "અહીં લૉન્ચર આયાત કરી શકે એવું કોઈ ઇન્સ્ટોલેશન નથી: બીજા લૉન્ચરનું ઇન્સ્ટોલેશન, મોડ ફોલ્ડર કે ગેમ ફોલ્ડર પણ નથી.",
     "There’s no pack with this code. Check the code and try again.": "આ કોડવાળું કોઈ મોડપેક નથી. કોડ તપાસીને ફરી પ્રયાસ કરો.",
     "There’s no sign-in with that identifier.": "આ ઓળખચિહ્નવાળું કોઈ સાઇન-ઇન નથી.",
     "There’s no unfinished search.": "કોઈ અધૂરી શોધ નથી.",
@@ -11286,12 +11376,12 @@
     "This backup is too old to become a new installation.": "આ બેકઅપ એટલું જૂનું છે કે તેમાંથી નવું ઇન્સ્ટોલેશન બનાવી શકાતું નથી.",
     "This backup doesn’t exist anymore.": "આ બેકઅપ હવે નથી.",
     "This block can’t be added to this installation.": "મોડનું આ જૂથ આ ઇન્સ્ટોલેશનમાં ઉમેરી શકાતું નથી.",
-    "This change to your favourites can’t be made.": "તમારા મનપસંદમાં આ ફેરફાર કરી શકાતો નથી.",
+    "The launcher can’t change your favorites this way.": "તમારા મનપસંદમાં આ ફેરફાર કરી શકાતો નથી.",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "આ બાળકના એકાઉન્ટને Microsoft પરિવારમાં ઉમેરવું જરૂરી છે અથવા માતાપિતાએ ઑનલાઇન રમવાની મંજૂરી આપવી જરૂરી છે.",
     "This code has expired. Show a new one on the computer.": "આ કોડ હવે માન્ય નથી. કમ્પ્યુટર પર નવો કોડ બતાવો.",
-    "This code leads to a different pack, not the one this installation was made from.": "આ કોડ બીજા મોડપેકનો છે, જેમાંથી આ ઇન્સ્ટોલેશન બનાવ્યું હતું તેનો નથી.",
-    "This code no longer leads to a pack. Ask for a new one.": "આ કોડથી હવે કોઈ મોડપેક મળતું નથી. નવો કોડ માગો.",
-    "This code now leads to a different version of the pack. Open the code again.": "આ કોડ હવે મોડપેકની બીજી આવૃત્તિ ખોલે છે. કોડ ફરી ખોલો.",
+    "This code is for a different pack, not the one this installation was made from.": "આ કોડ બીજા મોડપેકનો છે, જેમાંથી આ ઇન્સ્ટોલેશન બનાવ્યું હતું તેનો નથી.",
+    "This pack code no longer works. Ask for a new one.": "આ કોડથી હવે કોઈ મોડપેક મળતું નથી. નવો કોડ માગો.",
+    "This code is now for a different version of the pack. Enter the code again.": "આ કોડ હવે મોડપેકની બીજી આવૃત્તિ ખોલે છે. કોડ ફરી ખોલો.",
     "Couldn’t find this collection. Only public collections can be read, so check that it isn’t private.": "આ સંગ્રહ મળ્યો નથી. ફક્ત જાહેર સંગ્રહો જ વાંચી શકાય છે: તે ખાનગી નથી તેની ખાતરી કરો.",
     "This computer has {physicalMib} MiB of memory. The game ({gameMib} MiB), the world server ({serverMib} MiB) and the system ({reserveMib} MiB) need more. Give the server or the game less memory.": "આ કમ્પ્યુટરમાં {physicalMib} MiB મેમરી છે. ગેમ ({gameMib} MiB), વર્લ્ડના સર્વર ({serverMib} MiB) અને સિસ્ટમ ({reserveMib} MiB)ને મળીને વધુ મેમરી જોઈએ છે. સર્વર અથવા ગેમને ઓછી મેમરી ફાળવો.",
     "This computer is already in a room. Leave it first.": "આ કમ્પ્યુટર પહેલેથી એક રૂમમાં છે. પહેલાં તેમાંથી બહાર નીકળો.",
@@ -11315,8 +11405,8 @@
     "This folder can’t be turned into an installation.": "આ ફોલ્ડરમાંથી ઇન્સ્ટોલેશન બનાવી શકાતું નથી.",
     "This folder has too many files with that name.": "આ ફોલ્ડરમાં આ નામની ઘણી બધી ફાઇલો છે.",
     "This folder isn’t a Minecraft world.": "આ ફોલ્ડર Minecraft વર્લ્ડ નથી.",
-    "This game run doesn’t exist.": "ગેમના આ રનની કોઈ નોંધ નથી.",
-    "This game run is unknown.": "ગેમનો આ રન અજાણ્યો છે.",
+    "This game session doesn’t exist.": "ગેમના આ રનની કોઈ નોંધ નથી.",
+    "The launcher doesn’t recognize this game session.": "ગેમનો આ રન અજાણ્યો છે.",
     "This game version isn’t available while safe chat is on, because it doesn’t have our mod that hides bad words and links.": "સુરક્ષિત ચેટ ચાલુ હોય ત્યારે ગેમની આ આવૃત્તિ ઉપલબ્ધ નથી: તેમાં ખરાબ શબ્દો અને લિંક્સ છુપાવતો અમારો મોડ નથી.",
     "This installation already exists.": "આ ઇન્સ્ટોલેશન પહેલેથી જ છે.",
     "This installation can’t have any more pinned files.": "આ ઇન્સ્ટોલેશનમાં મહત્તમ સંખ્યામાં ફાઇલો પિન કરેલી છે.",
@@ -11334,7 +11424,7 @@
     "This installation is too large to export as a modpack.": "આ ઇન્સ્ટોલેશન મોડપેક તરીકે એક્સપોર્ટ કરવા માટે બહુ મોટું છે.",
     "This installation needs Java 9 or newer. Choose another Java for it, or Auto.": "આ ઇન્સ્ટોલેશન માટે Java 9 કે તેનાથી નવું વર્ઝન જોઈએ. તેના માટે બીજું Java અથવા ‘ઑટો’ પસંદ કરો.",
     "This installation record was written by a newer launcher.": "આ ઇન્સ્ટોલેશનનો રેકોર્ડ લૉન્ચરના વધુ નવા વર્ઝને બનાવ્યો છે.",
-    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app does not have it yet: it comes with an update.": "આ ઇન્સ્ટોલેશન launchwrapper (1.12.2 સુધીનું Forge, LiteLoader) દ્વારા શરૂ થાય છે, જેને ફોન માટે Java 8 જોઈએ. ઍપના આ વર્ઝનમાં તે હજી નથી: અપડેટ સાથે આવશે.",
+    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app doesn’t have it yet. It will be added in an update.": "આ ઇન્સ્ટોલેશન launchwrapper (1.12.2 સુધીનું Forge, LiteLoader) દ્વારા શરૂ થાય છે, જેને ફોન માટે Java 8 જોઈએ. ઍપના આ વર્ઝનમાં તે હજી નથી: અપડેટ સાથે આવશે.",
     "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which runs on Java 8 only. Choose Java 8 for it, or Auto.": "આ ઇન્સ્ટોલેશન launchwrapper (1.12.2 સુધીનું Forge, LiteLoader) દ્વારા શરૂ થાય છે, જે ફક્ત Java 8 પર ચાલે છે. તેના માટે Java 8 અથવા ‘ઑટો’ પસંદ કરો.",
     "This installation uses the game's shared server list.": "આ ઇન્સ્ટોલેશન ગેમની સહિયારી સર્વર સૂચિ વાપરે છે.",
     "This installation was created by a newer launcher and is read-only here.": "આ ઇન્સ્ટોલેશન લૉન્ચરના વધુ નવા વર્ઝને બનાવ્યું છે. અહીં તેમાં ફેરફાર કરી શકાતા નથી.",
@@ -11424,7 +11514,7 @@
     "This screenshot no longer exists.": "આ સ્ક્રીનશોટ હવે નથી.",
     "This search can’t be done.": "આ રીતે શોધવું શક્ય નથી.",
     "This server is not in the game's server list.": "આ સર્વર ગેમની સર્વર સૂચિમાં નથી.",
-    "This sign-in was replaced by a newer account action.": "એકાઉન્ટ પરની વધુ નવી ક્રિયાએ આ સાઇન-ઇનનું સ્થાન લીધું છે.",
+    "This sign-in was canceled because you did something else with your accounts.": "એકાઉન્ટ પરની વધુ નવી ક્રિયાએ આ સાઇન-ઇનનું સ્થાન લીધું છે.",
     "This theme isn’t one of the built-in themes or one of yours.": "આ થીમ તૈયાર થીમમાં કે તમારી થીમમાં નથી.",
     "This value is out of range.": "આ મૂલ્ય માન્ય મર્યાદાની બહાર છે.",
     "This version has changed. Try again.": "આ વર્ઝન બદલાઈ ગયું છે. ફરી પ્રયાસ કરો.",
@@ -11569,7 +11659,7 @@
     "The public mirror is paused for now.": "જાહેર મિરર અત્યારે થોડા સમય માટે બંધ છે.",
     "The review service could not be reached. Try again later.": "સમીક્ષા સેવા સાથે સંપર્ક થઈ શક્યો નથી. થોડી વાર પછી ફરી પ્રયાસ કરો.",
     "The room's installation no longer exists.": "આ રૂમનું ઇન્સ્ટોલેશન હવે નથી.",
-    "This computer has no graphics driver to install.": "આ કમ્પ્યુટર માટે યોગ્ય ગ્રાફિક્સ ડ્રાઇવર ઉપલબ્ધ નથી.",
+    "There’s no suitable graphics driver for this computer.": "આ કમ્પ્યુટર માટે યોગ્ય ગ્રાફિક્સ ડ્રાઇવર ઉપલબ્ધ નથી.",
     "This computer is not in that room now.": "આ કમ્પ્યુટર અત્યારે તે રૂમમાં નથી.",
     "This is not available on a phone.": "આ ફોન પર ઉપલબ્ધ નથી.",
     "This isn’t a supported transaction link.": "ટ્રાન્ઝૅક્શનની આ લિંક સપોર્ટ થતી નથી.",
@@ -11580,7 +11670,7 @@
     "Write a few words first.": "પહેલાં થોડા શબ્દો લખો.",
     "Couldn’t connect the cloud: the sign-in was declined.": "ક્લાઉડ સાથે જોડાઈ શકાયું નહીં: સાઇન ઇન કરવાની મંજૂરી ન મળી.",
     "The cloud didn’t finish signing you in.": "ક્લાઉડમાં સાઇન ઇન પૂરું થયું નથી.",
-    "This build of the launcher can’t connect this cloud.": "લૉન્ચરના આ બિલ્ડમાં આ ક્લાઉડ જોડી શકાતું નથી.",
+    "This build of the launcher can’t connect to this cloud service.": "લૉન્ચરના આ બિલ્ડમાં આ ક્લાઉડ જોડી શકાતું નથી.",
     "Sync doesn’t know this world.": "સિંકમાં આ વર્લ્ડની નોંધ નથી.",
     "Video languages must be up to 8 unique known language tags.": "વીડિયો માટે વધુમાં વધુ 8 અલગ-અલગ માન્ય ભાષાઓ પસંદ કરી શકાય છે.",
     "A world’s view distance must be between 4 and 16 chunks.": "વર્લ્ડમાં દેખાવાનું અંતર 4થી 16 ચંક્સ વચ્ચે હોવું જોઈએ.",
@@ -11604,10 +11694,10 @@
     "The current host refused the world handoff.": "હાલના હોસ્ટે વર્લ્ડ ટ્રાન્સફર સ્વીકાર્યું નથી.",
     "The transferred world files failed verification.": "મોકલેલી વર્લ્ડની ફાઇલોની ચકાસણી નિષ્ફળ ગઈ.",
     "The world handoff contains an invalid file entry.": "વર્લ્ડ ટ્રાન્સફરમાં ફાઇલની અમાન્ય એન્ટ્રી મળી છે.",
-    "The world handoff manifest does not match what the room promised.": "ટ્રાન્સફરની ફાઇલ સૂચિ રૂમે આપેલી માહિતી સાથે મેળ ખાતી નથી.",
+    "The list of transferred world files doesn’t match the one the room sent earlier.": "ટ્રાન્સફરની ફાઇલ સૂચિ રૂમે આપેલી માહિતી સાથે મેળ ખાતી નથી.",
     "The world handoff size does not match its files.": "વર્લ્ડ ટ્રાન્સફરનું કદ તેની ફાઇલોના કદ સાથે મેળ ખાતું નથી.",
     "The world handoff was cancelled.": "વર્લ્ડ ટ્રાન્સફર રદ થયું છે.",
-    "This world handoff uses an unsupported format.": "આ વર્લ્ડ ટ્રાન્સફરનું ફોર્મેટ સપોર્ટ થતું નથી.",
+    "This world can’t be handed over because its format isn’t supported.": "આ વર્લ્ડ ટ્રાન્સફરનું ફોર્મેટ સપોર્ટ થતું નથી.",
     "This file isn’t a Minecraft mod (.jar).": "આ ફાઇલ Minecraft મોડ (.jar) નથી.",
     "Drag in just one folder, zip or .mrpack.": "ફક્ત એક ફોલ્ડર, zip અથવા .mrpack ખેંચીને અહીં મૂકો.",
     "Too many files selected.": "ઘણી બધી ફાઇલો પસંદ કરી છે.",
@@ -11650,7 +11740,7 @@
     "The check found a problem in a friend’s mod, so it was removed from this installation. Press Play again to start without it.": "તપાસમાં મિત્રના મોડમાં સમસ્યા મળી, એટલે તેને આ ઇન્સ્ટોલેશનમાંથી દૂર કર્યો છે. તેના વગર ગેમ શરૂ કરવા ફરી «રમો» દબાવો.",
     "The file couldn’t be added to this installation.": "આ ઇન્સ્ટોલેશનમાં ફાઇલ ઉમેરી શકાઈ નથી.",
     "The modpack’s name or description has words or a link that can’t be shown to everyone. Change them and publish again.": "મોડપેકના નામ કે વર્ણનમાં એવા શબ્દો અથવા લિંક છે જે બધાને બતાવી શકાય નહીં. તેમાં સુધારો કરીને ફરી પ્રકાશિત કરો.",
-    "This code leads to a pack, not to a single file.": "આ કોડ મોડપેક માટે છે, કોઈ એક ફાઇલ માટે નહીં.",
+    "This code is for a pack, not a single file.": "આ કોડ મોડપેક માટે છે, કોઈ એક ફાઇલ માટે નહીં.",
     "This file can’t be added here.": "આ ફાઇલ અહીં ઉમેરી શકાતી નથી.",
     "This file is still being checked, and this computer’s sandbox can’t turn off the internet for it. Try again once the check is done.": "આ ફાઇલની હજી તપાસ ચાલી રહી છે, અને આ કમ્પ્યુટરનું સૅન્ડબૉક્સ તેના માટે ઇન્ટરનેટ બંધ કરી શકતું નથી. તપાસ પૂરી થાય પછી ફરી પ્રયાસ કરો.",
     "This file is still being checked. Try again in a few minutes.": "આ ફાઇલની હજી તપાસ ચાલી રહી છે. થોડી મિનિટો પછી ફરી પ્રયાસ કરો.",
@@ -11714,6 +11804,8 @@
     "There is not enough free disk space for the download.": "ડાઉનલોડ કરવા માટે ડિસ્ક પર પૂરતી ખાલી જગ્યા નથી.",
     "Too many native libraries for LabyMod.": "LabyMod માટે ઘણી બધી નેટિવ લાઇબ્રેરીઓ છે.",
     "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "આ રૂમના મોડપેકમાં એવા મોડ છે જે તેની યાદીમાં નથી, એટલે તેને ઇન્સ્ટોલ કરી શકાતું નથી. માલિકને મોડ સાથે વર્લ્ડ ફરી ખોલવા કહો.",
-    "Your device’s clock is wrong. Set the right date and time, then try again.": "તમારા ડિવાઇસની ઘડિયાળ ખોટો સમય બતાવે છે. સાચી તારીખ અને સમય સેટ કરીને ફરી પ્રયાસ કરો."
+    "Your device’s clock is wrong. Set the right date and time, then try again.": "તમારા ડિવાઇસની ઘડિયાળ ખોટો સમય બતાવે છે. સાચી તારીખ અને સમય સેટ કરીને ફરી પ્રયાસ કરો.",
+    "There’s nothing to bring in here. Choose another launcher’s folder, a mods folder or a zip with a world.": "અહીંથી લાવવા જેવું કંઈ નથી. બીજા લૉન્ચરનું ફોલ્ડર, મોડ ધરાવતું ફોલ્ડર અથવા વર્લ્ડ ધરાવતી zip ફાઇલ પસંદ કરો.",
+    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "આ વર્લ્ડ ફોન કે કન્સોલ માટેના Minecraft (Bedrock Edition)નું છે. Java Edition તેને ખોલી શકતું નથી."
   }
 }

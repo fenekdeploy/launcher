@@ -59,7 +59,6 @@
       "tester": "Tesztfiók",
       "loading": "Program betöltése…",
       "unreachable": "A program szolgáltatása most nem érhető el.",
-      "retry": "Újra",
       "closed": "A program még nem indult el.",
       "rules": "Szabályok",
       "signIn": "Bejelentkezés a Launcher-fiókba",
@@ -323,7 +322,7 @@
         "update": "Frissítés",
         "later": "Később"
       },
-      "helpTip": "A megtekintések számát megszorozzuk a díjszabásoddal, az összeget pedig kifizetés előtt rövid ideig visszatartjuk. Naponta legfeljebb 10 videót küldhetsz be, és egyszerre legfeljebb 50 aktív videód lehet."
+      "helpTip": "A megtekintések számát megszorozzuk a díjszabásoddal, a kifizetésre pedig várnod kell egy kicsit. Naponta legfeljebb 10 videót küldhetsz be, és egyszerre legfeljebb 50 aktív videód lehet."
     },
     "palette": {
       "find": "Keresés",
@@ -2655,7 +2654,7 @@
       "graphicsShaders": "Az 1.12 előtti Iris, az Oculus és az OptiFine csak OpenGL-lel működik",
       "zinkUsual": "Szokásos",
       "zinkName": "Zink",
-      "zinkAsk": "A Zink használatával a játék többször lassabb: például 60 helyett csak 10 képkockát jelenít meg másodpercenként. Csak akkor kapcsold be, ha shadereket szeretnél használni.",
+      "zinkAsk": "A Zink használatával a játék lassabb lesz, shaderekkel pedig sokkal lassabb: körülbelül 10 képkockát jelenít meg másodpercenként. Csak akkor kapcsold be, ha shadereket szeretnél használni.",
       "zinkTurnOn": "Zink bekapcsolása",
       "zinkHint": "A Zink teljes OpenGL 4.6-támogatást ad, így az OptiFine és az Iris shaderei is működnek, de a játék lassabb lesz. Az első indításkor körülbelül 10 MB-ot tölt le.",
       "playElsewhere": {
@@ -3520,11 +3519,13 @@
           "other": "Más probléma"
         },
         "details": "Részletek (nem kötelező)",
-        "detailsExample": "Például: valaki a csevegésben a fiók jelszavát kéri"
+        "detailsExample": "Például: valaki a csevegésben a fiók jelszavát kéri",
+        "needReason": "Válaszd ki, mi a gond."
       },
       "logsWait": "Még keressük a naplókat. Várj egy kicsit, vagy vedd ki a pipát, ha nélkülük szeretnéd elküldeni a visszajelzést.",
       "logsFailed": "Nem találtuk a naplókat. Kattints újra a Küldés gombra, vagy vedd ki a pipát, ha nélkülük szeretnéd elküldeni a visszajelzést.",
-      "refused": "A szolgáltatás nem tudta fogadni a visszajelzésedet, így nem küldtük el. Az üzeneted itt maradt. Távolíts el néhány fájlt, és próbáld újra."
+      "refused": "A szolgáltatás nem tudta fogadni a visszajelzésedet, így nem küldtük el. Az üzeneted itt maradt. Távolíts el néhány fájlt, és próbáld újra.",
+      "already": "Lehet, hogy ez már benne van a Launcherben"
     },
     "deleteInstance": {
       "delete": "Telepítés törlése",
@@ -5061,7 +5062,11 @@
         "sourceCheckedLabel": "A katalógus ellenőrizte",
         "sourceCheckedTip": "A katalógus ellenőrizte: a fájlt a szervereinken tároljuk, és megfelelt a biztonsági ellenőrzésen.",
         "trailer": "Előzetes",
-        "trailerPlay": "Előzetes megnézése"
+        "trailerPlay": "Előzetes megnézése",
+        "tooBig": "Ebben a modcsomagban {count, plural, one {# mod} other {# mod}} van. Körülbelül {needs} GB memóriára van szüksége, de ezen a telefonon a játék csak körülbelül {gets} GB-ot kap.",
+        "forComputer": "Mentés számítógépes használatra",
+        "savedForComputer": "Mentve számítógépes használatra",
+        "installAnyway": "Telepítés mégis"
       },
       "add": {
         "title": "{title} hozzáadása: {name}",
@@ -5370,7 +5375,6 @@
       },
       "requests": {
         "hint": "Itt láthatod, mit kértél a katalógusba, és hol tartanak a kéréseid.",
-        "none": "Még nincsenek kérések.",
         "refresh": "Frissítés",
         "states": {
           "queued": "Várakozik",
@@ -6143,7 +6147,6 @@
         "sharedNone": "Még nem osztott meg semmit.",
         "ready": "Megosztható",
         "readyHelp": "Modokat tartalmazó telepítései és saját fájljai, amelyeket még nem osztott meg.",
-        "readyNone": "Nincs új megosztható tartalom.",
         "requests": "Kérelmeim",
         "changed": "Módosult",
         "checking": "Ellenőrzés alatt",
@@ -6276,7 +6279,25 @@
         "newVersion": "Új verzió",
         "whoFixed": "Csak a modcsomag készítője döntheti el, ki kapja meg."
       },
-      "modpackIsInstallation": "A modcsomag új telepítésként kerül fel, saját Minecraft-verzióval, modbetöltővel és modokkal."
+      "modpackIsInstallation": "A modcsomag új telepítésként kerül fel, saját Minecraft-verzióval, modbetöltővel és modokkal.",
+      "packFit": {
+        "forPhone": "Erre a telefonra",
+        "tabs": {
+          "light": "Kis gépigényű",
+          "heavy": "Nagy gépigényű",
+          "computer": "Számítógépre"
+        },
+        "fitHow": "A telefonod memóriáját és processzorát, valamint a modcsomagban lévő modok számát vesszük alapul.",
+        "heavyHow": "Lassan indulhatnak és akadozhatnak. A lista végén azok a modcsomagok vannak, amelyekben még nem számoltuk meg a modokat.",
+        "computerHow": "Ezekben annyi mod van, hogy egy telefon memóriája általában kevés hozzájuk. Ettől még bármelyiket telepítheted.",
+        "none": "Itt még nincsenek modcsomagok.",
+        "mods": "{count, plural, one {# mod} other {# mod}}",
+        "words": {
+          "light": "Kis gépigényű",
+          "heavy": "Nagy gépigényű",
+          "computer": "Számítógépre"
+        }
+      }
     },
     "worlds": {
       "title": "Világok barátokkal",
@@ -6345,13 +6366,6 @@
         "players": "{count, plural, =0 {Még senki sem játszik} one {# játékos: {names}} other {# játékos: {names}}}",
         "health": "{tps} TPS, {ms} ms tickenként",
         "behind": "{count, plural, one {A szerver az elmúlt 10 percben # alkalommal maradt le} other {A szerver az elmúlt 10 percben # alkalommal maradt le}}",
-        "phases": {
-          "starting": "Indulás",
-          "ready": "Nyitva",
-          "stopping": "Mentés és bezárás",
-          "exited": "Bezárva",
-          "restarting": "Újraindulás"
-        },
         "ended": {
           "stopped": "A világ bezárult, a mentés elkészült.",
           "server_exited": "A világ szervere leállt.",
@@ -6369,7 +6383,6 @@
         "titleUnknownStopping": "A világod mentése és bezárása",
         "titleUnknownClosed": "A világod bezárva",
         "titleRestarting": "„{room}” újraindul",
-        "restarting": "{why, select, hung {A szerver lefagyott ekkor: {time}} other {A szerver összeomlott ekkor: {time}}}. A Launcher újraindítja. A barátaid megvárhatják a játékban, és automatikusan visszacsatlakoznak.",
         "restarted": "{why, select, hung {A szerver lefagyott ekkor: {time}, majd újraindult.} other {A szerver összeomlott ekkor: {time}, majd újraindult.}}",
         "restartMod": "Úgy tűnik, a(z) „{mod}” mod okozta.",
         "restartCount": "Újraindítások ebben az órában: {count} / {limit}.",
@@ -6390,21 +6403,33 @@
           "saved": "A világod mentése elkészült.",
           "lastMinutes": "Lehet, hogy az utolsó néhány perc nem lett elmentve."
         },
-        "memory": "Memória: {used} / {max}"
+        "memory": "Memória: {used} / {max}",
+        "titleStarting": "„{room}” indul",
+        "titleUnknownStarting": "A világod indul",
+        "closesNext": "A világ bezárul, amint elkészül a mentés.",
+        "titleReopening": "„{room}” újra megnyílik",
+        "titleUnknownReopening": "A világod újra megnyílik",
+        "reopeningShort": "Megszakadt a kapcsolat. A barátaid automatikusan újracsatlakoznak.",
+        "titleUnknownRestarting": "A világod újraindul",
+        "crashed": "{why, select, hung {A szerver {time}-kor lefagyott.} other {A szerver {time}-kor összeomlott.}}",
+        "friendsReturn": "A barátaid automatikusan újracsatlakoznak."
       },
       "guest": {
         "title": "A(z) {room} szobában",
         "connected": "Kapcsolódtál a házigazdához. A játék indításához nyomd meg a Játék gombot.",
         "lost": "Megszakadt a kapcsolat a házigazdával.",
-        "path": {
-          "direct": "Kapcsolat: közvetlenül a házigazda gépéhez.",
-          "relay": "Kapcsolat: a közvetítőszerverünkön keresztül, mert nem sikerült közvetlen kapcsolatot létrehozni a gépek között.",
-          "relayIn": "Kapcsolat: a közvetítőszerverünkön ({city}) keresztül, mert nem sikerült közvetlen kapcsolatot létrehozni a gépek között."
-        },
         "reconnecting": "Megszakadt a kapcsolat a házigazdával. Újracsatlakozás…",
         "again": "Újracsatlakozás",
         "titleUnknown": "Egy barátod világában",
-        "restarting": "A világ újraindul. Ha játékban vagy, a játék magától újracsatlakozik, amint a világ újra elérhető."
+        "restarting": "A világ újraindul. Ha játékban vagy, a játék magától újracsatlakozik, amint a világ újra elérhető.",
+        "titleLost": "Megszakadt a kapcsolat: {room}",
+        "titleRefused": "Nem sikerült csatlakozni: {room}",
+        "route": {
+          "direct": "Közvetlen kapcsolat a házigazdával",
+          "relay": "Kapcsolat közvetítőszerveren keresztül",
+          "relayIn": "Kapcsolat közvetítőszerveren keresztül: {city}"
+        },
+        "relayWhy": "Nem sikerült közvetlenül összekapcsolni a számítógépeket, ezért a kapcsolat a közvetítőszerverünkön keresztül működik."
       },
       "refusals": {
         "BAD_FRAME": "A házigazda Launchere nem értette meg a tiédet. Frissítsétek mindkettőt.",
@@ -6644,7 +6669,6 @@
         "title": "Egyjátékos világaid",
         "hint": "Átmásolhatod őket a barátokkal közös világok közé. Az eredeti a saját telepítésében marad.",
         "meta": "{installation}, {game}",
-        "none": "A telepítéseidben még nincsenek egyjátékos világok.",
         "importNamed": "{name} importálása",
         "metaSize": "{installation}, {game}, {size}"
       },
@@ -6804,7 +6828,18 @@
         "prepButton": "Letöltés előre",
         "prepDone": "Minden letöltve. Ha megnyílik a világ, másodpercek alatt csatlakozhatsz.",
         "notify": "Értesíts, ha megnyílik a világ",
-        "closedTitle": "A világ zárva van"
+        "closedTitle": "A világ zárva van",
+        "metaOne": "várakozás erre a modra: {mod}",
+        "metaMany": "kész modok: {ready, number}/{total, number}",
+        "notMade": "a világ nem jött létre",
+        "note": "{count, plural, one {Megkeressük és ellenőrizzük a modot. Ha kész, a világod automatikusan létrejön.} other {Megkeressük és ellenőrizzük a modokat. Ha mind kész, a világod automatikusan létrejön.}}",
+        "slow": "{count, plural, one {Az ellenőrzés elhúzódik, de a világod automatikusan létre fog jönni. Nem szeretnél várni? Kérd meg a barátodat, hogy telepítse ezt a modot, majd hívd meg az egyjátékos világodból.} other {Az ellenőrzés elhúzódik, de a világod automatikusan létre fog jönni. Nem szeretnél várni? Kérd meg a barátodat, hogy telepítse ezeket a modokat, majd hívd meg az egyjátékos világodból.}}",
+        "busy": "A modok készen állnak. Amint bezárod a játékot, a világod automatikusan létrejön.",
+        "missingOne": "Nem találtuk ezt a modot: {mod}. Ettől még játszhattok vele együtt: kérd meg a barátodat, hogy ő is telepítse, majd hívd meg az egyjátékos világodból.",
+        "missingMany": "Ezeket a modokat nem találtuk. Ettől még játszhattok velük együtt: kérd meg a barátodat, hogy ő is telepítse őket, majd hívd meg az egyjátékos világodból.",
+        "stop": "Mégse",
+        "remove": "Eltávolítás",
+        "play": "Játék indítása"
       },
       "signedOut": {
         "ownTitle": "Saját világ barátokkal",
@@ -6812,10 +6847,6 @@
         "signInAgain": "Kijelentkeztél a Launcher-fiókodból. Jelentkezz be újra.",
         "serversTitle": "Online szerverek",
         "serversText": "Nagy szerverek saját közösségekkel. Nem kell hozzájuk Launcher-fiók.",
-        "serversLoading": "Szerverek keresése…",
-        "serversOfflineTitle": "Nincs internetkapcsolat",
-        "serversOfflineText": "Itt jelennek meg a szerverek, ha a Launcher újra csatlakozik az internethez.",
-        "serversNone": "Most nincs megjeleníthető szerver.",
         "moreTitle": "Mit ad még a Launcher-fiók?",
         "skinsTitle": "Kinézetek és köpenyek",
         "skinsText": "HD és animált változatok. Mindenki látja őket, akinél telepítve van a Launcher modja.",
@@ -6890,8 +6921,6 @@
         "offHint": "A mod ki van kapcsolva a Beállításokban. Ha bekapcsolod, a játék következő indításától működik.",
         "turnedOn": "A Launcher modja bekapcsolva. Indítsd újra a játékot a barátaid meghívásához.",
         "turnOn": "Bekapcsolás",
-        "modsTitle": "Ezek a modok nem települnek automatikusan a barátaidnál",
-        "modsHint": "Ezek a modok nincsenek benne a Launcher katalógusában. Add hozzá őket linkkel a Modok lapon, távolítsd el őket a telepítésből, vagy nyisd meg így a világot, ha a barátaidnál már telepítve vannak ugyanezek a modok.",
         "showFiles": "Fájlok mutatása",
         "tag": "Egyjátékos világ",
         "openWhile": "Nyitva, amíg {owner} játszik",
@@ -6899,10 +6928,20 @@
         "phoneLimit": "Egyszerre legfeljebb {count, plural, one {# barát} other {# barát}} csatlakozhat: a telefon a világot és a játékodat is futtatja, ezért jobban melegszik és gyorsabban merül.",
         "phoneWeakTitle": "Ez a telefon nem bírja a közös világ futtatását",
         "phoneWeakHint": "A szerver és a játék együtt túl lassan fut ezen a telefonon. A barátaid viszont meghívhatnak a saját világukba.",
-        "harmfulTitle": "Ezek a modok kártékonyság miatt le vannak tiltva",
-        "harmfulHint": "Távolítsd el őket a telepítésből, mielőtt megnyitod a világot a barátaidnak.",
         "openAnyway": "Megnyitás mégis",
-        "tooManyInvites": "Ehhez a világhoz már 20 érvényes meghívó van, egyelőre nem küldhetsz többet. Mindegyik egy napig érvényes, próbáld újra később."
+        "tooManyInvites": "Ehhez a világhoz már 20 érvényes meghívó van, egyelőre nem küldhetsz többet. Mindegyik egy napig érvényes, próbáld újra később.",
+        "phoneWeakShort": "Inkább kérd meg a barátaidat, hogy hívjanak meg a világukba.",
+        "harmfulOne": "A(z) {mod} mod veszélyes",
+        "harmfulMany": "Veszélyes modok: {count, number}",
+        "harmfulRemove": "{count, plural, one {Távolítsd el, hogy meghívhasd a barátaidat.} other {Távolítsd el őket, hogy meghívhasd a barátaidat.}}",
+        "waitOne": "A(z) {mod} mod keresése",
+        "waitMany": "Modok keresése: {total, number} közül {ready, number} kész",
+        "waitHint": "Az ellenőrzés után meghívhatod a barátaidat.",
+        "missingOne": "Nem található a(z) {mod} mod",
+        "missingMany": "{count, plural, one {# mod nem található} other {# mod nem található}}",
+        "missingHint": "{count, plural, one {A barátaidnak maguknak kell telepíteniük.} other {A barátaidnak maguknak kell telepíteniük őket.}}",
+        "failedTitle": "Nem sikerült megnyitni a világot a barátoknak",
+        "again": "Újra"
       },
       "openCount": "Nyitva · {online} / {max}",
       "playingCount": "{online} / {max}",
@@ -6925,10 +6964,6 @@
         "stopAndStart": "Világ bezárása és átadása",
         "starting": "Előkészítés…",
         "betterAction": "Átadás neki: {nick}",
-        "sourceTitle": "Hosztolás átadása neki: {nick}",
-        "sourceTitleUnknown": "Hosztolás átadása",
-        "targetTitle": "{nick} átadná Önnek a hosztolást",
-        "targetTitleUnknown": "Világ hosztolásának átvétele",
         "offerMeta": "{size} · {files, plural, one {# fájl} other {# fájl}}",
         "offerHint": "Fogadja el az átadást ezen a számítógépen a világ letöltéséhez és a házigazda szerepének átvételéhez. Az első megnyitás előtt el kell fogadnia a Minecraft végfelhasználói licencszerződését (EULA). Ne zárja be a Feneket, amíg az átadás be nem fejeződik.",
         "phoneOnly": "Nyissa meg a Feneket egy számítógépen a világ átvételéhez és futtatásához.",
@@ -6942,16 +6977,31 @@
         "expired": "Az átadási ajánlat lejárt, mielőtt elfogadták volna.",
         "phases": {
           "preparing": "A világ biztonsági mentése és az átadás előkészítése…",
-          "waiting": "Várakozás arra, hogy az új házigazda elfogadja az átadást a számítógépén…",
-          "sending": "A világ fájljainak küldése…",
-          "receiving": "A világ fájljainak letöltése és ellenőrzése…",
-          "committing": "A szoba tulajdonjogának átadása…",
-          "done": "Az átadás kész.",
-          "failed": "Az átadás sikertelen."
-        }
+          "committing": "A szoba tulajdonjogának átadása…"
+        },
+        "targetTitle": "{nick} átadja neked a(z) {room} világot",
+        "offerShort": "Mostantól a te számítógépeden fog futni.",
+        "sending": "{room} átadása",
+        "receiving": "{room} letöltése",
+        "handed": "{room} átadva",
+        "taken": "{room} mostantól a tiéd",
+        "notDone": "{room} átadása sikertelen",
+        "waitingFor": "Várakozás arra, hogy {nick} elfogadja az átadást a saját számítógépén…",
+        "acceptAgain": "Újraelfogadás"
       },
       "keptOnPhone": "Ezen a telefonon",
-      "phoneRoom": "Szoba megnyitásához számítógép kell. Telefonon közvetlenül a játékból hívhatja meg a barátait: lépjen be egy egyjátékos világba, és koppintson a „Barátok meghívása” gombra."
+      "phoneRoom": "Szoba megnyitásához számítógép kell. Telefonon közvetlenül a játékból hívhatja meg a barátait: lépjen be egy egyjátékos világba, és koppintson a „Barátok meghívása” gombra.",
+      "disconnectShort": "Kilépés",
+      "missing": {
+        "more": "{count, plural, one {és még #} other {és még #}}",
+        "title": "Katalóguson kívüli modok: {count, number}",
+        "states": {
+          "searching": "Keresés",
+          "checking": "Ellenőrzés",
+          "ready": "Kész",
+          "not_found": "Nem található"
+        }
+      }
     },
     "advancements": {
       "title": "Előrelépések",
@@ -7174,7 +7224,6 @@
       "paging": "A szerverlista oldalai",
       "loading": "Szerverlista betöltése",
       "failed": "Nem sikerült betölteni a szerverlistát. Ellenőrizd az internetkapcsolatot, és próbáld újra.",
-      "retry": "Újra",
       "nothing": "Nincs találat. Módosítsd a keresést vagy a szűrőket.",
       "reset": "Szűrők törlése",
       "detailsLoading": "Részletek betöltése",
@@ -7855,7 +7904,12 @@
       "noticeZypper": "Ez a példány .rpm csomagból lett telepítve, és a zypperhez tartozó tárolónkból kap frissítéseket.",
       "availableBodyRestart": "Töltsd le a frissítést, majd indítsd újra a Launchert a telepítéshez.",
       "readyBodyRestart": "A frissítés letöltése és ellenőrzése kész. A Launcher ezen példánya nem a telepítési mappában van, ezért a frissítés csak újraindítás után települ.",
-      "readyShortRestart": "Letöltve. A telepítéshez indítsd újra a Launchert."
+      "readyShortRestart": "Letöltve. A telepítéshez indítsd újra a Launchert.",
+      "space": {
+        "needsSpace": "A frissítéshez tárhely kell",
+        "barTitle": "Nincs elég tárhely a frissítéshez",
+        "barSub": "{need} kell, de csak {free} szabad."
+      }
     },
     "downloads": {
       "title": "Letöltések",
@@ -8499,7 +8553,8 @@
       },
       "safetyTipShort": "Soha ne árulja el senkinek a jelszavát vagy az e-mailben és SMS-ben kapott kódokat, még a barátainak sem.",
       "askTitle": "Kérdezne Fenektől? Jelentkezzen be!",
-      "askSignedOut": "Elmentettük a kérdését. Bejelentkezés után itt találja. A fiók ingyenes."
+      "askSignedOut": "Elmentettük a kérdését. Bejelentkezés után itt találja. A fiók ingyenes.",
+      "askFirst": "Segít a modokkal, a játék összeomlásával és a közös játékkal kapcsolatos kérdésekben. A fiók ingyenes."
     },
     "voice": {
       "call": "Hívás",
@@ -9641,7 +9696,8 @@
         "noSpace": "Nincs elég hely a telefonon a fájlnak.",
         "tooLarge": "A fájl túl nagy a Launcher számára.",
         "unreadable": "Nem sikerült beolvasni a fájlt.",
-        "addShaderPack": "Shaderek hozzáadása"
+        "addShaderPack": "Shaderek hozzáadása",
+        "bedrockWorld": "Ez a világ a Minecraft telefonos vagy konzolos változatából (Bedrock Edition) származik. A Java Edition nem tudja megnyitni."
       },
       "folderFallback": {
         "titles": {
@@ -9963,7 +10019,8 @@
         "warning": "Ha nem saját maga írta be ezt az imént, kattintson a „Most nem” gombra."
       },
       "journal": {
-        "fatalAlert": "A Launcher belső hiba miatt leállt.\n\nA hiba adatait mentettük. A hibajelentés elküldéséhez indítsa újra a Launchert."
+        "fatalAlert": "A Launcher belső hiba miatt leállt.\n\nA hiba adatait mentettük. A hibajelentés elküldéséhez indítsa újra a Launchert.",
+        "noWebview": "A Launcher nem tud elindulni, mert hiányzik a Windows WebView2 összetevője.\n\nTelepítsd újra a Fenek Launchert, hogy helyreálljon. A világaid és a modjaid biztonságban vannak."
       },
       "discord": {
         "getLauncher": "Launcher letöltése",
@@ -10522,7 +10579,7 @@
       "spare": {
         "title": "Felesleges Launcher-fájlok · {size}",
         "text": "Olyan játékverziók, programkönyvtárak és Java-verziók, amelyekre már egyetlen telepítésnek sincs szüksége, valamint félbemaradt letöltések. A világok, modok és képernyőképek megmaradnak.",
-        "short": "Nem használt játékverziók, Java-verziók és félbemaradt letöltések. A világok és modok megmaradnak.",
+        "short": "Nem használt játékverziók. A világok és modok megmaradnak.",
         "button": "Törlés",
         "clearing": "Törlés…"
       },
@@ -10545,15 +10602,18 @@
         "title": "Rendszertárhely",
         "text": "A rendszer megmutatja a nagy méretű és ideiglenes fájlokat, valamint a nem használt alkalmazásokat.",
         "phoneTitle": "Telefon tárhelye",
-        "phoneText": "Az Android megmutatja, mi foglalja a tárhelyet.",
+        "phoneText": "Megmutatja, mi foglalja a tárhelyet.",
         "button": "Megnyitás"
       },
       "takes": "Körülbelül {size} helyet foglal",
       "freeNow": "{free} szabad hely a lemezen",
-      "waitsOther": "Amint lesz elég hely, a Launcher magától befejezi, amit elkezdett.",
+      "waitsOther": "Amint lesz elég hely, a Launcher magától folytatja, amit elkezdett.",
       "hintMove": "A(z) {disk} lemez majdnem megtelt. A(z) {other} lemezen {free} szabad hely van. Áthelyezed oda a játékokat?",
       "hintMoveButton": "Áthelyezés: {other}",
-      "hintLow": "{where, select, phone {A telefonon} none {A lemezen} other {A(z) {disk} lemezen}} már alig van hely: {free} szabad."
+      "hintLow": "{where, select, phone {A telefonon} none {A lemezen} other {A(z) {disk} lemezen}} már alig van hely: {free} szabad.",
+      "leadUpdate": "A Launcher frissítéséhez {need} hely kell, de {where, select, phone {a telefonon} none {a lemezen} other {a(z) {disk} lemezen}} csak {free} szabad hely van.",
+      "waitsUpdate": "Amint lesz elég hely, a frissítés magától folytatódik.",
+      "waitsUpdatePhone": "Ezután a frissítés magától folytatódik."
     },
     "startup": {
       "title": "Indítás",
@@ -10592,6 +10652,37 @@
       "help2": "Telepítse a felajánlott macOS- vagy Safari-frissítést.",
       "help3": "Nyissa meg újra a Launchert.",
       "helpKeep": "A fájlok, világok és beállítások nem vesznek el."
+    },
+    "loadFailed": {
+      "offlineTitle": "Nincs internet",
+      "offlineText": "Internet nélkül is játszhatsz. Ha helyreáll a kapcsolat, az oldal magától betöltődik.",
+      "title": "Az oldal nem töltődött be",
+      "retry": "Újra"
+    },
+    "signInWays": {
+      "noGameText": "Másik e-mail-címmel vetted meg a játékot? Jelentkezz be azzal a fiókkal. A telefonos és konzolos Minecraft (Bedrock) külön játék, itt nem használható.",
+      "buy": "Játék vásárlása",
+      "other": "Másik fiók használata",
+      "byNick": "Játék játékosnévvel",
+      "childTitle": "Ez egy gyermekfiók",
+      "childText": "Kérj meg egy felnőttet, hogy engedélyezze az online játékot a Microsoft családi beállításaiban, majd jelentkezz be újra.",
+      "family": "Családi beállítások",
+      "termsTitle": "Még el kell fogadnod az Xbox feltételeit",
+      "termsText": "Jelentkezz be ezzel a fiókkal az xbox.com oldalon, és fogadd el a feltételeket. Utána jelentkezz be itt újra.",
+      "xbox": "xbox.com megnyitása",
+      "declinedTitle": "A telefonon megszakítottad a bejelentkezést",
+      "declinedText": "Véletlen volt? Kérj új kódot.",
+      "offlineTitle": "Nem sikerült kódot kérni",
+      "retry": "Újra",
+      "savedReauth": "Jelentkezz be újra: {name}",
+      "savedReauthText": "Lejárt a bejelentkezésed, ezért a Microsoft új bejelentkezést kér. Addig nem indul el a játék.",
+      "savedNoGame": "A(z) {name} fiókhoz már nem tartozik hozzá a játék",
+      "savedNoGameText": "Lehet, hogy lejárt a Game Pass-előfizetésed. Újítsd meg, vagy jelentkezz be azzal a fiókkal, amellyel megvetted a játékot.",
+      "savedRestricted": "A(z) {name} fiók korlátozva van",
+      "setupNick": "Már csak egy játékosnév kell",
+      "setupNickText": "Már megvetted a játékot, de játékosnév nélkül nem indul el.",
+      "setupXbox": "Már csak egy Xbox-profil kell",
+      "savedRestrictedText": "Kérj meg egy felnőttet, hogy engedélyezze az online játékot a Microsoft családi beállításaiban."
     }
   },
   "errors": {
@@ -10744,7 +10835,7 @@
     "Deleting the old data folder": "Régi adatmappa törlése",
     "Couldn’t save details of an interrupted operation.": "Nem sikerült menteni a megszakított művelet adatait.",
     "Couldn’t download {what} (HTTP {status}).": "Nem sikerült letölteni: {what} (HTTP {status}).",
-    "The map stopped drawing.": "A térkép kirajzolása leállt.",
+    "The map stopped rendering.": "A térkép kirajzolása leállt.",
     "Duplicating stopped.": "A másolat készítése leállt.",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "Minden JVM-paraméternek „-” jellel kell kezdődnie, az értékét pedig az „=” jel után kell megadni: {option}",
     "Each part of the feed can only be hidden once.": "A hírfolyam minden része csak egyszer rejthető el.",
@@ -10821,7 +10912,7 @@
     "mod loader metadata": "modbetöltő metaadatai",
     "There’s no Java program at this path.": "Ezen az elérési úton nem található Java program.",
     "No RTX Remix release found.": "Nem található RTX Remix-kiadás.",
-    "The mirror has no address for this.": "Nincs cím a tükörszerveren.",
+    "The mirror doesn’t have this file.": "Nincs cím a tükörszerveren.",
     "No modpacks were found in this launcher’s folder.": "A Launcher mappájában nem találhatók modcsomagok.",
     "There’s no client for this source.": "Ehhez a forráshoz nincs kliens.",
     "There’s no download waiting for an answer.": "Egyetlen letöltés sem vár válaszra.",
@@ -11041,7 +11132,7 @@
     "The host changed the room's mods. Press Play again to get them.": "A házigazda megváltoztatta a szoba modjait. A letöltésükhöz nyomd meg újra a Játék gombot.",
     "The host’s address doesn’t match.": "A házigazda címe nem egyezik.",
     "Can’t reach the host’s computer.": "A házigazda számítógépe nem érhető el.",
-    "The host’s nick can’t join as a guest.": "A házigazda játékosnevével nem lehet vendégként csatlakozni.",
+    "The host’s nick isn’t available to guests.": "A házigazda játékosnevével nem lehet vendégként csatlakozni.",
     "The icon can’t be larger than 512 KB.": "Az ikon legfeljebb 512 KB méretű lehet.",
     "Couldn’t read the icon.": "Nem sikerült beolvasni az ikont.",
     "The icon must be a PNG, JPEG or WebP picture no larger than 2048 pixels.": "Az ikon legfeljebb 2048 képpont méretű PNG-, JPEG- vagy WebP-kép lehet.",
@@ -11113,7 +11204,7 @@
     "Couldn’t read the modpack.": "Nem sikerült beolvasni a modcsomagot.",
     "Couldn’t save the modpack.": "Nem sikerült kiírni a modcsomagot.",
     "Couldn’t connect to the mods catalog.": "Nem sikerült létrehozni a modkatalógus kliensét.",
-    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or pick its version for this installation’s lwjgl3ify.": "A mods mappában lévő lwjgl3ify nem a telepítéshez beállított {version} verzió. Távolítsd el a mods mappából, vagy állítsd be a telepítés lwjgl3ify-verzióját a mappában lévőre.",
+    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or choose the same lwjgl3ify version in this installation’s settings.": "A mods mappában lévő lwjgl3ify nem a telepítéshez beállított {version} verzió. Távolítsd el a mods mappából, vagy állítsd be a telepítés lwjgl3ify-verzióját a mappában lévőre.",
     "The monthly limit can’t be more than {max} MiB.": "A havi korlát legfeljebb {max} MiB lehet.",
     "The new folder can’t be inside the current data folder or contain it.": "Az új mappa nem lehet a jelenlegi adatmappán belül, és nem is tartalmazhatja azt.",
     "The file you opened isn’t there anymore. Open it again.": "A megnyitott fájl már nincs a helyén. Nyisd meg újra.",
@@ -11222,7 +11313,7 @@
     "The world server stopped while starting.": "A világ szervere indítás közben leállt.",
     "The world server with the new mods didn’t shut down properly.": "Az új modokkal futó világszerver nem állt le megfelelően.",
     "Couldn’t set up protection for the world server.": "Nem sikerült beállítani a világ szerverének védelmét.",
-    "The world server's settings are too large for a world.": "A szerver beállításai túl nagy méretűek a világhoz.",
+    "The world server’s settings take up too much space.": "A szerver beállításai túl nagy méretűek a világhoz.",
     "The world update stopped.": "A világ frissítése leállt.",
     "The world’s data pack folder isn’t actually a folder.": "A világ adatcsomag-mappájának helyén nem mappa található.",
     "The world's earlier mods are gone. Restore one of its backups.": "A világ korábbi modjai már nincsenek meg. Állítsd vissza a világ egyik biztonsági mentését.",
@@ -11246,7 +11337,6 @@
     "There’s no folder with this code. Check the code and try again.": "Nincs mappa ezzel a kóddal. Ellenőrizd a kódot, és próbáld újra.",
     "There’s no game log to share yet.": "Még nincs megosztható játéknapló.",
     "There’s no gamepad mod for this version of the game yet.": "Ehhez a játékverzióhoz még nincs kontrolleres irányítást biztosító mod.",
-    "There’s nothing here the launcher can bring in: no instance from another launcher, no mods folder and no game folder.": "Itt nincs importálható telepítés: sem másik Launcherből származó példány, sem modmappa, sem játékmappa.",
     "There’s no pack with this code. Check the code and try again.": "Nincs modcsomag ezzel a kóddal. Ellenőrizd a kódot, és próbáld újra.",
     "There’s no sign-in with that identifier.": "Nincs bejelentkezés ezzel az azonosítóval.",
     "There’s no unfinished search.": "Nincs befejezetlen keresés.",
@@ -11286,12 +11376,12 @@
     "This backup is too old to become a new installation.": "Ez a biztonsági mentés túl régi ahhoz, hogy új telepítés készüljön belőle.",
     "This backup doesn’t exist anymore.": "Ez a biztonsági mentés már nem létezik.",
     "This block can’t be added to this installation.": "Ez a modcsoport nem adható hozzá ehhez a telepítéshez.",
-    "This change to your favourites can’t be made.": "Ez a módosítás nem végezhető el a kedvenceken.",
+    "The launcher can’t change your favorites this way.": "Ez a módosítás nem végezhető el a kedvenceken.",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "Ezt a gyermekfiókot hozzá kell adni egy Microsoft-családhoz, vagy egy szülőnek engedélyeznie kell az online játékot.",
     "This code has expired. Show a new one on the computer.": "Ez a kód már nem érvényes. Jeleníts meg egy újat a számítógépen.",
-    "This code leads to a different pack, not the one this installation was made from.": "Ez a kód egy másik modcsomaghoz vezet, nem ahhoz, amelyből ez a telepítés készült.",
-    "This code no longer leads to a pack. Ask for a new one.": "Ez a kód már nem vezet modcsomaghoz. Kérj újat.",
-    "This code now leads to a different version of the pack. Open the code again.": "Ez a kód már a modcsomag másik verziójához vezet. Nyisd meg újra a kódot.",
+    "This code is for a different pack, not the one this installation was made from.": "Ez a kód egy másik modcsomaghoz vezet, nem ahhoz, amelyből ez a telepítés készült.",
+    "This pack code no longer works. Ask for a new one.": "Ez a kód már nem vezet modcsomaghoz. Kérj újat.",
+    "This code is now for a different version of the pack. Enter the code again.": "Ez a kód már a modcsomag másik verziójához vezet. Nyisd meg újra a kódot.",
     "Couldn’t find this collection. Only public collections can be read, so check that it isn’t private.": "A gyűjtemény nem található. Csak nyilvános gyűjtemények olvashatók be: ellenőrizd, hogy nem privát-e.",
     "This computer has {physicalMib} MiB of memory. The game ({gameMib} MiB), the world server ({serverMib} MiB) and the system ({reserveMib} MiB) need more. Give the server or the game less memory.": "Ezen a számítógépen {physicalMib} MiB memória van. A játéknak ({gameMib} MiB), a világ szerverének ({serverMib} MiB) és a rendszernek ({reserveMib} MiB) ennél több kell. Állíts be kevesebb memóriát a szervernek vagy a játéknak.",
     "This computer is already in a room. Leave it first.": "Ez a számítógép már egy szobában van. Előbb lépj ki onnan.",
@@ -11315,8 +11405,8 @@
     "This folder can’t be turned into an installation.": "Ebből a mappából nem hozható létre telepítés.",
     "This folder has too many files with that name.": "Ebben a mappában túl sok ilyen nevű fájl van.",
     "This folder isn’t a Minecraft world.": "Ez a mappa nem Minecraft-világ.",
-    "This game run doesn’t exist.": "Nincs ilyen játékindítás.",
-    "This game run is unknown.": "Ismeretlen játékindítás.",
+    "This game session doesn’t exist.": "Nincs ilyen játékindítás.",
+    "The launcher doesn’t recognize this game session.": "Ismeretlen játékindítás.",
     "This game version isn’t available while safe chat is on, because it doesn’t have our mod that hides bad words and links.": "Ez a játékverzió nem érhető el, amíg a biztonságos csevegés be van kapcsolva: nincs hozzá olyan saját modunk, amely elrejti a csúnya szavakat és a hivatkozásokat.",
     "This installation already exists.": "Ez a telepítés már létezik.",
     "This installation can’t have any more pinned files.": "Ebben a telepítésben már nem lehet több fájlt rögzíteni.",
@@ -11334,7 +11424,7 @@
     "This installation is too large to export as a modpack.": "Ez a telepítés túl nagy ahhoz, hogy modcsomagként exportáld.",
     "This installation needs Java 9 or newer. Choose another Java for it, or Auto.": "Ehhez a telepítéshez Java 9 vagy újabb szükséges. Válassz hozzá másik Javát, vagy az Automatikus beállítást.",
     "This installation record was written by a newer launcher.": "Ennek a telepítésnek az adatlapját a Launcher újabb verziója hozta létre.",
-    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app does not have it yet: it comes with an update.": "Ez a telepítés launchwrapper segítségével indul (Forge 1.12.2-ig, LiteLoader), amihez a telefonon Java 8 szükséges. Az alkalmazás ezen verziójában ez még nincs benne: egy frissítéssel érkezik.",
+    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app doesn’t have it yet. It will be added in an update.": "Ez a telepítés launchwrapper segítségével indul (Forge 1.12.2-ig, LiteLoader), amihez a telefonon Java 8 szükséges. Az alkalmazás ezen verziójában ez még nincs benne: egy frissítéssel érkezik.",
     "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which runs on Java 8 only. Choose Java 8 for it, or Auto.": "Ez a telepítés launchwrapper segítségével indul (Forge 1.12.2-ig, LiteLoader), ami csak Java 8-cal működik. Válaszd hozzá a Java 8-at, vagy az Automatikus beállítást.",
     "This installation uses the game's shared server list.": "Ez a telepítés a játék közös szerverlistáját használja.",
     "This installation was created by a newer launcher and is read-only here.": "Ezt a telepítést a Launcher újabb verziója hozta létre, ezért itt csak olvasható.",
@@ -11424,7 +11514,7 @@
     "This screenshot no longer exists.": "Ez a képernyőkép már nem létezik.",
     "This search can’t be done.": "Ez a keresés nem végezhető el.",
     "This server is not in the game's server list.": "Ez a szerver nincs a játék szerverlistájában.",
-    "This sign-in was replaced by a newer account action.": "Ezt a bejelentkezést felváltotta egy újabb fiókművelet.",
+    "This sign-in was canceled because you did something else with your accounts.": "Ezt a bejelentkezést felváltotta egy újabb fiókművelet.",
     "This theme isn’t one of the built-in themes or one of yours.": "Ez a téma sem az előre elkészített, sem a saját témáid között nem szerepel.",
     "This value is out of range.": "Ez az érték a megengedett tartományon kívül esik.",
     "This version has changed. Try again.": "Ez a verzió megváltozott. Próbáld újra.",
@@ -11569,7 +11659,7 @@
     "The public mirror is paused for now.": "A nyilvános tükörszerver átmenetileg szünetel.",
     "The review service could not be reached. Try again later.": "Nem sikerült elérni az értékelési szolgáltatást. Próbálja újra később.",
     "The room's installation no longer exists.": "A szobához tartozó telepítés már nem létezik.",
-    "This computer has no graphics driver to install.": "Ehhez a számítógéphez nincs megfelelő grafikus illesztőprogram.",
+    "There’s no suitable graphics driver for this computer.": "Ehhez a számítógéphez nincs megfelelő grafikus illesztőprogram.",
     "This computer is not in that room now.": "Ez a számítógép jelenleg nincs abban a szobában.",
     "This is not available on a phone.": "Ez telefonon nem érhető el.",
     "This isn’t a supported transaction link.": "Ez a tranzakcióhivatkozás nem támogatott.",
@@ -11580,7 +11670,7 @@
     "Write a few words first.": "Előbb írjon néhány szót.",
     "Couldn’t connect the cloud: the sign-in was declined.": "Nem sikerült csatlakozni a felhőhöz: a bejelentkezést elutasították.",
     "The cloud didn’t finish signing you in.": "Nem fejeződött be a bejelentkezés a felhőbe.",
-    "This build of the launcher can’t connect this cloud.": "A Launcher ezen kiadása nem tud csatlakozni ehhez a felhőhöz.",
+    "This build of the launcher can’t connect to this cloud service.": "A Launcher ezen kiadása nem tud csatlakozni ehhez a felhőhöz.",
     "Sync doesn’t know this world.": "A szinkronizálás nem ismeri ezt a világot.",
     "Video languages must be up to 8 unique known language tags.": "Legfeljebb 8 különböző, ismert nyelvet választhatsz a videóhoz.",
     "A world’s view distance must be between 4 and 16 chunks.": "A világ látótávolságának 4 és 16 chunk között kell lennie.",
@@ -11604,10 +11694,10 @@
     "The current host refused the world handoff.": "A jelenlegi házigazda elutasította a világ átadását.",
     "The transferred world files failed verification.": "Az átadott világ fájljainak épségellenőrzése sikertelen.",
     "The world handoff contains an invalid file entry.": "A világ átadása érvénytelen fájlbejegyzést tartalmaz.",
-    "The world handoff manifest does not match what the room promised.": "Az átadás fájllistája nem egyezik meg a szoba által megadottal.",
+    "The list of transferred world files doesn’t match the one the room sent earlier.": "Az átadás fájllistája nem egyezik meg a szoba által megadottal.",
     "The world handoff size does not match its files.": "A világ átadásához megadott méret nem egyezik meg a fájlok méretével.",
     "The world handoff was cancelled.": "A világ átadása megszakítva.",
-    "This world handoff uses an unsupported format.": "A világ átadása nem támogatott formátumot használ.",
+    "This world can’t be handed over because its format isn’t supported.": "A világ átadása nem támogatott formátumot használ.",
     "This file isn’t a Minecraft mod (.jar).": "Ez a fájl nem Minecraft-mod (.jar).",
     "Drag in just one folder, zip or .mrpack.": "Csak egy mappát, zipet vagy .mrpack fájlt húzz ide.",
     "Too many files selected.": "Túl sok fájlt választottál ki.",
@@ -11650,7 +11740,7 @@
     "The check found a problem in a friend’s mod, so it was removed from this installation. Press Play again to start without it.": "Az ellenőrzés problémát talált az egyik barátod modjában, ezért eltávolította ebből a telepítésből. Kattints újra a Játék gombra, hogy nélküle induljon el a játék.",
     "The file couldn’t be added to this installation.": "Nem sikerült hozzáadni a fájlt ehhez a telepítéshez.",
     "The modpack’s name or description has words or a link that can’t be shown to everyone. Change them and publish again.": "A modcsomag neve vagy leírása olyan szavakat vagy hivatkozást tartalmaz, amelyek nem jeleníthetők meg mindenkinek. Módosítsd őket, majd tedd közzé újra.",
-    "This code leads to a pack, not to a single file.": "Ez a kód egy modcsomaghoz vezet, nem egy külön fájlhoz.",
+    "This code is for a pack, not a single file.": "Ez a kód egy modcsomaghoz vezet, nem egy külön fájlhoz.",
     "This file can’t be added here.": "Ezt a fájlt ide nem lehet hozzáadni.",
     "This file is still being checked, and this computer’s sandbox can’t turn off the internet for it. Try again once the check is done.": "A fájl ellenőrzése még tart, és a gép elkülönített környezete nem tudja letiltani a fájl internet-hozzáférését. Próbáld újra, ha az ellenőrzés befejeződött.",
     "This file is still being checked. Try again in a few minutes.": "A fájl ellenőrzése még tart. Próbáld újra néhány perc múlva.",
@@ -11714,6 +11804,8 @@
     "There is not enough free disk space for the download.": "Nincs elég szabad hely a lemezen a letöltéshez.",
     "Too many native libraries for LabyMod.": "Túl sok natív programkönyvtár van a LabyModhoz.",
     "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "Nem telepítheted a szoba modcsomagját, mert olyan modok is vannak benne, amelyek nem szerepelnek a listáján. Kérd meg a tulajdonost, hogy nyissa meg újra a világot modokkal.",
-    "Your device’s clock is wrong. Set the right date and time, then try again.": "Az eszközöd órája rosszul jár. Állítsd be a helyes dátumot és időt, majd próbáld újra."
+    "Your device’s clock is wrong. Set the right date and time, then try again.": "Az eszközöd órája rosszul jár. Állítsd be a helyes dátumot és időt, majd próbáld újra.",
+    "There’s nothing to bring in here. Choose another launcher’s folder, a mods folder or a zip with a world.": "Itt nincs mit átvenni. Válaszd ki egy másik Launcher mappáját, egy modokat tartalmazó mappát vagy egy világot tartalmazó zip-fájlt.",
+    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "Ez a világ a Minecraft telefonos vagy konzolos változatából (Bedrock Edition) származik. A Java Edition nem tudja megnyitni."
   }
 }

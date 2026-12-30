@@ -3,7 +3,7 @@
 //! must agree, as other readers (Java's among them) may read the file by
 //! another of these.
 
-use std::io::{Read, Seek, SeekFrom};
+use std::io::{BufRead, Read, Seek, SeekFrom};
 
 /// An end-of-directory record found in an archive's tail.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -19,6 +19,8 @@ pub struct End {
     /// before its ZIP64 record when that record lies right before the
     /// locator. `None` when it can't be told.
     pub directory_end: Option<u64>,
+    /// Where it says its directory begins; the file may have other bytes before its archive.
+    offset: u64,
 }
 
 /// Every end record in the tail the zip reader looks through (a record, the
@@ -52,6 +54,7 @@ pub fn ends<R: Read + Seek>(file: &mut R) -> std::io::Result<Vec<End>> {
         let record_at = start + at as u64;
         let last = at as u64 + 22 + comment == tail.len() as u64;
         let mut directory_end = Some(record_at);
+        let mut offset = u32_at(16);
         // ZIP64: the real numbers are in the record the locator before it
         // names, read whenever there is a locator, since the zip reader
         // follows it then. The locator is read from the file, as the reader
@@ -88,12 +91,15 @@ pub fn ends<R: Read + Seek>(file: &mut R) -> std::io::Result<Vec<End>> {
                 // where one says another, readers differ on which of the two to follow.
                 let agrees =
                     |small: u64, full: u64, saturated: u64| small == saturated || small == full;
-                let (all, bytes, offset) = (u64_at(32), u64_at(40), u64_at(48));
-                if agrees(count, all, 0xFFFF)
+                let (all, bytes, place) = (u64_at(32), u64_at(40), u64_at(48));
+                // Java 8 goes to the record only where a short field sends it there.
+                let sent = count == 0xFFFF || size == 0xFFFF_FFFF || offset == 0xFFFF_FFFF;
+                if sent
+                    && agrees(count, all, 0xFFFF)
                     && agrees(size, bytes, 0xFFFF_FFFF)
-                    && agrees(u32_at(16), offset, 0xFFFF_FFFF)
+                    && agrees(offset, place, 0xFFFF_FFFF)
                 {
-                    (count, size) = (all, bytes);
+                    (count, size, offset) = (all, bytes, place);
                     directory_end = Some(record);
                 } else {
                     (count, size) = (u64::MAX, u64::MAX);
@@ -110,6 +116,7 @@ pub fn ends<R: Read + Seek>(file: &mut R) -> std::io::Result<Vec<End>> {
             size,
             last,
             directory_end,
+            offset,
         });
     }
     Ok(out)
@@ -441,8 +448,12 @@ fn is_json(row: &Row, packed: &[u8]) -> bool {
 }
 
 /// Opens an archive for a check of what is in it: the way [`open_read`] does, and
-/// refused too unless it reads [`in_order`].
-pub fn open_checked<R: Read + Seek>(mut file: R) -> std::io::Result<zip::ZipArchive<R>> {
+/// refused too unless it reads [`in_order`]. An archive inside another takes the `budget`
+/// the outer one was opened with.
+pub fn open_checked<R: Read + Seek>(
+    mut file: R,
+    budget: &mut UnpackBudget,
+) -> std::io::Result<zip::ZipArchive<R>> {
     let other = || {
         std::io::Error::new(
             std::io::ErrorKind::InvalidData,
@@ -450,7 +461,7 @@ pub fn open_checked<R: Read + Seek>(mut file: R) -> std::io::Result<zip::ZipArch
         )
     };
     let ends = ends(&mut file)?;
-    if !in_order(&mut file, &ends)? {
+    if !in_order(&mut file, &ends, budget)? {
         return Err(other());
     }
     let from_first = starts_with(&mut file, ENTRY)?;
@@ -475,6 +486,17 @@ const QUILT_OWN: &[u8] = b"quiltmczip";
 /// The first bytes of an entry's own header.
 const ENTRY: &[u8] = b"PK\x03\x04";
 
+/// Whether a file that begins with `first` (ten bytes or more) is read from its first byte
+/// by some loader, even with no directory at its end.
+pub fn reads_from_first(first: &[u8]) -> bool {
+    first.starts_with(ENTRY) || first.starts_with(QUILT_OWN)
+}
+
+/// The start of what a loader reads from its first byte, or a directory record anywhere.
+pub fn zip_like(bytes: &[u8]) -> bool {
+    reads_from_first(bytes) || bytes.windows(4).any(|w| w == b"PK\x05\x06")
+}
+
 /// Whether the file begins with `bytes`; it is left at its start.
 fn starts_with<R: Read + Seek>(file: &mut R, bytes: &[u8]) -> std::io::Result<bool> {
     file.seek(SeekFrom::Start(0))?;
@@ -491,8 +513,12 @@ fn starts_with<R: Read + Seek>(file: &mut R, bytes: &[u8]) -> std::io::Result<bo
 /// same name and packed the same way, and no other entry between or after them.
 /// Reads the whole file, so it is for the checks, not for every open; an
 /// archive [`open_read`] takes. The file is left at its start.
-fn in_order<R: Read + Seek>(file: &mut R, ends: &[End]) -> std::io::Result<bool> {
-    let answer = goes_in_order(file, ends);
+fn in_order<R: Read + Seek>(
+    file: &mut R,
+    ends: &[End],
+    budget: &mut UnpackBudget,
+) -> std::io::Result<bool> {
+    let answer = goes_in_order(file, ends, budget);
     file.seek(SeekFrom::Start(0))?;
     answer
 }
@@ -506,33 +532,56 @@ struct Starts {
     open: std::collections::HashSet<u64>,
     /// The places right after the data of the others.
     after: std::collections::HashSet<u64>,
+    /// The entries by name.
+    listed: std::collections::HashMap<Vec<u8>, Vec<Listed>>,
 }
 
-fn goes_in_order<R: Read + Seek>(file: &mut R, ends: &[End]) -> std::io::Result<bool> {
-    let Some((begin, _)) = listed(file, ends)? else {
+/// An entry of the directory, as far as holding a copy against it goes.
+struct Listed {
+    data: u64,
+    method: u16,
+    full: u64,
+    packed: u64,
+}
+
+fn goes_in_order<R: Read + Seek>(
+    file: &mut R,
+    ends: &[End],
+    budget: &mut UnpackBudget,
+) -> std::io::Result<bool> {
+    let (Some((begin, _)), Some(end)) = (listed(file, ends)?, ends.last()) else {
         return Ok(false);
     };
-    let size = ends.last().map_or(0, |end| end.size);
     if starts_with(file, QUILT_OWN)? {
         return Ok(false);
     }
+    // The places in the directory are counted from here.
+    let Some(base) = begin.checked_sub(end.offset) else {
+        return Ok(false);
+    };
+    let Some(mut starts) = starts(file, base, begin, end.size, budget)? else {
+        return Ok(false);
+    };
     // Only such a file is read from its first byte.
     if !starts_with(file, ENTRY)? {
         return Ok(true);
     }
-    let Some(starts) = starts(file, begin, size)? else {
-        return Ok(false);
-    };
     if !starts.headers.contains(&0) {
         return Ok(false);
     }
-    unlisted(file, &starts).map(|found| !found)
+    unlisted(file, &mut starts).map(|found| !found)
 }
 
-/// The entries of the directory at `begin`; `None` when one says other things of
-/// itself in its own header, its place cannot be told, or its header lies over the one
-/// before.
-fn starts<R: Read + Seek>(file: &mut R, begin: u64, size: u64) -> std::io::Result<Option<Starts>> {
+/// The entries of the directory at `begin`, whose places are counted from `base`; `None`
+/// when one says other things of itself in its own header, its data does not end where the
+/// directory says, its place or size reads two ways, or it lies over the one before.
+fn starts<R: Read + Seek>(
+    file: &mut R,
+    base: u64,
+    begin: u64,
+    size: u64,
+    budget: &mut UnpackBudget,
+) -> std::io::Result<Option<Starts>> {
     file.seek(SeekFrom::Start(begin))?;
     let mut reader = std::io::BufReader::new(&mut *file).take(size);
     let mut entries = Vec::new();
@@ -548,19 +597,39 @@ fn starts<R: Read + Seek>(file: &mut R, begin: u64, size: u64) -> std::io::Resul
         let comment = u64::from(u16_at(32));
         std::io::copy(&mut (&mut reader).take(comment), &mut std::io::sink())?;
         at += 46 + (name.len() + extra.len()) as u64 + comment;
-        let Some([full, _, place]) =
+        let Some([full, packed, place]) =
             wide([&header[24..28], &header[20..24], &header[42..46]], &extra)
         else {
             return Ok(None);
         };
-        entries.push((place, u16_at(10), full, name));
+        let method = u16_at(10);
+        // Java 8 passes over the packed size of data kept as it is: it takes the next
+        // number of the ZIP64 field for the place, and as many bytes as the full size says.
+        // Some build tools call a folder empty that holds two bytes.
+        let empty = name.ends_with(b"/") && full == 0 && packed <= 2;
+        let shifted = header[20..24] == [0xFF; 4] && header[42..46] == [0xFF; 4];
+        if method == 0 && (shifted || !empty && full != packed) {
+            return Ok(None);
+        }
+        // No reader here unpacks another method.
+        if method != 0 && method != 8 {
+            return Ok(None);
+        }
+        let Some(place) = base.checked_add(place) else {
+            return Ok(None);
+        };
+        entries.push((place, method, full, packed, name));
     }
     drop(reader);
-    entries.sort_by_key(|entry| entry.0);
+    let length = file.seek(SeekFrom::End(0))?;
+    let mut unpacker = Unpacker::new(budget.open(length));
+    entries.sort();
+    // Old build tools list the last copy of a file once for every copy.
+    entries.dedup();
     let mut starts = Starts::default();
     let mut reader = std::io::BufReader::new(&mut *file);
     let mut free = 0;
-    for (place, method, full, name) in entries {
+    for (place, method, full, packed, name) in entries {
         reader.seek(SeekFrom::Start(place))?;
         let mut local = [0u8; 30];
         // Data that no reader finds: reading the entry says so.
@@ -576,14 +645,26 @@ fn starts<R: Read + Seek>(file: &mut R, begin: u64, size: u64) -> std::io::Resul
         if own != name || u16_at(8) != method {
             return Ok(None);
         }
-        // Each would else be read again and again, 64 KB of fields at a time.
+        // Else the same bytes would be read again and again, once for each entry over them.
         if place < free {
             return Ok(None);
         }
         starts.headers.insert(place);
         let data = place + 30 + (own.len() + extra.len()) as u64;
-        free = data;
+        free = data.saturating_add(packed);
+        starts.listed.entry(name).or_default().push(Listed {
+            data,
+            method,
+            full,
+            packed,
+        });
+        // A reader from the start goes by where packed data ends, not by the directory.
+        if method == 8 && !unpacker.ends_after(&mut reader, packed, full)? {
+            return Ok(None);
+        }
         if u16_at(6) & 8 != 0 {
+            // Some packers write this beside data kept as it is too. A reader from the start
+            // stops there with an error, and the others go by the directory.
             starts.open.insert(data);
             continue;
         }
@@ -594,13 +675,93 @@ fn starts<R: Read + Seek>(file: &mut R, begin: u64, size: u64) -> std::io::Resul
         if method == 0 && own_full != 0 && own_full != full {
             return Ok(None);
         }
-        starts.after.extend(
+        let sizes = if method == 0 {
             [own_full, own_packed]
-                .iter()
-                .filter_map(|n| data.checked_add(*n)),
-        );
+        } else {
+            [packed, own_packed]
+        };
+        starts
+            .after
+            .extend(sizes.iter().filter_map(|n| data.checked_add(*n)));
     }
     Ok(Some(starts))
+}
+
+/// How many bytes the checks of a file may read packed and give unpacked, the archives
+/// inside it included: this many times its size, and as many bytes more. Far more than mods and packs do, so that a small file cannot
+/// keep the check busy.
+const MOST_UNPACKED: u64 = 32;
+const FREE_UNPACKED: u64 = if cfg!(test) { 1 << 20 } else { 1 << 30 };
+
+/// How much the checks of one file may still read and unpack: the first archive opened with it sets
+/// it by its size, and the archives inside take from what is left.
+#[derive(Debug, Default)]
+pub struct UnpackBudget(Option<u64>);
+
+impl UnpackBudget {
+    fn open(&mut self, length: u64) -> &mut u64 {
+        self.0.get_or_insert_with(|| {
+            length
+                .saturating_mul(MOST_UNPACKED)
+                .saturating_add(FREE_UNPACKED)
+        })
+    }
+}
+
+/// Unpacks entries only to see where their data ends.
+struct Unpacker<'a> {
+    unpack: flate2::Decompress,
+    output: Vec<u8>,
+    /// How many more bytes may be read and unpacked.
+    left: &'a mut u64,
+}
+
+impl<'a> Unpacker<'a> {
+    fn new(left: &'a mut u64) -> Self {
+        Self {
+            unpack: flate2::Decompress::new(false),
+            output: vec![0; 64 << 10],
+            left,
+        }
+    }
+
+    /// Whether the packed data `reader` stands at ends after `packed` bytes and holds
+    /// `full`.
+    fn ends_after<R: BufRead>(
+        &mut self,
+        reader: &mut R,
+        packed: u64,
+        full: u64,
+    ) -> std::io::Result<bool> {
+        let Some(left) = self.left.checked_sub(full.saturating_add(packed)) else {
+            return Ok(false);
+        };
+        *self.left = left;
+        self.unpack.reset(false);
+        let mut reader = reader.take(packed);
+        loop {
+            let input = reader.fill_buf()?;
+            let (taken, given) = (self.unpack.total_in(), self.unpack.total_out());
+            let Ok(status) =
+                self.unpack
+                    .decompress(input, &mut self.output, flate2::FlushDecompress::None)
+            else {
+                return Ok(false);
+            };
+            let read = self.unpack.total_in() - taken;
+            reader.consume(usize::try_from(read).unwrap_or(usize::MAX));
+            if self.unpack.total_out() > full {
+                return Ok(false);
+            }
+            if status == flate2::Status::StreamEnd {
+                return Ok(self.unpack.total_in() == packed && self.unpack.total_out() == full);
+            }
+            // Neither read nor gave anything: the data breaks off.
+            if read == 0 && self.unpack.total_out() == given {
+                return Ok(false);
+            }
+        }
+    }
 }
 
 /// The ZIP64 fields among the fields of a header.
@@ -663,12 +824,14 @@ const AFTER_DATA: usize = 24;
 
 /// Whether an entry the directory does not list stands where a reader that goes
 /// from entry to entry comes to: right after a listed one's data, or after the record of
-/// sizes that ends it.
-fn unlisted<R: Read + Seek>(file: &mut R, starts: &Starts) -> std::io::Result<bool> {
+/// sizes that ends it. A copy of a listed entry, which old build tools leave behind when
+/// they add a file twice, is passed over as if it were listed.
+fn unlisted<R: Read + Seek>(file: &mut R, starts: &mut Starts) -> std::io::Result<bool> {
     file.seek(SeekFrom::Start(0))?;
     let mut window = vec![0u8; 64 << 10];
     // What the window begins with, and how much of it is read.
     let (mut from, mut held) = (0u64, 0usize);
+    let mut left = MAX_REPEATS;
     loop {
         let read = file.read(&mut window[held..])?;
         if read == 0 {
@@ -686,7 +849,10 @@ fn unlisted<R: Read + Seek>(file: &mut R, starts: &Starts) -> std::io::Result<bo
             if !starts.headers.contains(&place)
                 && (starts.after.contains(&place) || ends_open(&bytes[..at], place, &starts.open))
             {
-                return Ok(true);
+                if !passed_over(file, starts, place, &mut left)? {
+                    return Ok(true);
+                }
+                file.seek(SeekFrom::Start(from + held as u64))?;
             }
         }
         let keep = held.min(AFTER_DATA + 3);
@@ -697,6 +863,79 @@ fn unlisted<R: Read + Seek>(file: &mut R, starts: &Starts) -> std::io::Result<bo
             held = keep;
         }
     }
+}
+
+/// Whether the entry at `place` holds the very bytes of a listed one of its name, packed
+/// the same way; where the next one may stand is then noted, as for a listed one.
+fn passed_over<R: Read + Seek>(
+    file: &mut R,
+    starts: &mut Starts,
+    place: u64,
+    left: &mut u64,
+) -> std::io::Result<bool> {
+    file.seek(SeekFrom::Start(place))?;
+    let mut local = [0u8; 30];
+    if file.read_exact(&mut local).is_err() {
+        return Ok(false);
+    }
+    let u16_at = |i: usize| u16::from_le_bytes([local[i], local[i + 1]]);
+    let mut name = vec![0u8; usize::from(u16_at(26))];
+    let mut extra = vec![0u8; usize::from(u16_at(28))];
+    if file.read_exact(&mut name).is_err() || file.read_exact(&mut extra).is_err() {
+        return Ok(false);
+    }
+    let data = place + 30 + (name.len() + extra.len()) as u64;
+    let method = u16_at(8);
+    // Its sizes stand after the data, which only packed data can be read up to.
+    let open = u16_at(6) & 8 != 0;
+    if open && method != 8 {
+        return Ok(false);
+    }
+    let sizes = if open {
+        None
+    } else {
+        let Some(sizes) = own_sizes(&local, &extra) else {
+            return Ok(false);
+        };
+        Some(sizes)
+    };
+    let listed = starts.listed.get(&name).map_or(&[][..], Vec::as_slice);
+    for entry in listed {
+        // Each try costs, however many share the name.
+        let Some(rest) = left.checked_sub(16) else {
+            return Ok(false);
+        };
+        *left = rest;
+        if entry.method != method || sizes.is_some_and(|own| own != [entry.full, entry.packed]) {
+            continue;
+        }
+        let cost = entry.packed.max(LEAST_REPEAT);
+        if entry.packed > MAX_REPEAT || cost > *left {
+            return Ok(false);
+        }
+        *left -= cost;
+        let mut read = |at: u64| -> std::io::Result<Vec<u8>> {
+            file.seek(SeekFrom::Start(at))?;
+            let mut bytes = Vec::new();
+            (&mut *file).take(entry.packed).read_to_end(&mut bytes)?;
+            Ok(bytes)
+        };
+        let copy = read(data)?;
+        if copy.len() as u64 != entry.packed || copy != read(entry.data)? {
+            continue;
+        }
+        if open {
+            starts.open.insert(data);
+        } else {
+            let sizes = [entry.packed, entry.full];
+            let ends = sizes.iter().take(if method == 0 { 2 } else { 1 });
+            starts
+                .after
+                .extend(ends.filter_map(|n| data.checked_add(*n)));
+        }
+        return Ok(true);
+    }
+    Ok(false)
 }
 
 /// Whether `before` ends with a record of sizes, in any of its forms, that says how

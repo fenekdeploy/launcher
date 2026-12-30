@@ -1,7 +1,7 @@
 // Links from the website into the launcher. The core reads `fenek://` links
 // (src-tauri/src/site_link.rs); here the interface checks what it takes from the core
 // once more, and reads a page address of the site pasted into a search field.
-import type { CoreSiteLink, ModsKind, SiteLink } from './contracts';
+import type { CoreSiteLink, CrashAction, FenekWay, ModsKind, SiteLink } from './contracts';
 import { sharedServerOf, type SharedServer } from './serverShare';
 import { SITE_LANG_PATHS, sitePageUrl } from './sitePage';
 
@@ -94,6 +94,8 @@ export interface InstanceLink {
   instanceId: string;
   /** Start its game: the core says so only for its own shortcut or a tile. */
   start: boolean;
+  /** Turn "Smooth play" on before it starts. */
+  smooth: boolean;
   from: 'shortcut' | 'steam';
 }
 
@@ -112,8 +114,34 @@ export function instanceLinkOf(value: unknown): InstanceLink | null {
   return {
     instanceId: raw.slug,
     start: raw.start === true,
+    smooth: raw.smooth === true,
     from: raw.from === 'steam' ? 'steam' : 'shortcut',
   };
+}
+
+/** What the player asked for in the uninstaller (src-tauri/src/uninstall_help.rs):
+ * the last crash with a fix to press or none, Fenek's chat, or a place to show. */
+export type HelpLink =
+  | { what: 'crash'; runId: string; instanceId: string; fix: CrashAction | null }
+  | { what: 'fenek' }
+  | { what: 'way'; way: FenekWay };
+
+/** The help a link from the core asks for, or null. The way itself was checked by the
+ * core, which keeps only steps that open things. */
+export function helpLinkOf(value: unknown): HelpLink | null {
+  const raw = asRawSiteLink(value);
+  if (raw === null || raw.kind !== 'help') return null;
+  const { crash } = raw as Partial<CoreSiteLink>;
+  if (crash !== undefined)
+    return {
+      what: 'crash',
+      runId: crash.runId,
+      instanceId: crash.instanceId,
+      fix: crash.fix ?? null,
+    };
+  if (raw.slug === 'fenek') return { what: 'fenek' };
+  const { way } = raw as Partial<CoreSiteLink>;
+  return way === undefined ? null : { what: 'way', way };
 }
 
 /** The screens a help guide on the site opens (`fenek://open/<screen>`,

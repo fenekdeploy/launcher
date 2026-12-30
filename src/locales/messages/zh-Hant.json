@@ -59,7 +59,6 @@
       "tester": "測試帳號",
       "loading": "正在載入計畫…",
       "unreachable": "目前無法連上此計畫的服務。",
-      "retry": "重試",
       "closed": "此計畫尚未開放。",
       "rules": "規則",
       "signIn": "登入啟動器帳號",
@@ -323,7 +322,7 @@
         "update": "更新",
         "later": "稍後"
       },
-      "helpTip": "收益以觀看次數乘上你的費率計算，會暫時保留一小段時間後再付款。每天最多可提交 10 部影片，同時最多可有 50 部影片持續計算收益。"
+      "helpTip": "收益以觀看次數乘上您的費率計算，會暫時保留一小段時間後再付款。每天最多可提交 10 部影片，同時最多可有 50 部影片持續計算收益。"
     },
     "palette": {
       "find": "搜尋",
@@ -2655,7 +2654,7 @@
       "graphicsShaders": "Iris 1.12 之前的版本、Oculus 和 OptiFine 僅支援 OpenGL",
       "zinkUsual": "一般",
       "zinkName": "Zink",
-      "zinkAsk": "使用 Zink 會讓遊戲慢上好幾倍，例如從每秒 60 格降到 10 格。只有需要光影時才開啟。",
+      "zinkAsk": "使用 Zink 會讓遊戲變慢，搭配光影時會慢更多：每秒約 10 格。只有需要光影時才開啟。",
       "zinkTurnOn": "開啟 Zink",
       "zinkHint": "Zink 提供完整的 OpenGL 4.6 支援，可使用 OptiFine 和 Iris 光影，但遊戲會變慢。首次啟動遊戲時會下載約 10 MB。",
       "playElsewhere": {
@@ -2852,7 +2851,7 @@
       "phoneRendererAuto": "自動",
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
-      "phoneRendererHint": "「自動」會為 Minecraft 1.17 以上版本的模組包選用 MobileGlues，為 1.16 及更舊版本的模組包選用 GL4ES。只有遊戲或模組的畫面顯示異常時，才需要變更。",
+      "phoneRendererHint": "「自動」會為 Minecraft 1.17 及更新版本選用 MobileGlues，為 1.16 及更舊版本選用 GL4ES。只有遊戲或模組的畫面顯示異常時，才需要變更。",
       "phoneRendererWarnMobileglues": "MobileGlues 不支援較舊的 OpenGL 2.1，因此 Minecraft 1.16 及更舊版本可能會出現空白畫面。請選擇 GL4ES 或「自動」。",
       "memoryUnit": "MiB",
       "memoryOutside": "這台電腦的記憶體上限必須設為 {min, number, ::group-off} 至 {max, number, ::group-off} MiB。",
@@ -3520,11 +3519,13 @@
           "other": "其他"
         },
         "details": "詳細說明（選填）",
-        "detailsExample": "例如：有人在聊天中索取您的帳號密碼"
+        "detailsExample": "例如：有人在聊天中索取您的帳號密碼",
+        "needReason": "請選擇問題類型。"
       },
       "logsWait": "還在尋找記錄。請稍候，或取消勾選，不附上記錄直接傳送。",
       "logsFailed": "找不到記錄。請再按一次「傳送」，或取消勾選，不附上記錄直接傳送。",
-      "refused": "服務無法接受這則意見，因此尚未送出。您填寫的內容仍保留在這裡，請移除部分檔案後再試一次。"
+      "refused": "服務無法接受這則意見，因此尚未送出。您填寫的內容仍保留在這裡，請移除部分檔案後再試一次。",
+      "already": "啟動器可能已經有這個功能了"
     },
     "deleteInstance": {
       "delete": "刪除實例",
@@ -5061,7 +5062,11 @@
         "sourceCheckedLabel": "已通過目錄檢查",
         "sourceCheckedTip": "已通過目錄檢查：檔案儲存於我們的伺服器，並已通過安全檢查。",
         "trailer": "預告片",
-        "trailerPlay": "觀看預告片"
+        "trailerPlay": "觀看預告片",
+        "tooBig": "這個模組包有 {count, plural, other {# 個模組}}，需要約 {needs} GB 的記憶體，但這支手機只能提供約 {gets} GB 給遊戲使用。",
+        "forComputer": "留待電腦安裝",
+        "savedForComputer": "已留待電腦安裝",
+        "installAnyway": "仍要安裝"
       },
       "add": {
         "title": "將 {title} 加入 {name}",
@@ -5370,7 +5375,6 @@
       },
       "requests": {
         "hint": "你申請加入目錄的項目，以及各項申請的處理進度。",
-        "none": "尚無申請。",
         "refresh": "重新整理",
         "states": {
           "queued": "等待中",
@@ -6143,7 +6147,6 @@
         "sharedNone": "您還沒有分享任何內容。",
         "ready": "可分享的內容",
         "readyHelp": "您尚未分享的含模組實例和個人檔案。",
-        "readyNone": "目前沒有新內容可分享。",
         "requests": "我的申請",
         "changed": "有變更",
         "checking": "審核中",
@@ -6276,7 +6279,25 @@
         "newVersion": "新版本",
         "whoFixed": "只有模組包的建立者能決定誰可以取得模組包。"
       },
-      "modpackIsInstallation": "模組包會安裝為新的實例，使用自己的 Minecraft 版本、模組載入器和模組。"
+      "modpackIsInstallation": "模組包會安裝為新的實例，使用自己的 Minecraft 版本、模組載入器和模組。",
+      "packFit": {
+        "forPhone": "適合這支手機",
+        "tabs": {
+          "light": "輕量",
+          "heavy": "高負載",
+          "computer": "電腦適用"
+        },
+        "fitHow": "我們會依照手機的記憶體、處理器，以及模組包內的模組數量來分類。",
+        "heavyHow": "這些模組包可能啟動較慢，玩起來也可能有點卡。還沒統計模組數量的模組包會排在清單最後。",
+        "computerHow": "這些模組包的模組太多，手機通常會記憶體不足。不過，您還是可以安裝。",
+        "none": "這裡還沒有模組包。",
+        "mods": "{count, plural, other {# 個模組}}",
+        "words": {
+          "light": "輕量",
+          "heavy": "高負載",
+          "computer": "電腦適用"
+        }
+      }
     },
     "worlds": {
       "title": "和朋友一起玩的世界",
@@ -6345,13 +6366,6 @@
         "players": "{count, plural, =0 {還沒有人在玩} other {# 位玩家：{names}}}",
         "health": "{tps} TPS（每個遊戲刻耗時 {ms} 毫秒）",
         "behind": "{count, plural, other {伺服器在過去 10 分鐘內有 # 次運作延遲}}",
-        "phases": {
-          "starting": "啟動中",
-          "ready": "已開放",
-          "stopping": "儲存並關閉中",
-          "exited": "已關閉",
-          "restarting": "重新啟動中"
-        },
         "ended": {
           "stopped": "世界已關閉並儲存。",
           "server_exited": "世界伺服器已停止運作。",
@@ -6369,7 +6383,6 @@
         "titleUnknownStopping": "你的世界正在儲存並關閉",
         "titleUnknownClosed": "你的世界已關閉",
         "titleRestarting": "「{room}」正在重新啟動",
-        "restarting": "{why, select, hung {伺服器在 {time} 停止回應} other {伺服器在 {time} 當機}}。啟動器正在重新啟動伺服器。朋友們可以留在遊戲中等待，之後會自動重新連線。",
         "restarted": "{why, select, hung {伺服器在 {time} 停止回應，現已重新啟動。} other {伺服器在 {time} 當機，現已重新啟動。}}",
         "restartMod": "可能是模組「{mod}」造成的。",
         "restartCount": "這一小時已重新啟動 {count} 次，上限為 {limit} 次。",
@@ -6390,21 +6403,33 @@
           "saved": "世界已儲存。",
           "lastMinutes": "最後幾分鐘的進度可能尚未儲存。"
         },
-        "memory": "記憶體：{used}／{max}"
+        "memory": "記憶體：{used}／{max}",
+        "titleStarting": "「{room}」正在啟動",
+        "titleUnknownStarting": "您的世界正在啟動",
+        "closesNext": "世界儲存完成後就會關閉。",
+        "titleReopening": "「{room}」正在重新開放",
+        "titleUnknownReopening": "您的世界正在重新開放",
+        "reopeningShort": "連線已中斷，朋友們會自動重新連線。",
+        "titleUnknownRestarting": "您的世界正在重新啟動",
+        "crashed": "{why, select, hung {伺服器在 {time} 停止回應。} other {伺服器在 {time} 當機。}}",
+        "friendsReturn": "朋友們會自動重新連線。"
       },
       "guest": {
         "title": "在 {room} 房間中",
         "connected": "已連上房主。按下「開始遊戲」即可啟動遊戲。",
         "lost": "與房主的連線已中斷。",
-        "path": {
-          "direct": "連線方式：直接連到房主的電腦。",
-          "relay": "連線方式：透過我們的中繼伺服器，因為兩台電腦無法直接連線。",
-          "relayIn": "連線方式：透過我們位於 {city} 的中繼伺服器，因為兩台電腦無法直接連線。"
-        },
         "reconnecting": "與房主的連線已中斷。正在重新連線…",
         "again": "重新連線",
         "titleUnknown": "在朋友的世界中",
-        "restarting": "世界正在重新啟動。如果你已在遊戲中，世界開放後就會自動重新連線。"
+        "restarting": "世界正在重新啟動。如果你已在遊戲中，世界開放後就會自動重新連線。",
+        "titleLost": "與 {room} 的連線已中斷",
+        "titleRefused": "無法加入 {room}",
+        "route": {
+          "direct": "已直接連上房主",
+          "relay": "已透過中繼伺服器連線",
+          "relayIn": "已透過中繼伺服器連線：{city}"
+        },
+        "relayWhy": "兩台電腦無法直接連線，因此改透過我們的中繼伺服器連線。"
       },
       "refusals": {
         "BAD_FRAME": "房主的啟動器無法辨識你的啟動器。請雙方都更新啟動器。",
@@ -6644,7 +6669,6 @@
         "title": "你的單人世界",
         "hint": "可以複製這些世界來和朋友一起玩，原本的世界會留在所屬實例中。",
         "meta": "{installation}，{game}",
-        "none": "你的實例中還沒有單人世界。",
         "importNamed": "匯入 {name}",
         "metaSize": "{installation}，{game}，{size}"
       },
@@ -6804,7 +6828,18 @@
         "prepButton": "預先下載",
         "prepDone": "所有內容都已下載完成。世界開放後，只要幾秒就能加入。",
         "notify": "世界開放時通知我",
-        "closedTitle": "世界未開放"
+        "closedTitle": "世界未開放",
+        "metaOne": "等待模組 {mod}",
+        "metaMany": "模組已就緒：{ready, number}/{total, number}",
+        "notMade": "世界尚未建立",
+        "note": "{count, plural, other {正在尋找並檢查模組。一切就緒後，就會自動建立您的世界。}}",
+        "slow": "{count, plural, =1 {檢查花的時間比較久，但完成後仍會自動建立您的世界。不想等的話，可以先請好友安裝這個模組，再從您的單人世界邀請對方加入。} other {檢查花的時間比較久，但完成後仍會自動建立您的世界。不想等的話，可以先請好友安裝這些模組，再從您的單人世界邀請對方加入。}}",
+        "busy": "模組已準備就緒。關閉遊戲後，就會自動建立您的世界。",
+        "missingOne": "找不到模組 {mod}。您還是可以使用這個模組和好友一起玩：請好友也安裝這個模組，再從您的單人世界邀請對方加入。",
+        "missingMany": "找不到這些模組。您還是可以使用這些模組和好友一起玩：請好友也安裝這些模組，再從您的單人世界邀請對方加入。",
+        "stop": "取消",
+        "remove": "移除",
+        "play": "開啟遊戲"
       },
       "signedOut": {
         "ownTitle": "和朋友玩自己的世界",
@@ -6812,10 +6847,6 @@
         "signInAgain": "你的啟動器帳號登入已過期，請重新登入。",
         "serversTitle": "線上伺服器",
         "serversText": "擁有專屬社群的大型伺服器，不需要啟動器帳號也能玩。",
-        "serversLoading": "正在尋找伺服器…",
-        "serversOfflineTitle": "未連線至網際網路",
-        "serversOfflineText": "啟動器重新連線後，伺服器就會顯示在這裡。",
-        "serversNone": "目前沒有可顯示的伺服器。",
         "moreTitle": "啟動器帳號還能做什麼",
         "skinsTitle": "外觀與披風",
         "skinsText": "支援高畫質與動畫，所有裝有啟動器模組的玩家都看得到。",
@@ -6890,8 +6921,6 @@
         "offHint": "啟動器模組已在「設定」中關閉。開啟後，下次啟動遊戲時就會生效。",
         "turnedOn": "已開啟啟動器模組。重新啟動遊戲後，即可邀請好友。",
         "turnOn": "開啟",
-        "modsTitle": "好友無法自動安裝這些模組",
-        "modsHint": "啟動器的模組目錄中沒有這些模組。請在「模組」分頁透過連結新增，或將它們從實例中移除。如果好友已安裝相同模組，也可以直接開放世界。",
         "showFiles": "顯示檔案",
         "tag": "單人世界",
         "openWhile": "{owner} 遊玩時開放",
@@ -6899,10 +6928,20 @@
         "phoneLimit": "一次最多可讓 {count, plural, other {# 位好友}}加入：手機必須同時執行世界和你的遊戲，因此會更燙、耗電更快。",
         "phoneWeakTitle": "這支手機無法開放世界給好友",
         "phoneWeakHint": "這支手機同時執行伺服器和遊戲會太慢。可以改請好友邀請你加入他們的世界。",
-        "harmfulTitle": "這些模組有害，已遭封鎖",
-        "harmfulHint": "請先將它們從實例中移除，再對好友開放世界。",
         "openAnyway": "仍要開放",
-        "tooManyInvites": "這個世界已有 20 份尚未到期的邀請，暫時無法再邀請。每份邀請的有效期限為一天，請稍後再試。"
+        "tooManyInvites": "這個世界已有 20 份尚未到期的邀請，暫時無法再邀請。每份邀請的有效期限為一天，請稍後再試。",
+        "phoneWeakShort": "可以改請好友邀請您加入他們的世界。",
+        "harmfulOne": "模組 {mod} 有危險",
+        "harmfulMany": "危險模組：{count, number} 個",
+        "harmfulRemove": "{count, plural, =1 {移除這個模組後，才能邀請好友。} other {移除這些模組後，才能邀請好友。}}",
+        "waitOne": "正在尋找模組 {mod}",
+        "waitMany": "正在尋找模組：已就緒 {ready, number}／{total, number} 個",
+        "waitHint": "檢查完成後，就能邀請好友。",
+        "missingOne": "找不到模組 {mod}",
+        "missingMany": "{count, plural, other {找不到 # 個模組}}",
+        "missingHint": "{count, plural, =1 {好友必須自行安裝這個模組。} other {好友必須自行安裝這些模組。}}",
+        "failedTitle": "無法對好友開放世界",
+        "again": "重試"
       },
       "openCount": "已開放 · {online}/{max}",
       "playingCount": "{online}/{max}",
@@ -6925,10 +6964,6 @@
         "stopAndStart": "關閉世界並移交",
         "starting": "準備中…",
         "betterAction": "移交給 {nick}",
-        "sourceTitle": "正在將房主身分移交給 {nick}",
-        "sourceTitleUnknown": "正在移交房主身分",
-        "targetTitle": "{nick} 想將房主身分移交給您",
-        "targetTitleUnknown": "正在接收這個世界的房主身分",
         "offerMeta": "{size} · {files, plural, other {# 個檔案}}",
         "offerHint": "在這台電腦上接受移交，即可下載世界並成為房主。首次開啟世界前，您需要先接受 Minecraft EULA。傳輸完成前，請勿關閉 Fenek。",
         "phoneOnly": "請在電腦上開啟 Fenek，以接收並執行這個世界。",
@@ -6942,16 +6977,31 @@
         "expired": "移交邀請尚未被接受就已到期。",
         "phases": {
           "preparing": "正在備份世界並準備傳輸…",
-          "waiting": "正在等待新房主在自己的電腦上接受移交…",
-          "sending": "正在傳送世界檔案…",
-          "receiving": "正在下載並驗證世界檔案…",
-          "committing": "正在移交房間擁有權…",
-          "done": "移交完成。",
-          "failed": "移交失敗。"
-        }
+          "committing": "正在移交房間擁有權…"
+        },
+        "targetTitle": "{nick} 要將世界「{room}」移交給您",
+        "offerShort": "之後，這個世界將在您的電腦上執行。",
+        "sending": "正在移交世界「{room}」",
+        "receiving": "正在下載世界「{room}」",
+        "handed": "世界「{room}」已移交",
+        "taken": "您已成為世界「{room}」的房主",
+        "notDone": "世界「{room}」移交失敗",
+        "waitingFor": "正在等待 {nick} 在自己的電腦上接受移交…",
+        "acceptAgain": "再次接受"
       },
       "keptOnPhone": "在這支手機上",
-      "phoneRoom": "開放房間需要使用電腦。用手機時，可以直接從遊戲中邀請朋友：進入單人世界，再點選「邀請朋友」。"
+      "phoneRoom": "開放房間需要使用電腦。用手機時，可以直接從遊戲中邀請朋友：進入單人世界，再點選「邀請朋友」。",
+      "disconnectShort": "離開",
+      "missing": {
+        "more": "{count, plural, other {還有 # 個}}",
+        "title": "目錄外的模組：{count, number}",
+        "states": {
+          "searching": "尋找中",
+          "checking": "檢查中",
+          "ready": "已就緒",
+          "not_found": "找不到"
+        }
+      }
     },
     "advancements": {
       "title": "進度",
@@ -7174,7 +7224,6 @@
       "paging": "列表分頁",
       "loading": "正在載入列表",
       "failed": "無法載入列表。請檢查網路連線後再試一次。",
-      "retry": "再試一次",
       "nothing": "找不到結果。請調整搜尋條件或篩選條件。",
       "reset": "重設篩選條件",
       "detailsLoading": "正在載入詳細資訊",
@@ -7855,7 +7904,12 @@
       "noticeZypper": "這份啟動器是透過 .rpm 套件安裝的，並從我們的 zypper 套件庫取得更新。",
       "availableBodyRestart": "現在下載更新，再重新啟動啟動器即可安裝。",
       "readyBodyRestart": "更新已下載並通過檢查。這份啟動器不在安裝資料夾內，因此必須重新啟動啟動器才能安裝更新。",
-      "readyShortRestart": "已下載，重新啟動啟動器即可安裝。"
+      "readyShortRestart": "已下載，重新啟動啟動器即可安裝。",
+      "space": {
+        "needsSpace": "更新需要儲存空間",
+        "barTitle": "儲存空間不足，無法更新",
+        "barSub": "需要 {need}，但只剩 {free} 可用。"
+      }
     },
     "downloads": {
       "title": "下載",
@@ -8499,7 +8553,8 @@
       },
       "safetyTipShort": "別把密碼、電子郵件或簡訊中的驗證碼告訴任何人，就算是好友也一樣。",
       "askTitle": "登入以詢問 Fenek",
-      "askSignedOut": "已儲存您的問題，登入後就能在這裡看到。帳號完全免費。"
+      "askSignedOut": "已儲存您的問題，登入後就能在這裡看到。帳號完全免費。",
+      "askFirst": "它能協助您解決模組、遊戲閃退及與好友連線遊玩時遇到的問題。帳號是免費的。"
     },
     "voice": {
       "call": "撥打",
@@ -9641,7 +9696,8 @@
         "noSpace": "手機空間不足，無法儲存這個檔案。",
         "tooLarge": "檔案太大，啟動器無法處理。",
         "unreadable": "無法讀取檔案。",
-        "addShaderPack": "新增光影"
+        "addShaderPack": "新增光影",
+        "bedrockWorld": "這個世界來自手機或遊戲主機版的 Minecraft（Bedrock Edition），無法在 Java Edition 中開啟。"
       },
       "folderFallback": {
         "titles": {
@@ -9963,7 +10019,8 @@
         "warning": "如果這些內容不是你剛剛親自輸入的，請按「暫時不要」。"
       },
       "journal": {
-        "fatalAlert": "啟動器因內部錯誤而停止運作。\n\n錯誤記錄已儲存，請重新啟動啟動器以傳送報告。"
+        "fatalAlert": "啟動器因內部錯誤而停止運作。\n\n錯誤記錄已儲存，請重新啟動啟動器以傳送報告。",
+        "noWebview": "Windows 缺少 WebView2 元件，啟動器無法啟動。\n\n請重新安裝 Fenek Launcher 以還原此元件。您的世界和模組都還在。"
       },
       "discord": {
         "getLauncher": "下載啟動器",
@@ -10522,7 +10579,7 @@
       "spare": {
         "title": "啟動器的多餘檔案 · {size}",
         "text": "所有實例都不再需要的遊戲版本、程式庫和 Java，以及尚未下載完成的檔案。世界、模組和螢幕擷取畫面都會保留。",
-        "short": "不再使用的遊戲版本、Java 和尚未下載完成的檔案。世界和模組都會保留。",
+        "short": "不再使用的遊戲版本。世界和模組都會保留。",
         "button": "清理",
         "clearing": "清理中…"
       },
@@ -10545,15 +10602,18 @@
         "title": "系統儲存空間",
         "text": "系統會列出大型檔案、暫存檔，以及您不使用的應用程式。",
         "phoneTitle": "手機儲存空間",
-        "phoneText": "Android 會顯示哪些項目占用了儲存空間。",
+        "phoneText": "顯示哪些項目占用了儲存空間。",
         "button": "開啟"
       },
       "takes": "約需 {size} 空間",
       "freeNow": "磁碟可用空間：{free}",
-      "waitsOther": "空間足夠後，啟動器就會自動完成尚未完成的工作。",
+      "waitsOther": "空間足夠後，啟動器就會自動繼續尚未完成的工作。",
       "hintMove": "磁碟 {disk} 快滿了。{other} 還有 {free} 可用空間。要將遊戲移到那裡嗎？",
       "hintMoveButton": "移到 {other}",
-      "hintLow": "{where, select, phone {手機} none {磁碟} other {磁碟 {disk}}}快滿了：只剩 {free} 可用空間。"
+      "hintLow": "{where, select, phone {手機} none {磁碟} other {磁碟 {disk}}}快滿了：只剩 {free} 可用空間。",
+      "leadUpdate": "更新啟動器需要 {need}，但{where, select, phone {手機} none {磁碟} other {磁碟 {disk}}}只剩 {free} 可用空間。",
+      "waitsUpdate": "空間足夠後，就會自動繼續更新。",
+      "waitsUpdatePhone": "之後就會自動繼續更新。"
     },
     "startup": {
       "title": "啟動中",
@@ -10592,6 +10652,37 @@
       "help2": "安裝畫面上提供的 macOS 或 Safari 更新。",
       "help3": "重新開啟啟動器。",
       "helpKeep": "您的檔案、世界和設定都會保留。"
+    },
+    "loadFailed": {
+      "offlineTitle": "沒有網路連線",
+      "offlineText": "沒有網路也能玩。恢復連線後，這個頁面就會自動載入。",
+      "title": "無法載入頁面",
+      "retry": "重試"
+    },
+    "signInWays": {
+      "noGameText": "用其他電子郵件地址買了遊戲嗎？請改用那個帳號登入。手機或遊戲主機上的 Minecraft（Bedrock）是另一款遊戲，無法在這裡使用。",
+      "buy": "購買遊戲",
+      "other": "登入其他帳號",
+      "byNick": "使用玩家名稱遊玩",
+      "childTitle": "這是兒童帳號",
+      "childText": "請大人在 Microsoft 家庭設定中允許連線遊玩，再重新登入。",
+      "family": "家庭設定",
+      "termsTitle": "還需要接受 Xbox 條款",
+      "termsText": "請用這個帳號登入 xbox.com 並接受條款，再回到這裡重新登入。",
+      "xbox": "開啟 xbox.com",
+      "declinedTitle": "已在手機上取消登入",
+      "declinedText": "如果是不小心取消的，請取得新的驗證碼。",
+      "offlineTitle": "無法取得驗證碼",
+      "retry": "重試",
+      "savedReauth": "請重新登入 {name}",
+      "savedReauthText": "登入已過期，Microsoft 要求重新登入。登入後才能啟動遊戲。",
+      "savedNoGame": "{name} 已不再擁有遊戲",
+      "savedNoGameText": "Game Pass 訂閱可能已到期。請續訂，或改用購買遊戲的帳號登入。",
+      "savedRestricted": "{name} 帳號受到限制",
+      "setupNick": "只差取個玩家名稱",
+      "setupNickText": "已購買遊戲，但需要先設定玩家名稱才能啟動。",
+      "setupXbox": "只差建立 Xbox 設定檔",
+      "savedRestrictedText": "請大人在 Microsoft 家庭設定中允許連線遊玩。"
     }
   },
   "errors": {
@@ -10744,7 +10835,7 @@
     "Deleting the old data folder": "刪除舊資料夾",
     "Couldn’t save details of an interrupted operation.": "無法儲存已中斷操作的詳細資訊。",
     "Couldn’t download {what} (HTTP {status}).": "下載 {what} 失敗（HTTP {status}）。",
-    "The map stopped drawing.": "地圖繪製已停止。",
+    "The map stopped rendering.": "地圖繪製已停止。",
     "Duplicating stopped.": "複製已停止。",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "每個 JVM 參數都必須以「-」開頭，值須寫在「=」後面：{option}",
     "Each part of the feed can only be hidden once.": "動態的每個部分只能隱藏一次。",
@@ -10821,7 +10912,7 @@
     "mod loader metadata": "模組載入器中繼資料",
     "There’s no Java program at this path.": "在此路徑找不到 Java 程式。",
     "No RTX Remix release found.": "找不到 RTX Remix 發行版本。",
-    "The mirror has no address for this.": "鏡像站未提供位址。",
+    "The mirror doesn’t have this file.": "鏡像站未提供位址。",
     "No modpacks were found in this launcher’s folder.": "在此啟動器的資料夾中找不到模組包。",
     "There’s no client for this source.": "此來源沒有可用的用戶端。",
     "There’s no download waiting for an answer.": "目前沒有等待回應的下載。",
@@ -11041,7 +11132,7 @@
     "The host changed the room's mods. Press Play again to get them.": "房主變更了房間的模組。請再按一次「開始遊戲」以下載。",
     "The host’s address doesn’t match.": "房主的位址不符。",
     "Can’t reach the host’s computer.": "無法連線至房主的電腦。",
-    "The host’s nick can’t join as a guest.": "無法使用房主的玩家名稱以訪客身分加入。",
+    "The host’s nick isn’t available to guests.": "無法使用房主的玩家名稱以訪客身分加入。",
     "The icon can’t be larger than 512 KB.": "圖示不能大於 512 KB。",
     "Couldn’t read the icon.": "無法讀取圖示。",
     "The icon must be a PNG, JPEG or WebP picture no larger than 2048 pixels.": "圖示必須是 PNG、JPEG 或 WebP 圖片，且尺寸不得超過 2048 像素。",
@@ -11113,7 +11204,7 @@
     "Couldn’t read the modpack.": "無法讀取模組包。",
     "Couldn’t save the modpack.": "無法寫入模組包。",
     "Couldn’t connect to the mods catalog.": "無法建立模組目錄用戶端。",
-    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or pick its version for this installation’s lwjgl3ify.": "mods 資料夾中的 lwjgl3ify 版本與此實例的 {version} 不同。請將它從 mods 資料夾移除，或將實例的 lwjgl3ify 改為該版本。",
+    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or choose the same lwjgl3ify version in this installation’s settings.": "mods 資料夾中的 lwjgl3ify 版本與此實例的 {version} 不同。請將它從 mods 資料夾移除，或將實例的 lwjgl3ify 改為該版本。",
     "The monthly limit can’t be more than {max} MiB.": "每月上限最多可設為 {max} MiB。",
     "The new folder can’t be inside the current data folder or contain it.": "新資料夾不能位於目前的資料資料夾內，也不能包含目前的資料資料夾。",
     "The file you opened isn’t there anymore. Open it again.": "開啟的檔案已不存在。請重新開啟。",
@@ -11222,7 +11313,7 @@
     "The world server stopped while starting.": "世界伺服器在啟動時停止運作。",
     "The world server with the new mods didn’t shut down properly.": "裝有新模組的世界伺服器未正常關閉。",
     "Couldn’t set up protection for the world server.": "無法設定世界伺服器的防護功能。",
-    "The world server's settings are too large for a world.": "世界伺服器的設定資料過大，超出世界可容納的大小。",
+    "The world server’s settings take up too much space.": "世界伺服器的設定資料過大，超出世界可容納的大小。",
     "The world update stopped.": "世界更新已停止。",
     "The world’s data pack folder isn’t actually a folder.": "世界的資料包資料夾路徑指向的不是資料夾。",
     "The world's earlier mods are gone. Restore one of its backups.": "世界原本的模組已遺失。請還原此世界的其中一份備份。",
@@ -11246,7 +11337,6 @@
     "There’s no folder with this code. Check the code and try again.": "找不到對應此代碼的資料夾。請確認代碼後再試一次。",
     "There’s no game log to share yet.": "目前沒有可分享的遊戲記錄。",
     "There’s no gamepad mod for this version of the game yet.": "這個遊戲版本尚無支援控制器的模組。",
-    "There’s nothing here the launcher can bring in: no instance from another launcher, no mods folder and no game folder.": "這裡沒有啟動器可匯入的實例：找不到其他啟動器的實例、模組資料夾或遊戲資料夾。",
     "There’s no pack with this code. Check the code and try again.": "找不到對應此代碼的模組包。請確認代碼後再試一次。",
     "There’s no sign-in with that identifier.": "找不到對應此識別碼的登入。",
     "There’s no unfinished search.": "沒有尚未完成的搜尋。",
@@ -11286,12 +11376,12 @@
     "This backup is too old to become a new installation.": "這份備份太舊，無法用來建立新實例。",
     "This backup doesn’t exist anymore.": "這份備份已不存在。",
     "This block can’t be added to this installation.": "無法將這個模組組合加入此實例。",
-    "This change to your favourites can’t be made.": "無法對我的最愛進行這項變更。",
+    "The launcher can’t change your favorites this way.": "無法對我的最愛進行這項變更。",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "請將這個兒童帳號加入 Microsoft 家庭群組，或請家長允許線上遊玩。",
     "This code has expired. Show a new one on the computer.": "這個代碼已失效。請在電腦上顯示新的代碼。",
-    "This code leads to a different pack, not the one this installation was made from.": "這個代碼指向其他模組包，並非建立此實例所用的模組包。",
-    "This code no longer leads to a pack. Ask for a new one.": "這個代碼已無法連到模組包。請索取新代碼。",
-    "This code now leads to a different version of the pack. Open the code again.": "這個代碼現在指向模組包的另一個版本。請重新開啟代碼。",
+    "This code is for a different pack, not the one this installation was made from.": "這個代碼指向其他模組包，並非建立此實例所用的模組包。",
+    "This pack code no longer works. Ask for a new one.": "這個代碼已無法連到模組包。請索取新代碼。",
+    "This code is now for a different version of the pack. Enter the code again.": "這個代碼現在指向模組包的另一個版本。請重新開啟代碼。",
     "Couldn’t find this collection. Only public collections can be read, so check that it isn’t private.": "找不到這個收藏集。只能讀取公開收藏集，請確認它未設為私人。",
     "This computer has {physicalMib} MiB of memory. The game ({gameMib} MiB), the world server ({serverMib} MiB) and the system ({reserveMib} MiB) need more. Give the server or the game less memory.": "這台電腦有 {physicalMib} MiB 記憶體，不足以同時供遊戲（{gameMib} MiB）、世界伺服器（{serverMib} MiB）及系統（{reserveMib} MiB）使用。請減少分配給伺服器或遊戲的記憶體。",
     "This computer is already in a room. Leave it first.": "這台電腦已在房間中。請先離開該房間。",
@@ -11315,8 +11405,8 @@
     "This folder can’t be turned into an installation.": "無法使用這個資料夾建立實例。",
     "This folder has too many files with that name.": "這個資料夾中同名的檔案太多。",
     "This folder isn’t a Minecraft world.": "這個資料夾不是 Minecraft 世界。",
-    "This game run doesn’t exist.": "這筆遊戲執行記錄不存在。",
-    "This game run is unknown.": "無法識別這次遊戲執行。",
+    "This game session doesn’t exist.": "這筆遊戲執行記錄不存在。",
+    "The launcher doesn’t recognize this game session.": "無法識別這次遊戲執行。",
     "This game version isn’t available while safe chat is on, because it doesn’t have our mod that hides bad words and links.": "開啟安全聊天時無法使用這個遊戲版本，因為它沒有我們用來隱藏不當用語和連結的模組。",
     "This installation already exists.": "這個實例已存在。",
     "This installation can’t have any more pinned files.": "這個實例釘選的檔案數量已達上限。",
@@ -11334,7 +11424,7 @@
     "This installation is too large to export as a modpack.": "這個實例太大，無法匯出為模組包。",
     "This installation needs Java 9 or newer. Choose another Java for it, or Auto.": "這個實例需要 Java 9 或更新版本。請為它選擇其他 Java，或選擇「自動」。",
     "This installation record was written by a newer launcher.": "這個實例的記錄是由較新版本的啟動器建立的。",
-    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app does not have it yet: it comes with an update.": "這個實例透過 launchwrapper（Forge 1.12.2 及更早版本、LiteLoader）啟動，在手機上需要 Java 8。目前的應用程式版本尚未提供，將在之後的更新中加入。",
+    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app doesn’t have it yet. It will be added in an update.": "這個實例透過 launchwrapper（Forge 1.12.2 及更早版本、LiteLoader）啟動，在手機上需要 Java 8。目前的應用程式版本尚未提供，將在之後的更新中加入。",
     "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which runs on Java 8 only. Choose Java 8 for it, or Auto.": "這個實例透過 launchwrapper（Forge 1.12.2 及更早版本、LiteLoader）啟動，只能使用 Java 8。請為它選擇 Java 8，或選擇「自動」。",
     "This installation uses the game's shared server list.": "這個實例使用遊戲的共用伺服器清單。",
     "This installation was created by a newer launcher and is read-only here.": "這個實例是由較新版本的啟動器建立的，在這裡只能讀取，無法修改。",
@@ -11424,7 +11514,7 @@
     "This screenshot no longer exists.": "這張螢幕擷取畫面已不存在。",
     "This search can’t be done.": "無法進行這項搜尋。",
     "This server is not in the game's server list.": "遊戲的伺服器清單中沒有這個伺服器。",
-    "This sign-in was replaced by a newer account action.": "這次登入已被較新的帳號操作取代。",
+    "This sign-in was canceled because you did something else with your accounts.": "這次登入已被較新的帳號操作取代。",
     "This theme isn’t one of the built-in themes or one of yours.": "這個主題不在預設主題或你的主題中。",
     "This value is out of range.": "這個值超出允許範圍。",
     "This version has changed. Try again.": "這個版本已有變更，請再試一次。",
@@ -11563,7 +11653,7 @@
     "The public mirror is paused for now.": "公開鏡像站暫時停止服務。",
     "The review service could not be reached. Try again later.": "無法連上評論服務。請稍後再試。",
     "The room's installation no longer exists.": "這個房間的實例已不存在。",
-    "This computer has no graphics driver to install.": "沒有適合這台電腦安裝的顯示卡驅動程式。",
+    "There’s no suitable graphics driver for this computer.": "沒有適合這台電腦安裝的顯示卡驅動程式。",
     "This computer is not in that room now.": "這台電腦目前不在該房間中。",
     "This is not available on a phone.": "手機不支援此功能。",
     "This isn’t a supported transaction link.": "不支援此交易連結。",
@@ -11580,7 +11670,7 @@
     "Write a few words first.": "請先寫幾個字。",
     "Couldn’t connect the cloud: the sign-in was declined.": "無法連接雲端：登入遭拒。",
     "The cloud didn’t finish signing you in.": "雲端服務未能完成登入。",
-    "This build of the launcher can’t connect this cloud.": "此版本的啟動器無法連接這個雲端服務。",
+    "This build of the launcher can’t connect to this cloud service.": "此版本的啟動器無法連接這個雲端服務。",
     "Sync doesn’t know this world.": "同步功能無法辨識這個世界。",
     "Video languages must be up to 8 unique known language tags.": "影片語言最多可選 8 種，且必須是已知的語言標籤，不可重複。",
     "A world’s view distance must be between 4 and 16 chunks.": "世界的視野距離必須介於 4 到 16 個區塊之間。",
@@ -11604,10 +11694,10 @@
     "The current host refused the world handoff.": "目前的房主拒絕傳送世界。",
     "The transferred world files failed verification.": "傳送的世界檔案未通過完整性驗證。",
     "The world handoff contains an invalid file entry.": "傳送世界的檔案清單中含有無效項目。",
-    "The world handoff manifest does not match what the room promised.": "傳送世界的檔案清單與房間提供的資訊不符。",
+    "The list of transferred world files doesn’t match the one the room sent earlier.": "傳送世界的檔案清單與房間提供的資訊不符。",
     "The world handoff size does not match its files.": "世界傳送大小與檔案的實際大小不符。",
     "The world handoff was cancelled.": "已取消傳送世界。",
-    "This world handoff uses an unsupported format.": "這次傳送的世界使用不支援的格式。",
+    "This world can’t be handed over because its format isn’t supported.": "這次傳送的世界使用不支援的格式。",
     "This file isn’t a Minecraft mod (.jar).": "這個檔案不是 Minecraft 模組（.jar）。",
     "Drag in just one folder, zip or .mrpack.": "一次只能拖入一個資料夾、zip 或 .mrpack 檔案。",
     "Too many files selected.": "選取的檔案太多。",
@@ -11650,7 +11740,7 @@
     "The check found a problem in a friend’s mod, so it was removed from this installation. Press Play again to start without it.": "檢查發現朋友的模組有問題，已將它從此實例中移除。請再按一次「開始遊戲」，即可在不使用該模組的情況下啟動遊戲。",
     "The file couldn’t be added to this installation.": "無法將檔案加入此實例。",
     "The modpack’s name or description has words or a link that can’t be shown to everyone. Change them and publish again.": "模組包的名稱或說明中含有不適合公開顯示的文字或連結。請修改後重新發布。",
-    "This code leads to a pack, not to a single file.": "這個代碼對應的是模組包，不是單一檔案。",
+    "This code is for a pack, not a single file.": "這個代碼對應的是模組包，不是單一檔案。",
     "This file can’t be added here.": "無法將這個檔案加入這裡。",
     "This file is still being checked, and this computer’s sandbox can’t turn off the internet for it. Try again once the check is done.": "這個檔案仍在檢查中，而這台電腦的沙箱無法阻止它連上網路。請等檢查完成後再試。",
     "This file is still being checked. Try again in a few minutes.": "這個檔案仍在檢查中。請過幾分鐘再試。",
@@ -11714,6 +11804,8 @@
     "There is not enough free disk space for the download.": "磁碟可用空間不足，無法下載。",
     "Too many native libraries for LabyMod.": "LabyMod 的原生程式庫過多。",
     "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "這個房間的模組包包含清單上沒有的模組，因此無法安裝。請房主重新開放含有模組的世界。",
-    "Your device’s clock is wrong. Set the right date and time, then try again.": "這台裝置的時間不正確。請設定正確的日期和時間後再試。"
+    "Your device’s clock is wrong. Set the right date and time, then try again.": "這台裝置的時間不正確。請設定正確的日期和時間後再試。",
+    "There’s nothing to bring in here. Choose another launcher’s folder, a mods folder or a zip with a world.": "這裡沒有可匯入的內容。請選擇其他啟動器的資料夾、模組資料夾，或含有世界的 zip 壓縮檔。",
+    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "這個世界來自手機或遊戲主機版的 Minecraft（Bedrock Edition），無法用 Java Edition 開啟。"
   }
 }

@@ -187,9 +187,6 @@ describe('ReviewsView', () => {
     );
     const reasons = screen.getByRole('group', { name: 'What’s wrong with Server 12?' });
     expect(within(reasons).getAllByRole('radio')).toHaveLength(5);
-    expect(
-      within(reasons).getByRole('radio', { name: 'Can’t join or it doesn’t work' }),
-    ).toBeChecked();
     // Nothing else to pick or type: the topic, subject and logs are the complaint's own.
     expect(screen.queryByRole('radio', { name: 'Problem' })).toBeNull();
     expect(screen.queryByLabelText('Topic')).toBeNull();
@@ -197,9 +194,15 @@ describe('ReviewsView', () => {
     expect(screen.queryByRole('checkbox', { name: 'Attach the latest logs' })).toBeNull();
     // The complaint's own words and the blank line after them count in the limit of 5000.
     expect(screen.getByLabelText('Details (optional)')).toHaveAttribute('maxlength', '4929');
+    // No reason is chosen for the player, and without one it does not go.
+    for (const radio of within(reasons).getAllByRole('radio')) expect(radio).not.toBeChecked();
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+    expect(within(reasons).getByText('Choose what’s wrong.')).toBeVisible();
+    expect(calls.some((c) => c.cmd === 'reviews_send')).toBe(false);
     fireEvent.click(
       within(reasons).getByRole('radio', { name: 'Scam: they ask for money or a password' }),
     );
+    expect(screen.queryByText('Choose what’s wrong.')).toBeNull();
     fireEvent.change(screen.getByLabelText('Details (optional)'), {
       target: { value: ' Asks for my password ' },
     });
@@ -853,5 +856,116 @@ describe('openReview', () => {
       subcategory: 'server_ads',
       ad: 7,
     });
+  });
+});
+
+describe('"The launcher may already have this"', () => {
+  const hint = {
+    text: 'You can give the game more memory.',
+    show: { screen: 'instance-settings', ring: 'memory' },
+  };
+  const way = {
+    launcher: 'installations',
+    open: [{ nav: 'home' }, { button: 'details.title' }],
+    ring: { text: 'instanceSettings.memory' },
+  };
+  const sending = async (more: Record<string, unknown>, onShow?: (found: unknown) => void) => {
+    window.localStorage.clear();
+    const calls = mock({
+      reviews_mine: none,
+      reviews_logs: logs,
+      reviews_send: 'sent',
+      fenek_show_way: way,
+      ...more,
+    });
+    const view = render(
+      <ReviewsView
+        snapshot={snapshotFixture()}
+        prefill={null}
+        onUnseen={() => undefined}
+        onShow={onShow}
+      />,
+    );
+    await screen.findByText('launcher.log');
+    fireEvent.change(screen.getByLabelText('Message'), { target: { value: MESSAGE } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+    await screen.findByText(/^Thanks! Your review has been sent/);
+    return { calls, view };
+  };
+
+  it('shows the place under the thanks, and opens it', async () => {
+    const onShow = vi.fn();
+    const { calls } = await sending({ reviews_hint: hint }, onShow);
+    expect(
+      await screen.findByRole('heading', { name: 'The launcher may already have this' }),
+    ).toBeVisible();
+    fireEvent.click(await screen.findByRole('button', { name: /^Show me: / }));
+    expect(onShow).toHaveBeenCalledWith(way);
+    await waitFor(() => {
+      expect(calls.some((c) => c.cmd === 'reviews_hints_seen')).toBe(true);
+    });
+    expect(screen.getByRole('button', { name: 'My reviews' })).toBeVisible();
+  });
+
+  it('shows nothing for a review without a place, or a screen that is not here', async () => {
+    const { calls, view } = await sending({ reviews_hint: null }, () => undefined);
+    await waitFor(() => {
+      expect(calls.some((c) => c.cmd === 'reviews_hint')).toBe(true);
+    });
+    expect(screen.queryByText('The launcher may already have this')).toBeNull();
+    view.unmount();
+    const other = await sending({ reviews_hint: hint, fenek_show_way: null }, () => undefined);
+    await waitFor(() => {
+      expect(other.calls.some((c) => c.cmd === 'fenek_show_way')).toBe(true);
+    });
+    expect(screen.queryByText('The launcher may already have this')).toBeNull();
+    other.view.unmount();
+    // Over the welcome no screen can be opened: nothing is asked.
+    const welcome = await sending({ reviews_hint: hint });
+    expect(welcome.calls.some((c) => c.cmd === 'reviews_hint')).toBe(false);
+  });
+
+  it('leaves the place unseen when the form was left before it came', async () => {
+    let answer: (found: unknown) => void = () => undefined;
+    const { calls, view } = await sending(
+      {
+        reviews_hint: () =>
+          new Promise((resolve) => {
+            answer = resolve;
+          }),
+      },
+      () => undefined,
+    );
+    view.unmount();
+    const before = calls.filter((c) => c.cmd === 'reviews_mine').length;
+    answer(hint);
+    await waitFor(() => {
+      expect(calls.filter((c) => c.cmd === 'reviews_mine').length).toBe(before + 1);
+    });
+    expect(calls.some((c) => c.cmd === 'reviews_hints_seen')).toBe(false);
+  });
+
+  it("keeps the place under My reviews, and shows the team's own one instead", async () => {
+    const reviews = [
+      review(14, { hint, hintSeen: false }),
+      { ...ANSWERED, hint, hintSeen: true, replyShow: hint.show },
+    ];
+    mock({
+      reviews_mine: { reviews, unseen: 2, waiting: 0 },
+      reviews_seen: null,
+      fenek_show_way: way,
+    });
+    render(
+      <ReviewsView
+        snapshot={snapshotFixture()}
+        prefill={null}
+        initialTab="mine"
+        onUnseen={() => undefined}
+        onShow={() => undefined}
+      />,
+    );
+    expect(await screen.findAllByRole('button', { name: /^Show me: / })).toHaveLength(2);
+    expect(screen.getAllByText(hint.text)).toHaveLength(1);
+    expect(screen.getAllByText('New')).toHaveLength(2);
   });
 });

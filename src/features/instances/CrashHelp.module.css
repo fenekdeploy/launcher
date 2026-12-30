@@ -96,6 +96,11 @@
   gap: var(--space-2);
 }
 
+/* Clear of the window's title, which stays, and of the button that closes them. */
+:root[data-android] .details {
+  scroll-margin-block: 6.5rem var(--space-4);
+}
+
 /* Under "Details": the folders, the log's link and the site's page, plain rows with their
    pictures. */
 .ways {
@@ -175,4 +180,17 @@
   padding-inline: var(--space-1);
   min-width: fit-content;
   min-height: 2.75rem;
+}
+
+@media (min-width: 601px) and (max-width: 1000px) and (max-height: 500px) {
+  /* A phone on its side has the width, not the height: the fixes share a line. */
+  :root[data-android] .actions > button {
+    flex: 1 1 0;
+    min-width: fit-content;
+  }
+
+  :root[data-android] .details > .ways {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-4);
+  }
 }

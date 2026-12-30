@@ -26,6 +26,10 @@ pub const MAX_DIRECT_COMMAND_CHARS: usize = 30_000;
 /// The entry class (`entry/Main.java`, compiled for Java 8).
 pub const ENTRY_CLASS: &[u8] = include_bytes!("entry/Main.class");
 pub const ENTRY_MAIN: &str = "launcher.entry.Main";
+/// After a crash macOS asks at Java's next start whether to open its windows again, and
+/// a game on LWJGL 2 opens nothing until that is answered. AppKit takes this answer from
+/// the process's own arguments.
+const MAC_NO_RESTORE: [&str; 2] = ["-ApplePersistenceIgnoreState", "YES"];
 
 /// Main classes in a named module on the module path whose package that module
 /// does not export, with the `module/package` to export to the entry class. The
@@ -161,6 +165,10 @@ pub fn build_command(
         command.args(&jvm_args);
     }
     command.arg(ENTRY_MAIN);
+    // The entry class reads no arguments: these are macOS's own.
+    if cfg!(target_os = "macos") {
+        command.args(MAC_NO_RESTORE);
+    }
     Ok((command, use_argfile, input))
 }
 

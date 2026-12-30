@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  helpLinkOf,
   instanceLinkOf,
   isSiteLink,
   openScreenOf,
@@ -251,23 +252,49 @@ describe('share codes', () => {
   });
 });
 
+describe('helpLinkOf', () => {
+  it('reads what the player asked for in the uninstaller', () => {
+    const crash = { runId: 'run-1', instanceId: 'i-1', fix: 'disable_mod' };
+    expect(helpLinkOf({ kind: 'help', slug: 'crash-fix', crash })).toEqual({
+      what: 'crash',
+      ...crash,
+    });
+    expect(
+      helpLinkOf({ kind: 'help', slug: 'crash', crash: { runId: 'run-1', instanceId: 'i-1' } }),
+    ).toEqual({ what: 'crash', runId: 'run-1', instanceId: 'i-1', fix: null });
+    expect(helpLinkOf({ kind: 'help', slug: 'fenek' })).toEqual({ what: 'fenek' });
+    const way = { launcher: 'accounts', open: [{ nav: 'account' }], ring: { role: 'menu' } };
+    expect(helpLinkOf({ kind: 'help', slug: 'nick', way })).toEqual({ what: 'way', way });
+  });
+  it('has nothing for a topic without a place, and for other links', () => {
+    for (const value of [null, { kind: 'help', slug: 'crash' }, { kind: 'open', slug: 'mods' }])
+      expect(helpLinkOf(value)).toBeNull();
+  });
+});
+
 describe('instanceLinkOf', () => {
   const id = '0b1e5c1a-7e0f-4b8e-9d5c-2f3a4b5c6d7e';
   it('reads an installation the core opens or starts', () => {
     expect(instanceLinkOf({ kind: 'instance', slug: id, from: 'shortcut' })).toEqual({
       instanceId: id,
       start: false,
+      smooth: false,
       from: 'shortcut',
     });
     expect(instanceLinkOf({ kind: 'instance', slug: id, start: true, from: 'steam' })).toEqual({
       instanceId: id,
       start: true,
+      smooth: false,
       from: 'steam',
     });
+    expect(instanceLinkOf({ kind: 'instance', slug: id, start: true, smooth: true })?.smooth).toBe(
+      true,
+    );
     // Only a true start starts, and an odd `from` is a shortcut.
     expect(instanceLinkOf({ kind: 'instance', slug: id, start: 'yes', from: 'x' })).toEqual({
       instanceId: id,
       start: false,
+      smooth: false,
       from: 'shortcut',
     });
   });

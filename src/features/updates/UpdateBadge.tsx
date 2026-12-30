@@ -32,6 +32,7 @@ export function UpdateBadge({ update, inGame = false }: { update: UpdateView; in
   const shown = useRef(new Set<string>());
   const wasInGame = useRef(inGame);
   const { mandatory, phase, version } = update;
+  const short = update.space !== null;
 
   // Tray menu click ("Update X.Y.Z available") opens the dialog right away, and so
   // does the crash window's "Update launcher".
@@ -65,7 +66,7 @@ export function UpdateBadge({ update, inGame = false }: { update: UpdateView; in
     if (version === null) return;
     if (onPhone()) {
       if (gameEnded) shown.current.clear();
-      if (inGame || (phase !== 'available' && phase !== 'ready')) return;
+      if (inGame || (!short && phase !== 'available' && phase !== 'ready')) return;
       const key = `${version}:${phase}`;
       if (shown.current.has(key)) return;
       const show = () => {
@@ -87,7 +88,7 @@ export function UpdateBadge({ update, inGame = false }: { update: UpdateView; in
     if (shown.current.has(key)) return;
     shown.current.add(key);
     setOpen(true);
-  }, [inGame, mandatory, phase, version]);
+  }, [inGame, mandatory, phase, short, version]);
 
   if (phase === 'idle' || version === null) return null;
   const label = {
@@ -97,6 +98,7 @@ export function UpdateBadge({ update, inGame = false }: { update: UpdateView; in
     notice: t.badge.available({ version }),
     failed: t.badge.failed,
   }[phase];
+  const shownLabel = short ? t.space.needsSpace : label;
   const close = () => {
     setOpen(false);
   };
@@ -104,13 +106,13 @@ export function UpdateBadge({ update, inGame = false }: { update: UpdateView; in
     <button
       type="button"
       className={styles.badge}
-      title={label}
+      title={shownLabel}
       onClick={() => {
         setOpen(true);
       }}
     >
       <Icon name="update" size={18} className={styles.badgeIcon} />
-      <span className={styles.badgeLabel}>{label}</span>
+      <span className={styles.badgeLabel}>{shownLabel}</span>
     </button>
   );
   // A phone's menu leads with the update and its one step (the Menu tab says Update).

@@ -16,6 +16,7 @@
 //!   (`runtimes/app-natives/<key>`, the key a sum over the patch's files);
 //! - before every game the folder must hold exactly the patch's files with their sums:
 //!   anything else means no patch for that game, and the next one downloads it again;
+//! - the libraries of mods (`crate::phone_mod_libraries`) are had the same way;
 //! - the game process takes the folder only in that shape (`GameLaunch.kt`) and finds it
 //!   before the APK's libraries (`java.library.path`, `org.lwjgl.librarypath`,
 //!   `jna.boot.library.path`).
@@ -29,6 +30,7 @@ use uuid::Uuid;
 
 use crate::download::transport::HttpTransport;
 use crate::download::{CancelToken, Digest, DownloadRequest, Executor, ExecutorConfig, NoProgress};
+use crate::loader::LoaderKind;
 use crate::net::SourcePolicy;
 use crate::phone_mesa::{file_ok, names, sha256_ok};
 use crate::storage::paths::{DataRoot, Sha256};
@@ -62,7 +64,9 @@ pub struct NativeFile {
 #[serde(deny_unknown_fields)]
 pub struct Patch {
     pub id: String,
-    /// The game versions it is for, exactly as their ids; none: every game.
+    /// The game versions it is for, exactly as their ids, or an id with a mod loader
+    /// (`1.12.2-forge`: that game with that loader alone; launchers before 1.3.0 take
+    /// such a name for no game); none: every game.
     #[serde(default)]
     pub games: Vec<String>,
     /// The first launcher version whose APK carries the fix: this one and newer ones
@@ -119,7 +123,7 @@ fn game_ok(game: &str) -> bool {
 }
 
 /// A launcher version's numbers (`1.1.1`; `1.1.1-beta` as `1.1.1`).
-fn numbers(version: &str) -> Option<(u64, u64, u64)> {
+pub(crate) fn numbers(version: &str) -> Option<(u64, u64, u64)> {
     let v = semver::Version::parse(version).ok()?;
     Some((v.major, v.minor, v.patch))
 }
@@ -173,13 +177,24 @@ pub fn list() -> Vec<Patch> {
     parse(LIST).unwrap_or_default()
 }
 
-/// The patch a game of version `game` takes on a launcher of version `launcher`: the
-/// first one for that game whose fix this launcher's APK does not carry yet.
-pub fn for_game<'a>(list: &'a [Patch], game: &str, launcher: &str) -> Option<&'a Patch> {
+/// The patch a game of version `game` with the mod loader `loader` takes on a launcher of
+/// version `launcher`: the first one for that game whose fix this launcher's APK does not
+/// carry yet. Loaders can change a game's libraries: Cleanroom gives 1.12.2 a new JNA.
+pub fn for_game<'a>(
+    list: &'a [Patch],
+    game: &str,
+    loader: Option<LoaderKind>,
+    launcher: &str,
+) -> Option<&'a Patch> {
     let launcher = numbers(launcher)?;
+    let with_loader = loader.map(|kind| format!("{game}-{}", kind.as_str()));
     list.iter().find(|patch| {
         patch_ok(patch)
-            && (patch.games.is_empty() || patch.games.iter().any(|g| g == game))
+            && (patch.games.is_empty()
+                || patch
+                    .games
+                    .iter()
+                    .any(|g| g == game || with_loader.as_ref() == Some(g)))
             && patch
                 .below
                 .as_deref()
@@ -222,12 +237,29 @@ pub fn verified(dir: &Path, patch: &Patch) -> bool {
             .all(|file| file_ok(&dir.join(&file.name), &file.sha256, file.size))
 }
 
+/// Removes the patches and mods' libraries in `home` whose folder is not in `keep`.
+fn tidy(home: &Path, keep: &[String]) {
+    let Ok(entries) = std::fs::read_dir(home) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let name = entry.file_name().to_string_lossy().into_owned();
+        if !keep.contains(&name) {
+            let _ = std::fs::remove_dir_all(entry.path());
+            let _ = std::fs::remove_file(entry.path());
+        }
+    }
+}
+
 /// The patch's folder, checked file by file; downloaded first when it is missing or not
-/// right. None when it cannot be had: the game then starts without it.
+/// right. None when it cannot be had: the game then starts without it. `in_use` are the
+/// folders ([`key`]) this start already counts on: a download clears out what the lists no
+/// longer name, and the lists can change while a game is being prepared.
 pub async fn have(
     root: &DataRoot,
     transport: Option<&HttpTransport>,
     patch: &Patch,
+    in_use: &[String],
     cancel: &CancelToken,
 ) -> Option<PathBuf> {
     if !patch_ok(patch) {
@@ -272,7 +304,14 @@ pub async fn have(
         let _ = tokio::fs::remove_dir_all(&staging).await;
         return None;
     }
-    let keep: Vec<String> = list().iter().map(key).collect();
+    let mods = crate::phone_mod_libraries::list();
+    let keep: Vec<String> = list()
+        .iter()
+        .map(key)
+        .chain(mods.iter().map(|library| key(&library.patch())))
+        .chain(in_use.iter().cloned())
+        .chain([key(patch)])
+        .collect();
     let (place_patch, place_staging, place_dir) = (patch.clone(), staging.clone(), dir.clone());
     let placed = tokio::task::spawn_blocking(move || {
         if !verified(&place_staging, &place_patch) {
@@ -291,16 +330,7 @@ pub async fn have(
         {
             return false;
         }
-        // Patches the list no longer names go.
-        if let Ok(entries) = std::fs::read_dir(parent) {
-            for entry in entries.flatten() {
-                let name = entry.file_name().to_string_lossy().into_owned();
-                if entry.path() != place_dir && !keep.contains(&name) {
-                    let _ = std::fs::remove_dir_all(entry.path());
-                    let _ = std::fs::remove_file(entry.path());
-                }
-            }
-        }
+        tidy(parent, &keep);
         true
     })
     .await

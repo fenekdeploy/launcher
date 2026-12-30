@@ -9,7 +9,7 @@ use std::time::Duration;
 use crate::reason::{self, Reply};
 use crate::remove::{self, Scan};
 use crate::report::{self, About, Facts};
-use crate::ui::layout::{Feedback, RemovePhase};
+use crate::ui::layout::RemovePhase;
 use crate::uninstall::{self, Failure, Target};
 use crate::win::http::WinHttp;
 
@@ -17,8 +17,8 @@ fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
     m.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// Answers still on their way: the window may close right after "Send", and the
-/// program waits a little for them before it ends (`wait_for_answers`).
+/// Reports still on their way: the window closes right after "Done", and the program
+/// waits a little for them before it ends (`wait_for_answers`).
 static SENDING: Mutex<Vec<std::thread::JoinHandle<()>>> = Mutex::new(Vec::new());
 
 /// Waits until the answers sent are through, at most `limit`.
@@ -95,6 +95,7 @@ pub enum Stage {
 
 pub struct Remover {
     stage: Arc<Mutex<Stage>>,
+    logs: Arc<Mutex<String>>,
     cancel: Arc<AtomicBool>,
 }
 
@@ -102,17 +103,23 @@ impl Remover {
     /// Removes the launcher, and with `everything` its games, mods, worlds and
     /// sign-ins, once no game runs. `erasable`: the data folder was offered for
     /// erasing; if it can no longer be told for the launcher's, it is left and said so.
+    /// `after`: a mending that was stopped, whose last step ends first.
     pub fn start(
         target: Target,
         everything: bool,
         erasable: bool,
         lang: crate::ui::text::Lang,
+        after: Option<std::thread::JoinHandle<()>>,
     ) -> Self {
         let stage = Arc::new(Mutex::new(Stage::Starting));
         let cancel = Arc::new(AtomicBool::new(false));
-        let (st, c) = (Arc::clone(&stage), Arc::clone(&cancel));
+        let logs = Arc::new(Mutex::new(String::new()));
+        let (st, c, said) = (Arc::clone(&stage), Arc::clone(&cancel), Arc::clone(&logs));
         std::thread::spawn(move || {
             let set = |s: Stage| *lock(&st) = s;
+            if let Some(mending) = after {
+                let _ = mending.join();
+            }
             while uninstall::game_running_for(&target) {
                 {
                     let mut s = lock(&st);
@@ -140,6 +147,9 @@ impl Remover {
                 set(Stage::Failed(f));
                 return;
             }
+            uninstall::end_look();
+            // Before the launcher and its data go: only it knows them and can scrub them.
+            *lock(&said) = uninstall::last_logs(&target.program);
             // Listed before the program goes: the pointer file is among them.
             let list = target.erase_list();
             // The launcher takes its own things away while it is still there.
@@ -177,11 +187,20 @@ impl Remover {
                 game_accounts: outside.game_accounts,
             });
         });
-        Self { stage, cancel }
+        Self {
+            stage,
+            logs,
+            cancel,
+        }
     }
 
     pub fn stage(&self) -> Stage {
         *lock(&self.stage)
+    }
+
+    /// The launcher's logs, once it was asked for them (`uninstall::last_logs`).
+    pub fn take_logs(&self) -> String {
+        std::mem::take(&mut lock(&self.logs))
     }
 
     /// Stops waiting for the game; once the removal began it goes on.
@@ -190,34 +209,6 @@ impl Remover {
         if matches!(*stage, Stage::Starting | Stage::Waiting) {
             self.cancel.store(true, Ordering::SeqCst);
         }
-    }
-}
-
-/// Sends the answer to "Why are you uninstalling?" once, in the background (stage 4b).
-pub struct Sender {
-    state: Arc<Mutex<Feedback>>,
-}
-
-impl Sender {
-    /// `batch` stays the same when the player sends again, so the service counts
-    /// the answer once even if an earlier one reached it.
-    pub fn start(batch: String, reason: usize, erased: bool, version: String) -> Self {
-        let state = Arc::new(Mutex::new(Feedback::Sending));
-        let st = Arc::clone(&state);
-        let sending = std::thread::spawn(move || {
-            let done = send(&batch, reason, erased, &version);
-            *lock(&st) = if done {
-                Feedback::Sent
-            } else {
-                Feedback::Failed
-            };
-        });
-        lock(&SENDING).push(sending);
-        Self { state }
-    }
-
-    pub fn state(&self) -> Feedback {
-        *lock(&self.state)
     }
 }
 
@@ -264,12 +255,6 @@ fn send_report(about: &About, facts: &Facts) -> Option<String> {
         }
     }
     None
-}
-
-fn send(batch: &str, reason: usize, erased: bool, version: &str) -> bool {
-    post(reason::PATH, batch, &|day, nonce| {
-        reason::body(batch, day, nonce, reason, erased, version)
-    })
 }
 
 /// Posts one anonymous record to stats.lapi.sh with the work it asks for: the body

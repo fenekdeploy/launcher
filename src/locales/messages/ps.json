@@ -59,7 +59,6 @@
       "tester": "ازمایښتي حساب",
       "loading": "پروګرام بارېږي…",
       "unreachable": "د پروګرام خدمت اوس د لاسرسي وړ نه دی.",
-      "retry": "بیا هڅه وکړئ",
       "closed": "پروګرام لا نه دی پیل شوی.",
       "rules": "اصول",
       "signIn": "خپل لانچر حساب ته ننوځئ",
@@ -323,7 +322,7 @@
         "update": "تازه کول",
         "later": "وروسته"
       },
-      "helpTip": "د لیدنو شمېر ستاسو په نرخ ضربېږي او پیسې تر درکولو مخکې د لږ وخت لپاره ساتل کېږي. په ورځ کې تر 10 پورې ویډیوګانې سپارلی شئ او په یو وخت کې تر 50 پورې فعالې ویډیوګانې لرلی شئ."
+      "helpTip": "د لیدنو شمېر ستاسو په نرخ ضربېږي، او د پیسو تر ترلاسه کولو پورې باید لږ انتظار وکړئ. په ورځ کې تر 10 پورې ویډیوګانې سپارلی شئ او په یو وخت کې تر 50 پورې فعالې ویډیوګانې لرلی شئ."
     },
     "palette": {
       "find": "موندل",
@@ -2655,9 +2654,9 @@
       "graphicsShaders": "له 1.12 نسخې مخکې Iris، Oculus او OptiFine یوازې په OpenGL کار کوي",
       "zinkUsual": "عادي",
       "zinkName": "Zink",
-      "zinkAsk": "له Zink سره لوبه څو چنده ورو کېږي: د بېلګې په توګه، په ثانیه کې د 60 پر ځای 10 چوکاټونه. یوازې هغه وخت یې فعال کړئ چې شېډرونو ته اړتیا لرئ.",
+      "zinkAsk": "له Zink سره لوبه ورو کېږي، او له شېډرونو سره لا ډېره ورو کېږي: په ثانیه کې شاوخوا 10 چوکاټونه. یوازې هغه وخت یې فعال کړئ چې شېډرونو ته اړتیا لرئ.",
       "zinkTurnOn": "Zink فعالول",
-      "zinkHint": "Zink بشپړ OpenGL 4.6 برابروي، نو د OptiFine او Iris شېډرونه کار کوي، خو لوبه ورو کېږي. د لوبې په لومړي ځل پیلولو کې شاوخوا 10 MB ډاونلوډېږي.",
+      "zinkHint": "Zink بشپړ OpenGL 4.6 برابروي، نو د OptiFine او Iris شېډرونه کار کوي، خو لوبه ورو کېږي. کله چې لومړی ځل لوبه پیل کړئ، شاوخوا 10 MB ډاونلوډېږي.",
       "playElsewhere": {
         "title": "د لوبې په بله کاپي کې لوبېدل",
         "body": "هلته د «{name}» نړۍ یوه کاپي پرانیستل کېږي، اصلي نړۍ دلته پاتې کېږي.",
@@ -3520,11 +3519,13 @@
           "other": "بله ستونزه"
         },
         "details": "جزیات (اختیاري)",
-        "detailsExample": "لکه: په چټ کې څوک ستاسو د حساب پټنوم غواړي"
+        "detailsExample": "لکه: په چټ کې څوک ستاسو د حساب پټنوم غواړي",
+        "needReason": "غوره کړئ چې څه ستونزه ده."
       },
       "logsWait": "لاګونه مو لا هم لټول کېږي. لږ صبر وکړئ، یا له چک‌بکس څخه د ټاکنې نښه لرې کړئ چې نظر مو له لاګونو پرته ولېږئ.",
       "logsFailed": "لاګونه مو ونه موندل شول. بیا «لېږل» کېکاږئ، یا له چک‌بکس څخه د ټاکنې نښه لرې کړئ چې نظر مو له لاګونو پرته ولېږئ.",
-      "refused": "خدمت ستاسو نظر ونه مانه، نو ونه لېږل شو. ستاسو لیکلی متن لا هم دلته دی. ځینې فایلونه لرې کړئ او بیا هڅه وکړئ."
+      "refused": "خدمت ستاسو نظر ونه مانه، نو ونه لېږل شو. ستاسو لیکلی متن لا هم دلته دی. ځینې فایلونه لرې کړئ او بیا هڅه وکړئ.",
+      "already": "ښايي دا لا په لانچر کې وي"
     },
     "deleteInstance": {
       "delete": "د لوبې کاپي ړنګه کړئ",
@@ -5061,7 +5062,11 @@
         "sourceCheckedLabel": "کتلاګ ازمویلې",
         "sourceCheckedTip": "کتلاګ ازمویلې: فایل زموږ په سرورونو کې خوندي دی او د خوندیتوب ازموینه یې تېره کړې ده.",
         "trailer": "ټرېلر",
-        "trailerPlay": "ټرېلر کتل"
+        "trailerPlay": "ټرېلر کتل",
+        "tooBig": "په دې موډپک کې {count, plural, one {# موډ دی} other {# موډونه دي}}. شاوخوا {needs} GB حافظې ته اړتیا لري، خو په دې تلیفون کې لوبې ته شاوخوا {gets} GB رسېږي.",
+        "forComputer": "د کمپیوټر لپاره ساتل",
+        "savedForComputer": "د کمپیوټر لپاره وساتل شو",
+        "installAnyway": "بیا هم نصبول"
       },
       "add": {
         "title": "{title} په {name} کې زیاتول",
@@ -5370,7 +5375,6 @@
       },
       "requests": {
         "hint": "هغه څه چې تاسو کتلاګ ته د زیاتولو غوښتنه کړې ده او هره غوښتنه تر کومه رسېدلې ده.",
-        "none": "لا هېڅ غوښتنه نشته.",
         "refresh": "تازه کول",
         "states": {
           "queued": "په تمه",
@@ -6143,7 +6147,6 @@
         "sharedNone": "تاسو تر اوسه هېڅ نه دي شریک کړي.",
         "ready": "شریکولو ته چمتو",
         "readyHelp": "ستاسو د لوبې هغه کاپۍ چې موډونه لري، او ستاسو خپل فایلونه چې تر اوسه مو نه دي شریک کړي.",
-        "readyNone": "د شریکولو لپاره څه نوي نشته.",
         "requests": "زما غوښتنې",
         "changed": "بدلونونه شته",
         "checking": "کتل کېږي",
@@ -6276,7 +6279,25 @@
         "newVersion": "نوې نسخه",
         "whoFixed": "یوازې د موډپک جوړوونکی ټاکي چې څوک یې ترلاسه کړي."
       },
-      "modpackIsInstallation": "موډپک د لوبې د نوې کاپۍ په توګه نصبېږي چې د Minecraft خپله نسخه، موډ لوډر او موډونه لري."
+      "modpackIsInstallation": "موډپک د لوبې د نوې کاپۍ په توګه نصبېږي چې د Minecraft خپله نسخه، موډ لوډر او موډونه لري.",
+      "packFit": {
+        "forPhone": "د دې تلیفون لپاره",
+        "tabs": {
+          "light": "سپک",
+          "heavy": "درانه",
+          "computer": "د کمپیوټر لپاره"
+        },
+        "fitHow": "ستاسو د تلیفون حافظه او پروسېسر او په موډپک کې د موډونو شمېر په پام کې نیسو.",
+        "heavyHow": "کېدای شي په چالانېدو کې وخت ونیسي او ټکني شي. هغه موډپکونه چې موډونه مو یې لا نه دي شمېرلي، د لېست په پای کې دي.",
+        "computerHow": "په دې موډپکونو کې دومره ډېر موډونه دي چې د تلیفون حافظه ورته عموماً بسنه نه کوي. بیا هم هر یو نصبولی شئ.",
+        "none": "دلته لا موډپکونه نشته.",
+        "mods": "{count, plural, one {# موډ} other {# موډونه}}",
+        "words": {
+          "light": "سپک",
+          "heavy": "دروند",
+          "computer": "د کمپیوټر لپاره"
+        }
+      }
     },
     "worlds": {
       "title": "له ملګرو سره نړۍ",
@@ -6345,13 +6366,6 @@
         "players": "{count, plural, =0 {لا څوک لوبه نه کوي} one {# لوبغاړی: {names}} other {# لوبغاړي: {names}}}",
         "health": "{tps} TPS (هر ټیک {ms} ms وخت نیسي)",
         "behind": "{count, plural, one {سرور په تېرو ۱۰ دقیقو کې # ځل وروسته پاتې شو} other {سرور په تېرو ۱۰ دقیقو کې # ځله وروسته پاتې شو}}",
-        "phases": {
-          "starting": "پیلېږي",
-          "ready": "پرانیستې",
-          "stopping": "خوندي کېږي او بندېږي",
-          "exited": "بنده",
-          "restarting": "بیا پیلېږي"
-        },
         "ended": {
           "stopped": "نړۍ بنده او خوندي شوه.",
           "server_exited": "د نړۍ سرور ودرېد.",
@@ -6369,7 +6383,6 @@
         "titleUnknownStopping": "ستاسو نړۍ خوندي کېږي او بندېږي",
         "titleUnknownClosed": "ستاسو نړۍ بنده ده",
         "titleRestarting": "«{room}» بیا پیلېږي",
-        "restarting": "{why, select, hung {سرور په {time} کې ځای پر ځای ودرېد} other {سرور په {time} کې خراب شو}}. لانچر یې بیا پیلوي. ملګري مو په لوبه کې انتظار کولی شي او په خپله به بېرته ونښلي.",
         "restarted": "{why, select, hung {سرور په {time} کې کنګل شو او بیا پیل شو.} other {سرور په {time} کې خراب شو او بیا پیل شو.}}",
         "restartMod": "ښايي د دې لامل د «{mod}» موډ وي.",
         "restartCount": "په دې ساعت کې بیا پیلونه: له {limit} څخه {count}.",
@@ -6390,21 +6403,33 @@
           "saved": "ستاسو نړۍ خوندي شوې ده.",
           "lastMinutes": "ښايي د وروستیو څو دقیقو بدلونونه خوندي شوي نه وي."
         },
-        "memory": "حافظه: له {max} څخه {used}"
+        "memory": "حافظه: له {max} څخه {used}",
+        "titleStarting": "«{room}» پیلېږي",
+        "titleUnknownStarting": "ستاسو نړۍ پیلېږي",
+        "closesNext": "نړۍ چې خوندي شي، سمدستي به بنده شي.",
+        "titleReopening": "«{room}» بیا پرانیستل کېږي",
+        "titleUnknownReopening": "ستاسو نړۍ بیا پرانیستل کېږي",
+        "reopeningShort": "اړیکه پرې شوه. ملګري به مو په خپله بېرته ونښلي.",
+        "titleUnknownRestarting": "ستاسو نړۍ بیا پیلېږي",
+        "crashed": "{why, select, hung {سرور په {time} کې کنګل شو.} other {سرور په {time} کې ناڅاپه بند شو.}}",
+        "friendsReturn": "ملګري به مو په خپله بېرته ونښلي."
       },
       "guest": {
         "title": "په {room} خونه کې",
         "connected": "له کوربه سره وصل یاست. د لوبې پیلولو لپاره «لوبه وکړئ» کېکاږئ.",
         "lost": "له کوربه سره اړیکه پرې شوه.",
-        "path": {
-          "direct": "اړیکه: نېغ د کوربه له کمپیوټر سره.",
-          "relay": "اړیکه: زموږ د منځګړي سرور له لارې. کمپیوټرونه مو نېغ په نېغه سره وصل نه کړای شول.",
-          "relayIn": "اړیکه: په {city} کې زموږ د منځګړي سرور له لارې. کمپیوټرونه مو نېغ په نېغه سره وصل نه کړای شول."
-        },
         "reconnecting": "له کوربه سره اړیکه پرې شوه. بیا نښلېږي…",
         "again": "بیا نښلېدل",
         "titleUnknown": "د ملګري په نړۍ کې",
-        "restarting": "نړۍ له سره پیلېږي. که په لوبه کې یاست، د نړۍ له پرانیستل کېدو سره به لوبه پخپله بیا ونښلي."
+        "restarting": "نړۍ له سره پیلېږي. که په لوبه کې یاست، د نړۍ له پرانیستل کېدو سره به لوبه پخپله بیا ونښلي.",
+        "titleLost": "له «{room}» نړۍ سره اړیکه پرې شوه",
+        "titleRefused": "د «{room}» نړۍ ته ننوتل ممکن نه شول",
+        "route": {
+          "direct": "له کوربه سره مستقیمه اړیکه",
+          "relay": "د منځګړي سرور له لارې اړیکه",
+          "relayIn": "د منځګړي سرور له لارې اړیکه: {city}"
+        },
+        "relayWhy": "ونه توانېدو چې کمپیوټرونه په مستقیم ډول سره ونښلوو، نو اړیکه زموږ د منځګړي سرور له لارې نښلول کېږي."
       },
       "refusals": {
         "BAD_FRAME": "د کوربه لانچر ستاسو د لانچر پیغام ونه پېژاند. دواړه لانچرونه تازه کړئ.",
@@ -6644,7 +6669,6 @@
         "title": "ستاسو د یوازې لوبې نړۍ",
         "hint": "دا نړۍ له ملګرو سره د لوبې لپاره کاپي کولی شئ. اصلي نړۍ د لوبې په خپله کاپي کې پاتې کېږي.",
         "meta": "{installation}, {game}",
-        "none": "ستاسو د لوبې په کاپیو کې لا د یوازې لوبې نړۍ نشته.",
         "importNamed": "{name} وارد کړئ",
         "metaSize": "{installation}, {game}, {size}"
       },
@@ -6804,7 +6828,18 @@
         "prepButton": "له مخکې ډاونلوډ",
         "prepDone": "هر څه ډاونلوډ شوي. د نړۍ له خلاصېدو سره به په څو ثانیو کې ورننوځئ.",
         "notify": "د نړۍ په خلاصېدو مې خبر کړئ",
-        "closedTitle": "نړۍ تړلې ده"
+        "closedTitle": "نړۍ تړلې ده",
+        "metaOne": "د {mod} موډ په تمه",
+        "metaMany": "چمتو موډونه: له {total, number} څخه {ready, number}",
+        "notMade": "نړۍ جوړه نه شوه",
+        "note": "{count, plural, one {موډ لټوو او ګورو یې. چې چمتو شي، نړۍ به مو پخپله جوړه شي.} other {موډونه لټوو او ګورو یې. چې چمتو شي، نړۍ به مو پخپله جوړه شي.}}",
+        "slow": "{count, plural, one {کتنه اوږده شوه، خو نړۍ به مو پخپله جوړه شي. انتظار نه غواړئ؟ له ملګري مو وغواړئ چې دا موډ نصب کړي، بیا یې خپلې یوکسیزې نړۍ ته راوبلئ.} other {کتنه اوږده شوه، خو نړۍ به مو پخپله جوړه شي. انتظار نه غواړئ؟ له ملګري مو وغواړئ چې دا موډونه نصب کړي، بیا یې خپلې یوکسیزې نړۍ ته راوبلئ.}}",
+        "busy": "موډونه چمتو دي. چې لوبه بنده کړئ، نړۍ به مو پخپله جوړه شي.",
+        "missingOne": "د {mod} موډ ونه موندل شو. له دې موډ سره بیا هم یوځای لوبه کولی شئ: له ملګري مو وغواړئ چې هغه هم دا موډ نصب کړي، بیا یې خپلې یوکسیزې نړۍ ته راوبلئ.",
+        "missingMany": "دا موډونه ونه موندل شول. له دې موډونو سره بیا هم یوځای لوبه کولی شئ: له ملګري مو وغواړئ چې هغه هم دا موډونه نصب کړي، بیا یې خپلې یوکسیزې نړۍ ته راوبلئ.",
+        "stop": "لغوه کول",
+        "remove": "لرې کول",
+        "play": "لوبه خلاصول"
       },
       "signedOut": {
         "ownTitle": "له ملګرو سره خپله نړۍ",
@@ -6812,10 +6847,6 @@
         "signInAgain": "د لانچر حساب ته ستاسو د ننوتلو موده پای ته رسېدلې. بیا ننوځئ.",
         "serversTitle": "آنلاین سرورونه",
         "serversText": "لوی سرورونه چې خپلې ټولنې لري. د لانچر حساب ته اړتیا نشته.",
-        "serversLoading": "سرورونه لټول کېږي…",
-        "serversOfflineTitle": "انټرنېټ نشته",
-        "serversOfflineText": "کله چې لانچر بیا آنلاین شي، سرورونه به دلته ښکاره شي.",
-        "serversNone": "اوس د ښودلو لپاره سرورونه نشته.",
         "moreTitle": "د لانچر حساب نورې ګټې",
         "skinsTitle": "سکینونه او چپنې",
         "skinsText": "HD او خوځنده بڼې لري. هر څوک چې د لانچر موډ لري، لیدلی یې شي.",
@@ -6890,8 +6921,6 @@
         "offHint": "موډ په امستنو کې بند دی. که یې چالان کړئ، بل ځل چې لوبه پیل کړئ، کار به وکړي.",
         "turnedOn": "د لانچر موډ چالان دی. د ملګرو رابللو لپاره لوبه بیا پیل کړئ.",
         "turnOn": "چالانول",
-        "modsTitle": "دا موډونه د ملګرو لپاره په خپله نه نصبېږي",
-        "modsHint": "دا موډونه د لانچر په لړلیک کې نشته. د «موډونه» په ټب کې یې د لینک له لارې زیات کړئ، د لوبې له کاپي څخه یې لرې کړئ، یا که ملګرو مو همدا موډونه لا نصب کړي وي، نړۍ همداسې پرانیزئ.",
         "showFiles": "فایلونه ښودل",
         "tag": "د یوازې لوبې نړۍ",
         "openWhile": "تر هغه پرانیستې ده چې {owner} لوبه کوي",
@@ -6899,10 +6928,20 @@
         "phoneLimit": "په یو وخت کې تر {count, plural, one {# ملګري} other {# ملګرو}} پورې: ټیلیفون هم نړۍ او هم ستاسو لوبه چلوي، نو ډېر تودېږي او بیټرۍ یې ژر خلاصېږي.",
         "phoneWeakTitle": "دا ټیلیفون د ملګرو لپاره نړۍ نه شي چلولی",
         "phoneWeakHint": "په دې ټیلیفون کې سرور او لوبه یوځای ډېر ورو چلېږي. پر ځای یې ملګري کولای شي تاسو خپلې نړۍ ته راوبلي.",
-        "harmfulTitle": "دا موډونه د زیان رسولو له امله بند شوي",
-        "harmfulHint": "مخکې له دې چې نړۍ ملګرو ته پرانیزئ، دا موډونه د لوبې له کاپي څخه لرې کړئ.",
         "openAnyway": "بیا هم پرانیستل",
-        "tooManyInvites": "دې نړۍ ته لا دمخه 20 بلنې لېږل شوې دي، اوس نورې نه شئ لېږلی. هره بلنه ۲۴ ساعته کار کوي، وروسته بیا هڅه وکړئ."
+        "tooManyInvites": "دې نړۍ ته لا دمخه 20 بلنې لېږل شوې دي، اوس نورې نه شئ لېږلی. هره بلنه ۲۴ ساعته کار کوي، وروسته بیا هڅه وکړئ.",
+        "phoneWeakShort": "پر ځای یې له ملګرو وغواړئ چې تاسو خپلې نړۍ ته راوبلي.",
+        "harmfulOne": "د {mod} موډ خطرناک دی",
+        "harmfulMany": "خطرناک موډونه: {count, number}",
+        "harmfulRemove": "{count, plural, one {د ملګرو رابللو لپاره یې لرې کړئ.} other {د ملګرو رابللو لپاره یې لرې کړئ.}}",
+        "waitOne": "د {mod} موډ لټون روان دی",
+        "waitMany": "د موډونو لټون روان دی: له {total, number} څخه {ready, number} چمتو دي",
+        "waitHint": "چې وکتل شي، بیا ملګري رابللی شئ.",
+        "missingOne": "د {mod} موډ ونه موندل شو",
+        "missingMany": "{count, plural, one {# موډ ونه موندل شو} other {# موډونه ونه موندل شول}}",
+        "missingHint": "{count, plural, one {ملګري به مو اړ وي چې پخپله یې نصب کړي.} other {ملګري به مو اړ وي چې پخپله یې نصب کړي.}}",
+        "failedTitle": "نړۍ د ملګرو پر مخ پرانیستل نه شوه",
+        "again": "بیا هڅه"
       },
       "openCount": "خلاصه ده · له {max} څخه {online}",
       "playingCount": "له {max} څخه {online}",
@@ -6925,10 +6964,6 @@
         "stopAndStart": "نړۍ وتړئ او ویې سپارئ",
         "starting": "چمتو کېږي…",
         "betterAction": "{nick} ته یې وسپارئ",
-        "sourceTitle": "{nick} ته کوربه‌توب سپارل کېږي",
-        "sourceTitleUnknown": "کوربه‌توب سپارل کېږي",
-        "targetTitle": "{nick} غواړي کوربه‌توب تاسو ته وسپاري",
-        "targetTitleUnknown": "د دې نړۍ کوربه‌توب ترلاسه کېږي",
         "offerMeta": "{size} · {files, plural, one {# فایل} other {# فایلونه}}",
         "offerHint": "په دې کمپیوټر کې یې ومنئ، څو نړۍ ډاونلوډ کړئ او کوربه یې شئ. د لومړي ځل پرانیستلو مخکې به د Minecraft EULA منلو ته اړتیا ولرئ. تر لېږد بشپړېدو پورې Fenek مه بندوئ.",
         "phoneOnly": "په کمپیوټر کې Fenek پرانیزئ، څو دا نړۍ ومنئ او پکې کوربه‌توب وکړئ.",
@@ -6942,16 +6977,31 @@
         "expired": "د سپارلو وړاندیز تر منل کېدو مخکې پای ته ورسېد.",
         "phases": {
           "preparing": "د نړۍ بیک اپ جوړېږي او لېږد ته چمتووالی نیول کېږي…",
-          "waiting": "په تمه یو چې نوی کوربه په خپل کمپیوټر کې سپارل ومني…",
-          "sending": "د نړۍ فایلونه لېږل کېږي…",
-          "receiving": "د نړۍ فایلونه ډاونلوډ او کتل کېږي…",
-          "committing": "د خونې د خاوند واکونه سپارل کېږي…",
-          "done": "سپارل بشپړ شول.",
-          "failed": "سپارل ناکام شول."
-        }
+          "committing": "د خونې د خاوند واکونه سپارل کېږي…"
+        },
+        "targetTitle": "{nick} تاسو ته د «{room}» نړۍ سپاري",
+        "offerShort": "له دې وروسته به دا نړۍ ستاسو په کمپیوټر کې چلېږي.",
+        "sending": "د «{room}» نړۍ سپارل کېږي",
+        "receiving": "د «{room}» نړۍ ډاونلوډ کېږي",
+        "handed": "د «{room}» نړۍ وسپارل شوه",
+        "taken": "د «{room}» نړۍ اوس ستاسو ده",
+        "notDone": "د «{room}» نړۍ ونه سپارل شوه",
+        "waitingFor": "په تمه یو چې {nick} په خپل کمپیوټر کې د نړۍ سپارل ومني…",
+        "acceptAgain": "بیا یې ومنئ"
       },
       "keptOnPhone": "په دې ټیلیفون کې",
-      "phoneRoom": "د خونې خلاصولو لپاره کمپیوټر ته اړتیا لرئ. په ټیلیفون کې ملګري له لوبې راوبلئ: د یوه لوبغاړي نړۍ ته ننوځئ او «ملګري راوبلئ» کېکاږئ."
+      "phoneRoom": "د خونې خلاصولو لپاره کمپیوټر ته اړتیا لرئ. په ټیلیفون کې ملګري له لوبې راوبلئ: د یوه لوبغاړي نړۍ ته ننوځئ او «ملګري راوبلئ» کېکاږئ.",
+      "disconnectShort": "وتل",
+      "missing": {
+        "more": "{count, plural, one {او # بل} other {او # نور}}",
+        "title": "له کتالوګ بهر موډونه: {count, number}",
+        "states": {
+          "searching": "لټون روان دی",
+          "checking": "کتل کېږي",
+          "ready": "چمتو",
+          "not_found": "ونه موندل شو"
+        }
+      }
     },
     "advancements": {
       "title": "لاسته راوړنې",
@@ -7174,7 +7224,6 @@
       "paging": "د لړلیک پاڼې",
       "loading": "لړلیک لوډېږي",
       "failed": "لړلیک لوډ نه شو. خپل انټرنېټ وګورئ او بیا هڅه وکړئ.",
-      "retry": "بیا هڅه",
       "nothing": "هېڅ ونه موندل شول. لټون یا فلټرونه بدل کړئ.",
       "reset": "فلټرونه پاک کړئ",
       "detailsLoading": "جزییات لوډېږي",
@@ -7855,7 +7904,12 @@
       "noticeZypper": "دا کاپي له .rpm کڅوړې څخه نصب شوې ده او د zypper لپاره زموږ له زېرمتون څخه اوسمهالونه ترلاسه کوي.",
       "availableBodyRestart": "اوسمهالنه اوس ډاونلوډ کړه، بیا یې د نصبولو لپاره لانچر بیا چالان کړه.",
       "readyBodyRestart": "اوسمهالنه ډاونلوډ او وکتل شوه. د لانچر دا کاپي د نصب په پوښۍ کې نه ده، نو اوسمهالنه به یوازې د لانچر له بیا چالانېدو وروسته نصب شي.",
-      "readyShortRestart": "ډاونلوډ شو. د نصبولو لپاره لانچر بیا چالان کړه."
+      "readyShortRestart": "ډاونلوډ شو. د نصبولو لپاره لانچر بیا چالان کړه.",
+      "space": {
+        "needsSpace": "اوسمهالول ځای ته اړتیا لري",
+        "barTitle": "د اوسمهالولو لپاره کافي ځای نشته",
+        "barSub": "{need} ځای پکار دی، خو یوازې {free} خالي دی."
+      }
     },
     "downloads": {
       "title": "ډاونلوډونه",
@@ -8499,7 +8553,8 @@
       },
       "safetyTipShort": "خپل پټنوم او د برېښنالیکونو او SMS کوډونه هېڅکله له چا سره مه شریکوئ، ان له ملګرو سره هم نه.",
       "askTitle": "له فېنېک څخه د پوښتنې لپاره ننوځئ",
-      "askSignedOut": "ستاسو پوښتنه مو خوندي کړې ده. چې حساب ته ننوځئ، دلته به یې ووینئ. حساب وړیا دی."
+      "askSignedOut": "ستاسو پوښتنه مو خوندي کړې ده. چې حساب ته ننوځئ، دلته به یې ووینئ. حساب وړیا دی.",
+      "askFirst": "د موډونو، د لوبې د ناڅاپه بندېدو او له ملګرو سره د لوبې په اړه مرسته کولی شي. حساب وړیا دی."
     },
     "voice": {
       "call": "زنګ ووهئ",
@@ -9641,7 +9696,8 @@
         "noSpace": "په موبایل کې د دې فایل لپاره کافي ځای نشته.",
         "tooLarge": "دا فایل د لانچر لپاره ډېر لوی دی.",
         "unreadable": "فایل ونه لوستل شو.",
-        "addShaderPack": "شېډرونه زیاتول"
+        "addShaderPack": "شېډرونه زیاتول",
+        "bedrockWorld": "دا نړۍ د موبایلونو او کنسولونو د Minecraft (Bedrock Edition) ده. Java Edition یې نشي پرانیستلی."
       },
       "folderFallback": {
         "titles": {
@@ -9963,7 +10019,8 @@
         "warning": "که دا مو همدا اوس پخپله نه وي لیکلي، «اوس نه» کېکاږئ."
       },
       "journal": {
-        "fatalAlert": "لانچر د یوې داخلي تېروتنې له امله بند شو.\n\nد تېروتنې معلومات خوندي شوي: د راپور لېږلو لپاره لانچر بیا چالان کړئ."
+        "fatalAlert": "لانچر د یوې داخلي تېروتنې له امله بند شو.\n\nد تېروتنې معلومات خوندي شوي: د راپور لېږلو لپاره لانچر بیا چالان کړئ.",
+        "noWebview": "لانچر نه چالانېږي، ځکه د Windows یوه برخه، WebView2، نشته.\n\nFenek Launcher بیا نصب کړئ چې دا برخه بېرته راشي. ستاسو ټولې نړۍ او موډونه خوندي دي."
       },
       "discord": {
         "getLauncher": "لانچر ډاونلوډ کړه",
@@ -10522,7 +10579,7 @@
       "spare": {
         "title": "د لانچر اضافي فایلونه · {size}",
         "text": "د لوبې هغه نسخې، کتابتونونه او Java چې نور د لوبې هېڅ کاپي ورته اړتیا نه لري، او نیمګړي ډاونلوډونه. نړۍ، موډونه او سکرین شاټونه پاتې کېږي.",
-        "short": "د لوبې بې‌کاره نسخې، Java او نیمګړي ډاونلوډونه. نړۍ او موډونه پاتې کېږي.",
+        "short": "د لوبې هغه نسخې چې نه یې کاروئ. نړۍ او موډونه پاتې کېږي.",
         "button": "لرې کول",
         "clearing": "لرې کېږي…"
       },
@@ -10545,7 +10602,7 @@
         "title": "د سیسټم زېرمه",
         "text": "سیسټم به لوی او لنډمهالي فایلونه او هغه اپونه وښيي چې نه یې کاروئ.",
         "phoneTitle": "د تلیفون حافظه",
-        "phoneText": "Android به وښيي چې څه شي حافظه ډکه کړې ده.",
+        "phoneText": "ښيي چې څه شي ځای نیولی دی.",
         "button": "پرانیستل"
       },
       "takes": "شاوخوا {size} ځای نیسي",
@@ -10553,7 +10610,10 @@
       "waitsOther": "چې کافي ځای خالي شي، لانچر به پیل شوی کار پخپله بشپړ کړي.",
       "hintMove": "په {disk} ډیسک کې نږدې هېڅ ځای نشته. په {other} کې {free} ځای خالي دی. لوبې هلته ولېږدوو؟",
       "hintMoveButton": "{other} ته لېږدول",
-      "hintLow": "{where, select, phone {د تلیفون په حافظه کې} none {په ډیسک کې} other {په {disk} ډیسک کې}} نږدې هېڅ ځای نشته: {free} ځای خالي دی."
+      "hintLow": "{where, select, phone {د تلیفون په حافظه کې} none {په ډیسک کې} other {په {disk} ډیسک کې}} نږدې هېڅ ځای نشته: {free} ځای خالي دی.",
+      "leadUpdate": "د لانچر تازه کولو لپاره {need} ځای پکار دی، خو {where, select, phone {د تلیفون په حافظه کې} none {په ډیسک کې} other {په {disk} ډیسک کې}} یوازې {free} ځای خالي دی.",
+      "waitsUpdate": "چې کافي ځای خالي شي، تازه کول به پخپله دوام وکړي.",
+      "waitsUpdatePhone": "له هغې وروسته به تازه کول پخپله دوام وکړي."
     },
     "startup": {
       "title": "پیلېدل",
@@ -10592,6 +10652,37 @@
       "help2": "هلته چې د macOS یا Safari کومه نوې نسخه درته وړاندې کېږي، هغه نصب کړئ.",
       "help3": "لانچر بیا پرانیزئ.",
       "helpKeep": "ستاسې فایلونه، نړۍ او امستنې به له منځه نه ځي."
+    },
+    "loadFailed": {
+      "offlineTitle": "انټرنېټ نشته",
+      "offlineText": "له دې پرته هم لوبه کولی شئ. کله چې بېرته انټرنېټ سره وصل شئ، پاڼه به پخپله راخلاصه شي.",
+      "title": "پاڼه راخلاصه نه شوه",
+      "retry": "بیا هڅه"
+    },
+    "signInWays": {
+      "noGameText": "لوبه مو په بل برېښنالیک اخیستې؟ هماغه حساب ته ننوځئ. د موبایل یا کنسول Minecraft (Bedrock) جلا لوبه ده او دلته نه چلېږي.",
+      "buy": "لوبه اخیستل",
+      "other": "بل حساب ته ننوتل",
+      "byNick": "په مستعار نوم لوبېدل",
+      "childTitle": "دا د ماشوم حساب دی",
+      "childText": "له یوه لوی کس څخه وغواړئ چې د Microsoft د کورنۍ په امستنو کې د انلاین لوبې اجازه درکړي. بیا ننوځئ.",
+      "family": "د کورنۍ امستنې",
+      "termsTitle": "د Xbox شرطونه لا منل غواړي",
+      "termsText": "په همدې حساب xbox.com ته ننوځئ او شرطونه ومنئ. بیا دلته بېرته ننوځئ.",
+      "xbox": "xbox.com پرانیستل",
+      "declinedTitle": "په موبایل کې ننوتل لغوه شول",
+      "declinedText": "که په تېروتنه داسې شوي وي، نوی کوډ واخلئ.",
+      "offlineTitle": "کوډ ترلاسه نه شو",
+      "retry": "بیا هڅه",
+      "savedReauth": "د {name} حساب ته بیا ننوځئ",
+      "savedReauthText": "د ننوتلو موده مو پای ته رسېدلې او Microsoft بیا ننوتل غواړي. تر څو چې ننوتلي نه یاست، لوبه نه پیلېږي.",
+      "savedNoGame": "د {name} په حساب کې دا لوبه نور نشته",
+      "savedNoGameText": "ښايي د Game Pass ګډون مو پای ته رسېدلی وي. ګډون مو وغځوئ یا هغه حساب ته ننوځئ چې لوبه پرې اخیستل شوې ده.",
+      "savedRestricted": "د {name} حساب محدود شوی",
+      "setupNick": "یوازې مستعار نوم وټاکئ",
+      "setupNickText": "لوبه مو اخیستې، خو له مستعار نوم پرته نه پیلېږي.",
+      "setupXbox": "یوازې د Xbox پروفایل جوړول پاتې دي",
+      "savedRestrictedText": "له یوه لوی کس څخه وغواړئ چې د Microsoft د کورنۍ په امستنو کې د انلاین لوبې اجازه درکړي."
     }
   },
   "errors": {
@@ -10744,7 +10835,7 @@
     "Deleting the old data folder": "د معلوماتو د زاړه فولډر ړنګول",
     "Couldn’t save details of an interrupted operation.": "د نیمګړي پاتې شوي کار جزئیات خوندي نه شول.",
     "Couldn’t download {what} (HTTP {status}).": "د {what} ډاونلوډ ناکام شو (HTTP {status}).",
-    "The map stopped drawing.": "د نقشې رسمول ودرېدل.",
+    "The map stopped rendering.": "د نقشې رسمول ودرېدل.",
     "Duplicating stopped.": "د کاپي جوړول ودرول شول.",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "د JVM هر پارامتر باید په \"-\" پیل شي او ارزښت یې له \"=\" وروسته ولیکل شي: {option}",
     "Each part of the feed can only be hidden once.": "د خبرونو هره برخه یوازې یو ځل پټېدای شي.",
@@ -10821,7 +10912,7 @@
     "mod loader metadata": "د موډ لوډر مېټاډاټا",
     "There’s no Java program at this path.": "په دې مسیر کې د Java پروګرام ونه موندل شو.",
     "No RTX Remix release found.": "د RTX Remix ریلیز ونه موندل شو.",
-    "The mirror has no address for this.": "په بدیله سرچینه کې پته نشته.",
+    "The mirror doesn’t have this file.": "په بدیله سرچینه کې پته نشته.",
     "No modpacks were found in this launcher’s folder.": "د دې لانچر په فولډر کې موډپکونه ونه موندل شول.",
     "There’s no client for this source.": "د دې سرچینې لپاره کلاینټ نشته.",
     "There’s no download waiting for an answer.": "هېڅ ډاونلوډ ځواب ته په تمه نه دی.",
@@ -11041,7 +11132,7 @@
     "The host changed the room's mods. Press Play again to get them.": "کوربه د خونې موډونه بدل کړي دي. د ترلاسه کولو لپاره یې بیا «لوبه وکړئ» کېکاږئ.",
     "The host’s address doesn’t match.": "د کوربه پته سمون نه لري.",
     "Can’t reach the host’s computer.": "د کوربه له کمپیوټر سره اړیکه نه شي ټینګېدای.",
-    "The host’s nick can’t join as a guest.": "د کوربه مستعار نوم د مېلمه په توګه نه شي ننوتلی.",
+    "The host’s nick isn’t available to guests.": "د کوربه مستعار نوم د مېلمه په توګه نه شي ننوتلی.",
     "The icon can’t be larger than 512 KB.": "نښه له 512 KB څخه لویه نه شي کېدای.",
     "Couldn’t read the icon.": "نښه ونه لوستل شوه.",
     "The icon must be a PNG, JPEG or WebP picture no larger than 2048 pixels.": "نښه باید د PNG، JPEG یا WebP انځور وي او له 2048 پېکسلونو لویه نه وي.",
@@ -11113,7 +11204,7 @@
     "Couldn’t read the modpack.": "موډپک ولوستل نه شو.",
     "Couldn’t save the modpack.": "موډپک ولیکل نه شو.",
     "Couldn’t connect to the mods catalog.": "د موډونو د لړلیک کلاینټ جوړ نه شو.",
-    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or pick its version for this installation’s lwjgl3ify.": "په mods پوښۍ کې د lwjgl3ify داسې بڼه ده چې د دې لوبې کاپي له {version} سره توپیر لري. له mods پوښۍ یې لرې کړئ، یا د لوبې کاپي د lwjgl3ify لپاره د هغې نسخه وټاکئ.",
+    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or choose the same lwjgl3ify version in this installation’s settings.": "په mods پوښۍ کې د lwjgl3ify داسې بڼه ده چې د دې لوبې کاپي له {version} سره توپیر لري. له mods پوښۍ یې لرې کړئ، یا د لوبې کاپي د lwjgl3ify لپاره د هغې نسخه وټاکئ.",
     "The monthly limit can’t be more than {max} MiB.": "میاشتنی حد تر ډېره {max} MiB کېدای شي.",
     "The new folder can’t be inside the current data folder or contain it.": "نوې پوښۍ د معلوماتو د اوسنۍ پوښۍ دننه نه شي کېدای، او نه هغه په ځان کې لرلی شي.",
     "The file you opened isn’t there anymore. Open it again.": "پرانیستل شوی فایل نور نشته. بیا یې پرانیزئ.",
@@ -11222,7 +11313,7 @@
     "The world server stopped while starting.": "د نړۍ سرور د پیلېدو پر مهال بند شو.",
     "The world server with the new mods didn’t shut down properly.": "د نړۍ سرور له نویو موډونو سره سم بند نه شو.",
     "Couldn’t set up protection for the world server.": "د نړۍ د سرور ساتنه چمتو نه شوه.",
-    "The world server's settings are too large for a world.": "د نړۍ د سرور امستنې د یوې نړۍ لپاره ډېرې لویې دي.",
+    "The world server’s settings take up too much space.": "د نړۍ د سرور امستنې د یوې نړۍ لپاره ډېرې لویې دي.",
     "The world update stopped.": "د نړۍ اوسمهالول ودرېدل.",
     "The world’s data pack folder isn’t actually a folder.": "د نړۍ د ډېټا پکونو فولډر، فولډر نه دی.",
     "The world's earlier mods are gone. Restore one of its backups.": "د نړۍ پخواني موډونه نور نشته. د نړۍ یو بیک اپ بېرته را وګرځوئ.",
@@ -11246,7 +11337,6 @@
     "There’s no folder with this code. Check the code and try again.": "په دې کوډ کوم فولډر نشته. کوډ وګورئ او بیا هڅه وکړئ.",
     "There’s no game log to share yet.": "لا د لوبې د پېښو کوم ثبت نشته چې شریک یې کړئ.",
     "There’s no gamepad mod for this version of the game yet.": "د لوبې د دې نسخې لپاره لا د ګېم‌پډ موډ نشته.",
-    "There’s nothing here the launcher can bring in: no instance from another launcher, no mods folder and no game folder.": "دلته د لوبې داسې کاپي نشته چې لانچر یې راوړي: نه د بل لانچر کاپي شته، نه د موډونو فولډر او نه د لوبې فولډر.",
     "There’s no pack with this code. Check the code and try again.": "په دې کوډ کوم موډپک نشته. کوډ وګورئ او بیا هڅه وکړئ.",
     "There’s no sign-in with that identifier.": "په دې پېژند کوم ننوتل نشته.",
     "There’s no unfinished search.": "نابشپړ لټون نشته.",
@@ -11286,12 +11376,12 @@
     "This backup is too old to become a new installation.": "دا بیک اپ دومره زوړ دی چې د لوبې نوې کاپي ترې نه شي جوړېدای.",
     "This backup doesn’t exist anymore.": "دا بیک اپ نور نشته.",
     "This block can’t be added to this installation.": "د موډونو دا ډله د لوبې دې کاپۍ ته نه شي ورزیاتېدای.",
-    "This change to your favourites can’t be made.": "ستاسو په خوښو کې دا بدلون نه شي کېدای.",
+    "The launcher can’t change your favorites this way.": "ستاسو په خوښو کې دا بدلون نه شي کېدای.",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "د ماشوم دا حساب باید د Microsoft کورنۍ ته ورزیات شي، یا یې مور یا پلار د انلاین لوبې اجازه ورکړي.",
     "This code has expired. Show a new one on the computer.": "دا کوډ نور کار نه کوي. په کمپیوټر کې نوی کوډ ښکاره کړئ.",
-    "This code leads to a different pack, not the one this installation was made from.": "دا کوډ د بل موډپک دی، نه د هغه چې د لوبې دا کاپي ترې جوړه شوې ده.",
-    "This code no longer leads to a pack. Ask for a new one.": "دا کوډ نور کوم موډپک ته نه رسېږي. نوی کوډ وغواړئ.",
-    "This code now leads to a different version of the pack. Open the code again.": "دا کوډ اوس د موډپک بلې نسخې ته رسېږي. کوډ بیا پرانیزئ.",
+    "This code is for a different pack, not the one this installation was made from.": "دا کوډ د بل موډپک دی، نه د هغه چې د لوبې دا کاپي ترې جوړه شوې ده.",
+    "This pack code no longer works. Ask for a new one.": "دا کوډ نور کوم موډپک ته نه رسېږي. نوی کوډ وغواړئ.",
+    "This code is now for a different version of the pack. Enter the code again.": "دا کوډ اوس د موډپک بلې نسخې ته رسېږي. کوډ بیا پرانیزئ.",
     "Couldn’t find this collection. Only public collections can be read, so check that it isn’t private.": "دا ټولګه ونه موندل شوه. یوازې عامه ټولګې لوستل کېدای شي: وګورئ چې شخصي نه وي.",
     "This computer has {physicalMib} MiB of memory. The game ({gameMib} MiB), the world server ({serverMib} MiB) and the system ({reserveMib} MiB) need more. Give the server or the game less memory.": "دا کمپیوټر {physicalMib} MiB حافظه لري. لوبه ({gameMib} MiB)، د نړۍ سرور ({serverMib} MiB) او سیسټم ({reserveMib} MiB) تر دې ډېرې ته اړتیا لري. سرور یا لوبې ته کمه حافظه وټاکئ.",
     "This computer is already in a room. Leave it first.": "دا کمپیوټر لا له مخکې په یوه خونه کې دی. لومړی ترې ووځئ.",
@@ -11315,8 +11405,8 @@
     "This folder can’t be turned into an installation.": "له دې فولډر څخه د لوبې کاپي نه شي جوړېدای.",
     "This folder has too many files with that name.": "په دې فولډر کې په دې نوم ډېر زیات فایلونه دي.",
     "This folder isn’t a Minecraft world.": "دا فولډر د Minecraft نړۍ نه ده.",
-    "This game run doesn’t exist.": "د لوبې د چلولو دا ځل نشته.",
-    "This game run is unknown.": "د لوبې د چلولو دا ځل نه پېژندل کېږي.",
+    "This game session doesn’t exist.": "د لوبې د چلولو دا ځل نشته.",
+    "The launcher doesn’t recognize this game session.": "د لوبې د چلولو دا ځل نه پېژندل کېږي.",
     "This game version isn’t available while safe chat is on, because it doesn’t have our mod that hides bad words and links.": "تر څو چې خوندي چټ چالان وي، د لوبې دا نسخه نه شي کارېدای: زموږ هغه موډ پکې نشته چې بدې خبرې او لینکونه پټوي.",
     "This installation already exists.": "د لوبې دا کاپي لا له مخکې شته.",
     "This installation can’t have any more pinned files.": "د لوبې په دې کاپي کې د ټومبل شوو فایلونو شمېر حد ته رسېدلی.",
@@ -11334,7 +11424,7 @@
     "This installation is too large to export as a modpack.": "د لوبې دا کاپي دومره لویه ده چې د موډپک په توګه نه شي صادرېدای.",
     "This installation needs Java 9 or newer. Choose another Java for it, or Auto.": "د لوبې دا کاپي Java 9 یا نوې نسخه غواړي. بله Java یا «اتومات» ورته وټاکئ.",
     "This installation record was written by a newer launcher.": "د لوبې د دې کاپي ریکارډ د لانچر په نوې نسخه جوړ شوی.",
-    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app does not have it yet: it comes with an update.": "د لوبې دا کاپي د launchwrapper (Forge تر 1.12.2 پورې، LiteLoader) له لارې پیلېږي، چې په تلیفون کې Java 8 غواړي. د اپ په دې نسخه کې لا نشته؛ له نوي کولو سره به راشي.",
+    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app doesn’t have it yet. It will be added in an update.": "د لوبې دا کاپي د launchwrapper (Forge تر 1.12.2 پورې، LiteLoader) له لارې پیلېږي، چې په تلیفون کې Java 8 غواړي. د اپ په دې نسخه کې لا نشته؛ له نوي کولو سره به راشي.",
     "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which runs on Java 8 only. Choose Java 8 for it, or Auto.": "د لوبې دا کاپي د launchwrapper (Forge تر 1.12.2 پورې، LiteLoader) له لارې پیلېږي، چې یوازې په Java 8 چلېږي. Java 8 یا «اتومات» ورته وټاکئ.",
     "This installation uses the game's shared server list.": "د لوبې دا کاپي د لوبې د سرورونو ګډ لېست کاروي.",
     "This installation was created by a newer launcher and is read-only here.": "د لوبې دا کاپي د لانچر په نوې نسخه جوړه شوې او دلته یوازې لوستل کېدای شي.",
@@ -11424,7 +11514,7 @@
     "This screenshot no longer exists.": "دا سکرین شاټ نور نشته.",
     "This search can’t be done.": "دا لټون شونی نه دی.",
     "This server is not in the game's server list.": "دا سرور د لوبې د سرورونو په لېست کې نشته.",
-    "This sign-in was replaced by a newer account action.": "د ننوتلو د دې هڅې ځای د حساب یو نوي کار نیولی.",
+    "This sign-in was canceled because you did something else with your accounts.": "د ننوتلو د دې هڅې ځای د حساب یو نوي کار نیولی.",
     "This theme isn’t one of the built-in themes or one of yours.": "دا بڼه نه په چمتو بڼو کې شته او نه ستاسو په بڼو کې.",
     "This value is out of range.": "دا ارزښت له ټاکلي حد څخه بهر دی.",
     "This version has changed. Try again.": "دا نسخه بدله شوې. بیا هڅه وکړئ.",
@@ -11569,7 +11659,7 @@
     "The public mirror is paused for now.": "عامه بدیله سرچینه لنډمهاله درول شوې ده.",
     "The review service could not be reached. Try again later.": "د نظرونو له خدمت سره اړیکه ټینګه نه شوه. وروسته بیا هڅه وکړئ.",
     "The room's installation no longer exists.": "د دې خونې د لوبې کاپي نور نشته.",
-    "This computer has no graphics driver to install.": "د دې کمپیوټر لپاره مناسب ګرافیک ډرایور نشته.",
+    "There’s no suitable graphics driver for this computer.": "د دې کمپیوټر لپاره مناسب ګرافیک ډرایور نشته.",
     "This computer is not in that room now.": "دا کمپیوټر اوس په هغه خونه کې نه دی.",
     "This is not available on a phone.": "دا په ټیلیفون کې نه شته.",
     "This isn’t a supported transaction link.": "د راکړې ورکړې د دې لینک ملاتړ نه کېږي.",
@@ -11580,7 +11670,7 @@
     "Write a few words first.": "لومړی یو څو ټکي ولیکئ.",
     "Couldn’t connect the cloud: the sign-in was declined.": "له کلاوډ سره اړیکه ټینګه نه شوه: ننوتل رد شول.",
     "The cloud didn’t finish signing you in.": "کلاوډ د ننوتلو بهیر بشپړ نه کړ.",
-    "This build of the launcher can’t connect this cloud.": "د لانچر دا نسخه له دې کلاوډ سره نه شي نښلېدای.",
+    "This build of the launcher can’t connect to this cloud service.": "د لانچر دا نسخه له دې کلاوډ سره نه شي نښلېدای.",
     "Sync doesn’t know this world.": "همغږي دا نړۍ نه پېژني.",
     "Video languages must be up to 8 unique known language tags.": "د ویډیو لپاره تر 8 پورې بېلابېلې پېژندل شوې ژبې ټاکلی شې.",
     "A world’s view distance must be between 4 and 16 chunks.": "په نړۍ کې د لید واټن باید له 4 تر 16 چنکونو وي.",
@@ -11604,10 +11694,10 @@
     "The current host refused the world handoff.": "اوسني کوربه د نړۍ لېږد ونه مانه.",
     "The transferred world files failed verification.": "د نړۍ د رالېږل شویو فایلونو د بشپړتیا پلټنه بریالۍ نه شوه.",
     "The world handoff contains an invalid file entry.": "د نړۍ د لېږد په لېست کې د فایل ناسم ثبت وموندل شو.",
-    "The world handoff manifest does not match what the room promised.": "د لېږد د فایلونو لېست له هغه لېست سره سمون نه لري چې خونې یې ژمنه کړې وه.",
+    "The list of transferred world files doesn’t match the one the room sent earlier.": "د لېږد د فایلونو لېست له هغه لېست سره سمون نه لري چې خونې یې ژمنه کړې وه.",
     "The world handoff size does not match its files.": "د نړۍ د لېږد اندازه د هغې د فایلونو له اندازې سره سمون نه لري.",
     "The world handoff was cancelled.": "د نړۍ لېږد لغوه شو.",
-    "This world handoff uses an unsupported format.": "د نړۍ په دې لېږد کې داسې بڼه کارول شوې چې ملاتړ یې نه کېږي.",
+    "This world can’t be handed over because its format isn’t supported.": "د نړۍ په دې لېږد کې داسې بڼه کارول شوې چې ملاتړ یې نه کېږي.",
     "This file isn’t a Minecraft mod (.jar).": "دا فایل د Minecraft موډ (.jar) نه دی.",
     "Drag in just one folder, zip or .mrpack.": "یوازې یو فولډر، یو zip یا یو .mrpack فایل راکش کړئ.",
     "Too many files selected.": "ډېر زیات فایلونه ټاکل شوي دي.",
@@ -11650,7 +11740,7 @@
     "The check found a problem in a friend’s mod, so it was removed from this installation. Press Play again to start without it.": "په کتنه کې د ملګري په موډ کې ستونزه وموندل شوه، نو د لوبې له دې کاپي لرې شو. له دې موډ پرته د لوبې پیلولو لپاره بیا «لوبه وکړئ» کېکاږئ.",
     "The file couldn’t be added to this installation.": "فایل د لوبې دې کاپي ته ورزیات نه شو.",
     "The modpack’s name or description has words or a link that can’t be shown to everyone. Change them and publish again.": "د موډپک په نوم یا تشریح کې داسې ټکي یا لینک شته چې ټولو ته یې ښودل روا نه دي. بدل یې کړئ او بیا یې خپور کړئ.",
-    "This code leads to a pack, not to a single file.": "دا کوډ د موډپک دی، نه د یوه فایل.",
+    "This code is for a pack, not a single file.": "دا کوډ د موډپک دی، نه د یوه فایل.",
     "This file can’t be added here.": "دا فایل دلته نه شي ورزیاتېدای.",
     "This file is still being checked, and this computer’s sandbox can’t turn off the internet for it. Try again once the check is done.": "دا فایل لا هم کتل کېږي او د دې کمپیوټر خوندي چاپېریال (سنډباکس) د فایل انټرنېټي اړیکه نه شي پرې کولای. کله چې کتنه پای ته ورسېږي، بیا هڅه وکړئ.",
     "This file is still being checked. Try again in a few minutes.": "دا فایل لا هم کتل کېږي. څو دقیقې وروسته بیا هڅه وکړئ.",
@@ -11714,6 +11804,8 @@
     "Too many native libraries for LabyMod.": "د LabyMod لپاره تر اندازې ډېر نېټیو کتابتونونه دي.",
     "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "د دې خونې په موډپک کې داسې موډونه شته چې په لېست کې یې نشته، نو دا موډپک نه شئ نصبولای. د خونې له خاوند څخه وغواړئ چې نړۍ له موډونو سره بیا پرانیزي.",
     "Your device’s clock is wrong. Set the right date and time, then try again.": "ستاسو د وسیلې ساعت ناسم دی. سمه نېټه او وخت وټاکئ، بیا هڅه وکړئ.",
-    "The Java runtime path has no parent folder.": "د Java مسیر مورنۍ پوښۍ نه لري."
+    "The Java runtime path has no parent folder.": "د Java مسیر مورنۍ پوښۍ نه لري.",
+    "There’s nothing to bring in here. Choose another launcher’s folder, a mods folder or a zip with a world.": "دلته د رالېږدولو لپاره څه نشته. د بل لانچر فولډر، د موډونو فولډر یا د نړۍ zip فایل وټاکئ.",
+    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "دا نړۍ د ټیلیفونونو او کنسولونو د Minecraft (Bedrock Edition) ده. Java Edition یې نه شي پرانیستلی."
   }
 }

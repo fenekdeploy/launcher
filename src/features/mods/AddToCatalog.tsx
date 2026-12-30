@@ -4,6 +4,7 @@ import { Button } from '../../components/Button';
 import { RefreshButton } from '../../components/RefreshButton';
 import { Field } from '../../components/Field';
 import { Notice } from '../../components/Notice';
+import { Panel } from '../../components/Panel';
 import { StatusBadge } from '../../components/StatusBadge';
 import forms from '../../components/forms.module.css';
 import type { ModsImportRequest } from '../../lib/contracts';
@@ -344,8 +345,17 @@ export function AddToCatalog({
   );
 }
 
-/** "My requests": what the launcher account asked to add, newest first. */
-export function RequestsSection({ onOpen }: { onOpen: (projectId: string) => void }) {
+/**
+ * "My requests": what the launcher account asked to add, newest first. Without any it
+ * draws nothing, and `onNone` tells the screen around it.
+ */
+export function RequestsSection({
+  onOpen,
+  onNone,
+}: {
+  onOpen: (projectId: string) => void;
+  onNone: (none: boolean) => void;
+}) {
   const t = strings.mods.requests;
   const [requests, setRequests] = useState<ModsImportRequest[] | null>(null);
   const [error, setError] = useState<unknown>(null);
@@ -364,25 +374,30 @@ export function RequestsSection({ onOpen }: { onOpen: (projectId: string) => voi
   const replace = useCallback((next: ModsImportRequest) => {
     setRequests((list) => list?.map((r) => (r.id === next.id ? next : r)) ?? null);
   }, []);
+  const none = requests?.length === 0 && error === null;
+  useEffect(() => {
+    onNone(none);
+  }, [none, onNone]);
+  if (none) return null;
   return (
-    <div className={styles.section}>
-      {error !== null && <SignInNotice error={error} />}
-      {requests === null ? (
-        error === null && <Loading label={strings.mods.loading} />
-      ) : requests.length === 0 ? (
-        <p className={styles.muted}>{t.none}</p>
-      ) : (
-        <ul className={styles.requests}>
-          {requests.map((request) => (
-            <li key={request.id}>
-              <RequestProgress request={request} onChange={replace} onOpen={onOpen} />
-            </li>
-          ))}
-        </ul>
-      )}
-      <div className={forms.actions}>
-        <RefreshButton label={t.refresh} onRefresh={fetchAll} />
+    <Panel title={strings.mods.mine.requests} level={3} help={t.hint}>
+      <div className={styles.section}>
+        {error !== null && <SignInNotice error={error} />}
+        {requests === null ? (
+          error === null && <Loading label={strings.mods.loading} />
+        ) : (
+          <ul className={styles.requests}>
+            {requests.map((request) => (
+              <li key={request.id}>
+                <RequestProgress request={request} onChange={replace} onOpen={onOpen} />
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className={forms.actions}>
+          <RefreshButton label={t.refresh} onRefresh={fetchAll} />
+        </div>
       </div>
-    </div>
+    </Panel>
   );
 }

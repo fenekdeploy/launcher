@@ -3,7 +3,7 @@ import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 
 import { Button } from '../../components/Button';
 import { Fact, Facts } from '../../components/Facts';
 import { Icon } from '../../components/Icon';
-import { Notice } from '../../components/Notice';
+import { LoadFailed } from '../../components/LoadFailed';
 import { Loading } from '../../components/Loading';
 import { Screen } from '../../components/Screen';
 import { Segmented } from '../../components/Segmented';
@@ -13,11 +13,13 @@ import a11y from '../../components/a11y.module.css';
 import forms from '../../components/forms.module.css';
 import type { AdSpot, AppSnapshot, ServerAd } from '../../lib/contracts';
 import { strings } from '../../lib/strings';
+import { useReturns } from '../../lib/useReturns';
 import { QUERY_MAX_LENGTH, filterAds, sortAds, type Order } from './servers';
 import { countAd, positionOf, useAdPlay, useAdShown, vanillaOf } from '../feed/useAdPlay';
 import { useServerAdsState } from '../feed/useServerAds';
 import { ServerIcon } from './ServerIcon';
-import { ServersEmpty } from './ServersEmpty';
+import { PictureCard } from '../../components/PictureCard';
+import { ServersPicture } from './ServersPicture';
 import { FavoriteButton } from './FavoriteButton';
 import { FavoritesView } from './FavoritesView';
 import { favoriteEntries } from './favoriteEntries';
@@ -373,7 +375,9 @@ export function ServersView({
   onOpenGameSettings?: () => void;
 }) {
   const [refreshes, setRefreshes] = useState(0);
-  const { ads, state } = useServerAdsState('servers', MAX_ADS, refreshes);
+  // Back online: the list is asked for again.
+  const returns = useReturns(snapshot.network);
+  const { ads, state } = useServerAdsState('servers', MAX_ADS, refreshes + returns);
   const [query, setQuery] = useState('');
   const [order, setOrder] = useState<Order | 'favorites'>('popular');
   const favorites = useFavorites();
@@ -543,24 +547,20 @@ export function ServersView({
         <Loading label={t.loading} />
       ) : state === 'failed' ? (
         <>
-          <Notice tone="danger">
-            <span className={styles.failed}>
-              {t.failed}
-              <Button
-                size="small"
-                variant="secondary"
-                onClick={() => {
-                  setRefreshes((count) => count + 1);
-                }}
-              >
-                {t.retry}
-              </Button>
-            </span>
-          </Notice>
-          <div className={styles.footer}>{moreButton}</div>
+          <LoadFailed
+            asksItself
+            network={snapshot.network}
+            text={t.failed}
+            onRetry={() => {
+              setRefreshes((count) => count + 1);
+            }}
+          />
+          {/* The catalog behind the button needs the internet too. */}
+          {snapshot.network !== 'offline' && <div className={styles.footer}>{moreButton}</div>}
         </>
       ) : ads.length === 0 ? (
-        <ServersEmpty
+        <PictureCard
+          picture={<ServersPicture />}
           title={t.emptyTitle}
           text={t.emptyText}
           actions={

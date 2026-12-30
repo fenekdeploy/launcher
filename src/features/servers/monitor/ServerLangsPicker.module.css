@@ -71,10 +71,8 @@
 }
 
 .dialogFoot {
-  display: flex;
-  align-items: center;
+  composes: row from '../../../components/ButtonRow.module.css';
   justify-content: space-between;
-  gap: var(--space-3);
 }
 
 .muted {

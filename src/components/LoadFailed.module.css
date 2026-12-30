@@ -1,0 +1,40 @@
+/* The installer's scene on a flat sky, day in the light theme and night in the dark one. */
+.scene {
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  background: var(--art-sky);
+}
+
+.scene img {
+  inline-size: auto;
+  max-inline-size: 100%;
+  block-size: 13rem;
+  object-fit: contain;
+}
+
+.scene .night {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme='light'])) .day {
+    display: none;
+  }
+
+  :global(:root:not([data-theme='light'])) .scene .night {
+    display: block;
+  }
+}
+
+:global(:root[data-theme='dark']) .day {
+  display: none;
+}
+
+:global(:root[data-theme='dark']) .scene .night {
+  display: block;
+}
+
+:global(:root[data-android]) .scene img {
+  block-size: 11rem;
+}

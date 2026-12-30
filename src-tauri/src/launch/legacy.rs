@@ -702,7 +702,7 @@ fn mod_jar_in_place(
         let version = stem.trim_start_matches("lwjgl3ify-").to_owned();
         return Err(LauncherError::templated(
             ErrorCode::InvalidInput,
-            "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or pick its version for this installation’s lwjgl3ify.",
+            "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or choose the same lwjgl3ify version in this installation’s settings.",
             crate::error::params([("version", version.into())]),
         ));
     }

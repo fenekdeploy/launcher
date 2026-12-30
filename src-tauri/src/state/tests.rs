@@ -1019,6 +1019,21 @@ fn an_installation_keeps_its_chosen_picture_and_returns_to_auto() {
 }
 
 #[test]
+fn a_renamed_installation_held_beside_other_work_is_still_busy() {
+    let dir = tempfile::tempdir().unwrap();
+    let state = state_at(dir.path(), RecordingSink::default());
+    let first = create(&state, "First", "1.21.1").unwrap().id;
+    let second = create(&state, "Second", "1.21.1").unwrap().id;
+    let hold = |id| state.activity().hold_instance(OperationKind::Backup, id);
+    let _both = (hold(first).unwrap(), hold(second).unwrap());
+    let rename = RenameInstancePayload {
+        instance_id: second,
+        display_name: "Third".into(),
+    };
+    assert!(state.rename_instance(request(rename)).unwrap().busy);
+}
+
+#[test]
 fn installations_are_renamed_also_while_busy() {
     let dir = tempfile::tempdir().unwrap();
     let id = {
@@ -1677,7 +1692,7 @@ pub(crate) fn game_run(run_id: &str, started_at: chrono::DateTime<Utc>) -> RunSu
         graphics_restarted: false,
         window_retry: false,
         window_restarted: false,
-        mac_lwjgl2: false,
+        mac_window_ahead: false,
         window_opened: false,
         startup: None,
     }

@@ -4,6 +4,13 @@
 //! `{n, plural, one {# world} other {# worlds}}`, in the launcher's own catalogs' syntax.
 //! `en` is the source and the fallback of a word another catalog lacks.
 
+mod help;
+
+pub use help::{
+    HelpWords, checked, cure, doubt, found_nothing, frames, marked, of_antiviruses, others_clean,
+    played, with_name,
+};
+
 use std::collections::BTreeMap;
 use std::sync::{LazyLock, OnceLock};
 
@@ -379,21 +386,70 @@ impl Reader<'_> {
             failed_title: c.word("un.failed_title"),
             not_installed: c.word("un.not_installed"),
             why: [c.word("un.why.0"), c.word("un.why.1")],
-            reasons: [
-                c.word("un.reasons.0"),
-                c.word("un.reasons.1"),
-                c.word("un.reasons.2"),
-                c.word("un.reasons.3"),
-                c.word("un.reasons.4"),
-                c.word("un.reasons.5"),
+            leave: [
+                c.word("un.leave.crash"),
+                c.word("un.leave.slow"),
+                c.word("un.leave.sign_in"),
+                c.word("un.leave.friends"),
+                c.word("un.leave.virus"),
+                c.word("un.leave.hard"),
+                c.word("un.leave.missing"),
+                c.word("un.leave.other_launcher"),
+                c.word("un.leave.temporary"),
             ],
-            why_note: c.word("un.why_note"),
-            why_note_text: c.word("un.why_note_text"),
-            note_placeholder: c.word("un.note_placeholder"),
-            send: c.word("un.send"),
+            hint: c.word("un.hint.any"),
+            hints: [
+                c.word("un.hint.crash"),
+                c.word("un.hint.slow"),
+                c.word("un.hint.sign_in"),
+                c.word("un.hint.friends"),
+                c.word("un.hint.virus"),
+                c.word("un.hint.hard"),
+                c.word("un.hint.missing"),
+                c.word("un.hint.other_launcher"),
+            ],
+            logs: c.word("un.logs"),
+            logs_help: [
+                c.word("un.logs_help.0"),
+                c.word("un.logs_help.1"),
+                c.word("un.logs_help.2"),
+            ],
+            done: c.word("un.done"),
             sending: c.word("un.sending"),
-            sent: c.word("un.sent"),
-            send_failed: c.word("un.send_failed"),
+            check: [c.word("un.check.title"), c.word("un.check.status")],
+            broken_title: c.word("un.broken.title"),
+            broken_missing: c.word("un.broken.missing"),
+            broken_damaged: c.word("un.broken.damaged"),
+            broken_webview: c.word("un.broken.webview"),
+            fix: c.word("un.broken.fix"),
+            space_title: c.word("un.space.title"),
+            space_free: c.word("un.space.free"),
+            mend_title: c.word("un.mend.title"),
+            mend_find: c.word("un.mend.find"),
+            mend_put: c.word("un.mend.put"),
+            mend_webview: c.word("un.mend.webview"),
+            stuck_download: [
+                c.word("un.stuck.download.title"),
+                c.word("un.stuck.download.lead"),
+            ],
+            stuck_put: [c.word("un.stuck.put.title"), c.word("un.stuck.put.lead")],
+            stuck_open: [c.word("un.stuck.open.title"), c.word("un.stuck.open.lead")],
+            stuck_still: [
+                c.word("un.stuck.still.title"),
+                c.word("un.stuck.still.lead"),
+            ],
+            told_sent: [c.word("un.told.sent.title"), c.word("un.told.sent.lead")],
+            told_failed: [
+                c.word("un.told.failed.title"),
+                c.word("un.told.failed.lead"),
+            ],
+            restart: c.word("un.stuck.restart"),
+            mended_title: c.word("un.mended.title"),
+            mended_lead: c.word("un.mended.lead"),
+            shortcut_title: c.word("un.shortcut.title"),
+            shortcut_lead: c.word("un.shortcut.lead"),
+            shortcut_restore: c.word("un.shortcut.restore"),
+            help: c.help(),
         }
     }
 }
@@ -923,18 +979,90 @@ pub struct UnWords {
     pub game_accounts: &'static str,
     pub failed_title: &'static str,
     pub not_installed: &'static str,
-    /// "Why are you uninstalling?" in bold, then "It is optional".
+    /// "Why are you leaving?" in bold, then "You can skip this".
     pub why: [&'static str; 2],
     /// In the order of `reason::REASONS`.
-    pub reasons: [&'static str; 6],
-    pub why_note: &'static str,
-    /// What is sent of the answer typed (`reason::Ask::Text`), and the field's example.
-    pub why_note_text: &'static str,
-    pub note_placeholder: &'static str,
-    pub send: &'static str,
+    pub leave: [&'static str; 9],
+    /// The field's question: without an answer or for the last one, then by the answer.
+    pub hint: &'static str,
+    pub hints: [&'static str; 8],
+    pub logs: &'static str,
+    pub logs_help: [&'static str; 3],
+    pub done: &'static str,
     pub sending: &'static str,
-    pub sent: &'static str,
-    pub send_failed: &'static str,
+    /// The look at the launcher itself (`health.rs`): its title and what is looked at.
+    pub check: [&'static str; 2],
+    pub broken_title: &'static str,
+    pub broken_missing: &'static str,
+    pub broken_damaged: &'static str,
+    pub broken_webview: &'static str,
+    pub fix: &'static str,
+    pub space_title: &'static str,
+    pub space_free: &'static str,
+    pub mend_title: &'static str,
+    pub mend_find: &'static str,
+    pub mend_put: &'static str,
+    pub mend_webview: &'static str,
+    /// A title and what it means under it.
+    pub stuck_download: [&'static str; 2],
+    pub stuck_put: [&'static str; 2],
+    pub stuck_open: [&'static str; 2],
+    pub stuck_still: [&'static str; 2],
+    pub told_sent: [&'static str; 2],
+    pub told_failed: [&'static str; 2],
+    pub restart: &'static str,
+    pub mended_title: &'static str,
+    pub mended_lead: &'static str,
+    pub shortcut_title: &'static str,
+    pub shortcut_lead: &'static str,
+    pub shortcut_restore: &'static str,
+    pub help: HelpWords,
+}
+
+/// "Drive C: needs 80 MB more. Free up some space and the fix will start by itself."
+pub fn space_lead(lang: Lang, drive: char, missing: u64) -> String {
+    /// Said in steps this large, rounded up: freeing exactly what is said is enough.
+    const STEP: u64 = 10 * 1024 * 1024;
+    let drive = drive.to_string();
+    let size = size(lang, missing.div_ceil(STEP).max(1) * STEP);
+    let args = [("drive", Arg::Text(&drive)), ("size", Arg::Text(&size))];
+    lang.say("un.space.lead", &args)
+}
+
+/// "Error code: P-32".
+pub fn code(lang: Lang, code: super::layout::Code) -> String {
+    lang.say("un.stuck.code", &[("code", Arg::Text(&code.to_string()))])
+}
+
+/// "Your number: 3F2A-91C4".
+pub fn told_number(lang: Lang, number: &str) -> String {
+    lang.say("un.told.sent.number", &[("number", Arg::Text(number))])
+}
+
+/// "Downloading a fresh copy: 35%".
+pub fn mend_download(lang: Lang, value: f32) -> String {
+    let percent = percent(lang, value, None);
+    lang.say("un.mend.download", &[("percent", Arg::Text(&percent))])
+}
+
+/// "Opening it now. Everything's still here: 12 worlds and 48 screenshots."
+pub fn mended_lead(lang: Lang, scan: Option<crate::remove::Scan>) -> String {
+    let parts: Vec<String> = scan
+        .map(|s| {
+            [
+                count(lang, "count_worlds", s.worlds),
+                count(lang, "count_screenshots", s.screenshots),
+            ]
+            .into_iter()
+            .flatten()
+            .collect()
+        })
+        .unwrap_or_default();
+    if parts.is_empty() {
+        return lang.un().mended_lead.to_owned();
+    }
+    let list = list(lang, &parts);
+    lang.say("un.mended.lead_with", &[("list", Arg::Text(&list))])
 }
 
 /// A path inside text, read left to right in every language.
@@ -1187,6 +1315,10 @@ mod tests {
             ("to", Arg::Text("D:")),
             ("to_size", Arg::Text("380")),
             ("number", Arg::Text("3F2A-91C4")),
+            ("percent", Arg::Text("35%")),
+            ("mod", Arg::Text("Iris")),
+            ("needs", Arg::Text("Sodium")),
+            ("date", Arg::Text("20 May")),
         ];
         let en = &Lang::En.catalog().map;
         for l in langs() {

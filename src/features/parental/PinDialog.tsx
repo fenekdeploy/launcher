@@ -3,6 +3,7 @@ import { Button } from '../../components/Button';
 import { Dialog } from '../../components/Dialog';
 import dialog from '../../components/Dialog.module.css';
 import forms from '../../components/forms.module.css';
+import { onPhone } from '../instances/onPhone';
 import { Notice } from '../../components/Notice';
 import { numberLocale, strings } from '../../lib/strings';
 import { recoveryReady, useNow } from './time';
@@ -34,20 +35,35 @@ function PinInput({
   return (
     <div className={styles.pinField}>
       <label htmlFor={id}>{label}</label>
-      <input
-        ref={inputRef}
-        id={id}
-        className={[forms.input, styles.pin].join(' ')}
-        type="password"
-        inputMode="numeric"
-        autoComplete="off"
-        maxLength={6}
-        dir="ltr"
-        value={value}
-        onChange={(event) => {
-          onChange(digits(event.target.value));
-        }}
-      />
+      <span className={styles.pinBox}>
+        {onPhone() && (
+          <span className={styles.cells} dir="ltr" aria-hidden="true">
+            {[0, 1, 2, 3, 4, 5].map((at) => (
+              <span
+                key={at}
+                className={styles.cell}
+                data-extra={at > 3 || undefined}
+                data-filled={at < value.length || undefined}
+                data-next={at === Math.min(value.length, 5) || undefined}
+              />
+            ))}
+          </span>
+        )}
+        <input
+          ref={inputRef}
+          id={id}
+          className={[forms.input, styles.pin].join(' ')}
+          type="password"
+          inputMode="numeric"
+          autoComplete="off"
+          maxLength={6}
+          dir="ltr"
+          value={value}
+          onChange={(event) => {
+            onChange(digits(event.target.value));
+          }}
+        />
+      </span>
     </div>
   );
 }

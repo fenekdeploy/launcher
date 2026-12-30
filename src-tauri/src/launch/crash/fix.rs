@@ -100,8 +100,17 @@ pub(crate) const KEPT: &[&str] = &[
 /// Bounds of the look into `mods/` after a crash: how many files, how large
 /// one may be and how long it may take in all.
 const MAX_FILES: usize = 2000;
-const MAX_JAR_BYTES: u64 = 256 * 1024 * 1024;
+pub(crate) const MAX_JAR_BYTES: u64 = 256 * 1024 * 1024;
 const MAX_LOOK: Duration = Duration::from_secs(15);
+
+/// The analyzer's words for a mod's native library that does not load here
+/// (`mod_native_incompatible` in `shared/crash-analyze`).
+const NATIVE_AREAS: &[&str] = &[
+    "android_native",
+    "android_align",
+    "macos_arch",
+    "platform_native",
+];
 
 /// Less than this more memory is not worth a button.
 const MIN_RAISE_MIB: u32 = 512;
@@ -280,21 +289,37 @@ fn has_mod(mods: &Path, ids: &[String]) -> bool {
     })
 }
 
-/// The one mod of `mods/` that brought the library the game stopped on: the loader names
-/// only the library ("required by kotlin.stdlib.jdk7"). None when several carry it.
+/// The one mod of `mods/` that brought the library the game stopped on: the log names only
+/// the library, a Java module ("required by kotlin.stdlib.jdk7") or a native file, after
+/// which the analyzer only guesses the mod (`zstd` for Distant Horizons). None when
+/// several carry it.
 fn mod_with_library(d: &CrashDiagnosis, mods: &Path) -> Option<String> {
-    if d.kind != CrashKind::ModFailedToLoad || d.details.contains_key("modId") {
+    if d.kind != CrashKind::ModFailedToLoad {
         return None;
     }
-    let library = d.details.get("requiredBy").filter(|l| !l.is_empty())?;
+    let named = |key: &str| d.details.get(key).filter(|l| !l.is_empty());
+    let native = named("area")
+        .filter(|area| NATIVE_AREAS.contains(&area.as_str()))
+        .and_then(|_| named("module"));
+    let library = match native {
+        Some(file) => file,
+        None if d.details.contains_key("modId") => return None,
+        None => named("requiredBy")?,
+    };
     let started = Instant::now();
     let mut found = None;
     for jar in jars_in(mods) {
         if started.elapsed() > MAX_LOOK {
             return None;
         }
-        let carries = open_jar(mods, &jar, MAX_JAR_BYTES)
-            .is_some_and(|file| mod_meta::carries_module(std::io::BufReader::new(file), library));
+        let carries = open_jar(mods, &jar, MAX_JAR_BYTES).is_some_and(|file| {
+            let jar = std::io::BufReader::new(file);
+            if native.is_some() {
+                mod_meta::carries_library(jar, library)
+            } else {
+                mod_meta::carries_module(jar, library)
+            }
+        });
         if !carries {
             continue;
         }
@@ -593,6 +618,54 @@ mod tests {
         let mut d = diagnosis(CrashKind::ModFailedToLoad, &details, vec![]);
         offer(&mut d, &setup(Some(dir.path())));
         assert!(!d.details.contains_key("modId"));
+        assert_eq!(d.fix.disable, None);
+    }
+
+    #[test]
+    fn the_mod_whose_native_library_failed_replaces_the_guess() {
+        let dir = tempfile::tempdir().unwrap();
+        let options = zip::write::SimpleFileOptions::default();
+        let write = |file: &str, id: &str, library: &str| {
+            let out = std::fs::File::create(dir.path().join(file)).unwrap();
+            let mut zip = zip::ZipWriter::new(out);
+            zip.start_file("fabric.mod.json", options).unwrap();
+            zip.write_all(
+                serde_json::json!({ "schemaVersion": 1, "id": id, "version": "1" })
+                    .to_string()
+                    .as_bytes(),
+            )
+            .unwrap();
+            zip.start_file(library, options).unwrap();
+            zip.finish().unwrap();
+        };
+        let details = [
+            ("area", "android_native"),
+            ("modId", "zstd"),
+            ("module", "libzstd-jni_dh-1.6.0-1214623715671477172038.so"),
+        ];
+        write(
+            "dh.jar",
+            "distanthorizons",
+            "linux/aarch64/libzstd-jni_dh-1.6.0-1.so",
+        );
+        write("other.jar", "axiom", "linux/aarch64/libzstd-jni-1.6.0-1.so");
+        let mut d = diagnosis(CrashKind::ModFailedToLoad, &details, vec![]);
+        offer(&mut d, &setup(Some(dir.path())));
+        assert_eq!(
+            d.details.get("modId").map(String::as_str),
+            Some("distanthorizons")
+        );
+        assert_eq!(d.fix.disable.as_deref(), Some("dh.jar"));
+
+        // Two mods carry it: the guess stays, and nobody is turned off.
+        write(
+            "copy.jar",
+            "copy",
+            "linux/aarch64/libzstd-jni_dh-1.6.0-1.so",
+        );
+        let mut d = diagnosis(CrashKind::ModFailedToLoad, &details, vec![]);
+        offer(&mut d, &setup(Some(dir.path())));
+        assert_eq!(d.details.get("modId").map(String::as_str), Some("zstd"));
         assert_eq!(d.fix.disable, None);
     }
 

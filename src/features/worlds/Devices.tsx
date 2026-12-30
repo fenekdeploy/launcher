@@ -7,6 +7,7 @@ import { ipc } from '../../lib/ipc';
 import { numberLocale, strings } from '../../lib/strings';
 import { Dialog } from '../../components/Dialog';
 import { worldsErrorText } from './useWorlds';
+import row from '../../components/ButtonRow.module.css';
 import styles from './Worlds.module.css';
 
 interface Props {
@@ -62,7 +63,11 @@ export function Devices({ onClose }: Props) {
       ) : (
         <ul className={styles.rooms} aria-label={t.title}>
           {devices.map((device) => (
-            <li key={device.id} className={styles.room}>
+            <li
+              key={device.id}
+              className={[styles.room, styles.device].join(' ')}
+              data-asking={confirming?.id === device.id || undefined}
+            >
               <span className={styles.roomName} dir="auto">
                 {device.name}
               </span>
@@ -74,7 +79,7 @@ export function Devices({ onClose }: Props) {
                     })}
               </span>
               {!device.current && (
-                <div className={styles.actions}>
+                <div className={row.row}>
                   {confirming?.id === device.id ? (
                     <>
                       <span>{t.confirm({ name: device.name })}</span>

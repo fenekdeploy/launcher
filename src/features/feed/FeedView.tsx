@@ -13,6 +13,7 @@ import {
 import { Button } from '../../components/Button';
 import { Icon } from '../../components/Icon';
 import { RefreshButton } from '../../components/RefreshButton';
+import { LoadFailed } from '../../components/LoadFailed';
 import { Notice } from '../../components/Notice';
 import type {
   AppSnapshot,
@@ -788,22 +789,17 @@ export function FeedView({
       )}
       {content ??
         (result?.problem != null ? (
-          <Notice tone="danger">
-            <span className={styles.noticeRow}>
-              <span>{t.problems[result.problem]}</span>
-              <Button
-                size="small"
-                onClick={() => {
-                  setToast(null);
-                  void fetchFeed(true).finally(() => {
-                    setRefreshes((count) => count + 1);
-                  });
-                }}
-              >
-                {t.tryAgain}
-              </Button>
-            </span>
-          </Notice>
+          <LoadFailed
+            asksItself
+            network={snapshot.network}
+            text={t.problems[result.problem]}
+            onRetry={() => {
+              setToast(null);
+              void fetchFeed(true).finally(() => {
+                setRefreshes((count) => count + 1);
+              });
+            }}
+          />
         ) : (
           <FeedLoading />
         ))}

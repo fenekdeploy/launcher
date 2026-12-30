@@ -359,14 +359,6 @@ export function NewSkin({
           {minecraft?.problem != null && <Notice tone="warning">{minecraft.problem}</Notice>}
 
           <div className={styles.newActions}>
-            <Button
-              aria-disabled={busy || undefined}
-              onClick={() => {
-                if (!busy) onCancel();
-              }}
-            >
-              {s.cancel}
-            </Button>
             {!full && (
               <Button
                 disabled={!ready || blocked !== null}

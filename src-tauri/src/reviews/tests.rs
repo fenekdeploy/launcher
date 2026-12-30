@@ -14,6 +14,8 @@ struct Fake {
     calls: Arc<Mutex<Vec<Call>>>,
     review_status: Arc<Mutex<u16>>,
     statuses: Arc<Mutex<Value>>,
+    /// What `/v1/reviews/7/hint` answers; null is "nothing to show".
+    hint: Arc<Mutex<Value>>,
     /// Set: `/v1/status` waits for it before it answers.
     gate: Arc<Mutex<Option<Arc<tokio::sync::Notify>>>>,
 }
@@ -45,6 +47,10 @@ impl Transport for Fake {
                     (status, json!({ "id": 7, "key": KEY }))
                 }
                 ("POST", "/v1/status") => (200, self.statuses.lock().unwrap().clone()),
+                ("POST", "/v1/reviews/7/hint") => {
+                    let hint = self.hint.lock().unwrap().clone();
+                    (if hint.is_null() { 204 } else { 200 }, hint)
+                }
                 ("GET", "/v1/export") => (200, json!({ "reviews": [{ "id": 7 }] })),
                 ("DELETE", _) => (204, Value::Null),
                 _ => (404, Value::Null),
@@ -738,4 +744,47 @@ async fn the_accounts_reviews_leave_with_it() {
     reviews.forget_account(&state).await.unwrap();
     let left: Vec<i64> = read_sent(&root).reviews.iter().map(|r| r.id).collect();
     assert_eq!(left, vec![4]);
+}
+
+#[tokio::test]
+async fn fenek_s_place_is_kept_with_the_review_until_it_is_seen() {
+    let (_dir, state, reviews, fake) = setup(201);
+    assert_eq!(reviews.hint(&state).await, None, "nothing was sent");
+    reviews
+        .send(&state, &NoAccount, draft(Vec::new()), None)
+        .await
+        .unwrap();
+    assert_eq!(reviews.hint(&state).await, None, "nothing to show");
+    let show = json!({ "screen": "instance-settings", "ring": "memory" });
+    // A screen this launcher does not show, or no words: nothing.
+    for odd in [
+        json!({ "text": "It is there.", "show": { "screen": "nowhere", "ring": "memory" } }),
+        json!({ "text": " \u{1b} ", "show": show }),
+        json!({ "text": "x".repeat(201), "show": show }),
+        json!({ "show": show }),
+    ] {
+        *fake.hint.lock().unwrap() = odd;
+        assert_eq!(reviews.hint(&state).await, None);
+    }
+    *fake.hint.lock().unwrap() = json!({ "text": "You can set it yourself.", "show": show });
+    let hint = reviews.hint(&state).await.unwrap();
+    assert_eq!(hint.text, "You can set it yourself.");
+    let call = fake.calls.lock().unwrap().last().unwrap().clone();
+    assert_eq!(call.3, vec![("x-review-key", KEY.to_owned())]);
+    // Left before it came: marked as new under My reviews.
+    let mine = reviews.mine(&state, &NoAccount, false).await.unwrap();
+    assert_eq!((mine.unseen, mine.reviews[0].hint.clone()), (1, Some(hint)));
+    // Seen under the form, an answer that is not read keeps its mark.
+    *fake.statuses.lock().unwrap() = json!({ "reviews": [
+        { "id": 7, "received": 1, "status": "answered", "reply": "Here.", "replied": 1_800_000_000,
+          "show": show }
+    ]});
+    reviews.mine(&state, &NoAccount, true).await.unwrap();
+    reviews.hints_seen(&state).await.unwrap();
+    let mine = reviews.mine(&state, &NoAccount, false).await.unwrap();
+    assert_eq!((mine.unseen, mine.reviews[0].hint_seen), (1, true));
+    assert_eq!(mine.reviews[0].reply_show.as_ref().unwrap().ring, "memory");
+    reviews.seen(&state).await.unwrap();
+    let mine = reviews.mine(&state, &NoAccount, false).await.unwrap();
+    assert_eq!(mine.unseen, 0);
 }

@@ -287,19 +287,54 @@ pub fn available_space(path: &Path) -> Option<u64> {
 }
 
 /// Windows lists every volume, so the longest matching mount point is the one.
-/// `canonicalize` would return a verbatim `\\?\D:\…` path that never starts
-/// with a mount point such as `D:\`, so the existing path is only made absolute.
 #[cfg(not(unix))]
 pub fn available_space(path: &Path) -> Option<u64> {
-    std::fs::metadata(path).ok()?;
-    let path = std::path::absolute(path).ok()?;
+    disk_of(path).map(|(_, free)| free)
+}
+
+/// Which disk holds `path`, to tell two disks apart, and its free bytes.
+#[cfg(unix)]
+pub fn disk_of(path: &Path) -> Option<(u64, u64)> {
+    use std::os::unix::fs::MetadataExt as _;
+    let disk = std::fs::metadata(path).ok()?.dev();
+    Some((disk, available_space(path)?))
+}
+
+/// Which disk holds `path` (where it is mounted) and its free bytes.
+#[cfg(not(unix))]
+pub fn disk_of(path: &Path) -> Option<(PathBuf, u64)> {
+    let path = real_path(path)?;
     let disks = sysinfo::Disks::new_with_refreshed_list();
     disks
         .list()
         .iter()
         .filter(|d| path.starts_with(d.mount_point()))
         .max_by_key(|d| d.mount_point().as_os_str().len())
-        .map(sysinfo::Disk::available_space)
+        .map(|d| (d.mount_point().to_path_buf(), d.available_space()))
+}
+
+/// The path behind every link and junction, since the data folder may be a junction to
+/// another disk, in the form mount points have: `canonicalize` answers with a verbatim
+/// `\\?\D:\…`, which never starts with `D:\`. A path without a drive stays as it was
+/// given, only absolute. `None` for a folder on a network share, which is on none of this
+/// computer's disks.
+#[cfg(not(unix))]
+fn real_path(path: &Path) -> Option<PathBuf> {
+    use std::path::{Component, Prefix};
+    let real = std::fs::canonicalize(path).ok()?;
+    if let Some(Component::Prefix(prefix)) = real.components().next()
+        && matches!(prefix.kind(), Prefix::VerbatimUNC(..) | Prefix::UNC(..))
+    {
+        return None;
+    }
+    let plain = real
+        .to_str()
+        .and_then(|real| real.strip_prefix(r"\\?\"))
+        .filter(|rest| rest.as_bytes().get(1) == Some(&b':'));
+    match plain {
+        Some(plain) => Some(PathBuf::from(plain)),
+        None => std::path::absolute(path).ok(),
+    }
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -1182,7 +1217,12 @@ impl Worker {
                         (None, Duration::ZERO)
                     }
                 }
-                Failure::Transient { error, .. } if tries >= self.config.max_attempts => {
+                // Offline no source is asked: only a download that waits for the return
+                // goes on.
+                Failure::Transient { error, .. }
+                    if tries >= self.config.max_attempts
+                        || (self.config.patience.is_zero() && crate::connectivity::offline()) =>
+                {
                     return WorkerResult::Failed(*error);
                 }
                 // An attempt that moved the file on does not count: the next

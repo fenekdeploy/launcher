@@ -27,11 +27,13 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/syscall.h>
 #include <time.h>
 #include <ucontext.h>
 #include <unistd.h>
 
 #include "gamehost.h"
+#include "libraries.h"
 
 #define TAG "game"
 #define LOG(...) __android_log_print(ANDROID_LOG_INFO, TAG, __VA_ARGS__)
@@ -392,6 +394,36 @@ static void register_android_open(JNIEnv *env) {
   LOG("this Java runtime cannot hand links to the game screen");
 }
 
+// ProcessImpl.forkAndExec of Java 17, 21 and 25: refused before anything is forked.
+static jint JNICALL no_program(JNIEnv *env, jobject self, jint mode, jbyteArray helper,
+                               jbyteArray program, jbyteArray args, jint arg_count,
+                               jbyteArray environment, jint environment_count, jbyteArray folder,
+                               jintArray files, jboolean one_output) {
+  (void)self, (void)mode, (void)helper, (void)program, (void)args, (void)arg_count;
+  (void)environment, (void)environment_count, (void)folder, (void)files, (void)one_output;
+  jclass refused = (*env)->FindClass(env, "java/io/IOException");
+  if (refused != NULL) (*env)->ThrowNew(env, refused, "error=13, Permission denied");
+  return -1;
+}
+
+// These Javas start every program through their own jspawnhelper, and Android 10 and newer
+// refuse to run it from the app's data, so a start always ends in an IOException. The fork
+// before it can hang instead: where ARM code runs through a translation (a Chromebook with
+// an Intel processor, Google's emulator), the child never reached the exec, and the game
+// waited for it before its title screen (1.21.4 and 26.4.1, whose oshi asks programs about
+// the processor and the graphics). So the same answer comes with no fork. Java 8 starts the
+// system's own programs without a helper and keeps its way: its ProcessImpl has no such
+// method.
+static void refuse_programs(JNIEnv *env) {
+  if (android_get_device_api_level() < 29) return;
+  static const JNINativeMethod method = {"forkAndExec", "(I[B[B[BI[BI[B[IZ)I", (void *)no_program};
+  jclass type = (*env)->FindClass(env, "java/lang/ProcessImpl");
+  if (type != NULL && (*env)->RegisterNatives(env, type, &method, 1) == JNI_OK)
+    LOG("programs the game starts are refused at once");
+  if (type != NULL) (*env)->DeleteLocalRef(env, type);
+  (*env)->ExceptionClear(env);
+}
+
 static pthread_mutex_t gamepad_lock = PTHREAD_MUTEX_INITIALIZER;
 static struct gamehost_gamepad gamepad_now;
 // When the game last asked for the gamepad's state, in seconds since boot (0: never).
@@ -672,6 +704,8 @@ static int big_cores(cpu_set_t *out) {
 static int cores_pinned, cores_failed;
 static cpu_set_t cores_before;
 
+static void drawing_seen(void);
+
 static void cores_frame(int allowed) {
   if (!allowed) {
     if (cores_pinned) {
@@ -691,7 +725,8 @@ static void cores_frame(int allowed) {
   CPU_AND(&big, &big, &cores_before);
   if (CPU_COUNT(&big) == 0 || sched_setaffinity(0, sizeof big, &big) != 0) {
     cores_failed = 1;
-    LOG("pace: the big cores were refused");
+    // Android may keep the thread to other cores (EINVAL) or forbid the call (EPERM).
+    LOG("pace: the big cores were refused, %d of them allowed, error %d", CPU_COUNT(&big), CPU_COUNT(&big) ? errno : 0);
     return;
   }
   cores_pinned = 1;
@@ -711,6 +746,7 @@ static void pace_frame(int64_t now, int64_t last) {
   int64_t work = last > 0 && began > last && began <= now ? began - last : 0;
   hint_frame(allowed & GAMEHOST_PACE_HINT, 1000000000LL / hz, work);
   cores_frame(allowed & GAMEHOST_PACE_CORES);
+  drawing_seen();
 }
 
 // The frames since the warm-up, written whole before it is in place.
@@ -1117,6 +1153,205 @@ static void watch_stacks(JavaVM *vm) {
   if (pthread_create(&watch, NULL, stacks_watch, vm) == 0) pthread_detach(watch);
 }
 
+// ---------------------------------------------------------------------------------------
+// Where the drawing thread spends its time in native code: the graphics layer, the phone's
+// driver or the C library, which Java's frames do not tell. Only on a Test Lab run that
+// asks (LabPlay's NATIVE_LOOKS, debug builds): GameActivity makes `<run>/game.native`, and
+// for as long as it is there a signal stops the drawing thread fifty times a second to note
+// its own frames. Once a minute the commonest are printed, as library+offset and the
+// nearest exported name: code places only, no data.
+
+#define LOOK_FRAMES 8
+#define LOOK_KINDS 1024
+
+static char *native_path;
+static atomic_int drawing_thread;
+// Where the drawing thread's stack is: the frames are read no further.
+static _Atomic uintptr_t drawing_stack_start, drawing_stack_end;
+
+struct look {
+  uintptr_t at[LOOK_FRAMES];
+  int count;
+};
+// One look at a time: the asking thread sets it to 1, the signal's handler to 3 while it
+// notes the frames and to 2 when they are ready. A signal that comes after its asker gave
+// up finds no 1 and leaves.
+static atomic_int look_state;
+static struct look look_now;
+
+// On the drawing thread, each frame: which one it is, and once what draws under it.
+static void drawing_seen(void) {
+  if (!log_output || atomic_load_explicit(&drawing_thread, memory_order_relaxed) == (int)gettid()) return;
+  pthread_attr_t attr;
+  void *base = NULL;
+  size_t size = 0;
+  if (pthread_getattr_np(pthread_self(), &attr) != 0) return;
+  pthread_attr_getstack(&attr, &base, &size);
+  pthread_attr_destroy(&attr);
+  atomic_store(&drawing_stack_start, (uintptr_t)base);
+  atomic_store(&drawing_stack_end, (uintptr_t)base + size);
+  atomic_store(&drawing_thread, (int)gettid());
+  // The phone's own OpenGL ES, under MobileGlues; none draws a Vulkan game.
+  void *gles = dlopen("libGLESv2.so", RTLD_NOW | RTLD_LOCAL);
+  const unsigned char *(*text)(unsigned) =
+      gles ? (const unsigned char *(*)(unsigned))dlsym(gles, "glGetString") : NULL;
+  const unsigned char *renderer = text ? text(0x1F01) : NULL;
+  const unsigned char *version = text ? text(0x1F02) : NULL;
+  LOG("phone OpenGL ES: %.120s, %.120s", renderer ? (const char *)renderer : "none",
+      version ? (const char *)version : "none");
+}
+
+// A return address without the signature newer processors put in its top bits.
+static uintptr_t plain_address(uintptr_t signed_address) {
+#ifdef __aarch64__
+  register uintptr_t x30 __asm__("x30") = signed_address;
+  __asm__("hint #7" : "+r"(x30));  // xpaclri, nothing on an older processor
+  return x30;
+#else
+  return signed_address;
+#endif
+}
+
+// Only plain memory in here: it runs wherever the drawing thread was.
+static void look_taken(int signal, siginfo_t *info, void *context) {
+  (void)signal;
+  (void)info;
+  int asked = 1;
+  if (!atomic_compare_exchange_strong(&look_state, &asked, 3)) return;
+  look_now.count = 0;
+#ifdef __aarch64__
+  const mcontext_t *at = &((ucontext_t *)context)->uc_mcontext;
+  uintptr_t end = atomic_load(&drawing_stack_end);
+  uintptr_t low = at->sp, frame = at->regs[29];
+  // Taken while another signal's handler ran on a stack of its own: no frames to follow.
+  if (low < atomic_load(&drawing_stack_start)) frame = 0;
+  look_now.at[look_now.count++] = at->pc;
+  // The caller of a function that keeps no frame, such as a copy; else an older address.
+  look_now.at[look_now.count++] = plain_address(at->regs[30]);
+  // Each frame begins with the caller's frame and the return address. Compiled Java keeps
+  // other things in the register: what is no higher place of this stack ends the walk.
+  while (look_now.count < LOOK_FRAMES && frame >= low && frame % 8 == 0 && end >= 16 && frame <= end - 16) {
+    uintptr_t next = ((const uintptr_t *)frame)[0], back = ((const uintptr_t *)frame)[1];
+    if (back == 0) break;
+    look_now.at[look_now.count++] = plain_address(back);
+    if (next <= frame) break;
+    low = frame + 16;
+    frame = next;
+  }
+#else
+  (void)context;
+#endif
+  atomic_store(&look_state, 2);
+}
+
+// The start of the exported function a place is in, or of its kilobyte: looks at one loop
+// count as one place.
+static uintptr_t same_place(uintptr_t at) {
+  Dl_info in;
+  if (dladdr((void *)at, &in) != 0 && in.dli_saddr != NULL && at - (uintptr_t)in.dli_saddr < 4096) {
+    return (uintptr_t)in.dli_saddr;
+  }
+  return at & ~(uintptr_t)1023;
+}
+
+static void print_place(uintptr_t at) {
+  Dl_info in;
+  if (dladdr((void *)at, &in) == 0 || in.dli_fname == NULL) {
+    printf(" java");
+    return;
+  }
+  const char *name = strrchr(in.dli_fname, '/');
+  printf(" %.40s+%lx", name ? name + 1 : in.dli_fname, (unsigned long)(at - (uintptr_t)in.dli_fbase));
+  if (in.dli_sname != NULL) printf("(%.60s)", in.dli_sname);
+}
+
+struct look_kind {
+  struct look look;
+  int seen;
+};
+
+static int more_seen(const void *a, const void *b) {
+  return ((const struct look_kind *)b)->seen - ((const struct look_kind *)a)->seen;
+}
+
+static void print_looks(struct look_kind *kinds, int count, int looks, int missed) {
+  qsort(kinds, (size_t)count, sizeof *kinds, more_seen);
+  printf("native looks: %d, %d missed\n", looks, missed);
+  for (int i = 0; i < count && i < 24; i++) {
+    printf("native look: %d", kinds[i].seen);
+    for (int f = 0; f < kinds[i].look.count; f++) print_place(kinds[i].look.at[f]);
+    printf("\n");
+  }
+  fflush(stdout);
+}
+
+static void *native_watch(void *arg) {
+  (void)arg;
+  struct look_kind *kinds = calloc(LOOK_KINDS, sizeof *kinds);
+  if (kinds == NULL) return NULL;
+  struct sigaction take;
+  memset(&take, 0, sizeof take);
+  take.sa_sigaction = look_taken;
+  take.sa_flags = SA_SIGINFO | SA_ONSTACK | SA_RESTART;
+  sigemptyset(&take.sa_mask);
+  int count = 0, looks = 0, missed = 0, ready = 0;
+  int64_t since = frame_clock();
+  for (;;) {
+    struct timespec pause = {0, (ready ? 20 : 500) * 1000 * 1000};
+    nanosleep(&pause, NULL);
+    int thread = atomic_load(&drawing_thread);
+    if (thread == 0 || (!ready && access(native_path, F_OK) != 0)) continue;
+    if (!ready) {
+      // Neither runtime uses SIGPROF.
+      if (sigaction(SIGPROF, &take, NULL) != 0) break;
+      ready = 1;
+      since = frame_clock();
+    }
+    atomic_store(&look_state, 1);
+    if (syscall(SYS_tgkill, getpid(), thread, SIGPROF) != 0) break;
+    int64_t asked = frame_clock();
+    while (atomic_load(&look_state) != 2 && frame_clock() - asked < 100000000LL) {
+      struct timespec moment = {0, 200 * 1000};
+      nanosleep(&moment, NULL);
+    }
+    int waiting = 1;
+    if (atomic_compare_exchange_strong(&look_state, &waiting, 0)) {
+      missed++;
+    } else {
+      // Being noted right now: the handler only copies a few words.
+      while (atomic_load(&look_state) != 2) {
+        struct timespec moment = {0, 200 * 1000};
+        nanosleep(&moment, NULL);
+      }
+      looks++;
+      if (look_now.count > 0) look_now.at[0] = same_place(look_now.at[0]);
+      int i = 0;
+      while (i < count && (kinds[i].look.count != look_now.count ||
+                           memcmp(kinds[i].look.at, look_now.at,
+                                  sizeof(uintptr_t) * (size_t)look_now.count) != 0)) {
+        i++;
+      }
+      if (i == count && count < LOOK_KINDS) kinds[count++] = (struct look_kind){look_now, 0};
+      if (i < count) kinds[i].seen++;
+      atomic_store(&look_state, 0);
+    }
+    if (frame_clock() - since >= 60000000000LL) {
+      print_looks(kinds, count, looks, missed);
+      count = looks = missed = 0;
+      since = frame_clock();
+    }
+  }
+  free(kinds);
+  return NULL;
+}
+
+static void watch_native(void) {
+  size_t length = exit_path ? strlen(exit_path) : 0;
+  if (!log_output || length < 5 || asprintf(&native_path, "%.*s.native", (int)(length - 5), exit_path) < 0) return;
+  pthread_t watch;
+  if (pthread_create(&watch, NULL, native_watch, NULL) == 0) pthread_detach(watch);
+}
+
 typedef jint(JNICALL *create_vm_fn)(JavaVM **, void **, void *);
 
 // HotSpot keeps a fault handler it finds already in place and calls it before its own
@@ -1190,6 +1425,36 @@ static void outlive_refused_calls(void) {
   if (sigaction(SIGSYS, &refused, NULL) != 0) LOG_ERROR("refused calls still end the game");
 }
 
+// Whether the processor refuses DC ZVA, the instruction that zeroes a block of memory
+// (DZP, bit 4 of DCZID_EL0). The ARM translation of Intel Chromebooks answers so.
+static int refuses_block_zeroing(void) {
+#if defined(__aarch64__)
+  unsigned long long dczid;
+  __asm__("mrs %0, DCZID_EL0" : "=r"(dczid));
+  return (dczid & 0x10) != 0;
+#else
+  return 0;
+#endif
+}
+
+// Java 17 and newer come here without the windows part of AWT, so their AWT must stay
+// headless. A mod that wants its own dialogs sets java.awt.headless to false (Distant
+// Horizons, before the title screen), and the first picture read through ImageIO then ends
+// in an UnsatisfiedLinkError for libawt_xawt.so. AWT reads the property once, so it is asked
+// before the game's first class. Java 8 has windows of its own (GameActivity's awtOptions).
+static void keep_awt_headless(JNIEnv *env, const struct launch *launch) {
+  int headless = 0;
+  for (int i = 0; i < launch->option_count; i++)
+    if (strcmp(launch->options[i], "-Djava.awt.headless=true") == 0) headless = 1;
+  if (!headless) return;
+  jclass type = (*env)->FindClass(env, "java/awt/GraphicsEnvironment");
+  jmethodID asked = type ? (*env)->GetStaticMethodID(env, type, "isHeadless", "()Z") : NULL;
+  if (asked == NULL || !(*env)->CallStaticBooleanMethod(env, type, asked))
+    LOG_ERROR("AWT does not stay without windows");
+  if (type != NULL) (*env)->DeleteLocalRef(env, type);
+  (*env)->ExceptionClear(env);
+}
+
 static int run(struct launch *launch) {
   // From Android 11, bionic puts a tag in the top byte of heap pointers and aborts a free()
   // of a pointer whose tag was lost. HotSpot 17 and 21 keep some native addresses in fewer
@@ -1209,19 +1474,24 @@ static int run(struct launch *launch) {
     return 2;
   }
 
-  JavaVMOption *options = calloc((size_t)launch->option_count + 2, sizeof *options);
+  JavaVMOption *options = calloc((size_t)launch->option_count + 3, sizeof *options);
   if (options == NULL) return 2;
   for (int i = 0; i < launch->option_count; i++) options[i].optionString = launch->options[i];
   options[launch->option_count].optionString = "exit";
   options[launch->option_count].extraInfo = (void *)vm_exit;
   options[launch->option_count + 1].optionString = "abort";
   options[launch->option_count + 1].extraInfo = (void *)vm_abort;
+  int option_count = launch->option_count + 2;
+  // HotSpot 17, 21 and 25 take a refused DC ZVA for blocks of 0 bytes (`0 <= _zva_length`,
+  // vm_version_aarch64.hpp; put right in newer OpenJDK) and end at the start with "Field
+  // too big for insn". Told not to use it, they start; Java 8 knows the option too.
+  if (refuses_block_zeroing()) options[option_count++].optionString = "-XX:-UseBlockZeroing";
 
   JavaVMInitArgs init = {
       // JNI 1.8: the newest version all four of the phone's Javas (8, 17, 21, 25) take;
       // Java 8 answers JNI_EVERSION (-3) to JNI 10. Android's jni.h names only up to 1.6.
       .version = 0x00010008,
-      .nOptions = launch->option_count + 2,
+      .nOptions = option_count,
       .options = options,
       // An option the runtime does not know is an error, not ignored.
       .ignoreUnrecognized = JNI_FALSE,
@@ -1237,7 +1507,13 @@ static int run(struct launch *launch) {
     return 2;
   }
   watch_stacks(vm);
+  watch_native();
   register_android_open(env);
+  refuse_programs(env);
+  keep_awt_headless(env, launch);
+  int watched = libraries_watch(env, launch->jvm);
+  if (watched > 0) LOG("Android's own builds of mods' libraries: %d", watched);
+  if (watched < 0) LOG_ERROR("this Java runtime loads mods' libraries only as they come");
 
   int code = 1;
   // The main class through the system class loader, as the `java` launcher does.
@@ -1306,6 +1582,8 @@ static void *main_thread(void *arg) {
 static const char *const allowed_env[] = {"MG_DIR_PATH",     "HOME",            "TMPDIR",
                                           "LAUNCHER_GL",     "LIBGL_NOPSA",     "LAUNCHER_HIDDEN",
                                           "LAUNCHER_MESA",   "LAUNCHER_LWJGL2", "LAUNCHER_UPLOADS",
+                                          "LAUNCHER_ZINK_TILES",
+                                          LIBRARIES_ENV,
                                           NULL};
 // gl4es takes other libraries and a shader archive's folder from these; Mesa and the
 // Vulkan loader take drivers, layers and libraries from the rest, which only the window

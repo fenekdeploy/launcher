@@ -59,7 +59,6 @@
       "tester": "Testkonto",
       "loading": "Laddar programmet…",
       "unreachable": "Programmets tjänst går inte att nå just nu.",
-      "retry": "Försök igen",
       "closed": "Programmet har inte öppnat än.",
       "rules": "Regler",
       "signIn": "Logga in på ditt launcherkonto",
@@ -323,7 +322,7 @@
         "update": "Uppdatera",
         "later": "Senare"
       },
-      "helpTip": "Visningarna multipliceras med din ersättning per visning. Pengarna hålls inne en kort stund före utbetalning. Du kan skicka in upp till 10 videor per dag och ha högst 50 aktiva videor samtidigt."
+      "helpTip": "Antalet visningar multipliceras med din ersättning per visning, och du behöver vänta lite innan pengarna betalas ut. Du kan skicka in upp till 10 videor per dag och ha högst 50 aktiva videor samtidigt."
     },
     "palette": {
       "find": "Sök",
@@ -2655,7 +2654,7 @@
       "graphicsShaders": "Iris före version 1.12, Oculus och OptiFine fungerar bara med OpenGL",
       "zinkUsual": "Standard",
       "zinkName": "Zink",
-      "zinkAsk": "Med Zink går spelet flera gånger långsammare: till exempel 10 bilder per sekund i stället för 60. Aktivera det bara om du behöver shaders.",
+      "zinkAsk": "Med Zink går spelet långsammare, och med shaders mycket långsammare: cirka 10 bilder per sekund. Aktivera det bara om du behöver shaders.",
       "zinkTurnOn": "Aktivera Zink",
       "zinkHint": "Zink ger fullt stöd för OpenGL 4.6, så shaders för OptiFine och Iris fungerar, men spelet går långsammare. Cirka 10 MB laddas ned vid första starten.",
       "playElsewhere": {
@@ -3520,11 +3519,13 @@
           "other": "Något annat"
         },
         "details": "Detaljer (valfritt)",
-        "detailsExample": "Till exempel: någon i chatten ber om lösenordet till ditt konto"
+        "detailsExample": "Till exempel: någon i chatten ber om lösenordet till ditt konto",
+        "needReason": "Välj vad som är fel."
       },
       "logsWait": "Letar fortfarande efter dina loggar. Vänta lite eller avmarkera rutan för att skicka utan dem.",
       "logsFailed": "Det gick inte att hitta dina loggar. Tryck på ”Skicka” igen eller avmarkera rutan för att skicka utan dem.",
-      "refused": "Tjänsten kunde inte ta emot ditt omdöme, så det skickades inte. Din text finns kvar här. Ta bort några filer och försök igen."
+      "refused": "Tjänsten kunde inte ta emot ditt omdöme, så det skickades inte. Din text finns kvar här. Ta bort några filer och försök igen.",
+      "already": "Det här kanske redan finns i launchern"
     },
     "deleteInstance": {
       "delete": "Ta bort installation",
@@ -5061,7 +5062,11 @@
         "sourceCheckedLabel": "Kontrollerad av katalogen",
         "sourceCheckedTip": "Kontrollerad av katalogen: filen finns på våra servrar och har klarat en säkerhetskontroll.",
         "trailer": "Trailer",
-        "trailerPlay": "Se trailern"
+        "trailerPlay": "Se trailern",
+        "tooBig": "Det här modpaketet har {count, plural, one {# modd} other {# moddar}}. Det behöver ungefär {needs} GB minne, men på den här telefonen får spelet ungefär {gets} GB.",
+        "forComputer": "Spara för datorn",
+        "savedForComputer": "Sparat för datorn",
+        "installAnyway": "Installera ändå"
       },
       "add": {
         "title": "Lägg till {title} i {name}",
@@ -5370,7 +5375,6 @@
       },
       "requests": {
         "hint": "Det du har bett om att få tillagt i katalogen och hur långt varje förfrågan har kommit.",
-        "none": "Inga förfrågningar än.",
         "refresh": "Uppdatera",
         "states": {
           "queued": "I kö",
@@ -6143,7 +6147,6 @@
         "sharedNone": "Du har inte delat något än.",
         "ready": "Redo att delas",
         "readyHelp": "Dina installationer med moddar och dina egna filer som du inte har delat än.",
-        "readyNone": "Inget nytt att dela.",
         "requests": "Mina förfrågningar",
         "changed": "Ändrat",
         "checking": "Granskas",
@@ -6276,7 +6279,25 @@
         "newVersion": "Ny version",
         "whoFixed": "Bara den som skapade modpaketet bestämmer vem som får det."
       },
-      "modpackIsInstallation": "Ett modpaket installeras som en ny installation med egen Minecraft-version, modladdare och moddar."
+      "modpackIsInstallation": "Ett modpaket installeras som en ny installation med egen Minecraft-version, modladdare och moddar.",
+      "packFit": {
+        "forPhone": "För den här mobilen",
+        "tabs": {
+          "light": "Lätta",
+          "heavy": "Tunga",
+          "computer": "För dator"
+        },
+        "fitHow": "Vi utgår från mobilens minne och processor och hur många moddar paketet innehåller.",
+        "heavyHow": "De här kan ta lång tid att starta och hacka när du spelar. Modpaket där vi inte har räknat moddarna än ligger sist i listan.",
+        "computerHow": "De här innehåller så många moddar att mobilens minne oftast inte räcker till. Du kan ändå installera dem.",
+        "none": "Här finns inga modpaket än.",
+        "mods": "{count, plural, one {# mod} other {# moddar}}",
+        "words": {
+          "light": "Lätt",
+          "heavy": "Tungt",
+          "computer": "För dator"
+        }
+      }
     },
     "worlds": {
       "title": "Världar med vänner",
@@ -6345,13 +6366,6 @@
         "players": "{count, plural, =0 {Ingen spelar än} one {# spelare: {names}} other {# spelare: {names}}}",
         "health": "{tps} TPS (en tick tar {ms} ms)",
         "behind": "{count, plural, one {Servern halkade efter # gång de senaste 10 minuterna} other {Servern halkade efter # gånger de senaste 10 minuterna}}",
-        "phases": {
-          "starting": "Startar",
-          "ready": "Öppen",
-          "stopping": "Sparar och stänger",
-          "exited": "Stängd",
-          "restarting": "Startar om"
-        },
         "ended": {
           "stopped": "Världen har stängts och sparats.",
           "server_exited": "Världens server har stannat.",
@@ -6369,7 +6383,6 @@
         "titleUnknownStopping": "Din värld sparas och stängs",
         "titleUnknownClosed": "Din värld är stängd",
         "titleRestarting": "”{room}” startas om",
-        "restarting": "{why, select, hung {Servern låste sig kl. {time}} other {Servern kraschade kl. {time}}}. Launchern startar om den. Dina vänner kan vänta i spelet och återansluts automatiskt.",
         "restarted": "{why, select, hung {Servern låste sig kl. {time} och har startats om.} other {Servern kraschade kl. {time} och har startats om.}}",
         "restartMod": "Det verkar vara modden ”{mod}” som orsakade det.",
         "restartCount": "Omstarter den senaste timmen: {count} av {limit}.",
@@ -6390,21 +6403,33 @@
           "saved": "Din värld är sparad.",
           "lastMinutes": "De senaste minuterna kanske inte har sparats."
         },
-        "memory": "Minne: {used} av {max}"
+        "memory": "Minne: {used} av {max}",
+        "titleStarting": "{room} startas",
+        "titleUnknownStarting": "Din värld startas",
+        "closesNext": "Världen stängs så snart den har sparats.",
+        "titleReopening": "{room} öppnas igen",
+        "titleUnknownReopening": "Din värld öppnas igen",
+        "reopeningShort": "Anslutningen bröts. Dina vänner återansluts automatiskt.",
+        "titleUnknownRestarting": "Din värld startas om",
+        "crashed": "{why, select, hung {Servern låste sig kl. {time}.} other {Servern kraschade kl. {time}.}}",
+        "friendsReturn": "Dina vänner återansluts automatiskt."
       },
       "guest": {
         "title": "I {room}",
         "connected": "Ansluten till värden. Tryck på Spela för att starta spelet.",
         "lost": "Anslutningen till värden bröts.",
-        "path": {
-          "direct": "Anslutning: direkt till värdens dator.",
-          "relay": "Anslutning: via vår reläserver. Det gick inte att ansluta datorerna direkt till varandra.",
-          "relayIn": "Anslutning: via vår reläserver i {city}. Det gick inte att ansluta datorerna direkt till varandra."
-        },
         "reconnecting": "Anslutningen till värden bröts. Ansluter igen…",
         "again": "Anslut igen",
         "titleUnknown": "I en väns värld",
-        "restarting": "Världen startas om. Om du är inne i spelet ansluter det automatiskt igen så snart världen är öppen."
+        "restarting": "Världen startas om. Om du är inne i spelet ansluter det automatiskt igen så snart världen är öppen.",
+        "titleLost": "Anslutningen till {room} bröts",
+        "titleRefused": "Kunde inte ansluta till {room}",
+        "route": {
+          "direct": "Ansluten direkt till värden",
+          "relay": "Ansluten via en reläserver",
+          "relayIn": "Ansluten via en reläserver: {city}"
+        },
+        "relayWhy": "Det gick inte att ansluta datorerna direkt till varandra, så anslutningen går via vår reläserver."
       },
       "refusals": {
         "BAD_FRAME": "Värdens launcher kunde inte förstå din launcher. Uppdatera båda.",
@@ -6644,7 +6669,6 @@
         "title": "Dina enspelarvärldar",
         "hint": "De kan kopieras till världar med vänner. Originalet finns kvar i sin installation.",
         "meta": "{installation}, {game}",
-        "none": "Det finns inga enspelarvärldar i dina installationer än.",
         "importNamed": "Importera {name}",
         "metaSize": "{installation}, {game}, {size}"
       },
@@ -6804,7 +6828,18 @@
         "prepButton": "Ladda ner nu",
         "prepDone": "Allt är nedladdat. Det tar bara några sekunder att gå med när världen öppnas.",
         "notify": "Meddela mig när världen öppnas",
-        "closedTitle": "Världen är stängd"
+        "closedTitle": "Världen är stängd",
+        "metaOne": "väntar på modden {mod}",
+        "metaMany": "moddar klara: {ready, number} av {total, number}",
+        "notMade": "världen skapades inte",
+        "note": "{count, plural, one {Vi letar upp modden och kontrollerar den. Din värld skapas automatiskt när allt är klart.} other {Vi letar upp moddarna och kontrollerar dem. Din värld skapas automatiskt när allt är klart.}}",
+        "slow": "{count, plural, one {Kontrollen tar tid, men din värld kommer att skapas automatiskt. Vill du inte vänta? Be din vän installera modden och bjud sedan in vännen från din enspelarvärld.} other {Kontrollen tar tid, men din värld kommer att skapas automatiskt. Vill du inte vänta? Be din vän installera moddarna och bjud sedan in vännen från din enspelarvärld.}}",
+        "busy": "Moddarna är klara. Din värld skapas automatiskt så fort du stänger spelet.",
+        "missingOne": "Vi hittade inte modden {mod}. Ni kan ändå spela tillsammans med den: be din vän installera modden också och bjud sedan in vännen från din enspelarvärld.",
+        "missingMany": "Vi hittade inte de här moddarna. Ni kan ändå spela tillsammans med dem: be din vän installera moddarna också och bjud sedan in vännen från din enspelarvärld.",
+        "stop": "Avbryt",
+        "remove": "Ta bort",
+        "play": "Öppna spelet"
       },
       "signedOut": {
         "ownTitle": "Egen värld med vänner",
@@ -6812,10 +6847,6 @@
         "signInAgain": "Din inloggning på Launcher-kontot har gått ut. Logga in igen.",
         "serversTitle": "Servrar online",
         "serversText": "Stora servrar med egna gemenskaper. Inget Launcher-konto behövs.",
-        "serversLoading": "Letar efter servrar…",
-        "serversOfflineTitle": "Ingen internetanslutning",
-        "serversOfflineText": "Servrar visas här när Launcher är online igen.",
-        "serversNone": "Inga servrar att visa just nu.",
         "moreTitle": "Mer du får med ett Launcher-konto",
         "skinsTitle": "Utseenden och mantlar",
         "skinsText": "I HD och animerade. Alla med Launcher-modden kan se dem.",
@@ -6890,8 +6921,6 @@
         "offHint": "Modden är avstängd i Inställningar. Slå på den så fungerar den nästa gång du startar spelet.",
         "turnedOn": "Launcherns mod är på. Starta om spelet för att bjuda in vänner.",
         "turnOn": "Slå på",
-        "modsTitle": "Dessa moddar installeras inte automatiskt hos vänner",
-        "modsHint": "Dessa moddar finns inte i launcherns katalog. Lägg till dem via en länk på fliken Moddar, ta bort dem från installationen eller öppna världen ändå om dina vänner redan har samma moddar.",
         "showFiles": "Visa filer",
         "tag": "Enspelarvärld",
         "openWhile": "Öppen medan {owner} spelar",
@@ -6899,10 +6928,20 @@
         "phoneLimit": "Högst {count, plural, one {# vän} other {# vänner}} åt gången: telefonen kör både världen och ditt spel, så den blir varmare och batteriet laddas ur snabbare.",
         "phoneWeakTitle": "Telefonen orkar inte köra en värld för vänner",
         "phoneWeakHint": "Servern och spelet går för långsamt tillsammans på den här telefonen. Dina vänner kan bjuda in dig till sin värld i stället.",
-        "harmfulTitle": "Dessa moddar är blockerade som skadliga",
-        "harmfulHint": "Ta bort dem från installationen innan du öppnar världen för vänner.",
         "openAnyway": "Öppna ändå",
-        "tooManyInvites": "Det finns redan 20 giltiga inbjudningar till den här världen. Varje inbjudan gäller i ett dygn, så försök igen senare."
+        "tooManyInvites": "Det finns redan 20 giltiga inbjudningar till den här världen. Varje inbjudan gäller i ett dygn, så försök igen senare.",
+        "phoneWeakShort": "Be dina vänner bjuda in dig till sin värld i stället.",
+        "harmfulOne": "Modden {mod} är farlig",
+        "harmfulMany": "Farliga moddar: {count, number}",
+        "harmfulRemove": "{count, plural, one {Ta bort den för att bjuda in vänner.} other {Ta bort dem för att bjuda in vänner.}}",
+        "waitOne": "Letar efter {mod}",
+        "waitMany": "Letar efter moddar: {ready, number} av {total, number} klara",
+        "waitHint": "När kontrollen är klar kan du bjuda in vänner.",
+        "missingOne": "Kunde inte hitta {mod}",
+        "missingMany": "{count, plural, one {Kunde inte hitta # modd} other {Kunde inte hitta # moddar}}",
+        "missingHint": "{count, plural, one {Dina vänner måste installera den själva.} other {Dina vänner måste installera dem själva.}}",
+        "failedTitle": "Kunde inte öppna världen för vänner",
+        "again": "Försök igen"
       },
       "openCount": "Öppen · {online} av {max}",
       "playingCount": "{online} av {max}",
@@ -6925,10 +6964,6 @@
         "stopAndStart": "Stäng världen och lämna över",
         "starting": "Förbereder…",
         "betterAction": "Lämna över till {nick}",
-        "sourceTitle": "Lämnar över värdskapet till {nick}",
-        "sourceTitleUnknown": "Lämnar över värdskapet",
-        "targetTitle": "{nick} vill lämna över värdskapet till dig",
-        "targetTitleUnknown": "Tar över värdskapet för världen",
         "offerMeta": "{size} · {files, plural, one {# fil} other {# filer}}",
         "offerHint": "Acceptera på den här datorn för att ladda ner världen och bli dess värd. Du måste godkänna Minecrafts slutanvändaravtal (EULA) innan du öppnar den. Låt Fenek vara öppet tills överföringen är klar.",
         "phoneOnly": "Öppna Fenek på en dator för att ta emot världen och vara värd för den.",
@@ -6942,16 +6977,31 @@
         "expired": "Erbjudandet om att ta över värdskapet gick ut innan det accepterades.",
         "phases": {
           "preparing": "Säkerhetskopierar världen och förbereder överföringen…",
-          "waiting": "Väntar på att den nya värden accepterar på sin dator…",
-          "sending": "Skickar världens filer…",
-          "receiving": "Laddar ner och kontrollerar världens filer…",
-          "committing": "Överför ägarskapet för rummet…",
-          "done": "Överföringen är klar.",
-          "failed": "Överföringen misslyckades."
-        }
+          "committing": "Överför ägarskapet för rummet…"
+        },
+        "targetTitle": "{nick} lämnar över {room} till dig",
+        "offerShort": "Från och med nu körs världen på din dator.",
+        "sending": "Lämnar över {room}",
+        "receiving": "Laddar ner {room}",
+        "handed": "{room} har lämnats över",
+        "taken": "{room} är din nu",
+        "notDone": "Det gick inte att lämna över {room}",
+        "waitingFor": "Väntar på att {nick} ska acceptera på sin dator…",
+        "acceptAgain": "Acceptera igen"
       },
       "keptOnPhone": "På den här telefonen",
-      "phoneRoom": "För att öppna ett rum behövs en dator. På telefonen går det att bjuda in vänner direkt från spelet: gå in i en enspelarvärld och tryck på ”Bjud in vänner”."
+      "phoneRoom": "För att öppna ett rum behövs en dator. På telefonen går det att bjuda in vänner direkt från spelet: gå in i en enspelarvärld och tryck på ”Bjud in vänner”.",
+      "disconnectShort": "Lämna",
+      "missing": {
+        "more": "{count, plural, one {och # till} other {och # till}}",
+        "title": "Moddar utanför katalogen: {count, number}",
+        "states": {
+          "searching": "Söker",
+          "checking": "Kontrollerar",
+          "ready": "Klart",
+          "not_found": "Hittades inte"
+        }
+      }
     },
     "advancements": {
       "title": "Framsteg",
@@ -7174,7 +7224,6 @@
       "paging": "Katalogsidor",
       "loading": "Läser in katalogen",
       "failed": "Det gick inte att läsa in katalogen. Kontrollera anslutningen och försök igen.",
-      "retry": "Försök igen",
       "nothing": "Inga träffar. Ändra sökningen eller filtren.",
       "reset": "Återställ filter",
       "detailsLoading": "Läser in detaljer",
@@ -7855,7 +7904,12 @@
       "noticeZypper": "Den här kopian installerades från ett .rpm-paket och får uppdateringar från vårt paketförråd för zypper.",
       "availableBodyRestart": "Ladda ner uppdateringen och starta sedan om launchern för att installera den.",
       "readyBodyRestart": "Uppdateringen är nedladdad och kontrollerad. Den här kopian av launchern ligger inte i installationsmappen, så du behöver starta om launchern för att installera uppdateringen.",
-      "readyShortRestart": "Nedladdad. Starta om launchern för att installera den."
+      "readyShortRestart": "Nedladdad. Starta om launchern för att installera den.",
+      "space": {
+        "needsSpace": "Uppdateringen behöver plats",
+        "barTitle": "För lite plats för uppdateringen",
+        "barSub": "Det behövs {need}, men bara {free} är ledigt."
+      }
     },
     "downloads": {
       "title": "Nedladdningar",
@@ -8499,7 +8553,8 @@
       },
       "safetyTipShort": "Lämna aldrig ut ditt lösenord eller koder från mejl och sms till någon, inte ens till vänner.",
       "askTitle": "Logga in för att fråga Fenek",
-      "askSignedOut": "Vi har sparat din fråga. Den finns här när du loggar in. Ett konto är gratis."
+      "askSignedOut": "Vi har sparat din fråga. Den finns här när du loggar in. Ett konto är gratis.",
+      "askFirst": "Den kan hjälpa dig med moddar, krascher och att spela med vänner. Ett konto är gratis."
     },
     "voice": {
       "call": "Ring",
@@ -9641,7 +9696,8 @@
         "noSpace": "Det finns inte tillräckligt med utrymme på telefonen för filen.",
         "tooLarge": "Filen är för stor för launchern.",
         "unreadable": "Det gick inte att läsa filen.",
-        "addShaderPack": "Lägg till shaderpaketet"
+        "addShaderPack": "Lägg till shaderpaketet",
+        "bedrockWorld": "Den här världen är från Minecraft för mobiler och konsoler (Bedrock Edition). Java Edition kan inte öppna den."
       },
       "folderFallback": {
         "titles": {
@@ -9963,7 +10019,8 @@
         "warning": "Om du inte själv skrev in det här nyss, tryck på ”Inte nu”."
       },
       "journal": {
-        "fatalAlert": "Launchern stannade på grund av ett internt fel.\n\nInformation om felet har sparats. Starta launchern igen för att skicka en felrapport."
+        "fatalAlert": "Launchern stannade på grund av ett internt fel.\n\nInformation om felet har sparats. Starta launchern igen för att skicka en felrapport.",
+        "noWebview": "Launchern kan inte starta eftersom Windows-komponenten WebView2 saknas.\n\nInstallera om Fenek Launcher för att återställa den. Dina världar och moddar finns kvar."
       },
       "discord": {
         "getLauncher": "Ladda ner launchern",
@@ -10522,7 +10579,7 @@
       "spare": {
         "title": "Oanvända Launcher-filer · {size}",
         "text": "Spelversioner, bibliotek och Java som inte längre behövs av någon installation, samt ofullständiga nedladdningar. Världar, moddar och skärmdumpar blir kvar.",
-        "short": "Oanvända spelversioner, Java och ofullständiga nedladdningar. Världar och moddar blir kvar.",
+        "short": "Oanvända spelversioner. Världar och moddar blir kvar.",
         "button": "Rensa",
         "clearing": "Rensar…"
       },
@@ -10545,15 +10602,18 @@
         "title": "Systemlagring",
         "text": "Systemet visar stora och tillfälliga filer samt appar som inte används.",
         "phoneTitle": "Telefonlagring",
-        "phoneText": "Android visar vad som tar plats.",
+        "phoneText": "Visar vad som tar plats.",
         "button": "Öppna"
       },
       "takes": "Tar ungefär {size}",
       "freeNow": "{free} ledigt på disken",
-      "waitsOther": "Launchern slutför automatiskt det den påbörjat när det finns tillräckligt med utrymme.",
+      "waitsOther": "Launchern fortsätter automatiskt där den slutade när det finns tillräckligt med utrymme.",
       "hintMove": "Disken {disk} är nästan full. På {other} finns {free} ledigt. Vill du flytta spelen dit?",
       "hintMoveButton": "Flytta till {other}",
-      "hintLow": "{where, select, phone {Telefonen} none {Disken} other {Disken {disk}}} är nästan full: {free} ledigt."
+      "hintLow": "{where, select, phone {Telefonen} none {Disken} other {Disken {disk}}} är nästan full: {free} ledigt.",
+      "leadUpdate": "Uppdateringen av launchern behöver {need}, men {where, select, phone {telefonen} none {disken} other {disken {disk}}} har bara {free} ledigt.",
+      "waitsUpdate": "Uppdateringen fortsätter automatiskt när det finns tillräckligt med utrymme.",
+      "waitsUpdatePhone": "Sedan fortsätter uppdateringen automatiskt."
     },
     "startup": {
       "title": "Startar",
@@ -10592,6 +10652,37 @@
       "help2": "Installera uppdateringen för macOS eller Safari som erbjuds där.",
       "help3": "Öppna launchern igen.",
       "helpKeep": "Dina filer, världar och inställningar finns kvar."
+    },
+    "loadFailed": {
+      "offlineTitle": "Ingen internetanslutning",
+      "offlineText": "Du kan spela ändå. Sidan laddas automatiskt när du är online igen.",
+      "title": "Kunde inte ladda sidan",
+      "retry": "Försök igen"
+    },
+    "signInWays": {
+      "noGameText": "Köpte du spelet med en annan e-postadress? Logga in med det kontot. Minecraft på mobilen eller konsolen (Bedrock) är ett separat spel och fungerar inte här.",
+      "buy": "Köp spelet",
+      "other": "Använd ett annat konto",
+      "byNick": "Spela med spelarnamn",
+      "childTitle": "Det här är ett barnkonto",
+      "childText": "Be en vuxen att tillåta onlinespel i Microsofts familjeinställningar. Logga sedan in igen.",
+      "family": "Familjeinställningar",
+      "termsTitle": "Du behöver godkänna Xbox-villkoren",
+      "termsText": "Logga in med det här kontot på xbox.com och godkänn villkoren. Logga sedan in här igen.",
+      "xbox": "Öppna xbox.com",
+      "declinedTitle": "Inloggningen avbröts på mobilen",
+      "declinedText": "Var det inte meningen? Hämta en ny kod.",
+      "offlineTitle": "Kunde inte hämta en kod",
+      "retry": "Försök igen",
+      "savedReauth": "Logga in på {name} igen",
+      "savedReauthText": "Microsoft ber dig att logga in igen. Spelet kan inte starta förrän du har loggat in.",
+      "savedNoGame": "{name} har inte längre spelet",
+      "savedNoGameText": "Din Game Pass-prenumeration kan ha gått ut. Förnya den eller logga in med kontot som spelet köptes med.",
+      "savedRestricted": "{name} har begränsningar",
+      "setupNick": "Välj bara ett spelarnamn",
+      "setupNickText": "Du äger spelet, men det går inte att starta utan ett spelarnamn.",
+      "setupXbox": "Nu återstår bara att skapa en Xbox-profil",
+      "savedRestrictedText": "Be en vuxen att tillåta onlinespel i Microsofts familjeinställningar."
     }
   },
   "errors": {
@@ -10744,7 +10835,7 @@
     "Deleting the old data folder": "Tar bort den gamla datamappen",
     "Couldn’t save details of an interrupted operation.": "Det gick inte att spara information om en avbruten åtgärd.",
     "Couldn’t download {what} (HTTP {status}).": "Det gick inte att ladda ner {what} (HTTP {status}).",
-    "The map stopped drawing.": "Kartritningen avbröts.",
+    "The map stopped rendering.": "Kartritningen avbröts.",
     "Duplicating stopped.": "Dupliceringen avbröts.",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "Varje JVM-parameter måste börja med \"-\" och eventuella värden anges efter \"=\": {option}",
     "Each part of the feed can only be hidden once.": "Varje del av flödet kan bara döljas en gång.",
@@ -10821,7 +10912,7 @@
     "mod loader metadata": "metadata för modladdaren",
     "There’s no Java program at this path.": "Inget Java-program hittades på den här sökvägen.",
     "No RTX Remix release found.": "Ingen utgåva av RTX Remix hittades.",
-    "The mirror has no address for this.": "Ingen adress finns på spegelservern.",
+    "The mirror doesn’t have this file.": "Ingen adress finns på spegelservern.",
     "No modpacks were found in this launcher’s folder.": "Inga modpaket hittades i den här launcherns mapp.",
     "There’s no client for this source.": "Ingen klient finns för den här källan.",
     "There’s no download waiting for an answer.": "Ingen nedladdning väntar på svar.",
@@ -11041,7 +11132,7 @@
     "The host changed the room's mods. Press Play again to get them.": "Värden har ändrat rummets moddar. Tryck på Spela igen för att hämta dem.",
     "The host’s address doesn’t match.": "Värdens adress stämmer inte överens.",
     "Can’t reach the host’s computer.": "Det går inte att nå värdens dator.",
-    "The host’s nick can’t join as a guest.": "Det går inte att ansluta som gäst med värdens spelarnamn.",
+    "The host’s nick isn’t available to guests.": "Det går inte att ansluta som gäst med värdens spelarnamn.",
     "The icon can’t be larger than 512 KB.": "Ikonen får inte vara större än 512 KB.",
     "Couldn’t read the icon.": "Det gick inte att läsa ikonen.",
     "The icon must be a PNG, JPEG or WebP picture no larger than 2048 pixels.": "Ikonen måste vara en PNG-, JPEG- eller WebP-bild på högst 2048 pixlar.",
@@ -11113,7 +11204,7 @@
     "Couldn’t read the modpack.": "Det gick inte att läsa modpaketet.",
     "Couldn’t save the modpack.": "Det gick inte att skriva modpaketet.",
     "Couldn’t connect to the mods catalog.": "Det gick inte att skapa klienten för modkatalogen.",
-    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or pick its version for this installation’s lwjgl3ify.": "I mods-mappen finns en annan version av lwjgl3ify än installationens {version}. Ta bort den från mods-mappen eller välj den versionen för installationens lwjgl3ify.",
+    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or choose the same lwjgl3ify version in this installation’s settings.": "I mods-mappen finns en annan version av lwjgl3ify än installationens {version}. Ta bort den från mods-mappen eller välj den versionen för installationens lwjgl3ify.",
     "The monthly limit can’t be more than {max} MiB.": "Månadsgränsen får vara högst {max} MiB.",
     "The new folder can’t be inside the current data folder or contain it.": "Den nya mappen får inte ligga i den nuvarande datamappen eller innehålla den.",
     "The file you opened isn’t there anymore. Open it again.": "Den öppnade filen finns inte kvar. Öppna den igen.",
@@ -11222,7 +11313,7 @@
     "The world server stopped while starting.": "Världens server stannade under starten.",
     "The world server with the new mods didn’t shut down properly.": "Världens server med de nya moddarna stängdes inte av korrekt.",
     "Couldn’t set up protection for the world server.": "Det gick inte att förbereda skyddet för världens server.",
-    "The world server's settings are too large for a world.": "Serverinställningarna är för stora för en värld.",
+    "The world server’s settings take up too much space.": "Serverinställningarna är för stora för en värld.",
     "The world update stopped.": "Uppdateringen av världen avbröts.",
     "The world’s data pack folder isn’t actually a folder.": "Världens datapaketsmapp är inte en mapp.",
     "The world's earlier mods are gone. Restore one of its backups.": "Världens tidigare moddar finns inte kvar. Återställ en av världens säkerhetskopior.",
@@ -11246,7 +11337,6 @@
     "There’s no folder with this code. Check the code and try again.": "Det finns ingen mapp med den här koden. Kontrollera koden och försök igen.",
     "There’s no game log to share yet.": "Det finns ingen spellogg att dela än.",
     "There’s no gamepad mod for this version of the game yet.": "Det finns ingen mod för handkontroll till den här spelversionen än.",
-    "There’s nothing here the launcher can bring in: no instance from another launcher, no mods folder and no game folder.": "Här finns ingen installation som launchern kan importera: varken en installation från en annan launcher, en moddmapp eller en spelmapp.",
     "There’s no pack with this code. Check the code and try again.": "Det finns inget modpaket med den här koden. Kontrollera koden och försök igen.",
     "There’s no sign-in with that identifier.": "Det finns ingen inloggning med detta ID.",
     "There’s no unfinished search.": "Det finns ingen oavslutad sökning.",
@@ -11286,12 +11376,12 @@
     "This backup is too old to become a new installation.": "Den här säkerhetskopian är för gammal för att bli en ny installation.",
     "This backup doesn’t exist anymore.": "Den här säkerhetskopian finns inte längre.",
     "This block can’t be added to this installation.": "Den här modgruppen kan inte läggas till i den här installationen.",
-    "This change to your favourites can’t be made.": "Det går inte att göra den här ändringen i dina favoriter.",
+    "The launcher can’t change your favorites this way.": "Det går inte att göra den här ändringen i dina favoriter.",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "Det här barnkontot måste läggas till i en Microsoft-familj, eller så måste en förälder tillåta onlinespel.",
     "This code has expired. Show a new one on the computer.": "Den här koden gäller inte längre. Visa en ny på datorn.",
-    "This code leads to a different pack, not the one this installation was made from.": "Den här koden leder till ett annat modpaket än det som installationen skapades från.",
-    "This code no longer leads to a pack. Ask for a new one.": "Den här koden leder inte längre till något modpaket. Be om en ny kod.",
-    "This code now leads to a different version of the pack. Open the code again.": "Den här koden leder nu till en annan version av modpaketet. Öppna koden igen.",
+    "This code is for a different pack, not the one this installation was made from.": "Den här koden leder till ett annat modpaket än det som installationen skapades från.",
+    "This pack code no longer works. Ask for a new one.": "Den här koden leder inte längre till något modpaket. Be om en ny kod.",
+    "This code is now for a different version of the pack. Enter the code again.": "Den här koden leder nu till en annan version av modpaketet. Öppna koden igen.",
     "Couldn’t find this collection. Only public collections can be read, so check that it isn’t private.": "Samlingen hittades inte. Bara offentliga samlingar kan läsas. Kontrollera att den inte är privat.",
     "This computer has {physicalMib} MiB of memory. The game ({gameMib} MiB), the world server ({serverMib} MiB) and the system ({reserveMib} MiB) need more. Give the server or the game less memory.": "Den här datorn har {physicalMib} MiB minne. Spelet ({gameMib} MiB), världens server ({serverMib} MiB) och systemet ({reserveMib} MiB) behöver mer än så. Tilldela servern eller spelet mindre minne.",
     "This computer is already in a room. Leave it first.": "Den här datorn är redan i ett rum. Lämna det först.",
@@ -11315,8 +11405,8 @@
     "This folder can’t be turned into an installation.": "Det går inte att skapa en installation från den här mappen.",
     "This folder has too many files with that name.": "Den här mappen har för många filer med det namnet.",
     "This folder isn’t a Minecraft world.": "Den här mappen är ingen Minecraft-värld.",
-    "This game run doesn’t exist.": "Den här spelkörningen finns inte.",
-    "This game run is unknown.": "Den här spelkörningen är okänd.",
+    "This game session doesn’t exist.": "Den här spelkörningen finns inte.",
+    "The launcher doesn’t recognize this game session.": "Den här spelkörningen är okänd.",
     "This game version isn’t available while safe chat is on, because it doesn’t have our mod that hides bad words and links.": "Den här spelversionen är inte tillgänglig när säker chatt är på. Den saknar vår mod som döljer fula ord och länkar.",
     "This installation already exists.": "Den här installationen finns redan.",
     "This installation can’t have any more pinned files.": "Den här installationen har redan maximalt antal fästa filer.",
@@ -11334,7 +11424,7 @@
     "This installation is too large to export as a modpack.": "Installationen är för stor för att exporteras som ett modpaket.",
     "This installation needs Java 9 or newer. Choose another Java for it, or Auto.": "Installationen kräver Java 9 eller senare. Välj en annan Java-version för den, eller Auto.",
     "This installation record was written by a newer launcher.": "Installationsposten skapades av en nyare version av launchern.",
-    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app does not have it yet: it comes with an update.": "Installationen startas via launchwrapper (Forge till och med 1.12.2, LiteLoader), som kräver Java 8 för telefonen. Det finns inte i den här appversionen än, men kommer i en uppdatering.",
+    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app doesn’t have it yet. It will be added in an update.": "Installationen startas via launchwrapper (Forge till och med 1.12.2, LiteLoader), som kräver Java 8 för telefonen. Det finns inte i den här appversionen än, men kommer i en uppdatering.",
     "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which runs on Java 8 only. Choose Java 8 for it, or Auto.": "Installationen startas via launchwrapper (Forge till och med 1.12.2, LiteLoader), som bara fungerar med Java 8. Välj Java 8 för den, eller Auto.",
     "This installation uses the game's shared server list.": "Den här installationen använder spelets gemensamma serverlista.",
     "This installation was created by a newer launcher and is read-only here.": "Installationen skapades av en nyare version av launchern och kan bara läsas här.",
@@ -11424,7 +11514,7 @@
     "This screenshot no longer exists.": "Den här skärmdumpen finns inte längre.",
     "This search can’t be done.": "Den här sökningen kan inte göras.",
     "This server is not in the game's server list.": "Servern finns inte i spelets serverlista.",
-    "This sign-in was replaced by a newer account action.": "Den här inloggningen ersattes av en nyare kontoåtgärd.",
+    "This sign-in was canceled because you did something else with your accounts.": "Den här inloggningen ersattes av en nyare kontoåtgärd.",
     "This theme isn’t one of the built-in themes or one of yours.": "Det här temat finns varken bland de färdiga temana eller dina egna.",
     "This value is out of range.": "Värdet ligger utanför det tillåtna intervallet.",
     "This version has changed. Try again.": "Den här versionen har ändrats. Försök igen.",
@@ -11569,7 +11659,7 @@
     "The public mirror is paused for now.": "Den offentliga spegelservern är tillfälligt pausad.",
     "The review service could not be reached. Try again later.": "Det gick inte att nå omdömestjänsten. Försök igen senare.",
     "The room's installation no longer exists.": "Rummets installation finns inte längre.",
-    "This computer has no graphics driver to install.": "Det finns ingen lämplig grafikdrivrutin för den här datorn.",
+    "There’s no suitable graphics driver for this computer.": "Det finns ingen lämplig grafikdrivrutin för den här datorn.",
     "This computer is not in that room now.": "Den här datorn är inte med i det rummet just nu.",
     "This is not available on a phone.": "Det här är inte tillgängligt på telefoner.",
     "This isn’t a supported transaction link.": "Den här transaktionslänken stöds inte.",
@@ -11580,7 +11670,7 @@
     "Write a few words first.": "Skriv några ord först.",
     "Couldn’t connect the cloud: the sign-in was declined.": "Det gick inte att ansluta till molnet: inloggningen nekades.",
     "The cloud didn’t finish signing you in.": "Molntjänsten slutförde inte inloggningen.",
-    "This build of the launcher can’t connect this cloud.": "Den här versionen av launchern kan inte ansluta till den här molntjänsten.",
+    "This build of the launcher can’t connect to this cloud service.": "Den här versionen av launchern kan inte ansluta till den här molntjänsten.",
     "Sync doesn’t know this world.": "Synkroniseringen känner inte igen den här världen.",
     "Video languages must be up to 8 unique known language tags.": "Du kan välja högst 8 olika språk för videor som finns i listan.",
     "A world’s view distance must be between 4 and 16 chunks.": "Världens renderingsavstånd måste vara mellan 4 och 16 chunkar.",
@@ -11604,10 +11694,10 @@
     "The current host refused the world handoff.": "Den nuvarande värden nekade överföringen av världen.",
     "The transferred world files failed verification.": "De överförda världsfilerna klarade inte integritetskontrollen.",
     "The world handoff contains an invalid file entry.": "Överföringen av världen innehåller en ogiltig filpost.",
-    "The world handoff manifest does not match what the room promised.": "Överföringens fillista stämmer inte med vad rummet angav.",
+    "The list of transferred world files doesn’t match the one the room sent earlier.": "Överföringens fillista stämmer inte med vad rummet angav.",
     "The world handoff size does not match its files.": "Storleken på överföringen av världen stämmer inte med filernas storlek.",
     "The world handoff was cancelled.": "Överföringen av världen avbröts.",
-    "This world handoff uses an unsupported format.": "Överföringen av världen använder ett format som inte stöds.",
+    "This world can’t be handed over because its format isn’t supported.": "Överföringen av världen använder ett format som inte stöds.",
     "This file isn’t a Minecraft mod (.jar).": "Den här filen är ingen Minecraft-modd (.jar).",
     "Drag in just one folder, zip or .mrpack.": "Dra in bara en mapp, en zip-fil eller en .mrpack-fil.",
     "Too many files selected.": "För många filer har valts.",
@@ -11650,7 +11740,7 @@
     "The check found a problem in a friend’s mod, so it was removed from this installation. Press Play again to start without it.": "Kontrollen hittade ett problem i en väns mod, så den togs bort från den här installationen. Tryck på Spela igen för att starta spelet utan den.",
     "The file couldn’t be added to this installation.": "Det gick inte att lägga till filen i den här installationen.",
     "The modpack’s name or description has words or a link that can’t be shown to everyone. Change them and publish again.": "Modpaketets namn eller beskrivning innehåller ord eller en länk som inte kan visas för alla. Ändra dem och publicera igen.",
-    "This code leads to a pack, not to a single file.": "Den här koden leder till ett modpaket, inte till en enskild fil.",
+    "This code is for a pack, not a single file.": "Den här koden leder till ett modpaket, inte till en enskild fil.",
     "This file can’t be added here.": "Den här filen kan inte läggas till här.",
     "This file is still being checked, and this computer’s sandbox can’t turn off the internet for it. Try again once the check is done.": "Filen kontrolleras fortfarande, och datorns sandlåda kan inte blockera filens internetåtkomst. Försök igen när kontrollen är klar.",
     "This file is still being checked. Try again in a few minutes.": "Filen kontrolleras fortfarande. Försök igen om några minuter.",
@@ -11714,6 +11804,8 @@
     "There is not enough free disk space for the download.": "Det finns inte tillräckligt med ledigt diskutrymme för nedladdningen.",
     "Too many native libraries for LabyMod.": "För många systemspecifika bibliotek för LabyMod.",
     "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "Det här rummets modpaket innehåller moddar som saknas i dess lista och kan därför inte installeras. Be ägaren att öppna världen med moddar igen.",
-    "Your device’s clock is wrong. Set the right date and time, then try again.": "Klockan på din enhet går fel. Ställ in rätt datum och tid och försök igen."
+    "Your device’s clock is wrong. Set the right date and time, then try again.": "Klockan på din enhet går fel. Ställ in rätt datum och tid och försök igen.",
+    "There’s nothing to bring in here. Choose another launcher’s folder, a mods folder or a zip with a world.": "Här finns inget att föra över. Välj en mapp från en annan launcher, en mapp med moddar eller en zip-fil med en värld.",
+    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "Den här världen kommer från Minecraft för telefoner och konsoler (Bedrock Edition). Java Edition kan inte öppna den."
   }
 }

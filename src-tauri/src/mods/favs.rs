@@ -887,7 +887,7 @@ impl Client {
     ) -> LauncherResult<String> {
         if !id_ok(folder) {
             return Err(LauncherError::invalid_input(
-                "This change to your favourites can’t be made.",
+                "The launcher can’t change your favorites this way.",
             ));
         }
         let body = json!({ "folder": folder, "notes": notes });

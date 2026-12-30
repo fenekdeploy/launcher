@@ -1,6 +1,6 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { mockIPC } from '@tauri-apps/api/mocks';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { LauncherError, SpaceView } from '../../lib/contracts';
 import { snapshotFixture } from '../../test/fixtures';
 import { SpaceHintBar } from './SpaceHintBar';
@@ -94,9 +94,7 @@ describe('Not enough space', () => {
     });
     expect(await screen.findByRole('dialog', { name: 'Not enough space' })).toBeVisible();
     expect(
-      screen.getByText(
-        'Once there’s enough space, the launcher finishes what it started by itself.',
-      ),
+      screen.getByText('Once there’s enough space, the launcher picks up where it left off.'),
     ).toBeVisible();
     fireEvent.click(await screen.findByRole('button', { name: 'Clear' }));
     await waitFor(
@@ -109,6 +107,158 @@ describe('Not enough space', () => {
     expect(again[0]?.args).toMatchObject({ request: { payload: { projectId: 'p' } } });
     expect((again[0]?.args.request as { requestId: string }).requestId).not.toBe('r-1');
     expect(calls.some((c) => c.cmd === 'install_instance')).toBe(false);
+  });
+
+  it('waits for room for the launcher’s update on the update’s own disk', async () => {
+    vi.useFakeTimers();
+    const calls = answer();
+    const space = { need: 2 * GIB, free: GIB, dataDisk: false, disk: 'E:' };
+    let left: typeof space | null = space;
+    const answered = calls.length;
+    mockIPC((cmd, args) => {
+      calls.push({ cmd, args });
+      if (cmd === 'update_space') return left;
+      if (cmd === 'space_view')
+        return {
+          free: 100 * GIB,
+          disk: 'D:',
+          spare: { bytes: 3 * GIB, files: 10 },
+          disks: [{ mount: 'F:\\', name: 'F:', free: 200 * GIB }],
+          bin: GIB,
+          system: true,
+        };
+      if (cmd === 'list_backups') return { deletedTotalBytes: GIB, deletedBytes: [GIB] };
+      return null;
+    });
+    render(
+      <SpaceHost snapshot={snapshotFixture({ activeOperation: null })} onOpenBackups={() => {}} />,
+    );
+    act(() => {
+      openSpace({
+        need: space.need,
+        free: space.free,
+        instanceId: null,
+        name: null,
+        update: space,
+      });
+    });
+    await act(() => vi.advanceTimersByTimeAsync(10));
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveTextContent('disk E: only has 1.0 GiB free');
+    // The launcher's data is on D:, so clearing or moving it gives E: nothing.
+    expect(dialog).not.toHaveTextContent('Unused launcher files');
+    expect(dialog).not.toHaveTextContent('F:');
+    expect(screen.getByRole('button', { name: 'Open' })).toBeInTheDocument();
+    // D: has plenty: only the update's own answer counts.
+    await act(() => vi.advanceTimersByTimeAsync(7000));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    // E: has room now, but the data's own disk is short: the window names that one.
+    left = { need: 3 * GIB, free: 2 * GIB, dataDisk: true, disk: 'D:' };
+    await act(() => vi.advanceTimersByTimeAsync(4000));
+    expect(screen.getByRole('dialog')).toHaveTextContent('disk D: only has 2.0 GiB free');
+    expect(screen.getByRole('dialog')).toHaveTextContent('Unused launcher files');
+    left = null;
+    await act(() => vi.advanceTimersByTimeAsync(7000));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(calls.slice(answered).some((c) => c.cmd === 'install_instance')).toBe(false);
+    vi.useRealTimers();
+  });
+
+  it('does not go back to an older answer that comes late', async () => {
+    vi.useFakeTimers();
+    const space = { need: 4 * GIB, free: GIB, dataDisk: true, disk: null };
+    const waits: ((free: number) => void)[] = [];
+    mockIPC((cmd) => {
+      if (cmd === 'update_space')
+        return new Promise((done) => {
+          waits.push((free) => {
+            done({ ...space, free });
+          });
+        });
+      if (cmd === 'space_view') return Promise.reject(new Error('unknown'));
+      if (cmd === 'list_backups') return { deletedTotalBytes: 0, deletedBytes: [] };
+      return null;
+    });
+    render(
+      <SpaceHost snapshot={snapshotFixture({ activeOperation: null })} onOpenBackups={() => {}} />,
+    );
+    act(() => {
+      openSpace({ need: 4 * GIB, free: GIB, instanceId: null, name: null, update: space });
+    });
+    await act(() => vi.advanceTimersByTimeAsync(3500));
+    const older = waits.splice(0);
+    await act(() => vi.advanceTimersByTimeAsync(3000));
+    expect(older.length).toBeGreaterThan(0);
+    expect(waits.length).toBeGreaterThan(0);
+    await act(async () => {
+      for (const answer of waits) answer(3 * GIB);
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(screen.getByRole('dialog')).toHaveTextContent('3.0 GiB');
+    await act(async () => {
+      for (const answer of older) answer(2 * GIB);
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(screen.getByRole('dialog')).toHaveTextContent('3.0 GiB');
+    vi.useRealTimers();
+  });
+
+  it('keeps the newer free space when the first look at the disk answers late', async () => {
+    vi.useFakeTimers();
+    const looks: (() => void)[] = [];
+    mockIPC((cmd) => {
+      if (cmd === 'space_view')
+        return new Promise((done) => {
+          looks.push(() => {
+            done({
+              free: GIB,
+              disk: 'C:',
+              spare: { bytes: 3 * GIB, files: 10 },
+              disks: [],
+              bin: null,
+              system: true,
+            } satisfies SpaceView);
+          });
+        });
+      if (cmd === 'space_free') return 2 * GIB;
+      if (cmd === 'list_backups') return { deletedTotalBytes: 0, deletedBytes: [] };
+      return null;
+    });
+    render(
+      <SpaceHost snapshot={snapshotFixture({ activeOperation: null })} onOpenBackups={() => {}} />,
+    );
+    act(() => {
+      openSpace({ need: 4 * GIB, free: GIB, instanceId: null, name: null });
+    });
+    await act(() => vi.advanceTimersByTimeAsync(3500));
+    expect(screen.getByRole('dialog')).toHaveTextContent('2.0 GiB');
+    await act(async () => {
+      for (const answer of looks) answer();
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    // Its rows are shown, its older number is not.
+    expect(screen.getByRole('dialog')).toHaveTextContent('Unused launcher files');
+    expect(screen.getByRole('dialog')).toHaveTextContent('2.0 GiB');
+    expect(screen.getByRole('dialog')).not.toHaveTextContent('1.0 GiB');
+    vi.useRealTimers();
+  });
+
+  it('says on a phone what the launcher’s update needs', async () => {
+    const phone = vi
+      .spyOn(navigator, 'userAgent', 'get')
+      .mockReturnValue('Mozilla/5.0 (Linux; Android 15)');
+    const space = { need: 2 * GIB, free: GIB, dataDisk: true, disk: null };
+    answer();
+    render(
+      <SpaceHost snapshot={snapshotFixture({ activeOperation: null })} onOpenBackups={() => {}} />,
+    );
+    act(() => {
+      openSpace({ need: 2 * GIB, free: GIB, instanceId: null, name: null, update: space });
+    });
+    // The update test on a phone (.github/update-test/) knows the window by its title.
+    const dialog = await screen.findByRole('dialog', { name: 'Not enough space' });
+    expect(dialog).toHaveTextContent('You need 2.0 GiB, but only');
+    phone.mockRestore();
   });
 
   it('leaves installs to their own notice', () => {

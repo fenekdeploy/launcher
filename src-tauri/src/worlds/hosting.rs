@@ -558,7 +558,15 @@ impl Shared {
         }
         *ended = Some(ending);
         drop(ended);
-        lock(&self.tunnel).take();
+        let tunnel = lock(&self.tunnel).take();
+        if ending == Ending::SessionLost
+            && let Some(tunnel) = &tunnel
+        {
+            // The world still runs and the room opens again: guests wait instead
+            // of hearing the world closed.
+            tunnel.close_all(crate::tunnel::host::CLOSE_REOPENING, b"reopening");
+        }
+        drop(tunnel);
         for endpoint in self.endpoints.clone() {
             tokio::spawn(async move { endpoint.close().await });
         }

@@ -41,7 +41,8 @@ const DEFAULTS: WorldsSettings = {
 
 interface Props {
   onClose: () => void;
-  onCreated: (room: WorldsRoom) => void;
+  /** Its room, or null: it waits for its mods in the list of rooms. */
+  onCreated: (room: WorldsRoom | null) => void;
   /** Opens with mods chosen, from this installation when it fits: the one made for it. */
   initialSource?: string | null | undefined;
   /** A new installation with a mod loader, or the catalog's modpacks; the dialog comes
@@ -124,8 +125,10 @@ export function CreateWorld({ onClose, onCreated, initialSource = null, onNeedMo
           settings,
           instanceId: source?.instanceId ?? null,
         });
-        if (room.world !== null) await ipc.worldsAcceptEula(room.world);
-        markStep('world');
+        if (room !== null) {
+          if (room.world !== null) await ipc.worldsAcceptEula(room.world);
+          markStep('world');
+        }
         onCreated(room);
       } catch (e: unknown) {
         setError(worldsErrorText(e));

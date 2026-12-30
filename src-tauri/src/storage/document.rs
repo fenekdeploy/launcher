@@ -168,6 +168,15 @@ pub fn load_limited<T: DeserializeOwned>(
     }
 }
 
+/// Reads a document, or its backup, and changes nothing on the disk: for a look at the
+/// data while another launcher may have it open.
+pub fn peek<T: DeserializeOwned>(path: &Path, backup: Option<&Path>) -> Option<T> {
+    [Some(path), backup]
+        .into_iter()
+        .flatten()
+        .find_map(|p| parse_limited::<T>(p, MAX_DOCUMENT_BYTES).ok())
+}
+
 /// Serializes and atomically writes a document. When `backup` is given and the
 /// current primary file is a valid document, it is first copied to the backup so
 /// one last-good version always exists.

@@ -59,7 +59,6 @@
       "tester": "ບັນຊີທົດສອບ",
       "loading": "ກຳລັງໂຫຼດໂຄງການ…",
       "unreachable": "ຕອນນີ້ບໍ່ສາມາດເຊື່ອມຕໍ່ບໍລິການຂອງໂຄງການໄດ້.",
-      "retry": "ລອງອີກຄັ້ງ",
       "closed": "ໂຄງການຍັງບໍ່ເປີດ.",
       "rules": "ກົດລະບຽບ",
       "signIn": "ເຂົ້າສູ່ບັນຊີລັນເຊີ",
@@ -323,7 +322,7 @@
         "update": "ອັບເດດ",
         "later": "ໄວ້ພາຍຫຼັງ"
       },
-      "helpTip": "ຍອດເບິ່ງຈະຖືກຄູນດ້ວຍອັດຕາຂອງທ່ານ ແລະເງິນຈະຖືກພັກໄວ້ຊົ່ວຄາວກ່ອນຈ່າຍ. ທ່ານສາມາດສົ່ງວິດີໂອໄດ້ສູງສຸດ 10 ວິດີໂອຕໍ່ມື້ ແລະມີວິດີໂອທີ່ກຳລັງສ້າງລາຍໄດ້ພ້ອມກັນໄດ້ສູງສຸດ 50 ວິດີໂອ."
+      "helpTip": "ເຮົາຈະເອົາຍອດເບິ່ງຄູນກັບອັດຕາຄ່າຕອບແທນຂອງທ່ານ ແລະຕ້ອງລໍຖ້າໜ້ອຍໜຶ່ງກ່ອນຈະໄດ້ຮັບເງິນ. ທ່ານສົ່ງວິດີໂອໄດ້ສູງສຸດ 10 ວິດີໂອຕໍ່ມື້ ແລະມີວິດີໂອທີ່ຍັງໃຊ້ງານຢູ່ພ້ອມກັນໄດ້ສູງສຸດ 50 ວິດີໂອ."
     },
     "palette": {
       "find": "ຄົ້ນຫາ",
@@ -3275,11 +3274,13 @@
           "other": "ອື່ນໆ"
         },
         "details": "ລາຍລະອຽດ (ບໍ່ບັງຄັບ)",
-        "detailsExample": "ຕົວຢ່າງ: ມີຄົນຂໍລະຫັດຜ່ານບັນຊີໃນແຊັດ"
+        "detailsExample": "ຕົວຢ່າງ: ມີຄົນຂໍລະຫັດຜ່ານບັນຊີໃນແຊັດ",
+        "needReason": "ເລືອກວ່າມີຫຍັງຜິດປົກກະຕິ."
       },
       "logsWait": "ຍັງກຳລັງຊອກຫາໄຟລ໌ບັນທຶກຢູ່. ລໍຖ້າອີກໜ້ອຍ ຫຼື ເອົາເຄື່ອງໝາຍຖືກອອກເພື່ອສົ່ງໂດຍບໍ່ແນບໄຟລ໌ບັນທຶກ.",
       "logsFailed": "ຊອກຫາໄຟລ໌ບັນທຶກບໍ່ສຳເລັດ. ກົດ “ສົ່ງ” ອີກຄັ້ງ ຫຼື ເອົາເຄື່ອງໝາຍຖືກອອກເພື່ອສົ່ງໂດຍບໍ່ແນບໄຟລ໌ບັນທຶກ.",
-      "refused": "ລະບົບບໍ່ຮັບຄຳຕິຊົມ ຈຶ່ງຍັງສົ່ງບໍ່ສຳເລັດ. ຂໍ້ຄວາມຂອງທ່ານຍັງຢູ່ບ່ອນນີ້. ລອງເອົາບາງໄຟລ໌ອອກ ແລ້ວສົ່ງອີກຄັ້ງ."
+      "refused": "ລະບົບບໍ່ຮັບຄຳຕິຊົມ ຈຶ່ງຍັງສົ່ງບໍ່ສຳເລັດ. ຂໍ້ຄວາມຂອງທ່ານຍັງຢູ່ບ່ອນນີ້. ລອງເອົາບາງໄຟລ໌ອອກ ແລ້ວສົ່ງອີກຄັ້ງ.",
+      "already": "ລັນເຊີອາດມີອັນນີ້ແລ້ວ"
     },
     "deleteInstance": {
       "delete": "ລຶບຊຸດເກມ",
@@ -4816,7 +4817,11 @@
         "sourceCheckedLabel": "ລະບົບລາຍການກວດແລ້ວ",
         "sourceCheckedTip": "ລະບົບລາຍການກວດແລ້ວ: ໄຟລ໌ຖືກເກັບໄວ້ໃນເຊີບເວີຂອງພວກເຮົາ ແລະຜ່ານການກວດຄວາມປອດໄພແລ້ວ.",
         "trailer": "ວິດີໂອຕົວຢ່າງ",
-        "trailerPlay": "ເບິ່ງວິດີໂອຕົວຢ່າງ"
+        "trailerPlay": "ເບິ່ງວິດີໂອຕົວຢ່າງ",
+        "tooBig": "ມອດແພັກນີ້ມີ {count, plural, other {# ມອດ}}. ຕ້ອງໃຊ້ໜ່ວຍຄວາມຈຳປະມານ {needs} GB ແຕ່ໃນໂທລະສັບເຄື່ອງນີ້ ເກມຈະໄດ້ໃຊ້ປະມານ {gets} GB.",
+        "forComputer": "ເກັບໄວ້ໃຊ້ໃນຄອມ",
+        "savedForComputer": "ເກັບໄວ້ໃຊ້ໃນຄອມແລ້ວ",
+        "installAnyway": "ຕິດຕັ້ງຕໍ່ໄປ"
       },
       "add": {
         "title": "ເພີ່ມ {title} ໃສ່ {name}",
@@ -5125,7 +5130,6 @@
       },
       "requests": {
         "hint": "ສິ່ງທີ່ເຈົ້າຂໍໃຫ້ເພີ່ມໃສ່ລາຍການ ແລະ ຄວາມຄືບໜ້າຂອງແຕ່ລະຄຳຂໍ.",
-        "none": "ຍັງບໍ່ມີຄຳຂໍ.",
         "refresh": "ໂຫຼດໃໝ່",
         "states": {
           "queued": "ລໍຖ້າ",
@@ -5898,7 +5902,6 @@
         "sharedNone": "ທ່ານຍັງບໍ່ໄດ້ແບ່ງປັນຫຍັງເທື່ອ.",
         "ready": "ພ້ອມແບ່ງປັນ",
         "readyHelp": "ຊຸດເກມທີ່ມີມອດ ແລະ ໄຟລ໌ຂອງທ່ານທີ່ຍັງບໍ່ໄດ້ແບ່ງປັນ.",
-        "readyNone": "ຍັງບໍ່ມີຫຍັງໃໝ່ໃຫ້ແບ່ງປັນ.",
         "requests": "ຄຳຂໍຂອງຂ້ອຍ",
         "changed": "ມີການປ່ຽນແປງ",
         "checking": "ກຳລັງກວດສອບ",
@@ -6031,7 +6034,25 @@
         "newVersion": "ລຸ້ນໃໝ່",
         "whoFixed": "ມີພຽງຜູ້ສ້າງມອດແພັກເທົ່ານັ້ນທີ່ເລືອກໄດ້ວ່າໃຜຈະໄດ້ຮັບ."
       },
-      "modpackIsInstallation": "ມອດແພັກຈະຖືກຕິດຕັ້ງເປັນຊຸດເກມໃໝ່ ທີ່ມີເວີຊັນ Minecraft, ຕົວໂຫຼດມອດ ແລະ ມອດຂອງຕົນເອງ."
+      "modpackIsInstallation": "ມອດແພັກຈະຖືກຕິດຕັ້ງເປັນຊຸດເກມໃໝ່ ທີ່ມີເວີຊັນ Minecraft, ຕົວໂຫຼດມອດ ແລະ ມອດຂອງຕົນເອງ.",
+      "packFit": {
+        "forPhone": "ສຳລັບໂທລະສັບນີ້",
+        "tabs": {
+          "light": "ເບົາ",
+          "heavy": "ໜັກ",
+          "computer": "ສຳລັບຄອມພິວເຕີ"
+        },
+        "fitHow": "ເຮົາເບິ່ງຈາກໜ່ວຍຄວາມຈຳ ແລະ ຕົວປະມວນຜົນຂອງໂທລະສັບ ພ້ອມທັງຈຳນວນມອດໃນມອດແພັກ.",
+        "heavyHow": "ອາດເປີດຊ້າ ແລະ ຫຼິ້ນກະຕຸກ. ມອດແພັກທີ່ເຮົາຍັງບໍ່ໄດ້ນັບຈຳນວນມອດຈະຢູ່ທ້າຍລາຍການ.",
+        "computerHow": "ມອດແພັກເຫຼົ່ານີ້ມີມອດຫຼາຍຈົນໂທລະສັບສ່ວນໃຫຍ່ມີໜ່ວຍຄວາມຈຳບໍ່ພໍ. ແຕ່ກໍຍັງສາມາດຕິດຕັ້ງໄດ້ທຸກອັນ.",
+        "none": "ຍັງບໍ່ມີມອດແພັກຢູ່ນີ້.",
+        "mods": "{count, plural, other {# ມອດ}}",
+        "words": {
+          "light": "ເບົາ",
+          "heavy": "ໜັກ",
+          "computer": "ສຳລັບຄອມພິວເຕີ"
+        }
+      }
     },
     "worlds": {
       "title": "ໂລກກັບໝູ່",
@@ -6100,13 +6121,6 @@
         "players": "{count, plural, =0 {ຍັງບໍ່ມີໃຜຫຼິ້ນ} other {ຜູ້ຫຼິ້ນ # ຄົນ: {names}}}",
         "health": "{tps} TPS (ແຕ່ລະ tick ໃຊ້ເວລາ {ms} ms)",
         "behind": "{count, plural, other {ເຊີບເວີເຮັດວຽກບໍ່ທັນ # ຄັ້ງໃນ 10 ນາທີທີ່ຜ່ານມາ}}",
-        "phases": {
-          "starting": "ກຳລັງເລີ່ມ",
-          "ready": "ເປີດແລ້ວ",
-          "stopping": "ກຳລັງບັນທຶກ ແລະ ປິດ",
-          "exited": "ປິດແລ້ວ",
-          "restarting": "ກຳລັງເລີ່ມໃໝ່"
-        },
         "ended": {
           "stopped": "ປິດ ແລະ ບັນທຶກໂລກແລ້ວ.",
           "server_exited": "ເຊີບເວີຂອງໂລກຢຸດເຮັດວຽກແລ້ວ.",
@@ -6124,7 +6138,6 @@
         "titleUnknownStopping": "ໂລກຂອງເຈົ້າກຳລັງບັນທຶກ ແລະ ປິດ",
         "titleUnknownClosed": "ໂລກຂອງເຈົ້າປິດແລ້ວ",
         "titleRestarting": "ໂລກ “{room}” ກຳລັງເລີ່ມໃໝ່",
-        "restarting": "{why, select, hung {ເຊີບເວີຄ້າງໃນເວລາ {time}} other {ເຊີບເວີຂັດຂ້ອງໃນເວລາ {time}}}. ລັນເຊີກຳລັງເລີ່ມເຊີບເວີໃໝ່. ໝູ່ຂອງທ່ານສາມາດລໍຖ້າໃນເກມ ແລະ ຈະເຂົ້າກັບຄືນອັດຕະໂນມັດ.",
         "restarted": "{why, select, hung {ເຊີບເວີຄ້າງໃນເວລາ {time} ແລະ ໄດ້ເລີ່ມໃໝ່ແລ້ວ.} other {ເຊີບເວີຂັດຂ້ອງໃນເວລາ {time} ແລະ ໄດ້ເລີ່ມໃໝ່ແລ້ວ.}}",
         "restartMod": "ມອດ “{mod}” ອາດເປັນສາເຫດ.",
         "restartCount": "ເລີ່ມໃໝ່ໃນຊົ່ວໂມງນີ້: {count} ຈາກ {limit} ຄັ້ງ.",
@@ -6145,21 +6158,33 @@
           "saved": "ບັນທຶກໂລກຂອງທ່ານແລ້ວ.",
           "lastMinutes": "ຂໍ້ມູນໃນຊ່ວງສອງສາມນາທີສຸດທ້າຍອາດບໍ່ໄດ້ບັນທຶກ."
         },
-        "memory": "ໜ່ວຍຄວາມຈຳ: {used} ຈາກ {max}"
+        "memory": "ໜ່ວຍຄວາມຈຳ: {used} ຈາກ {max}",
+        "titleStarting": "ໂລກ “{room}” ກຳລັງເລີ່ມ",
+        "titleUnknownStarting": "ໂລກຂອງທ່ານກຳລັງເລີ່ມ",
+        "closesNext": "ໂລກຈະປິດທັນທີທີ່ບັນທຶກສຳເລັດ.",
+        "titleReopening": "ໂລກ “{room}” ກຳລັງເປີດໃໝ່",
+        "titleUnknownReopening": "ໂລກຂອງທ່ານກຳລັງເປີດໃໝ່",
+        "reopeningShort": "ການເຊື່ອມຕໍ່ຂາດໄປ. ໝູ່ຈະເຊື່ອມຕໍ່ກັບຄືນອັດຕະໂນມັດ.",
+        "titleUnknownRestarting": "ໂລກຂອງທ່ານກຳລັງເລີ່ມໃໝ່",
+        "crashed": "{why, select, hung {ເຊີບເວີຄ້າງໃນເວລາ {time}.} other {ເຊີບເວີຂັດຂ້ອງໃນເວລາ {time}.}}",
+        "friendsReturn": "ໝູ່ຈະເຊື່ອມຕໍ່ກັບຄືນອັດຕະໂນມັດ."
       },
       "guest": {
         "title": "ໃນຫ້ອງ {room}",
         "connected": "ເຊື່ອມຕໍ່ກັບເຈົ້າຂອງຫ້ອງແລ້ວ. ກົດ «ຫຼິ້ນ» ເພື່ອເປີດເກມ.",
         "lost": "ການເຊື່ອມຕໍ່ກັບເຈົ້າຂອງຫ້ອງຂາດແລ້ວ.",
-        "path": {
-          "direct": "ການເຊື່ອມຕໍ່: ໂດຍກົງກັບຄອມພິວເຕີຂອງເຈົ້າຂອງຫ້ອງ.",
-          "relay": "ການເຊື່ອມຕໍ່: ຜ່ານເຊີບເວີຕົວກາງຂອງພວກເຮົາ ເພາະຄອມພິວເຕີທັງສອງເຄື່ອງເຊື່ອມຕໍ່ກັນໂດຍກົງບໍ່ໄດ້.",
-          "relayIn": "ການເຊື່ອມຕໍ່: ຜ່ານເຊີບເວີຕົວກາງຂອງພວກເຮົາໃນ {city} ເພາະຄອມພິວເຕີທັງສອງເຄື່ອງເຊື່ອມຕໍ່ກັນໂດຍກົງບໍ່ໄດ້."
-        },
         "reconnecting": "ການເຊື່ອມຕໍ່ກັບເຈົ້າຂອງຫ້ອງຂາດແລ້ວ. ກຳລັງເຊື່ອມຕໍ່ໃໝ່…",
         "again": "ເຊື່ອມຕໍ່ໃໝ່",
         "titleUnknown": "ໃນໂລກຂອງໝູ່",
-        "restarting": "ໂລກກຳລັງເລີ່ມໃໝ່. ຖ້າທ່ານຢູ່ໃນເກມ ເກມຈະເຊື່ອມຕໍ່ໃໝ່ເອງທັນທີທີ່ໂລກເປີດ."
+        "restarting": "ໂລກກຳລັງເລີ່ມໃໝ່. ຖ້າທ່ານຢູ່ໃນເກມ ເກມຈະເຊື່ອມຕໍ່ໃໝ່ເອງທັນທີທີ່ໂລກເປີດ.",
+        "titleLost": "ຂາດການເຊື່ອມຕໍ່ກັບໂລກ «{room}»",
+        "titleRefused": "ເຂົ້າໂລກ «{room}» ບໍ່ໄດ້",
+        "route": {
+          "direct": "ເຊື່ອມຕໍ່ກັບເຈົ້າຂອງຫ້ອງໂດຍກົງ",
+          "relay": "ເຊື່ອມຕໍ່ຜ່ານເຊີບເວີຕົວກາງ",
+          "relayIn": "ເຊື່ອມຕໍ່ຜ່ານເຊີບເວີຕົວກາງ: {city}"
+        },
+        "relayWhy": "ຄອມພິວເຕີທັງສອງເຄື່ອງເຊື່ອມຕໍ່ກັນໂດຍກົງບໍ່ໄດ້ ຈຶ່ງເຊື່ອມຕໍ່ຜ່ານເຊີບເວີຕົວກາງຂອງພວກເຮົາ."
       },
       "refusals": {
         "BAD_FRAME": "ລັນເຊີຂອງເຈົ້າຂອງໂລກອ່ານຂໍ້ມູນຈາກລັນເຊີຂອງເຈົ້າບໍ່ໄດ້. ໃຫ້ອັບເດດລັນເຊີທັງສອງ.",
@@ -6399,7 +6424,6 @@
         "title": "ໂລກຫຼິ້ນຄົນດຽວຂອງເຈົ້າ",
         "hint": "ສາມາດສຳເນົາໂລກເຫຼົ່ານີ້ໄປເປັນໂລກທີ່ຫຼິ້ນກັບໝູ່ໄດ້. ຕົ້ນສະບັບຍັງຢູ່ໃນຊຸດເກມເດີມ.",
         "meta": "{installation}, {game}",
-        "none": "ຍັງບໍ່ມີໂລກຫຼິ້ນຄົນດຽວໃນຊຸດເກມຂອງເຈົ້າ.",
         "importNamed": "ນຳເຂົ້າ {name}",
         "metaSize": "{installation}, {game}, {size}"
       },
@@ -6559,7 +6583,18 @@
         "prepButton": "ດາວໂຫຼດລ່ວງໜ້າ",
         "prepDone": "ດາວໂຫຼດທຸກຢ່າງແລ້ວ. ເມື່ອໂລກເປີດ ຈະເຂົ້າຮ່ວມໄດ້ໃນບໍ່ເທົ່າໃດວິນາທີ.",
         "notify": "ແຈ້ງເຕືອນເມື່ອໂລກເປີດ",
-        "closedTitle": "ໂລກປິດຢູ່"
+        "closedTitle": "ໂລກປິດຢູ່",
+        "metaOne": "ກຳລັງລໍຖ້າມອດ {mod}",
+        "metaMany": "ມອດພ້ອມແລ້ວ: {ready, number} ຈາກ {total, number}",
+        "notMade": "ຍັງບໍ່ໄດ້ສ້າງໂລກ",
+        "note": "{count, plural, other {ກຳລັງຊອກຫາ ແລະ ກວດສອບມອດ. ເມື່ອທຸກຢ່າງພ້ອມ ໂລກຈະຖືກສ້າງໃຫ້ອັດຕະໂນມັດ.}}",
+        "slow": "ການກວດສອບໃຊ້ເວລາດົນກວ່າປົກກະຕິ ແຕ່ລະບົບຈະສ້າງໂລກໃຫ້ທ່ານເອງຢູ່ດີ. ບໍ່ຢາກລໍຖ້າບໍ? ຂໍໃຫ້ໝູ່ຕິດຕັ້ງ{count, plural, =1 {ມອດນີ້} other {ມອດເຫຼົ່ານີ້}} ແລ້ວເຊີນໝູ່ເຂົ້າມາຫຼິ້ນໃນໂລກແບບຫຼິ້ນຄົນດຽວຂອງທ່ານ.",
+        "busy": "ມອດພ້ອມແລ້ວ. ເມື່ອທ່ານປິດເກມ ໂລກຈະຖືກສ້າງໃຫ້ອັດຕະໂນມັດ.",
+        "missingOne": "ຊອກບໍ່ພົບມອດ {mod}. ຍັງຫຼິ້ນນຳກັນໂດຍໃຊ້ມອດນີ້ໄດ້: ຂໍໃຫ້ໝູ່ຕິດຕັ້ງມອດນີ້ຄືກັນ ແລ້ວເຂົ້າໂລກແບບຫຼິ້ນຄົນດຽວຂອງທ່ານເພື່ອເຊີນໝູ່ເຂົ້າມາຫຼິ້ນ.",
+        "missingMany": "ຊອກບໍ່ພົບມອດເຫຼົ່ານີ້. ຍັງຫຼິ້ນນຳກັນໂດຍໃຊ້ມອດເຫຼົ່ານີ້ໄດ້: ຂໍໃຫ້ໝູ່ຕິດຕັ້ງມອດເຫຼົ່ານີ້ຄືກັນ ແລ້ວເຂົ້າໂລກແບບຫຼິ້ນຄົນດຽວຂອງທ່ານເພື່ອເຊີນໝູ່ເຂົ້າມາຫຼິ້ນ.",
+        "stop": "ຍົກເລີກ",
+        "remove": "ເອົາອອກ",
+        "play": "ເປີດເກມ"
       },
       "signedOut": {
         "ownTitle": "ໂລກຂອງເຈົ້າກັບໝູ່",
@@ -6567,10 +6602,6 @@
         "signInAgain": "ການເຂົ້າລະບົບບັນຊີລັນເຊີໝົດອາຍຸແລ້ວ. ກະລຸນາເຂົ້າລະບົບອີກຄັ້ງ.",
         "serversTitle": "ເຊີບເວີອອນລາຍ",
         "serversText": "ເຊີບເວີໃຫຍ່ທີ່ມີຊຸມຊົນຂອງຕົນເອງ. ບໍ່ຕ້ອງມີບັນຊີລັນເຊີ.",
-        "serversLoading": "ກຳລັງຊອກຫາເຊີບເວີ…",
-        "serversOfflineTitle": "ບໍ່ໄດ້ເຊື່ອມຕໍ່ອິນເຕີເນັດ",
-        "serversOfflineText": "ເຊີບເວີຈະປາກົດຢູ່ນີ້ ເມື່ອລັນເຊີກັບມາອອນລາຍ.",
-        "serversNone": "ຕອນນີ້ບໍ່ມີເຊີບເວີໃຫ້ສະແດງ.",
         "moreTitle": "ບັນຊີລັນເຊີໃຫ້ຫຍັງອີກແດ່",
         "skinsTitle": "ສະກິນ ແລະຜ້າຄຸມ",
         "skinsText": "ມີທັງແບບ HD ແລະແບບເຄື່ອນໄຫວ. ທຸກຄົນທີ່ໃຊ້ມອດລັນເຊີຈະເຫັນໄດ້.",
@@ -6645,8 +6676,6 @@
         "offHint": "ມອດຖືກປິດຢູ່ໃນການຕັ້ງຄ່າ. ຖ້າເປີດມັນ ມັນຈະເລີ່ມເຮັດວຽກເມື່ອເປີດເກມຄັ້ງຕໍ່ໄປ.",
         "turnedOn": "ເປີດມອດລັນເຊີແລ້ວ. ປິດແລ້ວເປີດເກມໃໝ່ເພື່ອເຊີນໝູ່.",
         "turnOn": "ເປີດ",
-        "modsTitle": "ໝູ່ຈະຕິດຕັ້ງມອດເຫຼົ່ານີ້ອັດຕະໂນມັດບໍ່ໄດ້",
-        "modsHint": "ມອດເຫຼົ່ານີ້ບໍ່ມີໃນລາຍການຂອງລັນເຊີ. ເພີ່ມມອດດ້ວຍລິ້ງໃນແຖບ «ມອດ», ເອົາອອກຈາກຊຸດເກມ ຫຼື ເປີດໂລກຕໍ່ໄປໄດ້ ຖ້າໝູ່ມີມອດດຽວກັນຢູ່ແລ້ວ.",
         "showFiles": "ສະແດງໄຟລ໌",
         "tag": "ໂລກຫຼິ້ນຄົນດຽວ",
         "openWhile": "ເປີດຂະນະທີ່ {owner} ຫຼິ້ນຢູ່",
@@ -6654,10 +6683,20 @@
         "phoneLimit": "ໝູ່ເຂົ້າໄດ້ສູງສຸດ {count, plural, other {# ຄົນ}} ພ້ອມກັນ: ໂທລະສັບຕ້ອງເປີດທັງໂລກ ແລະ ເກມຂອງເຈົ້າ ຈຶ່ງຮ້ອນຂຶ້ນ ແລະ ແບັດໝົດໄວຂຶ້ນ.",
         "phoneWeakTitle": "ໂທລະສັບນີ້ເປີດໂລກໃຫ້ໝູ່ບໍ່ໄຫວ",
         "phoneWeakHint": "ການເປີດເຊີບເວີ ແລະ ເກມພ້ອມກັນໃນໂທລະສັບນີ້ຊ້າເກີນໄປ. ໃຫ້ໝູ່ເຊີນເຈົ້າເຂົ້າໂລກຂອງເຂົາເຈົ້າແທນໄດ້.",
-        "harmfulTitle": "ມອດເຫຼົ່ານີ້ຖືກບລັອກເພາະເປັນອັນຕະລາຍ",
-        "harmfulHint": "ເອົາມອດເຫຼົ່ານີ້ອອກຈາກຊຸດເກມກ່ອນເປີດໂລກໃຫ້ໝູ່.",
         "openAnyway": "ເປີດຕໍ່ໄປ",
-        "tooManyInvites": "ມີຄຳເຊີນເຂົ້າໂລກນີ້ທີ່ຍັງໃຊ້ໄດ້ຢູ່ 20 ຄຳເຊີນແລ້ວ ຈຶ່ງຍັງສົ່ງເພີ່ມບໍ່ໄດ້. ແຕ່ລະຄຳເຊີນໃຊ້ໄດ້ 24 ຊົ່ວໂມງ ລອງໃໝ່ພາຍຫຼັງ."
+        "tooManyInvites": "ມີຄຳເຊີນເຂົ້າໂລກນີ້ທີ່ຍັງໃຊ້ໄດ້ຢູ່ 20 ຄຳເຊີນແລ້ວ ຈຶ່ງຍັງສົ່ງເພີ່ມບໍ່ໄດ້. ແຕ່ລະຄຳເຊີນໃຊ້ໄດ້ 24 ຊົ່ວໂມງ ລອງໃໝ່ພາຍຫຼັງ.",
+        "phoneWeakShort": "ໃຫ້ໝູ່ເຊີນທ່ານເຂົ້າໂລກຂອງເຂົາເຈົ້າແທນ.",
+        "harmfulOne": "ມອດ {mod} ເປັນອັນຕະລາຍ",
+        "harmfulMany": "ມອດອັນຕະລາຍ: {count, number}",
+        "harmfulRemove": "{count, plural, other {ລຶບມອດອັນຕະລາຍອອກເພື່ອເຊີນໝູ່.}}",
+        "waitOne": "ກຳລັງຊອກຫາມອດ {mod}",
+        "waitMany": "ກຳລັງຊອກຫາມອດ: ພ້ອມແລ້ວ {ready, number} ຈາກ {total, number}",
+        "waitHint": "ເມື່ອກວດສອບແລ້ວ ທ່ານຈະເຊີນໝູ່ໄດ້.",
+        "missingOne": "ຊອກຫາມອດ {mod} ບໍ່ພົບ",
+        "missingMany": "{count, plural, other {ຊອກຫາມອດບໍ່ພົບ # ມອດ}}",
+        "missingHint": "{count, plural, other {ໝູ່ຈະຕ້ອງຕິດຕັ້ງມອດເອງ.}}",
+        "failedTitle": "ເປີດໂລກໃຫ້ໝູ່ບໍ່ສຳເລັດ",
+        "again": "ລອງໃໝ່"
       },
       "openCount": "ເປີດ · {online} ຈາກ {max}",
       "playingCount": "{online} ຈາກ {max}",
@@ -6680,10 +6719,6 @@
         "stopAndStart": "ປິດໂລກແລ້ວໂອນ",
         "starting": "ກຳລັງກຽມ…",
         "betterAction": "ໂອນໃຫ້ {nick}",
-        "sourceTitle": "ກຳລັງໂອນການໂຮສໃຫ້ {nick}",
-        "sourceTitleUnknown": "ກຳລັງໂອນການໂຮສ",
-        "targetTitle": "{nick} ຕ້ອງການໂອນການໂຮສໃຫ້ທ່ານ",
-        "targetTitleUnknown": "ກຳລັງຮັບການໂຮສໂລກນີ້",
         "offerMeta": "{size} · {files, plural, other {# ໄຟລ໌}}",
         "offerHint": "ກົດຮັບໃນຄອມພິວເຕີເຄື່ອງນີ້ເພື່ອດາວໂຫຼດໂລກ ແລະ ເປັນໂຮສ. ທ່ານຕ້ອງຍອມຮັບ EULA ຂອງ Minecraft ກ່ອນເປີດໂລກຄັ້ງທຳອິດ. ຢ່າປິດ Fenek ຈົນກວ່າຈະໂອນສຳເລັດ.",
         "phoneOnly": "ເປີດ Fenek ໃນຄອມພິວເຕີເພື່ອຮັບໂລກນີ້ ແລະ ເປັນໂຮສ.",
@@ -6697,16 +6732,31 @@
         "expired": "ຄຳຂໍໂອນໝົດອາຍຸກ່ອນທີ່ຈະມີການຕອບຮັບ.",
         "phases": {
           "preparing": "ກຳລັງສຳຮອງຂໍ້ມູນໂລກ ແລະ ກຽມໂອນ…",
-          "waiting": "ກຳລັງລໍຖ້າໂຮສໃໝ່ກົດຮັບໃນຄອມພິວເຕີຂອງຕົນ…",
-          "sending": "ກຳລັງສົ່ງໄຟລ໌ໂລກ…",
-          "receiving": "ກຳລັງດາວໂຫຼດ ແລະ ກວດສອບໄຟລ໌ໂລກ…",
-          "committing": "ກຳລັງໂອນສິດເຈົ້າຂອງຫ້ອງ…",
-          "done": "ໂອນສຳເລັດແລ້ວ.",
-          "failed": "ໂອນບໍ່ສຳເລັດ."
-        }
+          "committing": "ກຳລັງໂອນສິດເຈົ້າຂອງຫ້ອງ…"
+        },
+        "targetTitle": "{nick} ກຳລັງໂອນໂລກ «{room}» ໃຫ້ທ່ານ",
+        "offerShort": "ຈາກນີ້ໄປ ໂລກນີ້ຈະເປີດຢູ່ໃນຄອມພິວເຕີຂອງທ່ານ.",
+        "sending": "ກຳລັງໂອນໂລກ «{room}»",
+        "receiving": "ກຳລັງດາວໂຫຼດໂລກ «{room}»",
+        "handed": "ໂອນໂລກ «{room}» ແລ້ວ",
+        "taken": "ຕອນນີ້ໂລກ «{room}» ເປັນຂອງທ່ານແລ້ວ",
+        "notDone": "ໂອນໂລກ «{room}» ບໍ່ສຳເລັດ",
+        "waitingFor": "ກຳລັງລໍຖ້າ {nick} ຕອບຮັບການໂອນໃນຄອມພິວເຕີຂອງຕົນ…",
+        "acceptAgain": "ຮັບອີກຄັ້ງ"
       },
       "keptOnPhone": "ຢູ່ໂທລະສັບເຄື່ອງນີ້",
-      "phoneRoom": "ຕ້ອງໃຊ້ຄອມເພື່ອເປີດຫ້ອງ. ຖ້າໃຊ້ໂທລະສັບ ໃຫ້ເຊີນໝູ່ຈາກໃນເກມໄດ້ເລີຍ: ເຂົ້າໂລກແບບຫຼິ້ນຄົນດຽວ ແລ້ວແຕະ «ເຊີນໝູ່»."
+      "phoneRoom": "ຕ້ອງໃຊ້ຄອມເພື່ອເປີດຫ້ອງ. ຖ້າໃຊ້ໂທລະສັບ ໃຫ້ເຊີນໝູ່ຈາກໃນເກມໄດ້ເລີຍ: ເຂົ້າໂລກແບບຫຼິ້ນຄົນດຽວ ແລ້ວແຕະ «ເຊີນໝູ່».",
+      "disconnectShort": "ອອກ",
+      "missing": {
+        "more": "{count, plural, other {ແລະອີກ #}}",
+        "title": "ມອດນອກລາຍການ: {count, number}",
+        "states": {
+          "searching": "ກຳລັງຊອກຫາ",
+          "checking": "ກຳລັງກວດສອບ",
+          "ready": "ພ້ອມແລ້ວ",
+          "not_found": "ບໍ່ພົບ"
+        }
+      }
     },
     "advancements": {
       "title": "ຄວາມກ້າວໜ້າ",
@@ -6929,7 +6979,6 @@
       "paging": "ໜ້າລາຍຊື່",
       "loading": "ກຳລັງໂຫຼດລາຍຊື່",
       "failed": "ໂຫຼດລາຍຊື່ບໍ່ໄດ້. ກວດເບິ່ງການເຊື່ອມຕໍ່ ແລ້ວລອງໃໝ່.",
-      "retry": "ລອງໃໝ່",
       "nothing": "ບໍ່ພົບຜົນລັບ. ລອງປ່ຽນຄຳຄົ້ນຫາ ຫຼື ຕົວກອງ.",
       "reset": "ລ້າງຕົວກອງ",
       "detailsLoading": "ກຳລັງໂຫຼດລາຍລະອຽດ",
@@ -7610,7 +7659,12 @@
       "noticeZypper": "ລັນເຊີນີ້ຕິດຕັ້ງຈາກແພັກເກດ .rpm ແລະ ຮັບອັບເດດຈາກແຫຼ່ງແພັກເກດຂອງພວກເຮົາສຳລັບ zypper.",
       "availableBodyRestart": "ດາວໂຫຼດອັບເດດຕອນນີ້ ແລ້ວເປີດລັນເຊີໃໝ່ເພື່ອຕິດຕັ້ງ.",
       "readyBodyRestart": "ດາວໂຫຼດ ແລະ ກວດສອບອັບເດດແລ້ວ. ລັນເຊີນີ້ບໍ່ໄດ້ຢູ່ໃນໂຟນເດີຕິດຕັ້ງ ຈຶ່ງຕ້ອງເປີດລັນເຊີໃໝ່ກ່ອນ ອັບເດດຈຶ່ງຈະຕິດຕັ້ງ.",
-      "readyShortRestart": "ດາວໂຫຼດແລ້ວ. ເປີດລັນເຊີໃໝ່ເພື່ອຕິດຕັ້ງ."
+      "readyShortRestart": "ດາວໂຫຼດແລ້ວ. ເປີດລັນເຊີໃໝ່ເພື່ອຕິດຕັ້ງ.",
+      "space": {
+        "needsSpace": "ອັບເດດຕ້ອງໃຊ້ພື້ນທີ່",
+        "barTitle": "ພື້ນທີ່ບໍ່ພໍສຳລັບອັບເດດ",
+        "barSub": "ຕ້ອງໃຊ້ {need} ແຕ່ມີພື້ນທີ່ວ່າງພຽງ {free}."
+      }
     },
     "downloads": {
       "title": "ການດາວໂຫຼດ",
@@ -8254,7 +8308,8 @@
       },
       "safetyTipShort": "ຢ່າບອກລະຫັດຜ່ານ ຫຼື ລະຫັດຈາກອີເມວ ແລະ SMS ໃຫ້ໃຜຮູ້ ແມ່ນແຕ່ໝູ່ກໍຕາມ.",
       "askTitle": "ເຂົ້າລະບົບເພື່ອຖາມເຟເນັກ",
-      "askSignedOut": "ບັນທຶກຄຳຖາມຂອງທ່ານໄວ້ແລ້ວ. ເມື່ອເຂົ້າສູ່ລະບົບ ທ່ານຈະເຫັນຄຳຖາມຢູ່ບ່ອນນີ້. ສ້າງບັນຊີໄດ້ຟຣີ."
+      "askSignedOut": "ບັນທຶກຄຳຖາມຂອງທ່ານໄວ້ແລ້ວ. ເມື່ອເຂົ້າສູ່ລະບົບ ທ່ານຈະເຫັນຄຳຖາມຢູ່ບ່ອນນີ້. ສ້າງບັນຊີໄດ້ຟຣີ.",
+      "askFirst": "ມັນຊ່ວຍເລື່ອງມອດ, ເກມເດັ້ງ ແລະ ການຫຼິ້ນກັບໝູ່ໄດ້. ສ້າງບັນຊີໄດ້ຟຣີ."
     },
     "voice": {
       "call": "ໂທ",
@@ -9396,7 +9451,8 @@
         "noSpace": "ໂທລະສັບມີພື້ນທີ່ບໍ່ພໍສຳລັບໄຟລ໌ນີ້.",
         "tooLarge": "ໄຟລ໌ນີ້ໃຫຍ່ເກີນໄປສຳລັບລັນເຊີ.",
         "unreadable": "ອ່ານໄຟລ໌ບໍ່ໄດ້.",
-        "addShaderPack": "ເພີ່ມເຊດເດີ"
+        "addShaderPack": "ເພີ່ມເຊດເດີ",
+        "bedrockWorld": "ໂລກນີ້ມາຈາກ Minecraft ສຳລັບໂທລະສັບ ຫຼື ເຄື່ອງເກມຄອນໂຊນ (Bedrock Edition). Java Edition ເປີດບໍ່ໄດ້."
       },
       "folderFallback": {
         "titles": {
@@ -9700,7 +9756,7 @@
       "graphicsShaders": "Iris ລຸ້ນກ່ອນ 1.12, Oculus ແລະ OptiFine ໃຊ້ໄດ້ກັບ OpenGL ເທົ່ານັ້ນ",
       "zinkUsual": "ປົກກະຕິ",
       "zinkName": "Zink",
-      "zinkAsk": "ເມື່ອໃຊ້ Zink ເກມຈະຊ້າລົງຫຼາຍເທົ່າ: ເຊັ່ນ ຈາກ 60 ເຫຼືອ 10 ເຟຣມຕໍ່ວິນາທີ. ເປີດສະເພາະເມື່ອຕ້ອງການໃຊ້ເຊດເດີ.",
+      "zinkAsk": "ເມື່ອໃຊ້ Zink ເກມຈະຊ້າລົງ, ແລະ ຖ້າໃຊ້ເຊດເດີນຳຈະຊ້າລົງຫຼາຍ: ເຫຼືອປະມານ 10 ເຟຣມຕໍ່ວິນາທີ. ເປີດສະເພາະເມື່ອຕ້ອງການໃຊ້ເຊດເດີ.",
       "zinkTurnOn": "ເປີດ Zink",
       "zinkHint": "Zink ຮອງຮັບ OpenGL 4.6 ຢ່າງເຕັມຮູບແບບ, ຈຶ່ງໃຊ້ເຊດເດີ OptiFine ແລະ Iris ໄດ້, ແຕ່ເກມຈະຊ້າລົງ. ຈະດາວໂຫຼດປະມານ 10 MB ເມື່ອເລີ່ມເກມຄັ້ງທຳອິດ.",
       "playElsewhere": {
@@ -9963,7 +10019,8 @@
         "warning": "ຖ້າທ່ານບໍ່ໄດ້ຫາກໍພິມຂໍ້ມູນນີ້ດ້ວຍຕົນເອງ ໃຫ້ກົດ «ຍັງບໍ່ແມ່ນຕອນນີ້»."
       },
       "journal": {
-        "fatalAlert": "ລັນເຊີຢຸດເຮັດວຽກຍ້ອນຂໍ້ຜິດພາດພາຍໃນ.\n\nໄດ້ບັນທຶກຂໍ້ຜິດພາດໄວ້ແລ້ວ. ກະລຸນາເປີດລັນເຊີອີກຄັ້ງເພື່ອສົ່ງລາຍງານ."
+        "fatalAlert": "ລັນເຊີຢຸດເຮັດວຽກຍ້ອນຂໍ້ຜິດພາດພາຍໃນ.\n\nໄດ້ບັນທຶກຂໍ້ຜິດພາດໄວ້ແລ້ວ. ກະລຸນາເປີດລັນເຊີອີກຄັ້ງເພື່ອສົ່ງລາຍງານ.",
+        "noWebview": "ລັນເຊີເປີດບໍ່ໄດ້ ເພາະບໍ່ມີ WebView2 ເຊິ່ງເປັນສ່ວນປະກອບຂອງ Windows.\n\nກະລຸນາຕິດຕັ້ງ Fenek Launcher ອີກຄັ້ງເພື່ອໃຫ້ WebView2 ກັບຄືນມາ. ໂລກ ແລະ ມອດຂອງທ່ານຍັງຢູ່ຄົບ."
       },
       "discord": {
         "getLauncher": "ດາວໂຫຼດລັນເຊີ",
@@ -10522,7 +10579,7 @@
       "spare": {
         "title": "ໄຟລ໌ລັນເຊີທີ່ບໍ່ໃຊ້ · {size}",
         "text": "ລຸ້ນເກມ, ໄລບຣາຣີ ແລະ Java ທີ່ບໍ່ມີຊຸດເກມໃດຕ້ອງໃຊ້ແລ້ວ ລວມທັງໄຟລ໌ທີ່ດາວໂຫຼດບໍ່ສຳເລັດ. ໂລກ, ມອດ ແລະ ພາບໜ້າຈໍຈະຍັງຢູ່.",
-        "short": "ລຸ້ນເກມ ແລະ Java ທີ່ບໍ່ໃຊ້ແລ້ວ ລວມທັງໄຟລ໌ທີ່ດາວໂຫຼດບໍ່ສຳເລັດ. ໂລກ ແລະ ມອດຈະຍັງຢູ່.",
+        "short": "ລຸ້ນເກມທີ່ບໍ່ໃຊ້ແລ້ວ. ໂລກ ແລະ ມອດຈະຍັງຢູ່.",
         "button": "ລຶບ",
         "clearing": "ກຳລັງລຶບ…"
       },
@@ -10545,7 +10602,7 @@
         "title": "ພື້ນທີ່ເກັບຂໍ້ມູນລະບົບ",
         "text": "ລະບົບຈະສະແດງໄຟລ໌ຂະໜາດໃຫຍ່, ໄຟລ໌ຊົ່ວຄາວ ແລະ ແອັບທີ່ທ່ານບໍ່ໄດ້ໃຊ້.",
         "phoneTitle": "ພື້ນທີ່ໂທລະສັບ",
-        "phoneText": "Android ຈະສະແດງວ່າມີຫຍັງກິນພື້ນທີ່ຢູ່.",
+        "phoneText": "ຈະສະແດງວ່າມີຫຍັງກິນພື້ນທີ່ຢູ່.",
         "button": "ເປີດ"
       },
       "takes": "ໃຊ້ພື້ນທີ່ປະມານ {size}",
@@ -10553,7 +10610,10 @@
       "waitsOther": "ເມື່ອມີພື້ນທີ່ພໍ ລັນເຊີຈະເຮັດວຽກທີ່ຄ້າງໄວ້ຕໍ່ຈົນສຳເລັດອັດຕະໂນມັດ.",
       "hintMove": "ດິສກ໌ {disk} ໃກ້ເຕັມແລ້ວ. ໃນດິສກ໌ {other} ມີພື້ນທີ່ຫວ່າງ {free}. ຍ້າຍເກມໄປໄວ້ທີ່ນັ້ນບໍ?",
       "hintMoveButton": "ຍ້າຍໄປ {other}",
-      "hintLow": "{where, select, phone {ໃນໂທລະສັບ} none {ໃນດິສກ໌} other {ໃນດິສກ໌ {disk}}} ເຫຼືອພື້ນທີ່ໜ້ອຍແລ້ວ: ຫວ່າງ {free}."
+      "hintLow": "{where, select, phone {ໃນໂທລະສັບ} none {ໃນດິສກ໌} other {ໃນດິສກ໌ {disk}}} ເຫຼືອພື້ນທີ່ໜ້ອຍແລ້ວ: ຫວ່າງ {free}.",
+      "leadUpdate": "ການອັບເດດລັນເຊີຕ້ອງການ {need} ແຕ່{where, select, phone {ໃນໂທລະສັບ} none {ໃນດິສກ໌} other {ໃນດິສກ໌ {disk}}} ເຫຼືອພື້ນທີ່ຫວ່າງພຽງ {free}.",
+      "waitsUpdate": "ເມື່ອມີພື້ນທີ່ພໍ ການອັບເດດຈະດຳເນີນຕໍ່ອັດຕະໂນມັດ.",
+      "waitsUpdatePhone": "ຫຼັງຈາກນັ້ນ ການອັບເດດຈະດຳເນີນຕໍ່ອັດຕະໂນມັດ."
     },
     "startup": {
       "title": "ກຳລັງເປີດ",
@@ -10592,6 +10652,37 @@
       "help2": "ຕິດຕັ້ງອັບເດດ macOS ຫຼື Safari ທີ່ສະແດງຂຶ້ນມາ.",
       "help3": "ເປີດລັນເຊີອີກຄັ້ງ.",
       "helpKeep": "ໄຟລ໌, ໂລກ ແລະ ການຕັ້ງຄ່າຂອງທ່ານຈະບໍ່ຫາຍໄປ."
+    },
+    "loadFailed": {
+      "offlineTitle": "ບໍ່ມີອິນເຕີເນັດ",
+      "offlineText": "ບໍ່ມີອິນເຕີເນັດກໍຍັງຫຼິ້ນໄດ້. ເມື່ອເຊື່ອມຕໍ່ໄດ້ອີກຄັ້ງ ໜ້ານີ້ຈະໂຫຼດເອງ.",
+      "title": "ໂຫຼດໜ້ານີ້ບໍ່ໄດ້",
+      "retry": "ລອງອີກຄັ້ງ"
+    },
+    "signInWays": {
+      "noGameText": "ຊື້ເກມດ້ວຍອີເມວອື່ນບໍ? ກະລຸນາເຂົ້າສູ່ລະບົບດ້ວຍບັນຊີນັ້ນ. Minecraft ໃນມືຖື ຫຼື ເຄື່ອງເກມຄອນໂຊນ (Bedrock) ເປັນຄົນລະເກມ ໃຊ້ກັບບ່ອນນີ້ບໍ່ໄດ້.",
+      "buy": "ຊື້ເກມ",
+      "other": "ໃຊ້ບັນຊີອື່ນ",
+      "byNick": "ຫຼິ້ນດ້ວຍຊື່ຫຼິ້ນ",
+      "childTitle": "ນີ້ແມ່ນບັນຊີເດັກ",
+      "childText": "ກະລຸນາຂໍໃຫ້ຜູ້ໃຫຍ່ອະນຸຍາດໃຫ້ຫຼິ້ນອອນລາຍໃນການຕັ້ງຄ່າຄອບຄົວຂອງ Microsoft ແລ້ວເຂົ້າສູ່ລະບົບອີກຄັ້ງ.",
+      "family": "ຕັ້ງຄ່າຄອບຄົວ",
+      "termsTitle": "ຍັງຕ້ອງຍອມຮັບຂໍ້ກຳນົດ Xbox",
+      "termsText": "ກະລຸນາໃຊ້ບັນຊີນີ້ເຂົ້າສູ່ລະບົບຢູ່ xbox.com ແລະຍອມຮັບຂໍ້ກຳນົດ ແລ້ວກັບມາເຂົ້າສູ່ລະບົບທີ່ນີ້ອີກຄັ້ງ.",
+      "xbox": "ເປີດ xbox.com",
+      "declinedTitle": "ການເຂົ້າສູ່ລະບົບຖືກຍົກເລີກໃນມືຖື",
+      "declinedText": "ຖ້າຍົກເລີກໂດຍບໍ່ຕັ້ງໃຈ ກະລຸນາຂໍລະຫັດໃໝ່.",
+      "offlineTitle": "ຂໍລະຫັດບໍ່ສຳເລັດ",
+      "retry": "ລອງອີກຄັ້ງ",
+      "savedReauth": "ເຂົ້າບັນຊີ {name} ອີກຄັ້ງ",
+      "savedReauthText": "Microsoft ຂໍໃຫ້ເຂົ້າສູ່ລະບົບອີກຄັ້ງ. ເກມຈະເປີດບໍ່ໄດ້ຈົນກວ່າຈະເຂົ້າສູ່ລະບົບ.",
+      "savedNoGame": "ບັນຊີ {name} ບໍ່ມີເກມແລ້ວ",
+      "savedNoGameText": "ການສະໝັກ Game Pass ອາດໝົດອາຍຸແລ້ວ. ກະລຸນາຕໍ່ອາຍຸ ຫຼື ເຂົ້າສູ່ລະບົບດ້ວຍບັນຊີທີ່ຊື້ເກມໄວ້.",
+      "savedRestricted": "ບັນຊີ {name} ຖືກຈຳກັດ",
+      "setupNick": "ເຫຼືອແຕ່ຕັ້ງຊື່ຫຼິ້ນ",
+      "setupNickText": "ຊື້ເກມແລ້ວ ແຕ່ຍັງເປີດບໍ່ໄດ້ຖ້າບໍ່ມີຊື່ຫຼິ້ນ.",
+      "setupXbox": "ເຫຼືອແຕ່ສ້າງໂປຣໄຟລ໌ Xbox",
+      "savedRestrictedText": "ກະລຸນາຂໍໃຫ້ຜູ້ໃຫຍ່ອະນຸຍາດໃຫ້ຫຼິ້ນອອນລາຍໃນການຕັ້ງຄ່າຄອບຄົວຂອງ Microsoft."
     }
   },
   "errors": {
@@ -10647,7 +10738,7 @@
     "Deleting the old data folder": "ກຳລັງລຶບໂຟນເດີຂໍ້ມູນເກົ່າ",
     "Couldn’t save details of an interrupted operation.": "ບໍ່ສາມາດບັນທຶກລາຍລະອຽດຂອງການດຳເນີນການທີ່ຖືກຂັດຈັງຫວະໄດ້.",
     "Couldn’t download {what} (HTTP {status}).": "ດາວໂຫຼດ {what} ບໍ່ສຳເລັດ (HTTP {status}).",
-    "The map stopped drawing.": "ການແຕ້ມແຜນທີ່ຢຸດແລ້ວ.",
+    "The map stopped rendering.": "ການແຕ້ມແຜນທີ່ຢຸດແລ້ວ.",
     "Duplicating stopped.": "ການສ້າງສຳເນົາຖືກຢຸດແລ້ວ.",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "ແຕ່ລະຕົວເລືອກ JVM ຕ້ອງຂຶ້ນຕົ້ນດ້ວຍ \"-\" ແລະຂຽນຄ່າຫຼັງ \"=\": {option}",
     "Each part of the feed can only be hidden once.": "ແຕ່ລະສ່ວນຂອງຟີດສາມາດເຊື່ອງໄດ້ພຽງຄັ້ງດຽວ.",
@@ -10724,7 +10815,7 @@
     "mod loader metadata": "ຂໍ້ມູນກຳກັບຕົວໂຫຼດມອດ",
     "There’s no Java program at this path.": "ບໍ່ພົບໂປຣແກຣມ Java ໃນເສັ້ນທາງນີ້.",
     "No RTX Remix release found.": "ບໍ່ພົບລຸ້ນທາງການຂອງ RTX Remix.",
-    "The mirror has no address for this.": "ບໍ່ມີທີ່ຢູ່ໃນເຊີບເວີສຳເນົາ.",
+    "The mirror doesn’t have this file.": "ບໍ່ມີທີ່ຢູ່ໃນເຊີບເວີສຳເນົາ.",
     "No modpacks were found in this launcher’s folder.": "ບໍ່ພົບມອດແພັກໃນໂຟນເດີຂອງລັນເຊີນີ້.",
     "There’s no client for this source.": "ບໍ່ມີໄຄລເອັນສຳລັບແຫຼ່ງນີ້.",
     "There’s no download waiting for an answer.": "ບໍ່ມີການດາວໂຫຼດທີ່ກຳລັງລໍຖ້າຄຳຕອບ.",
@@ -11120,7 +11211,7 @@
     "The host changed the room's mods. Press Play again to get them.": "ເຈົ້າຂອງຫ້ອງປ່ຽນມອດຂອງຫ້ອງແລ້ວ. ກົດ «ຫຼິ້ນ» ອີກຄັ້ງເພື່ອຮັບມອດເຫຼົ່ານັ້ນ.",
     "The host’s address doesn’t match.": "ທີ່ຢູ່ຂອງເຈົ້າຂອງຫ້ອງບໍ່ກົງກັນ.",
     "Can’t reach the host’s computer.": "ຕິດຕໍ່ຄອມພິວເຕີຂອງເຈົ້າຂອງຫ້ອງບໍ່ໄດ້.",
-    "The host’s nick can’t join as a guest.": "ໃຊ້ຊື່ຫຼິ້ນຂອງເຈົ້າຂອງຫ້ອງເຂົ້າຮ່ວມເປັນແຂກບໍ່ໄດ້.",
+    "The host’s nick isn’t available to guests.": "ໃຊ້ຊື່ຫຼິ້ນຂອງເຈົ້າຂອງຫ້ອງເຂົ້າຮ່ວມເປັນແຂກບໍ່ໄດ້.",
     "The icon can’t be larger than 512 KB.": "ໄອຄອນຕ້ອງບໍ່ໃຫຍ່ກວ່າ 512 KB.",
     "Couldn’t read the icon.": "ອ່ານໄອຄອນບໍ່ໄດ້.",
     "The icon must be a PNG, JPEG or WebP picture no larger than 2048 pixels.": "ໄອຄອນຕ້ອງເປັນຮູບ PNG, JPEG ຫຼື WebP ຂະໜາດບໍ່ເກີນ 2048 ພິກເຊລ.",
@@ -11192,7 +11283,7 @@
     "Couldn’t read the modpack.": "ອ່ານມອດແພັກບໍ່ໄດ້.",
     "Couldn’t save the modpack.": "ບັນທຶກມອດແພັກບໍ່ໄດ້.",
     "Couldn’t connect to the mods catalog.": "ສ້າງຕົວເຊື່ອມຕໍ່ລາຍການມອດບໍ່ໄດ້.",
-    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or pick its version for this installation’s lwjgl3ify.": "ໃນໂຟນເດີ mods ມີ lwjgl3ify ຄົນລະລຸ້ນກັບ {version} ຂອງຊຸດເກມນີ້. ລຶບມັນອອກຈາກໂຟນເດີ mods ຫຼື ເລືອກໃຫ້ lwjgl3ify ຂອງຊຸດເກມໃຊ້ລຸ້ນດຽວກັບມັນ.",
+    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or choose the same lwjgl3ify version in this installation’s settings.": "ໃນໂຟນເດີ mods ມີ lwjgl3ify ຄົນລະລຸ້ນກັບ {version} ຂອງຊຸດເກມນີ້. ລຶບມັນອອກຈາກໂຟນເດີ mods ຫຼື ເລືອກໃຫ້ lwjgl3ify ຂອງຊຸດເກມໃຊ້ລຸ້ນດຽວກັບມັນ.",
     "The monthly limit can’t be more than {max} MiB.": "ຂີດຈຳກັດລາຍເດືອນໄດ້ສູງສຸດ {max} MiB.",
     "The new folder can’t be inside the current data folder or contain it.": "ໂຟນເດີໃໝ່ຈະຢູ່ພາຍໃນໂຟນເດີຂໍ້ມູນປັດຈຸບັນ ຫຼື ມີໂຟນເດີນັ້ນຢູ່ພາຍໃນບໍ່ໄດ້.",
     "The file you opened isn’t there anymore. Open it again.": "ໄຟລ໌ທີ່ເປີດຢູ່ບໍ່ມີແລ້ວ. ໃຫ້ເປີດມັນອີກຄັ້ງ.",
@@ -11301,7 +11392,7 @@
     "The world server stopped while starting.": "ເຊີບເວີໂລກຢຸດຂະນະທີ່ກຳລັງເລີ່ມ.",
     "The world server with the new mods didn’t shut down properly.": "ເຊີບເວີໂລກທີ່ມີມອດໃໝ່ປິດລົງບໍ່ສົມບູນ.",
     "Couldn’t set up protection for the world server.": "ບໍ່ສາມາດຕັ້ງຄ່າການປ້ອງກັນເຊີບເວີໂລກໄດ້.",
-    "The world server's settings are too large for a world.": "ຂໍ້ມູນການຕັ້ງຄ່າເຊີບເວີໂລກໃຫຍ່ເກີນໄປສຳລັບໂລກ.",
+    "The world server’s settings take up too much space.": "ຂໍ້ມູນການຕັ້ງຄ່າເຊີບເວີໂລກໃຫຍ່ເກີນໄປສຳລັບໂລກ.",
     "The world update stopped.": "ການອັບເດດໂລກຢຸດແລ້ວ.",
     "The world’s data pack folder isn’t actually a folder.": "ບ່ອນເກັບໂຟນເດີດາຕ້າແພັກຂອງໂລກບໍ່ແມ່ນໂຟນເດີ.",
     "The world's earlier mods are gone. Restore one of its backups.": "ມອດເກົ່າຂອງໂລກບໍ່ມີແລ້ວ. ໃຫ້ກູ້ຄືນຈາກຂໍ້ມູນສຳຮອງອັນໜຶ່ງຂອງໂລກ.",
@@ -11325,7 +11416,6 @@
     "There’s no folder with this code. Check the code and try again.": "ບໍ່ມີໂຟນເດີທີ່ໃຊ້ລະຫັດນີ້. ກວດສອບລະຫັດແລ້ວລອງໃໝ່.",
     "There’s no game log to share yet.": "ຍັງບໍ່ມີບັນທຶກເກມທີ່ຈະແຊຣ໌ໄດ້.",
     "There’s no gamepad mod for this version of the game yet.": "ຍັງບໍ່ມີມອດສຳລັບໃຊ້ຈອຍເກມກັບເກມລຸ້ນນີ້.",
-    "There’s nothing here the launcher can bring in: no instance from another launcher, no mods folder and no game folder.": "ບ່ອນນີ້ບໍ່ມີຊຸດເກມທີ່ລັນເຊີຈະນຳເຂົ້າໄດ້: ບໍ່ມີທັງຊຸດເກມຈາກລັນເຊີອື່ນ, ໂຟນເດີມອດ ຫຼື ໂຟນເດີເກມ.",
     "There’s no pack with this code. Check the code and try again.": "ບໍ່ມີມອດແພັກທີ່ໃຊ້ລະຫັດນີ້. ກວດສອບລະຫັດແລ້ວລອງໃໝ່.",
     "There’s no sign-in with that identifier.": "ບໍ່ມີການເຂົ້າລະບົບທີ່ໃຊ້ລະຫັດປະຈຳນັ້ນ.",
     "There’s no unfinished search.": "ບໍ່ມີການຄົ້ນຫາທີ່ຍັງບໍ່ສຳເລັດ.",
@@ -11365,12 +11455,12 @@
     "This backup is too old to become a new installation.": "ຂໍ້ມູນສຳຮອງນີ້ເກົ່າເກີນໄປທີ່ຈະສ້າງເປັນຊຸດເກມໃໝ່.",
     "This backup doesn’t exist anymore.": "ຂໍ້ມູນສຳຮອງນີ້ບໍ່ມີແລ້ວ.",
     "This block can’t be added to this installation.": "ບໍ່ສາມາດເພີ່ມກຸ່ມມອດນີ້ໃສ່ຊຸດເກມນີ້ໄດ້.",
-    "This change to your favourites can’t be made.": "ບໍ່ສາມາດປ່ຽນແປງລາຍການທີ່ມັກແບບນີ້ໄດ້.",
+    "The launcher can’t change your favorites this way.": "ບໍ່ສາມາດປ່ຽນແປງລາຍການທີ່ມັກແບບນີ້ໄດ້.",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "ຕ້ອງເພີ່ມບັນຊີເດັກນີ້ເຂົ້າໃນຄອບຄົວ Microsoft ຫຼື ໃຫ້ຜູ້ປົກຄອງອະນຸຍາດໃຫ້ຫຼິ້ນອອນລາຍ.",
     "This code has expired. Show a new one on the computer.": "ລະຫັດນີ້ໃຊ້ບໍ່ໄດ້ແລ້ວ. ໃຫ້ສະແດງລະຫັດໃໝ່ໃນຄອມພິວເຕີ.",
-    "This code leads to a different pack, not the one this installation was made from.": "ລະຫັດນີ້ນຳໄປຫາມອດແພັກອື່ນ ບໍ່ແມ່ນອັນທີ່ໃຊ້ສ້າງຊຸດເກມນີ້.",
-    "This code no longer leads to a pack. Ask for a new one.": "ລະຫັດນີ້ບໍ່ໄດ້ນຳໄປຫາມອດແພັກແລ້ວ. ໃຫ້ຂໍລະຫັດໃໝ່.",
-    "This code now leads to a different version of the pack. Open the code again.": "ຕອນນີ້ລະຫັດນີ້ນຳໄປຫາມອດແພັກລຸ້ນອື່ນ. ເປີດລະຫັດອີກຄັ້ງ.",
+    "This code is for a different pack, not the one this installation was made from.": "ລະຫັດນີ້ນຳໄປຫາມອດແພັກອື່ນ ບໍ່ແມ່ນອັນທີ່ໃຊ້ສ້າງຊຸດເກມນີ້.",
+    "This pack code no longer works. Ask for a new one.": "ລະຫັດນີ້ບໍ່ໄດ້ນຳໄປຫາມອດແພັກແລ້ວ. ໃຫ້ຂໍລະຫັດໃໝ່.",
+    "This code is now for a different version of the pack. Enter the code again.": "ຕອນນີ້ລະຫັດນີ້ນຳໄປຫາມອດແພັກລຸ້ນອື່ນ. ເປີດລະຫັດອີກຄັ້ງ.",
     "Couldn’t find this collection. Only public collections can be read, so check that it isn’t private.": "ບໍ່ພົບຄໍເລັກຊັນນີ້. ອ່ານໄດ້ສະເພາະຄໍເລັກຊັນສາທາລະນະ: ໃຫ້ກວດສອບວ່າບໍ່ໄດ້ຕັ້ງເປັນສ່ວນຕົວ.",
     "This computer has {physicalMib} MiB of memory. The game ({gameMib} MiB), the world server ({serverMib} MiB) and the system ({reserveMib} MiB) need more. Give the server or the game less memory.": "ຄອມພິວເຕີນີ້ມີໜ່ວຍຄວາມຈຳ {physicalMib} MiB. ເກມ ({gameMib} MiB), ເຊີບເວີໂລກ ({serverMib} MiB) ແລະ ລະບົບ ({reserveMib} MiB) ຕ້ອງການລວມກັນຫຼາຍກວ່ານີ້. ໃຫ້ຫຼຸດໜ່ວຍຄວາມຈຳທີ່ຈັດສັນໃຫ້ເຊີບເວີ ຫຼື ເກມ.",
     "This computer is already in a room. Leave it first.": "ຄອມພິວເຕີນີ້ຢູ່ໃນຫ້ອງແລ້ວ. ໃຫ້ອອກຈາກຫ້ອງກ່ອນ.",
@@ -11394,8 +11484,8 @@
     "This folder can’t be turned into an installation.": "ບໍ່ສາມາດສ້າງຊຸດເກມຈາກໂຟນເດີນີ້ໄດ້.",
     "This folder has too many files with that name.": "ໂຟນເດີນີ້ມີໄຟລ໌ຊື່ນັ້ນຫຼາຍເກີນໄປ.",
     "This folder isn’t a Minecraft world.": "ໂຟນເດີນີ້ບໍ່ແມ່ນໂລກ Minecraft.",
-    "This game run doesn’t exist.": "ບໍ່ມີການເປີດເກມຄັ້ງນີ້.",
-    "This game run is unknown.": "ບໍ່ຮູ້ຈັກການເປີດເກມຄັ້ງນີ້.",
+    "This game session doesn’t exist.": "ບໍ່ມີການເປີດເກມຄັ້ງນີ້.",
+    "The launcher doesn’t recognize this game session.": "ບໍ່ຮູ້ຈັກການເປີດເກມຄັ້ງນີ້.",
     "This game version isn’t available while safe chat is on, because it doesn’t have our mod that hides bad words and links.": "ໃຊ້ເກມລຸ້ນນີ້ບໍ່ໄດ້ຂະນະທີ່ເປີດແຊັດປອດໄພ: ລຸ້ນນີ້ບໍ່ມີມອດຂອງພວກເຮົາທີ່ເຊື່ອງຄຳບໍ່ສຸພາບ ແລະ ລິ້ງ.",
     "This installation already exists.": "ມີຊຸດເກມນີ້ແລ້ວ.",
     "This installation can’t have any more pinned files.": "ຊຸດເກມນີ້ປັກໝຸດໄຟລ໌ເຕັມຈຳນວນແລ້ວ.",
@@ -11413,7 +11503,7 @@
     "This installation is too large to export as a modpack.": "ຊຸດເກມນີ້ໃຫຍ່ເກີນໄປທີ່ຈະສົ່ງອອກເປັນມອດແພັກ.",
     "This installation needs Java 9 or newer. Choose another Java for it, or Auto.": "ຊຸດເກມນີ້ຕ້ອງໃຊ້ Java 9 ຫຼື ໃໝ່ກວ່າ. ເລືອກ Java ອື່ນໃຫ້ມັນ ຫຼື «ອັດຕະໂນມັດ».",
     "This installation record was written by a newer launcher.": "ຂໍ້ມູນຊຸດເກມນີ້ຖືກບັນທຶກໂດຍລັນເຊີລຸ້ນໃໝ່ກວ່າ.",
-    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app does not have it yet: it comes with an update.": "ຊຸດເກມນີ້ເປີດຜ່ານ launchwrapper (Forge ຈົນເຖິງ 1.12.2, LiteLoader) ເຊິ່ງຕ້ອງໃຊ້ Java 8 ສຳລັບໂທລະສັບ. ແອັບລຸ້ນນີ້ຍັງບໍ່ມີ Java ນີ້: ຈະມາພ້ອມກັບການອັບເດດ.",
+    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app doesn’t have it yet. It will be added in an update.": "ຊຸດເກມນີ້ເປີດຜ່ານ launchwrapper (Forge ຈົນເຖິງ 1.12.2, LiteLoader) ເຊິ່ງຕ້ອງໃຊ້ Java 8 ສຳລັບໂທລະສັບ. ແອັບລຸ້ນນີ້ຍັງບໍ່ມີ Java ນີ້: ຈະມາພ້ອມກັບການອັບເດດ.",
     "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which runs on Java 8 only. Choose Java 8 for it, or Auto.": "ຊຸດເກມນີ້ເປີດຜ່ານ launchwrapper (Forge ຈົນເຖິງ 1.12.2, LiteLoader) ເຊິ່ງໃຊ້ໄດ້ກັບ Java 8 ເທົ່ານັ້ນ. ເລືອກ Java 8 ໃຫ້ມັນ ຫຼື «ອັດຕະໂນມັດ».",
     "This installation uses the game's shared server list.": "ຊຸດເກມນີ້ໃຊ້ລາຍຊື່ເຊີບເວີຮ່ວມຂອງເກມ.",
     "This installation was created by a newer launcher and is read-only here.": "ຊຸດເກມນີ້ສ້າງດ້ວຍລັນເຊີລຸ້ນໃໝ່ກວ່າ ແລະ ຢູ່ນີ້ອ່ານໄດ້ຢ່າງດຽວ.",
@@ -11503,7 +11593,7 @@
     "This screenshot no longer exists.": "ພາບໜ້າຈໍນີ້ບໍ່ມີແລ້ວ.",
     "This search can’t be done.": "ບໍ່ສາມາດຄົ້ນຫາແບບນີ້ໄດ້.",
     "This server is not in the game's server list.": "ເຊີບເວີນີ້ບໍ່ຢູ່ໃນລາຍຊື່ເຊີບເວີຂອງເກມ.",
-    "This sign-in was replaced by a newer account action.": "ການເຂົ້າລະບົບນີ້ຖືກແທນທີ່ດ້ວຍການດຳເນີນການກັບບັນຊີທີ່ໃໝ່ກວ່າແລ້ວ.",
+    "This sign-in was canceled because you did something else with your accounts.": "ການເຂົ້າລະບົບນີ້ຖືກແທນທີ່ດ້ວຍການດຳເນີນການກັບບັນຊີທີ່ໃໝ່ກວ່າແລ້ວ.",
     "This theme isn’t one of the built-in themes or one of yours.": "ບໍ່ມີທີມນີ້ໃນທີມສຳເລັດຮູບ ຫຼື ທີມຂອງເຈົ້າ.",
     "This value is out of range.": "ຄ່ານີ້ຢູ່ນອກຂອບເຂດທີ່ອະນຸຍາດ.",
     "This version has changed. Try again.": "ລຸ້ນນີ້ມີການປ່ຽນແປງ. ລອງໃໝ່.",
@@ -11563,7 +11653,7 @@
     "The public mirror is paused for now.": "ເຊີບເວີສຳເນົາສາທາລະນະຢຸດໃຫ້ບໍລິການຊົ່ວຄາວ.",
     "The review service could not be reached. Try again later.": "ຕິດຕໍ່ບໍລິການຣີວິວບໍ່ໄດ້. ລອງໃໝ່ພາຍຫຼັງ.",
     "The room's installation no longer exists.": "ຊຸດເກມຂອງຫ້ອງນີ້ບໍ່ມີຢູ່ແລ້ວ.",
-    "This computer has no graphics driver to install.": "ບໍ່ມີໄດຣເວີກຣາຟິກທີ່ເໝາະກັບຄອມພິວເຕີເຄື່ອງນີ້ໃຫ້ຕິດຕັ້ງ.",
+    "There’s no suitable graphics driver for this computer.": "ບໍ່ມີໄດຣເວີກຣາຟິກທີ່ເໝາະກັບຄອມພິວເຕີເຄື່ອງນີ້ໃຫ້ຕິດຕັ້ງ.",
     "This computer is not in that room now.": "ຕອນນີ້ຄອມພິວເຕີເຄື່ອງນີ້ບໍ່ໄດ້ຢູ່ໃນຫ້ອງນັ້ນ.",
     "This is not available on a phone.": "ໃຊ້ອັນນີ້ໃນໂທລະສັບບໍ່ໄດ້.",
     "This isn’t a supported transaction link.": "ບໍ່ຮອງຮັບລິ້ງທຸລະກຳນີ້.",
@@ -11580,7 +11670,7 @@
     "Write a few words first.": "ຂຽນຈັກສອງສາມຄຳກ່ອນ.",
     "Couldn’t connect the cloud: the sign-in was declined.": "ເຊື່ອມຕໍ່ຄລາວບໍ່ໄດ້: ການເຂົ້າສູ່ລະບົບຖືກປະຕິເສດ.",
     "The cloud didn’t finish signing you in.": "ຄລາວດ໌ດຳເນີນການເຂົ້າສູ່ລະບົບບໍ່ສຳເລັດ.",
-    "This build of the launcher can’t connect this cloud.": "ລັນເຊີບິວນີ້ເຊື່ອມຕໍ່ກັບຄລາວດ໌ນີ້ບໍ່ໄດ້.",
+    "This build of the launcher can’t connect to this cloud service.": "ລັນເຊີບິວນີ້ເຊື່ອມຕໍ່ກັບຄລາວດ໌ນີ້ບໍ່ໄດ້.",
     "Sync doesn’t know this world.": "ບໍ່ພົບໂລກນີ້ໃນຂໍ້ມູນການຊິງ.",
     "Video languages must be up to 8 unique known language tags.": "ເລືອກພາສາວິດີໂອທີ່ຮອງຮັບໄດ້ສູງສຸດ 8 ພາສາ ໂດຍບໍ່ຊ້ຳກັນ.",
     "A world’s view distance must be between 4 and 16 chunks.": "ໄລຍະສະແດງຜົນຂອງໂລກຕ້ອງຢູ່ລະຫວ່າງ 4–16 ຊັງ.",
@@ -11604,10 +11694,10 @@
     "The current host refused the world handoff.": "ເຈົ້າຂອງຫ້ອງປັດຈຸບັນປະຕິເສດການສົ່ງຕໍ່ໂລກ.",
     "The transferred world files failed verification.": "ໄຟລ໌ໂລກທີ່ສົ່ງມາບໍ່ຜ່ານການກວດສອບຄວາມຄົບຖ້ວນ.",
     "The world handoff contains an invalid file entry.": "ພົບລາຍການໄຟລ໌ທີ່ບໍ່ຖືກຕ້ອງໃນການສົ່ງຕໍ່ໂລກ.",
-    "The world handoff manifest does not match what the room promised.": "ລາຍການໄຟລ໌ທີ່ສົ່ງຕໍ່ບໍ່ກົງກັບທີ່ຫ້ອງແຈ້ງໄວ້.",
+    "The list of transferred world files doesn’t match the one the room sent earlier.": "ລາຍການໄຟລ໌ທີ່ສົ່ງຕໍ່ບໍ່ກົງກັບທີ່ຫ້ອງແຈ້ງໄວ້.",
     "The world handoff size does not match its files.": "ຂະໜາດການສົ່ງຕໍ່ໂລກບໍ່ກົງກັບຂະໜາດໄຟລ໌ຂອງມັນ.",
     "The world handoff was cancelled.": "ຍົກເລີກການສົ່ງຕໍ່ໂລກແລ້ວ.",
-    "This world handoff uses an unsupported format.": "ການສົ່ງຕໍ່ໂລກນີ້ໃຊ້ຮູບແບບທີ່ບໍ່ຮອງຮັບ.",
+    "This world can’t be handed over because its format isn’t supported.": "ການສົ່ງຕໍ່ໂລກນີ້ໃຊ້ຮູບແບບທີ່ບໍ່ຮອງຮັບ.",
     "This file isn’t a Minecraft mod (.jar).": "ໄຟລ໌ນີ້ບໍ່ແມ່ນມອດ Minecraft (.jar).",
     "Drag in just one folder, zip or .mrpack.": "ລາກໂຟນເດີ, ໄຟລ໌ zip ຫຼື .mrpack ເຂົ້າມາພຽງອັນດຽວ.",
     "Too many files selected.": "ເລືອກໄຟລ໌ຫຼາຍເກີນໄປ.",
@@ -11650,7 +11740,7 @@
     "The check found a problem in a friend’s mod, so it was removed from this installation. Press Play again to start without it.": "ການກວດສອບພົບບັນຫາໃນມອດຂອງໝູ່ ຈຶ່ງໄດ້ລຶບມອດນັ້ນອອກຈາກຊຸດເກມນີ້ແລ້ວ. ໃຫ້ກົດ «ຫຼິ້ນ» ອີກຄັ້ງເພື່ອເປີດເກມໂດຍບໍ່ມີມອດນັ້ນ.",
     "The file couldn’t be added to this installation.": "ບໍ່ສາມາດເພີ່ມໄຟລ໌ໃສ່ຊຸດເກມນີ້ໄດ້.",
     "The modpack’s name or description has words or a link that can’t be shown to everyone. Change them and publish again.": "ຊື່ ຫຼື ຄຳອະທິບາຍຂອງມອດແພັກມີຄຳ ຫຼື ລິ້ງທີ່ບໍ່ສາມາດສະແດງໃຫ້ທຸກຄົນເຫັນໄດ້. ໃຫ້ແກ້ໄຂແລ້ວເຜີຍແຜ່ອີກຄັ້ງ.",
-    "This code leads to a pack, not to a single file.": "ລະຫັດນີ້ແມ່ນຂອງມອດແພັກ ບໍ່ແມ່ນໄຟລ໌ດຽວ.",
+    "This code is for a pack, not a single file.": "ລະຫັດນີ້ແມ່ນຂອງມອດແພັກ ບໍ່ແມ່ນໄຟລ໌ດຽວ.",
     "This file can’t be added here.": "ບໍ່ສາມາດເພີ່ມໄຟລ໌ນີ້ໃສ່ບ່ອນນີ້ໄດ້.",
     "This file is still being checked, and this computer’s sandbox can’t turn off the internet for it. Try again once the check is done.": "ໄຟລ໌ນີ້ຍັງກຳລັງຖືກກວດສອບ ແລະ ແຊນບັອກໃນຄອມພິວເຕີເຄື່ອງນີ້ບໍ່ສາມາດຕັດການເຊື່ອມຕໍ່ອິນເຕີເນັດຂອງໄຟລ໌ນີ້ໄດ້. ໃຫ້ລອງອີກຄັ້ງຫຼັງຈາກກວດສອບສຳເລັດ.",
     "This file is still being checked. Try again in a few minutes.": "ໄຟລ໌ນີ້ຍັງກຳລັງຖືກກວດສອບ. ໃຫ້ລໍຖ້າສອງສາມນາທີແລ້ວລອງອີກຄັ້ງ.",
@@ -11714,6 +11804,8 @@
     "There is not enough free disk space for the download.": "ພື້ນທີ່ວ່າງໃນດິສກ໌ບໍ່ພໍສຳລັບການດາວໂຫຼດ.",
     "Too many native libraries for LabyMod.": "ມີໄລບຣາຣີແບບເນທີບຫຼາຍເກີນໄປສຳລັບ LabyMod.",
     "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "ຕິດຕັ້ງມອດແພັກຂອງຫ້ອງນີ້ບໍ່ໄດ້ ເພາະມີມອດທີ່ບໍ່ຢູ່ໃນລາຍການ. ຂໍໃຫ້ເຈົ້າຂອງເປີດໂລກພ້ອມມອດອີກຄັ້ງ.",
-    "Your device’s clock is wrong. Set the right date and time, then try again.": "ໂມງໃນອຸປະກອນນີ້ບໍ່ຖືກຕ້ອງ. ຕັ້ງວັນທີ ແລະ ເວລາໃຫ້ຖືກຕ້ອງ ແລ້ວລອງໃໝ່."
+    "Your device’s clock is wrong. Set the right date and time, then try again.": "ໂມງໃນອຸປະກອນນີ້ບໍ່ຖືກຕ້ອງ. ຕັ້ງວັນທີ ແລະ ເວລາໃຫ້ຖືກຕ້ອງ ແລ້ວລອງໃໝ່.",
+    "There’s nothing to bring in here. Choose another launcher’s folder, a mods folder or a zip with a world.": "ບໍ່ມີຫຍັງໃຫ້ຍ້າຍເຂົ້າຈາກບ່ອນນີ້. ໃຫ້ເລືອກໂຟນເດີຂອງລັນເຊີອື່ນ, ໂຟນເດີທີ່ມີມອດ ຫຼື ໄຟລ໌ zip ທີ່ມີໂລກ.",
+    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "ໂລກນີ້ມາຈາກ Minecraft ສຳລັບໂທລະສັບ ຫຼື ເຄື່ອງເກມຄອນໂຊນ (Bedrock Edition). Java Edition ເປີດໂລກນີ້ບໍ່ໄດ້."
   }
 }

@@ -52,14 +52,13 @@ export function SinglePlayerWorlds({ sources, error, onImport }: Props) {
         icon: iconOf(source, index),
       })),
     ) ?? null;
+  // Nothing to bring in: an empty block is not shown.
+  if (error === null && saves?.length === 0) return null;
   return (
     <Panel title={t.title} level={3} help={t.hint}>
       {error !== null && <Notice tone="danger">{error}</Notice>}
-      {saves === null ? (
-        error === null && <Loading label={strings.worlds.loading} />
-      ) : saves.length === 0 ? (
-        error === null && <p className={styles.muted}>{t.none}</p>
-      ) : (
+      {saves === null && error === null && <Loading label={strings.worlds.loading} />}
+      {saves !== null && saves.length > 0 && (
         <ul className={styles.saveGrid}>
           {saves.map(({ source, save, size, icon }) => (
             <SaveTile

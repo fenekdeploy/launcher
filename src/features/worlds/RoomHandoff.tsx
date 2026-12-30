@@ -3,8 +3,6 @@ import { Button } from '../../components/Button';
 import { Dialog } from '../../components/Dialog';
 import { Field } from '../../components/Field';
 import { Notice } from '../../components/Notice';
-import { ProgressBar } from '../../components/ProgressBar';
-import { Dot, type DotTone } from '../../components/StateDot';
 import forms from '../../components/forms.module.css';
 import type {
   LocalWorld,
@@ -18,6 +16,7 @@ import { ipc } from '../../lib/ipc';
 import { strings } from '../../lib/strings';
 import { onPhone } from '../instances/onPhone';
 import { isolate } from '../mods/helpers';
+import { BandPicture, BandRow, StateBand } from './StateBand';
 import { failedText, worldsErrorText } from './useWorlds';
 import styles from './Worlds.module.css';
 
@@ -106,7 +105,6 @@ export function HandoffDialog({
         <Notice tone="info">{h.details}</Notice>
         {error !== null && <Notice tone="danger">{error}</Notice>}
         <div className={forms.actions}>
-          <Button onClick={onClose}>{t.cancel}</Button>
           <Button
             type="submit"
             variant="primary"
@@ -114,16 +112,11 @@ export function HandoffDialog({
           >
             {busy ? h.starting : hosted ? h.stopAndStart : h.start}
           </Button>
+          <Button onClick={onClose}>{t.cancel}</Button>
         </div>
       </form>
     </Dialog>
   );
-}
-
-function handoffTone(phase: WorldsHandoffPhase | null): DotTone {
-  if (phase === 'done') return 'success';
-  if (phase === 'failed') return 'warning';
-  return 'busy';
 }
 
 /**
@@ -189,8 +182,6 @@ export function HandoffBanner({
   const finished = phase === 'done' || phase === 'failed';
   // An offer whose transfer failed here can be taken again or declined.
   const offered = isTarget && summary !== null && (local === null || phase === 'failed');
-  const tone = handoffTone(phase);
-
   const phone = onPhone();
 
   // A transfer being taken can be called off while it runs.
@@ -238,113 +229,90 @@ export function HandoffBanner({
   const totalFiles = local?.totalFiles ?? summary?.fileCount ?? 0;
   const doneFiles = local?.files ?? 0;
 
+  const name = isolate(room.name);
+  const underway = phase ?? (isSource && summary?.state === 'accepted' ? 'sending' : null);
+  const moving = underway === 'sending' || underway === 'receiving' || underway === 'committing';
   let title: string;
-  if (isSource) {
-    title =
-      summary !== null
-        ? h.sourceTitle({ nick: isolate(summary.targetNick) })
-        : h.sourceTitleUnknown;
+  let hint: string | undefined;
+  if (phase === 'done') {
+    title = isTarget ? h.taken({ room: name }) : h.handed({ room: name });
+    hint = isTarget ? h.doneTarget : h.doneSource;
+  } else if (phase === 'failed') {
+    title = h.notDone({ room: name });
+    hint =
+      local?.error == null
+        ? h.failed
+        : local.error === 'expired'
+          ? h.expired
+          : failedText(local.error);
+  } else if (isSource || summary === null) {
+    title = isTarget ? h.receiving({ room: name }) : h.sending({ room: name });
+    if (underway === 'preparing' || underway === 'committing') hint = h.phases[underway];
+    else if (!moving && summary !== null)
+      hint = h.waitingFor({ nick: isolate(summary.targetNick) });
+  } else if (phase === null) {
+    title = h.targetTitle({ nick: isolate(summary.sourceNick), room: name });
+    hint = phone ? h.phoneOnly : h.offerShort;
   } else {
-    title =
-      summary !== null
-        ? h.targetTitle({ nick: isolate(summary.sourceNick) })
-        : h.targetTitleUnknown;
+    title = h.receiving({ room: name });
+    if (phase === 'preparing' || phase === 'committing') hint = h.phases[phase];
   }
-
-  let hint: string | null = null;
-  if (phase !== null) {
-    hint = h.phases[phase];
-  } else if (isSource && summary !== null) {
-    hint = summary.state === 'accepted' ? h.phases.sending : h.phases.waiting;
-  } else if (isTarget && summary !== null) {
-    hint = h.offerMeta({
-      size: formatBytes(summary.totalBytes),
-      files: summary.fileCount,
-    });
-  }
-
-  const showProgress =
-    local !== null &&
-    (phase === 'sending' || phase === 'receiving' || phase === 'committing') &&
-    totalBytes > 0;
-
-  const bandClass = [
-    styles.band,
-    tone === 'success' && styles.bandSuccess,
-    tone === 'warning' && styles.bandWarning,
-  ]
-    .filter(Boolean)
-    .join(' ');
+  const showProgress = local !== null && moving && totalBytes > 0;
+  const canCancel = offered || (!finished && !committing && (inFlight || summary !== null));
 
   return (
-    <section className={bandClass} aria-label={h.title}>
-      <div className={styles.bandRow}>
-        <Dot tone={tone} />
-        <div className={styles.bandText}>
-          <p className={styles.bandTitle}>{title}</p>
-          {hint !== null && (
-            <p role="status" className={styles.bandHint}>
-              {hint}
-            </p>
-          )}
-          {isTarget && local === null && summary !== null && !phone && (
-            <p className={styles.bandHint}>{h.offerHint}</p>
-          )}
-          {isTarget && local === null && phone && <p className={styles.bandHint}>{h.phoneOnly}</p>}
-          {showProgress && (
-            <div className={styles.bandProgress}>
-              <ProgressBar value={doneBytes} max={totalBytes} label={h.phases[phase]} />
-              <p className={styles.bandHint}>
-                {h.progress({
-                  done: formatBytes(doneBytes),
-                  total: formatBytes(totalBytes),
-                  files: doneFiles,
-                  totalFiles,
-                })}
-              </p>
-            </div>
-          )}
-        </div>
-        <div className={styles.bandActions}>
-          {offered && !phone && (
-            <Button
-              size="small"
-              variant="primary"
-              aria-disabled={busy !== null || undefined}
-              onClick={accept}
-            >
-              {busy === 'accept' ? h.accepting : h.accept}
-            </Button>
-          )}
-          {handoffId !== null &&
-            (offered || (!finished && !committing && (inFlight || summary !== null))) && (
+    <StateBand label={h.title}>
+      <BandRow
+        picture={<BandPicture room={room} />}
+        warn={phase === 'failed'}
+        title={title}
+        tip={offered && !phone && phase === null ? h.offerHint : undefined}
+        hint={hint}
+        alert={phase === 'failed'}
+        progress={
+          finished || (phase === null && !moving)
+            ? undefined
+            : showProgress
+              ? { value: doneBytes, max: totalBytes }
+              : { value: null }
+        }
+        facts={
+          showProgress
+            ? h.progress({
+                done: formatBytes(doneBytes),
+                total: formatBytes(totalBytes),
+                files: doneFiles,
+                totalFiles,
+              })
+            : offered && phase === null
+              ? h.offerMeta({ size: formatBytes(summary.totalBytes), files: summary.fileCount })
+              : null
+        }
+        actions={
+          <>
+            {offered && !phone && (
+              <Button
+                size="small"
+                variant="primary"
+                aria-disabled={busy !== null || undefined}
+                onClick={accept}
+              >
+                {busy === 'accept' ? h.accepting : phase === 'failed' ? h.acceptAgain : h.accept}
+              </Button>
+            )}
+            {handoffId !== null && canCancel && (
               <Button size="small" aria-disabled={busy === 'cancel' || undefined} onClick={cancel}>
                 {offered ? h.decline : t.cancel}
               </Button>
             )}
+          </>
+        }
+      />
+      {error !== null && (
+        <div className={styles.bandWide}>
+          <Notice tone="danger">{error}</Notice>
         </div>
-        {phase === 'done' && (
-          <div className={styles.bandWide}>
-            <Notice tone="info">{isTarget ? h.doneTarget : h.doneSource}</Notice>
-          </div>
-        )}
-        {phase === 'failed' && (
-          <div className={styles.bandWide}>
-            <Notice tone="danger">
-              {local?.error == null
-                ? h.failed
-                : local.error === 'expired'
-                  ? h.expired
-                  : failedText(local.error)}
-            </Notice>
-          </div>
-        )}
-        {error !== null && (
-          <div className={styles.bandWide}>
-            <Notice tone="danger">{error}</Notice>
-          </div>
-        )}
-      </div>
-    </section>
+      )}
+    </StateBand>
   );
 }

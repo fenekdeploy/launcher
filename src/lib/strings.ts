@@ -13,7 +13,7 @@ import languageList from '../locales/languages.json';
 import english, { full as fullEnglish } from '../locales/english';
 import type { ErrorCode } from './contracts';
 import type { Messages } from './i18n/messages';
-import { rememberShown } from './shownErrors';
+import { failedOffline, forgetText, rememberShown } from './shownErrors';
 
 export type { Messages };
 
@@ -343,9 +343,10 @@ const PLAYERS_OWN: ReadonlySet<string> = new Set(['AUTH_CANCELLED', 'OPERATION_C
 export function localizeError(error: CoreText): string {
   const text = localizeCore(error);
   // Shown with its diagnostic ID, a danger notice can offer to report it; a
-  // player's own cancel is no fault of the launcher's and has nothing to report.
-  if (error.diagnosticId !== undefined && !PLAYERS_OWN.has(error.code ?? ''))
-    rememberShown(text, error.diagnosticId);
+  // player's own cancel is no fault of the launcher's and has nothing to report,
+  // nor has a request made while there is no internet.
+  if (PLAYERS_OWN.has(error.code ?? '') || failedOffline(error.code)) forgetText(text);
+  else if (error.diagnosticId !== undefined) rememberShown(text, error.diagnosticId);
   return text;
 }
 

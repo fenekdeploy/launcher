@@ -205,6 +205,11 @@
   gap: var(--space-3);
 }
 
+/* On a phone the cross says the same. */
+:global([data-from-below]) .foot > [data-closes] {
+  display: none;
+}
+
 .safe {
   display: flex;
   flex: 1 1 14rem;
@@ -704,4 +709,26 @@
 
 .reportFill > :first-child {
   min-block-size: 0;
+}
+
+@media (min-width: 601px) and (max-width: 1000px) and (max-height: 500px) {
+  /* The two buttons at once: the picture leaves its height to them. */
+  :root[data-android] .craft {
+    display: none;
+  }
+}
+
+:root[data-android] .picks {
+  display: grid;
+  justify-self: stretch;
+}
+
+:root[data-android] .picks > button {
+  min-height: 2.75rem;
+}
+
+@media (min-width: 601px) and (max-width: 1000px) and (max-height: 500px) {
+  :root[data-android] .picks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

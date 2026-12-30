@@ -4,13 +4,14 @@ import type { InstanceSummary, ModsCollection, ModsKind } from '../../lib/contra
 import { ipc } from '../../lib/ipc';
 import { numberLocale, strings } from '../../lib/strings';
 import {
-  COLLECTIONS_FRESH_MS,
   collectionNote,
   collectionsRead as read,
   collectionsReadAt,
   collectionTitle,
+  readLately,
 } from './collections';
 import { ourPicture } from './helpers';
+import { onPhone } from '../instances/onPhone';
 import styles from './Catalog.module.css';
 
 /** Collections on one page of the strip. */
@@ -63,10 +64,7 @@ export function CollectionsStrip({ kind, game, loader, instance, onPick }: Props
   const [all, setAll] = useState(false);
 
   useEffect(() => {
-    const cachedAt = collectionsReadAt.get(key);
-    if (read.has(key) && cachedAt !== undefined && Date.now() - cachedAt < COLLECTIONS_FRESH_MS) {
-      return;
-    }
+    if (read.has(key) && readLately(collectionsReadAt.get(key))) return;
     let live = true;
     ipc
       .modsCollections(kind, game, loader)
@@ -89,7 +87,8 @@ export function CollectionsStrip({ kind, game, loader, instance, onPick }: Props
   if (list.length === 0) return null;
   const pages = Math.ceil(list.length / PAGE);
   const at = Math.min(page, pages - 1);
-  const shown = all ? list : list.slice(at * PAGE, at * PAGE + PAGE);
+  const phone = onPhone();
+  const shown = all || phone ? list : list.slice(at * PAGE, at * PAGE + PAGE);
 
   return (
     <section className={styles.block} aria-labelledby={headingId}>
@@ -99,7 +98,7 @@ export function CollectionsStrip({ kind, game, loader, instance, onPick }: Props
         </h3>
         <span className={styles.muted}>{t.collectionsHint}</span>
         <span className={styles.spacer} />
-        {list.length > PAGE && (
+        {!phone && list.length > PAGE && (
           <button
             type="button"
             className={styles.linkButton}
@@ -112,7 +111,7 @@ export function CollectionsStrip({ kind, game, loader, instance, onPick }: Props
             {all ? t.fewerCollections : t.allCollections}
           </button>
         )}
-        {!all && pages > 1 && (
+        {!phone && !all && pages > 1 && (
           <span className={styles.pager}>
             {/* aria-disabled: a pressed arrow that reaches the end keeps the focus. */}
             <button

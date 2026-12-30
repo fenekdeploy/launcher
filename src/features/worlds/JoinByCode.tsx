@@ -105,7 +105,6 @@ export function JoinByCode({ onClose, onJoined }: Props) {
         )}
         {error !== null && <Notice tone="danger">{error}</Notice>}
         <div className={forms.actions}>
-          <Button onClick={onClose}>{strings.worlds.cancel}</Button>
           {preview === null ? (
             <Button type="submit" variant="primary" disabled={busy || code.trim() === ''}>
               {t.look}
@@ -115,6 +114,7 @@ export function JoinByCode({ onClose, onJoined }: Props) {
               {t.accept}
             </Button>
           )}
+          <Button onClick={onClose}>{strings.worlds.cancel}</Button>
         </div>
       </form>
     </Dialog>

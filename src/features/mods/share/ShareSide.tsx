@@ -11,7 +11,7 @@ import forms from '../../../components/forms.module.css';
 import type { LauncherAccountView, ModsOwnFileWho } from '../../../lib/contracts';
 import { strings } from '../../../lib/strings';
 import { LauncherSignIn } from '../../accounts/LauncherSignIn';
-import { FenekAvatar } from '../../friends/FenekChat';
+import { FenekAvatar } from '../../friends/FenekAvatar';
 import { avatarTone, initial } from '../../feed/mosaic';
 import catalog from '../Catalog.module.css';
 import { PicturePicker } from './PicturePicker';

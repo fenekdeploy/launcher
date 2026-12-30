@@ -61,8 +61,11 @@ has 'moved +11'
 has 'spawn +11'
 server loops
 has 'made 625, 100 %'
-server loops "-javaagent:$agent=spawn=0"
-has 'made 1, 100 %'
-server loops "-javaagent:$agent=spawn=1"
-has 'made 9, 100 %'
+# Never fewer than 2 around the spawn: the land a player comes in on must have its trees and
+# lakes before the player.
+for radius in 0 1; do
+  server loops "-javaagent:$agent=spawn=$radius"
+  has '[launcher-compat] spawn chunks: 2'
+  has 'made 25, 100 %'
+done
 echo 'spawn chunks: all checks passed'

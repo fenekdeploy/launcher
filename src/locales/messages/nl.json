@@ -59,7 +59,6 @@
       "tester": "Testaccount",
       "loading": "Programma laden…",
       "unreachable": "De dienst voor het programma is nu niet bereikbaar.",
-      "retry": "Opnieuw",
       "closed": "Het programma is nog niet gestart.",
       "rules": "Regels",
       "signIn": "Inloggen op je Launcher-account",
@@ -323,7 +322,7 @@
         "update": "Bijwerken",
         "later": "Later"
       },
-      "helpTip": "Je weergaven worden vermenigvuldigd met je tarief. Het bedrag wordt even vastgehouden voordat het wordt uitbetaald. Je kunt maximaal 10 video's per dag indienen en maximaal 50 actieve video's tegelijk hebben."
+      "helpTip": "Je weergaven worden vermenigvuldigd met je tarief. Daarna moet je even wachten op de uitbetaling. Je kunt maximaal 10 video's per dag indienen en maximaal 50 actieve video's tegelijk hebben."
     },
     "palette": {
       "find": "Zoeken",
@@ -2655,7 +2654,7 @@
       "graphicsShaders": "Iris vóór versie 1.12, Oculus en OptiFine werken alleen met OpenGL",
       "zinkUsual": "Normaal",
       "zinkName": "Zink",
-      "zinkAsk": "Met Zink draait het spel meerdere keren langzamer: bijvoorbeeld 10 beelden per seconde in plaats van 60. Zet het alleen aan als je shaders nodig hebt.",
+      "zinkAsk": "Met Zink draait het spel langzamer, en met shaders veel langzamer: ongeveer 10 beelden per seconde. Zet het alleen aan als je shaders nodig hebt.",
       "zinkTurnOn": "Zink aanzetten",
       "zinkHint": "Zink biedt volledige OpenGL 4.6-ondersteuning. Daardoor werken shaders van OptiFine en Iris, maar draait het spel langzamer. Bij de eerste start wordt ongeveer 10 MB gedownload.",
       "playElsewhere": {
@@ -3520,11 +3519,13 @@
           "other": "Iets anders"
         },
         "details": "Details (optioneel)",
-        "detailsExample": "Bijvoorbeeld: iemand in de chat vraagt om je accountwachtwoord"
+        "detailsExample": "Bijvoorbeeld: iemand in de chat vraagt om je accountwachtwoord",
+        "needReason": "Kies wat er mis is."
       },
       "logsWait": "Je logs worden nog gezocht. Wacht even of vink het vakje uit om zonder logs te versturen.",
       "logsFailed": "Je logs zijn niet gevonden. Klik nog eens op ‘Versturen’ of vink het vakje uit om zonder logs te versturen.",
-      "refused": "De dienst kon je review niet accepteren. Je bericht staat hier nog. Verwijder een paar bestanden en probeer het opnieuw."
+      "refused": "De dienst kon je review niet accepteren. Je bericht staat hier nog. Verwijder een paar bestanden en probeer het opnieuw.",
+      "already": "Misschien kan de Launcher dit al"
     },
     "deleteInstance": {
       "delete": "Installatie verwijderen",
@@ -5061,7 +5062,11 @@
         "sourceCheckedLabel": "Gecontroleerd door de catalogus",
         "sourceCheckedTip": "Gecontroleerd door de catalogus: het bestand staat op onze servers en heeft de veiligheidscontrole doorstaan.",
         "trailer": "Trailer",
-        "trailerPlay": "Trailer bekijken"
+        "trailerPlay": "Trailer bekijken",
+        "tooBig": "Dit Modpack bevat {count, plural, one {# Mod} other {# Mods}} en heeft ongeveer {needs} GB geheugen nodig. Op deze telefoon krijgt het spel maar ongeveer {gets} GB.",
+        "forComputer": "Bewaren voor de computer",
+        "savedForComputer": "Bewaard voor de computer",
+        "installAnyway": "Toch installeren"
       },
       "add": {
         "title": "{title} toevoegen aan {name}",
@@ -5370,7 +5375,6 @@
       },
       "requests": {
         "hint": "Wat je aan de catalogus wilt laten toevoegen en hoe ver elke aanvraag is.",
-        "none": "Nog geen aanvragen.",
         "refresh": "Vernieuwen",
         "states": {
           "queued": "In wachtrij",
@@ -6143,7 +6147,6 @@
         "sharedNone": "Je hebt nog niets gedeeld.",
         "ready": "Klaar om te delen",
         "readyHelp": "Je installaties met mods en je eigen bestanden die je nog niet hebt gedeeld.",
-        "readyNone": "Niets nieuws om te delen.",
         "requests": "Mijn aanvragen",
         "changed": "Gewijzigd",
         "checking": "Wordt gecontroleerd",
@@ -6276,7 +6279,25 @@
         "newVersion": "Nieuwe versie",
         "whoFixed": "Alleen de maker van de modpack bepaalt wie deze krijgt."
       },
-      "modpackIsInstallation": "Een modpack wordt als nieuwe installatie geïnstalleerd, met een eigen Minecraft-versie, modloader en mods."
+      "modpackIsInstallation": "Een modpack wordt als nieuwe installatie geïnstalleerd, met een eigen Minecraft-versie, modloader en mods.",
+      "packFit": {
+        "forPhone": "Voor deze telefoon",
+        "tabs": {
+          "light": "Licht",
+          "heavy": "Zwaar",
+          "computer": "Voor een pc"
+        },
+        "fitHow": "We kijken naar het geheugen en de processor van je telefoon en naar het aantal mods in het modpack.",
+        "heavyHow": "Deze modpacks kunnen traag opstarten en haperen. Modpacks waarvan we de mods nog niet hebben geteld, staan onderaan de lijst.",
+        "computerHow": "Deze modpacks hebben zoveel mods dat een telefoon meestal niet genoeg geheugen heeft. Je kunt ze wel gewoon installeren.",
+        "none": "Hier zijn nog geen modpacks.",
+        "mods": "{count, plural, one {# mod} other {# mods}}",
+        "words": {
+          "light": "Licht",
+          "heavy": "Zwaar",
+          "computer": "Voor een pc"
+        }
+      }
     },
     "worlds": {
       "title": "Werelden met vrienden",
@@ -6345,13 +6366,6 @@
         "players": "{count, plural, =0 {Er speelt nog niemand} one {# speler: {names}} other {# spelers: {names}}}",
         "health": "{tps} TPS, {ms} ms per tick",
         "behind": "{count, plural, one {De server liep # keer achter in de afgelopen 10 minuten} other {De server liep # keer achter in de afgelopen 10 minuten}}",
-        "phases": {
-          "starting": "Opstarten",
-          "ready": "Open",
-          "stopping": "Opslaan en sluiten",
-          "exited": "Gesloten",
-          "restarting": "Herstarten"
-        },
         "ended": {
           "stopped": "De wereld is gesloten en opgeslagen.",
           "server_exited": "De server van de wereld is gestopt.",
@@ -6369,7 +6383,6 @@
         "titleUnknownStopping": "Je wereld wordt opgeslagen en gesloten",
         "titleUnknownClosed": "Je wereld is gesloten",
         "titleRestarting": "‘{room}’ wordt herstart",
-        "restarting": "{why, select, hung {De server liep vast om {time}} other {De server crashte om {time}}}. De Launcher start hem opnieuw op. Je vrienden kunnen in het spel wachten en worden automatisch weer verbonden.",
         "restarted": "{why, select, hung {De server liep vast om {time} en is opnieuw opgestart.} other {De server crashte om {time} en is opnieuw opgestart.}}",
         "restartMod": "De mod ‘{mod}’ heeft dit mogelijk veroorzaakt.",
         "restartCount": "Herstarts dit uur: {count} van {limit}.",
@@ -6390,21 +6403,33 @@
           "saved": "Je wereld is opgeslagen.",
           "lastMinutes": "De laatste paar minuten zijn mogelijk niet opgeslagen."
         },
-        "memory": "Geheugen: {used} van {max}"
+        "memory": "Geheugen: {used} van {max}",
+        "titleStarting": "{room} wordt gestart",
+        "titleUnknownStarting": "Je wereld wordt gestart",
+        "closesNext": "De wereld sluit zodra die is opgeslagen.",
+        "titleReopening": "{room} wordt opnieuw geopend",
+        "titleUnknownReopening": "Je wereld wordt opnieuw geopend",
+        "reopeningShort": "De verbinding is verbroken. Je vrienden worden automatisch weer verbonden.",
+        "titleUnknownRestarting": "Je wereld wordt herstart",
+        "crashed": "{why, select, hung {De server liep vast om {time}.} other {De server crashte om {time}.}}",
+        "friendsReturn": "Je vrienden worden automatisch weer verbonden."
       },
       "guest": {
         "title": "In {room}",
         "connected": "Verbonden met de host. Druk op ‘Spelen’ om de game te starten.",
         "lost": "De verbinding met de host is verbroken.",
-        "path": {
-          "direct": "Verbinding: rechtstreeks met de computer van de host.",
-          "relay": "Verbinding: via onze tussenserver. Het is niet gelukt de computers rechtstreeks te verbinden.",
-          "relayIn": "Verbinding: via onze tussenserver in {city}. Het is niet gelukt de computers rechtstreeks te verbinden."
-        },
         "reconnecting": "De verbinding met de host is verbroken. Opnieuw verbinden…",
         "again": "Opnieuw verbinden",
         "titleUnknown": "In de Wereld van een vriend",
-        "restarting": "De Wereld wordt opnieuw gestart. Als je in de game zit, maakt die vanzelf weer verbinding zodra de Wereld weer open is."
+        "restarting": "De Wereld wordt opnieuw gestart. Als je in de game zit, maakt die vanzelf weer verbinding zodra de Wereld weer open is.",
+        "titleLost": "Verbinding met {room} verbroken",
+        "titleRefused": "Kon niet deelnemen aan {room}",
+        "route": {
+          "direct": "Rechtstreeks verbonden met de host",
+          "relay": "Verbonden via een relayserver",
+          "relayIn": "Verbonden via een relayserver: {city}"
+        },
+        "relayWhy": "We konden de computers niet rechtstreeks met elkaar verbinden. Daarom loopt de verbinding via onze relayserver."
       },
       "refusals": {
         "BAD_FRAME": "De Launcher van de host begreep jouw Launcher niet. Werk ze allebei bij.",
@@ -6644,7 +6669,6 @@
         "title": "Jouw singleplayerwerelden",
         "hint": "Je kunt ze kopiëren naar werelden met vrienden. Het origineel blijft in de eigen Installatie.",
         "meta": "{installation}, {game}",
-        "none": "Je Installaties bevatten nog geen singleplayerwerelden.",
         "importNamed": "{name} importeren",
         "metaSize": "{installation}, {game}, {size}"
       },
@@ -6804,7 +6828,18 @@
         "prepButton": "Alvast downloaden",
         "prepDone": "Alles is gedownload. Zodra de wereld opengaat, kun je binnen enkele seconden meedoen.",
         "notify": "Laat weten als de wereld opengaat",
-        "closedTitle": "De wereld is dicht"
+        "closedTitle": "De wereld is dicht",
+        "metaOne": "wachten op {mod}",
+        "metaMany": "mods klaar: {ready, number} van {total, number}",
+        "notMade": "wereld niet aangemaakt",
+        "note": "{count, plural, one {We zoeken de mod en controleren die. Zodra alles klaar is, wordt je wereld automatisch aangemaakt.} other {We zoeken de mods en controleren ze. Zodra alles klaar is, wordt je wereld automatisch aangemaakt.}}",
+        "slow": "{count, plural, one {De controle duurt wat langer, maar je wereld wordt nog steeds automatisch aangemaakt. Wil je niet wachten? Laat je vriend deze mod installeren en nodig die daarna uit vanuit je singleplayerwereld.} other {De controle duurt wat langer, maar je wereld wordt nog steeds automatisch aangemaakt. Wil je niet wachten? Laat je vriend deze mods installeren en nodig die daarna uit vanuit je singleplayerwereld.}}",
+        "busy": "De mods zijn klaar. Je wereld wordt automatisch aangemaakt zodra je het spel afsluit.",
+        "missingOne": "We konden {mod} niet vinden. Je kunt nog steeds samen spelen met deze mod: vraag je vriend om die ook te installeren en nodig die daarna uit vanuit je singleplayerwereld.",
+        "missingMany": "We konden deze mods niet vinden. Je kunt nog steeds samen spelen met deze mods: vraag je vriend om ze ook te installeren en nodig die daarna uit vanuit je singleplayerwereld.",
+        "stop": "Annuleren",
+        "remove": "Verwijderen",
+        "play": "Spel openen"
       },
       "signedOut": {
         "ownTitle": "Je eigen Wereld met vrienden",
@@ -6812,10 +6847,6 @@
         "signInAgain": "Je aanmelding bij je Launcher-account is verlopen. Meld je opnieuw aan.",
         "serversTitle": "Online Servers",
         "serversText": "Grote Servers met hun eigen community's. Je hebt geen Launcher-account nodig.",
-        "serversLoading": "Servers zoeken…",
-        "serversOfflineTitle": "Geen internetverbinding",
-        "serversOfflineText": "Hier verschijnen Servers zodra de Launcher weer online is.",
-        "serversNone": "Er zijn nu geen Servers om te tonen.",
         "moreTitle": "Meer met een Launcher-account",
         "skinsTitle": "Skins en capes",
         "skinsText": "In HD en met animaties, zichtbaar voor iedereen met de Launcher-mod.",
@@ -6890,8 +6921,6 @@
         "offHint": "De Mod staat uit in Instellingen. Zet hem aan, dan werkt hij vanaf de volgende keer dat je het spel start.",
         "turnedOn": "De Launcher-mod staat aan. Start het spel opnieuw om vrienden uit te nodigen.",
         "turnOn": "Inschakelen",
-        "modsTitle": "Vrienden kunnen deze Mods niet automatisch installeren",
-        "modsHint": "Deze Mods staan niet in de catalogus van de Launcher. Voeg ze via een link toe op het tabblad Mods, verwijder ze uit de Installatie of open de wereld toch als je vrienden dezelfde Mods al hebben.",
         "showFiles": "Bestanden tonen",
         "tag": "Singleplayerwereld",
         "openWhile": "Open zolang {owner} speelt",
@@ -6899,10 +6928,20 @@
         "phoneLimit": "Maximaal {count, plural, one {# vriend} other {# vrienden}} tegelijk: je telefoon draait zowel de wereld als je spel, waardoor hij warmer wordt en de batterij sneller leegloopt.",
         "phoneWeakTitle": "Deze telefoon kan geen wereld voor vrienden draaien",
         "phoneWeakHint": "De server en het spel tegelijk draaien gaat te traag op deze telefoon. Je vrienden kunnen jou wel uitnodigen voor hun wereld.",
-        "harmfulTitle": "Deze Mods zijn geblokkeerd als schadelijk",
-        "harmfulHint": "Verwijder ze uit de Installatie voordat je de wereld openstelt voor vrienden.",
         "openAnyway": "Toch openen",
-        "tooManyInvites": "Er staan al 20 uitnodigingen voor deze wereld open. Elke uitnodiging is een dag geldig, dus probeer het later opnieuw."
+        "tooManyInvites": "Er staan al 20 uitnodigingen voor deze wereld open. Elke uitnodiging is een dag geldig, dus probeer het later opnieuw.",
+        "phoneWeakShort": "Vraag je vrienden om jou voor hun wereld uit te nodigen.",
+        "harmfulOne": "{mod} is gevaarlijk",
+        "harmfulMany": "Gevaarlijke Mods: {count, number}",
+        "harmfulRemove": "{count, plural, one {Verwijder deze Mod om vrienden uit te nodigen.} other {Verwijder deze Mods om vrienden uit te nodigen.}}",
+        "waitOne": "Zoeken naar {mod}",
+        "waitMany": "Mods zoeken: {ready, number} van {total, number} klaar",
+        "waitHint": "Na de controle kun je vrienden uitnodigen.",
+        "missingOne": "{mod} niet gevonden",
+        "missingMany": "{count, plural, one {# Mod niet gevonden} other {# Mods niet gevonden}}",
+        "missingHint": "{count, plural, one {Je vrienden moeten deze Mod zelf installeren.} other {Je vrienden moeten deze Mods zelf installeren.}}",
+        "failedTitle": "Wereld openen voor vrienden mislukt",
+        "again": "Opnieuw proberen"
       },
       "openCount": "Open · {online} van {max}",
       "playingCount": "{online} van {max}",
@@ -6925,10 +6964,6 @@
         "stopAndStart": "Wereld sluiten en overdragen",
         "starting": "Voorbereiden…",
         "betterAction": "Overdragen aan {nick}",
-        "sourceTitle": "Hosting overdragen aan {nick}",
-        "sourceTitleUnknown": "Hosting overdragen",
-        "targetTitle": "{nick} wil de hosting aan je overdragen",
-        "targetTitleUnknown": "Hosting van deze wereld overnemen",
         "offerMeta": "{size} · {files, plural, one {# bestand} other {# bestanden}}",
         "offerHint": "Accepteer op deze computer om de wereld te downloaden en de nieuwe host te worden. Je moet de Minecraft-EULA accepteren voordat je de wereld kunt openen. Houd Fenek open tot de overdracht klaar is.",
         "phoneOnly": "Open Fenek op een computer om deze wereld te accepteren en te hosten.",
@@ -6942,16 +6977,31 @@
         "expired": "Het aanbod voor de overdracht is verlopen voordat het werd geaccepteerd.",
         "phases": {
           "preparing": "Back-up van de wereld maken en overdracht voorbereiden…",
-          "waiting": "Wachten tot de nieuwe host de overdracht op zijn of haar computer accepteert…",
-          "sending": "Wereldbestanden versturen…",
-          "receiving": "Wereldbestanden downloaden en controleren…",
-          "committing": "Eigendom van de kamer overdragen…",
-          "done": "Overdracht voltooid.",
-          "failed": "Overdracht mislukt."
-        }
+          "committing": "Eigendom van de kamer overdragen…"
+        },
+        "targetTitle": "{nick} draagt {room} aan je over",
+        "offerShort": "De wereld draait voortaan op jouw computer.",
+        "sending": "{room} overdragen",
+        "receiving": "{room} downloaden",
+        "handed": "{room} is overgedragen",
+        "taken": "{room} is nu van jou",
+        "notDone": "{room} kon niet worden overgedragen",
+        "waitingFor": "Wachten tot {nick} de overdracht op de eigen computer accepteert…",
+        "acceptAgain": "Opnieuw accepteren"
       },
       "keptOnPhone": "Op deze telefoon",
-      "phoneRoom": "Je hebt een computer nodig om een kamer te openen. Op een telefoon nodig je vrienden vanuit de game uit: open een singleplayerwereld en tik op ‘Vrienden uitnodigen’."
+      "phoneRoom": "Je hebt een computer nodig om een kamer te openen. Op een telefoon nodig je vrienden vanuit de game uit: open een singleplayerwereld en tik op ‘Vrienden uitnodigen’.",
+      "disconnectShort": "Verlaten",
+      "missing": {
+        "more": "{count, plural, one {en nog #} other {en nog #}}",
+        "title": "Mods buiten de catalogus: {count, number}",
+        "states": {
+          "searching": "Zoeken",
+          "checking": "Controleren",
+          "ready": "Klaar",
+          "not_found": "Niet gevonden"
+        }
+      }
     },
     "advancements": {
       "title": "Vooruitgang",
@@ -7174,7 +7224,6 @@
       "paging": "Pagina's van de serverlijst",
       "loading": "Serverlijst laden",
       "failed": "De serverlijst kon niet worden geladen. Controleer je verbinding en probeer het opnieuw.",
-      "retry": "Opnieuw",
       "nothing": "Niets gevonden. Pas je zoekopdracht of de filters aan.",
       "reset": "Filters wissen",
       "detailsLoading": "Details laden",
@@ -7855,7 +7904,12 @@
       "noticeZypper": "Deze Launcher is geïnstalleerd via een .rpm-pakket en krijgt updates via onze pakketbron voor zypper.",
       "availableBodyRestart": "Download de update nu en herstart daarna de Launcher om de update te installeren.",
       "readyBodyRestart": "De update is gedownload en gecontroleerd. Deze Launcher staat niet in de installatiemap. Herstart de Launcher om de update te installeren.",
-      "readyShortRestart": "Gedownload. Herstart de Launcher om de update te installeren."
+      "readyShortRestart": "Gedownload. Herstart de Launcher om de update te installeren.",
+      "space": {
+        "needsSpace": "De update heeft ruimte nodig",
+        "barTitle": "Niet genoeg ruimte voor de update",
+        "barSub": "Je hebt {need} nodig, maar er is maar {free} vrij."
+      }
     },
     "downloads": {
       "title": "Downloads",
@@ -8499,7 +8553,8 @@
       },
       "safetyTipShort": "Geef nooit je wachtwoord of codes uit e-mails en sms'jes aan iemand, ook niet aan vrienden.",
       "askTitle": "Log in om Fenek iets te vragen",
-      "askSignedOut": "We hebben je vraag opgeslagen. Zodra je inlogt, zie je die hier terug. Een account is gratis."
+      "askSignedOut": "We hebben je vraag opgeslagen. Zodra je inlogt, zie je die hier terug. Een account is gratis.",
+      "askFirst": "Hij kan je helpen met mods, crashes en samen spelen met vrienden. Een account is gratis."
     },
     "voice": {
       "call": "Bellen",
@@ -9641,7 +9696,8 @@
         "noSpace": "Er is niet genoeg ruimte op je telefoon voor dit bestand.",
         "tooLarge": "Het bestand is te groot voor de Launcher.",
         "unreadable": "Kan het bestand niet lezen.",
-        "addShaderPack": "Shaderpakket toevoegen"
+        "addShaderPack": "Shaderpakket toevoegen",
+        "bedrockWorld": "Deze wereld komt uit Minecraft voor telefoons en consoles (Bedrock Edition). Java Edition kan deze niet openen."
       },
       "folderFallback": {
         "titles": {
@@ -9963,7 +10019,8 @@
         "warning": "Klik op ‘Niet nu’ als u dit niet zojuist zelf hebt ingevoerd."
       },
       "journal": {
-        "fatalAlert": "De Launcher is gestopt door een interne fout.\n\nDe fout is vastgelegd. Start de Launcher opnieuw om een foutrapport te versturen."
+        "fatalAlert": "De Launcher is gestopt door een interne fout.\n\nDe fout is vastgelegd. Start de Launcher opnieuw om een foutrapport te versturen.",
+        "noWebview": "De Launcher kan niet starten omdat WebView2, een onderdeel van Windows, ontbreekt.\n\nInstalleer Fenek Launcher opnieuw om dit te herstellen. Je werelden en mods blijven bewaard."
       },
       "discord": {
         "getLauncher": "Launcher downloaden",
@@ -10522,7 +10579,7 @@
       "spare": {
         "title": "Ongebruikte Launcher-bestanden · {size}",
         "text": "Gameversies, bibliotheken en Java die geen enkele installatie meer nodig heeft, en onvoltooide downloads. Je werelden, mods en schermafbeeldingen blijven bewaard.",
-        "short": "Ongebruikte gameversies en Java, en onvoltooide downloads. Je werelden en mods blijven bewaard.",
+        "short": "Ongebruikte gameversies. Je werelden en mods blijven bewaard.",
         "button": "Opruimen",
         "clearing": "Opruimen…"
       },
@@ -10545,15 +10602,18 @@
         "title": "Systeemopslag",
         "text": "Het systeem toont grote en tijdelijke bestanden en apps die je niet gebruikt.",
         "phoneTitle": "Telefoonopslag",
-        "phoneText": "Android toont wat ruimte inneemt.",
+        "phoneText": "Toont wat ruimte inneemt.",
         "button": "Openen"
       },
       "takes": "Neemt ongeveer {size} in",
       "freeNow": "{free} vrij op de schijf",
-      "waitsOther": "Zodra er genoeg ruimte is, maakt de Launcher vanzelf af waar hij mee bezig was.",
+      "waitsOther": "Zodra er genoeg ruimte is, gaat de Launcher vanzelf verder waar hij gebleven was.",
       "hintMove": "Schijf {disk} is bijna vol. Op {other} is nog {free} vrij. Wil je je games daarheen verplaatsen?",
       "hintMoveButton": "Verplaatsen naar {other}",
-      "hintLow": "{where, select, phone {Je telefoon} none {De schijf} other {Schijf {disk}}} is bijna vol: nog {free} vrij."
+      "hintLow": "{where, select, phone {Je telefoon} none {De schijf} other {Schijf {disk}}} is bijna vol: nog {free} vrij.",
+      "leadUpdate": "De Launcher-update heeft {need} nodig, maar {where, select, phone {je telefoon heeft} none {de schijf heeft} other {schijf {disk} heeft}} nog maar {free} vrij.",
+      "waitsUpdate": "Zodra er genoeg ruimte is, gaat de update vanzelf verder.",
+      "waitsUpdatePhone": "Daarna gaat de update vanzelf verder."
     },
     "startup": {
       "title": "Opstarten",
@@ -10592,6 +10652,37 @@
       "help2": "Installeer de aangeboden update voor macOS of Safari.",
       "help3": "Open de Launcher opnieuw.",
       "helpKeep": "Je bestanden, werelden en instellingen blijven bewaard."
+    },
+    "loadFailed": {
+      "offlineTitle": "Geen internet",
+      "offlineText": "Je kunt ook zonder internet spelen. Deze pagina wordt vanzelf geladen zodra je weer online bent.",
+      "title": "Pagina laden mislukt",
+      "retry": "Opnieuw proberen"
+    },
+    "signInWays": {
+      "noGameText": "Heb je de game met een ander e-mailadres gekocht? Meld je aan met dat account. Minecraft op een telefoon of console (Bedrock) is een andere game en werkt hier niet.",
+      "buy": "Game kopen",
+      "other": "Ander account gebruiken",
+      "byNick": "Spelen met spelersnaam",
+      "childTitle": "Dit is een kinderaccount",
+      "childText": "Vraag een volwassene om online spelen toe te staan in de gezinsinstellingen van Microsoft. Meld je daarna opnieuw aan.",
+      "family": "Gezinsinstellingen",
+      "termsTitle": "Accepteer nog de Xbox-voorwaarden",
+      "termsText": "Meld je met dit account aan op xbox.com en accepteer de voorwaarden. Meld je daarna hier opnieuw aan.",
+      "xbox": "xbox.com openen",
+      "declinedTitle": "Aanmelden geannuleerd op je telefoon",
+      "declinedText": "Was dat per ongeluk? Vraag een nieuwe code aan.",
+      "offlineTitle": "Code ophalen mislukt",
+      "retry": "Opnieuw proberen",
+      "savedReauth": "Opnieuw aanmelden als {name}",
+      "savedReauthText": "Je aanmelding is verlopen. Microsoft vraagt je opnieuw aan te melden. Tot die tijd start de game niet.",
+      "savedNoGame": "{name} heeft de game niet meer",
+      "savedNoGameText": "Misschien is je Game Pass-abonnement verlopen. Verleng het of meld je aan met het account waarmee je de game hebt gekocht.",
+      "savedRestricted": "{name} heeft beperkingen",
+      "setupNick": "Kies nog een spelersnaam",
+      "setupNickText": "Je hebt de game gekocht, maar zonder spelersnaam start die niet.",
+      "setupXbox": "Maak nog een Xbox-profiel",
+      "savedRestrictedText": "Vraag een volwassene om online spelen toe te staan in de gezinsinstellingen van Microsoft."
     }
   },
   "errors": {
@@ -10744,7 +10835,7 @@
     "Deleting the old data folder": "Oude gegevensmap verwijderen",
     "Couldn’t save details of an interrupted operation.": "De gegevens van een onderbroken bewerking konden niet worden opgeslagen.",
     "Couldn’t download {what} (HTTP {status}).": "Downloaden van {what} mislukt (HTTP {status}).",
-    "The map stopped drawing.": "Het tekenen van de kaart is gestopt.",
+    "The map stopped rendering.": "Het tekenen van de kaart is gestopt.",
     "Duplicating stopped.": "Het dupliceren is gestopt.",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "Elke JVM-optie moet beginnen met \"-\", met een eventuele waarde na \"=\": {option}",
     "Each part of the feed can only be hidden once.": "Je kunt elk onderdeel van Nieuws maar één keer verbergen.",
@@ -10821,7 +10912,7 @@
     "mod loader metadata": "metadata van de modloader",
     "There’s no Java program at this path.": "Op dit pad is geen Java-programma gevonden.",
     "No RTX Remix release found.": "Geen RTX Remix-release gevonden.",
-    "The mirror has no address for this.": "Geen adres op de mirror.",
+    "The mirror doesn’t have this file.": "Geen adres op de mirror.",
     "No modpacks were found in this launcher’s folder.": "Geen Modpacks gevonden in de map van deze Launcher.",
     "There’s no client for this source.": "Geen client voor deze bron.",
     "There’s no download waiting for an answer.": "Er wacht geen download op een antwoord.",
@@ -11041,7 +11132,7 @@
     "The host changed the room's mods. Press Play again to get them.": "De host heeft de mods van de kamer gewijzigd. Druk opnieuw op Spelen om ze te downloaden.",
     "The host’s address doesn’t match.": "Het adres van de host komt niet overeen.",
     "Can’t reach the host’s computer.": "De computer van de host is niet bereikbaar.",
-    "The host’s nick can’t join as a guest.": "Je kunt niet als gast deelnemen met de spelersnaam van de host.",
+    "The host’s nick isn’t available to guests.": "Je kunt niet als gast deelnemen met de spelersnaam van de host.",
     "The icon can’t be larger than 512 KB.": "Het pictogram mag niet groter zijn dan 512 KB.",
     "Couldn’t read the icon.": "Het pictogram kon niet worden gelezen.",
     "The icon must be a PNG, JPEG or WebP picture no larger than 2048 pixels.": "Het pictogram moet een PNG-, JPEG- of WebP-afbeelding van maximaal 2048 pixels zijn.",
@@ -11113,7 +11204,7 @@
     "Couldn’t read the modpack.": "Het modpack kon niet worden gelezen.",
     "Couldn’t save the modpack.": "Het modpack kon niet worden weggeschreven.",
     "Couldn’t connect to the mods catalog.": "De client voor de modcatalogus kon niet worden aangemaakt.",
-    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or pick its version for this installation’s lwjgl3ify.": "In de map mods staat een andere build van lwjgl3ify dan {version} van deze installatie. Verwijder die uit de map mods of kies die versie voor lwjgl3ify in de installatie.",
+    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or choose the same lwjgl3ify version in this installation’s settings.": "In de map mods staat een andere build van lwjgl3ify dan {version} van deze installatie. Verwijder die uit de map mods of kies die versie voor lwjgl3ify in de installatie.",
     "The monthly limit can’t be more than {max} MiB.": "De maandlimiet mag maximaal {max} MiB zijn.",
     "The new folder can’t be inside the current data folder or contain it.": "De nieuwe map mag niet in de huidige gegevensmap staan en mag die ook niet bevatten.",
     "The file you opened isn’t there anymore. Open it again.": "Het geopende bestand is er niet meer. Open het opnieuw.",
@@ -11222,7 +11313,7 @@
     "The world server stopped while starting.": "De server van de wereld is tijdens het starten gestopt.",
     "The world server with the new mods didn’t shut down properly.": "De server van de wereld met de nieuwe mods is niet goed afgesloten.",
     "Couldn’t set up protection for the world server.": "De beveiliging van de server van de wereld kon niet worden ingesteld.",
-    "The world server's settings are too large for a world.": "De serverinstellingen van de wereld zijn te groot voor een wereld.",
+    "The world server’s settings take up too much space.": "De serverinstellingen van de wereld zijn te groot voor een wereld.",
     "The world update stopped.": "Het bijwerken van de wereld is gestopt.",
     "The world’s data pack folder isn’t actually a folder.": "De datapakketmap van de wereld is geen map.",
     "The world's earlier mods are gone. Restore one of its backups.": "De eerdere mods van de wereld zijn verdwenen. Zet een back-up van de wereld terug.",
@@ -11246,7 +11337,6 @@
     "There’s no folder with this code. Check the code and try again.": "Er is geen map met deze code. Controleer de code en probeer het opnieuw.",
     "There’s no game log to share yet.": "Er is nog geen spellogboek om te delen.",
     "There’s no gamepad mod for this version of the game yet.": "Er is nog geen controllermod voor deze spelversie.",
-    "There’s nothing here the launcher can bring in: no instance from another launcher, no mods folder and no game folder.": "Hier is geen installatie die de Launcher kan importeren: geen installatie van een andere Launcher, geen modsmap en geen spelmap.",
     "There’s no pack with this code. Check the code and try again.": "Er is geen modpack met deze code. Controleer de code en probeer het opnieuw.",
     "There’s no sign-in with that identifier.": "Er is geen aanmelding met die ID.",
     "There’s no unfinished search.": "Er is geen onvoltooide zoekopdracht.",
@@ -11286,12 +11376,12 @@
     "This backup is too old to become a new installation.": "Deze back-up is te oud om er een nieuwe installatie van te maken.",
     "This backup doesn’t exist anymore.": "Deze back-up bestaat niet meer.",
     "This block can’t be added to this installation.": "Deze modgroep kan niet aan deze installatie worden toegevoegd.",
-    "This change to your favourites can’t be made.": "Deze wijziging aan je favorieten is niet mogelijk.",
+    "The launcher can’t change your favorites this way.": "Deze wijziging aan je favorieten is niet mogelijk.",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "Dit kinderaccount moet aan een Microsoft-gezinsgroep worden toegevoegd of een ouder moet online spelen toestaan.",
     "This code has expired. Show a new one on the computer.": "Deze code is niet meer geldig. Laat een nieuwe code op de computer zien.",
-    "This code leads to a different pack, not the one this installation was made from.": "Deze code verwijst naar een ander modpack dan het modpack waarop deze installatie is gebaseerd.",
-    "This code no longer leads to a pack. Ask for a new one.": "Deze code verwijst niet meer naar een modpack. Vraag om een nieuwe code.",
-    "This code now leads to a different version of the pack. Open the code again.": "Deze code verwijst nu naar een andere versie van het modpack. Open de code opnieuw.",
+    "This code is for a different pack, not the one this installation was made from.": "Deze code verwijst naar een ander modpack dan het modpack waarop deze installatie is gebaseerd.",
+    "This pack code no longer works. Ask for a new one.": "Deze code verwijst niet meer naar een modpack. Vraag om een nieuwe code.",
+    "This code is now for a different version of the pack. Enter the code again.": "Deze code verwijst nu naar een andere versie van het modpack. Open de code opnieuw.",
     "Couldn’t find this collection. Only public collections can be read, so check that it isn’t private.": "Deze collectie is niet gevonden. Alleen openbare collecties kunnen worden gelezen. Controleer of de collectie niet privé is.",
     "This computer has {physicalMib} MiB of memory. The game ({gameMib} MiB), the world server ({serverMib} MiB) and the system ({reserveMib} MiB) need more. Give the server or the game less memory.": "Deze computer heeft {physicalMib} MiB geheugen. Het spel ({gameMib} MiB), de server van de wereld ({serverMib} MiB) en het systeem ({reserveMib} MiB) hebben samen meer nodig. Wijs minder geheugen toe aan de server of het spel.",
     "This computer is already in a room. Leave it first.": "Deze computer zit al in een kamer. Verlaat die eerst.",
@@ -11315,8 +11405,8 @@
     "This folder can’t be turned into an installation.": "Van deze map kan geen installatie worden gemaakt.",
     "This folder has too many files with that name.": "Deze map bevat te veel bestanden met die naam.",
     "This folder isn’t a Minecraft world.": "Deze map is geen Minecraft-wereld.",
-    "This game run doesn’t exist.": "Deze spelsessie bestaat niet.",
-    "This game run is unknown.": "Deze spelsessie is onbekend.",
+    "This game session doesn’t exist.": "Deze spelsessie bestaat niet.",
+    "The launcher doesn’t recognize this game session.": "Deze spelsessie is onbekend.",
     "This game version isn’t available while safe chat is on, because it doesn’t have our mod that hides bad words and links.": "Deze spelversie is niet beschikbaar zolang veilige chat aanstaat: onze mod die scheldwoorden en links verbergt, ontbreekt in deze versie.",
     "This installation already exists.": "Deze installatie bestaat al.",
     "This installation can’t have any more pinned files.": "Deze installatie heeft al het maximale aantal vastgezette bestanden.",
@@ -11334,7 +11424,7 @@
     "This installation is too large to export as a modpack.": "Deze installatie is te groot om als modpack te exporteren.",
     "This installation needs Java 9 or newer. Choose another Java for it, or Auto.": "Deze installatie heeft Java 9 of nieuwer nodig. Kies een andere Java-versie of Automatisch.",
     "This installation record was written by a newer launcher.": "De installatiegegevens zijn opgeslagen door een nieuwere versie van de launcher.",
-    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app does not have it yet: it comes with an update.": "Deze installatie start via launchwrapper (Forge tot en met 1.12.2, LiteLoader). Daarvoor is Java 8 voor de telefoon nodig. Deze appversie heeft die nog niet: die komt met een update.",
+    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app doesn’t have it yet. It will be added in an update.": "Deze installatie start via launchwrapper (Forge tot en met 1.12.2, LiteLoader). Daarvoor is Java 8 voor de telefoon nodig. Deze appversie heeft die nog niet: die komt met een update.",
     "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which runs on Java 8 only. Choose Java 8 for it, or Auto.": "Deze installatie start via launchwrapper (Forge tot en met 1.12.2, LiteLoader), dat alleen op Java 8 werkt. Kies hiervoor Java 8 of Automatisch.",
     "This installation uses the game's shared server list.": "Deze installatie gebruikt de gedeelde serverlijst van het spel.",
     "This installation was created by a newer launcher and is read-only here.": "Deze installatie is gemaakt met een nieuwere versie van de launcher en kan hier alleen worden gelezen.",
@@ -11424,7 +11514,7 @@
     "This screenshot no longer exists.": "Deze schermafbeelding bestaat niet meer.",
     "This search can’t be done.": "Deze zoekopdracht is niet mogelijk.",
     "This server is not in the game's server list.": "Deze server staat niet in de serverlijst van het spel.",
-    "This sign-in was replaced by a newer account action.": "Deze aanmelding is vervangen door een nieuwere accountactie.",
+    "This sign-in was canceled because you did something else with your accounts.": "Deze aanmelding is vervangen door een nieuwere accountactie.",
     "This theme isn’t one of the built-in themes or one of yours.": "Dit thema staat niet bij de kant-en-klare thema's of bij je eigen thema's.",
     "This value is out of range.": "Deze waarde valt buiten de toegestane grenzen.",
     "This version has changed. Try again.": "Deze versie is gewijzigd. Probeer het opnieuw.",
@@ -11569,7 +11659,7 @@
     "The public mirror is paused for now.": "De openbare mirror is tijdelijk gepauzeerd.",
     "The review service could not be reached. Try again later.": "De dienst voor beoordelingen is niet bereikbaar. Probeer het later opnieuw.",
     "The room's installation no longer exists.": "De installatie van deze kamer bestaat niet meer.",
-    "This computer has no graphics driver to install.": "Er is geen geschikt grafisch stuurprogramma voor deze computer.",
+    "There’s no suitable graphics driver for this computer.": "Er is geen geschikt grafisch stuurprogramma voor deze computer.",
     "This computer is not in that room now.": "Deze computer maakt momenteel geen deel uit van die kamer.",
     "This is not available on a phone.": "Dit is niet beschikbaar op een telefoon.",
     "This isn’t a supported transaction link.": "Deze transactielink wordt niet ondersteund.",
@@ -11580,7 +11670,7 @@
     "Write a few words first.": "Schrijf eerst een paar woorden.",
     "Couldn’t connect the cloud: the sign-in was declined.": "Kan geen verbinding maken met de cloud: het aanmelden is geweigerd.",
     "The cloud didn’t finish signing you in.": "Het aanmelden bij de cloud is niet voltooid.",
-    "This build of the launcher can’t connect this cloud.": "Deze build van de Launcher kan geen verbinding maken met deze cloud.",
+    "This build of the launcher can’t connect to this cloud service.": "Deze build van de Launcher kan geen verbinding maken met deze cloud.",
     "Sync doesn’t know this world.": "Deze wereld is niet bekend bij de synchronisatie.",
     "Video languages must be up to 8 unique known language tags.": "Je kunt maximaal 8 verschillende herkende talen voor video's kiezen.",
     "A world’s view distance must be between 4 and 16 chunks.": "De renderafstand van een Wereld moet tussen 4 en 16 chunks liggen.",
@@ -11604,10 +11694,10 @@
     "The current host refused the world handoff.": "De huidige host heeft de overdracht van de wereld geweigerd.",
     "The transferred world files failed verification.": "De overgedragen wereldbestanden zijn niet door de integriteitscontrole gekomen.",
     "The world handoff contains an invalid file entry.": "De overdracht van de wereld bevat een ongeldige bestandsvermelding.",
-    "The world handoff manifest does not match what the room promised.": "De bestandslijst van de overdracht komt niet overeen met wat de kamer had aangekondigd.",
+    "The list of transferred world files doesn’t match the one the room sent earlier.": "De bestandslijst van de overdracht komt niet overeen met wat de kamer had aangekondigd.",
     "The world handoff size does not match its files.": "De opgegeven grootte van de wereldoverdracht komt niet overeen met de grootte van de bestanden.",
     "The world handoff was cancelled.": "De overdracht van de wereld is geannuleerd.",
-    "This world handoff uses an unsupported format.": "Deze wereldoverdracht gebruikt een niet-ondersteund formaat.",
+    "This world can’t be handed over because its format isn’t supported.": "Deze wereldoverdracht gebruikt een niet-ondersteund formaat.",
     "This file isn’t a Minecraft mod (.jar).": "Dit bestand is geen Minecraft-mod (.jar).",
     "Drag in just one folder, zip or .mrpack.": "Sleep maar één map, zip of .mrpack hierheen.",
     "Too many files selected.": "Te veel bestanden geselecteerd.",
@@ -11650,7 +11740,7 @@
     "The check found a problem in a friend’s mod, so it was removed from this installation. Press Play again to start without it.": "Bij de controle is een probleem gevonden in een mod van een vriend. De mod is daarom uit deze installatie verwijderd. Klik opnieuw op ‘Spelen’ om zonder die mod te starten.",
     "The file couldn’t be added to this installation.": "Het bestand kon niet aan deze installatie worden toegevoegd.",
     "The modpack’s name or description has words or a link that can’t be shown to everyone. Change them and publish again.": "De naam of beschrijving van het modpack bevat woorden of een link die niet aan iedereen getoond mogen worden. Pas ze aan en publiceer opnieuw.",
-    "This code leads to a pack, not to a single file.": "Deze code verwijst naar een modpack, niet naar een los bestand.",
+    "This code is for a pack, not a single file.": "Deze code verwijst naar een modpack, niet naar een los bestand.",
     "This file can’t be added here.": "Dit bestand kan hier niet worden toegevoegd.",
     "This file is still being checked, and this computer’s sandbox can’t turn off the internet for it. Try again once the check is done.": "Dit bestand wordt nog gecontroleerd. De sandbox op deze computer kan de internettoegang voor dit bestand niet blokkeren. Probeer het opnieuw zodra de controle klaar is.",
     "This file is still being checked. Try again in a few minutes.": "Dit bestand wordt nog gecontroleerd. Probeer het over een paar minuten opnieuw.",
@@ -11714,6 +11804,8 @@
     "There is not enough free disk space for the download.": "Er is niet genoeg vrije schijfruimte voor de download.",
     "Too many native libraries for LabyMod.": "Te veel native bibliotheken voor LabyMod.",
     "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "Je kunt het Modpack van deze Kamer niet installeren, omdat er Mods in zitten die niet op de lijst staan. Vraag de eigenaar om de Wereld opnieuw met Mods te openen.",
-    "Your device’s clock is wrong. Set the right date and time, then try again.": "De klok van je apparaat staat verkeerd. Stel de juiste datum en tijd in en probeer het opnieuw."
+    "Your device’s clock is wrong. Set the right date and time, then try again.": "De klok van je apparaat staat verkeerd. Stel de juiste datum en tijd in en probeer het opnieuw.",
+    "There’s nothing to bring in here. Choose another launcher’s folder, a mods folder or a zip with a world.": "Hier is niets om over te zetten. Kies de map van een andere Launcher, een map met mods of een zipbestand met een wereld.",
+    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "Deze wereld komt uit Minecraft voor telefoons en consoles (Bedrock Edition). Java Edition kan deze wereld niet openen."
   }
 }

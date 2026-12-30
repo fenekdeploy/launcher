@@ -38,7 +38,7 @@ import { describeIpcError, emailNotConfirmed, ipc, onModsProgress } from '../../
 import { strings } from '../../../lib/strings';
 import heart from '../../achievements/icons/community.webp';
 import { ConfirmEmail } from '../../accounts/ConfirmEmail';
-import { FenekAvatar } from '../../friends/FenekChat';
+import { FenekAvatar } from '../../friends/FenekAvatar';
 import { onPhone } from '../../instances/onPhone';
 import catalog from '../Catalog.module.css';
 import { ExportDialog } from '../ExportDialog';

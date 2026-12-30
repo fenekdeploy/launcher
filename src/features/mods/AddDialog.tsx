@@ -245,7 +245,6 @@ export function AddDialog({
       onClose={close}
       initialFocus={initialFocus}
       wide
-      sheet
     >
       {stage.step === 'world' && (
         <>

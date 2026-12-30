@@ -33,6 +33,8 @@ pub enum Kind {
     Pack,
     /// A world: `level.dat` at the top or in the one folder at the top.
     World,
+    /// A world of Minecraft Bedrock, which Java Edition can't open.
+    BedrockWorld,
     /// A mod of a loader.
     Mod,
     /// A shader pack (`shaders/` with shader files or `shaders.properties`).
@@ -151,7 +153,11 @@ fn zip_kind<R: Read + Seek>(reader: R) -> Sniffed {
         return Sniffed::of(Kind::Pack);
     }
     if has("level.dat") || world_in_one_folder(&names) {
-        return Sniffed::of(Kind::World);
+        return Sniffed::of(if crate::mods::world::is_bedrock(&names) {
+            Kind::BedrockWorld
+        } else {
+            Kind::World
+        });
     }
     if is_shader_pack(&names) {
         return Sniffed::of(Kind::ShaderPack);
@@ -245,9 +251,33 @@ impl OpenedFile {
 
 /// The one opened file the launcher keeps; a newer open takes its place.
 #[derive(Default)]
-pub struct Opened(Mutex<Option<OpenedFile>>);
+pub struct Opened(Mutex<Option<OpenedFile>>, Mutex<Option<HandedFile>>);
+
+/// A file picked elsewhere in the launcher, with its copy.
+type HandedFile = (PathBuf, PickedGuard);
 
 impl Opened {
+    /// Gives the sheet a file the import dialog was given, when it is no installation but
+    /// a file the sheet knows; else its copy goes. Whether the sheet has it.
+    pub fn hand_over(&self, path: PathBuf, copy: PickedGuard) -> bool {
+        let known = !matches!(sniff(&path).kind, Kind::Unknown | Kind::Pack);
+        if known {
+            *self
+                .1
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner) = Some((path, copy));
+        }
+        known
+    }
+
+    /// The file handed over last, once.
+    pub fn take_handed(&self) -> Option<HandedFile> {
+        self.1
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .take()
+    }
+
     pub fn put(&self, file: Option<OpenedFile>) {
         *self
             .0
@@ -372,6 +402,48 @@ mod tests {
     }
 
     #[test]
+    fn the_import_hands_over_only_what_the_sheet_knows() {
+        let opened = Opened::default();
+        let give = |entries: &[(&str, &[u8])]| {
+            let file = zip(entries);
+            let known = opened.hand_over(file.path().to_path_buf(), PickedGuard::none());
+            assert_eq!(opened.take_handed().is_some(), known);
+            assert!(opened.take_handed().is_none(), "once");
+            known
+        };
+        // The import finds no installation in them, so they come here.
+        let files: [&[(&str, &[u8])]; 5] = [
+            &[
+                ("Home/level.dat", b"x"),
+                ("Home/region/r.0.0.mca", b""),
+                ("Home/datapacks/a.zip", b""),
+            ],
+            &[("level.dat", b"x"), ("db/CURRENT", b"")],
+            &[
+                ("fabric.mod.json", b"{}"),
+                ("assets/a/lang/en_us.json", b"{}"),
+                ("META-INF/jars/b.jar", b""),
+            ],
+            &[("pack.mcmeta", b"{}"), ("assets/minecraft/a.png", b"")],
+            &[
+                ("shaders/final.fsh", b""),
+                ("shaders/shaders.properties", b""),
+            ],
+        ];
+        for entries in files {
+            let error = crate::mods::import::read_all(zip(entries).path()).unwrap_err();
+            assert_eq!(
+                error.code,
+                crate::error::ErrorCode::InvalidInput,
+                "{entries:?}"
+            );
+            assert!(give(entries), "{entries:?}");
+        }
+        assert!(!give(&[("modrinth.index.json", b"junk")]));
+        assert!(!give(&[("readme.txt", b"hi")]));
+    }
+
+    #[test]
     fn an_opened_zip_is_told_by_its_entries() {
         assert_eq!(kind(&[("modrinth.index.json", b"{}")]).kind, Kind::Pack);
         let cf = br#"{"manifestType":"minecraftModpack","files":[]}"#;
@@ -385,6 +457,16 @@ mod tests {
             kind(&[("Home/level.dat", b"x"), ("Home/region/r.0.0.mca", b"")]).kind,
             Kind::World
         );
+        // Bedrock keeps its land in a database, not in regions.
+        for names in [
+            ["level.dat", "db/CURRENT"],
+            ["Home/level.dat", "Home/db/CURRENT"],
+        ] {
+            assert_eq!(
+                kind(&[(names[0], b"x"), (names[1], b"")]).kind,
+                Kind::BedrockWorld
+            );
+        }
         // Two folders at the top are no one world.
         assert_eq!(
             kind(&[("A/level.dat", b"x"), ("B/level.dat", b"x")]).kind,

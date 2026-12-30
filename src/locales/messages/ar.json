@@ -60,7 +60,6 @@
       "tester": "حساب تجريبي",
       "loading": "جارٍ تحميل البرنامج…",
       "unreachable": "تعذّر الوصول إلى خدمة البرنامج الآن.",
-      "retry": "أعد المحاولة",
       "closed": "لم يُفتح البرنامج بعد.",
       "rules": "القواعد",
       "signIn": "سجّل الدخول إلى حساب المشغّل",
@@ -324,7 +323,7 @@
         "update": "تحديث",
         "later": "لاحقًا"
       },
-      "helpTip": "تُضرب المشاهدات في معدّلك وتمر بفترة انتظار قصيرة قبل السحب. يمكنك إرسال حتى 10 فيديوهات يوميًا والاحتفاظ بـ 50 فيديو نشطًا معًا."
+      "helpTip": "نحسب المبلغ بضرب عدد مشاهداتك في معدّلك، وعليك الانتظار قليلًا قبل استلامه. يمكنك إرسال ما يصل إلى 10 مقاطع يوميًا، وإبقاء ما يصل إلى 50 مقطعًا نشطًا في الوقت نفسه."
     },
     "palette": {
       "find": "بحث",
@@ -2656,9 +2655,9 @@
       "graphicsShaders": "لا تعمل إصدارات Iris الأقدم من 1.12 ولا Oculus وOptiFine إلا على OpenGL",
       "zinkUsual": "عادية",
       "zinkName": "Zink",
-      "zinkAsk": "مع Zink تعمل اللعبة أبطأ بعدة مرات: مثلًا 10 إطارات في الثانية بدلًا من 60. شغّله فقط إذا كنت تحتاج إلى المظللات.",
+      "zinkAsk": "مع Zink تعمل اللعبة أبطأ، ومع المظللات تصبح أبطأ بكثير: نحو 10 إطارات في الثانية. شغّلوه فقط إذا كنتم بحاجة إلى المظللات.",
       "zinkTurnOn": "تشغيل Zink",
-      "zinkHint": "يوفّر Zink دعمًا كاملًا لـ OpenGL 4.6، فتعمل مظللات OptiFine وIris، لكن اللعبة تصبح أبطأ. يُنزَّل نحو 10 ميغابايت عند أول تشغيل.",
+      "zinkHint": "يوفّر Zink دعمًا كاملًا لـ OpenGL 4.6، فتعمل مظللات OptiFine وIris، لكن اللعبة تصبح أبطأ. يُنزَّل نحو 10 ميغابايت عند أول تشغيل للعبة.",
       "playElsewhere": {
         "title": "العب في تثبيت آخر",
         "body": "ستُفتح نسخة من العالم «{name}» هناك، ويبقى العالم الأصلي هنا.",
@@ -2853,7 +2852,7 @@
       "phoneRendererAuto": "تلقائي",
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
-      "phoneRendererHint": "يختار الوضع التلقائي MobileGlues لحزم تعديلات Minecraft 1.17 والأحدث، وGL4ES لحزم تعديلات 1.16 والأقدم. يرجى تغيير هذا الخيار فقط إذا ظهرت أخطاء في عرض اللعبة أو أحد التعديلات.",
+      "phoneRendererHint": "يختار الوضع التلقائي MobileGlues لإصدارات Minecraft 1.17 والأحدث، وGL4ES لإصدارات 1.16 والأقدم. غيّروا هذا الخيار فقط إذا ظهرت أخطاء في عرض اللعبة أو أحد التعديلات.",
       "phoneRendererWarnMobileglues": "لا يدعم MobileGlues إصدار OpenGL 2.1 القديم، لذا قد تظهر شاشة فارغة في Minecraft 1.16 والإصدارات الأقدم. يرجى اختيار GL4ES أو الوضع التلقائي.",
       "memoryUnit": "MiB",
       "memoryOutside": "على هذا الحاسوب، يجب أن يكون الحد الأقصى للذاكرة بين {min, number, ::group-off} و{max, number, ::group-off} MiB.",
@@ -3521,11 +3520,13 @@
           "other": "شيء آخر"
         },
         "details": "التفاصيل (اختياري)",
-        "detailsExample": "مثلًا: شخص في الدردشة يطلب كلمة مرور حسابك"
+        "detailsExample": "مثلًا: شخص في الدردشة يطلب كلمة مرور حسابك",
+        "needReason": "حدّد المشكلة."
       },
       "logsWait": "ما زال البحث عن السجلات جاريًا. انتظر قليلًا، أو ألغِ تحديد المربع للإرسال دونها.",
       "logsFailed": "تعذّر العثور على السجلات. اضغط «إرسال» مرة أخرى، أو ألغِ تحديد المربع للإرسال دونها.",
-      "refused": "لم تقبل الخدمة رأيك، لذا لم يُرسل. ما زال نصك هنا. أزل بعض الملفات وحاول مرة أخرى."
+      "refused": "لم تقبل الخدمة رأيك، لذا لم يُرسل. ما زال نصك هنا. أزل بعض الملفات وحاول مرة أخرى.",
+      "already": "قد يكون هذا موجودًا في المشغّل"
     },
     "deleteInstance": {
       "delete": "حذف التثبيت",
@@ -5061,7 +5062,11 @@
         "osIncompatibleHere": "هذا التعديل مصنّف على أنه غير متوافق مع نظام التشغيل لديك، وقد لا يعمل هنا.",
         "madeByPlayer": "من صنع لاعب",
         "trailer": "عرض تشويقي",
-        "trailerPlay": "شاهد العرض التشويقي"
+        "trailerPlay": "شاهد العرض التشويقي",
+        "tooBig": "تحتوي حزمة التعديلات هذه على {count, plural, zero {# تعديلات} one {تعديل واحد} two {تعديلين} few {# تعديلات} many {# تعديلًا} other {# تعديل}}. تحتاج إلى نحو {needs} غيغابايت من الذاكرة، لكن اللعبة ستحصل على نحو {gets} غيغابايت على هذا الهاتف.",
+        "forComputer": "احفظ للحاسوب",
+        "savedForComputer": "محفوظة للحاسوب",
+        "installAnyway": "ثبّت على أي حال"
       },
       "add": {
         "title": "أضف {title} إلى {name}",
@@ -5370,7 +5375,6 @@
       },
       "requests": {
         "hint": "ما طلبت إضافته إلى الفهرس وإلى أين وصل كل طلب.",
-        "none": "لا طلبات بعد.",
         "refresh": "تحديث",
         "states": {
           "queued": "في الانتظار",
@@ -6144,7 +6148,6 @@
         "sharedNone": "لم تشاركوا أي شيء بعد.",
         "ready": "جاهز للمشاركة",
         "readyHelp": "تثبيتاتكم التي تحتوي على تعديلات، وملفاتكم التي لم تشاركوها بعد.",
-        "readyNone": "لا جديد لمشاركته بعد.",
         "requests": "طلباتي",
         "changed": "توجد تغييرات",
         "checking": "قيد المراجعة",
@@ -6277,7 +6280,25 @@
         "newVersion": "إصدار جديد",
         "whoFixed": "منشئ حزمة التعديلات وحده يقرر من يحصل عليها."
       },
-      "modpackIsInstallation": "تُثبَّت حزمة التعديلات كتثبيت جديد له إصدار Minecraft ومحمّل تعديلات وتعديلات خاصة به."
+      "modpackIsInstallation": "تُثبَّت حزمة التعديلات كتثبيت جديد له إصدار Minecraft ومحمّل تعديلات وتعديلات خاصة به.",
+      "packFit": {
+        "forPhone": "لهذا الهاتف",
+        "fitHow": "نعتمد على ذاكرة هاتفك ومعالجه وعدد التعديلات في الحزمة.",
+        "heavyHow": "قد تستغرق وقتًا طويلًا لبدء التشغيل وتتقطّع أثناء اللعب. حزم التعديلات التي لم نحسب عدد تعديلاتها بعد موجودة في نهاية القائمة.",
+        "computerHow": "تحتوي على تعديلات كثيرة لا تكفيها ذاكرة الهاتف عادةً. لكن يمكنك تثبيت أيّ منها رغم ذلك.",
+        "mods": "{count, plural, zero {بلا تعديلات} one {تعديل واحد} two {تعديلان} few {# تعديلات} many {# تعديلًا} other {# تعديل}}",
+        "words": {
+          "light": "خفيفة",
+          "heavy": "ثقيلة",
+          "computer": "للكمبيوتر"
+        },
+        "tabs": {
+          "light": "خفيفة",
+          "heavy": "ثقيلة",
+          "computer": "للكمبيوتر"
+        },
+        "none": "لا توجد حزم تعديلات هنا بعد."
+      }
     },
     "worlds": {
       "title": "عوالم مع الأصدقاء",
@@ -6319,14 +6340,7 @@
         "title": "العالم «{room}» مفتوح",
         "players": "{count, plural, zero {لا أحد يلعب بعد} one {لاعب واحد: {names}} two {لاعبان: {names}} few {# لاعبين: {names}} many {# لاعبًا: {names}} other {# لاعب: {names}}}",
         "health": "{tps} TPS، وتستغرق الدورة الواحدة {ms} مللي ثانية",
-        "behind": "{count, plural, zero {لم يتأخر الخادم خلال آخر 10 دقائق} one {تأخر الخادم مرة واحدة خلال آخر 10 دقائق} two {تأخر الخادم مرتين خلال آخر 10 دقائق} few {تأخر الخادم # مرات خلال آخر 10 دقائق} many {تأخر الخادم # مرة خلال آخر 10 دقائق} other {تأخر الخادم # مرة خلال آخر 10 دقائق}}",
-        "phases": {
-          "starting": "جارٍ التشغيل",
-          "ready": "مفتوح",
-          "stopping": "يُحفظ ويُغلق",
-          "exited": "مغلق",
-          "restarting": "يُعاد تشغيله"
-        },
+        "behind": "{count, plural, zero {الخادم لا يستطيع مجاراة سرعة اللعب: لم يتأخر خلال آخر 10 دقائق.} one {الخادم لا يستطيع مجاراة سرعة اللعب: تأخر مرة واحدة خلال آخر 10 دقائق.} two {الخادم لا يستطيع مجاراة سرعة اللعب: تأخر مرتين خلال آخر 10 دقائق.} few {الخادم لا يستطيع مجاراة سرعة اللعب: تأخر # مرات خلال آخر 10 دقائق.} many {الخادم لا يستطيع مجاراة سرعة اللعب: تأخر # مرة خلال آخر 10 دقائق.} other {الخادم لا يستطيع مجاراة سرعة اللعب: تأخر # مرة خلال آخر 10 دقائق.}}",
         "ended": {
           "stopped": "أُغلق العالم وحُفظ.",
           "server_exited": "توقّف خادم العالم.",
@@ -6335,17 +6349,16 @@
           "guest_stayed": "بقي في العالم لاعب سُحبت منه صلاحية الدخول، لذلك أُغلق العالم لفصله.",
           "gave_up": "تعطّل خادم العالم مرات كثيرة، لذلك أُغلق العالم."
         },
-        "unclean": "لم يتوقف خادم العالم بشكل سليم؛ قد لا يكون ما حدث في الدقائق الأخيرة قد حُفظ.",
+        "unclean": "توقف الخادم بسبب خطأ. قد لا يكون ما حدث في الدقائق الأخيرة قد حُفظ.",
         "hostPlays": "اضغط «العب» لتدخل عالمك. يستطيع الأصدقاء الدخول ما دام مفتوحًا.",
         "reopening": "انقطع الاتصال بخادم العوالم لدينا لمدة 30 ثانية (دخل الحاسوب في وضع السكون أو لم يستجب الخادم)، لذا فُصل الأصدقاء. يُعاد فتح الغرفة الآن، وسيعودون للاتصال تلقائيًا.",
         "titleUnknown": "عالمك مفتوح",
-        "titleStopping": "العالم «{room}» يُحفظ ويُغلق",
+        "titleStopping": "جارٍ حفظ العالم «{room}»",
         "titleClosed": "العالم «{room}» مغلق",
-        "titleUnknownStopping": "عالمك يُحفظ ويُغلق",
+        "titleUnknownStopping": "جارٍ حفظ عالمك",
         "titleUnknownClosed": "عالمك مغلق",
         "titleRestarting": "يُعاد تشغيل عالم «{room}»",
-        "restarting": "{why, select, hung {تجمّد الخادم عند {time}} other {توقف الخادم عند {time}}}. يشغّله المشغّل من جديد. يمكن للأصدقاء الانتظار في اللعبة، وسيعودون للاتصال تلقائيًا.",
-        "restarted": "{why, select, hung {تجمّد الخادم عند {time} وأُعيد تشغيله.} other {توقف الخادم عند {time} وأُعيد تشغيله.}}",
+        "restarted": "{why, select, hung {تجمّد الخادم عند {time} وأُعيد تشغيله.} other {تعطّل الخادم عند {time} وأُعيد تشغيله.}}",
         "restartMod": "يبدو أن السبب تعديل «{mod}».",
         "restartCount": "مرات إعادة التشغيل خلال ساعة: {count} من {limit}.",
         "rescue": {
@@ -6365,21 +6378,33 @@
           "saved": "حُفظ عالمك.",
           "lastMinutes": "قد لا يكون ما حدث في الدقائق الأخيرة قد حُفظ."
         },
-        "memory": "الذاكرة: {used} من {max}"
+        "memory": "الذاكرة: {used} من {max}",
+        "titleStarting": "جارٍ تشغيل العالم «{room}»",
+        "titleUnknownStarting": "جارٍ تشغيل عالمك",
+        "closesNext": "سيُغلق العالم فور حفظه.",
+        "titleReopening": "يُعاد فتح العالم «{room}»",
+        "titleUnknownReopening": "يُعاد فتح عالمك",
+        "reopeningShort": "انقطع الاتصال. سيعود الأصدقاء للاتصال تلقائيًا.",
+        "titleUnknownRestarting": "يُعاد تشغيل عالمك",
+        "crashed": "{why, select, hung {تجمّد الخادم عند {time}.} other {تعطّل الخادم عند {time}.}}",
+        "friendsReturn": "سيعود الأصدقاء للاتصال تلقائيًا."
       },
       "guest": {
         "title": "في «{room}»",
-        "connected": "أنت متصل بالمضيف. اضغط «العب» لتشغيل اللعبة.",
+        "connected": "أنت متصل وجاهز للعب.",
         "lost": "انقطع الاتصال بالمضيف.",
-        "path": {
-          "direct": "الاتصال: مباشرة بحاسوب المضيف.",
-          "relay": "الاتصال: عبر خادم الترحيل لدينا. تعذّر توصيل الحاسوبين مباشرة.",
-          "relayIn": "الاتصال: عبر خادم الترحيل لدينا في {city}. تعذّر توصيل الحاسوبين مباشرة."
-        },
         "reconnecting": "انقطع الاتصال بالمضيف. جارٍ الاتصال مجددًا…",
         "again": "الاتصال مجددًا",
         "titleUnknown": "في عالم صديق",
-        "restarting": "يُعاد تشغيل العالم. إن كنت في اللعبة فستتصل تلقائيًا بمجرد فتح العالم مجددًا."
+        "restarting": "يُعاد تشغيل العالم. إن كنت في اللعبة فستتصل تلقائيًا بمجرد فتح العالم مجددًا.",
+        "titleLost": "انقطع الاتصال بعالم «{room}»",
+        "titleRefused": "تعذّر دخول عالم «{room}»",
+        "route": {
+          "direct": "اتصال مباشر بالمضيف",
+          "relay": "اتصال عبر خادم وسيط",
+          "relayIn": "اتصال عبر خادم وسيط: {city}"
+        },
+        "relayWhy": "تعذّر توصيل الجهازين مباشرةً، لذا يمر الاتصال عبر خادمنا الوسيط."
       },
       "refusals": {
         "BAD_FRAME": "لم يفهم مشغّل المضيف مشغّلك. حدّث كلا المشغّلين.",
@@ -6635,7 +6660,6 @@
         "title": "عوالمك للعب الفردي",
         "hint": "يمكن نسخها إلى عوالم مع الأصدقاء، ويبقى الأصل في تثبيته.",
         "meta": "{installation}، ⁨{game}⁩",
-        "none": "لا توجد بعد عوالم للعب الفردي في تثبيتاتك.",
         "importNamed": "استيراد {name}",
         "metaSize": "{installation}، ⁨{game}⁩، ⁨{size}⁩"
       },
@@ -6795,16 +6819,27 @@
         "chart": "ساعات اللعب حسب أيام الأسبوع: {days}",
         "dayHours": "{day}: {hours, plural, zero {لا ساعات} one {ساعة واحدة} two {ساعتان} few {# ساعات} many {# ساعة} other {# ساعة}}",
         "prepTitle": "الاستعداد مسبقًا",
-        "prepText": "نزّل كل شيء الآن، وسيستغرق الدخول ثوانيَ عندما يُفتح العالم.",
+        "prepText": "نزّل كل شيء الآن، وستتمكن من الدخول خلال ثوانٍ عندما يُفتح العالم.",
         "prepGame": "Minecraft {version}",
         "prepWithMods": "Minecraft {version} و{count, plural, zero {لا تعديلات} one {تعديل واحد للعالم} two {تعديلان للعالم} few {# تعديلات للعالم} many {# تعديلًا للعالم} other {# تعديل للعالم}}",
         "prepWithSomeMods": "Minecraft {version} وتعديلات العالم",
         "prepNoteGame": "اللعبة وJava لهذا الإصدار.",
         "prepNoteMods": "اللعبة وJava وتعديلات العالم. يعرض المشغّل التعديلات قبل تثبيتها.",
         "prepButton": "تنزيل مسبق",
-        "prepDone": "نُزّل كل شيء. سيستغرق الدخول ثوانيَ عندما يُفتح العالم.",
+        "prepDone": "نُزّل كل شيء. ستتمكن من الدخول خلال ثوانٍ عندما يُفتح العالم.",
         "notify": "أعلمني عندما يُفتح العالم",
-        "closedTitle": "العالم مغلق"
+        "closedTitle": "العالم مغلق",
+        "metaOne": "بانتظار التعديل {mod}",
+        "metaMany": "التعديلات الجاهزة: {ready, number} من {total, number}",
+        "notMade": "لم يُنشأ العالم",
+        "note": "{count, plural, zero {لا تعديلات للبحث عنها. سيُنشأ عالمك تلقائيًا عندما يصبح كل شيء جاهزًا.} one {نبحث عن التعديل ونتحقق منه. سيُنشأ عالمك تلقائيًا عندما يصبح جاهزًا.} two {نبحث عن التعديلين ونتحقق منهما. سيُنشأ عالمك تلقائيًا عندما يصبحان جاهزين.} few {نبحث عن التعديلات ونتحقق منها. سيُنشأ عالمك تلقائيًا عندما تصبح جاهزة.} many {نبحث عن التعديلات ونتحقق منها. سيُنشأ عالمك تلقائيًا عندما تصبح جاهزة.} other {نبحث عن التعديلات ونتحقق منها. سيُنشأ عالمك تلقائيًا عندما تصبح جاهزة.}}",
+        "busy": "التعديلات جاهزة. سيُنشأ عالمك تلقائيًا بمجرد إغلاق اللعبة.",
+        "missingOne": "لم نعثر على التعديل {mod}. لا يزال بإمكانكم اللعب مع صديقكم بهذا التعديل: اطلبوا منه تثبيته أيضًا، ثم ادعوه من عالمكم الفردي.",
+        "missingMany": "لم نعثر على هذه التعديلات. لا يزال بإمكانكم اللعب مع صديقكم بهذه التعديلات: اطلبوا منه تثبيتها أيضًا، ثم ادعوه من عالمكم الفردي.",
+        "stop": "إلغاء",
+        "remove": "إزالة",
+        "play": "فتح اللعبة",
+        "slow": "{count, plural, zero {استغرق التحقق وقتًا أطول، لكن عالمكم سيُنشأ تلقائيًا. لا تريدون الانتظار؟ اطلبوا من صديقكم تثبيت التعديلات المطلوبة، ثم ادعوه من عالمكم الفردي.} one {استغرق التحقق وقتًا أطول، لكن عالمكم سيُنشأ تلقائيًا. لا تريدون الانتظار؟ اطلبوا من صديقكم تثبيت هذا التعديل، ثم ادعوه من عالمكم الفردي.} two {استغرق التحقق وقتًا أطول، لكن عالمكم سيُنشأ تلقائيًا. لا تريدون الانتظار؟ اطلبوا من صديقكم تثبيت هذين التعديلين، ثم ادعوه من عالمكم الفردي.} few {استغرق التحقق وقتًا أطول، لكن عالمكم سيُنشأ تلقائيًا. لا تريدون الانتظار؟ اطلبوا من صديقكم تثبيت هذه التعديلات، ثم ادعوه من عالمكم الفردي.} many {استغرق التحقق وقتًا أطول، لكن عالمكم سيُنشأ تلقائيًا. لا تريدون الانتظار؟ اطلبوا من صديقكم تثبيت هذه التعديلات، ثم ادعوه من عالمكم الفردي.} other {استغرق التحقق وقتًا أطول، لكن عالمكم سيُنشأ تلقائيًا. لا تريدون الانتظار؟ اطلبوا من صديقكم تثبيت هذه التعديلات، ثم ادعوه من عالمكم الفردي.}}"
       },
       "signedOut": {
         "ownTitle": "عالمك الخاص مع الأصدقاء",
@@ -6812,10 +6847,6 @@
         "signInAgain": "انتهت صلاحية تسجيل الدخول إلى حساب المشغّل. سجّل الدخول من جديد.",
         "serversTitle": "خوادم على الإنترنت",
         "serversText": "خوادم كبيرة لها مجتمعاتها. لا يلزم حساب في المشغّل.",
-        "serversLoading": "جارٍ البحث عن الخوادم…",
-        "serversOfflineTitle": "لا يوجد اتصال بالإنترنت",
-        "serversOfflineText": "ستظهر الخوادم هنا عندما يعود المشغّل إلى الاتصال.",
-        "serversNone": "لا توجد خوادم لعرضها الآن.",
         "moreTitle": "مزايا أخرى لحساب المشغّل",
         "skinsTitle": "المظاهر والعباءات",
         "skinsText": "بدقة عالية ومتحركة. يراها كل من لديه تعديل المشغّل.",
@@ -6872,7 +6903,7 @@
       },
       "solo": {
         "invite": "ادعُ الأصدقاء",
-        "shareTitle": "ادعُ إلى العالم",
+        "shareTitle": "ادعُ الأصدقاء إلى عالمك",
         "shareLead": "يمكن لصديقك الدخول بنقرة واحدة ما دمت تلعب.",
         "noLauncherHint": "يمكن لصديقك تنزيل المشغّل من الرابط، ثم ادعه مرة أخرى.",
         "noFriends": "أضف أصدقاء في تبويب «الأصدقاء» لتدعوهم.",
@@ -6887,22 +6918,30 @@
         "close": "إيقاف المشاركة",
         "opening": "جارٍ حفظ العالم وإنشاء نسخة احتياطية…",
         "offTitle": "تحتاج إلى تعديل المشغّل لدعوة الأصدقاء",
-        "offHint": "التعديل متوقف في الإعدادات. شغّله ليعمل عند تشغيل اللعبة في المرة القادمة.",
+        "offHint": "سيعمل عند تشغيل اللعبة في المرة القادمة.",
         "turnedOn": "تعديل المشغّل يعمل. أعد تشغيل اللعبة لتدعو الأصدقاء.",
         "turnOn": "تشغيل",
-        "modsTitle": "لن تُثبّت هذه التعديلات تلقائيًا لدى الأصدقاء",
-        "modsHint": "ليست في كتالوج المشغّل. أضفها برابط في تبويب «التعديلات»، أو أزلها من التثبيت، أو افتح العالم على أي حال إذا كانت التعديلات نفسها مثبّتة لدى أصدقائك.",
         "showFiles": "عرض الملفات",
         "tag": "عالم فردي",
         "openWhile": "مفتوح ما دام {owner} يلعب",
         "hostLeft": "خرج المضيف من العالم.",
-        "phoneLimit": "{count, plural, zero {لا يمكن لأي صديق الدخول} one {حتى صديق واحد} two {حتى صديقين} few {حتى # أصدقاء} many {حتى # صديقًا} other {حتى # صديق}} في وقت واحد: يشغّل الهاتف العالم ولعبتك معًا، فيسخن أكثر ويستهلك البطارية أسرع.",
+        "phoneLimit": "{count, plural, zero {لا يمكن لأي صديق الدخول} one {صديق واحد فقط} two {حتى صديقين} few {حتى # أصدقاء} many {حتى # صديقًا} other {حتى # صديق}} في وقت واحد: يشغّل الهاتف العالم ولعبتك معًا، فيسخن أكثر ويستهلك البطارية أسرع.",
         "phoneWeakTitle": "هذا الهاتف لا يستطيع استضافة عالم للأصدقاء",
         "phoneWeakHint": "الخادم واللعبة معًا يعملان ببطء شديد على هذا الهاتف. يمكن لأصدقائك دعوتك إلى عالمهم بدلًا من ذلك.",
-        "harmfulTitle": "هذه التعديلات محظورة لأنها ضارة",
-        "harmfulHint": "أزلها من التثبيت قبل فتح العالم للأصدقاء.",
         "openAnyway": "فتح على أي حال",
-        "tooManyInvites": "هناك بالفعل 20 دعوة سارية لهذا العالم، ولا يمكن إرسال المزيد حاليًا. تسري كل دعوة لمدة يوم كامل، لذا يرجى المحاولة لاحقًا."
+        "tooManyInvites": "هناك بالفعل 20 دعوة سارية لهذا العالم، ولا يمكن إرسال المزيد حاليًا. تسري كل دعوة لمدة يوم كامل، لذا يرجى المحاولة لاحقًا.",
+        "phoneWeakShort": "اطلب من أصدقائك دعوتك إلى عالمهم بدلًا من ذلك.",
+        "harmfulOne": "التعديل {mod} خطير",
+        "harmfulMany": "تعديلات خطيرة: {count, number}",
+        "harmfulRemove": "{count, plural, zero {احذف التعديلات الخطيرة لتدعو الأصدقاء.} one {احذفه لتدعو الأصدقاء.} two {احذفهما لتدعو الأصدقاء.} few {احذفها لتدعو الأصدقاء.} many {احذفها لتدعو الأصدقاء.} other {احذفها لتدعو الأصدقاء.}}",
+        "waitOne": "جارٍ البحث عن التعديل {mod}",
+        "waitMany": "جارٍ البحث عن التعديلات: اكتمل {ready, number} من {total, number}",
+        "waitHint": "يمكنك دعوة الأصدقاء بعد اكتمال التحقق.",
+        "missingOne": "لم نعثر على التعديل {mod}",
+        "missingMany": "{count, plural, zero {لا توجد تعديلات مفقودة} one {تعذّر العثور على تعديل واحد} two {تعذّر العثور على تعديلين} few {تعذّر العثور على # تعديلات} many {تعذّر العثور على # تعديلًا} other {تعذّر العثور على # تعديل}}",
+        "missingHint": "{count, plural, zero {سيحتاج أصدقاؤك إلى تثبيت التعديلات بأنفسهم.} one {سيحتاج أصدقاؤك إلى تثبيته بأنفسهم.} two {سيحتاج أصدقاؤك إلى تثبيتهما بأنفسهم.} few {سيحتاج أصدقاؤك إلى تثبيتها بأنفسهم.} many {سيحتاج أصدقاؤك إلى تثبيتها بأنفسهم.} other {سيحتاج أصدقاؤك إلى تثبيتها بأنفسهم.}}",
+        "failedTitle": "تعذّر فتح العالم للأصدقاء",
+        "again": "المحاولة مجددًا"
       },
       "restartingNow": "جارٍ إعادة التشغيل",
       "openCount": "مفتوح · {online} من {max}",
@@ -6926,33 +6965,44 @@
         "stopAndStart": "إغلاق العالم ونقله",
         "starting": "جارٍ التحضير…",
         "betterAction": "نقل إلى {nick}",
-        "sourceTitle": "جارٍ نقل الاستضافة إلى {nick}",
-        "sourceTitleUnknown": "جارٍ نقل الاستضافة",
-        "targetTitle": "يريد {nick} نقل الاستضافة إليك",
-        "targetTitleUnknown": "استلام استضافة هذا العالم",
         "offerMeta": "{size} · {files, plural, zero {لا ملفات} one {ملف واحد} two {ملفان} few {# ملفات} many {# ملفًا} other {# ملف}}",
         "offerHint": "اقبل النقل على هذا الجهاز لتنزيل العالم واستضافته. ستحتاج إلى قبول اتفاقية ترخيص المستخدم النهائي (EULA) للعبة Minecraft قبل فتحه لأول مرة. لا تغلق Fenek حتى يكتمل النقل.",
         "phoneOnly": "افتح Fenek على جهاز كمبيوتر لقبول هذا العالم واستضافته.",
-        "accept": "قبول وتنزيل",
+        "accept": "قبول",
         "accepting": "جارٍ القبول…",
         "decline": "رفض",
         "progress": "{done} من {total} · {files, number} من {totalFiles, number}",
         "doneSource": "نُقلت الاستضافة. أصبحت الآن مديرًا للغرفة، واحتُفظ بالنسخة الاحتياطية على جهازك.",
         "doneTarget": "أصبحت الآن مضيف هذا العالم. اقبل اتفاقية ترخيص المستخدم النهائي (EULA) للعبة Minecraft وافتح العالم عندما تكون جاهزًا.",
-        "failed": "لم يكتمل النقل. ما زال العالم لدى مالكه السابق.",
+        "failed": "لم يكتمل النقل. ما زال العالم لدى مالكه الحالي.",
         "expired": "انتهت صلاحية عرض النقل قبل قبوله.",
         "phases": {
           "preparing": "جارٍ إنشاء نسخة احتياطية من العالم والتحضير للنقل…",
-          "waiting": "بانتظار قبول المضيف الجديد للنقل على جهازه…",
-          "sending": "جارٍ إرسال ملفات العالم…",
-          "receiving": "جارٍ تنزيل ملفات العالم والتحقق منها…",
-          "committing": "جارٍ نقل ملكية الغرفة…",
-          "done": "اكتمل النقل.",
-          "failed": "فشل النقل."
-        }
+          "committing": "جارٍ نقل ملكية الغرفة…"
+        },
+        "targetTitle": "{nick} ينقل إليك العالم «{room}»",
+        "offerShort": "سيعمل على جهازك من الآن فصاعدًا.",
+        "sending": "جارٍ نقل العالم «{room}»",
+        "receiving": "جارٍ تنزيل العالم «{room}»",
+        "handed": "تم نقل العالم «{room}»",
+        "taken": "العالم «{room}» لك الآن",
+        "notDone": "تعذّر نقل العالم «{room}»",
+        "waitingFor": "بانتظار أن يقبل {nick} النقل على جهازه…",
+        "acceptAgain": "قبول مجددًا"
       },
       "keptOnPhone": "على هذا الهاتف",
-      "phoneRoom": "تحتاج إلى حاسوب لفتح غرفة. أمّا على الهاتف، فادعُ أصدقاءك من داخل اللعبة: ادخل إلى عالم فردي واضغط «دعوة الأصدقاء»."
+      "phoneRoom": "تحتاج إلى حاسوب لفتح غرفة. أمّا على الهاتف، فادعُ أصدقاءك من داخل اللعبة: ادخل إلى عالم فردي واضغط «دعوة الأصدقاء».",
+      "disconnectShort": "مغادرة",
+      "missing": {
+        "more": "{count, plural, zero {ولا تعديلات أخرى} one {وتعديل آخر} two {وتعديلان آخران} few {و# تعديلات أخرى} many {و# تعديلًا آخر} other {و# تعديل آخر}}",
+        "title": "تعديلات من خارج الدليل: {count, number}",
+        "states": {
+          "searching": "جارٍ البحث",
+          "checking": "جارٍ التحقق",
+          "ready": "جاهز",
+          "not_found": "غير موجود"
+        }
+      }
     },
     "advancements": {
       "title": "الإنجازات",
@@ -7195,7 +7245,6 @@
       "paging": "صفحات الدليل",
       "loading": "جارٍ تحميل الدليل",
       "failed": "تعذّر تحميل الدليل. تحقّق من الاتصال وحاول مرة أخرى.",
-      "retry": "إعادة المحاولة",
       "nothing": "لم يُعثر على شيء. غيّر البحث أو عوامل التصفية.",
       "reset": "إعادة ضبط عوامل التصفية",
       "detailsLoading": "جارٍ تحميل التفاصيل",
@@ -7856,7 +7905,12 @@
       "noticeZypper": "ثُبِّتت هذه النسخة من حزمة .rpm وتتلقى التحديثات من مستودعنا المخصّص لـ zypper.",
       "availableBodyRestart": "نزّل التحديث الآن، ثم أعد تشغيل المشغّل لتثبيته.",
       "readyBodyRestart": "نُزِّل التحديث وجرى التحقق منه. هذه النسخة من المشغّل ليست في مجلد التثبيت، لذا أعد تشغيل المشغّل لتثبيت التحديث.",
-      "readyShortRestart": "نُزِّل. أعد تشغيل المشغّل لتثبيته."
+      "readyShortRestart": "نُزِّل. أعد تشغيل المشغّل لتثبيته.",
+      "space": {
+        "needsSpace": "التحديث يحتاج إلى مساحة",
+        "barTitle": "لا توجد مساحة كافية للتحديث",
+        "barSub": "تحتاج إلى {need}، والمتاح {free} فقط."
+      }
     },
     "downloads": {
       "title": "التنزيلات",
@@ -8500,7 +8554,8 @@
       },
       "safetyTipShort": "لا تشاركوا كلمة مروركم أو الرموز التي تصلكم بالبريد الإلكتروني والرسائل النصية مع أي أحد، حتى أصدقائكم.",
       "askTitle": "سجّل الدخول لسؤال فينك",
-      "askSignedOut": "حفظنا سؤالك. ستجده هنا بعد تسجيل الدخول. الحساب مجاني."
+      "askSignedOut": "حفظنا سؤالك. ستجده هنا بعد تسجيل الدخول. الحساب مجاني.",
+      "askFirst": "يساعدك في التعديلات وحل مشكلات تعطّل اللعبة واللعب مع الأصدقاء. الحساب مجاني."
     },
     "voice": {
       "call": "اتصال",
@@ -9642,7 +9697,8 @@
         "notOpened": "لا يفتح المشغّل مثل هذا الملف.",
         "noSpace": "لا توجد مساحة كافية على هاتفك لهذا الملف.",
         "tooLarge": "الملف كبير جدًا على المشغّل.",
-        "unreadable": "تعذّرت قراءة الملف."
+        "unreadable": "تعذّرت قراءة الملف.",
+        "bedrockWorld": "هذا العالم من Minecraft للهواتف وأجهزة الألعاب (Bedrock Edition). لا يمكن فتحه في Java Edition."
       },
       "folderFallback": {
         "titles": {
@@ -9964,7 +10020,8 @@
         "warning": "إن لم تكتب هذا بنفسك للتو، فاضغط «ليس الآن»."
       },
       "journal": {
-        "fatalAlert": "توقف المشغّل بسبب خطأ داخلي.\n\nحُفظ سجل بهذا الخطأ: شغّل المشغّل مجددًا لإرسال تقرير."
+        "fatalAlert": "توقف المشغّل بسبب خطأ داخلي.\n\nحفظ المشغّل تفاصيل الخطأ. شغّل المشغّل مجددًا لإرسال تقرير.",
+        "noWebview": "لا يمكن تشغيل المشغّل لأن مكوّن WebView2 غير موجود في Windows.\n\nأعد تثبيت Fenek Launcher لاستعادة المكوّن. عوالمك وتعديلاتك بأمان."
       },
       "discord": {
         "getLauncher": "تنزيل المشغّل",
@@ -10523,7 +10580,7 @@
       "spare": {
         "title": "ملفات مشغّل غير مستخدمة · {size}",
         "text": "إصدارات اللعبة والمكتبات وJava التي لم يعد أي تثبيت يحتاج إليها، والتنزيلات غير المكتملة. ستبقى العوالم والتعديلات ولقطات الشاشة كما هي.",
-        "short": "إصدارات اللعبة وJava غير المستخدمة والتنزيلات غير المكتملة. ستبقى العوالم والتعديلات كما هي.",
+        "short": "إصدارات اللعبة غير المستخدمة. ستبقى العوالم والتعديلات.",
         "button": "حذف",
         "clearing": "جارٍ الحذف…"
       },
@@ -10546,7 +10603,7 @@
         "title": "مساحة تخزين النظام",
         "text": "سيعرض النظام الملفات الكبيرة والمؤقتة والتطبيقات التي لا تستخدمونها.",
         "phoneTitle": "مساحة تخزين الهاتف",
-        "phoneText": "سيعرض Android ما يشغل مساحة التخزين.",
+        "phoneText": "يعرض ما يشغل المساحة.",
         "button": "فتح"
       },
       "takes": "يحتاج إلى نحو {size}",
@@ -10554,7 +10611,10 @@
       "waitsOther": "سيُكمل المشغّل ما بدأه تلقائيًا بمجرد توفر مساحة كافية.",
       "hintMove": "القرص {disk} ممتلئ تقريبًا. المساحة المتاحة على {other} هي {free}. هل تريد نقل الألعاب إليه؟",
       "hintMoveButton": "نقل إلى {other}",
-      "hintLow": "لم تبقَ مساحة كافية {where, select, phone {في ذاكرة الهاتف} none {على القرص} other {على القرص {disk}}}: المتاح {free} فقط."
+      "hintLow": "لم تبقَ مساحة كافية {where, select, phone {في ذاكرة الهاتف} none {على القرص} other {على القرص {disk}}}: المتاح {free} فقط.",
+      "leadUpdate": "يحتاج تحديث المشغّل إلى {need}، والمتاح {where, select, phone {في الهاتف} none {على القرص} other {على القرص {disk}}} هو {free} فقط.",
+      "waitsUpdate": "عندما تتوفر مساحة كافية، سيكتمل التحديث تلقائيًا.",
+      "waitsUpdatePhone": "بعد ذلك سيكتمل التحديث تلقائيًا."
     },
     "startup": {
       "title": "بدء التشغيل",
@@ -10593,6 +10653,37 @@
       "help2": "ثبّت تحديث macOS أو Safari المتاح هناك.",
       "help3": "افتح المشغّل من جديد.",
       "helpKeep": "لن تفقد ملفاتك أو عوالمك أو إعداداتك."
+    },
+    "signInWays": {
+      "noGameText": "هل اشتريت اللعبة ببريد إلكتروني آخر؟ سجّل الدخول بذلك الحساب. إصدار Minecraft على الهاتف أو جهاز الألعاب (Bedrock) لعبة منفصلة ولا يصلح هنا.",
+      "buy": "شراء اللعبة",
+      "other": "الدخول بحساب آخر",
+      "byNick": "اللعب باسم مستعار",
+      "childTitle": "هذا حساب طفل",
+      "childText": "اطلب من شخص بالغ السماح باللعب عبر الإنترنت في إعدادات العائلة لدى Microsoft، ثم سجّل الدخول مجددًا.",
+      "family": "إعدادات العائلة",
+      "termsTitle": "بقي قبول شروط Xbox",
+      "termsText": "سجّل الدخول بهذا الحساب على xbox.com واقبل الشروط، ثم سجّل الدخول هنا مجددًا.",
+      "xbox": "فتح xbox.com",
+      "declinedTitle": "أُلغي تسجيل الدخول من الهاتف",
+      "declinedText": "إذا حدث ذلك بالخطأ، فاحصل على رمز جديد.",
+      "offlineTitle": "تعذّر الحصول على رمز",
+      "retry": "إعادة المحاولة",
+      "savedReauth": "سجّل الدخول إلى حساب {name} مجددًا",
+      "savedReauthText": "تطلب منك Microsoft تسجيل الدخول مجددًا. لن تعمل اللعبة حتى تسجّل الدخول.",
+      "savedNoGame": "لم تعد اللعبة متوفرة في حساب {name}",
+      "savedNoGameText": "ربما انتهى اشتراك Game Pass. جدّده أو سجّل الدخول بالحساب الذي اشتريت به اللعبة.",
+      "savedRestricted": "حساب {name} مقيّد",
+      "setupNick": "بقي اختيار اسم مستعار",
+      "setupNickText": "أنت تملك اللعبة، لكنها لن تعمل دون اسم مستعار.",
+      "setupXbox": "بقي إنشاء ملف تعريف Xbox",
+      "savedRestrictedText": "اطلب من شخص بالغ السماح باللعب عبر الإنترنت في إعدادات العائلة لدى Microsoft."
+    },
+    "loadFailed": {
+      "offlineTitle": "لا يوجد إنترنت",
+      "offlineText": "يمكنك اللعب حتى دون إنترنت. ستُحمَّل هذه الصفحة تلقائيًا عند عودة الاتصال.",
+      "title": "تعذّر تحميل الصفحة",
+      "retry": "حاول مجددًا"
     }
   },
   "errors": {
@@ -10788,7 +10879,7 @@
     "The rebuilt mod loader files differ from the recorded ones. Create a new installation for this loader version.": "تختلف ملفات مُحمِّل التعديلات المعاد بناؤها عن المسجّلة. أنشئ تثبيتًا جديدًا لهذا الإصدار من المُحمِّل.",
     "The request ID is missing or in the wrong format.": "معرّف الطلب مفقود أو تالف.",
     "The request data isn’t valid.": "بيانات الطلب غير صالحة.",
-    "The game session disappeared.": "اختفى التشغيل.",
+    "The game session disappeared.": "اختفت جلسة اللعب.",
     "The run folder path isn’t valid.": "مسار مجلد التشغيل غير صالح.",
     "Couldn’t read the saved account data.": "تعذّرت قراءة سجل الحساب المحفوظ.",
     "The saved account data was damaged, so it was set aside. Sign in again.": "كان سجل الحساب المحفوظ تالفًا فوُضع جانبًا. سجّل الدخول مجددًا.",
@@ -10822,7 +10913,7 @@
     "This account needs age verification, or it has reached its time limit.": "يحتاج هذا الحساب إلى التحقق من العمر، أو انتهى الوقت المخصص له.",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "يجب إضافة حساب الطفل هذا إلى عائلة Microsoft، أو يجب أن يسمح أحد الوالدين باللعب عبر الإنترنت.",
     "This code has expired. Show a new one on the computer.": "لم يعد هذا الرمز صالحًا. اعرض رمزًا جديدًا على الحاسوب.",
-    "This computer reports {physicalMib} MiB of memory, which leaves less than {minHeapMib} MiB for the game after memory is set aside for the system.": "يُبلغ هذا الحاسوب عن {physicalMib} MiB من الذاكرة، ويتبقى للعبة أقل من {minHeapMib} MiB بعد تخصيص ذاكرة للنظام.",
+    "This computer reports {physicalMib} MiB of memory, which leaves less than {minHeapMib} MiB for the game after memory is set aside for the system.": "يحتوي هذا الحاسوب على {physicalMib} MiB من الذاكرة. يحتاج النظام إلى جزء منها، فيتبقى للعبة أقل من {minHeapMib} MiB.",
     "This file was written by a newer launcher version (schema {schema}). It is kept unchanged and is read-only here; update the launcher to use it.": "كُتب هذا الملف بإصدار أحدث من المشغّل (المخطط {schema}). احتُفظ به دون تغيير وهو للقراءة فقط هنا؛ حدّث المشغّل لاستخدامه.",
     "This installation is busy. Wait for the current operation to finish.": "هذا التثبيت مشغول. انتظر حتى تنتهي العملية الحالية.",
     "This installation is too big for a phone.": "هذا التثبيت أكبر مما يستطيع الهاتف أخذه.",
@@ -10839,11 +10930,11 @@
     "The mod loader installer couldn’t start on this phone.": "لم يبدأ مثبّت محمّل التعديلات على هذا الهاتف.",
     "This mod loader version cannot run the demo. Sign in with an account that owns Minecraft to play it.": "لا يمكن لهذا الإصدار من محمّل التعديلات تشغيل النسخة التجريبية. سجّل الدخول بحساب يملك Minecraft للعب.",
     "This operating system or processor is not supported.": "نظام التشغيل أو المعالج هذا غير مدعوم.",
-    "This operation is not running.": "هذه العملية لا تعمل.",
+    "This operation is not running.": "هذه العملية ليست قيد التنفيذ.",
     "This processor architecture is not supported on this operating system.": "بنية المعالج هذه غير مدعومة على نظام التشغيل هذا.",
     "This request ID was already used for another request.": "استُخدم معرّف الطلب هذا بالفعل لطلب آخر.",
     "This request identifier was already used for a different request.": "استُخدم معرّف الطلب هذا بالفعل لطلب مختلف.",
-    "This sign-in was replaced by a newer account action.": "استُبدل تسجيل الدخول هذا بإجراء أحدث على الحساب.",
+    "This sign-in was canceled because you did something else with your accounts.": "استُبدل تسجيل الدخول هذا بإجراء أحدث على الحساب.",
     "This value is out of range.": "هذه القيمة خارج النطاق المسموح.",
     "This version is no longer listed by Mojang.": "لم تعد Mojang تدرج هذا الإصدار.",
     "This version's metadata uses a rule the launcher does not support.": "يستخدم وصف هذا الإصدار قاعدة لا يدعمها المشغّل.",
@@ -10943,7 +11034,7 @@
     "This report does not exist.": "هذا التقرير غير موجود.",
     "This report is too large. Leave out the largest file and send it again.": "التقرير كبير جدًا. استبعد أكبر ملف وأرسله مجددًا.",
     "This report preview has expired. Open it again.": "انتهت صلاحية معاينة التقرير. افتحها مجددًا.",
-    "The mirror has no address for this.": "لا يوجد عنوان على المرآة.",
+    "The mirror doesn’t have this file.": "لا يوجد عنوان على المرآة.",
     "No update has been downloaded.": "لا يوجد تحديث منزَّل بانتظار التثبيت.",
     "Close the game and the world you’re hosting, wait for installs to finish, then restart the launcher to update.": "أغلق اللعبة والعالم الذي تستضيفه، وانتظر انتهاء التثبيتات، ثم أعد التشغيل للتحديث.",
     "Couldn’t install the update. Download it from the link instead.": "تعذّر تثبيت التحديث. نزّله من الرابط بدلًا من ذلك.",
@@ -10969,7 +11060,7 @@
     "Cleanroom versions before 0.5.16 don’t run on phones. Choose a newer Cleanroom for this installation.": "لا يعمل Cleanroom الأقدم من 0.5.16 على الهاتف. اختر إصدار Cleanroom أحدث لهذا التثبيت.",
     "The launcher can’t run lwjgl3ify servers yet. A world with mods needs Fabric, Quilt, Forge or NeoForge.": "لا يشغّل المشغّل خوادم lwjgl3ify بعد: يحتاج العالم المعدَّل إلى Fabric أو Quilt أو Forge أو NeoForge.",
     "The installation's mods folder is a link or a file. lwjgl3ify's jar goes into the installation's own mods folder, so make it a regular folder.": "مجلد mods الخاص بالتثبيت رابط أو ملف. يوضع ملف jar الخاص بـ lwjgl3ify في مجلد mods الخاص بالتثبيت، لذا اجعله مجلدًا عاديًا.",
-    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or pick its version for this installation’s lwjgl3ify.": "في مجلد mods إصدار آخر من lwjgl3ify غير {version} الخاص بهذا التثبيت. أزله من مجلد mods، أو اختر إصداره لـ lwjgl3ify في التثبيت.",
+    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or choose the same lwjgl3ify version in this installation’s settings.": "في مجلد mods إصدار آخر من lwjgl3ify غير {version} الخاص بهذا التثبيت. أزله من مجلد mods، أو اختر إصداره لـ lwjgl3ify في التثبيت.",
     "That server command isn’t valid.": "أمر خادم غير صالح.",
     "Reading the world": "جارٍ قراءة العالم",
     "Couldn’t finish reading the world.": "توقفت قراءة العالم.",
@@ -11129,7 +11220,7 @@
     "The installation uses a different Minecraft version than the world.": "يشغّل التثبيت إصدارًا من Minecraft غير إصدار العالم.",
     "The world already has these mods.": "للعالم هذه التعديلات بالفعل.",
     "The world server with the new mods didn’t shut down properly.": "لم يتوقف خادم العالم بسلامة مع التعديلات الجديدة.",
-    "The world server's settings are too large for a world.": "إعدادات خادم العالم أكبر مما يمكن أن تكون عليه إعدادات عالم.",
+    "The world server’s settings take up too much space.": "إعدادات خادم العالم أكبر مما يمكن أن تكون عليه إعدادات عالم.",
     "The world update stopped.": "توقف تحديث العالم.",
     "The world's earlier mods are gone. Restore one of its backups.": "لم تعد تعديلات العالم السابقة موجودة. استعد إحدى نسخه الاحتياطية.",
     "The world's mods can only be updated from an installation with the same mod loader.": "لا تُحدَّث تعديلات العالم إلا من تثبيت بمحمّل التعديلات نفسه.",
@@ -11150,7 +11241,7 @@
     "This file isn’t plain text. Only text files can be attached.": "هذا الملف ليس نصًا عاديًا. يمكن إرفاق الملفات النصية فقط.",
     "This file is too big to attach.": "هذا الملف أكبر من أن يُرفق.",
     "This game version isn’t available while safe chat is on, because it doesn’t have our mod that hides bad words and links.": "هذا الإصدار من اللعبة غير متاح ما دامت الدردشة الآمنة مفعّلة: لا يعمل فيه تعديلنا الذي يخفي الكلمات السيئة والروابط.",
-    "This game run doesn’t exist.": "تشغيل اللعبة هذا غير موجود.",
+    "This game session doesn’t exist.": "تشغيل اللعبة هذا غير موجود.",
     "This installation does not exist.": "هذا التثبيت غير موجود.",
     "This installation has too many files for a phone.": "يحتوي هذا التثبيت على ملفات أكثر مما يستطيع الهاتف أخذه.",
     "This installation has no game settings yet. Play it first.": "لا توجد إعدادات لعبة لهذا التثبيت بعد: العب فيه مرة أولًا.",
@@ -11177,7 +11268,7 @@
     "The world isn’t open on this computer.": "العالم غير مفتوح على هذا الحاسوب.",
     "Opening the folder": "فتح المجلد",
     "You’ve saved too many copies of this world today.": "حُفظت نسخ كثيرة جدًا من هذا العالم اليوم.",
-    "The map stopped drawing.": "توقف رسم الخريطة.",
+    "The map stopped rendering.": "توقف رسم الخريطة.",
     "The launcher doesn’t have this icon.": "هذه الأيقونة ليست من أيقونات المشغّل.",
     "Write the background colour as #rrggbb.": "يُكتب لون الخلفية بالشكل ‎#rrggbb.",
     "The launcher can’t show this picture.": "لا يستطيع المشغّل عرض هذه الصورة.",
@@ -11207,11 +11298,11 @@
     "Saving the installation's code": "حفظ رمز التثبيت",
     "Some files in this installation are being held back by the catalog’s check or aren’t in the catalog. Check the mods.": "بعض ملفات هذا التثبيت لم تجتز فحص الكتالوج بعد أو غير موجودة فيه. افحص التعديلات.",
     "There’s no pack with this code. Check the code and try again.": "لا توجد حزمة بهذا الرمز. تحقّق من الرمز وحاول مجددًا.",
-    "This code now leads to a different version of the pack. Open the code again.": "يؤدي هذا الرمز الآن إلى إصدار آخر من الحزمة. افتح الرمز مجددًا.",
-    "This code no longer leads to a pack. Ask for a new one.": "لم يعد هذا الرمز يؤدي إلى حزمة. اطلب رمزًا جديدًا.",
+    "This code is now for a different version of the pack. Enter the code again.": "يؤدي هذا الرمز الآن إلى إصدار آخر من الحزمة. افتح الرمز مجددًا.",
+    "This pack code no longer works. Ask for a new one.": "لم يعد هذا الرمز يؤدي إلى حزمة. اطلب رمزًا جديدًا.",
     "You’ve tried too many codes in a short time. Try again in an hour.": "جُرّبت رموز كثيرة في وقت قصير. حاول مجددًا بعد ساعة.",
     "The folder the launcher shares with the game is gone.": "لم يعد المجلد المشترك بين المشغّل واللعبة موجودًا.",
-    "The host’s nick can’t join as a guest.": "لا يمكن لاسم المضيف نفسه الدخول كضيف.",
+    "The host’s nick isn’t available to guests.": "لا يمكن للضيوف استخدام الاسم المستعار للمضيف.",
     "Couldn’t write the request to the game.": "تعذّرت كتابة الطلب إلى اللعبة.",
     "The game can’t accept this request.": "لا تستطيع اللعبة قبول هذا الطلب.",
     "The request to the game is too long.": "الطلب إلى اللعبة طويل جدًا.",
@@ -11224,7 +11315,7 @@
     "A gamepad mod needs Fabric, Quilt, Forge or NeoForge. It won’t work with OptiFine alone.": "يحتاج تعديل ذراع التحكم إلى Fabric أو Quilt أو Forge أو NeoForge، لا OptiFine وحده.",
     "The gamepad mod wasn’t added so it wouldn’t break this installation’s mods.": "لم يُضَف تعديل ذراع التحكم كي لا تتعطل تعديلات هذا التثبيت.",
     "Saving where the installation came from": "حفظ مصدر نقل التثبيت",
-    "This code leads to a different pack, not the one this installation was made from.": "يؤدي هذا الرمز إلى حزمة أخرى، لا إلى الحزمة التي صُنع منها هذا التثبيت.",
+    "This code is for a different pack, not the one this installation was made from.": "يؤدي هذا الرمز إلى حزمة أخرى، لا إلى الحزمة التي صُنع منها هذا التثبيت.",
     "This installation was made from another pack.": "صُنع هذا التثبيت من حزمة أخرى.",
     "You’ve checked too many codes in a short time. Try again in an hour.": "فُحص عدد كبير جدًا من الرموز في وقت قصير. حاول مجددًا بعد ساعة.",
     "This version is not in the catalog.": "هذا الإصدار ليس من الكتالوج.",
@@ -11273,7 +11364,7 @@
     "The search was stopped.": "توقف البحث.",
     "This crash is no longer from the last run.": "هذا الانهيار لم يعد من آخر تشغيل.",
     "This isn’t a game session.": "هذا ليس تشغيلًا للعبة.",
-    "The game didn’t crash during this run.": "لم تتوقف اللعبة في هذا التشغيل.",
+    "The game didn’t crash during this run.": "لم تتعطل اللعبة في هذا التشغيل.",
     "Couldn’t close the window.": "تعذّر إغلاق النافذة.",
     "A group name can be at most {max} characters.": "اسم المجموعة {max} حرفًا على الأكثر.",
     "A label is listed twice.": "الوسم مذكور مرتين.",
@@ -11349,14 +11440,14 @@
     "A file inside the launcher's data folder cannot be given to a command: packs and imports change the files there.": "لا يمكن تمرير ملف من مجلد بيانات المشغّل إلى أمر: فالحزم والاستيراد تغيّر الملفات فيه.",
     "Saving favourites": "حفظ المفضلة",
     "These versions can’t be installed.": "لا يمكن تثبيت هذه النسخ.",
-    "This change to your favourites can’t be made.": "لا يمكن إجراء هذا التغيير على المفضلة.",
+    "The launcher can’t change your favorites this way.": "لا يمكن إجراء هذا التغيير على المفضلة.",
     "Too many projects at once.": "مشاريع كثيرة جدًا في وقت واحد.",
     "Minecraft versions before 1.6 need a newer Java 8 on your phone. It’ll arrive in an app update.": "يحتاج Minecraft قبل 1.6 إلى إصدار أحدث من Java 8 للهاتف. سيصل مع تحديث التطبيق.",
     "Only phones have their own Java versions.": "الهاتف وحده لديه إصدارات Java خاصة به.",
     "Removing a downloaded Java": "إزالة Java مُنزَّلة",
     "The app doesn’t have this Java, so it can’t be removed.": "لا توجد في التطبيق Java كهذه لإزالتها.",
     "This installation needs Java 9 or newer. Choose another Java for it, or Auto.": "يحتاج هذا التثبيت إلى Java 9 أو أحدث. اختر له Java أخرى أو «تلقائي».",
-    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app does not have it yet: it comes with an update.": "يبدأ هذا التثبيت عبر launchwrapper ‏(Forge حتى 1.12.2 وLiteLoader)، الذي يحتاج إلى Java 8 للهاتف. هذا الإصدار من التطبيق لا يتضمنها بعد: ستأتي مع تحديث.",
+    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app doesn’t have it yet. It will be added in an update.": "يبدأ هذا التثبيت عبر launchwrapper ‏(Forge حتى 1.12.2 وLiteLoader)، الذي يحتاج إلى Java 8 للهاتف. هذا الإصدار من التطبيق لا يتضمنها بعد: ستأتي مع تحديث.",
     "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which runs on Java 8 only. Choose Java 8 for it, or Auto.": "يبدأ هذا التثبيت عبر launchwrapper ‏(Forge حتى 1.12.2 وLiteLoader)، وهو يعمل على Java 8 فقط. اختر له Java 8 أو «تلقائي».",
     "Wait for the game or the download to finish, then remove Java.": "انتظر حتى تنتهي اللعبة أو التنزيل الجاري، ثم أزل Java.",
     "There’s no folder with this code. Check the code and try again.": "لا يوجد مجلد بهذا الرمز. تحقّق من الرمز وحاول مرة أخرى.",
@@ -11510,7 +11601,7 @@
     "There’s no game log to share yet.": "لا يوجد بعد سجل للعبة يمكن مشاركته.",
     "This file doesn’t look like a game log.": "لا يبدو هذا الملف سجلًا للعبة.",
     "This file isn’t in the preview.": "هذا الملف ليس في المعاينة.",
-    "This game run is unknown.": "تشغيل اللعبة هذا غير معروف.",
+    "The launcher doesn’t recognize this game session.": "تشغيل اللعبة هذا غير معروف.",
     "Unknown link.": "هذا الرابط غير معروف.",
     "This log is too big to share as a link.": "هذا السجل أكبر من أن يُشارك برابط.",
     "This preview has expired. Open it again.": "انتهت صلاحية هذه المعاينة. افتحها مرة أخرى.",
@@ -11570,19 +11661,18 @@
     "The public mirror is paused for now.": "مرآة التنزيل العامة متوقفة مؤقتًا.",
     "The review service could not be reached. Try again later.": "تعذّر الاتصال بخدمة التقييمات. حاول لاحقًا.",
     "The room's installation no longer exists.": "لم يعد تثبيت هذه الغرفة موجودًا.",
-    "This computer has no graphics driver to install.": "لا يتوفر برنامج تشغيل رسومات مناسب لهذا الحاسوب.",
+    "There’s no suitable graphics driver for this computer.": "لا يتوفر برنامج تشغيل رسومات مناسب لهذا الحاسوب.",
     "This computer is not in that room now.": "هذا الحاسوب ليس في تلك الغرفة حاليًا.",
     "This is not available on a phone.": "هذا غير متاح على الهاتف.",
     "This isn’t a supported transaction link.": "رابط المعاملة هذا غير مدعوم.",
     "This isn’t a supported video link.": "رابط الفيديو هذا غير مدعوم.",
     "Writing the backup": "كتابة النسخة الاحتياطية",
     "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "توجد بيئة Java هذه داخل مجلد تثبيت، حيث يمكن للعبة استبدالها. اختر بيئة Java من مكان آخر.",
-    "There’s nothing here the launcher can bring in: no instance from another launcher, no mods folder and no game folder.": "لا يوجد هنا ما يمكن نقله: لا تثبيت من مشغّل آخر، ولا مجلد تعديلات، ولا مجلد لعبة.",
     "This Java wasn’t started.": "لم تُشغَّل بيئة Java هذه.",
     "Write a few words first.": "اكتب بضع كلمات أولًا.",
     "Couldn’t connect the cloud: the sign-in was declined.": "تعذّر الاتصال بالسحابة: رُفض تسجيل الدخول.",
     "The cloud didn’t finish signing you in.": "لم تُكمل الخدمة السحابية تسجيل دخولك.",
-    "This build of the launcher can’t connect this cloud.": "لا يمكن لهذا الإصدار من المشغّل الاتصال بهذه الخدمة السحابية.",
+    "This build of the launcher can’t connect to this cloud service.": "لا يمكن لهذا الإصدار من المشغّل الاتصال بهذه الخدمة السحابية.",
     "Sync doesn’t know this world.": "هذا العالم غير معروف للمزامنة.",
     "Video languages must be up to 8 unique known language tags.": "يمكنك اختيار ما يصل إلى 8 لغات معروفة ومختلفة للفيديو.",
     "A world’s view distance must be between 4 and 16 chunks.": "يجب أن تكون مسافة رؤية العالم بين 4 و16 قطعة (تشانك).",
@@ -11605,11 +11695,11 @@
     "The current host didn’t recognize this transfer.": "لم يتعرّف المضيف الحالي على عملية النقل هذه.",
     "The current host refused the world handoff.": "رفض المضيف الحالي نقل العالم.",
     "The transferred world files failed verification.": "لم تجتز ملفات العالم المنقولة فحص السلامة.",
-    "The world handoff contains an invalid file entry.": "تحتوي عملية نقل العالم على سجل ملف غير صالح.",
-    "The world handoff manifest does not match what the room promised.": "لا تطابق قائمة ملفات النقل ما أعلنت عنه الغرفة.",
+    "The world handoff contains an invalid file entry.": "تحتوي قائمة ملفات العالم الجاري نقلها على سجل ملف غير صالح.",
+    "The list of transferred world files doesn’t match the one the room sent earlier.": "لا تطابق قائمة ملفات النقل ما أعلنت عنه الغرفة.",
     "The world handoff size does not match its files.": "لا يطابق حجم نقل العالم حجم ملفاته.",
     "The world handoff was cancelled.": "أُلغي نقل العالم.",
-    "This world handoff uses an unsupported format.": "تستخدم عملية نقل العالم هذه تنسيقًا غير مدعوم.",
+    "This world can’t be handed over because its format isn’t supported.": "تستخدم عملية نقل العالم هذه تنسيقًا غير مدعوم.",
     "This file isn’t a Minecraft mod (.jar).": "هذا الملف ليس تعديلًا لـMinecraft (.jar).",
     "Too many files selected.": "تم تحديد ملفات أكثر من المسموح به.",
     "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "يحتاج إصدار Minecraft هذا إلى Rosetta 2 على أجهزة Apple silicon. افتح «الوحدة الطرفية» ونفّذ الأمر: softwareupdate --install-rosetta ثم حاول مرة أخرى.",
@@ -11651,7 +11741,7 @@
     "The check found a problem in a friend’s mod, so it was removed from this installation. Press Play again to start without it.": "كشف الفحص عن مشكلة في تعديل صديقك، لذا أُزيل من هذا التثبيت. اضغط «العب» مرة أخرى لتشغيل اللعبة بدونه.",
     "The file couldn’t be added to this installation.": "تعذّرت إضافة الملف إلى هذا التثبيت.",
     "The modpack’s name or description has words or a link that can’t be shown to everyone. Change them and publish again.": "يحتوي اسم حزمة التعديلات أو وصفها على كلمات أو رابط لا يمكن عرضه للجميع. عدّلها ثم انشر الحزمة مرة أخرى.",
-    "This code leads to a pack, not to a single file.": "يؤدي هذا الرمز إلى حزمة تعديلات، لا إلى ملف واحد.",
+    "This code is for a pack, not a single file.": "يؤدي هذا الرمز إلى حزمة تعديلات، لا إلى ملف واحد.",
     "This file can’t be added here.": "لا يمكن إضافة هذا الملف هنا.",
     "This file is still being checked, and this computer’s sandbox can’t turn off the internet for it. Try again once the check is done.": "لا يزال الملف قيد الفحص، ولا تستطيع بيئة العزل على هذا الحاسوب منعه من الاتصال بالإنترنت. حاول مرة أخرى بعد انتهاء الفحص.",
     "This file is still being checked. Try again in a few minutes.": "لا يزال الملف قيد الفحص. حاول مرة أخرى بعد بضع دقائق.",
@@ -11715,6 +11805,8 @@
     "Modpacks with this loader can’t be shared yet. You can share ones with Fabric, Quilt, Forge, NeoForge or no loader.": "لا يمكن مشاركة حزم التعديلات التي تستخدم هذا المحمّل بعد. يمكنك مشاركة حزم تستخدم Fabric أو Quilt أو Forge أو NeoForge، أو حزم بلا محمّل تعديلات.",
     "Some of these files couldn’t be deleted, so the game didn’t start. Close the programs that use them and try again.": "تعذّر حذف بعض هذه الملفات، لذا لم تبدأ اللعبة. أغلق البرامج التي تستخدمها وحاول مجددًا.",
     "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "لا يمكن تثبيت حزمة تعديلات هذه الغرفة لأنها تحتوي على تعديلات غير موجودة في قائمتها. يرجى الطلب من صاحب الغرفة فتح العالم بالتعديلات من جديد.",
-    "Your device’s clock is wrong. Set the right date and time, then try again.": "ساعة جهازك غير صحيحة. يرجى ضبط التاريخ والوقت الصحيحين، ثم المحاولة مجددًا."
+    "Your device’s clock is wrong. Set the right date and time, then try again.": "ساعة جهازك غير صحيحة. يرجى ضبط التاريخ والوقت الصحيحين، ثم المحاولة مجددًا.",
+    "There’s nothing to bring in here. Choose another launcher’s folder, a mods folder or a zip with a world.": "لا يوجد هنا ما يمكن نقله. اختر مجلد مشغّل آخر، أو مجلد تعديلات، أو ملف zip يحتوي على عالم.",
+    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "هذا العالم من Minecraft للهواتف وأجهزة الألعاب (Bedrock Edition). لا يمكن فتحه في Java Edition."
   }
 }

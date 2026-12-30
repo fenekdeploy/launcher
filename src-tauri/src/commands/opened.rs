@@ -13,6 +13,7 @@ use crate::mods::safety::{
 };
 use crate::opened::{Kind, Loader, Opened, OpenedFile};
 use crate::state::AppState;
+use crate::storage::models::OperationKind;
 use crate::storage::paths::InstanceId;
 
 /// Result of picking a local `.jar` mod on Android: either added directly when safe,
@@ -65,16 +66,22 @@ pub enum OpenedAnswer {
     /// It could not be read, or the launcher does not open such a file.
     Unreadable,
     NotOpened,
+    /// A world of Minecraft Bedrock: Java Edition can't open it.
+    BedrockWorld,
 }
 
-/// The file another app opened in the launcher, once, if one waits: told by its content.
-/// None on a computer, and when nothing waits.
+/// The file the import dialog handed over or, on a phone, another app opened in the
+/// launcher, once, if one waits: told by its content. None when nothing waits.
 #[tauri::command]
 pub async fn phone_opened_file<R: Runtime>(app: AppHandle<R>) -> Option<OpenedAnswer> {
-    let taken = tauri::async_runtime::spawn_blocking(crate::file_dialog::take_opened)
-        .await
-        .ok()
-        .flatten()?;
+    let handed = app.state::<Opened>().take_handed();
+    let taken = match handed {
+        Some(file) => Ok(file),
+        None => tauri::async_runtime::spawn_blocking(crate::file_dialog::take_opened)
+            .await
+            .ok()
+            .flatten()?,
+    };
     let (path, copy) = match taken {
         Ok(found) => found,
         Err(FileProblem::NoSpace) => return Some(OpenedAnswer::NoSpace),
@@ -98,6 +105,9 @@ pub async fn phone_opened_file<R: Runtime>(app: AppHandle<R>) -> Option<OpenedAn
         // Its copy goes with the guard here.
         return Some(OpenedAnswer::NotOpened);
     }
+    if sniffed.kind == Kind::BedrockWorld {
+        return Some(OpenedAnswer::BedrockWorld);
+    }
     let file = OpenedFile::new(path, copy, sniffed, sha1.clone());
     let name = file.name.clone();
     let mods_state = mods(&app);
@@ -117,7 +127,9 @@ pub async fn phone_opened_file<R: Runtime>(app: AppHandle<R>) -> Option<OpenedAn
         sniffed.kind,
         Kind::Mod | Kind::ResourcePack | Kind::ShaderPack
     ) {
-        let harmful = mods_state.harmful_best_effort().await;
+        let harmful = mods_state
+            .harmful_best_effort(&app.state::<AppState>())
+            .await;
         let eval_path = file.path.clone();
         let eval_name = name.clone();
         let eval_sha1 = sha1.clone();
@@ -212,8 +224,12 @@ pub(super) fn add(state: &AppState, id: InstanceId, file: &OpenedFile) -> Launch
     // world waits for the game to close.
     let folder = match file.sniffed.kind {
         Kind::World => {
-            state.activity().ensure_instance_idle(id)?;
-            return crate::worlds::saves::import_zip(&game, &file.path);
+            let permit = state.activity().hold_instance(OperationKind::Backup, id)?;
+            state.announce_runs();
+            let added = crate::worlds::saves::import_zip(&game, &file.path);
+            drop(permit);
+            state.announce_runs();
+            return added;
         }
         Kind::Mod => "mods",
         Kind::ShaderPack => "shaderpacks",
@@ -224,7 +240,13 @@ pub(super) fn add(state: &AppState, id: InstanceId, file: &OpenedFile) -> Launch
             ));
         }
     };
-    let target = crate::opened::put_in_game(&game, folder, &file.path, &file.name)?;
+    // Not into an installation that is being restored, copied or changed.
+    let hold = state
+        .activity()
+        .hold_beside_game(OperationKind::Restore, id)?;
+    let target = crate::opened::put_in_game(&game, folder, &file.path, &file.name);
+    drop(hold);
+    let target = target?;
     state.console().info(match file.sniffed.kind {
         Kind::Mod => "Opened file: a mod was put in an installation",
         Kind::ShaderPack => "Opened file: a shader pack was put in an installation",
@@ -427,5 +449,61 @@ pub async fn phone_pick_game_file<R: Runtime>(
                 pending: Some(SafetyPrompt::new(token, instance_id, vec![verdict])),
             }))
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::file_dialog::PickedGuard;
+
+    #[test]
+    fn an_opened_mod_waits_for_other_work_on_its_installation_but_not_for_the_game() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = crate::storage::paths::DataRoot::new(dir.path().join("data")).unwrap();
+        let state = AppState::initialize(
+            Ok(root.clone()),
+            "0.1.0",
+            crate::validation::MemoryPolicy::from_physical_bytes(16 * 1024 * 1024 * 1024),
+            Box::new(crate::state::NoopSink),
+        );
+        let make = |name: &str| {
+            state
+                .create_instance(crate::state::dto::MutationRequest {
+                    request_id: uuid::Uuid::new_v4().to_string(),
+                    payload: crate::state::dto::CreateInstancePayload {
+                        liteloader: false,
+                        display_name: name.into(),
+                        version_id: "1.21.1".into(),
+                        loader: None,
+                    },
+                })
+                .unwrap()
+                .id
+        };
+        let id = make("Test");
+        let path = dir.path().join("sodium.jar");
+        std::fs::write(&path, b"jar").unwrap();
+        let sniffed = crate::opened::Sniffed {
+            kind: Kind::Mod,
+            loader: None,
+        };
+        let file = OpenedFile::new(path, PickedGuard::none(), sniffed, "0".repeat(40));
+        let mods = root.game_dir(id).join("mods");
+
+        let copy = state.activity().hold_instance(OperationKind::Duplicate, id);
+        let refused = add(&state, id, &file).unwrap_err();
+        assert_eq!(refused.code, ErrorCode::InstanceBusy);
+        assert!(!mods.join("sodium.jar").exists());
+        drop(copy);
+
+        let game = state
+            .activity()
+            .try_acquire(OperationKind::Launch, Some(id), "op")
+            .unwrap();
+        assert_eq!(add(&state, id, &file).unwrap(), "sodium.jar");
+        assert!(mods.join("sodium.jar").exists());
+        drop(game);
+        assert!(!state.activity().is_busy());
     }
 }

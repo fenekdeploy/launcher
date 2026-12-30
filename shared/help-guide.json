@@ -1,5 +1,17 @@
 {
   "about": "The help's guides' screens: how the launcher reaches each, by its own words (the `ui` keys of the launcher's catalogs), and the parts its guides ring. The site takes its help pictures so, the site's demo shows them, and the launcher shows them when its helper answers from a help page. Signed as the `help-guide` kind.",
+  "uninstall": {
+    "nick": { "screen": "accounts-add", "ring": "kinds" },
+    "account": { "screen": "accounts-add", "ring": "kinds" },
+    "code": { "screen": "accounts-add-phone", "ring": "phone" },
+    "mods": { "screen": "mods", "ring": "search" },
+    "play": { "screen": "worlds", "ring": "create" },
+    "skin": { "screen": "skins", "ring": "tabs" },
+    "friend-join": { "screen": "room-actions", "ring": "check" },
+    "friend-invite": { "screen": "room-invite", "ring": "invite" },
+    "friend-mods": { "screen": "mods-share", "ring": "share" },
+    "no-world": { "screen": "worlds", "ring": "create" }
+  },
   "screens": {
     "installs": {
       "about": "The row's name is its title and then the hint under it.",
@@ -1819,6 +1831,43 @@
           "label": "monitor.mine.listed"
         }
       }
+    },
+    "accounts-add-phone": {
+      "about": "The menu of a new player, on signing in with a phone (`uninstall`).",
+      "launcher": "accounts",
+      "open": [{ "nav": "account" }, { "button": "accounts.addPlayer" }],
+      "rings": { "phone": { "text": "phoneSignIn.addPhone", "up": "menuItem" } }
+    },
+    "room-actions": {
+      "about": "The first world of the list with its menu open on the connection check (`uninstall`).",
+      "launcher": "worlds",
+      "open": [
+        { "nav": "worlds" },
+        { "button": "worlds.back", "optional": true },
+        { "button": "worlds.details" },
+        { "button": "worlds.roomActions" }
+      ],
+      "rings": { "check": { "text": "worlds.check.menu", "up": "menuItem" } }
+    },
+    "room-invite": {
+      "about": "The first world of the list, on its invite: for a player who left the launcher because a friend could not be asked in (`uninstall`).",
+      "launcher": "worlds",
+      "open": [
+        { "nav": "worlds" },
+        { "button": "worlds.back", "optional": true },
+        { "button": "worlds.details" }
+      ],
+      "rings": { "invite": { "heading": "worlds.invite.title", "up": "panel" } }
+    },
+    "mods-share": {
+      "about": "The installation's mods with their menu open on \"Share\" (`uninstall`).",
+      "launcher": "mods",
+      "open": [
+        { "nav": "mods" },
+        { "tab": "mods.sections.installed" },
+        { "button": "mods.content.moreActions" }
+      ],
+      "rings": { "share": { "text": "mods.sharePack.button", "up": "menuItem" } }
     }
   }
 }

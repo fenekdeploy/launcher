@@ -1,4 +1,64 @@
 {
-  "about": "Native libraries a phone's game needs that its APK lacks: each patch names the game versions it is for (none: every game), the launcher versions it is for (below: older than that one, which carries the fix in its APK) and every file with its SHA-256 and size, published by the Android native patch workflow under upd.lapi.sh/phone-natives/<id>/. The game process finds them before the APK's own libraries.",
-  "patches": []
+  "about": "Native libraries a phone's game needs that its APK lacks: each patch names the game versions it is for (none: every game; 1.12.2-forge: that game with that mod loader alone), the launcher versions it is for (below: older than that one, which carries the fix in its APK) and every file with its SHA-256 and size, published by the Android native patch workflow under upd.lapi.sh/phone-natives/<id>/. The game process finds them before the APK's own libraries.",
+  "patches": [
+    {
+      "id": "mods-5",
+      "games": [
+        "1.12",
+        "1.12.1",
+        "1.12.2-forge",
+        "1.13",
+        "1.13.1",
+        "1.13.2",
+        "1.14",
+        "1.14.1",
+        "1.14.2",
+        "1.14.3",
+        "1.14.4",
+        "1.15",
+        "1.15.1",
+        "1.15.2",
+        "1.16",
+        "1.16.1",
+        "1.16.2",
+        "1.16.3",
+        "1.16.4",
+        "1.16.5"
+      ],
+      "files": [
+        {
+          "name": "libjnidispatch.so",
+          "sha256": "0f711595422460f98417ce74d72a44a8bd9bd03799d8323392409ab51781e9a7",
+          "size": 166448
+        }
+      ]
+    },
+    {
+      "id": "mods-6",
+      "games": [
+        "1.17",
+        "1.17.1",
+        "1.18",
+        "1.18.1",
+        "1.18.2",
+        "1.19",
+        "1.19.1",
+        "1.19.2",
+        "1.19.3",
+        "1.19.4",
+        "1.20",
+        "1.20.1",
+        "1.20.2",
+        "1.20.3",
+        "1.20.4"
+      ],
+      "files": [
+        {
+          "name": "libjnidispatch.so",
+          "sha256": "8411670b56fafead93abb693ec505ad8e5b62e015624c5af4ab4d075be3f7c19",
+          "size": 166576
+        }
+      ]
+    }
+  ]
 }

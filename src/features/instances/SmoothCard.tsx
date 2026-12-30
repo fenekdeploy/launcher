@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '../../components/Button';
 import { HelpTip } from '../../components/HelpTip';
 import { Icon, type IconName } from '../../components/Icon';
@@ -23,6 +23,7 @@ import { useCommand } from '../../lib/useCommand';
 import styles from './SmoothCard.module.css';
 import { DriverButton } from './DriverButton';
 import { OptionRow } from './OptionRow';
+import { onSmoothAsk, takeSmoothAsk } from './smoothAsk';
 import { perMinute, smootherLine } from './smoothText';
 import { joined, MOD_NAMES, partPlain, planned, putIn, type Item } from './smoothParts';
 
@@ -249,6 +250,22 @@ export function SmoothCard({ instance }: { instance: InstanceSummary }) {
   const off = useCommand((requestId: string) => ipc.smoothOff({ instanceId: id }, requestId));
   const pending = on.pending || off.pending;
   const error = on.error ?? off.error;
+  // Asked for in the uninstaller: turned on as by the switch, then the game.
+  const turnOn = useRef(on.run);
+  useEffect(() => {
+    turnOn.current = on.run;
+  });
+  useEffect(() => {
+    const take = () => {
+      const then = takeSmoothAsk(id);
+      if (then === null) return;
+      void turnOn.current().then((done) => {
+        if (done !== undefined) then();
+      });
+    };
+    take();
+    return onSmoothAsk(take);
+  }, [id]);
   const frames = instance.frames;
   const record = instance.smooth;
   const preview = usePreview(instance, record === null);

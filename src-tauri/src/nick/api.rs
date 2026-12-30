@@ -132,7 +132,9 @@ impl Api {
         if let Some(json) = json {
             request = request.json(&json);
         }
-        let mut response = request.send().await.map_err(|_| Fault::Network)?;
+        let mut response = crate::connectivity::send(request)
+            .await
+            .map_err(|_| Fault::Network)?;
         let status = response.status();
         if response
             .content_length()

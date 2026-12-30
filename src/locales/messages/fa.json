@@ -59,7 +59,6 @@
       "tester": "حساب آزمایشی",
       "loading": "در حال بارگذاری طرح…",
       "unreachable": "سرویس این طرح فعلاً در دسترس نیست.",
-      "retry": "تلاش دوباره",
       "closed": "این طرح هنوز شروع نشده است.",
       "rules": "قوانین",
       "signIn": "ورود به حساب لانچر",
@@ -323,7 +322,7 @@
         "update": "به‌روزرسانی",
         "later": "بعداً"
       },
-      "helpTip": "درآمدتان از ضرب تعداد بازدیدها در نرخ شما محاسبه می‌شود و پیش از پرداخت، مدت کوتاهی در انتظار می‌ماند. می‌توانید روزانه تا ۱۰ ویدیو ثبت کنید و هم‌زمان تا ۵۰ ویدیوی فعال داشته باشید."
+      "helpTip": "درآمدتان از ضرب تعداد بازدیدها در نرخ شما محاسبه می‌شود و برای دریافت آن باید کمی صبر کنید. می‌توانید روزانه تا ۱۰ ویدیو ثبت کنید و هم‌زمان تا ۵۰ ویدیوی فعال داشته باشید."
     },
     "palette": {
       "find": "جستجو",
@@ -2655,7 +2654,7 @@
       "graphicsShaders": "Iris قبل از نسخه 1.12، Oculus و OptiFine فقط با OpenGL کار می‌کنند",
       "zinkUsual": "معمولی",
       "zinkName": "Zink",
-      "zinkAsk": "با Zink بازی چند برابر کندتر اجرا می‌شود؛ مثلاً به‌جای ۶۰ فریم در ثانیه، ۱۰ فریم. فقط اگر شیدر لازم داری آن را روشن کن.",
+      "zinkAsk": "با Zink بازی کندتر اجرا می‌شود و با شیدرها خیلی کندتر: حدود ۱۰ فریم در ثانیه. فقط اگر به شیدر نیاز دارید، آن را روشن کنید.",
       "zinkTurnOn": "روشن کردن Zink",
       "zinkHint": "Zink پشتیبانی کامل از OpenGL 4.6 را فراهم می‌کند تا شیدرهای OptiFine و Iris کار کنند، اما بازی کندتر اجرا می‌شود. در اولین اجرای بازی حدود ۱۰ MB دانلود می‌شود.",
       "playElsewhere": {
@@ -2852,7 +2851,7 @@
       "phoneRendererAuto": "خودکار",
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
-      "phoneRendererHint": "حالت خودکار برای Minecraft 1.17 و جدیدتر MobileGlues و برای 1.16 و قدیمی‌تر GL4ES را انتخاب می‌کند. فقط اگر بازی یا مادی مشکل نمایش دارد، این گزینه را تغییر دهید.",
+      "phoneRendererHint": "حالت خودکار برای Minecraft 1.17 و جدیدتر MobileGlues و برای 1.16 و قدیمی‌تر GL4ES را انتخاب می‌کند. فقط اگر در بازی یا یکی از مادها مشکلی در نمایش تصاویر وجود دارد، این گزینه را تغییر دهید.",
       "phoneRendererWarnMobileglues": "MobileGlues از نسخه قدیمی OpenGL 2.1 پشتیبانی نمی‌کند؛ بنابراین در Minecraft 1.16 و قدیمی‌تر ممکن است صفحه خالی بماند. GL4ES یا حالت خودکار را انتخاب کنید.",
       "memoryUnit": "MiB",
       "memoryOutside": "در این رایانه، حداکثر حافظه باید بین {min, number, ::group-off} تا {max, number, ::group-off} MiB باشد.",
@@ -3520,11 +3519,13 @@
           "other": "مورد دیگر"
         },
         "details": "جزئیات (اختیاری)",
-        "detailsExample": "مثلاً: کسی در چت رمز عبور حسابتان را می‌خواهد"
+        "detailsExample": "مثلاً: کسی در چت رمز عبور حسابتان را می‌خواهد",
+        "needReason": "مشکل را انتخاب کنید."
       },
       "logsWait": "هنوز در حال جست‌وجوی گزارش‌ها هستیم. کمی صبر کنید یا تیک گزینه را بردارید تا بازخورد بدون گزارش‌ها فرستاده شود.",
       "logsFailed": "گزارش‌ها پیدا نشدند. دوباره «ارسال» را بزنید یا تیک گزینه را بردارید تا بازخورد بدون گزارش‌ها فرستاده شود.",
-      "refused": "سرویس بازخوردتان را نپذیرفت و بازخورد ارسال نشد. متن پیامتان هنوز اینجاست. چند فایل را حذف کنید و دوباره امتحان کنید."
+      "refused": "سرویس بازخوردتان را نپذیرفت و بازخورد ارسال نشد. متن پیامتان هنوز اینجاست. چند فایل را حذف کنید و دوباره امتحان کنید.",
+      "already": "شاید لانچر همین حالا هم این قابلیت را داشته باشد"
     },
     "deleteInstance": {
       "delete": "حذف نمونه بازی",
@@ -5061,7 +5062,11 @@
         "sourceCheckedLabel": "بررسی‌شده در کاتالوگ",
         "sourceCheckedTip": "بررسی‌شده در کاتالوگ: فایل روی سرورهای ما ذخیره شده و بررسی امنیتی را با موفقیت گذرانده است.",
         "trailer": "تریلر",
-        "trailerPlay": "تماشای تریلر"
+        "trailerPlay": "تماشای تریلر",
+        "tooBig": "این مادپک {count, plural, one {# ماد} other {# ماد}} دارد و به حدود {needs} گیگابایت حافظه نیاز دارد، اما روی این گوشی فقط حدود {gets} گیگابایت حافظه در اختیار بازی قرار می‌گیرد.",
+        "forComputer": "ذخیره برای کامپیوتر",
+        "savedForComputer": "برای کامپیوتر ذخیره شد",
+        "installAnyway": "نصب در هر صورت"
       },
       "add": {
         "title": "افزودن {title} به {name}",
@@ -5370,7 +5375,6 @@
       },
       "requests": {
         "hint": "چیزهایی که درخواست کردید به فهرست اضافه شوند و وضعیت هر درخواست.",
-        "none": "هنوز درخواستی ندارید.",
         "refresh": "تازه‌سازی",
         "states": {
           "queued": "در انتظار",
@@ -6143,7 +6147,6 @@
         "sharedNone": "هنوز چیزی به اشتراک نگذاشته‌اید.",
         "ready": "آماده اشتراک‌گذاری",
         "readyHelp": "نمونه‌های بازی شما که ماد دارند و فایل‌های خودتان که هنوز به اشتراک نگذاشته‌اید.",
-        "readyNone": "فعلاً چیز تازه‌ای برای اشتراک‌گذاری نیست.",
         "requests": "درخواست‌های من",
         "changed": "تغییر کرده",
         "checking": "در حال بررسی",
@@ -6276,7 +6279,25 @@
         "newVersion": "نسخه جدید",
         "whoFixed": "فقط سازنده مادپک تصمیم می‌گیرد چه کسانی آن را دریافت کنند."
       },
-      "modpackIsInstallation": "مادپک به‌صورت یک نمونه بازی جدید نصب می‌شود که نسخه Minecraft، ماد لودر و مادهای مخصوص خودش را دارد."
+      "modpackIsInstallation": "مادپک به‌صورت یک نمونه بازی جدید نصب می‌شود که نسخه Minecraft، ماد لودر و مادهای مخصوص خودش را دارد.",
+      "packFit": {
+        "forPhone": "برای این گوشی",
+        "tabs": {
+          "light": "سبک",
+          "heavy": "سنگین",
+          "computer": "برای کامپیوتر"
+        },
+        "fitHow": "حافظه و پردازندهٔ گوشی‌تان و تعداد مادهای مادپک را در نظر می‌گیریم.",
+        "heavyHow": "ممکن است دیر اجرا شوند و لگ بزنند. مادپک‌هایی که هنوز مادهایشان را نشمرده‌ایم، در انتهای فهرست قرار دارند.",
+        "computerHow": "این مادپک‌ها آن‌قدر ماد دارند که گوشی معمولاً حافظه کم می‌آورد. با این حال، می‌توانید هر کدام را نصب کنید.",
+        "none": "اینجا هنوز مادپکی نیست.",
+        "mods": "{count, plural, one {# ماد} other {# ماد}}",
+        "words": {
+          "light": "سبک",
+          "heavy": "سنگین",
+          "computer": "برای کامپیوتر"
+        }
+      }
     },
     "worlds": {
       "title": "دنیاها با دوستان",
@@ -6345,13 +6366,6 @@
         "players": "{count, plural, =0 {هنوز کسی بازی نمی‌کند} one {# بازیکن: {names}} other {# بازیکن: {names}}}",
         "health": "{tps} TPS (هر تیک {ms} میلی‌ثانیه طول می‌کشد)",
         "behind": "{count, plural, one {سرور در ۱۰ دقیقه گذشته # بار دچار تأخیر شد} other {سرور در ۱۰ دقیقه گذشته # بار دچار تأخیر شد}}",
-        "phases": {
-          "starting": "در حال اجرا",
-          "ready": "باز",
-          "stopping": "در حال ذخیره و بستن",
-          "exited": "بسته",
-          "restarting": "در حال راه‌اندازی مجدد"
-        },
         "ended": {
           "stopped": "دنیا بسته و ذخیره شد.",
           "server_exited": "سرور دنیا متوقف شد.",
@@ -6369,7 +6383,6 @@
         "titleUnknownStopping": "دنیای شما در حال ذخیره و بسته شدن است",
         "titleUnknownClosed": "دنیای شما بسته است",
         "titleRestarting": "«{room}» در حال راه‌اندازی مجدد است",
-        "restarting": "{why, select, hung {سرور در {time} هنگ کرد} other {سرور در {time} از کار افتاد}}. لانچر دارد آن را دوباره راه‌اندازی می‌کند. دوستانتان می‌توانند در بازی منتظر بمانند تا خودکار دوباره وصل شوند.",
         "restarted": "{why, select, hung {سرور در {time} هنگ کرد و دوباره راه‌اندازی شد.} other {سرور در {time} از کار افتاد و دوباره راه‌اندازی شد.}}",
         "restartMod": "به نظر می‌رسد ماد «{mod}» باعث این مشکل شده باشد.",
         "restartCount": "راه‌اندازی مجدد در این ساعت: {count} از {limit}.",
@@ -6390,21 +6403,33 @@
           "saved": "دنیای شما ذخیره شده است.",
           "lastMinutes": "ممکن است چند دقیقه آخر ذخیره نشده باشد."
         },
-        "memory": "حافظه: {used} از {max}"
+        "memory": "حافظه: {used} از {max}",
+        "titleStarting": "«{room}» در حال راه‌اندازی است",
+        "titleUnknownStarting": "دنیای شما در حال راه‌اندازی است",
+        "closesNext": "دنیا به‌محض ذخیره شدن بسته می‌شود.",
+        "titleReopening": "«{room}» در حال باز شدن دوباره است",
+        "titleUnknownReopening": "دنیای شما در حال باز شدن دوباره است",
+        "reopeningShort": "ارتباط قطع شد. دوستانتان خودکار دوباره وصل می‌شوند.",
+        "titleUnknownRestarting": "دنیای شما در حال راه‌اندازی مجدد است",
+        "crashed": "{why, select, hung {سرور در {time} هنگ کرد.} other {سرور در {time} از کار افتاد.}}",
+        "friendsReturn": "دوستانتان خودکار دوباره وصل می‌شوند."
       },
       "guest": {
         "title": "در اتاق {room}",
         "connected": "به میزبان متصل شدید. برای شروع بازی، «بازی» را بزنید.",
         "lost": "ارتباط با میزبان قطع شد.",
-        "path": {
-          "direct": "اتصال: مستقیم به کامپیوتر میزبان.",
-          "relay": "اتصال: از طریق سرور واسط ما، چون راهی برای اتصال مستقیم بین کامپیوترها پیدا نشد.",
-          "relayIn": "اتصال: از طریق سرور واسط ما در {city}، چون راهی برای اتصال مستقیم بین کامپیوترها پیدا نشد."
-        },
         "reconnecting": "ارتباط با میزبان قطع شد. در حال اتصال دوباره…",
         "again": "اتصال دوباره",
         "titleUnknown": "در دنیای دوست",
-        "restarting": "دنیا در حال راه‌اندازی دوباره است. اگر در بازی باشید، به‌محض باز شدن دنیا، بازی خودکار دوباره وصل می‌شود."
+        "restarting": "دنیا در حال راه‌اندازی دوباره است. اگر در بازی باشید، به‌محض باز شدن دنیا، بازی خودکار دوباره وصل می‌شود.",
+        "titleLost": "ارتباط با دنیای «{room}» قطع شد",
+        "titleRefused": "ورود به دنیای «{room}» ممکن نشد",
+        "route": {
+          "direct": "اتصال مستقیم به میزبان",
+          "relay": "اتصال از طریق سرور واسطه",
+          "relayIn": "اتصال از طریق سرور واسطه: {city}"
+        },
+        "relayWhy": "اتصال مستقیم بین کامپیوترها ممکن نشد، برای همین ارتباط از طریق سرور واسطهٔ ما برقرار می‌شود."
       },
       "refusals": {
         "BAD_FRAME": "لانچر میزبان نتوانست پیام لانچر شما را بفهمد. هر دو لانچر را به‌روز کنید.",
@@ -6644,7 +6669,6 @@
         "title": "دنیاهای تک‌نفره شما",
         "hint": "می‌توانید آن‌ها را در دنیاهای مشترک با دوستان کپی کنید؛ نسخه اصلی در نمونه بازی خودش می‌ماند.",
         "meta": "{installation}، {game}",
-        "none": "هنوز در نمونه‌های بازی شما دنیای تک‌نفره‌ای نیست.",
         "importNamed": "وارد کردن {name}",
         "metaSize": "{installation}، {game}، {size}"
       },
@@ -6804,7 +6828,18 @@
         "prepButton": "دانلود از قبل",
         "prepDone": "همه‌چیز دانلود شده است. وقتی دنیا باز شد، در چند ثانیه وارد می‌شوید.",
         "notify": "وقتی دنیا باز شد خبرم کن",
-        "closedTitle": "دنیا بسته است"
+        "closedTitle": "دنیا بسته است",
+        "metaOne": "در انتظار ماد {mod}",
+        "metaMany": "مادهای آماده: {ready, number} از {total, number}",
+        "notMade": "دنیا ساخته نشد",
+        "note": "{count, plural, one {در حال پیدا کردن و بررسی ماد هستیم. به‌محض آماده شدن آن، دنیای شما خودکار ساخته می‌شود.} other {در حال پیدا کردن و بررسی مادها هستیم. به‌محض آماده شدن آن‌ها، دنیای شما خودکار ساخته می‌شود.}}",
+        "slow": "{count, plural, one {بررسی طول کشیده، ولی دنیای شما خودکار ساخته خواهد شد. نمی‌خواهید صبر کنید؟ از دوستتان بخواهید این ماد را نصب کند، سپس از داخل دنیای تک‌نفره‌تان او را دعوت کنید.} other {بررسی طول کشیده، ولی دنیای شما خودکار ساخته خواهد شد. نمی‌خواهید صبر کنید؟ از دوستتان بخواهید این مادها را نصب کند، سپس از داخل دنیای تک‌نفره‌تان او را دعوت کنید.}}",
+        "busy": "مادها آماده‌اند. به‌محض اینکه بازی را ببندید، دنیای شما خودکار ساخته می‌شود.",
+        "missingOne": "ماد {mod} پیدا نشد. همچنان می‌توانید با این ماد با هم بازی کنید: از دوستتان بخواهید او هم آن را نصب کند، سپس از داخل دنیای تک‌نفره‌تان او را دعوت کنید.",
+        "missingMany": "این مادها پیدا نشدند. همچنان می‌توانید با این مادها با هم بازی کنید: از دوستتان بخواهید او هم آن‌ها را نصب کند، سپس از داخل دنیای تک‌نفره‌تان او را دعوت کنید.",
+        "stop": "لغو",
+        "remove": "حذف",
+        "play": "باز کردن بازی"
       },
       "signedOut": {
         "ownTitle": "دنیای خودتان با دوستان",
@@ -6812,10 +6847,6 @@
         "signInAgain": "از حساب لانچرتان خارج شده‌اید. لطفاً دوباره وارد شوید.",
         "serversTitle": "سرورهای آنلاین",
         "serversText": "سرورهای بزرگ با جمع بازیکنان خودشان. نیازی به حساب لانچر نیست.",
-        "serversLoading": "در حال جستجوی سرورها…",
-        "serversOfflineTitle": "اینترنت وصل نیست",
-        "serversOfflineText": "وقتی لانچر دوباره به اینترنت وصل شود، سرورها اینجا نمایش داده می‌شوند.",
-        "serversNone": "فعلاً سروری برای نمایش نیست.",
         "moreTitle": "امکانات دیگر حساب لانچر",
         "skinsTitle": "پوسته‌ها و شنل‌ها",
         "skinsText": "با کیفیت HD و متحرک؛ هر کسی ماد لانچر را داشته باشد، آن‌ها را می‌بیند.",
@@ -6890,8 +6921,6 @@
         "offHint": "ماد در تنظیمات خاموش است. اگر روشنش کنید، از اجرای بعدی بازی فعال می‌شود.",
         "turnedOn": "ماد لانچر روشن شد. برای دعوت دوستان، بازی را دوباره اجرا کنید.",
         "turnOn": "روشن کردن",
-        "modsTitle": "این مادها برای دوستان خودکار نصب نمی‌شوند",
-        "modsHint": "این مادها در فهرست لانچر نیستند. در زبانهٔ «مادها» آن‌ها را با لینک اضافه کنید، از نمونه بازی حذفشان کنید یا اگر دوستانتان همین مادها را دارند، دنیا را به همین شکل باز کنید.",
         "showFiles": "نمایش فایل‌ها",
         "tag": "دنیای تک‌نفره",
         "openWhile": "تا وقتی {owner} در بازی است، باز است",
@@ -6899,10 +6928,20 @@
         "phoneLimit": "حداکثر {count, plural, one {# دوست} other {# دوست}} هم‌زمان: گوشی هم دنیا و هم بازی شما را اجرا می‌کند، پس بیشتر داغ می‌شود و شارژش زودتر تمام می‌شود.",
         "phoneWeakTitle": "این گوشی توان اجرای دنیا برای دوستان را ندارد",
         "phoneWeakHint": "اجرای هم‌زمان سرور و بازی روی این گوشی خیلی کند است. به‌جایش دوستانتان می‌توانند شما را به دنیای خود دعوت کنند.",
-        "harmfulTitle": "این مادها به‌دلیل مضر بودن مسدود شده‌اند",
-        "harmfulHint": "پیش از باز کردن دنیا برای دوستان، این مادها را از نمونه بازی حذف کنید.",
         "openAnyway": "به هر حال باز شود",
-        "tooManyInvites": "این دنیا همین حالا ۲۰ دعوت فعال دارد و فعلاً نمی‌توانید دعوت بیشتری بفرستید. هر دعوت یک روز اعتبار دارد؛ بعداً دوباره تلاش کنید."
+        "tooManyInvites": "این دنیا همین حالا ۲۰ دعوت فعال دارد و فعلاً نمی‌توانید دعوت بیشتری بفرستید. هر دعوت یک روز اعتبار دارد؛ بعداً دوباره تلاش کنید.",
+        "phoneWeakShort": "به‌جایش از دوستانتان بخواهید شما را به دنیای خود دعوت کنند.",
+        "harmfulOne": "ماد {mod} خطرناک است",
+        "harmfulMany": "مادهای خطرناک: {count, number}",
+        "harmfulRemove": "{count, plural, one {برای دعوت دوستان، آن را حذف کنید.} other {برای دعوت دوستان، آن‌ها را حذف کنید.}}",
+        "waitOne": "در حال جست‌وجوی ماد {mod}",
+        "waitMany": "در حال جست‌وجوی مادها: {ready, number} از {total, number} آماده است",
+        "waitHint": "بعد از بررسی، می‌توانید دوستانتان را دعوت کنید.",
+        "missingOne": "ماد {mod} پیدا نشد",
+        "missingMany": "{count, plural, one {# ماد پیدا نشد} other {# ماد پیدا نشد}}",
+        "missingHint": "{count, plural, one {دوستانتان باید خودشان آن را نصب کنند.} other {دوستانتان باید خودشان آن‌ها را نصب کنند.}}",
+        "failedTitle": "دنیا برای دوستان باز نشد",
+        "again": "تلاش دوباره"
       },
       "openCount": "باز · {online} از {max}",
       "playingCount": "{online} از {max}",
@@ -6925,10 +6964,6 @@
         "stopAndStart": "بستن دنیا و واگذاری",
         "starting": "در حال آماده‌سازی…",
         "betterAction": "واگذاری به {nick}",
-        "sourceTitle": "در حال واگذاری میزبانی به {nick}",
-        "sourceTitleUnknown": "در حال واگذاری میزبانی",
-        "targetTitle": "{nick} می‌خواهد میزبانی را به شما واگذار کند",
-        "targetTitleUnknown": "دریافت میزبانی این دنیا",
         "offerMeta": "{size} · {files, plural, one {# فایل} other {# فایل}}",
         "offerHint": "برای دانلود دنیا و پذیرفتن میزبانی آن، درخواست را روی این کامپیوتر بپذیرید. پیش از اولین بار باز کردن دنیا، باید توافق‌نامه مجوز کاربر نهایی Minecraft (EULA) را بپذیرید. تا پایان انتقال، Fenek را نبندید.",
         "phoneOnly": "برای دریافت این دنیا و میزبانی آن، Fenek را روی کامپیوتر باز کنید.",
@@ -6942,16 +6977,31 @@
         "expired": "مهلت پذیرش پیشنهاد واگذاری تمام شد.",
         "phases": {
           "preparing": "در حال پشتیبان‌گیری از دنیا و آماده‌سازی انتقال…",
-          "waiting": "در انتظار پذیرش انتقال توسط میزبان جدید روی کامپیوترش…",
-          "sending": "در حال ارسال فایل‌های دنیا…",
-          "receiving": "در حال دانلود و بررسی فایل‌های دنیا…",
-          "committing": "در حال انتقال مالکیت اتاق…",
-          "done": "واگذاری کامل شد.",
-          "failed": "واگذاری ناموفق بود."
-        }
+          "committing": "در حال انتقال مالکیت اتاق…"
+        },
+        "targetTitle": "{nick} در حال واگذاری دنیای «{room}» به شماست",
+        "offerShort": "از این به بعد این دنیا روی کامپیوتر شما اجرا می‌شود.",
+        "sending": "در حال واگذاری دنیای «{room}»",
+        "receiving": "در حال دانلود دنیای «{room}»",
+        "handed": "دنیای «{room}» واگذار شد",
+        "taken": "دنیای «{room}» اکنون متعلق به شماست",
+        "notDone": "دنیای «{room}» واگذار نشد",
+        "waitingFor": "منتظریم تا {nick} واگذاری را روی کامپیوتر خود بپذیرد…",
+        "acceptAgain": "پذیرش دوباره"
       },
       "keptOnPhone": "روی این گوشی",
-      "phoneRoom": "برای باز کردن اتاق به کامپیوتر نیاز دارید. روی گوشی، دوستانتان را از داخل بازی دعوت کنید: وارد یک دنیای تک‌نفره شوید و «دعوت از دوستان» را بزنید."
+      "phoneRoom": "برای باز کردن اتاق به کامپیوتر نیاز دارید. روی گوشی، دوستانتان را از داخل بازی دعوت کنید: وارد یک دنیای تک‌نفره شوید و «دعوت از دوستان» را بزنید.",
+      "disconnectShort": "خروج",
+      "missing": {
+        "more": "{count, plural, one {و # مورد دیگر} other {و # مورد دیگر}}",
+        "title": "مادهای خارج از فهرست: {count, number}",
+        "states": {
+          "searching": "در حال جستجو",
+          "checking": "در حال بررسی",
+          "ready": "آماده",
+          "not_found": "پیدا نشد"
+        }
+      }
     },
     "advancements": {
       "title": "پیشرفت‌ها",
@@ -7174,7 +7224,6 @@
       "paging": "صفحه‌های فهرست",
       "loading": "در حال بارگیری فهرست",
       "failed": "فهرست بارگیری نشد. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.",
-      "retry": "تلاش دوباره",
       "nothing": "چیزی پیدا نشد. عبارت جستجو یا فیلترها را تغییر دهید.",
       "reset": "بازنشانی فیلترها",
       "detailsLoading": "در حال بارگیری جزئیات",
@@ -7855,7 +7904,12 @@
       "noticeZypper": "این نسخه از بسته .rpm نصب شده است و به‌روزرسانی‌ها را از مخزن ما برای zypper دریافت می‌کند.",
       "availableBodyRestart": "به‌روزرسانی را دانلود کن، بعد لانچر را دوباره راه‌اندازی کن تا نصب شود.",
       "readyBodyRestart": "به‌روزرسانی دانلود و بررسی شده است. این کپی از لانچر در پوشه نصبش نیست، پس به‌روزرسانی فقط با راه‌اندازی دوباره لانچر نصب می‌شود.",
-      "readyShortRestart": "دانلود شد. لانچر را دوباره راه‌اندازی کن تا نصب شود."
+      "readyShortRestart": "دانلود شد. لانچر را دوباره راه‌اندازی کن تا نصب شود.",
+      "space": {
+        "needsSpace": "به‌روزرسانی به فضا نیاز دارد",
+        "barTitle": "فضای کافی برای به‌روزرسانی نیست",
+        "barSub": "به {need} فضا نیاز است، اما فقط {free} خالی است."
+      }
     },
     "downloads": {
       "title": "دانلودها",
@@ -8499,7 +8553,8 @@
       },
       "safetyTipShort": "رمز عبور و کدهای ایمیل و پیامک را به هیچ‌کس نگویید، حتی دوستانتان.",
       "askTitle": "برای پرسیدن از فنک وارد شوید",
-      "askSignedOut": "پرسشتان را ذخیره کردیم. بعد از ورود، آن را همین‌جا می‌بینید. ساخت حساب رایگان است."
+      "askSignedOut": "پرسشتان را ذخیره کردیم. بعد از ورود، آن را همین‌جا می‌بینید. ساخت حساب رایگان است.",
+      "askFirst": "می‌تواند برای مادها، رفع مشکل بسته شدن ناگهانی بازی و بازی با دوستان کمکتان کند. ساخت حساب رایگان است."
     },
     "voice": {
       "call": "تماس",
@@ -9641,7 +9696,8 @@
         "noSpace": "فضای کافی در گوشی برای این فایل نیست.",
         "tooLarge": "حجم فایل برای لانچر بیش از حد زیاد است.",
         "unreadable": "خواندن فایل ممکن نشد.",
-        "addShaderPack": "افزودن بسته شیدر"
+        "addShaderPack": "افزودن بسته شیدر",
+        "bedrockWorld": "این دنیا مربوط به نسخه گوشی و کنسول Minecraft (Bedrock Edition) است. Java Edition نمی‌تواند آن را باز کند."
       },
       "folderFallback": {
         "titles": {
@@ -9963,7 +10019,8 @@
         "warning": "اگر همین الان خودتان این موارد را تایپ نکرده‌اید، «الان نه» را بزنید."
       },
       "journal": {
-        "fatalAlert": "لانچر به‌دلیل یک خطای داخلی متوقف شد.\n\nاطلاعات خطا ذخیره شده است. برای ارسال گزارش، لانچر را دوباره اجرا کنید."
+        "fatalAlert": "لانچر به‌دلیل یک خطای داخلی متوقف شد.\n\nاطلاعات خطا ذخیره شده است. برای ارسال گزارش، لانچر را دوباره اجرا کنید.",
+        "noWebview": "لانچر اجرا نمی‌شود، چون WebView2، یکی از اجزای ویندوز، موجود نیست.\n\nبرای برگرداندن آن، Fenek Launcher را دوباره نصب کنید. دنیاها و مادهایتان محفوظ‌اند."
       },
       "discord": {
         "getLauncher": "دانلود لانچر",
@@ -10522,7 +10579,7 @@
       "spare": {
         "title": "فایل‌های اضافی لانچر · {size}",
         "text": "نسخه‌های بازی، کتابخانه‌ها و Java که دیگر هیچ نمونه بازی به آن‌ها نیاز ندارد، به‌همراه دانلودهای ناتمام پاک می‌شوند. دنیاها، مادها و عکس‌های صفحه دست‌نخورده می‌مانند.",
-        "short": "نسخه‌های بی‌استفادهٔ بازی و Java و دانلودهای ناتمام پاک می‌شوند. دنیاها و مادها دست‌نخورده می‌مانند.",
+        "short": "نسخه‌های بی‌استفادهٔ بازی پاک می‌شوند. دنیاها و مادها دست‌نخورده می‌مانند.",
         "button": "پاک کردن",
         "clearing": "در حال پاک کردن…"
       },
@@ -10545,7 +10602,7 @@
         "title": "فضای ذخیره‌سازی سیستم",
         "text": "سیستم فایل‌های بزرگ و موقت و برنامه‌هایی را که استفاده نمی‌کنید نشان می‌دهد.",
         "phoneTitle": "حافظهٔ گوشی",
-        "phoneText": "Android نشان می‌دهد چه چیزهایی حافظه را پر کرده‌اند.",
+        "phoneText": "نشان می‌دهد چه چیزهایی فضا گرفته‌اند.",
         "button": "باز کردن"
       },
       "takes": "حدود {size} فضا می‌گیرد",
@@ -10553,7 +10610,10 @@
       "waitsOther": "به‌محض اینکه فضای کافی آزاد شود، لانچر خودکار کاری را که شروع کرده تمام می‌کند.",
       "hintMove": "دیسک {disk} تقریباً پر شده است. روی {other}، {free} فضای خالی هست. بازی‌ها به آنجا منتقل شوند؟",
       "hintMoveButton": "انتقال به {other}",
-      "hintLow": "{where, select, phone {حافظهٔ گوشی} none {دیسک} other {دیسک {disk}}} تقریباً پر شده است: {free} فضای خالی باقی مانده است."
+      "hintLow": "{where, select, phone {حافظهٔ گوشی} none {دیسک} other {دیسک {disk}}} تقریباً پر شده است: {free} فضای خالی باقی مانده است.",
+      "leadUpdate": "به‌روزرسانی لانچر به {need} فضا نیاز دارد، اما {where, select, phone {در حافظهٔ گوشی} none {روی دیسک} other {روی دیسک {disk}}} فقط {free} فضای خالی هست.",
+      "waitsUpdate": "به‌محض اینکه فضای کافی آزاد شود، به‌روزرسانی خودکار ادامه پیدا می‌کند.",
+      "waitsUpdatePhone": "بعد از آن، به‌روزرسانی خودکار ادامه پیدا می‌کند."
     },
     "startup": {
       "title": "در حال اجرا",
@@ -10592,6 +10652,37 @@
       "help2": "به‌روزرسانی پیشنهادی macOS یا Safari را نصب کنید.",
       "help3": "لانچر را دوباره باز کنید.",
       "helpKeep": "فایل‌ها، دنیاها و تنظیمات شما از بین نمی‌روند."
+    },
+    "loadFailed": {
+      "offlineTitle": "اینترنت قطع است",
+      "offlineText": "بدون اینترنت هم می‌توانید بازی کنید. وقتی دوباره به اینترنت وصل شوید، این صفحه به‌طور خودکار بارگیری می‌شود.",
+      "title": "صفحه بارگیری نشد",
+      "retry": "تلاش دوباره"
+    },
+    "signInWays": {
+      "noGameText": "بازی را با ایمیل دیگری خریده‌اید؟ با همان حساب وارد شوید. نسخه موبایل یا کنسول Minecraft (Bedrock) بازی جداگانه‌ای است و اینجا نمی‌شود با آن بازی کرد.",
+      "buy": "خرید بازی",
+      "other": "ورود با حساب دیگر",
+      "byNick": "بازی با نام بازیکن",
+      "childTitle": "این حساب کودک است",
+      "childText": "از یک بزرگ‌تر بخواهید در تنظیمات خانواده Microsoft اجازه بازی آنلاین را بدهد. بعد دوباره وارد شوید.",
+      "family": "تنظیمات خانواده",
+      "termsTitle": "هنوز باید شرایط Xbox را بپذیرید",
+      "termsText": "در xbox.com با همین حساب وارد شوید و شرایط را بپذیرید. بعد دوباره اینجا وارد شوید.",
+      "xbox": "باز کردن xbox.com",
+      "declinedTitle": "ورود از روی گوشی لغو شد",
+      "declinedText": "اگر اشتباهی لغو شد، کد جدید بگیرید.",
+      "offlineTitle": "دریافت کد ممکن نشد",
+      "retry": "تلاش دوباره",
+      "savedReauth": "دوباره وارد حساب {name} شوید",
+      "savedReauthText": "اعتبار ورود شما تمام شده و Microsoft می‌خواهد دوباره وارد شوید. تا وارد نشوید، بازی اجرا نمی‌شود.",
+      "savedNoGame": "حساب {name} دیگر بازی را ندارد",
+      "savedNoGameText": "شاید اشتراک Game Pass شما تمام شده باشد. آن را تمدید کنید یا با حسابی وارد شوید که بازی را با آن خریده‌اید.",
+      "savedRestricted": "حساب {name} محدود شده است",
+      "setupNick": "فقط نام بازیکن مانده",
+      "setupNickText": "بازی را خریده‌اید، اما بدون نام بازیکن اجرا نمی‌شود.",
+      "setupXbox": "فقط ساخت پروفایل Xbox مانده",
+      "savedRestrictedText": "از یک بزرگ‌تر بخواهید در تنظیمات خانواده Microsoft اجازه بازی آنلاین را بدهد."
     }
   },
   "errors": {
@@ -10744,7 +10835,7 @@
     "Deleting the old data folder": "حذف پوشه قدیمی داده‌ها",
     "Couldn’t save details of an interrupted operation.": "ذخیره جزئیات عملیات متوقف‌شده ممکن نشد.",
     "Couldn’t download {what} (HTTP {status}).": "دانلود {what} انجام نشد (HTTP {status}).",
-    "The map stopped drawing.": "رسم نقشه متوقف شد.",
+    "The map stopped rendering.": "رسم نقشه متوقف شد.",
     "Duplicating stopped.": "ساخت کپی متوقف شد.",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "هر گزینه JVM باید با «-» شروع شود و مقدار آن بعد از «=» بیاید: {option}",
     "Each part of the feed can only be hidden once.": "هر بخش از تازه‌ها را فقط یک بار می‌توان پنهان کرد.",
@@ -10821,7 +10912,7 @@
     "mod loader metadata": "فرادادهٔ ماد لودر",
     "There’s no Java program at this path.": "برنامه Java در این مسیر پیدا نشد.",
     "No RTX Remix release found.": "هیچ نسخه‌ای از RTX Remix پیدا نشد.",
-    "The mirror has no address for this.": "آدرسی در سرور آینه وجود ندارد.",
+    "The mirror doesn’t have this file.": "آدرسی در سرور آینه وجود ندارد.",
     "No modpacks were found in this launcher’s folder.": "هیچ مادپکی در پوشه این لانچر پیدا نشد.",
     "There’s no client for this source.": "کلاینتی برای این منبع وجود ندارد.",
     "There’s no download waiting for an answer.": "هیچ دانلودی منتظر پاسخ نیست.",
@@ -11041,7 +11132,7 @@
     "The host changed the room's mods. Press Play again to get them.": "میزبان مادهای اتاق را تغییر داده است. برای دریافت آن‌ها، دوباره «بازی» را بزنید.",
     "The host’s address doesn’t match.": "آدرس میزبان مطابقت ندارد.",
     "Can’t reach the host’s computer.": "رایانه میزبان در دسترس نیست.",
-    "The host’s nick can’t join as a guest.": "نمی‌توان با نام بازیکن میزبان به‌عنوان مهمان وارد شد.",
+    "The host’s nick isn’t available to guests.": "نمی‌توان با نام بازیکن میزبان به‌عنوان مهمان وارد شد.",
     "The icon can’t be larger than 512 KB.": "حجم نماد نمی‌تواند بیشتر از ۵۱۲ کیلوبایت باشد.",
     "Couldn’t read the icon.": "خواندن نماد ممکن نشد.",
     "The icon must be a PNG, JPEG or WebP picture no larger than 2048 pixels.": "نماد باید تصویری با فرمت PNG، JPEG یا WebP و ابعاد حداکثر ۲۰۴۸ پیکسل باشد.",
@@ -11113,7 +11204,7 @@
     "Couldn’t read the modpack.": "مادپک خوانده نشد.",
     "Couldn’t save the modpack.": "مادپک ذخیره نشد.",
     "Couldn’t connect to the mods catalog.": "برنامه ارتباط با فهرست مادها ساخته نشد.",
-    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or pick its version for this installation’s lwjgl3ify.": "در پوشه mods، ساخت دیگری از lwjgl3ify وجود دارد که با {version} این نمونه بازی متفاوت است. آن را از پوشه mods بردارید یا نسخه‌اش را برای lwjgl3ify نمونه بازی انتخاب کنید.",
+    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or choose the same lwjgl3ify version in this installation’s settings.": "در پوشه mods، ساخت دیگری از lwjgl3ify وجود دارد که با {version} این نمونه بازی متفاوت است. آن را از پوشه mods بردارید یا نسخه‌اش را برای lwjgl3ify نمونه بازی انتخاب کنید.",
     "The monthly limit can’t be more than {max} MiB.": "سقف مصرف ماهانه نمی‌تواند بیشتر از {max} MiB باشد.",
     "The new folder can’t be inside the current data folder or contain it.": "پوشه جدید نمی‌تواند داخل پوشه فعلی داده‌ها باشد یا آن را در خود داشته باشد.",
     "The file you opened isn’t there anymore. Open it again.": "فایل بازشده دیگر در محل قبلی نیست. آن را دوباره باز کنید.",
@@ -11222,7 +11313,7 @@
     "The world server stopped while starting.": "سرور دنیا هنگام راه‌اندازی متوقف شد.",
     "The world server with the new mods didn’t shut down properly.": "سرور دنیا با مادهای جدید به‌درستی بسته نشد.",
     "Couldn’t set up protection for the world server.": "راه‌اندازی حفاظت سرور دنیا ممکن نشد.",
-    "The world server's settings are too large for a world.": "حجم تنظیمات سرور دنیا بیش از حد مجاز برای یک دنیاست.",
+    "The world server’s settings take up too much space.": "حجم تنظیمات سرور دنیا بیش از حد مجاز برای یک دنیاست.",
     "The world update stopped.": "به‌روزرسانی دنیا متوقف شد.",
     "The world’s data pack folder isn’t actually a folder.": "مسیر پوشه بسته‌های داده دنیا به یک پوشه اشاره نمی‌کند.",
     "The world's earlier mods are gone. Restore one of its backups.": "مادهای قبلی دنیا دیگر وجود ندارند. یکی از نسخه‌های پشتیبان آن را بازیابی کنید.",
@@ -11246,7 +11337,6 @@
     "There’s no folder with this code. Check the code and try again.": "پوشه‌ای با این کد وجود ندارد. کد را بررسی کنید و دوباره امتحان کنید.",
     "There’s no game log to share yet.": "هنوز گزارشی از بازی برای اشتراک‌گذاری وجود ندارد.",
     "There’s no gamepad mod for this version of the game yet.": "هنوز ماد پشتیبانی از دسته برای این نسخه بازی وجود ندارد.",
-    "There’s nothing here the launcher can bring in: no instance from another launcher, no mods folder and no game folder.": "اینجا نمونه بازی قابل انتقالی برای لانچر وجود ندارد: نه نمونه‌ای از لانچر دیگر، نه پوشه مادها و نه پوشه بازی.",
     "There’s no pack with this code. Check the code and try again.": "مادپکی با این کد وجود ندارد. کد را بررسی کنید و دوباره امتحان کنید.",
     "There’s no sign-in with that identifier.": "هیچ ورودی با این شناسه وجود ندارد.",
     "There’s no unfinished search.": "هیچ جستجوی ناتمامی وجود ندارد.",
@@ -11286,12 +11376,12 @@
     "This backup is too old to become a new installation.": "این نسخه پشتیبان برای تبدیل شدن به یک نمونه بازی جدید بیش از حد قدیمی است.",
     "This backup doesn’t exist anymore.": "این نسخه پشتیبان دیگر وجود ندارد.",
     "This block can’t be added to this installation.": "نمی‌توان این گروه ماد را به این نمونه بازی اضافه کرد.",
-    "This change to your favourites can’t be made.": "نمی‌توان این تغییر را در علاقه‌مندی‌ها ایجاد کرد.",
+    "The launcher can’t change your favorites this way.": "نمی‌توان این تغییر را در علاقه‌مندی‌ها ایجاد کرد.",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "این حساب کودک باید به یک خانواده Microsoft اضافه شود، یا یکی از والدین باید اجازه بازی آنلاین را بدهد.",
     "This code has expired. Show a new one on the computer.": "این کد دیگر معتبر نیست. کد جدیدی روی رایانه نمایش دهید.",
-    "This code leads to a different pack, not the one this installation was made from.": "این کد مربوط به مادپک دیگری است، نه مادپکی که این نمونه بازی از آن ساخته شده است.",
-    "This code no longer leads to a pack. Ask for a new one.": "این کد دیگر به مادپکی نمی‌رسد. کد جدیدی درخواست کنید.",
-    "This code now leads to a different version of the pack. Open the code again.": "این کد حالا به نسخه دیگری از مادپک می‌رسد. کد را دوباره باز کنید.",
+    "This code is for a different pack, not the one this installation was made from.": "این کد مربوط به مادپک دیگری است، نه مادپکی که این نمونه بازی از آن ساخته شده است.",
+    "This pack code no longer works. Ask for a new one.": "این کد دیگر به مادپکی نمی‌رسد. کد جدیدی درخواست کنید.",
+    "This code is now for a different version of the pack. Enter the code again.": "این کد حالا به نسخه دیگری از مادپک می‌رسد. کد را دوباره باز کنید.",
     "Couldn’t find this collection. Only public collections can be read, so check that it isn’t private.": "این مجموعه پیدا نشد. فقط مجموعه‌های عمومی قابل خواندن هستند؛ مطمئن شوید خصوصی نیست.",
     "This computer has {physicalMib} MiB of memory. The game ({gameMib} MiB), the world server ({serverMib} MiB) and the system ({reserveMib} MiB) need more. Give the server or the game less memory.": "این رایانه {physicalMib} MiB حافظه دارد. بازی ({gameMib} MiB)، سرور دنیا ({serverMib} MiB) و سیستم ({reserveMib} MiB) در مجموع به حافظه بیشتری نیاز دارند. حافظه کمتری به سرور یا بازی اختصاص دهید.",
     "This computer is already in a room. Leave it first.": "این رایانه از قبل در یک اتاق است. ابتدا از آن خارج شوید.",
@@ -11315,8 +11405,8 @@
     "This folder can’t be turned into an installation.": "نمی‌توان از این پوشه نمونه بازی ساخت.",
     "This folder has too many files with that name.": "تعداد فایل‌های با این نام در این پوشه بیش از حد زیاد است.",
     "This folder isn’t a Minecraft world.": "این پوشه یک دنیای Minecraft نیست.",
-    "This game run doesn’t exist.": "چنین اجرایی از بازی وجود ندارد.",
-    "This game run is unknown.": "این اجرای بازی ناشناخته است.",
+    "This game session doesn’t exist.": "چنین اجرایی از بازی وجود ندارد.",
+    "The launcher doesn’t recognize this game session.": "این اجرای بازی ناشناخته است.",
     "This game version isn’t available while safe chat is on, because it doesn’t have our mod that hides bad words and links.": "تا وقتی گفتگوی امن روشن است، این نسخه بازی در دسترس نیست: ماد ما برای پنهان کردن کلمات نامناسب و لینک‌ها را ندارد.",
     "This installation already exists.": "این نمونه بازی از قبل وجود دارد.",
     "This installation can’t have any more pinned files.": "تعداد فایل‌های سنجاق‌شدهٔ این نمونه بازی به حداکثر رسیده است.",
@@ -11334,7 +11424,7 @@
     "This installation is too large to export as a modpack.": "حجم این نمونه بازی برای خروجی گرفتن به‌صورت مادپک بیش از حد زیاد است.",
     "This installation needs Java 9 or newer. Choose another Java for it, or Auto.": "این نمونه بازی به Java 9 یا جدیدتر نیاز دارد. Java دیگری یا گزینهٔ «خودکار» را برای آن انتخاب کنید.",
     "This installation record was written by a newer launcher.": "اطلاعات این نمونه بازی با نسخهٔ جدیدتری از لانچر ثبت شده است.",
-    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app does not have it yet: it comes with an update.": "این نمونه بازی با launchwrapper (Forge تا 1.12.2 و LiteLoader) اجرا می‌شود که روی گوشی به Java 8 نیاز دارد. این نسخهٔ برنامه هنوز Java 8 ندارد؛ در یک به‌روزرسانی اضافه خواهد شد.",
+    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app doesn’t have it yet. It will be added in an update.": "این نمونه بازی با launchwrapper (Forge تا 1.12.2 و LiteLoader) اجرا می‌شود که روی گوشی به Java 8 نیاز دارد. این نسخهٔ برنامه هنوز Java 8 ندارد؛ در یک به‌روزرسانی اضافه خواهد شد.",
     "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which runs on Java 8 only. Choose Java 8 for it, or Auto.": "این نمونه بازی با launchwrapper (Forge تا 1.12.2 و LiteLoader) اجرا می‌شود که فقط با Java 8 کار می‌کند. Java 8 یا گزینهٔ «خودکار» را برای آن انتخاب کنید.",
     "This installation uses the game's shared server list.": "این نمونه بازی از فهرست مشترک سرورهای بازی استفاده می‌کند.",
     "This installation was created by a newer launcher and is read-only here.": "این نمونه بازی با نسخهٔ جدیدتری از لانچر ساخته شده و اینجا فقط قابل خواندن است.",
@@ -11424,7 +11514,7 @@
     "This screenshot no longer exists.": "این عکس از صفحه دیگر وجود ندارد.",
     "This search can’t be done.": "این جست‌وجو ممکن نیست.",
     "This server is not in the game's server list.": "این سرور در فهرست سرورهای بازی نیست.",
-    "This sign-in was replaced by a newer account action.": "عملیات جدیدتری روی حساب، جایگزین این ورود شده است.",
+    "This sign-in was canceled because you did something else with your accounts.": "عملیات جدیدتری روی حساب، جایگزین این ورود شده است.",
     "This theme isn’t one of the built-in themes or one of yours.": "این تم نه جزو تم‌های آماده است و نه جزو تم‌های شما.",
     "This value is out of range.": "این مقدار خارج از محدودهٔ مجاز است.",
     "This version has changed. Try again.": "این نسخه تغییر کرده است. دوباره تلاش کنید.",
@@ -11563,7 +11653,7 @@
     "The public mirror is paused for now.": "سرور آینه عمومی موقتاً غیرفعال است.",
     "The review service could not be reached. Try again later.": "ارتباط با سرویس نظرات برقرار نشد. بعداً دوباره تلاش کنید.",
     "The room's installation no longer exists.": "نمونه بازی این اتاق دیگر وجود ندارد.",
-    "This computer has no graphics driver to install.": "درایور گرافیک مناسبی برای نصب روی این رایانه وجود ندارد.",
+    "There’s no suitable graphics driver for this computer.": "درایور گرافیک مناسبی برای نصب روی این رایانه وجود ندارد.",
     "This computer is not in that room now.": "این رایانه در حال حاضر عضو آن اتاق نیست.",
     "This is not available on a phone.": "این قابلیت روی گوشی در دسترس نیست.",
     "This isn’t a supported transaction link.": "این پیوند تراکنش پشتیبانی نمی‌شود.",
@@ -11580,7 +11670,7 @@
     "Write a few words first.": "اول چند کلمه بنویسید.",
     "Couldn’t connect the cloud: the sign-in was declined.": "اتصال به فضای ابری ممکن نشد: درخواست ورود رد شد.",
     "The cloud didn’t finish signing you in.": "ورود به فضای ابری کامل نشد.",
-    "This build of the launcher can’t connect this cloud.": "این نسخه از لانچر نمی‌تواند به این فضای ابری وصل شود.",
+    "This build of the launcher can’t connect to this cloud service.": "این نسخه از لانچر نمی‌تواند به این فضای ابری وصل شود.",
     "Sync doesn’t know this world.": "این دنیا در همگام‌سازی شناخته‌شده نیست.",
     "Video languages must be up to 8 unique known language tags.": "می‌توانید حداکثر ۸ زبان معتبر و غیرتکراری برای ویدیو انتخاب کنید.",
     "A world’s view distance must be between 4 and 16 chunks.": "فاصله دید دنیا باید بین ۴ تا ۱۶ چانک باشد.",
@@ -11604,10 +11694,10 @@
     "The current host refused the world handoff.": "میزبان فعلی انتقال دنیا را نپذیرفت.",
     "The transferred world files failed verification.": "فایل‌های منتقل‌شده دنیا از بررسی صحت عبور نکردند.",
     "The world handoff contains an invalid file entry.": "در فهرست فایل‌های انتقال دنیا، یک مورد نامعتبر پیدا شد.",
-    "The world handoff manifest does not match what the room promised.": "فهرست فایل‌های انتقال با آنچه اتاق اعلام کرده بود مطابقت ندارد.",
+    "The list of transferred world files doesn’t match the one the room sent earlier.": "فهرست فایل‌های انتقال با آنچه اتاق اعلام کرده بود مطابقت ندارد.",
     "The world handoff size does not match its files.": "حجم انتقال دنیا با حجم فایل‌های آن مطابقت ندارد.",
     "The world handoff was cancelled.": "انتقال دنیا لغو شد.",
-    "This world handoff uses an unsupported format.": "قالب این انتقال دنیا پشتیبانی نمی‌شود.",
+    "This world can’t be handed over because its format isn’t supported.": "قالب این انتقال دنیا پشتیبانی نمی‌شود.",
     "This file isn’t a Minecraft mod (.jar).": "این فایل ماد Minecraft (.jar) نیست.",
     "Drag in just one folder, zip or .mrpack.": "فقط یک پوشه یا یک فایل zip یا .mrpack را بکشید و رها کنید.",
     "Too many files selected.": "تعداد فایل‌های انتخاب‌شده بیش از حد مجاز است.",
@@ -11650,7 +11740,7 @@
     "The check found a problem in a friend’s mod, so it was removed from this installation. Press Play again to start without it.": "هنگام بررسی، مشکلی در ماد دوستتان پیدا شد و به همین دلیل از این نمونه بازی حذف شد. برای اجرای بازی بدون آن، دوباره «بازی» را بزنید.",
     "The file couldn’t be added to this installation.": "اضافه کردن فایل به این نمونه بازی ممکن نشد.",
     "The modpack’s name or description has words or a link that can’t be shown to everyone. Change them and publish again.": "نام یا توضیحات مادپک شامل کلمات یا پیوندی است که نمی‌توان به همه نشان داد. آن‌ها را اصلاح کنید و دوباره منتشر کنید.",
-    "This code leads to a pack, not to a single file.": "این کد مربوط به یک مادپک است، نه یک فایل تکی.",
+    "This code is for a pack, not a single file.": "این کد مربوط به یک مادپک است، نه یک فایل تکی.",
     "This file can’t be added here.": "نمی‌توان این فایل را اینجا اضافه کرد.",
     "This file is still being checked, and this computer’s sandbox can’t turn off the internet for it. Try again once the check is done.": "این فایل هنوز در حال بررسی است و محیط ایزوله این رایانه نمی‌تواند دسترسی آن به اینترنت را قطع کند. پس از پایان بررسی دوباره تلاش کنید.",
     "This file is still being checked. Try again in a few minutes.": "این فایل هنوز در حال بررسی است. چند دقیقه دیگر دوباره تلاش کنید.",
@@ -11714,6 +11804,8 @@
     "There is not enough free disk space for the download.": "فضای خالی دیسک برای دانلود کافی نیست.",
     "Too many native libraries for LabyMod.": "تعداد کتابخانه‌های بومی برای LabyMod بیش از حد زیاد است.",
     "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "مادپک این اتاق نصب نمی‌شود، چون مادهایی دارد که در فهرستش نیستند. از صاحب اتاق بخواهید دنیا را دوباره با مادها باز کند.",
-    "Your device’s clock is wrong. Set the right date and time, then try again.": "ساعت دستگاهتان درست نیست. تاریخ و ساعت را درست تنظیم کنید و دوباره تلاش کنید."
+    "Your device’s clock is wrong. Set the right date and time, then try again.": "ساعت دستگاهتان درست نیست. تاریخ و ساعت را درست تنظیم کنید و دوباره تلاش کنید.",
+    "There’s nothing to bring in here. Choose another launcher’s folder, a mods folder or a zip with a world.": "اینجا چیزی برای انتقال نیست. پوشه یک لانچر دیگر، پوشه مادها یا یک فایل zip حاوی دنیا را انتخاب کنید.",
+    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "این دنیا متعلق به Minecraft گوشی و کنسول (Bedrock Edition) است. Java Edition نمی‌تواند آن را باز کند."
   }
 }

@@ -15,9 +15,10 @@ use windows::Win32::Security::Cryptography::{
 };
 use windows::Win32::Security::WinTrust::{
     WINTRUST_ACTION_GENERIC_VERIFY_V2, WINTRUST_DATA, WINTRUST_DATA_0,
-    WINTRUST_DATA_REVOCATION_CHECKS, WINTRUST_FILE_INFO, WTD_CHOICE_FILE, WTD_REVOKE_NONE,
-    WTD_REVOKE_WHOLECHAIN, WTD_STATEACTION_CLOSE, WTD_STATEACTION_VERIFY, WTD_UI_NONE,
-    WTHelperGetProvSignerFromChain, WTHelperProvDataFromStateData, WinVerifyTrust,
+    WINTRUST_DATA_PROVIDER_FLAGS, WINTRUST_DATA_REVOCATION_CHECKS, WINTRUST_FILE_INFO,
+    WTD_CACHE_ONLY_URL_RETRIEVAL, WTD_CHOICE_FILE, WTD_REVOKE_NONE, WTD_REVOKE_WHOLECHAIN,
+    WTD_STATEACTION_CLOSE, WTD_STATEACTION_VERIFY, WTD_UI_NONE, WTHelperGetProvSignerFromChain,
+    WTHelperProvDataFromStateData, WinVerifyTrust,
 };
 use windows::Win32::Storage::FileSystem::{
     GetFileVersionInfoSizeW, GetFileVersionInfoW, VerQueryValueW,
@@ -30,6 +31,9 @@ const MICROSOFT: &str = "Microsoft Corporation";
 /// could not be reached (a proxy, a firewall). A revoked certificate is
 /// `CRYPT_E_REVOKED` and is never taken.
 const REVOCATION_OFFLINE: [u32; 2] = [0x8009_2013, 0x800B_010E];
+
+/// `TRUST_E_BAD_DIGEST`: the file is not the one that was signed.
+const BAD_DIGEST: u32 = 0x8009_6010;
 
 /// What WinVerifyTrust said, with its state kept for the signer check.
 struct Verified<'a> {
@@ -59,6 +63,7 @@ fn verify(
     path: &HSTRING,
     handle: HANDLE,
     revocation: WINTRUST_DATA_REVOCATION_CHECKS,
+    flags: WINTRUST_DATA_PROVIDER_FLAGS,
 ) -> Verified<'_> {
     let mut file = Box::new(WINTRUST_FILE_INFO {
         cbStruct: size_of::<WINTRUST_FILE_INFO>() as u32,
@@ -73,6 +78,7 @@ fn verify(
         dwUnionChoice: WTD_CHOICE_FILE,
         Anonymous: WINTRUST_DATA_0 { pFile: &mut *file },
         dwStateAction: WTD_STATEACTION_VERIFY,
+        dwProvFlags: flags,
         ..Default::default()
     });
     let mut action = WINTRUST_ACTION_GENERIC_VERIFY_V2;
@@ -125,6 +131,19 @@ fn microsoft_root(
     })
 }
 
+/// Whether the program at `path` was changed after it was signed. Not asked: whose the
+/// signature is, or whether there is one (a build of our own has none). Nothing is
+/// fetched from the network for it, and the file may still be removed meanwhile.
+pub fn changed(path: &Path) -> bool {
+    let Ok(file) = File::open(path) else {
+        return false;
+    };
+    let wide = HSTRING::from(path.as_os_str());
+    let handle = HANDLE(file.as_raw_handle());
+    let verified = verify(&wide, handle, WTD_REVOKE_NONE, WTD_CACHE_ONLY_URL_RETRIEVAL);
+    verified.status as u32 == BAD_DIGEST
+}
+
 /// The file opened so that nobody can change, replace or delete it while it is open:
 /// what is checked through it is what runs.
 pub fn open_locked(path: &Path) -> std::io::Result<File> {
@@ -144,10 +163,20 @@ pub fn open_locked(path: &Path) -> std::io::Result<File> {
 pub fn signed_by_microsoft(path: &Path, file: &File, from_microsoft: bool) -> bool {
     let wide = HSTRING::from(path.as_os_str());
     let handle = HANDLE(file.as_raw_handle());
-    let mut verified = verify(&wide, handle, WTD_REVOKE_WHOLECHAIN);
+    let mut verified = verify(
+        &wide,
+        handle,
+        WTD_REVOKE_WHOLECHAIN,
+        WINTRUST_DATA_PROVIDER_FLAGS(0),
+    );
     if from_microsoft && REVOCATION_OFFLINE.contains(&(verified.status as u32)) {
         drop(verified);
-        verified = verify(&wide, handle, WTD_REVOKE_NONE);
+        verified = verify(
+            &wide,
+            handle,
+            WTD_REVOKE_NONE,
+            WINTRUST_DATA_PROVIDER_FLAGS(0),
+        );
     }
     if verified.status != 0 {
         return false;
@@ -180,9 +209,52 @@ pub fn signed_by_microsoft(path: &Path, file: &File, from_microsoft: bool) -> bo
     }
 }
 
-/// The file's own name in its version resource (`OriginalFilename`), which the
-/// signature covers: Microsoft signs many programs, and only the one asked for runs.
+/// The certificate that signed the file at `path`, when Windows trusts the signature.
+/// Nothing is fetched from the network for it.
+fn signer(path: &Path) -> Option<Vec<u8>> {
+    let file = File::open(path).ok()?;
+    let wide = HSTRING::from(path.as_os_str());
+    let handle = HANDLE(file.as_raw_handle());
+    let verified = verify(&wide, handle, WTD_REVOKE_NONE, WTD_CACHE_ONLY_URL_RETRIEVAL);
+    if verified.status != 0 {
+        return None;
+    }
+    // SAFETY: the provider data and its signer live while `verified`'s state is open;
+    // every pointer is checked before it is read.
+    unsafe {
+        let provider = WTHelperProvDataFromStateData(verified.data.hWVTStateData);
+        if provider.is_null() {
+            return None;
+        }
+        let signer = WTHelperGetProvSignerFromChain(provider, 0, false, 0);
+        if signer.is_null() || (*signer).csCertChain == 0 || (*signer).pasCertChain.is_null() {
+            return None;
+        }
+        let leaf = (*(*signer).pasCertChain).pCert;
+        if leaf.is_null() || (*leaf).pbCertEncoded.is_null() {
+            return None;
+        }
+        let len = (*leaf).cbCertEncoded as usize;
+        Some(std::slice::from_raw_parts((*leaf).pbCertEncoded, len).to_vec())
+    }
+}
+
+/// Whether the file at `path` is unchanged since it was signed with the certificate this
+/// program was signed with: a release signs all of its programs at once. A build of our
+/// own is not signed, and nothing is said of its files.
+pub fn signed_as_we_are(path: &Path) -> bool {
+    let ours = std::env::current_exe().ok().and_then(|p| signer(&p));
+    ours.is_some() && ours == signer(path)
+}
+
+/// The file's own name in its version resource, which the signature covers: Microsoft
+/// signs many programs, and only the one asked for runs.
 pub fn original_name(path: &Path) -> Option<String> {
+    version_text(path, "OriginalFilename")
+}
+
+/// A text of the file's version resource by its `name`.
+pub fn version_text(path: &Path, name: &str) -> Option<String> {
     let wide = HSTRING::from(path.as_os_str());
     // SAFETY: the block is ours and as large as Windows asked; every value read from
     // it is checked to lie inside it.
@@ -216,7 +288,7 @@ pub fn original_name(path: &Path) -> Option<String> {
         }
         languages.into_iter().find_map(|(language, page)| {
             let (ptr, len) = value(
-                &format!(r"\StringFileInfo\{language:04x}{page:04x}\OriginalFilename"),
+                &format!(r"\StringFileInfo\{language:04x}{page:04x}\{name}"),
                 2,
             )?;
             let text = std::slice::from_raw_parts(ptr.cast::<u16>(), len.min(260));

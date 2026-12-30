@@ -60,6 +60,40 @@ struct Inner {
     data: Data,
 }
 
+impl Inner {
+    /// Before the storage is read.
+    fn empty(data_root_path: Option<String>) -> Self {
+        Self {
+            revision: 0,
+            availability: Availability::Unavailable(LauncherError::new(
+                ErrorCode::StorageUnavailable,
+                "Storage isn’t set up.",
+            )),
+            ledger: RequestLedger::default(),
+            data: Data {
+                data_root_path,
+                settings: Settings::default(),
+                settings_writable: false,
+                settings_is_new: false,
+                accounts: AccountsFile::default(),
+                instances: BTreeMap::new(),
+                issues: Vec::new(),
+                current_run: None,
+                last_run: None,
+                auth: AuthStatus::signed_out(),
+                queue: Vec::new(),
+                preparing_packs: Vec::new(),
+                content_jobs: Vec::new(),
+                network: dto::NetworkStatus::Unknown,
+                update: crate::update::UpdateView::default(),
+                launcher_account: crate::launcher_account::Status::default(),
+                operation_progress: None,
+                recent_operations: VecDeque::new(),
+            },
+        }
+    }
+}
+
 /// State that mutations change; kept apart from the store so both can be borrowed.
 struct Data {
     data_root_path: Option<String>,
@@ -113,34 +147,7 @@ impl AppState {
             .as_ref()
             .ok()
             .map(|r| r.path().to_string_lossy().into_owned());
-        let mut inner = Inner {
-            revision: 0,
-            availability: Availability::Unavailable(LauncherError::new(
-                ErrorCode::StorageUnavailable,
-                "Storage isn’t set up.",
-            )),
-            ledger: RequestLedger::default(),
-            data: Data {
-                data_root_path,
-                settings: Settings::default(),
-                settings_writable: false,
-                settings_is_new: false,
-                accounts: AccountsFile::default(),
-                instances: BTreeMap::new(),
-                issues: Vec::new(),
-                current_run: None,
-                last_run: None,
-                auth: AuthStatus::signed_out(),
-                queue: Vec::new(),
-                preparing_packs: Vec::new(),
-                content_jobs: Vec::new(),
-                network: dto::NetworkStatus::Unknown,
-                update: crate::update::UpdateView::default(),
-                launcher_account: crate::launcher_account::Status::default(),
-                operation_progress: None,
-                recent_operations: VecDeque::new(),
-            },
-        };
+        let mut inner = Inner::empty(data_root_path);
         match root.and_then(Store::open) {
             Ok(store) => {
                 let settings = store.load_settings();
@@ -231,9 +238,20 @@ impl AppState {
             }
             Err(error) => inner.availability = Availability::Unavailable(error),
         }
-        let state = Self {
+        let state = Self::with(inner, app_version.into(), memory, sink);
+        state.log_startup();
+        state
+    }
+
+    fn with(
+        inner: Inner,
+        app_version: String,
+        memory: Result<MemoryPolicy, LauncherError>,
+        sink: Box<dyn EventSink>,
+    ) -> Self {
+        Self {
             epoch: Uuid::new_v4().to_string(),
-            app_version: app_version.into(),
+            app_version,
             memory,
             inner: Mutex::new(inner),
             activity: ActivityRegistry::new(),
@@ -241,9 +259,45 @@ impl AppState {
             console: Console::default(),
             steps: crate::steps::Steps::default(),
             game: Mutex::new(None),
+        }
+    }
+
+    /// The data folder as it is, for a run without a window that only reads
+    /// (`uninstall_report`): nothing is locked, settled or written, since another launcher
+    /// may have the folder open. An error when the accounts are there but cannot be read:
+    /// their names are what a report hides.
+    pub fn observe(
+        root: DataRoot,
+        app_version: impl Into<String>,
+        memory: Result<MemoryPolicy, LauncherError>,
+    ) -> LauncherResult<Self> {
+        use crate::storage::document::peek;
+        let mut inner = Inner::empty(Some(root.path().to_string_lossy().into_owned()));
+        let data = &mut inner.data;
+        data.settings =
+            peek::<Settings>(&root.settings(), Some(&root.settings_backup())).unwrap_or_default();
+        data.accounts = match peek::<AccountsFile>(&root.accounts(), None) {
+            Some(accounts) => accounts.migrated(),
+            None if std::fs::symlink_metadata(root.accounts()).is_err() => AccountsFile::default(),
+            None => return Err(LauncherError::storage_unavailable()),
         };
-        state.log_startup();
-        state
+        data.instances = std::fs::read_dir(root.instances_dir())
+            .into_iter()
+            .flatten()
+            .flatten()
+            .filter_map(|e| e.file_name().to_str()?.parse::<InstanceId>().ok())
+            .filter_map(|id| {
+                let instance = peek::<InstanceFile>(&root.instance_file(id), None)?;
+                (instance.id == id).then_some((id, instance))
+            })
+            .collect();
+        inner.availability = Availability::Ready(Box::new(Store::observe(root)));
+        Ok(Self::with(
+            inner,
+            app_version.into(),
+            memory,
+            Box::new(NoopSink),
+        ))
     }
 
     /// The console journal.
@@ -481,10 +535,7 @@ impl AppState {
         let timestamp = Utc::now();
         match change {
             Change::Instance(id) => {
-                let busy = self
-                    .activity
-                    .current()
-                    .is_some_and(|a| a.instance_id == Some(id));
+                let busy = self.activity.ensure_instance_idle(id).is_err();
                 let instance = data
                     .instances
                     .get(&id)
@@ -513,6 +564,7 @@ impl AppState {
                     current_run: data.current_run.clone(),
                     last_run: data.last_run.clone(),
                     active_operation: self.activity.current(),
+                    busy_instances: self.activity.busy_instances(),
                     queue: data.queue.clone(),
                     preparing_packs: data.preparing_packs.clone(),
                     content_jobs: data.content_jobs.clone(),
@@ -541,6 +593,7 @@ impl AppState {
                     body: OperationFinished {
                         result: *result,
                         active_operation: self.activity.current(),
+                        busy_instances: self.activity.busy_instances(),
                     },
                 }))
             }
@@ -647,6 +700,26 @@ impl AppState {
                     data.current_run = other;
                     false
                 }
+            },
+            Change::Runs,
+        );
+    }
+
+    /// The game that ended before the launcher was closed, so its crash window opens again
+    /// (`uninstall_help`). A launcher still open since that game takes the cause with the
+    /// fix asked for; nothing while it knows a newer game.
+    pub fn recall_run(&self, run: RunSummary) {
+        self.publish(
+            |data| {
+                if data.current_run.is_some() {
+                    return false;
+                }
+                match &mut data.last_run {
+                    None => data.last_run = Some(run),
+                    Some(last) if last.run_id == run.run_id => last.diagnosis = run.diagnosis,
+                    Some(_) => return false,
+                }
+                true
             },
             Change::Runs,
         );
@@ -770,6 +843,12 @@ impl AppState {
     /// Whether the internet can be reached, as last checked.
     pub fn network(&self) -> dto::NetworkStatus {
         self.lock().data.network
+    }
+
+    /// Whether the launcher knows it has no internet. A request needs no look here
+    /// ([`crate::connectivity::send`]): this is for work better not begun at all.
+    pub fn offline(&self) -> bool {
+        self.network() == dto::NetworkStatus::Offline
     }
 
     /// Records the network status and announces a change with the run state.
@@ -1040,6 +1119,12 @@ impl AppState {
         self.memory.as_ref().ok().map(|m| m.physical_mib)
     }
 
+    /// The memory a pack of so many mods gets here by itself.
+    pub fn pack_memory(&self, mods: u32) -> Option<crate::validation::MemoryRecommendation> {
+        let memory = self.memory.as_ref().ok()?;
+        Some(memory.recommend(crate::validation::Workload::Modded { mods }))
+    }
+
     /// The most memory a game may get on this computer, in MiB.
     pub fn heap_limit_mib(&self) -> Option<u32> {
         self.memory.as_ref().ok().map(|m| m.max_heap_mib)
@@ -1285,10 +1370,7 @@ impl AppState {
             let event = self.event_for(inner.revision, &inner.data, Change::Instance(id));
             self.sink.emit(&event);
         }
-        let busy = self
-            .activity
-            .current()
-            .is_some_and(|a| a.instance_id == Some(id));
+        let busy = self.activity.ensure_instance_idle(id).is_err();
         Ok(InstanceSummary::new(&inner.data.instances[&id], busy))
     }
 
@@ -2313,7 +2395,7 @@ impl AppState {
                     data.instances.insert(id, updated);
                     changes.push(Change::Instance(id));
                 }
-                let busy = busy.current().is_some_and(|a| a.instance_id == Some(id));
+                let busy = busy.ensure_instance_idle(id).is_err();
                 Ok(InstanceSummary::new(&data.instances[&id], busy))
             },
         )
@@ -2341,7 +2423,7 @@ impl AppState {
                     data.instances.insert(id, updated);
                     changes.push(Change::Instance(id));
                 }
-                let busy = busy.current().is_some_and(|a| a.instance_id == Some(id));
+                let busy = busy.ensure_instance_idle(id).is_err();
                 Ok(InstanceSummary::new(&data.instances[&id], busy))
             },
         );
@@ -2392,7 +2474,7 @@ impl AppState {
                 }
                 // A new picture of the same hash is still a change for the page.
                 changes.push(Change::Instance(id));
-                let busy = busy.current().is_some_and(|a| a.instance_id == Some(id));
+                let busy = busy.ensure_instance_idle(id).is_err();
                 Ok(InstanceSummary::new(&data.instances[&id], busy))
             },
         );
@@ -2442,7 +2524,7 @@ impl AppState {
                     data.instances.insert(id, updated);
                     changes.push(Change::Instance(id));
                 }
-                let busy = busy.current().is_some_and(|a| a.instance_id == Some(id));
+                let busy = busy.ensure_instance_idle(id).is_err();
                 Ok(InstanceSummary::new(&data.instances[&id], busy))
             },
         );
@@ -2636,7 +2718,7 @@ impl AppState {
                     data.instances.insert(id, updated);
                     changes.push(Change::Instance(id));
                 }
-                let busy = busy.current().is_some_and(|a| a.instance_id == Some(id));
+                let busy = busy.ensure_instance_idle(id).is_err();
                 Ok(InstanceSummary::new(&data.instances[&id], busy))
             },
         )
@@ -3024,7 +3106,7 @@ impl AppState {
                     data.instances.insert(id, updated);
                     changes.push(Change::Instance(id));
                 }
-                let busy = busy.current().is_some_and(|a| a.instance_id == Some(id));
+                let busy = busy.ensure_instance_idle(id).is_err();
                 Ok(InstanceSummary::new(&data.instances[&id], busy))
             },
         );

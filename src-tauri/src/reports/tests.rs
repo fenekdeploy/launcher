@@ -675,6 +675,15 @@ fn server_log_nicks_are_found_where_players_come_and_go() {
                [10:00:02] [Server thread/INFO]: <Bob> hi\n\
                [10:00:03] [Server thread/INFO]: Bob left the game\n";
     assert_eq!(log_nicks(log), ["Alex_1", "Bob"]);
+    // The console's folded lines, a mod loader's, and the line before a sign-in.
+    let folded = "[Server thread/INFO] net.minecraft.class_3324: OtherKid[/203.0.113.5:4] logged in\n\
+                  [12:00:00] [Server thread/INFO] [minecraft/MinecraftServer]: Mia left the game\n\
+                  [User Authenticator #1/INFO] a.b$C: UUID of player Zed is 0-0\n\
+                  [Render thread/INFO] mod.Loader: the world joined the game\n";
+    assert_eq!(log_nicks(folded), ["Mia", "OtherKid", "Zed"]);
+    let chat = "[12:00:01] [Render thread/INFO]: [System] [CHAT] Kim joined the game\n\
+<log4j:Message><![CDATA[[CHAT] Lee left the game]]></log4j:Message>";
+    assert_eq!(log_nicks(chat), ["Kim", "Lee"]);
 }
 
 // Sparse files take no disk on Unix only.
@@ -846,4 +855,155 @@ fn a_signature_fits_the_services_limit() {
     assert_eq!(within_limit("short".to_owned()), "short");
     let long = within_limit("\u{1f600}".repeat(100));
     assert!(long.len() <= MAX_SIGNATURE_BYTES && long.len() > MAX_SIGNATURE_BYTES - 4);
+}
+
+/// An installation whose last start is `run`'s, as the launcher records both.
+fn played(
+    root: &DataRoot,
+    run: uuid::Uuid,
+    at: DateTime<Utc>,
+) -> crate::storage::paths::InstanceId {
+    let id: crate::storage::paths::InstanceId = uuid::Uuid::new_v4().to_string().parse().unwrap();
+    let print = json!({
+        "format": 1, "at": at, "launcher": "1.2.10", "game": "1.21.1", "heapMib": 2048,
+    });
+    let bytes = serde_json::to_vec(&print).unwrap();
+    for (dir, name) in [
+        (
+            root.instance_dir(id),
+            crate::launch::fingerprint::LAST_START_FILE,
+        ),
+        (root.run_logs(run), crate::launch::fingerprint::START_FILE),
+    ] {
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join(name), &bytes).unwrap();
+    }
+    id
+}
+
+/// Every file under `dir` with its bytes; of the lock that the open launcher holds only
+/// its size, as Windows lets nobody else read it.
+fn all_files(root: &DataRoot) -> std::collections::BTreeMap<PathBuf, Vec<u8>> {
+    let held = root.supervisor_lock();
+    walkdir_files(root.path())
+        .into_iter()
+        .map(|p| {
+            let bytes = if p == held {
+                fs::metadata(&p).unwrap().len().to_le_bytes().to_vec()
+            } else {
+                fs::read(&p).unwrap()
+            };
+            (p, bytes)
+        })
+        .collect()
+}
+
+fn walkdir_files(dir: &Path) -> Vec<PathBuf> {
+    fs::read_dir(dir)
+        .unwrap()
+        .flatten()
+        .flat_map(|e| {
+            if e.path().is_dir() {
+                walkdir_files(&e.path())
+            } else {
+                vec![e.path()]
+            }
+        })
+        .collect()
+}
+
+#[test]
+fn the_uninstaller_gets_the_last_games_logs_scrubbed_and_nothing_changes() {
+    let (_dir, state, _reports, _fake) = setup(201);
+    let root = state.data_root().unwrap();
+    state
+        .update_accounts_file(Box::new(|accounts| {
+            accounts
+                .accounts
+                .push(crate::storage::models::AccountRecord {
+                    profile_id: "p".into(),
+                    profile_name: "Steve_Secret".into(),
+                    vault_key: "k".into(),
+                });
+        }))
+        .unwrap();
+    // An older good game, and the crashed one after it.
+    let old = uuid::Uuid::new_v4();
+    played(&root, old, Utc::now() - chrono::Duration::days(2));
+    fs::write(root.run_logs(old).join("output.log"), "an older game\n").unwrap();
+    let Subject::Game { run_id, .. } = crashed_run(&state) else {
+        unreachable!()
+    };
+    // Friends came to its world: their nicks go too.
+    let output = root.run_logs(run_id.parse().unwrap()).join("output.log");
+    let mut text = fs::read_to_string(&output).unwrap();
+    text.push_str("[Server thread/INFO] a.b: OtherKid[/203.0.113.5:4] logged in\n");
+    text.push_str("[12:00:00] [Server thread/WARN]: OtherKid moved too quickly!\n");
+    fs::write(&output, text).unwrap();
+    let at = Utc::now() - chrono::Duration::hours(1);
+    played(&root, run_id.parse().unwrap(), at);
+    fs::create_dir_all(root.logs_dir()).unwrap();
+    fs::write(
+        root.logs_dir().join(crate::journal::LOG_FILE),
+        "Signed in as Steve_Secret\nThe game ended\n",
+    )
+    .unwrap();
+    let failure = crate::journal::Failure::new(
+        crate::journal::FailureKind::Panic,
+        "1.2.10",
+        "failed for Steve_Secret",
+    );
+    crate::journal::record(&root.logs_dir(), &failure).unwrap();
+
+    // The launcher is still open: it holds the folder's lock, and nothing is written.
+    let before = all_files(&root);
+    let seen = AppState::observe(
+        root.clone(),
+        "1.2.10",
+        MemoryPolicy::from_physical_bytes(16 * 1024 * 1024 * 1024),
+    )
+    .unwrap();
+    let leaving = uninstall::collect(&seen, None, Utc::now());
+    assert_eq!(all_files(&root), before);
+
+    assert_eq!(leaving.crash, "out_of_memory");
+    assert_eq!(leaving.played, Some(at));
+    assert_eq!(leaving.memory_gib, "16-32");
+    let names: Vec<&str> = leaving.files.iter().map(|f| f.name.as_str()).collect();
+    assert_eq!(
+        names,
+        [
+            "diagnosis.json",
+            "failure.json",
+            "launcher.log",
+            "output.log"
+        ]
+    );
+    let all = serde_json::to_string(&leaving).unwrap();
+    for secret in ["Steve_Secret", "OtherKid", "203.0.113.5", "an older game"] {
+        assert!(!all.contains(secret), "{secret} in {all}");
+    }
+    assert!(all.contains("OutOfMemoryError") && !all.contains('\n'));
+
+    // Accounts that are there but cannot be read: their names could not be hidden.
+    fs::write(root.accounts(), "{").unwrap();
+    let blind = AppState::observe(
+        root,
+        "1.2.10",
+        MemoryPolicy::from_physical_bytes(16 * 1024 * 1024 * 1024),
+    );
+    assert!(blind.is_err());
+}
+
+#[test]
+fn only_its_one_argument_asks_for_the_uninstallers_logs() {
+    let args = |list: &[&str]| list.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
+    for other in [
+        args(&["launcher"]),
+        args(&["launcher", "fenek://open/--uninstall-report"]),
+        args(&["launcher", "--uninstall-report", "x"]),
+        args(&["launcher", "--background", "--uninstall-report"]),
+    ] {
+        assert_eq!(uninstall::from_command_line(&other), None, "{other:?}");
+    }
 }

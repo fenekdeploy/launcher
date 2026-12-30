@@ -551,6 +551,27 @@ pub fn before_launch(root: &crate::storage::paths::DataRoot, setup: &Setup<'_>, 
     write(&instance_dir.join(LAST_START_FILE), &print);
 }
 
+/// The newest game started here: its run, its installation and when it started. Each start
+/// is written to its run folder and as its installation's last start with one time, and
+/// that ties the two; `None` once the run's logs are gone.
+pub fn last_run(
+    root: &crate::storage::paths::DataRoot,
+) -> Option<(uuid::Uuid, crate::storage::paths::InstanceId, DateTime<Utc>)> {
+    let folders = |dir: PathBuf| std::fs::read_dir(dir).into_iter().flatten().flatten();
+    let name = |e: &std::fs::DirEntry| e.file_name().to_string_lossy().into_owned();
+    let (instance, at) = folders(root.instances_dir())
+        .filter_map(|e| name(&e).parse::<crate::storage::paths::InstanceId>().ok())
+        .filter_map(|id| {
+            let start = read(&root.instance_dir(id).join(LAST_START_FILE))?;
+            Some((id, start.at))
+        })
+        .max_by_key(|(_, at)| *at)?;
+    let run = folders(root.runs_dir())
+        .filter_map(|e| uuid::Uuid::parse_str(&name(&e)).ok())
+        .find(|run| read(&root.run_logs(*run).join(START_FILE)).is_some_and(|s| s.at == at))?;
+    Some((run, instance, at))
+}
+
 /// After a good game its record is the last good one.
 pub fn after_good_game(
     root: &crate::storage::paths::DataRoot,

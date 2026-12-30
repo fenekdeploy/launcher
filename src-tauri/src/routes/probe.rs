@@ -38,10 +38,32 @@ const CHOSEN: &str = "shared/route";
 
 /// `https://upd[.<id>].lapi.sh/probe/256k.bin`.
 pub fn probe_url(way: Option<&str>) -> String {
+    url(way, PROBE_PATH)
+}
+
+/// The signed list of the ways, on `way`: a small file whose any answer shows that the
+/// way works.
+pub fn list_url(way: Option<&str>) -> String {
+    url(way, super::PATH)
+}
+
+fn url(way: Option<&str>, path: &str) -> String {
     match way {
-        Some(id) => format!("https://{}.{id}.{DOMAIN}{PROBE_PATH}", Service::Upd.name()),
-        None => format!("https://{}.{DOMAIN}{PROBE_PATH}", Service::Upd.name()),
+        Some(id) => format!("https://{}.{id}.{DOMAIN}{path}", Service::Upd.name()),
+        None => format!("https://{}.{DOMAIN}{path}", Service::Upd.name()),
     }
+}
+
+/// Every way to our update server: Cloudflare (`None`) and the edges that carry it.
+pub fn ways() -> Vec<Option<String>> {
+    std::iter::once(None)
+        .chain(
+            super::edges()
+                .into_iter()
+                .filter(|edge| edge.services.contains(&Service::Upd))
+                .map(|edge| Some(edge.id)),
+        )
+        .collect()
 }
 
 /// Whether `body` is the probe.
@@ -176,6 +198,10 @@ static MEASURED: std::sync::LazyLock<tokio::sync::Notify> =
 /// Asks for a measurement now and waits for it to end, at most `limit`: a
 /// request that timed out is asked again on the way it chose.
 pub async fn measure_now(limit: Duration) {
+    // Offline no way is measured.
+    if crate::connectivity::offline() {
+        return;
+    }
     let ended = MEASURED.notified();
     tokio::pin!(ended);
     ended.as_mut().enable();
@@ -264,14 +290,7 @@ async fn choose_by_measuring(root: &DataRoot, client: &PublicClient) -> Option<O
     if super::pinned() {
         return None;
     }
-    let ways: Vec<Option<String>> = std::iter::once(None)
-        .chain(
-            super::edges()
-                .into_iter()
-                .filter(|edge| edge.services.contains(&Service::Upd))
-                .map(|edge| Some(edge.id)),
-        )
-        .collect();
+    let ways = ways();
     if ways.len() == 1 {
         // No edge: Cloudflare, whatever it does.
         forget_failures();

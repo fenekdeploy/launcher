@@ -502,13 +502,18 @@ pub fn is_public_ip(ip: IpAddr) -> bool {
                 return is_public_v4(v4);
             }
             let s = v6.segments();
+            // NAT64: how a network with IPv6 alone reaches an IPv4 host. The address is
+            // as public as the IPv4 one it carries.
+            if let [0x0064, 0xff9b, 0, 0, 0, 0, high, low] = s {
+                return is_public_v4(Ipv4Addr::from((u32::from(high) << 16) | u32::from(low)));
+            }
             !(v6.is_loopback()
                 || v6.is_unspecified()
                 || v6.is_multicast()
                 || (s[0] & 0xfe00) == 0xfc00 // unique local fc00::/7
                 || (s[0] & 0xffc0) == 0xfe80 // link-local fe80::/10
                 || (s[0] == 0x2001 && s[1] == 0x0db8) // documentation
-                || (s[0] == 0x0064 && s[1] == 0xff9b) // NAT64 well-known prefix
+                || (s[0] == 0x0064 && s[1] == 0xff9b) // NAT64 of a network's own (64:ff9b:1::/48)
                 || v6 == Ipv6Addr::new(0, 0, 0, 0, 0, 0, 0, 1))
         }
     }
@@ -1010,7 +1015,7 @@ impl PublicClient {
                 .read_bounded(prepare(self.document_get(url)?), max_bytes, watch_slow)
                 .await;
             for _ in 1..ORIGIN_ATTEMPTS {
-                if !unanswered(&result) || very_slow(&result) {
+                if !unanswered(&result) || very_slow(&result) || crate::connectivity::offline() {
                     break;
                 }
                 tokio::time::sleep(Duration::from_secs(1)).await;
@@ -1154,6 +1159,7 @@ impl PublicClient {
         let first = self.read_bounded(request, max_bytes, false).await;
         if let Err(ref error) = first
             && error.code == ErrorCode::NetworkError
+            && !crate::connectivity::offline()
         {
             self.reset_documents();
             // One of our services that timed out: the way may be down or throttled, so
@@ -1203,7 +1209,14 @@ impl PublicClient {
         max_bytes: usize,
         watch_slow: bool,
     ) -> LauncherResult<(reqwest::StatusCode, reqwest::header::HeaderMap, Vec<u8>)> {
-        let mut response = request.send().await.map_err(|e| map_transport_error(&e))?;
+        let mut response = if self.policy == SourcePolicy::Routes {
+            // The signed list of the ways finds the connection: asked offline too.
+            request.send().await.map_err(|e| map_transport_error(&e))?
+        } else {
+            crate::connectivity::send(request)
+                .await
+                .map_err(|e| e.launcher_error())?
+        };
         let status = response.status();
         let headers = response.headers().clone();
         let length = response.content_length();
@@ -1719,6 +1732,10 @@ mod tests {
             "::ffff:10.0.0.1",
             "::ffff:127.0.0.1",
             "64:ff9b::a00:1",
+            "64:ff9b::7f00:1",
+            "64:ff9b::a9fe:a9fe",
+            "64:ff9b:1::808:808",
+            "64:ff9b::1:0:808:808",
         ] {
             assert!(!is_public_ip(private.parse().unwrap()), "{private}");
         }
@@ -1727,6 +1744,7 @@ mod tests {
             "140.82.112.3",
             "2606:4700::6810:84e5",
             "::ffff:8.8.8.8",
+            "64:ff9b::808:808",
         ] {
             assert!(is_public_ip(public.parse().unwrap()), "{public}");
         }

@@ -16,7 +16,7 @@ import type {
 } from '../../lib/contracts';
 import { useFileDrop } from '../../lib/fileDrop';
 import { formatBytes } from '../../lib/format';
-import { describeIpcError, ipc } from '../../lib/ipc';
+import { describeIpcError, ipc, isLauncherError } from '../../lib/ipc';
 import { isolate, strings } from '../../lib/strings';
 import { MOD_LOADER_KINDS } from '../instances/loaderLabel';
 import { Dialog } from '../../components/Dialog';
@@ -26,6 +26,7 @@ import { ManyList } from './ImportMany';
 import { CatalogReport } from './ImportReport';
 import { LAUNCHER_NAMES } from './bringInReport';
 import { nameOf, rowsOf, type Row } from './importRows';
+import { askOpened } from '../files/askOpened';
 import { onPhone } from '../instances/onPhone';
 import { fitTicks, isPhoneLauncher } from './phoneMove';
 import move from './PhoneMove.module.css';
@@ -163,6 +164,8 @@ export function ImportDialog({
   // Builds left unticked because the phone has no room for them.
   const [cut, setCut] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // What was picked is nothing to bring in: said calmly, as it is no error to report.
+  const [nothing, setNothing] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [game, setGame] = useState('');
   const [loader, setLoader] = useState<LoaderKind | 'none'>('none');
@@ -250,9 +253,16 @@ export function ImportDialog({
 
   const read = (reading: Promise<ModsImportBatch | null>, launcher?: string) => {
     setError(null);
+    setNothing(null);
     setStage({ step: 'reading' });
     reading
       .then((batch) => {
+        if (batch?.handed === true) {
+          // A world, a mod or a pack: the "Open file" sheet asks where it goes.
+          onClose();
+          askOpened();
+          return;
+        }
         const found = batch?.found[0];
         if (batch === null || found === undefined) {
           setStage({ step: 'choose' });
@@ -286,7 +296,8 @@ export function ImportDialog({
         setStage({ step: 'review', found });
       })
       .catch((e: unknown) => {
-        setError(describeIpcError(e));
+        if (isLauncherError(e) && e.code === 'INVALID_INPUT') setNothing(describeIpcError(e));
+        else setError(describeIpcError(e));
         setStage({ step: 'choose' });
       });
   };
@@ -311,7 +322,7 @@ export function ImportDialog({
   };
 
   const pick = (folder: boolean) => {
-    read(ipc.modsImportPick(folder, folder ? t.pickFolderTitle : t.pickZipTitle));
+    read(ipc.modsImportPick(folder, folder ? t.pickFolderTitle : t.pickZipTitle, true));
   };
 
   const zone = useRef<HTMLDivElement>(null);
@@ -627,6 +638,7 @@ export function ImportDialog({
                   </button>
                 </div>
               )}
+              {nothing !== null && <Notice tone="info">{nothing}</Notice>}
               {error !== null && <Notice tone="danger">{error}</Notice>}
             </div>
             <div className={own.foot}>
@@ -634,7 +646,12 @@ export function ImportDialog({
                 <Icon name="shield" size={16} />
                 <span>{t.untouched}</span>
               </p>
-              <Button variant="ghost" onClick={onClose} disabled={stage.step === 'reading'}>
+              <Button
+                variant="ghost"
+                data-closes
+                onClick={onClose}
+                disabled={stage.step === 'reading'}
+              >
                 {t.cancel}
               </Button>
             </div>

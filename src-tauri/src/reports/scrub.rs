@@ -10,6 +10,7 @@ use regex::Regex;
 use serde::Serialize;
 
 /// Who and where to hide.
+#[derive(Clone)]
 pub struct Context<'a> {
     /// Player names of saved accounts and no-token profiles.
     pub names: Vec<String>,

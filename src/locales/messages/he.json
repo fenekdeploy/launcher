@@ -59,7 +59,6 @@
       "tester": "חשבון בדיקה",
       "loading": "טוען את התוכנית…",
       "unreachable": "השירות של התוכנית לא זמין כרגע.",
-      "retry": "נסו שוב",
       "closed": "התוכנית עדיין לא נפתחה.",
       "rules": "כללים",
       "signIn": "כניסה לחשבון הלאנצ'ר",
@@ -323,7 +322,7 @@
         "update": "עדכון",
         "later": "אחר כך"
       },
-      "helpTip": "מספר הצפיות מוכפל בתעריף שלכם, והסכום ממתין לזמן קצר לפני התשלום. אפשר להגיש עד 10 סרטונים ביום ולהחזיק עד 50 סרטונים פעילים בו־זמנית."
+      "helpTip": "מספר הצפיות מוכפל בתעריף שלכם, וצריך לחכות קצת עד שהתשלום יתקבל. אפשר להגיש עד 10 סרטונים ביום ולהחזיק עד 50 סרטונים פעילים בו־זמנית."
     },
     "palette": {
       "find": "חיפוש",
@@ -2653,9 +2652,9 @@
       "graphicsShaders": "Iris בגרסאות שלפני 1.12, Oculus ו־OptiFine פועלים רק עם OpenGL",
       "zinkUsual": "רגיל",
       "zinkName": "Zink",
-      "zinkAsk": "עם Zink המשחק פועל לאט פי כמה: למשל, 10 פריימים בשנייה במקום 60. כדאי להפעיל אותו רק אם צריך שיידרים.",
+      "zinkAsk": "עם Zink המשחק פועל לאט יותר, ועם שיידרים הרבה יותר לאט: כ־10 פריימים בשנייה. כדאי להפעיל אותו רק אם צריך שיידרים.",
       "zinkTurnOn": "הפעלת Zink",
-      "zinkHint": "Zink מספק תמיכה מלאה ב־OpenGL 4.6, כך ששיידרים של OptiFine ו־Iris פועלים, אבל המשחק איטי יותר. בהפעלה הראשונה יורדו כ־10 MB.",
+      "zinkHint": "Zink מספק תמיכה מלאה ב־OpenGL 4.6, כך ששיידרים של OptiFine ו־Iris פועלים, אבל המשחק איטי יותר. בהפעלה הראשונה של המשחק יורדו כ־10 MB.",
       "playElsewhere": {
         "title": "משחק בהתקנה אחרת",
         "body": "עותק של העולם «{name}» ייפתח שם, והעולם המקורי יישאר כאן.",
@@ -2850,7 +2849,7 @@
       "phoneRendererAuto": "אוטומטי",
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
-      "phoneRendererHint": "במצב אוטומטי נבחר MobileGlues לחבילות מודים של Minecraft בגרסה 1.17 ומעלה, ו־GL4ES לגרסה 1.16 ומטה. כדאי לשנות רק אם יש שגיאות תצוגה במשחק או במוד.",
+      "phoneRendererHint": "במצב אוטומטי נבחר MobileGlues ל־Minecraft בגרסה 1.17 ומעלה, ו־GL4ES לגרסה 1.16 ומטה. כדאי לשנות רק אם יש שגיאות תצוגה במשחק או במוד.",
       "phoneRendererWarnMobileglues": "MobileGlues לא תומך ב־OpenGL 2.1 הישן, ולכן ב־Minecraft 1.16 ובגרסאות קודמות עלול להופיע מסך ריק. בחרו ב־GL4ES או במצב אוטומטי.",
       "launcherSkins": "סקינים של הלאנצ'ר",
       "launcherSkinsHint": "הצגת הסקינים והגלימות של חשבונות הלאנצ'ר במשחק הזה, כולל סקינים וגלימות באיכות HD ועם אנימציה. פועל רק בגרסאות משחק נתמכות.",
@@ -3520,11 +3519,13 @@
           "other": "משהו אחר"
         },
         "details": "פרטים (לא חובה)",
-        "detailsExample": "למשל: מישהו בצ׳אט מבקש את הסיסמה לחשבון שלכם"
+        "detailsExample": "למשל: מישהו בצ׳אט מבקש את הסיסמה לחשבון שלכם",
+        "needReason": "צריך לבחור מה לא בסדר."
       },
       "logsWait": "עדיין מחפש את היומנים. אפשר להמתין קצת או לבטל את הסימון כדי לשלוח בלעדיהם.",
       "logsFailed": "לא הצלחנו למצוא את היומנים. אפשר ללחוץ שוב על ״שליחה״ או לבטל את הסימון כדי לשלוח בלעדיהם.",
-      "refused": "השירות לא קיבל את המשוב, ולכן הוא לא נשלח. ההודעה שלכם עדיין כאן. הסירו כמה קבצים ונסו שוב."
+      "refused": "השירות לא קיבל את המשוב, ולכן הוא לא נשלח. ההודעה שלכם עדיין כאן. הסירו כמה קבצים ונסו שוב.",
+      "already": "נראה שזה כבר קיים בלאנצ'ר"
     },
     "deleteInstance": {
       "delete": "מחיקת התקנה",
@@ -5061,7 +5062,11 @@
         "sourceCheckedLabel": "נבדק על ידי הקטלוג",
         "sourceCheckedTip": "נבדק על ידי הקטלוג: הקובץ שמור בשרתים שלנו ועבר בדיקת בטיחות.",
         "trailer": "טריילר",
-        "trailerPlay": "צפייה בטריילר"
+        "trailerPlay": "צפייה בטריילר",
+        "tooBig": "בחבילת המודים הזו יש {count, plural, one {מוד אחד} two {# מודים} other {# מודים}}. היא צריכה כ־{needs} GB של זיכרון, אבל בטלפון הזה המשחק יקבל כ־{gets} GB.",
+        "forComputer": "שמירה למחשב",
+        "savedForComputer": "נשמרה למחשב",
+        "installAnyway": "התקנה בכל זאת"
       },
       "add": {
         "title": "הוספת {title} אל {name}",
@@ -5370,7 +5375,6 @@
       },
       "requests": {
         "hint": "מה ביקשתם להוסיף לקטלוג, ומה המצב של כל בקשה.",
-        "none": "עדיין אין בקשות.",
         "refresh": "רענון",
         "states": {
           "queued": "בהמתנה",
@@ -6143,7 +6147,6 @@
         "sharedNone": "עדיין לא שיתפתם כלום.",
         "ready": "מוכנים לשיתוף",
         "readyHelp": "ההתקנות שלכם עם מודים והקבצים שלכם שעדיין לא שיתפתם.",
-        "readyNone": "אין כרגע משהו חדש לשתף.",
         "requests": "הבקשות שלי",
         "changed": "יש שינויים",
         "checking": "בבדיקה",
@@ -6276,7 +6279,25 @@
         "newVersion": "גרסה חדשה",
         "whoFixed": "רק יוצר חבילת המודים מחליט מי יקבל אותה."
       },
-      "modpackIsInstallation": "חבילת מודים מותקנת כהתקנה חדשה עם גרסת Minecraft, טוען מודים ומודים משלה."
+      "modpackIsInstallation": "חבילת מודים מותקנת כהתקנה חדשה עם גרסת Minecraft, טוען מודים ומודים משלה.",
+      "packFit": {
+        "forPhone": "לטלפון הזה",
+        "tabs": {
+          "light": "קלות",
+          "heavy": "כבדות",
+          "computer": "למחשב"
+        },
+        "fitHow": "אנחנו מתחשבים בזיכרון ובמעבד של הטלפון ובמספר המודים בחבילה.",
+        "heavyHow": "ההפעלה שלהן עלולה לקחת זמן, והמשחק עלול לקרטע. חבילות מודים שעוד לא ספרנו את המודים שלהן מופיעות בסוף הרשימה.",
+        "computerHow": "יש בהן כל כך הרבה מודים שלטלפון בדרך כלל אין מספיק זיכרון בשבילן. עדיין אפשר להתקין כל אחת מהן.",
+        "none": "אין כאן חבילות מודים בינתיים.",
+        "mods": "{count, plural, one {מוד אחד} two {# מודים} other {# מודים}}",
+        "words": {
+          "light": "קלה",
+          "heavy": "כבדה",
+          "computer": "למחשב"
+        }
+      }
     },
     "worlds": {
       "title": "עולמות עם חברים",
@@ -6345,13 +6366,6 @@
         "players": "{count, plural, =0 {אף אחד עוד לא משחק} one {שחקן אחד: {names}} two {# שחקנים: {names}} other {# שחקנים: {names}}}",
         "health": "{tps} TPS, ‏{ms} מילישניות לטיק",
         "behind": "{count, plural, one {השרת פיגר פעם אחת ב־10 הדקות האחרונות} two {השרת פיגר פעמיים ב־10 הדקות האחרונות} other {השרת פיגר # פעמים ב־10 הדקות האחרונות}}",
-        "phases": {
-          "starting": "מופעל",
-          "ready": "פתוח",
-          "stopping": "נשמר ונסגר",
-          "exited": "סגור",
-          "restarting": "מופעל מחדש"
-        },
         "ended": {
           "stopped": "העולם נסגר ונשמר.",
           "server_exited": "שרת העולם נעצר.",
@@ -6369,7 +6383,6 @@
         "titleUnknownStopping": "העולם שלך נשמר ונסגר",
         "titleUnknownClosed": "העולם שלך סגור",
         "titleRestarting": "העולם „{room}” מופעל מחדש",
-        "restarting": "{why, select, hung {השרת נתקע בשעה {time}} other {השרת קרס בשעה {time}}}. הלאנצ'ר מפעיל אותו מחדש. החברים שלכם יכולים לחכות במשחק ויתחברו שוב אוטומטית.",
         "restarted": "{why, select, hung {השרת נתקע בשעה {time} והופעל מחדש.} other {השרת קרס בשעה {time} והופעל מחדש.}}",
         "restartMod": "נראה שהמוד „{mod}” גרם לכך.",
         "restartCount": "הפעלות מחדש בשעה האחרונה: {count} מתוך {limit}.",
@@ -6390,21 +6403,33 @@
           "saved": "העולם שלכם נשמר.",
           "lastMinutes": "ייתכן שהדקות האחרונות לא נשמרו."
         },
-        "memory": "זיכרון: {used} מתוך {max}"
+        "memory": "זיכרון: {used} מתוך {max}",
+        "titleStarting": "העולם „{room}” מופעל",
+        "titleUnknownStarting": "העולם שלכם מופעל",
+        "closesNext": "העולם ייסגר ברגע שיישמר.",
+        "titleReopening": "העולם „{room}” נפתח מחדש",
+        "titleUnknownReopening": "העולם שלכם נפתח מחדש",
+        "reopeningShort": "החיבור נותק. החברים שלכם יתחברו שוב אוטומטית.",
+        "titleUnknownRestarting": "העולם שלכם מופעל מחדש",
+        "crashed": "{why, select, hung {השרת נתקע בשעה {time}.} other {השרת קרס בשעה {time}.}}",
+        "friendsReturn": "החברים שלכם יתחברו שוב אוטומטית."
       },
       "guest": {
         "title": "בחדר {room}",
         "connected": "מחוברים למארח. לחצו על ״לשחק״ כדי להפעיל את המשחק.",
         "lost": "החיבור למארח אבד.",
-        "path": {
-          "direct": "חיבור: ישירות למחשב של המארח.",
-          "relay": "חיבור: דרך שרת התיווך שלנו, כי לא נמצא חיבור ישיר בין המחשבים.",
-          "relayIn": "חיבור: דרך שרת התיווך שלנו ב־{city}, כי לא נמצא חיבור ישיר בין המחשבים."
-        },
         "reconnecting": "החיבור למארח אבד. מתחברים מחדש…",
         "again": "להתחבר שוב",
         "titleUnknown": "בעולם של חבר",
-        "restarting": "העולם מופעל מחדש. אם אתם במשחק, הוא יתחבר שוב אוטומטית ברגע שהעולם ייפתח."
+        "restarting": "העולם מופעל מחדש. אם אתם במשחק, הוא יתחבר שוב אוטומטית ברגע שהעולם ייפתח.",
+        "titleLost": "החיבור לעולם ״{room}״ אבד",
+        "titleRefused": "לא ניתן להצטרף לעולם ״{room}״",
+        "route": {
+          "direct": "חיבור ישיר למארח",
+          "relay": "חיבור דרך שרת ממסר",
+          "relayIn": "חיבור דרך שרת ממסר: {city}"
+        },
+        "relayWhy": "לא הצלחנו לחבר את המחשבים ישירות, אז החיבור עובר דרך שרת הממסר שלנו."
       },
       "refusals": {
         "BAD_FRAME": "הלאנצ'ר של המארח לא הצליח להבין את הלאנצ'ר שלך. צריך לעדכן את שניהם.",
@@ -6644,7 +6669,6 @@
         "title": "העולמות שלך לשחקן יחיד",
         "hint": "אפשר להעתיק אותם לעולמות עם חברים. העולם המקורי נשאר בהתקנה שלו.",
         "meta": "{installation}, {game}",
-        "none": "עדיין אין בהתקנות שלך עולמות לשחקן יחיד.",
         "importNamed": "ייבוא {name}",
         "metaSize": "{installation}, {game}, {size}"
       },
@@ -6804,7 +6828,18 @@
         "prepButton": "הורדה מראש",
         "prepDone": "הכול כבר הורד. כשהעולם ייפתח תוכלו להצטרף תוך שניות.",
         "notify": "להודיע לי כשהעולם נפתח",
-        "closedTitle": "העולם סגור"
+        "closedTitle": "העולם סגור",
+        "metaOne": "מחכים למוד {mod}",
+        "metaMany": "מודים מוכנים: {ready, number} מתוך {total, number}",
+        "notMade": "העולם לא נוצר",
+        "note": "{count, plural, one {אנחנו מחפשים את המוד ובודקים אותו. העולם שלכם ייווצר אוטומטית כשהכול יהיה מוכן.} two {אנחנו מחפשים את המודים ובודקים אותם. העולם שלכם ייווצר אוטומטית כשהכול יהיה מוכן.} other {אנחנו מחפשים את המודים ובודקים אותם. העולם שלכם ייווצר אוטומטית כשהכול יהיה מוכן.}}",
+        "slow": "{count, plural, one {הבדיקה מתארכת, אבל העולם שלכם עדיין ייווצר אוטומטית. לא רוצים לחכות? בקשו מהחבר להתקין את המוד הזה, ואז הזמינו אותו מתוך העולם שלכם במצב שחקן יחיד.} two {הבדיקה מתארכת, אבל העולם שלכם עדיין ייווצר אוטומטית. לא רוצים לחכות? בקשו מהחבר להתקין את המודים האלה, ואז הזמינו אותו מתוך העולם שלכם במצב שחקן יחיד.} other {הבדיקה מתארכת, אבל העולם שלכם עדיין ייווצר אוטומטית. לא רוצים לחכות? בקשו מהחבר להתקין את המודים האלה, ואז הזמינו אותו מתוך העולם שלכם במצב שחקן יחיד.}}",
+        "busy": "המודים מוכנים. העולם שלכם ייווצר אוטומטית ברגע שתסגרו את המשחק.",
+        "missingOne": "לא מצאנו את המוד {mod}. עדיין אפשר לשחק יחד עם המוד הזה: בקשו מהחבר להתקין אותו גם, ואז הזמינו אותו מתוך העולם שלכם במצב שחקן יחיד.",
+        "missingMany": "לא מצאנו את המודים האלה. עדיין אפשר לשחק יחד עם המודים האלה: בקשו מהחבר להתקין אותם גם, ואז הזמינו אותו מתוך העולם שלכם במצב שחקן יחיד.",
+        "stop": "ביטול",
+        "remove": "הסרה",
+        "play": "פתיחת המשחק"
       },
       "signedOut": {
         "ownTitle": "עולם משלך עם חברים",
@@ -6812,10 +6847,6 @@
         "signInAgain": "תוקף ההתחברות לחשבון הלאנצ'ר פג. יש להתחבר שוב.",
         "serversTitle": "שרתים ברשת",
         "serversText": "שרתים גדולים עם קהילות משלהם. לא צריך חשבון לאנצ'ר.",
-        "serversLoading": "חיפוש שרתים…",
-        "serversOfflineTitle": "אין חיבור לאינטרנט",
-        "serversOfflineText": "השרתים יופיעו כאן כשהלאנצ'ר יתחבר שוב לאינטרנט.",
-        "serversNone": "אין כרגע שרתים להצגה.",
         "moreTitle": "מה עוד מקבלים עם חשבון לאנצ'ר",
         "skinsText": "באיכות HD ועם אנימציה. כל מי שמותקן אצלו המוד של הלאנצ'ר יכול לראות אותן.",
         "friendsTitle": "חברים וצ'אטים",
@@ -6890,8 +6921,6 @@
         "offHint": "המוד כבוי בהגדרות. אם תפעילו אותו, הוא יעבוד מההפעלה הבאה של המשחק.",
         "turnedOn": "מוד הלאנצ'ר מופעל. הפעילו מחדש את המשחק כדי להזמין חברים.",
         "turnOn": "הפעלה",
-        "modsTitle": "המודים האלה לא יותקנו אוטומטית אצל החברים",
-        "modsHint": "המודים האלה לא נמצאים בקטלוג של הלאנצ'ר. הוסיפו אותם באמצעות קישור בלשונית ״מודים״, הסירו אותם מההתקנה, או פתחו את העולם בכל זאת אם לחברים כבר מותקנים אותם מודים.",
         "showFiles": "הצגת קבצים",
         "tag": "עולם לשחקן יחיד",
         "openWhile": "פתוח כל עוד {owner} במשחק",
@@ -6899,10 +6928,20 @@
         "phoneLimit": "עד {count, plural, one {חבר אחד} two {# חברים} other {# חברים}} בו־זמנית: הטלפון מריץ גם את העולם וגם את המשחק שלכם, ולכן הוא מתחמם יותר והסוללה נגמרת מהר יותר.",
         "phoneWeakTitle": "הטלפון הזה לא יכול להריץ עולם לחברים",
         "phoneWeakHint": "הרצת השרת והמשחק יחד איטית מדי בטלפון הזה. במקום זה, החברים יכולים להזמין אתכם לעולם שלהם.",
-        "harmfulTitle": "המודים האלה חסומים כי הם מזיקים",
-        "harmfulHint": "הסירו אותם מההתקנה לפני שתפתחו את העולם לחברים.",
         "openAnyway": "פתיחה בכל זאת",
-        "tooManyInvites": "כבר יש 20 הזמנות פעילות לעולם הזה, ואי אפשר לשלוח עוד כרגע. כל הזמנה תקפה ל־24 שעות, אז נסו שוב מאוחר יותר."
+        "tooManyInvites": "כבר יש 20 הזמנות פעילות לעולם הזה, ואי אפשר לשלוח עוד כרגע. כל הזמנה תקפה ל־24 שעות, אז נסו שוב מאוחר יותר.",
+        "phoneWeakShort": "במקום זה, בקשו מהחברים להזמין אתכם לעולם שלהם.",
+        "harmfulOne": "המוד {mod} מסוכן",
+        "harmfulMany": "מודים מסוכנים: {count, number}",
+        "harmfulRemove": "{count, plural, one {הסירו אותו כדי להזמין חברים.} two {הסירו אותם כדי להזמין חברים.} other {הסירו אותם כדי להזמין חברים.}}",
+        "waitOne": "מחפש את המוד {mod}",
+        "waitMany": "מחפש מודים: {ready, number} מתוך {total, number} מוכנים",
+        "waitHint": "בסיום הבדיקה תוכלו להזמין חברים.",
+        "missingOne": "המוד {mod} לא נמצא",
+        "missingMany": "{count, plural, one {מוד אחד לא נמצא} two {# מודים לא נמצאו} other {# מודים לא נמצאו}}",
+        "missingHint": "{count, plural, one {החברים יצטרכו להתקין אותו בעצמם.} two {החברים יצטרכו להתקין אותם בעצמם.} other {החברים יצטרכו להתקין אותם בעצמם.}}",
+        "failedTitle": "לא הצלחנו לפתוח את העולם לחברים",
+        "again": "ניסיון נוסף"
       },
       "openCount": "פתוח · {online} מתוך {max}",
       "playingCount": "{online} מתוך {max}",
@@ -6925,10 +6964,6 @@
         "stopAndStart": "סגירת העולם והעברה",
         "starting": "בהכנה…",
         "betterAction": "העברה אל {nick}",
-        "sourceTitle": "העברת האירוח אל {nick}",
-        "sourceTitleUnknown": "העברת האירוח",
-        "targetTitle": "הצעה מ־{nick} להעביר אליכם את האירוח",
-        "targetTitleUnknown": "קבלת האירוח של העולם הזה",
         "offerMeta": "{size} · {files, plural, one {קובץ אחד} two {# קבצים} other {# קבצים}}",
         "offerHint": "אשרו את ההעברה במחשב הזה כדי להוריד את העולם ולהפוך למארחים שלו. לפני פתיחתו תצטרכו לאשר את הסכם הרישיון למשתמש הקצה (EULA) של Minecraft. השאירו את Fenek פתוח עד לסיום ההעברה.",
         "phoneOnly": "פתחו את Fenek במחשב כדי לקבל את העולם הזה ולארח אותו.",
@@ -6942,16 +6977,31 @@
         "expired": "תוקף הצעת ההעברה פג לפני שהיא אושרה.",
         "phases": {
           "preparing": "מגבים את העולם ומכינים את ההעברה…",
-          "waiting": "ממתינים שהמארח החדש יאשר את ההעברה במחשב שלו…",
-          "sending": "שולחים את קובצי העולם…",
-          "receiving": "מורידים ובודקים את קובצי העולם…",
-          "committing": "מעבירים את הבעלות על החדר…",
-          "done": "ההעברה הושלמה.",
-          "failed": "ההעברה נכשלה."
-        }
+          "committing": "מעבירים את הבעלות על החדר…"
+        },
+        "targetTitle": "{nick} מעביר אליכם את העולם ״{room}״",
+        "offerShort": "מעכשיו הוא יפעל במחשב שלכם.",
+        "sending": "מעבירים את העולם ״{room}״",
+        "receiving": "מורידים את העולם ״{room}״",
+        "handed": "העולם ״{room}״ הועבר",
+        "taken": "העולם ״{room}״ עכשיו שלכם",
+        "notDone": "העולם ״{room}״ לא הועבר",
+        "waitingFor": "מחכים לאישור ההעברה מצד {nick} במחשב שלו…",
+        "acceptAgain": "אישור מחדש"
       },
       "keptOnPhone": "בטלפון הזה",
-      "phoneRoom": "כדי לפתוח חדר, צריך מחשב. בטלפון אפשר להזמין חברים ישירות מהמשחק: נכנסים לעולם לשחקן יחיד ולוחצים על „הזמנת חברים”."
+      "phoneRoom": "כדי לפתוח חדר, צריך מחשב. בטלפון אפשר להזמין חברים ישירות מהמשחק: נכנסים לעולם לשחקן יחיד ולוחצים על „הזמנת חברים”.",
+      "disconnectShort": "יציאה",
+      "missing": {
+        "more": "{count, plural, one {ועוד #} two {ועוד #} other {ועוד #}}",
+        "title": "מודים שלא בקטלוג: {count, number}",
+        "states": {
+          "searching": "מחפשים",
+          "checking": "בודקים",
+          "ready": "מוכן",
+          "not_found": "לא נמצא"
+        }
+      }
     },
     "advancements": {
       "title": "התקדמויות",
@@ -7174,7 +7224,6 @@
       "paging": "עמודי הרשימה",
       "loading": "טעינת הרשימה",
       "failed": "לא ניתן לטעון את הרשימה. בדקו את החיבור לאינטרנט ונסו שוב.",
-      "retry": "לנסות שוב",
       "nothing": "לא נמצאו תוצאות. שנו את החיפוש או את המסננים.",
       "reset": "איפוס מסננים",
       "detailsLoading": "טעינת פרטים",
@@ -7855,7 +7904,12 @@
       "noticeZypper": "העותק הזה הותקן מחבילת ‎.rpm ומקבל עדכונים מהמאגר שלנו ל־zypper.",
       "availableBodyRestart": "הורד את העדכון עכשיו, ואז הפעל מחדש את הלאנצ'ר כדי להתקין אותו.",
       "readyBodyRestart": "העדכון הורד ונבדק. העותק הזה של הלאנצ'ר לא נמצא בתיקיית ההתקנה שלו, ולכן העדכון יותקן רק לאחר הפעלה מחדש של הלאנצ'ר.",
-      "readyShortRestart": "העדכון הורד. הפעל מחדש את הלאנצ'ר כדי להתקין אותו."
+      "readyShortRestart": "העדכון הורד. הפעל מחדש את הלאנצ'ר כדי להתקין אותו.",
+      "space": {
+        "needsSpace": "צריך מקום לעדכון",
+        "barTitle": "אין מספיק מקום לעדכון",
+        "barSub": "צריך {need}, אבל יש רק {free} פנויים."
+      }
     },
     "downloads": {
       "title": "הורדות",
@@ -8499,7 +8553,8 @@
       },
       "safetyTipShort": "אל תמסרו לאף אחד את הסיסמה שלכם או קודים שקיבלתם באימייל וב־SMS, גם לא לחברים.",
       "askTitle": "היכנסו כדי לשאול את פנק",
-      "askSignedOut": "שמרנו את השאלה שלכם. היא תחכה לכם כאן אחרי שתיכנסו לחשבון. החשבון חינם."
+      "askSignedOut": "שמרנו את השאלה שלכם. היא תחכה לכם כאן אחרי שתיכנסו לחשבון. החשבון חינם.",
+      "askFirst": "הוא יכול לעזור עם מודים, קריסות ומשחק עם חברים. החשבון חינמי."
     },
     "voice": {
       "call": "להתקשר",
@@ -9640,7 +9695,8 @@
         "tooLarge": "הקובץ גדול מדי ללאנצ'ר.",
         "unreadable": "לא ניתן לקרוא את הקובץ.",
         "addShaderPack": "הוספת חבילת השיידרים",
-        "makeSkin": "שימוש כסקין"
+        "makeSkin": "שימוש כסקין",
+        "bedrockWorld": "העולם הזה נוצר ב-Minecraft לטלפונים ולקונסולות (Bedrock Edition). אי אפשר לפתוח אותו ב-Java Edition."
       },
       "folderFallback": {
         "titles": {
@@ -9963,7 +10019,8 @@
         "warning": "אם לא הזנתם את זה בעצמכם כרגע, לחצו על «לא עכשיו»."
       },
       "journal": {
-        "fatalAlert": "הלאנצ'ר הפסיק לפעול בגלל שגיאה פנימית.\n\nפרטי השגיאה נשמרו. הפעילו שוב את הלאנצ'ר כדי לשלוח דוח."
+        "fatalAlert": "הלאנצ'ר הפסיק לפעול בגלל שגיאה פנימית.\n\nפרטי השגיאה נשמרו. הפעילו שוב את הלאנצ'ר כדי לשלוח דוח.",
+        "noWebview": "הלאנצ'ר לא מצליח לפעול כי הרכיב WebView2 של Windows חסר.\n\nהתקינו שוב את Fenek Launcher כדי להחזיר אותו. העולמות והמודים שלכם שמורים."
       },
       "discord": {
         "getLauncher": "הורדת הלאנצ'ר",
@@ -10522,7 +10579,7 @@
       "spare": {
         "title": "קבצים מיותרים בלאנצ'ר · {size}",
         "text": "גרסאות משחק, ספריות ו-Java שכבר לא נחוצים לאף התקנה, וגם הורדות שלא הושלמו. העולמות, המודים וצילומי המסך נשארים.",
-        "short": "גרסאות משחק ו-Java שכבר לא בשימוש, וגם הורדות שלא הושלמו. העולמות והמודים נשארים.",
+        "short": "גרסאות משחק שכבר לא בשימוש. העולמות והמודים נשארים.",
         "button": "ניקוי",
         "clearing": "מנקים…"
       },
@@ -10545,15 +10602,18 @@
         "title": "אחסון המערכת",
         "text": "המערכת תציג קבצים גדולים, קבצים זמניים ואפליקציות שאינן בשימוש.",
         "phoneTitle": "אחסון הטלפון",
-        "phoneText": "Android יציג מה תופס מקום בזיכרון.",
+        "phoneText": "יציג מה תופס מקום.",
         "button": "פתיחה"
       },
       "takes": "יתפוס בערך {size}",
       "freeNow": "פנויים {free} בדיסק",
-      "waitsOther": "ברגע שיהיה מספיק מקום, הלאנצ'ר יסיים אוטומטית את מה שהתחיל.",
+      "waitsOther": "ברגע שיהיה מספיק מקום, הלאנצ'ר ימשיך אוטומטית מהמקום שבו עצר.",
       "hintMove": "דיסק {disk} כמעט מלא. בדיסק {other} פנויים {free}. להעביר לשם את המשחקים?",
       "hintMoveButton": "העברה אל {other}",
-      "hintLow": "{where, select, phone {בזיכרון הטלפון} none {בדיסק} other {בדיסק {disk}}} כמעט אין מקום: פנויים {free}."
+      "hintLow": "{where, select, phone {בזיכרון הטלפון} none {בדיסק} other {בדיסק {disk}}} כמעט אין מקום: פנויים {free}.",
+      "leadUpdate": "לעדכון הלאנצ'ר דרושים {need}, אבל {where, select, phone {בזיכרון הטלפון} none {בדיסק} other {בדיסק {disk}}} פנויים רק {free}.",
+      "waitsUpdate": "ברגע שיהיה מספיק מקום, העדכון ימשיך אוטומטית.",
+      "waitsUpdatePhone": "לאחר מכן, העדכון ימשיך אוטומטית."
     },
     "startup": {
       "title": "הפעלה",
@@ -10592,6 +10652,37 @@
       "help2": "התקינו את העדכון ל-macOS או ל-Safari שמוצע שם.",
       "help3": "פתחו שוב את הלאנצ'ר.",
       "helpKeep": "הקבצים, העולמות וההגדרות שלכם לא יימחקו."
+    },
+    "loadFailed": {
+      "offlineTitle": "אין חיבור לאינטרנט",
+      "offlineText": "אפשר לשחק גם בלי אינטרנט. כשהחיבור יחזור, העמוד ייטען אוטומטית.",
+      "title": "לא ניתן לטעון את העמוד",
+      "retry": "ניסיון נוסף"
+    },
+    "signInWays": {
+      "noGameText": "קניתם את המשחק עם כתובת דוא״ל אחרת? היכנסו לחשבון ההוא. Minecraft בטלפון או בקונסולה (Bedrock) הוא משחק נפרד ולא מתאים כאן.",
+      "buy": "קניית המשחק",
+      "other": "כניסה לחשבון אחר",
+      "byNick": "משחק עם כינוי",
+      "childTitle": "זה חשבון של ילד",
+      "childText": "בקשו ממבוגר לאפשר משחק ברשת בהגדרות המשפחה של Microsoft. אחר כך היכנסו שוב.",
+      "family": "הגדרות משפחה",
+      "termsTitle": "נשאר לאשר את תנאי Xbox",
+      "termsText": "היכנסו לחשבון הזה באתר xbox.com ואשרו את התנאים. אחר כך היכנסו כאן שוב.",
+      "xbox": "פתיחת xbox.com",
+      "declinedTitle": "הכניסה בוטלה בטלפון",
+      "declinedText": "אם זה קרה בטעות, בקשו קוד חדש.",
+      "offlineTitle": "לא הצלחנו לקבל קוד",
+      "retry": "ניסיון נוסף",
+      "savedReauth": "היכנסו שוב לחשבון {name}",
+      "savedReauthText": "תוקף הכניסה פג ו־Microsoft מבקשת שתיכנסו שוב. המשחק לא יופעל עד שתיכנסו.",
+      "savedNoGame": "המשחק כבר לא זמין בחשבון {name}",
+      "savedNoGameText": "אולי המינוי שלכם ל־Game Pass הסתיים. חדשו אותו או היכנסו לחשבון שבו נקנה המשחק.",
+      "savedRestricted": "החשבון {name} מוגבל",
+      "setupNick": "נשאר רק לבחור כינוי",
+      "setupNickText": "המשחק כבר נקנה, אבל בלי כינוי הוא לא יופעל.",
+      "setupXbox": "נשאר ליצור פרופיל Xbox",
+      "savedRestrictedText": "בקשו ממבוגר לאפשר משחק ברשת בהגדרות המשפחה של Microsoft."
     }
   },
   "errors": {
@@ -10744,7 +10835,7 @@
     "Deleting the old data folder": "מחיקת תיקיית הנתונים הישנה",
     "Couldn’t save details of an interrupted operation.": "לא ניתן לשמור פרטים על פעולה שנקטעה.",
     "Couldn’t download {what} (HTTP {status}).": "ההורדה של {what} נכשלה (HTTP {status}).",
-    "The map stopped drawing.": "ציור המפה נעצר.",
+    "The map stopped rendering.": "ציור המפה נעצר.",
     "Duplicating stopped.": "השכפול הופסק.",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "כל פרמטר JVM חייב להתחיל ב־\"-\", והערך שלו נכתב אחרי \"=\": {option}",
     "Each part of the feed can only be hidden once.": "אפשר להסתיר כל חלק בפיד רק פעם אחת.",
@@ -10821,7 +10912,7 @@
     "mod loader metadata": "מטא־נתונים של טוען המודים",
     "There’s no Java program at this path.": "לא נמצאה תוכנת Java בנתיב הזה.",
     "No RTX Remix release found.": "לא נמצאה גרסה של RTX Remix.",
-    "The mirror has no address for this.": "אין כתובת בשרת המראה.",
+    "The mirror doesn’t have this file.": "אין כתובת בשרת המראה.",
     "No modpacks were found in this launcher’s folder.": "לא נמצאו חבילות מודים בתיקייה של הלאנצ'ר הזה.",
     "There’s no client for this source.": "אין לקוח למקור הזה.",
     "There’s no download waiting for an answer.": "אין הורדה שממתינה לתשובה.",
@@ -11041,7 +11132,7 @@
     "The host changed the room's mods. Press Play again to get them.": "המארח שינה את המודים של החדר. לחצו שוב על ״לשחק״ כדי לקבל אותם.",
     "The host’s address doesn’t match.": "כתובת המארח אינה תואמת.",
     "Can’t reach the host’s computer.": "לא ניתן להתחבר למחשב של המארח.",
-    "The host’s nick can’t join as a guest.": "אי אפשר להצטרף כאורח עם הכינוי של המארח.",
+    "The host’s nick isn’t available to guests.": "אי אפשר להצטרף כאורח עם הכינוי של המארח.",
     "The icon can’t be larger than 512 KB.": "גודל הסמל לא יכול לעלות על 512 KB.",
     "Couldn’t read the icon.": "לא ניתן לקרוא את הסמל.",
     "The icon must be a PNG, JPEG or WebP picture no larger than 2048 pixels.": "הסמל חייב להיות תמונה בפורמט PNG, JPEG או WebP, בגודל של עד 2048 פיקסלים.",
@@ -11113,7 +11204,7 @@
     "Couldn’t read the modpack.": "לא ניתן לקרוא את חבילת המודים.",
     "Couldn’t save the modpack.": "לא ניתן לשמור את חבילת המודים.",
     "Couldn’t connect to the mods catalog.": "לא ניתן ליצור את הלקוח של קטלוג המודים.",
-    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or pick its version for this installation’s lwjgl3ify.": "בתיקיית mods יש גרסת בנייה של lwjgl3ify ששונה מ־{version} שבהתקנה הזאת. הסירו אותה מתיקיית mods, או בחרו בגרסה שלה עבור lwjgl3ify בהתקנה.",
+    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or choose the same lwjgl3ify version in this installation’s settings.": "בתיקיית mods יש גרסת בנייה של lwjgl3ify ששונה מ־{version} שבהתקנה הזאת. הסירו אותה מתיקיית mods, או בחרו בגרסה שלה עבור lwjgl3ify בהתקנה.",
     "The monthly limit can’t be more than {max} MiB.": "המגבלה החודשית לא יכולה לעלות על {max} MiB.",
     "The new folder can’t be inside the current data folder or contain it.": "התיקייה החדשה לא יכולה להיות בתוך תיקיית הנתונים הנוכחית או להכיל אותה.",
     "The file you opened isn’t there anymore. Open it again.": "הקובץ שנפתח כבר לא נמצא. פתחו אותו שוב.",
@@ -11222,7 +11313,7 @@
     "The world server stopped while starting.": "שרת העולם נעצר במהלך ההפעלה.",
     "The world server with the new mods didn’t shut down properly.": "שרת העולם עם המודים החדשים לא נסגר כראוי.",
     "Couldn’t set up protection for the world server.": "לא ניתן להגדיר את ההגנה של שרת העולם.",
-    "The world server's settings are too large for a world.": "הגדרות שרת העולם גדולות מדי בשביל עולם.",
+    "The world server’s settings take up too much space.": "הגדרות שרת העולם גדולות מדי בשביל עולם.",
     "The world update stopped.": "עדכון העולם נעצר.",
     "The world’s data pack folder isn’t actually a folder.": "תיקיית חבילות הנתונים של העולם אינה תיקייה.",
     "The world's earlier mods are gone. Restore one of its backups.": "המודים הקודמים של העולם כבר לא קיימים. שחזרו אחד מהגיבויים שלו.",
@@ -11246,7 +11337,6 @@
     "There’s no folder with this code. Check the code and try again.": "אין תיקייה עם הקוד הזה. בדקו את הקוד ונסו שוב.",
     "There’s no game log to share yet.": "עדיין אין יומן משחק לשיתוף.",
     "There’s no gamepad mod for this version of the game yet.": "עדיין אין מוד לשלט משחק לגרסה הזאת של המשחק.",
-    "There’s nothing here the launcher can bring in: no instance from another launcher, no mods folder and no game folder.": "אין כאן התקנה שהלאנצ'ר יכול לייבא: לא התקנה מלאנצ'ר אחר, לא תיקיית מודים ולא תיקיית משחק.",
     "There’s no pack with this code. Check the code and try again.": "אין חבילת מודים עם הקוד הזה. בדקו את הקוד ונסו שוב.",
     "There’s no sign-in with that identifier.": "אין התחברות עם המזהה הזה.",
     "There’s no unfinished search.": "אין חיפוש שלא הושלם.",
@@ -11286,12 +11376,12 @@
     "This backup is too old to become a new installation.": "הגיבוי הזה ישן מדי ליצירת התקנה חדשה ממנו.",
     "This backup doesn’t exist anymore.": "הגיבוי הזה כבר לא קיים.",
     "This block can’t be added to this installation.": "אי אפשר להוסיף את קבוצת המודים הזאת להתקנה הזאת.",
-    "This change to your favourites can’t be made.": "אי אפשר לבצע את השינוי הזה במועדפים.",
+    "The launcher can’t change your favorites this way.": "אי אפשר לבצע את השינוי הזה במועדפים.",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "צריך להוסיף את חשבון הילד הזה למשפחת Microsoft, או שהורה צריך לאשר משחק ברשת.",
     "This code has expired. Show a new one on the computer.": "הקוד הזה כבר לא תקף. הציגו קוד חדש במחשב.",
-    "This code leads to a different pack, not the one this installation was made from.": "הקוד הזה מוביל לחבילת מודים אחרת, ולא לזו שממנה נוצרה ההתקנה הזאת.",
-    "This code no longer leads to a pack. Ask for a new one.": "הקוד הזה כבר לא מוביל לחבילת מודים. בקשו קוד חדש.",
-    "This code now leads to a different version of the pack. Open the code again.": "הקוד הזה מוביל עכשיו לגרסה אחרת של חבילת המודים. פתחו את הקוד שוב.",
+    "This code is for a different pack, not the one this installation was made from.": "הקוד הזה מוביל לחבילת מודים אחרת, ולא לזו שממנה נוצרה ההתקנה הזאת.",
+    "This pack code no longer works. Ask for a new one.": "הקוד הזה כבר לא מוביל לחבילת מודים. בקשו קוד חדש.",
+    "This code is now for a different version of the pack. Enter the code again.": "הקוד הזה מוביל עכשיו לגרסה אחרת של חבילת המודים. פתחו את הקוד שוב.",
     "Couldn’t find this collection. Only public collections can be read, so check that it isn’t private.": "האוסף הזה לא נמצא. אפשר לקרוא רק אוספים ציבוריים: בדקו שהוא לא פרטי.",
     "This computer has {physicalMib} MiB of memory. The game ({gameMib} MiB), the world server ({serverMib} MiB) and the system ({reserveMib} MiB) need more. Give the server or the game less memory.": "במחשב הזה יש {physicalMib} MiB של זיכרון. המשחק ({gameMib} MiB), שרת העולם ({serverMib} MiB) והמערכת ({reserveMib} MiB) צריכים יותר מזה. הקצו פחות זיכרון לשרת או למשחק.",
     "This computer is already in a room. Leave it first.": "המחשב הזה כבר נמצא בחדר. צאו ממנו קודם.",
@@ -11314,8 +11404,8 @@
     "This folder can’t be turned into an installation.": "אי אפשר ליצור התקנה מהתיקייה הזאת.",
     "This folder has too many files with that name.": "יש בתיקייה הזאת יותר מדי קבצים בשם הזה.",
     "This folder isn’t a Minecraft world.": "התיקייה הזאת אינה עולם Minecraft.",
-    "This game run doesn’t exist.": "הפעלת המשחק הזאת לא קיימת.",
-    "This game run is unknown.": "הפעלת המשחק הזאת לא מוכרת.",
+    "This game session doesn’t exist.": "הפעלת המשחק הזאת לא קיימת.",
+    "The launcher doesn’t recognize this game session.": "הפעלת המשחק הזאת לא מוכרת.",
     "This game version isn’t available while safe chat is on, because it doesn’t have our mod that hides bad words and links.": "גרסת המשחק הזאת לא זמינה כשהצ'אט הבטוח מופעל: אין בה את המוד שלנו שמסתיר מילים לא הולמות וקישורים.",
     "This installation already exists.": "ההתקנה הזאת כבר קיימת.",
     "This installation can’t have any more pinned files.": "בהתקנה הזאת כבר יש את מספר הקבצים הנעוצים המרבי.",
@@ -11333,7 +11423,7 @@
     "This installation is too large to export as a modpack.": "ההתקנה הזאת גדולה מדי לייצוא כחבילת מודים.",
     "This installation needs Java 9 or newer. Choose another Java for it, or Auto.": "להתקנה הזאת דרושה Java 9 ומעלה. בחרו עבורה גרסת Java אחרת או ״אוטומטי״.",
     "This installation record was written by a newer launcher.": "רשומת ההתקנה נוצרה בגרסה חדשה יותר של הלאנצ'ר.",
-    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app does not have it yet: it comes with an update.": "ההתקנה הזאת מופעלת דרך launchwrapper (Forge עד 1.12.2, LiteLoader), שדורש Java 8 לטלפון. היא עדיין לא כלולה בגרסה הזאת של האפליקציה ותגיע בעדכון.",
+    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app doesn’t have it yet. It will be added in an update.": "ההתקנה הזאת מופעלת דרך launchwrapper (Forge עד 1.12.2, LiteLoader), שדורש Java 8 לטלפון. היא עדיין לא כלולה בגרסה הזאת של האפליקציה ותגיע בעדכון.",
     "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which runs on Java 8 only. Choose Java 8 for it, or Auto.": "ההתקנה הזאת מופעלת דרך launchwrapper (Forge עד 1.12.2, LiteLoader), שפועל רק עם Java 8. בחרו עבורה Java 8 או ״אוטומטי״.",
     "This installation uses the game's shared server list.": "ההתקנה הזאת משתמשת ברשימת השרתים המשותפת של המשחק.",
     "This installation was created by a newer launcher and is read-only here.": "ההתקנה הזאת נוצרה בגרסה חדשה יותר של הלאנצ'ר, וכאן היא זמינה לקריאה בלבד.",
@@ -11423,7 +11513,7 @@
     "This screenshot no longer exists.": "צילום המסך הזה כבר לא קיים.",
     "This search can’t be done.": "אי אפשר לבצע חיפוש כזה.",
     "This server is not in the game's server list.": "השרת הזה לא נמצא ברשימת השרתים של המשחק.",
-    "This sign-in was replaced by a newer account action.": "פעולת ההתחברות הזאת הוחלפה בפעולה חדשה יותר בחשבון.",
+    "This sign-in was canceled because you did something else with your accounts.": "פעולת ההתחברות הזאת הוחלפה בפעולה חדשה יותר בחשבון.",
     "This theme isn’t one of the built-in themes or one of yours.": "ערכת העיצוב הזאת לא נמצאת בין הערכות המוכנות או הערכות שלכם.",
     "This value is out of range.": "הערך הזה מחוץ לטווח המותר.",
     "This version has changed. Try again.": "הגרסה הזאת השתנתה. נסו שוב.",
@@ -11568,7 +11658,7 @@
     "The public mirror is paused for now.": "שרת המראה הציבורי מושבת זמנית.",
     "The review service could not be reached. Try again later.": "לא ניתן להתחבר לשירות הביקורות. נסו שוב מאוחר יותר.",
     "The room's installation no longer exists.": "ההתקנה של החדר הזה כבר לא קיימת.",
-    "This computer has no graphics driver to install.": "אין מנהל התקן גרפי מתאים להתקנה במחשב הזה.",
+    "There’s no suitable graphics driver for this computer.": "אין מנהל התקן גרפי מתאים להתקנה במחשב הזה.",
     "This computer is not in that room now.": "המחשב הזה לא נמצא כרגע בחדר הזה.",
     "This is not available on a phone.": "האפשרות הזו לא זמינה בטלפון.",
     "This isn’t a supported transaction link.": "הקישור הזה לעסקה לא נתמך.",
@@ -11579,7 +11669,7 @@
     "Write a few words first.": "כתבו קודם כמה מילים.",
     "Couldn’t connect the cloud: the sign-in was declined.": "לא ניתן להתחבר לענן: הכניסה נדחתה.",
     "The cloud didn’t finish signing you in.": "ההתחברות לענן לא הושלמה.",
-    "This build of the launcher can’t connect this cloud.": "גרסת הלאנצ'ר הזו לא יכולה להתחבר לענן הזה.",
+    "This build of the launcher can’t connect to this cloud service.": "גרסת הלאנצ'ר הזו לא יכולה להתחבר לענן הזה.",
     "Sync doesn’t know this world.": "העולם הזה לא מוכר לסנכרון.",
     "Video languages must be up to 8 unique known language tags.": "אפשר לבחור עד 8 שפות מוכרות לסרטון, ללא כפילויות.",
     "A world’s view distance must be between 4 and 16 chunks.": "מרחק התצוגה בעולם חייב להיות בין 4 ל-16 צ'אנקים.",
@@ -11603,10 +11693,10 @@
     "The current host refused the world handoff.": "המארח הנוכחי דחה את העברת העולם.",
     "The transferred world files failed verification.": "קובצי העולם שהועברו לא עברו את בדיקת התקינות.",
     "The world handoff contains an invalid file entry.": "נמצאה רשומת קובץ לא תקינה בהעברת העולם.",
-    "The world handoff manifest does not match what the room promised.": "רשימת הקבצים להעברה לא תואמת לרשימה שהחדר הצהיר עליה.",
+    "The list of transferred world files doesn’t match the one the room sent earlier.": "רשימת הקבצים להעברה לא תואמת לרשימה שהחדר הצהיר עליה.",
     "The world handoff size does not match its files.": "גודל העברת העולם לא תואם לגודל הקבצים שלו.",
     "The world handoff was cancelled.": "העברת העולם בוטלה.",
-    "This world handoff uses an unsupported format.": "העברת העולם הזו משתמשת בפורמט לא נתמך.",
+    "This world can’t be handed over because its format isn’t supported.": "העברת העולם הזו משתמשת בפורמט לא נתמך.",
     "This file isn’t a Minecraft mod (.jar).": "הקובץ הזה אינו מוד של Minecraft (.jar).",
     "Drag in just one folder, zip or .mrpack.": "גרור לכאן רק תיקייה אחת, קובץ zip אחד או קובץ .mrpack אחד.",
     "Too many files selected.": "נבחרו יותר מדי קבצים.",
@@ -11650,7 +11740,7 @@
     "The check found a problem in a friend’s mod, so it was removed from this installation. Press Play again to start without it.": "בבדיקה נמצאה בעיה במוד של חבר, ולכן הוא הוסר מההתקנה הזו. לחצו שוב על „לשחק” כדי להפעיל את המשחק בלעדיו.",
     "The file couldn’t be added to this installation.": "לא ניתן להוסיף את הקובץ להתקנה הזו.",
     "The modpack’s name or description has words or a link that can’t be shown to everyone. Change them and publish again.": "השם או התיאור של חבילת המודים מכילים מילים או קישור שאי אפשר להציג לכולם. ערכו אותם ופרסמו שוב.",
-    "This code leads to a pack, not to a single file.": "הקוד הזה מוביל לחבילת מודים, לא לקובץ בודד.",
+    "This code is for a pack, not a single file.": "הקוד הזה מוביל לחבילת מודים, לא לקובץ בודד.",
     "This file can’t be added here.": "אי אפשר להוסיף כאן את הקובץ הזה.",
     "This file is still being checked, and this computer’s sandbox can’t turn off the internet for it. Try again once the check is done.": "הקובץ הזה עדיין בבדיקה, וארגז החול במחשב הזה לא יכול לחסום לו את הגישה לאינטרנט. נסו שוב אחרי שהבדיקה תסתיים.",
     "This file is still being checked. Try again in a few minutes.": "הקובץ הזה עדיין בבדיקה. נסו שוב בעוד כמה דקות.",
@@ -11714,6 +11804,8 @@
     "There is not enough free disk space for the download.": "אין מספיק מקום פנוי בדיסק להורדה.",
     "Too many native libraries for LabyMod.": "יש יותר מדי ספריות נייטיב עבור LabyMod.",
     "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "אי אפשר להתקין את חבילת המודים של החדר הזה, כי יש בה מודים שלא מופיעים ברשימה שלה. בקשו מבעלי החדר לפתוח שוב את העולם עם מודים.",
-    "Your device’s clock is wrong. Set the right date and time, then try again.": "השעון במכשיר הזה לא מכוון נכון. הגדירו את התאריך והשעה הנכונים ונסו שוב."
+    "Your device’s clock is wrong. Set the right date and time, then try again.": "השעון במכשיר הזה לא מכוון נכון. הגדירו את התאריך והשעה הנכונים ונסו שוב.",
+    "There’s nothing to bring in here. Choose another launcher’s folder, a mods folder or a zip with a world.": "אין כאן מה להעביר. אפשר לבחור תיקייה של לאנצ'ר אחר, תיקיית מודים או קובץ zip עם עולם.",
+    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "העולם הזה נוצר ב־Minecraft לטלפונים ולקונסולות (Bedrock Edition). אי אפשר לפתוח אותו ב־Java Edition."
   }
 }

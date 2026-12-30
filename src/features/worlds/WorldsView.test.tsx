@@ -224,13 +224,12 @@ describe('WorldsView', () => {
       });
     });
     expect(called(calls, 'worlds_rooms')).toHaveLength(0);
-    // The servers' column is there from the start; this service could not be asked.
+    // This service could not be asked: no empty place is kept for its servers.
     expect(called(calls, 'feed_server_ads')[0]?.args).toMatchObject({ place: 'worlds' });
-    expect(screen.getByRole('heading', { name: 'Online servers' })).toBeInTheDocument();
-    expect(await screen.findByText('No internet connection')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Online servers' })).toBeNull();
   });
 
-  it("keeps the servers' place while they come, and says when there are none", async () => {
+  it('shows no servers while they come and when there are none', async () => {
     let answer: (view: { ads: never[]; stale: boolean }) => void = () => undefined;
     setup(
       {
@@ -241,18 +240,13 @@ describe('WorldsView', () => {
       },
       false,
     );
-    const servers = screen.getByRole('heading', { name: 'Online servers' }).closest('section');
-    expect(within(servers as HTMLElement).getByRole('status')).toHaveTextContent(
-      'Looking for servers…',
-    );
+    expect(screen.queryByRole('heading', { name: 'Online servers' })).toBeNull();
     await act(async () => {
       answer({ ads: [], stale: false });
       await Promise.resolve();
     });
-    expect(
-      await within(servers as HTMLElement).findByText('No servers to show right now.'),
-    ).toBeInTheDocument();
-    expect(within(servers as HTMLElement).queryByText('No internet connection')).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Online servers' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Sign in' })).toBeInTheDocument();
   });
 
   it('shows the servers read before at once while it asks again', async () => {
@@ -281,7 +275,6 @@ describe('WorldsView', () => {
     // Worlds shown again: the tile is there before the service answers.
     setup({ feed_server_ads: () => new Promise(() => undefined) }, false);
     expect(screen.getByRole('article', { name: 'Ad: Northern Land' })).toBeInTheDocument();
-    expect(screen.queryByText('Looking for servers…')).toBeNull();
   });
 
   it('lists rooms and opens the own world for friends', async () => {
@@ -453,7 +446,7 @@ describe('WorldsView', () => {
     });
     expect(await screen.findByText(/Your launcher nick can’t be/)).toBeInTheDocument();
     expect(screen.getByText('The world is full.')).toBeInTheDocument();
-    expect(screen.getByText('Lost connection to the host.')).toBeInTheDocument();
+    expect(screen.getByText('Couldn’t join \u2068Friend world\u2069')).toBeInTheDocument();
     // A lost connection says nothing about its path.
     expect(screen.queryByText(/relay\.lapi\.sh, as no direct path/)).toBeNull();
   });
@@ -514,7 +507,7 @@ describe('WorldsView', () => {
         },
       }),
     });
-    expect(await screen.findByText(/Reconnecting/)).toBeInTheDocument();
+    expect(await screen.findByText('Connection lost. Reconnecting…')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Reconnect' })).toBeNull();
   });
 
@@ -533,7 +526,7 @@ describe('WorldsView', () => {
         },
       }),
     });
-    expect(await screen.findByText(/through our relay server in Istanbul/)).toBeInTheDocument();
+    expect(await screen.findByText('Connected through a relay: Istanbul')).toBeInTheDocument();
   });
 
   it('says the room is opened again after a lapsed lease, with the world still running', async () => {
@@ -552,11 +545,11 @@ describe('WorldsView', () => {
       }),
     });
     expect(
-      await screen.findByText(/We lost the connection to our world server/),
+      await screen.findByText('The connection dropped. Your friends will reconnect automatically.'),
     ).toBeInTheDocument();
     expect(screen.queryByText(/opened on another computer/)).toBeNull();
     expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
-    expect(screen.getByText('\u2068Our base\u2069 is open')).toBeInTheDocument();
+    expect(screen.getByText('\u2068Our base\u2069 is reopening')).toBeInTheDocument();
   });
 
   it('says the hosted world closed, and why, until it is put away', async () => {
@@ -576,7 +569,7 @@ describe('WorldsView', () => {
     });
     const band = within(await screen.findByRole('region', { name: 'World state' }));
     expect(await band.findByText('\u2068Our base\u2069 is closed')).toBeInTheDocument();
-    expect(band.getByText(/The world’s server didn’t shut down properly,/)).toBeInTheDocument();
+    expect(band.getByText(/^The server stopped with an error\./)).toBeInTheDocument();
     expect(band.queryByRole('button', { name: 'Play' })).toBeNull();
     fireEvent.click(band.getByRole('button', { name: 'Close' }));
     await waitFor(() => {
@@ -804,6 +797,114 @@ describe('WorldsView', () => {
     };
     expect(payload.name).toBe('New world');
     expect(payload.settings.maxPlayers).toBe(7);
+  });
+
+  it('takes a waiting world that left with its player for no made one', async () => {
+    const waiting = {
+      id: 'w-1',
+      name: 'Mod island',
+      instanceId: 'i-1',
+      mods: [{ name: 'BelowLand-2.3.jar', state: 'checking' }],
+      blocked: false,
+      slow: false,
+      failed: null,
+    };
+    const { calls, now } = setup({ worlds_state: () => ({ ...idle, waiting: [waiting] }) });
+    await screen.findByText('Mod island');
+    const asked = called(calls, 'worlds_rooms').length;
+    // Another player signs in over this one: their rooms are read, once.
+    now({
+      account: accountFixture({
+        launcherAccount: {
+          id: FRIEND,
+          nick: 'Guest_One',
+          emailVerified: true,
+          signingIn: false,
+          needsSignIn: false,
+          problem: null,
+          phoneOperationId: null,
+        },
+      }),
+    });
+    await act(async () => {
+      await emit('worlds://state', idle);
+    });
+    expect(screen.queryByText('Mod island')).toBeNull();
+    expect(called(calls, 'worlds_rooms')).toHaveLength(asked + 1);
+  });
+
+  it('keeps a world waiting for its mods in the list, and shows its room once made', async () => {
+    const waiting = (state: string, more = {}) => ({
+      id: 'w-1',
+      name: 'Mod island',
+      instanceId: 'i-1',
+      mods: [{ name: 'BelowLand-2.3.jar', state }],
+      blocked: false,
+      slow: false,
+      failed: null,
+      ...more,
+    });
+    const { calls } = setup(
+      { worlds_state: () => ({ ...idle, waiting: [waiting('searching')] }) },
+      true,
+      {},
+      [instanceFixture({ id: 'i-1', health: 'ready' })],
+    );
+    const row = () => screen.getByText('Mod island').closest('li') as HTMLElement;
+    await screen.findByText('Mod island');
+    expect(row()).toHaveTextContent('waiting for \u2068BelowLand\u2069');
+    expect(row()).toHaveTextContent('Your world will be created as soon as it’s ready.');
+    expect(within(row()).queryByRole('button', { name: 'Open the game' })).toBeNull();
+    // The check takes long: the row says how to play together meanwhile.
+    await act(async () => {
+      await emit('worlds://state', { ...idle, waiting: [waiting('checking', { slow: true })] });
+    });
+    expect(row()).toHaveTextContent('The check is taking a while');
+    within(row()).getByRole('button', { name: 'Open the game' });
+    // The mods came, but the installation's game holds its files.
+    await act(async () => {
+      await emit('worlds://state', { ...idle, waiting: [waiting('ready', { blocked: true })] });
+    });
+    expect(row()).toHaveTextContent('Your world will be created once the game is closed.');
+    // Nowhere to be found: it stops, and says how to play together all the same.
+    await act(async () => {
+      await emit('worlds://state', { ...idle, waiting: [waiting('not_found')] });
+    });
+    expect(row()).toHaveTextContent('world wasn’t created');
+    expect(row()).toHaveTextContent('We couldn’t find \u2068BelowLand\u2069.');
+    within(row()).getByRole('button', { name: 'Open the game' });
+    // Another of its mods is harmful: the game with them is not offered.
+    const failed = {
+      code: 'INVALID_INPUT',
+      message:
+        'The catalog blocks these mods as harmful: x.jar. Remove them from the installation.',
+      retryable: false,
+      diagnosticId: 'd-1',
+    };
+    await act(async () => {
+      await emit('worlds://state', { ...idle, waiting: [waiting('not_found', { failed })] });
+    });
+    expect(row()).toHaveTextContent('blocks these mods as harmful');
+    expect(within(row()).queryByRole('button', { name: 'Open the game' })).toBeNull();
+    fireEvent.click(within(row()).getByRole('button', { name: 'Remove' }));
+    await waitFor(() => {
+      expect(called(calls, 'worlds_waiting_drop')[0]?.args).toEqual({ id: 'w-1' });
+    });
+    const asked = called(calls, 'worlds_rooms').length;
+    await act(async () => {
+      await emit('worlds://state', idle);
+    });
+    expect(called(calls, 'worlds_rooms')).toHaveLength(asked);
+    // One that was made is a room now: the list is read again.
+    await act(async () => {
+      await emit('worlds://state', { ...idle, waiting: [{ ...waiting('checking'), id: 'w-2' }] });
+    });
+    await act(async () => {
+      await emit('worlds://state', idle);
+    });
+    await waitFor(() => {
+      expect(called(calls, 'worlds_rooms')).toHaveLength(asked + 1);
+    });
   });
 
   it('makes a world with the mods of an installation, on its version', async () => {
@@ -1234,7 +1335,7 @@ describe('WorldsView', () => {
       band.getByText('18 TPS, 55.4 ms per tick · Memory: 1.5 GiB of 2.0 GiB'),
     ).toBeInTheDocument();
     expect(
-      band.getByText('The server fell behind 2 times in the last 10 minutes'),
+      band.getByText('The server can’t keep up: it fell behind 2 times in 10 minutes.'),
     ).toBeInTheDocument();
     // How to play in it opens from "?" by the title, the band's only button.
     expect(band.getAllByRole('button')).toHaveLength(1);
@@ -1602,11 +1703,14 @@ describe('WorldsView', () => {
     });
   });
 
-  it('says when there are no single-player worlds, in its own words', async () => {
+  it('leaves the single-player worlds out when there are none', async () => {
     setup({ worlds_importable: () => [] });
-    expect(
-      await screen.findByText('You don’t have any single-player worlds in your installations yet.'),
-    ).toBeInTheDocument();
+    await screen.findByText('Our base');
+    await waitFor(() => {
+      expect(
+        screen.queryByRole('heading', { name: 'Your single-player worlds' }),
+      ).not.toBeInTheDocument();
+    });
   });
 
   it('hands the focus to the band when a room starts here, and to the title when it ends', async () => {
@@ -1652,10 +1756,8 @@ describe('WorldsView', () => {
       }),
     });
     const band = within(await screen.findByRole('region', { name: 'World state' }));
-    // Play keeps the focus it may have, and does nothing yet.
-    const play = band.getByRole('button', { name: 'Play' });
-    expect(play).toHaveAttribute('aria-disabled', 'true');
-    fireEvent.click(play);
+    // Nothing to play until it is back.
+    expect(band.queryByRole('button', { name: 'Play' })).toBeNull();
     fireEvent.click(band.getByRole('button', { name: 'Leave world' }));
     await waitFor(() => {
       expect(called(calls, 'worlds_disconnect')).toHaveLength(1);
@@ -2763,7 +2865,7 @@ describe('WorldsView', () => {
     expect(
       when.getByRole('img', { name: /^Hours played by day of the week: / }),
     ).toBeInTheDocument();
-    fireEvent.click(card.getByRole('button', { name: 'Ask to open' }));
+    fireEvent.click(card.getByRole('button', { name: 'Ask them to open it' }));
     await card.findByText(/^Request sent to your chat with .?Guest_One.?$/);
     expect(called(calls, 'friends_open_direct')[0]?.args.id).toBe(FRIEND);
     expect(called(calls, 'friends_send')[0]?.args).toMatchObject({
@@ -2771,7 +2873,7 @@ describe('WorldsView', () => {
       body: `🔓 world ${OTHER}`,
     });
     // Asked once: the button says so and sends nothing more.
-    fireEvent.click(card.getByRole('button', { name: 'Ask to open' }));
+    fireEvent.click(card.getByRole('button', { name: 'Ask them to open it' }));
     expect(called(calls, 'friends_send')).toHaveLength(1);
   });
 
@@ -2949,7 +3051,7 @@ describe('WorldsView', () => {
     );
     const card = within(await screen.findByRole('region', { name: '1 of 8 playing' }));
     expect(card.getByText(/has the world open/)).toBeInTheDocument();
-    expect(card.queryByRole('button', { name: 'Ask to open' })).toBeNull();
+    expect(card.queryByRole('button', { name: 'Ask them to open it' })).toBeNull();
   });
 
   it('shows no room settings to a member', async () => {
@@ -3070,7 +3172,7 @@ describe('WorldsView', () => {
       targetAccount: FRIEND,
     });
     const banner = within(await screen.findByRole('region', { name: 'Hand off hosting' }));
-    expect(banner.getByText(/Handing off hosting to/)).toBeInTheDocument();
+    expect(banner.getByText(/^Handing over/)).toBeInTheDocument();
     fireEvent.click(banner.getByRole('button', { name: 'Cancel' }));
     await waitFor(() => {
       expect(called(calls, 'worlds_handoff_cancel')).toHaveLength(1);
@@ -3194,9 +3296,11 @@ describe('WorldsView', () => {
       ),
     );
     const banner = within(await screen.findByRole('region', { name: 'Hand off hosting' }));
-    expect(banner.getByText(/wants to hand off hosting to you/)).toBeInTheDocument();
+    expect(
+      banner.getByText('\u2068Misha\u2069 is handing over \u2068Friend world\u2069 to you'),
+    ).toBeInTheDocument();
     expect(banner.getByText(/42 files/)).toBeInTheDocument();
-    fireEvent.click(banner.getByRole('button', { name: 'Accept and download' }));
+    fireEvent.click(banner.getByRole('button', { name: 'Accept' }));
     await waitFor(() => {
       expect(called(calls, 'worlds_handoff_accept')).toHaveLength(1);
     });
@@ -3228,7 +3332,10 @@ describe('WorldsView', () => {
         takerEndpoint: null,
       },
     };
-    for (const handoffId of ['99999999-9999-4999-8999-999999999995', HANDOFF]) {
+    for (const [handoffId, accept] of [
+      ['99999999-9999-4999-8999-999999999995', 'Accept'],
+      [HANDOFF, 'Accept again'],
+    ] as const) {
       setup({
         worlds_state: () => ({
           ...idle,
@@ -3254,7 +3361,7 @@ describe('WorldsView', () => {
         ),
       );
       const banner = within(await screen.findByRole('region', { name: 'Hand off hosting' }));
-      expect(banner.getByRole('button', { name: 'Accept and download' })).toBeInTheDocument();
+      expect(banner.getByRole('button', { name: accept })).toBeInTheDocument();
       expect(banner.getByRole('button', { name: 'Decline' })).toBeInTheDocument();
       cleanup();
     }
@@ -3302,7 +3409,7 @@ describe('WorldsView', () => {
       expect(
         banner.getByText('Open Fenek on a computer to accept this world and host it.'),
       ).toBeInTheDocument();
-      expect(banner.queryByRole('button', { name: 'Accept and download' })).toBeNull();
+      expect(banner.queryByRole('button', { name: 'Accept' })).toBeNull();
       expect(banner.getByRole('button', { name: 'Decline' })).toBeInTheDocument();
     } finally {
       Object.defineProperty(navigator, 'userAgent', {

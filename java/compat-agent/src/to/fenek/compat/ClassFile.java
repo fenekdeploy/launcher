@@ -539,6 +539,15 @@ final class ClassFile {
      * moves. Returns how many.
      */
     static int retarget(byte[] codeAttribute, int from, int to) throws IOException {
+        return retarget(codeAttribute, from, to, false);
+    }
+
+    /**
+     * As above; {@code ownPrivate} also changes {@code invokespecial}, how a class of Java 8
+     * calls a private method of its own.
+     */
+    static int retarget(byte[] codeAttribute, int from, int to, boolean ownPrivate)
+            throws IOException {
         int length = ((codeAttribute[4] & 0xFF) << 24) | ((codeAttribute[5] & 0xFF) << 16)
                 | ((codeAttribute[6] & 0xFF) << 8) | (codeAttribute[7] & 0xFF);
         int start = 8;
@@ -546,7 +555,7 @@ final class ClassFile {
         int changed = 0;
         while (pc < length) {
             int op = codeAttribute[start + pc] & 0xFF;
-            if (op == 0xB8 || op == 0xB6) {
+            if (op == 0xB8 || op == 0xB6 || (ownPrivate && op == 0xB7)) {
                 int at = start + pc + 1;
                 int index = ((codeAttribute[at] & 0xFF) << 8) | (codeAttribute[at + 1] & 0xFF);
                 if (index == from) {

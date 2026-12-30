@@ -70,6 +70,7 @@ function Way({
         <span className={styles.state}>{state}</span>
       </span>
       {children !== undefined && <span className={styles.actions}>{children}</span>}
+      {children !== undefined && <Icon name="next" size={18} mirror className={styles.go} />}
     </li>
   );
 }

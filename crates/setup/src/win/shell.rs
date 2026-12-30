@@ -3,21 +3,27 @@
 //! progress and the window's icon.
 
 use std::ffi::c_void;
+use std::path::Path;
 
 use windows::Win32::Foundation::CloseHandle;
-use windows::Win32::Foundation::{COLORREF, HWND};
+use windows::Win32::Foundation::{COLORREF, FILETIME, HWND, SYSTEMTIME};
 use windows::Win32::Globalization::{
-    GetUserDefaultUILanguage, GetUserPreferredUILanguages, LCIDToLocaleName, MUI_LANGUAGE_NAME,
+    DATE_SHORTDATE, GetDateFormatEx, GetTimeFormatEx, GetUserDefaultUILanguage,
+    GetUserPreferredUILanguages, LCIDToLocaleName, MUI_LANGUAGE_NAME, TIME_NOSECONDS,
 };
 use windows::Win32::Graphics::Dwm::{DWMWINDOWATTRIBUTE, DwmSetWindowAttribute};
 use windows::Win32::Graphics::Gdi::{
     BI_RGB, BITMAPINFO, BITMAPINFOHEADER, DIB_RGB_COLORS, DeleteObject, GetDC, GetDIBits, ReleaseDC,
 };
+use windows::Win32::Storage::EnhancedStorage::PKEY_AppUserModel_ID;
 use windows::Win32::Storage::FileSystem::{
     BusTypeMmc, BusTypeSd, BusTypeUsb, CreateFileW, FILE_FLAGS_AND_ATTRIBUTES, FILE_SHARE_READ,
     FILE_SHARE_WRITE, GetDiskFreeSpaceExW, GetDriveTypeW, GetLogicalDrives, OPEN_EXISTING,
 };
-use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, CoCreateInstance, CoTaskMemFree};
+use windows::Win32::System::Com::StructuredStorage::PROPVARIANT;
+use windows::Win32::System::Com::{
+    CLSCTX_INPROC_SERVER, CoCreateInstance, CoTaskMemFree, IPersistFile,
+};
 use windows::Win32::System::IO::DeviceIoControl;
 use windows::Win32::System::Ioctl::{
     IOCTL_STORAGE_QUERY_PROPERTY, PropertyStandardQuery, STORAGE_DEVICE_DESCRIPTOR,
@@ -25,17 +31,21 @@ use windows::Win32::System::Ioctl::{
 };
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::System::Registry::HKEY_CURRENT_USER;
+use windows::Win32::System::Time::{FileTimeToSystemTime, SystemTimeToTzSpecificLocalTime};
+use windows::Win32::UI::Shell::PropertiesSystem::{IPropertyStore, PSCoerceToCanonicalValue};
 use windows::Win32::UI::Shell::{
     FOS_FORCEFILESYSTEM, FOS_PATHMUSTEXIST, FOS_PICKFOLDERS, FileOpenDialog, IFileOpenDialog,
-    IShellItem, ITaskbarList3, SHCreateItemFromParsingName, SIGDN_FILESYSPATH, ShellExecuteW,
-    TBPF_ERROR, TBPF_INDETERMINATE, TBPF_NOPROGRESS, TBPF_NORMAL, TaskbarList,
+    IShellItem, IShellLinkW, ITaskbarList3, SHCreateItemFromParsingName, SIGDN_FILESYSPATH,
+    ShellExecuteW, ShellLink, TBPF_ERROR, TBPF_INDETERMINATE, TBPF_NOPROGRESS, TBPF_NORMAL,
+    TaskbarList,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
     DestroyIcon, GetIconInfo, HICON, ICONINFO, IMAGE_ICON, LR_DEFAULTCOLOR, LoadImageW,
     SW_SHOWNORMAL,
 };
-use windows::core::{HSTRING, PCWSTR, PWSTR, w};
+use windows::core::{HSTRING, Interface, PCWSTR, PWSTR, w};
 
+use crate::help::When;
 use crate::sys;
 use crate::ui::Color;
 use crate::ui::text::Lang;
@@ -76,7 +86,8 @@ pub fn pick_folder(owner: HWND, title: &str, start: &str) -> Option<String> {
 
 /// Opens a page of ours in the browser.
 pub fn open_url(owner: HWND, url: &str) {
-    // Only our own pages: the address is fixed in the program, never from outside.
+    // The address is fixed in the program, never from outside; at most a file's hash
+    // counted here is in it.
     if !url.starts_with("https://") {
         return;
     }
@@ -90,6 +101,46 @@ pub fn open_url(owner: HWND, url: &str) {
             None,
             SW_SHOWNORMAL,
         );
+    }
+}
+
+/// Opens Windows' own page for freeing disk space.
+pub fn open_storage(owner: HWND) {
+    // SAFETY: the strings live through the call.
+    unsafe {
+        ShellExecuteW(
+            Some(owner),
+            w!("open"),
+            w!("ms-settings:storagesense"),
+            None,
+            None,
+            SW_SHOWNORMAL,
+        );
+    }
+}
+
+/// The launcher's name for Windows, as its package writes it into the shortcuts: Windows
+/// shows notifications only from a program whose shortcut has it.
+const APP_ID: &str = "to.fenek.launcher";
+
+/// Puts the launcher's shortcut into `folder`, named as the package names it.
+pub fn make_shortcut(folder: &Path, exe: &Path) -> windows::core::Result<()> {
+    let at = folder.join(format!("{}.lnk", crate::plan::PRODUCT_DIR));
+    // SAFETY: COM calls on objects made here; the strings live through each call.
+    unsafe {
+        let link: IShellLinkW = CoCreateInstance(&ShellLink, None, CLSCTX_INPROC_SERVER)?;
+        link.SetPath(&HSTRING::from(exe.as_os_str()))?;
+        if let Some(dir) = exe.parent() {
+            link.SetWorkingDirectory(&HSTRING::from(dir.as_os_str()))?;
+        }
+        let store: IPropertyStore = link.cast()?;
+        // As the key's own kind of text, not the BSTR it is made as.
+        let mut id = PROPVARIANT::from(APP_ID);
+        PSCoerceToCanonicalValue(&PKEY_AppUserModel_ID, &mut id)?;
+        store.SetValue(&PKEY_AppUserModel_ID, &id)?;
+        store.Commit()?;
+        let file: IPersistFile = link.cast()?;
+        file.Save(&HSTRING::from(at.as_os_str()), true)
     }
 }
 
@@ -498,6 +549,59 @@ pub fn clipboard_text(hwnd: HWND, limit: usize) -> Option<String> {
         let _ = CloseClipboard();
         text
     }
+}
+
+/// `secs` since 1970 on this computer's clock.
+fn local_time(secs: i64) -> Option<SYSTEMTIME> {
+    /// Windows counts from 1601, in tenths of a microsecond.
+    const FROM_1601: i64 = 11_644_473_600;
+    let ticks = secs.checked_add(FROM_1601)?.checked_mul(10_000_000)?;
+    let ticks = u64::try_from(ticks).ok()?;
+    let file = FILETIME {
+        dwLowDateTime: ticks as u32,
+        dwHighDateTime: (ticks >> 32) as u32,
+    };
+    let (mut utc, mut local) = (SYSTEMTIME::default(), SYSTEMTIME::default());
+    // SAFETY: plain structures of ours, read and written during the calls.
+    unsafe {
+        FileTimeToSystemTime(&file, &mut utc).ok()?;
+        SystemTimeToTzSpecificLocalTime(None, &utc, &mut local).ok()?;
+    }
+    Some(local)
+}
+
+/// When `secs` since 1970 was, seen from `now`, in the way the language `tag` writes it.
+pub fn when(secs: i64, now: i64, tag: &str) -> Option<When> {
+    let (then, today) = (local_time(secs)?, local_time(now)?);
+    let day = |t: &SYSTEMTIME| {
+        crate::help::days(i64::from(t.wYear), i64::from(t.wMonth), i64::from(t.wDay))
+    };
+    let tag = HSTRING::from(tag);
+    let mut text = [0u16; 80];
+    let recent = day(&today) - day(&then);
+    // SAFETY: the time and the buffer live through the calls.
+    let n = unsafe {
+        if matches!(recent, 0 | 1) {
+            GetTimeFormatEx(&tag, TIME_NOSECONDS, Some(&then), None, Some(&mut text))
+        } else {
+            let none = PCWSTR::null();
+            GetDateFormatEx(
+                &tag,
+                DATE_SHORTDATE,
+                Some(&then),
+                none,
+                Some(&mut text),
+                none,
+            )
+        }
+    };
+    let n = usize::try_from(n).ok()?.checked_sub(1)?;
+    let text = String::from_utf16_lossy(text.get(..n)?);
+    Some(match recent {
+        0 => When::Today(text),
+        1 => When::Yesterday(text),
+        _ => When::Date(text),
+    })
 }
 
 #[cfg(test)]

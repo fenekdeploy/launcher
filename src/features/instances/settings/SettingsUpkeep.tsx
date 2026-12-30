@@ -22,7 +22,7 @@ export function SettingsUpkeep({
   onDeleted,
 }: {
   instance: InstanceSummary;
-  /** Something runs, so the installation cannot be verified or deleted now. */
+  /** Work of the installation runs, so it cannot be deleted now. */
   busy: boolean;
   onOpenBackups?: (() => void) | undefined;
   onMakeSimilar: () => void;

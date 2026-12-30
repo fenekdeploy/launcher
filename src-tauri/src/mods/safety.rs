@@ -721,14 +721,20 @@ pub fn inspect_archive(path: &Path) -> Vec<SafetyFinding> {
     let mut findings = Vec::new();
     let mut seen = HashSet::new();
     let mut file = std::io::BufReader::new(file);
-    let read_one_way = mod_meta::archive::open_checked(&mut file).is_ok();
+    let mut unpack = mod_meta::archive::UnpackBudget::default();
+    let read_one_way = mod_meta::archive::open_checked(&mut file, &mut unpack).is_ok();
     if file.rewind().is_err() {
         return Vec::new();
     }
-    // A zip that reads another way elsewhere, or that only another reader opens.
+    let mut first = [0u8; HEADER_PEEK_BYTES];
+    let Ok(read) = read_prefix(&mut file, &mut first) else {
+        return Vec::new();
+    };
+    // A zip that reads another way elsewhere, or that only another reader opens: one that
+    // goes from the first byte needs no end records, and ones that cannot be followed are
+    // some too.
     let hidden = !read_one_way
-        && (zip::ZipArchive::new(&mut file).is_ok()
-            // End records that cannot be followed are some too.
+        && (mod_meta::archive::reads_from_first(&first[..read])
             || !mod_meta::archive::ends(&mut file).is_ok_and(|ends| ends.is_empty()));
     if file.rewind().is_err() {
         return findings;
@@ -736,6 +742,7 @@ pub fn inspect_archive(path: &Path) -> Vec<SafetyFinding> {
     let mut budget = NestedBudget {
         bytes: MAX_NESTED_TOTAL,
         archives: MAX_NESTED_ARCHIVES,
+        unpack,
     };
     let whole = inspect_zip_reader(file, 0, "", &mut findings, &mut seen, &mut budget);
     if hidden || !whole {
@@ -759,6 +766,8 @@ pub fn inspect_archive(path: &Path) -> Vec<SafetyFinding> {
 struct NestedBudget {
     bytes: u64,
     archives: u32,
+    /// What the checks may still unpack.
+    unpack: mod_meta::archive::UnpackBudget,
 }
 
 /// Looks through an archive; whether it was all of it (true for what opens as none).
@@ -773,16 +782,21 @@ fn inspect_zip_reader<R: Read + Seek>(
     let Ok(length) = reader.seek(SeekFrom::End(0)) else {
         return false;
     };
-    let Ok(mut archive) = zip::ZipArchive::new(reader) else {
+    // One whose directory reads several ways is not looked through: whoever opened it for the
+    // check was refused, and says so.
+    let Ok(mut archive) = mod_meta::archive::open(reader) else {
         return true;
     };
+    let listed = mod_meta::nested::listed_jars(&mut archive);
     // Bytes of the archive its entries take.
     let mut taken = 0u64;
     let count = archive.len().min(MAX_ENTRIES);
-    let whole = archive.len() <= MAX_ENTRIES;
+    let mut whole = archive.len() <= MAX_ENTRIES && !listed.unread;
 
     for idx in 0..count {
+        // One that does not open, read or tell its name may do so elsewhere.
         let Ok(mut entry) = archive.by_index(idx) else {
+            whole = false;
             continue;
         };
         // More than there are: entries lie over each other, and each would be read anew.
@@ -797,31 +811,88 @@ fn inspect_zip_reader<R: Read + Seek>(
             .name()
             .map(|name| mod_meta::entry_name(&name).to_owned())
         else {
+            whole = false;
             continue;
         };
         let display = display_entry(prefix, &raw_name);
         let ext = extension_lower(&raw_name);
+        let named_archive = matches!(ext.as_deref(), Some("jar" | "zip"));
+        // A loader opens such a file whatever it is called or begins with.
+        let listed_here = !named_archive
+            && listed
+                .names
+                .contains(&mod_meta::nested::jar_path(&raw_name));
 
+        // A program or a library by its name: said so already, whatever it begins with.
+        let mut told = false;
         if let Some(ext) = ext.as_deref() {
             if NATIVE_LIB_EXTS.contains(&ext) {
                 push_finding(
                     findings,
                     seen,
-                    SafetyFinding::NativeLibrary { entry: display },
+                    SafetyFinding::NativeLibrary {
+                        entry: display.clone(),
+                    },
                 );
-                continue;
+                told = true;
             }
             if PROGRAM_EXTS.contains(&ext) {
                 push_finding(
                     findings,
                     seen,
-                    SafetyFinding::EmbeddedProgram { entry: display },
+                    SafetyFinding::EmbeddedProgram {
+                        entry: display.clone(),
+                    },
                 );
-                continue;
+                told = true;
             }
-            if matches!(ext, "jar" | "zip") {
-                let whole = read_nested(&mut entry, depth, budget).is_some_and(|bytes| {
-                    inspect_zip_reader(
+        }
+
+        // Whatever its name, a class's too: a program is told by its first bytes.
+        let mut head = [0u8; HEADER_PEEK_BYTES];
+        let Ok(n) = read_prefix(&mut entry, &mut head) else {
+            if named_archive || listed_here {
+                push_finding(
+                    findings,
+                    seen,
+                    SafetyFinding::UnreadableNested { entry: display },
+                );
+            } else {
+                whole = false;
+            }
+            continue;
+        };
+        if !told && is_executable_magic(&head[..n]) {
+            push_finding(
+                findings,
+                seen,
+                SafetyFinding::DisguisedExecutable {
+                    entry: display.clone(),
+                },
+            );
+        }
+        // An archive under another name is one all the same.
+        let nested = named_archive || mod_meta::archive::reads_from_first(&head[..n]);
+        if !nested && !listed_here {
+            continue;
+        }
+        let size = entry.size();
+        let mut data = Cursor::new(&head[..n]).chain(entry);
+        let deeper = depth < MAX_DEPTH && budget.archives > 0;
+        let bytes = if nested && !deeper {
+            None
+        } else {
+            read_nested(&mut data, size, budget)
+        };
+        let whole = match bytes {
+            // Named in a list but no archive, such as the mod's picture.
+            Some(bytes) if !nested && !mod_meta::archive::zip_like(&bytes) => true,
+            Some(bytes) => {
+                budget.archives = budget.archives.saturating_sub(1);
+                deeper
+                    && mod_meta::archive::open_checked(Cursor::new(&bytes), &mut budget.unpack)
+                        .is_ok()
+                    && inspect_zip_reader(
                         Cursor::new(bytes),
                         depth + 1,
                         &display,
@@ -829,65 +900,43 @@ fn inspect_zip_reader<R: Read + Seek>(
                         seen,
                         budget,
                     )
-                });
-                // Whatever kept it from being read, what it holds is not known.
-                if !whole {
-                    push_finding(
-                        findings,
-                        seen,
-                        SafetyFinding::UnreadableNested { entry: display },
-                    );
-                }
-                continue;
             }
-        }
-
-        // Whatever its name, a class's too: a program is told by its first bytes.
-        let mut head = [0u8; HEADER_PEEK_BYTES];
-        let n = read_prefix(&mut entry, &mut head);
-        if is_executable_magic(&head[..n]) {
+            None => false,
+        };
+        // Whatever kept it from being read, what it holds is not known.
+        if !whole {
             push_finding(
                 findings,
                 seen,
-                SafetyFinding::DisguisedExecutable { entry: display },
+                SafetyFinding::UnreadableNested { entry: display },
             );
         }
     }
     whole
 }
 
-/// A nested archive's bytes; `None` when it lies too deep, is too large, costs more than
-/// the file has left, does not read to its end or opens as no archive. The size it states
-/// is not trusted.
-fn read_nested<R: Read>(
-    entry: &mut zip::read::ZipFile<'_, R>,
-    depth: usize,
-    budget: &mut NestedBudget,
-) -> Option<Vec<u8>> {
+/// A nested file's bytes; `None` when it is too large, costs more than the file has left or
+/// does not read to its end. The size it states is not trusted.
+fn read_nested<R: Read>(entry: &mut R, size: u64, budget: &mut NestedBudget) -> Option<Vec<u8>> {
     let cap = MAX_NESTED_BYTES.min(budget.bytes);
-    if depth >= MAX_DEPTH || budget.archives == 0 || entry.size() > cap {
+    if size > cap {
         return None;
     }
-    budget.archives -= 1;
     let mut bytes = Vec::new();
     let read = entry.take(cap + 1).read_to_end(&mut bytes).is_ok();
     budget.bytes = budget.bytes.saturating_sub(bytes.len() as u64);
-    (read
-        && bytes.len() as u64 <= cap
-        && mod_meta::archive::open_checked(Cursor::new(&bytes)).is_ok())
-    .then_some(bytes)
+    (read && bytes.len() as u64 <= cap).then_some(bytes)
 }
 
-fn read_prefix<R: Read>(reader: &mut R, buf: &mut [u8]) -> usize {
+fn read_prefix<R: Read>(reader: &mut R, buf: &mut [u8]) -> std::io::Result<usize> {
     let mut total = 0;
     while total < buf.len() {
-        match reader.read(&mut buf[total..]) {
-            Ok(0) => break,
-            Ok(n) => total += n,
-            Err(_) => break,
+        match reader.read(&mut buf[total..])? {
+            0 => break,
+            n => total += n,
         }
     }
-    total
+    Ok(total)
 }
 
 fn push_finding(
@@ -979,9 +1028,96 @@ mod tests {
         assert!(inspect_archive(&few).is_empty());
     }
 
+    #[test]
+    fn nested_archives_share_what_a_file_may_unpack_to() {
+        let dir = tempfile::tempdir().unwrap();
+        let zeros = vec![0u8; 256 << 20];
+        let inner = std::fs::read(write_zip(dir.path(), "inner.jar", &[("a", &zeros)])).unwrap();
+        let names: Vec<String> = (0..6).map(|i| format!("n{i}.jar")).collect();
+        let entries: Vec<(&str, &[u8])> = names
+            .iter()
+            .map(|n| (n.as_str(), inner.as_slice()))
+            .collect();
+        // Each is within the bounds, all of them are not.
+        assert!(inspect_archive(&write_zip(dir.path(), "few.jar", &entries[..2])).is_empty());
+        let findings = inspect_archive(&write_zip(dir.path(), "many.jar", &entries));
+        assert!(
+            matches!(
+                findings.last(),
+                Some(SafetyFinding::UnreadableNested { entry }) if entry == "n5.jar"
+            ),
+            "{findings:?}"
+        );
+    }
+
     /// Reads a whole zip made here back, for nesting.
     fn nest(dir: &Path, name: &str, entries: &[(&str, &[u8])]) -> Vec<u8> {
         std::fs::read(write_zip(dir, name, entries)).unwrap()
+    }
+
+    #[test]
+    fn an_archive_under_another_name_is_looked_into() {
+        let dir = tempfile::tempdir().unwrap();
+        let forge = "META-INF/jarjar/metadata.json";
+        let list = |path: &str| format!(r#"{{"jars":[{{"path":"{path}"}}]}}"#);
+        let inner = nest(dir.path(), "i.jar", &[("tool.exe", &minimal_pe())]);
+        let behind = [&b"\xCA\xFE\xBA\xBE\0\0\0\x34 and more"[..], &inner].concat();
+        let found = |entries: &[(&str, &[u8])]| {
+            inspect_archive(&write_zip(dir.path(), "outer.jar", entries))
+        };
+        let program = |entry: &str| SafetyFinding::EmbeddedProgram {
+            entry: format!("{entry}!/tool.exe"),
+        };
+        // By its first bytes, or by a loader's list whatever it begins with.
+        assert_eq!(found(&[("a/lib.dat", &inner)]), [program("a/lib.dat")]);
+        assert!(found(&[("a/lib.dat", &behind)]).is_empty());
+        for name in ["a/lib.dat", "a/Helper.class", "a/lib"] {
+            let entries = [(forge, list(name).into_bytes()), (name, behind.clone())];
+            let entries = entries.each_ref().map(|(n, b)| (*n, b.as_slice()));
+            assert_eq!(found(&entries), [program(name)]);
+        }
+        let listed = list("a/lib.dat");
+        let newer = "META-INF/versions/9/a/lib.dat";
+        assert_eq!(
+            found(&[(forge, listed.as_bytes()), (newer, &behind)]),
+            [program(newer)]
+        );
+        let named = list("a/x.dll");
+        let library = SafetyFinding::NativeLibrary {
+            entry: "a/x.dll".to_owned(),
+        };
+        let both = [program("a/x.dll"), library.clone()];
+        assert_eq!(
+            found(&[(forge, named.as_bytes()), ("a/x.dll", &behind)]),
+            both
+        );
+        // A library's name hides no archive, and a library is no disguised program.
+        assert_eq!(found(&[("a/x.dll", &inner)]), both);
+        let real = minimal_pe();
+        for entries in [
+            &[("a/x.dll", &real[..])][..],
+            &[(forge, named.as_bytes()), ("a/x.dll", &real)],
+        ] {
+            assert_eq!(found(entries), vec![library.clone()]);
+        }
+        // A list that a loader may read another way.
+        let odd = list("b/../a/lib.dat");
+        let findings = found(&[(forge, odd.as_bytes()), ("a/lib.dat", &behind)]);
+        assert!(findings.contains(&SafetyFinding::HiddenEntries {
+            entry: "outer.jar".to_owned()
+        }));
+        // A mod's picture is one, as deep as mods lie.
+        let icon: [(&str, &[u8]); 2] = [
+            ("fabric.mod.json", br#"{"icon":"a/icon.png"}"#),
+            ("a/icon.png", b"\x89PNG\r\n\x1a\n"),
+        ];
+        let mut bytes = nest(dir.path(), "n.jar", &icon);
+        for _ in 0..MAX_DEPTH {
+            bytes = nest(dir.path(), "n.jar", &[("n.jar", &bytes)]);
+        }
+        let deep = dir.path().join("deep.jar");
+        std::fs::write(&deep, bytes).unwrap();
+        assert!(inspect_archive(&deep).is_empty());
     }
 
     #[test]
@@ -1005,7 +1141,17 @@ mod tests {
         let central = bytes.windows(4).rposition(|w| w == b"PK\x01\x02").unwrap();
         bytes[central + 24..central + 28].copy_from_slice(&100u32.to_le_bytes());
         std::fs::write(&jar, &bytes).unwrap();
-        unreadable(&jar, "META-INF/jars/a.jar");
+        assert_eq!(
+            inspect_archive(&jar),
+            vec![
+                SafetyFinding::HiddenEntries {
+                    entry: "large.jar".to_owned()
+                },
+                SafetyFinding::UnreadableNested {
+                    entry: "META-INF/jars/a.jar".to_owned()
+                }
+            ]
+        );
         // Its sum does not match.
         let inner = nest(dir.path(), "i.jar", &[("a.txt", b"a")]);
         let jar = write_zip(dir.path(), "sum.jar", &[("a.jar", &inner)]);
@@ -1182,7 +1328,10 @@ mod tests {
         std::fs::write(&path, &far).unwrap();
         assert!(mod_meta::archive::ends(&mut File::open(&path).unwrap()).is_err());
         assert_eq!(inspect_archive(&path), findings);
+        // With no end record at all, a reader from the first byte still opens it.
         std::fs::write(&path, &bytes[..end]).unwrap();
+        assert_eq!(inspect_archive(&path), findings);
+        std::fs::write(&path, &bytes[1..end]).unwrap();
         assert!(inspect_archive(&path).is_empty());
     }
 
@@ -1266,6 +1415,53 @@ mod tests {
             inspect_archive(&jar),
             vec![SafetyFinding::UnreadableNested {
                 entry: "META-INF/jars/inner.jar".to_owned()
+            }]
+        );
+    }
+
+    #[test]
+    fn what_only_a_reader_from_the_start_opens_is_hidden() {
+        let dir = tempfile::tempdir().unwrap();
+        let whole = write_zip(dir.path(), "whole.jar", &[("a.dll", b"MZ")]);
+        let mut bytes = std::fs::read(whole).unwrap();
+        bytes.truncate(bytes.len() - 22);
+        for (name, bytes) in [
+            ("cut.jar", bytes),
+            ("quilt.jar", b"quiltmczip and more".to_vec()),
+        ] {
+            let path = dir.path().join(name);
+            std::fs::write(&path, bytes).unwrap();
+            assert_eq!(
+                inspect_archive(&path),
+                vec![SafetyFinding::HiddenEntries {
+                    entry: name.to_owned()
+                }]
+            );
+        }
+        let text = dir.path().join("text.jar");
+        std::fs::write(&text, b"no archive").unwrap();
+        assert!(inspect_archive(&text).is_empty());
+    }
+
+    #[test]
+    fn an_entry_that_does_not_open_is_hidden() {
+        let dir = tempfile::tempdir().unwrap();
+        let jar = write_zip(
+            dir.path(),
+            "odd.jar",
+            &[("a.txt", b"one"), ("b.txt", b"two")],
+        );
+        let mut bytes = std::fs::read(&jar).unwrap();
+        // A way of packing no reader here knows, in both headers of the first entry.
+        let begin = bytes.windows(4).position(|w| w == b"PK\x01\x02").unwrap();
+        for at in [8, begin + 10] {
+            bytes[at..at + 2].copy_from_slice(&99u16.to_le_bytes());
+        }
+        std::fs::write(&jar, bytes).unwrap();
+        assert_eq!(
+            inspect_archive(&jar),
+            vec![SafetyFinding::HiddenEntries {
+                entry: "odd.jar".to_owned()
             }]
         );
     }

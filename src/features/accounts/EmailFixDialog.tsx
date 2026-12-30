@@ -82,7 +82,6 @@ export function EmailFixDialog({
     <Dialog
       title={a.launcherFixEmailTitle}
       help={a.launcherFixEmailHelp}
-      sheet
       closable={!pending}
       onClose={() => {
         if (!pending) onClose();

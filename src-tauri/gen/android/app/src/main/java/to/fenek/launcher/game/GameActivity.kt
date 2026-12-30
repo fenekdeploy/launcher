@@ -20,6 +20,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import to.fenek.launcher.BuildConfig
 import java.io.File
 import java.io.FileOutputStream
+import java.io.IOException
 
 // The game's screen, in the app's own `:game` process (stage 3c):
 // a full-screen surface, and our Java runtime started in this process by
@@ -496,6 +497,37 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
       // How hard the phone had it, for the launcher's anonymous counts: the worst
       // heat and memory of the game so far, two known words in the run's `phone-state`,
       // written when they get worse. Looked at every five seconds, counter on or off.
+      // A Test Lab try (LabPlay, debug only): what the drawing thread waits for.
+      if (BuildConfig.DEBUG && File(filesDir, "lab-looks").isFile) {
+        try {
+          val onPercent: (Int) -> Unit = { percent -> runOnUiThread { changeFrame(percent) } }
+          Class.forName("to.fenek.launcher.game.DrawLab")
+            .getMethod("run", File::class.java, Function1::class.java)
+            .invoke(null, it.run, onPercent)
+        } catch (e: ReflectiveOperationException) {
+          Log.w(TAG, "draw lab: not run")
+        }
+      }
+      // Another: a game that opens no world by itself.
+      if (BuildConfig.DEBUG && File(filesDir, "lab-menu").isFile) {
+        try {
+          Class.forName("to.fenek.launcher.game.MenuLab")
+            .getMethod("run", SurfaceView::class.java)
+            .invoke(null, surface)
+        } catch (e: ReflectiveOperationException) {
+          Log.w(TAG, "menu lab: not run")
+        }
+      }
+      // Another: zink, whose picture is looked at.
+      if (BuildConfig.DEBUG && File(filesDir, "lab-zink").isFile) {
+        try {
+          Class.forName("to.fenek.launcher.game.ZinkLab")
+            .getMethod("run", SurfaceView::class.java)
+            .invoke(null, surface)
+        } catch (e: ReflectiveOperationException) {
+          Log.w(TAG, "zink lab: not run")
+        }
+      }
       val strain = File(it.run, FpsMeter.STRAIN_FILE)
       Thread(
           {
@@ -577,6 +609,7 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
     val lwjgl = if (java >= 25) "lwjgl" else "lwjgl-mr"
     val engineJars = File(files, lwjgl).listFiles().orEmpty().toList()
       .filter { game == null || game.lwjgl2 || !it.name.startsWith("lwjgl-lwjglx") }
+      .filter { jar -> game?.lwjglModules?.contains(jar.name.removeSuffix(".jar")) ?: true }
     val checkJars = if (game == null) File(files, "check").listFiles().orEmpty().toList() else listOf()
     // A loader's ASM older than 9.8 cannot read Java 25's classes: the engine's takes its
     // place (GameLaunch.newerAsm, android/game/build.sh). On Java 8 an asm-all older than
@@ -599,8 +632,10 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
     val cacio = game?.javaHome?.takeIf { java == 8 }?.let { File(it, "lib/cacio.jar") }?.takeIf { it.isFile }
     val classpath = ((engineJars + checkJars).filter { it.name.endsWith(".jar") }.sortedBy { it.name }.map { it.path } +
       listOfNotNull(cacio?.path) + gameClasspath).joinToString(":")
+    // The newer Javas have no windows at all: the host keeps their AWT headless, whatever a
+    // mod sets (gamehost.c, keep_awt_headless).
     val awtOptions =
-      if (cacio == null) listOf()
+      if (cacio == null) listOf("-Djava.awt.headless=true")
       else listOf(
         "-Djava.awt.headless=false",
         "-Dawt.toolkit=net.java.openjdk.cacio.ctc.CTCToolkit",
@@ -616,6 +651,8 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
       // Our Mesa's libraries for zink (stage 8), checked by the core for this game:
       // the window stand-in loads them from here by their full paths.
       "LAUNCHER_MESA=${game?.mesaHome?.let { File(it, "lib").path } ?: ""}",
+      // "1" has Turnip draw in tiles (android/game/glfw): a debug lab try alone, to compare.
+      "LAUNCHER_ZINK_TILES=${if (zinkTiles()) "1" else ""}",
       "LIBGL_NOPSA=1",
       // A Java 8 game (1.16 and older) waits in its frame while its screen is away,
       // drawing nothing into the stand-in surface (android/game/glfw): classic quits on
@@ -623,21 +660,28 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
       "LAUNCHER_HIDDEN=${if (java == 8) "pause" else "run"}",
       // An LWJGL 2 game is told a new window size on more than one poll (android/game/glfw).
       "LAUNCHER_LWJGL2=${if (game?.lwjgl2 == true) "1" else "0"}",
-      // Where the core asks (an Adreno 5xx), MobileGlues sends the game's 8-bit
-      // texture updates through a buffer of its own with rows padded to 64 pixels, the only
-      // rows that driver updates a texture from quickly (android/engine/mobileglues.diff).
+      // Where the core asks, MobileGlues sends the game's 8-bit texture updates in another
+      // way (android/engine/mobileglues.diff): "pitch" (an Adreno 5xx) through a
+      // buffer of its own with rows padded to 64 pixels, the only rows that driver updates a
+      // texture from quickly; "batch" (a PowerVR behind ANGLE) many small ones as a
+      // few large, since that driver prepares each on the processor.
       // The labs' tries (debug only) send them as they come (Test Lab's LabPlay) or through
       // those rows on any phone (the phone lab's play-pitch test), to compare.
-      "LAUNCHER_UPLOADS=${if (game != null && uploadsPitched(game.pitchUploads)) "pitch" else ""}",
+      "LAUNCHER_UPLOADS=${uploads(game?.uploads ?: "")}",
+      // Files of mods our Android builds are loaded for (android/game/host/libraries.c).
+      "LAUNCHER_LIBRARIES=${game?.modLibraries.orEmpty()}",
     )
     val javaHome = game?.javaHome ?: File(files, "jre")
-    // A native patch the core checked for this game is found before the APK's own.
-    val libraries = game?.nativesHome?.let { "${it.path}${File.pathSeparator}$natives" } ?: natives
+    // A native patch the core checked for this game is found before the APK's own,
+    // our builds of mods' libraries after them: a mod that asks for one by its plain
+    // name finds it there.
+    val modFolders = game?.modLibraryFolders.orEmpty()
+    val libraries = (listOfNotNull(game?.nativesHome?.path, natives) + modFolders).joinToString(File.pathSeparator)
     // The game's own options first: these come last and win.
     val hostOptions = listOf(
       "-Djava.class.path=$classpath",
       // Libraries by name only from the APK's own, read-only folder,
-      // and a native patch's.
+      // a native patch's and our builds of mods' libraries.
       "-Djava.library.path=$libraries",
       "-Dorg.lwjgl.librarypath=$libraries",
       // JNA's native side built for the phone (android/engine/build.sh): 26.4 loads it at
@@ -650,6 +694,9 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
       "-Duser.home=${home.path}",
       "-XX:-UsePerfData",
       "-XX:+DisableAttachMechanism",
+    ) + (
+      // Where JNA looks for the library of a mod's own binding.
+      if (modFolders.isEmpty()) listOf() else listOf("-Djna.library.path=${modFolders.joinToString(File.pathSeparator)}")
     ) + awtOptions + (
       // The debug APK's game says each garbage collection, its pause and the heap after it
       // (one line each): the labs read them beside the frames (.github/test-lab/run.mjs).
@@ -681,9 +728,9 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
         game.jvm + hostOptions + listOf(
           "-Dorg.lwjgl.opengl.libname=$natives/lib${game.renderer}.so",
           "-Dorg.lwjgl.openal.libname=$natives/libopenal.so",
-          // Vulkan through the SDL3 stand-in, which hands the system's driver on
-          // and keeps the game's surface on the activity's window (android/game/sdl).
-          "-Dorg.lwjgl.vulkan.libname=$natives/libSDL3.so",
+          // Vulkan through our own library, which hands the system's driver on and
+          // keeps the game's surface on the activity's window (android/game/vulkan).
+          "-Dorg.lwjgl.vulkan.libname=$natives/libgamevulkan.so",
         ) + (if (modulePath.isEmpty()) listOf() else listOf("--module-path=${modulePath.joinToString(":")}"))
       }
     val code = GameHost.start(
@@ -875,13 +922,23 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
     if (!RunFile.now(file, text)) Log.e(TAG, "the run's folder cannot be written")
   }
 
-  // Whether MobileGlues sends texture updates through rows of 64 pixels: as the
-  // core asks, unless a debug lab try's file says otherwise.
-  private fun uploadsPitched(asked: Boolean): Boolean {
-    if (!BuildConfig.DEBUG) return asked
-    if (File(filesDir, "lab-direct-uploads").isFile) return false
-    return asked || File(filesDir, "lab-pitch-uploads").isFile
-  }
+  // How MobileGlues sends texture updates: as the core asks, unless a debug
+  // lab try's file says otherwise.
+  private fun uploads(asked: String): String =
+    when {
+      !BuildConfig.DEBUG -> asked
+      File(filesDir, "lab-direct-uploads").isFile -> ""
+      File(filesDir, "lab-pitch-uploads").isFile -> "pitch"
+      else -> asked
+    }
+
+  private fun zinkTiles(): Boolean =
+    BuildConfig.DEBUG &&
+      try {
+        File(filesDir, "lab-zink").readText().trim() == "tiles"
+      } catch (e: IOException) {
+        false
+      }
 
   companion object {
     private const val TAG = "game"

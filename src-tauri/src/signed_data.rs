@@ -71,6 +71,9 @@ pub const KINDS: &[(&str, u64)] = &[
     // Native libraries a phone's game needs that its APK lacks:
     // `shared/phone-natives.json`.
     ("phone-natives", 16 * 1024),
+    // Libraries that mods carry only for computers, built for phones:
+    // `shared/phone-mod-libraries.json`.
+    ("phone-mod-libraries", 128 * 1024),
     // The LabyMod builds the launcher installs, every file pinned:
     // `shared/labymod.json`. One with no builds turns LabyMod off.
     ("labymod", 256 * 1024),
@@ -144,6 +147,8 @@ pub const RISKY_FOLDERS: &str = "risky-folders";
 pub const PHONE_MESA: &str = "phone-mesa";
 /// Native libraries a phone's game needs that its APK lacks.
 pub const PHONE_NATIVES: &str = "phone-natives";
+/// Libraries that mods carry only for computers, built for phones.
+pub const PHONE_MOD_LIBRARIES: &str = "phone-mod-libraries";
 /// The LabyMod builds the launcher installs.
 pub const LABYMOD: &str = "labymod";
 /// What Smooth play puts in for each bottleneck.
@@ -194,9 +199,8 @@ pub const MAX_VALID_SECONDS: u64 = 120 * 24 * 60 * 60;
 /// systems, while keeping `KINDS` and `is_path` complete across platforms.
 pub fn active_on_this_platform(kind: &str) -> bool {
     match kind {
-        PHONE_RUNTIMES | PHONE_AUTO | PHONE_PACE | PHONE_VULKAN | PHONE_MESA | PHONE_NATIVES => {
-            crate::smooth::PHONE
-        }
+        PHONE_RUNTIMES | PHONE_AUTO | PHONE_PACE | PHONE_VULKAN | PHONE_MESA | PHONE_NATIVES
+        | PHONE_MOD_LIBRARIES => crate::smooth::PHONE,
         COMPAT_MESA | GRAPHICS_CARDS | BROKEN_DRIVERS => cfg!(windows),
         LINUX_ARM_NATIVES => {
             !crate::smooth::PHONE && cfg!(all(target_os = "linux", target_arch = "aarch64"))
@@ -697,6 +701,52 @@ pub mod mod_knowledge {
         list(&["gamepadHas"])
     }
 
+    /// The controller mods that stop a phone's game: the signed list, or the
+    /// built-in one where the signed one does not name them.
+    pub fn gamepad_phone() -> crate::gamepad::OnPhone {
+        super::current(super::MOD_KNOWLEDGE)
+            .and_then(|data| gamepad_phone_in(&data))
+            .unwrap_or_else(crate::gamepad::OnPhone::built_in)
+    }
+
+    /// `{"gamepadPhone": {"needsLibrary": [mod], "stops": {mod: [game]}}}`.
+    pub(crate) fn gamepad_phone_in(data: &Value) -> Option<crate::gamepad::OnPhone> {
+        let phone = data.get("gamepadPhone")?.as_object()?;
+        // Either list may be empty, but one that is missing says nothing.
+        let library = phone.get("needsLibrary").filter(|ids| ids.is_array())?;
+        let stops = phone
+            .get("stops")?
+            .as_object()?
+            .iter()
+            .filter(|(id, _)| super::mod_id_ok(id))
+            .take(super::MAX_IDS)
+            .map(|(id, games)| {
+                let games = games
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .filter_map(Value::as_str)
+                    .filter(|game| game_ok(game))
+                    .take(super::MAX_IDS)
+                    .map(str::to_owned)
+                    .collect();
+                (id.clone(), games)
+            })
+            .collect();
+        Some(crate::gamepad::OnPhone::new(
+            super::ids_of(Some(library)),
+            stops,
+        ))
+    }
+
+    /// A game version's name, such as `1.12.2`.
+    fn game_ok(game: &str) -> bool {
+        (1..=32).contains(&game.len())
+            && game
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b".-_".contains(&b))
+    }
+
     /// More starts of key action IDs that work only on a screen such as the inventory
     /// a conflict of theirs with walking or attacking is none.
     pub fn screen_keys() -> Vec<String> {
@@ -785,35 +835,18 @@ pub mod phone_auto {
     }
 }
 
-/// More patterns for the causes of a crash (`shared/crash-patterns.json`): `{"patterns":
-/// [{"kind", "pattern"}]}`. Each names a cause the launcher already explains; it is tried
-/// only when the built-in rules found no cause beyond the crash report's category
+/// More patterns for the causes of a crash (`shared/crash-patterns.json`), read by
+/// `crash_analyze::CrashPattern`. Each names a cause the launcher already explains; it is
+/// tried only when the built-in rules found no cause beyond the crash report's category
 /// (`launch/crash.rs`).
 pub mod crash_patterns {
-    /// The most patterns, and the longest one.
-    pub const MAX_PATTERNS: usize = 64;
-    pub const MAX_PATTERN_CHARS: usize = 512;
+    use crash_analyze::CrashPattern;
 
-    /// The patterns in use: each kind and its pattern's text, in order.
-    pub fn entries() -> Vec<(String, String)> {
+    /// The patterns in use, in order.
+    pub fn entries() -> Vec<CrashPattern> {
         super::current(super::CRASH_PATTERNS)
-            .map(|data| entries_in(&data))
+            .map(|data| CrashPattern::read(&data))
             .unwrap_or_default()
-    }
-
-    pub(crate) fn entries_in(data: &serde_json::Value) -> Vec<(String, String)> {
-        let Some(list) = data.get("patterns").and_then(serde_json::Value::as_array) else {
-            return Vec::new();
-        };
-        list.iter()
-            .take(MAX_PATTERNS)
-            .filter_map(|p| {
-                let kind = p.get("kind")?.as_str()?;
-                let pattern = p.get("pattern")?.as_str()?;
-                (!pattern.is_empty() && pattern.chars().count() <= MAX_PATTERN_CHARS)
-                    .then(|| (kind.to_owned(), pattern.to_owned()))
-            })
-            .collect()
     }
 }
 

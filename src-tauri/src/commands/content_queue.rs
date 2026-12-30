@@ -15,6 +15,7 @@ use crate::error::{ErrorCode, LauncherError, LauncherResult};
 use crate::mods::content::Progress;
 use crate::mods::queue::{Cancelled, ContentJob, ContentWork, UpdateStep};
 use crate::state::AppState;
+use crate::state::activity::ActivityRegistry;
 use crate::state::dto::{ContentJobView, InstallState, MutationRequest};
 use crate::storage::paths::InstanceId;
 
@@ -28,8 +29,8 @@ pub struct ModsEnqueueContentPayload {
 }
 
 /// Queues content work on an installation; the job's id. The installation must
-/// exist and no game may run in it now; the work's own checks run when its turn
-/// comes.
+/// exist and its game may not run now. While it is being installed or repaired the job
+/// waits in "Downloads" (`give_way`); the work's own checks run when its turn comes.
 #[tauri::command]
 pub fn mods_enqueue_content<R: Runtime>(
     app: AppHandle<R>,
@@ -39,7 +40,7 @@ pub fn mods_enqueue_content<R: Runtime>(
     let payload = request.payload;
     let state = app.state::<AppState>();
     state.require_instance(payload.instance_id)?;
-    state.activity().ensure_instance_idle(payload.instance_id)?;
+    state.activity().ensure_game_closed(payload.instance_id)?;
     let job = ContentJob {
         id: uuid::Uuid::new_v4().to_string(),
         instance_id: payload.instance_id,
@@ -242,13 +243,20 @@ const GIVE_WAY: std::time::Duration = std::time::Duration::from_secs(1);
 /// its copy before the change takes the same permit and would fail
 /// (find-bugs P7). A game that runs is not waited for; the copy says so then, and the
 /// player can go on without it.
-async fn give_way(state: &AppState, cancel: &crate::download::CancelToken) {
-    while !cancel.is_cancelled()
-        && state
-            .activity()
+async fn give_way(
+    activity: &ActivityRegistry,
+    id: InstanceId,
+    cancel: &crate::download::CancelToken,
+) {
+    let held = || {
+        activity
             .current()
             .is_some_and(|a| a.kind != crate::storage::models::OperationKind::Launch)
-    {
+            // Its own copy or transfer beside another installation's game.
+            || (activity.ensure_instance_idle(id).is_err()
+                && activity.ensure_game_closed(id).is_ok())
+    };
+    while !cancel.is_cancelled() && held() {
         tokio::select! {
             () = tokio::time::sleep(GIVE_WAY) => {}
             () = cancel.cancelled() => {}
@@ -258,7 +266,11 @@ async fn give_way(state: &AppState, cancel: &crate::download::CancelToken) {
 
 async fn run_job<R: Runtime>(app: &AppHandle<R>, job: ContentJob) {
     let state = app.state::<AppState>();
-    give_way(&state, &job.cancel).await;
+    give_way(state.activity(), job.instance_id, &job.cancel).await;
+    if job.cancel.is_cancelled() {
+        state.remove_content_job(&job.id);
+        return;
+    }
     let mut view = waiting_view(&job);
     view.state = "running".to_owned();
     state.upsert_content_job(view.clone());
@@ -440,7 +452,48 @@ fn datapack_world(path: &str) -> Option<String> {
 
 #[cfg(test)]
 mod tests {
-    use super::datapack_world;
+    use std::time::Duration;
+
+    use super::{ActivityRegistry, datapack_world, give_way};
+    use crate::download::CancelToken;
+    use crate::storage::models::OperationKind;
+    use crate::storage::paths::InstanceId;
+
+    /// Whether a job on `id` still waits after a look at the installations.
+    async fn waits(activity: &ActivityRegistry, id: InstanceId) -> bool {
+        let cancel = CancelToken::new();
+        tokio::time::timeout(Duration::from_millis(50), give_way(activity, id, &cancel))
+            .await
+            .is_err()
+    }
+
+    #[tokio::test]
+    async fn a_job_waits_for_the_install_and_goes_once_it_ends() {
+        let activity = ActivityRegistry::new();
+        let id = InstanceId::generate();
+        let install = activity
+            .try_acquire(OperationKind::Install, Some(id), "install")
+            .unwrap();
+        assert!(activity.ensure_game_closed(id).is_ok());
+        assert!(waits(&activity, id).await);
+        drop(install);
+        assert!(!waits(&activity, id).await);
+    }
+
+    #[tokio::test]
+    async fn a_job_waits_for_a_copy_beside_another_game_and_stops_when_cancelled() {
+        let activity = ActivityRegistry::new();
+        let id = InstanceId::generate();
+        let _game = activity
+            .try_acquire(OperationKind::Launch, Some(InstanceId::generate()), "run")
+            .unwrap();
+        assert!(!waits(&activity, id).await);
+        let _copy = activity.hold_instance(OperationKind::Backup, id).unwrap();
+        assert!(waits(&activity, id).await);
+        let cancel = CancelToken::new();
+        cancel.cancel();
+        give_way(&activity, id, &cancel).await;
+    }
 
     #[test]
     fn a_data_pack_names_its_world_and_other_files_none() {

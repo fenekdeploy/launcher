@@ -495,6 +495,35 @@
   font-weight: 600;
 }
 
+.replyShow {
+  margin-block-start: var(--space-1);
+}
+
+/* Fenek beside what the launcher already has, under the thanks for a review. */
+.already {
+  display: flex;
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.alreadyText {
+  display: grid;
+  gap: 0.125rem;
+  min-inline-size: 0;
+}
+
+.alreadyText h3 {
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: 600;
+}
+
+.alreadyText p {
+  margin: 0;
+  color: var(--color-text-2);
+  overflow-wrap: anywhere;
+}
+
 .itemWide {
   min-inline-size: 0;
 }

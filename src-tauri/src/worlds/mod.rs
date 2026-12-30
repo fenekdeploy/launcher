@@ -51,5 +51,6 @@ pub mod staged;
 pub mod survey;
 pub mod tuple;
 pub mod update;
+pub mod waiting;
 pub mod watch;
 pub mod world;

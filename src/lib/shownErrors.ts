@@ -59,6 +59,18 @@ export function noteCommand(diagnosticId: string, command: string): void {
   }
 }
 
+/** Whether the launcher knows that there is no internet. */
+let offline = false;
+
+export function noteOffline(now: boolean): void {
+  offline = now;
+}
+
+/** A request that failed because there is no internet: nothing of ours to report. */
+export function failedOffline(code: string | undefined): boolean {
+  return offline && code === 'NETWORK_ERROR';
+}
+
 /** A core error shown with `text`. */
 export function rememberShown(text: string, diagnosticId: string): void {
   if (text === '' || diagnosticId === '') return;
@@ -76,6 +88,14 @@ export function rememberShown(text: string, diagnosticId: string): void {
   }
 }
 
+/**
+ * `text` is shown again for a failure there is nothing to report about: what was behind
+ * the same text before is not offered under it.
+ */
+export function forgetText(text: string): void {
+  byText.delete(text);
+}
+
 /** The shown error behind `text`, while it is recent. */
 export function shownError(text: string, now = Date.now()): ShownError | null {
   const found = byText.get(text);
@@ -91,4 +111,5 @@ export function shownError(text: string, now = Date.now()): ShownError | null {
 export function forgetShown(): void {
   byText.clear();
   commandOf.clear();
+  offline = false;
 }

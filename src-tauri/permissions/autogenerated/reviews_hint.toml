@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-reviews-hint"
+description = "Enables the reviews_hint command without any pre-configured scope."
+commands.allow = ["reviews_hint"]
+
+[[permission]]
+identifier = "deny-reviews-hint"
+description = "Denies the reviews_hint command without any pre-configured scope."
+commands.deny = ["reviews_hint"]

@@ -7,6 +7,32 @@
   ],
   "releases": [
     {
+      "version": "0.2.0",
+      "game": "1.21.1",
+      "fabricLoader": "0.16.5",
+      "fabricApi": "0.116.10+1.21.1",
+      "driver": {
+        "geforce": "616.92",
+        "spark": "621.01"
+      },
+      "jar": {
+        "url": "https://github.com/NVIDIAGameWorks/rtx-remix-minecraft/releases/download/v0.2.0/rtx-remix-renderer-0.2.0-mc1.21.1-fabric.jar",
+        "sha256": "fed326fb50428880224e84a734fc811b42666585e75da28e6c59ac8c04923a17",
+        "size": 949007073
+      },
+      "materials": {
+        "url": "https://github.com/NVIDIAGameWorks/rtx-remix-minecraft/releases/download/v0.2.0/RTX-Remix-Materials-0.61.0.zip",
+        "sha256": "c9c854382da604cc14148022765f7232d427651c10a82ce8e2049c499fb13255",
+        "size": 19942316
+      },
+      "world": {
+        "url": "https://github.com/NVIDIAGameWorks/rtx-remix-minecraft/releases/download/v0.2.0/RTX-Remix-Showcase-World-v0.11.2.zip",
+        "sha256": "cbd99b7af390ee4530f3933319249250c481a36b426cc0e982b4cad6302cf399",
+        "size": 216325990,
+        "folder": "NVIDIA RTX Demo"
+      }
+    },
+    {
       "version": "0.1.1",
       "game": "1.21.1",
       "fabricLoader": "0.16.5",

@@ -16,7 +16,8 @@ import java.util.List;
  *       invokevirtual (…, int, Object)void}) and a wait until exactly 441 chunks tick
  *       ({@code sipush 441; if_icmpeq}). The world's class sets the same ticket when its
  *       spawn moves, once to take the old one away and once to add the new one.
- *   <li>1.4 to 1.13.2: two loops from -192 to 192 blocks, of 625 chunks.
+ *   <li>1.4 to 1.13.2: two loops from -192 to 192 blocks, of 625 chunks. Never fewer than
+ *       {@link #LOOPS_LEAST}, whatever the option says.
  * </ul>
  *
  * <p>Instructions keep their length, so nothing else in the class moves. The wait ends at
@@ -53,14 +54,27 @@ final class SpawnLand {
     private static final int BLOCKS = 192;
     private static final int CHUNKS = 625;
 
+    /**
+     * These games put trees, lakes and the like into a chunk once its neighbours to the
+     * south and east are made too, and a player's place is found without waiting for them.
+     * With one chunk made, the player stood on bare land and the trees and lakes came
+     * after: into the player, who suffocated, or in place of the ground. A player comes in
+     * up to 10 blocks from a spawn that is anywhere in its chunk, which the features of the
+     * chunks -2 to 1 around it reach: with 2 around it made, all of that land is finished.
+     */
+    static final int LOOPS_LEAST = 2;
+
     /** The server class with less land: its bytes, and whether the world's class follows. */
     static final class Server {
         final byte[] bytes;
         final boolean ticket;
+        /** The chunks around the spawn it now makes. */
+        final int radius;
 
-        Server(byte[] bytes, boolean ticket) {
+        Server(byte[] bytes, boolean ticket, int radius) {
             this.bytes = bytes;
             this.ticket = ticket;
+            this.radius = radius;
         }
     }
 
@@ -76,10 +90,11 @@ final class SpawnLand {
             }
             if (waitsLess(file, code, radius)) {
                 progress(file, radius);
-                return new Server(file.bytes(), true);
+                return new Server(file.bytes(), true, radius);
             }
-            if (loopsLess(code, radius)) {
-                return new Server(file.bytes(), false);
+            int loops = Math.max(radius, LOOPS_LEAST);
+            if (loopsLess(code, loops)) {
+                return new Server(file.bytes(), false, loops);
             }
         }
         return null;

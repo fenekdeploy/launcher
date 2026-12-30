@@ -367,7 +367,17 @@ async fn a_custom_java_and_jvm_options_are_used_after_confirmation() {
         assert_eq!(args[entry - 1], "-XX:-UseBASE64Intrinsics");
     }
     assert_eq!(args[entry + 1], "launcher.entry.Main");
-    assert_eq!(args[entry + 2], "net.minecraft.client.main.Main");
+    // macOS's own arguments stand between (`argfile.rs`).
+    let game = if cfg!(target_os = "macos") {
+        assert_eq!(
+            args[entry + 2..entry + 4],
+            ["-ApplePersistenceIgnoreState", "YES"]
+        );
+        entry + 4
+    } else {
+        entry + 2
+    };
+    assert_eq!(args[game], "net.minecraft.client.main.Main");
     let journal: String =
         s.f.state
             .console()
@@ -1428,7 +1438,7 @@ async fn a_game_without_network_opens_folders_but_no_pages() {
 }
 
 #[test]
-fn a_mac_lwjgl2_crash_before_the_window_starts_once_more() {
+fn a_mac_window_ahead_crash_before_the_window_starts_once_more() {
     let mut run: RunSummary = serde_json::from_value(serde_json::json!({
         "runId": "r", "kind": "game", "state": "failed", "startedAt": "2026-12-06T10:00:00Z",
         "endedAt": null, "exitCode": null, "durationMs": null, "drainTimedOut": false,
@@ -1438,7 +1448,7 @@ fn a_mac_lwjgl2_crash_before_the_window_starts_once_more() {
     let native = Some(CrashKind::NativeCrash);
     // Only a game the core marked as LWJGL 2 on a Mac.
     assert!(!mac_window_crash(&run, RunState::Failed, native));
-    run.mac_lwjgl2 = true;
+    run.mac_window_ahead = true;
     assert!(mac_window_crash(&run, RunState::Failed, native));
     // Another cause, a stop or a game whose window had opened is a crash as any other.
     assert!(!mac_window_crash(
@@ -1447,7 +1457,10 @@ fn a_mac_lwjgl2_crash_before_the_window_starts_once_more() {
         Some(CrashKind::OutOfMemory)
     ));
     assert!(!mac_window_crash(&run, RunState::Stopped, native));
+    // The game names LWJGL before it opens the window, which `window_opened` takes for it.
     run.window_opened = true;
+    assert!(mac_window_crash(&run, RunState::Failed, native));
+    run.mac_window_ahead = false;
     assert!(!mac_window_crash(&run, RunState::Failed, native));
 }
 

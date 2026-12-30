@@ -137,20 +137,39 @@
   font-size: var(--font-size-lg);
 }
 
-:root[data-android] .way {
-  flex-wrap: wrap;
-}
-
 :root[data-android] .way strong {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/* A button goes under its row's words; a "⋯" stays at the end of the line. */
-:root[data-android] .way > .actions:has(> button:not([aria-haspopup])) {
-  flex-basis: 100%;
-  padding-inline-start: calc(2rem + var(--space-3));
+/* A row with one thing to do is itself the button, with an arrow at its end; the button's
+   words are read out. A "⋯" stays at the end of the line. */
+.go {
+  display: none;
+}
+
+:root[data-android] .way:has(> .actions > button:only-child:not([aria-haspopup])) {
+  position: relative;
+
+  & > .go {
+    display: block;
+    flex: none;
+    color: var(--color-text-muted);
+  }
+
+  & > .actions {
+    position: absolute;
+    inset: 0;
+  }
+
+  & > .actions > button {
+    flex: 1;
+    min-height: 0;
+    border-color: transparent;
+    background: none;
+    color: transparent;
+  }
 }
 
 /* The devices that can bring the account back, under their row. */

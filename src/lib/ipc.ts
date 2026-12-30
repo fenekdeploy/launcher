@@ -83,6 +83,7 @@ import {
   type MyReviews,
   type ReviewDraft,
   type ReviewFound,
+  type ReviewHint,
   type ReportSubject,
   type DataLocation,
   type DataMoveProgress,
@@ -126,6 +127,7 @@ import {
   type KeyConflictsView,
   type KeySetAnswer,
   type TrafficSummary,
+  type UpdateSpace,
   type UpdateView,
   type LauncherAccountEmail,
   type LauncherAccountProblem,
@@ -865,8 +867,8 @@ export const ipc = {
     invoke('copy_screenshot', { request: mutation({ instanceId, file }, requestId) }).then(
       () => true as const,
     ),
-  /** A file another app opened in the launcher on a phone, once; null when none
-   * waits, and always on a computer. */
+  /** A file the import dialog handed over or another app opened in the launcher on a phone,
+   * once; null when none waits. */
   phoneOpenedFile: (): Promise<OpenedAnswer | null> =>
     invoke<OpenedAnswer | null>('phone_opened_file'),
   /** The opened file is not wanted: its copy goes. */
@@ -1110,6 +1112,10 @@ export const ipc = {
   reviewsMine: (refresh = false): Promise<MyReviews> =>
     invoke<MyReviews>('reviews_mine', { refresh }),
   reviewsSeen: (): Promise<void> => invoke('reviews_seen'),
+  /** The launcher's place for what the review just sent asks for, or null. */
+  reviewsHint: (): Promise<ReviewHint | null> => invoke<ReviewHint | null>('reviews_hint'),
+  /** The place under the sent review was seen. */
+  reviewsHintsSeen: (): Promise<void> => invoke('reviews_hints_seen'),
   reviewsDelete: (id: number): Promise<void> => invoke('reviews_delete', { id }),
   /** The creator program's rules and the player's cabinet; never fails. */
   earnView: (refresh = false): Promise<EarnView> => invoke<EarnView>('earn_view', { refresh }),
@@ -1191,6 +1197,8 @@ export const ipc = {
   statsPadPart: (part: 'big_screen' | 'pad_keyboard'): Promise<void> =>
     invoke('stats_pad_part', { part }),
   checkForUpdate: (): Promise<UpdateView> => invoke<UpdateView>('check_for_update'),
+  /** What an update stopped by a full disk still waits for; with room, it goes on. */
+  updateSpace: (): Promise<UpdateSpace | null> => invoke<UpdateSpace | null>('update_space'),
   downloadUpdate: (): Promise<UpdateView> => invoke<UpdateView>('download_update'),
   /** Installs the downloaded update and starts the new version. */
   restartToUpdate: (): Promise<void> => invoke('restart_to_update'),
@@ -1637,8 +1645,12 @@ export const ipc = {
   modsWorldPlan: (payload: ModsWorldPayload): Promise<ModsWorldPlan> =>
     invoke<ModsWorldPlan>('mods_world_plan', { payload }),
   /** Picks an instance, game folder or mods folder (or a zip of one); null when closed. */
-  modsImportPick: (folder: boolean, title: string): Promise<ModsImportBatch | null> =>
-    invoke<ModsImportBatch | null>('mods_import_pick', { folder, title }),
+  modsImportPick: (
+    folder: boolean,
+    title: string,
+    handOver = false,
+  ): Promise<ModsImportBatch | null> =>
+    invoke<ModsImportBatch | null>('mods_import_pick', { folder, title, handOver }),
   /** Reads the one folder, zip or.mrpack dropped on the window. */
   modsImportDropped: (): Promise<ModsImportBatch> => invoke<ModsImportBatch>('mods_import_dropped'),
   /** Copies content files dropped on the Installed tab into mods, resourcepacks or shaderpacks. */
@@ -2276,9 +2288,10 @@ export const ipc = {
       room: room ?? null,
       language: language ?? null,
     }),
-  /** A world on this computer and its room. */
-  worldsCreate: (payload: WorldsCreatePayload): Promise<WorldsRoom> =>
-    invoke<WorldsRoom>('worlds_create', { payload }),
+  /** A world on this computer and its room; null while it waits for mods the catalog
+   * looks for (`waiting` of the state). */
+  worldsCreate: (payload: WorldsCreatePayload): Promise<WorldsRoom | null> =>
+    invoke<WorldsRoom | null>('worlds_create', { payload }),
   /** Installations a world with mods can be made from. */
   worldsModSources: (): Promise<WorldsModSources> => invoke<WorldsModSources>('worlds_mod_sources'),
   /** The rooms whose world opening is told in a notification. */
@@ -2407,9 +2420,12 @@ export const ipc = {
   /** A save seen from above as a PNG data URL; null when it shows too little. */
   worldsMap: (of: WorldsMapOf): Promise<string | null> =>
     invoke<string | null>('worlds_map', { of }),
-  /** A new world from a copy of a single-player world, and its room. */
-  worldsImport: (payload: WorldsImportPayload): Promise<WorldsRoom> =>
-    invoke<WorldsRoom>('worlds_import', { payload }),
+  /** A new world from a copy of a single-player world, and its room; null while it waits,
+   * as a created one. */
+  worldsImport: (payload: WorldsImportPayload): Promise<WorldsRoom | null> =>
+    invoke<WorldsRoom | null>('worlds_import', { payload }),
+  /** Calls off a world waiting for its mods, or puts away one that was not made. */
+  worldsWaitingDrop: (id: string): Promise<void> => invoke('worlds_waiting_drop', { id }),
   /** The mods of a world on this computer, by name, for its room page. */
   worldsWorldMods: (world: string): Promise<WorldsWorldMod[]> =>
     invoke<WorldsWorldMod[]>('worlds_world_mods', { world }),

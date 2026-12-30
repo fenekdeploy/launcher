@@ -585,11 +585,9 @@ pub fn run(
     let name = crate::validation::validate_display_name(name)?;
     let root = state.require_data_root()?;
     let original = state.require_instance(original_id)?;
-    let operation = uuid::Uuid::new_v4().to_string();
-    let permit =
-        state
-            .activity()
-            .try_acquire(OperationKind::Duplicate, Some(original_id), operation)?;
+    let permit = state
+        .activity()
+        .hold_instance(OperationKind::Duplicate, original_id)?;
     state.announce_runs();
     let console = state.console();
     let tell = |phase, bytes, total_bytes, files, total_files| {

@@ -127,6 +127,17 @@ pub struct Plan {
     pub admin: Vec<String>,
 }
 
+impl Plan {
+    /// The language picked in the window after the install began: the launcher opens
+    /// in it, and the plan's other choices stay.
+    pub fn choose_language(&mut self, lang: crate::ui::text::Lang) {
+        self.language = Some(lang);
+        if let Some(new) = choices::choices_json(Some(lang.tag()), false, false, None, None) {
+            self.choices = Some(choices::merge(self.choices.as_deref(), &new));
+        }
+    }
+}
+
 impl Env {
     pub fn default_program_dir(&self) -> String {
         winpath::join(&self.local_appdata, PRODUCT_DIR)
@@ -638,6 +649,41 @@ mod tests {
         );
         let default = super::plan(&Args::default(), &env(), &Disk::default()).unwrap();
         assert!(!default.autostart, "off unless the player asks");
+    }
+
+    #[test]
+    fn a_language_picked_during_the_install_replaces_only_the_language() {
+        use crate::ui::text::Lang;
+        let a = Args {
+            no_stats: true,
+            autostart: true,
+            language: Some("ru"),
+            creator: Some("abc2345".into()),
+            link: Some("tt2".into()),
+            ..Args::default()
+        };
+        let mut chosen = plan(&a, &env(), &Disk::default()).unwrap();
+        chosen.choose_language(Lang::Ar);
+        assert_eq!(chosen.language, Some(Lang::Ar));
+        let v: serde_json::Value = serde_json::from_str(&chosen.choices.unwrap()).unwrap();
+        assert_eq!(
+            v,
+            serde_json::json!({
+                "schemaVersion": 1,
+                "language": "ar",
+                "stats": false,
+                "autostart": true,
+                "creator": "abc2345",
+                "link": "tt2",
+            })
+        );
+        // Nothing chosen before the install began.
+        let mut plain = plan(&Args::default(), &env(), &Disk::default()).unwrap();
+        plain.choose_language(Lang::Ru);
+        assert_eq!(
+            plain.choices.unwrap(),
+            r#"{"language":"ru","schemaVersion":1}"#
+        );
     }
 
     #[test]

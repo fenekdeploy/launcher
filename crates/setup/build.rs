@@ -9,6 +9,8 @@ use std::path::{Path, PathBuf};
 
 fn main() {
     println!("cargo:rerun-if-env-changed=SETUP_PAYLOAD");
+    // The key of the launcher's updates (`repair.rs`).
+    println!("cargo:rerun-if-env-changed=LAUNCHER_UPDATE_PUBKEY");
     println!("cargo:rerun-if-changed=app.manifest");
     println!("cargo::rustc-check-cfg=cfg(payload)");
     // The launcher's version, from the file its package is built from.

@@ -504,11 +504,11 @@ describe('BackupsView', () => {
     });
     fireEvent.click(await screen.findByRole('button', { name: 'Delete' }));
     expect(screen.getByRole('alertdialog')).toHaveFocus();
-    // A game starts: the row's Delete is disabled and cannot take the focus back.
+    // The data moves: the row's Delete is disabled and cannot take the focus back.
     rerender(
       <BackupsView
         snapshot={shown({
-          activeOperation: { kind: 'launch', instanceId: instance.id, operationId: 'op-3' },
+          activeOperation: { kind: 'relocate', instanceId: null, operationId: 'op-3' },
         })}
       />,
     );

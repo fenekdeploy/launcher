@@ -88,7 +88,7 @@ impl<R: Runtime> Host for TauriHost<R> {
                 return;
             }
             let state = self.0.state::<AppState>();
-            if state.network() == crate::state::dto::NetworkStatus::Offline {
+            if state.offline() {
                 return;
             }
             let Ok(client) = crate::net::PublicClient::new(

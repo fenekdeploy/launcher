@@ -22,10 +22,11 @@ pub use kinds::{
     CrashInput, CrashKind, CrashNote, ExitInfo, RunFile, closed_by_its_window, compute_signature,
     is_console_question,
 };
-pub use meta::{GameMeta, LogLevel, ModEntry, count_levels, game_of, level};
+pub use meta::{GameMeta, LogLevel, ModEntry, count_levels, game_of, level, unwrapped};
 pub use rules::{
-    MAX_EVIDENCE, MAX_EVIDENCE_CHARS, SIGNED_KINDS, bundled_patterns, diagnose_text,
-    diagnose_text_with, diagnose_with, driver_vendor, heap_options,
+    CrashPattern, MAX_EVIDENCE, MAX_EVIDENCE_CHARS, SIGNED_KINDS, SIGNED_MOD_KINDS,
+    SIGNED_NEEDS_KINDS, bundled_patterns, diagnose_text, diagnose_text_with, diagnose_with,
+    driver_vendor, heap_options,
 };
 pub use scrub::{
     MAX_LINE_CHARS, MAX_NAME_CHARS, Refused, ScrubSummary, file_name, looks_like_log, prepare,
@@ -187,9 +188,14 @@ mod tests {
     #[test]
     fn patterns_are_read_and_compiled_once() {
         assert!(std::ptr::eq(bundled_patterns(), bundled_patterns()));
+        let entry = |kind: &str, pattern: &str| CrashPattern {
+            kind: kind.to_owned(),
+            pattern: pattern.to_owned(),
+            ..CrashPattern::default()
+        };
         let entries = vec![
-            ("graphics_driver".to_owned(), "(".to_owned()),
-            ("disk_full".to_owned(), r"No space left on (\w+)".to_owned()),
+            entry("graphics_driver", "("),
+            entry("disk_full", r"No space left on (\w+)"),
         ];
         let text = "[12:00:00] [main/ERROR]: No space left on device\n";
         for _ in 0..3 {
@@ -197,8 +203,8 @@ mod tests {
             assert_eq!(found, diagnose_text_with(text, &entries).map(|d| d.kind));
         }
         // Many distinct patterns keep the cache within its bound and still work.
-        let many: Vec<(String, String)> = (0..600)
-            .map(|i| ("disk_full".to_owned(), format!("never-{i}-here")))
+        let many: Vec<CrashPattern> = (0..600)
+            .map(|i| entry("disk_full", &format!("never-{i}-here")))
             .collect();
         assert_eq!(
             diagnose_text_with(text, &many).map(|d| d.kind),

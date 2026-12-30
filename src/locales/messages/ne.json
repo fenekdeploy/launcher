@@ -59,7 +59,6 @@
       "tester": "परीक्षण खाता",
       "loading": "कार्यक्रम लोड हुँदै छ…",
       "unreachable": "अहिले कार्यक्रमको सेवामा सम्पर्क हुन सकेन।",
-      "retry": "फेरि प्रयास",
       "closed": "कार्यक्रम अझै सुरु भएको छैन।",
       "rules": "नियमहरू",
       "signIn": "लन्चर खातामा साइन इन गर्नुहोस्",
@@ -323,7 +322,7 @@
         "update": "अपडेट गर्नुहोस्",
         "later": "पछि"
       },
-      "helpTip": "भ्युजलाई तपाईंको दरले गुणा गरेर कमाइ हिसाब गरिन्छ र भुक्तानीअघि केही समय रोकिन्छ। दिनमा १० वटासम्म भिडियो बुझाउन र एक पटकमा ५० वटासम्म भिडियो सक्रिय राख्न सक्नुहुन्छ।"
+      "helpTip": "भ्युजलाई तपाईंको दरले गुणा गरेर कमाइ हिसाब गरिन्छ। भुक्तानी पाउन केही समय पर्खनुपर्छ। दिनमा १० वटासम्म भिडियो बुझाउन र एक पटकमा ५० वटासम्म भिडियो सक्रिय राख्न सक्नुहुन्छ।"
     },
     "palette": {
       "find": "खोज्नुहोस्",
@@ -2655,7 +2654,7 @@
       "graphicsShaders": "1.12 भन्दा अघिका Iris, Oculus र OptiFine OpenGL मा मात्र चल्छन्",
       "zinkUsual": "सामान्य",
       "zinkName": "Zink",
-      "zinkAsk": "Zink प्रयोग गर्दा खेल धेरै गुणा ढिलो चल्छ: जस्तै, सेकेन्डमा 60 को सट्टा 10 फ्रेम। शेडर चाहिन्छ भने मात्र यसलाई अन गर्नुहोस्।",
+      "zinkAsk": "Zink प्रयोग गर्दा खेल ढिलो चल्छ, अनि शेडर प्रयोग गर्दा झनै ढिलो: सेकेन्डमा करिब 10 फ्रेम मात्र। शेडर चाहिन्छ भने मात्र यसलाई अन गर्नुहोस्।",
       "zinkTurnOn": "Zink अन गर्नुहोस्",
       "zinkHint": "Zink ले पूर्ण OpenGL 4.6 उपलब्ध गराउँछ, त्यसैले OptiFine र Iris का शेडर चल्छन्, तर खेल ढिलो चल्छ। पहिलो पटक खेल सुरु गर्दा करिब 10 MB डाउनलोड हुन्छ।",
       "playElsewhere": {
@@ -3520,11 +3519,13 @@
           "other": "अरू केही"
         },
         "details": "विवरण (ऐच्छिक)",
-        "detailsExample": "जस्तै: च्याटमा कसैले तपाईंको खाताको पासवर्ड माग्छ"
+        "detailsExample": "जस्तै: च्याटमा कसैले तपाईंको खाताको पासवर्ड माग्छ",
+        "needReason": "कस्तो समस्या हो भनेर छान्नुहोस्।"
       },
       "logsWait": "अझै लग खोजिँदै छ। केही बेर पर्खनुहोस् वा लगबिना पठाउन टिक हटाउनुहोस्।",
       "logsFailed": "लग फेला पार्न सकिएन। फेरि ‘पठाउनुहोस्’ थिच्नुहोस् वा लगबिना पठाउन टिक हटाउनुहोस्।",
-      "refused": "सेवाले तपाईंको प्रतिक्रिया स्वीकार गर्न सकेन, त्यसैले पठाइएन। तपाईंको सन्देश यहीँ छ। केही फाइल हटाएर फेरि प्रयास गर्नुहोस्।"
+      "refused": "सेवाले तपाईंको प्रतिक्रिया स्वीकार गर्न सकेन, त्यसैले पठाइएन। तपाईंको सन्देश यहीँ छ। केही फाइल हटाएर फेरि प्रयास गर्नुहोस्।",
+      "already": "यो लन्चरमा पहिल्यै छ जस्तो छ"
     },
     "deleteInstance": {
       "delete": "इन्स्टलेसन मेटाउनुहोस्",
@@ -5061,7 +5062,11 @@
         "sourceCheckedLabel": "क्याटलगले जाँचेको",
         "sourceCheckedTip": "क्याटलगले जाँचेको: फाइल हाम्रा सर्भरमा सुरक्षित छ र सुरक्षा जाँचमा पास भएको छ।",
         "trailer": "ट्रेलर",
-        "trailerPlay": "ट्रेलर हेर्नुहोस्"
+        "trailerPlay": "ट्रेलर हेर्नुहोस्",
+        "tooBig": "यो मोडप्याकमा {count, plural, one {# मोड छ} other {# मोड छन्}}। यसलाई करिब {needs} GB मेमोरी चाहिन्छ, तर यो फोनमा खेलले करिब {gets} GB मात्र पाउँछ।",
+        "forComputer": "कम्प्युटरका लागि राख्नुहोस्",
+        "savedForComputer": "कम्प्युटरका लागि राखियो",
+        "installAnyway": "तैपनि इन्स्टल गर्नुहोस्"
       },
       "add": {
         "title": "{name} मा {title} थप्नुहोस्",
@@ -5370,7 +5375,6 @@
       },
       "requests": {
         "hint": "तपाईंले क्याटलगमा के थप्न अनुरोध गर्नुभयो र हरेक अनुरोध कहाँसम्म पुग्यो।",
-        "none": "अहिलेसम्म कुनै अनुरोध छैन।",
         "refresh": "रिफ्रेस",
         "states": {
           "queued": "पालोमा",
@@ -6143,7 +6147,6 @@
         "sharedNone": "तपाईंले अहिलेसम्म केही साझा गर्नुभएको छैन।",
         "ready": "साझा गर्न तयार",
         "readyHelp": "मोड भएका तपाईंका इन्स्टलेसन र तपाईंले अझै साझा नगरेका आफ्नै फाइलहरू।",
-        "readyNone": "साझा गर्न नयाँ केही छैन।",
         "requests": "मेरा अनुरोधहरू",
         "changed": "फेरिएको छ",
         "checking": "जाँच हुँदै छ",
@@ -6276,7 +6279,25 @@
         "newVersion": "नयाँ संस्करण",
         "whoFixed": "मोडप्याक कसले पाउँछ भन्ने निर्णय त्यसका निर्माताले मात्रै गर्न सक्छन्।"
       },
-      "modpackIsInstallation": "मोडप्याक छुट्टै Minecraft संस्करण, मोड लोडर र मोडहरूसहित नयाँ इन्स्टलेसनको रूपमा इन्स्टल हुन्छ।"
+      "modpackIsInstallation": "मोडप्याक छुट्टै Minecraft संस्करण, मोड लोडर र मोडहरूसहित नयाँ इन्स्टलेसनको रूपमा इन्स्टल हुन्छ।",
+      "packFit": {
+        "forPhone": "यो फोनका लागि",
+        "tabs": {
+          "light": "हलुका",
+          "heavy": "भारी",
+          "computer": "कम्प्युटरका लागि"
+        },
+        "fitHow": "हामी फोनको मेमोरी र प्रोसेसर अनि मोडप्याकमा भएका मोडको सङ्ख्या हेर्छौँ।",
+        "heavyHow": "यी सुरु हुन समय लाग्न सक्छ र खेल्दा अड्किन सक्छन्। हामीले मोड गन्न बाँकी रहेका मोडप्याक सूचीको अन्त्यमा छन्।",
+        "computerHow": "यी मोडप्याकमा यति धेरै मोड छन् कि फोनको मेमोरी प्रायः पुग्दैन। तैपनि यीमध्ये जुनसुकै इन्स्टल गर्न मिल्छ।",
+        "none": "यहाँ अहिलेसम्म कुनै मोडप्याक छैन।",
+        "mods": "{count, plural, one {# मोड} other {# मोड}}",
+        "words": {
+          "light": "हलुका",
+          "heavy": "भारी",
+          "computer": "कम्प्युटरका लागि"
+        }
+      }
     },
     "worlds": {
       "title": "साथीहरूसँग वर्ल्ड",
@@ -6345,13 +6366,6 @@
         "players": "{count, plural, =0 {अहिलेसम्म कोही खेलिरहेको छैन} one {# खेलाडी: {names}} other {# खेलाडी: {names}}}",
         "health": "{tps} TPS, प्रति टिक {ms} ms",
         "behind": "{count, plural, one {पछिल्लो १० मिनेटमा सर्भर # पटक सुस्त भयो} other {पछिल्लो १० मिनेटमा सर्भर # पटक सुस्त भयो}}",
-        "phases": {
-          "starting": "सुरु हुँदैछ",
-          "ready": "खुला",
-          "stopping": "सेभ र बन्द हुँदैछ",
-          "exited": "बन्द",
-          "restarting": "फेरि सुरु हुँदैछ"
-        },
         "ended": {
           "stopped": "वर्ल्ड बन्द भयो र सेभ गरियो।",
           "server_exited": "वर्ल्डको सर्भर रोकियो।",
@@ -6369,7 +6383,6 @@
         "titleUnknownStopping": "तपाईंको वर्ल्ड सेभ र बन्द हुँदैछ",
         "titleUnknownClosed": "तपाईंको वर्ल्ड बन्द छ",
         "titleRestarting": "“{room}” फेरि सुरु हुँदैछ",
-        "restarting": "{why, select, hung {सर्भर {time} मा अड्कियो} other {सर्भर {time} मा क्र्यास भयो}}। लन्चरले यसलाई फेरि सुरु गर्दैछ। साथीहरू खेलमै पर्खन सक्छन् र आफैँ फेरि जोडिनेछन्।",
         "restarted": "{why, select, hung {सर्भर {time} मा अड्कियो र फेरि सुरु गरियो।} other {सर्भर {time} मा क्र्यास भयो र फेरि सुरु गरियो।}}",
         "restartMod": "यसको कारण “{mod}” मोड हुन सक्छ।",
         "restartCount": "यो घण्टामा फेरि सुरु गरिएको: {limit} मध्ये {count} पटक।",
@@ -6390,21 +6403,33 @@
           "saved": "तपाईंको वर्ल्ड सेभ गरिएको छ।",
           "lastMinutes": "पछिल्ला केही मिनेटको प्रगति सेभ नभएको हुन सक्छ।"
         },
-        "memory": "मेमोरी: {max} मध्ये {used}"
+        "memory": "मेमोरी: {max} मध्ये {used}",
+        "titleStarting": "{room} सुरु हुँदैछ",
+        "titleUnknownStarting": "तपाईंको वर्ल्ड सुरु हुँदैछ",
+        "closesNext": "सेभ हुनेबित्तिकै वर्ल्ड बन्द हुनेछ।",
+        "titleReopening": "{room} फेरि खुल्दैछ",
+        "titleUnknownReopening": "तपाईंको वर्ल्ड फेरि खुल्दैछ",
+        "reopeningShort": "जडान टुट्यो। साथीहरू आफैँ फेरि जोडिनेछन्।",
+        "titleUnknownRestarting": "तपाईंको वर्ल्ड फेरि सुरु हुँदैछ",
+        "crashed": "{why, select, hung {सर्भर {time} मा अड्कियो।} other {सर्भर {time} मा क्र्यास भयो।}}",
+        "friendsReturn": "साथीहरू आफैँ फेरि जोडिनेछन्।"
       },
       "guest": {
         "title": "«{room}» कोठामा",
         "connected": "तपाईं होस्टसँग जोडिनुभएको छ। खेल सुरु गर्न «खेल्नुहोस्» थिच्नुहोस्।",
         "lost": "होस्टसँगको जडान टुट्यो।",
-        "path": {
-          "direct": "जडान: सीधै होस्टको कम्प्युटरसँग।",
-          "relay": "जडान: हाम्रो रिले सर्भरमार्फत। कम्प्युटरहरूलाई सीधै जोड्न सकिएन।",
-          "relayIn": "जडान: {city} मा रहेको हाम्रो रिले सर्भरमार्फत। कम्प्युटरहरूलाई सीधै जोड्न सकिएन।"
-        },
         "reconnecting": "होस्टसँगको जडान टुट्यो। फेरि जोडिँदै…",
         "again": "फेरि जोडिनुहोस्",
         "titleUnknown": "साथीको वर्ल्डमा",
-        "restarting": "वर्ल्ड फेरि सुरु हुँदै छ। तपाईं खेलमै हुनुहुन्छ भने, वर्ल्ड खुल्नेबित्तिकै खेल आफैँ फेरि जोडिनेछ।"
+        "restarting": "वर्ल्ड फेरि सुरु हुँदै छ। तपाईं खेलमै हुनुहुन्छ भने, वर्ल्ड खुल्नेबित्तिकै खेल आफैँ फेरि जोडिनेछ।",
+        "titleLost": "«{room}» वर्ल्डसँगको जडान टुट्यो",
+        "titleRefused": "«{room}» वर्ल्डमा जोडिन सकिएन",
+        "route": {
+          "direct": "होस्टसँग सिधै जोडिएको छ",
+          "relay": "रिले सर्भरमार्फत जोडिएको छ",
+          "relayIn": "रिले सर्भरमार्फत जोडिएको छ: {city}"
+        },
+        "relayWhy": "कम्प्युटरहरूलाई सिधै जोड्न सकिएन, त्यसैले हाम्रो रिले सर्भरमार्फत जडान भएको छ।"
       },
       "refusals": {
         "BAD_FRAME": "होस्टको लन्चरले तपाईंको लन्चरलाई बुझ्न सकेन। दुवै लन्चर अपडेट गर्नुहोस्।",
@@ -6644,7 +6669,6 @@
         "title": "तपाईंका एकल-खेलाडी वर्ल्डहरू",
         "hint": "यी वर्ल्डहरू साथीहरूसँग खेल्ने वर्ल्डमा कपी गर्न सकिन्छ। मूल वर्ल्ड आफ्नै इन्स्टलेसनमा रहन्छ।",
         "meta": "{installation}, {game}",
-        "none": "तपाईंका इन्स्टलेसनहरूमा अहिलेसम्म कुनै एकल-खेलाडी वर्ल्ड छैनन्।",
         "importNamed": "{name} आयात गर्नुहोस्",
         "metaSize": "{installation}, {game}, {size}"
       },
@@ -6804,7 +6828,18 @@
         "prepButton": "अहिल्यै डाउनलोड",
         "prepDone": "सबै डाउनलोड भइसक्यो। वर्ल्ड खुलेपछि केही सेकेन्डमै छिर्न सक्नुहुनेछ।",
         "notify": "वर्ल्ड खुलेपछि खबर गर्नुहोस्",
-        "closedTitle": "वर्ल्ड बन्द छ"
+        "closedTitle": "वर्ल्ड बन्द छ",
+        "metaOne": "{mod} मोड पर्खँदै",
+        "metaMany": "तयार मोडहरू: {total, number} मध्ये {ready, number}",
+        "notMade": "वर्ल्ड बनेन",
+        "note": "{count, plural, one {मोड खोजेर जाँच गर्दै छौँ। तयार भएपछि तपाईंको वर्ल्ड आफैँ बन्नेछ।} other {मोडहरू खोजेर जाँच गर्दै छौँ। सबै तयार भएपछि तपाईंको वर्ल्ड आफैँ बन्नेछ।}}",
+        "slow": "{count, plural, one {जाँच गर्न समय लागिरहेको छ, तर तपाईंको वर्ल्ड आफैँ बन्नेछ। पर्खन मन छैन? साथीलाई यो मोड इन्स्टल गर्न भन्नुहोस्, अनि आफ्नो एकल खेलको वर्ल्डबाट निम्तो दिनुहोस्।} other {जाँच गर्न समय लागिरहेको छ, तर तपाईंको वर्ल्ड आफैँ बन्नेछ। पर्खन मन छैन? साथीलाई यी मोडहरू इन्स्टल गर्न भन्नुहोस्, अनि आफ्नो एकल खेलको वर्ल्डबाट निम्तो दिनुहोस्।}}",
+        "busy": "मोडहरू तयार छन्। तपाईंले खेल बन्द गर्नेबित्तिकै वर्ल्ड आफैँ बन्नेछ।",
+        "missingOne": "{mod} मोड भेटिएन। यो मोड राखेर पनि सँगै खेल्न सक्नुहुन्छ: साथीलाई पनि यो मोड इन्स्टल गर्न भन्नुहोस्, अनि आफ्नो एकल खेलको वर्ल्डबाट निम्तो दिनुहोस्।",
+        "missingMany": "यी मोडहरू भेटिएनन्। यी मोडहरू राखेर पनि सँगै खेल्न सक्नुहुन्छ: साथीलाई पनि यी मोडहरू इन्स्टल गर्न भन्नुहोस्, अनि आफ्नो एकल खेलको वर्ल्डबाट निम्तो दिनुहोस्।",
+        "stop": "रद्द",
+        "remove": "हटाउनुहोस्",
+        "play": "खेल खोल्नुहोस्"
       },
       "signedOut": {
         "ownTitle": "साथीहरूसँग आफ्नै वर्ल्ड",
@@ -6812,10 +6847,6 @@
         "signInAgain": "लन्चर खातामा साइन इनको म्याद सकियो। फेरि साइन इन गर्नुहोस्।",
         "serversTitle": "अनलाइन सर्भरहरू",
         "serversText": "आफ्नै समुदाय भएका ठूला सर्भरहरू। लन्चर खाता चाहिँदैन।",
-        "serversLoading": "सर्भरहरू खोज्दै…",
-        "serversOfflineTitle": "इन्टरनेट जडान छैन",
-        "serversOfflineText": "लन्चर फेरि अनलाइन भएपछि यहाँ सर्भरहरू देखिनेछन्।",
-        "serversNone": "अहिले देखाउन कुनै सर्भर छैन।",
         "moreTitle": "लन्चर खाताबाट अरू के पाइन्छ",
         "skinsTitle": "स्किन र केप",
         "skinsText": "HD र एनिमेटेड स्किन र केप। लन्चरको मोड भएका सबैले देख्न सक्छन्।",
@@ -6890,8 +6921,6 @@
         "offHint": "सेटिङमा मोड बन्द छ। यसलाई खोलेपछि अर्को पटक खेल सुरु गर्दा यसले काम गर्नेछ।",
         "turnedOn": "लन्चरको मोड खुला छ। साथी बोलाउन खेल फेरि सुरु गर्नुहोस्।",
         "turnOn": "खोल्नुहोस्",
-        "modsTitle": "यी मोड साथीहरूकहाँ आफैँ इन्स्टल हुँदैनन्",
-        "modsHint": "यी मोड लन्चरको सूचीमा छैनन्। «मोडहरू» ट्याबमा लिङ्कबाट थप्नुहोस्, इन्स्टलेसनबाट हटाउनुहोस् वा साथीहरूसँग उही मोड पहिल्यै छन् भने वर्ल्ड यत्तिकै खोल्नुहोस्।",
         "showFiles": "फाइल देखाउनुहोस्",
         "tag": "एकल खेलको वर्ल्ड",
         "openWhile": "{owner} खेलुन्जेल खुला",
@@ -6899,10 +6928,20 @@
         "phoneLimit": "एक पटकमा बढीमा {count, plural, one {# साथी} other {# साथीहरू}}: फोनले वर्ल्ड र तपाईंको खेल दुवै चलाउँछ, त्यसैले यो बढी तात्छ र ब्याट्री छिटो सकिन्छ।",
         "phoneWeakTitle": "यो फोनले साथीहरूका लागि वर्ल्ड चलाउन सक्दैन",
         "phoneWeakHint": "यो फोनमा सर्भर र खेल सँगै चलाउँदा धेरै ढिलो हुन्छ। बरु साथीहरूले तपाईंलाई आफ्नो वर्ल्डमा बोलाउन सक्छन्।",
-        "harmfulTitle": "हानिकारक भएकाले यी मोड रोकिएका छन्",
-        "harmfulHint": "साथीहरूका लागि वर्ल्ड खोल्नुअघि यी मोड इन्स्टलेसनबाट हटाउनुहोस्।",
         "openAnyway": "तैपनि खोल्नुहोस्",
-        "tooManyInvites": "यो वर्ल्डका लागि पठाइएका २० वटा निमन्त्रणा अझै सक्रिय छन्। अहिले थप पठाउन मिल्दैन। हरेक निमन्त्रणा एक दिनसम्म चल्छ, त्यसैले पछि फेरि प्रयास गर्नुहोस्।"
+        "tooManyInvites": "यो वर्ल्डका लागि पठाइएका २० वटा निमन्त्रणा अझै सक्रिय छन्। अहिले थप पठाउन मिल्दैन। हरेक निमन्त्रणा एक दिनसम्म चल्छ, त्यसैले पछि फेरि प्रयास गर्नुहोस्।",
+        "phoneWeakShort": "बरु साथीहरूलाई उनीहरूको वर्ल्डमा तपाईंलाई बोलाउन भन्नुहोस्।",
+        "harmfulOne": "{mod} मोड खतरनाक छ",
+        "harmfulMany": "खतरनाक मोडहरू: {count, number}",
+        "harmfulRemove": "{count, plural, one {साथी बोलाउन यो मोड हटाउनुहोस्।} other {साथी बोलाउन यी मोडहरू हटाउनुहोस्।}}",
+        "waitOne": "{mod} मोड खोज्दै",
+        "waitMany": "मोडहरू खोज्दै: {total, number} मध्ये {ready, number} तयार",
+        "waitHint": "जाँच सकिएपछि साथी बोलाउन सक्नुहुन्छ।",
+        "missingOne": "{mod} मोड भेटिएन",
+        "missingMany": "{count, plural, one {# मोड भेटिएन} other {# मोडहरू भेटिएनन्}}",
+        "missingHint": "{count, plural, one {साथीहरूले यो मोड आफैँ इन्स्टल गर्नुपर्नेछ।} other {साथीहरूले यी मोडहरू आफैँ इन्स्टल गर्नुपर्नेछ।}}",
+        "failedTitle": "साथीहरूका लागि वर्ल्ड खोल्न सकिएन",
+        "again": "फेरि प्रयास गर्नुहोस्"
       },
       "openCount": "खुला · {max} मध्ये {online}",
       "playingCount": "{max} मध्ये {online}",
@@ -6925,10 +6964,6 @@
         "stopAndStart": "वर्ल्ड बन्द गरी हस्तान्तरण",
         "starting": "तयारी हुँदै छ…",
         "betterAction": "{nick} लाई हस्तान्तरण",
-        "sourceTitle": "{nick} लाई होस्टिङ हस्तान्तरण हुँदै छ",
-        "sourceTitleUnknown": "होस्टिङ हस्तान्तरण हुँदै छ",
-        "targetTitle": "{nick} तपाईंलाई होस्टिङ हस्तान्तरण गर्न चाहनुहुन्छ",
-        "targetTitleUnknown": "यो वर्ल्डको होस्टिङ लिइँदै छ",
         "offerMeta": "{size} · {files, plural, one {# फाइल} other {# फाइलहरू}}",
         "offerHint": "वर्ल्ड डाउनलोड गरेर यसको होस्ट बन्न यो कम्प्युटरमा स्वीकार गर्नुहोस्। पहिलो पटक वर्ल्ड खोल्नुअघि Minecraft EULA स्वीकार गर्नुपर्नेछ। हस्तान्तरण नसकिएसम्म Fenek खुला राख्नुहोस्।",
         "phoneOnly": "यो वर्ल्ड स्वीकार गरेर चलाउन कम्प्युटरमा Fenek खोल्नुहोस्।",
@@ -6942,16 +6977,31 @@
         "expired": "स्वीकार गर्नुअघि नै हस्तान्तरणको प्रस्तावको म्याद सकियो।",
         "phases": {
           "preparing": "वर्ल्डको ब्याकअप बनाइँदै छ र हस्तान्तरणको तयारी हुँदै छ…",
-          "waiting": "नयाँ होस्टले आफ्नो कम्प्युटरमा स्वीकार गर्ने प्रतीक्षामा…",
-          "sending": "वर्ल्डका फाइलहरू पठाइँदै छ…",
-          "receiving": "वर्ल्डका फाइलहरू डाउनलोड र जाँच गरिँदै छ…",
-          "committing": "कोठाको स्वामित्व हस्तान्तरण हुँदै छ…",
-          "done": "हस्तान्तरण पूरा भयो।",
-          "failed": "हस्तान्तरण हुन सकेन।"
-        }
+          "committing": "कोठाको स्वामित्व हस्तान्तरण हुँदै छ…"
+        },
+        "targetTitle": "{nick} ले तपाईंलाई «{room}» वर्ल्ड हस्तान्तरण गर्दै हुनुहुन्छ",
+        "offerShort": "अब यो तपाईंको कम्प्युटरमा चल्नेछ।",
+        "sending": "«{room}» वर्ल्ड हस्तान्तरण हुँदै छ",
+        "receiving": "«{room}» वर्ल्ड डाउनलोड हुँदै छ",
+        "handed": "«{room}» वर्ल्ड हस्तान्तरण भयो",
+        "taken": "अब «{room}» वर्ल्ड तपाईंको भयो",
+        "notDone": "«{room}» वर्ल्ड हस्तान्तरण हुन सकेन",
+        "waitingFor": "{nick} ले आफ्नो कम्प्युटरमा हस्तान्तरण स्वीकार गर्ने प्रतीक्षामा छौँ…",
+        "acceptAgain": "फेरि स्वीकार"
       },
       "keptOnPhone": "यो फोनमा",
-      "phoneRoom": "कोठा खोल्न कम्प्युटर चाहिन्छ। फोनमा भने गेमभित्रैबाट साथीहरूलाई बोलाउनुहोस्: एकल खेलाडीको वर्ल्डमा छिरेर «साथीहरूलाई बोलाउनुहोस्» थिच्नुहोस्।"
+      "phoneRoom": "कोठा खोल्न कम्प्युटर चाहिन्छ। फोनमा भने गेमभित्रैबाट साथीहरूलाई बोलाउनुहोस्: एकल खेलाडीको वर्ल्डमा छिरेर «साथीहरूलाई बोलाउनुहोस्» थिच्नुहोस्।",
+      "disconnectShort": "निस्कनुहोस्",
+      "missing": {
+        "more": "{count, plural, one {र थप # वटा} other {र थप # वटा}}",
+        "title": "क्याटलगबाहिरका मोड: {count, number}",
+        "states": {
+          "searching": "खोज्दै",
+          "checking": "जाँच्दै",
+          "ready": "तयार",
+          "not_found": "फेला परेन"
+        }
+      }
     },
     "advancements": {
       "title": "प्रगतिहरू",
@@ -7174,7 +7224,6 @@
       "paging": "सूचीका पृष्ठहरू",
       "loading": "सूची लोड हुँदै छ",
       "failed": "सूची लोड गर्न सकिएन। इन्टरनेट जडान जाँचेर फेरि प्रयास गर्नुहोस्।",
-      "retry": "फेरि प्रयास",
       "nothing": "केही भेटिएन। खोज वा फिल्टरहरू बदल्नुहोस्।",
       "reset": "फिल्टर रिसेट",
       "detailsLoading": "विवरण लोड हुँदै छ",
@@ -7855,7 +7904,12 @@
       "noticeZypper": "यो प्रति .rpm प्याकेजबाट इन्स्टल गरिएको हो र यसले zypper का लागि हाम्रो रिपोजिटरीबाट अपडेट पाउँछ।",
       "availableBodyRestart": "अहिले अपडेट डाउनलोड गर, अनि इन्स्टल गर्न लन्चर रिस्टार्ट गर।",
       "readyBodyRestart": "अपडेट डाउनलोड र जाँच भइसकेको छ। लन्चरको यो प्रति इन्स्टल गरिएको फोल्डरमा छैन, त्यसैले अपडेट इन्स्टल गर्न लन्चर रिस्टार्ट गर्नुपर्छ।",
-      "readyShortRestart": "डाउनलोड भयो। इन्स्टल गर्न लन्चर रिस्टार्ट गर।"
+      "readyShortRestart": "डाउनलोड भयो। इन्स्टल गर्न लन्चर रिस्टार्ट गर।",
+      "space": {
+        "needsSpace": "अपडेटका लागि ठाउँ चाहिन्छ",
+        "barTitle": "अपडेटका लागि ठाउँ पुगेन",
+        "barSub": "{need} चाहिन्छ, तर {free} मात्र खाली छ।"
+      }
     },
     "downloads": {
       "title": "डाउनलोडहरू",
@@ -8499,7 +8553,8 @@
       },
       "safetyTipShort": "आफ्नो पासवर्ड वा इमेल र SMS मा आएका कोड कसैलाई पनि नभन्नुहोस्, साथीहरूलाई पनि।",
       "askTitle": "फेनेकलाई सोध्न साइन इन गर्नुहोस्",
-      "askSignedOut": "तपाईंको प्रश्न सुरक्षित राखेका छौँ। साइन इन गरेपछि यहीँ देख्नुहुनेछ। खाता निःशुल्क छ।"
+      "askSignedOut": "तपाईंको प्रश्न सुरक्षित राखेका छौँ। साइन इन गरेपछि यहीँ देख्नुहुनेछ। खाता निःशुल्क छ।",
+      "askFirst": "यसले मोड, खेल क्र्यास हुने समस्या र साथीहरूसँग खेल्ने कुरामा मद्दत गर्न सक्छ। खाता निःशुल्क छ।"
     },
     "voice": {
       "call": "कल गर्नुहोस्",
@@ -9641,7 +9696,8 @@
         "noSpace": "यो फाइलका लागि फोनमा पर्याप्त ठाउँ छैन।",
         "tooLarge": "यो फाइल लन्चरका लागि धेरै ठूलो छ।",
         "unreadable": "फाइल पढ्न सकिएन।",
-        "addShaderPack": "शेडर प्याक थप्नुहोस्"
+        "addShaderPack": "शेडर प्याक थप्नुहोस्",
+        "bedrockWorld": "यो वर्ल्ड फोन वा कन्सोलमा खेलिने Minecraft (Bedrock Edition) को हो। Java Edition मा यो खुल्दैन।"
       },
       "folderFallback": {
         "titles": {
@@ -9963,7 +10019,8 @@
         "warning": "तपाईंले भर्खरै यो आफैँ टाइप गर्नुभएको होइन भने, «अहिले होइन» थिच्नुहोस्।"
       },
       "journal": {
-        "fatalAlert": "आन्तरिक त्रुटिका कारण लन्चर बन्द भयो।\n\nत्रुटिको विवरण सुरक्षित गरिएको छ। रिपोर्ट पठाउन लन्चर फेरि खोल्नुहोस्।"
+        "fatalAlert": "आन्तरिक त्रुटिका कारण लन्चर बन्द भयो।\n\nत्रुटिको विवरण सुरक्षित गरिएको छ। रिपोर्ट पठाउन लन्चर फेरि खोल्नुहोस्।",
+        "noWebview": "Windows को WebView2 कम्पोनेन्ट नभएकाले लन्चर खोल्न सकिएन।\n\nयसलाई फिर्ता ल्याउन Fenek Launcher फेरि इन्स्टल गर्नुहोस्। तपाईंका वर्ल्ड र मोडहरू सुरक्षित छन्।"
       },
       "discord": {
         "getLauncher": "लन्चर डाउनलोड गर्नुहोस्",
@@ -10522,7 +10579,7 @@
       "spare": {
         "title": "लन्चरका अनावश्यक फाइल · {size}",
         "text": "कुनै पनि इन्स्टलेसनलाई अब नचाहिने खेलका संस्करण, लाइब्रेरी र Java, साथै डाउनलोड नसकिएका फाइलहरू। वर्ल्ड, मोड र स्क्रिनसटहरू हटाइँदैनन्।",
-        "short": "प्रयोगमा नरहेका खेलका संस्करण, Java र डाउनलोड नसकिएका फाइलहरू। वर्ल्ड र मोडहरू हटाइँदैनन्।",
+        "short": "प्रयोगमा नरहेका खेलका संस्करण। वर्ल्ड र मोडहरू हटाइँदैनन्।",
         "button": "हटाउने",
         "clearing": "हटाउँदै…"
       },
@@ -10545,7 +10602,7 @@
         "title": "सिस्टम भण्डारण",
         "text": "सिस्टमले ठूला फाइल, अस्थायी फाइल र तपाईंले प्रयोग नगर्ने एपहरू देखाउँछ।",
         "phoneTitle": "फोनको भण्डारण",
-        "phoneText": "Android ले के कुराले ठाउँ ओगटेको छ भनेर देखाउँछ।",
+        "phoneText": "के कुराले ठाउँ ओगटेको छ भनेर देखाउँछ।",
         "button": "खोल्ने"
       },
       "takes": "करिब {size} ठाउँ चाहिन्छ",
@@ -10553,7 +10610,10 @@
       "waitsOther": "पर्याप्त ठाउँ हुनेबित्तिकै लन्चरले थालेको काम आफैँ पूरा गर्छ।",
       "hintMove": "डिस्क {disk} लगभग भरिएको छ। {other} मा {free} खाली छ। खेलहरू त्यहाँ सार्ने?",
       "hintMoveButton": "{other} मा सार्ने",
-      "hintLow": "{where, select, phone {फोनको मेमोरीमा} none {डिस्कमा} other {डिस्क {disk} मा}} ठाउँ सकिन लागेको छ: {free} मात्र खाली छ।"
+      "hintLow": "{where, select, phone {फोनको मेमोरीमा} none {डिस्कमा} other {डिस्क {disk} मा}} ठाउँ सकिन लागेको छ: {free} मात्र खाली छ।",
+      "leadUpdate": "लन्चर अपडेट गर्न {need} चाहिन्छ, तर {where, select, phone {फोनको मेमोरीमा} none {डिस्कमा} other {डिस्क {disk} मा}} {free} मात्र खाली छ।",
+      "waitsUpdate": "पर्याप्त ठाउँ हुनेबित्तिकै अपडेट आफैँ अघि बढ्छ।",
+      "waitsUpdatePhone": "त्यसपछि अपडेट आफैँ अघि बढ्छ।"
     },
     "startup": {
       "title": "सुरु हुँदैछ",
@@ -10592,6 +10652,37 @@
       "help2": "त्यहाँ देखाइएको macOS वा Safari को अपडेट इन्स्टल गर्नुहोस्।",
       "help3": "लन्चर फेरि खोल्नुहोस्।",
       "helpKeep": "तपाईंका फाइल, वर्ल्ड र सेटिङहरू हराउने छैनन्।"
+    },
+    "loadFailed": {
+      "offlineTitle": "इन्टरनेट छैन",
+      "offlineText": "इन्टरनेटबिना पनि खेल्न मिल्छ। इन्टरनेट फेरि जोडिएपछि यो पृष्ठ आफैँ लोड हुनेछ।",
+      "title": "पृष्ठ लोड हुन सकेन",
+      "retry": "फेरि प्रयास"
+    },
+    "signInWays": {
+      "noGameText": "अर्को इमेलबाट खेल किन्नुभएको हो? त्यही खातामा साइन इन गर्नुहोस्। फोन वा कन्सोलको Minecraft (Bedrock) छुट्टै खेल हो, यहाँ चल्दैन।",
+      "buy": "खेल किन्नुहोस्",
+      "other": "अर्को खातामा साइन इन",
+      "byNick": "निकनेम राखेर खेल्नुहोस्",
+      "childTitle": "यो बालबालिकाको खाता हो",
+      "childText": "कुनै वयस्कलाई Microsoft को पारिवारिक सेटिङमा अनलाइन खेल्ने अनुमति दिन भन्नुहोस्। त्यसपछि फेरि साइन इन गर्नुहोस्।",
+      "family": "पारिवारिक सेटिङ",
+      "termsTitle": "Xbox का सर्त स्वीकार्न बाँकी छ",
+      "termsText": "xbox.com मा यही खाताबाट साइन इन गरेर सर्तहरू स्वीकार्नुहोस्। त्यसपछि यहाँ फेरि साइन इन गर्नुहोस्।",
+      "xbox": "xbox.com खोल्नुहोस्",
+      "declinedTitle": "फोनमा साइन इन रद्द भयो",
+      "declinedText": "झुक्किएर रद्द भएको हो भने नयाँ कोड लिनुहोस्।",
+      "offlineTitle": "कोड पाउन सकिएन",
+      "retry": "फेरि प्रयास गर्नुहोस्",
+      "savedReauth": "{name} खातामा फेरि साइन इन गर्नुहोस्",
+      "savedReauthText": "साइन इनको म्याद सकिएकाले Microsoft ले फेरि साइन इन गर्न भनेको छ। साइन इन नगरेसम्म खेल सुरु हुँदैन।",
+      "savedNoGame": "{name} खातामा अब खेल छैन",
+      "savedNoGameText": "Game Pass को सदस्यता सकिएको हुन सक्छ। त्यसलाई नवीकरण गर्नुहोस् वा खेल किनेको खातामा साइन इन गर्नुहोस्।",
+      "savedRestricted": "{name} खातामा प्रतिबन्ध छ",
+      "setupNick": "अब निकनेम रोज्नुहोस्",
+      "setupNickText": "खेल किनिसक्नुभएको छ, तर निकनेम नराखेसम्म खेल सुरु हुँदैन।",
+      "setupXbox": "अब Xbox प्रोफाइल बनाउन बाँकी छ",
+      "savedRestrictedText": "कुनै वयस्कलाई Microsoft को पारिवारिक सेटिङमा अनलाइन खेल्ने अनुमति दिन भन्नुहोस्।"
     }
   },
   "errors": {
@@ -10744,7 +10835,7 @@
     "Deleting the old data folder": "पुरानो डाटा फोल्डर मेटाउँदै",
     "Couldn’t save details of an interrupted operation.": "बीचमै रोकिएको कामको विवरण सेभ गर्न सकिएन।",
     "Couldn’t download {what} (HTTP {status}).": "{what} डाउनलोड गर्न सकिएन (HTTP {status})।",
-    "The map stopped drawing.": "नक्सा बनाउने काम रोकियो।",
+    "The map stopped rendering.": "नक्सा बनाउने काम रोकियो।",
     "Duplicating stopped.": "प्रतिलिपि बनाउने काम रोकियो।",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "हरेक JVM विकल्प \"-\" बाट सुरु हुनुपर्छ र मान \"=\" पछि लेख्नुपर्छ: {option}",
     "Each part of the feed can only be hidden once.": "फिडको हरेक भाग एक पटक मात्र लुकाउन सकिन्छ।",
@@ -10821,7 +10912,7 @@
     "mod loader metadata": "मोड लोडर मेटाडेटा",
     "There’s no Java program at this path.": "यो पथमा Java प्रोग्राम भेटिएन।",
     "No RTX Remix release found.": "RTX Remix को रिलिज भेटिएन।",
-    "The mirror has no address for this.": "मिररमा ठेगाना छैन।",
+    "The mirror doesn’t have this file.": "मिररमा ठेगाना छैन।",
     "No modpacks were found in this launcher’s folder.": "यो लन्चरको फोल्डरमा कुनै मोडप्याक भेटिएन।",
     "There’s no client for this source.": "यो स्रोतका लागि क्लाइन्ट छैन।",
     "There’s no download waiting for an answer.": "कुनै पनि डाउनलोड जवाफ पर्खिरहेको छैन।",
@@ -11041,7 +11132,7 @@
     "The host changed the room's mods. Press Play again to get them.": "होस्टले कोठाका मोडहरू बदलेको छ। तिनलाई प्राप्त गर्न फेरि ‘खेल्नुहोस्’ थिच्नुहोस्।",
     "The host’s address doesn’t match.": "होस्टको ठेगाना मेल खाँदैन।",
     "Can’t reach the host’s computer.": "होस्टको कम्प्युटरसँग सम्पर्क गर्न सकिएन।",
-    "The host’s nick can’t join as a guest.": "होस्टको निकनेमबाट अतिथिका रूपमा जोडिन मिल्दैन।",
+    "The host’s nick isn’t available to guests.": "होस्टको निकनेमबाट अतिथिका रूपमा जोडिन मिल्दैन।",
     "The icon can’t be larger than 512 KB.": "आइकन 512 KB भन्दा ठूलो हुनु हुँदैन।",
     "Couldn’t read the icon.": "आइकन पढ्न सकिएन।",
     "The icon must be a PNG, JPEG or WebP picture no larger than 2048 pixels.": "आइकन 2048 पिक्सेलभन्दा ठूलो नभएको PNG, JPEG वा WebP तस्बिर हुनुपर्छ।",
@@ -11113,7 +11204,7 @@
     "Couldn’t read the modpack.": "मोडप्याक पढ्न सकिएन।",
     "Couldn’t save the modpack.": "मोडप्याक लेख्न सकिएन।",
     "Couldn’t connect to the mods catalog.": "मोड सूचीको क्लाइन्ट बनाउन सकिएन।",
-    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or pick its version for this installation’s lwjgl3ify.": "mods फोल्डरमा यो इन्स्टलेसनको {version} भन्दा फरक lwjgl3ify बिल्ड छ। त्यसलाई mods फोल्डरबाट हटाउनुहोस्, वा इन्स्टलेसनको lwjgl3ify का लागि त्यही संस्करण छान्नुहोस्।",
+    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or choose the same lwjgl3ify version in this installation’s settings.": "mods फोल्डरमा यो इन्स्टलेसनको {version} भन्दा फरक lwjgl3ify बिल्ड छ। त्यसलाई mods फोल्डरबाट हटाउनुहोस्, वा इन्स्टलेसनको lwjgl3ify का लागि त्यही संस्करण छान्नुहोस्।",
     "The monthly limit can’t be more than {max} MiB.": "मासिक सीमा बढीमा {max} MiB हुन सक्छ।",
     "The new folder can’t be inside the current data folder or contain it.": "नयाँ फोल्डर हालको डाटा फोल्डरभित्र हुन मिल्दैन, न त हालको डाटा फोल्डर नयाँ फोल्डरभित्र हुन मिल्छ।",
     "The file you opened isn’t there anymore. Open it again.": "खोलिएको फाइल अब त्यहाँ छैन। फेरि खोल्नुहोस्।",
@@ -11222,7 +11313,7 @@
     "The world server stopped while starting.": "सुरु हुँदै गर्दा वर्ल्डको सर्भर बन्द भयो।",
     "The world server with the new mods didn’t shut down properly.": "नयाँ मोडहरू भएको वर्ल्डको सर्भर राम्ररी बन्द भएन।",
     "Couldn’t set up protection for the world server.": "वर्ल्डको सर्भरको सुरक्षा सेटअप गर्न सकिएन।",
-    "The world server's settings are too large for a world.": "वर्ल्डको सर्भरका सेटिङहरू वर्ल्डका लागि धेरै ठूला छन्।",
+    "The world server’s settings take up too much space.": "वर्ल्डको सर्भरका सेटिङहरू वर्ल्डका लागि धेरै ठूला छन्।",
     "The world update stopped.": "वर्ल्डको अपडेट रोकियो।",
     "The world’s data pack folder isn’t actually a folder.": "वर्ल्डको डेटा प्याक फोल्डर हुनुपर्ने ठाउँमा फोल्डर छैन।",
     "The world's earlier mods are gone. Restore one of its backups.": "वर्ल्डका पहिलेका मोडहरू अब छैनन्। यसको कुनै एउटा ब्याकअप पुनर्स्थापना गर्नुहोस्।",
@@ -11246,7 +11337,6 @@
     "There’s no folder with this code. Check the code and try again.": "यो कोड भएको फोल्डर छैन। कोड जाँचेर फेरि प्रयास गर्नुहोस्।",
     "There’s no game log to share yet.": "साझा गर्नका लागि खेलको लग अझै छैन।",
     "There’s no gamepad mod for this version of the game yet.": "खेलको यो संस्करणका लागि गेमप्याड मोड अझै छैन।",
-    "There’s nothing here the launcher can bring in: no instance from another launcher, no mods folder and no game folder.": "यहाँ लन्चरले ल्याउन सक्ने इन्स्टलेसन छैन: न अर्को लन्चरको इन्स्टलेसन, न मोड फोल्डर, न त खेलको फोल्डर नै छ।",
     "There’s no pack with this code. Check the code and try again.": "यो कोड भएको मोडप्याक छैन। कोड जाँचेर फेरि प्रयास गर्नुहोस्।",
     "There’s no sign-in with that identifier.": "त्यो पहिचानकर्ता भएको साइन-इन छैन।",
     "There’s no unfinished search.": "अधुरो खोजी छैन।",
@@ -11286,12 +11376,12 @@
     "This backup is too old to become a new installation.": "यो ब्याकअप धेरै पुरानो भएकाले यसबाट नयाँ इन्स्टलेसन बनाउन सकिँदैन।",
     "This backup doesn’t exist anymore.": "यो ब्याकअप अब छैन।",
     "This block can’t be added to this installation.": "यो मोड समूह यस इन्स्टलेसनमा थप्न मिल्दैन।",
-    "This change to your favourites can’t be made.": "मनपर्ने सूचीमा यो परिवर्तन गर्न मिल्दैन।",
+    "The launcher can’t change your favorites this way.": "मनपर्ने सूचीमा यो परिवर्तन गर्न मिल्दैन।",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "यो बाल खातालाई Microsoft परिवारमा थप्नुपर्छ वा अभिभावकले अनलाइन खेल्न अनुमति दिनुपर्छ।",
     "This code has expired. Show a new one on the computer.": "यो कोड अब मान्य छैन। कम्प्युटरमा नयाँ कोड देखाउनुहोस्।",
-    "This code leads to a different pack, not the one this installation was made from.": "यो कोड अर्कै मोडप्याकको हो, यो इन्स्टलेसन बनाइएको मोडप्याकको होइन।",
-    "This code no longer leads to a pack. Ask for a new one.": "यो कोडबाट अब मोडप्याक भेटिँदैन। नयाँ कोड माग्नुहोस्।",
-    "This code now leads to a different version of the pack. Open the code again.": "यो कोडले अब मोडप्याकको अर्कै संस्करण खोल्छ। कोड फेरि खोल्नुहोस्।",
+    "This code is for a different pack, not the one this installation was made from.": "यो कोड अर्कै मोडप्याकको हो, यो इन्स्टलेसन बनाइएको मोडप्याकको होइन।",
+    "This pack code no longer works. Ask for a new one.": "यो कोडबाट अब मोडप्याक भेटिँदैन। नयाँ कोड माग्नुहोस्।",
+    "This code is now for a different version of the pack. Enter the code again.": "यो कोडले अब मोडप्याकको अर्कै संस्करण खोल्छ। कोड फेरि खोल्नुहोस्।",
     "Couldn’t find this collection. Only public collections can be read, so check that it isn’t private.": "यो सङ्ग्रह भेटिएन। सार्वजनिक सङ्ग्रहहरू मात्र पढ्न सकिन्छ: यो निजी छैन भनेर जाँच्नुहोस्।",
     "This computer has {physicalMib} MiB of memory. The game ({gameMib} MiB), the world server ({serverMib} MiB) and the system ({reserveMib} MiB) need more. Give the server or the game less memory.": "यो कम्प्युटरमा {physicalMib} MiB मेमोरी छ। खेल ({gameMib} MiB), वर्ल्डको सर्भर ({serverMib} MiB) र प्रणाली ({reserveMib} MiB) लाई यसभन्दा बढी चाहिन्छ। सर्भर वा खेललाई कम मेमोरी छुट्याउनुहोस्।",
     "This computer is already in a room. Leave it first.": "यो कम्प्युटर पहिल्यै एउटा कोठामा छ। पहिले त्यसबाट निस्कनुहोस्।",
@@ -11315,8 +11405,8 @@
     "This folder can’t be turned into an installation.": "यो फोल्डरबाट इन्स्टलेसन बनाउन मिल्दैन।",
     "This folder has too many files with that name.": "यो फोल्डरमा त्यो नामका धेरै फाइलहरू छन्।",
     "This folder isn’t a Minecraft world.": "यो फोल्डर Minecraft वर्ल्ड होइन।",
-    "This game run doesn’t exist.": "यस पटक खेल चलाएको रेकर्ड छैन।",
-    "This game run is unknown.": "यस पटक खेल चलाएको रेकर्ड अज्ञात छ।",
+    "This game session doesn’t exist.": "यस पटक खेल चलाएको रेकर्ड छैन।",
+    "The launcher doesn’t recognize this game session.": "यस पटक खेल चलाएको रेकर्ड अज्ञात छ।",
     "This game version isn’t available while safe chat is on, because it doesn’t have our mod that hides bad words and links.": "सुरक्षित च्याट चालु हुँदा खेलको यो संस्करण उपलब्ध हुँदैन: यसमा नराम्रा शब्द र लिङ्कहरू लुकाउने हाम्रो मोड छैन।",
     "This installation already exists.": "यो इन्स्टलेसन पहिल्यै छ।",
     "This installation can’t have any more pinned files.": "यो इन्स्टलेसनमा पिन गर्न मिल्ने जति फाइल पिन भइसकेका छन्।",
@@ -11334,7 +11424,7 @@
     "This installation is too large to export as a modpack.": "यो इन्स्टलेसन मोडप्याकको रूपमा निर्यात गर्न नमिल्ने गरी ठूलो छ।",
     "This installation needs Java 9 or newer. Choose another Java for it, or Auto.": "यो इन्स्टलेसनलाई Java 9 वा अझ नयाँ संस्करण चाहिन्छ। यसका लागि अर्को Java वा «स्वतः» छान्नुहोस्।",
     "This installation record was written by a newer launcher.": "यो इन्स्टलेसनको रेकर्ड लन्चरको अझ नयाँ संस्करणले बनाएको हो।",
-    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app does not have it yet: it comes with an update.": "यो इन्स्टलेसन launchwrapper (1.12.2 सम्मको Forge, LiteLoader) मार्फत चल्छ। यसलाई फोनका लागि Java 8 चाहिन्छ। एपको यो संस्करणमा त्यो अझै छैन। त्यो अपडेटसँगै आउनेछ।",
+    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app doesn’t have it yet. It will be added in an update.": "यो इन्स्टलेसन launchwrapper (1.12.2 सम्मको Forge, LiteLoader) मार्फत चल्छ। यसलाई फोनका लागि Java 8 चाहिन्छ। एपको यो संस्करणमा त्यो अझै छैन। त्यो अपडेटसँगै आउनेछ।",
     "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which runs on Java 8 only. Choose Java 8 for it, or Auto.": "यो इन्स्टलेसन launchwrapper (1.12.2 सम्मको Forge, LiteLoader) मार्फत चल्छ, जुन Java 8 मा मात्र चल्छ। यसका लागि Java 8 वा «स्वतः» छान्नुहोस्।",
     "This installation uses the game's shared server list.": "यो इन्स्टलेसनले खेलको साझा सर्भर सूची प्रयोग गर्छ।",
     "This installation was created by a newer launcher and is read-only here.": "यो इन्स्टलेसन लन्चरको अझ नयाँ संस्करणले बनाएको हो। यहाँ यसलाई हेर्न मात्र मिल्छ, बदल्न मिल्दैन।",
@@ -11424,7 +11514,7 @@
     "This screenshot no longer exists.": "यो स्क्रिनसट अब छैन।",
     "This search can’t be done.": "यस्तो खोजी गर्न सम्भव छैन।",
     "This server is not in the game's server list.": "यो सर्भर खेलको सर्भर सूचीमा छैन।",
-    "This sign-in was replaced by a newer account action.": "खातामा गरिएको नयाँ कार्यले यो साइन इनलाई प्रतिस्थापन गरेको छ।",
+    "This sign-in was canceled because you did something else with your accounts.": "खातामा गरिएको नयाँ कार्यले यो साइन इनलाई प्रतिस्थापन गरेको छ।",
     "This theme isn’t one of the built-in themes or one of yours.": "यो थिम न तयारी थिमहरूमा छ, न तपाईंका थिमहरूमा।",
     "This value is out of range.": "यो मान तोकिएको सीमाबाहिर छ।",
     "This version has changed. Try again.": "यो संस्करण बदलिएको छ। फेरि प्रयास गर्नुहोस्।",
@@ -11569,7 +11659,7 @@
     "The public mirror is paused for now.": "सार्वजनिक मिरर केही समयका लागि रोकिएको छ।",
     "The review service could not be reached. Try again later.": "समीक्षा सेवासँग सम्पर्क हुन सकेन। पछि फेरि प्रयास गर्नुहोस्।",
     "The room's installation no longer exists.": "यो कोठाको इन्स्टलेसन अब छैन।",
-    "This computer has no graphics driver to install.": "यस कम्प्युटरका लागि उपयुक्त ग्राफिक्स ड्राइभर उपलब्ध छैन।",
+    "There’s no suitable graphics driver for this computer.": "यस कम्प्युटरका लागि उपयुक्त ग्राफिक्स ड्राइभर उपलब्ध छैन।",
     "This computer is not in that room now.": "यो कम्प्युटर अहिले त्यो कोठामा छैन।",
     "This is not available on a phone.": "यो फोनमा उपलब्ध छैन।",
     "This isn’t a supported transaction link.": "यो कारोबारको लिङ्क समर्थित छैन।",
@@ -11580,7 +11670,7 @@
     "Write a few words first.": "पहिले केही शब्द लेख्नुहोस्।",
     "Couldn’t connect the cloud: the sign-in was declined.": "क्लाउड जडान हुन सकेन: साइन इन अस्वीकृत भयो।",
     "The cloud didn’t finish signing you in.": "क्लाउडमा साइन इन पूरा भएन।",
-    "This build of the launcher can’t connect this cloud.": "लन्चरको यो बिल्डले यो क्लाउड जोड्न सक्दैन।",
+    "This build of the launcher can’t connect to this cloud service.": "लन्चरको यो बिल्डले यो क्लाउड जोड्न सक्दैन।",
     "Sync doesn’t know this world.": "सिङ्कले यो वर्ल्ड चिन्दैन।",
     "Video languages must be up to 8 unique known language tags.": "भिडियोका लागि बढीमा ८ वटा फरक र मान्य भाषा छान्न सक्छौ।",
     "A world’s view distance must be between 4 and 16 chunks.": "वर्ल्ड देखिने दूरी 4 देखि 16 चङ्कको हुनुपर्छ।",
@@ -11604,10 +11694,10 @@
     "The current host refused the world handoff.": "अहिलेको होस्टले वर्ल्डको स्थानान्तरण अस्वीकार गर्‍यो।",
     "The transferred world files failed verification.": "स्थानान्तरण गरिएका वर्ल्डका फाइलहरू पूर्ण र दुरुस्त भएको पुष्टि हुन सकेन।",
     "The world handoff contains an invalid file entry.": "वर्ल्ड स्थानान्तरणको सूचीमा फाइलको अमान्य विवरण भेटियो।",
-    "The world handoff manifest does not match what the room promised.": "स्थानान्तरण गरिने फाइलहरूको सूची कोठाले बताएको सूचीसँग मिल्दैन।",
+    "The list of transferred world files doesn’t match the one the room sent earlier.": "स्थानान्तरण गरिने फाइलहरूको सूची कोठाले बताएको सूचीसँग मिल्दैन।",
     "The world handoff size does not match its files.": "वर्ल्ड स्थानान्तरणको आकार यसका फाइलहरूको कुल आकारसँग मिल्दैन।",
     "The world handoff was cancelled.": "वर्ल्डको स्थानान्तरण रद्द भयो।",
-    "This world handoff uses an unsupported format.": "यो वर्ल्ड स्थानान्तरणमा प्रयोग भएको ढाँचालाई समर्थन गरिँदैन।",
+    "This world can’t be handed over because its format isn’t supported.": "यो वर्ल्ड स्थानान्तरणमा प्रयोग भएको ढाँचालाई समर्थन गरिँदैन।",
     "This file isn’t a Minecraft mod (.jar).": "यो फाइल Minecraft मोड (.jar) होइन।",
     "Drag in just one folder, zip or .mrpack.": "एउटा मात्र फोल्डर, zip वा .mrpack तानेर ल्याउनुहोस्।",
     "Too many files selected.": "धेरै फाइलहरू छानिएका छन्।",
@@ -11650,7 +11740,7 @@
     "The check found a problem in a friend’s mod, so it was removed from this installation. Press Play again to start without it.": "जाँच गर्दा साथीको मोडमा समस्या भेटियो, त्यसैले त्यसलाई यस इन्स्टलेसनबाट हटाइयो। त्यो मोडबिना खेल सुरु गर्न फेरि «खेल्नुहोस्» थिच्नुहोस्।",
     "The file couldn’t be added to this installation.": "यस इन्स्टलेसनमा फाइल थप्न सकिएन।",
     "The modpack’s name or description has words or a link that can’t be shown to everyone. Change them and publish again.": "मोडप्याकको नाम वा विवरणमा सबैलाई देखाउन नमिल्ने शब्द वा लिङ्क छ। तिनलाई सच्याएर फेरि प्रकाशित गर्नुहोस्।",
-    "This code leads to a pack, not to a single file.": "यो कोड कुनै एउटा फाइलको होइन, मोडप्याकको हो।",
+    "This code is for a pack, not a single file.": "यो कोड कुनै एउटा फाइलको होइन, मोडप्याकको हो।",
     "This file can’t be added here.": "यो फाइल यहाँ थप्न मिल्दैन।",
     "This file is still being checked, and this computer’s sandbox can’t turn off the internet for it. Try again once the check is done.": "यो फाइलको जाँच अझै हुँदै छ, र यस कम्प्युटरको स्यान्डबक्सले यस फाइलका लागि इन्टरनेट बन्द गर्न सक्दैन। जाँच सकिएपछि फेरि प्रयास गर्नुहोस्।",
     "This file is still being checked. Try again in a few minutes.": "यो फाइलको जाँच अझै हुँदै छ। केही मिनेटपछि फेरि प्रयास गर्नुहोस्।",
@@ -11714,6 +11804,8 @@
     "There is not enough free disk space for the download.": "डाउनलोड गर्न डिस्कमा पर्याप्त खाली ठाउँ छैन।",
     "Too many native libraries for LabyMod.": "LabyMod का लागि नेटिभ लाइब्रेरीहरू धेरै भए।",
     "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "यो कोठाको मोडप्याकमा सूचीमा नभएका मोड छन्, त्यसैले यसलाई इन्स्टल गर्न मिल्दैन। कोठाको मालिकलाई मोडसहित वर्ल्ड फेरि खोल्न भन्नुहोस्।",
-    "Your device’s clock is wrong. Set the right date and time, then try again.": "यो उपकरणको घडी गलत छ। सही मिति र समय मिलाएर फेरि प्रयास गर्नुहोस्।"
+    "Your device’s clock is wrong. Set the right date and time, then try again.": "यो उपकरणको घडी गलत छ। सही मिति र समय मिलाएर फेरि प्रयास गर्नुहोस्।",
+    "There’s nothing to bring in here. Choose another launcher’s folder, a mods folder or a zip with a world.": "यहाँबाट ल्याउन मिल्ने केही छैन। अर्को लन्चरको फोल्डर, मोडहरू भएको फोल्डर वा वर्ल्ड भएको zip छान्नुहोस्।",
+    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "यो वर्ल्ड फोन र कन्सोलमा खेलिने Minecraft (Bedrock Edition) को हो। Java Edition ले यसलाई खोल्न सक्दैन।"
   }
 }

@@ -128,7 +128,7 @@ export function ModSafetyDialog(props: ModSafetyDialogProps) {
   };
 
   return (
-    <Dialog title={title} describedBy={bodyId} sheet={phone} closable={!busy} onClose={handleClose}>
+    <Dialog title={title} describedBy={bodyId} closable={!busy} onClose={handleClose}>
       <div id={bodyId} className={dialog.body}>
         {shownFiles.map((file) => (
           <strong key={`${file.sha1}:${file.name}`}>

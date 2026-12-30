@@ -37,7 +37,7 @@ export function PhoneRendererField({
   onChange,
 }: PhoneRendererFieldProps) {
   const zinkOffered = zinkOfferedFor(instance);
-  // Picking zink first asks: the game runs several times slower with it.
+  // Picking zink first asks: the game runs slower with it, much slower with shaders.
   const [askZink, setAskZink] = useState(false);
   const mismatch = phoneRendererMismatch(value, instance);
   const options: { value: PhoneRendererChoice; label: string }[] = [

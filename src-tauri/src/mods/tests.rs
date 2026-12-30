@@ -775,6 +775,43 @@ fn import_requests_are_checked() {
 }
 
 #[test]
+fn a_pack_says_how_it_suits_a_phone_or_nothing() {
+    let project = |mods: Value, fit: Value| {
+        Project::of_json(&json!({
+            "id": "01a1741e-493b-7274-a86f-380c652592fa", "kind": "modpack",
+            "slug": "pack", "title": "Pack", "mods": mods, "fit": fit,
+        }))
+        .unwrap()
+        .phone_fit
+    };
+    let fit = project(json!(493), json!("computer")).unwrap();
+    assert_eq!((fit.mods, fit.fit), (493, "computer"));
+    for (mods, fit) in [
+        (json!(493), Value::Null),
+        (Value::Null, json!("light")),
+        (json!(0), json!("light")),
+        (json!(-3), json!("light")),
+        (json!(99_999), json!("light")),
+        (json!("493"), json!("light")),
+        (json!(493), json!("<b>")),
+    ] {
+        assert_eq!(project(mods, fit), None);
+    }
+    // A folder's card keeps its own `fit` beside the hit's fields.
+    let hit = Hit::from(&json!({
+        "id": "01a1741e-493b-7274-a86f-380c652592fa", "kind": "modpack",
+        "mods": 24, "fit": "light",
+    }))
+    .unwrap();
+    let hit = serde_json::to_value(hit).unwrap();
+    assert_eq!(
+        (&hit["mods"], &hit["packFit"]),
+        (&json!(24), &json!("light"))
+    );
+    assert!(hit.get("fit").is_none());
+}
+
+#[test]
 fn searches_are_checked_and_bounded() {
     let url = SearchQuery {
         text: "sodium & co\u{0}".to_owned(),
@@ -812,7 +849,49 @@ fn searches_are_checked_and_bounded() {
     assert!(
         serde_json::from_value::<SearchQuery>(serde_json::json!({ "noPlayers": false })).is_err()
     );
+    // A phone says how strong it is and may ask for the packs that suit it; a
+    // computer's search carries neither.
+    let suited = |device| SearchQuery {
+        kind: Some("modpack".to_owned()),
+        fit: Some("light".to_owned()),
+        device,
+        ..Default::default()
+    };
+    let of = |query: SearchQuery| -> HashMap<String, String> {
+        query.url().unwrap().query_pairs().into_owned().collect()
+    };
+    let phone = of(suited(Some("middle")));
+    assert_eq!(
+        (phone["device"].as_str(), phone["fit"].as_str()),
+        ("middle", "light")
+    );
+    let computer = of(suited(None));
+    assert!(!computer.contains_key("device") && !computer.contains_key("fit"));
+    assert!(serde_json::from_value::<SearchQuery>(json!({ "device": "strong" })).is_err());
+    assert_eq!(phone_word(Some(8192)), None, "tests run on a computer");
+    use crate::smooth::{Tier, phone_tier};
+    let word = |mib| phone_word_for(phone_tier(mib, None), mib);
+    assert_eq!(word(Some(3700)), "small", "a 4 GB phone");
+    assert_eq!(word(Some(5600)), "light", "a 6 GB phone");
+    assert_eq!(word(Some(7500)), "middle");
+    assert_eq!(word(Some(11_500)), "strong");
+    assert_eq!(word(None), "light", "unknown memory");
+    assert_eq!(
+        phone_word_for(Tier::Light, Some(8192)),
+        "light",
+        "a slow processor alone does not make a phone small"
+    );
     for bad in [
+        SearchQuery {
+            kind: Some("modpack".to_owned()),
+            fit: Some("light&x=y".to_owned()),
+            ..Default::default()
+        },
+        SearchQuery {
+            kind: Some("mod".to_owned()),
+            fit: Some("light".to_owned()),
+            ..Default::default()
+        },
         SearchQuery {
             kind: Some("plugin".to_owned()),
             ..Default::default()
@@ -7118,6 +7197,14 @@ mod publishing {
         // A jar the catalog lacks right in mods/ is the player's own: it goes along.
         assert_eq!(check.own, ["mods/unknown.jar"]);
         assert!(check.missing.is_empty(), "{check:?}");
+        // The catalog looks for it meanwhile, and for nothing it has.
+        assert_eq!(
+            *catalog.asked.lock().unwrap(),
+            [(
+                hex::encode(<sha1::Sha1 as sha2::Digest>::digest(b"unknown")),
+                None
+            )]
+        );
         // config/b.jar is not a path a pack writes at all: left out.
         assert!(check.refused.is_empty(), "{check:?}");
         assert_eq!(check.bundled, 3, "{check:?}");
@@ -9889,4 +9976,44 @@ fn a_large_packs_content_lock_is_read_back_whole() {
         .filter(|e| e.file_name().to_string_lossy().contains("corrupt"))
         .collect();
     assert!(left.is_empty());
+}
+
+/// Play without the internet: the kept list at once, nobody asked, and a list
+/// that is not whole is no list.
+#[tokio::test]
+async fn a_start_without_the_internet_takes_the_kept_harmful_list() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = DataRoot::new(dir.path().to_path_buf()).unwrap();
+    let bad: HashSet<String> = ["ba".repeat(20), "0d".repeat(20)].into();
+    let long = std::time::Duration::from_secs(60);
+
+    // As after a request that nobody answered, so the test asks nobody.
+    let unanswered = || {
+        let mods = Mods::new("0.1.0").unwrap();
+        *mods.harmful_failed.lock().unwrap() = Some(std::time::Instant::now());
+        mods
+    };
+    let mods = unanswered();
+    let started = std::time::Instant::now();
+    assert!(mods.harmful_for_launch(Some(&root), long).await.is_empty());
+    // Read online by an earlier run of the launcher.
+    *mods.harmful.lock().unwrap() = Some((started, Arc::new(bad.clone())));
+    assert_eq!(*mods.harmful_for_launch(Some(&root), long).await, bad);
+    // Written once, not by every start.
+    fs::remove_file(root.harmful_mods()).unwrap();
+    mods.harmful_for_launch(Some(&root), long).await;
+    assert!(!root.harmful_mods().exists());
+    // Until it is read anew.
+    *mods.harmful.lock().unwrap() = Some((started, Arc::new(bad.clone())));
+    mods.harmful_for_launch(Some(&root), long).await;
+
+    // The next run has it from the disk.
+    let mods = unanswered();
+    assert_eq!(*mods.harmful_for_launch(Some(&root), long).await, bad);
+    assert!(started.elapsed() < std::time::Duration::from_secs(5));
+
+    for junk in ["junk", "../../x\n", &"A".repeat(40)] {
+        fs::write(root.harmful_mods(), junk).unwrap();
+        assert!(kept_harmful(&root).is_none(), "{junk}");
+    }
 }

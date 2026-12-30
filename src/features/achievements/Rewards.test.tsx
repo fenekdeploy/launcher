@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { mockIPC } from '@tauri-apps/api/mocks';
-import { afterEach, describe, expect, it } from 'vitest';
-import type { AchievementsCheck, DecorCatalog, DecorItem } from '../../lib/contracts';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { AchievementsCheck, DecorCatalog, DecorItem, Trophy } from '../../lib/contracts';
 import { Dialog } from '../../components/Dialog';
 import { AchievementToast } from './AchievementToast';
 import { checkAchievements, resetAchievements } from './achievements';
@@ -51,6 +51,9 @@ const fresh = (ids: string[]): AchievementsCheck => ({
   sent: {},
 });
 
+/** What the account was asked to wear as trophies, by their achievements. */
+const woreTrophies: string[][] = [];
+
 function answer(check: AchievementsCheck, worn: string[] = ['halo', 'scarf'], signedIn = true) {
   const wore: string[][] = [];
   mockIPC((cmd, args) => {
@@ -60,9 +63,10 @@ function answer(check: AchievementsCheck, worn: string[] = ['halo', 'scarf'], si
     if (cmd === 'skins_decor_mine')
       return { worn, open: ['bunny_ears', 'dragon_wings'], trophies: [] };
     if (cmd === 'skins_decor_wear') {
-      const ids = (args as { ids: string[] }).ids;
+      const { ids, trophies } = args as { ids: string[]; trophies: Trophy[] | null };
       wore.push(ids);
-      return { worn: ids, open: ['bunny_ears', 'dragon_wings'], trophies: [] };
+      woreTrophies.push((trophies ?? []).map((t) => t.of));
+      return { worn: ids, open: ['bunny_ears', 'dragon_wings'], trophies: trophies ?? [] };
     }
     if (cmd === 'skins_mine') return { skin: null, cape: null, uploads: null };
     return null;
@@ -71,6 +75,8 @@ function answer(check: AchievementsCheck, worn: string[] = ['halo', 'scarf'], si
 }
 
 afterEach(() => {
+  vi.useRealTimers();
+  woreTrophies.length = 0;
   act(() => {
     resetAchievements();
   });
@@ -148,6 +154,12 @@ describe('rewards of achievements', () => {
     await act(() => checkAchievements());
     const window = await screen.findByRole('dialog');
     expect(window).toHaveTextContent('+2 trophies');
+    // The figure wears them, so the button puts them on too.
+    fireEvent.click(await screen.findByRole('button', { name: 'Put them all on' }));
+    await waitFor(() => {
+      expect(woreTrophies).toEqual([['first_game', 'friend']]);
+    });
+    expect(await screen.findAllByText('Wearing')).not.toHaveLength(0);
   });
 
   it('waits while another window is open, where it could not be pressed', async () => {
@@ -175,6 +187,49 @@ describe('rewards of achievements', () => {
     render(<AchievementToast onOpen={() => undefined} onCosmetics={() => undefined} />);
     await act(() => checkAchievements());
     expect(await screen.findByRole('status')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('shows one toast for several, which goes by itself unless pointed at', async () => {
+    vi.useFakeTimers();
+    answer(fresh(['first_game', 'friend']));
+    render(<AchievementToast onOpen={() => undefined} onCosmetics={() => undefined} />);
+    await act(() => checkAchievements());
+    await act(() => vi.advanceTimersByTimeAsync(1000));
+    const toast = screen.getByRole('status');
+    expect(toast).toHaveTextContent('2 new achievements');
+    fireEvent.pointerEnter(toast);
+    await act(() => vi.advanceTimersByTimeAsync(20_000));
+    expect(screen.getByRole('status')).toBeInTheDocument();
+    fireEvent.pointerLeave(toast);
+    await act(() => vi.advanceTimersByTimeAsync(8000));
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('lets the next toast go by itself after one was closed under the pointer', async () => {
+    vi.useFakeTimers();
+    answer(fresh(['first_game']));
+    render(<AchievementToast onOpen={() => undefined} onCosmetics={() => undefined} />);
+    await act(() => checkAchievements());
+    await act(() => vi.advanceTimersByTimeAsync(1000));
+    fireEvent.pointerEnter(screen.getByRole('status'));
+    // The toast goes from under the pointer, which never leaves it.
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(screen.queryByRole('status')).toBeNull();
+    answer(fresh(['friend']));
+    await act(() => checkAchievements());
+    await act(() => vi.advanceTimersByTimeAsync(1000));
+    expect(screen.getByRole('status')).toBeInTheDocument();
+    await act(() => vi.advanceTimersByTimeAsync(8000));
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('closes the reward window with Escape', async () => {
+    answer(fresh(['hours_10']));
+    render(<AchievementToast onOpen={() => undefined} onCosmetics={() => undefined} />);
+    await act(() => checkAchievements());
+    expect(await screen.findByRole('dialog')).toHaveFocus();
+    fireEvent.keyDown(document.body, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 });

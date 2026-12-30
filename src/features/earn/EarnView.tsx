@@ -9,6 +9,7 @@ import { Choice } from '../../components/Choice';
 import { HelpTip } from '../../components/HelpTip';
 import { Icon, type IconName } from '../../components/Icon';
 import { Loading } from '../../components/Loading';
+import { LoadFailed } from '../../components/LoadFailed';
 import { Notice } from '../../components/Notice';
 import { Panel } from '../../components/Panel';
 import { ProgressBar } from '../../components/ProgressBar';
@@ -22,6 +23,7 @@ import type {
   EarnRules,
   EarnView as View,
   UpdateView,
+  NetworkStatus,
 } from '../../lib/contracts';
 import { ipc } from '../../lib/ipc';
 import { PAGE_SCROLL_ID } from '../../lib/pageScroll';
@@ -38,6 +40,7 @@ import { countingViews } from './views';
 import styles from './Earn.module.css';
 
 interface EarnViewProps {
+  network: NetworkStatus;
   /** The launcher account signed in now, if any. */
   account: string | null;
   /** The launcher's own update, offered when the service needs a newer launcher. */
@@ -46,7 +49,7 @@ interface EarnViewProps {
   onOpenAccounts: () => void;
 }
 
-export function EarnView({ account, update, appVersion, onOpenAccounts }: EarnViewProps) {
+export function EarnView({ network, account, update, appVersion, onOpenAccounts }: EarnViewProps) {
   const t = strings.earn;
   const { view, loading } = useEarn(account);
   const [page, setPage] = useState<'main' | 'rules'>('main');
@@ -76,7 +79,14 @@ export function EarnView({ account, update, appVersion, onOpenAccounts }: EarnVi
   if (rules === null) {
     return (
       <Screen title={t.title}>
-        <Unreachable loading={loading} />
+        <LoadFailed
+          network={network}
+          text={strings.earn.unreachable}
+          busy={loading}
+          onRetry={() => {
+            void loadEarn(true);
+          }}
+        />
       </Screen>
     );
   }
@@ -129,24 +139,6 @@ export function EarnView({ account, update, appVersion, onOpenAccounts }: EarnVi
         open('rules');
       }}
     />
-  );
-}
-
-function Unreachable({ loading }: { loading: boolean }) {
-  const t = strings.earn;
-  return (
-    <Notice tone="warning">
-      <p>{t.unreachable}</p>
-      <Button
-        size="small"
-        disabled={loading}
-        onClick={() => {
-          void loadEarn(true);
-        }}
-      >
-        {t.retry}
-      </Button>
-    </Notice>
   );
 }
 

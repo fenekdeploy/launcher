@@ -245,6 +245,11 @@ pub async fn mods_content_drop<R: Runtime>(
     } else {
         HashSet::new()
     };
+    let unseen = mod_hashes
+        .iter()
+        .filter(|h| !known_in_catalog.contains(*h) && !harmful.contains(*h))
+        .cloned();
+    crate::mods::look_for(&mods_state.client, unseen).await;
 
     let sandbox_on = {
         let state = app.state::<AppState>();

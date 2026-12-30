@@ -4,7 +4,7 @@ import { Button } from '../../components/Button';
 import { Icon, type IconName } from '../../components/Icon';
 import { strings } from '../../lib/strings';
 import { AddFriend } from './AddFriend';
-import { FenekAvatar } from './FenekChat';
+import { EmoteGlyph } from './EmoteGlyph';
 import styles from './Friends.module.css';
 
 const t = strings.friends;
@@ -89,12 +89,14 @@ function Benefits() {
 }
 
 /** Signed out: why to sign in, and the way to Accounts. Someone who came to ask Fenek
- * (`asking`) reads that, not what friends give. */
+ * (`asking`) reads that, not what friends give; `kept`, when their question waits here. */
 export function SignedOut({
   asking,
+  kept,
   onOpenAccounts,
 }: {
   asking: boolean;
+  kept: boolean;
   onOpenAccounts: () => void;
 }) {
   const ways = (
@@ -108,10 +110,10 @@ export function SignedOut({
   );
   if (asking)
     return (
-      <div className={styles.welcome}>
-        <FenekAvatar size={48} />
+      <div className={styles.askFenek}>
+        <EmoteGlyph value="fenek_question" size={128} />
         <h3 className={styles.welcomeTitle}>{t.askTitle}</h3>
-        <p className={styles.muted}>{t.askSignedOut}</p>
+        <p className={styles.muted}>{kept ? t.askSignedOut : t.askFirst}</p>
         {ways}
       </div>
     );

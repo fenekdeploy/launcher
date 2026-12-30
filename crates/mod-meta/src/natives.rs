@@ -576,6 +576,7 @@ fn inspect_elf(bytes: &[u8]) -> Option<LibraryScan> {
     let mut desktop_needed = false;
     let mut desktop_marker = false;
     let mut android_marker = false;
+    let mut plain_libc = false;
 
     if phoff > 0 && phentsize >= min_phent && phnum > 0 {
         for i in 0..phnum.min(MAX_PHDRS) {
@@ -668,10 +669,15 @@ fn inspect_elf(bytes: &[u8]) -> Option<LibraryScan> {
             fallback_strtab,
             &mut desktop_needed,
             &mut android_marker,
+            &mut plain_libc,
         );
     }
 
-    let is_desktop = desktop_needed || (desktop_marker && !android_marker);
+    // musl names its one library `libc.so`, as Android does. A build for Android shows
+    // itself otherwise too: by the NDK's note, or by `libdl.so` and `libm.so`, which musl
+    // does not have.
+    let musl = plain_libc && !android_marker;
+    let is_desktop = desktop_needed || musl || (desktop_marker && !android_marker);
     let platform = match (is_arm64, is_desktop) {
         (true, true) => Platform::LinuxArm64,
         (false, true) => Platform::LinuxArm32,
@@ -734,6 +740,7 @@ fn inspect_dynamic(
     fallback_strtab: Option<&[u8]>,
     desktop_needed: &mut bool,
     android_marker: &mut bool,
+    plain_libc: &mut bool,
 ) {
     let entry_size = if is_64 { 16 } else { 8 };
     let mut needed = Vec::new();
@@ -805,6 +812,8 @@ fn inspect_dynamic(
         };
         if is_desktop_linux_soname(soname) {
             *desktop_needed = true;
+        } else if soname == "libc.so" {
+            *plain_libc = true;
         } else if is_android_soname(soname) {
             *android_marker = true;
         }
@@ -911,10 +920,13 @@ fn is_desktop_interp(interp: &str) -> bool {
 
 fn is_desktop_linux_soname(soname: &str) -> bool {
     let base = soname.rsplit('/').next().unwrap_or(soname);
+    // Any numbered C library is a computer's: glibc's 6, FreeBSD's 7.
+    if base.starts_with("libc.so.") {
+        return true;
+    }
     if matches!(
         base,
-        "libc.so.6"
-            | "libm.so.6"
+        "libm.so.6"
             | "libdl.so.2"
             | "libpthread.so.0"
             | "librt.so.1"
@@ -957,8 +969,7 @@ fn is_android_soname(soname: &str) -> bool {
     let base = soname.rsplit('/').next().unwrap_or(soname);
     matches!(
         base,
-        "libc.so"
-            | "libm.so"
+        "libm.so"
             | "libdl.so"
             | "liblog.so"
             | "libandroid.so"

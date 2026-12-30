@@ -203,6 +203,14 @@
   display: grid;
 }
 
+.besideBadges {
+  --advancement-picture: 56px;
+}
+
+:root[data-android] .besideBadges {
+  --advancement-picture: 48px;
+}
+
 .card {
   display: flex;
   align-items: flex-start;
@@ -263,6 +271,45 @@
   font-size: var(--font-size-xs);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+/* "N more": as wide as the cards above it, so it is not taken for a caption. */
+.more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-block-size: 48px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-accent-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.more:hover {
+  border-color: var(--color-accent);
+  background: var(--color-hover);
+}
+
+.morePictures {
+  --advancement-picture: 32px;
+
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.morePictures > span {
+  block-size: 32px;
+}
+
+.morePictures > span:not(.badge) img {
+  max-inline-size: 24px;
+  max-block-size: 24px;
 }
 
 .muted {
@@ -699,6 +746,49 @@
 }
 :root[data-android] .rdetailInfo {
   padding-block-start: 0;
+}
+
+/* A phone on its side has the width for two columns, not the height for one; its toast
+   stands in the corner, off the headings and tabs. */
+@media (min-width: 601px) and (max-width: 1000px) and (max-height: 500px) {
+  /* All of it in sight at once: what it is, the reward and its button beside the figure. */
+  :root[data-android] .rdetail {
+    grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: var(--space-2) var(--space-4);
+    align-items: center;
+  }
+
+  :root[data-android] .rdetailInfo {
+    gap: var(--space-1);
+  }
+
+  :root[data-android] .rdetailInfo .badge {
+    inline-size: 64px !important;
+    block-size: 64px !important;
+  }
+
+  :root[data-android] .rdetailReward {
+    display: contents;
+  }
+
+  :root[data-android] .rdetailReward > * {
+    grid-column: 1;
+  }
+
+  :root[data-android] .rdetailReward > .rstage {
+    grid-area: 1 / 2 / 3 / 3;
+    border: 1px solid var(--color-accent);
+  }
+
+  :root[data-android] .rdetailReward > .viewSwitch {
+    grid-area: 3 / 2;
+  }
+
+  :root[data-android] .toast {
+    inset-block: auto var(--space-4);
+    inset-inline: auto var(--space-4);
+    max-inline-size: 22rem;
+  }
 }
 
 .wholeTab {

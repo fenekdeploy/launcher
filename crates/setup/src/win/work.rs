@@ -14,6 +14,7 @@ use crate::outcome::Webview;
 use crate::plan::{FolderState, Folders, Plan};
 use crate::sys;
 use crate::ui::layout::{Failure, Phase, WebviewProgress};
+use crate::ui::text::Lang;
 use crate::webview::{self, NetError, Rate};
 
 use super::http::WinHttp;
@@ -56,6 +57,8 @@ pub struct Shared {
     /// A failure's number, for the statistics: Windows' error, an exit code or
     /// the download's HTTP status (stage 4).
     pub code: Option<i64>,
+    /// The language picked while the install goes on, for the launcher's first start.
+    pub language: Option<Lang>,
 }
 
 pub struct Worker {
@@ -68,20 +71,28 @@ fn lock(m: &Mutex<Shared>) -> MutexGuard<'_, Shared> {
     m.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-impl Worker {
-    pub fn start(plan: Plan, fresh: bool, scan: Option<Bases>) -> Self {
-        let shared = Arc::new(Mutex::new(Shared {
+impl Shared {
+    /// Nothing done yet; `cancellable`: stopping now takes everything back.
+    pub fn new(cancellable: bool) -> Self {
+        Self {
             stage: Stage::Package,
             phase: Phase::Files,
             phase_started: Instant::now(),
             value: None,
             eta: None,
             found: Vec::new(),
-            cancellable: fresh,
+            cancellable,
             webview: None,
             source: Webview::Had,
             code: None,
-        }));
+            language: None,
+        }
+    }
+}
+
+impl Worker {
+    pub fn start(plan: Plan, fresh: bool, scan: Option<Bases>) -> Self {
+        let shared = Arc::new(Mutex::new(Shared::new(fresh)));
         let cancel = Arc::new(AtomicBool::new(false));
         let thread = {
             let (shared, cancel) = (Arc::clone(&shared), Arc::clone(&cancel));
@@ -109,6 +120,12 @@ impl Worker {
         if s.cancellable {
             self.cancel.store(true, Ordering::SeqCst);
         }
+    }
+
+    /// The language picked in the window after the install began: read just before the
+    /// choices are written, so one picked once the launcher opens comes too late.
+    pub fn set_language(&self, lang: Lang) {
+        lock(&self.shared).language = Some(lang);
     }
 
     /// Whether the work has ended (done, failed or stopped).
@@ -237,6 +254,12 @@ fn work(
         }
         return Stage::Canceled;
     }
+    let mut plan = plan.clone();
+    let picked = lock(shared).language;
+    if let Some(lang) = picked {
+        plan.choose_language(lang);
+    }
+    let plan = &plan;
     if let Err(e) = result.and_then(|()| engine::finish(plan)) {
         return failed(shared, e);
     }
@@ -269,11 +292,7 @@ fn webview_dir() -> PathBuf {
 /// Leaves only the download's own files in its folder: nothing else is there when
 /// Microsoft's installer runs from it.
 fn tidy(dir: &Path, name: &str) {
-    let ours = [
-        name.to_owned(),
-        format!("{name}.part"),
-        format!("{name}.tag"),
-    ];
+    let ours = webview::own_names(name);
     let Ok(entries) = fs::read_dir(dir) else {
         return;
     };
@@ -291,25 +310,30 @@ fn tidy(dir: &Path, name: &str) {
     }
 }
 
+/// Makes `dir` our own plain folder for the download `name`, with nothing else in it. A
+/// link or junction of that name goes, never what it points to.
+pub(super) fn own_folder(dir: &Path, name: &str) -> std::io::Result<()> {
+    if fs::symlink_metadata(dir).is_ok_and(|m| !m.is_dir() || m.file_type().is_symlink()) {
+        let _ = fs::remove_file(dir).or_else(|_| fs::remove_dir(dir));
+    }
+    fs::create_dir_all(dir)?;
+    if !fs::symlink_metadata(dir).is_ok_and(|m| m.is_dir() && !m.file_type().is_symlink()) {
+        return Err(std::io::Error::other("not a folder"));
+    }
+    tidy(dir, name);
+    Ok(())
+}
+
 /// Downloads Microsoft's standalone WebView2 installer, checks it is Microsoft's and
 /// runs it silently. `Err` is the stage to end on.
-fn put_in_webview(shared: &Mutex<Shared>, cancel: &AtomicBool) -> Result<(), Stage> {
+pub(super) fn put_in_webview(shared: &Mutex<Shared>, cancel: &AtomicBool) -> Result<(), Stage> {
     let arm64 = sys::native_arm64();
     let name = webview::file_name(arm64);
     let dir = webview_dir();
-    // Our own plain folder: a link or junction of that name goes, never what it
-    // points to (tidy below empties the folder).
-    if fs::symlink_metadata(&dir).is_ok_and(|m| !m.is_dir() || m.file_type().is_symlink()) {
-        let _ = fs::remove_file(&dir).or_else(|_| fs::remove_dir(&dir));
-    }
-    if let Err(e) = fs::create_dir_all(&dir) {
+    if let Err(e) = own_folder(&dir, name) {
         lock(shared).code = e.raw_os_error().map(i64::from);
         return Err(Stage::Failed(Failure::DownloadDisk));
     }
-    if !fs::symlink_metadata(&dir).is_ok_and(|m| m.is_dir() && !m.file_type().is_symlink()) {
-        return Err(Stage::Failed(Failure::DownloadDisk));
-    }
-    tidy(&dir, name);
     {
         let mut s = lock(shared);
         s.phase = Phase::Download;
@@ -365,9 +389,11 @@ fn put_in_webview(shared: &Mutex<Shared>, cancel: &AtomicBool) -> Result<(), Sta
             return Err(Stage::Failed(Failure::DownloadDisk));
         }
         Err(e) => {
-            if let NetError::Refused(status) = e {
-                lock(shared).code = Some(i64::from(status));
-            }
+            lock(shared).code = match e {
+                NetError::Refused(status) => Some(i64::from(status)),
+                NetError::Offline(number) if number > 0 => Some(i64::from(number)),
+                _ => None,
+            };
             return Err(Stage::Failed(Failure::Download(webview::partial(
                 &dir, name,
             ))));

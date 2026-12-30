@@ -59,7 +59,6 @@
       "tester": "Testkonto",
       "loading": "Programmi laadimine…",
       "unreachable": "Programmi teenus pole praegu kättesaadav.",
-      "retry": "Proovi uuesti",
       "closed": "Programm pole veel avatud.",
       "rules": "Reeglid",
       "signIn": "Logi käivitaja kontole sisse",
@@ -323,7 +322,7 @@
         "update": "Uuenda",
         "later": "Hiljem"
       },
-      "helpTip": "Vaatamiste arv korrutatakse teie tasumääraga ja teenitud raha hoitakse enne väljamakset veidi aega ootel. Päevas saate esitada kuni 10 videot ja korraga võib teil olla kuni 50 aktiivset videot."
+      "helpTip": "Vaatamiste arv korrutatakse teie tasumääraga ja enne väljamakset tuleb veidi oodata. Päevas saate esitada kuni 10 videot ja korraga võib teil olla kuni 50 aktiivset videot."
     },
     "palette": {
       "find": "Otsi",
@@ -2655,7 +2654,7 @@
       "graphicsShaders": "Irise versioonid enne 1.12, Oculus ja OptiFine töötavad ainult OpenGL-iga",
       "zinkUsual": "Tavaline",
       "zinkName": "Zink",
-      "zinkAsk": "Zinkiga töötab mäng mitu korda aeglasemalt: näiteks 60 kaadri asemel 10 kaadrit sekundis. Lülita see sisse ainult siis, kui vajad shader'eid.",
+      "zinkAsk": "Zinkiga töötab mäng aeglasemalt, shader'itega aga palju aeglasemalt: umbes 10 kaadrit sekundis. Lülitage see sisse ainult siis, kui vajate shader'eid.",
       "zinkTurnOn": "Lülita Zink sisse",
       "zinkHint": "Zink toetab täielikult OpenGL 4.6, nii et OptiFine'i ja Irise shader'id töötavad, kuid mäng on aeglasem. Mängu esimesel käivitamisel laaditakse alla umbes 10 MB.",
       "playElsewhere": {
@@ -2852,7 +2851,7 @@
       "phoneRendererAuto": "Automaatne",
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
-      "phoneRendererHint": "Automaatrežiim valib Minecrafti versioonil 1.17 ja uuematel põhinevatele modipakkidele MobileGluesi ning versioonil 1.16 ja vanematel põhinevatele modipakkidele GL4ES-i. Muutke seda ainult siis, kui mängus või mõnes modis esineb renderdusvigu.",
+      "phoneRendererHint": "Automaatrežiim valib Minecrafti versioonidele 1.17 ja uuematele MobileGluesi ning versioonidele 1.16 ja vanematele GL4ES-i. Muutke seda ainult siis, kui mängus või mõnes modis esineb renderdusvigu.",
       "phoneRendererWarnMobileglues": "MobileGlues ei toeta vana OpenGL 2.1, mistõttu võib Minecrafti versioonis 1.16 ja vanemates ekraan tühjaks jääda. Valige GL4ES või „Automaatne“.",
       "memoryUnit": "MiB",
       "memoryOutside": "Selles arvutis peab maksimaalne mälu olema {min, number, ::group-off} kuni {max, number, ::group-off} MiB.",
@@ -3520,11 +3519,13 @@
           "other": "Midagi muud"
         },
         "details": "Täpsemalt (valikuline)",
-        "detailsExample": "Näiteks: keegi küsib vestluses sinu konto parooli"
+        "detailsExample": "Näiteks: keegi küsib vestluses sinu konto parooli",
+        "needReason": "Valige, mis on valesti."
       },
       "logsWait": "Logide otsimine veel käib. Oodake veidi või eemaldage märge, et saata ilma logideta.",
       "logsFailed": "Logisid ei leitud. Vajutage uuesti „Saada“ või eemaldage märge, et saata ilma logideta.",
-      "refused": "Teenus ei võtnud tagasisidet vastu, seega jäi see saatmata. Teie tekst on endiselt siin. Eemaldage mõned failid ja proovige uuesti."
+      "refused": "Teenus ei võtnud tagasisidet vastu, seega jäi see saatmata. Teie tekst on endiselt siin. Eemaldage mõned failid ja proovige uuesti.",
+      "already": "See võib käivitajas juba olemas olla"
     },
     "deleteInstance": {
       "delete": "Kustuta paigaldus",
@@ -5061,7 +5062,11 @@
         "sourceCheckedLabel": "Kataloogis kontrollitud",
         "sourceCheckedTip": "Kataloogis kontrollitud: fail on meie serverites ja läbinud turvakontrolli.",
         "trailer": "Treiler",
-        "trailerPlay": "Vaata treilerit"
+        "trailerPlay": "Vaata treilerit",
+        "tooBig": "Selles modipakis on {count, plural, one {# mod} other {# modi}}. See vajab umbes {needs} GB mälu, kuid selles telefonis saab mäng kasutada umbes {gets} GB.",
+        "forComputer": "Jäta arvuti jaoks",
+        "savedForComputer": "Arvuti jaoks jäetud",
+        "installAnyway": "Paigalda ikkagi"
       },
       "add": {
         "title": "Lisa {title} paigaldusse {name}",
@@ -5370,7 +5375,6 @@
       },
       "requests": {
         "hint": "Mida oled palunud kataloogi lisada ja kui kaugele iga taotlus on jõudnud.",
-        "none": "Taotlusi veel pole.",
         "refresh": "Värskenda",
         "states": {
           "queued": "Ootel",
@@ -6143,7 +6147,6 @@
         "sharedNone": "Te pole veel midagi jaganud.",
         "ready": "Jagamiseks valmis",
         "readyHelp": "Teie modidega paigaldused ja teie enda failid, mida te pole veel jaganud.",
-        "readyNone": "Midagi uut jagada pole.",
         "requests": "Minu taotlused",
         "changed": "Muudetud",
         "checking": "Kontrollimisel",
@@ -6276,7 +6279,25 @@
         "newVersion": "Uus versioon",
         "whoFixed": "Ainult modipaki looja otsustab, kes selle saab."
       },
-      "modpackIsInstallation": "Modipakk paigaldatakse uue paigaldusena, millel on oma Minecrafti versioon, modilaadur ja modid."
+      "modpackIsInstallation": "Modipakk paigaldatakse uue paigaldusena, millel on oma Minecrafti versioon, modilaadur ja modid.",
+      "packFit": {
+        "forPhone": "Sellele telefonile",
+        "tabs": {
+          "light": "Kerged",
+          "heavy": "Rasked",
+          "computer": "Arvutile"
+        },
+        "fitHow": "Arvestame telefoni mälu ja protsessorit ning modide arvu modipakis.",
+        "heavyHow": "Nende käivitamine võib võtta kaua aega ja mäng võib hakkida. Modipakid, mille mode me pole veel kokku lugenud, on loendi lõpus.",
+        "computerHow": "Neis on nii palju mode, et telefonil jääb tavaliselt mälust puudu. Soovi korral saate neid siiski paigaldada.",
+        "none": "Siin pole veel modipakke.",
+        "mods": "{count, plural, one {# mod} other {# modi}}",
+        "words": {
+          "light": "Kerge",
+          "heavy": "Raske",
+          "computer": "Arvutile"
+        }
+      }
     },
     "worlds": {
       "title": "Maailmad sõpradega",
@@ -6345,13 +6366,6 @@
         "players": "{count, plural, =0 {Keegi veel ei mängi} one {# mängija: {names}} other {# mängijat: {names}}}",
         "health": "{tps} TPS, {ms} ms tiki kohta",
         "behind": "{count, plural, one {Server jäi viimase 10 minuti jooksul # korra maha} other {Server jäi viimase 10 minuti jooksul # korda maha}}",
-        "phases": {
-          "starting": "Käivitub",
-          "ready": "Avatud",
-          "stopping": "Salvestub ja sulgub",
-          "exited": "Suletud",
-          "restarting": "Taaskäivitub"
-        },
         "ended": {
           "stopped": "Maailm on suletud ja salvestatud.",
           "server_exited": "Maailma server peatus.",
@@ -6369,7 +6383,6 @@
         "titleUnknownStopping": "Sinu maailm salvestub ja sulgub",
         "titleUnknownClosed": "Sinu maailm on suletud",
         "titleRestarting": "„{room}” taaskäivitub",
-        "restarting": "{why, select, hung {Server hangus kell {time}} other {Server jooksis kokku kell {time}}}. Käivitaja taaskäivitab selle. Sõbrad võivad mängus oodata ja nad ühendatakse automaatselt tagasi.",
         "restarted": "{why, select, hung {Server hangus kell {time} ja taaskäivitati.} other {Server jooksis kokku kell {time} ja taaskäivitati.}}",
         "restartMod": "Selle võis põhjustada mod „{mod}”.",
         "restartCount": "Taaskäivitusi sel tunnil: {count} / {limit}.",
@@ -6390,21 +6403,33 @@
           "saved": "Maailm on salvestatud.",
           "lastMinutes": "Viimased minutid võisid jääda salvestamata."
         },
-        "memory": "Mälu: {used} / {max}"
+        "memory": "Mälu: {used} / {max}",
+        "titleStarting": "„{room}” käivitub",
+        "titleUnknownStarting": "Teie maailm käivitub",
+        "closesNext": "Maailm sulgub kohe, kui see on salvestatud.",
+        "titleReopening": "„{room}” avaneb uuesti",
+        "titleUnknownReopening": "Teie maailm avaneb uuesti",
+        "reopeningShort": "Ühendus katkes. Sõbrad liituvad automaatselt uuesti.",
+        "titleUnknownRestarting": "Teie maailm taaskäivitub",
+        "crashed": "{why, select, hung {Server hangus kell {time}.} other {Server jooksis kokku kell {time}.}}",
+        "friendsReturn": "Sõbrad liituvad automaatselt uuesti."
       },
       "guest": {
         "title": "Toas „{room}“",
         "connected": "Ühendus toa loojaga on olemas. Mängu käivitamiseks vajuta „Mängi“.",
         "lost": "Ühendus toa loojaga katkes.",
-        "path": {
-          "direct": "Ühendus: otse toa looja arvutiga.",
-          "relay": "Ühendus: meie vahendusserveri kaudu, sest arvutite vahel ei leitud otseühendust.",
-          "relayIn": "Ühendus: meie vahendusserveri ({city}) kaudu, sest arvutite vahel ei leitud otseühendust."
-        },
         "reconnecting": "Ühendus toa loojaga katkes. Ühendan uuesti…",
         "again": "Ühenda uuesti",
         "titleUnknown": "Sõbra maailmas",
-        "restarting": "Maailm taaskäivitub. Kui oled mängus, ühendub mäng automaatselt uuesti, kui maailm on avatud."
+        "restarting": "Maailm taaskäivitub. Kui oled mängus, ühendub mäng automaatselt uuesti, kui maailm on avatud.",
+        "titleLost": "Ühendus maailmaga „{room}“ katkes",
+        "titleRefused": "Maailmaga „{room}“ liitumine nurjus",
+        "route": {
+          "direct": "Otseühendus majutajaga",
+          "relay": "Ühendus vahendusserveri kaudu",
+          "relayIn": "Ühendus vahendusserveri kaudu: {city}"
+        },
+        "relayWhy": "Arvuteid ei õnnestunud otse ühendada, seega käib ühendus meie vahendusserveri kaudu."
       },
       "refusals": {
         "BAD_FRAME": "Võõrustaja käivitaja ei saanud sinu käivitajast aru. Uuendage mõlemad oma käivitajat.",
@@ -6644,7 +6669,6 @@
         "title": "Sinu üksikmängumaailmad",
         "hint": "Neid saab kopeerida sõpradega mängitavateks maailmadeks. Algne maailm jääb oma paigaldusse alles.",
         "meta": "{installation}, {game}",
-        "none": "Sinu paigaldustes pole veel üksikmängumaailmu.",
         "importNamed": "Impordi {name}",
         "metaSize": "{installation}, {game}, {size}"
       },
@@ -6804,7 +6828,18 @@
         "prepButton": "Laadi kohe alla",
         "prepDone": "Kõik on alla laaditud. Maailma avanedes saad liituda sekunditega.",
         "notify": "Teavita maailma avanemisest",
-        "closedTitle": "Maailm on suletud"
+        "closedTitle": "Maailm on suletud",
+        "metaOne": "ootame modi {mod}",
+        "metaMany": "modid valmis: {ready, number}/{total, number}",
+        "notMade": "maailma ei loodud",
+        "note": "{count, plural, one {Otsime modi ja kontrollime seda. Maailm luuakse automaatselt, kui kõik on valmis.} other {Otsime mode ja kontrollime neid. Maailm luuakse automaatselt, kui kõik on valmis.}}",
+        "slow": "{count, plural, one {Kontroll võtab tavalisest kauem aega, aga maailm luuakse siiski automaatselt. Ei soovi oodata? Paluge sõbral see mod paigaldada ja kutsuge ta siis oma üksikmängumaailma.} other {Kontroll võtab tavalisest kauem aega, aga maailm luuakse siiski automaatselt. Ei soovi oodata? Paluge sõbral need modid paigaldada ja kutsuge ta siis oma üksikmängumaailma.}}",
+        "busy": "Modid on valmis. Maailm luuakse automaatselt, kui mängu sulgete.",
+        "missingOne": "Modi {mod} ei leitud. Selle modiga saab siiski koos mängida: paluge sõbral sama mod paigaldada ja kutsuge ta siis oma üksikmängumaailma.",
+        "missingMany": "Neid mode ei leitud. Nende modidega saab siiski koos mängida: paluge sõbral samad modid paigaldada ja kutsuge ta siis oma üksikmängumaailma.",
+        "stop": "Tühista",
+        "remove": "Eemalda",
+        "play": "Ava mäng"
       },
       "signedOut": {
         "ownTitle": "Oma maailm sõpradega",
@@ -6812,10 +6847,6 @@
         "signInAgain": "Sinu käivitaja konto sisselogimine on aegunud. Logi uuesti sisse.",
         "serversTitle": "Võrgus olevad serverid",
         "serversText": "Suured serverid oma kogukondadega. Käivitaja kontot pole vaja.",
-        "serversLoading": "Serverite otsimine…",
-        "serversOfflineTitle": "Internetiühendus puudub",
-        "serversOfflineText": "Serverid ilmuvad siia, kui käivitaja on taas võrgus.",
-        "serversNone": "Praegu pole ühtegi serverit.",
         "moreTitle": "Mida käivitaja konto veel annab",
         "skinsTitle": "Välimused ja keebid",
         "skinsText": "HD-kvaliteedis ja animeeritud. Neid näevad kõik, kellel on käivitaja mod.",
@@ -6890,8 +6921,6 @@
         "offHint": "Mod on seadetes välja lülitatud. Lülita see sisse ja see hakkab tööle järgmisel mängu käivitamisel.",
         "turnedOn": "Käivitaja mod on sisse lülitatud. Sõprade kutsumiseks taaskäivita mäng.",
         "turnOn": "Lülita sisse",
-        "modsTitle": "Neid mode ei paigaldata sõpradele automaatselt",
-        "modsHint": "Neid mode pole käivitaja kataloogis. Lisage need lingi kaudu vahekaardil „Modid“, eemaldage need paigaldusest või avage maailm ikkagi, kui sõpradel on samad modid juba olemas.",
         "showFiles": "Näita faile",
         "tag": "Üksikmängumaailm",
         "openWhile": "Avatud, kuni {owner} mängib",
@@ -6899,10 +6928,20 @@
         "phoneLimit": "Korraga kuni {count, plural, one {# sõber} other {# sõpra}}: telefon jooksutab nii maailma kui ka sinu mängu, mistõttu kuumeneb see rohkem ja aku tühjeneb kiiremini.",
         "phoneWeakTitle": "See telefon ei jaksa sõpradele maailma käitada",
         "phoneWeakHint": "Server ja mäng töötavad selles telefonis koos liiga aeglaselt. Sõbrad saavad sind hoopis oma maailma kutsuda.",
-        "harmfulTitle": "Need modid on pahavarana blokeeritud",
-        "harmfulHint": "Eemaldage need paigaldusest enne maailma sõpradele avamist.",
         "openAnyway": "Ava ikkagi",
-        "tooManyInvites": "Sellesse maailma on juba saadetud 20 kutset. Rohkem praegu saata ei saa. Iga kutse kehtib ööpäeva, proovige hiljem uuesti."
+        "tooManyInvites": "Sellesse maailma on juba saadetud 20 kutset. Rohkem praegu saata ei saa. Iga kutse kehtib ööpäeva, proovige hiljem uuesti.",
+        "phoneWeakShort": "Paluge sõpradel teid hoopis oma maailma kutsuda.",
+        "harmfulOne": "Mod {mod} on ohtlik",
+        "harmfulMany": "Ohtlikud modid: {count, number}",
+        "harmfulRemove": "{count, plural, one {Sõprade kutsumiseks eemaldage see.} other {Sõprade kutsumiseks eemaldage need.}}",
+        "waitOne": "Modi {mod} otsimine",
+        "waitMany": "Modide otsimine: valmis {ready, number}/{total, number}",
+        "waitHint": "Pärast kontrolli saate sõpru kutsuda.",
+        "missingOne": "Modi {mod} ei leitud",
+        "missingMany": "{count, plural, one {# mod jäi leidmata} other {# modi jäi leidmata}}",
+        "missingHint": "{count, plural, one {Sõbrad peavad selle ise paigaldama.} other {Sõbrad peavad need ise paigaldama.}}",
+        "failedTitle": "Maailma avamine sõpradele ebaõnnestus",
+        "again": "Proovi uuesti"
       },
       "openCount": "Avatud · {online}/{max}",
       "playingCount": "{online}/{max}",
@@ -6925,10 +6964,6 @@
         "stopAndStart": "Sulge maailm ja anna üle",
         "starting": "Ettevalmistamine…",
         "betterAction": "Anna üle: {nick}",
-        "sourceTitle": "Majutamise üleandmine mängijale {nick}",
-        "sourceTitleUnknown": "Majutamise üleandmine",
-        "targetTitle": "{nick} soovib majutamise teile üle anda",
-        "targetTitleUnknown": "Selle maailma majutamise ülevõtmine",
         "offerMeta": "{size} · {files, plural, one {# fail} other {# faili}}",
         "offerHint": "Maailma allalaadimiseks ja selle majutajaks saamiseks võtke pakkumine selles arvutis vastu. Enne maailma esimest avamist peate nõustuma Minecrafti EULA-ga. Ärge sulgege Fenekit enne, kui üleandmine on lõppenud.",
         "phoneOnly": "Avage Fenek arvutis, et see maailm vastu võtta ja seda majutada.",
@@ -6942,16 +6977,31 @@
         "expired": "Üleandmispakkumine aegus enne selle vastuvõtmist.",
         "phases": {
           "preparing": "Maailmast varukoopia tegemine ja üleandmise ettevalmistamine…",
-          "waiting": "Ootame, et uus majutaja võtaks üleandmise oma arvutis vastu…",
-          "sending": "Maailma failide saatmine…",
-          "receiving": "Maailma failide allalaadimine ja kontrollimine…",
-          "committing": "Toa omanikuõiguste üleandmine…",
-          "done": "Üleandmine on lõpetatud.",
-          "failed": "Üleandmine ebaõnnestus."
-        }
+          "committing": "Toa omanikuõiguste üleandmine…"
+        },
+        "targetTitle": "{nick} annab maailma „{room}“ teile üle",
+        "offerShort": "Edaspidi töötab see teie arvutis.",
+        "sending": "Maailma „{room}“ üleandmine",
+        "receiving": "Maailma „{room}“ allalaadimine",
+        "handed": "Maailm „{room}“ on üle antud",
+        "taken": "Maailm „{room}“ on nüüd teie oma",
+        "notDone": "Maailma „{room}“ üleandmine ebaõnnestus",
+        "waitingFor": "Ootame, kuni {nick} võtab maailma oma arvutis vastu…",
+        "acceptAgain": "Võta uuesti vastu"
       },
       "keptOnPhone": "Selles telefonis",
-      "phoneRoom": "Toa avamiseks on vaja arvutit. Telefonis kutsuge sõbrad otse mängust: avage üksikmängumaailm ja puudutage „Kutsu sõpru“."
+      "phoneRoom": "Toa avamiseks on vaja arvutit. Telefonis kutsuge sõbrad otse mängust: avage üksikmängumaailm ja puudutage „Kutsu sõpru“.",
+      "disconnectShort": "Lahku",
+      "missing": {
+        "more": "{count, plural, one {ja veel #} other {ja veel #}}",
+        "title": "Kataloogivälised modid: {count, number}",
+        "states": {
+          "searching": "Otsimine",
+          "checking": "Kontrollimine",
+          "ready": "Valmis",
+          "not_found": "Ei leitud"
+        }
+      }
     },
     "advancements": {
       "title": "Edusammud",
@@ -7174,7 +7224,6 @@
       "paging": "Kataloogi lehed",
       "loading": "Kataloogi laadimine",
       "failed": "Kataloogi ei saanud laadida. Kontrolli ühendust ja proovi uuesti.",
-      "retry": "Proovi uuesti",
       "nothing": "Midagi ei leitud. Muuda otsingut või filtreid.",
       "reset": "Lähtesta filtrid",
       "detailsLoading": "Üksikasjade laadimine",
@@ -7855,7 +7904,12 @@
       "noticeZypper": "See koopia on paigaldatud .rpm-paketist ja saab uuendusi meie zypperi hoidlast.",
       "availableBodyRestart": "Laadi uuendus alla ja seejärel taaskäivita käivitaja, et uuendus paigaldada.",
       "readyBodyRestart": "Uuendus on alla laaditud ja kontrollitud. See käivitaja koopia ei asu paigalduskaustas, seega tuleb uuenduse paigaldamiseks käivitaja taaskäivitada.",
-      "readyShortRestart": "Alla laaditud. Paigaldamiseks taaskäivita käivitaja."
+      "readyShortRestart": "Alla laaditud. Paigaldamiseks taaskäivita käivitaja.",
+      "space": {
+        "needsSpace": "Uuendus vajab ruumi",
+        "barTitle": "Uuenduseks pole piisavalt ruumi",
+        "barSub": "Vaja on {need}, aga vaba on vaid {free}."
+      }
     },
     "downloads": {
       "title": "Allalaadimised",
@@ -8499,7 +8553,8 @@
       },
       "safetyTipShort": "Ärge jagage kellegagi oma parooli ega e-kirjade ja SMS-ide koode, isegi mitte sõpradega.",
       "askTitle": "Fenekilt küsimiseks logige sisse",
-      "askSignedOut": "Salvestasime teie küsimuse. Pärast sisselogimist näete seda siin. Konto on tasuta."
+      "askSignedOut": "Salvestasime teie küsimuse. Pärast sisselogimist näete seda siin. Konto on tasuta.",
+      "askFirst": "Ta aitab lahendada modide ja mängu kokkujooksmisega seotud probleeme ning annab nõu, kuidas sõpradega mängida. Konto on tasuta."
     },
     "voice": {
       "call": "Helista",
@@ -9641,7 +9696,8 @@
         "noSpace": "Telefonis pole selle faili jaoks piisavalt ruumi.",
         "tooLarge": "Fail on käivitaja jaoks liiga suur.",
         "unreadable": "Faili lugemine ebaõnnestus.",
-        "addShaderPack": "Lisa shader’ite pakk"
+        "addShaderPack": "Lisa shader’ite pakk",
+        "bedrockWorld": "See maailm on pärit telefonidele ja konsoolidele mõeldud Minecraftist (Bedrock Edition). Java Edition ei saa seda avada."
       },
       "folderFallback": {
         "titles": {
@@ -9963,7 +10019,8 @@
         "warning": "Kui te ei sisestanud seda just ise, vajutage „Mitte praegu“."
       },
       "journal": {
-        "fatalAlert": "Käivitaja peatus sisemise vea tõttu.\n\nVea andmed on salvestatud. Aruande saatmiseks käivitage käivitaja uuesti."
+        "fatalAlert": "Käivitaja peatus sisemise vea tõttu.\n\nVea andmed on salvestatud. Aruande saatmiseks käivitage käivitaja uuesti.",
+        "noWebview": "Käivitaja ei käivitu, sest Windowsi komponent WebView2 puudub.\n\nSelle taastamiseks paigaldage Fenek Launcher uuesti. Teie maailmad ja modid on alles."
       },
       "discord": {
         "getLauncher": "Laadi käivitaja alla",
@@ -10522,7 +10579,7 @@
       "spare": {
         "title": "Käivitaja tarbetud failid · {size}",
         "text": "Mänguversioonid, teegid ja Java, mida ükski paigaldus enam ei vaja, ning pooleli jäänud allalaadimised. Maailmad, modid ja kuvatõmmised jäävad alles.",
-        "short": "Tarbetud mänguversioonid, Java ja pooleli jäänud allalaadimised. Maailmad ja modid jäävad alles.",
+        "short": "Tarbetud mänguversioonid. Maailmad ja modid jäävad alles.",
         "button": "Eemalda",
         "clearing": "Eemaldamine…"
       },
@@ -10545,7 +10602,7 @@
         "title": "Süsteemi salvestusruum",
         "text": "Süsteem näitab suuri ja ajutisi faile ning rakendusi, mida te ei kasuta.",
         "phoneTitle": "Telefoni mälu",
-        "phoneText": "Android näitab, mis mälus ruumi võtab.",
+        "phoneText": "Näitab, mis ruumi võtab.",
         "button": "Ava"
       },
       "takes": "Vajab umbes {size}",
@@ -10553,7 +10610,10 @@
       "waitsOther": "Kui ruumi on piisavalt, viib käivitaja alustatu automaatselt lõpule.",
       "hintMove": "Kettal {disk} pole peaaegu enam ruumi. Kettal {other} on vaba {free}. Kas teisaldada mängud sinna?",
       "hintMoveButton": "Teisalda kettale {other}",
-      "hintLow": "{where, select, phone {Telefoni mälus} none {Kettal} other {Kettal {disk}}} pole peaaegu enam ruumi: vaba on {free}."
+      "hintLow": "{where, select, phone {Telefoni mälus} none {Kettal} other {Kettal {disk}}} pole peaaegu enam ruumi: vaba on {free}.",
+      "leadUpdate": "Käivitaja uuendus vajab {need}, aga {where, select, phone {telefoni mälus} none {kettal} other {kettal {disk}}} on vaba vaid {free}.",
+      "waitsUpdate": "Kui ruumi on piisavalt, jätkub uuendamine automaatselt.",
+      "waitsUpdatePhone": "Seejärel jätkub uuendamine automaatselt."
     },
     "startup": {
       "title": "Käivitamine",
@@ -10592,6 +10652,37 @@
       "help2": "Paigaldage seal pakutav macOS-i või Safari värskendus.",
       "help3": "Avage käivitaja uuesti.",
       "helpKeep": "Teie failid, maailmad ja seaded jäävad alles."
+    },
+    "loadFailed": {
+      "offlineTitle": "Internetiühendus puudub",
+      "offlineText": "Mängida saab ka ilma internetita. Kui internetiühendus taastub, laaditakse leht automaatselt.",
+      "title": "Lehe laadimine ebaõnnestus",
+      "retry": "Proovi uuesti"
+    },
+    "signInWays": {
+      "noGameText": "Kas ostsite mängu teise e-posti aadressiga? Logige sisse selle kontoga. Telefoni või konsooli Minecraft (Bedrock) on eraldi mäng ja siia ei sobi.",
+      "buy": "Osta mäng",
+      "other": "Logi sisse teise kontoga",
+      "byNick": "Mängi kasutajanimega",
+      "childTitle": "See on lapsekonto",
+      "childText": "Paluge täiskasvanul Microsofti peresätetes võrgus mängimine lubada. Seejärel logige uuesti sisse.",
+      "family": "Peresätted",
+      "termsTitle": "Xboxi tingimused on veel kinnitamata",
+      "termsText": "Logige selle kontoga sisse lehel xbox.com ja nõustuge tingimustega. Seejärel logige siin uuesti sisse.",
+      "xbox": "Ava xbox.com",
+      "declinedTitle": "Sisselogimine tühistati telefonis",
+      "declinedText": "Kui see juhtus kogemata, küsige uus kood.",
+      "offlineTitle": "Koodi hankimine ebaõnnestus",
+      "retry": "Proovi uuesti",
+      "savedReauth": "Logige kontoga {name} uuesti sisse",
+      "savedReauthText": "Microsoft palub uuesti sisse logida. Enne sisselogimist mäng ei käivitu.",
+      "savedNoGame": "Kontol {name} pole enam mängu",
+      "savedNoGameText": "Game Passi tellimus võib olla lõppenud. Pikendage seda või logige sisse kontoga, millega mäng osteti.",
+      "savedRestricted": "Kontol {name} on piirangud",
+      "setupNick": "Valige veel kasutajanimi",
+      "setupNickText": "Mäng on ostetud, kuid ilma kasutajanimeta see ei käivitu.",
+      "setupXbox": "Looge veel Xboxi profiil",
+      "savedRestrictedText": "Paluge täiskasvanul Microsofti peresätetes võrgus mängimine lubada."
     }
   },
   "errors": {
@@ -10744,7 +10835,7 @@
     "Deleting the old data folder": "Vana andmekausta kustutamine",
     "Couldn’t save details of an interrupted operation.": "Katkestatud toimingu üksikasju ei õnnestunud salvestada.",
     "Couldn’t download {what} (HTTP {status}).": "{what} allalaadimine ebaõnnestus (HTTP {status}).",
-    "The map stopped drawing.": "Kaardi joonistamine peatus.",
+    "The map stopped rendering.": "Kaardi joonistamine peatus.",
     "Duplicating stopped.": "Koopia loomine peatati.",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "Iga JVM-i parameeter peab algama märgiga „-”, väärtus tuleb kirjutada märgi „=” järele: {option}",
     "Each part of the feed can only be hidden once.": "Uudiste iga osa saab peita ainult ühe korra.",
@@ -10820,7 +10911,7 @@
     "mod loader metadata": "modilaaduri metaandmed",
     "There’s no Java program at this path.": "Sellel teel ei leitud Java programmi.",
     "No RTX Remix release found.": "RTX Remixi väljalaset ei leitud.",
-    "The mirror has no address for this.": "Peegelserveris puudub aadress.",
+    "The mirror doesn’t have this file.": "Peegelserveris puudub aadress.",
     "There’s no client for this source.": "Selle allika jaoks pole klienti.",
     "There’s no download waiting for an answer.": "Ükski allalaadimine ei oota vastust.",
     "Couldn’t find a free folder for the launcher’s data.": "Käivitaja andmete jaoks ei leitud vaba kausta.",
@@ -11039,7 +11130,7 @@
     "The host changed the room's mods. Press Play again to get them.": "Võõrustaja muutis toa mode. Nende hankimiseks vajuta uuesti „Mängi“.",
     "The host’s address doesn’t match.": "Võõrustaja aadress ei ühti.",
     "Can’t reach the host’s computer.": "Võõrustaja arvutiga ei saa ühendust.",
-    "The host’s nick can’t join as a guest.": "Võõrustaja kasutajanimega ei saa külalisena liituda.",
+    "The host’s nick isn’t available to guests.": "Võõrustaja kasutajanimega ei saa külalisena liituda.",
     "The icon can’t be larger than 512 KB.": "Ikoon ei tohi olla suurem kui 512 KB.",
     "Couldn’t read the icon.": "Ikooni ei õnnestunud lugeda.",
     "The icon must be a PNG, JPEG or WebP picture no larger than 2048 pixels.": "Ikoon peab olema PNG-, JPEG- või WebP-pilt, mille kumbki mõõde ei ületa 2048 pikslit.",
@@ -11111,7 +11202,7 @@
     "Couldn’t read the modpack.": "Modipakki ei õnnestunud lugeda.",
     "Couldn’t save the modpack.": "Modipakki ei õnnestunud kirjutada.",
     "Couldn’t connect to the mods catalog.": "Modikataloogi klienti ei õnnestunud luua.",
-    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or pick its version for this installation’s lwjgl3ify.": "Kaustas mods on teine lwjgl3ify järk kui selle paigalduse {version}. Eemalda see kaustast mods või vali paigalduse lwjgl3ify jaoks selle versioon.",
+    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or choose the same lwjgl3ify version in this installation’s settings.": "Kaustas mods on teine lwjgl3ify järk kui selle paigalduse {version}. Eemalda see kaustast mods või vali paigalduse lwjgl3ify jaoks selle versioon.",
     "The monthly limit can’t be more than {max} MiB.": "Kuupiirang võib olla kuni {max} MiB.",
     "The new folder can’t be inside the current data folder or contain it.": "Uus kaust ei tohi asuda praeguse andmekausta sees ega seda sisaldada.",
     "The file you opened isn’t there anymore. Open it again.": "Avatud faili pole enam alles. Ava see uuesti.",
@@ -11220,7 +11311,7 @@
     "The world server stopped while starting.": "Maailma server seiskus käivitumise ajal.",
     "The world server with the new mods didn’t shut down properly.": "Uute modidega maailma server ei sulgunud korralikult.",
     "Couldn’t set up protection for the world server.": "Maailma serveri kaitset ei õnnestunud seadistada.",
-    "The world server's settings are too large for a world.": "Maailma serveri seaded on maailma jaoks liiga mahukad.",
+    "The world server’s settings take up too much space.": "Maailma serveri seaded on maailma jaoks liiga mahukad.",
     "The world update stopped.": "Maailma uuendamine katkes.",
     "The world’s data pack folder isn’t actually a folder.": "Maailma andmepakkide kausta asemel on midagi muud.",
     "The world's earlier mods are gone. Restore one of its backups.": "Maailma varasemad modid on kadunud. Taasta üks maailma varukoopiatest.",
@@ -11244,7 +11335,6 @@
     "There’s no folder with this code. Check the code and try again.": "Selle koodiga kausta pole. Kontrolli koodi ja proovi uuesti.",
     "There’s no game log to share yet.": "Jagamiseks pole veel mängulogi.",
     "There’s no gamepad mod for this version of the game yet.": "Selle mänguversiooni jaoks pole veel mängupuldi modi.",
-    "There’s nothing here the launcher can bring in: no instance from another launcher, no mods folder and no game folder.": "Siin pole paigaldust, mida käivitaja saaks üle tuua: pole teise käivitaja paigaldust, modide kausta ega mängukausta.",
     "There’s no pack with this code. Check the code and try again.": "Selle koodiga modipakki pole. Kontrolli koodi ja proovi uuesti.",
     "There’s no sign-in with that identifier.": "Selle identifikaatoriga sisselogimist pole.",
     "There’s no unfinished search.": "Pooleliolevat otsingut pole.",
@@ -11284,12 +11374,12 @@
     "This backup is too old to become a new installation.": "See varukoopia on uue paigalduse loomiseks liiga vana.",
     "This backup doesn’t exist anymore.": "Seda varukoopiat pole enam olemas.",
     "This block can’t be added to this installation.": "Seda modirühma ei saa sellesse paigaldusse lisada.",
-    "This change to your favourites can’t be made.": "Seda lemmikute muudatust ei saa teha.",
+    "The launcher can’t change your favorites this way.": "Seda lemmikute muudatust ei saa teha.",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "See lapsekonto tuleb lisada Microsofti pererühma või peab lapsevanem lubama võrgus mängimise.",
     "This code has expired. Show a new one on the computer.": "See kood ei kehti enam. Kuva arvutis uus kood.",
-    "This code leads to a different pack, not the one this installation was made from.": "See kood viib teise modipakini, mitte selleni, millest see paigaldus loodi.",
-    "This code no longer leads to a pack. Ask for a new one.": "See kood ei vii enam modipakini. Küsi uus kood.",
-    "This code now leads to a different version of the pack. Open the code again.": "See kood viib nüüd modipaki teise versioonini. Ava kood uuesti.",
+    "This code is for a different pack, not the one this installation was made from.": "See kood viib teise modipakini, mitte selleni, millest see paigaldus loodi.",
+    "This pack code no longer works. Ask for a new one.": "See kood ei vii enam modipakini. Küsi uus kood.",
+    "This code is now for a different version of the pack. Enter the code again.": "See kood viib nüüd modipaki teise versioonini. Ava kood uuesti.",
     "Couldn’t find this collection. Only public collections can be read, so check that it isn’t private.": "Kogumikku ei leitud. Lugeda saab ainult avalikke kogumikke: kontrolli, et see poleks privaatne.",
     "This computer has {physicalMib} MiB of memory. The game ({gameMib} MiB), the world server ({serverMib} MiB) and the system ({reserveMib} MiB) need more. Give the server or the game less memory.": "Selles arvutis on {physicalMib} MiB mälu. Mäng ({gameMib} MiB), maailma server ({serverMib} MiB) ja süsteem ({reserveMib} MiB) vajavad kokku rohkem. Määra serverile või mängule vähem mälu.",
     "This computer is already in a room. Leave it first.": "See arvuti on juba toas. Lahku esmalt sellest.",
@@ -11313,8 +11403,8 @@
     "This folder can’t be turned into an installation.": "Sellest kaustast ei saa paigaldust luua.",
     "This folder has too many files with that name.": "Selles kaustas on liiga palju selle nimega faile.",
     "This folder isn’t a Minecraft world.": "See kaust pole Minecrafti maailm.",
-    "This game run doesn’t exist.": "Sellist mängu käivitust pole.",
-    "This game run is unknown.": "See mängu käivitus on tundmatu.",
+    "This game session doesn’t exist.": "Sellist mängu käivitust pole.",
+    "The launcher doesn’t recognize this game session.": "See mängu käivitus on tundmatu.",
     "This game version isn’t available while safe chat is on, because it doesn’t have our mod that hides bad words and links.": "See mänguversioon pole turvalise vestluse ajal saadaval: sellel puudub meie mod, mis peidab sobimatud sõnad ja lingid.",
     "This installation already exists.": "Selline paigaldus on juba olemas.",
     "This installation can’t have any more pinned files.": "Selles paigalduses on juba suurim lubatud arv kinnitatud faile.",
@@ -11332,7 +11422,7 @@
     "This installation is too large to export as a modpack.": "See paigaldus on modipakina eksportimiseks liiga suur.",
     "This installation needs Java 9 or newer. Choose another Java for it, or Auto.": "See paigaldus vajab Java 9 või uuemat. Vali sellele teine Java või „Automaatne“.",
     "This installation record was written by a newer launcher.": "Selle paigalduse kirje on loodud käivitaja uuema versiooniga.",
-    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app does not have it yet: it comes with an update.": "See paigaldus käivitub launchwrapperi kaudu (Forge kuni 1.12.2, LiteLoader), mis vajab telefonis Java 8. Selles rakenduse versioonis seda veel pole: see lisandub uuendusega.",
+    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app doesn’t have it yet. It will be added in an update.": "See paigaldus käivitub launchwrapperi kaudu (Forge kuni 1.12.2, LiteLoader), mis vajab telefonis Java 8. Selles rakenduse versioonis seda veel pole: see lisandub uuendusega.",
     "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which runs on Java 8 only. Choose Java 8 for it, or Auto.": "See paigaldus käivitub launchwrapperi kaudu (Forge kuni 1.12.2, LiteLoader), mis töötab ainult Java 8-ga. Vali sellele Java 8 või „Automaatne“.",
     "This installation uses the game's shared server list.": "See paigaldus kasutab mängu ühist serveriloendit.",
     "This installation was created by a newer launcher and is read-only here.": "See paigaldus on loodud käivitaja uuema versiooniga ja on siin kirjutuskaitstud.",
@@ -11422,7 +11512,7 @@
     "This screenshot no longer exists.": "Seda kuvatõmmist pole enam olemas.",
     "This search can’t be done.": "Selline otsing pole võimalik.",
     "This server is not in the game's server list.": "Seda serverit pole mängu serveriloendis.",
-    "This sign-in was replaced by a newer account action.": "See sisselogimine asendati uuema kontotoiminguga.",
+    "This sign-in was canceled because you did something else with your accounts.": "See sisselogimine asendati uuema kontotoiminguga.",
     "This theme isn’t one of the built-in themes or one of yours.": "Seda kujundust pole valmiskujunduste ega sinu kujunduste seas.",
     "This value is out of range.": "See väärtus jääb lubatud piiridest välja.",
     "This version has changed. Try again.": "See versioon on muutunud. Proovi uuesti.",
@@ -11569,7 +11659,7 @@
     "The public mirror is paused for now.": "Avalik peegelserver on ajutiselt peatatud.",
     "The review service could not be reached. Try again later.": "Arvustuste teenusega ei saadud ühendust. Proovige hiljem uuesti.",
     "The room's installation no longer exists.": "Selle toa paigaldust pole enam olemas.",
-    "This computer has no graphics driver to install.": "Selle arvuti jaoks pole sobivat graafikadraiverit.",
+    "There’s no suitable graphics driver for this computer.": "Selle arvuti jaoks pole sobivat graafikadraiverit.",
     "This computer is not in that room now.": "See arvuti ei ole praegu selles toas.",
     "This is not available on a phone.": "See pole telefonis saadaval.",
     "This isn’t a supported transaction link.": "Seda tehingulinki ei toetata.",
@@ -11580,7 +11670,7 @@
     "Write a few words first.": "Kirjutage kõigepealt paar sõna.",
     "Couldn’t connect the cloud: the sign-in was declined.": "Pilvega ei saadud ühendust: sisselogimine lükati tagasi.",
     "The cloud didn’t finish signing you in.": "Pilveteenusesse sisselogimine jäi pooleli.",
-    "This build of the launcher can’t connect this cloud.": "Selle käivitaja versiooniga ei saa seda pilveteenust ühendada.",
+    "This build of the launcher can’t connect to this cloud service.": "Selle käivitaja versiooniga ei saa seda pilveteenust ühendada.",
     "Sync doesn’t know this world.": "Sünkroonimine ei tunne seda maailma.",
     "Video languages must be up to 8 unique known language tags.": "Video jaoks saad valida kuni 8 erinevat toetatud keelt.",
     "A world’s view distance must be between 4 and 16 chunks.": "Maailma vaatekaugus peab olema 4–16 maailmatükki.",
@@ -11604,10 +11694,10 @@
     "The current host refused the world handoff.": "Praegune majutaja keeldus maailma üleandmisest.",
     "The transferred world files failed verification.": "Üleantud maailma failid ei läbinud tervikluse kontrolli.",
     "The world handoff contains an invalid file entry.": "Maailma üleandmise andmetes on lubamatu failikirje.",
-    "The world handoff manifest does not match what the room promised.": "Üleantavate failide loend ei vasta toa lubatule.",
+    "The list of transferred world files doesn’t match the one the room sent earlier.": "Üleantavate failide loend ei vasta toa lubatule.",
     "The world handoff size does not match its files.": "Maailma üleandmise maht ei vasta selle failide kogumahule.",
     "The world handoff was cancelled.": "Maailma üleandmine tühistati.",
-    "This world handoff uses an unsupported format.": "Selle maailma üleandmiseks kasutatakse toetamata vormingut.",
+    "This world can’t be handed over because its format isn’t supported.": "Selle maailma üleandmiseks kasutatakse toetamata vormingut.",
     "This file isn’t a Minecraft mod (.jar).": "See fail ei ole Minecrafti mod (.jar).",
     "Drag in just one folder, zip or .mrpack.": "Lohistage siia ainult üks kaust, zip- või .mrpack-fail.",
     "Too many files selected.": "Valitud on liiga palju faile.",
@@ -11650,7 +11740,7 @@
     "The check found a problem in a friend’s mod, so it was removed from this installation. Press Play again to start without it.": "Kontrollimisel leiti sõbra modis probleem, seega eemaldati see sellest paigaldusest. Vajuta uuesti „Mängi“, et käivitada mäng ilma selleta.",
     "The file couldn’t be added to this installation.": "Faili ei õnnestunud sellesse paigaldusse lisada.",
     "The modpack’s name or description has words or a link that can’t be shown to everyone. Change them and publish again.": "Modipaki nimes või kirjelduses on sõnu või link, mida ei saa kõigile näidata. Muuda neid ja avalda uuesti.",
-    "This code leads to a pack, not to a single file.": "See kood viib modipakini, mitte üksiku failini.",
+    "This code is for a pack, not a single file.": "See kood viib modipakini, mitte üksiku failini.",
     "This file can’t be added here.": "Seda faili ei saa siia lisada.",
     "This file is still being checked, and this computer’s sandbox can’t turn off the internet for it. Try again once the check is done.": "Seda faili alles kontrollitakse ja selle arvuti liivakast ei saa faili internetiühendust blokeerida. Proovi uuesti, kui kontroll on lõppenud.",
     "This file is still being checked. Try again in a few minutes.": "Seda faili alles kontrollitakse. Proovi mõne minuti pärast uuesti.",
@@ -11714,6 +11804,8 @@
     "There is not enough free disk space for the download.": "Allalaadimiseks pole kettal piisavalt vaba ruumi.",
     "Too many native libraries for LabyMod.": "LabyModi jaoks on liiga palju omateeke.",
     "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "Selle toa modipakki ei saa paigaldada, sest selles on mode, mida pole selle nimekirjas. Paluge omanikul maailm uuesti modidega avada.",
-    "Your device’s clock is wrong. Set the right date and time, then try again.": "Selle seadme kell on vale. Määrake õige kuupäev ja kellaaeg ning proovige uuesti."
+    "Your device’s clock is wrong. Set the right date and time, then try again.": "Selle seadme kell on vale. Määrake õige kuupäev ja kellaaeg ning proovige uuesti.",
+    "There’s nothing to bring in here. Choose another launcher’s folder, a mods folder or a zip with a world.": "Siin pole midagi üle tuua. Sobib teise käivitaja kaust, modide kaust või maailma sisaldav ZIP-fail.",
+    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "See maailm on pärit telefoni või konsooli Minecraftist (Bedrock Edition). Java Edition ei saa seda avada."
   }
 }

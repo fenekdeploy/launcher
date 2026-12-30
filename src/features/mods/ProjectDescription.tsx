@@ -15,6 +15,9 @@ import catalog from './Catalog.module.css';
 import styles from './Project.module.css';
 import { onPhone } from '../instances/onPhone';
 
+/** A finger goes this far across a picture, in pixels, to turn it. */
+const SWIPE = 40;
+
 /** Pictures drawn at most; the core keeps no more. */
 const PICTURES = 64;
 
@@ -111,6 +114,7 @@ export function PictureDialog({
   };
   const stepRef = useRef(step);
   const figureRef = useRef<HTMLElement>(null);
+  const swipe = useRef<number | null>(null);
   useLayoutEffect(() => {
     stepRef.current = step;
   });
@@ -133,48 +137,61 @@ export function PictureDialog({
   const counter = t.picture({ index: index + 1, count });
   return (
     <Dialog title={picture.title === '' ? counter : picture.title} onClose={onClose} wide>
-      <figure ref={figureRef} className={styles.figure} data-pad-pages>
-        <img
-          className={styles.fullPicture}
-          src={picture.full}
-          alt={picture.description || picture.title || counter}
-          referrerPolicy="no-referrer"
-        />
-        {picture.description !== '' && (
-          <figcaption className={styles.hint} dir="auto">
-            {picture.description}
-          </figcaption>
-        )}
+      <figure
+        ref={figureRef}
+        className={styles.figure}
+        data-pad-pages
+        onTouchStart={(event) => {
+          swipe.current = event.touches.length === 1 ? (event.touches[0]?.clientX ?? null) : null;
+        }}
+        onTouchEnd={(event) => {
+          const from = swipe.current;
+          const to = event.changedTouches[0]?.clientX;
+          swipe.current = null;
+          if (from === null || to === undefined || count < 2 || Math.abs(to - from) < SWIPE) return;
+          const rtl = document.documentElement.dir === 'rtl';
+          step(to < from !== rtl ? 1 : -1);
+        }}
+      >
+        <div className={styles.stage}>
+          <img
+            className={styles.fullPicture}
+            src={picture.full}
+            alt={picture.description || picture.title || counter}
+            referrerPolicy="no-referrer"
+          />
+          {count > 1 && (
+            <>
+              <button
+                type="button"
+                className={[styles.turn, styles.turnBack].join(' ')}
+                aria-label={t.previousPicture}
+                title={t.previousPicture}
+                onClick={() => {
+                  step(-1);
+                }}
+              >
+                <Icon name="prev" size={20} mirror />
+              </button>
+              <button
+                type="button"
+                className={[styles.turn, styles.turnOn].join(' ')}
+                aria-label={t.nextPicture}
+                title={t.nextPicture}
+                onClick={() => {
+                  step(1);
+                }}
+              >
+                <Icon name="next" size={20} mirror />
+              </button>
+            </>
+          )}
+        </div>
+        <figcaption className={styles.caption}>
+          {picture.description !== '' && <span dir="auto">{picture.description}</span>}
+          {count > 1 && picture.title !== '' && <span aria-live="polite">{counter}</span>}
+        </figcaption>
       </figure>
-      <div className={styles.dialogActions}>
-        {count > 1 && (
-          <>
-            <button
-              type="button"
-              className={[catalog.smallButton, styles.ghostButton].join(' ')}
-              onClick={() => {
-                step(-1);
-              }}
-            >
-              <Icon name="prev" size={18} className={catalog.mirror} />
-              {t.previousPicture}
-            </button>
-            <span className={styles.hint} aria-live="polite">
-              {counter}
-            </span>
-            <button
-              type="button"
-              className={[catalog.smallButton, styles.ghostButton].join(' ')}
-              onClick={() => {
-                step(1);
-              }}
-            >
-              {t.nextPicture}
-              <Icon name="next" size={18} className={catalog.mirror} />
-            </button>
-          </>
-        )}
-      </div>
     </Dialog>
   );
 }

@@ -299,76 +299,6 @@
   margin: 0;
 }
 
-/* No server to show (ServersEmpty): the picture beside the words in a card, as on Worlds. */
-.emptyWrap {
-  container: servers-empty / inline-size;
-  display: grid;
-  gap: var(--space-4);
-  max-inline-size: 60rem;
-}
-
-.empty {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: center;
-  gap: var(--space-6);
-  padding: var(--space-6);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-}
-
-@container servers-empty (min-width: 34rem) {
-  .empty {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-}
-
-.emptyPicture {
-  overflow: hidden;
-  border-radius: var(--radius-md);
-  line-height: 0;
-}
-
-.emptyText {
-  display: grid;
-  justify-items: start;
-  gap: var(--space-3);
-  min-inline-size: 0;
-}
-
-.emptyTitle {
-  margin: 0;
-  font-size: var(--font-size-xl);
-  font-weight: 700;
-  line-height: 1.25;
-}
-
-.emptyLead {
-  margin: 0;
-  max-inline-size: 36rem;
-  color: var(--color-text-2);
-  line-height: 1.55;
-}
-
-.emptyActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-block-start: var(--space-1);
-}
-
-/* On a phone the card meets the screen's margins and its button spans the column. */
-:root[data-android] .empty {
-  gap: var(--space-4);
-  padding: var(--space-4);
-}
-
-:root[data-android] .emptyActions,
-:root[data-android] .emptyActions > * {
-  inline-size: 100%;
-}
-
 .cards {
   position: sticky;
   inset-block-start: var(--space-4);
@@ -700,4 +630,52 @@
 
 :root[data-android] .playArea:has(> select) .playText {
   display: none;
+}
+
+@media (min-width: 601px) and (max-width: 1000px) and (max-height: 500px) {
+  :root[data-android] .searchInput {
+    inline-size: 100%;
+  }
+
+  :root[data-android] header:has(.search) {
+    flex-wrap: nowrap;
+  }
+
+  :root[data-android] .search {
+    flex: 1 1 0;
+  }
+}
+
+@media (max-width: 600px), (min-width: 601px) and (max-width: 1000px) and (max-height: 500px) {
+  :root[data-android] .cardHead .iconPair {
+    margin-inline-start: 0;
+  }
+
+  :root[data-android] .playArea:has(> select) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  :root[data-android] .playArea:has(> select) > .play {
+    inline-size: 100%;
+  }
+
+  /* The keys of a keyboard: nothing for a phone to use. */
+  :root[data-android] .count {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  /* The name whole, its three buttons on the line under it. */
+  :root[data-android] .cardHead:has(.iconPair) {
+    flex-wrap: wrap;
+  }
+
+  :root[data-android] .cardHead:has(.iconPair) > .cardTitle {
+    flex: 1 1 calc(100% - 4rem);
+  }
+
+  :root[data-android] .cardHead > .iconPair {
+    margin-inline-start: -0.75rem;
+  }
 }

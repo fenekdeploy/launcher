@@ -11,6 +11,7 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { strings } from '../lib/strings';
+import { keepFocusedInView } from './keepFocusedInView';
 import { HelpTip } from './HelpTip';
 import { Icon } from './Icon';
 import { onPhone } from '../features/instances/onPhone';
@@ -45,8 +46,6 @@ interface DialogProps {
   /** A form of its own: on a phone it takes the whole screen, with a back arrow before
    * its title in place of a Cancel button. */
   screen?: boolean;
-  /** On a phone it rises from the bottom edge, as wide as the screen. */
-  sheet?: boolean;
 }
 
 /** What takes the focus in a dialog: not a control disabled itself or by its fieldset. */
@@ -85,10 +84,9 @@ export function Dialog({
   returnFocus,
   help,
   screen = false,
-  sheet = false,
 }: DialogProps) {
   const asScreen = screen && onPhone();
-  const asSheet = sheet && onPhone();
+  const asSheet = !full && !asScreen && onPhone();
   const titleId = useId();
   const ref = useRef<HTMLDivElement>(null);
   const [me] = useState(() => Symbol('dialog'));
@@ -144,7 +142,12 @@ export function Dialog({
             (control) => control.closest('[data-head]') === null,
           ) ?? null);
     waiting.current = target === null;
-    (target ?? box).focus();
+    // A button in the row that stays at the foot is in sight already: the browser would
+    // scroll a long dialog to the row's own place, and it would open past its start.
+    let held = target;
+    while (held !== null && held !== box && getComputedStyle(held).position !== 'sticky')
+      held = held.parentElement;
+    (target ?? box).focus({ preventScroll: held !== null && held !== box });
   }, []);
   useEffect(() => {
     addDialog({ id: me, holds: (node) => ref.current?.contains(node) ?? false, refocus });
@@ -195,6 +198,9 @@ export function Dialog({
     if (box.contains(at) && !(at === box && waiting.current)) return;
     refocus();
   });
+
+  // The keyboard takes half of a phone: the field stays in sight, off the title and buttons.
+  useEffect(() => (asSheet ? keepFocusedInView() : undefined), [asSheet]);
 
   // Tab and Shift+Tab go round the dialog's controls, never to the page under it.
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -264,6 +270,7 @@ export function Dialog({
       <div
         ref={ref}
         role="dialog"
+        data-from-below={asSheet || undefined}
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={describedBy}

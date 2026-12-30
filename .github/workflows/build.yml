@@ -69,7 +69,9 @@ jobs:
         with:
           persist-credentials: false
           ref: refs/tags/${{ steps.version.outputs.tag }}
-          sparse-checkout: release-notes
+          sparse-checkout: |
+            .github
+            release-notes
       - name: Whether this version has Mac builds
         id: mac
         env:
@@ -93,14 +95,14 @@ jobs:
           TAG: ${{ steps.version.outputs.tag }}
           MAC: ${{ steps.mac.outputs.mac }}
         run: |
-          left=
-          [ "$MAC" = true ] || left=" This version is an urgent fix without Mac builds: Macs stay on the version before and get the fix with the next one."
+          set -euo pipefail
           if ! gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            python3 -I .github/release-notes.py release-notes "${TAG#v}" "$MAC" > "$RUNNER_TEMP/notes.md"
             pre=()
             [[ "$TAG" == *-* ]] && pre=(--prerelease)
             gh release create "$TAG" -R "$GITHUB_REPOSITORY" --verify-tag --draft "${pre[@]}" \
               --title "Fenek Launcher ${TAG#v}" \
-              --notes "Fenek Launcher is a free Minecraft launcher for Windows, macOS, Linux and Android: any version of Java Edition, mods and modpacks in one click, worlds with friends without a server. This is version ${TAG#v}, built here from this tag. Download it from https://fenek.to/download/, and see what is new at https://fenek.to/changelog/. The files here are for comparing: the Linux ones are the site's own, byte for byte; the Mac's, the Windows ones and the phone's carry the developers' signature, and VERIFY.md shows how to compare them with their unsigned builds (the ones named unsigned). SHA256SUMS lists the site's files.$left"
+              --notes-file "$RUNNER_TEMP/notes.md"
           fi
 
   linux:

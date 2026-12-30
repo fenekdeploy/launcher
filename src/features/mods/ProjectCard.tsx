@@ -3,14 +3,15 @@ import { Button } from '../../components/Button';
 import { HelpTip } from '../../components/HelpTip';
 import { Icon } from '../../components/Icon';
 import { Notice } from '../../components/Notice';
-import type { InstanceSummary, ModsProject, ModsVersion } from '../../lib/contracts';
+import type { InstanceSummary, ModsPhoneFit, ModsProject, ModsVersion } from '../../lib/contracts';
 import { describeIpcError, ipc } from '../../lib/ipc';
 import { parseProjectShare, projectPageUrl, projectShareBody } from '../../lib/projectShare';
-import { language, strings } from '../../lib/strings';
+import { language, numberLocale, strings } from '../../lib/strings';
 import { packGraphicsWords } from '../../lib/graphics';
 import { ShareWithFriends } from '../friends/ShareWithFriends';
 import { categoryName, categoryOf } from './catalogCategories';
 import { Bookmark } from './favs/Bookmark';
+import { useBookmark } from './favs/useBookmark';
 import { ProjectIcon } from './CatalogTile';
 import { compact, isolate, pcOnlyNames, phoneRiskNames, userFacingPhoneRisks } from './helpers';
 import { dayOf, displayVersionNumber } from './versions';
@@ -93,6 +94,42 @@ function hintOf(offer: Offer, instance: InstanceSummary | null, kind: ModsProjec
   }
 }
 
+/** Why a pack is better on a computer, and the bookmark that keeps it for one. */
+function ForComputer({
+  project,
+  title,
+  fit,
+}: {
+  project: string;
+  title: string;
+  fit: ModsPhoneFit;
+}) {
+  const t = strings.mods.project;
+  const { saved, pending, press } = useBookmark(project, title);
+  const gb = (mib: number) =>
+    (Math.round((mib / 1024) * 10) / 10).toLocaleString(numberLocale(), {
+      maximumFractionDigits: 1,
+    });
+  return (
+    <>
+      {fit.needsMib !== null && fit.getsMib !== null && fit.needsMib > fit.getsMib && (
+        <Notice tone="warning">
+          {t.tooBig({ count: fit.mods, needs: gb(fit.needsMib), gets: gb(fit.getsMib) })}
+        </Notice>
+      )}
+      <Button
+        variant="primary"
+        className={styles.mainAction}
+        aria-disabled={pending}
+        onClick={press}
+      >
+        <Icon name={saved ? 'check' : 'bookmark'} size={18} />
+        {saved ? t.savedForComputer : t.forComputer}
+      </Button>
+    </>
+  );
+}
+
 /**
  * The project's card at the inline start (variant 2 "sticky card"): its icon,
  * name and authors, kind and categories, the one main action with what it takes,
@@ -144,6 +181,9 @@ export function ProjectCard({
         .map((s) => strings.mods.sources[s.source])
         .join(', ');
   const hint = hintOf(offer, instance, project.kind);
+  // A pack that this phone will most likely not hold: the computer comes first.
+  const tooBig =
+    offer.state === 'pack' && project.phoneFit?.fit === 'computer' ? project.phoneFit : null;
   const version = offer.state === 'add' || offer.state === 'update' ? offer.version : null;
   const keep = version !== null && version.saved !== 'all';
   // Shared by the slug the site writes; a project whose slug the site would not take
@@ -209,8 +249,9 @@ export function ProjectCard({
           </Button>
         ) : offer.state === 'installed' ? null : offer.state === 'pack' ? (
           <span title={offer.version === undefined ? (offer.reason ?? t.noVersions) : undefined}>
+            {tooBig !== null && <ForComputer project={project.id} title={title} fit={tooBig} />}
             <Button
-              variant="primary"
+              variant={tooBig === null ? 'primary' : 'secondary'}
               className={styles.mainAction}
               disabled={offer.version === undefined}
               aria-describedby={hintId}
@@ -218,10 +259,14 @@ export function ProjectCard({
                 if (offer.version !== undefined) onInstallPack(offer.version);
               }}
             >
-              <Icon name="downloads" size={18} />
-              {offer.version === undefined
-                ? strings.mods.pack.install
-                : t.installVersion({ number: isolate(displayVersionNumber(offer.version.number)) })}
+              {tooBig === null && <Icon name="downloads" size={18} />}
+              {tooBig !== null
+                ? t.installAnyway
+                : offer.version === undefined
+                  ? strings.mods.pack.install
+                  : t.installVersion({
+                      number: isolate(displayVersionNumber(offer.version.number)),
+                    })}
             </Button>
           </span>
         ) : offer.state === 'none' ? (

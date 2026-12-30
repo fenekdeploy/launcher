@@ -4,8 +4,8 @@ use std::io::Write;
 use serde_json::json;
 
 use crate::{
-    Clash, Jar, Loader, Manifest, Need, Problem, Setup, Side, allows, carries_module, check,
-    check_with, clashes, compare, for_loader, read_bytes,
+    Clash, Jar, Loader, Manifest, Need, Problem, Setup, Side, allows, carries_library,
+    carries_module, check, check_with, clashes, compare, for_loader, read_bytes,
 };
 
 fn zip_of(entries: &[(&str, &[u8])]) -> Vec<u8> {
@@ -1599,6 +1599,22 @@ mod natives {
             None,
         );
         assert_eq!(platform_of(&musl_arm64), Some(Platform::LinuxArm64));
+        // musl calls its library what Android does, and FreeBSD numbers its own:
+        // Distant Horizons carries both and no Android one.
+        for needed in ["libc.so", "libc.so.7"] {
+            let other = build_elf(true, 183, 65536, &[needed], None, None);
+            assert_eq!(platform_of(&other), Some(Platform::LinuxArm64), "{needed}");
+        }
+        // The NDK's note tells an Android library that needs `libc.so` alone.
+        let ndk = build_elf(
+            true,
+            183,
+            65536,
+            &["libc.so"],
+            None,
+            Some((b"Android\0", 1)),
+        );
+        assert_eq!(platform_of(&ndk), Some(Platform::AndroidArm64));
         let gnu_note_arm64 = build_elf(true, 183, 65536, &[], None, Some((b"GNU\0", 1)));
         assert_eq!(platform_of(&gnu_note_arm64), Some(Platform::LinuxArm64));
 
@@ -1674,7 +1690,7 @@ mod natives {
         assert_eq!(found.words(), ["windows", "macos-x64", "linux-x64"]);
         assert_eq!(found.pc_only_words(), ["windows", "macos", "linux"]);
         // Simple Voice Chat with Android-compatible aarch64 binary.
-        let arm = build_elf(true, 183, 16384, &["libc.so"], None, None);
+        let arm = build_elf(true, 183, 16384, &["libc.so", "libm.so"], None, None);
         let voice = zip_of(&[
             ("natives/windows-x64/libopus4j.dll", PE),
             ("natives/linux-aarch64/libopus4j.so", &arm),
@@ -1885,6 +1901,43 @@ mod natives {
                 strong: true,
             }
         );
+    }
+
+    #[test]
+    fn an_archive_of_libraries_is_named_but_blamed_for_nothing() {
+        let inner = zip_of(&[("natives/x/binaries.zip.l4z", b"packed")]);
+        let jar = zip_of(&[
+            ("libreal.so", b"abc"),
+            ("META-INF/x.jar", &inner),
+            ("a.png", b""),
+        ]);
+        let found = crate::libraries(std::io::Cursor::new(&jar));
+        assert_eq!(
+            found,
+            [
+                ("libreal.so".to_owned(), 3),
+                ("binaries.zip.l4z".to_owned(), 6)
+            ]
+        );
+        assert!(crate::carries_library(
+            std::io::Cursor::new(&jar),
+            "libreal123.so"
+        ));
+        assert!(!crate::carries_library(
+            std::io::Cursor::new(&jar),
+            "binaries.zip7.so"
+        ));
+    }
+
+    #[test]
+    fn a_mod_of_many_archives_names_only_so_many() {
+        let names: Vec<String> = (0..3000).map(|n| format!("{n}.bin")).collect();
+        let files: Vec<(&str, &[u8])> = names.iter().map(|n| (n.as_str(), &b"x"[..])).collect();
+        let inner = zip_of(&files);
+        let mut outer = files.clone();
+        outer.push(("META-INF/x.jar", &inner));
+        let found = crate::libraries(std::io::Cursor::new(&zip_of(&outer)));
+        assert_eq!(found.len(), 4096);
     }
 
     #[test]
@@ -2392,6 +2445,28 @@ version="1.7.5"
 }
 
 #[test]
+fn a_native_library_is_found_under_the_name_a_mod_unpacks_it_by() {
+    let sockets = zip_of(&[("lib/aarch64/libjunixsocket-native-2.6.2.so", b"x")]);
+    let jar = zip_of(&[
+        ("linux/aarch64/libzstd-jni_dh-1.6.0-1.so", b"x".as_slice()),
+        ("linux/a.so", b"x"),
+        ("META-INF/jars/sockets.jar", &sockets),
+    ]);
+    let carries = |file: &str| carries_library(std::io::Cursor::new(&jar), file);
+    assert!(carries("libzstd-jni_dh-1.6.0-1.so"));
+    assert!(carries("libzstd-jni_dh-1.6.0-17721844.so"));
+    assert!(carries("libtmp1libjunixsocket-native-2.6.2.so"));
+    // Another version, a name too short to tell by, and nothing at all.
+    assert!(!carries("libzstd-jni_dh-1.5.7-6.so"));
+    assert!(!carries("liba.so"));
+    assert!(!carries(""));
+    assert!(!carries_library(
+        std::io::Cursor::new(b"PK junk".as_slice()),
+        "libzstd-jni_dh-1.6.0-1.so"
+    ));
+}
+
+#[test]
 fn a_library_inside_a_mod_goes_by_its_file_name() {
     let meta = json!({"jars": [
         {"path": "META-INF/jarjar/kotlin-stdlib-jdk7-2.0.0.jar"},
@@ -2415,7 +2490,7 @@ fn an_entry_with_data_under_a_folder_name_is_a_file() {
     let bytes = zip_of(&[
         ("a/", b""),
         ("a/X.class/", b"\xca\xfe\xba\xbe"),
-        ("b\\", b""),
+        ("b/", b""),
     ]);
     let mut zip = zip::ZipArchive::new(std::io::Cursor::new(bytes)).unwrap();
     let mut seen = Vec::new();
@@ -2720,7 +2795,11 @@ fn a_file_is_read_under_the_name_java_finds_it_by() {
 fn a_check_refuses_what_only_a_reader_from_the_start_finds() {
     use crate::archive::{open, open_checked};
     use std::io::Cursor;
-    let checked = |bytes: &[u8]| open_checked(Cursor::new(bytes)).map(|z| z.len()).ok();
+    let checked = |bytes: &[u8]| {
+        open_checked(Cursor::new(bytes), &mut Default::default())
+            .map(|z| z.len())
+            .ok()
+    };
     // What the directory says stays as it is, so the archive opens as before.
     let opens = |bytes: &[u8]| open(Cursor::new(bytes)).map(|z| z.len()).ok();
     let hidden = zip_with_fields(&[(b"Hidden.class", b"three", Vec::new())]);
@@ -2789,6 +2868,371 @@ fn a_check_refuses_what_only_a_reader_from_the_start_finds() {
     assert_eq!(checked(&own), None);
 }
 
+#[test]
+fn a_check_passes_over_copies_that_build_tools_leave_behind() {
+    use crate::archive::{open, open_checked};
+    use std::io::Cursor;
+    let opens = |bytes: &[u8]| open(Cursor::new(bytes)).map(|z| z.len()).ok();
+    let checked = |bytes: &[u8]| {
+        open_checked(Cursor::new(bytes), &mut Default::default())
+            .map(|z| z.len())
+            .ok()
+    };
+    let entry = 30 + 5 + 3;
+    // Three entries, of which the directory gives the last place for the first two too.
+    let left = |copies: [&[u8]; 3], names: [&[u8]; 3]| {
+        let mut bytes = zip_with_fields(&[
+            (names[0], copies[0], Vec::new()),
+            (names[1], copies[1], Vec::new()),
+            (names[2], copies[2], Vec::new()),
+        ]);
+        let begin = 3 * entry;
+        for i in 0..2 {
+            let at = begin + i * (46 + 5);
+            bytes.copy_within(begin + 2 * (46 + 5)..begin + 3 * (46 + 5), at);
+        }
+        bytes
+    };
+    // The first entry must be listed, so one stands before them.
+    let behind = |copies: [&[u8]; 3], names: [&[u8]; 3]| {
+        let bytes = left(copies, names);
+        let begin = 3 * entry;
+        let first = zip_with_fields(&[(b"0.txt", b"new", Vec::new())]);
+        let mut rows = bytes[begin..begin + 3 * (46 + 5)].to_vec();
+        for i in 0..3 {
+            let at = i * (46 + 5) + 42;
+            rows[at..at + 4].copy_from_slice(&((3 * entry) as u32).to_le_bytes());
+        }
+        let mut out = first[..entry].to_vec();
+        out.extend(&bytes[..begin]);
+        let start = out.len() as u32;
+        out.extend(&first[entry..first.len() - 22]);
+        out.extend(&rows);
+        let size = out.len() as u32 - start;
+        out.extend(b"PK\x05\x06\0\0\0\0\x04\0\x04\0");
+        out.extend(size.to_le_bytes());
+        out.extend(start.to_le_bytes());
+        out.extend([0, 0]);
+        out
+    };
+    let same = [&b"a.txt"[..]; 3];
+    let bytes = behind([b"one"; 3], same);
+    assert_eq!(opens(&bytes), Some(2));
+    assert_eq!(checked(&bytes), Some(2));
+    // Other bytes, or another name, in the first copy or the one behind it.
+    for n in 0..2 {
+        let mut copies = [&b"one"[..]; 3];
+        copies[n] = b"two";
+        let bytes = behind(copies, same);
+        assert_eq!(opens(&bytes), Some(2));
+        assert_eq!(checked(&bytes), None);
+        let mut names = same;
+        names[n] = b"b.txt";
+        let bytes = behind([b"one"; 3], names);
+        assert_eq!(opens(&bytes), Some(2));
+        assert_eq!(checked(&bytes), None);
+        // Another size or way of packing in its own header.
+        for (at, byte) in [(8, 8), (18, 2), (22, 2), (6, 8)] {
+            let mut bytes = behind([b"one"; 3], same);
+            bytes[(n + 1) * entry + at] = byte;
+            assert_eq!(opens(&bytes), Some(2));
+            assert_eq!(checked(&bytes), None);
+        }
+    }
+}
+
+#[test]
+fn a_check_refuses_data_kept_as_it_is_with_two_sizes() {
+    use crate::archive::{open, open_checked};
+    use std::io::Cursor;
+    let mut bytes = zip_with_fields(&[(b"a", b"one", Vec::new())]);
+    assert!(open_checked(Cursor::new(&bytes), &mut Default::default()).is_ok());
+    // Its size is longer than its data, in its own header and in the directory.
+    let begin = bytes.windows(4).position(|w| w == b"PK\x01\x02").unwrap();
+    for at in [22, begin + 24] {
+        bytes[at] = 9;
+    }
+    assert!(open(Cursor::new(&bytes)).is_ok());
+    assert!(open_checked(Cursor::new(&bytes), &mut Default::default()).is_err());
+}
+
+#[test]
+fn a_check_opens_folders_that_hold_bytes_and_are_called_empty() {
+    use crate::archive::open_checked;
+    use std::io::Cursor;
+    let checked = |bytes: &[u8]| {
+        open_checked(Cursor::new(bytes), &mut Default::default())
+            .map(|z| z.len())
+            .ok()
+    };
+    let archive = |name: &[u8], inside: &[u8]| {
+        let mut bytes =
+            zip_with_fields(&[(name, inside, Vec::new()), (b"a/b.txt", b"two", Vec::new())]);
+        let begin = bytes.windows(4).position(|w| w == b"PK\x01\x02").unwrap();
+        for at in [22, begin + 24] {
+            bytes[at..at + 4].fill(0);
+        }
+        bytes
+    };
+    assert_eq!(checked(&archive(b"a/", b"\x03\0")), Some(2));
+    assert_eq!(checked(&archive(b"a", b"\x03\0")), None);
+    // A reader from the start goes on right after the header, and finds an entry there.
+    let hidden = zip_with_fields(&[(b"Hidden.class", b"three", Vec::new())]);
+    assert_eq!(checked(&archive(b"a/", &hidden[..30 + 12 + 5])), None);
+}
+
+#[test]
+fn a_check_goes_by_where_packed_data_ends() {
+    use crate::archive::open_checked;
+    use std::io::{Cursor, Write};
+    // `own` puts the sizes into the entry's own header, as most tools do.
+    let written = |own: bool| {
+        let name = "a.jar_";
+        let options = zip::write::SimpleFileOptions::default()
+            .compression_method(zip::CompressionMethod::Deflated);
+        let mut zip = zip::ZipWriter::new_stream(Vec::new());
+        if own {
+            let mut whole = zip::ZipWriter::new(Cursor::new(Vec::new()));
+            whole.start_file(name, options).unwrap();
+            whole.write_all(&[7; 5000]).unwrap();
+            return whole.finish().unwrap().into_inner();
+        }
+        zip.start_file(name, options).unwrap();
+        zip.write_all(&[7; 5000]).unwrap();
+        zip.finish().unwrap().into_inner()
+    };
+    for own in [true, false] {
+        for end in *b"_\\/" {
+            let mut whole = written(own);
+            let begin = whole.windows(4).position(|w| w == b"PK\x01\x02").unwrap();
+            // The name's last byte, in both headers.
+            whole[30 + 5] = end;
+            whole[begin + 46 + 5] = end;
+            assert_eq!(whole[6] & 8 != 0, !own);
+            let stating = |crc: u32, packed: u32, full: u32| {
+                let mut bytes = whole.clone();
+                for (at, n) in [(16, crc), (20, packed), (24, full)] {
+                    bytes[begin + at..begin + at + 4].copy_from_slice(&n.to_le_bytes());
+                }
+                open_checked(Cursor::new(bytes), &mut Default::default()).is_ok()
+            };
+            let number = |at: usize| {
+                u32::from_le_bytes(whole[begin + at..begin + at + 4].try_into().unwrap())
+            };
+            let (crc, packed) = (number(16), number(20));
+            assert!(stating(crc, packed, 5000));
+            for (packed, full) in [
+                (0, 0),
+                (2, 0),
+                (packed, 0),
+                (packed, 4999),
+                (packed, 5001),
+                (packed - 1, 5000),
+                (packed + 1, 5000),
+            ] {
+                assert!(!stating(0, packed, full), "{end} {packed} {full}");
+                assert!(!stating(crc, packed, full), "{end} {packed} {full}");
+            }
+        }
+    }
+}
+
+/// A change to an archive: its bytes, then where its directory begins.
+type Change = fn(&mut [u8], usize);
+
+#[test]
+fn a_check_goes_by_the_full_size_of_data_kept_as_it_is() {
+    use std::io::Cursor;
+    let opens = |before: &[u8], change: Change| {
+        let mut bytes = zip_with_fields(&[(b"a.jar", b"onetwo", Vec::new())]);
+        let begin = bytes.windows(4).position(|w| w == b"PK\x01\x02").unwrap();
+        change(&mut bytes, begin);
+        let bytes = [before, &bytes].concat();
+        crate::archive::open_checked(Cursor::new(bytes), &mut Default::default()).is_ok()
+    };
+    // The sizes stand after the data, says the entry's own header and the directory.
+    let after: Change = |bytes, begin| {
+        bytes[6] |= 8;
+        bytes[begin + 8] |= 8;
+    };
+    let shorter: Change = |bytes, begin| bytes[begin + 20] = 3;
+    let both: Change = |bytes, begin| {
+        bytes[6] |= 8;
+        bytes[begin + 8] |= 8;
+        bytes[begin + 20] = 3;
+    };
+    for before in [&b""[..], b"X", b"#!/bin/sh\n"] {
+        assert!(opens(before, |_, _| ()), "{before:?}");
+        assert!(opens(before, after), "{before:?}");
+        assert!(!opens(before, shorter), "{before:?}");
+        assert!(!opens(before, both), "{before:?}");
+    }
+}
+
+#[test]
+fn a_check_refuses_a_place_java_8_reads_from_another_number() {
+    use std::io::Cursor;
+    let opens = |packed: u32, place: u32, extra: Vec<u8>| {
+        let mut bytes = zip_with_fields(&[(b"a", b"one", extra)]);
+        let begin = bytes.windows(4).position(|w| w == b"PK\x01\x02").unwrap();
+        bytes[begin + 20..begin + 24].copy_from_slice(&packed.to_le_bytes());
+        bytes[begin + 42..begin + 46].copy_from_slice(&place.to_le_bytes());
+        crate::archive::open_checked(Cursor::new(bytes), &mut Default::default()).is_ok()
+    };
+    assert!(opens(3, u32::MAX, wide_field(&[0])));
+    assert!(opens(u32::MAX, 0, wide_field(&[3])));
+    assert!(!opens(u32::MAX, u32::MAX, wide_field(&[3, 0])));
+}
+
+#[test]
+fn a_zip64_record_the_short_one_does_not_name_is_refused() {
+    use std::io::Cursor;
+    let plain = zip_with_fields(&[(b"a", b"one", Vec::new())]);
+    let end = plain.len() - 22;
+    let begin = plain.windows(4).position(|w| w == b"PK\x01\x02").unwrap() as u64;
+    let mut wide = plain[..end].to_vec();
+    wide.extend(b"PK\x06\x06");
+    wide.extend(44u64.to_le_bytes());
+    wide.extend([45, 0, 45, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+    for n in [1, 1, end as u64 - begin, begin] {
+        wide.extend(n.to_le_bytes());
+    }
+    wide.extend(b"PK\x06\x07\0\0\0\0");
+    wide.extend((end as u64).to_le_bytes());
+    wide.extend(1u32.to_le_bytes());
+    let opens = |fields: &[std::ops::Range<usize>]| {
+        let mut short = plain[end..].to_vec();
+        for field in fields {
+            short[field.clone()].fill(0xFF);
+        }
+        let bytes = [&wide[..], &short].concat();
+        crate::archive::open(Cursor::new(bytes)).is_ok()
+    };
+    // Java 8 passes the record over there, and takes the directory from another place.
+    assert!(!opens(&[]));
+    // The number of entries, the directory's size and its place.
+    for field in [8..12, 12..16, 16..20] {
+        assert!(opens(&[field]));
+    }
+    assert!(opens(&[8..12, 12..16, 16..20]));
+}
+
+#[test]
+fn a_check_refuses_entries_over_each_other() {
+    use std::io::Cursor;
+    // The first entry's data holds the second one whole.
+    let inner = zip_with_fields(&[(b"b", b"two", Vec::new())]);
+    let inner = &inner[..30 + 1 + 3];
+    let mut bytes = zip_with_fields(&[(b"a", inner, Vec::new()), (b"b", b"two", Vec::new())]);
+    let open = |bytes: &[u8]| {
+        crate::archive::open_checked(Cursor::new(bytes), &mut Default::default()).is_ok()
+    };
+    assert!(open(&[b"X", &bytes[..]].concat()));
+    let row = bytes.len() - 22 - 47;
+    bytes[row + 42..row + 46].copy_from_slice(&31u32.to_le_bytes());
+    assert!(crate::archive::open(Cursor::new(&bytes)).is_ok());
+    assert!(!open(&bytes));
+    assert!(!open(&[b"X", &bytes[..]].concat()));
+}
+
+#[test]
+fn a_folder_is_one_by_its_slash() {
+    let folder = |name: &str| {
+        let bytes = zip_with_fields(&[(name.as_bytes(), b"", Vec::new())]);
+        let mut zip = zip::ZipArchive::new(std::io::Cursor::new(bytes)).unwrap();
+        crate::is_folder(&zip.by_index(0).unwrap())
+    };
+    assert!(folder("a/"));
+    assert!(!folder("a\\"));
+    assert!(!folder("a"));
+}
+
+#[test]
+fn a_check_unpacks_no_more_than_its_bounds() {
+    use std::io::{Cursor, Write};
+    let mut zip = zip::ZipWriter::new(Cursor::new(Vec::new()));
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated);
+    // Each of them alone is within the bounds.
+    for i in 0..3 {
+        zip.start_file(format!("{i}"), options).unwrap();
+        zip.write_all(&vec![0; 700 << 10]).unwrap();
+    }
+    let bytes = zip.finish().unwrap().into_inner();
+    assert!(crate::archive::open(Cursor::new(&bytes)).is_ok());
+    assert!(crate::archive::open_checked(Cursor::new(&bytes), &mut Default::default()).is_err());
+    // Archives of one file share what it may unpack to.
+    let mut zip = zip::ZipWriter::new(Cursor::new(Vec::new()));
+    zip.start_file("0", options).unwrap();
+    zip.write_all(&vec![0; 700 << 10]).unwrap();
+    let one = zip.finish().unwrap().into_inner();
+    let mut budget = crate::archive::UnpackBudget::default();
+    assert!(crate::archive::open_checked(Cursor::new(&one), &mut budget).is_ok());
+    assert!(crate::archive::open_checked(Cursor::new(&one), &mut budget).is_err());
+}
+
+#[test]
+fn a_check_of_many_entries_under_one_name_ends_soon() {
+    use std::io::Cursor;
+    // Copies of the last of the listed entries, which all have one name.
+    let count = 30_000usize;
+    let mut entries: Vec<(&[u8], &[u8], Vec<u8>)> = vec![(b"0", b"", Vec::new())];
+    entries.extend((0..count).map(|_| (&b"a"[..], &b"two"[..], Vec::new())));
+    entries.extend((0..count).map(|_| (&b"a"[..], &b"one."[..], Vec::new())));
+    entries.push((b"a", b"two", Vec::new()));
+    let mut bytes = zip_with_fields(&entries);
+    let begin = bytes.windows(4).position(|w| w == b"PK\x01\x02").unwrap();
+    // The copies are not listed.
+    bytes.drain(begin + 47..begin + 47 * (count + 1));
+    let end = bytes.len() - 22;
+    for at in [8, 10] {
+        bytes[end + at..end + at + 2].copy_from_slice(&(count as u16 + 2).to_le_bytes());
+    }
+    let size = (47 * (count + 2)) as u32;
+    bytes[end + 12..end + 16].copy_from_slice(&size.to_le_bytes());
+    let started = std::time::Instant::now();
+    assert!(crate::archive::open_checked(Cursor::new(&bytes), &mut Default::default()).is_err());
+    assert!(started.elapsed().as_secs() < 10);
+}
+
+#[test]
+fn a_check_goes_by_the_packed_size_of_packed_data() {
+    use std::io::{Cursor, Write};
+    // An archive kept as it is, one of whose entries stands where the entry before it would
+    // end if it were not packed.
+    let packed = |gap: usize| {
+        let inner = zip_with_fields(&[(b"Hidden.class", b"three", Vec::new())]);
+        let mut zip = zip::ZipWriter::new(Cursor::new(Vec::new()));
+        let options = zip::write::SimpleFileOptions::default();
+        zip.start_file(
+            "a.txt",
+            options.compression_method(zip::CompressionMethod::Deflated),
+        )
+        .unwrap();
+        zip.write_all(&[b'a'; 1000]).unwrap();
+        zip.start_file(
+            "b.zip",
+            options.compression_method(zip::CompressionMethod::Stored),
+        )
+        .unwrap();
+        zip.write_all(&vec![b' '; gap]).unwrap();
+        zip.write_all(&inner).unwrap();
+        zip.finish().unwrap().into_inner()
+    };
+    let at = |bytes: &[u8]| {
+        bytes
+            .windows(12)
+            .position(|w| w == b"Hidden.class")
+            .unwrap()
+            - 30
+    };
+    let gap = 30 + 5 + 1000 - at(&packed(0));
+    let bytes = packed(gap);
+    assert_eq!(at(&bytes), 30 + 5 + 1000);
+    let zip = crate::archive::open_checked(Cursor::new(&bytes), &mut Default::default()).unwrap();
+    assert_eq!(zip.len(), 2);
+}
+
 /// A ZIP64 field with `numbers`.
 fn wide_field(numbers: &[u64]) -> Vec<u8> {
     let mut field = vec![1, 0];
@@ -2834,7 +3278,11 @@ fn a_check_takes_an_entry_s_own_sizes_as_java_does() {
     use crate::archive::{open, open_checked};
     use std::io::Cursor;
     let opens = |bytes: &[u8]| open(Cursor::new(bytes)).map(|z| z.len()).ok();
-    let checked = |bytes: &[u8]| open_checked(Cursor::new(bytes)).map(|z| z.len()).ok();
+    let checked = |bytes: &[u8]| {
+        open_checked(Cursor::new(bytes), &mut Default::default())
+            .map(|z| z.len())
+            .ok()
+    };
     let plain = zip_with_fields(&[(b"a", b"one", Vec::new())]);
     let full = u32::MAX;
     for (packed, size) in [(full, full), (3, full), (full, 3)] {
@@ -2877,7 +3325,7 @@ fn a_check_refuses_an_archive_behind_another_and_headers_that_overlap() {
     let other = zip_with_fields(&[(b"a", b"two", Vec::new())]);
     let behind = [&other[..30 + 1 + 3], b"spare", &plain].concat();
     assert_eq!(open(Cursor::new(&behind)).unwrap().len(), 1);
-    assert!(open_checked(Cursor::new(&behind)).is_err());
+    assert!(open_checked(Cursor::new(&behind), &mut Default::default()).is_err());
     // The second entry's header lies in the fields of the first.
     let inner = zip_with_fields(&[(b"b", b"two", Vec::new())]);
     let inner = &inner[..30 + 1 + 3];
@@ -2885,7 +3333,7 @@ fn a_check_refuses_an_archive_behind_another_and_headers_that_overlap() {
     over[28..30].copy_from_slice(&(inner.len() as u16).to_le_bytes());
     assert_eq!(&over[31..31 + inner.len()], inner);
     assert_eq!(open(Cursor::new(&over)).unwrap().len(), 2);
-    assert!(open_checked(Cursor::new(&over)).is_err());
+    assert!(open_checked(Cursor::new(&over), &mut Default::default()).is_err());
 }
 
 #[test]
@@ -2896,8 +3344,10 @@ fn a_check_finds_an_entry_wherever_it_lies_in_a_large_archive() {
     for size in (65_536 - 120..65_536 + 40).chain([200_000]) {
         let data = vec![b'P'; size];
         let bytes = zip_with_fields(&[(b"a.txt", &data, Vec::new())]);
-        let opens =
-            |bytes: &[u8]| crate::archive::open_checked(std::io::Cursor::new(bytes)).is_ok();
+        let opens = |bytes: &[u8]| {
+            crate::archive::open_checked(std::io::Cursor::new(bytes), &mut Default::default())
+                .is_ok()
+        };
         assert!(opens(&bytes));
         let begin = 30 + 5 + size;
         let mut other = bytes.clone();
@@ -3049,4 +3499,89 @@ fn a_descriptor_naming_one_need_over_and_over_is_read_at_once() {
     let manifests = read_bytes(&jar);
     assert!(started.elapsed() < std::time::Duration::from_secs(20));
     assert_eq!(manifests[0].needs.len(), 4095);
+}
+
+#[test]
+fn a_jar_list_is_read_the_way_the_loaders_read_it() {
+    use crate::nested::{jar_path, listed_jars};
+    let forge = "META-INF/jarjar/metadata.json";
+    let read = |name: &str, list: &[u8]| {
+        let mut zip = crate::archive::open(std::io::Cursor::new(zip_of(&[(name, list)]))).unwrap();
+        let listed = listed_jars(&mut zip);
+        (listed.names.contains("a/lib.dat"), listed.unread)
+    };
+    // One path, however it is written, by the list or by the entry.
+    for path in ["A/lib.dat", "/a//./lib.dat", "a\\lib.dat", "b/../a/lib.dat"] {
+        assert_eq!(jar_path(path), "a/lib.dat");
+    }
+    assert_eq!(jar_path("../a"), "a");
+    // An entry for one version of Java stands in for the plain one.
+    assert_eq!(jar_path("META-INF/versions/9/a/lib.dat"), "a/lib.dat");
+    assert_eq!(jar_path("meta-inf/Versions/21//a/lib.dat"), "a/lib.dat");
+    for path in ["meta-inf/versions/x/a", "meta-inf/versions/9"] {
+        assert_eq!(jar_path(path), path);
+    }
+    let plain = br#"{"jars":[{"path":"a/lib.dat"}]}"#;
+    let marked = [&b"\xEF\xBB\xBF"[..], plain].concat();
+    for name in [
+        forge,
+        "/META-INF//jarjar/metadata.json",
+        "META-INF\\jarjar\\metadata.json",
+    ] {
+        assert_eq!(read(name, plain), (true, false), "{name}");
+    }
+    assert_eq!(read(forge, &marked), (true, false));
+    // What Forge's reader takes and a strict one does not, or takes another way.
+    for list in [
+        r#"{'jars':[{'path':'a/lib.dat'}]}"#,
+        r#"{"jars":[{"path":'a/lib.dat'}]}"#,
+        r#"{jars:[{path:a/lib.dat}]}"#,
+        "{\"jars\":[{\"path\":\"a/\u{444}.dat\"}]}",
+        r#"{"jars":[{"path":"b/../a/lib.dat"}]}"#,
+        r#"{"jars":[{"path":"b/\u002e./a/lib.dat"}]}"#,
+        r#"{"jars":[{"path":"b\\..\\a/lib.dat"}]}"#,
+        r#"{"jars":[{"path":123}]}"#,
+        r#"{"jars":[{"path":true}]}"#,
+        r#"{"jars":[{"path":["a/lib.dat"]}]}"#,
+        r#"{"jars":[{"path":"a/lib.dat","path":7}]}"#,
+        r#"{"jars":[{"path":"a/lib.dat"}],"jars":[{"path":7}]}"#,
+        r#"{"jars":[{"isObfuscated":false}]}"#,
+    ] {
+        assert!(read(forge, list.as_bytes()).1, "{list}");
+    }
+    // A path counts however long it is written.
+    let long = format!(
+        r#"{{"jars":[{{"path":"{}a/lib.dat"}}]}}"#,
+        "./".repeat(9000)
+    );
+    for name in [forge, "fabric.mod.json", "quilt.mod.json"] {
+        assert_eq!(read(name, long.as_bytes()), (true, false), "{name}");
+    }
+    // A mod's own description is written by hand, in any words.
+    let by_hand = "{\"description\":\"\u{444}\n..\",\"jars\":[{\"file\":\"b/../a/lib.dat\"}]}";
+    assert_eq!(read("fabric.mod.json", by_hand.as_bytes()), (true, false));
+    let by_hand =
+        "\u{feff}{\"a\": [-1.5e+3, 0, true, false, null,],\r\n\t\"b\": \"// 'c' \\u0041\\/\\n\"}";
+    assert_eq!(read("fabric.mod.json", by_hand.as_bytes()), (false, false));
+    // Written so that a reader may find other strings than these: not read.
+    for list in [
+        r#"{"file":'a/lib.dat'}"#,
+        "{// \"\n\"file\":\"a/lib.dat\"}",
+        "{/* \" */\"file\":\"a/lib.dat\"}",
+        "{# \"\n\"file\":\"a/lib.dat\"}",
+        r#"{"file":"\x61/lib.dat"}"#,
+        r#"{"file":"\u+061/lib.dat"}"#,
+        "{\"file\":\"a/\\\nlib.dat\"}",
+        r#"{"file":a/lib.dat}"#,
+        r#"{file:"b"}"#,
+        r#"{"file":lib}"#,
+        r#"{"file":"a/lib.dat"#,
+        "{\"file\":\u{a0}\"b\"}",
+    ] {
+        for name in ["fabric.mod.json", "quilt.mod.json"] {
+            assert!(read(name, list.as_bytes()).1, "{name}: {list}");
+        }
+    }
+    let large = vec![b' '; (1 << 20) + 1];
+    assert!(read("fabric.mod.json", &large).1);
 }

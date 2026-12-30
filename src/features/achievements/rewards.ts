@@ -3,7 +3,7 @@
 // account that holds that achievement. Here: which items each achievement brings, their
 // pictures and names, the player's own skin for the stage, and putting them on.
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import type { DecorCatalog, DecorItem, DecorMine } from '../../lib/contracts';
+import type { DecorCatalog, DecorItem, DecorMine, Trophy } from '../../lib/contracts';
 import { ipc } from '../../lib/ipc';
 import { strings } from '../../lib/strings';
 import { DECOR_GROUP, decorName, useDecorCatalog } from '../skins/decorData';
@@ -163,10 +163,12 @@ export function useDecorMine(): [DecorMine | null, (mine: DecorMine) => void, bo
   return [mine, setMine, asked];
 }
 
-/** Puts these on over what is worn: each takes its slot from what was there. */
+/** Puts these on over what is worn: each takes its slot from what was there. `trophies`
+ * makes the trophies to wear of those worn; without it they stay as they are. */
 export async function wearRewards(
   items: readonly DecorItem[],
   catalog: DecorCatalog,
+  trophies?: (worn: readonly Trophy[]) => Trophy[],
 ): Promise<DecorMine> {
   const mine = await ipc.skinsDecorMine();
   const slots = new Set(items.map((i) => i.slot));
@@ -175,7 +177,7 @@ export async function wearRewards(
     const slot = slotOf(id);
     return slot !== undefined && !slots.has(slot);
   });
-  return ipc.skinsDecorWear([...kept, ...items.map((i) => i.id)]);
+  return ipc.skinsDecorWear([...kept, ...items.map((i) => i.id)], trophies?.(mine.trophies));
 }
 
 /** One item per slot, the first of each: what a stage can wear at once. */

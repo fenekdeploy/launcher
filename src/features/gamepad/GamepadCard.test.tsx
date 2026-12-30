@@ -143,6 +143,12 @@ describe('gamepad helpers', () => {
     expect(at('1.21.1', 'optifine')).toBe('optifine');
   });
 
+  it('offers no mod on a phone where it would stop the game', () => {
+    const forge = { versionId: '1.12.2', loader: { kind: 'forge' as const, version: '1' } };
+    expect(gamepadBlocked({ ...forge, gamepadNone: true })).toBe('no_mod');
+    expect(gamepadBlocked(forge)).toBeNull();
+  });
+
   it('remembers the launch question per installation', () => {
     window.localStorage.removeItem('gamepad.asked');
     expect(launchAsked('i-1')).toBe(false);

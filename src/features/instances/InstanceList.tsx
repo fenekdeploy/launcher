@@ -142,7 +142,7 @@ export function InstanceList({
               {packNewer?.has(instance.id) === true && ` · ${t.packNewer}`}
               {told === undefined &&
                 instance.playedMinutes > 0 &&
-                ` · ${strings.parental.rowPlayed({ time: playedShort(instance.playedMinutes) })}`}
+                ` · ${strings.parental.rowPlayed({ time: playedShort(instance.playedMinutes).replaceAll(' ', '\u00a0') })}`}
             </span>
             {tags.length > 0 && (
               <span className={styles.rowLabels}>

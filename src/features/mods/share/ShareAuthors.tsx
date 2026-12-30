@@ -17,7 +17,6 @@ import type {
 } from '../../../lib/contracts';
 import { describeIpcError, ipc } from '../../../lib/ipc';
 import { strings } from '../../../lib/strings';
-import { onPhone } from '../../instances/onPhone';
 import catalog from '../Catalog.module.css';
 import s from './ShareAuthors.module.css';
 import { Letter } from './ShareSide';
@@ -133,7 +132,6 @@ function AddDialog({
       title={t.addTitle}
       onClose={working ? () => undefined : onClose}
       closable={!working}
-      sheet={onPhone()}
       initialFocus="dialog"
     >
       {friends === null && <p role="status">{strings.mods.code.membersLoading}</p>}

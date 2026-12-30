@@ -59,7 +59,6 @@
       "tester": "Cont de test",
       "loading": "Se încarcă programul…",
       "unreachable": "Serviciul programului nu este disponibil momentan.",
-      "retry": "Reîncearcă",
       "closed": "Programul nu s-a deschis încă.",
       "rules": "Reguli",
       "signIn": "Intră în contul de Launcher",
@@ -323,7 +322,7 @@
         "update": "Actualizează",
         "later": "Mai târziu"
       },
-      "helpTip": "Câștigul se calculează înmulțind vizualizările cu tariful tău și este reținut pentru scurt timp înainte de plată. Poți trimite până la 10 videoclipuri pe zi și poți avea până la 50 de videoclipuri active în același timp."
+      "helpTip": "Câștigul se calculează înmulțind numărul de vizualizări cu tariful tău, iar până la plată ai puțin de așteptat. Poți trimite până la 10 videoclipuri pe zi și poți avea până la 50 de videoclipuri active în același timp."
     },
     "palette": {
       "find": "Caută",
@@ -2655,7 +2654,7 @@
       "graphicsShaders": "Iris înainte de versiunea 1.12, Oculus și OptiFine funcționează doar cu OpenGL",
       "zinkUsual": "Standard",
       "zinkName": "Zink",
-      "zinkAsk": "Cu Zink, jocul merge de câteva ori mai încet: de exemplu, 10 cadre pe secundă în loc de 60. Activează-l doar dacă ai nevoie de shadere.",
+      "zinkAsk": "Cu Zink, jocul merge mai încet, iar cu shadere, mult mai încet: aproximativ 10 cadre pe secundă. Activează-l doar dacă ai nevoie de shadere.",
       "zinkTurnOn": "Activează Zink",
       "zinkHint": "Zink oferă suport complet pentru OpenGL 4.6, deci shaderele OptiFine și Iris funcționează, dar jocul merge mai încet. La prima pornire a jocului se descarcă aproximativ 10 MB.",
       "playElsewhere": {
@@ -3520,11 +3519,13 @@
           "other": "Altceva"
         },
         "details": "Detalii (opțional)",
-        "detailsExample": "De exemplu: cineva din chat îți cere parola contului"
+        "detailsExample": "De exemplu: cineva din chat îți cere parola contului",
+        "needReason": "Alege ce nu e în regulă."
       },
       "logsWait": "Încă îți căutăm jurnalele. Așteaptă puțin sau debifează caseta ca să trimiți fără ele.",
       "logsFailed": "Nu am găsit jurnalele. Apasă din nou pe „Trimite” sau debifează caseta ca să trimiți fără ele.",
-      "refused": "Serviciul nu a acceptat recenzia, așa că nu a fost trimisă. Mesajul tău este încă aici. Elimină câteva fișiere și încearcă din nou."
+      "refused": "Serviciul nu a acceptat recenzia, așa că nu a fost trimisă. Mesajul tău este încă aici. Elimină câteva fișiere și încearcă din nou.",
+      "already": "S-ar putea să existe deja în Launcher"
     },
     "deleteInstance": {
       "delete": "Șterge instalarea",
@@ -5061,7 +5062,11 @@
         "sourceCheckedLabel": "Verificat de catalog",
         "sourceCheckedTip": "Verificat de catalog: fișierul este stocat pe serverele noastre și a trecut verificarea de siguranță.",
         "trailer": "Trailer",
-        "trailerPlay": "Vezi trailerul"
+        "trailerPlay": "Vezi trailerul",
+        "tooBig": "Acest modpack are {count, plural, one {# mod} few {# moduri} other {# de moduri}}. Are nevoie de aproximativ {needs} GB de memorie, dar pe acest telefon jocul are la dispoziție doar aproximativ {gets} GB.",
+        "forComputer": "Păstrează pentru calculator",
+        "savedForComputer": "Păstrat pentru calculator",
+        "installAnyway": "Instalează oricum"
       },
       "add": {
         "title": "Adaugă {title} în {name}",
@@ -5370,7 +5375,6 @@
       },
       "requests": {
         "hint": "Ce ai cerut să fie adăugat în catalog și în ce stadiu este fiecare cerere.",
-        "none": "Încă nu ai cereri.",
         "refresh": "Reîmprospătează",
         "states": {
           "queued": "În așteptare",
@@ -6143,7 +6147,6 @@
         "sharedNone": "Nu ai publicat încă nimic.",
         "ready": "Gata de publicat",
         "readyHelp": "Instalările tale cu moduri și fișierele tale pe care nu le-ai publicat încă.",
-        "readyNone": "Nimic nou de publicat.",
         "requests": "Cererile mele",
         "changed": "Modificat",
         "checking": "În verificare",
@@ -6276,7 +6279,25 @@
         "newVersion": "Versiune nouă",
         "whoFixed": "Doar creatorul modpackului decide cine îl primește."
       },
-      "modpackIsInstallation": "Un modpack se instalează ca o instalare nouă, cu propria versiune de Minecraft, propriul mod loader și propriile moduri."
+      "modpackIsInstallation": "Un modpack se instalează ca o instalare nouă, cu propria versiune de Minecraft, propriul mod loader și propriile moduri.",
+      "packFit": {
+        "forPhone": "Pentru acest telefon",
+        "tabs": {
+          "light": "Ușoare",
+          "heavy": "Grele",
+          "computer": "Pentru PC"
+        },
+        "fitHow": "Ne luăm după memoria și procesorul telefonului și după câte moduri are fiecare modpack.",
+        "heavyHow": "Pot porni greu și pot avea sacadări. Modpackurile în care încă n-am numărat modurile sunt la sfârșitul listei.",
+        "computerHow": "Au atât de multe moduri, încât telefonul rămâne de obicei fără memorie. Tot le poți instala dacă vrei.",
+        "none": "Încă nu sunt modpackuri aici.",
+        "mods": "{count, plural, one {# mod} few {# moduri} other {# de moduri}}",
+        "words": {
+          "light": "Ușor",
+          "heavy": "Greu",
+          "computer": "Pentru PC"
+        }
+      }
     },
     "worlds": {
       "title": "Lumi cu prietenii",
@@ -6345,13 +6366,6 @@
         "players": "{count, plural, =0 {Încă nu joacă nimeni} one {# jucător: {names}} few {# jucători: {names}} other {# de jucători: {names}}}",
         "health": "{tps} TPS (un tick durează {ms} ms)",
         "behind": "{count, plural, one {Serverul a rămas în urmă o dată în ultimele 10 minute} few {Serverul a rămas în urmă de # ori în ultimele 10 minute} other {Serverul a rămas în urmă de # de ori în ultimele 10 minute}}",
-        "phases": {
-          "starting": "Pornește",
-          "ready": "Deschisă",
-          "stopping": "Se salvează și se închide",
-          "exited": "Închisă",
-          "restarting": "Repornește"
-        },
         "ended": {
           "stopped": "Lumea a fost închisă și salvată.",
           "server_exited": "Serverul lumii s-a oprit.",
@@ -6369,7 +6383,6 @@
         "titleUnknownStopping": "Lumea ta se salvează și se închide",
         "titleUnknownClosed": "Lumea ta este închisă",
         "titleRestarting": "Lumea „{room}” repornește",
-        "restarting": "{why, select, hung {Serverul nu a mai răspuns la {time}} other {Serverul s-a oprit din cauza unei erori la {time}}}. Launcherul îl pornește din nou. Prietenii tăi pot aștepta în joc și se vor reconecta automat.",
         "restarted": "{why, select, hung {Serverul nu a mai răspuns la {time} și a fost repornit.} other {Serverul s-a oprit din cauza unei erori la {time} și a fost repornit.}}",
         "restartMod": "Se pare că modul „{mod}” a cauzat problema.",
         "restartCount": "Reporniri în ultima oră: {count} din {limit}.",
@@ -6390,21 +6403,33 @@
           "saved": "Lumea ta este salvată.",
           "lastMinutes": "Este posibil ca ultimele minute să nu fi fost salvate."
         },
-        "memory": "Memorie: {used} din {max}"
+        "memory": "Memorie: {used} din {max}",
+        "titleStarting": "Lumea „{room}” pornește",
+        "titleUnknownStarting": "Lumea ta pornește",
+        "closesNext": "Lumea se va închide imediat ce este salvată.",
+        "titleReopening": "Lumea „{room}” se deschide din nou",
+        "titleUnknownReopening": "Lumea ta se deschide din nou",
+        "reopeningShort": "Conexiunea s-a pierdut. Prietenii tăi se vor reconecta automat.",
+        "titleUnknownRestarting": "Lumea ta repornește",
+        "crashed": "{why, select, hung {Serverul nu a mai răspuns la {time}.} other {Serverul s-a oprit din cauza unei erori la {time}.}}",
+        "friendsReturn": "Prietenii tăi se vor reconecta automat."
       },
       "guest": {
         "title": "În camera „{room}”",
         "connected": "Conexiunea cu gazda este stabilită. Apasă „Joacă” pentru a porni jocul.",
         "lost": "Conexiunea cu gazda s-a pierdut.",
-        "path": {
-          "direct": "Conexiune: direct la calculatorul gazdei.",
-          "relay": "Conexiune: prin serverul nostru intermediar. Nu s-a putut stabili o conexiune directă între calculatoare.",
-          "relayIn": "Conexiune: prin serverul nostru intermediar din {city}. Nu s-a putut stabili o conexiune directă între calculatoare."
-        },
         "reconnecting": "Conexiunea cu gazda s-a pierdut. Se reconectează…",
         "again": "Reconectare",
         "titleUnknown": "În lumea unui prieten",
-        "restarting": "Lumea se repornește. Dacă ești în joc, acesta se va reconecta automat imediat ce lumea este din nou disponibilă."
+        "restarting": "Lumea se repornește. Dacă ești în joc, acesta se va reconecta automat imediat ce lumea este din nou disponibilă.",
+        "titleLost": "Conexiunea cu „{room}” s-a pierdut",
+        "titleRefused": "Nu te-ai putut conecta la „{room}”",
+        "route": {
+          "direct": "Conexiune directă cu gazda",
+          "relay": "Conexiune printr-un server intermediar",
+          "relayIn": "Conexiune printr-un server intermediar: {city}"
+        },
+        "relayWhy": "Calculatoarele nu s-au putut conecta direct, așa că legătura trece prin serverul nostru intermediar."
       },
       "refusals": {
         "BAD_FRAME": "Launcherul gazdei nu a înțeles mesajele Launcherului tău. Actualizați ambele Launchere.",
@@ -6644,7 +6669,6 @@
         "title": "Lumile tale singleplayer",
         "hint": "Le poți copia în lumi cu prietenii. Originalul rămâne în instalarea sa.",
         "meta": "{installation}, {game}",
-        "none": "Încă nu ai lumi singleplayer în instalările tale.",
         "importNamed": "Importă {name}",
         "metaSize": "{installation}, {game}, {size}"
       },
@@ -6804,7 +6828,18 @@
         "prepButton": "Descarcă din timp",
         "prepDone": "Totul este descărcat. Vei putea intra în câteva secunde când se deschide lumea.",
         "notify": "Anunță-mă când se deschide lumea",
-        "closedTitle": "Lumea este închisă"
+        "closedTitle": "Lumea este închisă",
+        "metaOne": "așteptăm modul {mod}",
+        "metaMany": "moduri pregătite: {ready, number} din {total, number}",
+        "notMade": "lumea nu a fost creată",
+        "note": "{count, plural, one {Căutăm modul și îl verificăm. Lumea ta va fi creată automat când totul este gata.} few {Căutăm modurile și le verificăm. Lumea ta va fi creată automat când totul este gata.} other {Căutăm modurile și le verificăm. Lumea ta va fi creată automat când totul este gata.}}",
+        "slow": "{count, plural, one {Verificarea durează mai mult, dar lumea ta va fi creată automat. Nu vrei să aștepți? Roagă-ți prietenul să instaleze acest mod, apoi invită-l în lumea ta pentru un singur jucător.} few {Verificarea durează mai mult, dar lumea ta va fi creată automat. Nu vrei să aștepți? Roagă-ți prietenul să instaleze aceste moduri, apoi invită-l în lumea ta pentru un singur jucător.} other {Verificarea durează mai mult, dar lumea ta va fi creată automat. Nu vrei să aștepți? Roagă-ți prietenul să instaleze aceste moduri, apoi invită-l în lumea ta pentru un singur jucător.}}",
+        "busy": "Modurile sunt pregătite. Lumea ta va fi creată automat imediat ce închizi jocul.",
+        "missingOne": "Nu am găsit modul {mod}. Puteți totuși să vă jucați împreună cu acest mod: roagă-ți prietenul să-l instaleze și el, apoi invită-l în lumea ta pentru un singur jucător.",
+        "missingMany": "Nu am găsit aceste moduri. Puteți totuși să vă jucați împreună cu ele: roagă-ți prietenul să le instaleze și el, apoi invită-l în lumea ta pentru un singur jucător.",
+        "stop": "Anulează",
+        "remove": "Elimină",
+        "play": "Deschide jocul"
       },
       "signedOut": {
         "ownTitle": "Lumea ta cu prietenii",
@@ -6812,10 +6847,6 @@
         "signInAgain": "Sesiunea contului tău de Launcher a expirat. Conectează-te din nou.",
         "serversTitle": "Servere online",
         "serversText": "Servere mari, cu propriile comunități. Nu ai nevoie de un cont de Launcher.",
-        "serversLoading": "Se caută servere…",
-        "serversOfflineTitle": "Fără conexiune la internet",
-        "serversOfflineText": "Serverele vor apărea aici când Launcherul va fi din nou online.",
-        "serversNone": "Momentan nu sunt servere de afișat.",
         "moreTitle": "Ce mai oferă contul de Launcher",
         "skinsTitle": "Skinuri și mantii",
         "skinsText": "HD și animate, vizibile pentru toți cei care au modul Launcherului.",
@@ -6890,8 +6921,6 @@
         "offHint": "Modul este dezactivat în Setări. Activează-l și va funcționa de la următoarea pornire a jocului.",
         "turnedOn": "Modul Launcherului este activat. Repornește jocul ca să inviți prieteni.",
         "turnOn": "Activează",
-        "modsTitle": "Aceste moduri nu se instalează automat la prieteni",
-        "modsHint": "Aceste moduri nu sunt în catalogul Launcherului. Adaugă-le prin link în fila „Moduri”, elimină-le din instalare sau deschide lumea oricum, dacă prietenii au deja aceleași moduri.",
         "showFiles": "Arată fișierele",
         "tag": "Lume pentru un jucător",
         "openWhile": "Deschisă cât timp {owner} joacă",
@@ -6899,10 +6928,20 @@
         "phoneLimit": "Cel mult {count, plural, one {# prieten} few {# prieteni} other {# de prieteni}} simultan: telefonul rulează atât lumea, cât și jocul tău, așa că se încălzește mai tare și bateria se descarcă mai repede.",
         "phoneWeakTitle": "Telefonul nu poate găzdui o lume pentru prieteni",
         "phoneWeakHint": "Serverul și jocul rulează prea lent împreună pe acest telefon. În schimb, prietenii te pot invita în lumea lor.",
-        "harmfulTitle": "Aceste moduri sunt blocate ca fiind dăunătoare",
-        "harmfulHint": "Elimină-le din instalare înainte să deschizi lumea pentru prieteni.",
         "openAnyway": "Deschide oricum",
-        "tooManyInvites": "Există deja 20 de invitații active pentru această lume. Fiecare e valabilă 24 de ore, așa că încearcă din nou mai târziu."
+        "tooManyInvites": "Există deja 20 de invitații active pentru această lume. Fiecare e valabilă 24 de ore, așa că încearcă din nou mai târziu.",
+        "phoneWeakShort": "Roagă-ți mai bine prietenii să te invite în lumea lor.",
+        "harmfulOne": "Modul {mod} este periculos",
+        "harmfulMany": "Moduri periculoase: {count, number}",
+        "harmfulRemove": "{count, plural, one {Elimină-l ca să inviți prieteni.} few {Elimină-le ca să inviți prieteni.} other {Elimină-le ca să inviți prieteni.}}",
+        "waitOne": "Se caută modul {mod}",
+        "waitMany": "Se caută moduri: {ready, number} din {total, number} gata",
+        "waitHint": "După verificare, vei putea invita prieteni.",
+        "missingOne": "Nu am găsit modul {mod}",
+        "missingMany": "{count, plural, one {Nu am găsit # mod} few {Nu am găsit # moduri} other {Nu am găsit # de moduri}}",
+        "missingHint": "{count, plural, one {Prietenii vor trebui să-l instaleze singuri.} few {Prietenii vor trebui să le instaleze singuri.} other {Prietenii vor trebui să le instaleze singuri.}}",
+        "failedTitle": "Nu am putut deschide lumea pentru prieteni",
+        "again": "Încearcă din nou"
       },
       "openCount": "Deschisă · {online} din {max}",
       "playingCount": "{online} din {max}",
@@ -6925,10 +6964,6 @@
         "stopAndStart": "Închide lumea și transferă",
         "starting": "Se pregătește…",
         "betterAction": "Transferă către {nick}",
-        "sourceTitle": "Se transferă găzduirea către {nick}",
-        "sourceTitleUnknown": "Se transferă găzduirea",
-        "targetTitle": "{nick} vrea să-ți transfere găzduirea",
-        "targetTitleUnknown": "Preiei găzduirea acestei lumi",
         "offerMeta": "{size} · {files, plural, one {# fișier} few {# fișiere} other {# de fișiere}}",
         "offerHint": "Acceptă pe acest calculator pentru a descărca lumea și a deveni gazda ei. Va trebui să accepți EULA Minecraft înainte de a o deschide. Nu închide Fenek până nu se termină transferul.",
         "phoneOnly": "Deschide Fenek pe un calculator pentru a accepta această lume și a o găzdui.",
@@ -6942,16 +6977,31 @@
         "expired": "Oferta de transfer a expirat înainte să fie acceptată.",
         "phases": {
           "preparing": "Se face un backup al lumii și se pregătește transferul…",
-          "waiting": "Se așteaptă ca noua gazdă să accepte transferul pe calculatorul său…",
-          "sending": "Se trimit fișierele lumii…",
-          "receiving": "Se descarcă și se verifică fișierele lumii…",
-          "committing": "Se transferă drepturile de proprietar al camerei…",
-          "done": "Transfer încheiat.",
-          "failed": "Transfer eșuat."
-        }
+          "committing": "Se transferă drepturile de proprietar al camerei…"
+        },
+        "targetTitle": "{nick} îți transferă lumea „{room}”",
+        "offerShort": "De acum, va rula pe calculatorul tău.",
+        "sending": "Se transferă lumea „{room}”",
+        "receiving": "Se descarcă lumea „{room}”",
+        "handed": "Lumea „{room}” a fost transferată",
+        "taken": "Lumea „{room}” este acum a ta",
+        "notDone": "Lumea „{room}” nu a putut fi transferată",
+        "waitingFor": "Se așteaptă ca {nick} să accepte transferul pe calculatorul său…",
+        "acceptAgain": "Acceptă din nou"
       },
       "keptOnPhone": "Pe acest telefon",
-      "phoneRoom": "Ai nevoie de un computer ca să deschizi o cameră. Pe telefon, invită-ți prietenii direct din joc: intră într-o lume pentru un singur jucător și apasă pe „Invită prieteni”."
+      "phoneRoom": "Ai nevoie de un computer ca să deschizi o cameră. Pe telefon, invită-ți prietenii direct din joc: intră într-o lume pentru un singur jucător și apasă pe „Invită prieteni”.",
+      "disconnectShort": "Ieși",
+      "missing": {
+        "more": "{count, plural, one {și încă #} few {și încă #} other {și încă #}}",
+        "title": "Moduri din afara catalogului: {count, number}",
+        "states": {
+          "searching": "Se caută",
+          "checking": "Se verifică",
+          "ready": "Gata",
+          "not_found": "Negăsit"
+        }
+      }
     },
     "advancements": {
       "title": "Realizări",
@@ -7174,7 +7224,6 @@
       "paging": "Paginile catalogului",
       "loading": "Se încarcă catalogul",
       "failed": "Nu s-a putut încărca catalogul. Verifică-ți conexiunea și încearcă din nou.",
-      "retry": "Reîncearcă",
       "nothing": "Nu s-a găsit nimic. Schimbă căutarea sau filtrele.",
       "reset": "Resetează filtrele",
       "detailsLoading": "Se încarcă detaliile",
@@ -7855,7 +7904,12 @@
       "noticeZypper": "Această copie a fost instalată dintr-un pachet .rpm și primește actualizări din depozitul nostru pentru zypper.",
       "availableBodyRestart": "Descarcă actualizarea acum, apoi repornește Launcherul pentru a o instala.",
       "readyBodyRestart": "Actualizarea a fost descărcată și verificată. Această copie a Launcherului nu se află în folderul de instalare, așa că trebuie să repornești Launcherul pentru a instala actualizarea.",
-      "readyShortRestart": "Descărcată. Repornește Launcherul pentru a o instala."
+      "readyShortRestart": "Descărcată. Repornește Launcherul pentru a o instala.",
+      "space": {
+        "needsSpace": "Actualizarea are nevoie de spațiu",
+        "barTitle": "Spațiu insuficient pentru actualizare",
+        "barSub": "Ai nevoie de {need}, dar ai doar {free} liberi."
+      }
     },
     "downloads": {
       "title": "Descărcări",
@@ -8499,7 +8553,8 @@
       },
       "safetyTipShort": "Nu spune nimănui parola sau codurile din e-mailuri și SMS-uri, nici măcar prietenilor.",
       "askTitle": "Intră în cont ca să-l întrebi pe Fenek",
-      "askSignedOut": "Ți-am salvat întrebarea. O vei găsi aici după ce intri în cont. Contul este gratuit."
+      "askSignedOut": "Ți-am salvat întrebarea. O vei găsi aici după ce intri în cont. Contul este gratuit.",
+      "askFirst": "Te poate ajuta când ai probleme cu modurile, când jocul se închide pe neașteptate sau când vrei să te joci cu prietenii. Contul este gratuit."
     },
     "voice": {
       "call": "Sună",
@@ -9641,7 +9696,8 @@
         "noSpace": "Nu este suficient spațiu pe telefon pentru acest fișier.",
         "tooLarge": "Fișierul este prea mare pentru launcher.",
         "unreadable": "Fișierul nu a putut fi citit.",
-        "addShaderPack": "Adaugă shaderele"
+        "addShaderPack": "Adaugă shaderele",
+        "bedrockWorld": "Această lume este din Minecraft pentru telefoane și console (Bedrock Edition). Java Edition nu o poate deschide."
       },
       "folderFallback": {
         "titles": {
@@ -9963,7 +10019,8 @@
         "warning": "Dacă nu ați introdus personal aceste date chiar acum, apăsați „Nu acum”."
       },
       "journal": {
-        "fatalAlert": "Launcherul s-a oprit din cauza unei erori interne.\n\nDetaliile erorii au fost salvate. Porniți din nou Launcherul pentru a trimite un raport."
+        "fatalAlert": "Launcherul s-a oprit din cauza unei erori interne.\n\nDetaliile erorii au fost salvate. Porniți din nou Launcherul pentru a trimite un raport.",
+        "noWebview": "Launcherul nu poate porni deoarece lipsește WebView2, o componentă Windows.\n\nReinstalează Fenek Launcher pentru a restabili componenta. Lumile și modurile tale sunt în siguranță."
       },
       "discord": {
         "getLauncher": "Descarcă Launcherul",
@@ -10522,7 +10579,7 @@
       "spare": {
         "title": "Fișiere Launcher nefolosite · {size}",
         "text": "Versiuni ale jocului, biblioteci și versiuni Java de care nu mai are nevoie nicio instalare, plus descărcări neterminate. Lumile, modurile și capturile de ecran rămân.",
-        "short": "Versiuni ale jocului și Java nefolosite, plus descărcări neterminate. Lumile și modurile rămân.",
+        "short": "Versiuni ale jocului pe care nu le folosești. Lumile și modurile rămân.",
         "button": "Șterge",
         "clearing": "Se șterge…"
       },
@@ -10545,15 +10602,18 @@
         "title": "Stocare sistem",
         "text": "Sistemul îți arată fișierele mari, fișierele temporare și aplicațiile pe care nu le folosești.",
         "phoneTitle": "Stocare telefon",
-        "phoneText": "Android îți arată ce ocupă spațiu.",
+        "phoneText": "Îți arată ce ocupă spațiu.",
         "button": "Deschide"
       },
       "takes": "Va ocupa aproximativ {size}",
       "freeNow": "{free} liberi pe disc",
-      "waitsOther": "De îndată ce ai suficient spațiu, Launcherul termină automat ce a început.",
+      "waitsOther": "De îndată ce ai suficient spațiu, Launcherul continuă automat de unde a rămas.",
       "hintMove": "Discul {disk} este aproape plin. Pe {other} ai {free} liberi. Muți jocurile acolo?",
       "hintMoveButton": "Mută pe {other}",
-      "hintLow": "{where, select, phone {În memoria telefonului} none {Pe disc} other {Pe discul {disk}}} aproape că nu mai ai spațiu: doar {free} liberi."
+      "hintLow": "{where, select, phone {În memoria telefonului} none {Pe disc} other {Pe discul {disk}}} aproape că nu mai ai spațiu: doar {free} liberi.",
+      "leadUpdate": "Actualizarea Launcherului are nevoie de {need}, dar {where, select, phone {în memoria telefonului} none {pe disc} other {pe discul {disk}}} mai ai doar {free} liberi.",
+      "waitsUpdate": "Actualizarea continuă automat de îndată ce ai suficient spațiu.",
+      "waitsUpdatePhone": "După aceea, actualizarea continuă automat."
     },
     "startup": {
       "title": "Pornire",
@@ -10592,6 +10652,37 @@
       "help2": "Instalează actualizarea macOS sau Safari disponibilă acolo.",
       "help3": "Deschide din nou launcherul.",
       "helpKeep": "Fișierele, lumile și setările tale nu se vor pierde."
+    },
+    "loadFailed": {
+      "offlineTitle": "Fără internet",
+      "offlineText": "Te poți juca și fără internet. Pagina se va încărca automat când revine conexiunea.",
+      "title": "Pagina nu s-a putut încărca",
+      "retry": "Încearcă din nou"
+    },
+    "signInWays": {
+      "noGameText": "Ai cumpărat jocul cu altă adresă de e-mail? Conectează-te cu acel cont. Minecraft de pe telefon sau consolă (Bedrock) este un joc separat și nu merge aici.",
+      "buy": "Cumpără jocul",
+      "other": "Folosește alt cont",
+      "byNick": "Joacă cu un nick",
+      "childTitle": "Acesta este un cont de copil",
+      "childText": "Roagă un adult să permită jocul online în setările de familie Microsoft, apoi conectează-te din nou.",
+      "family": "Setări de familie",
+      "termsTitle": "Mai ai de acceptat termenii Xbox",
+      "termsText": "Conectează-te cu acest cont pe xbox.com și acceptă termenii, apoi conectează-te din nou aici.",
+      "xbox": "Deschide xbox.com",
+      "declinedTitle": "Conectarea a fost anulată pe telefon",
+      "declinedText": "Ai anulat din greșeală? Cere un cod nou.",
+      "offlineTitle": "Nu s-a putut obține un cod",
+      "retry": "Încearcă din nou",
+      "savedReauth": "Conectează-te din nou la {name}",
+      "savedReauthText": "Sesiunea ta a expirat. Microsoft îți cere să te conectezi din nou. Jocul nu va porni până atunci.",
+      "savedNoGame": "Contul {name} nu mai are jocul",
+      "savedNoGameText": "Poate că ți-a expirat abonamentul Game Pass. Reînnoiește-l sau conectează-te cu contul pe care ai cumpărat jocul.",
+      "savedRestricted": "Contul {name} are restricții",
+      "setupNick": "Mai trebuie doar un nick",
+      "setupNickText": "Ai cumpărat jocul, dar nu va porni fără un nick.",
+      "setupXbox": "Mai trebuie un profil Xbox",
+      "savedRestrictedText": "Roagă un adult să permită jocul online în setările de familie Microsoft."
     }
   },
   "errors": {
@@ -10744,7 +10835,7 @@
     "Deleting the old data folder": "Ștergerea vechiului folder de date",
     "Couldn’t save details of an interrupted operation.": "Nu s-au putut salva detaliile unei operațiuni întrerupte.",
     "Couldn’t download {what} (HTTP {status}).": "Descărcarea pentru {what} a eșuat (HTTP {status}).",
-    "The map stopped drawing.": "Desenarea hărții s-a oprit.",
+    "The map stopped rendering.": "Desenarea hărții s-a oprit.",
     "Duplicating stopped.": "Duplicarea a fost oprită.",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "Fiecare opțiune JVM trebuie să înceapă cu „-”, iar valoarea se scrie după „=”: {option}",
     "Each part of the feed can only be hidden once.": "Fiecare parte din Noutăți poate fi ascunsă o singură dată.",
@@ -10821,7 +10912,7 @@
     "mod loader metadata": "metadatele mod loaderului",
     "There’s no Java program at this path.": "Nu s-a găsit niciun program Java la această cale.",
     "No RTX Remix release found.": "Nu s-a găsit nicio versiune RTX Remix.",
-    "The mirror has no address for this.": "Nu există nicio adresă pe serverul oglindă.",
+    "The mirror doesn’t have this file.": "Nu există nicio adresă pe serverul oglindă.",
     "There’s no client for this source.": "Nu există un client pentru această sursă.",
     "There’s no download waiting for an answer.": "Nicio descărcare nu așteaptă un răspuns.",
     "Couldn’t find a free folder for the launcher’s data.": "Nu s-a găsit niciun folder liber pentru datele Launcherului.",
@@ -11040,7 +11131,7 @@
     "The host changed the room's mods. Press Play again to get them.": "Gazda a schimbat modurile camerei. Apasă din nou pe „Joacă” pentru a le descărca.",
     "The host’s address doesn’t match.": "Adresa gazdei nu corespunde.",
     "Can’t reach the host’s computer.": "Computerul gazdei nu poate fi contactat.",
-    "The host’s nick can’t join as a guest.": "Nickul gazdei nu poate fi folosit pentru a intra ca invitat.",
+    "The host’s nick isn’t available to guests.": "Nickul gazdei nu poate fi folosit pentru a intra ca invitat.",
     "The icon can’t be larger than 512 KB.": "Pictograma nu poate depăși 512 KB.",
     "Couldn’t read the icon.": "Nu s-a putut citi pictograma.",
     "The icon must be a PNG, JPEG or WebP picture no larger than 2048 pixels.": "Pictograma trebuie să fie o imagine PNG, JPEG sau WebP de cel mult 2048 de pixeli.",
@@ -11112,7 +11203,7 @@
     "Couldn’t read the modpack.": "Nu s-a putut citi modpackul.",
     "Couldn’t save the modpack.": "Nu s-a putut scrie modpackul.",
     "Couldn’t connect to the mods catalog.": "Nu s-a putut crea clientul catalogului de moduri.",
-    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or pick its version for this installation’s lwjgl3ify.": "Folderul mods conține o altă versiune de lwjgl3ify decât {version}, cea a acestei instalări. Șterge-o din folderul mods sau alege versiunea ei pentru lwjgl3ify în această instalare.",
+    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or choose the same lwjgl3ify version in this installation’s settings.": "Folderul mods conține o altă versiune de lwjgl3ify decât {version}, cea a acestei instalări. Șterge-o din folderul mods sau alege versiunea ei pentru lwjgl3ify în această instalare.",
     "The monthly limit can’t be more than {max} MiB.": "Limita lunară poate fi de cel mult {max} MiB.",
     "The new folder can’t be inside the current data folder or contain it.": "Noul folder nu poate fi în interiorul folderului de date actual și nici nu îl poate conține.",
     "The file you opened isn’t there anymore. Open it again.": "Fișierul deschis nu mai există acolo. Deschide-l din nou.",
@@ -11220,7 +11311,7 @@
     "The world server stopped while starting.": "Serverul lumii s-a oprit în timpul pornirii.",
     "The world server with the new mods didn’t shut down properly.": "Serverul lumii cu noile moduri nu s-a închis corect.",
     "Couldn’t set up protection for the world server.": "Nu s-a putut configura protecția serverului lumii.",
-    "The world server's settings are too large for a world.": "Setările serverului lumii sunt prea mari pentru o lume.",
+    "The world server’s settings take up too much space.": "Setările serverului lumii sunt prea mari pentru o lume.",
     "The world update stopped.": "Actualizarea lumii s-a oprit.",
     "The world’s data pack folder isn’t actually a folder.": "Folderul de pachete de date al lumii nu este un folder.",
     "The world's earlier mods are gone. Restore one of its backups.": "Modurile anterioare ale lumii nu mai există. Restaurează unul dintre backupurile lumii.",
@@ -11244,7 +11335,6 @@
     "There’s no folder with this code. Check the code and try again.": "Nu există niciun folder cu acest cod. Verifică codul și încearcă din nou.",
     "There’s no game log to share yet.": "Nu există încă un jurnal al jocului pe care să-l distribui.",
     "There’s no gamepad mod for this version of the game yet.": "Nu există încă un mod pentru gamepad pentru această versiune a jocului.",
-    "There’s nothing here the launcher can bring in: no instance from another launcher, no mods folder and no game folder.": "Aici nu există nicio instalare pe care launcherul să o poată importa: nici o instalare din alt launcher, nici un folder de moduri, nici un folder al jocului.",
     "There’s no pack with this code. Check the code and try again.": "Nu există niciun modpack cu acest cod. Verifică codul și încearcă din nou.",
     "There’s no sign-in with that identifier.": "Nu există nicio conectare cu acest identificator.",
     "There’s no unfinished search.": "Nu există nicio căutare neterminată.",
@@ -11284,12 +11374,12 @@
     "This backup is too old to become a new installation.": "Acest backup este prea vechi pentru a fi transformat într-o instalare nouă.",
     "This backup doesn’t exist anymore.": "Acest backup nu mai există.",
     "This block can’t be added to this installation.": "Acest grup de moduri nu poate fi adăugat la această instalare.",
-    "This change to your favourites can’t be made.": "Această modificare a favoritelor nu poate fi făcută.",
+    "The launcher can’t change your favorites this way.": "Această modificare a favoritelor nu poate fi făcută.",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "Acest cont de copil trebuie adăugat la o familie Microsoft sau un părinte trebuie să permită jocul online.",
     "This code has expired. Show a new one on the computer.": "Acest cod nu mai este valid. Afișează unul nou pe computer.",
-    "This code leads to a different pack, not the one this installation was made from.": "Acest cod duce la alt modpack, nu la cel din care a fost creată instalarea.",
-    "This code no longer leads to a pack. Ask for a new one.": "Acest cod nu mai duce la un modpack. Cere un cod nou.",
-    "This code now leads to a different version of the pack. Open the code again.": "Acest cod duce acum la altă versiune a modpackului. Deschide codul din nou.",
+    "This code is for a different pack, not the one this installation was made from.": "Acest cod duce la alt modpack, nu la cel din care a fost creată instalarea.",
+    "This pack code no longer works. Ask for a new one.": "Acest cod nu mai duce la un modpack. Cere un cod nou.",
+    "This code is now for a different version of the pack. Enter the code again.": "Acest cod duce acum la altă versiune a modpackului. Deschide codul din nou.",
     "Couldn’t find this collection. Only public collections can be read, so check that it isn’t private.": "Colecția nu a fost găsită. Pot fi citite doar colecțiile publice: verifică să nu fie privată.",
     "This computer has {physicalMib} MiB of memory. The game ({gameMib} MiB), the world server ({serverMib} MiB) and the system ({reserveMib} MiB) need more. Give the server or the game less memory.": "Acest computer are {physicalMib} MiB de memorie. Jocul ({gameMib} MiB), serverul lumii ({serverMib} MiB) și sistemul ({reserveMib} MiB) au nevoie de mai mult. Alocă mai puțină memorie serverului sau jocului.",
     "This computer is already in a room. Leave it first.": "Acest computer este deja într-o cameră. Ieși mai întâi din ea.",
@@ -11313,8 +11403,8 @@
     "This folder can’t be turned into an installation.": "Nu se poate crea o instalare din acest folder.",
     "This folder has too many files with that name.": "Acest folder are prea multe fișiere cu acest nume.",
     "This folder isn’t a Minecraft world.": "Acest folder nu este o lume Minecraft.",
-    "This game run doesn’t exist.": "Această sesiune de joc nu există.",
-    "This game run is unknown.": "Această sesiune de joc nu este cunoscută.",
+    "This game session doesn’t exist.": "Această sesiune de joc nu există.",
+    "The launcher doesn’t recognize this game session.": "Această sesiune de joc nu este cunoscută.",
     "This game version isn’t available while safe chat is on, because it doesn’t have our mod that hides bad words and links.": "Această versiune a jocului nu este disponibilă cât timp chatul sigur este activat: nu are modul nostru care ascunde cuvintele nepotrivite și linkurile.",
     "This installation already exists.": "Această instalare există deja.",
     "This installation can’t have any more pinned files.": "Această instalare are deja numărul maxim de fișiere fixate.",
@@ -11332,7 +11422,7 @@
     "This installation is too large to export as a modpack.": "Această instalare este prea mare pentru a fi exportată ca modpack.",
     "This installation needs Java 9 or newer. Choose another Java for it, or Auto.": "Această instalare necesită Java 9 sau o versiune mai nouă. Alege altă versiune Java pentru ea sau „Automat”.",
     "This installation record was written by a newer launcher.": "Înregistrarea acestei instalări a fost creată de o versiune mai nouă a Launcherului.",
-    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app does not have it yet: it comes with an update.": "Această instalare pornește prin launchwrapper (Forge până la 1.12.2, LiteLoader), care necesită Java 8 pe telefon. Această versiune a aplicației nu o include încă: va fi adăugată printr-o actualizare.",
+    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app doesn’t have it yet. It will be added in an update.": "Această instalare pornește prin launchwrapper (Forge până la 1.12.2, LiteLoader), care necesită Java 8 pe telefon. Această versiune a aplicației nu o include încă: va fi adăugată printr-o actualizare.",
     "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which runs on Java 8 only. Choose Java 8 for it, or Auto.": "Această instalare pornește prin launchwrapper (Forge până la 1.12.2, LiteLoader), care funcționează doar cu Java 8. Alege Java 8 pentru ea sau „Automat”.",
     "This installation uses the game's shared server list.": "Această instalare folosește lista comună de servere a jocului.",
     "This installation was created by a newer launcher and is read-only here.": "Această instalare a fost creată de o versiune mai nouă a Launcherului și aici poate fi doar citită.",
@@ -11422,7 +11512,7 @@
     "This screenshot no longer exists.": "Această captură de ecran nu mai există.",
     "This search can’t be done.": "Această căutare nu este posibilă.",
     "This server is not in the game's server list.": "Acest server nu se află în lista de servere a jocului.",
-    "This sign-in was replaced by a newer account action.": "Această conectare a fost înlocuită de o acțiune mai recentă asupra contului.",
+    "This sign-in was canceled because you did something else with your accounts.": "Această conectare a fost înlocuită de o acțiune mai recentă asupra contului.",
     "This theme isn’t one of the built-in themes or one of yours.": "Această temă nu se află nici printre cele predefinite, nici printre ale tale.",
     "This value is out of range.": "Această valoare depășește limitele permise.",
     "This version has changed. Try again.": "Această versiune s-a schimbat. Încearcă din nou.",
@@ -11569,7 +11659,7 @@
     "The public mirror is paused for now.": "Serverul oglindă public este în pauză pentru moment.",
     "The review service could not be reached. Try again later.": "Nu s-a putut stabili conexiunea cu serviciul de recenzii. Încercați din nou mai târziu.",
     "The room's installation no longer exists.": "Instalarea acestei camere nu mai există.",
-    "This computer has no graphics driver to install.": "Nu există un driver video potrivit pentru acest computer.",
+    "There’s no suitable graphics driver for this computer.": "Nu există un driver video potrivit pentru acest computer.",
     "This computer is not in that room now.": "Acest computer nu este acum în acea cameră.",
     "This is not available on a phone.": "Această funcție nu este disponibilă pe telefon.",
     "This isn’t a supported transaction link.": "Acest link către o tranzacție nu este acceptat.",
@@ -11580,7 +11670,7 @@
     "Write a few words first.": "Scrie mai întâi câteva cuvinte.",
     "Couldn’t connect the cloud: the sign-in was declined.": "Conectarea la cloud nu a reușit: autentificarea a fost refuzată.",
     "The cloud didn’t finish signing you in.": "Serviciul cloud nu a finalizat autentificarea.",
-    "This build of the launcher can’t connect this cloud.": "Această versiune a Launcherului nu se poate conecta la acest serviciu cloud.",
+    "This build of the launcher can’t connect to this cloud service.": "Această versiune a Launcherului nu se poate conecta la acest serviciu cloud.",
     "Sync doesn’t know this world.": "Sincronizarea nu recunoaște această lume.",
     "Video languages must be up to 8 unique known language tags.": "Poți alege cel mult 8 limbi recunoscute pentru videoclipuri, fără repetări.",
     "A world’s view distance must be between 4 and 16 chunks.": "Distanța de randare a Lumii trebuie să fie între 4 și 16 chunkuri.",
@@ -11604,10 +11694,10 @@
     "The current host refused the world handoff.": "Gazda actuală a refuzat transferul lumii.",
     "The transferred world files failed verification.": "Fișierele lumii transferate nu au trecut verificarea integrității.",
     "The world handoff contains an invalid file entry.": "Lista de fișiere pentru transferul lumii conține o intrare nevalidă.",
-    "The world handoff manifest does not match what the room promised.": "Lista de fișiere pentru transfer nu corespunde cu cea anunțată de cameră.",
+    "The list of transferred world files doesn’t match the one the room sent earlier.": "Lista de fișiere pentru transfer nu corespunde cu cea anunțată de cameră.",
     "The world handoff size does not match its files.": "Dimensiunea transferului lumii nu corespunde cu dimensiunea fișierelor sale.",
     "The world handoff was cancelled.": "Transferul lumii a fost anulat.",
-    "This world handoff uses an unsupported format.": "Acest transfer al lumii folosește un format neacceptat.",
+    "This world can’t be handed over because its format isn’t supported.": "Acest transfer al lumii folosește un format neacceptat.",
     "This file isn’t a Minecraft mod (.jar).": "Acest fișier nu este un mod Minecraft (.jar).",
     "Drag in just one folder, zip or .mrpack.": "Trage aici un singur folder sau fișier zip ori .mrpack.",
     "Too many files selected.": "Ai selectat prea multe fișiere.",
@@ -11650,7 +11740,7 @@
     "The check found a problem in a friend’s mod, so it was removed from this installation. Press Play again to start without it.": "La verificare s-a găsit o problemă cu un mod de la un prieten, așa că a fost eliminat din această instalare. Apasă din nou „Joacă” pentru a porni jocul fără el.",
     "The file couldn’t be added to this installation.": "Fișierul nu a putut fi adăugat în această instalare.",
     "The modpack’s name or description has words or a link that can’t be shown to everyone. Change them and publish again.": "Numele sau descrierea modpackului conține cuvinte sau un link care nu pot fi afișate tuturor. Modifică-le și publică din nou.",
-    "This code leads to a pack, not to a single file.": "Acest cod duce la un modpack, nu la un singur fișier.",
+    "This code is for a pack, not a single file.": "Acest cod duce la un modpack, nu la un singur fișier.",
     "This file can’t be added here.": "Acest fișier nu poate fi adăugat aici.",
     "This file is still being checked, and this computer’s sandbox can’t turn off the internet for it. Try again once the check is done.": "Acest fișier este încă în curs de verificare, iar mediul izolat de pe acest calculator nu îi poate bloca accesul la internet. Încearcă din nou după terminarea verificării.",
     "This file is still being checked. Try again in a few minutes.": "Acest fișier este încă în curs de verificare. Încearcă din nou peste câteva minute.",
@@ -11714,6 +11804,8 @@
     "There is not enough free disk space for the download.": "Nu este suficient spațiu liber pe disc pentru descărcare.",
     "Too many native libraries for LabyMod.": "Prea multe biblioteci native pentru LabyMod.",
     "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "Nu poți instala modpackul acestei camere, deoarece conține moduri care nu sunt pe lista lui. Roagă proprietarul să deschidă din nou lumea cu moduri.",
-    "Your device’s clock is wrong. Set the right date and time, then try again.": "Ceasul dispozitivului tău nu este setat corect. Setează data și ora corecte, apoi încearcă din nou."
+    "Your device’s clock is wrong. Set the right date and time, then try again.": "Ceasul dispozitivului tău nu este setat corect. Setează data și ora corecte, apoi încearcă din nou.",
+    "There’s nothing to bring in here. Choose another launcher’s folder, a mods folder or a zip with a world.": "Nu ai nimic de importat de aici. Alege folderul altui Launcher, un folder cu moduri sau o arhivă zip cu o lume.",
+    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "Această lume este din Minecraft pentru telefoane și console (Bedrock Edition). Java Edition nu o poate deschide."
   }
 }

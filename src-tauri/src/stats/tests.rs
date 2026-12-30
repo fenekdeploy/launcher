@@ -3,7 +3,7 @@ use std::time::{Duration as Wait, Instant};
 
 use super::*;
 use crate::error::ErrorCode;
-use crate::state::dto::{MutationRequest, SettingsPatch};
+use crate::state::dto::{MutationRequest, NetworkStatus, SettingsPatch};
 use crate::validation::MemoryPolicy;
 
 /// Records what would be sent and answers from a list, then with 204.
@@ -1357,6 +1357,7 @@ fn the_words_are_the_services() {
         ("DOWNLOAD_SPEEDS", &usage::DOWNLOAD_SPEEDS[..]),
         ("FREE_SPACE", &usage::FREE_SPACE[..]),
         ("PHONE_GPUS", &usage::PHONE_GPUS[..]),
+        ("PHONE_RUNS", &usage::PHONE_RUNS[..]),
         ("PHONE_MOD_CRASH_KINDS", &usage::PHONE_MOD_CRASH_KINDS[..]),
         ("PHONE_TITLE_TIMES", &usage::PHONE_TITLE_TIMES[..]),
         ("PHONE_RESOLUTIONS", &usage::PHONE_RESOLUTIONS[..]),
@@ -1454,7 +1455,7 @@ fn the_words_are_the_services() {
         ("START_TIMES", &usage::START_TIMES[..]),
         ("DOWNLOAD_SPEEDS", &usage::DOWNLOAD_SPEEDS[..]),
         ("FREE_SPACE", &usage::FREE_SPACE[..]),
-        ("PHONE_GPUS", &usage::PHONE_GPUS[..]),
+        ("PHONE_RUNS", &usage::PHONE_RUNS[..]),
         ("PHONE_TITLE_TIMES", &usage::PHONE_TITLE_TIMES[..]),
         ("PHONE_RESOLUTIONS", &usage::PHONE_RESOLUTIONS[..]),
         ("PHONE_PACES", &usage::PHONE_PACES[..]),
@@ -2135,7 +2136,12 @@ fn a_phones_title_time_and_graphics_chip_are_words_of_the_service() {
         let key = format!("phone_title:{}", usage::phone_title_range(seconds));
         assert_eq!(usage::event_cap(&key), Some(usage::MAX_RUNS), "{key}");
     }
-    for family in crate::launch::phone::GPU_FAMILIES {
+    let runs: Vec<&str> = crate::launch::phone::GPU_FAMILIES
+        .into_iter()
+        .chain(crate::launch::phone::HOSTS)
+        .collect();
+    assert_eq!(runs, usage::PHONE_RUNS);
+    for family in runs {
         assert_eq!(
             usage::event_cap(&format!("phone_gpu:{family}")),
             Some(usage::MAX_RUNS)
@@ -2146,6 +2152,7 @@ fn a_phones_title_time_and_graphics_chip_are_words_of_the_service() {
     assert_eq!(usage::event_cap("phone_gpu:Adreno (TM) 720"), None);
     assert_eq!(usage::event_cap("phone_crash:adreno-9xx"), None);
     assert_eq!(crate::launch::phone::gpu_word(), "unknown");
+    assert_eq!(crate::launch::phone::run_word(), "unknown");
 
     // Layer 4: per-GPU mod crash keys are validated and capped to 1/key and 20 keys/day.
     assert_eq!(
@@ -2197,6 +2204,14 @@ fn a_phones_title_time_and_graphics_chip_are_words_of_the_service() {
         Some("mali-valhall/gl/sodium")
     );
     diag.evidence = vec!["dlopen failed: libc.so.6 not found".to_owned()];
+    assert_eq!(
+        crate::launch::crash::phone_mod_crash_word(&diag, "adreno-7xx").as_deref(),
+        Some("adreno-7xx/glibc/sodium")
+    );
+    // Any other library of a computer's system counts as one too.
+    diag.evidence = vec!["dlopen failed: library \"libpthread.so.0\" not found".to_owned()];
+    diag.details
+        .insert("area".to_owned(), "android_native".to_owned());
     assert_eq!(
         crate::launch::crash::phone_mod_crash_word(&diag, "adreno-7xx").as_deref(),
         Some("adreno-7xx/glibc/sodium")

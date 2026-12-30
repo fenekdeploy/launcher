@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Button } from '../components/Button';
-import { Icon } from '../components/Icon';
+import { Icon, type IconName } from '../components/Icon';
 import { LoadingGrid } from '../components/Loading';
 import { InstanceTile } from '../components/InstanceTile';
+import { PickList } from '../components/PickList';
+import a11y from '../components/a11y.module.css';
 import { ProgressBar } from '../components/ProgressBar';
 import type { ActiveActivity, AppSnapshot, InstanceSummary, ParentalView } from '../lib/contracts';
 import { Notice } from '../components/Notice';
@@ -22,7 +24,7 @@ import {
 } from '../features/gamepad/gamepad';
 import { showCrashSearch } from '../features/instances/crashSearchCard';
 import { gameLabel } from '../features/instances/loaderLabel';
-import { mainActionOf } from '../features/instances/mainAction';
+import { mainActionOf, type MainAction } from '../features/instances/mainAction';
 import { tooBig, useInstallSize } from '../features/space/installSize';
 import { openSpaceFor } from '../features/space/spaceStore';
 import { PlayAs } from '../features/instances/PlayAs';
@@ -34,8 +36,21 @@ import { isolate } from '../features/mods/helpers';
 import styles from './LaunchBar.module.css';
 import type { QuickPlay } from './useQuickPlay';
 import { onPhone } from '../features/instances/onPhone';
+import { useSideways } from '../lib/phoneScreen';
 import { LaunchProgress } from './LaunchProgress';
 import { startingRun } from './startView';
+
+/** The bar on a phone's side: at the foot of the screens' column while pictures
+ * say it all. With words to say it is the ordinary bar under the page, and the screens
+ * take the column whole (`data-side-foot` in App.module.css). */
+const barClass = (side: boolean) => [styles.bar, side && styles.side].filter(Boolean).join(' ');
+
+/** What the square button draws when it does not play. */
+const ACTION_ICONS: Partial<Record<MainAction['kind'], IconName>> = {
+  repair: 'wrench',
+  space: 'folder',
+  retry: 'refresh',
+};
 
 /** A phone: Play is a square icon, so the installation's name keeps the room. */
 const phone = onPhone();
@@ -82,6 +97,7 @@ export function LaunchBar({
 }: LaunchBarProps) {
   // The last request taken, kept here: the chosen bar below remounts with every choice.
   const [handledAt, setHandledAt] = useState<number | null>(null);
+  const sideways = useSideways();
   const instance =
     snapshot.instances.find((i) => i.id === snapshot.settings.selectedInstanceId) ?? null;
   if (instance === null) {
@@ -92,9 +108,14 @@ export function LaunchBar({
     // Nothing installed yet: the latest release, made and installed by Play.
     if (snapshot.instances.length === 0 && latest != null && quickPlay !== undefined) {
       const ts = strings.instances.start;
+      const side = sideways && quickPlay.error === null;
       return (
-        <section className={styles.bar} aria-label={strings.nav.launchBar}>
-          <BarSnow />
+        <section
+          className={barClass(side)}
+          data-side-foot={side ? '' : undefined}
+          aria-label={strings.nav.launchBar}
+        >
+          {!side && <BarSnow />}
           <div className={styles.chosen}>
             <InstanceTile
               id=""
@@ -217,6 +238,7 @@ function ChosenBar({
   const padOn = useCommand((requestId: string, id: string) =>
     ipc.gamepadOn({ instanceId: id, asked: true }, requestId),
   );
+  const sideways = useSideways();
   // "Invite friends" while the game plays its own world.
   const worlds = useWorldsState();
   const offline = snapshot.network === 'offline';
@@ -289,6 +311,13 @@ function ChosenBar({
   const inWorld = solo !== null && canInvite(solo) ? (solo.world?.name ?? null) : null;
   const withoutSandbox =
     sandboxFailed && main.kind === 'play' && closed === null && instance.sandbox?.on === true;
+  const choosesPlayer =
+    main.kind === 'play' && closed === null && !withoutSandbox && !padAsk && !padOn.pending;
+  const side =
+    sideways &&
+    error === null &&
+    !main.queued &&
+    (choosesPlayer || (main.command !== null && main.kind !== 'play'));
   let action: ReactNode = null;
   if (solo !== null && canInvite(solo)) {
     action = (
@@ -429,9 +458,11 @@ function ChosenBar({
         data-pad-play=""
         disabled={!main.enabled}
         onClick={pressMain}
-        className={styles.launch}
+        className={[styles.launch, side && styles.playSquare].filter(Boolean).join(' ')}
+        aria-label={side ? main.label : undefined}
+        title={side ? main.label : undefined}
       >
-        {main.label}
+        {side ? <Icon name={ACTION_ICONS[main.kind] ?? 'downloads'} size={22} /> : main.label}
       </Button>
     );
   }
@@ -459,9 +490,15 @@ function ChosenBar({
   );
 
   return (
-    <section className={styles.bar} aria-label={strings.nav.launchBar}>
-      <BarSnow />
-      {onOpenInstallations !== undefined ? (
+    <section
+      className={barClass(side)}
+      data-side-foot={side ? '' : undefined}
+      aria-label={strings.nav.launchBar}
+    >
+      {!side && <BarSnow />}
+      {side ? (
+        <PickInstallation snapshot={snapshot} instance={instance} />
+      ) : onOpenInstallations !== undefined ? (
         <button
           type="button"
           className={styles.chosen}
@@ -484,22 +521,58 @@ function ChosenBar({
           {offline ? strings.downloads.waitingForNetwork : strings.downloads.queued}
         </p>
       )}
-      <div className={styles.end}>
-        {main.kind === 'play' &&
-          closed === null &&
-          !withoutSandbox &&
-          !padAsk &&
-          !padOn.pending && (
-            <PlayAs
-              instance={instance}
-              account={snapshot.account}
-              compact
-              label={strings.accounts.playAs}
-            />
-          )}
+      <div className={[styles.end, choosesPlayer && styles.withPlayer].filter(Boolean).join(' ')}>
+        {choosesPlayer && (
+          <PlayAs
+            instance={instance}
+            account={snapshot.account}
+            compact
+            label={strings.accounts.playAs}
+          />
+        )}
         {action}
       </div>
     </section>
+  );
+}
+
+/** A phone on its side: which installation Play starts, chosen where Play is. */
+function PickInstallation({
+  snapshot,
+  instance,
+}: {
+  snapshot: AppSnapshot;
+  instance: InstanceSummary;
+}) {
+  const labelId = useId();
+  return (
+    <div className={styles.pick}>
+      <span id={labelId} className={a11y.visuallyHidden}>
+        {strings.nav.openInstallations}
+      </span>
+      <PickList
+        labelledBy={labelId}
+        className={styles.pickButton}
+        value={instance.id}
+        options={snapshot.instances.map((item) => ({
+          value: item.id,
+          text: `${item.displayName}, ${gameLabel(item)}`,
+          face: <InstanceTile id={item.id} size={32} />,
+          label: (
+            <span className={styles.pickRow}>
+              <InstanceTile id={item.id} size={32} />
+              <span>
+                <strong>{item.displayName}</strong>
+                <small>{gameLabel(item)}</small>
+              </span>
+            </span>
+          ),
+        }))}
+        onChange={(id) => {
+          void ipc.setAppSettings({ selectedInstanceId: id }).catch(() => undefined);
+        }}
+      />
+    </div>
   );
 }
 
@@ -584,9 +657,14 @@ function OperationStrip({
   const running = snapshot.instances.find((i) => i.id === operation.instanceId);
   const cancelling = progress?.phase === 'cancel_requested';
   const problem = cancel.error ?? error;
+  const side = useSideways() && problem === null;
   return (
-    <section className={styles.bar} aria-label={strings.nav.launchBar}>
-      <BarSnow />
+    <section
+      className={barClass(side)}
+      data-side-foot={side ? '' : undefined}
+      aria-label={strings.nav.launchBar}
+    >
+      {!side && <BarSnow />}
       {running === undefined ? (
         <span className={styles.emptyTile} aria-hidden="true" />
       ) : (
@@ -600,7 +678,11 @@ function OperationStrip({
           <span className={styles.phase}>
             {/* Read out when the phase changes, not with every percent. */}
             <span role="status">{stateLine(operation.kind, progress)}</span>
-            {percentTail(progress)}
+            {side ? (
+              <b>{percentTail(progress).replace(/^[\s,،、·]+/, '')}</b>
+            ) : (
+              percentTail(progress)
+            )}
           </span>
           <span className={styles.details}>{detailSentences(progress).join(' ')}</span>
         </p>

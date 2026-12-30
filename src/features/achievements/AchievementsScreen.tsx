@@ -1,7 +1,7 @@
 // The achievements screen, opened from the profile's strip in Accounts:
 // what is new above three tabs, the launcher's own achievements, the game's
 // advancements and the mods', each ever taken in any version and world.
-import { useContext, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { type ReactNode, useContext, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Button } from '../../components/Button';
 import { Dialog } from '../../components/Dialog';
 import { HelpTip } from '../../components/HelpTip';
@@ -25,6 +25,7 @@ import type {
 import { emailNotConfirmed, ipc } from '../../lib/ipc';
 import { language, strings } from '../../lib/strings';
 import { onPhone } from '../../lib/phone';
+import { useMedia, useSideways } from '../../lib/phoneScreen';
 import { ConfirmEmail } from '../accounts/ConfirmEmail';
 import { AdvancementCard, Picture } from '../instances/WorldAdvancements';
 import { useFriends } from '../friends/useFriends';
@@ -62,6 +63,8 @@ type PreviewMode = 'close' | 'full' | 'item';
 
 /** Cards a game's or a mod's tab shows before "N more". */
 const FIRST = 6;
+/** Pictures of the folded ones on "N more". */
+const PEEK = 3;
 /** Achievements "Almost there" names. */
 const ALMOST = 3;
 /** No icons yet: the screen is still coming. */
@@ -261,6 +264,25 @@ function LauncherTab({
   );
 }
 
+/** The rest of a folded list: a row as wide as the list, with the first pictures in it. */
+function More({
+  count,
+  onOpen,
+  children,
+}: {
+  count: number;
+  onOpen: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button type="button" className={styles.more} onClick={onOpen}>
+      <span className={styles.morePictures}>{children}</span>
+      {t.more({ count })}
+      <Icon name="chev" size={18} />
+    </button>
+  );
+}
+
 function placeOf(view: AchievementsView, item: AdvancementItem): string | undefined {
   const place = item.done ? view.places[item.id] : undefined;
   if (place === undefined) return undefined;
@@ -327,17 +349,22 @@ function AdvancementGroup({
         ))}
       </ul>
       {items.length > visible.length && (
-        <div>
-          <Button
-            variant="ghost"
-            size="small"
-            onClick={() => {
-              setOpen(true);
-            }}
-          >
-            {t.more({ count: items.length - visible.length })}
-          </Button>
-        </div>
+        <More
+          count={items.length - visible.length}
+          onOpen={() => {
+            setOpen(true);
+          }}
+        >
+          {items.slice(FIRST, FIRST + PEEK).map((item) => (
+            <Picture
+              key={item.id}
+              icon={item.icon}
+              icons={view.collection.icons}
+              secret={item.title === null}
+              muted={!item.done}
+            />
+          ))}
+        </More>
       )}
     </section>
   );
@@ -495,8 +522,12 @@ function Fresh({
       .filter((i) => i.done && (view.places[i.id]?.at ?? 0) > since)
       .map((item) => ({ item, tab })),
   );
+  // One row; the rest on demand, so the tabs stay in sight.
+  const narrow = useMedia('(max-width: 1130px)');
+  const [open, setOpen] = useState(false);
   const count = launcher.length + taken.length;
   if (count === 0) return null;
+  const row = open ? count : narrow ? 2 : 3;
   return (
     <section className={styles.group}>
       <h3 className={styles.groupTitle}>
@@ -504,7 +535,7 @@ function Fresh({
         <span className={styles.groupCount}>{count}</span>
       </h3>
       <ul className={styles.grid}>
-        {launcher.map((item) => (
+        {launcher.slice(0, row).map((item) => (
           <Card
             key={item.id}
             item={item}
@@ -513,8 +544,8 @@ function Fresh({
             }}
           />
         ))}
-        {taken.map(({ item, tab }) => (
-          <li key={item.id}>
+        {taken.slice(0, Math.max(0, row - launcher.length)).map(({ item, tab }) => (
+          <li key={item.id} className={styles.besideBadges}>
             <AdvancementCard
               item={item}
               icons={view.collection.icons}
@@ -531,6 +562,23 @@ function Fresh({
           </li>
         ))}
       </ul>
+      {count > row && (
+        <More
+          count={count - row}
+          onOpen={() => {
+            setOpen(true);
+          }}
+        >
+          {launcher.slice(row, row + PEEK).map((item) => (
+            <Badge key={item.id} item={item} size={32} />
+          ))}
+          {taken
+            .slice(Math.max(0, row - launcher.length), Math.max(0, row + PEEK - launcher.length))
+            .map(({ item }) => (
+              <Picture key={item.id} icon={item.icon} icons={view.collection.icons} />
+            ))}
+        </More>
+      )}
     </section>
   );
 }
@@ -623,6 +671,7 @@ function PreviewStage({
   waving: boolean;
 }) {
   const phone = onPhone();
+  const sideways = useSideways();
   const [mode, setMode] = useState<PreviewMode>('close');
   const [expanded, setExpanded] = useState(false);
   const [size, setSize] = useState(() => expandedStageSize(phone));
@@ -656,7 +705,7 @@ function PreviewStage({
             items={items}
             trophies={activeTrophies}
             width={300}
-            height={phone ? 220 : 280}
+            height={sideways ? 200 : phone ? 220 : 280}
             waving={waving}
             focus={stageFocus}
             solo={solo}
@@ -784,6 +833,16 @@ function PreviewStage({
   );
 }
 
+/** Signed out: the way to the Fenek account, on Accounts under this screen. */
+function SignInToWear({ asked }: { asked: boolean }) {
+  if (!asked) return null;
+  return (
+    <Button variant="primary" onClick={closeAchievements}>
+      {r.signInWear}
+    </Button>
+  );
+}
+
 /** The cosmetic an achievement brings, on the player's own figure: worn from here once
  * earned, tried on before. */
 function RewardPanel({
@@ -796,7 +855,7 @@ function RewardPanel({
   catalog: DecorCatalog | null;
 }) {
   const src = useDecorPreview(reward);
-  const [mine, setMine] = useDecorMine();
+  const [mine, setMine, asked] = useDecorMine();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const worn = mine?.worn.includes(reward.id) ?? false;
@@ -827,7 +886,7 @@ function RewardPanel({
           <Icon name="key" size={14} /> {r.opensLater}
         </p>
       ) : mine === null || catalog === null ? (
-        <p className={styles.rlocked}>{r.signIn}</p>
+        <SignInToWear asked={asked} />
       ) : (
         <Button
           variant={worn ? 'secondary' : 'primary'}
@@ -874,7 +933,7 @@ function TrophyPanel({
   title: string;
 }) {
   const src = useTrophyPicture(trophy, useContext(TrophyLooksContext).icons);
-  const [mine, setMine] = useDecorMine();
+  const [mine, setMine, asked] = useDecorMine();
   // The catalog says where a trophy goes: "Put on" waits for it (once it fails, the
   // default place is used).
   const loaded = useDecorCatalog();
@@ -917,7 +976,7 @@ function TrophyPanel({
           <Icon name="key" size={14} /> {r.opensLater}
         </p>
       ) : mine === null ? (
-        <p className={styles.rlocked}>{r.signIn}</p>
+        <SignInToWear asked={asked} />
       ) : (
         <Button
           variant={worn ? 'secondary' : 'primary'}
@@ -985,7 +1044,7 @@ function Detail({
   );
   if (reward !== undefined || item.trophy !== null) {
     return (
-      <Dialog title={text.name} onClose={onClose} sheet wide>
+      <Dialog title={text.name} onClose={onClose} wide>
         <div className={styles.rdetail}>
           <div className={styles.rdetailInfo}>{info}</div>
           {reward !== undefined ? (
@@ -1005,7 +1064,7 @@ function Detail({
     );
   }
   return (
-    <Dialog title={text.name} onClose={onClose} sheet>
+    <Dialog title={text.name} onClose={onClose}>
       <div className={styles.detail}>{info}</div>
     </Dialog>
   );
@@ -1067,7 +1126,7 @@ function AdvancementDetail({
   );
   if (hasPreview) {
     return (
-      <Dialog title={title} onClose={onClose} sheet wide>
+      <Dialog title={title} onClose={onClose} wide>
         <div className={styles.rdetail}>
           <div className={styles.rdetailInfo}>{info}</div>
           {reward !== undefined ? (
@@ -1082,7 +1141,7 @@ function AdvancementDetail({
     );
   }
   return (
-    <Dialog title={title} onClose={onClose} sheet>
+    <Dialog title={title} onClose={onClose}>
       <div className={styles.detail}>{info}</div>
     </Dialog>
   );
@@ -1104,7 +1163,7 @@ function WholeTabDetail({
 }) {
   const earned = tab.total > 0 && tab.done === tab.total;
   return (
-    <Dialog title={tab.title} onClose={onClose} sheet wide>
+    <Dialog title={tab.title} onClose={onClose} wide>
       <div className={styles.rdetail}>
         <div className={styles.rdetailInfo}>
           <span className={styles.advDetailPic}>
@@ -1147,7 +1206,7 @@ function ModRewardDetail({
     entry.advancement?.description ??
     (entry.wholeTab ? r.modWholeHow({ mod: entry.modName }) : r.modOneHow({ mod: entry.modName }));
   return (
-    <Dialog title={title} onClose={onClose} sheet wide>
+    <Dialog title={title} onClose={onClose} wide>
       <div className={styles.rdetail}>
         <div className={styles.rdetailInfo}>
           {entry.advancement?.title !== undefined && <Tag tone="neutral">{entry.modName}</Tag>}

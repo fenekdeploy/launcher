@@ -19,29 +19,83 @@ use crate::storage::paths::InstanceId;
 const ASKED: &str = "lab-play";
 /// The world's folder in the installation's saves, as `src/app/labPlay.ts` opens it.
 pub const WORLD: &str = "lab";
-/// The data version of Minecraft 1.21.4, the version the world is made for; a newer game
-/// brings it up to its own as it does any older world.
-const DATA_VERSION: i32 = 4189;
 /// A fixed seed: every phone gets the same land.
 const SEED: i64 = 20_261_206;
 /// What Test Lab asked to try, by the words after `play` in the file (LabPlay), one bit a
-/// try: [`NEAR`], [`TWICE`], [`LATEST`] and [`STEPS`].
+/// try: [`NEAR`], [`TWICE`], [`LATEST`], [`STEPS`], [`VULKAN`], [`OLD`]
+/// and [`ZINK`].
 static TRIES: AtomicU8 = AtomicU8::new(0);
 /// `near`: the game draws 2 chunks and simulates the fewest it can, 5.
 const NEAR: u8 = 1;
 /// `twice`: the page starts the game twice and the second start is measured, as a player's
 /// next game finds what the first one kept (the shaders MobileGlues translated).
 const TWICE: u8 = 2;
-/// `latest`: the page plays [`LATEST_GAME`] instead of 1.21.4.
+/// `latest`: the page plays [`LabGame::Newest`] instead of 1.21.4.
 const LATEST: u8 = 4;
 /// `steps`: the game catches its world up its own way, up to 10 steps before a frame, with
 /// no part of the agent for it, on a phone whose rules limit their time
 /// (`phone_pace::catch_up`).
 const STEPS: u8 = 8;
-/// The newest release the lab plays.
-const LATEST_GAME: &str = "26.4.1";
-/// The game the lab plays by default, the one its world is made for.
-const GAME: &str = "1.21.4";
+/// `vulkan`: the installation asks for Vulkan, as a player's own choice in its settings
+/// does, on a phone whose chip "Smoothest" does not trust with it yet.
+const VULKAN: u8 = 16;
+/// `old`: the page plays [`LabGame::Old`], which draws through gl4es (before 1.17) and opens
+/// no world by itself: the Kotlin side presses its menu (MenuLab).
+const OLD: u8 = 32;
+/// `zink`: the installation asks for zink, as a player's own choice in its settings does; a
+/// phone it is not offered on draws as usual, and its log has no zink context.
+const ZINK: u8 = 64;
+
+/// The games the lab plays, each with its own layout of the world's files: a game opens a
+/// world of an older one only after asking about a backup or not at all, and nobody
+/// answers there.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LabGame {
+    /// 1.16.5.
+    Old,
+    /// 1.21.4, the one played by default.
+    Usual,
+    /// 26.4.1, the newest release the lab knows.
+    Newest,
+}
+
+impl LabGame {
+    const ALL: [Self; 3] = [Self::Old, Self::Usual, Self::Newest];
+
+    /// The one whose layout the world of an installation of `version_id` gets.
+    pub fn of(version_id: &str) -> Self {
+        Self::ALL
+            .into_iter()
+            .find(|game| game.version() == version_id)
+            .unwrap_or(Self::Usual)
+    }
+
+    fn asked(tries: u8) -> Self {
+        if tries & LATEST != 0 {
+            Self::Newest
+        } else if tries & OLD != 0 {
+            Self::Old
+        } else {
+            Self::Usual
+        }
+    }
+
+    const fn version(self) -> &'static str {
+        match self {
+            Self::Old => "1.16.5",
+            Self::Usual => "1.21.4",
+            Self::Newest => "26.4.1",
+        }
+    }
+
+    const fn data_version(self) -> i32 {
+        match self {
+            Self::Old => 2586,
+            Self::Usual => 4189,
+            Self::Newest => 5141,
+        }
+    }
+}
 
 /// What the page plays: once, or [`TWICE`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
@@ -97,16 +151,12 @@ pub fn lab_play_take<R: Runtime>(app: AppHandle<R>) -> Option<LabAsked> {
     }
     taken.then_some(LabAsked {
         twice: tries & TWICE != 0,
-        version: if tries & LATEST != 0 {
-            LATEST_GAME
-        } else {
-            GAME
-        },
+        version: LabGame::asked(tries).version(),
     })
 }
 
 /// The tries the file's first line asks for: `play`, then any of `near`, `twice`,
-/// `latest` and `steps`.
+/// `latest`, `steps`, `vulkan`, `old` and `zink`.
 fn tries_of(words: &[u8]) -> u8 {
     let line = words.split(|b| *b == b'\n').next().unwrap_or_default();
     let mut parts = line.split(|b| *b == b' ');
@@ -118,6 +168,9 @@ fn tries_of(words: &[u8]) -> u8 {
         b"twice" => tries | TWICE,
         b"latest" => tries | LATEST,
         b"steps" => tries | STEPS,
+        b"vulkan" => tries | VULKAN,
+        b"old" => tries | OLD,
+        b"zink" => tries | ZINK,
         _ => tries,
     })
 }
@@ -159,18 +212,30 @@ pub fn lab_play_world(
     let Some(instance) = state.instance(instance_id) else {
         return Err(LauncherError::instance_not_found());
     };
+    if TRIES.load(Ordering::Relaxed) & VULKAN != 0 {
+        state.update_instance(instance_id, |i| {
+            i.graphics.chosen_by_hand(crate::graphics::Choice::Vulkan);
+        })?;
+    }
+    if TRIES.load(Ordering::Relaxed) & ZINK != 0 {
+        state.update_instance(instance_id, |i| {
+            i.set_phone_renderer(crate::launch::phone::PhoneRendererChoice::Zink);
+        })?;
+    }
     let game = root.game_dir(instance_id);
-    // In the layout of the installation's own game where the lab knows it: a newer game
-    // opens an older world only after asking about a backup, which nobody answers there.
-    let newest = instance.version_id == LATEST_GAME;
+    let lab_game = LabGame::of(&instance.version_id);
     // The device's first settings, as the launch would write them (launch/service.rs):
     // `keep_frames` makes the file, and the launch writes them only where there is none.
     let threads = std::thread::available_parallelism().map_or(0, usize::from);
     let tier = crate::smooth::device_tier(state.physical_mib(), threads);
-    write_world(&game.join("saves").join(WORLD), spawn_chunk_radius, newest)
-        .and_then(|()| crate::smooth::first_options(&game, tier, false))
-        .and_then(|_| keep_frames(&game, TRIES.load(Ordering::Relaxed)))
-        .map_err(|e| LauncherError::from_io(&e, "Opening the world for the game"))
+    write_world(
+        &game.join("saves").join(WORLD),
+        spawn_chunk_radius,
+        lab_game,
+    )
+    .and_then(|()| crate::smooth::first_options(&game, tier, false))
+    .and_then(|_| keep_frames(&game, TRIES.load(Ordering::Relaxed)))
+    .map_err(|e| LauncherError::from_io(&e, "Opening the world for the game"))
 }
 
 /// The game's own rule (1.21.2+, "Reduce FPS when: AFK", the default) holds a world with no
@@ -204,14 +269,14 @@ fn keep_frames(game: &Path, tries: u8) -> std::io::Result<()> {
 }
 
 /// Writes the world's `level.dat` into `dir` unless one is there, with the game's own
-/// spawn chunk radius unless one is given (an index of [`SPAWN_RADII`]), for 1.21.4 or,
-/// when `newest`, in [`LATEST_GAME`]'s layout (its world generation in a file of its own),
-/// and the data pack that puts water and lava in front of the player ([`pools`]); also
+/// spawn chunk radius unless one is given (an index of [`SPAWN_RADII`]), in the
+/// layout of `game` (the newest keeps its world generation in a file of its own), and the
+/// data pack that puts water and lava in front of the player ([`pools`]); also
 /// the game test's way in (`live_gametest.rs`, the lab's world).
 pub fn write_world(
     dir: &Path,
     spawn_chunk_radius: Option<u8>,
-    newest: bool,
+    game: LabGame,
 ) -> std::io::Result<()> {
     std::fs::create_dir_all(dir)?;
     let level = dir.join("level.dat");
@@ -221,8 +286,8 @@ pub fn write_world(
     let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |d| d.as_millis());
-    write_pools(dir, newest)?;
-    if newest {
+    write_pools(dir, game)?;
+    if game == LabGame::Newest {
         let data = dir.join("data").join("minecraft");
         std::fs::create_dir_all(&data)?;
         crate::storage::atomic::write(
@@ -235,7 +300,7 @@ pub fn write_world(
         &packed(&level_dat(
             i64::try_from(now).unwrap_or(0),
             spawn_chunk_radius,
-            newest,
+            game,
         )),
     )
 }
@@ -247,9 +312,9 @@ const POOLS_PACK: &str = "fenek-lab";
 /// lava on the right with a wall between, and a spring of each falling into its pool, so
 /// every phone has still and flowing water and lava in sight (the animated textures whose
 /// updates is about). Fire does not spread (the jungle around the spawn would burn):
-/// the game's rule, by its name in 1.21.4 or, when `newest`, in [`LATEST_GAME`].
-pub fn pools(newest: bool) -> String {
-    let fire = if newest {
+/// the game's rule, by its name in `game`.
+fn pools(game: LabGame) -> String {
+    let fire = if game == LabGame::Newest {
         "gamerule fire_spread_radius_around_player 0"
     } else {
         "gamerule doFireTick false"
@@ -271,20 +336,30 @@ tag @s add fenek_lab
 ";
 
 /// The data pack of [`pools`]: run once for each player, from the game's tick, in the
-/// format of 1.21.4 or, when `newest`, of [`LATEST_GAME`].
-fn write_pools(world: &Path, newest: bool) -> std::io::Result<()> {
+/// format of `game`.
+fn write_pools(world: &Path, game: LabGame) -> std::io::Result<()> {
     let pack = world.join("datapacks").join(POOLS_PACK);
-    let meta: &[u8] = if newest {
-        br#"{"pack":{"description":"","min_format":129,"max_format":129}}"#
-    } else {
-        br#"{"pack":{"description":"","pack_format":61}}"#
+    // The folders' names are plural before 1.21.
+    let (meta, functions): (&[u8], _) = match game {
+        LabGame::Old => (
+            br#"{"pack":{"description":"","pack_format":6}}"#,
+            "functions",
+        ),
+        LabGame::Usual => (
+            br#"{"pack":{"description":"","pack_format":61}}"#,
+            "function",
+        ),
+        LabGame::Newest => (
+            br#"{"pack":{"description":"","min_format":129,"max_format":129}}"#,
+            "function",
+        ),
     };
     let tags = pack
         .join("data")
         .join("minecraft")
         .join("tags")
-        .join("function");
-    let functions = pack.join("data").join("fenek_lab").join("function");
+        .join(functions);
+    let functions = pack.join("data").join("fenek_lab").join(functions);
     std::fs::create_dir_all(&tags)?;
     std::fs::create_dir_all(&functions)?;
     crate::storage::atomic::write(&pack.join("pack.mcmeta"), meta)?;
@@ -293,10 +368,7 @@ fn write_pools(world: &Path, newest: bool) -> std::io::Result<()> {
         &functions.join("tick.mcfunction"),
         b"execute as @a[tag=!fenek_lab] at @s rotated ~ 0 run function fenek_lab:pools\n",
     )?;
-    crate::storage::atomic::write(
-        &functions.join("pools.mcfunction"),
-        pools(newest).as_bytes(),
-    )
+    crate::storage::atomic::write(&functions.join("pools.mcfunction"), pools(game).as_bytes())
 }
 
 /// Ends the launcher once the game was played: Test Lab's test ends with the app.
@@ -350,36 +422,55 @@ fn name(text: &str, out: &mut Vec<u8>) {
     out.extend_from_slice(&text.as_bytes()[..usize::from(length)]);
 }
 
-/// A dimension of the world's land: the game's own generator and biomes.
-fn dimension(kind: &'static str, settings: &'static str, biomes: Tag<'static>) -> Tag<'static> {
+/// A dimension of the world's land: the game's own generator and biomes. 1.16.5 keeps the
+/// world's seed in each generator and each choice of biomes too.
+fn dimension(
+    game: LabGame,
+    kind: &'static str,
+    settings: &'static str,
+    mut biomes: Vec<(&'static str, Tag<'static>)>,
+) -> Tag<'static> {
+    let mut generator = vec![
+        ("type", Tag::Text("minecraft:noise")),
+        ("settings", Tag::Text(settings)),
+    ];
+    if game == LabGame::Old {
+        biomes.push(("seed", Tag::Long(SEED)));
+        generator.push(("seed", Tag::Long(SEED)));
+    }
+    generator.push(("biome_source", Tag::Compound(biomes)));
     Tag::Compound(vec![
         ("type", Tag::Text(kind)),
-        (
-            "generator",
-            Tag::Compound(vec![
-                ("type", Tag::Text("minecraft:noise")),
-                ("settings", Tag::Text(settings)),
-                ("biome_source", biomes),
-            ]),
-        ),
+        ("generator", Tag::Compound(generator)),
     ])
 }
 
-fn multi_noise(preset: &'static str) -> Tag<'static> {
-    Tag::Compound(vec![
+fn multi_noise(preset: &'static str) -> Vec<(&'static str, Tag<'static>)> {
+    vec![
         ("type", Tag::Text("minecraft:multi_noise")),
         ("preset", Tag::Text(preset)),
-    ])
+    ]
 }
 
-/// The data version of [`LATEST_GAME`].
-const LATEST_DATA_VERSION: i32 = 5141;
-/// The data version [`LATEST_GAME`] gives its file of world generation, as its own
+/// The data version [`LabGame::Newest`] gives its file of world generation, as its own
 /// upgrade of a 1.21.4 world wrote it.
 const LATEST_WORLD_GEN_VERSION: i32 = 4772;
 
 /// The land of every dimension: the game's own generators and biomes, a fixed seed.
-fn world_gen(features: &'static str) -> Vec<(&'static str, Tag<'static>)> {
+fn world_gen(game: LabGame) -> Vec<(&'static str, Tag<'static>)> {
+    let features = if game == LabGame::Newest {
+        "generate_structures"
+    } else {
+        "generate_features"
+    };
+    let land = if game == LabGame::Old {
+        vec![
+            ("type", Tag::Text("minecraft:vanilla_layered")),
+            ("large_biomes", Tag::Byte(0)),
+        ]
+    } else {
+        multi_noise("minecraft:overworld")
+    };
     vec![
         ("seed", Tag::Long(SEED)),
         (features, Tag::Byte(1)),
@@ -389,15 +480,12 @@ fn world_gen(features: &'static str) -> Vec<(&'static str, Tag<'static>)> {
             Tag::Compound(vec![
                 (
                     "minecraft:overworld",
-                    dimension(
-                        "minecraft:overworld",
-                        "minecraft:overworld",
-                        multi_noise("minecraft:overworld"),
-                    ),
+                    dimension(game, "minecraft:overworld", "minecraft:overworld", land),
                 ),
                 (
                     "minecraft:the_nether",
                     dimension(
+                        game,
                         "minecraft:the_nether",
                         "minecraft:nether",
                         multi_noise("minecraft:nether"),
@@ -406,9 +494,10 @@ fn world_gen(features: &'static str) -> Vec<(&'static str, Tag<'static>)> {
                 (
                     "minecraft:the_end",
                     dimension(
+                        game,
                         "minecraft:the_end",
                         "minecraft:end",
-                        Tag::Compound(vec![("type", Tag::Text("minecraft:the_end"))]),
+                        vec![("type", Tag::Text("minecraft:the_end"))],
                     ),
                 ),
             ]),
@@ -416,11 +505,11 @@ fn world_gen(features: &'static str) -> Vec<(&'static str, Tag<'static>)> {
     ]
 }
 
-/// [`LATEST_GAME`]'s `data/minecraft/world_gen_settings.dat`, unpacked.
+/// [`LabGame::Newest`]'s `data/minecraft/world_gen_settings.dat`, unpacked.
 fn world_gen_settings_dat() -> Vec<u8> {
     let mut out = vec![10, 0, 0];
     Tag::Compound(vec![
-        ("data", Tag::Compound(world_gen("generate_structures"))),
+        ("data", Tag::Compound(world_gen(LabGame::Newest))),
         ("DataVersion", Tag::Int(LATEST_WORLD_GEN_VERSION)),
     ])
     .write(&mut out);
@@ -428,14 +517,9 @@ fn world_gen_settings_dat() -> Vec<u8> {
 }
 
 /// The world's `level.dat`, unpacked: not yet `initialized`, so the game picks its spawn
-/// as for a world made on its menu. For 1.21.4, or in [`LATEST_GAME`]'s layout when
-/// `newest`.
-fn level_dat(last_played: i64, spawn_chunk_radius: Option<u8>, newest: bool) -> Vec<u8> {
-    let (data, name) = if newest {
-        (LATEST_DATA_VERSION, LATEST_GAME)
-    } else {
-        (DATA_VERSION, GAME)
-    };
+/// as for a world made on its menu.
+fn level_dat(last_played: i64, spawn_chunk_radius: Option<u8>, game: LabGame) -> Vec<u8> {
+    let data = game.data_version();
     let rules = spawn_chunk_radius
         .and_then(|r| SPAWN_RADII.get(usize::from(r)))
         .map(|radius| {
@@ -456,13 +540,13 @@ fn level_dat(last_played: i64, spawn_chunk_radius: Option<u8>, newest: bool) -> 
             "Version",
             Tag::Compound(vec![
                 ("Id", Tag::Int(data)),
-                ("Name", Tag::Text(name)),
+                ("Name", Tag::Text(game.version())),
                 ("Series", Tag::Text("main")),
                 ("Snapshot", Tag::Byte(0)),
             ]),
         ),
     ];
-    let own: Vec<(&'static str, Tag<'static>)> = if newest {
+    let own: Vec<(&'static str, Tag<'static>)> = if game == LabGame::Newest {
         vec![(
             "difficulty_settings",
             Tag::Compound(vec![
@@ -475,10 +559,7 @@ fn level_dat(last_played: i64, spawn_chunk_radius: Option<u8>, newest: bool) -> 
         vec![
             ("Difficulty", Tag::Byte(0)),
             ("hardcore", Tag::Byte(0)),
-            (
-                "WorldGenSettings",
-                Tag::Compound(world_gen("generate_features")),
-            ),
+            ("WorldGenSettings", Tag::Compound(world_gen(game))),
         ]
     };
     let data = Tag::Compound(rules.into_iter().chain(common).chain(own).collect());
@@ -547,6 +628,9 @@ mod tests {
         assert_eq!(tries_of(b"play latest moving\n"), LATEST);
         assert_eq!(tries_of(b"play still\n"), 0);
         assert_eq!(tries_of(b"play steps\n"), STEPS);
+        assert_eq!(tries_of(b"play latest vulkan\n"), LATEST | VULKAN);
+        assert_eq!(tries_of(b"play old\n"), OLD);
+        assert_eq!(tries_of(b"play zink\n"), ZINK);
         assert_eq!(tries_of(b"play loud\n"), 0);
         assert_eq!(tries_of(b"stay near\n"), 0);
         assert_eq!(tries_of(b"\xff\x00near"), 0);
@@ -556,32 +640,44 @@ mod tests {
     fn the_lab_world_is_a_world_the_launcher_reads() {
         let dir = tempfile::tempdir().unwrap();
         let world = dir.path().join(WORLD);
-        write_world(&world, None, false).unwrap();
-        assert_eq!(
-            crate::worlds::map::data_version(&world),
-            Some(Some(DATA_VERSION))
-        );
+        write_world(&world, None, LabGame::Usual).unwrap();
+        assert_eq!(crate::worlds::map::data_version(&world), Some(Some(4189)));
     }
 
     #[test]
-    fn the_lab_world_puts_water_and_lava_in_sight_in_either_game() {
+    fn the_lab_world_puts_water_and_lava_in_sight_in_every_game() {
         let dir = tempfile::tempdir().unwrap();
-        for (newest, format, rule) in [
-            (false, "\"pack_format\":61", "doFireTick false"),
+        for (version, format, folder, rule) in [
             (
-                true,
+                "1.16.5",
+                "\"pack_format\":6}",
+                "functions",
+                "doFireTick false",
+            ),
+            (
+                "1.21.4",
+                "\"pack_format\":61}",
+                "function",
+                "doFireTick false",
+            ),
+            (
+                "26.4.1",
                 "\"min_format\":129",
+                "function",
                 "fire_spread_radius_around_player 0",
             ),
         ] {
-            let world = dir.path().join(if newest { "new" } else { "old" });
-            write_world(&world, None, newest).unwrap();
+            let world = dir.path().join(version);
+            write_world(&world, None, LabGame::of(version)).unwrap();
             let pack = world.join("datapacks").join(POOLS_PACK);
             let read = |p: &str| std::fs::read_to_string(pack.join(p)).unwrap();
+            let own = |name: &str| read(&format!("data/fenek_lab/{folder}/{name}.mcfunction"));
             assert!(read("pack.mcmeta").contains(format));
-            assert!(read("data/minecraft/tags/function/tick.json").contains("fenek_lab:tick"));
-            assert!(read("data/fenek_lab/function/tick.mcfunction").contains("tag=!fenek_lab"));
-            let pools = read("data/fenek_lab/function/pools.mcfunction");
+            assert!(
+                read(&format!("data/minecraft/tags/{folder}/tick.json")).contains("fenek_lab:tick")
+            );
+            assert!(own("tick").contains("tag=!fenek_lab"));
+            let pools = own("pools");
             assert!(pools.starts_with(&format!("gamerule {rule}\n")));
             assert!(pools.contains(" water\n") && pools.contains(" lava\n"));
             assert!(pools.ends_with("tag @s add fenek_lab\n"));
@@ -589,12 +685,21 @@ mod tests {
     }
 
     #[test]
+    fn the_lab_plays_the_game_it_was_asked_for() {
+        assert_eq!(LabGame::asked(0).version(), "1.21.4");
+        assert_eq!(LabGame::asked(OLD).version(), "1.16.5");
+        assert_eq!(LabGame::asked(LATEST | VULKAN).version(), "26.4.1");
+        // Any other installation's world is the usual one.
+        assert_eq!(LabGame::of("1.20.1"), LabGame::Usual);
+    }
+
+    #[test]
     fn the_lab_world_takes_a_spawn_chunk_radius_when_asked() {
         let has = |data: &[u8], what: &[u8]| data.windows(what.len()).any(|w| w == what);
         let rule: &[u8] = b"\x08\x00\x10spawnChunkRadius\x00\x010";
-        assert!(has(&level_dat(0, Some(0), false), rule));
-        assert!(!has(&level_dat(0, None, false), b"GameRules"));
+        assert!(has(&level_dat(0, Some(0), LabGame::Usual), rule));
+        assert!(!has(&level_dat(0, None, LabGame::Usual), b"GameRules"));
         // Out of bounds writes no rule.
-        assert!(!has(&level_dat(0, Some(9), false), b"GameRules"));
+        assert!(!has(&level_dat(0, Some(9), LabGame::Usual), b"GameRules"));
     }
 }

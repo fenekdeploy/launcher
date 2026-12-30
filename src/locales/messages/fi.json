@@ -59,7 +59,6 @@
       "tester": "Testitili",
       "loading": "Ladataan ohjelmaa…",
       "unreachable": "Ohjelman palveluun ei juuri nyt saada yhteyttä.",
-      "retry": "Yritä uudelleen",
       "closed": "Ohjelma ei ole vielä alkanut.",
       "rules": "Säännöt",
       "signIn": "Kirjaudu käynnistimen tilillesi",
@@ -323,7 +322,7 @@
         "update": "Päivitä",
         "later": "Myöhemmin"
       },
-      "helpTip": "Ansiosi lasketaan kertomalla katselukerrat palkkiotasollasi. Ansiot maksetaan lyhyen odotusajan jälkeen. Voit lähettää enintään 10 videota päivässä, ja sinulla voi olla enintään 50 aktiivista videota kerrallaan."
+      "helpTip": "Ansionne lasketaan kertomalla katselukertojen määrä katselukohtaisella palkkiollanne. Maksua pitää odottaa hetki. Voitte lähettää enintään 10 videota päivässä, ja teillä voi olla enintään 50 aktiivista videota kerrallaan."
     },
     "palette": {
       "find": "Etsi",
@@ -2655,7 +2654,7 @@
       "graphicsShaders": "Iris-versiot ennen versiota 1.12, Oculus ja OptiFine toimivat vain OpenGL:llä",
       "zinkUsual": "Tavallinen",
       "zinkName": "Zink",
-      "zinkAsk": "Zinkillä peli toimii monta kertaa hitaammin: esimerkiksi 10 kuvaa sekunnissa 60:n sijaan. Ota se käyttöön vain, jos tarvitset shadereita.",
+      "zinkAsk": "Zinkillä peli toimii hitaammin ja shadereilla paljon hitaammin: noin 10 kuvaa sekunnissa. Ottakaa se käyttöön vain, jos tarvitsette shadereita.",
       "zinkTurnOn": "Ota Zink käyttöön",
       "zinkHint": "Zink tarjoaa täyden OpenGL 4.6 -tuen, joten OptiFinen ja Irisin shaderit toimivat, mutta peli hidastuu. Ensimmäisellä käynnistyskerralla ladataan noin 10 MB.",
       "playElsewhere": {
@@ -2852,7 +2851,7 @@
       "phoneRendererAuto": "Automaattinen",
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
-      "phoneRendererHint": "Automaattinen valitsee MobileGluesin versiolle 1.17 ja uudemmille sekä GL4ES:n versiolle 1.16 ja vanhemmille modipaketeille. Muuta tätä vain, jos pelin tai modin grafiikassa on virheitä.",
+      "phoneRendererHint": "Automaattinen valitsee MobileGluesin Minecraft-versiolle 1.17 ja uudemmille sekä GL4ES:n versiolle 1.16 ja vanhemmille. Muuttakaa tätä asetusta vain, jos pelissä tai modissa on grafiikan piirtoon liittyviä virheitä.",
       "phoneRendererWarnMobileglues": "MobileGlues ei tue vanhaa OpenGL 2.1:tä, joten Minecraft 1.16:ssa ja vanhemmissa versioissa näyttö voi jäädä tyhjäksi. Valitkaa GL4ES tai Automaattinen.",
       "memoryUnit": "MiB",
       "memoryOutside": "Tällä tietokoneella muistin enimmäismäärän on oltava {min, number, ::group-off}–{max, number, ::group-off} MiB.",
@@ -3520,11 +3519,13 @@
           "other": "Jokin muu"
         },
         "details": "Lisätiedot (valinnainen)",
-        "detailsExample": "Esimerkiksi: Chatissa joku pyytää tilisi salasanaa"
+        "detailsExample": "Esimerkiksi: Chatissa joku pyytää tilisi salasanaa",
+        "needReason": "Valitkaa, mikä on vialla."
       },
       "logsWait": "Lokeja etsitään vielä. Odottakaa hetki tai poistakaa valinta, jos haluatte lähettää palautteen ilman lokeja.",
       "logsFailed": "Lokeja ei löytynyt. Painakaa Lähetä-painiketta uudelleen tai poistakaa valinta, jos haluatte lähettää palautteen ilman lokeja.",
-      "refused": "Palvelu ei hyväksynyt palautetta, joten sitä ei lähetetty. Viestinne on yhä tässä. Poistakaa osa tiedostoista ja yrittäkää uudelleen."
+      "refused": "Palvelu ei hyväksynyt palautetta, joten sitä ei lähetetty. Viestinne on yhä tässä. Poistakaa osa tiedostoista ja yrittäkää uudelleen.",
+      "already": "Tämä saattaa jo löytyä käynnistimestä"
     },
     "deleteInstance": {
       "delete": "Poista asennus",
@@ -5061,7 +5062,11 @@
         "sourceCheckedLabel": "Luettelon tarkistama",
         "sourceCheckedTip": "Luettelon tarkistama: tiedosto on tallennettu palvelimillemme ja läpäissyt turvallisuustarkistuksen.",
         "trailer": "Traileri",
-        "trailerPlay": "Katso traileri"
+        "trailerPlay": "Katso traileri",
+        "tooBig": "Tässä modipaketissa on {count, plural, one {# modi} other {# modia}}. Se tarvitsee noin {needs} Gt muistia, mutta tällä puhelimella peli saa käyttöönsä noin {gets} Gt.",
+        "forComputer": "Tallenna tietokonetta varten",
+        "savedForComputer": "Tallennettu tietokonetta varten",
+        "installAnyway": "Asenna silti"
       },
       "add": {
         "title": "Lisää {title} asennukseen {name}",
@@ -5370,7 +5375,6 @@
       },
       "requests": {
         "hint": "Mitä olet pyytänyt lisättäväksi luetteloon ja miten kukin pyyntö on edennyt.",
-        "none": "Ei vielä pyyntöjä.",
         "refresh": "Päivitä",
         "states": {
           "queued": "Jonossa",
@@ -6143,7 +6147,6 @@
         "sharedNone": "Et ole vielä jakanut mitään.",
         "ready": "Valmiina jaettavaksi",
         "readyHelp": "Modeja sisältävät asennuksesi ja omat tiedostosi, joita et ole vielä jakanut.",
-        "readyNone": "Ei uutta jaettavaa.",
         "requests": "Omat pyynnöt",
         "changed": "Muutoksia",
         "checking": "Tarkistettavana",
@@ -6276,7 +6279,25 @@
         "newVersion": "Uusi versio",
         "whoFixed": "Vain modipaketin luoja päättää, ketkä saavat sen."
       },
-      "modpackIsInstallation": "Modipaketti asennetaan uutena asennuksena, jolla on oma Minecraft-versio, modilataaja ja modit."
+      "modpackIsInstallation": "Modipaketti asennetaan uutena asennuksena, jolla on oma Minecraft-versio, modilataaja ja modit.",
+      "packFit": {
+        "forPhone": "Tälle puhelimelle",
+        "tabs": {
+          "light": "Kevyet",
+          "heavy": "Raskaat",
+          "computer": "Tietokoneelle"
+        },
+        "fitHow": "Arvioimme sopivuuden puhelimesi muistin ja suorittimen sekä modipaketin modimäärän perusteella.",
+        "heavyHow": "Nämä voivat käynnistyä hitaasti ja pätkiä pelatessa. Listan lopussa ovat modipaketit, joiden modeja emme ole vielä laskeneet.",
+        "computerHow": "Näissä on niin paljon modeja, ettei puhelimen muisti yleensä riitä. Voit silti asentaa minkä tahansa näistä modipaketeista.",
+        "none": "Täällä ei ole vielä modipaketteja.",
+        "mods": "{count, plural, one {# modi} other {# modia}}",
+        "words": {
+          "light": "Kevyt",
+          "heavy": "Raskas",
+          "computer": "Tietokoneelle"
+        }
+      }
     },
     "worlds": {
       "title": "Maailmat kavereiden kanssa",
@@ -6345,13 +6366,6 @@
         "players": "{count, plural, =0 {Kukaan ei vielä pelaa} one {# pelaaja: {names}} other {# pelaajaa: {names}}}",
         "health": "{tps} TPS (yksi pelitikki kestää {ms} ms)",
         "behind": "{count, plural, one {Palvelin jäi jälkeen # kerran viimeisten 10 minuutin aikana} other {Palvelin jäi jälkeen # kertaa viimeisten 10 minuutin aikana}}",
-        "phases": {
-          "starting": "Käynnistyy",
-          "ready": "Auki",
-          "stopping": "Tallentuu ja sulkeutuu",
-          "exited": "Suljettu",
-          "restarting": "Käynnistyy uudelleen"
-        },
         "ended": {
           "stopped": "Maailma suljettiin ja tallennettiin.",
           "server_exited": "Maailman palvelin pysähtyi.",
@@ -6369,7 +6383,6 @@
         "titleUnknownStopping": "Maailmasi tallentuu ja sulkeutuu",
         "titleUnknownClosed": "Maailmasi on suljettu",
         "titleRestarting": "”{room}” käynnistyy uudelleen",
-        "restarting": "{why, select, hung {Palvelin jumittui klo {time}} other {Palvelin kaatui klo {time}}}. Käynnistin käynnistää sen uudelleen. Kaverisi voivat odottaa pelissä, ja heidän yhteytensä palautuu automaattisesti.",
         "restarted": "{why, select, hung {Palvelin jumittui klo {time} ja käynnistettiin uudelleen.} other {Palvelin kaatui klo {time} ja käynnistettiin uudelleen.}}",
         "restartMod": "Syynä saattoi olla modi ”{mod}”.",
         "restartCount": "Uudelleenkäynnistyksiä tunnin aikana: {count}/{limit}.",
@@ -6390,21 +6403,33 @@
           "saved": "Maailmasi on tallennettu.",
           "lastMinutes": "Viimeiset minuutit eivät ehkä tallentuneet."
         },
-        "memory": "Muisti: {used}/{max}"
+        "memory": "Muisti: {used}/{max}",
+        "titleStarting": "{room} käynnistyy",
+        "titleUnknownStarting": "Maailmanne käynnistyy",
+        "closesNext": "Maailma sulkeutuu, kun se on tallennettu.",
+        "titleReopening": "{room} avautuu uudelleen",
+        "titleUnknownReopening": "Maailmanne avautuu uudelleen",
+        "reopeningShort": "Yhteys katkesi. Kavereidesi yhteys palautuu automaattisesti.",
+        "titleUnknownRestarting": "Maailmanne käynnistyy uudelleen",
+        "crashed": "{why, select, hung {Palvelin jumittui klo {time}.} other {Palvelin kaatui klo {time}.}}",
+        "friendsReturn": "Kavereidesi yhteys palautuu automaattisesti."
       },
       "guest": {
         "title": "Huoneessa {room}",
         "connected": "Yhteys isäntään muodostettu. Käynnistä peli painamalla Pelaa.",
         "lost": "Yhteys isäntään katkesi.",
-        "path": {
-          "direct": "Yhteys: suoraan isännän tietokoneeseen.",
-          "relay": "Yhteys: välityspalvelimemme kautta. Tietokoneiden välille ei saatu suoraa yhteyttä.",
-          "relayIn": "Yhteys: välityspalvelimemme ({city}) kautta. Tietokoneiden välille ei saatu suoraa yhteyttä."
-        },
         "reconnecting": "Yhteys isäntään katkesi. Yhdistetään uudelleen…",
         "again": "Liity uudelleen",
         "titleUnknown": "Kaverin maailmassa",
-        "restarting": "Maailma käynnistyy uudelleen. Jos olet pelissä, peli yhdistää automaattisesti uudelleen heti, kun maailma on taas auki."
+        "restarting": "Maailma käynnistyy uudelleen. Jos olet pelissä, peli yhdistää automaattisesti uudelleen heti, kun maailma on taas auki.",
+        "titleLost": "Yhteys maailmaan {room} katkesi",
+        "titleRefused": "Maailmaan {room} liittyminen epäonnistui",
+        "route": {
+          "direct": "Suora yhteys isäntään",
+          "relay": "Yhteys välityspalvelimen kautta",
+          "relayIn": "Yhteys välityspalvelimen kautta: {city}"
+        },
+        "relayWhy": "Tietokoneiden välille ei saatu suoraa yhteyttä, joten yhteys kulkee välityspalvelimemme kautta."
       },
       "refusals": {
         "BAD_FRAME": "Isännän käynnistin ei ymmärtänyt käynnistintäsi. Päivitä molemmat käynnistimet.",
@@ -6644,7 +6669,6 @@
         "title": "Omat yksinpelimaailmat",
         "hint": "Voit kopioida ne kavereiden kanssa pelattaviksi maailmoiksi. Alkuperäinen jää omaan asennukseensa.",
         "meta": "{installation}, {game}",
-        "none": "Asennuksissasi ei ole vielä yksinpelimaailmoja.",
         "importNamed": "Tuo {name}",
         "metaSize": "{installation}, {game}, {size}"
       },
@@ -6804,7 +6828,18 @@
         "prepButton": "Lataa ennakkoon",
         "prepDone": "Kaikki on ladattu. Liittyminen kestää vain sekunteja, kun maailma avautuu.",
         "notify": "Ilmoita, kun maailma avautuu",
-        "closedTitle": "Maailma on suljettu"
+        "closedTitle": "Maailma on suljettu",
+        "metaOne": "odotetaan modia {mod}",
+        "metaMany": "modeja valmiina: {ready, number}/{total, number}",
+        "notMade": "maailmaa ei luotu",
+        "note": "{count, plural, one {Etsimme modia ja tarkistamme sen. Maailmasi luodaan automaattisesti, kun kaikki on valmista.} other {Etsimme modeja ja tarkistamme ne. Maailmasi luodaan automaattisesti, kun kaikki on valmista.}}",
+        "slow": "{count, plural, one {Tarkistus kestää tavallista kauemmin, mutta maailmanne luodaan silti automaattisesti. Ettekö halua odottaa? Pyytäkää kaverianne asentamaan tämä modi ja kutsukaa hänet sitten yksinpelimaailmaanne.} other {Tarkistus kestää tavallista kauemmin, mutta maailmanne luodaan silti automaattisesti. Ettekö halua odottaa? Pyytäkää kaverianne asentamaan nämä modit ja kutsukaa hänet sitten yksinpelimaailmaanne.}}",
+        "busy": "Modit ovat valmiina. Maailmanne luodaan automaattisesti, kun suljette pelin.",
+        "missingOne": "Modia {mod} ei löytynyt. Sen kanssa voi silti pelata yhdessä: pyytäkää kaverianne asentamaan sama modi ja kutsukaa hänet sitten yksinpelimaailmaanne.",
+        "missingMany": "Näitä modeja ei löytynyt. Niiden kanssa voi silti pelata yhdessä: pyytäkää kaverianne asentamaan samat modit ja kutsukaa hänet sitten yksinpelimaailmaanne.",
+        "stop": "Peruuta",
+        "remove": "Poista",
+        "play": "Avaa peli"
       },
       "signedOut": {
         "ownTitle": "Oma maailma kavereiden kanssa",
@@ -6812,10 +6847,6 @@
         "signInAgain": "Kirjautumisesi käynnistimen tilille on vanhentunut. Kirjaudu uudelleen.",
         "serversTitle": "Palvelimet verkossa",
         "serversText": "Isoja palvelimia, joilla on omat yhteisönsä. Et tarvitse käynnistimen tiliä.",
-        "serversLoading": "Etsitään palvelimia…",
-        "serversOfflineTitle": "Ei internetyhteyttä",
-        "serversOfflineText": "Palvelimet näkyvät tässä, kun käynnistin on taas verkossa.",
-        "serversNone": "Ei näytettäviä palvelimia juuri nyt.",
         "moreTitle": "Mitä muuta käynnistimen tili tarjoaa",
         "skinsTitle": "Skinit ja viitat",
         "skinsText": "HD-laatuisia ja animoituja. Näkyvät kaikille, joilla on käynnistimen modi.",
@@ -6890,8 +6921,6 @@
         "offHint": "Modi on poistettu käytöstä asetuksissa. Ota se käyttöön, niin se toimii pelin seuraavasta käynnistyksestä alkaen.",
         "turnedOn": "Käynnistimen modi on käytössä. Käynnistä peli uudelleen, niin voit kutsua kavereita.",
         "turnOn": "Ota käyttöön",
-        "modsTitle": "Nämä modit eivät asennu kavereille automaattisesti",
-        "modsHint": "Näitä modeja ei ole käynnistimen luettelossa. Lisää ne linkillä Modit-välilehdellä, poista ne asennuksesta tai avaa maailma silti, jos kavereillasi on jo samat modit.",
         "showFiles": "Näytä tiedostot",
         "tag": "Yksinpelimaailma",
         "openWhile": "Avoinna, kun {owner} pelaa",
@@ -6899,10 +6928,20 @@
         "phoneLimit": "Enintään {count, plural, one {# kaveri} other {# kaveria}} kerrallaan: puhelin pyörittää sekä maailmaa että peliäsi, joten se kuumenee enemmän ja akku kuluu nopeammin.",
         "phoneWeakTitle": "Tämä puhelin ei jaksa pyörittää maailmaa kavereille",
         "phoneWeakHint": "Palvelin ja peli toimivat yhdessä liian hitaasti tällä puhelimella. Kaverisi voivat sen sijaan kutsua sinut omaan maailmaansa.",
-        "harmfulTitle": "Nämä modit on estetty haitallisina",
-        "harmfulHint": "Poista ne asennuksesta ennen kuin avaat maailman kavereille.",
         "openAnyway": "Avaa silti",
-        "tooManyInvites": "Tähän maailmaan on jo 20 voimassa olevaa kutsua. Jokainen on voimassa vuorokauden, joten yrittäkää myöhemmin uudelleen."
+        "tooManyInvites": "Tähän maailmaan on jo 20 voimassa olevaa kutsua. Jokainen on voimassa vuorokauden, joten yrittäkää myöhemmin uudelleen.",
+        "phoneWeakShort": "Pyytäkää mieluummin kavereitanne kutsumaan teidät omaan maailmaansa.",
+        "harmfulOne": "Modi {mod} on vaarallinen",
+        "harmfulMany": "Vaarallisia modeja: {count, number}",
+        "harmfulRemove": "{count, plural, one {Poistakaa se, niin voitte kutsua kavereita.} other {Poistakaa ne, niin voitte kutsua kavereita.}}",
+        "waitOne": "Etsitään modia {mod}",
+        "waitMany": "Etsitään modeja: {ready, number}/{total, number} valmiina",
+        "waitHint": "Kun modi on tarkistettu, voit kutsua kavereita.",
+        "missingOne": "Modia {mod} ei löytynyt",
+        "missingMany": "{count, plural, one {# modia ei löytynyt} other {# modia ei löytynyt}}",
+        "missingHint": "{count, plural, one {Kavereiden on asennettava se itse.} other {Kavereiden on asennettava ne itse.}}",
+        "failedTitle": "Maailman avaaminen kavereille epäonnistui",
+        "again": "Yritä uudelleen"
       },
       "openCount": "Auki · {online}/{max}",
       "playingCount": "{online}/{max}",
@@ -6925,10 +6964,6 @@
         "stopAndStart": "Sulje maailma ja siirrä",
         "starting": "Valmistellaan…",
         "betterAction": "Siirrä pelaajalle {nick}",
-        "sourceTitle": "Isännöinti siirretään pelaajalle {nick}",
-        "sourceTitleUnknown": "Isännöintiä siirretään",
-        "targetTitle": "{nick} haluaa siirtää isännöinnin teille",
-        "targetTitleUnknown": "Maailman isännöinnin vastaanotto",
         "offerMeta": "{size} · {files, plural, one {# tiedosto} other {# tiedostoa}}",
         "offerHint": "Hyväksykää tällä tietokoneella, niin maailma ladataan ja teistä tulee sen isäntä. Teidän on hyväksyttävä Minecraftin käyttöoikeussopimus (EULA) ennen maailman ensimmäistä avaamista. Älkää sulkeko Fenekiä ennen kuin siirto on valmis.",
         "phoneOnly": "Avatkaa Fenek tietokoneella, jotta voitte vastaanottaa tämän maailman ja toimia sen isäntänä.",
@@ -6942,16 +6977,31 @@
         "expired": "Siirtopyyntö vanheni ennen sen hyväksymistä.",
         "phases": {
           "preparing": "Varmuuskopioidaan maailmaa ja valmistellaan siirtoa…",
-          "waiting": "Odotetaan, että uusi isäntä hyväksyy siirron tietokoneellaan…",
-          "sending": "Lähetetään maailman tiedostoja…",
-          "receiving": "Ladataan ja tarkistetaan maailman tiedostoja…",
-          "committing": "Siirretään huoneen omistajuutta…",
-          "done": "Siirto valmis.",
-          "failed": "Siirto epäonnistui."
-        }
+          "committing": "Siirretään huoneen omistajuutta…"
+        },
+        "targetTitle": "{nick} siirtää maailman ”{room}” teille",
+        "offerShort": "Jatkossa maailma toimii teidän tietokoneellanne.",
+        "sending": "Siirretään maailmaa ”{room}”",
+        "receiving": "Ladataan maailmaa ”{room}”",
+        "handed": "Maailma ”{room}” on siirretty",
+        "taken": "Maailma ”{room}” on nyt teidän",
+        "notDone": "Maailman ”{room}” siirto epäonnistui",
+        "waitingFor": "Odotetaan, että {nick} hyväksyy siirron tietokoneellaan…",
+        "acceptAgain": "Hyväksy uudelleen"
       },
       "keptOnPhone": "Tällä puhelimella",
-      "phoneRoom": "Huoneen avaamiseen tarvitsette tietokoneen. Puhelimella voitte kutsua kavereita suoraan pelistä: avatkaa yksinpelimaailma ja napauttakaa ”Kutsu kavereita”."
+      "phoneRoom": "Huoneen avaamiseen tarvitsette tietokoneen. Puhelimella voitte kutsua kavereita suoraan pelistä: avatkaa yksinpelimaailma ja napauttakaa ”Kutsu kavereita”.",
+      "disconnectShort": "Poistu",
+      "missing": {
+        "more": "{count, plural, one {ja # muu} other {ja # muuta}}",
+        "title": "Modit luettelon ulkopuolelta: {count, number}",
+        "states": {
+          "searching": "Etsitään",
+          "checking": "Tarkistetaan",
+          "ready": "Valmis",
+          "not_found": "Ei löytynyt"
+        }
+      }
     },
     "advancements": {
       "title": "Saavutukset",
@@ -7174,7 +7224,6 @@
       "paging": "Luettelon sivut",
       "loading": "Ladataan luetteloa",
       "failed": "Luettelon lataaminen epäonnistui. Tarkista yhteys ja yritä uudelleen.",
-      "retry": "Yritä uudelleen",
       "nothing": "Mitään ei löytynyt. Muuta hakua tai suodattimia.",
       "reset": "Nollaa suodattimet",
       "detailsLoading": "Ladataan tietoja",
@@ -7855,7 +7904,12 @@
       "noticeZypper": "Tämä käynnistin on asennettu .rpm-paketista ja saa päivitykset zypper-pakettivarastostamme.",
       "availableBodyRestart": "Lataa päivitys ja asenna se käynnistämällä käynnistin uudelleen.",
       "readyBodyRestart": "Päivitys on ladattu ja tarkistettu. Tämä käynnistin ei ole asennuskansiossaan, joten päivitys asentuu vasta, kun käynnistät käynnistimen uudelleen.",
-      "readyShortRestart": "Ladattu. Asenna käynnistämällä käynnistin uudelleen."
+      "readyShortRestart": "Ladattu. Asenna käynnistämällä käynnistin uudelleen.",
+      "space": {
+        "needsSpace": "Päivitys tarvitsee tilaa",
+        "barTitle": "Päivitykselle ei ole tarpeeksi tilaa",
+        "barSub": "Tilaa tarvitaan {need}, mutta vapaana on vain {free}."
+      }
     },
     "downloads": {
       "title": "Lataukset",
@@ -8499,7 +8553,8 @@
       },
       "safetyTipShort": "Älkää kertoko salasanaanne tai sähköposti- ja tekstiviesteissä saamianne koodeja kenellekään, edes kavereille.",
       "askTitle": "Kirjautukaa sisään kysyäksenne Fenekiltä",
-      "askSignedOut": "Kysymyksenne on tallennettu. Näette sen täällä, kun kirjaudutte sisään. Tili on ilmainen."
+      "askSignedOut": "Kysymyksenne on tallennettu. Näette sen täällä, kun kirjaudutte sisään. Tili on ilmainen.",
+      "askFirst": "Se voi auttaa ratkaisemaan modeihin, pelin kaatumiseen ja kavereiden kanssa pelaamiseen liittyviä ongelmia. Tili on ilmainen."
     },
     "voice": {
       "call": "Soita",
@@ -9641,7 +9696,8 @@
         "noSpace": "Puhelimessa ei ole tarpeeksi tilaa tälle tiedostolle.",
         "tooLarge": "Tiedosto on liian suuri käynnistimelle.",
         "unreadable": "Tiedoston lukeminen epäonnistui.",
-        "addShaderPack": "Lisää shaderit"
+        "addShaderPack": "Lisää shaderit",
+        "bedrockWorld": "Tämä maailma on Minecraftin puhelin- ja konsoliversiosta (Bedrock Edition). Sitä ei voi avata Java Editionissa."
       },
       "folderFallback": {
         "titles": {
@@ -9963,7 +10019,8 @@
         "warning": "Jos et juuri itse kirjoittanut tätä, paina ”Ei nyt”."
       },
       "journal": {
-        "fatalAlert": "Käynnistin pysähtyi sisäisen virheen vuoksi.\n\nVirheen tiedot on tallennettu. Käynnistäkää käynnistin uudelleen lähettääksenne virheraportin."
+        "fatalAlert": "Käynnistin pysähtyi sisäisen virheen vuoksi.\n\nVirheen tiedot on tallennettu. Käynnistäkää käynnistin uudelleen lähettääksenne virheraportin.",
+        "noWebview": "Käynnistin ei käynnisty, koska Windowsin WebView2-komponentti puuttuu.\n\nAsentakaa Fenek Launcher uudelleen, niin komponentti palautuu. Maailmanne ja modinne ovat tallessa."
       },
       "discord": {
         "getLauncher": "Lataa käynnistin",
@@ -10522,7 +10579,7 @@
       "spare": {
         "title": "Käynnistimen turhat tiedostot · {size}",
         "text": "Peliversiot, kirjastot ja Java, joita mikään asennus ei enää tarvitse, sekä kesken jääneet lataukset. Maailmat, modit ja kuvankaappaukset säilyvät.",
-        "short": "Tarpeettomat peliversiot, Java ja kesken jääneet lataukset. Maailmat ja modit säilyvät.",
+        "short": "Tarpeettomat peliversiot. Maailmat ja modit säilyvät.",
         "button": "Poista",
         "clearing": "Poistetaan…"
       },
@@ -10545,15 +10602,18 @@
         "title": "Järjestelmän tallennustila",
         "text": "Järjestelmä näyttää suuret ja väliaikaiset tiedostot sekä käyttämättömät sovellukset.",
         "phoneTitle": "Puhelimen tallennustila",
-        "phoneText": "Android näyttää, mikä vie tallennustilaa.",
+        "phoneText": "Näyttää, mikä vie tallennustilaa.",
         "button": "Avaa"
       },
       "takes": "Vie tilaa noin {size}",
       "freeNow": "Levyllä on vapaana {free}",
-      "waitsOther": "Käynnistin tekee aloittamansa loppuun automaattisesti, kun tilaa on tarpeeksi.",
+      "waitsOther": "Käynnistin jatkaa automaattisesti siitä, mihin jäi, kun tilaa on tarpeeksi.",
       "hintMove": "Levy {disk} on melkein täynnä. Levyllä {other} on vapaana {free}. Siirretäänkö pelit sinne?",
       "hintMoveButton": "Siirrä levylle {other}",
-      "hintLow": "{where, select, phone {Puhelimen muisti} none {Levy} other {Levy {disk}}} on melkein täynnä: vapaana {free}."
+      "hintLow": "{where, select, phone {Puhelimen muisti} none {Levy} other {Levy {disk}}} on melkein täynnä: vapaana {free}.",
+      "leadUpdate": "Käynnistimen päivitys tarvitsee {need} tilaa, mutta {where, select, phone {puhelimen muistissa} none {levyllä} other {levyllä {disk}}} on vapaana vain {free}.",
+      "waitsUpdate": "Päivitys jatkuu automaattisesti, kun tilaa on tarpeeksi.",
+      "waitsUpdatePhone": "Sen jälkeen päivitys jatkuu automaattisesti."
     },
     "startup": {
       "title": "Käynnistys",
@@ -10592,6 +10652,37 @@
       "help2": "Asentakaa tarjolla oleva macOS- tai Safari-päivitys.",
       "help3": "Avatkaa käynnistin uudelleen.",
       "title": "Päivittäkää Safari"
+    },
+    "loadFailed": {
+      "offlineTitle": "Ei nettiyhteyttä",
+      "offlineText": "Voit silti pelata ilman nettiä. Sivu latautuu itsestään, kun yhteys palautuu.",
+      "title": "Sivun lataus epäonnistui",
+      "retry": "Yritä uudelleen"
+    },
+    "signInWays": {
+      "noGameText": "Ostitteko pelin toisella sähköpostiosoitteella? Kirjautukaa sillä tilillä. Puhelimen tai konsolin Minecraft (Bedrock) on erillinen peli, eikä se käy tähän.",
+      "buy": "Osta peli",
+      "other": "Käytä toista tiliä",
+      "byNick": "Pelaa nimimerkillä",
+      "childTitle": "Tämä on lapsen tili",
+      "childText": "Pyytäkää aikuista sallimaan verkkopelaaminen Microsoftin perheasetuksissa. Kirjautukaa sitten uudelleen.",
+      "family": "Perheasetukset",
+      "termsTitle": "Xboxin ehdot on vielä hyväksyttävä",
+      "termsText": "Kirjautukaa tällä tilillä osoitteessa xbox.com ja hyväksykää ehdot. Kirjautukaa sitten täällä uudelleen.",
+      "xbox": "Avaa xbox.com",
+      "declinedTitle": "Kirjautuminen peruttiin puhelimella",
+      "declinedText": "Jos peruitte vahingossa, hankkikaa uusi koodi.",
+      "offlineTitle": "Koodin hakeminen epäonnistui",
+      "retry": "Yritä uudelleen",
+      "savedReauth": "Kirjautukaa uudelleen tilille {name}",
+      "savedReauthText": "Kirjautuminen on vanhentunut, ja Microsoft pyytää kirjautumaan uudelleen. Peli ei käynnisty ennen sitä.",
+      "savedNoGame": "Tilillä {name} ei ole enää peliä",
+      "savedNoGameText": "Game Pass -tilauksenne on saattanut päättyä. Uusikaa se tai kirjautukaa tilillä, jolla peli on ostettu.",
+      "savedRestricted": "Tiliä {name} on rajoitettu",
+      "setupNick": "Vielä tarvitaan nimimerkki",
+      "setupNickText": "Peli on ostettu, mutta se ei käynnisty ilman nimimerkkiä.",
+      "setupXbox": "Vielä tarvitaan Xbox-profiili",
+      "savedRestrictedText": "Pyytäkää aikuista sallimaan verkkopelaaminen Microsoftin perheasetuksissa."
     }
   },
   "errors": {
@@ -10744,7 +10835,7 @@
     "Deleting the old data folder": "Vanhan datakansion poistaminen",
     "Couldn’t save details of an interrupted operation.": "Keskeytyneen toiminnon tietoja ei voitu tallentaa.",
     "Couldn’t download {what} (HTTP {status}).": "Lataaminen epäonnistui: {what} (HTTP {status}).",
-    "The map stopped drawing.": "Kartan piirtäminen pysähtyi.",
+    "The map stopped rendering.": "Kartan piirtäminen pysähtyi.",
     "Duplicating stopped.": "Monistaminen keskeytettiin.",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "Jokaisen JVM-parametrin on alettava merkillä ”-”, ja arvo kirjoitetaan merkin ”=” jälkeen: {option}",
     "Each part of the feed can only be hidden once.": "Kunkin uutisosion voi piilottaa vain kerran.",
@@ -10821,7 +10912,7 @@
     "mod loader metadata": "modilataajan metatiedot",
     "There’s no Java program at this path.": "Tästä polusta ei löytynyt Java-ohjelmaa.",
     "No RTX Remix release found.": "RTX Remix -julkaisua ei löytynyt.",
-    "The mirror has no address for this.": "Peilipalvelimella ei ole osoitetta.",
+    "The mirror doesn’t have this file.": "Peilipalvelimella ei ole osoitetta.",
     "No modpacks were found in this launcher’s folder.": "Tämän käynnistimen kansiosta ei löytynyt modipaketteja.",
     "There’s no client for this source.": "Tälle lähteelle ei ole asiakasohjelmaa.",
     "There’s no download waiting for an answer.": "Yksikään lataus ei odota vastausta.",
@@ -11041,7 +11132,7 @@
     "The host changed the room's mods. Press Play again to get them.": "Isäntä muutti huoneen modeja. Lataa ne painamalla Pelaa uudelleen.",
     "The host’s address doesn’t match.": "Isännän osoite ei täsmää.",
     "Can’t reach the host’s computer.": "Isännän tietokoneeseen ei saada yhteyttä.",
-    "The host’s nick can’t join as a guest.": "Isännän nimimerkillä ei voi liittyä vieraaksi.",
+    "The host’s nick isn’t available to guests.": "Isännän nimimerkillä ei voi liittyä vieraaksi.",
     "The icon can’t be larger than 512 KB.": "Kuvakkeen koko voi olla enintään 512 kt.",
     "Couldn’t read the icon.": "Kuvaketta ei voitu lukea.",
     "The icon must be a PNG, JPEG or WebP picture no larger than 2048 pixels.": "Kuvakkeen on oltava PNG-, JPEG- tai WebP-kuva, jonka koko on enintään 2048 pikseliä.",
@@ -11113,7 +11204,7 @@
     "Couldn’t read the modpack.": "Modipakettia ei voitu lukea.",
     "Couldn’t save the modpack.": "Modipakettia ei voitu tallentaa.",
     "Couldn’t connect to the mods catalog.": "Modiluettelon asiakasohjelmaa ei voitu luoda.",
-    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or pick its version for this installation’s lwjgl3ify.": "mods-kansiossa on eri lwjgl3ify-koontiversio kuin tämän asennuksen {version}. Poista se mods-kansiosta tai valitse sen versio asennuksen lwjgl3ify-versioksi.",
+    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or choose the same lwjgl3ify version in this installation’s settings.": "mods-kansiossa on eri lwjgl3ify-koontiversio kuin tämän asennuksen {version}. Poista se mods-kansiosta tai valitse sen versio asennuksen lwjgl3ify-versioksi.",
     "The monthly limit can’t be more than {max} MiB.": "Kuukausiraja voi olla enintään {max} MiB.",
     "The new folder can’t be inside the current data folder or contain it.": "Uusi kansio ei voi olla nykyisen datakansion sisällä eikä sisältää sitä.",
     "The file you opened isn’t there anymore. Open it again.": "Avattua tiedostoa ei enää ole. Avaa se uudelleen.",
@@ -11222,7 +11313,7 @@
     "The world server stopped while starting.": "Maailman palvelin sammui käynnistyksen aikana.",
     "The world server with the new mods didn’t shut down properly.": "Maailman palvelin, jossa oli uudet modit, ei sulkeutunut oikein.",
     "Couldn’t set up protection for the world server.": "Maailman palvelimen suojausta ei voitu ottaa käyttöön.",
-    "The world server's settings are too large for a world.": "Maailman palvelimen asetukset ovat liian suuret maailmalle.",
+    "The world server’s settings take up too much space.": "Maailman palvelimen asetukset ovat liian suuret maailmalle.",
     "The world update stopped.": "Maailman päivitys keskeytyi.",
     "The world’s data pack folder isn’t actually a folder.": "Maailman datapakettikansio ei ole kansio.",
     "The world's earlier mods are gone. Restore one of its backups.": "Maailman aiemmat modit puuttuvat. Palauta jokin maailman varmuuskopioista.",
@@ -11246,7 +11337,6 @@
     "There’s no folder with this code. Check the code and try again.": "Tällä koodilla ei löydy kansiota. Tarkista koodi ja yritä uudelleen.",
     "There’s no game log to share yet.": "Jaettavaa pelilokia ei vielä ole.",
     "There’s no gamepad mod for this version of the game yet.": "Tälle peliversiolle ei vielä ole peliohjainmodia.",
-    "There’s nothing here the launcher can bring in: no instance from another launcher, no mods folder and no game folder.": "Täällä ei ole tuotavaa asennusta: ei toisen käynnistimen asennusta, modikansiota eikä pelikansiota.",
     "There’s no pack with this code. Check the code and try again.": "Tällä koodilla ei löydy modipakettia. Tarkista koodi ja yritä uudelleen.",
     "There’s no sign-in with that identifier.": "Tällä tunnisteella ei löydy kirjautumista.",
     "There’s no unfinished search.": "Keskeneräistä hakua ei ole.",
@@ -11286,12 +11376,12 @@
     "This backup is too old to become a new installation.": "Tämä varmuuskopio on liian vanha uuden asennuksen luomiseen.",
     "This backup doesn’t exist anymore.": "Tätä varmuuskopiota ei enää ole.",
     "This block can’t be added to this installation.": "Tätä modiryhmää ei voi lisätä tähän asennukseen.",
-    "This change to your favourites can’t be made.": "Tätä muutosta suosikkeihin ei voi tehdä.",
+    "The launcher can’t change your favorites this way.": "Tätä muutosta suosikkeihin ei voi tehdä.",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "Tämä lapsen tili on lisättävä Microsoft-perheryhmään tai vanhemman on sallittava verkkopelaaminen.",
     "This code has expired. Show a new one on the computer.": "Tämä koodi ei ole enää voimassa. Näytä uusi koodi tietokoneella.",
-    "This code leads to a different pack, not the one this installation was made from.": "Tämä koodi johtaa eri modipakettiin kuin siihen, josta tämä asennus luotiin.",
-    "This code no longer leads to a pack. Ask for a new one.": "Tämä koodi ei enää johda modipakettiin. Pyydä uusi koodi.",
-    "This code now leads to a different version of the pack. Open the code again.": "Tämä koodi johtaa nyt modipaketin eri versioon. Avaa koodi uudelleen.",
+    "This code is for a different pack, not the one this installation was made from.": "Tämä koodi johtaa eri modipakettiin kuin siihen, josta tämä asennus luotiin.",
+    "This pack code no longer works. Ask for a new one.": "Tämä koodi ei enää johda modipakettiin. Pyydä uusi koodi.",
+    "This code is now for a different version of the pack. Enter the code again.": "Tämä koodi johtaa nyt modipaketin eri versioon. Avaa koodi uudelleen.",
     "Couldn’t find this collection. Only public collections can be read, so check that it isn’t private.": "Kokoelmaa ei löytynyt. Vain julkisia kokoelmia voi lukea. Tarkista, ettei kokoelma ole yksityinen.",
     "This computer has {physicalMib} MiB of memory. The game ({gameMib} MiB), the world server ({serverMib} MiB) and the system ({reserveMib} MiB) need more. Give the server or the game less memory.": "Tässä tietokoneessa on {physicalMib} MiB muistia. Peli ({gameMib} MiB), maailman palvelin ({serverMib} MiB) ja järjestelmä ({reserveMib} MiB) tarvitsevat yhteensä enemmän. Varaa palvelimelle tai pelille vähemmän muistia.",
     "This computer is already in a room. Leave it first.": "Tämä tietokone on jo huoneessa. Poistu siitä ensin.",
@@ -11315,8 +11405,8 @@
     "This folder can’t be turned into an installation.": "Tästä kansiosta ei voi luoda asennusta.",
     "This folder has too many files with that name.": "Tässä kansiossa on liian monta samannimistä tiedostoa.",
     "This folder isn’t a Minecraft world.": "Tämä kansio ei ole Minecraft-maailma.",
-    "This game run doesn’t exist.": "Tällaista pelikertaa ei ole.",
-    "This game run is unknown.": "Tätä pelikertaa ei tunneta.",
+    "This game session doesn’t exist.": "Tällaista pelikertaa ei ole.",
+    "The launcher doesn’t recognize this game session.": "Tätä pelikertaa ei tunneta.",
     "This game version isn’t available while safe chat is on, because it doesn’t have our mod that hides bad words and links.": "Tämä peliversio ei ole käytettävissä, kun turvallinen chat on käytössä: siinä ei ole modiamme, joka piilottaa rumat sanat ja linkit.",
     "This installation already exists.": "Tällainen asennus on jo olemassa.",
     "This installation can’t have any more pinned files.": "Tässä asennuksessa on jo enimmäismäärä kiinnitettyjä tiedostoja.",
@@ -11334,7 +11424,7 @@
     "This installation is too large to export as a modpack.": "Tämä asennus on liian suuri vietäväksi modipakettina.",
     "This installation needs Java 9 or newer. Choose another Java for it, or Auto.": "Tämä asennus tarvitsee Java 9:n tai uudemman. Valitse sille toinen Java tai Automaattinen.",
     "This installation record was written by a newer launcher.": "Tämän asennuksen tiedot on luotu käynnistimen uudemmalla versiolla.",
-    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app does not have it yet: it comes with an update.": "Tämä asennus käynnistyy launchwrapperin kautta (Forge versioon 1.12.2 asti, LiteLoader), joka tarvitsee puhelimessa Java 8:n. Tässä sovellusversiossa sitä ei vielä ole. Se tulee päivityksessä.",
+    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app doesn’t have it yet. It will be added in an update.": "Tämä asennus käynnistyy launchwrapperin kautta (Forge versioon 1.12.2 asti, LiteLoader), joka tarvitsee puhelimessa Java 8:n. Tässä sovellusversiossa sitä ei vielä ole. Se tulee päivityksessä.",
     "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which runs on Java 8 only. Choose Java 8 for it, or Auto.": "Tämä asennus käynnistyy launchwrapperin kautta (Forge versioon 1.12.2 asti, LiteLoader), joka toimii vain Java 8:lla. Valitse sille Java 8 tai Automaattinen.",
     "This installation uses the game's shared server list.": "Tämä asennus käyttää pelin yhteistä palvelinluetteloa.",
     "This installation was created by a newer launcher and is read-only here.": "Tämä asennus on luotu käynnistimen uudemmalla versiolla, eikä sitä voi muokata täällä.",
@@ -11424,7 +11514,7 @@
     "This screenshot no longer exists.": "Tätä kuvankaappausta ei enää ole.",
     "This search can’t be done.": "Tämä haku ei ole mahdollinen.",
     "This server is not in the game's server list.": "Tämä palvelin ei ole pelin palvelinluettelossa.",
-    "This sign-in was replaced by a newer account action.": "Uudempi tilitoiminto on korvannut tämän kirjautumisen.",
+    "This sign-in was canceled because you did something else with your accounts.": "Uudempi tilitoiminto on korvannut tämän kirjautumisen.",
     "This theme isn’t one of the built-in themes or one of yours.": "Tätä teemaa ei ole valmiiden eikä omien teemojesi joukossa.",
     "This value is out of range.": "Tämä arvo on sallittujen rajojen ulkopuolella.",
     "This version has changed. Try again.": "Tämä versio on muuttunut. Yritä uudelleen.",
@@ -11569,7 +11659,7 @@
     "The public mirror is paused for now.": "Julkinen peilipalvelin on tilapäisesti tauolla.",
     "The review service could not be reached. Try again later.": "Arvostelupalveluun ei saatu yhteyttä. Yritä myöhemmin uudelleen.",
     "The room's installation no longer exists.": "Tämän huoneen asennusta ei ole enää olemassa.",
-    "This computer has no graphics driver to install.": "Tälle tietokoneelle ei ole sopivaa näytönohjaimen ajuria.",
+    "There’s no suitable graphics driver for this computer.": "Tälle tietokoneelle ei ole sopivaa näytönohjaimen ajuria.",
     "This computer is not in that room now.": "Tämä tietokone ei ole tällä hetkellä tuossa huoneessa.",
     "This is not available on a phone.": "Tämä ei ole käytettävissä puhelimessa.",
     "This isn’t a supported transaction link.": "Tätä tapahtumalinkkiä ei tueta.",
@@ -11580,7 +11670,7 @@
     "Write a few words first.": "Kirjoittakaa ensin muutama sana.",
     "Couldn’t connect the cloud: the sign-in was declined.": "Pilvipalvelua ei voitu yhdistää: kirjautuminen hylättiin.",
     "The cloud didn’t finish signing you in.": "Pilvipalveluun kirjautuminen jäi kesken.",
-    "This build of the launcher can’t connect this cloud.": "Tämä käynnistimen koontiversio ei voi yhdistää tähän pilvipalveluun.",
+    "This build of the launcher can’t connect to this cloud service.": "Tämä käynnistimen koontiversio ei voi yhdistää tähän pilvipalveluun.",
     "Sync doesn’t know this world.": "Synkronointi ei tunnista tätä maailmaa.",
     "Video languages must be up to 8 unique known language tags.": "Videon kieliksi voit valita enintään 8 eri kieltä, joiden kielitunnisteet tunnetaan.",
     "A world’s view distance must be between 4 and 16 chunks.": "Maailman piirtoetäisyyden on oltava 4–16 lohkoa.",
@@ -11604,10 +11694,10 @@
     "The current host refused the world handoff.": "Nykyinen isäntä hylkäsi maailman siirron.",
     "The transferred world files failed verification.": "Siirretyt maailman tiedostot eivät läpäisseet eheystarkistusta.",
     "The world handoff contains an invalid file entry.": "Maailman siirrossa on virheellinen tiedostomerkintä.",
-    "The world handoff manifest does not match what the room promised.": "Siirrettävien tiedostojen luettelo ei vastaa huoneen ilmoittamaa luetteloa.",
+    "The list of transferred world files doesn’t match the one the room sent earlier.": "Siirrettävien tiedostojen luettelo ei vastaa huoneen ilmoittamaa luetteloa.",
     "The world handoff size does not match its files.": "Maailman siirron koko ei vastaa tiedostojen kokoa.",
     "The world handoff was cancelled.": "Maailman siirto peruttiin.",
-    "This world handoff uses an unsupported format.": "Tässä maailman siirrossa käytettyä muotoa ei tueta.",
+    "This world can’t be handed over because its format isn’t supported.": "Tässä maailman siirrossa käytettyä muotoa ei tueta.",
     "This file isn’t a Minecraft mod (.jar).": "Tämä tiedosto ei ole Minecraft-modi (.jar).",
     "Drag in just one folder, zip or .mrpack.": "Vedä tähän vain yksi kansio, zip tai .mrpack.",
     "Too many files selected.": "Liian monta tiedostoa valittu.",
@@ -11650,7 +11740,7 @@
     "The check found a problem in a friend’s mod, so it was removed from this installation. Press Play again to start without it.": "Tarkistuksessa löytyi ongelma kaverin modista, joten se poistettiin tästä asennuksesta. Käynnistä peli ilman sitä painamalla uudelleen Pelaa.",
     "The file couldn’t be added to this installation.": "Tiedostoa ei voitu lisätä tähän asennukseen.",
     "The modpack’s name or description has words or a link that can’t be shown to everyone. Change them and publish again.": "Modipaketin nimessä tai kuvauksessa on sanoja tai linkki, joita ei voi näyttää kaikille. Muokkaa niitä ja julkaise uudelleen.",
-    "This code leads to a pack, not to a single file.": "Tämä koodi vie modipakettiin, ei yksittäiseen tiedostoon.",
+    "This code is for a pack, not a single file.": "Tämä koodi vie modipakettiin, ei yksittäiseen tiedostoon.",
     "This file can’t be added here.": "Tätä tiedostoa ei voi lisätä tänne.",
     "This file is still being checked, and this computer’s sandbox can’t turn off the internet for it. Try again once the check is done.": "Tiedoston tarkistus on vielä kesken, eikä tämän tietokoneen hiekkalaatikko voi estää sen internetyhteyttä. Yritä uudelleen, kun tarkistus on valmis.",
     "This file is still being checked. Try again in a few minutes.": "Tiedoston tarkistus on vielä kesken. Yritä uudelleen muutaman minuutin kuluttua.",
@@ -11714,6 +11804,8 @@
     "There is not enough free disk space for the download.": "Lataukseen ei ole tarpeeksi vapaata levytilaa.",
     "Too many native libraries for LabyMod.": "Liikaa natiivikirjastoja LabyModille.",
     "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "Tämän huoneen modipakettia ei voi asentaa, koska siinä on modeja, joita ei ole sen luettelossa. Pyytäkää omistajaa avaamaan maailma modeineen uudelleen.",
-    "Your device’s clock is wrong. Set the right date and time, then try again.": "Laitteen kello on väärässä ajassa. Asettakaa oikea päivämäärä ja kellonaika ja yrittäkää uudelleen."
+    "Your device’s clock is wrong. Set the right date and time, then try again.": "Laitteen kello on väärässä ajassa. Asettakaa oikea päivämäärä ja kellonaika ja yrittäkää uudelleen.",
+    "There’s nothing to bring in here. Choose another launcher’s folder, a mods folder or a zip with a world.": "Täällä ei ole mitään siirrettävää. Valitse toisen käynnistimen kansio, modikansio tai maailman sisältävä zip-tiedosto.",
+    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "Tämä maailma on Minecraftin puhelin- tai konsoliversiosta (Bedrock Edition). Sitä ei voi avata Java Editionissa."
   }
 }

@@ -59,7 +59,6 @@
       "tester": "Llogari testimi",
       "loading": "Po ngarkohet programi…",
       "unreachable": "Shërbimi i programit nuk është i disponueshëm për momentin.",
-      "retry": "Provo sërish",
       "closed": "Programi ende nuk është hapur.",
       "rules": "Rregullat",
       "signIn": "Hyr në llogarinë e Launcher-it",
@@ -323,7 +322,7 @@
         "update": "Përditësoni",
         "later": "Më vonë"
       },
-      "helpTip": "Shikimet shumëzohen me tarifën tuaj dhe fitimi mbahet për pak kohë para pagesës. Mund të dërgoni deri në 10 video në ditë dhe të keni deri në 50 video aktive njëkohësisht."
+      "helpTip": "Shikimet shumëzohen me tarifën tuaj dhe duhet të prisni pak para se të merrni pagesën. Mund të dërgoni deri në 10 video në ditë dhe të keni deri në 50 video aktive njëkohësisht."
     },
     "palette": {
       "find": "Gjej",
@@ -2655,7 +2654,7 @@
       "graphicsShaders": "Iris para versionit 1.12, Oculus dhe OptiFine punojnë vetëm me OpenGL",
       "zinkUsual": "E zakonshme",
       "zinkName": "Zink",
-      "zinkAsk": "Me Zink loja punon disa herë më ngadalë: për shembull, 10 kuadro në sekondë në vend të 60. Aktivizoje vetëm nëse të duhen shader-at.",
+      "zinkAsk": "Me Zink loja punon më ngadalë, dhe me shader-at shumë më ngadalë: rreth 10 kuadro në sekondë. Aktivizojeni vetëm nëse ju duhen shader-at.",
       "zinkTurnOn": "Aktivizo Zink",
       "zinkHint": "Zink ofron OpenGL 4.6 të plotë, ndaj shader-at e OptiFine dhe Iris punojnë, por loja ecën më ngadalë. Në nisjen e parë të lojës shkarkohen rreth 10 MB.",
       "playElsewhere": {
@@ -3520,11 +3519,13 @@
           "other": "Diçka tjetër"
         },
         "details": "Hollësi (opsionale)",
-        "detailsExample": "Për shembull: dikush në bisedë kërkon fjalëkalimin e llogarisë"
+        "detailsExample": "Për shembull: dikush në bisedë kërkon fjalëkalimin e llogarisë",
+        "needReason": "Zgjidhni çfarë nuk shkon."
       },
       "logsWait": "Regjistrat tuaj po kërkohen ende. Prisni pak ose hiqni shenjën nga kutia për ta dërguar përshtypjen pa ta.",
       "logsFailed": "Regjistrat tuaj nuk u gjetën. Shtypni sërish «Dërgo» ose hiqni shenjën nga kutia për ta dërguar përshtypjen pa ta.",
-      "refused": "Shërbimi nuk e pranoi përshtypjen tuaj, ndaj ajo nuk u dërgua. Mesazhi juaj është ende këtu. Hiqni disa skedarë dhe provoni sërish."
+      "refused": "Shërbimi nuk e pranoi përshtypjen tuaj, ndaj ajo nuk u dërgua. Mesazhi juaj është ende këtu. Hiqni disa skedarë dhe provoni sërish.",
+      "already": "Kjo mund të jetë tashmë në Launcher"
     },
     "deleteInstance": {
       "delete": "Fshi instalimin",
@@ -5061,7 +5062,11 @@
         "sourceCheckedLabel": "Kontrolluar nga katalogu",
         "sourceCheckedTip": "Kontrolluar nga katalogu: skedari ruhet në serverët tanë dhe e ka kaluar kontrollin e sigurisë.",
         "trailer": "Traileri",
-        "trailerPlay": "Shiko trailerin"
+        "trailerPlay": "Shiko trailerin",
+        "tooBig": "Kjo paketë ka {count, plural, one {# mod} other {# mode}}. I duhen rreth {needs} GB memorie, por në këtë telefon loja ka në dispozicion rreth {gets} GB.",
+        "forComputer": "Ruaj për kompjuter",
+        "savedForComputer": "U ruajt për kompjuter",
+        "installAnyway": "Instalo gjithsesi"
       },
       "add": {
         "title": "Shto {title} te {name}",
@@ -5370,7 +5375,6 @@
       },
       "requests": {
         "hint": "Çfarë ke kërkuar të shtohet në katalog dhe deri ku ka arritur çdo kërkesë.",
-        "none": "Ende s’ka kërkesa.",
         "refresh": "Rifresko",
         "states": {
           "queued": "Në pritje",
@@ -6143,7 +6147,6 @@
         "sharedNone": "Ende nuk keni ndarë asgjë.",
         "ready": "Gati për ndarje",
         "readyHelp": "Instalimet tuaja me mode dhe skedarët tuaj që nuk i keni ndarë ende.",
-        "readyNone": "Asgjë e re për të ndarë.",
         "requests": "Kërkesat e mia",
         "changed": "Ka ndryshime",
         "checking": "Po kontrollohet",
@@ -6276,7 +6279,25 @@
         "newVersion": "Version i ri",
         "whoFixed": "Vetëm krijuesi i paketës së modeve vendos se kush e merr."
       },
-      "modpackIsInstallation": "Paketa e modeve instalohet si një instalim i ri me versionin e vet të Minecraft, ngarkuesin e modeve dhe modet e veta."
+      "modpackIsInstallation": "Paketa e modeve instalohet si një instalim i ri me versionin e vet të Minecraft, ngarkuesin e modeve dhe modet e veta.",
+      "packFit": {
+        "forPhone": "Për këtë telefon",
+        "tabs": {
+          "light": "Të lehta",
+          "heavy": "Të rënda",
+          "computer": "Për kompjuter"
+        },
+        "fitHow": "Bazohemi te memoria dhe procesori i telefonit dhe te numri i modeve në paketë.",
+        "heavyHow": "Mund të hapen ngadalë dhe të ngecin gjatë lojës. Paketat ku ende nuk i kemi numëruar modet janë në fund të listës.",
+        "computerHow": "Këto paketa kanë aq shumë mode, sa telefonit zakonisht nuk i mjafton memoria. Megjithatë, mund të instaloni cilëndo prej tyre.",
+        "none": "Këtu ende nuk ka paketa modesh.",
+        "mods": "{count, plural, one {# mod} other {# mode}}",
+        "words": {
+          "light": "E lehtë",
+          "heavy": "E rëndë",
+          "computer": "Për kompjuter"
+        }
+      }
     },
     "worlds": {
       "title": "Botë me miqtë",
@@ -6345,13 +6366,6 @@
         "players": "{count, plural, =0 {Askush nuk po luan ende} one {# lojtar: {names}} other {# lojtarë: {names}}}",
         "health": "{tps} TPS, {ms} ms për tick",
         "behind": "{count, plural, one {Serveri pati vonesa # herë në 10 minutat e fundit} other {Serveri pati vonesa # herë në 10 minutat e fundit}}",
-        "phases": {
-          "starting": "Po niset",
-          "ready": "E hapur",
-          "stopping": "Po ruhet e mbyllet",
-          "exited": "E mbyllur",
-          "restarting": "Po riniset"
-        },
         "ended": {
           "stopped": "Bota u mbyll dhe u ruajt.",
           "server_exited": "Serveri i botës ndaloi.",
@@ -6369,7 +6383,6 @@
         "titleUnknownStopping": "Bota jote po ruhet e mbyllet",
         "titleUnknownClosed": "Bota jote është e mbyllur",
         "titleRestarting": "«{room}» po riniset",
-        "restarting": "{why, select, hung {Serveri ngeci në {time}} other {Serveri u rrëzua në {time}}}. Launcher po e rinis. Miqtë e tu mund të presin në lojë dhe do të rilidhen vetë.",
         "restarted": "{why, select, hung {Serveri ngeci në {time} dhe u rinis.} other {Serveri u rrëzua në {time} dhe u rinis.}}",
         "restartMod": "Shkaku mund të jetë modi «{mod}».",
         "restartCount": "Rinisje këtë orë: {count} nga {limit}.",
@@ -6390,21 +6403,33 @@
           "saved": "Bota jote është ruajtur.",
           "lastMinutes": "Minutat e fundit mund të mos jenë ruajtur."
         },
-        "memory": "Memoria: {used} nga {max}"
+        "memory": "Memoria: {used} nga {max}",
+        "titleStarting": "«{room}» po niset",
+        "titleUnknownStarting": "Bota juaj po niset",
+        "closesNext": "Bota do të mbyllet sapo të ruhet.",
+        "titleReopening": "«{room}» po hapet sërish",
+        "titleUnknownReopening": "Bota juaj po hapet sërish",
+        "reopeningShort": "Lidhja u ndërpre. Miqtë tuaj do të rilidhen automatikisht.",
+        "titleUnknownRestarting": "Bota juaj po riniset",
+        "crashed": "{why, select, hung {Serveri ngeci në {time}.} other {Serveri u rrëzua në {time}.}}",
+        "friendsReturn": "Miqtë tuaj do të rilidhen automatikisht."
       },
       "guest": {
         "title": "Në {room}",
         "connected": "U lidhe me pritësin. Shtyp «Luaj» për të nisur lojën.",
         "lost": "Lidhja me pritësin humbi.",
-        "path": {
-          "direct": "Lidhja: drejtpërdrejt me kompjuterin e pritësit.",
-          "relay": "Lidhja: përmes serverit tonë ndërmjetës. Nuk u arrit të krijohej një lidhje e drejtpërdrejtë mes kompjuterëve.",
-          "relayIn": "Lidhja: përmes serverit tonë ndërmjetës në {city}. Nuk u arrit të krijohej një lidhje e drejtpërdrejtë mes kompjuterëve."
-        },
         "reconnecting": "Lidhja me pritësin humbi. Po lidhemi sërish…",
         "again": "Lidhu sërish",
         "titleUnknown": "Në botën e një miku",
-        "restarting": "Bota po riniset. Nëse je në lojë, ajo do të rilidhet vetë sapo të hapet bota."
+        "restarting": "Bota po riniset. Nëse je në lojë, ajo do të rilidhet vetë sapo të hapet bota.",
+        "titleLost": "Humbi lidhja me botën «{room}»",
+        "titleRefused": "Nuk u bë e mundur hyrja në botën «{room}»",
+        "route": {
+          "direct": "Lidhje e drejtpërdrejtë me pritësin",
+          "relay": "Lidhje përmes një serveri ndërmjetës",
+          "relayIn": "Lidhje përmes një serveri ndërmjetës: {city}"
+        },
+        "relayWhy": "Kompjuterët nuk u lidhën dot drejtpërdrejt, ndaj lidhja kalon përmes serverit tonë ndërmjetës."
       },
       "refusals": {
         "BAD_FRAME": "Launcher-i i pritësit nuk e kuptoi Launcher-in tënd. Përditësoji të dy.",
@@ -6644,7 +6669,6 @@
         "title": "Botët e tua me një lojtar",
         "hint": "Mund t’i kopjosh si botë për të luajtur me miqtë. Origjinali mbetet në instalimin e vet.",
         "meta": "{installation}, {game}",
-        "none": "Ende nuk ke botë me një lojtar në instalimet e tua.",
         "importNamed": "Importo {name}",
         "metaSize": "{installation}, {game}, {size}"
       },
@@ -6804,7 +6828,18 @@
         "prepButton": "Shkarko tani",
         "prepDone": "Gjithçka është shkarkuar. Do të hysh brenda pak sekondash kur të hapet bota.",
         "notify": "Më njofto kur të hapet bota",
-        "closedTitle": "Bota është mbyllur"
+        "closedTitle": "Bota është mbyllur",
+        "metaOne": "në pritje të modit {mod}",
+        "metaMany": "mode gati: {ready, number} nga {total, number}",
+        "notMade": "bota nuk u krijua",
+        "note": "{count, plural, one {Po kërkojmë modin dhe po e kontrollojmë. Bota juaj do të krijohet vetë sapo gjithçka të jetë gati.} other {Po kërkojmë modet dhe po i kontrollojmë. Bota juaj do të krijohet vetë sapo gjithçka të jetë gati.}}",
+        "slow": "{count, plural, one {Kontrolli po zgjat, por bota juaj do të krijohet vetë. Nuk doni të prisni? Kërkojini mikut të instalojë këtë mod, pastaj ftojeni në botën ku luani vetëm.} other {Kontrolli po zgjat, por bota juaj do të krijohet vetë. Nuk doni të prisni? Kërkojini mikut të instalojë këto mode, pastaj ftojeni në botën ku luani vetëm.}}",
+        "busy": "Modet janë gati. Bota juaj do të krijohet vetë sapo të mbyllni lojën.",
+        "missingOne": "Nuk e gjetëm modin {mod}. Prapë mund të luani së bashku me këtë mod: kërkojini mikut ta instalojë edhe ai, pastaj ftojeni në botën ku luani vetëm.",
+        "missingMany": "Nuk i gjetëm këto mode. Prapë mund të luani së bashku me këto mode: kërkojini mikut t'i instalojë edhe ai, pastaj ftojeni në botën ku luani vetëm.",
+        "stop": "Anulo",
+        "remove": "Hiq",
+        "play": "Hap lojën"
       },
       "signedOut": {
         "ownTitle": "Bota jote me miqtë",
@@ -6812,10 +6847,6 @@
         "signInAgain": "Seanca e hyrjes në llogarinë e Launcher-it ka skaduar. Hyr sërish.",
         "serversTitle": "Serverë në rrjet",
         "serversText": "Serverë të mëdhenj me komunitetet e tyre. Nuk të duhet llogari e Launcher-it.",
-        "serversLoading": "Duke kërkuar serverë…",
-        "serversOfflineTitle": "Pa lidhje interneti",
-        "serversOfflineText": "Serverët do të shfaqen këtu kur Launcher-i të lidhet sërish me internetin.",
-        "serversNone": "Për momentin nuk ka serverë për të shfaqur.",
         "moreTitle": "Ç’tjetër ofron llogaria e Launcher-it",
         "skinsTitle": "Pamje dhe pelerina",
         "skinsText": "HD dhe të animuara. I sheh kushdo që ka modin e Launcher-it.",
@@ -6890,8 +6921,6 @@
         "offHint": "Modi është çaktivizuar te Cilësimet. Aktivizoje dhe do të funksionojë kur ta nisësh lojën sërish.",
         "turnedOn": "Modi i Launcher-it u aktivizua. Rinis lojën për të ftuar miqtë.",
         "turnOn": "Aktivizo",
-        "modsTitle": "Këto mode s'instalohen automatikisht te miqtë",
-        "modsHint": "Këto mode nuk janë në katalogun e Launcher-it. Shtojini me një lidhje te skeda «Modet», hiqini nga instalimi ose hapeni botën gjithsesi — nëse miqtë i kanë tashmë të njëjtat mode.",
         "showFiles": "Shfaq skedarët",
         "tag": "Botë për një lojtar",
         "openWhile": "Hapur ndërsa {owner} luan",
@@ -6899,10 +6928,20 @@
         "phoneLimit": "Deri në {count, plural, one {# mik} other {# miq}} njëherësh: telefoni mban në punë edhe botën, edhe lojën tënde, ndaj nxehet më shumë dhe bateria harxhohet më shpejt.",
         "phoneWeakTitle": "Ky telefon s'mban dot një botë për miqtë",
         "phoneWeakHint": "Serveri dhe loja punojnë tepër ngadalë së bashku në këtë telefon. Miqtë mund të të ftojnë në botën e tyre.",
-        "harmfulTitle": "Këto mode janë bllokuar si të dëmshme",
-        "harmfulHint": "Hiqini nga instalimi para se ta hapni botën për miqtë.",
         "openAnyway": "Hape prapëseprapë",
-        "tooManyInvites": "Për këtë botë ka tashmë 20 ftesa aktive dhe për momentin nuk mund të dërgohen të tjera. Secila vlen për 24 orë, ndaj provoni sërish më vonë."
+        "tooManyInvites": "Për këtë botë ka tashmë 20 ftesa aktive dhe për momentin nuk mund të dërgohen të tjera. Secila vlen për 24 orë, ndaj provoni sërish më vonë.",
+        "phoneWeakShort": "Më mirë kërkojuni miqve t’ju ftojnë në botën e tyre.",
+        "harmfulOne": "Modi {mod} është i rrezikshëm",
+        "harmfulMany": "Mode të rrezikshme: {count, number}",
+        "harmfulRemove": "{count, plural, one {Hiqeni që të ftoni miqtë.} other {Hiqini që të ftoni miqtë.}}",
+        "waitOne": "Po kërkohet modi {mod}",
+        "waitMany": "Po kërkohen modet: {ready, number} nga {total, number} gati",
+        "waitHint": "Pasi të kontrollohet, mund të ftoni miqtë.",
+        "missingOne": "Nuk u gjet modi {mod}",
+        "missingMany": "{count, plural, one {Nuk u gjet # mod} other {Nuk u gjetën # mode}}",
+        "missingHint": "{count, plural, one {Miqtë do të duhet ta instalojnë vetë.} other {Miqtë do të duhet t'i instalojnë vetë.}}",
+        "failedTitle": "Bota nuk u hap dot për miqtë",
+        "again": "Provo sërish"
       },
       "openCount": "Hapur · {online} nga {max}",
       "playingCount": "{online} nga {max}",
@@ -6925,10 +6964,6 @@
         "stopAndStart": "Mbyllni botën dhe transferojeni",
         "starting": "Duke përgatitur…",
         "betterAction": "Transferojani {nick}",
-        "sourceTitle": "Duke i transferuar hostimin {nick}",
-        "sourceTitleUnknown": "Duke transferuar hostimin",
-        "targetTitle": "{nick} dëshiron t'jua transferojë hostimin",
-        "targetTitleUnknown": "Duke marrë hostimin e kësaj bote",
         "offerMeta": "{size} · {files, plural, one {# skedar} other {# skedarë}}",
         "offerHint": "Pranojeni në këtë kompjuter për të shkarkuar botën dhe për t'u bërë hostuesi i saj. Para se ta hapni për herë të parë, duhet të pranoni EULA-n e Minecraft. Mos e mbyllni Fenek derisa të përfundojë transferimi.",
         "phoneOnly": "Hapni Fenek në një kompjuter për ta pranuar këtë botë dhe për ta mbajtur të hapur prej tij.",
@@ -6942,16 +6977,31 @@
         "expired": "Ofertës për transferim i mbaroi afati para se të pranohej.",
         "phases": {
           "preparing": "Po krijohet kopja rezervë e botës dhe po përgatitet transferimi…",
-          "waiting": "Në pritje që hostuesi i ri të pranojë transferimin në kompjuterin e vet…",
-          "sending": "Po dërgohen skedarët e botës…",
-          "receiving": "Po shkarkohen dhe verifikohen skedarët e botës…",
-          "committing": "Po transferohen të drejtat e pronarit të dhomës…",
-          "done": "Transferimi përfundoi.",
-          "failed": "Transferimi dështoi."
-        }
+          "committing": "Po transferohen të drejtat e pronarit të dhomës…"
+        },
+        "targetTitle": "{nick} po jua transferon botën «{room}»",
+        "offerShort": "Tani e tutje do të funksionojë në kompjuterin tuaj.",
+        "sending": "Po transferohet bota «{room}»",
+        "receiving": "Po shkarkohet bota «{room}»",
+        "handed": "Bota «{room}» u transferua",
+        "taken": "Bota «{room}» tani është e juaja",
+        "notDone": "Bota «{room}» nuk u transferua",
+        "waitingFor": "Në pritje që {nick} ta pranojë transferimin në kompjuterin e vet…",
+        "acceptAgain": "Pranoni sërish"
       },
       "keptOnPhone": "Në këtë telefon",
-      "phoneRoom": "Për të hapur një dhomë, ju duhet një kompjuter. Nga telefoni, ftojini miqtë drejtpërdrejt nga loja: hyni në një botë për një lojtar dhe prekni «Ftoni miqtë»."
+      "phoneRoom": "Për të hapur një dhomë, ju duhet një kompjuter. Nga telefoni, ftojini miqtë drejtpërdrejt nga loja: hyni në një botë për një lojtar dhe prekni «Ftoni miqtë».",
+      "disconnectShort": "Dil",
+      "missing": {
+        "more": "{count, plural, one {dhe # tjetër} other {dhe # të tjera}}",
+        "title": "Mode jashtë katalogut: {count, number}",
+        "states": {
+          "searching": "Po kërkojmë",
+          "checking": "Po kontrollojmë",
+          "ready": "Gati",
+          "not_found": "Nuk u gjet"
+        }
+      }
     },
     "advancements": {
       "title": "Arritjet",
@@ -7174,7 +7224,6 @@
       "paging": "Faqet e katalogut",
       "loading": "Po ngarkohet katalogu",
       "failed": "Katalogu nuk u ngarkua. Kontrollo lidhjen dhe provo përsëri.",
-      "retry": "Provo përsëri",
       "nothing": "Nuk u gjet asgjë. Ndrysho kërkimin ose filtrat.",
       "reset": "Rivendos filtrat",
       "detailsLoading": "Po ngarkohen hollësitë",
@@ -7855,7 +7904,12 @@
       "noticeZypper": "Kjo kopje është instaluar nga një paketë .rpm dhe merr përditësime nga depoja jonë për zypper.",
       "availableBodyRestart": "Shkarko përditësimin, pastaj rinis Launcher-in për ta instaluar.",
       "readyBodyRestart": "Përditësimi u shkarkua dhe u kontrollua. Kjo kopje e Launcher-it nuk ndodhet në dosjen e instalimit, ndaj duhet ta rinisësh Launcher-in që të instalohet përditësimi.",
-      "readyShortRestart": "U shkarkua. Rinis Launcher-in për ta instaluar."
+      "readyShortRestart": "U shkarkua. Rinis Launcher-in për ta instaluar.",
+      "space": {
+        "needsSpace": "Përditësimi kërkon hapësirë",
+        "barTitle": "Nuk ka hapësirë të mjaftueshme për përditësimin",
+        "barSub": "Duhen {need}, por ka vetëm {free} hapësirë të lirë."
+      }
     },
     "downloads": {
       "title": "Shkarkime",
@@ -8499,7 +8553,8 @@
       },
       "safetyTipShort": "Mos ia jepni askujt fjalëkalimin apo kodet nga email-et dhe SMS-të, as miqve.",
       "askTitle": "Hyni për të pyetur Fenek-un",
-      "askSignedOut": "E kemi ruajtur pyetjen tuaj. Do ta gjeni këtu pasi të hyni. Llogaria është falas."
+      "askSignedOut": "E kemi ruajtur pyetjen tuaj. Do ta gjeni këtu pasi të hyni. Llogaria është falas.",
+      "askFirst": "Mund t’ju ndihmojë me modet, kur loja mbyllet papritur dhe kur luani me miqtë. Llogaria është falas."
     },
     "voice": {
       "call": "Telefono",
@@ -9641,7 +9696,8 @@
         "noSpace": "Nuk ka hapësirë të mjaftueshme në telefon për këtë skedar.",
         "tooLarge": "Skedari është tepër i madh për Launcher-in.",
         "unreadable": "Skedari nuk mund të lexohej.",
-        "addShaderPack": "Shto paketën e shader-ave"
+        "addShaderPack": "Shto paketën e shader-ave",
+        "bedrockWorld": "Kjo botë është nga Minecraft për telefona dhe konsola (Bedrock Edition). Java Edition nuk mund ta hapë."
       },
       "folderFallback": {
         "titles": {
@@ -9963,7 +10019,8 @@
         "warning": "Nëse nuk e keni shkruar vetë këtë pak më parë, shtypni «Jo tani»."
       },
       "journal": {
-        "fatalAlert": "Launcher-i u ndal për shkak të një gabimi të brendshëm.\n\nTë dhënat për gabimin u ruajtën: hapeni sërish Launcher-in për të dërguar një raport."
+        "fatalAlert": "Launcher-i u ndal për shkak të një gabimi të brendshëm.\n\nTë dhënat për gabimin u ruajtën: hapeni sërish Launcher-in për të dërguar një raport.",
+        "noWebview": "Launcher-i nuk hapet sepse mungon WebView2, një komponent i Windows.\n\nInstaloni sërish Fenek Launcher për ta rikthyer. Botët dhe modet tuaja janë të sigurta."
       },
       "discord": {
         "getLauncher": "Shkarko Launcher-in",
@@ -10522,7 +10579,7 @@
       "spare": {
         "title": "Skedarë të papërdorur të Launcher-it · {size}",
         "text": "Versione loje, biblioteka dhe Java që nuk i duhen më asnjë instalimi, si dhe skedarë të shkarkuar pjesërisht. Botët, modet dhe pamjet e ekranit ruhen.",
-        "short": "Versione loje dhe Java që nuk përdoren më, si dhe skedarë të shkarkuar pjesërisht. Botët dhe modet ruhen.",
+        "short": "Versione loje që nuk përdoren më. Botët dhe modet ruhen.",
         "button": "Pastro",
         "clearing": "Po pastrohet…"
       },
@@ -10545,7 +10602,7 @@
         "title": "Memoria e sistemit",
         "text": "Sistemi do të tregojë skedarët e mëdhenj, skedarët e përkohshëm dhe aplikacionet që nuk i përdorni.",
         "phoneTitle": "Memoria e telefonit",
-        "phoneText": "Android do të tregojë çfarë po zë hapësirë.",
+        "phoneText": "Do të tregojë çfarë po zë hapësirë.",
         "button": "Hap"
       },
       "takes": "Zë rreth {size}",
@@ -10553,7 +10610,10 @@
       "waitsOther": "Sapo të ketë hapësirë të mjaftueshme, Launcher-i përfundon vetë atë që ka nisur.",
       "hintMove": "Disku {disk} është pothuajse plot. Në {other} ka {free} hapësirë të lirë. T'i zhvendosim lojërat atje?",
       "hintMoveButton": "Zhvendos në {other}",
-      "hintLow": "{where, select, phone {Në memorien e telefonit} none {Në disk} other {Në diskun {disk}}} pothuajse nuk ka më vend: ka {free} hapësirë të lirë."
+      "hintLow": "{where, select, phone {Në memorien e telefonit} none {Në disk} other {Në diskun {disk}}} pothuajse nuk ka më vend: ka {free} hapësirë të lirë.",
+      "leadUpdate": "Përditësimit të Launcher-it i duhen {need}, por {where, select, phone {në memorien e telefonit} none {në disk} other {në diskun {disk}}} ka vetëm {free} hapësirë të lirë.",
+      "waitsUpdate": "Sapo të ketë hapësirë të mjaftueshme, përditësimi vazhdon vetë.",
+      "waitsUpdatePhone": "Pas kësaj, përditësimi vazhdon vetë."
     },
     "startup": {
       "title": "Nisja",
@@ -10592,6 +10652,37 @@
       "help2": "Instaloni përditësimin e macOS ose Safari që ju ofrohet aty.",
       "help3": "Hapni sërish Launcher-in.",
       "helpKeep": "Skedarët, botët dhe cilësimet tuaja nuk do të humbasin."
+    },
+    "loadFailed": {
+      "offlineTitle": "Pa internet",
+      "offlineText": "Mund të luani edhe pa internet. Faqja do të ngarkohet vetë sapo të rikthehet lidhja.",
+      "title": "Faqja nuk u ngarkua",
+      "retry": "Provo sërish"
+    },
+    "signInWays": {
+      "noGameText": "E keni blerë lojën me një email tjetër? Hyni me atë llogari. Minecraft për telefon ose konsolë (Bedrock) është lojë më vete dhe nuk funksionon këtu.",
+      "buy": "Blini lojën",
+      "other": "Hyni me llogari tjetër",
+      "byNick": "Luani me nofkë",
+      "childTitle": "Kjo është llogari fëmije",
+      "childText": "Kërkojini një të rrituri të lejojë lojën në internet te cilësimet e familjes në Microsoft. Pastaj hyni sërish.",
+      "family": "Cilësimet e familjes",
+      "termsTitle": "Mbetet të pranoni kushtet e Xbox",
+      "termsText": "Hyni me këtë llogari në xbox.com dhe pranoni kushtet. Pastaj hyni sërish këtu.",
+      "xbox": "Hapni xbox.com",
+      "declinedTitle": "Hyrja u anulua në telefon",
+      "declinedText": "Nëse e anuluat pa dashje, merrni një kod të ri.",
+      "offlineTitle": "Nuk u mor dot kodi",
+      "retry": "Provoni sërish",
+      "savedReauth": "Hyni sërish në llogarinë {name}",
+      "savedReauthText": "Seanca juaj ka skaduar dhe Microsoft kërkon të hyni sërish. Loja nuk do të niset pa hyrë në llogari.",
+      "savedNoGame": "Llogaria {name} nuk e ka më lojën",
+      "savedNoGameText": "Mund t'ju ketë mbaruar abonimi Game Pass. Rinovojeni ose hyni me llogarinë ku keni blerë lojën.",
+      "savedRestricted": "Llogaria {name} ka kufizime",
+      "setupNick": "Mbetet të zgjidhni një nofkë",
+      "setupNickText": "E keni blerë lojën, por ajo nuk do të niset pa një nofkë.",
+      "setupXbox": "Mbetet të krijoni profilin Xbox",
+      "savedRestrictedText": "Kërkojini një të rrituri të lejojë lojën në internet te cilësimet e familjes në Microsoft."
     }
   },
   "errors": {
@@ -10744,7 +10835,7 @@
     "Deleting the old data folder": "Fshirja e dosjes së vjetër të të dhënave",
     "Couldn’t save details of an interrupted operation.": "Nuk u ruajtën dot hollësitë e veprimit të ndërprerë.",
     "Couldn’t download {what} (HTTP {status}).": "Shkarkimi i {what} dështoi (HTTP {status}).",
-    "The map stopped drawing.": "Vizatimi i hartës u ndal.",
+    "The map stopped rendering.": "Vizatimi i hartës u ndal.",
     "Duplicating stopped.": "Dyfishimi u ndal.",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "Çdo parametër JVM duhet të fillojë me \"-\" dhe vlera të shkruhet pas \"=\": {option}",
     "Each part of the feed can only be hidden once.": "Çdo pjesë e lajmeve mund të fshihet vetëm një herë.",
@@ -10821,7 +10912,7 @@
     "mod loader metadata": "metadatat e ngarkuesit të modeve",
     "There’s no Java program at this path.": "Në këtë shteg nuk u gjet asnjë program Java.",
     "No RTX Remix release found.": "Nuk u gjet asnjë version i RTX Remix.",
-    "The mirror has no address for this.": "Nuk ka adresë në serverin pasqyrë.",
+    "The mirror doesn’t have this file.": "Nuk ka adresë në serverin pasqyrë.",
     "No modpacks were found in this launcher’s folder.": "Në dosjen e këtij Launcher-i nuk u gjet asnjë paketë modesh.",
     "There’s no client for this source.": "Nuk ka klient për këtë burim.",
     "There’s no download waiting for an answer.": "Asnjë shkarkim nuk po pret përgjigje.",
@@ -11041,7 +11132,7 @@
     "The host changed the room's mods. Press Play again to get them.": "Pritësi ndryshoi modet e dhomës. Shtyp sërish «Luaj» për t'i marrë.",
     "The host’s address doesn’t match.": "Adresa e pritësit nuk përputhet.",
     "Can’t reach the host’s computer.": "Nuk mund të lidhemi me kompjuterin e pritësit.",
-    "The host’s nick can’t join as a guest.": "Nofka e pritësit nuk mund të hyjë si mysafir.",
+    "The host’s nick isn’t available to guests.": "Nofka e pritësit nuk mund të hyjë si mysafir.",
     "The icon can’t be larger than 512 KB.": "Ikona nuk mund të jetë më e madhe se 512 KB.",
     "Couldn’t read the icon.": "Ikona nuk u lexua dot.",
     "The icon must be a PNG, JPEG or WebP picture no larger than 2048 pixels.": "Ikona duhet të jetë figurë PNG, JPEG ose WebP jo më e madhe se 2048 pikselë.",
@@ -11113,7 +11204,7 @@
     "Couldn’t read the modpack.": "Nuk u lexua dot paketa e modeve.",
     "Couldn’t save the modpack.": "Nuk u shkrua dot paketa e modeve.",
     "Couldn’t connect to the mods catalog.": "Nuk u krijua dot klienti i katalogut të modeve.",
-    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or pick its version for this installation’s lwjgl3ify.": "Dosja mods ka një variant tjetër të lwjgl3ify, jo {version} të këtij instalimi. Hiqe nga dosja mods ose zgjidh versionin e tij për lwjgl3ify të instalimit.",
+    "The mods folder has a different lwjgl3ify build, not this installation’s {version}. Remove it from the mods folder, or choose the same lwjgl3ify version in this installation’s settings.": "Dosja mods ka një variant tjetër të lwjgl3ify, jo {version} të këtij instalimi. Hiqe nga dosja mods ose zgjidh versionin e tij për lwjgl3ify të instalimit.",
     "The monthly limit can’t be more than {max} MiB.": "Kufiri mujor mund të jetë deri në {max} MiB.",
     "The new folder can’t be inside the current data folder or contain it.": "Dosja e re nuk mund të jetë brenda dosjes aktuale të të dhënave dhe as ta përmbajë atë.",
     "The file you opened isn’t there anymore. Open it again.": "Skedari i hapur nuk gjendet më. Hape sërish.",
@@ -11222,7 +11313,7 @@
     "The world server stopped while starting.": "Serveri i botës u ndal gjatë nisjes.",
     "The world server with the new mods didn’t shut down properly.": "Serveri i botës me modet e reja nuk u mbyll siç duhet.",
     "Couldn’t set up protection for the world server.": "Mbrojtja e serverit të botës nuk u konfigurua dot.",
-    "The world server's settings are too large for a world.": "Cilësimet e serverit të botës janë tepër të mëdha për një botë.",
+    "The world server’s settings take up too much space.": "Cilësimet e serverit të botës janë tepër të mëdha për një botë.",
     "The world update stopped.": "Përditësimi i botës u ndal.",
     "The world’s data pack folder isn’t actually a folder.": "Dosja e paketave të të dhënave të botës nuk është dosje.",
     "The world's earlier mods are gone. Restore one of its backups.": "Modet e mëparshme të botës nuk janë më. Rikthe një nga kopjet e saj rezervë.",
@@ -11246,7 +11337,6 @@
     "There’s no folder with this code. Check the code and try again.": "Nuk ka dosje me këtë kod. Kontrollo kodin dhe provo përsëri.",
     "There’s no game log to share yet.": "Ende nuk ka regjistër loje për të ndarë.",
     "There’s no gamepad mod for this version of the game yet.": "Ende nuk ka mod për kontrollues loje për këtë version të lojës.",
-    "There’s nothing here the launcher can bring in: no instance from another launcher, no mods folder and no game folder.": "Këtu nuk ka instalim që Launcher-i mund të importojë: as instalim nga një Launcher tjetër, as dosje modesh dhe as dosje loje.",
     "There’s no pack with this code. Check the code and try again.": "Nuk ka paketë modesh me këtë kod. Kontrollo kodin dhe provo përsëri.",
     "There’s no sign-in with that identifier.": "Nuk ka hyrje me atë identifikues.",
     "There’s no unfinished search.": "Nuk ka kërkim të papërfunduar.",
@@ -11286,12 +11376,12 @@
     "This backup is too old to become a new installation.": "Kjo kopje rezervë është tepër e vjetër për t'u kthyer në një instalim të ri.",
     "This backup doesn’t exist anymore.": "Kjo kopje rezervë nuk ekziston më.",
     "This block can’t be added to this installation.": "Ky grup modesh nuk mund të shtohet në këtë instalim.",
-    "This change to your favourites can’t be made.": "Ky ndryshim te të parapëlqyerat nuk mund të bëhet.",
+    "The launcher can’t change your favorites this way.": "Ky ndryshim te të parapëlqyerat nuk mund të bëhet.",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "Kjo llogari fëmije duhet shtuar në një familje Microsoft ose një prind duhet të lejojë lojën në internet.",
     "This code has expired. Show a new one on the computer.": "Ky kod nuk është më i vlefshëm. Shfaq një të ri në kompjuter.",
-    "This code leads to a different pack, not the one this installation was made from.": "Ky kod të çon te një paketë tjetër modesh, jo tek ajo nga e cila u krijua ky instalim.",
-    "This code no longer leads to a pack. Ask for a new one.": "Ky kod nuk të çon më te një paketë modesh. Kërko një kod të ri.",
-    "This code now leads to a different version of the pack. Open the code again.": "Ky kod tani të çon te një version tjetër i paketës së modeve. Hape kodin përsëri.",
+    "This code is for a different pack, not the one this installation was made from.": "Ky kod të çon te një paketë tjetër modesh, jo tek ajo nga e cila u krijua ky instalim.",
+    "This pack code no longer works. Ask for a new one.": "Ky kod nuk të çon më te një paketë modesh. Kërko një kod të ri.",
+    "This code is now for a different version of the pack. Enter the code again.": "Ky kod tani të çon te një version tjetër i paketës së modeve. Hape kodin përsëri.",
     "Couldn’t find this collection. Only public collections can be read, so check that it isn’t private.": "Ky koleksion nuk u gjet. Mund të lexohen vetëm koleksionet publike: kontrollo që të mos jetë privat.",
     "This computer has {physicalMib} MiB of memory. The game ({gameMib} MiB), the world server ({serverMib} MiB) and the system ({reserveMib} MiB) need more. Give the server or the game less memory.": "Ky kompjuter ka {physicalMib} MiB memorie. Loja ({gameMib} MiB), serveri i botës ({serverMib} MiB) dhe sistemi ({reserveMib} MiB) kërkojnë më shumë. Cakto më pak memorie për serverin ose lojën.",
     "This computer is already in a room. Leave it first.": "Ky kompjuter është tashmë në një dhomë. Dil prej saj fillimisht.",
@@ -11315,8 +11405,8 @@
     "This folder can’t be turned into an installation.": "Nga kjo dosje nuk mund të krijohet një instalim.",
     "This folder has too many files with that name.": "Kjo dosje ka tepër skedarë me atë emër.",
     "This folder isn’t a Minecraft world.": "Kjo dosje nuk është botë Minecraft.",
-    "This game run doesn’t exist.": "Kjo nisje e lojës nuk ekziston.",
-    "This game run is unknown.": "Kjo nisje e lojës nuk njihet.",
+    "This game session doesn’t exist.": "Kjo nisje e lojës nuk ekziston.",
+    "The launcher doesn’t recognize this game session.": "Kjo nisje e lojës nuk njihet.",
     "This game version isn’t available while safe chat is on, because it doesn’t have our mod that hides bad words and links.": "Ky version i lojës nuk është i disponueshëm kur biseda e sigurt është aktive: nuk ka modin tonë që fsheh fjalët e këqija dhe lidhjet.",
     "This installation already exists.": "Ky instalim ekziston tashmë.",
     "This installation can’t have any more pinned files.": "Ky instalim ka arritur kufirin e skedarëve të fiksuar.",
@@ -11334,7 +11424,7 @@
     "This installation is too large to export as a modpack.": "Ky instalim është tepër i madh për t'u eksportuar si paketë modesh.",
     "This installation needs Java 9 or newer. Choose another Java for it, or Auto.": "Ky instalim kërkon Java 9 ose më të re. Zgjidh një Java tjetër për të ose «Automatike».",
     "This installation record was written by a newer launcher.": "Regjistrimi i këtij instalimi u krijua nga një version më i ri i Launcher-it.",
-    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app does not have it yet: it comes with an update.": "Ky instalim niset përmes launchwrapper (Forge deri në 1.12.2, LiteLoader), që kërkon Java 8 për telefonin. Ky version i aplikacionit nuk e ka ende: do të vijë me një përditësim.",
+    "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app doesn’t have it yet. It will be added in an update.": "Ky instalim niset përmes launchwrapper (Forge deri në 1.12.2, LiteLoader), që kërkon Java 8 për telefonin. Ky version i aplikacionit nuk e ka ende: do të vijë me një përditësim.",
     "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which runs on Java 8 only. Choose Java 8 for it, or Auto.": "Ky instalim niset përmes launchwrapper (Forge deri në 1.12.2, LiteLoader), që punon vetëm me Java 8. Zgjidh Java 8 për të ose «Automatike».",
     "This installation uses the game's shared server list.": "Ky instalim përdor listën e përbashkët të serverëve të lojës.",
     "This installation was created by a newer launcher and is read-only here.": "Ky instalim u krijua nga një version më i ri i Launcher-it dhe këtu mund vetëm të lexohet.",
@@ -11424,7 +11514,7 @@
     "This screenshot no longer exists.": "Kjo pamje e ekranit nuk ekziston më.",
     "This search can’t be done.": "Ky kërkim nuk është i mundur.",
     "This server is not in the game's server list.": "Ky server nuk është në listën e serverëve të lojës.",
-    "This sign-in was replaced by a newer account action.": "Kjo hyrje u zëvendësua nga një veprim më i ri me llogarinë.",
+    "This sign-in was canceled because you did something else with your accounts.": "Kjo hyrje u zëvendësua nga një veprim më i ri me llogarinë.",
     "This theme isn’t one of the built-in themes or one of yours.": "Kjo temë nuk është as ndër temat e gatshme, as ndër të tuat.",
     "This value is out of range.": "Kjo vlerë është jashtë kufijve të lejuar.",
     "This version has changed. Try again.": "Ky version ka ndryshuar. Provo sërish.",
@@ -11569,7 +11659,7 @@
     "The public mirror is paused for now.": "Serveri pasqyrë publik është përkohësisht në pushim.",
     "The review service could not be reached. Try again later.": "Nuk u arrit lidhja me shërbimin e vlerësimeve. Provoni përsëri më vonë.",
     "The room's installation no longer exists.": "Instalimi i kësaj dhome nuk ekziston më.",
-    "This computer has no graphics driver to install.": "Nuk ka drejtues grafik të përshtatshëm për këtë kompjuter.",
+    "There’s no suitable graphics driver for this computer.": "Nuk ka drejtues grafik të përshtatshëm për këtë kompjuter.",
     "This computer is not in that room now.": "Ky kompjuter nuk është në atë dhomë tani.",
     "This is not available on a phone.": "Kjo nuk është e disponueshme në telefon.",
     "This isn’t a supported transaction link.": "Kjo lidhje transaksioni nuk mbështetet.",
@@ -11580,7 +11670,7 @@
     "Write a few words first.": "Shkruani disa fjalë më parë.",
     "Couldn’t connect the cloud: the sign-in was declined.": "Nuk u lidh dot shërbimi në re: hyrja u refuzua.",
     "The cloud didn’t finish signing you in.": "Shërbimi në re nuk e përfundoi hyrjen.",
-    "This build of the launcher can’t connect this cloud.": "Ky variant i Launcher-it nuk mund të lidhet me këtë shërbim në re.",
+    "This build of the launcher can’t connect to this cloud service.": "Ky variant i Launcher-it nuk mund të lidhet me këtë shërbim në re.",
     "Sync doesn’t know this world.": "Sinkronizimi nuk e njeh këtë botë.",
     "Video languages must be up to 8 unique known language tags.": "Mund të zgjedhësh deri në 8 gjuhë të njohura për videot, pa përsëritje.",
     "A world’s view distance must be between 4 and 16 chunks.": "Distanca e shfaqjes së botës duhet të jetë nga 4 deri në 16 copëza.",
@@ -11604,10 +11694,10 @@
     "The current host refused the world handoff.": "Pritësi aktual e refuzoi transferimin e botës.",
     "The transferred world files failed verification.": "Skedarët e transferuar të botës nuk e kaluan kontrollin e integritetit.",
     "The world handoff contains an invalid file entry.": "Lista e skedarëve të transferimit të botës përmban një hyrje të pavlefshme.",
-    "The world handoff manifest does not match what the room promised.": "Lista e skedarëve të transferimit nuk përputhet me atë që njoftoi dhoma.",
+    "The list of transferred world files doesn’t match the one the room sent earlier.": "Lista e skedarëve të transferimit nuk përputhet me atë që njoftoi dhoma.",
     "The world handoff size does not match its files.": "Madhësia e transferimit të botës nuk përputhet me madhësinë e skedarëve të saj.",
     "The world handoff was cancelled.": "Transferimi i botës u anulua.",
-    "This world handoff uses an unsupported format.": "Ky transferim i botës përdor një format të pambështetur.",
+    "This world can’t be handed over because its format isn’t supported.": "Ky transferim i botës përdor një format të pambështetur.",
     "This file isn’t a Minecraft mod (.jar).": "Ky skedar nuk është mod Minecraft (.jar).",
     "Drag in just one folder, zip or .mrpack.": "Tërhiqni vetëm një dosje, një skedar zip ose një skedar .mrpack.",
     "Too many files selected.": "Janë zgjedhur tepër skedarë.",
@@ -11650,7 +11740,7 @@
     "The check found a problem in a friend’s mod, so it was removed from this installation. Press Play again to start without it.": "Gjatë kontrollit u gjet një problem në modin e një shoku, ndaj modi u hoq nga ky instalim. Shtypni sërish «Luaj» për ta nisur lojën pa të.",
     "The file couldn’t be added to this installation.": "Skedari nuk u shtua dot në këtë instalim.",
     "The modpack’s name or description has words or a link that can’t be shown to everyone. Change them and publish again.": "Emri ose përshkrimi i paketës së modeve përmban fjalë ose një lidhje që nuk mund t’u shfaqen të gjithëve. Ndryshojini dhe publikojeni përsëri.",
-    "This code leads to a pack, not to a single file.": "Ky kod të çon te një paketë modesh, jo te një skedar i vetëm.",
+    "This code is for a pack, not a single file.": "Ky kod të çon te një paketë modesh, jo te një skedar i vetëm.",
     "This file can’t be added here.": "Ky skedar nuk mund të shtohet këtu.",
     "This file is still being checked, and this computer’s sandbox can’t turn off the internet for it. Try again once the check is done.": "Ky skedar po kontrollohet ende dhe mjedisi i izoluar i këtij kompjuteri nuk mund t’ia bllokojë qasjen në internet. Provoni përsëri pasi të përfundojë kontrolli.",
     "This file is still being checked. Try again in a few minutes.": "Ky skedar po kontrollohet ende. Provoni përsëri pas pak minutash.",
@@ -11714,6 +11804,8 @@
     "There is not enough free disk space for the download.": "Nuk ka hapësirë të mjaftueshme në disk për shkarkimin.",
     "Too many native libraries for LabyMod.": "Ka tepër biblioteka native për LabyMod.",
     "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "Paketa e modeve e kësaj dhome ka mode që nuk janë në listën e saj, ndaj nuk mund të instalohet. Kërkojini pronarit ta hapë sërish botën me mode.",
-    "Your device’s clock is wrong. Set the right date and time, then try again.": "Ora e pajisjes suaj nuk është e saktë. Vendosni datën dhe orën e saktë, pastaj provoni përsëri."
+    "Your device’s clock is wrong. Set the right date and time, then try again.": "Ora e pajisjes suaj nuk është e saktë. Vendosni datën dhe orën e saktë, pastaj provoni përsëri.",
+    "There’s nothing to bring in here. Choose another launcher’s folder, a mods folder or a zip with a world.": "Këtu nuk ka asgjë për të transferuar. Zgjidhni dosjen e një Launcher-i tjetër, një dosje me mode ose një skedar zip me një botë.",
+    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "Kjo botë është nga Minecraft për telefona dhe konsola (Bedrock Edition). Java Edition nuk mund ta hapë."
   }
 }

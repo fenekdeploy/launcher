@@ -43,7 +43,8 @@ import { QUERY_MAX_LENGTH } from './servers';
 import { useCopy } from './useCopy';
 import { GameAddForm, Grip, type RowDrag } from './GameServerParts';
 import styles from './Servers.module.css';
-import { ServersEmpty } from './ServersEmpty';
+import { PictureCard } from '../../components/PictureCard';
+import { ServersPicture } from './ServersPicture';
 import { shownServerAddress } from '../../lib/serverAddress';
 import { gameVersionName } from '../../lib/format';
 
@@ -999,7 +1000,8 @@ export function FavoritesView({
 
   if (entries.length === 0) {
     return (
-      <ServersEmpty
+      <PictureCard
+        picture={<ServersPicture />}
         title={t.favoritesEmptyTitle}
         text={t.favoritesEmptyText}
         actions={
@@ -1011,7 +1013,7 @@ export function FavoritesView({
       >
         {off}
         {adding && addForm}
-      </ServersEmpty>
+      </PictureCard>
     );
   }
 

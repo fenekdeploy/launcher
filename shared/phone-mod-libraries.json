@@ -1,0 +1,575 @@
+{
+  "about": "Native libraries that mods carry only for computers, built for phones: each names our build, published under upd.lapi.sh/phone-natives/<id>/ with its SHA-256 and size, and the mods' own files it stands in for, by name, SHA-256 and size. The game process loads ours when a mod asks for one of those files. properties are the Java properties a mod reads its library's place from, for a mod that would not ask for the file it carries (sqlite-jdbc sees Android and looks for a file the mod left out): each is given our build's folder, name or file.",
+  "libraries": [
+    {
+      "id": "mods-1",
+      "file": {
+        "name": "libsqlitejdbc-dh-3.53.2.so",
+        "sha256": "16f7b5cce7698ab5485094b81c357823e953fcc91f69dd600e02d821c35e45c3",
+        "size": 1309304
+      },
+      "replaces": [
+        {
+          "name": "libsqlitejdbc.so",
+          "sha256": "7dcd83c004a22c645331ca6020e05d4f04b9587d9a981681a245a1122c177bc9",
+          "size": 1113360
+        }
+      ],
+      "properties": {
+        "dh_sqlite.lib.path": "folder",
+        "dh_sqlite.lib.name": "name"
+      }
+    },
+    {
+      "id": "mods-1",
+      "file": {
+        "name": "libzstd-jni_dh-1.5.7-12.so",
+        "sha256": "b565cacd2062c5960b9b61f5a7e44388e7ab35d543ea5589eddd305ed9e8fccb",
+        "size": 661528
+      },
+      "replaces": [
+        {
+          "name": "libzstd-jni_dh-1.5.7-12.so",
+          "sha256": "102ee1f12007366116a8812e8850c60d4ba9fe6b948a0d41374a8fded58ef89c",
+          "size": 768304
+        }
+      ]
+    },
+    {
+      "id": "mods-1",
+      "file": {
+        "name": "libzstd-jni_dh-1.6.0-1.so",
+        "sha256": "9b541b30b33b3cf0674112bbb154aa2ec35fc0cc9aa9855b96920b718248a77c",
+        "size": 689072
+      },
+      "replaces": [
+        {
+          "name": "libzstd-jni_dh-1.6.0-1.so",
+          "sha256": "8cd103fe325a09c35899ef118cfdb24daa46429f603f0badc3a9f3fb416058f2",
+          "size": 702632
+        }
+      ]
+    },
+    {
+      "id": "mods-2",
+      "file": {
+        "name": "libimgui-moulberry90-java64.so",
+        "sha256": "c1a885aa95c8b6c6ed83aa17acf3f418ac39802d80644605a4cddd0c2e552c37",
+        "size": 6673792
+      },
+      "replaces": [
+        {
+          "name": "libimgui-moulberry90-java64.so",
+          "sha256": "6e973f246caf4b06f08cdf9514a96e6ca4fc3c02240322f62a59f2282c14be68",
+          "size": 5508368
+        }
+      ]
+    },
+    {
+      "id": "mods-2",
+      "file": {
+        "name": "libimgui-moulberry92-java64.so",
+        "sha256": "e87c38da89f4b25541129cdd7fa0743981cc7af3c65071afb846a0bb2b946ae8",
+        "size": 9846000
+      },
+      "replaces": [
+        {
+          "name": "libimgui-moulberry92-java64.so",
+          "sha256": "26c3d69f353c34777e7ee65fda9448778093b4d0119a35de31005aa1698e8035",
+          "size": 9966600
+        }
+      ]
+    },
+    {
+      "id": "mods-2",
+      "file": {
+        "name": "libphysxjnibindings_64-2.5.1-physicsmod.so",
+        "sha256": "b0ac52799e5c16216e022eb6e8e0712df4d26dc3e18931634642fcc61a879616",
+        "size": 8399688
+      },
+      "replaces": [
+        {
+          "name": "libPhysXJniBindings_64.so",
+          "sha256": "e223ae92e21f50552160d80628108f8eaf0e3ab942f7e857cfd0483ea1d19aa7",
+          "size": 10048416
+        },
+        {
+          "name": "libPhysXJniBindings_64.so",
+          "sha256": "760389bd7aeb44b80c8dce7eef289cedf9bb31e4e4c51ef53aafe42a0dfa2558",
+          "size": 10042776
+        },
+        {
+          "name": "libPhysXJniBindings_64.so",
+          "sha256": "9380ea3e6b23c9cf0f420b9283232a913a990bdd2c234210e83147c9f45b1c39",
+          "size": 10032992
+        }
+      ]
+    },
+    {
+      "id": "mods-2",
+      "file": {
+        "name": "libzstd-jni-1.5.7-6.so",
+        "sha256": "2b4a2076c333292cf8cc903ff0203d7795362fff04057373c3d060605c9a7d11",
+        "size": 661448
+      },
+      "replaces": [
+        {
+          "name": "libzstd-jni-1.5.7-6.so",
+          "sha256": "84b324c21523ca1dbb2e7d145d22d81848e1e015793ad2c6150ca9e7547f0486",
+          "size": 768640
+        }
+      ]
+    },
+    {
+      "id": "mods-2",
+      "file": {
+        "name": "libzstd-jni-1.6.0-1.so",
+        "sha256": "43d14399d867450c216e2844c2b5e0e9782dab6941784e6cc56891180772c7da",
+        "size": 689072
+      },
+      "replaces": [
+        {
+          "name": "libzstd-jni-1.6.0-1.so",
+          "sha256": "40431510359b096a2aa4e532856da29fa65d7ad17ada089cae78510c5e3b43c1",
+          "size": 702632
+        }
+      ]
+    },
+    {
+      "id": "mods-3",
+      "file": {
+        "name": "libarboard-java-1.1.3.so",
+        "sha256": "2e3831ca05dd137d8be8cfc7cbbb5d79d74fcdbcbbe826b012577a69ec5bb3a2",
+        "size": 4816
+      },
+      "replaces": [
+        {
+          "name": "aarch64_libarboard_java.so",
+          "sha256": "5001041324acae23ec2683c1af1bf6f344fe6baade506016e237fb2cdd43eb5c",
+          "size": 1164320
+        }
+      ]
+    },
+    {
+      "id": "mods-3",
+      "file": {
+        "name": "libassimp.so",
+        "sha256": "fdfe7a9b6d9803896e2a5a56f5a80d72112f454511885491293710def3cc6729",
+        "size": 2461944
+      },
+      "replaces": [
+        {
+          "name": "libassimp.so",
+          "sha256": "fd2cb3473fb46ba4ea1ef36f8c5a9f615d83c82b6577b9249a64897f86813621",
+          "size": 10465776
+        }
+      ],
+      "since": "1.2.10"
+    },
+    {
+      "id": "mods-3",
+      "file": {
+        "name": "libdiscord-rpc.so",
+        "sha256": "8c387010772b9bccdaf6db9f9272f4f9593dfe1c9b2da334d47760376e65aa10",
+        "size": 4472
+      },
+      "replaces": [
+        {
+          "name": "libdiscord-rpc.so",
+          "sha256": "ae74dde38496ca8c726c79e09f78b836047e779c80f8aabce52a857f31304d4b",
+          "size": 661146
+        },
+        {
+          "name": "libdiscord-rpc.so",
+          "sha256": "43e37af9069c577ba0185cf09d6c83a51a153c6309c02ab1f06e0ce41c87d87b",
+          "size": 645752
+        }
+      ]
+    },
+    {
+      "id": "mods-3",
+      "file": {
+        "name": "libimgui-1.86.11-java64.so",
+        "sha256": "bdf59cabbdabc92a34efd5f3a6119e1fb276f928ccc7ae3c05ca33fbad87e901",
+        "size": 5183664
+      },
+      "replaces": [
+        {
+          "name": "libimgui-javaarm64.dylib",
+          "sha256": "48a59629ccb808f63608c26f06452cbe2f5faa5b07b85dee275934ff2e9c121a",
+          "size": 4302544
+        },
+        {
+          "name": "libimgui-java64.so",
+          "sha256": "754524c4e4ffd74fb1a6780b46513de2d60c3714345e4add21c57d29ff033b3e",
+          "size": 5321176
+        }
+      ]
+    },
+    {
+      "id": "mods-3",
+      "file": {
+        "name": "libimgui-1.90.0-java64.so",
+        "sha256": "b3a97ca5683a752284355d40bc629fdde5aca43d48f03e91b22721315bdd94a7",
+        "size": 6626392
+      },
+      "replaces": [
+        {
+          "name": "libimgui-java64.so",
+          "sha256": "3198e517a37d36fad7a8c3c928cae2ee6f71f2401dbc374731f8a4d9770060ef",
+          "size": 6582304
+        }
+      ],
+      "since": "1.2.10"
+    },
+    {
+      "id": "mods-4",
+      "file": {
+        "name": "libimgui-1.88.0-java64.so",
+        "sha256": "ba3153cf1b9c51d88ed3da46fb93c5519c4e8e482c71f1bf97ed582db88382c5",
+        "size": 6877824
+      },
+      "replaces": [
+        {
+          "name": "libimgui-java64.so",
+          "sha256": "c90f928313fe9e83d40a3e02dd97428ef91b55fa68e4dff1c771e454e333fb1e",
+          "size": 7517192
+        }
+      ]
+    },
+    {
+      "id": "mods-4",
+      "file": {
+        "name": "libimgui-1.89.0-java64.so",
+        "sha256": "152cd24bb56f38db149b276fd82c69674369948d2bcd481f552acef1afd46d89",
+        "size": 6484720
+      },
+      "replaces": [
+        {
+          "name": "libimgui-java64.so",
+          "sha256": "a0925ac2b3f5f7ec44ad611d5fe8418b31ec9069b299a44663452994f27fa0af",
+          "size": 6483168
+        }
+      ]
+    },
+    {
+      "id": "mods-4",
+      "file": {
+        "name": "liblwjgl_xxhash.so",
+        "sha256": "806a922ee5b7118c8c600e3e931cd5b4c2c8746677dea69ebd80867e8dde24c7",
+        "size": 80248
+      },
+      "replaces": [
+        {
+          "name": "liblwjgl_xxhash.so",
+          "sha256": "efe9182774f5ddf94f144c5e0045555739daa59f2e753fac28b004db318b70db",
+          "size": 92136
+        }
+      ]
+    },
+    {
+      "id": "mods-4",
+      "file": {
+        "name": "libsable_rapier-1.0.4.so",
+        "sha256": "d5a77faca091775357c9bb4bef5bf50b268e1fcf52c29c3637af8af9eee762d2",
+        "size": 2893744
+      },
+      "replaces": [
+        {
+          "name": "sable_rapier_aarch64_linux.so",
+          "sha256": "9741df7dc452fa7a0b6782ccee7f19f091666ada254c00c59291fd0aa2508d00",
+          "size": 1554200
+        }
+      ]
+    },
+    {
+      "id": "mods-4",
+      "file": {
+        "name": "libsable_rapier-1.0.6.so",
+        "sha256": "9416fa83605ff2b0695869ac933dc6d82e404df5520736a4a302d0b623a5ee13",
+        "size": 3134936
+      },
+      "replaces": [
+        {
+          "name": "sable_rapier_aarch64_linux.so",
+          "sha256": "f1b58f41be36ffe4dbbe143b3c0aa55b88f60bf36fc9ad3d9c04d47dce6bef3d",
+          "size": 1794208
+        }
+      ]
+    },
+    {
+      "id": "mods-4",
+      "file": {
+        "name": "libsable_rapier-1.1.0.so",
+        "sha256": "b011ed325c3d212f2be156f0679654d3366d5ac263149f4789b2759ad72513b1",
+        "size": 3134120
+      },
+      "replaces": [
+        {
+          "name": "sable_rapier_aarch64_linux.so",
+          "sha256": "12bce0c89f979aebf74af4fc98e504a050097e735f25a1c01cf6e2db2886c14c",
+          "size": 1794296
+        }
+      ]
+    },
+    {
+      "id": "mods-4",
+      "file": {
+        "name": "libsable_rapier-1.2.0.so",
+        "sha256": "0f3856f4cbc393c1b05bdb50922572bfd1d3a10def654424447b193554154918",
+        "size": 2856248
+      },
+      "replaces": [
+        {
+          "name": "sable_rapier_aarch64_linux.so",
+          "sha256": "b3f369e164719ed4ea7be6c0341c5a9525826da6e8707b42fd7ca092d8e886e7",
+          "size": 1554344
+        },
+        {
+          "name": "sable_rapier_aarch64_linux.so",
+          "sha256": "db0dd25e2a26ddb2b97782360ce0a4b7deaf06b56f6dc2b8913fbe8ff3e32a8a",
+          "size": 1554216
+        },
+        {
+          "name": "sable_rapier_binaries.zip.l4z",
+          "sha256": "f4018435f9efb21cd0ebfe9335ecf04e250ac6a59f6e12eb37ae2c040c004a04",
+          "size": 8900118
+        },
+        {
+          "name": "sable_rapier_binaries.zip.l4z",
+          "sha256": "44606236e1b849eddd7e1f88a4dfd58c50dcab7bb7e79ec6fff9c663039d55ba",
+          "size": 8900100
+        }
+      ],
+      "since": "1.2.10"
+    },
+    {
+      "id": "mods-4",
+      "file": {
+        "name": "libsable_rapier-2.0.0.so",
+        "sha256": "6ebe37eeea9394d529a0a7fd9516c75cb7ccc8428ac4ffeeb3246ce4664077c4",
+        "size": 2891032
+      },
+      "replaces": [
+        {
+          "name": "sable_rapier_aarch64_linux.so",
+          "sha256": "51a004c2d9ffe20e873978edd3a760a4cb769dabf8b5631717a3af912a1fd51d",
+          "size": 1589048
+        },
+        {
+          "name": "sable_rapier_binaries.zip.l4z",
+          "sha256": "427caa80b6b7d365703c3196b20aa29097ebf7fe5a61e20ed8c57b2a71ba0401",
+          "size": 9046307
+        }
+      ],
+      "since": "1.2.10"
+    },
+    {
+      "id": "mods-4",
+      "file": {
+        "name": "libsable_rapier-2.0.4.so",
+        "sha256": "5e28a7f1e33b3464af8f3551d0ddd94696554a91e15349e943db53cd8eac08a2",
+        "size": 2896808
+      },
+      "replaces": [
+        {
+          "name": "sable_rapier_aarch64_linux.so",
+          "sha256": "d6ddf44ebe1ecfe6d177da1c1a3768b04e06c5b704b3f4025c095cd79509d8c6",
+          "size": 1594408
+        },
+        {
+          "name": "sable_rapier_binaries.zip.l4z",
+          "sha256": "986d1edc78a943ec46cc4aab27844cff92c49f85cd3d7d3e6fb4341da3dd03ae",
+          "size": 9072872
+        }
+      ],
+      "since": "1.2.10"
+    },
+    {
+      "id": "mods-4",
+      "file": {
+        "name": "libzstd-jni-1.5.7-1.so",
+        "sha256": "0a0191563625799d72dd061b4256496dab0f7009155fb574eb05544c8ec68835",
+        "size": 659520
+      },
+      "replaces": [
+        {
+          "name": "libzstd-jni-1.5.7-1.so",
+          "sha256": "896c2c6dc6fd52b1ceda60f663dfd82a6beb97404828c5a988fdae0918344283",
+          "size": 768184
+        }
+      ]
+    },
+    {
+      "id": "mods-8",
+      "file": {
+        "name": "libjnlua52.so",
+        "sha256": "1c07ab7b9849cddec037eba105d32e0487c6c25c2e9de6d1e1cc42a18f1e8155",
+        "size": 304648
+      },
+      "replaces": [
+        {
+          "name": "libjnlua52-linux-aarch64.so",
+          "sha256": "3a0557ce711f5fc9c92462da5caad5a6f56bb54d4a2250c76d7f3590f25f2e6f",
+          "size": 378672
+        }
+      ]
+    },
+    {
+      "id": "mods-8",
+      "file": {
+        "name": "libjnlua53.so",
+        "sha256": "81d85efcb3b5cfc026ac7892b9e25013d8bfbb1c1e30a5f2ad4d182dd28935c9",
+        "size": 327136
+      },
+      "replaces": [
+        {
+          "name": "libjnlua53-linux-aarch64.so",
+          "sha256": "f7cac60de8b0be82ada6fdec416eca87ed56a13214bdd366cd5d14087ee63be0",
+          "size": 393656
+        }
+      ]
+    },
+    {
+      "id": "mods-8",
+      "file": {
+        "name": "libjnlua54.so",
+        "sha256": "ebabb5ff7fe35d8b88880e235cf5272fe896bec368e67cb78ccdf011109bf5a7",
+        "size": 384416
+      },
+      "replaces": [
+        {
+          "name": "libjnlua54-linux-aarch64.so",
+          "sha256": "ef86c4e01da25e95ac640910fb6961d2f5a1dbc5bd061e597f2379243364ef82",
+          "size": 442608
+        }
+      ]
+    },
+    {
+      "id": "mods-8",
+      "file": {
+        "name": "libnativeexecutor-8.14.so",
+        "sha256": "faf5b5edb6eee9ff4fc3f8a203ccf2d1d188c75b01986c5152deb102cf104b29",
+        "size": 267944
+      },
+      "replaces": [
+        {
+          "name": "libNativeExecutor-aarch64.so",
+          "sha256": "4f4c0b39ddacff223ff7703f6708a0db8d95d9b5b531844828113d221038d799",
+          "size": 36512
+        }
+      ]
+    },
+    {
+      "id": "mods-8",
+      "file": {
+        "name": "libnativeexecutor-8.19.so",
+        "sha256": "1dabee812bc0db729055f4ec5af5d9eb356c438528998bf6d8273f0b9b5d420e",
+        "size": 268136
+      },
+      "replaces": [
+        {
+          "name": "libNativeExecutor-aarch64.so",
+          "sha256": "b2f125a4a846523a5a6b24ee452de14750bf06273b6025e3f9757177434add4c",
+          "size": 36552
+        }
+      ]
+    },
+    {
+      "id": "mods-9",
+      "file": {
+        "name": "libphysxjnibindings_64-2.2.2.so",
+        "sha256": "61d7e82322069cc166877cf848a44e908f3e737df8db2baa4c6d3ca326d45ff2",
+        "size": 7360096
+      },
+      "replaces": [
+        {
+          "name": "libPhysXJniBindings_64.so",
+          "sha256": "4adfae4450da1555192d42d54e9e234b7c03e19bf7e64a822b6b30eff49b555e",
+          "size": 8248584
+        }
+      ]
+    },
+    {
+      "id": "mods-9",
+      "file": {
+        "name": "libphysxjnibindings_64-2.3.2.so",
+        "sha256": "876fc79057702343f36244b0c6205d0e4df1c1d58306174e3c0c20eba1b54760",
+        "size": 8093512
+      },
+      "replaces": [
+        {
+          "name": "libPhysXJniBindings_64.so",
+          "sha256": "f529e0080dbab850bd2fe4ba3dc0fe9b6bba58990e4d12524ca4323ab2b36cf9",
+          "size": 9004432
+        }
+      ]
+    },
+    {
+      "id": "mods-10",
+      "file": {
+        "name": "libphysxjnibindings_64-0.4.15.so",
+        "sha256": "774e587fa7f6d5f5fba03f4bb300a5e2779d31a39bf12092983f964f1bc0daa6",
+        "size": 6994600
+      },
+      "replaces": [
+        {
+          "name": "libPhysXJniBindings_64.so",
+          "sha256": "4849f702c2c1e9a7c1c4cc347926f1b1776443fc3a1e207fda51a027ce59dd12",
+          "size": 8978376
+        }
+      ]
+    },
+    {
+      "id": "mods-10",
+      "file": {
+        "name": "libphysxjnibindings_64-1.1.0.so",
+        "sha256": "8a141e5e8247624afba62f29bdd15c3378194a96e0bc3ece09856228cbc98824",
+        "size": 7029528
+      },
+      "replaces": [
+        {
+          "name": "libPhysXJniBindings_64.so",
+          "sha256": "8e7b5c0a1d99cddd6e25bc73ea01207a8ccf780c006ac06cde256da92682d027",
+          "size": 9034280
+        }
+      ]
+    },
+    {
+      "id": "mods-11",
+      "file": {
+        "name": "libsdl2.so",
+        "sha256": "67c1f49006b8fdf4e7ab48a814223ab0d36e05cd15f6e93543a016a455b39a68",
+        "size": 27384
+      },
+      "replaces": [
+        {
+          "name": "libSDL2.so",
+          "sha256": "96a80eb717b5dc131360a41c3a2a85b43add9989d3c437fa24459c444bd201d3",
+          "size": 1713976
+        },
+        {
+          "name": "libSDL2.so",
+          "sha256": "c69701779e6ffa98b52c7393170db533b82f3488b2fe7a4031c2e2b80043dd8f",
+          "size": 3347808
+        },
+        {
+          "name": "libSDL2.so",
+          "sha256": "8cacf183b998c8d51ec0c3252eb008115bf80f78ce9e4fa05bfb95d7f182dd4f",
+          "size": 2388112
+        },
+        {
+          "name": "libSDL2.so",
+          "sha256": "01d4acf750123b9632fbc3836249e45f4fe2d5d7835386085b80b8889bcf2395",
+          "size": 3295680
+        },
+        {
+          "name": "libSDL2.so",
+          "sha256": "387fadc6aa73ec7df1c1e142d3888652be93c25eab392c6aa860296a7c7babed",
+          "size": 11581736
+        }
+      ],
+      "since": "1.2.10"
+    }
+  ]
+}

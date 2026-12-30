@@ -10,6 +10,8 @@
 use std::os::windows::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Mutex, PoisonError};
 use std::time::Duration;
 
 use windows::Win32::Security::Credentials::{
@@ -19,6 +21,7 @@ use windows::Win32::System::Threading::CREATE_NO_WINDOW;
 use windows::core::HSTRING;
 
 use crate::engine::{self, Disk};
+use crate::help::{self, Look, Reply};
 use crate::plan::{Env, LAUNCHER_EXE};
 use crate::reason;
 use crate::remove::{self, NSIS_UNINSTALLER};
@@ -50,6 +53,8 @@ pub struct Target {
     pub asks: bool,
     /// The launcher's version that last ran, for the answer.
     pub version: String,
+    /// The channel its updates come from: a broken launcher is mended from it.
+    pub channel: &'static str,
     /// The network share the launcher keeps its data in, which `data` (the default
     /// folder) is not ([`remove::network_data`]): nothing is erased, nothing asked,
     /// and a game started from there is waited for.
@@ -72,6 +77,7 @@ impl Target {
             asks: network.is_none() && reason::asks(&saved),
             network,
             version: reason::version(saved.settings.text()),
+            channel: crate::repair::channel(saved.settings.text()),
             env,
             program,
             data,
@@ -192,6 +198,8 @@ pub fn remove_program(program: &str) -> Result<(), Failure> {
         }
         std::thread::sleep(Duration::from_millis(200));
     }
+    // A mending that waited for a restart has nothing left to mend.
+    crate::sys::forget_mend_after_restart();
     Ok(())
 }
 
@@ -202,58 +210,160 @@ const LEAVE_WAIT: Duration = Duration::from_secs(60);
 /// seconds more. Stopped sooner, what stayed would never be said.
 const LEAVE_WAIT_ASKING: Duration = Duration::from_secs(60 + 120 + 40);
 
+/// How long the launcher may take to gather its logs: the removal waits for it.
+const LOGS_WAIT: Duration = Duration::from_secs(15);
+
 /// Runs the launcher once as `launcher.exe --leave-computer` before the program
 /// goes: it takes away its start with Windows, its graphics card choices, its shortcuts
 /// and its Steam tiles, in every mode. What it says stayed; nothing for a launcher that
 /// is not there or does not answer in time.
 pub fn leave_computer(program: &str, quiet: bool) -> remove::Left {
-    use std::io::Read as _;
+    let (args, wait): (&[&str], _) = if quiet {
+        (&[remove::LEAVE_ARG, remove::LEAVE_QUIET_ARG], LEAVE_WAIT)
+    } else {
+        (&[remove::LEAVE_ARG], LEAVE_WAIT_ASKING)
+    };
+    let text = ask_launcher(program, args, "", wait, remove::MAX_REPORT, never);
+    remove::left_report(&text.unwrap_or_default())
+}
+
+/// What the launcher gathers for "Send logs" before it and its data go: scrubbed
+/// by it, kept in memory, sent only on "Done" with the box ticked. Empty for a launcher
+/// that does not start any more, or is older than this uninstaller: it does not know the
+/// question and would open its window.
+pub fn last_logs(program: &str) -> String {
+    if answers_less(program) {
+        return String::new();
+    }
+    let args = [crate::report::LOGS_ARG];
+    let text = ask_launcher(
+        program,
+        &args,
+        "",
+        LOGS_WAIT,
+        crate::report::MAX_LOGS,
+        never,
+    );
+    text.filter(|t| t.len() <= crate::report::MAX_LOGS)
+        .unwrap_or_default()
+}
+
+/// How long the launcher may take to say what its last game and sign-in were: the look
+/// at it before the question waits no longer than [`crate::win`]'s own limit.
+const LOOK_WAIT: Duration = Duration::from_secs(10);
+
+/// Held while the launcher is asked for that, and set once its answer is not needed.
+static LOOKING: Mutex<()> = Mutex::new(());
+static LOOKED_ENOUGH: AtomicBool = AtomicBool::new(false);
+
+/// Ends the look at the last game, and the question to Fenek, before the launcher is
+/// removed: a program that still runs keeps its own file on the disk.
+pub fn end_look() {
+    LOOKED_ENOUGH.store(true, Ordering::SeqCst);
+    drop(LOOKING.lock().unwrap_or_else(PoisonError::into_inner));
+}
+
+/// What the launcher knows of its last game and sign-in; nothing from one that
+/// does not say.
+pub fn last_look(program: &str) -> Look {
+    let _looking = LOOKING.lock().unwrap_or_else(PoisonError::into_inner);
+    if LOOKED_ENOUGH.load(Ordering::SeqCst) || answers_less(program) {
+        return Look::default();
+    }
+    let args = [help::LOOK_ARG];
+    let enough = || LOOKED_ENOUGH.load(Ordering::SeqCst);
+    let text = ask_launcher(program, &args, "", LOOK_WAIT, help::MAX_LOOK, enough);
+    text.map(|t| Look::read(&t)).unwrap_or_default()
+}
+
+/// How long the launcher may take to ask Fenek: he answers in seconds, his spare in some
+/// more, and a slow connection carries the log there first.
+const ASK_WAIT: Duration = Duration::from_secs(60);
+
+/// Asks Fenek through the launcher, which reads the last game's log and cuts out
+/// what is private; `words` are the player's own. Ends early once `stop` is set.
+pub fn ask_fenek(program: &str, lang: &str, words: &str, stop: &AtomicBool) -> Reply {
+    let _looking = LOOKING.lock().unwrap_or_else(PoisonError::into_inner);
+    let enough = || LOOKED_ENOUGH.load(Ordering::SeqCst) || stop.load(Ordering::SeqCst);
+    if enough() || answers_less(program) {
+        return Reply::Busy;
+    }
+    let question = Reply::question(lang, words);
+    let args = [help::ASK_ARG];
+    let text = ask_launcher(program, &args, &question, ASK_WAIT, help::MAX_LOOK, enough);
+    text.map_or(Reply::Busy, |t| Reply::read(&t))
+}
+
+/// Whether the launcher in `program` is older than this uninstaller, and may take what it
+/// is asked for a plain start.
+fn answers_less(program: &str) -> bool {
+    let exe = Path::new(program).join(LAUNCHER_EXE);
+    let version = crate::win::trust::version_text(&exe, "ProductVersion");
+    version.is_some_and(|v| crate::version::older(&v))
+}
+
+/// Of a question to the launcher that is waited for to its end.
+fn never() -> bool {
+    false
+}
+
+/// Runs the launcher once with `args`, `input` on its standard input and no window; what
+/// it prints, a little past `most` bytes at most, or nothing when it is not there, runs
+/// longer than `wait` or is told to `stop`.
+fn ask_launcher(
+    program: &str,
+    args: &[&str],
+    input: &str,
+    wait: Duration,
+    most: usize,
+    stop: impl Fn() -> bool,
+) -> Option<String> {
+    use std::io::{Read as _, Write as _};
+    use std::process::Stdio;
     let exe = Path::new(program).join(LAUNCHER_EXE);
     if !exe.is_file() {
-        return remove::Left::default();
+        return None;
     }
-    let mut command = Command::new(&exe);
-    command.arg(remove::LEAVE_ARG);
-    if quiet {
-        command.arg(remove::LEAVE_QUIET_ARG);
-    }
-    let Ok(mut child) = command
+    let mut child = Command::new(&exe)
+        .args(args)
         .current_dir(program)
-        .stdin(std::process::Stdio::null())
-        .stdout(std::process::Stdio::piped())
-        .stderr(std::process::Stdio::null())
+        .stdin(if input.is_empty() {
+            Stdio::null()
+        } else {
+            Stdio::piped()
+        })
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
         .creation_flags(CREATE_NO_WINDOW.0)
         .spawn()
-    else {
-        return remove::Left::default();
-    };
+        .ok()?;
+    // A few hundred bytes: they fit the pipe, whether it is read or not. Closed at once.
+    if let Some(mut stdin) = child.stdin.take() {
+        let _ = stdin.write_all(input.as_bytes());
+    }
     let stdout = child.stdout.take();
     let reader = std::thread::spawn(move || {
         let mut text = String::new();
         if let Some(out) = stdout {
-            let _ = out
-                .take(remove::MAX_REPORT as u64 + 1)
-                .read_to_string(&mut text);
+            let _ = out.take(most as u64 + 1).read_to_string(&mut text);
         }
         text
     });
-    let wait = if quiet { LEAVE_WAIT } else { LEAVE_WAIT_ASKING };
     let started = std::time::Instant::now();
     loop {
         match child.try_wait() {
             Ok(Some(_)) => break,
-            Ok(None) if started.elapsed() < wait => {
-                std::thread::sleep(Duration::from_millis(200));
+            Ok(None) if started.elapsed() < wait && !stop() => {
+                std::thread::sleep(Duration::from_millis(30));
             }
             _ => {
                 let _ = child.kill();
                 let _ = child.wait();
-                return remove::Left::default();
+                return None;
             }
         }
     }
-    let text = reader.join().unwrap_or_default();
-    remove::left_report(&text)
+    reader.join().ok()
 }
 
 /// Leaves a note in a kept data folder: what it is, how big, and that it may be
@@ -264,7 +374,7 @@ pub fn leave_note(target: &Target, lang: crate::ui::text::Lang) {
         return;
     }
     let dir = Path::new(&target.data);
-    let bytes = remove::scan(dir, &std::sync::atomic::AtomicBool::new(false)).bytes;
+    let bytes = remove::scan(dir, &AtomicBool::new(false)).bytes;
     let note = crate::ui::text::kept_note(lang, bytes);
     let _ = std::fs::write(dir.join(remove::KEPT_NOTE), note.as_bytes());
 }

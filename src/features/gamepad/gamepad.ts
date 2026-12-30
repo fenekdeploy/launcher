@@ -79,12 +79,14 @@ function atLeast(version: string, floor: number[]): boolean {
 
 /** Why the switch cannot be turned on, as far as the launcher knows before asking the
  * catalog: `optifine` (OptiFine alone) or `no_mod` (no controller mod has this version:
- * 1.7.10–1.11, Forge before 1.12.2, Fabric before 1.18). */
+ * 1.7.10–1.11, Forge before 1.12.2, Fabric before 1.18; on a phone also the games where it
+ * would stop the game, as the core knows them). */
 export function gamepadBlocked(
-  instance: Pick<InstanceSummary, 'versionId' | 'loader'>,
+  instance: Pick<InstanceSummary, 'versionId' | 'loader' | 'gamepadNone'>,
 ): 'optifine' | 'no_mod' | null {
   const kind = instance.loader?.kind ?? null;
   if (kind === 'optifine') return 'optifine';
+  if (instance.gamepadNone === true) return 'no_mod';
   if (kind === 'forge') return atLeast(instance.versionId, [1, 12, 2]) ? null : 'no_mod';
   if (kind === 'neoforge') return null;
   // Fabric, Quilt, or none (Fabric is added).

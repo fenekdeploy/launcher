@@ -6,6 +6,7 @@ use crate::state::NoopSink;
 use crate::state::dto::{CreateInstancePayload, MutationRequest, SettingsPatch};
 use crate::storage::models::InstallationHealth;
 use crate::validation::MemoryPolicy;
+use uuid::Uuid;
 
 fn state_at(dir: &Path) -> AppState {
     AppState::initialize(
@@ -113,6 +114,25 @@ fn nothing_runs_beside_the_game_or_another_backup() {
         error.code,
         ErrorCode::AppBusy | ErrorCode::InstanceBusy | ErrorCode::GameAlreadyRunning
     ));
+}
+
+#[test]
+fn a_backup_is_made_and_deleted_beside_another_installations_game() {
+    let (_dir, state, id) = setup();
+    world(&state, id, "W", "v1");
+    let _game = state
+        .activity()
+        .try_acquire(OperationKind::Launch, Some(InstanceId::generate()), "run-1")
+        .unwrap();
+    let made = create(
+        &state,
+        id,
+        Scope::World { name: "W".into() },
+        Reason::Manual,
+    )
+    .unwrap();
+    assert!(delete(&state, &made.id).is_ok());
+    assert!(state.activity().ensure_instance_idle(id).is_ok());
 }
 
 #[test]

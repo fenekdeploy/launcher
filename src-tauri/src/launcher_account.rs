@@ -492,6 +492,30 @@ struct PhoneAttempt {
 struct Access {
     token: SecretString,
     expires: std::time::Instant,
+    /// The same end by the wall clock: on some systems the monotonic clock stops
+    /// while the computer sleeps, and a token that ended in its sleep would look good.
+    ends_at: std::time::SystemTime,
+}
+
+impl Access {
+    fn new(token: SecretString, lasts: Duration) -> Self {
+        Self {
+            token,
+            expires: std::time::Instant::now() + lasts,
+            ends_at: std::time::SystemTime::now() + lasts,
+        }
+    }
+
+    /// How long it is still good for, by whichever clock says less.
+    fn left(&self) -> Duration {
+        let by_wall = self
+            .ends_at
+            .duration_since(std::time::SystemTime::now())
+            .unwrap_or(Duration::ZERO);
+        self.expires
+            .saturating_duration_since(std::time::Instant::now())
+            .min(by_wall)
+    }
 }
 
 #[derive(Deserialize)]
@@ -619,6 +643,7 @@ pub(crate) async fn body_within(
 /// forgotten, friends hear it is gone, picked skin files are dropped, its reviews
 /// leave the list, and what its other devices brought to the achievements goes.
 pub async fn account_left<R: Runtime>(app: &AppHandle<R>) {
+    waiting_worlds(app);
     forget_reviews(app).await;
     if let Some(root) = app.state::<AppState>().data_root() {
         crate::achievements::account::left(&root);
@@ -647,6 +672,13 @@ async fn another_account_here<R: Runtime>(app: &AppHandle<R>) {
     if let Some(skins) = app.try_state::<Arc<crate::skins::Skins>>() {
         skins.forget();
         skins.worn_changed();
+    }
+}
+
+/// The worlds that wait for their mods are shown to, and made for, their own player only.
+fn waiting_worlds<R: Runtime>(app: &AppHandle<R>) {
+    if let Some(worlds) = app.try_state::<Arc<crate::worlds::app::Worlds>>() {
+        worlds.account_now(&app.state::<AppState>());
     }
 }
 
@@ -764,7 +796,9 @@ impl LauncherAccount {
         let state = app.state::<AppState>();
         let problem = match outcome {
             Ok(Some(tokens)) => {
-                if self.signed_in(&state, tokens).await {
+                let replaced = self.signed_in(&state, tokens).await;
+                waiting_worlds(app);
+                if replaced {
                     another_account_here(app).await;
                 }
                 // The account window, if it was left open, has nothing to do now.
@@ -791,9 +825,8 @@ impl LauncherAccount {
     }
 
     async fn send(&self, request: reqwest::RequestBuilder) -> Result<Answer, AccountProblem> {
-        let response = request
-            .header(reqwest::header::ACCEPT, "application/json")
-            .send()
+        let request = request.header(reqwest::header::ACCEPT, "application/json");
+        let response = crate::connectivity::send(request)
             .await
             .map_err(|_| AccountProblem::Network)?;
         let status = response.status().as_u16();
@@ -1366,7 +1399,9 @@ impl LauncherAccount {
         match answer {
             Ok(answer) if answer.status == 200 => match serde_json::from_value(answer.body) {
                 Ok(tokens) => {
-                    if self.signed_in(&state, tokens).await {
+                    let replaced = self.signed_in(&state, tokens).await;
+                    waiting_worlds(app);
+                    if replaced {
                         another_account_here(app).await;
                     }
                     self.stop_phone(&state);
@@ -1400,10 +1435,10 @@ impl LauncherAccount {
         }
         let replaced = before.is_some_and(|old| old.id != tokens.account.id);
         self.keep_refresh_token(state, &tokens.account.id, &tokens.refresh_token);
-        *access = Some(Access {
-            token: SecretString::new(tokens.access_token),
-            expires: std::time::Instant::now() + Duration::from_secs(tokens.expires_in.min(3600)),
-        });
+        *access = Some(Access::new(
+            SecretString::new(tokens.access_token),
+            Duration::from_secs(tokens.expires_in.min(3600)),
+        ));
         let account_id = tokens.account.id.clone();
         let record = LauncherAccountRecord {
             id: tokens.account.id,
@@ -1563,7 +1598,7 @@ impl LauncherAccount {
     pub async fn access_token(&self, state: &AppState) -> Result<SecretString, AccountProblem> {
         let mut access = self.access.lock().await;
         if let Some(current) = access.as_ref()
-            && current.expires > std::time::Instant::now() + Duration::from_secs(30)
+            && current.left() > Duration::from_secs(30)
         {
             return Ok(SecretString::new(current.token.expose()));
         }
@@ -1612,10 +1647,10 @@ impl LauncherAccount {
             return Err(AccountProblem::SignInAgain);
         }
         let token = SecretString::new(tokens.access_token);
-        *access = Some(Access {
-            token: SecretString::new(token.expose()),
-            expires: std::time::Instant::now() + Duration::from_secs(tokens.expires_in.min(3600)),
-        });
+        *access = Some(Access::new(
+            SecretString::new(token.expose()),
+            Duration::from_secs(tokens.expires_in.min(3600)),
+        ));
         drop(access);
         self.remember(state, &tokens.account);
         state.set_launcher_account_status(|s| s.needs_sign_in = false);
@@ -1628,10 +1663,7 @@ impl LauncherAccount {
             .lock()
             .await
             .as_ref()
-            .map_or(Duration::ZERO, |a| {
-                a.expires
-                    .saturating_duration_since(std::time::Instant::now())
-            })
+            .map_or(Duration::ZERO, Access::left)
     }
 
     /// Keeps the nick and confirmation the server reports.
@@ -1683,10 +1715,10 @@ impl LauncherAccount {
             self.remember(state, &account);
         }
         if let Some(fresh) = answer.body.get("access_token").and_then(|t| t.as_str()) {
-            *self.access.lock().await = Some(Access {
-                token: SecretString::new(fresh),
-                expires: std::time::Instant::now() + Duration::from_secs(9 * 60),
-            });
+            *self.access.lock().await = Some(Access::new(
+                SecretString::new(fresh),
+                Duration::from_secs(9 * 60),
+            ));
         }
         Ok(())
     }
@@ -1938,12 +1970,12 @@ impl LauncherAccount {
     /// What the account service keeps about the account (for its export).
     pub async fn export(&self, state: &AppState) -> Result<serde_json::Value, AccountProblem> {
         let token = self.access_token(state).await?;
-        let response = self
+        let request = self
             .http
             .get(format!("{}/v1/me/export", base()))
             .bearer_auth(token.expose())
-            .header(reqwest::header::ACCEPT, "application/json")
-            .send()
+            .header(reqwest::header::ACCEPT, "application/json");
+        let response = crate::connectivity::send(request)
             .await
             .map_err(|_| AccountProblem::Network)?;
         let status = response.status().as_u16();
@@ -1966,14 +1998,12 @@ impl LauncherAccount {
     /// proxied through oauth's `/v1/me/cabinet-export`.
     pub async fn export_cabinet(&self, state: &AppState) -> Option<serde_json::Value> {
         let token = self.access_token(state).await.ok()?;
-        let response = self
+        let request = self
             .http
             .get(format!("{}/v1/me/cabinet-export", base()))
             .bearer_auth(token.expose())
-            .header(reqwest::header::ACCEPT, "application/json")
-            .send()
-            .await
-            .ok()?;
+            .header(reqwest::header::ACCEPT, "application/json");
+        let response = crate::connectivity::send(request).await.ok()?;
         if response.status().as_u16() != 200 {
             return None;
         }
@@ -2200,6 +2230,15 @@ fn device() -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_token_that_ended_in_sleep_counts_as_ended() {
+        let mut access = Access::new(SecretString::new("t"), Duration::from_secs(600));
+        assert!(access.left() > Duration::from_secs(590));
+        // The monotonic clock stood still while the wall clock went on.
+        access.ends_at = std::time::SystemTime::now() - Duration::from_secs(60);
+        assert_eq!(access.left(), Duration::ZERO);
+    }
 
     fn answer(status: u16, body: serde_json::Value) -> Answer {
         Answer { status, body }

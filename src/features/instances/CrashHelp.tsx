@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Button } from '../../components/Button';
 import { HelpTip } from '../../components/HelpTip';
 import { Icon, type IconName } from '../../components/Icon';
@@ -9,6 +9,7 @@ import { StatusBadge } from '../../components/StatusBadge';
 import type {
   CrashAction,
   CrashDiagnosis,
+  CrashKind,
   DriverMaker,
   GameFolder,
   HelperOutcome,
@@ -25,7 +26,7 @@ import { useCommand } from '../../lib/useCommand';
 import { crashText } from '../diagnostics/crashText';
 import { AddDialog } from '../mods/AddDialog';
 import { askFenek } from '../friends/fenekStore';
-import { FenekAvatar } from '../friends/FenekChat';
+import { FenekAvatar } from '../friends/FenekAvatar';
 import { CrashChanges } from './CrashChanges';
 import { crashPlace } from './crashPlace';
 import { CrashHelper } from './CrashHelper';
@@ -139,7 +140,13 @@ interface CrashHelpProps {
   head?: ReactNode;
   /** Opens the mod the game needs once the catalog finds it. */
   install?: boolean;
+  /** The fix the player already asked for, by the uninstaller's button that named it
+   * pressed once here, then the game starts. */
+  press?: CrashAction | null;
 }
+
+/** The fixes after which the game can start at once, when one was asked for with it. */
+const PLAYS_AFTER: readonly CrashAction[] = ['update_mod', 'disable_mod', 'raise_memory'];
 
 /** A line without its last word, and that word; a word too long for a phone's line stays
  * with the rest, where it may break. */
@@ -151,6 +158,15 @@ function lastWordOf(line: string): [string, string] {
 /** The maker whose page "Update the graphics driver" opens; others get Windows Update. */
 function driverMaker(vendor: string | undefined): DriverMaker | null {
   return vendor === 'intel' || vendor === 'amd' || vendor === 'nvidia' ? vendor : null;
+}
+
+/** The crashes outside Java, whose words say which library stopped and with what signal. */
+const NATIVE: readonly CrashKind[] = ['phone_crash', 'phone_graphics', 'native_crash'];
+
+/** Whether the cause's own words may go to Fenek: a crash outside Java with a library's
+ * plain name, never a path. */
+function namesFile({ kind, details }: CrashDiagnosis): boolean {
+  return NATIVE.includes(kind) && /^[\w.+-]{1,80}$/.test(details.module ?? '');
 }
 
 /** Why the last game of this installation stopped and what to do. */
@@ -165,6 +181,7 @@ export function CrashHelp({
   bare = false,
   head,
   install = false,
+  press = null,
 }: CrashHelpProps) {
   const diagnosis = run.diagnosis;
   // A crash the launcher could not explain teaches the analyser most: its report
@@ -290,6 +307,15 @@ export function CrashHelp({
   const [fixError, setFixError] = useState<string | null>(null);
   const [driver, setDriver] = useState(false);
   const [more, setMore] = useState(false);
+  // In a phone's window the details open under its edge: they are brought up (the owner,
+  // 2026-12-28).
+  const details = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!more || !bare || !onPhone()) return;
+    const box = details.current;
+    if (box !== null && typeof box.scrollIntoView === 'function')
+      box.scrollIntoView({ block: 'nearest' });
+  }, [more, bare]);
   const done = fixed !== null && fixed.run === run.runId ? fixed.action : null;
   const solved = solution?.disable !== undefined;
   const answered = !solved && answer?.disable !== undefined;
@@ -338,6 +364,20 @@ export function CrashHelp({
       ? diagnosis.actions
       : [first, ...diagnosis.actions.filter((a) => a !== first)]
   ).filter((a) => available(a) && a !== answer?.action);
+  // Through the queue in "Downloads", as any mod: the worlds are copied first.
+  const putIn = (mod: ModsFix) =>
+    enqueueContent(instance.id, mod.title, {
+      kind: 'mods',
+      version: mod.versionId,
+      ...(mod.replaces === null ? {} : { replaces: mod.replaces }),
+    })
+      .then((job) => whenContentOver(job))
+      .then((job) => {
+        if (job?.state === 'done') return true;
+        if (job?.error) throw job.error as unknown;
+        // The player stopped it in "Downloads".
+        return false;
+      });
   const oneClickFix = (action: CrashAction): Promise<unknown> | null => {
     if (action === 'disable_mod' && disabled !== null)
       return ipc.modsSetEnabled(instance.id, `mods/${disabled}`, false).then(() => {
@@ -351,20 +391,7 @@ export function CrashHelp({
         resolution: instance.resolution,
         memoryAuto: false,
       });
-    // Through the queue in "Downloads", as any mod: the worlds are copied first.
-    if (action === 'save_memory' && saver !== null)
-      return enqueueContent(instance.id, saver.title, {
-        kind: 'mods',
-        version: saver.versionId,
-        ...(saver.replaces === null ? {} : { replaces: saver.replaces }),
-      })
-        .then((job) => whenContentOver(job))
-        .then((job) => {
-          if (job?.state === 'done') return true;
-          if (job?.error) throw job.error as unknown;
-          // The player stopped it in "Downloads".
-          return false;
-        });
+    if (action === 'save_memory' && saver !== null) return putIn(saver);
     if (action === 'install_java' && oneClick.javaMajor !== undefined)
       return ipc
         .useLauncherJava({ instanceId: instance.id, major: oneClick.javaMajor })
@@ -409,13 +436,15 @@ export function CrashHelp({
         });
     return null;
   };
-  const runFix = (action: CrashAction, work: Promise<unknown>) => {
+  const runFix = (action: CrashAction, work: Promise<unknown>, then?: () => void) => {
     setFixing(true);
     setWorking(action);
     setFixError(null);
     work
       .then((went) => {
-        if (went !== false) setFixed({ run: run.runId, action });
+        if (went === false) return;
+        setFixed({ run: run.runId, action });
+        then?.();
       })
       .catch((e: unknown) => {
         setFixError(describeIpcError(e));
@@ -491,6 +520,42 @@ export function CrashHelp({
       (busy || fixing)) ||
     (action === 'install_java' && fixing) ||
     (folders[action] !== undefined && openFolder.pending);
+
+  // Asked for in the uninstaller: once the catalog has answered, the button is pressed
+  // here. A pinned mod and a fix that is not on offer any more wait for the player.
+  const pressed = useRef(false);
+  const ready =
+    press !== null &&
+    available(press) &&
+    !blocked(press) &&
+    !(press === 'update_mod' && fix?.pinned === true);
+  const pressNow = useRef<() => void>(() => undefined);
+  useEffect(() => {
+    pressNow.current = () => {
+      if (press === null) return;
+      const work = press === 'update_mod' && fix !== null ? putIn(fix) : oneClickFix(press);
+      if (work === null) {
+        act(press);
+        return;
+      }
+      // The other graphics start the game themselves, a repair is waited for in the bar.
+      const plays = PLAYS_AFTER.includes(press);
+      runFix(
+        press,
+        work,
+        plays
+          ? () => {
+              onPlay?.(instance.id);
+            }
+          : undefined,
+      );
+    };
+  });
+  useEffect(() => {
+    if (!ready || pressed.current) return;
+    pressed.current = true;
+    pressNow.current();
+  }, [ready]);
 
   const label = (action: CrashAction): string => {
     if (action === 'update_mod' && fix !== null && otherLoader && instance.loader !== null)
@@ -608,7 +673,8 @@ export function CrashHelp({
     },
   ];
   /** Opens Fenek's chat with what the analysis found written in: the game, the
-   * cause and the mods it points at, never a file, a folder or a nick; Fenek's answer on
+   * cause, the library a crash outside Java names and the mods it points at, never a
+   * folder or a nick; Fenek's answer on
    * the card, when there is one, joins the conversation. */
   const askAboutCrash = () => {
     const f = strings.friends.fenek;
@@ -620,6 +686,7 @@ export function CrashHelp({
       [
         f.crashGame({ version: game }),
         f.crashQuestion({ cause: text.title }),
+        namesFile(diagnosis) && text.cause,
         mods.length > 0 && f.crashMods({ mods: mods.join(', ') }),
         f.crashWhat,
       ]
@@ -893,7 +960,7 @@ export function CrashHelp({
         </Button>
       </div>
       {more && (
-        <div className={styles.details}>
+        <div ref={details} className={styles.details}>
           {(place.what !== null || place.where !== null) && (
             <p className={styles.muted} dir="auto">
               {[place.what, place.where].filter((v) => v !== null).join(' · ')}

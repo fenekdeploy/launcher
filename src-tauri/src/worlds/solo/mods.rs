@@ -20,8 +20,8 @@ use crate::storage::paths::DataRoot;
 use crate::worlds::pack::{self, Built, PublishRoom};
 use crate::worlds::service::SessionPack;
 
-/// Names a band lists before it stops.
-pub const MAX_NAMES: usize = 30;
+/// Names the interface lists before it stops; the band shows the first of them.
+pub const MAX_NAMES: usize = 200;
 /// A kept record is never this large.
 const MAX_RECORD: u64 = 4096;
 
@@ -140,12 +140,9 @@ pub async fn room_pack(
     })
 }
 
-/// The names a band lists: at most [`MAX_NAMES`], the rest as one `…`.
+/// The names the interface lists: at most [`MAX_NAMES`].
 pub fn listed(mut names: Vec<String>) -> Vec<String> {
-    if names.len() > MAX_NAMES {
-        names.truncate(MAX_NAMES);
-        names.push("…".to_owned());
-    }
+    names.truncate(MAX_NAMES);
     names
 }
 
@@ -385,12 +382,9 @@ mod tests {
     }
 
     #[test]
-    fn a_band_names_thirty_and_says_there_are_more() {
-        let few: Vec<String> = (0..3).map(|i| format!("m{i}.jar")).collect();
-        assert_eq!(listed(few.clone()), few);
-        let many: Vec<String> = (0..40).map(|i| format!("m{i}.jar")).collect();
-        let shown = listed(many);
-        assert_eq!(shown.len(), 31);
-        assert_eq!(shown.last().unwrap(), "…");
+    fn the_names_listed_are_bounded() {
+        let many: Vec<String> = (0..MAX_NAMES + 5).map(|i| format!("m{i}.jar")).collect();
+        assert_eq!(listed(many[..3].to_vec()), many[..3]);
+        assert_eq!(listed(many.clone()), many[..MAX_NAMES]);
     }
 }

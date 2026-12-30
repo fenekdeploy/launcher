@@ -629,7 +629,7 @@ fn copy_settings(from: &Path, to: &Path) -> LauncherResult<()> {
         bytes = bytes.saturating_add(meta.len());
         if bytes > crate::mods::publish::MAX_OVERRIDES * 4 {
             return Err(LauncherError::invalid_input(
-                "The world server's settings are too large for a world.",
+                "The world server’s settings take up too much space.",
             ));
         }
         let target = make_inside(to, &format!("config/{relative}"))?;

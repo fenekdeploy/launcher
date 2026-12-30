@@ -208,7 +208,7 @@ const RECONNECT_MOST: Duration = Duration::from_secs(30);
 /// A host whose lease lapsed (it slept, or lost the service for a moment)
 /// opens a new session within this; until then a room that is not hosted is
 /// tried again.
-const HOST_GRACE: Duration = Duration::from_secs(if cfg!(test) { 1 } else { 120 });
+pub(crate) const HOST_GRACE: Duration = Duration::from_secs(if cfg!(test) { 1 } else { 120 });
 
 /// Minimum 2-second samples (~30 s) before emitting visit comfort statistics.
 const MIN_VISIT_SAMPLES: usize = 15;
@@ -407,7 +407,8 @@ struct Shared {
     times: Times,
     first: Mutex<Option<(TicketGrant, Instant)>>,
     status: Mutex<Option<StatusSnapshot>>,
-    rejoin_state: Mutex<super::rejoin::State>,
+    /// What the service last said of the room's world; `None` when it was not reached.
+    world: Mutex<Option<World>>,
     refused: Mutex<Option<Option<Refusal>>>,
     path: Mutex<Option<PathKind>>,
     /// The relay of the host's gate, by its listed address.
@@ -595,6 +596,8 @@ pub async fn join(
     if route.relayed() {
         client.enroll(&room.id, &endpoint_key).await?;
     }
+    // The ticket's age counts from before it was asked for, not after the connecting.
+    let asked = Instant::now();
     let first = client
         .ticket(&room.id, &endpoint_key, &route.times())
         .await?;
@@ -610,9 +613,9 @@ pub async fn join(
         room: room.id.clone(),
         endpoint_key,
         times: route.times(),
-        first: Mutex::new(Some((first, Instant::now()))),
+        first: Mutex::new(Some((first, asked))),
         status: Mutex::new(Some(snapshot(room))),
-        rejoin_state: Mutex::new(room_rejoin_state(room)),
+        world: Mutex::new(Some(world_of(room))),
         refused: Mutex::new(None),
         path: Mutex::new(path_of(&connection)),
         relay: Mutex::new(relay),
@@ -662,13 +665,14 @@ async fn watch(
     route: Route,
 ) {
     let mut wait = RECONNECT_FIRST;
-    let mut lost: Option<Instant> = None;
+    // Since when the service has said that no one hosts the room.
+    let mut unhosted: Option<Instant> = None;
     loop {
         tokio::time::sleep(PATH_EVERY).await;
         let current = lock(&connection).clone();
         if current.close_reason().is_none() {
             wait = RECONNECT_FIRST;
-            lost = None;
+            unhosted = None;
             let now = path_of(&current);
             shared.saw(now);
             let sample = sample_of(&current);
@@ -696,7 +700,6 @@ async fn watch(
             *lock(&shared.path) = None;
             (shared.on_change)();
         }
-        let since = *lost.get_or_insert_with(Instant::now);
         match reconnect(&shared, &endpoint, &route).await {
             Ok((fresh, relay)) => {
                 *lock(&shared.path) = path_of(&fresh);
@@ -707,11 +710,16 @@ async fn watch(
                     lock(&shared.metrics).on_reconnect(relay.as_deref());
                     count_world("reconnected");
                 }
+                // The room has a host again, whatever was said before the ticket.
+                lock(&shared.world).take_if(|world| *world == World::NotHosted);
                 *lock(&connection) = fresh;
                 *lock(&shared.reconnecting) = false;
                 (shared.on_change)();
             }
-            Err(Some(Problem::NotHosting)) if since.elapsed() < HOST_GRACE => {
+            Err(Some(Problem::NotHosting))
+                if unhosted.get_or_insert_with(Instant::now).elapsed() < HOST_GRACE =>
+            {
+                *lock(&shared.world) = Some(World::NotHosted);
                 tokio::time::sleep(wait).await;
                 wait = (wait * 2).min(RECONNECT_MOST);
             }
@@ -723,6 +731,9 @@ async fn watch(
                 return;
             }
             Err(None) => {
+                // This computer's own time without the network does not count
+                // against the host, who may have lost it as well.
+                unhosted = None;
                 tokio::time::sleep(wait).await;
                 wait = (wait * 2).min(RECONNECT_MOST);
             }
@@ -732,10 +743,14 @@ async fn watch(
 
 /// Whether the host closed `connection` for carrying no game for a while.
 fn closed_idle(connection: &Connection) -> bool {
+    closed_with(connection, crate::tunnel::host::CLOSE_IDLE)
+}
+
+fn closed_with(connection: &Connection, code: u32) -> bool {
     matches!(
         connection.close_reason(),
         Some(iroh::endpoint::ConnectionError::ApplicationClosed(close))
-            if close.error_code == VarInt::from_u32(crate::tunnel::host::CLOSE_IDLE)
+            if close.error_code == VarInt::from_u32(code)
     )
 }
 
@@ -749,6 +764,7 @@ async fn reconnect(
     if route.relayed() {
         enroll_or_stop(shared).await?;
     }
+    let asked = Instant::now();
     let ticket = match shared
         .client
         .ticket(&shared.room, &shared.endpoint_key, &route.times())
@@ -765,7 +781,7 @@ async fn reconnect(
     let address = route.address(&ticket).map_err(|_| None)?;
     let relay = route.relay(&ticket).map(|r| r.name);
     let fresh = connect(endpoint, host, address).await.map_err(|_| None)?;
-    *lock(&shared.first) = Some((ticket, Instant::now()));
+    *lock(&shared.first) = Some((ticket, asked));
     Ok((fresh, relay))
 }
 
@@ -788,13 +804,60 @@ fn final_problem(problem: Problem) -> Option<Problem> {
     }
 }
 
-fn room_rejoin_state(room: &Room) -> super::rejoin::State {
+/// A room's world as the service tells of it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum World {
+    Hosted,
+    Restarting,
+    NotHosted,
+}
+
+fn world_of(room: &Room) -> World {
     if room.restarting {
-        super::rejoin::State::Restarting
+        World::Restarting
     } else if room.hosting {
-        super::rejoin::State::Open
+        World::Hosted
     } else {
-        super::rejoin::State::Closed
+        World::NotHosted
+    }
+}
+
+/// The tunnel to the host as the game's screen needs it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Way {
+    /// It carries the game, or was only closed for carrying none.
+    Open,
+    /// The host ended it: its session is over.
+    Ended,
+    /// It broke, and is being opened again.
+    Lost,
+    /// Nobody is trying any more.
+    GivenUp,
+}
+
+fn way_of(connection: &Connection, gave_up: bool) -> Way {
+    match connection.close_reason() {
+        _ if gave_up => Way::GivenUp,
+        None => Way::Open,
+        Some(_) if closed_idle(connection) => Way::Open,
+        // The host lost the service for a while and opens the room again.
+        Some(_) if closed_with(connection, crate::tunnel::host::CLOSE_REOPENING) => Way::Lost,
+        Some(iroh::endpoint::ConnectionError::ApplicationClosed(_)) => Way::Ended,
+        Some(_) => Way::Lost,
+    }
+}
+
+/// What a guest's game is told of its world. A room without a host is
+/// closed when the host ended the tunnel; after a broken one the host may only have lost
+/// the internet, and the world is waited for as long as the launcher tries.
+fn told(world: Option<World>, way: Way) -> super::rejoin::State {
+    use super::rejoin::State;
+    match (way, world) {
+        (Way::GivenUp, _) => State::Closed,
+        (_, Some(World::Restarting)) => State::Restarting,
+        (Way::Lost, _) => State::Away,
+        (_, Some(World::NotHosted)) => State::Closed,
+        (_, Some(World::Hosted) | None) => State::Open,
     }
 }
 
@@ -809,11 +872,11 @@ async fn keep(shared: Arc<Shared>, relayed: bool) {
         }
         match shared.client.room(&shared.room).await {
             Ok(room) => {
-                *lock(&shared.rejoin_state) = room_rejoin_state(&room);
+                *lock(&shared.world) = Some(world_of(&room));
                 *lock(&shared.status) = Some(snapshot(&room));
             }
             Err(_) => {
-                *lock(&shared.rejoin_state) = super::rejoin::State::Unknown;
+                *lock(&shared.world) = None;
             }
         }
     }
@@ -829,9 +892,10 @@ impl RoomGuest {
         &self.shared.room
     }
 
-    /// Latest room state for the auto-rejoin watcher, kept fresh by `keep`.
+    /// What the game is told of the world now.
     pub fn rejoin_state(&self) -> super::rejoin::State {
-        *lock(&self.shared.rejoin_state)
+        let way = way_of(&lock(&self.connection), *lock(&self.shared.gave_up));
+        told(*lock(&self.shared.world), way)
     }
 
     /// Why the host last refused a login, if it did.
@@ -895,7 +959,8 @@ impl RoomGuest {
         *lock(&self.shared.gave_up)
     }
 
-    pub async fn leave(self) {
+    /// Leaves the room: by a shared handle too, as a status look may hold one a moment.
+    pub async fn leave(&self) {
         self.keeper.abort();
         self.watcher.abort();
         self.shared.flush_visit_metrics();
@@ -917,6 +982,30 @@ mod tests {
             expires: 60,
             pack: None,
         }
+    }
+
+    #[test]
+    fn the_game_waits_out_a_broken_way_and_only_an_ended_world_is_closed() {
+        use super::super::rejoin::State;
+        let worlds = [
+            Some(World::Hosted),
+            Some(World::NotHosted),
+            Some(World::Restarting),
+            None,
+        ];
+        let of = |way| worlds.map(|world| told(world, way));
+        assert_eq!(
+            of(Way::Open),
+            [State::Open, State::Closed, State::Restarting, State::Open]
+        );
+        // The host closed the world: closed once the service says so as well.
+        assert_eq!(of(Way::Ended), of(Way::Open));
+        // The host's internet is gone and its session ran out: not closed.
+        assert_eq!(
+            of(Way::Lost),
+            [State::Away, State::Away, State::Restarting, State::Away]
+        );
+        assert_eq!(of(Way::GivenUp), [State::Closed; 4]);
     }
 
     #[test]

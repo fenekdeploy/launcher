@@ -45,6 +45,14 @@ Some chat line with a nick
         ]
     );
     assert_eq!(error_lines(log, 2).len(), 2);
+    // What a loader puts after a frame is left out.
+    assert_eq!(
+        error_lines(
+            "\tat TRANSFORMER/sable@2.0.7/a.B.<init>(B.java:67) ~[a.jar%23187!/:2.0.7] {re:mixin}",
+            1
+        ),
+        ["\tat TRANSFORMER/sable@2.0.7/a.B.<init>(B.java:67)"]
+    );
     // A very long line is cut, on a character boundary.
     let long = format!("java.lang.Error: {}", "я".repeat(2000));
     assert!(error_lines(&long, 1)[0].len() <= 1000);
@@ -331,4 +339,189 @@ fn a_cause_may_join_letters_but_never_hide_or_turn_them() {
     for hidden in ['\u{200B}', '\u{200E}', '\u{200F}', '\u{202E}', '\u{FEFF}'] {
         assert!(!cause_ok(&format!("a{hidden}b c")), "{hidden:?}");
     }
+}
+
+#[test]
+fn an_error_of_the_games_own_xml_log_is_read_whole() {
+    let log = "\
+  <log4j:Event logger=\"net.minecraft.Util\" timestamp=\"1\" level=\"ERROR\" thread=\"Worker-Main-1\">
+    <log4j:Message><![CDATA[Caught exception in thread Thread[Worker-Main-1,5,main]]]></log4j:Message>
+    <log4j:Throwable><![CDATA[java.lang.OutOfMemoryError: Java heap space
+\tat a.B.c(B.java:1)
+]]></log4j:Throwable>
+  </log4j:Event>
+  <log4j:Event logger=\"chat\" timestamp=\"2\" level=\"INFO\" thread=\"Render thread\">
+    <log4j:Message><![CDATA[[CHAT] <Steve> hello]]></log4j:Message>
+  </log4j:Event>
+Unrecognized VM option 'X'";
+    assert_eq!(
+        error_lines(log, 100),
+        [
+            "java.lang.OutOfMemoryError: Java heap space",
+            "\tat a.B.c(B.java:1)"
+        ]
+    );
+    // The rest of what it complains of, and never the chat.
+    assert_eq!(
+        complaints(log),
+        [
+            "Caught exception in thread Thread[Worker-Main-1,5,main]",
+            "Unrecognized VM option 'X'"
+        ]
+    );
+}
+
+#[test]
+fn complaints_keep_the_first_and_last_errors_and_the_last_warnings() {
+    let mut log = String::new();
+    for i in 0..100 {
+        log.push_str(&format!(
+            "[12:00:00] [main/ERROR]: error {i}\n\t- its line {i}\n"
+        ));
+        log.push_str(&format!("[12:00:00] [main/WARN]: warning {i}\n"));
+        log.push_str("[12:00:00] [main/INFO]: all is well\n\tits line\n");
+        log.push_str("[12:00:00] [main/WARN]: the same\n");
+    }
+    let kept = complaints(&log);
+    assert_eq!(kept.len(), 25 + 35 + 15);
+    assert_eq!(kept[0], "[12:00:00] [main/ERROR]: error 0");
+    assert_eq!(kept[1], "\t- its line 0");
+    assert_eq!(kept.last().unwrap(), "[12:00:00] [main/WARN]: warning 99");
+    assert!(!kept.iter().any(|l| l.contains("well") || l == "\tits line"));
+    let long = format!("[12:00:00] [main/ERROR]: {}", "я".repeat(500));
+    assert!(complaints(&long)[0].len() <= 240);
+}
+
+/// Writes the logs of the trial's cases (`services/bot/leaving-trial.json`) that come
+/// from the crash tests' own: `cargo test the_trial_s_logs -- --ignored`.
+#[cfg(dev_tree)]
+#[test]
+#[ignore = "writes the trial's file"]
+fn the_trial_s_logs_are_what_the_launcher_sends() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let file = root.join("../services/bot/leaving-trial.json");
+    let mut trial: Value = serde_json::from_slice(&std::fs::read(&file).unwrap()).unwrap();
+    for case in trial["cases"].as_array_mut().unwrap() {
+        let from = case["from"].as_str().unwrap().to_owned();
+        if from.is_empty() {
+            continue;
+        }
+        let text = std::fs::read(root.join("src/launch/crash/fixtures").join(&from)).unwrap();
+        let run = tempfile::tempdir().unwrap();
+        let name = if from.ends_with("report.txt") {
+            crate::launch::crash::REPORT_COPY
+        } else {
+            "output.log"
+        };
+        std::fs::write(run.path().join(name), text).unwrap();
+        let cx = context(run.path());
+        case["log"] = log_of(run.path(), &cx).trim_end().into();
+        case["notes"] = notes_of(run.path(), &cx).trim_end().into();
+    }
+    let text = serde_json::to_string_pretty(&trial).unwrap();
+    std::fs::write(&file, text + "\n").unwrap();
+}
+
+#[test]
+fn a_huge_log_gives_its_first_cause_and_its_last_words() {
+    let run = tempfile::tempdir().unwrap();
+    let trace = |what: &str| {
+        format!(
+            "java.lang.IllegalStateException: {what}\n\tat a.B.c(B.java:1)\nCaused by: java.lang.NullPointerException\n\tat d.E.f(E.java:2)\n"
+        )
+    };
+    // The cause, then the same error every tick, each at a time of its own.
+    let mut old = "[12:00:00] [main/INFO]: starting\n".repeat(30_000);
+    old.push_str(&trace("the cause"));
+    let mut new = String::new();
+    for tick in 0..5_000 {
+        new.push_str(&format!("[12:{:02}:{:02}] [Server thread/ERROR]: java.lang.Error: again and again\n\tat x.Y.z(Y.java:3)\n", tick / 60 % 60, tick % 60));
+    }
+    for i in 0..60 {
+        new.push_str(&format!(
+            "[12:59:00] [main/ERROR]: {i} {}\n",
+            "x".repeat(200)
+        ));
+    }
+    new.push_str("[13:00:00] [main/ERROR]: OtherKid99 moved too quickly!\n");
+    new.push_str("[13:00:00] [Render thread/INFO]: [CHAT] OtherKid99 joined the game\n");
+    new.push_str(&trace("the end"));
+    // The game was cut off in the middle of a line, of a character even.
+    let mut new = new.into_bytes();
+    new.extend_from_slice(b"\tat last.Line.of(\xd0");
+    std::fs::write(run.path().join("output.1.log"), &old).unwrap();
+    std::fs::write(run.path().join("output.log"), &new).unwrap();
+    let cx = context(run.path());
+    let log = log_of(run.path(), &cx);
+    let at = |text: &str| log.find(text).unwrap_or_else(|| panic!("{text}: {log}"));
+    assert!(at("the cause") < at("again and again") && at("again and again") < at("the end"));
+    assert_eq!(log.matches("again and again").count(), 1);
+    assert!(log.lines().count() < 20, "{log}");
+    let notes = notes_of(run.path(), &cx);
+    assert!(
+        notes.contains("moved too quickly") && !notes.contains("OtherKid99"),
+        "{notes}"
+    );
+}
+
+#[test]
+fn the_other_players_are_hidden_in_the_errors_too() {
+    let run = tempfile::tempdir().unwrap();
+    let error =
+        "java.lang.IllegalStateException: Player OtherKid99 is broken\n\tat a.B.c(B.java:1)\n";
+    std::fs::write(
+        run.path().join("output.log"),
+        format!("[12:00:00] [Server thread/INFO]: OtherKid99 joined the game\n{error}"),
+    )
+    .unwrap();
+    std::fs::write(
+        run.path().join(crate::launch::crash::REPORT_COPY),
+        format!("---- Minecraft Crash Report ----\nDescription: Ticking OtherKid99\n{error}"),
+    )
+    .unwrap();
+    let log = log_of(run.path(), &context(run.path()));
+    assert!(
+        log.contains("is broken") && log.contains("Ticking"),
+        "{log}"
+    );
+    assert!(!log.contains("OtherKid99"), "{log}");
+}
+
+#[test]
+fn a_crash_report_in_the_output_is_not_sent_twice() {
+    let run = tempfile::tempdir().unwrap();
+    let report = "---- Minecraft Crash Report ----\nDescription: Initializing game\n\
+java.lang.RuntimeException: boom\n\tat a.B.c(B.java:1)\n-- System Details --\n\
+\tFabric Mods:\n\t\tsodium: Sodium 0.6\n\tType: Client\n";
+    std::fs::write(run.path().join(crate::launch::crash::REPORT_COPY), report).unwrap();
+    let output =
+        format!("[main/WARN] a.B: Bad recipe\n{report}#@!@# Game crashed! Crash report saved\n");
+    std::fs::write(run.path().join("output.log"), output).unwrap();
+    let cx = context(run.path());
+    let log = log_of(run.path(), &cx);
+    assert_eq!(log.matches("boom").count(), 1, "{log}");
+    assert_eq!(log.matches("Description: ").count(), 1, "{log}");
+    assert_eq!(
+        notes_of(run.path(), &cx),
+        "[main/WARN] a.B: Bad recipe\n#@!@# Game crashed! Crash report saved"
+    );
+}
+
+#[test]
+fn the_newest_errors_stay_when_there_are_too_many() {
+    let run = tempfile::tempdir().unwrap();
+    let mut output = String::new();
+    for i in 0..1_000 {
+        output.push_str(&format!("java.lang.Error: {i} {}\n", "x".repeat(900)));
+    }
+    std::fs::write(run.path().join("output.log"), output).unwrap();
+    let log = log_of(run.path(), &context(run.path()));
+    assert!(log.len() <= MAX_LOG);
+    assert!(
+        log.lines()
+            .last()
+            .unwrap()
+            .starts_with("java.lang.Error: 999 ")
+    );
+    assert!(log.lines().count() > 60);
 }

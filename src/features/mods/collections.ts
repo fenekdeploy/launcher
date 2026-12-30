@@ -5,7 +5,14 @@ import { language, listOf, strings } from '../../lib/strings';
 export const collectionsRead = new Map<string, ModsCollection[]>();
 export const collectionsReadAt = new Map<string, number>();
 export const categoryCountsRead = new Map<string, { counts: Map<string, number>; at: number }>();
-export const COLLECTIONS_FRESH_MS = 5 * 60 * 1000;
+const FRESH_MS = 5 * 60 * 1000;
+
+/** Whether what was read at `at` need not be asked again; a later time (the clock went back) is not fresh. */
+export function readLately(at: number | undefined): boolean {
+  if (at === undefined) return false;
+  const age = Date.now() - at;
+  return age >= 0 && age < FRESH_MS;
+}
 
 /** Forgets the collections and category counts read this run (tests start afresh). */
 export function forgetCollections() {

@@ -75,6 +75,7 @@ pub mod pc_driver;
 pub mod pc_fps;
 pub mod phone_fps;
 pub mod phone_mesa;
+pub mod phone_mod_libraries;
 pub mod phone_natives;
 pub mod phone_pace;
 pub mod phone_resolution;
@@ -125,11 +126,15 @@ pub mod traffic;
 pub mod transfer;
 pub mod tray;
 pub mod tunnel;
+pub mod uninstall_ask;
+pub mod uninstall_help;
 pub mod update;
 pub mod validation;
 pub mod voice;
 pub mod watchdog;
 pub mod webkit_env;
+#[cfg(any(windows, test))]
+pub mod webview_gone;
 pub mod worlds;
 
 use std::path::PathBuf;
@@ -247,6 +252,14 @@ impl install::service::StateAccess for TauriStateAccess {
         error::LauncherResult<Option<install::service::PreparedInstance>>,
     > {
         Box::pin(commands::run_pending_setup(&self.0, ctx))
+    }
+
+    fn look_at_connection(&self) -> install::service::BoxFuture<'_, ()> {
+        Box::pin(async {
+            if let Some(monitor) = self.0.try_state::<Arc<connectivity::Monitor>>() {
+                monitor.look(self.app_state()).await;
+            }
+        })
     }
 
     /// A job that finished in the background brings back one window with its
@@ -742,6 +755,9 @@ impl AccountHost for TauriAccountHost {
                 code,
             },
         );
+        if let Some(root) = self.0.state::<AppState>().data_root() {
+            uninstall_help::keep_sign_in_problem(&root, code);
+        }
     }
     fn language(&self) -> String {
         self.0
@@ -1097,6 +1113,9 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     } else if let Some(tile) = site_link::launcher_tile_in_args(&args) {
         // The launcher's own Steam tile: the big screen.
         open_anyway(site_link::arrive(app.handle(), Some(tile)));
+    } else if let Some(help) = site_link::help_in_args(&args) {
+        // What the player answered in the uninstaller.
+        open_anyway(site_link::arrive(app.handle(), Some(help)));
     } else if tray::available() && want_background {
         app.state::<AppState>().console().info(if tray_restart {
             "Restarted into the tray after installing a launcher update"
@@ -1280,7 +1299,7 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
             loop {
                 let state = handle.state::<AppState>();
                 state.wait_until_loud().await;
-                let online = state.network() != state::dto::NetworkStatus::Offline;
+                let online = !state.offline();
                 let failing = routes::probe::failing();
                 let reconnected = !was_online;
                 let probe_due = measured.is_none_or(|t| t.elapsed() >= routes::probe::AGAIN_AFTER)
@@ -1633,11 +1652,14 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     tauri::async_runtime::spawn(async move { auth.restore().await });
     // Whether the internet can be reached; when it returns, accounts are checked
     // again and queued downloads resume.
-    let monitor = Arc::new(connectivity::Monitor::new(connectivity::https_probe(
-        net::PublicClient::new(net::SourcePolicy::MojangMetadata, &version)
-            .map_err(|e| e.message)?,
-        net::PublicClient::new(net::SourcePolicy::Routes, &version).map_err(|e| e.message)?,
-    )));
+    let monitor = Arc::new(
+        connectivity::Monitor::new(connectivity::https_probe(
+            net::PublicClient::new(net::SourcePolicy::MojangMetadata, &version)
+                .map_err(|e| e.message)?,
+            net::PublicClient::new(net::SourcePolicy::Routes, &version).map_err(|e| e.message)?,
+        ))
+        .at_the_door(),
+    );
     app.manage(Arc::clone(&monitor));
     let handle = app.handle().clone();
     tauri::async_runtime::spawn(async move {
@@ -1793,6 +1815,11 @@ pub fn run() {
     // A panic before the data folder is known is kept too.
     journal::begin_early(env!("CARGO_PKG_VERSION"));
     journal::install_panic_hook();
+    // Without WebView2 no window can open: put back from beside the launcher.
+    #[cfg(windows)]
+    if webview_gone::handed_over() {
+        return;
+    }
     let app = tauri::Builder::default();
     // Must be the first plugin: a second launch hands over to the running
     // supervisor and exits before any state or window is created. The DATA_ROOT
@@ -1816,6 +1843,10 @@ pub fn run() {
         }
         if let Some(tile) = site_link::launcher_tile_in_args(&args) {
             site_link::arrive(app, Some(tile));
+            return;
+        }
+        if let Some(help) = site_link::help_in_args(&args) {
+            site_link::arrive(app, Some(help));
             return;
         }
         // A start with the system while the launcher already runs opens nothing.
@@ -2309,6 +2340,8 @@ fn every_command<R: tauri::Runtime>()
         commands::reviews_screenshot,
         commands::reviews_send,
         commands::reviews_mine,
+        commands::reviews_hint,
+        commands::reviews_hints_seen,
         commands::reviews_seen,
         commands::reviews_delete,
         commands::earn_view,
@@ -2321,6 +2354,7 @@ fn every_command<R: tauri::Runtime>()
         commands::earn_open_tx,
         commands::check_for_update,
         commands::download_update,
+        commands::update_space,
         commands::restart_to_update,
         commands::dismiss_whats_new,
         commands::faster_downloads,
@@ -2658,6 +2692,7 @@ fn every_command<R: tauri::Runtime>()
         commands::worlds_room,
         commands::worlds_activity,
         commands::worlds_create,
+        commands::worlds_waiting_drop,
         commands::worlds_mod_sources,
         commands::worlds_watched,
         commands::worlds_watch,

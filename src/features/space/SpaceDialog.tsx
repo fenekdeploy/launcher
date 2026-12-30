@@ -1,14 +1,14 @@
 // "Not enough space": how much is needed and free, and the ways to make room,
 // each with what it frees: the launcher's own unused files, backups of deleted
 // installations, another disk, the Recycle Bin, the system's own cleaning.
-import { useEffect, useId, useState } from 'react';
+import { useCallback, useEffect, useId, useState } from 'react';
 import { Button } from '../../components/Button';
 import { Dialog } from '../../components/Dialog';
 import dialog from '../../components/Dialog.module.css';
 import { InstanceTile } from '../../components/InstanceTile';
 import { Notice } from '../../components/Notice';
 import { ProgressBar } from '../../components/ProgressBar';
-import type { SpaceView } from '../../lib/contracts';
+import type { SpaceView, UpdateSpace } from '../../lib/contracts';
 import { formatBytes } from '../../lib/format';
 import { describeIpcError, ipc, onDataMoveProgress } from '../../lib/ipc';
 import { strings } from '../../lib/strings';
@@ -33,15 +33,37 @@ interface Row {
 }
 
 /** The first line: what is needed and what is free, where. */
-function lead(ask: SpaceAsk, free: number | null, disk: string | null): string {
+function lead(
+  ask: SpaceAsk,
+  need: number | null,
+  free: number | null,
+  disk: string | null,
+): string {
   const t = strings.space;
   const where = onPhone() ? 'phone' : (disk ?? 'none');
   if (free === null) return t.leadUnknown;
   const values = { free: formatBytes(free), where, disk: disk ?? '' };
-  if (ask.need === null) return t.leadFree(values);
-  if (ask.name !== null)
-    return t.leadNamed({ ...values, need: formatBytes(ask.need), name: ask.name });
-  return t.lead({ ...values, need: formatBytes(ask.need) });
+  if (need === null) return t.leadFree(values);
+  if (ask.update !== undefined) return t.leadUpdate({ ...values, need: formatBytes(need) });
+  if (ask.name !== null) return t.leadNamed({ ...values, need: formatBytes(need), name: ask.name });
+  return t.lead({ ...values, need: formatBytes(need) });
+}
+
+/**
+ * Numbers the questions about the disk in the order they were asked, so an answer that
+ * comes after a newer one of its kind is not shown.
+ */
+function inOrder() {
+  let asked = 0;
+  const shown = { view: 0, free: 0, update: 0 };
+  return {
+    ask: () => ++asked,
+    newest: (kind: keyof typeof shown, n: number) => {
+      if (n < shown[kind]) return false;
+      shown[kind] = n;
+      return true;
+    },
+  };
 }
 
 export function SpaceDialog({
@@ -58,6 +80,17 @@ export function SpaceDialog({
   // The promise to go on by itself holds only while something really waits for room.
   const { waiting } = useSpace();
   const [view, setView] = useState<SpaceView | null>(null);
+  // The free space last told, by whichever question was asked last.
+  const [freeNow, setFree] = useState<number | null>(null);
+  // What an update waits for: with one disk cleared, another may still be short. None
+  // once there is room.
+  const [update, setUpdate] = useState<UpdateSpace | null>(ask.update ?? null);
+  const [asked, setAsked] = useState(ask);
+  if (asked !== ask) {
+    // Another question came while the window is open.
+    setAsked(ask);
+    setUpdate(ask.update ?? null);
+  }
   const [copies, setCopies] = useState<{ bytes: number; count: number } | null>(null);
   const [freed, setFreed] = useState<number | null>(null);
   const [moving, setMoving] = useState<{ bytes: number; total: number } | null>(null);
@@ -70,11 +103,21 @@ export function SpaceDialog({
   );
   const bin = useCommand((requestId: string) => ipc.spaceEmptyBin(requestId));
 
-  const look = (opened: boolean) => {
-    ipc.spaceView(opened).then(setView, () => {
-      setView(null);
-    });
-  };
+  const [answers] = useState(inOrder);
+  const look = useCallback(
+    (opened: boolean) => {
+      const n = answers.ask();
+      const show = (seen: SpaceView | null) => {
+        if (!answers.newest('view', n)) return;
+        setView(seen);
+        if (seen !== null && seen.free !== null && answers.newest('free', n)) setFree(seen.free);
+      };
+      ipc.spaceView(opened).then(show, () => {
+        show(null);
+      });
+    },
+    [answers],
+  );
 
   useEffect(() => {
     look(true);
@@ -86,26 +129,42 @@ export function SpaceDialog({
       () => undefined,
     );
     const stop = onDataMoveProgress(setMoving);
+    // Another question came, or the window closed.
+    let gone = false;
     // The free space moves while the player cleans elsewhere: the bar follows it.
     const timer = window.setInterval(() => {
-      ipc.spaceFree().then(
-        (free) => {
-          setView((v) => (v === null || free === null ? v : { ...v, free }));
+      const n = answers.ask();
+      if (ask.update === undefined) {
+        ipc.spaceFree().then(
+          (bytes) => {
+            if (!gone && bytes !== null && answers.newest('free', n)) setFree(bytes);
+          },
+          () => undefined,
+        );
+        return;
+      }
+      ipc.updateSpace().then(
+        (space) => {
+          if (!gone && answers.newest('update', n)) setUpdate(space);
         },
         () => undefined,
       );
     }, 3000);
     return () => {
+      gone = true;
       stop();
       window.clearInterval(timer);
     };
-  }, []);
+  }, [ask, answers, look]);
 
-  const free = view?.free ?? ask.free;
-  const need = ask.need;
+  // Room for an update on another disk: nothing of the launcher's data is there.
+  const elsewhere = (update ?? ask.update)?.dataDisk === false;
+  const need = update?.need ?? ask.need;
+  const free =
+    ask.update === undefined ? (freeNow ?? ask.free) : update === null ? need : update.free;
   const enough = need !== null && free !== null && free >= need;
   const rows: Row[] = [];
-  if (view !== null && view.spare.bytes >= WORTH) {
+  if (!elsewhere && view !== null && view.spare.bytes >= WORTH) {
     rows.push({
       key: 'spare',
       art: 'bucket',
@@ -124,7 +183,7 @@ export function SpaceDialog({
       },
     });
   }
-  if (copies !== null && copies.bytes >= WORTH) {
+  if (!elsewhere && copies !== null && copies.bytes >= WORTH) {
     rows.push({
       key: 'copies',
       art: 'chest',
@@ -138,7 +197,7 @@ export function SpaceDialog({
     });
   }
   const disk = view?.disks[0];
-  if (!phone && disk !== undefined && (need === null || disk.free > need)) {
+  if (!phone && !elsewhere && disk !== undefined && (need === null || disk.free > need)) {
     rows.push({
       key: 'disk',
       art: 'ender_pearl',
@@ -188,7 +247,11 @@ export function SpaceDialog({
     <Dialog title={t.title} wide describedBy={leadId} onClose={onClose} closable={!move.pending}>
       <p id={leadId} className={styles.lead}>
         {freed !== null ? `${t.cleared({ size: formatBytes(freed) })} ` : ''}
-        {enough ? t.enough : lead(ask, free, view?.disk ?? null)}
+        {enough
+          ? t.enough
+          : phone && need !== null && free !== null
+            ? t.noticeNumbers({ need: formatBytes(need), free: formatBytes(free) })
+            : lead(ask, need, free, update?.disk ?? view?.disk ?? null)}
       </p>
       {need !== null && free !== null && (
         <ProgressBar label={t.freeLabel} max={need} value={Math.min(free, need)} />
@@ -236,13 +299,23 @@ export function SpaceDialog({
       )}
       {failure !== null && <Notice tone="danger">{failure}</Notice>}
       {waiting !== null && need !== null && !enough && (
-        <p className={styles.lead}>{ask.retry !== undefined ? t.waitsOther : t.waits}</p>
+        <p className={styles.lead}>
+          {ask.update !== undefined
+            ? phone
+              ? t.waitsUpdatePhone
+              : t.waitsUpdate
+            : ask.retry !== undefined
+              ? t.waitsOther
+              : t.waits}
+        </p>
       )}
-      <div className={dialog.actions}>
-        <Button size="small" onClick={onClose} disabled={move.pending}>
-          {t.close}
-        </Button>
-      </div>
+      {!phone && (
+        <div className={dialog.actions}>
+          <Button size="small" onClick={onClose} disabled={move.pending}>
+            {t.close}
+          </Button>
+        </div>
+      )}
     </Dialog>
   );
 }

@@ -2573,7 +2573,7 @@ impl Installer {
         cancel: &CancelToken,
     ) -> LauncherResult<String> {
         let file = shared.file.as_ref().ok_or_else(|| {
-            LauncherError::invalid_input("This code leads to a pack, not to a single file.")
+            LauncherError::invalid_input("This code is for a pack, not a single file.")
         })?;
         // A served file comes from the files host by its sum; a held one
         // (stage 2) as the bytes the catalog's grant gave, already checked.
@@ -2727,7 +2727,7 @@ impl Installer {
         cancel: &CancelToken,
     ) -> LauncherResult<String> {
         let file = shared.file.as_ref().ok_or_else(|| {
-            LauncherError::invalid_input("This code leads to a pack, not to a single file.")
+            LauncherError::invalid_input("This code is for a pack, not a single file.")
         })?;
         let game = root.game_dir(id);
         let zip_name = format!(".map-{}.zip", uuid::Uuid::new_v4().simple());
@@ -2855,11 +2855,29 @@ impl Installer {
         let game = root.game_dir(id);
         let mut found = Vec::new();
         scan(&game, "mods", "mods", None, &mut found);
+        let ours = crate::phone_mod_libraries::on_this_device();
+        let mut budget = crate::phone_mod_libraries::budget();
         found
             .into_iter()
             .filter_map(|item| {
                 content_path(&game, &item.path).ok()?;
-                let (manifests, natives) = self.manifests_of(&game, &item.path)?;
+                let (manifests, mut natives) = self.manifests_of(&game, &item.path)?;
+                // A library of the mod's that we built for phones is not in its way. A
+                // jar that went away since stays in the list, as it was read.
+                if !ours.is_empty()
+                    && natives.computers_only()
+                    && let Some((jar, ..)) = jar_in(&game, &item.path)
+                    && crate::phone_mod_libraries::runs_with_ours(
+                        &ours,
+                        &crate::phone_mod_libraries::carried(
+                            &game.join(&item.path),
+                            jar,
+                            &mut budget,
+                        ),
+                    )
+                {
+                    natives = mod_meta::Natives::default();
+                }
                 Some(LocalJar {
                     manifests,
                     natives,

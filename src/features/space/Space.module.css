@@ -41,12 +41,12 @@
 :root[data-android] .row {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  align-items: start;
+  align-items: center;
 }
 
 :root[data-android] .action {
-  grid-column: 2;
-  justify-self: start;
+  grid-column: 1 / -1;
+  min-height: 2.75rem;
 }
 
 /* The install's notice: the numbers, then the button with room above it. */
@@ -58,4 +58,14 @@
 
 .notice p {
   margin: 0;
+}
+
+@media (min-width: 601px) and (max-width: 1000px) and (max-height: 500px) {
+  :root[data-android] .rows {
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  }
+
+  :root[data-android] .row {
+    align-content: space-between;
+  }
 }

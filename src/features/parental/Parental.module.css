@@ -80,6 +80,65 @@
   text-align: center;
 }
 
+/* A phone shows a square for each digit, the two that may stay empty dashed; the field
+   itself lies over them, unseen. */
+.pinBox {
+  position: relative;
+  display: block;
+}
+
+.cells {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 3.25rem));
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.cell {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.cell[data-extra]:not([data-filled]) {
+  border-style: dashed;
+}
+
+.cell[data-filled]::after {
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+  border-radius: 50%;
+  background: var(--color-text);
+  content: '';
+}
+
+.pinBox:focus-within .cell[data-next] {
+  outline: 2px solid var(--color-focus);
+}
+
+:root[data-android] .pin {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  opacity: 0;
+}
+
+@media (min-width: 601px) and (max-width: 1000px) and (max-height: 500px) {
+  /* A phone on its side: the PIN and its repeat stand side by side. */
+  :root[data-android] .pinForm {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-6);
+  }
+
+  :root[data-android] .pinForm > :not(.pinField) {
+    grid-column: 1 / -1;
+  }
+}
+
 .forgot {
   margin-inline-end: auto;
 }

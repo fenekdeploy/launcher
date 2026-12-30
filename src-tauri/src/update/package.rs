@@ -9,6 +9,7 @@ use std::path::{Path, PathBuf};
 use reqwest::StatusCode;
 use reqwest::header::{ACCEPT, ACCEPT_ENCODING, CONTENT_RANGE, RANGE};
 
+use super::space::UpdateSpace;
 use super::staged::plain_version;
 
 const DIR: &str = "updates";
@@ -70,6 +71,8 @@ pub enum Broken {
     /// The way here; another try may go on.
     Way(String),
     Disk(std::io::Error),
+    /// The disks have no room for the package or for putting it in.
+    Room(UpdateSpace),
 }
 
 impl From<std::io::Error> for Broken {
@@ -79,11 +82,13 @@ impl From<std::io::Error> for Broken {
 }
 
 /// Brings the rest of `url` into `path`. `on_chunk` hears the bytes just come, all
-/// there are now and the whole size.
+/// there are now and the whole size. `short` is asked with the whole size and what is
+/// still to come, before any of it is written: whether there is no room for it.
 pub async fn fetch(
     client: &reqwest::Client,
     url: url::Url,
     path: &Path,
+    short: impl Fn(u64, u64) -> Option<UpdateSpace>,
     mut on_chunk: impl FnMut(usize, u64, Option<u64>),
 ) -> Result<(), Broken> {
     let way = |said: &str| Broken::Way(said.to_owned());
@@ -119,10 +124,32 @@ pub async fn fetch(
     if total.is_some_and(|t| t > MOST) {
         return Err(way("the package is too big"));
     }
+    if let Some(space) = total.and_then(|total| short(total, total.saturating_sub(have))) {
+        return Err(Broken::Room(space));
+    }
     if held(path) == 0 {
         // Never through a link someone put there.
         let _ = std::fs::remove_file(path);
     }
+    let mut file = open_at(path, have).map_err(|e| unwritten(e, have, total, &short))?;
+    while let Some(chunk) = response.chunk().await.map_err(|e| said(&e))? {
+        let written = have;
+        have += chunk.len() as u64;
+        if have > total.unwrap_or(MOST) {
+            return Err(way("the package is longer than promised"));
+        }
+        file.write_all(&chunk)
+            .map_err(|e| unwritten(e, written, total, &short))?;
+        on_chunk(chunk.len(), have, total);
+    }
+    match total {
+        Some(total) if have < total => Err(way("the package came short")),
+        _ => Ok(()),
+    }
+}
+
+/// The file of a download that goes on from byte `have`.
+fn open_at(path: &Path, have: u64) -> std::io::Result<std::fs::File> {
     let mut file = std::fs::OpenOptions::new()
         .create(true)
         .write(true)
@@ -130,17 +157,24 @@ pub async fn fetch(
         .open(path)?;
     file.set_len(have)?;
     std::io::Seek::seek(&mut file, std::io::SeekFrom::Start(have))?;
-    while let Some(chunk) = response.chunk().await.map_err(|e| said(&e))? {
-        have += chunk.len() as u64;
-        if have > total.unwrap_or(MOST) {
-            return Err(way("the package is longer than promised"));
-        }
-        file.write_all(&chunk)?;
-        on_chunk(chunk.len(), have, total);
-    }
-    match total {
-        Some(total) if have < total => Err(way("the package came short")),
-        _ => Ok(()),
+    Ok(file)
+}
+
+/// Why `path` took no more after `have` bytes: something else may have filled the disk
+/// since its room was asked for.
+fn unwritten(
+    error: std::io::Error,
+    have: u64,
+    total: Option<u64>,
+    short: &impl Fn(u64, u64) -> Option<UpdateSpace>,
+) -> Broken {
+    let full = error.kind() == std::io::ErrorKind::StorageFull;
+    match total
+        .filter(|_| full)
+        .and_then(|total| short(total, total.saturating_sub(have)))
+    {
+        Some(space) => Broken::Room(space),
+        None => Broken::Disk(error),
     }
 }
 
@@ -157,7 +191,12 @@ async fn ask(
     if from > 0 {
         request = request.header(RANGE, format!("bytes={from}-"));
     }
-    request.send().await.map_err(|e| said(&e))
+    crate::connectivity::send(request)
+        .await
+        .map_err(|e| match e.error() {
+            Some(error) => said(error),
+            None => Broken::Way("no internet".to_owned()),
+        })
 }
 
 /// An error in the log, without the address.
@@ -225,20 +264,80 @@ mod tests {
         let (url, asked) = server(vec![whole(10, "01234"), part(5, 10, "56789")]).await;
         let client = reqwest::Client::new();
         assert!(
-            fetch(&client, url.clone(), &path, |_, _, _| {})
+            fetch(&client, url.clone(), &path, |_, _| None, |_, _, _| {})
                 .await
                 .is_err()
         );
         assert_eq!(held(&path), 5);
         let mut seen = Vec::new();
-        fetch(&client, url, &path, |_, have, total| {
-            seen.push((have, total))
-        })
+        fetch(
+            &client,
+            url,
+            &path,
+            |_, _| None,
+            |_, have, total| seen.push((have, total)),
+        )
         .await
         .unwrap();
         assert_eq!(std::fs::read(&path).unwrap(), b"0123456789");
         assert_eq!(seen.last(), Some(&(10, Some(10))));
         assert_eq!(asked.await.unwrap(), ["", "bytes=5-"]);
+    }
+
+    #[tokio::test]
+    async fn no_room_stops_it_before_a_byte_is_written() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = place(dir.path(), "1.2.3").unwrap();
+        std::fs::write(&path, b"01234").unwrap();
+        let (url, _) = server(vec![part(5, 10, "56789")]).await;
+        let short = |package, coming| {
+            assert_eq!((package, coming), (10, 5));
+            Some(UpdateSpace {
+                need: 9,
+                free: 1,
+                data_disk: true,
+                disk: None,
+                package,
+            })
+        };
+        let client = reqwest::Client::new();
+        let stopped = fetch(&client, url, &path, short, |_, _, _| panic!("a byte came")).await;
+        assert!(matches!(stopped, Err(Broken::Room(space)) if space.need == 9));
+        // What came before stays, for when there is room.
+        assert_eq!(held(&path), 5);
+    }
+
+    #[test]
+    fn a_disk_filled_meanwhile_is_told_from_other_failures() {
+        let short = |package, coming| {
+            assert_eq!((package, coming), (10, 8));
+            Some(UpdateSpace {
+                need: 9,
+                free: 1,
+                data_disk: true,
+                disk: None,
+                package,
+            })
+        };
+        let full = || std::io::Error::from(std::io::ErrorKind::StorageFull);
+        assert!(matches!(
+            unwritten(full(), 2, Some(10), &short),
+            Broken::Room(_)
+        ));
+        // Without the whole size, or with room by now, it is the disk's own failure.
+        assert!(matches!(
+            unwritten(full(), 2, None, &short),
+            Broken::Disk(_)
+        ));
+        assert!(matches!(
+            unwritten(full(), 2, Some(10), &|_, _| None),
+            Broken::Disk(_)
+        ));
+        let refused = std::io::Error::from(std::io::ErrorKind::PermissionDenied);
+        assert!(matches!(
+            unwritten(refused, 2, Some(10), &short),
+            Broken::Disk(_)
+        ));
     }
 
     #[tokio::test]
@@ -249,16 +348,24 @@ mod tests {
         let refused = b"HTTP/1.1 416 Range Not Satisfiable\r\ncontent-length: 0\r\n\r\n".to_vec();
         let (url, asked) = server(vec![refused, whole(4, "good")]).await;
         let client = reqwest::Client::new();
-        fetch(&client, url, &path, |_, _, _| {}).await.unwrap();
+        fetch(&client, url, &path, |_, _| None, |_, _, _| {})
+            .await
+            .unwrap();
         assert_eq!(std::fs::read(&path).unwrap(), b"good");
         assert_eq!(asked.await.unwrap(), ["bytes=14-", ""]);
         // A server that knows no ranges sends the whole file.
         let (url, _) = server(vec![whole(3, "new")]).await;
-        fetch(&client, url, &path, |_, _, _| {}).await.unwrap();
+        fetch(&client, url, &path, |_, _| None, |_, _, _| {})
+            .await
+            .unwrap();
         assert_eq!(std::fs::read(&path).unwrap(), b"new");
         // Another part than the one asked for is not put in.
         let (url, _) = server(vec![part(1, 9, "xxxxxxxx")]).await;
-        assert!(fetch(&client, url, &path, |_, _, _| {}).await.is_err());
+        assert!(
+            fetch(&client, url, &path, |_, _| None, |_, _, _| {})
+                .await
+                .is_err()
+        );
         assert_eq!(std::fs::read(&path).unwrap(), b"new");
     }
 
