@@ -8,6 +8,7 @@
     "ClientShutdownWatchdogMixin",
     "ServerConnectionListenerMixin",
     "ServerLoginPacketListenerImplMixin",
+    "MinecraftServerMixin",
     "IntegratedServerMixin",
     "PlayerListMixin",
     "ChatScreenMixin",
@@ -16,6 +17,7 @@
     "CapeLayerMixin",
     "ModListMixin",
     "LayersAccess",
+    "SkinFileMixin",
     "PauseMenuMixin",
     "LanMenuMixin"
   ],

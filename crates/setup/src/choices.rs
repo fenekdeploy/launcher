@@ -37,15 +37,18 @@ pub fn run_command(program_dir: &str) -> Option<String> {
 /// The choices file, or nothing when there is nothing to say. Statistics are only
 /// ever written as off, the start with Windows only as on: the
 /// launcher keeps its own setting otherwise. `creator` is the code in the
-/// installer's file name (`creator.rs`), `link` a short link's code there.
+/// installer's file name (`creator.rs`), `link` a short link's code there and `invite`
+/// a friend's.
 pub fn choices_json(
     language: Option<&str>,
     stats_off: bool,
     autostart: bool,
     creator: Option<&str>,
     link: Option<&str>,
+    invite: Option<&str>,
 ) -> Option<String> {
-    if language.is_none() && !stats_off && !autostart && creator.is_none() && link.is_none() {
+    let words = [language, creator, link, invite];
+    if words.iter().all(Option::is_none) && !stats_off && !autostart {
         return None;
     }
     let mut value = json!({ "schemaVersion": SCHEMA });
@@ -64,6 +67,9 @@ pub fn choices_json(
     if let Some(link) = link {
         value["link"] = json!(link);
     }
+    if let Some(invite) = invite {
+        value["invite"] = json!(invite);
+    }
     Some(value.to_string())
 }
 
@@ -78,7 +84,7 @@ pub fn places(program: &str, config: &str) -> [std::path::PathBuf; 2] {
 /// The choices file to write over `old` (an earlier install's the launcher has not
 /// read yet): the new one's words, and what the old one chose that only ever goes
 /// one way (statistics off, start with Windows on) and that the new one does not say,
-/// and the old one's creator and link when the new one has none. A file that is not
+/// and the old one's creator, link and invite when the new one has none. A file that is not
 /// the schema's is replaced.
 pub fn merge(old: Option<&str>, new: &str) -> String {
     let Some(old) = old
@@ -96,7 +102,7 @@ pub fn merge(old: Option<&str>, new: &str) -> String {
             value[key] = one_way;
         }
     }
-    for key in ["creator", "link", "language"] {
+    for key in ["creator", "link", "invite", "language"] {
         if value.get(key).is_none()
             && let Some(kept) = old.get(key).filter(|v| v.is_string())
         {
@@ -179,25 +185,29 @@ mod tests {
 
     #[test]
     fn says_only_what_was_chosen() {
-        assert_eq!(choices_json(None, false, false, None, None), None);
+        assert_eq!(choices_json(None, false, false, None, None, None), None);
         assert_eq!(
-            choices_json(Some("ru"), false, false, None, None).unwrap(),
+            choices_json(Some("ru"), false, false, None, None, None).unwrap(),
             r#"{"language":"ru","schemaVersion":1}"#
         );
         assert_eq!(
-            choices_json(None, true, false, None, None).unwrap(),
+            choices_json(None, true, false, None, None, None).unwrap(),
             r#"{"schemaVersion":1,"stats":false}"#
         );
         assert_eq!(
-            choices_json(None, false, false, Some("abc2345"), None).unwrap(),
+            choices_json(None, false, false, Some("abc2345"), None, None).unwrap(),
             r#"{"creator":"abc2345","schemaVersion":1}"#
         );
         assert_eq!(
-            choices_json(None, false, false, None, Some("tt2")).unwrap(),
+            choices_json(None, false, false, None, Some("tt2"), None).unwrap(),
             r#"{"link":"tt2","schemaVersion":1}"#
         );
         assert_eq!(
-            choices_json(None, false, true, None, None).unwrap(),
+            choices_json(None, false, false, None, None, Some("k7qm3xrp")).unwrap(),
+            r#"{"invite":"k7qm3xrp","schemaVersion":1}"#
+        );
+        assert_eq!(
+            choices_json(None, false, true, None, None, None).unwrap(),
             r#"{"autostart":true,"schemaVersion":1}"#
         );
     }
@@ -218,8 +228,8 @@ mod tests {
 
     #[test]
     fn a_second_install_keeps_what_the_first_chose_one_way() {
-        let first = choices_json(None, true, true, Some("abc2345"), None).unwrap();
-        let second = choices_json(Some("ru"), false, false, None, None).unwrap();
+        let first = choices_json(None, true, true, Some("abc2345"), None, None).unwrap();
+        let second = choices_json(Some("ru"), false, false, None, None, None).unwrap();
         let merged: serde_json::Value =
             serde_json::from_str(&merge(Some(&first), &second)).unwrap();
         assert_eq!(merged["stats"], false);
@@ -228,7 +238,7 @@ mod tests {
         assert_eq!(merged["creator"], "abc2345");
         assert_eq!(merged["schemaVersion"], 1);
         // The new language wins over the old one.
-        let old = choices_json(Some("de"), false, false, None, None).unwrap();
+        let old = choices_json(Some("de"), false, false, None, None, None).unwrap();
         let v: serde_json::Value = serde_json::from_str(&merge(Some(&old), &second)).unwrap();
         assert_eq!(v["language"], "ru");
         // Nothing to keep, or not the schema's: the new file as it is.
@@ -239,7 +249,7 @@ mod tests {
             second
         );
         // The old one never turns statistics on.
-        let off = choices_json(None, true, false, None, None).unwrap();
+        let off = choices_json(None, true, false, None, None, None).unwrap();
         let on = r#"{"schemaVersion":1,"stats":true}"#;
         let v: serde_json::Value = serde_json::from_str(&merge(Some(on), &off)).unwrap();
         assert_eq!(v["stats"], false);

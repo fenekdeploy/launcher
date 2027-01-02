@@ -5,6 +5,7 @@ import { Button } from '../../components/Button';
 import { Confirm } from '../../components/Confirm';
 import { Field } from '../../components/Field';
 import { Icon } from '../../components/Icon';
+import { FailedCard, RetryButton } from '../../components/LoadFailed';
 import { Notice } from '../../components/Notice';
 import { Panel } from '../../components/Panel';
 import { Screen } from '../../components/Screen';
@@ -55,11 +56,12 @@ import { WorldsStatus } from './WorldsStatus';
 import { useRoomActions, type RoomActionsApi } from './useRoomActions';
 import {
   ROOMS_EVERY_MS,
-  activeRoom,
   betterHost,
+  canJoin,
   guestPath,
   guestPing,
   roomOpen,
+  roomsHere,
   worldsErrorText,
 } from './useWorlds';
 import styles from './Worlds.module.css';
@@ -92,14 +94,18 @@ interface Props {
   /** How that installation failed to install last. */
   failure?: OperationResult | null | undefined;
   state: WorldsState;
-  /** What was pressed for the room this computer is in, kept by the view. */
-  bandActions: RoomActionsApi;
+  /** What was pressed for the rooms this computer is in, kept by the view. */
+  bandActions: { own: RoomActionsApi; visit: RoomActionsApi };
   bandRef: RefObject<HTMLElement | null>;
   headingRef: RefObject<HTMLHeadingElement | null>;
   onBack: () => void;
   onLocal: (world: LocalWorld) => void;
   /** The account left the room. */
   onLeft: () => void;
+  /** The installations: a world that needs less memory is opened from a game. */
+  onPickGame?: (() => void) | undefined;
+  /** Opens with the choice of who takes the world. */
+  handingOff?: boolean;
 }
 
 /**
@@ -123,13 +129,17 @@ export function RoomPage({
   onBack,
   onLocal,
   onLeft,
+  onPickGame,
+  handingOff = false,
 }: Props) {
   const [page, setPage] = useState<WorldsRoomPage | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [asking, setAsking] = useState<Asking | null>(null);
   const [checking, setChecking] = useState(false);
   const [exporting, setExporting] = useState(false);
-  const [handoffTarget, setHandoffTarget] = useState<string | null | undefined>(undefined);
+  const [handoffTarget, setHandoffTarget] = useState<string | null | undefined>(
+    handingOff ? null : undefined,
+  );
   const [answering, setAnswering] = useState(false);
   const [askError, setAskError] = useState<string | null>(null);
   const [questCounts, setQuestCounts] = useState<QuestCounts | null>(null);
@@ -192,7 +202,8 @@ export function RoomPage({
   // Accept the EULA goes with its answer: Open for friends takes the focus, or the title
   // while another room is played here.
   useFocusBack(world?.eulaAccepted, start, headingRef);
-  const here = activeRoom(state) === room;
+  const { own, visit } = roomsHere(state);
+  const here = own === room || visit === room;
   // A member's page tells when the world is open from the room's feed: read once for
   // its parts. The owner's page reads its feed in its own panel.
   const member = found !== null && found.role !== 'owner';
@@ -231,7 +242,22 @@ export function RoomPage({
   if (found === null) {
     return (
       <Screen title={t.title} headingRef={headingRef} top={back} onBack={onBack}>
-        {error !== null ? <Notice tone="danger">{error}</Notice> : <Loading label={t.loading} />}
+        {error !== null ? (
+          <FailedCard
+            title={t.openFailed}
+            text={error}
+            report={{ category: 'friends', subcategory: 'worlds_connect' }}
+            actions={
+              <RetryButton
+                onRetry={() => {
+                  void load();
+                }}
+              />
+            }
+          />
+        ) : (
+          <Loading label={t.loading} />
+        )}
       </Screen>
     );
   }
@@ -313,14 +339,36 @@ export function RoomPage({
                 })),
       };
 
+  const canHandOff =
+    found.role === 'owner' && world !== null && found.kind !== 'single' && !onPhone();
   const buttons = here ? (
-    <RoomPlayButtons actions={bandActions} roomId={room} state={state} playRef={play} />
+    <RoomPlayButtons
+      actions={own === room ? bandActions.own : bandActions.visit}
+      roomId={room}
+      roomName={found.name}
+      state={state}
+      playRef={play}
+    />
   ) : (
-    <RoomStartButtons actions={actions} room={found} local={world} state={state} startRef={start} />
+    <RoomStartButtons
+      actions={actions}
+      room={found}
+      local={world}
+      state={state}
+      hosted={rooms.find((r) => r.id === state.hosting?.room) ?? null}
+      startRef={start}
+      onPickGame={onPickGame}
+      onHandoff={
+        canHandOff && found.members > 1
+          ? () => {
+              setHandoffTarget(null);
+            }
+          : undefined
+      }
+    />
   );
 
-  const inRoom = state.preparing !== null || state.hosting !== null || state.guest !== null;
-  const joins = !inRoom && (found.hosting || found.sleeping === true);
+  const joins = canJoin(state) && (found.hosting || found.sleeping === true);
   // A member's card: on a phone it holds the way in, right under the room's name.
   const waiting =
     member && !here ? (
@@ -466,7 +514,7 @@ export function RoomPage({
         rooms={rooms}
         actions={bandActions}
         bandRef={bandRef}
-        buttons={!here}
+        head={here ? room : null}
         playRef={here ? play : undefined}
       />
       {error !== null && <Notice tone="danger">{error}</Notice>}
@@ -493,7 +541,7 @@ export function RoomPage({
             listRef={memberList}
             quests={questCounts?.room === room ? questCounts : null}
             onHandoffTo={
-              owner && world !== null && found.kind !== 'single' && !onPhone()
+              canHandOff
                 ? (account) => {
                     setHandoffTarget(account);
                   }
@@ -528,7 +576,7 @@ export function RoomPage({
                 onLocal={onLocal}
                 onDeleted={onLeft}
                 onHandoff={
-                  owner && world !== null && found.kind !== 'single' && !onPhone()
+                  canHandOff
                     ? () => {
                         setHandoffTarget(null);
                       }

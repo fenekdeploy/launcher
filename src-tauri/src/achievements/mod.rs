@@ -259,6 +259,28 @@ fn known(
     }
 }
 
+/// The achievements the service gave for invited friends that were not shown yet: news
+/// here once, unless another device of the account showed them already.
+fn news(book: &book::Book, s: &mut store::Store) -> Vec<Fresh> {
+    let mut fresh = Vec::new();
+    for item in book.items() {
+        if !matches!(item.rule, book::Rule::Invites(_))
+            || s.granted.get(&item.id).is_none_or(|at| *at <= s.seen_until)
+            || s.told.len() >= store::MAX_ENTRIES
+            || !s.told.insert(item.id.clone())
+        {
+            continue;
+        }
+        fresh.push(Fresh {
+            id: item.id.clone(),
+            icon: item.icon.clone(),
+            need: item.rule.need().1,
+            trophy: item.trophy.clone(),
+        });
+    }
+    fresh
+}
+
 /// Works out what is earned now and remembers it; on the first check, the
 /// advancements already in the worlds on this computer are remembered too.
 /// `friends`: how many are in the friends list, when it is known.
@@ -292,7 +314,7 @@ pub fn check(state: &AppState, friends: Option<u64>, language: &str, now: i64) -
         }
         let values = facts::values(&book, &known, s);
         let mut fresh = Vec::new();
-        for item in book.items().filter(|i| i.rule != book::Rule::Hand) {
+        for item in book.items().filter(|i| !i.rule.given()) {
             let (fact, need) = item.rule.need();
             let value = values.get(&fact).copied().unwrap_or(0);
             if value < need {
@@ -322,6 +344,7 @@ pub fn check(state: &AppState, friends: Option<u64>, language: &str, now: i64) -
                 trophy: item.trophy.clone(),
             });
         }
+        fresh.extend(news(&book, s));
         let mut latest: Vec<(i64, &book::Item)> = book
             .items()
             .filter_map(|i| Some((s.held(&i.id)?, i)))

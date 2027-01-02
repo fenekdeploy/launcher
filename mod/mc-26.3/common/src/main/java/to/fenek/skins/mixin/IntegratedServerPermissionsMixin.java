@@ -17,9 +17,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * own Mixin config, fenekskins.guests.mixins.json, which only 26.x's jars name: 1.21.11
  * shares this code but has no such method, and an operator is all a guest can be there.
  */
-@Mixin(IntegratedServer.class)
+@Mixin(value = IntegratedServer.class, priority = 500)
 abstract class IntegratedServerPermissionsMixin {
-    @Inject(method = "getProfilePermissions", at = @At("RETURN"), cancellable = true, require = 0)
+    @Inject(method = "getProfilePermissions", at = @At("HEAD"), cancellable = true, require = 0)
     private void fenekskins$permissions(NameAndId profile, CallbackInfoReturnable<LevelBasedPermissionSet> cir) {
         if (Invite.guest(profile.name())) {
             // ALL is level 0, what every player has.

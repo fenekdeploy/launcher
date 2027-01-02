@@ -267,9 +267,9 @@ const MAX_REPEAT: u64 = 32 << 20;
 const MAX_REPEATS: u64 = 256 << 20;
 /// What finding and reading an entry costs at the least, however few bytes it has.
 const LEAST_REPEAT: u64 = 4 << 10;
-/// The largest of the lists in [`LISTS`].
+/// The largest [`Note`] whose copies may differ.
 const MAX_LIST: u64 = 4 << 20;
-/// The most bytes of such lists unpacked in one archive.
+/// The most bytes of such notes unpacked in one archive.
 const MAX_LISTS: u64 = 32 << 20;
 /// Lists that old Forge build tools add a second time, not always the same:
 /// notes for Forge about the jar's own classes, never code or a mod's
@@ -278,6 +278,31 @@ const LISTS: [&[u8]; 2] = [
     b"META-INF/fml_cache_annotation.json",
     b"META-INF/fml_cache_class_versions.json",
 ];
+
+/// What the copies of a repeated name must read as when their bytes differ.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Note {
+    /// One of [`LISTS`].
+    Json,
+    /// A license or notice, or old Forge's list of the game's members to open up: a build
+    /// that puts libraries into its jar adds theirs beside its own.
+    Text,
+}
+
+impl Note {
+    fn by_name(name: &[u8]) -> Option<Self> {
+        if LISTS.contains(&name) {
+            return Some(Self::Json);
+        }
+        let name = std::str::from_utf8(name).ok()?.strip_prefix("META-INF/")?;
+        let words = ["", ".txt", ".md"].iter().any(|end| {
+            name.strip_suffix(end)
+                .is_some_and(|n| ["LICENSE", "NOTICE"].contains(&n))
+        });
+        let opened = name.ends_with("_at.cfg") && !name.contains('/');
+        (words || opened).then_some(Self::Text)
+    }
+}
 
 /// A file header of the directory, as far as reading its entry goes.
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
@@ -292,7 +317,8 @@ struct Row {
 /// How many entries repeat the name of an earlier one, when it makes no
 /// difference which of them a reader takes: build tools add the same folder,
 /// license or class twice. Each repeat holds the same bytes, packed the same
-/// way, or is one of [`LISTS`] and JSON in every copy. `None` otherwise.
+/// way, or is a [`Note`] in every copy: JSON or plain text, which no loader takes for a
+/// class or an archive. `None` otherwise.
 fn repeats<R: Read + Seek>(
     file: &mut R,
     base: u64,
@@ -338,18 +364,18 @@ fn repeats<R: Read + Seek>(
                 place.insert((row, offset));
             }
             Entry::Occupied(place) => {
-                let list = LISTS.contains(&place.key().as_slice());
-                pairs.push((list, *place.get(), (row, offset)));
+                let note = Note::by_name(place.key());
+                pairs.push((note, *place.get(), (row, offset)));
             }
         }
     }
     drop(reader);
     let mut left = MAX_REPEATS;
     let mut lists_left = MAX_LISTS;
-    // Entries already found to be JSON, by header and place: a name repeated many
+    // Entries already found to be what their name says, by header and place: a name repeated many
     // times is each time held against its first entry.
-    let mut json = std::collections::HashSet::new();
-    for (list, a, b) in &pairs {
+    let mut read = std::collections::HashSet::new();
+    for (note, a, b) in &pairs {
         // Its size or place is only in a ZIP64 field.
         if [a, b]
             .iter()
@@ -360,7 +386,7 @@ fn repeats<R: Read + Seek>(
         if a == b {
             continue;
         }
-        if a.0 != b.0 && !list {
+        if a.0 != b.0 && note.is_none() {
             return Ok(None);
         }
         let mut copies = Vec::new();
@@ -379,19 +405,19 @@ fn repeats<R: Read + Seek>(
         if a.0 == b.0 && copies[0].1 == copies[1].1 {
             continue;
         }
-        if !list {
+        let Some(note) = note else {
             return Ok(None);
-        }
+        };
         for (entry, (row, bytes)) in [a, b].into_iter().zip(&copies) {
-            if json.contains(entry) {
+            if read.contains(entry) {
                 continue;
             }
             let size = u64::from(row.size);
-            if size > lists_left || !is_json(row, bytes) {
+            if size > lists_left || !is_note(*note, row, bytes) {
                 return Ok(None);
             }
             lists_left -= size;
-            json.insert(*entry);
+            read.insert(*entry);
         }
     }
     Ok(Some(pairs.len() as u64))
@@ -418,9 +444,9 @@ fn packed_bytes<R: Read + Seek>(
     Ok((bytes.len() as u64 == u64::from(packed)).then_some(bytes))
 }
 
-/// Whether an entry's bytes unpack to JSON: read by the zip reader from an
-/// archive that holds this entry alone.
-fn is_json(row: &Row, packed: &[u8]) -> bool {
+/// Whether an entry's bytes unpack to JSON, or to text without a zero byte, which every
+/// class and archive has: read by the zip reader from an archive that holds this entry alone.
+fn is_note(note: Note, row: &Row, packed: &[u8]) -> bool {
     if u64::from(row.size) > MAX_LIST {
         return false;
     }
@@ -444,7 +470,10 @@ fn is_json(row: &Row, packed: &[u8]) -> bool {
     let mut text = Vec::new();
     entry.take(MAX_LIST + 1).read_to_end(&mut text).is_ok()
         && text.len() as u64 == u64::from(row.size)
-        && serde_json::from_slice::<serde::de::IgnoredAny>(&text).is_ok()
+        && match note {
+            Note::Json => serde_json::from_slice::<serde::de::IgnoredAny>(&text).is_ok(),
+            Note::Text => std::str::from_utf8(&text).is_ok_and(|text| !text.contains('\0')),
+        }
 }
 
 /// Opens an archive for a check of what is in it: the way [`open_read`] does, and

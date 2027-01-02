@@ -187,6 +187,8 @@ struct Inner {
     missing: Option<(String, Vec<MissingMod>)>,
     /// When those still on their way are looked at again.
     look_again: Option<Instant>,
+    /// The player passes the mods nobody has to friends now.
+    passing: bool,
     /// Jars the catalog blocks as harmful, by run.
     harmful: Option<(String, Vec<String>)>,
     /// [`guest_limit`], once a look at the game has found it.
@@ -196,13 +198,20 @@ struct Inner {
 impl Inner {
     fn found_missing(&mut self, run: &str, mut missing: Vec<MissingMod>) {
         missing.truncate(self::mods::MAX_NAMES);
+        if let Some((_, before)) = self.missing.as_ref().filter(|(of, _)| of == run) {
+            hosting_pack::remember(before, &mut missing);
+        }
         self.missing = Some((run.to_owned(), missing));
         self.look_again = Some(Instant::now() + LOOK_AGAIN);
     }
 
     /// The run whose mods are due another look, now marked as looked at.
     fn missing_due(&mut self, now: Instant) -> Option<(String, Vec<MissingMod>)> {
-        if self.open.is_some() || self.opening || self.look_again.is_none_or(|at| now < at) {
+        if self.open.is_some()
+            || self.opening
+            || self.passing
+            || self.look_again.is_none_or(|at| now < at)
+        {
             return None;
         }
         let run = &self.seen.as_ref()?.run;
@@ -226,6 +235,30 @@ impl Solo {
     pub fn busy(&self) -> bool {
         let inner = lock(&self.inner);
         inner.opening || inner.open.is_some()
+    }
+
+    /// The run, its installation and its mods to pass to friends, now marked as being
+    /// passed.
+    pub(super) fn pass(&self) -> Option<(String, InstanceId, Vec<super::pass::Meant>)> {
+        let mut inner = lock(&self.inner);
+        if inner.passing || inner.opening || inner.open.is_some() {
+            return None;
+        }
+        let (run, instance) = inner.seen.as_ref().map(|s| (s.run.clone(), s.instance))?;
+        let (_, mods) = inner.missing.as_mut().filter(|(of, _)| *of == run)?;
+        let names = super::pass::start(mods)?;
+        inner.passing = true;
+        Some((run, instance, names))
+    }
+
+    /// What became of the mods passed; those on their way are looked at right now.
+    pub(super) fn passed(&self, run: &str, files: &[super::pass::Meant], done: &super::pass::Done) {
+        let mut inner = lock(&self.inner);
+        inner.passing = false;
+        if let Some((_, mods)) = inner.missing.as_mut().filter(|(of, _)| of == run) {
+            super::pass::finish(mods, files, done);
+            inner.look_again = Some(Instant::now());
+        }
     }
 
     pub fn view(&self) -> Option<SoloView> {
@@ -343,7 +376,7 @@ fn look(state: &AppState, root: &DataRoot) -> Option<Seen> {
     let share = channel::folder_of(&root.run_dir(instance.id, run_uuid));
     let reach = if share.is_some() {
         Reach::Linked
-    } else if instance.launcher_skins {
+    } else if instance.launcher_skins && !instance.without_skins_mod() {
         Reach::Unsupported
     } else {
         Reach::ModOff
@@ -511,7 +544,7 @@ impl Worlds {
                 return Ok(open.room.clone());
             }
             if inner.opening {
-                return Err(app::busy());
+                return Err(app::busy("own_world"));
             }
             inner.opening = true;
             inner.failed = None;
@@ -760,7 +793,8 @@ impl Worlds {
         crate::mods::online(state)?;
         let harmful = mods.harmful().await?;
         let game = root.game_dir(instance.id);
-        let check = hosting_pack::solo_check(&mods.client, &harmful, &game).await?;
+        let catalog = self.client.catalog(&mods.client).await;
+        let check = hosting_pack::solo_check(&catalog, &harmful, &game).await?;
         {
             let mut inner = lock(&self.solo.inner);
             inner.checked = Some(run.to_owned());
@@ -781,8 +815,7 @@ impl Worlds {
         }
         // Mod jars only: a player's own settings can hold tokens, server
         // addresses and waypoints, and the pack goes to the catalog.
-        let Some(built) = hosting_pack::build_solo(&mods.client, &harmful, &game, loader).await?
-        else {
+        let Some(built) = hosting_pack::build_solo(&catalog, &harmful, &game, loader).await? else {
             return Ok(None);
         };
         // The game itself is the server here, so a release our servers fail on is fine.
@@ -828,7 +861,8 @@ impl Worlds {
             return;
         };
         let game = root.game_dir(instance);
-        let Ok(check) = hosting_pack::solo_check(&mods.client, &harmful, &game).await else {
+        let catalog = self.client.catalog(&mods.client).await;
+        let Ok(check) = hosting_pack::solo_check(&catalog, &harmful, &game).await else {
             return;
         };
         {
@@ -850,7 +884,8 @@ impl Worlds {
         mut missing: Vec<MissingMod>,
     ) {
         let before = missing.clone();
-        hosting_pack::look_again(&mods.client, &mut missing).await;
+        let catalog = self.client.catalog(&mods.client).await;
+        hosting_pack::look_again(&catalog, &mut missing).await;
         if missing == before {
             return;
         }

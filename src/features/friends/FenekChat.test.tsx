@@ -1,16 +1,29 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { mockIPC } from '@tauri-apps/api/mocks';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { AppSnapshot, FenekAct, FenekAnswer, FriendsView, ModsHit } from '../../lib/contracts';
+import {
+  type AppSnapshot,
+  FENEK_PROBLEMS,
+  type FenekAct,
+  type FenekAnswer,
+  type FenekProblem,
+  type FenekReply,
+  type FriendsView,
+  type ModsHit,
+} from '../../lib/contracts';
+import { strings } from '../../lib/strings';
 import { instanceFixture, snapshotFixture } from '../../test/fixtures';
 import { runGuide } from '../../app/guide';
+import { allowPadMode } from '../gamepad/mode/padMode';
 import { FriendsCorner } from './FriendsCorner';
 import {
   askFenek,
   asksHelped,
+  clearConversation,
   earlierTurns,
   handed,
   loadConversation,
+  shownLines,
   takeHanded,
 } from './fenekStore';
 
@@ -68,11 +81,11 @@ function setup(
   mockIPC(
     (cmd, args) => {
       calls.push({ cmd, args });
+      const answer = answers[cmd];
+      if (answer !== undefined) return answer(args);
       if (cmd === 'friends_state') return view();
       if (cmd === 'fenek_status') return true;
       if (cmd === 'get_app_snapshot') return snapshot;
-      const answer = answers[cmd];
-      if (answer !== undefined) return answer(args);
       return null;
     },
     { shouldMockEvents: true },
@@ -270,7 +283,7 @@ describe('Fenek in Friends', () => {
     ask(panel, 'Install sodium');
     fireEvent.click(await within(panel).findByRole('button', { name: 'Install Sodium' }));
     expect(
-      await within(panel).findByText("Sodium doesn't fit any of your installations"),
+      await within(panel).findByText("Sodium doesn't work with any of your installations"),
     ).toBeVisible();
     // The card is the offer: there is no second one to "Do it".
     expect(within(panel).queryByRole('button', { name: 'Do it' })).toBeNull();
@@ -345,6 +358,243 @@ describe('Fenek in Friends', () => {
       lines: { cards: unknown[] }[];
     };
     expect(kept.lines.at(-1)?.cards).toEqual([HORROR, LAND]);
+  });
+
+  describe('every action and refusal', () => {
+    const own = strings.friends.fenek;
+    const HASH = 'a'.repeat(64);
+    const SWITCHES: FenekAct['kind'][] = [
+      'smooth_play',
+      'gamepad',
+      'compat_mode',
+      'chat_sound',
+      'notifications',
+      'launcher_gamepad',
+      'fullscreen',
+      'console',
+      'own_game_settings',
+      'start_with_system',
+      'discord_status',
+      'metered',
+    ];
+    const install = instanceFixture();
+    const base = snapshotFixture();
+    /** The core's answers to what the actions ask. */
+    const core: Record<string, (args: unknown) => unknown> = {
+      mods_content: () => ({
+        items: [{ folder: 'mods', name: 'sodium.jar', title: 'Sodium', path: 'p', enabled: true }],
+      }),
+      mods_updates: () => [],
+      mods_share: () => ({ code: 'FENEK-7K2M' }),
+      instance_duplicate: () => ({ ...install, id: 'copy', displayName: 'Survival (copy)' }),
+      check_for_update: () => ({ phase: 'idle', version: null }),
+      export_diagnostics: () => ({ saved: true }),
+      instance_saves: () => ({ worlds: [{ name: 'Fox Valley', folder: 'fox' }] }),
+      skins_wardrobe: () => ({ items: [], worn: { skin: null, cape: null } }),
+      mc_skin_state: () => ({
+        account: { id: 'm', name: 'Steve_2' },
+        capes: [{ id: 'c', name: 'Migrator', worn: false }],
+      }),
+      skins_decor_mine: () => ({ worn: [], open: [], trophies: [] }),
+      skins_decor_catalog: () => ({
+        items: [
+          { id: 'fox_ears', slot: 'head', unlock: 'free', preview: HASH },
+          { id: 'flower_crown', slot: 'head', unlock: 'reward', preview: HASH },
+        ],
+      }),
+    };
+
+    /** Asks once for each action and presses what each card offers. */
+    async function offer(acts: readonly FenekAct[], snapshot: AppSnapshot = base) {
+      const queue = [...acts];
+      setup(
+        {
+          ...core,
+          fenek_ask: () => {
+            const next = queue.shift();
+            return words({
+              text: 'I can do that for you.',
+              action: '',
+              link: '',
+              title: '',
+              ...(next === undefined ? {} : { act: next }),
+            });
+          },
+        },
+        snapshot,
+      );
+      const panel = await openFenek();
+      let failed = 0;
+      for (let n = 1; n <= acts.length; n += 1) {
+        ask(panel, 'Do it for me');
+        await waitFor(() => {
+          expect(within(panel).getAllByText('I can do that for you.')).toHaveLength(n);
+        });
+        // Those that failed keep the button to try again.
+        const left = within(panel).queryAllByRole('button', { name: own.act.doIt });
+        if (left.length === failed) continue;
+        const button = left[left.length - 1] as HTMLElement;
+        fireEvent.click(button);
+        await waitFor(() => {
+          expect(!button.isConnected || button.getAttribute('aria-busy') === null).toBe(true);
+        });
+        if (button.isConnected) failed += 1;
+      }
+      return panel;
+    }
+
+    const parts = <T,>(list: readonly T[], size: number) =>
+      Array.from({ length: Math.ceil(list.length / size) }, (_, i) =>
+        list.slice(i * size, (i + 1) * size),
+      );
+
+    it.each(['on', 'off'] as const)('turns every switch %s', async (value) => {
+      // The other way round now, so that each of them has something to do.
+      const now = value === 'off';
+      const instance = instanceFixture({
+        smooth: now ? ({} as never) : null,
+        gamepad: now ? ({} as never) : null,
+        compat: now ? {} : null,
+        fullscreen: now,
+        openConsole: now,
+        ownGameSettings: now,
+      });
+      allowPadMode(now);
+      const panel = await offer(
+        SWITCHES.map((kind) => ({ kind, value })),
+        {
+          ...base,
+          instances: [instance],
+          settings: {
+            ...base.settings,
+            selectedInstanceId: instance.id,
+            chatSound: now,
+            chatNotifications: now,
+            startWithSystem: now,
+            discordPresence: now,
+            metered: now,
+          },
+        },
+      );
+      expect(within(panel).getAllByText(own.act.done)).toHaveLength(SWITCHES.length);
+      allowPadMode(true);
+    });
+
+    const STAYING: FenekAct[] = [
+      { kind: 'language', value: 'de' },
+      { kind: 'memory', value: '4096' },
+      { kind: 'memory', value: 'auto' },
+      { kind: 'java', value: '21' },
+      { kind: 'disable_mod', value: 'Sodium' },
+      { kind: 'enable_mod', value: 'Sodium' },
+      { kind: 'enable_mod', value: 'Unknown mod' },
+      { kind: 'repair', value: '' },
+      { kind: 'open_folder', value: 'game' },
+      { kind: 'open_folder', value: 'mods' },
+      { kind: 'graphics', value: 'vulkan' },
+      { kind: 'graphics', value: 'opengl' },
+      { kind: 'graphics', value: 'game' },
+      { kind: 'update_mods', value: '' },
+      { kind: 'copy_installation', value: '' },
+      { kind: 'window_size', value: '1920x1080' },
+      { kind: 'rename_installation', value: 'Fox house' },
+      { kind: 'during_game', value: 'keep_open' },
+      { kind: 'during_game', value: 'close_launcher' },
+      { kind: 'launcher_update', value: '' },
+      { kind: 'backup_installation', value: '' },
+      { kind: 'pack_code', value: '' },
+      { kind: 'diagnostics', value: '' },
+      { kind: 'wear_cosmetic', value: 'Unknown hat' },
+      { kind: 'wear_cape', value: 'Migrator' },
+      { kind: 'wear_cape', value: 'Unknown cape' },
+      { kind: 'backup_world', value: 'Fox Valley' },
+      { kind: 'backup_world', value: 'Unknown world' },
+    ];
+    /** What opens another screen: the chat may close under it. */
+    const LEAVING: FenekAct[] = [
+      { kind: 'crash_window', value: '' },
+      { kind: 'invite_friends', value: '' },
+      { kind: 'bring_in', value: '' },
+      { kind: 'new_installation', value: '1.21.1' },
+      { kind: 'new_installation', value: '1.21.1 fabric' },
+    ];
+    it.each(
+      [...parts(STAYING, 6), ...LEAVING.map((act) => [act])].map((acts) => ({
+        acts,
+        kinds: acts.map((a) => a.kind).join(', '),
+      })),
+    )('does $kinds', async ({ acts }) => {
+      const instance = instanceFixture({
+        graphics: { offered: true },
+      });
+      await offer(acts, {
+        ...base,
+        instances: [instance],
+        settings: { ...base.settings, selectedInstanceId: instance.id },
+      });
+      // Only what names nothing the player has is refused.
+      const refused = acts.filter((a) => a.value.startsWith('Unknown')).length;
+      expect(screen.queryAllByRole('button', { name: own.act.doIt })).toHaveLength(refused);
+    });
+
+    it('says what it needs an installation for when there is none', async () => {
+      const panel = await offer([{ kind: 'repair', value: '' }]);
+      expect(within(panel).getByText(own.act.noInstallations)).toBeVisible();
+    });
+
+    it('says that this game draws one way', async () => {
+      const instance = instanceFixture();
+      const panel = await offer([{ kind: 'graphics', value: 'vulkan' }], {
+        ...base,
+        instances: [instance],
+        settings: { ...base.settings, selectedInstanceId: instance.id },
+      });
+      expect(within(panel).getByText(own.act.graphicsNotOffered)).toBeVisible();
+    });
+
+    it('says every refusal in its own words', async () => {
+      let refusal: FenekProblem = 'network';
+      setup({
+        fenek_ask: () => {
+          // eslint-disable-next-line @typescript-eslint/only-throw-error -- the core's problem code, as IPC rejects
+          throw refusal;
+        },
+      });
+      const panel = await openFenek();
+      // "Away" puts the field aside: the last one.
+      for (const problem of [...FENEK_PROBLEMS.filter((p) => p !== 'away'), 'away' as const]) {
+        refusal = problem;
+        ask(panel, 'One more?');
+        expect((await within(panel).findAllByText(own.problems[problem]))[0]).toBeVisible();
+      }
+    });
+
+    it('opens every screen its answers name', async () => {
+      const actions = Object.keys(own.actions) as FenekAnswer['action'][];
+      const queue = [...actions];
+      setup({ fenek_ask: () => words({ action: queue.shift() ?? '' }) });
+      const panel = await openFenek();
+      for (const action of actions) {
+        ask(panel, 'Where is it?');
+        expect(
+          await within(panel).findByRole('button', {
+            name: own.actions[action as keyof typeof own.actions],
+          }),
+        ).toBeVisible();
+      }
+    });
+
+    it('clears the conversation after a question', async () => {
+      setup({ fenek_ask: () => words() });
+      const panel = await openFenek();
+      ask(panel, 'How do I add mods?');
+      await within(panel).findByText('Open Mods, find the mod and press Add.');
+      fireEvent.click(within(panel).getByRole('button', { name: own.menu }));
+      fireEvent.click(await screen.findByRole('menuitem', { name: own.clear }));
+      expect(within(panel).getByText(own.clearAsk)).toBeVisible();
+      fireEvent.click(within(panel).getByRole('button', { name: own.clearYes }));
+      expect(loadConversation(ME.id).lines).toEqual([]);
+    });
   });
 
   it('drops an action that is not ours', async () => {
@@ -522,6 +772,70 @@ describe('Fenek in Friends', () => {
     expect(within(panel).queryByText('Did this help?')).toBeNull();
   });
 
+  it("shows the team's reply as the team's, marks it read and lets it be cleared", async () => {
+    const reply: FenekReply = {
+      id: 7,
+      report: true,
+      question: 'The game closes?',
+      text: `Give it more memory. ${HOSTILE}`,
+      show: { screen: 'instance-settings', ring: 'memory' },
+      at: 1_790_000_000,
+      seen: false,
+    };
+    const { calls } = setup({
+      friends_state: () => ({ ...view(), unread: 1, fenekReplies: [reply] }),
+      fenek_show_way: () => ({
+        launcher: 'settings',
+        open: [{ nav: 'settings' }],
+        ring: { tab: 'settings.sections.language', starts: true },
+      }),
+    });
+    fireEvent.click(await screen.findByRole('button', { name: /Friends and chats, 1 unread/ }));
+    const panel = screen.getByRole('region', { name: 'Friends and chats' });
+    const row = await within(panel).findByRole('button', { name: /^Fenek/ });
+    expect(row).toHaveTextContent('Fenek team: Give it more memory.');
+    expect(calls.some((c) => c.cmd === 'fenek_replies_seen')).toBe(false);
+
+    fireEvent.click(row);
+    const list = await within(panel).findByRole('list', { name: 'Fenek' });
+    const card = within(list).getByText('Fenek team').closest('li') ?? list;
+    expect(within(card).getByText('Reply to your complaint')).toBeVisible();
+    expect(within(card).getByText('The game closes?')).toBeVisible();
+    expect(within(card).getByText(reply.text)).toBeVisible();
+    expect(document.querySelector('img[src="x"], script')).toBeNull();
+    expect(await within(card).findByRole('button', { name: 'Show me: Language' })).toBeVisible();
+    expect(within(card).queryByText('Did this help?')).toBeNull();
+    expect(calls.filter((c) => c.cmd === 'fenek_replies_seen').map((c) => c.args)).toEqual([
+      { at: reply.at },
+    ]);
+
+    // Cleared with the conversation, it stays away; a newer one comes.
+    const cleared = clearConversation(ME.id, [reply]);
+    const newer = { ...reply, id: 8, at: reply.at + 1 };
+    expect(shownLines(cleared, [reply, newer])).toEqual([{ at: newer.at * 1000, reply: newer }]);
+    expect(loadConversation(ME.id).cleared).toBe(reply.at);
+  });
+
+  it('shows a message the team sent first as written by people', async () => {
+    const message: FenekReply = {
+      id: -3,
+      report: false,
+      question: '',
+      text: `Friends work again. ${HOSTILE}`,
+      show: null,
+      at: 1_790_000_000,
+      seen: false,
+    };
+    setup({ friends_state: () => ({ ...view(), unread: 1, fenekReplies: [message] }) });
+    const panel = await openFenek();
+    const list = await within(panel).findByRole('list', { name: 'Fenek' });
+    const card = within(list).getByText('Fenek team').closest('li') ?? list;
+    expect(within(card).getByText('Written by people, not a bot')).toBeVisible();
+    expect(within(card).queryByText('Reply to your complaint')).toBeNull();
+    expect(within(card).getByText(message.text)).toBeVisible();
+    expect(document.querySelector('img[src="x"], script')).toBeNull();
+  });
+
   it('opens with a question another screen wrote in', async () => {
     setup();
     await screen.findByRole('button', { name: /Friends and chats/ });
@@ -594,6 +908,6 @@ describe('the conversation kept on the device', () => {
     // Fenek's words go along only with the service's mark.
     expect(earlierTurns(kept.lines)).toEqual([{ who: 'player', text: 'Hi', mark: '' }]);
     window.localStorage.setItem(KEY, '{not json');
-    expect(loadConversation(ME.id, 9)).toEqual({ started: 9, lines: [] });
+    expect(loadConversation(ME.id, 9)).toEqual({ started: 9, lines: [], cleared: 0 });
   });
 });

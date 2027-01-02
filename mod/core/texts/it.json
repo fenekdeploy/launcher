@@ -12,6 +12,8 @@
   "rejoin.back": "Il rientro nel mondo è automatico. Non serve premere nulla.",
   "rejoin.closed": "Chi ospita il mondo lo ha chiuso, oppure il server si è bloccato troppe volte. Sarà possibile rientrare quando il mondo riaprirà.",
   "rejoin.closedTitle": "Il mondo è chiuso",
+  "rejoin.lostTitle": "Connessione al mondo persa",
+  "rejoin.lostWhy": "La sua connessione a Internet o quella di chi ospita il mondo si è interrotta.",
   "rejoin.menu": "Torna al menu",
   "rejoin.title": "Riavvio del mondo…",
   "rejoin.waited": "In attesa da {time}",

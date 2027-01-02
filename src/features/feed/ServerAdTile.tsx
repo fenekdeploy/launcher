@@ -1,3 +1,4 @@
+import { ErrorLine } from '../../components/ErrorLine';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { MenuItem } from '../../app/MoreMenu';
 import { Button } from '../../components/Button';
@@ -173,11 +174,7 @@ export function ServerAdTile({ ad, snapshot }: { ad: ServerAd; snapshot: AppSnap
           {t.gameRunning}
         </p>
       )}
-      {error !== null && (
-        <p className={styles.adError} role="alert">
-          {error}
-        </p>
-      )}
+      {error !== null && <ErrorLine className={styles.adError}>{error}</ErrorLine>}
       <CardMenu
         label={s.menu({ name: ad.name })}
         entries={entries}

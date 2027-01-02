@@ -137,6 +137,21 @@
                 <data android:scheme="https" android:host="fenek.to" android:pathPattern="/play/..*" />
                 <data android:scheme="https" android:host="fenek.to" android:pathPattern="/..*/play/..*" />
             </intent-filter>
+            <!-- A player's invite: fenek.to/i/<code> opens the app where it is
+                 installed, and so does the invite page's own button, fenek://invite/<code>
+                 (game/GamePlugin.kt reads the code only). The link only shows who invites. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="fenek.to" android:pathPattern="/i/..*" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="fenek" android:host="invite" />
+            </intent-filter>
             <!-- Return from the browser after a localhost OAuth callback. Carries no
                  tokens or parameters; MainActivity is singleTask, so Android simply
                  brings the existing launcher task back to the front. -->
@@ -204,6 +219,15 @@
             android:taskAffinity="${applicationId}.game"
             android:exported="false"
             android:launchMode="singleTask"
+            android:screenOrientation="sensorLandscape"
+            android:configChanges="orientation|keyboardHidden|keyboard|navigation|screenSize|smallestScreenSize|screenLayout|uiMode|density|locale|layoutDirection|fontScale"
+            android:theme="@style/Theme.launcher.Game" />
+
+        <!-- The touch controls' editor in the launcher (game/TouchEditor.kt): the game
+             screen's window, in the launcher's own process and with no game. -->
+        <activity
+            android:name=".game.TouchEditorActivity"
+            android:exported="false"
             android:screenOrientation="sensorLandscape"
             android:configChanges="orientation|keyboardHidden|keyboard|navigation|screenSize|smallestScreenSize|screenLayout|uiMode|density|locale|layoutDirection|fontScale"
             android:theme="@style/Theme.launcher.Game" />

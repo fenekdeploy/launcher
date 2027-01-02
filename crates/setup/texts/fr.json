@@ -372,7 +372,7 @@
   "un.unseen.says": "J’ai lu le journal, mais il ne permet pas de comprendre ce qui s’est passé. Écrivez-moi dans le Launcher, nous chercherons ensemble.",
   "un.unseen.title": "Cause introuvable",
   "un.virus.changed.0": "Ce fichier a été modifié",
-  "un.virus.changed.1": "Ce n’est pas le fichier Fenek analysé par les antivirus. Nous allons le remplacer par une copie saine, sans toucher à vos mondes ni à vos mods.",
+  "un.virus.changed.1": "Ce n’est pas le fichier Fenek analysé par les antivirus. Nous allons le remplacer par une copie saine, sans toucher aux mondes ni aux mods.",
   "un.virus.changed_fix": "Installer une copie saine",
   "un.virus.checked.date": "Version {version}, analysée le {date}",
   "un.virus.checked.today": "Version {version}, analysée aujourd’hui",

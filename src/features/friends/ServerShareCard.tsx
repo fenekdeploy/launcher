@@ -1,3 +1,4 @@
+import { ErrorLine } from '../../components/ErrorLine';
 import { useEffect, useState } from 'react';
 import { Button } from '../../components/Button';
 import { Icon } from '../../components/Icon';
@@ -171,11 +172,7 @@ function ServerCardBody({
               {t.serverOpen}
             </Button>
           </div>
-          {view.error !== null && (
-            <p className={styles.error} role="alert">
-              {view.error}
-            </p>
-          )}
+          {view.error !== null && <ErrorLine className={styles.error}>{view.error}</ErrorLine>}
         </>
       )}
     </div>

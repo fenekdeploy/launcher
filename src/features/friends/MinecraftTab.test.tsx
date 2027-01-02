@@ -1,7 +1,8 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { mockIPC } from '@tauri-apps/api/mocks';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { McFriendsView } from '../../lib/contracts';
+import { MC_ACT_PROBLEMS, type McActProblem, type McFriendsView } from '../../lib/contracts';
+import { strings } from '../../lib/strings';
 import { instanceFixture } from '../../test/fixtures';
 import { hasGameFriends, newestWithGameFriends } from './mcPlay';
 import { type McPlay, MinecraftTab } from './MinecraftTab';
@@ -113,6 +114,46 @@ describe('Minecraft tab', () => {
       action: 'request',
       target: 'Nobody_1',
     });
+  });
+
+  it('says every refusal in its own words', async () => {
+    let refusal: McActProblem = 'off';
+    setup(ready(), {
+      mc_friends_act: () => {
+        // eslint-disable-next-line @typescript-eslint/only-throw-error -- the core rejects with the word alone
+        throw refusal;
+      },
+    });
+    const field = await screen.findByRole('textbox', { name: 'Add by Minecraft nick' });
+    for (const problem of MC_ACT_PROBLEMS) {
+      refusal = problem;
+      fireEvent.change(field, { target: { value: 'Nobody_1' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Add' }));
+      expect(await screen.findByText(strings.friends.mc.actProblems[problem])).toBeVisible();
+    }
+  });
+
+  it('says why the list did not come, over the friends it knew', async () => {
+    for (const problem of ['signIn', 'notAllowed', 'unreachable'] as const) {
+      const { unmount } = setup(ready({ problem }));
+      expect(await screen.findByText(strings.friends.mc.problems[problem])).toBeVisible();
+      unmount();
+      forgetMcFriendsView();
+    }
+  });
+
+  it('names every status and when a friend was last here', async () => {
+    const since = Math.floor(Date.now() / 1000) - 7200;
+    const t = strings.friends.mc.status;
+    setup(
+      ready({
+        friends: (['playingOffline', 'playingRealms', 'playingServer'] as const)
+          .map((status, i) => ({ id: id(i + 1), name: `Fox_${String(i)}`, status, since: null }))
+          .concat({ id: id(5), name: 'Tobi', status: 'offline', since } as never),
+      }),
+    );
+    for (const word of [t.playingOffline, t.playingRealms, t.playingServer])
+      expect(await screen.findByText(word)).toBeVisible();
   });
 
   it('asks before removing a friend', async () => {

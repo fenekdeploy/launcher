@@ -11,6 +11,7 @@ export interface ShownError {
   category: string;
   /** Its subcategory, or '' when the command does not tell. */
   subcategory: string;
+  code?: string;
 }
 
 /** Shown errors remembered, newest last. */
@@ -66,19 +67,24 @@ export function noteOffline(now: boolean): void {
   offline = now;
 }
 
+export function isOffline(): boolean {
+  return offline;
+}
+
 /** A request that failed because there is no internet: nothing of ours to report. */
 export function failedOffline(code: string | undefined): boolean {
   return offline && code === 'NETWORK_ERROR';
 }
 
 /** A core error shown with `text`. */
-export function rememberShown(text: string, diagnosticId: string): void {
+export function rememberShown(text: string, diagnosticId: string, code?: string): void {
   if (text === '' || diagnosticId === '') return;
   byText.delete(text);
   byText.set(text, {
     diagnosticId,
     category: categoryOf(commandOf.get(diagnosticId)),
     subcategory: subcategoryOf(commandOf.get(diagnosticId)),
+    ...(code === undefined ? {} : { code }),
     at: Date.now(),
   });
   while (byText.size > MAX_REMEMBERED) {
@@ -104,6 +110,7 @@ export function shownError(text: string, now = Date.now()): ShownError | null {
     diagnosticId: found.diagnosticId,
     category: found.category,
     subcategory: found.subcategory,
+    ...(found.code === undefined ? {} : { code: found.code }),
   };
 }
 

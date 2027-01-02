@@ -237,4 +237,101 @@ class ProbeTest {
         assertNull(Probe.held(null, Screen.class));
         assertNull(Probe.held(old, null));
     }
+
+    @Test
+    void theWorldToOpenIsAPlainName() {
+        assertEquals("launcher-culprit-search", Probe.folder("launcher-culprit-search"));
+        for (String bad : new String[] {null, "", ".", "..", "a/b", "a\\b", "My World", "a\0", "A", "\u0430"}) {
+            assertNull(Probe.folder(bad), String.valueOf(bad));
+        }
+        assertNull(Probe.folder(new String(new char[65]).replace('\0', 'a')));
+    }
+
+    public static class Settings {}
+
+    /** 1.14 to 1.15.2. */
+    public static class Named {
+        String opened;
+
+        public void select(String folder, String name, Settings settings) {
+            assertNull(settings);
+            opened = folder + "|" + name;
+        }
+
+        void chat(String text) {
+            throw new AssertionError("not the way to open a world");
+        }
+    }
+
+    /** 1.16 to 1.18.2, with a mod's own mixed-in method beside the game's. */
+    public static class Plain {
+        String opened;
+
+        public void load(String folder) {
+            opened = folder;
+        }
+
+        public void handler$mod(String text) {
+            throw new AssertionError("a mod's method");
+        }
+
+        private void chat(String text) {
+            throw new AssertionError("not the way to open a world");
+        }
+
+        public String title() {
+            return "";
+        }
+    }
+
+    /** 1.19 to 1.20.1. */
+    public static class Flows {
+        static String opened;
+
+        public void load(Screen back, String folder) {
+            assertNull(back);
+            opened = folder;
+        }
+
+        public void backup(Screen back, String folder, boolean custom) {
+            throw new AssertionError("not the way to open a world");
+        }
+    }
+
+    public static class Making {
+        public Flows flows() {
+            return new Flows();
+        }
+
+        public Settings settings() {
+            throw new AssertionError("asked for nothing");
+        }
+    }
+
+    public static class Broken {
+        public void load(String folder) {
+            throw new IllegalStateException(folder);
+        }
+    }
+
+    public static class TwoWays extends Plain {
+        public void one(String text) {}
+
+        public void two(String text) {}
+    }
+
+    @Test
+    void aWorldIsOpenedByTheShapeOfTheCall() throws ReflectiveOperationException {
+        Named named = new Named();
+        WorldOpener.open(named, Screen.class, "copy");
+        assertEquals("copy|copy", named.opened);
+        Plain plain = new Plain();
+        WorldOpener.open(plain, Screen.class, "copy");
+        assertEquals("copy", plain.opened);
+        WorldOpener.open(new Making(), Screen.class, "copy");
+        assertEquals("copy", Flows.opened);
+        assertThrows(NoSuchMethodException.class, () -> WorldOpener.open(new TwoWays(), Screen.class, "copy"));
+        assertThrows(NoSuchMethodException.class, () -> WorldOpener.open(new Object(), Screen.class, "copy"));
+        assertThrows(IllegalStateException.class, () -> WorldOpener.open(new Broken(), Screen.class, "copy"));
+    }
 }

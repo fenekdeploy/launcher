@@ -64,6 +64,7 @@ let planned: ModsPlan = plan;
 async function open(...answers: (StopAnswer | Promise<StopAnswer>)[]) {
   const stops: unknown[] = [];
   const queued: unknown[] = [];
+  const cancels: unknown[] = [];
   let snapshot: AppSnapshot = snapshotFixture({
     instances: [instance],
     currentRun: run,
@@ -75,6 +76,10 @@ async function open(...answers: (StopAnswer | Promise<StopAnswer>)[]) {
     if (cmd === 'stop_game') {
       stops.push((args as { request: { payload: { how: string } } }).request.payload.how);
       return answers.shift() ?? 'saving';
+    }
+    if (cmd === 'cancel_operation') {
+      cancels.push((args as { request: { payload: { operationId: string } } }).request.payload);
+      return { state: 'cancel_requested' };
     }
     if (cmd === 'mods_enqueue_content') {
       queued.push(args);
@@ -107,7 +112,7 @@ async function open(...answers: (StopAnswer | Promise<StopAnswer>)[]) {
       await Promise.resolve();
     });
   };
-  return { stops, queued, button, now };
+  return { stops, queued, cancels, button, now };
 }
 
 describe('AddDialog beside a running game', () => {
@@ -143,14 +148,19 @@ describe('AddDialog beside a running game', () => {
   });
 
   it('offers to stop a game that does not close in time', async () => {
-    const { queued, button } = await open('saving');
-    vi.useFakeTimers();
+    const { stops, queued, button, now } = await open('saving');
     fireEvent.click(button);
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(20_000);
-    });
+    await screen.findByRole('button', { name: 'Closing the game…' });
+    // The launcher says the game has been quiet too long, as it does everywhere.
+    await now({ currentRun: { ...run, state: 'stopping', stopOverdue: true } });
     expect(screen.getByRole('button', { name: 'Stop without saving' })).toBeVisible();
     expect(queued).toHaveLength(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Keep waiting' }));
+    await waitFor(() => {
+      expect(stops).toEqual(['save', 'wait']);
+    });
+    await now({ currentRun: { ...run, state: 'stopping', stopOverdue: false } });
+    expect(screen.getByRole('button', { name: 'Closing the game…' })).toBeVisible();
   });
 
   it('closes a next run with a save again', async () => {
@@ -170,19 +180,36 @@ describe('AddDialog beside a running game', () => {
     const first = new Promise<StopAnswer>((resolve) => {
       late = resolve;
     });
-    const { stops, button } = await open(first, 'stopped');
-    vi.useFakeTimers();
+    const { stops, button, now } = await open(first, 'stopped');
     fireEvent.click(button);
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(20_000);
-    });
+    await now({ currentRun: { ...run, state: 'stopping', stopOverdue: true } });
     fireEvent.click(screen.getByRole('button', { name: 'Stop without saving' }));
     await act(async () => {
       late('ask');
-      await vi.advanceTimersByTimeAsync(0);
+      await Promise.resolve();
     });
     expect(stops).toEqual(['save', 'now']);
     expect(screen.getByRole('button', { name: 'Closing the game…' })).toBeVisible();
+  });
+
+  it('calls off a game that is still starting, and closes it if its window came up', async () => {
+    const { stops, cancels, queued, button, now } = await open('none', 'saving');
+    await now({ currentRun: { ...run, state: 'spawning' } });
+    fireEvent.click(button);
+    await waitFor(() => {
+      expect(cancels).toEqual([{ operationId: 'o1' }]);
+    });
+    expect(stops).toEqual(['save']);
+    expect(screen.getByRole('button', { name: 'Closing the game…' })).toBeVisible();
+    // Called off too late: the game has its window, so it closes with a save.
+    await now({ currentRun: { ...run, state: 'running' } });
+    await waitFor(() => {
+      expect(stops).toEqual(['save', 'save']);
+    });
+    await now({ currentRun: null, activeOperation: null });
+    await waitFor(() => {
+      expect(queued).toHaveLength(1);
+    });
   });
 
   it('offers no other version while the game closes', async () => {

@@ -1295,7 +1295,16 @@ async fn prepare_instance_runs_before_game_install_merges_stats_and_launches() {
         f.state.instance(a).unwrap().health,
         InstallationHealth::Ready
     );
-    assert_eq!(*lock_or(&launched), vec![a]);
+    wait_launched(&launched, a).await;
+}
+
+/// The result is stored before the game is launched, so the launch may come a moment later.
+async fn wait_launched(launched: &Mutex<Vec<InstanceId>>, id: InstanceId) {
+    let deadline = std::time::Instant::now() + Duration::from_secs(60);
+    while lock_or(launched).is_empty() && std::time::Instant::now() < deadline {
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    }
+    assert_eq!(*lock_or(launched), vec![id]);
 }
 
 #[tokio::test(flavor = "multi_thread")]
@@ -1354,7 +1363,7 @@ async fn prepare_instance_skip_and_failure_preserve_ready_health() {
         f.state.instance(a).unwrap().health,
         InstallationHealth::Ready
     );
-    assert_eq!(*lock_or(&launched), vec![a]);
+    wait_launched(&launched, a).await;
 
     // A failure during pre-install setup must not degrade Ready health or launch.
     *lock_or(&host.prepare) = Some(Box::new(|_| {

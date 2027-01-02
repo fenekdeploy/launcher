@@ -1252,6 +1252,9 @@ pub struct InstanceFile {
     /// has seen it or turns the guard off.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub guarded: Option<crate::guard::Guarded>,
+    /// What our skins mod goes without after it crashed the game here.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub skins_eased: Option<crate::skins_ease::Record>,
     /// OpenGL or Vulkan for 26.2+.
     #[serde(default, skip_serializing_if = "crate::graphics::Record::is_empty")]
     pub graphics: crate::graphics::Record,
@@ -1466,6 +1469,23 @@ impl InstanceFile {
             ),
             None => format!("Minecraft {}", self.version_id),
         }
+    }
+
+    /// The player's switch "Launcher skins": turning it on also ends what the launcher took
+    /// from the mod after its crash.
+    pub fn turn_launcher_skins(&mut self, on: bool) {
+        self.launcher_skins = on;
+        if on {
+            self.skins_eased = None;
+        }
+    }
+
+    /// Whether the launcher starts this installation without its skins mod after the mod's
+    /// crash, though the player has it on.
+    pub fn without_skins_mod(&self) -> bool {
+        self.skins_eased
+            .as_ref()
+            .is_some_and(|record| record.step == crate::skins_ease::Step::All)
     }
 
     /// Effective Android OpenGL renderer choice, honoring legacy `zink: true` files
@@ -1975,6 +1995,7 @@ mod tests {
             frames: None,
             guard: false,
             guarded: None,
+            skins_eased: None,
             graphics: Default::default(),
             compat: Default::default(),
             sandbox: Default::default(),

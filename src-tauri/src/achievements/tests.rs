@@ -688,3 +688,83 @@ fn oversized_tabs_in_store_file_are_rejected_and_unsent_tabs_are_detected() {
     });
     assert!(!super::account::has_unsent_tabs(&root));
 }
+
+/// The signed copy says `hand` for them, since older launchers know no other word.
+#[test]
+fn an_invited_friends_rule_comes_back_from_the_built_in_book() {
+    let signed: serde_json::Value = {
+        let mut book: serde_json::Value =
+            serde_json::from_str(include_str!("../../../shared/achievements.json")).unwrap();
+        for group in book["groups"].as_array_mut().unwrap() {
+            for item in group["items"].as_array_mut().unwrap() {
+                if item["rule"]["kind"] == "invites" {
+                    item["rule"] = json!({ "kind": "hand" });
+                }
+            }
+        }
+        book
+    };
+    let book = book::with_invites(book::read(&signed).unwrap());
+    let rule = |id: &str| book.items().find(|i| i.id == id).unwrap().rule.clone();
+    assert_eq!(rule("invite_friend"), Rule::Invites(1));
+    assert_eq!(rule("invite_friends_3"), Rule::Invites(3));
+    assert_eq!(rule("invite_friends_5"), Rule::Invites(5));
+    assert_eq!(rule("beta_tester"), Rule::Hand);
+    // Only the rule `invites` comes back: another one the server gives by hand stays so.
+    let mut signed: serde_json::Value =
+        serde_json::from_str(include_str!("../../../shared/achievements.json")).unwrap();
+    let mut turned = None;
+    for item in signed["groups"]
+        .as_array_mut()
+        .unwrap()
+        .iter_mut()
+        .flat_map(|g| g["items"].as_array_mut().unwrap())
+    {
+        if turned.is_none()
+            && !["hand", "invites"].contains(&item["rule"]["kind"].as_str().unwrap())
+        {
+            item["rule"] = json!({ "kind": "hand" });
+            turned = item["id"].as_str().map(str::to_owned);
+        }
+    }
+    let turned = turned.unwrap();
+    let book = book::with_invites(book::read(&signed).unwrap());
+    let item = book.items().find(|i| i.id == turned).unwrap();
+    assert_eq!(item.rule, Rule::Hand);
+}
+
+#[test]
+fn an_invited_friends_reward_is_news_once() {
+    use super::account::{bind, take, to_send};
+    let book = book::built_in();
+    let mut here = Store::default();
+    bind(&mut here, "account");
+    assert!(super::news(&book, &mut here).is_empty());
+    assert!(take(&mut here, "fact/invites", &json!(3)));
+    assert!(
+        super::news(&book, &mut here).is_empty(),
+        "the number alone gives nothing"
+    );
+    assert!(take(&mut here, "grant/invite_friend", &json!({ "at": AT })));
+    // One the team gives stays quiet, as before.
+    assert!(take(&mut here, "grant/beta_tester", &json!({ "at": AT })));
+    let news = super::news(&book, &mut here);
+    assert_eq!(news.len(), 1);
+    assert_eq!(news[0].id, "invite_friend");
+    assert!(super::news(&book, &mut here).is_empty());
+    // Seen on another device of the account.
+    assert!(take(
+        &mut here,
+        "grant/invite_friends_3",
+        &json!({ "at": AT + 1 })
+    ));
+    here.seen_until = AT + 1;
+    assert!(super::news(&book, &mut here).is_empty());
+    // Never sent as earned here.
+    here.earned.insert("invite_friends_5".into(), AT);
+    assert!(
+        to_send(&here, &book, AT + 10)
+            .iter()
+            .all(|(k, _, _)| !k.contains("invite_friend"))
+    );
+}

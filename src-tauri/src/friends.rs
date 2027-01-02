@@ -7,6 +7,7 @@
 //! and new messages in `friends://message`; it asks for history with
 //! commands. Everything people wrote is shown as plain text.
 
+pub mod invite;
 #[cfg(target_os = "android")]
 pub mod push;
 
@@ -29,6 +30,8 @@ const PUSH_WAIT_SECS: u64 = 8;
 pub const STATE_EVENT: &str = "friends://state";
 pub const MESSAGE_EVENT: &str = "friends://message";
 /// The owner removed a message: `{ room, message }`.
+/// Somebody came by the invite link or brought a reward.
+pub const INVITE_EVENT: &str = "friends://invite";
 pub const REMOVED_EVENT: &str = "friends://removed";
 /// Messages whose sender spread one site to many rooms: `{ room, messages }`.
 pub const SUSPECT_EVENT: &str = "friends://suspect";
@@ -87,6 +90,8 @@ pub enum FriendsProblem {
     SignedOut,
     Network,
     NoSuchNick,
+    /// An invite link nobody has, or one its owner changed.
+    NoSuchInvite,
     Yourself,
     /// You blocked them: unblock first.
     YouBlocked,
@@ -295,7 +300,7 @@ pub struct FriendsView {
     pub outgoing: Vec<Person>,
     pub blocked: Vec<Person>,
     pub rooms: Vec<Room>,
-    /// Unread messages in all rooms.
+    /// Unread messages in all rooms, with the team's replies in Fenek's chat.
     pub unread: i64,
     /// Friends see that this account is online.
     pub visible: bool,
@@ -306,6 +311,9 @@ pub struct FriendsView {
     pub problem: Option<FriendsProblem>,
     /// The achievements this account shows its friends by the nick.
     pub badges: Vec<String>,
+    /// What the team wrote to this account in Fenek's chat, replies to its complaints
+    /// and messages, oldest first.
+    pub fenek_replies: Vec<crate::fenek::FenekReply>,
 }
 
 fn shown() -> bool {
@@ -333,6 +341,8 @@ struct StateAnswer {
     incoming: Vec<Person>,
     outgoing: Vec<Person>,
     blocked: Vec<Person>,
+    #[serde(default, rename = "fenekReplies")]
+    fenek_replies: Value,
 }
 
 /// The window a launcher comes back in after a lost connection, and again after
@@ -385,6 +395,7 @@ fn problem_of(status: u16, body: &Value) -> FriendsProblem {
     match (status, body["error"].as_str().unwrap_or_default()) {
         (401, _) => FriendsProblem::SignedOut,
         (404, "no_such_nick") => FriendsProblem::NoSuchNick,
+        (404, "no_such_invite") => FriendsProblem::NoSuchInvite,
         (422, "yourself") => FriendsProblem::Yourself,
         (409, "you_blocked") => FriendsProblem::YouBlocked,
         (429, "limit") => FriendsProblem::Limit,
@@ -437,6 +448,7 @@ fn apply_lists(
             view.incoming = state.incoming;
             view.outgoing = state.outgoing;
             view.blocked = state.blocked;
+            view.fenek_replies = crate::fenek::replies_of(&state.fenek_replies);
             match rooms {
                 Ok(rooms) => {
                     view.rooms = rooms;
@@ -511,7 +523,8 @@ impl Friends {
                 .iter()
                 .filter(|r| !room_muted(r, now_sec))
                 .map(|r| r.unread)
-                .sum();
+                .sum::<i64>()
+                + view.fenek_replies.iter().filter(|r| !r.seen).count() as i64;
             if *view == before {
                 return;
             }
@@ -671,8 +684,15 @@ impl Friends {
 
     /// Reads the lists and rooms again.
     pub async fn refresh<R: Runtime>(&self, app: &AppHandle<R>) -> Result<(), FriendsProblem> {
+        // What the team writes to players comes in the launcher's language.
+        let language = app.state::<AppState>().settings().language;
         let state = self
-            .call(app, reqwest::Method::GET, "/v1/state", None)
+            .call(
+                app,
+                reqwest::Method::GET,
+                &format!("/v1/state?lang={}", language.as_str()),
+                None,
+            )
             .await;
         let rooms = self
             .call(app, reqwest::Method::GET, "/v1/rooms", None)
@@ -935,6 +955,42 @@ impl Friends {
         };
         match event["type"].as_str() {
             Some("friends" | "rooms") => self.lists.notify_one(),
+            // The account got an achievement: the next check reads it at once.
+            Some("achievements") => {
+                crate::achievements::account::news();
+                let _ = app.emit(crate::achievements::CHANGED, ());
+                let _ = app.emit(INVITE_EVENT, ());
+                let language = app.state::<AppState>().settings().language;
+                if let Some(name) = event["given"]
+                    .as_str()
+                    .and_then(|id| reward_name(language.as_str(), id))
+                {
+                    let title = crate::i18n::t(language.as_str(), "friends.inviteReward");
+                    // The window with the reward opens by itself once the launcher is seen.
+                    self.notify(app, "invite-reward", title, name, None);
+                }
+            }
+            // Somebody came by the player's link and is a friend now.
+            Some("invite_joined") => {
+                let _ = self.refresh(app).await;
+                let _ = app.emit(INVITE_EVENT, ());
+                let nick = lock(&self.view)
+                    .friends
+                    .iter()
+                    .find(|p| event["id"].as_str() == Some(p.id.as_str()))
+                    .map(|p| p.nick.clone());
+                if let Some(nick) = nick {
+                    let language = app.state::<AppState>().settings().language;
+                    let words = crate::i18n::t(language.as_str(), "friends.inviteJoined");
+                    self.tell_system(
+                        app,
+                        &format!("invited:{nick}"),
+                        &nick,
+                        words,
+                        Some(&crate::clicked::Target::Friends),
+                    );
+                }
+            }
             Some("message") => {
                 let Ok(message) = serde_json::from_value::<ChatMessage>(event["message"].clone())
                 else {
@@ -1536,13 +1592,28 @@ impl Friends {
     /// A system notification for a message or request, when the player wants
     /// them and the launcher is not in front (in front, the interface plays
     /// its sound instead). A click on it opens `open`.
-    fn notify<R: Runtime>(
+    fn notify<'a, R: Runtime>(
         &self,
         app: &AppHandle<R>,
         key: &str,
         title: &str,
         body: &str,
-        open: &crate::clicked::Target,
+        open: impl Into<Option<&'a crate::clicked::Target>>,
+    ) {
+        if crate::lifecycle::main_window_in_front(app) {
+            return;
+        }
+        self.tell_system(app, key, title, body, open);
+    }
+
+    /// The same with the launcher in front too: nothing in the interface says it.
+    fn tell_system<'a, R: Runtime>(
+        &self,
+        app: &AppHandle<R>,
+        key: &str,
+        title: &str,
+        body: &str,
+        open: impl Into<Option<&'a crate::clicked::Target>>,
     ) {
         use tauri_plugin_notification::NotificationExt as _;
         if !app.state::<AppState>().settings().chat_notifications {
@@ -1551,7 +1622,7 @@ impl Friends {
         if lock(&self.view).status.as_deref() == Some("dnd") {
             return;
         }
-        if crate::lifecycle::main_window_in_front(app) || !crate::lifecycle::can_notify() {
+        if !crate::lifecycle::can_notify() {
             return;
         }
         {
@@ -1566,13 +1637,15 @@ impl Friends {
             }
             notified.insert(key.to_owned(), now);
         }
-        let _ = app
+        let mut told = app
             .notification()
             .builder()
             .title(notification_text(title, 64))
-            .body(notification_text(body, 160))
-            .extra(crate::clicked::KEY, open.extra())
-            .show();
+            .body(notification_text(body, 160));
+        if let Some(open) = open.into() {
+            told = told.extra(crate::clicked::KEY, open.extra());
+        }
+        let _ = told.show();
     }
 
     async fn tell_playing<R: Runtime>(
@@ -1957,6 +2030,15 @@ impl Friends {
         Ok(())
     }
 
+    /// The team's replies written up to `at` were read.
+    pub(crate) fn fenek_replies_read<R: Runtime>(&self, app: &AppHandle<R>, at: i64) {
+        self.set(app, |view| {
+            for reply in view.fenek_replies.iter_mut().filter(|r| r.at <= at) {
+                reply.seen = true;
+            }
+        });
+    }
+
     /// Sends the picture a report on a screenshot carries: this launcher's
     /// copy (a PNG of at most [`crate::shots::REPORT_BYTES`]), after the
     /// report itself.
@@ -2102,6 +2184,18 @@ fn emote_fallback(emote: &str) -> &'static str {
 
 fn pack_updated_words(language: &str) -> &'static str {
     crate::i18n::t(language, "friends.packUpdated")
+}
+
+/// The cosmetic an achievement for invited friends opens, in the launcher's
+/// language; none for any other.
+fn reward_name(language: &str, achievement: &str) -> Option<&'static str> {
+    let cosmetic = match achievement {
+        "invite_friend" => "lightning_wings",
+        "invite_friends_3" => "storm_crown",
+        "invite_friends_5" => "storm_cub",
+        _ => return None,
+    };
+    crate::i18n::try_t(language, &format!("cosmetics.{cosmetic}"))
 }
 
 fn request_words(language: &str) -> &'static str {
@@ -2414,6 +2508,7 @@ mod tests {
             frames: None,
             guard: false,
             guarded: None,
+            skins_eased: None,
             graphics: Default::default(),
             compat: Default::default(),
             sandbox: Default::default(),

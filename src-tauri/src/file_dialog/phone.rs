@@ -207,6 +207,14 @@ pub fn share(path: &Path) -> Result<(), FileProblem> {
     }
 }
 
+/// Android's share sheet for a few words.
+pub fn share_text(text: &str) -> Result<(), FileProblem> {
+    let _: Answer = files()?
+        .ask("shareText", serde_json::json!({ "text": text }))
+        .map_err(|_| FileProblem::Failed)?;
+    Ok(())
+}
+
 /// What putting a screenshot in the Gallery came to.
 pub enum ToGallery {
     Saved,

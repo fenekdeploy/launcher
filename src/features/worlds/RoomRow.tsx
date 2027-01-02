@@ -25,6 +25,8 @@ interface Props {
   /** The room's world when it is kept on this computer. */
   local: LocalWorld | null;
   state: WorldsState;
+  /** The room this computer hosts. */
+  hosted: WorldsRoom | null;
   /** This computer gets ready, hosts or is a guest in this room: the band has its
    * buttons, the row only Open. */
   active: boolean;
@@ -34,6 +36,9 @@ interface Props {
   failure?: OperationResult | null;
   onLocal: (world: LocalWorld) => void;
   onOpen: () => void;
+  onPickGame?: (() => void) | undefined;
+  /** Opens the room's page with the choice of who takes the world. */
+  onHandoff: () => void;
 }
 
 /** A room in the list: its name and facts, what can start it here, and Open. */
@@ -42,10 +47,13 @@ export function RoomRow({
   local,
   state,
   active,
+  hosted,
   cameFrom = false,
   failure = null,
   onLocal,
   onOpen,
+  onPickGame,
+  onHandoff,
 }: Props) {
   const actions = useRoomActions({ roomId: room.id, room, local, failure, onLocal });
   const nameId = useId();
@@ -106,8 +114,11 @@ export function RoomRow({
             room={room}
             local={local}
             state={state}
+            hosted={hosted}
             size="small"
             startRef={start}
+            onPickGame={onPickGame}
+            onHandoff={room.members > 1 ? onHandoff : undefined}
           />
         )}
         {/* "Open", with the room's name read after it. */}

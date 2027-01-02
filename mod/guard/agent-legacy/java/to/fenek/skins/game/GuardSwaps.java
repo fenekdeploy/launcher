@@ -1,7 +1,7 @@
 package to.fenek.skins.game;
 
 /**
- * The calls the agent's guard swaps in ({@code GuardTargets}) in 1.7.10 to 1.12.2
+ * The calls the agent's guard swaps in ({@code GuardTargets}) in 1.7.10 to 1.13.2
  * with no loader: each takes what the game's call took and the object making it, and goes
  * through the Forge jar's {@link GuardHooks}, which the coremod calls there. The game's
  * objects come as {@code Object}, as there.

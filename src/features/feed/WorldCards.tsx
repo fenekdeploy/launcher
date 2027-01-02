@@ -1,3 +1,4 @@
+import { ErrorLine } from '../../components/ErrorLine';
 import { useState } from 'react';
 import type { MenuItem } from '../../app/MoreMenu';
 import { Button } from '../../components/Button';
@@ -89,9 +90,7 @@ export function WorldBackupCard({
         }
       >
         {afterPlay.error !== null && (
-          <p className={styles.problem} role="alert">
-            {afterPlay.error}
-          </p>
+          <ErrorLine className={styles.problem}>{afterPlay.error}</ErrorLine>
         )}
         <div className={styles.actions}>
           {open}
@@ -125,9 +124,7 @@ export function WorldBackupCard({
     >
       {waiting && <p className={styles.note}>{strings.backups.busy}</p>}
       {(create.error ?? afterPlay.error) !== null && (
-        <p className={styles.problem} role="alert">
-          {create.error ?? afterPlay.error}
-        </p>
+        <ErrorLine className={styles.problem}>{create.error ?? afterPlay.error}</ErrorLine>
       )}
       <div className={styles.actions}>
         <Button

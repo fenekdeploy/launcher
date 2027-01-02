@@ -12,6 +12,8 @@
   "rejoin.back": "Do të ktheheni automatikisht në botë. Nuk keni nevojë të shtypni asgjë.",
   "rejoin.closed": "Pronari e mbylli botën, ose serveri i saj u ndërpre tepër shpesh. Mund të ktheheni kur bota të hapet sërish.",
   "rejoin.closedTitle": "Bota është mbyllur",
+  "rejoin.lostTitle": "U ndërpre lidhja me botën",
+  "rejoin.lostWhy": "Ju ose pronari i botës mbetët pa internet.",
   "rejoin.menu": "Kthehu në menu",
   "rejoin.title": "Bota po riniset…",
   "rejoin.waited": "Po presim {time}",

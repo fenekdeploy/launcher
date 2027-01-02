@@ -462,6 +462,81 @@ pub async fn report<R: Runtime>(
     }
 }
 
+/// The team's reply at most, in characters, and the replies read.
+const MAX_REPLY: usize = 1000;
+const REPLIES: usize = 20;
+
+/// What the team wrote to this account: a reply to its complaint about an answer, or a
+/// message the team sent first.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct FenekReply {
+    pub id: i64,
+    /// It answers a complaint.
+    pub report: bool,
+    /// The question the answer was for, or empty.
+    pub question: String,
+    pub text: String,
+    /// The place its "Show me" button opens, when this launcher shows it.
+    pub show: Option<crate::help_guide::Shot>,
+    /// When it was written (Unix seconds).
+    pub at: i64,
+    pub seen: bool,
+}
+
+/// The replies the service gave with the lists, checked again; an odd one is dropped.
+pub fn replies_of(value: &Value) -> Vec<FenekReply> {
+    let mut replies: Vec<FenekReply> = value
+        .as_array()
+        .into_iter()
+        .flatten()
+        .take(REPLIES)
+        .filter_map(|reply| {
+            Some(FenekReply {
+                id: reply["id"].as_i64()?,
+                report: reply["report"].as_bool()?,
+                question: reply["question"]
+                    .as_str()
+                    .and_then(|q| clean(q, MAX_QUESTION))
+                    .unwrap_or_default(),
+                text: clean(reply["text"].as_str()?, MAX_REPLY)?,
+                show: shot_of(&reply["show"]),
+                // Seconds a date can hold.
+                at: reply["at"]
+                    .as_i64()
+                    .filter(|at| (1..=253_402_300_799).contains(at))?,
+                seen: reply["seen"].as_bool()?,
+            })
+        })
+        .collect();
+    replies.sort_by_key(|r| (r.at, r.id));
+    replies
+}
+
+/// The player saw the team's replies written up to `at`.
+pub async fn replies_seen<R: Runtime>(
+    friends: &Friends,
+    app: &AppHandle<R>,
+    at: i64,
+) -> Result<(), FenekProblem> {
+    match friends
+        .call_waiting(
+            app,
+            reqwest::Method::POST,
+            "/v1/fenek/replies/seen",
+            Some(json!({ "at": at })),
+            Duration::from_secs(20),
+        )
+        .await?
+    {
+        Ok(_) => {
+            friends.fenek_replies_read(app, at);
+            Ok(())
+        }
+        Err((status, body)) => Err(problem_of(status, &body)),
+    }
+}
+
 /// Sends one question Fenek could not answer to the help's list, when the player
 /// presses for it: the question and its language alone, never the conversation.
 pub async fn suggest<R: Runtime>(
@@ -633,6 +708,44 @@ mod tests {
             answer_of(&json!({ "kind": "words", "text": "a\u{202E}b" })).text,
             "ab"
         );
+    }
+
+    #[test]
+    fn the_teams_replies_are_checked_again() {
+        let reply = |id: i64, more: Value| {
+            let mut reply = json!({
+                "id": id, "report": true, "question": "Where?", "text": "Fixed!",
+                "at": 100 - id, "seen": false,
+            });
+            for (key, value) in more.as_object().unwrap() {
+                reply[key] = value.clone();
+            }
+            reply
+        };
+        let shot = json!({ "screen": "instance-settings", "ring": "memory" });
+        let got = replies_of(&json!([
+            reply(1, json!({ "show": shot, "text": " a\u{202E}b\nc " })),
+            reply(
+                2,
+                json!({ "show": { "screen": "nowhere", "ring": "x" }, "question": 5 })
+            ),
+            reply(3, json!({ "text": "" })),
+            reply(4, json!({ "text": "x".repeat(MAX_REPLY + 1) })),
+            reply(5, json!({ "at": i64::MAX })),
+            reply(6, json!({ "seen": "no" })),
+            reply(7, json!({ "report": null })),
+            "junk",
+            reply(-9, json!({ "report": false, "question": "" })),
+        ]));
+        // Oldest first; a place this launcher does not show loses only its button.
+        assert_eq!(got.iter().map(|r| r.id).collect::<Vec<_>>(), [2, 1, -9]);
+        assert!(got[0].report && !got[2].report);
+        assert_eq!((&got[0].show, got[0].question.as_str()), (&None, ""));
+        assert_eq!(got[1].text, "ab\nc");
+        assert_eq!(got[1].show.as_ref().unwrap().ring, "memory");
+        for none in [json!(null), json!({}), json!("x")] {
+            assert!(replies_of(&none).is_empty());
+        }
     }
 
     #[test]

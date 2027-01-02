@@ -1,5 +1,19 @@
 {
-  "about": "Parts of steady frames on a phone turned off for some phones: a rule holds when each list it has names the phone (models as the phone names itself, chip families) and its Android is within android. Parts: rate, hint, sustained, cores, and uploads (the game's texture updates sent to the driver as they come; off sends them through a buffer with rows of 64 pixels, for chips whose driver is slow on any other rows), small_uploads (many small texture updates sent each on its own; off sends them as a few large ones, for PowerVR behind ANGLE, whose driver prepares each on the processor). animations and animated are read only by launchers up to 1.2.5, which hold the listed animated blocks (names under textures/block, without.png) still through a resource pack instead; both go once those launchers are gone. Hints: which names a maker's settings give the screen refresh rate and its high choice, for the window that shows the way there when the phone itself keeps the game lower (makers as the first word of the phone's model in small letters; settings refresh_rate, motion_smoothness; choices high, adaptive).",
+  "about": "Parts of steady frames on a phone turned off for some phones: a rule holds when each list it has names the phone (models as the phone names itself, chip families) and its Android is within android. Parts: rate, hint, sustained, cores, threads (the game's background threads out of the drawing thread's way on phones that are not strong; read by launchers after 1.3.0), and uploads (the game's texture updates sent to the driver as they come; off sends them through a buffer with rows of 64 pixels, for chips whose driver is slow on any other rows), small_uploads (many small texture updates sent each on its own; off sends them as a few large ones, for chips whose driver is slow at each: PowerVR behind ANGLE, Adreno 6xx from Android 12 on and Mali Valhall from Android 13 on, as measured), gl_thread (the graphics driver's work on a thread of its own on phones that are not strong; read by launchers after 1.3.0; off for PowerVR until one has played with it). animations and animated are read only by launchers up to 1.2.5, which hold the listed animated blocks (names under textures/block, without.png) still through a resource pack instead; both go once those launchers are gone. Hints: which names a maker's settings give the screen refresh rate and its high choice, for the window that shows the way there when the phone itself keeps the game lower (makers as the first word of the phone's model in small letters; settings refresh_rate, motion_smoothness; choices high, adaptive). Tips: which tips the start screen may show (words phoneTips in the language catalogs), in this order; none for an empty list.",
+  "tips": [
+    "slowStart",
+    "slowGame",
+    "fastScreen",
+    "gyro",
+    "gamepad",
+    "mods",
+    "friends",
+    "layout",
+    "bedrock",
+    "stack",
+    "scroll",
+    "fps"
+  ],
   "rules": [
     {
       "gpus": ["adreno-5xx"],
@@ -8,6 +22,20 @@
     {
       "gpus": ["powervr"],
       "android": [36, 99],
+      "off": ["small_uploads"]
+    },
+    {
+      "gpus": ["powervr"],
+      "off": ["gl_thread"]
+    },
+    {
+      "gpus": ["adreno-6xx"],
+      "android": [31, 99],
+      "off": ["small_uploads"]
+    },
+    {
+      "gpus": ["mali-valhall"],
+      "android": [33, 99],
       "off": ["small_uploads"]
     }
   ],

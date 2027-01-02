@@ -74,6 +74,7 @@
   color: var(--color-text);
   font: inherit;
   font-size: var(--font-size-md);
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -101,6 +102,8 @@
 }
 
 .done {
+  flex: 0 0 auto;
+  padding-inline: var(--space-2);
   background: var(--color-accent);
   border-color: var(--color-accent);
   color: var(--color-accent-contrast);

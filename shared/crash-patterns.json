@@ -1,3 +1,20 @@
 {
-  "patterns": []
+  "patterns": [
+    {
+      "kind": "mod_failed_to_load",
+      "pattern": "Non-unique Mixin config name \\S+ used by the mods \\S+ and (?P<mod>[a-z0-9_.-]+)"
+    },
+    {
+      "kind": "wrong_dependency_version",
+      "pattern": "Mod '.+?' \\((?P<mod>[a-z0-9_.-]+)\\) \\S+ requires (?:version (?P<version>\\S+)|.+?) of mod '.+?' \\((?P<needs>[a-z0-9_.-]+)\\), but only the wrong versions? (?:is|are) present"
+    },
+    {
+      "kind": "missing_dependency",
+      "pattern": "Mod '.+?' \\((?P<mod>[a-z0-9_.-]+)\\) \\S+ requires (?:version (?P<version>\\S+)|.+?) of (?P<needs>[a-z0-9_.-]+), which is missing!"
+    },
+    {
+      "kind": "graphics_driver",
+      "pattern": "IllegalStateException: VK_ERROR_(?:OUT_OF_DEVICE_MEMORY|OUT_OF_HOST_MEMORY|DEVICE_LOST)\\b"
+    }
+  ]
 }

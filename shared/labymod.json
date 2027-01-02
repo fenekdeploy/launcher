@@ -3590,6 +3590,12 @@
       "size": 90888
     },
     {
+      "namespace": "blueprint",
+      "sha1": "54f0a9957807d2181c6b2c736c3a272cb2f03368",
+      "sha256": "a514b1562911dc75faef3c9452f9391e7eefa06d2ec24bb3384c03ae1879bf06",
+      "size": 231143
+    },
+    {
       "namespace": "chatlog",
       "sha1": "d940450d02d385e83d872ad7460f159ff1af6630",
       "sha256": "e8509d5c00fc7c471b77cf58fe62120826349e46fad4ec30a23fcf24d1ff4698",
@@ -3717,9 +3723,9 @@
     },
     {
       "namespace": "dynamicsounds",
-      "sha1": "3db3c47ca7362d416804403b96ed3c53a019ff97",
-      "sha256": "8a0423d52f95a073b6a569d5ac9454c3fd70d77b0ef0bbead704d8646ef1b0e7",
-      "size": 126293
+      "sha1": "90e99d718008de04d3331bfa17478ded9ad6fb22",
+      "sha256": "a597f216bcc01386f61b85c486792fbca2ad79f88e08e5fef7c981303555d2e1",
+      "size": 130834
     },
     {
       "namespace": "emote",
@@ -3898,9 +3904,9 @@
     },
     {
       "namespace": "hugosmp",
-      "sha1": "d01f6f98b90e3f9c47b04aafdb5604a9594dbbab",
-      "sha256": "f806155460a2dea4900bde3232171dffe91c1e27fe800faaf7a4f4275cfd1f6f",
-      "size": 407181
+      "sha1": "fac93459adc48cc852777372835e03bb44eb9b09",
+      "sha256": "93454951662ebacf3b61e45d19a5bf9f0a5dbdca53dc09bc209a45cc94d5806a",
+      "size": 529363
     },
     {
       "namespace": "hypixel",
@@ -4051,9 +4057,9 @@
     },
     {
       "namespace": "mediacontrol",
-      "sha1": "24d2678e4fd606d5fd2a0e5f9e13f6c27b448f5f",
-      "sha256": "fa8dad505cd701e92c79f0deb5d7c4d57f4f65dfec8574829979c9f05bec6416",
-      "size": 245793,
+      "sha1": "37fade17a4d2804f880b2c55b1366cc394e9522e",
+      "sha256": "8838062d4570651219a60f6234e0eef4180ba4f6fde5662c9df0e128a477f7f6",
+      "size": 246029,
       "libraries": [
         "net/labymod/signed/net/labymod/addons/mediacontrol-windows-bridge/1.0.0/mediacontrol-windows-bridge-1.0.0.jar"
       ]
@@ -4066,9 +4072,9 @@
     },
     {
       "namespace": "modcompat",
-      "sha1": "c3236cbf0d4507c60511611b51f4dc1b1106a164",
-      "sha256": "f62132092fcb569dfdd9287213cf1a027a6027d4da6f4f9a58fa7e6e36db5e8f",
-      "size": 677885,
+      "sha1": "c99056f4f9f4330bfe24efef8895a4dc23659a50",
+      "sha256": "518e92e5e6ab1392e0b4133edba48f50eff918fb28c963b2f67f1113a8d8ce97",
+      "size": 679241,
       "flag": "blocked"
     },
     {
@@ -4307,6 +4313,13 @@
       "sha1": "8f79d03cbbb7dd4e54ba9776daf1e65b377c922a",
       "sha256": "10539cb8b07be0c84dc42c0a7d0c02d9fbbfd74e478c265149a1c2750b27706b",
       "size": 158003
+    },
+    {
+      "namespace": "skyblock",
+      "sha1": "637e47e730212f5d30ff3927a591e5854986d39b",
+      "sha256": "4f3df0d6a56b4342f2fd358fb5ba13d27cdc095f6a924897c870ee5f2e0d4a64",
+      "size": 1043606,
+      "flag": "no-parental"
     },
     {
       "namespace": "skyblockaddons_loader",

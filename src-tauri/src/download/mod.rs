@@ -210,6 +210,9 @@ pub trait ProgressSink: Send + Sync {
     /// An existing file had the wrong content and will be replaced.
     fn corrupt(&self, _path: &str) {}
 
+    /// How fast the files came: told once, also of a run that failed or was cancelled.
+    fn speed(&self, _speed: &Speed) {}
+
     /// Where the files of this run are noted for the console's steps.
     fn files(&self) -> Option<Arc<files::FileLog>> {
         None
@@ -224,6 +227,35 @@ pub trait ProgressSink: Send + Sync {
 
 /// The answer of [`ProgressSink::approve`].
 pub type Approval<'a> = std::pin::Pin<Box<dyn std::future::Future<Output = bool> + Send + 'a>>;
+
+/// What came over the network in one run, in how long, and from where. Written to the
+/// log: a report of a player who waited long then says how fast it was.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Speed {
+    pub took: Duration,
+    /// All bytes received, including unfinished files.
+    pub received: u64,
+    /// The finished files and their bytes, by [`crate::stats::FileSource::word`].
+    pub sources: BTreeMap<&'static str, (u64, u64)>,
+}
+
+impl std::fmt::Display for Speed {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        use crate::state::mib;
+        let secs = self.took.as_secs_f64();
+        let rate = (self.received as f64 / secs.max(0.1)) as u64;
+        write!(
+            f,
+            "{} came in {secs:.1} s ({}/s)",
+            mib(self.received),
+            mib(rate)
+        )?;
+        for (source, (files, bytes)) in &self.sources {
+            write!(f, ", {source}: {files} file(s), {}", mib(*bytes))?;
+        }
+        Ok(())
+    }
+}
 
 /// Discards progress.
 pub struct NoProgress;
@@ -340,6 +372,9 @@ fn real_path(path: &Path) -> Option<PathBuf> {
 #[derive(Debug, Clone, Copy)]
 pub struct ExecutorConfig {
     pub concurrency: usize,
+    /// Small files ([`crate::mirror::SMALL_FILE`]) on top of `concurrency`: each one
+    /// mostly waits for its answer, so more of them at once cost little.
+    pub more_small: usize,
     /// Retries after transient failures (connection, timeout, 5xx, 429).
     pub max_retries: u32,
     pub backoff_base: Duration,
@@ -389,6 +424,7 @@ impl Default for ExecutorConfig {
     fn default() -> Self {
         Self {
             concurrency: 8,
+            more_small: 16,
             max_retries: 3,
             backoff_base: Duration::from_millis(500),
             max_retry_after: Duration::from_secs(60),
@@ -424,11 +460,19 @@ struct Counters {
     active: std::sync::Mutex<Vec<String>>,
     /// The list the console shows.
     files: std::sync::OnceLock<Arc<files::FileLog>>,
+    /// Finished files and their bytes by source ([`Speed::sources`]).
+    sources: std::sync::Mutex<BTreeMap<&'static str, (u64, u64)>>,
 }
 
 impl Counters {
     fn active(&self) -> std::sync::MutexGuard<'_, Vec<String>> {
         self.active
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
+
+    fn sources(&self) -> std::sync::MutexGuard<'_, BTreeMap<&'static str, (u64, u64)>> {
+        self.sources
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner)
     }
@@ -704,7 +748,12 @@ impl Executor {
             let _ = counters.files.set(log);
         }
         let mut workers = JoinSet::new();
-        let mut queue = missing.into_iter();
+        // Big files and small ones go side by side, so neither waits for all the other.
+        let (small, big): (Vec<_>, Vec<_>) = missing
+            .into_iter()
+            .partition(|(request, _)| request.size <= crate::mirror::SMALL_FILE);
+        let (mut small, mut big) = (small.into_iter(), big.into_iter());
+        let big_running = Arc::new(());
         let mut failure: Option<LauncherError> = None;
         let mut incomplete = false;
         // A run slowed for the game does not tell how fast the line is.
@@ -715,8 +764,25 @@ impl Executor {
                 None => self.config.concurrency,
             };
             slowed |= streams < self.config.concurrency;
-            while workers.len() < streams && !stop.is_cancelled() {
-                let Some((request, destination)) = queue.next() else {
+            let most = if streams < self.config.concurrency {
+                streams
+            } else {
+                streams + self.config.more_small
+            };
+            while workers.len() < most && !stop.is_cancelled() {
+                // While small files wait too, big ones take half of the usual streams.
+                let room = if small.len() > 0 {
+                    streams.div_ceil(2)
+                } else {
+                    streams
+                };
+                let running = Arc::strong_count(&big_running) - 1;
+                let (next, mark) = if running < room && big.len() > 0 {
+                    (big.next(), Some(Arc::clone(&big_running)))
+                } else {
+                    (small.next(), None)
+                };
+                let Some((request, destination)) = next else {
                     break;
                 };
                 let worker = Worker {
@@ -727,10 +793,13 @@ impl Executor {
                     counters: Arc::clone(&counters),
                     stop: stop.clone(),
                 };
-                workers.spawn(async move { worker.download(request, destination).await });
+                workers.spawn(async move {
+                    let _mark = mark;
+                    worker.download(request, destination).await
+                });
             }
             if workers.is_empty() {
-                incomplete |= queue.next().is_some();
+                incomplete |= small.len() + big.len() > 0;
                 break;
             }
             tokio::select! {
@@ -753,6 +822,13 @@ impl Executor {
             }
         }
         sink.progress(&progress(DownloadPhase::Downloading, total_bytes, rate()));
+        if total_bytes > 0 {
+            sink.speed(&Speed {
+                took: started.elapsed(),
+                received: counters.network.load(Ordering::Relaxed),
+                sources: counters.sources().clone(),
+            });
+        }
         if let Some(error) = failure {
             return Err(error);
         }
@@ -909,6 +985,34 @@ struct Piece {
     no_cache: bool,
 }
 
+/// What ends an attempt that still brings bytes.
+#[derive(Clone, Copy)]
+struct Watch<'a> {
+    /// A source far too slow for anyone, when there is another one.
+    slow: bool,
+    /// The routing that knows how fast the other side brings the host's files.
+    behind: Option<(&'a crate::mirror::Routing, &'a str)>,
+}
+
+/// How often a transfer that brings nothing is held against the other side.
+const LOOK: Duration = Duration::from_secs(1);
+
+impl Watch<'_> {
+    /// See [`crate::mirror::Routing::behind`].
+    fn is_behind(
+        &self,
+        route: Route,
+        size: u64,
+        there: u64,
+        here: (u64, u64),
+        elapsed: Duration,
+    ) -> bool {
+        self.behind.is_some_and(|(routing, host)| {
+            routing.behind(host, route == Route::Mirror, size, there, here, elapsed)
+        })
+    }
+}
+
 fn resume_counted(word: &str) {
     crate::stats::count(&crate::stats::Note::Event {
         area: crate::stats::Area::Resume,
@@ -992,16 +1096,16 @@ impl Worker {
             );
         // On an edge, the catalog's reserve comes first: it is the edge's
         // cache, and R2 is behind Cloudflare, which the edge does better than.
-        let first = if measured {
-            routing.first_for_file(&host)
+        let (first, mut on_the_way) = if measured {
+            routing.file_route(&host, request.size)
         } else if reserve
             && self
                 .transport
                 .edge_cached(request.source, &request.url, Route::Mirror)
         {
-            Route::Mirror
+            (Route::Mirror, None)
         } else {
-            Route::Origin
+            (Route::Origin, None)
         };
         // The order of the sources: a public mirror comes before ours wherever
         // ours would come, unless the player put ours first.
@@ -1026,6 +1130,11 @@ impl Worker {
         // The origin handed the file over only for being very slow: it still
         // brings it if the mirror cannot.
         let mut origin_slow = false;
+        // How often the file moved to the other side of the comparison: there, and
+        // back if that was no better.
+        let mut moved = 0u32;
+        // The mirror failed while it was only compared: the origin at once.
+        let mut handed_back = false;
         // Since when no source answers for the file, and the rounds of all the
         // sources made since (`ExecutorConfig::patience`).
         let mut unanswered: Option<std::time::Instant> = None;
@@ -1036,6 +1145,9 @@ impl Worker {
             }
             self.counters.attempts.fetch_add(1, Ordering::Relaxed);
             tries += 1;
+            if let Some(file) = &mut on_the_way {
+                file.moved(route != Route::Origin);
+            }
             match route {
                 Route::Origin => origin_tried = true,
                 Route::Mirror => mirror_tried = true,
@@ -1063,13 +1175,30 @@ impl Worker {
                 Route::Public => next(origin_tried, mirror_tried, public_tried).is_some(),
                 Route::Mirror => false,
             };
+            let ours = route == Route::Mirror
+                || self
+                    .transport
+                    .edge_cached(request.source, &request.url, route);
+            if ours {
+                let turn = routing.ask_ours();
+                if !turn.is_zero() {
+                    tokio::select! {
+                        () = tokio::time::sleep(turn) => {}
+                        () = self.stop.cancelled() => return WorkerResult::Cancelled,
+                    }
+                }
+            }
             let failure = match self
                 .attempt(
                     &request,
                     &destination,
                     &mut credit,
                     route,
-                    watch_slow,
+                    Watch {
+                        slow: watch_slow,
+                        behind: (measured && moved < 2 && route != Route::Public)
+                            .then_some((routing.as_ref(), host.as_str())),
+                    },
                     &mut piece,
                 )
                 .await
@@ -1080,7 +1209,7 @@ impl Worker {
                     }
                     // Files by source, for the anonymous statistics: a
                     // file asked of the edge's cache counts as the cache.
-                    crate::stats::file_downloaded(match route {
+                    let source = match route {
                         _ if !piece.no_cache
                             && self
                                 .transport
@@ -1091,7 +1220,14 @@ impl Worker {
                         Route::Origin => crate::stats::FileSource::Origin,
                         Route::Public => crate::stats::FileSource::Public,
                         Route::Mirror => crate::stats::FileSource::Mirror,
-                    });
+                    };
+                    crate::stats::file_downloaded(source);
+                    {
+                        let mut sources = self.counters.sources();
+                        let (files, bytes) = sources.entry(source.word()).or_default();
+                        *files += 1;
+                        *bytes += request.size;
+                    }
                     match route {
                         Route::Origin if measured && !piece.paced => {
                             routing.origin_served(&host, request.size, took);
@@ -1120,10 +1256,48 @@ impl Worker {
                         .fetch_add(request.size, Ordering::Relaxed);
                     return WorkerResult::Done;
                 }
+                Err(Failure::Behind) => {
+                    moved += 1;
+                    let from = route;
+                    route = if from == Route::Mirror {
+                        Route::Origin
+                    } else {
+                        // Never none: only a file the mirror has is compared.
+                        next(origin_tried, false, public_tried).unwrap_or(Route::Mirror)
+                    };
+                    if from == Route::Mirror && piece.brought == 0 {
+                        routing.mirror_failed(&host);
+                    }
+                    // Nothing failed there: it may still be asked if this one fails.
+                    if from == Route::Mirror {
+                        mirror_tried = false;
+                    } else {
+                        origin_tried = false;
+                    }
+                    self.counters.retries.fetch_add(1, Ordering::Relaxed);
+                    continue;
+                }
                 Err(failure) => failure,
             };
             if route == Route::Mirror && measured && !matches!(failure, Failure::Cancelled) {
-                routing.mirror_failed(&host);
+                if failure.too_many() {
+                    routing.mirror_busy(&host);
+                } else {
+                    routing.mirror_failed(&host);
+                }
+                // No retries at a mirror that was only compared, which some networks cut:
+                // the origin brings the file, and the mirror stays its reserve.
+                if on_the_way.is_some()
+                    && !handed_back
+                    && !origin_tried
+                    && matches!(failure, Failure::Transient { .. })
+                {
+                    handed_back = true;
+                    mirror_tried = false;
+                    route = Route::Origin;
+                    self.counters.retries.fetch_add(1, Ordering::Relaxed);
+                    continue;
+                }
             }
             let other = next(origin_tried, mirror_tried, public_tried);
             // A public mirror gets one attempt a file, its limits are few, and
@@ -1173,7 +1347,8 @@ impl Worker {
             let mut switch_now = None;
             // `Some(to)`: go to the other source at once; `None`: wait and retry.
             let (switch, delay) = match failure {
-                Failure::Cancelled => return WorkerResult::Cancelled,
+                // Moved above, before anything counts as a failure.
+                Failure::Behind | Failure::Cancelled => return WorkerResult::Cancelled,
                 Failure::Fatal(error) => return WorkerResult::Failed(error),
                 Failure::Refused(error) => match other {
                     Some(to) => (Some(to), Duration::ZERO),
@@ -1307,22 +1482,14 @@ impl Worker {
         destination: &Path,
         credit: &mut Credit<'_>,
         route: Route,
-        watch_slow: bool,
+        watch: Watch<'_>,
         piece: &mut Piece,
     ) -> Result<Duration, Failure> {
         let part = self
             .root
             .download_part(self.job, request.digest.label(), request.digest.hex());
         let result = self
-            .attempt_at(
-                &part,
-                request,
-                destination,
-                credit,
-                route,
-                watch_slow,
-                piece,
-            )
+            .attempt_at(&part, request, destination, credit, route, watch, piece)
             .await;
         // Bytes that failed a check are never continued.
         if matches!(result, Err(Failure::Integrity(_))) {
@@ -1383,7 +1550,7 @@ impl Worker {
         destination: &Path,
         credit: &mut Credit<'_>,
         route: Route,
-        watch_slow: bool,
+        watch: Watch<'_>,
         piece: &mut Piece,
     ) -> Result<Duration, Failure> {
         let storage = |e: std::io::Error| {
@@ -1401,9 +1568,23 @@ impl Worker {
         };
         // From asking to the last byte: what the source took, without the disk.
         let asked = std::time::Instant::now();
-        let mut response = tokio::select! {
-            response = self.transport.open(request.source, &request.url, route, from, !piece.no_cache) => response?,
-            () = self.stop.cancelled() => return Err(Failure::Cancelled),
+        let mut response = {
+            let opened =
+                self.transport
+                    .open(request.source, &request.url, route, from, !piece.no_cache);
+            tokio::pin!(opened);
+            loop {
+                tokio::select! {
+                    response = &mut opened => break response?,
+                    () = self.stop.cancelled() => return Err(Failure::Cancelled),
+                    () = tokio::time::sleep(LOOK), if watch.behind.is_some() => {
+                        let left = request.size - from;
+                        if watch.is_behind(route, request.size, left, (0, left), asked.elapsed()) {
+                            return Err(Failure::Behind);
+                        }
+                    }
+                }
+            }
         };
         if from > 0 && response.status() != reqwest::StatusCode::PARTIAL_CONTENT {
             // The whole file instead of the rest: from zero, as before.
@@ -1455,7 +1636,7 @@ impl Worker {
         let started = std::time::Instant::now();
         // Time spent waiting for the game's speed limit is not the source's.
         let mut paused = Duration::ZERO;
-        let wait = if watch_slow {
+        let wait = if watch.slow {
             self.config.stall_timeout.min(crate::mirror::SLOW_AFTER)
         } else {
             self.config.stall_timeout
@@ -1464,12 +1645,37 @@ impl Worker {
         // reaches the disk before the next try reads how much of the file there is.
         let streamed: Result<(), Failure> = async {
             loop {
-                let chunk = tokio::select! {
-                    chunk = tokio::time::timeout(wait, response.chunk()) => chunk,
-                    () = self.stop.cancelled() => return Err(Failure::Cancelled),
+                let left = request.size - from - received;
+                // A start this big is continued at the other side.
+                let there = if from + received >= self.config.resume_min && !piece.no_resume {
+                    left
+                } else {
+                    request.size
+                };
+                let waiting = std::time::Instant::now();
+                let chunk = loop {
+                    let look = if watch.behind.is_some() && !piece.paced {
+                        LOOK
+                    } else {
+                        wait
+                    };
+                    let chunk = tokio::select! {
+                        chunk = tokio::time::timeout(
+                            look.min(wait.saturating_sub(waiting.elapsed())),
+                            response.chunk(),
+                        ) => chunk,
+                        () = self.stop.cancelled() => return Err(Failure::Cancelled),
+                    };
+                    if chunk.is_ok() || waiting.elapsed() >= wait {
+                        break chunk;
+                    }
+                    let here = (received, left);
+                    if watch.is_behind(route, request.size, there, here, started.elapsed()) {
+                        return Err(Failure::Behind);
+                    }
                 };
                 let chunk = match chunk {
-                    Err(_) if watch_slow => return Err(Failure::Slow(slow())),
+                    Err(_) if watch.slow => return Err(Failure::Slow(slow())),
                     Err(_) => {
                         return Err(Failure::transient(
                             LauncherError::new(
@@ -1505,11 +1711,29 @@ impl Worker {
                     }
                     paused += waited.elapsed();
                 }
-                if watch_slow
+                let left = request.size - from - received;
+                let there = if from + received >= self.config.resume_min && !piece.no_resume {
+                    left
+                } else {
+                    request.size
+                };
+                if !piece.paced
+                    && left > 0
+                    && watch.is_behind(
+                        route,
+                        request.size,
+                        there,
+                        (received, left),
+                        started.elapsed(),
+                    )
+                {
+                    return Err(Failure::Behind);
+                }
+                if watch.slow
                     && crate::mirror::very_slow(
                         started.elapsed().saturating_sub(paused),
                         received,
-                        request.size - from - received,
+                        left,
                     )
                 {
                     return Err(Failure::Slow(slow()));

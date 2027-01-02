@@ -80,4 +80,19 @@ describe('LaunchBar on a phone', () => {
       vi.unstubAllGlobals();
     }
   });
+
+  it('says what runs and where, with a cancel that is an icon', () => {
+    mockIPC(() => null);
+    const instance = instanceFixture({ displayName: 'Survival' });
+    const snapshot = snapshotFixture({
+      instances: [instance],
+      activeOperation: { kind: 'repair', instanceId: instance.id, operationId: 'op-1' },
+    });
+    render(<LaunchBar snapshot={snapshot} />);
+    expect(screen.getByRole('status')).toHaveTextContent(/^Repairing$/);
+    expect(screen.getByText('Survival')).toBeVisible();
+    const cancel = screen.getByRole('button', { name: 'Cancel' });
+    expect(cancel).toHaveTextContent('');
+    expect(cancel.querySelector('svg')).not.toBeNull();
+  });
 });

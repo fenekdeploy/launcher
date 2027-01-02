@@ -9,6 +9,7 @@ import type {
   ModsHit,
   ModsImportRequest,
   ModsPack,
+  ModsPhoneFailCheck,
   ModsPlan,
   ModsProject,
   ModsSearchPage,
@@ -17,6 +18,7 @@ import type {
   ModsVersionsQuery,
 } from '../../lib/contracts';
 import { contentQueue } from '../../test/contentQueue';
+import { strings } from '../../lib/strings';
 import { instanceFixture, snapshotFixture, yesterdayNoon } from '../../test/fixtures';
 import { PATIENCE_MS } from './AddToCatalog';
 import { cannotAdd, installKind } from './helpers';
@@ -1827,7 +1829,13 @@ describe('ModsView', () => {
           ...answers(() => ready),
           mods_project: () => ({
             ...packProject,
-            phoneFit: { mods: 493, fit: 'computer', needsMib: 8192, getsMib: 2048 },
+            packNeeds: {
+              mods: 493,
+              fit: 'computer',
+              needsMib: 8192,
+              getsMib: 2048,
+              short: false,
+            },
           }),
         },
         'modpack',
@@ -1842,6 +1850,31 @@ describe('ModsView', () => {
       fireEvent.click(await within(article).findByRole('button', { name: 'Install anyway' }));
       expect(await screen.findByRole('dialog', { name: 'Install Pack' })).toBeVisible();
       expect(named('mods_pack', calls).length).toBeGreaterThan(0);
+    });
+
+    it('warns on a computer with far too little memory for a pack, and still installs it', async () => {
+      setup(
+        {
+          ...answers(() => ready),
+          mods_project: () => ({
+            ...packProject,
+            title: 'DeceasedCraft - Modern Zombie Apocalypse',
+            packNeeds: { mods: 436, fit: null, needsMib: 8192, getsMib: 4096, short: true },
+          }),
+        },
+        'modpack',
+        null,
+      );
+      fireEvent.click(await screen.findByRole('button', { name: /^Sodium/ }));
+      const article = await screen.findByRole('article', { name: /^DeceasedCraft/ });
+      expect(
+        await within(article).findByText(/needs about 8 GB.*computer the game gets about 4 GB/),
+      ).toBeVisible();
+      expect(within(article).queryByRole('button', { name: 'Save for the computer' })).toBeNull();
+      fireEvent.click(
+        await within(article).findByRole('button', { name: 'Install \u20681.0\u2069' }),
+      );
+      expect(await screen.findByRole('dialog', { name: /^Install DeceasedCraft/ })).toBeVisible();
     });
 
     it('offers a CurseForge modpack (a zip) for install too', async () => {
@@ -3194,6 +3227,110 @@ describe('Catalog', () => {
     }
   });
 
+  it('says where each version starts, on a phone and on a computer', async () => {
+    const t = strings.mods.project;
+    const v = (n: number, extra: Partial<ModsVersion>) => ({
+      ...version,
+      id: `00000000-0000-4000-8000-0000000000${String(20 + n)}`,
+      number: `0.${String(n)}`,
+      name: `Sodium 0.${String(n)}`,
+      published: 1_760_000_000 - n,
+      games: ['1.21.1'],
+      loaders: ['fabric'],
+      ...extra,
+    });
+    const platforms = Object.keys(t.pcOnlyPlatforms);
+    const reasons = Object.keys(t.phoneFailReasons) as ModsPhoneFailCheck['reason'][];
+    const list = [
+      v(1, { nativeCompat: 'os_incompatible' }),
+      v(2, { nativeCompat: 'likely_incompatible', nativePlatforms: platforms }),
+      v(3, { pcOnly: ['windows', 'macos'] }),
+      v(4, {
+        phoneFail: reasons.map((reason, i) => ({
+          game: `1.21.${String(i)}`,
+          loader: 'fabric',
+          loaderVersion: '0.20.1',
+          phones: 3,
+          passed: i % 2,
+          failed: 3 - (i % 2),
+          failedSlots: [],
+          at: 1_762_740_000,
+          reason,
+        })),
+      }),
+      v(5, { phoneRisks: ['vulkan_only', 'desktop_gui'] }),
+      v(6, { goneAt: 1_762_740_000 }),
+      v(7, {
+        phone: [
+          {
+            game: '1.21.1',
+            loader: 'fabric',
+            loaderVersion: '0.20.1',
+            phones: 3,
+            passed: 2,
+            at: 1_762_740_000,
+          },
+        ],
+      }),
+    ];
+    const agent = vi.spyOn(window.navigator, 'userAgent', 'get');
+    try {
+      for (const device of ['Mozilla/5.0 (Linux; Android 16)', 'Mozilla/5.0 (X11; Linux)']) {
+        agent.mockReturnValue(device);
+        setup({
+          ...fresh,
+          mods_versions: () => list,
+          mods_version: (args) =>
+            list.find((one) => one.id === (args as { version: string }).version) ?? version,
+        });
+        fireEvent.click(await screen.findByRole('button', { name: /^Sodium/ }));
+        const article = await screen.findByRole('article', { name: 'Sodium' });
+        for (const one of list) {
+          fireEvent.click(
+            await within(article).findByRole('button', {
+              name: `What’s new in \u2068${one.number}\u2069`,
+            }),
+          );
+          const dialog = await screen.findByRole('dialog', { name: /^What’s new in/ });
+          await waitFor(() => {
+            expect(within(dialog).getByText(t.noChanges)).toBeInTheDocument();
+          });
+          fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
+          await waitFor(() => {
+            expect(screen.queryByRole('dialog')).toBeNull();
+          });
+        }
+        cleanup();
+      }
+    } finally {
+      agent.mockRestore();
+    }
+  }, 20_000);
+
+  it('says why each request to add failed', async () => {
+    const failures = Object.keys(strings.mods.requests.failures);
+    const request = (error: string | null, i: number): ModsImportRequest => ({
+      id: String(i),
+      input: `modrinth.com/mod/${String(i)}`,
+      state: error === null ? 'ready' : 'failed',
+      error,
+      projectId: error === null ? PROJECT : null,
+      candidates: [],
+      created: 0,
+      finished: 1,
+    });
+    setup(
+      { ...fresh, mods_imports: () => [...failures, null].map(request) },
+      'mod',
+      fabric.id,
+      [fabric],
+      true,
+    );
+    fireEvent.click(await screen.findByRole('button', { name: /^Mine/ }));
+    for (const text of Object.values(strings.mods.requests.failures))
+      expect((await screen.findAllByText(text))[0]).toBeInTheDocument();
+  });
+
   it('says what to do when nothing is found', async () => {
     const calls = setup({ mods_search: () => ({ total: 0, hits: [] }) });
     expect(await screen.findByText('Nothing found.')).toBeVisible();
@@ -3470,6 +3607,59 @@ describe('Project page', () => {
     source: null,
     fromPack: false,
     pinned: false,
+  });
+
+  it('plays the long video review over the written one, with the trailer beside it', async () => {
+    const poster = 'https://files-mods.lapi.sh/i/' + 'a'.repeat(64) + '.jpg';
+    const short = {
+      lang: 'en',
+      youtube: 'b25gytL76C4',
+      file: null,
+      poster,
+      seconds: 40,
+      title: null,
+    };
+    const long = {
+      ...short,
+      youtube: 'aaaaaaaaaaa',
+      poster: poster.replace('aaa', 'bbb'),
+      seconds: 304,
+      title: 'Minecraft without an Elytra: a hook, a paraglider and a lava escape',
+    };
+    const played = vi.fn(() => null);
+    setup({
+      ...fresh,
+      mods_project: () => ({ ...project, trailers: [short], videos: [long] }),
+      feed_play: played,
+      mods_review: () => ({
+        at: 1_800_000_000,
+        lang: 'en',
+        summary: 'A hook.',
+        sections: [
+          {
+            heading: 'What it adds',
+            list: false,
+            claims: [{ text: 'The hook flies out on a rope and pulls you up.', lead: true }],
+            pictures: [],
+            tables: [],
+          },
+        ],
+        table: [],
+        tableAt: 0,
+      }),
+    });
+    const article = await openSodium();
+    const buttons = within(article).getAllByRole('button', { name: /^Video review.*5 minutes$/ });
+    // Over the review on a computer, under the card on a phone.
+    expect(buttons).toHaveLength(2);
+    for (const button of buttons) fireEvent.click(button);
+    await waitFor(() => {
+      expect(played).toHaveBeenCalledTimes(2);
+    });
+    expect(played).toHaveBeenCalledWith(expect.objectContaining({ kind: 'yt', id: 'aaaaaaaaaaa' }));
+    // The trailer stands once on a computer: beside the long review, not in the strip too.
+    expect(within(article).queryByRole('button', { name: 'Watch the trailer' })).toBeNull();
+    expect(within(article).getAllByRole('button', { name: 'Trailer' })).toHaveLength(2);
   });
 
   it('shows the kind, categories, authors, facts and the project’s sites', async () => {

@@ -8,11 +8,17 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** A guest of the invite door is never an operator, even one the host made. */
-@Mixin(PlayerList.class)
+/**
+ * A guest of the invite door is never an operator, even one the host made.
+ * First of all mods: one for "Open to LAN" answers at the start of the method, and nothing
+ * after it is asked.
+ */
+@Mixin(value = PlayerList.class, priority = 500)
 abstract class PlayerListMixin {
-    @Inject(method = "isOp", at = @At("RETURN"), cancellable = true)
+    @Inject(method = "isOp", at = @At("HEAD"), cancellable = true)
     private void fenekskins$op(NameAndId profile, CallbackInfoReturnable<Boolean> cir) {
-        cir.setReturnValue(Invite.op(cir.getReturnValueZ(), profile.name()));
+        if (Invite.guest(profile.name())) {
+            cir.setReturnValue(false);
+        }
     }
 }

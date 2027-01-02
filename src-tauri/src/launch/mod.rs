@@ -60,12 +60,13 @@ pub async fn wanted_take() -> Option<String> {
     }
 }
 
-/// A server's page on our site the phone was opened with (`android::wanted_play`),
-/// as a `fenek://play/…` link whose server may still be a short name; None on a computer.
-pub async fn wanted_play() -> Option<String> {
+/// A server's page on our site or a player's invite the phone was opened with
+/// (`android::wanted_site`), as a `fenek://` link; a server may still be a short
+/// name. None on a computer.
+pub async fn wanted_site() -> Option<String> {
     #[cfg(target_os = "android")]
     {
-        tokio::task::spawn_blocking(android::wanted_play)
+        tokio::task::spawn_blocking(android::wanted_site)
             .await
             .ok()
             .flatten()

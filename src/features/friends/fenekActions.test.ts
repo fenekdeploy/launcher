@@ -88,7 +88,7 @@ describe("Fenek's actions", () => {
       { kind: 'gamepad', value: 'off' },
       context({ instance: instanceFixture({ gamepad: null }) }),
     );
-    expect(done.blocked).toBe("It's already like that here");
+    expect(done.blocked).toBe('This is already set');
   });
 
   it('turns a mod off by its name and back on, and says when there is none', async () => {
@@ -199,7 +199,7 @@ describe("Fenek's actions", () => {
       return instanceFixture();
     });
     const done = await runAct(vulkan, context({ instance: offered }), hands);
-    expect(done?.what).toBe('The game draws with Vulkan');
+    expect(done?.what).toBe('The game now uses Vulkan for graphics');
     await done?.undo?.();
     expect(calls).toMatchObject([{ graphics: 'vulkan' }, { graphics: 'game' }]);
   });
@@ -225,7 +225,7 @@ describe("Fenek's actions", () => {
     await done?.undo?.();
     expect(patches).toEqual([{ chatSound: false }, { chatSound: true }]);
     expect(actLook(off, context({ settings: { ...settings, chatSound: false } })).blocked).toBe(
-      "It's already like that here",
+      'This is already set',
     );
     const crash: FenekAct = { kind: 'crash_window', value: '' };
     expect(actLook(crash, context()).blocked).toBe("The game hasn't crashed lately");
@@ -288,7 +288,7 @@ describe("Fenek's actions", () => {
     expect(wear).toEqual([{ ids: ['cape_x', 'fox_ears'], trophies: null }]);
     await expect(
       runAct({ kind: 'wear_cosmetic', value: 'wings' }, context(), hands),
-    ).rejects.toThrow(/isn't open for you/);
+    ).rejects.toThrow(/haven't unlocked/);
     expect(actOf({ kind: 'window_size', value: '1920x1080' }, false)).not.toBeNull();
     expect(actOf({ kind: 'window_size', value: '100x100' }, false)).toBeNull();
   });

@@ -1,9 +1,12 @@
-// Keeps a multi-release jar's module description for the Javas that read it: drops
-// every META-INF/versions/<n>/module-info.class above the Java given, in place. Forge's and
-// NeoForge's jar reader (securejarhandler) on Java 17 or 21 takes the newest one it finds,
-// cannot read a Java 25 one and names the jar by its file instead, so LWJGL's core stops
-// being module org.lwjgl and every other LWJGL module fails to resolve. Java 8 API only.
-//   java OlderModules.java <max java> <jar>...
+// Keeps a multi-release jar for the Javas that read it: drops everything under
+// META-INF/versions/<n>/ above the Java given, in place, which no such Java ever loads.
+// Other readers of the jar stumble over it: an old Fabric Loader (0.11 to 0.14) reads every
+// class of every jar on the class path with its own ASM and stops at a Java 25 one before
+// the game starts, and Forge's and NeoForge's jar reader (securejarhandler) on Java 17 or 21
+// takes the newest module description it finds, cannot read a Java 25 one and names the jar
+// by its file instead, so LWJGL's core stops being module org.lwjgl and every other LWJGL
+// module fails to resolve. Java 8 API only.
+//   java OlderVersions.java <max java> <jar>...
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -18,9 +21,9 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 import java.util.zip.ZipOutputStream;
 
-public final class OlderModules {
+public final class OlderVersions {
   private static final Pattern VERSIONED =
-      Pattern.compile("META-INF/versions/([0-9]{1,3})/module-info\\.class");
+      Pattern.compile("META-INF/versions/([0-9]{1,3})/.*");
 
   public static void main(String[] args) throws IOException {
     int max = Integer.parseInt(args[0]);
@@ -51,7 +54,7 @@ public final class OlderModules {
         Files.delete(out);
       } else {
         Files.move(out, jar, StandardCopyOption.REPLACE_EXISTING);
-        System.out.println(jar.getFileName() + ": dropped " + dropped + " module description(s) above Java " + max);
+        System.out.println(jar.getFileName() + ": dropped " + dropped + " file(s) above Java " + max);
       }
     }
   }

@@ -164,7 +164,7 @@
   white-space: nowrap;
 }
 
-/* A letter to the address came back. */
+/* A letter to the address came back or did not fit. */
 .emailBounced {
   color: var(--color-danger-text);
 }

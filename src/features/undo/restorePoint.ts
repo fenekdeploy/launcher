@@ -34,6 +34,7 @@ export function useRestorePoint(
     ipc
       .modsRestorePoint(instanceId)
       .then((point) => {
+        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- the core may answer with nothing
         if (live) setFound({ id: instanceId, point: point ?? null });
       })
       .catch(() => {

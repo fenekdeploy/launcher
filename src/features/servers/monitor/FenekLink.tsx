@@ -1,3 +1,4 @@
+import { ErrorLine } from '../../../components/ErrorLine';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '../../../components/Button';
 import { Dialog } from '../../../components/Dialog';
@@ -472,9 +473,7 @@ function ConnectDialog({
             )
           )}
           {problem !== null && (
-            <p className={styles.error} role="alert">
-              {m.problems[problem]}
-            </p>
+            <ErrorLine className={styles.error}>{m.problems[problem]}</ErrorLine>
           )}
         </li>
         <li>

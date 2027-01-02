@@ -1630,10 +1630,19 @@ pub async fn newest<C: super::Catalog>(
         Err(e) if e.message == super::not_found().message => return Ok(Newest::NeedsCode),
         Err(e) => return Err(e),
     };
-    let is_ready = |v: &super::Version| {
-        v.files.iter().any(|f| pack_archive(&f.name)) && !v.files.iter().any(|f| f.held)
-    };
     let current_pos = versions.iter().position(|v| v.id == pack.version_id);
+    // A release is not updated to a beta or an alpha. A version the catalog no longer has
+    // counts as a release, unless the pack has none.
+    let is_release = |v: &super::Version| v.channel == "release";
+    let on_release = current_pos.map_or_else(
+        || versions.iter().any(is_release),
+        |cur| is_release(&versions[cur]),
+    );
+    let is_ready = |v: &super::Version| {
+        (!on_release || is_release(v))
+            && v.files.iter().any(|f| pack_archive(&f.name))
+            && !v.files.iter().any(|f| f.held)
+    };
     let any_failed = versions
         .iter()
         .any(|v| v.pack_check.as_deref() == Some("fails"));
@@ -2330,11 +2339,22 @@ pub(crate) fn loader_cache(path: &str) -> bool {
 /// ones, private ones ([`private_file`]) and links left out, bounded in count and
 /// size.
 pub(crate) fn gather(game: &Path, choice: ExportChoice) -> LauncherResult<Vec<Gathered>> {
+    gather_only(game, choice, &|_| true)
+}
+
+/// [`gather`] of the files whose path `wanted` takes: the others are neither read nor
+/// count toward the bounds.
+pub(crate) fn gather_only(
+    game: &Path,
+    choice: ExportChoice,
+    wanted: &dyn Fn(&str) -> bool,
+) -> LauncherResult<Vec<Gathered>> {
     let mut out = Vec::new();
     let mut total = 0u64;
     let mut add = |path: String, full: PathBuf, size: u64| -> LauncherResult<()> {
         if path.ends_with(DISABLED)
             || !known_path(&path)
+            || !wanted(&path)
             || private_file(&path)
             || loader_cache(&path)
         {

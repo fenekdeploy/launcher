@@ -12,6 +12,8 @@
   "rejoin.back": "Į pasaulį grįšite automatiškai. Nieko spausti nereikia.",
   "rejoin.closed": "Šeimininkas uždarė pasaulį arba jo serveris per dažnai strigo. Grįžti galėsite, kai pasaulis vėl bus atidarytas.",
   "rejoin.closedTitle": "Pasaulis uždarytas",
+  "rejoin.lostTitle": "Nutrūko ryšys su pasauliu",
+  "rejoin.lostWhy": "Dingo tavo arba pasaulio šeimininko interneto ryšys.",
   "rejoin.menu": "Į meniu",
   "rejoin.title": "Pasaulis paleidžiamas iš naujo…",
   "rejoin.waited": "Laukiame {time}",

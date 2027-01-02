@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.Dialog
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.ColorFilter
@@ -349,7 +350,7 @@ internal class GameChoice(
 }
 
 // A key's face with its icon, as a choice's picture.
-internal class KeyFace(context: Context, icon: String?, size: Float, private val word: String? = null) : View(context) {
+internal class KeyFace(context: Context, icon: String?, size: Float, private val word: String? = null, private val picture: Bitmap? = null) : View(context) {
   private val face = BlockDrawable(GameUi.dp(context, 1f), BlockDrawable.KEY)
   private val mark = icon?.let { IconDrawable(TouchIcons.path(it), IconDrawable.cellFor(context, size / 2), GameUi.TEXT) }
   private val side = GameUi.px(context, size)
@@ -358,6 +359,8 @@ internal class KeyFace(context: Context, icon: String?, size: Float, private val
     textAlign = Paint.Align.CENTER
     typeface = Typeface.DEFAULT_BOLD
   }
+
+  private val pictures = Paint(Paint.FILTER_BITMAP_FLAG)
 
   // A tilted icon (the phone leaning, for "By tilting"), in degrees.
   var turn = 0f
@@ -377,10 +380,19 @@ internal class KeyFace(context: Context, icon: String?, size: Float, private val
       canvas.rotate(turn, width / 2f, height / 2f)
       m.draw(canvas)
       canvas.restore()
+    } else if (picture != null) {
+      val half = height * PICTURE / 2
+      val middle = height / 2f - GameUi.dp(context, 1f)
+      canvas.drawBitmap(picture, null, RectF(width / 2f - half, middle - half, width / 2f + half, middle + half), pictures)
     } else if (word != null) {
       letters.textSize = min(height * 0.4f, GameUi.dp(context, 18f))
       canvas.drawText(word, width / 2f, height / 2f - (letters.ascent() + letters.descent()) / 2, letters)
     }
+  }
+
+  companion object {
+    // A mod's own picture on its key, a share of the key's height.
+    const val PICTURE = 0.62f
   }
 }
 
@@ -531,7 +543,9 @@ internal class GameSwitch(context: Context, on: Boolean) : View(context) {
 // A small picture of the screen with the controls on it, for the layouts, the schemes and
 // the first-run questions: each item a share of the screen.
 internal class GamePreview(context: Context, private val items: List<Item>, private val wide: Float) : View(context) {
-  class Item(val at: RectF, val kind: Int)
+  // A control: where it is, as shares of the screen, what it is, its icon or its word, and
+  // how well it is seen.
+  class Item(val at: RectF, val kind: Int, val icon: String? = null, val word: String? = null, val seen: Float = 1f)
 
   private val dp = GameUi.dp(context, 1f)
   private val paint = Paint()

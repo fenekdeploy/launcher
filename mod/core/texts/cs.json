@@ -12,6 +12,8 @@
   "rejoin.back": "Do světa se vrátíte automaticky. Nemusíte na nic klikat.",
   "rejoin.closed": "Hostitel zavřel svět nebo jeho server příliš často padal. Vrátit se můžete, až se svět znovu otevře.",
   "rejoin.closedTitle": "Svět je zavřený",
+  "rejoin.lostTitle": "Spojení se světem přerušeno",
+  "rejoin.lostWhy": "Vám nebo hostiteli vypadlo připojení k internetu.",
   "rejoin.menu": "Zpět do menu",
   "rejoin.title": "Svět se restartuje…",
   "rejoin.waited": "Čekáme {time}",

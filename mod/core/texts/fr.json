@@ -12,6 +12,8 @@
   "rejoin.back": "Vous rejoindrez le monde automatiquement. Vous n’avez rien à faire.",
   "rejoin.closed": "L’hôte a fermé le monde, ou le serveur a planté trop souvent. Vous pourrez revenir quand le monde sera de nouveau ouvert.",
   "rejoin.closedTitle": "Le monde est fermé",
+  "rejoin.lostTitle": "Connexion au monde perdue",
+  "rejoin.lostWhy": "Votre connexion Internet ou celle de l’hôte a été coupée.",
   "rejoin.menu": "Retour au menu",
   "rejoin.title": "Redémarrage du monde…",
   "rejoin.waited": "En attente depuis {time}",

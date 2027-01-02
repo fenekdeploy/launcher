@@ -1,3 +1,4 @@
+import { ErrorLine } from '../../components/ErrorLine';
 import { useId, useRef, useState } from 'react';
 import { NickBadges } from '../achievements/NickBadges';
 import { type MenuItem, MoreMenu } from '../../app/MoreMenu';
@@ -194,16 +195,8 @@ export function FriendsTab({
             {notice}
           </p>
         )}
-        {action.error !== null && (
-          <p className={styles.error} role="alert">
-            {action.error}
-          </p>
-        )}
-        {reportTrouble !== null && (
-          <p className={styles.error} role="alert">
-            {reportTrouble}
-          </p>
-        )}
+        {action.error !== null && <ErrorLine className={styles.error}>{action.error}</ErrorLine>}
+        {reportTrouble !== null && <ErrorLine className={styles.error}>{reportTrouble}</ErrorLine>}
         {view.friends.length === 0 ? (
           <p className={styles.muted}>{t.noFriends}</p>
         ) : shown.length === 0 ? (
@@ -222,8 +215,11 @@ export function FriendsTab({
                     <Presence person={person} />
                   </span>
                   <span className={styles.actions}>
-                    <Button
-                      size="small"
+                    <button
+                      type="button"
+                      className={styles.iconButton}
+                      aria-label={t.message}
+                      title={t.message}
                       aria-disabled={busy}
                       onClick={() => {
                         if (action.pending) return;
@@ -234,8 +230,8 @@ export function FriendsTab({
                           });
                       }}
                     >
-                      {t.message}
-                    </Button>
+                      <Icon name="chat" size={18} />
+                    </button>
                     <MoreMenu
                       label={t.friendActions({ nick: person.nick })}
                       ariaLabel={t.friendActions({ nick: person.nick })}
@@ -361,9 +357,7 @@ export function FriendsTab({
             {t.chatNotifications}
           </label>
           {preferences.error !== null && (
-            <p className={styles.error} role="alert">
-              {preferences.error}
-            </p>
+            <ErrorLine className={styles.error}>{preferences.error}</ErrorLine>
           )}
         </fieldset>
       </div>

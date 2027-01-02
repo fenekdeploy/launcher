@@ -311,6 +311,7 @@ pub fn installed(root: &DataRoot, package: &RuntimePackage) -> LauncherResult<In
         },
         reused: true,
         archive_download: None,
+        left_out: 0,
     })
 }
 

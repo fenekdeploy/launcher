@@ -31,6 +31,7 @@ public final class GlowTargets {
     public static void cape(ModelPlayer model, float scale, LayerCape layer, AbstractClientPlayer player,
             float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw,
             float headPitch, float size) {
+        GlowLayer.moves(limbSwingAmount, ageInTicks);
         GlowLayer.cape(model, scale, player);
     }
 

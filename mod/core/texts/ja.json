@@ -12,6 +12,8 @@
   "rejoin.back": "自動でワールドに戻ります。何も押さなくて大丈夫です。",
   "rejoin.closed": "ホストがワールドを閉じたか、サーバーが何度もクラッシュしました。ワールドがまた開いたら戻れます。",
   "rejoin.closedTitle": "ワールドは閉じています",
+  "rejoin.lostTitle": "ワールドとの接続が切れました",
+  "rejoin.lostWhy": "あなたかホストのインターネット接続が切れました。",
   "rejoin.menu": "メニューに戻る",
   "rejoin.title": "ワールドを再起動中…",
   "rejoin.waited": "待機時間：{time}",

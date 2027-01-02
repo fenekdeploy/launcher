@@ -759,6 +759,18 @@ fn normalize_panic_file(file: &str) -> String {
     norm
 }
 
+/// Whether a panic is tao's answer to Windows closing the launcher in the middle of an
+/// event. Windows sends `WM_ENDSESSION` at a shutdown, and tao (0.38) passes it to the
+/// event handler without checking that the handler already runs, as it does while WebView2
+/// makes a window. Nothing of ours failed and the process is to end anyway, so the hook
+/// ends it quietly: no message box in the way of the shutdown, no report at the next start.
+#[cfg(any(windows, test))]
+fn closed_while_busy(place: Option<&str>, message: &str) -> bool {
+    place.is_some_and(|p| {
+        p.starts_with("tao-") && p.contains("/platform_impl/windows/event_loop/runner.rs:")
+    }) && message.starts_with("either event handler is re-entrant")
+}
+
 /// Records panics, then lets the default hook print them. Installed before
 /// anything else runs; it writes only once [`begin`] knows the folder.
 pub fn install_panic_hook() {
@@ -770,13 +782,25 @@ pub fn install_panic_hook() {
             .map(|s| (*s).to_owned())
             .or_else(|| info.payload().downcast_ref::<String>().cloned())
             .unwrap_or_else(|| "a panic without a message".to_owned());
+        let place = info
+            .location()
+            .map(|l| format!("{}:{}", normalize_panic_file(l.file()), l.line()));
+        #[cfg(windows)]
+        if close_button::session_ending() && closed_while_busy(place.as_deref(), &message) {
+            let logs_dir = JOURNAL
+                .try_read()
+                .ok()
+                .and_then(|j| j.as_ref().map(|j| j.logs_dir.clone()));
+            if let Some(logs_dir) = logs_dir {
+                end(&logs_dir);
+            }
+            std::process::exit(0);
+        }
         // Never waits: a panic while the journal changes hands is not recorded.
         let journal = JOURNAL.try_read().ok().and_then(|j| j.clone());
         if let Some(journal) = journal {
             let mut failure = Failure::new(FailureKind::Panic, &journal.version, message.clone());
-            failure.place = info
-                .location()
-                .map(|l| format!("{}:{}", normalize_panic_file(l.file()), l.line()));
+            failure.place = place;
             failure.thread = std::thread::current().name().map(str::to_owned);
             failure.stack = Some(std::backtrace::Backtrace::force_capture().to_string());
             failure.frames = stack_frames::capture();
@@ -1058,6 +1082,18 @@ mod tests {
                 .count(),
             0
         );
+    }
+
+    #[test]
+    fn only_taos_panic_at_a_shutdown_ends_quietly() {
+        let message = "either event handler is re-entrant (likely), or no event handler is registered (very unlikely)";
+        let place = normalize_panic_file(
+            r"C:\Users\x\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tao-0.38.0\src\platform_impl\windows\event_loop\runner.rs",
+        ) + ":246";
+        assert!(closed_while_busy(Some(&place), message), "{place}");
+        assert!(!closed_while_busy(Some(&place), "another message"));
+        assert!(!closed_while_busy(Some("src/lib.rs:246"), message));
+        assert!(!closed_while_busy(None, message));
     }
 
     #[test]

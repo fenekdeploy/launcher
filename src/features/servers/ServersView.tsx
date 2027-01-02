@@ -1,3 +1,4 @@
+import { ErrorLine } from '../../components/ErrorLine';
 import { onPhone } from '../instances/onPhone';
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { Button } from '../../components/Button';
@@ -329,11 +330,7 @@ function ServerCard({
             {strings.feed.gameRunning}
           </p>
         )}
-        {error !== null && (
-          <p className={styles.error} role="alert">
-            {error}
-          </p>
-        )}
+        {error !== null && <ErrorLine className={styles.error}>{error}</ErrorLine>}
       </div>
       <div className={styles.cardEnd}>
         <span>
@@ -551,6 +548,7 @@ export function ServersView({
             asksItself
             network={snapshot.network}
             text={t.failed}
+            report={{ category: 'feed', subcategory: 'server_ads' }}
             onRetry={() => {
               setRefreshes((count) => count + 1);
             }}

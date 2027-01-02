@@ -154,6 +154,17 @@ fn maven_ranges_are_read() {
 }
 
 #[test]
+fn a_description_broken_over_lines_does_not_hide_a_mods_needs() {
+    let text = "{\"schemaVersion\": 1, \"id\": \"a\", \"version\": \"1\",
+        \"description\": \"One.
+
+        Two.\", \"depends\": {\"b\": \"*\"}}";
+    let found = read_bytes(&zip_of(&[("fabric.mod.json", text.as_bytes())]));
+    assert_eq!(found[0].mods[0].id, "a");
+    assert_eq!(found[0].needs[0].id, "b");
+}
+
+#[test]
 fn fabric_predicates_are_read() {
     let fabric = |range: &[&str], version: &str| allows(Loader::Fabric, &strings(range), version);
     assert_eq!(fabric(&[">=0.16"], "0.15.11"), Some(false));
@@ -2187,6 +2198,37 @@ fn jars_inside_are_opened_once_each_from_a_budget_several_jars_share() {
     assert!(!read[0].mods.iter().any(|m| m.id == "a"), "{read:?}");
 }
 
+#[test]
+fn a_broken_jar_inside_is_paid_for() {
+    let inner = fabric_jar(serde_json::json!({ "id": "in", "version": "1" }), &[]);
+    let path = "META-INF/jars/in.jar";
+    let outer = |sum: bool| {
+        let mut jar = fabric_jar(
+            serde_json::json!({ "id": "outer", "version": "1", "jars": [{ "file": path }] }),
+            &[(path, inner.clone())],
+        );
+        if !sum {
+            // Another checksum than its bytes have, in both headers.
+            for (mark, name, crc) in [(b"PK\x03\x04", 30, 14), (b"PK\x01\x02", 46, 16)] {
+                let at = (0..jar.len())
+                    .find(|&i| {
+                        jar[i..].starts_with(mark)
+                            && jar.get(i + name..i + name + path.len()) == Some(path.as_bytes())
+                    })
+                    .unwrap();
+                jar[at + crc] ^= 1;
+            }
+        }
+        jar
+    };
+    for (whole, mods) in [(true, 2), (false, 1)] {
+        let mut budget = crate::Budget::new(9, inner.len() as u64);
+        let read = crate::read_bytes_within(&outer(whole), &mut budget);
+        assert_eq!(read[0].mods.len(), mods, "{read:?}");
+        assert!(budget.spent(), "{whole}");
+    }
+}
+
 // ----- what popular modpacks ship (2026-12-06: ten of the catalog's top packs) -----
 
 fn forge_toml(id: &str, version: &str, deps: &str) -> Vec<u8> {
@@ -2661,6 +2703,58 @@ fn a_name_may_repeat_only_with_the_same_bytes() {
             wide[header + field..header + field + 4].fill(0xFF);
         }
         assert_eq!(opens(&wide), None);
+    }
+}
+
+#[test]
+fn licenses_under_one_name_may_differ_while_each_is_text() {
+    // Written as `0ETA-INF/…` and `1ETA-INF/…`, then both named as they are.
+    let opens = |entries: &[(&str, &[u8])]| {
+        let named: Vec<(String, &[u8])> = entries
+            .iter()
+            .enumerate()
+            .map(|(i, (name, bytes))| (format!("{i}{}", &name[1..]), *bytes))
+            .collect();
+        let named: Vec<(&str, &[u8])> = named.iter().map(|(n, b)| (n.as_str(), *b)).collect();
+        let mut bytes = zip_of(&named);
+        let name = entries[0].0.as_bytes();
+        for at in 0..bytes.len() - name.len() {
+            if bytes[at].is_ascii_digit() && bytes[at + 1..at + name.len()] == name[1..] {
+                bytes[at] = name[0];
+            }
+        }
+        crate::archive::open(std::io::Cursor::new(bytes))
+            .map(|z| z.len())
+            .ok()
+    };
+    for name in [
+        "META-INF/LICENSE",
+        "META-INF/LICENSE.txt",
+        "META-INF/NOTICE.md",
+        "META-INF/some_at.cfg",
+    ] {
+        let one = (name, &b"Apache License"[..]);
+        assert_eq!(opens(&[one, (name, b"MIT \xc2\xa9")]), Some(1), "{name}");
+        assert_eq!(opens(&[one, (name, b""), one]), Some(1), "{name}");
+        // A class, an archive or anything else that is no text, whichever comes first.
+        for other in [&b"\xca\xfe\xba\xbe\0\0"[..], b"PK\x03\x04\x0a\0", b"\xff"] {
+            assert_eq!(opens(&[one, (name, other)]), None, "{name}");
+            assert_eq!(opens(&[(name, other), one]), None, "{name}");
+            assert_eq!(opens(&[one, one, (name, other)]), None, "{name}");
+        }
+    }
+    // Only these names.
+    for name in [
+        "LICENSE",
+        "META-INF/LICENSE.class",
+        "META-INF/a/LICENSE",
+        "META-INF/a/b_at.cfg",
+        "META-INF/MANIFEST.MF",
+        "META-INF/mods.toml",
+        "META-INF/license",
+        "META-INF/LICENSE.txt.txt",
+    ] {
+        assert_eq!(opens(&[(name, b"one"), (name, b"two")]), None, "{name}");
     }
 }
 
@@ -3584,4 +3678,56 @@ fn a_jar_list_is_read_the_way_the_loaders_read_it() {
     }
     let large = vec![b' '; (1 << 20) + 1];
     assert!(read("fabric.mod.json", &large).1);
+}
+
+#[test]
+fn a_mod_s_picture_is_the_png_its_descriptor_names() {
+    let png: &[u8] = b"\x89PNG\r\n\x1a\nrest";
+    let jar = |files: &[(&str, &[u8])]| {
+        let mut zip = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+        for (name, bytes) in files {
+            zip.start_file(*name, zip::write::SimpleFileOptions::default())
+                .unwrap();
+            std::io::Write::write_all(&mut zip, bytes).unwrap();
+        }
+        zip.finish().unwrap()
+    };
+    let icon = |files: &[(&str, &[u8])]| crate::icon(jar(files));
+    let own = Some(png.to_vec());
+    let fabric = |icon: &str| format!(r#"{{"id":"a","icon":{icon}}}"#);
+    let named = fabric(r#""assets/a.png""#);
+    assert_eq!(
+        icon(&[("fabric.mod.json", named.as_bytes()), ("assets/a.png", png)]),
+        own
+    );
+    let sizes = fabric(r#"{"16":"s.png","64":"m.png","512":"l.png"}"#);
+    assert_eq!(
+        icon(&[("fabric.mod.json", sizes.as_bytes()), ("m.png", png)]),
+        own
+    );
+    let toml: &[u8] = b"[[mods]]\nmodId=\"a\"\nlogoFile=\"logo.png\"\n";
+    assert_eq!(
+        icon(&[("META-INF/mods.toml", toml), ("logo.png", png)]),
+        own
+    );
+    let info: &[u8] = br#"[{"modid":"a","logoFile":"/logo.png"}]"#;
+    assert_eq!(icon(&[("mcmod.info", info), ("logo.png", png)]), own);
+    // Not a PNG, not there, or not named: none.
+    assert_eq!(
+        icon(&[
+            ("fabric.mod.json", named.as_bytes()),
+            ("assets/a.png", b"GIF89a")
+        ]),
+        None
+    );
+    assert_eq!(icon(&[("fabric.mod.json", named.as_bytes())]), None);
+    assert_eq!(icon(&[("fabric.mod.json", br#"{"id":"a"}"#)]), None);
+    let huge = [png, &vec![0; crate::MAX_ICON as usize]].concat();
+    assert_eq!(
+        icon(&[
+            ("fabric.mod.json", named.as_bytes()),
+            ("assets/a.png", &huge)
+        ]),
+        None
+    );
 }

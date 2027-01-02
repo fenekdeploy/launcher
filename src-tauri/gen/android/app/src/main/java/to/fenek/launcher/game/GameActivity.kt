@@ -2,6 +2,8 @@ package to.fenek.launcher.game
 
 import android.app.Activity
 import android.graphics.PixelFormat
+import android.hardware.Sensor
+import android.hardware.SensorManager
 import android.os.Build
 import android.os.Bundle
 import android.os.Process
@@ -43,6 +45,8 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
   // The run's folder once the launch is read: Stop writes the game's end there.
   @Volatile private var runDir: File? = null
   @Volatile private var rendererName: String = "mobileglues"
+  // Whether this game runs on a fix of the engine (EngineFix).
+  @Volatile private var engineFixed = false
   // The game's frame, percent of each side: the whole screen until the launch says.
   private var framePercent = GameFrame.WHOLE
   // What the surface was last set to: the screen's size and the percent.
@@ -127,6 +131,11 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
         Class.forName("to.fenek.launcher.game.PaceChecks").getMethod("run").invoke(null)
       } catch (e: ReflectiveOperationException) {
         Log.w("game", "pace checks: not run")
+      }
+      try {
+        Class.forName("to.fenek.launcher.game.TipChecks").getMethod("run").invoke(null)
+      } catch (e: ReflectiveOperationException) {
+        Log.w("game", "tip checks: not run")
       }
       try {
         Class.forName("to.fenek.launcher.game.LanChecks").getMethod("run").invoke(null)
@@ -218,6 +227,15 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
     GameHost.setSurface(null)
   }
 
+  // The tips about this phone while the game starts, each on its first few starts.
+  private fun showTips(tips: List<StartTip>) {
+    val seen = getSharedPreferences(StartTips.PREFS, MODE_PRIVATE)
+    val gyro = getSystemService(SensorManager::class.java)?.getDefaultSensor(Sensor.TYPE_GYROSCOPE) != null
+    val picked =
+      StartTips.pick(tips, pace?.leftHz(), gyro, gamepad.connected) { id -> seen.getInt(id, 0) }
+    start?.tips(picked) { tip -> seen.edit().putInt(tip.id, seen.getInt(tip.id, 0) + 1).apply() }
+  }
+
   // The screen's rate and steady frames for this game: the player's choice is the
   // phone's own, kept by the game screen.
   private fun startPace(plan: PacePlan, run: File?) {
@@ -276,7 +294,7 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
 
   // Back, whichever way the system sends it (a key, the back callback, onBackPressed;
   // some phones send two of them for one press, so a second within 400 ms is the same
-  // press): it closes the touch controls editor keeping nothing, else it is the game's
+  // press): it leaves the touch controls editor, asking about its changes, else it is the game's
   // Escape. A keyboard's Escape goes the same way: Android 16 also hands it to the back
   // callback, and the game would get it twice, closing its menu and opening it again.
   private var lastBack = 0L
@@ -286,7 +304,7 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
     if (now - lastBack < 400) return
     lastBack = now
     if (controls.editingNow()) {
-      controls.cancelEditing()
+      controls.leaveEditing()
     } else {
       GameHost.key(KeyEvent.KEYCODE_BACK, 0, 0)
       GameHost.key(KeyEvent.KEYCODE_BACK, 1, 0)
@@ -365,6 +383,15 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
       emptySet()
     }
 
+  private fun coverIn(file: File): MenuCover? =
+    try {
+      if (!file.isFile || file.length() > MenuCover.MOST_BYTES) null else MenuCover.from(file.readText(Charsets.US_ASCII))
+    } catch (e: java.io.IOException) {
+      null
+    } catch (e: SecurityException) {
+      null
+    }
+
   private fun slotsIn(file: File): GameSlots? =
     try {
       if (!file.isFile || file.length() > GameSlots.MOST_BYTES) null else GameSlots.from(file.readText(Charsets.US_ASCII))
@@ -394,7 +421,12 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
       runOnUiThread { if (!isDestroyed) start?.show(game.title, game.facts, game.cover, game.touch, game.dark) }
       watchFirstFrame()
     }
-    runOnUiThread { if (!isDestroyed) startPace(game?.pace ?: PacePlan(), game?.run) }
+    runOnUiThread {
+      if (!isDestroyed) {
+        startPace(game?.pace ?: PacePlan(), game?.run)
+        game?.let { showTips(it.tips) }
+      }
+    }
     game?.let {
       runOnUiThread {
         framePercent = it.resolution
@@ -420,6 +452,7 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
         // counts (stage 5): two known words in the run's folder, nothing else.
         val used = File(it.run, "touch-used")
         controls.onLayout = { word -> Thread { written(used, "$word\n") }.start() }
+        controls.modKeys = it.modKeys
         controls.options = File(it.dir, "options.txt")
         controls.onInvite = { GameWorld.toLauncher(this, "worlds") }
       }
@@ -465,13 +498,16 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
       // The buttons by the player's state (stage 4): the skins mod writes what the
       // player could see for themselves to the run's `touch` file; read four times a
       // second, at most 64 bytes of known words.
-      // Where an open container's slots are comes the same way, in `slots`.
+      // Where an open container's slots are comes the same way, in `slots`,
+      // and where the open menu has something to press, in `menu`.
       val touch = File(it.run, "touch")
       val slotsFile = File(it.run, "slots")
+      val menuFile = File(it.run, "menu")
       Thread(
           {
             var said: Set<String>? = null
             var slotsSaid: GameSlots? = null
+            var coverSaid: MenuCover? = null
             while (!isFinishing && !isDestroyed) {
               val now = stateIn(touch)
               if (now != said) {
@@ -482,6 +518,11 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
               if (slots != slotsSaid) {
                 slotsSaid = slots
                 runOnUiThread { controls.slots = slots }
+              }
+              val cover = coverIn(menuFile)
+              if (cover != coverSaid) {
+                coverSaid = cover
+                runOnUiThread { controls.cover = cover }
               }
               try {
                 Thread.sleep(250)
@@ -607,9 +648,17 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
     // as on a computer.
     val java = game?.java ?: 25
     val lwjgl = if (java >= 25) "lwjgl" else "lwjgl-mr"
+    // A fix of the engine the core checked for this game: each of its files stands
+    // in for the APK's of the same name, unless it did not run on this phone (EngineFix).
+    val fix = game?.engineHome?.let { EngineFix.take(this, it) }
+    engineFixed = fix != null
+    val engineFile = { own: File -> fix?.let { File(it, own.name) }?.takeIf { it.isFile } ?: own }
     val engineJars = File(files, lwjgl).listFiles().orEmpty().toList()
       .filter { game == null || game.lwjgl2 || !it.name.startsWith("lwjgl-lwjglx") }
       .filter { jar -> game?.lwjglModules?.contains(jar.name.removeSuffix(".jar")) ?: true }
+      .map(engineFile)
+    // The game's OpenGL, for LWJGL and for the window stand-in alike.
+    val opengl = engineFile(File(natives, "lib${game?.renderer ?: "mobileglues"}.so")).path
     val checkJars = if (game == null) File(files, "check").listFiles().orEmpty().toList() else listOf()
     // A loader's ASM older than 9.8 cannot read Java 25's classes: the engine's takes its
     // place (GameLaunch.newerAsm, android/game/build.sh). On Java 8 an asm-all older than
@@ -633,9 +682,13 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
     val classpath = ((engineJars + checkJars).filter { it.name.endsWith(".jar") }.sortedBy { it.name }.map { it.path } +
       listOfNotNull(cacio?.path) + gameClasspath).joinToString(":")
     // The newer Javas have no windows at all: the host keeps their AWT headless, whatever a
-    // mod sets (gamehost.c, keep_awt_headless).
+    // mod sets (gamehost.c, keep_awt_headless). Mods still draw text with AWT's fonts, and
+    // Java finds the phone's by this list (android/game/fontconfig.properties).
     val awtOptions =
-      if (cacio == null) listOf("-Djava.awt.headless=true")
+      if (cacio == null) listOf(
+        "-Djava.awt.headless=true",
+        "-Dsun.awt.fontconfig=${File(files, "fontconfig.properties").path}",
+      )
       else listOf(
         "-Djava.awt.headless=false",
         "-Dawt.toolkit=net.java.openjdk.cacio.ctc.CTCToolkit",
@@ -648,6 +701,7 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
       // The window stand-in loads this OpenGL's EGL (android/game/glfw); gl4es reads no
       // precompiled shader archive from a folder.
       "LAUNCHER_GL=${game?.renderer ?: "mobileglues"}",
+      "LAUNCHER_GL_LIBRARY=$opengl",
       // Our Mesa's libraries for zink (stage 8), checked by the core for this game:
       // the window stand-in loads them from here by their full paths.
       "LAUNCHER_MESA=${game?.mesaHome?.let { File(it, "lib").path } ?: ""}",
@@ -668,6 +722,9 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
       // The labs' tries (debug only) send them as they come (Test Lab's LabPlay) or through
       // those rows on any phone (the phone lab's play-pitch test), to compare.
       "LAUNCHER_UPLOADS=${uploads(game?.uploads ?: "")}",
+      // MobileGlues says the driver's times ("times") and has it work on a thread of its own
+      // ("on"): the phone lab's gl-thread test alone (debug only), to compare.
+      "LAUNCHER_GL_THREAD=${glThread(game?.glThread == true)}",
       // Files of mods our Android builds are loaded for (android/game/host/libraries.c).
       "LAUNCHER_LIBRARIES=${game?.modLibraries.orEmpty()}",
     )
@@ -676,12 +733,12 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
     // our builds of mods' libraries after them: a mod that asks for one by its plain
     // name finds it there.
     val modFolders = game?.modLibraryFolders.orEmpty()
-    val libraries = (listOfNotNull(game?.nativesHome?.path, natives) + modFolders).joinToString(File.pathSeparator)
+    val libraries = (listOfNotNull(game?.nativesHome?.path, fix?.path, natives) + modFolders).joinToString(File.pathSeparator)
     // The game's own options first: these come last and win.
     val hostOptions = listOf(
       "-Djava.class.path=$classpath",
       // Libraries by name only from the APK's own, read-only folder,
-      // a native patch's and our builds of mods' libraries.
+      // a native patch's, an engine fix's and our builds of mods' libraries.
       "-Djava.library.path=$libraries",
       "-Dorg.lwjgl.librarypath=$libraries",
       // JNA's native side built for the phone (android/engine/build.sh): 26.4 loads it at
@@ -726,7 +783,7 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
       } else {
         // The game makes OpenGL and OpenAL itself: LWJGL takes them by these names.
         game.jvm + hostOptions + listOf(
-          "-Dorg.lwjgl.opengl.libname=$natives/lib${game.renderer}.so",
+          "-Dorg.lwjgl.opengl.libname=$opengl",
           "-Dorg.lwjgl.openal.libname=$natives/libopenal.so",
           // Vulkan through our own library, which hands the system's driver on and
           // keeps the game's surface on the activity's window (android/game/vulkan).
@@ -794,6 +851,8 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
                 0
               }
             if (GameStart.drawn(raw, filled)) {
+              GameCds.drawn(this)
+              if (engineFixed) EngineFix.drawn(this)
               runOnUiThread { leaveStart() }
               break
             }
@@ -929,8 +988,19 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
       !BuildConfig.DEBUG -> asked
       File(filesDir, "lab-direct-uploads").isFile -> ""
       File(filesDir, "lab-pitch-uploads").isFile -> "pitch"
+      File(filesDir, "lab-batch-uploads").isFile -> "batch"
       else -> asked
     }
+
+  // The driver's work on a thread of its own: as the core asks, unless a debug lab
+  // try's files say otherwise: with only its times, the thread is off.
+  private fun glThread(asked: Boolean): String {
+    val tries =
+      listOf("on" to "lab-gl-thread", "times" to "lab-gl-times")
+        .filter { (_, file) -> BuildConfig.DEBUG && File(filesDir, file).isFile }
+        .map { (word) -> word }
+    return if (tries.isEmpty() && asked) "on" else tries.joinToString(",")
+  }
 
   private fun zinkTiles(): Boolean =
     BuildConfig.DEBUG &&

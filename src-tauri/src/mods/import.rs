@@ -674,7 +674,7 @@ fn read_mod<R: Read + Seek>(jar: R) -> Option<(LoaderKind, Option<String>)> {
         Some(out)
     };
     if let Some(json) = text("quilt.mod.json") {
-        let value: Value = serde_json::from_str(&json).unwrap_or(Value::Null);
+        let value = mod_meta::json::read(&json).unwrap_or(Value::Null);
         let game = value["quilt_loader"]["depends"]
             .as_array()
             .into_iter()
@@ -684,7 +684,7 @@ fn read_mod<R: Read + Seek>(jar: R) -> Option<(LoaderKind, Option<String>)> {
         return Some((LoaderKind::Quilt, game));
     }
     if let Some(json) = text("fabric.mod.json") {
-        let value: Value = serde_json::from_str(&json).unwrap_or(Value::Null);
+        let value = mod_meta::json::read(&json).unwrap_or(Value::Null);
         let game = first_version(&value["depends"]["minecraft"].to_string());
         return Some((LoaderKind::Fabric, game));
     }
@@ -704,7 +704,7 @@ fn read_mod<R: Read + Seek>(jar: R) -> Option<(LoaderKind, Option<String>)> {
         return Some((kind, toml_game(&toml)));
     }
     if let Some(json) = text("mcmod.info") {
-        let value: Value = serde_json::from_str(&json).unwrap_or(Value::Null);
+        let value = mod_meta::json::read(&json).unwrap_or(Value::Null);
         let list = value
             .as_array()
             .or_else(|| value["modList"].as_array())

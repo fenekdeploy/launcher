@@ -300,6 +300,12 @@ pub async fn save_or_share<R: Runtime>(
     }
 }
 
+/// Shares a few words through Android's share sheet (an invite to a friend).
+#[cfg(target_os = "android")]
+pub fn share_text(text: &str) -> Result<(), FileProblem> {
+    phone::share_text(text)
+}
+
 /// Shares a file the core already has open (a screenshot) through Android's share
 /// sheet: a copy of it in the cache's `share` folder, read from the open file so the
 /// launcher's check and the read are one. Refused on a computer.

@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { mockIPC } from '@tauri-apps/api/mocks';
 import { describe, expect, it, vi } from 'vitest';
 import type { RunSummary } from '../../lib/contracts';
+import { strings } from '../../lib/strings';
 import { instanceFixture } from '../../test/fixtures';
 import { InstanceDetails } from './InstanceDetails';
 import { InstanceIconsProvider } from './icons/InstanceIcons';
@@ -46,6 +47,33 @@ function fromMenu(name: string | RegExp) {
 }
 
 describe('InstanceDetails', () => {
+  it('never shows one installation’s touch buttons on another', async () => {
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (Linux; Android 15)');
+    mockIPC((cmd, args) => {
+      if (cmd !== 'touch_layout') return null;
+      // The second one's answer never comes: nothing of the first may stand in for it.
+      if (JSON.stringify(args).includes('second')) return new Promise(() => undefined);
+      return {
+        state: 'broken',
+        preset: null,
+        scheme: null,
+        layout: { version: 2, preset: 0 },
+        undo: null,
+      };
+    });
+    const page = (id: string) => (
+      <InstanceDetails
+        instance={instanceFixture({ id, health: 'ready' })}
+        onEditSettings={() => undefined}
+      />
+    );
+    const view = render(page('first'));
+    const damaged = strings.touch.broken;
+    expect(await screen.findByText(damaged)).toBeVisible();
+    view.rerender(page('second'));
+    expect(screen.queryByText(damaged)).toBeNull();
+  });
+
   it('keeps "Put back as it was" in sight with what it did, though the point is gone', async () => {
     let undone = false;
     backend((cmd) => {

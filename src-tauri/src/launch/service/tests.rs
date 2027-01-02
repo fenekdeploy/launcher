@@ -680,6 +680,44 @@ async fn a_crash_is_explained() {
     );
 }
 
+/// a crash of our own skins mod takes its drawing out of the next game, a second one
+/// the whole mod; another version of the mod starts the count again.
+#[tokio::test(flavor = "multi_thread")]
+async fn our_own_mods_crash_eases_the_mod_for_the_next_game() {
+    use crate::skins_ease::{Step, VERSION_FILE};
+    let s = Setup::new().await;
+    let game = s.f.root.game_dir(s.instance);
+    let logs = s.f.root.run_logs(Uuid::new_v4());
+    std::fs::create_dir_all(&logs).unwrap();
+    let crashed = |fault: Option<&str>| {
+        let mut diagnosis: crate::launch::crash::CrashDiagnosis =
+            serde_json::from_value(serde_json::json!({
+                "kind": "game_crash", "details": {}, "evidence": [], "suspects": [],
+                "report": null, "actions": [], "notes": [], "signature": "",
+                "skinsFault": fault,
+            }))
+            .unwrap();
+        ease_skins(&s.f.state, s.instance, (&game, &logs), &mut diagnosis);
+        let kept = s.f.state.instance(s.instance).unwrap().skins_eased;
+        (diagnosis.skins_eased, kept.map(|record| record.step))
+    };
+    // The game ran without the mod: nothing of it to take away.
+    assert_eq!(crashed(Some("mod")), (None, None));
+    std::fs::write(logs.join(VERSION_FILE), "1.0.84").unwrap();
+    assert_eq!(crashed(None), (None, None));
+    let looks = (Some(Step::Looks), Some(Step::Looks));
+    let all = (Some(Step::All), Some(Step::All));
+    assert_eq!(crashed(Some("looks")), looks);
+    assert_eq!(crashed(Some("looks")), all);
+    std::fs::write(logs.join(VERSION_FILE), "1.0.85").unwrap();
+    assert_eq!(crashed(Some("looks")), looks);
+    assert_eq!(crashed(Some("mod")), all);
+    // Turned on by the player, it is in the next game again.
+    assert!(s.f.state.instance(s.instance).unwrap().without_skins_mod());
+    s.f.state.set_launcher_skins(s.instance, true).unwrap();
+    assert_eq!(s.f.state.instance(s.instance).unwrap().skins_eased, None);
+}
+
 #[tokio::test(flavor = "multi_thread")]
 async fn a_question_repeated_on_the_console_ends_the_game() {
     // NeoForge's and tinyfd's console questions repeat forever on empty input.

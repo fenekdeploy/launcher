@@ -12,6 +12,8 @@
   "rejoin.back": "Hiverina ho azy ao amin'ny tontolo ianao. Tsy mila manindry na inona na inona.",
   "rejoin.closed": "Nakaton'ny tompony ny tontolo, na nijanona tsy niasa matetika loatra ny serveur. Afaka miverina ianao rehefa misokatra indray ilay tontolo.",
   "rejoin.closedTitle": "Mihidy ny tontolo",
+  "rejoin.lostTitle": "Tapaka ny fifandraisana amin'ny tontolo",
+  "rejoin.lostWhy": "Tapaka ny Internet tany aminao na tany amin'ny tompon'ilay tontolo.",
   "rejoin.menu": "Ho amin'ny menio",
   "rejoin.title": "Miverina mandeha ny tontolo…",
   "rejoin.waited": "Miandry {time}",

@@ -3,14 +3,18 @@ import type { ComponentProps } from 'react';
 import { emit } from '@tauri-apps/api/event';
 import { mockIPC } from '@tauri-apps/api/mocks';
 import { describe, expect, it, vi } from 'vitest';
-import type {
-  AppSnapshot,
-  InstanceSummary,
-  LocalWorld,
-  OperationResult,
-  WorldsRoom,
-  WorldsState,
+import {
+  type AppSnapshot,
+  type InstanceSummary,
+  type LocalWorld,
+  type OperationResult,
+  WORLDS_PROBLEMS,
+  type WorldsHandoffStatus,
+  type WorldsRoom,
+  type WorldsState,
 } from '../../lib/contracts';
+import { appStore } from '../../lib/store';
+import { strings } from '../../lib/strings';
 import { accountFixture, instanceFixture, snapshotFixture } from '../../test/fixtures';
 import { onShowChat } from '../friends/showChat';
 import { asked as askedWorlds } from './askedWorlds';
@@ -140,6 +144,8 @@ function setup(
       const answer = answers[cmd];
       if (answer !== undefined) return answer(payload);
       switch (cmd) {
+        case 'get_app_snapshot':
+          return snapshotFixture();
         case 'worlds_state':
           return idle;
         case 'worlds_rooms':
@@ -227,6 +233,23 @@ describe('WorldsView', () => {
     // This service could not be asked: no empty place is kept for its servers.
     expect(called(calls, 'feed_server_ads')[0]?.args).toMatchObject({ place: 'worlds' });
     expect(screen.queryByRole('heading', { name: 'Online servers' })).toBeNull();
+  });
+
+  it('says that a room could not be opened, and opens it on "Try again"', async () => {
+    let away = true;
+    const gone = () => Promise.reject(problem('unavailable'));
+    setup(
+      {
+        worlds_rooms: () => (away ? gone() : [mine]),
+        worlds_room: () => (away ? gone() : { room: mine, members: [] }),
+      },
+      true,
+      { initialRoom: ROOM },
+    );
+    expect(await screen.findByRole('heading', { name: "Couldn't open this world" })).toBeVisible();
+    away = false;
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByRole('heading', { name: 'Our base' })).toBeVisible();
   });
 
   it('shows no servers while they come and when there are none', async () => {
@@ -624,6 +647,214 @@ describe('WorldsView', () => {
     });
   });
 
+  describe('every state', () => {
+    const hosting = (more: Partial<NonNullable<WorldsState['hosting']>> = {}): WorldsState => ({
+      ...idle,
+      hosting: {
+        room: ROOM,
+        world: WORLD,
+        phase: 'ready',
+        players: ['Host_Player', 'Guest_One'],
+        paths: {},
+        pings: {},
+        betterHost: null,
+        ended: null,
+        reopening: false,
+        clean: true,
+        health: null,
+        ...more,
+      },
+    });
+    const guest = (more: Partial<NonNullable<WorldsState['guest']>> = {}): WorldsState => {
+      const state = guestIn(OTHER);
+      return { ...state, guest: state.guest === null ? null : { ...state.guest, ...more } };
+    };
+    /** Tells the screen each state in turn; `see` checks what it says. */
+    async function tell(states: readonly (readonly [WorldsState, string])[], answers = {}) {
+      const at = states[0]?.[0] ?? idle;
+      setup({ worlds_state: () => at, ...answers });
+      await screen.findAllByText('Our base');
+      for (const [state, text] of states) {
+        await act(async () => {
+          await emit('worlds://state', state);
+        });
+        expect(document.body).toHaveTextContent(text);
+      }
+    }
+    const t = strings.worlds;
+
+    it('says every problem of a start or a join in its own words', async () => {
+      await tell(
+        WORLDS_PROBLEMS.map((name) => [
+          { ...idle, failed: name },
+          t.problems[name].replace(/\s+/g, ' '),
+        ]),
+      );
+    });
+
+    it('says every error of the launcher itself in its own words', async () => {
+      const codes = Object.keys(strings.errorCodes) as (keyof typeof strings.errorCodes)[];
+      await tell(codes.map((code) => [{ ...idle, failed: code }, strings.errorCodes[code]]));
+    });
+
+    it('says every stage of getting a world ready', async () => {
+      const stages = ['server', 'starting', 'opening', 'joining', 'backing_up', 'trying'] as const;
+      await tell(
+        stages.map((stage) => [
+          {
+            ...idle,
+            preparing: { room: ROOM, stage, downloadedBytes: 0, totalBytes: 0 },
+          },
+          t.stages[stage],
+        ]),
+      );
+    });
+
+    it('says why the host refused the player, each in its own words', async () => {
+      const refusals = Object.keys(t.refusals) as (keyof typeof t.refusals)[];
+      await tell(
+        refusals.map((refused) => [
+          guest({ connected: false, refused, gaveUp: true }),
+          t.refusals[refused],
+        ]),
+      );
+    });
+
+    it('says what goes on with a friend’s world, known here or not', async () => {
+      const unknown = '9f1d3b8e-2c4a-4f7e-9b1a-0c2d3e4f5a6b';
+      await tell([
+        [guest({ restarting: true }), t.guest.restarting],
+        [guest({ path: 'relay' }), t.guest.route.relay],
+        [guest({ room: unknown }), t.guest.titleUnknown],
+        [guest({ room: unknown, connected: false }), t.guest.lost],
+      ]);
+    });
+
+    it('says what goes on with the world opened here', async () => {
+      const h = t.hosting;
+      const restart = {
+        at: 1_790_000_000,
+        why: 'hung',
+        mod: 'chunky',
+        count: 2,
+        limit: 3,
+      } as const;
+      await tell([
+        [hosting({ phase: 'starting' }), 'is starting'],
+        [hosting({ phase: 'stopping' }), h.closesNext],
+        [hosting({ phase: 'restarting', restart }), h.friendsReturn],
+        [hosting({ phase: 'restarting', restart: { ...restart, why: 'crashed' } }), 'crashed'],
+        [hosting({ restart }), 'is open'],
+        [hosting({ reopening: true }), h.reopeningShort],
+      ]);
+      const unknown = '9f1d3b8e-2c4a-4f7e-9b1a-0c2d3e4f5a6b';
+      for (const [more, title] of [
+        [{}, h.titleUnknown],
+        [{ phase: 'starting' }, h.titleUnknownStarting],
+        [{ phase: 'stopping' }, h.titleUnknownStopping],
+        [{ phase: 'restarting' }, h.titleUnknownRestarting],
+        [{ reopening: true }, h.titleUnknownReopening],
+        [{ phase: 'exited', ended: 'stopped' }, h.titleUnknownClosed],
+      ] as const) {
+        await act(async () => {
+          await emit('worlds://state', hosting({ room: unknown, ...more }));
+        });
+        expect(screen.getByText(title)).toBeInTheDocument();
+      }
+    });
+
+    it('explains the open world and its last restart from "?"', async () => {
+      const restart = {
+        at: 1_790_000_000,
+        why: 'hung',
+        mod: 'chunky',
+        count: 2,
+        limit: 3,
+      } as const;
+      setup({ worlds_state: () => hosting({ restart }) });
+      const band = within(await screen.findByRole('region', { name: 'World state' }));
+      fireEvent.click(await band.findByRole('button', { name: /^Help/ }));
+      expect(screen.getByRole('tooltip')).toHaveTextContent(t.hosting.hostPlays);
+    });
+
+    it('says why the world closed, each in its own words', async () => {
+      const endings = [
+        'server_exited',
+        'session_lost',
+        'room_gone',
+        'guest_stayed',
+        'gave_up',
+      ] as const;
+      await tell(
+        endings.map((ended) => [hosting({ phase: 'exited', ended }), t.hosting.ended[ended]]),
+      );
+    });
+
+    it('says which mod crashed the server, one the friends need too', async () => {
+      const rescue = { crashes: 4, mod: 'create', modServerOnly: false, backup: null };
+      await tell([
+        [
+          hosting({ phase: 'exited', ended: 'gave_up', clean: false, rescue }),
+          t.hosting.rescue.modShared,
+        ],
+      ]);
+      expect(document.body).toHaveTextContent(t.hosting.rescue.lastMinutes);
+    });
+
+    it('tells every kind of what happened in the rooms', async () => {
+      const kinds = ['created', 'opened', 'joined', 'left', 'removed', 'banned', 'came', 'went'];
+      setup({
+        worlds_activity: () =>
+          kinds.map((kind, i) => ({
+            room: ROOM,
+            kind,
+            at: 1_760_000_000 + i,
+            nick: kind === 'created' || kind === 'opened' ? null : 'Guest_One',
+          })),
+      });
+      const feed = within(await screen.findByRole('region', { name: 'What’s new' }));
+      expect((await feed.findAllByRole('listitem')).length).toBeGreaterThan(4);
+    });
+
+    it('says how a handoff of a world goes on this computer', async () => {
+      const h = t.handoff;
+      const status = (more: Partial<WorldsHandoffStatus>): WorldsState => ({
+        ...idle,
+        handoff: {
+          room: ROOM,
+          handoffId: 'h-1',
+          role: 'source',
+          phase: 'sending',
+          bytes: 1_048_576,
+          totalBytes: 4_194_304,
+          files: 12,
+          totalFiles: 48,
+          error: null,
+          ...more,
+        },
+      });
+      setup({ worlds_state: () => status({ phase: 'preparing' }) });
+      const card = within((await screen.findByText('Our base')).closest('li') as HTMLElement);
+      fireEvent.click(card.getByRole('button', { name: 'Details' }));
+      await screen.findByRole('region', { name: 'Room settings' });
+      for (const [more, text] of [
+        [{ phase: 'preparing' }, h.phases.preparing],
+        [{ phase: 'sending' }, 'Handing over'],
+        [{ role: 'target', phase: 'receiving' }, 'Downloading'],
+        [{ phase: 'committing' }, h.phases.committing],
+        [{ phase: 'done' }, h.doneSource],
+        [{ phase: 'failed' }, h.failed],
+        [{ phase: 'failed', error: 'expired' }, h.expired],
+        [{ role: 'target', phase: 'done' }, h.doneTarget],
+      ] as const) {
+        await act(async () => {
+          await emit('worlds://state', status(more));
+        });
+        expect(document.body).toHaveTextContent(text);
+      }
+    });
+  });
+
   it('leaves the relay-only switch to Settings', async () => {
     setup();
     await screen.findByRole('button', { name: 'Create a world' });
@@ -804,7 +1035,7 @@ describe('WorldsView', () => {
       id: 'w-1',
       name: 'Mod island',
       instanceId: 'i-1',
-      mods: [{ name: 'BelowLand-2.3.jar', state: 'checking' }],
+      mods: [{ name: 'BelowLand-2.3.jar', state: 'checking', passed: false }],
       blocked: false,
       slow: false,
       failed: null,
@@ -834,11 +1065,11 @@ describe('WorldsView', () => {
   });
 
   it('keeps a world waiting for its mods in the list, and shows its room once made', async () => {
-    const waiting = (state: string, more = {}) => ({
+    const waiting = (state: string, more = {}, passed = false) => ({
       id: 'w-1',
       name: 'Mod island',
       instanceId: 'i-1',
-      mods: [{ name: 'BelowLand-2.3.jar', state }],
+      mods: [{ name: 'BelowLand-2.3.jar', state, passed }],
       blocked: false,
       slow: false,
       failed: null,
@@ -866,11 +1097,31 @@ describe('WorldsView', () => {
       await emit('worlds://state', { ...idle, waiting: [waiting('ready', { blocked: true })] });
     });
     expect(row()).toHaveTextContent('Your world will be created once the game is closed.');
-    // Nowhere to be found: it stops, and says how to play together all the same.
+    // Nowhere to be found: it stops, and one press sends it to friends with the world.
     await act(async () => {
       await emit('worlds://state', { ...idle, waiting: [waiting('not_found')] });
     });
     expect(row()).toHaveTextContent('world wasn’t created');
+    expect(row()).toHaveTextContent('\u2068BelowLand\u2069 isn’t in the catalog.');
+    expect(within(row()).queryByRole('button', { name: 'Open the game' })).toBeNull();
+    fireEvent.click(within(row()).getByRole('button', { name: 'Send the mod' }));
+    await waitFor(() => {
+      expect(called(calls, 'worlds_pass_mods')[0]?.args).toEqual({ id: 'w-1' });
+    });
+    await act(async () => {
+      await emit('worlds://state', { ...idle, waiting: [waiting('checking', {}, true)] });
+    });
+    expect(row()).toHaveTextContent('We’re checking your mod.');
+    await act(async () => {
+      await emit('worlds://state', { ...idle, waiting: [waiting('refused', {}, true)] });
+    });
+    expect(row()).toHaveTextContent('\u2068BelowLand\u2069 didn’t pass our check.');
+    within(row()).getByRole('button', { name: 'Show files' });
+    // The catalog does not take it: friends install it themselves.
+    await act(async () => {
+      await emit('worlds://state', { ...idle, waiting: [waiting('not_found', {}, true)] });
+    });
+    expect(within(row()).queryByRole('button', { name: 'Send the mod' })).toBeNull();
     expect(row()).toHaveTextContent('We couldn’t find \u2068BelowLand\u2069.');
     within(row()).getByRole('button', { name: 'Open the game' });
     // Another of its mods is harmful: the game with them is not offered.
@@ -2908,7 +3159,7 @@ describe('WorldsView', () => {
       ),
     );
     const panel = within(await screen.findByRole('region', { name: 'Get ready early' }));
-    expect(panel.getByText('Minecraft 1.21.1 and 3 world mods')).toBeInTheDocument();
+    expect(panel.getByText('Minecraft 1.21.1 and 3 mods for this world')).toBeInTheDocument();
     fireEvent.click(panel.getByRole('button', { name: 'Download now' }));
     // The mods are asked about first, in the panel, as before Play.
     fireEvent.click(await panel.findByRole('button', { name: 'Install mods' }));
@@ -3560,5 +3811,295 @@ describe('WorldsView', () => {
     expect(called(calls, 'worlds_instance')).toHaveLength(0);
     const payload = (called(calls, 'worlds_play')[0]?.args.request as { payload: unknown }).payload;
     expect(payload).toEqual({ room: customRoom.id, instanceId: modded.id });
+  });
+
+  describe('instead of a refusal', () => {
+    const game: AppSnapshot['currentRun'] = {
+      runId: 'run-1',
+      kind: 'game',
+      instanceId: 'i-1',
+      state: 'running',
+      startedAt: '2026-12-31T10:00:00Z',
+      endedAt: null,
+      exitCode: null,
+      durationMs: null,
+      drainTimedOut: false,
+      outputTail: [],
+      outputLinesDropped: 0,
+      error: null,
+      loggingDegraded: false,
+      signal: null,
+      diagnosis: null,
+      server: null,
+    };
+    const ownOpen = (open: boolean): WorldsState => ({
+      ...idle,
+      solo: {
+        instanceId: 'i-1',
+        reach: 'linked',
+        world: { folder: 'island', name: 'My island' },
+        open: open
+          ? { room: 'r-solo', folder: 'island', players: ['Lesha_Craft'], backupAt: null }
+          : null,
+        opening: false,
+        failed: null,
+        missingMods: [],
+        limit: 8,
+      },
+    });
+    /** A friend's room beside the player's own open world, whose game answers `answer`. */
+    async function besideOwn(answer: 'saving' | 'ask', room: Partial<WorldsRoom> = {}) {
+      let snapshot = snapshotFixture({ currentRun: game });
+      const { calls } = setup(
+        {
+          get_app_snapshot: () => snapshot,
+          worlds_state: () => ownOpen(true),
+          worlds_room: () => ({ room: { ...theirs, ...room }, members: [] }),
+          stop_game: () => answer,
+        },
+        true,
+        { initialRoom: OTHER },
+      );
+      act(() => {
+        appStore.refresh();
+      });
+      const run = async (currentRun: AppSnapshot['currentRun']) => {
+        snapshot = { ...snapshot, currentRun, revision: snapshot.revision + 1 };
+        await act(async () => {
+          appStore.refresh();
+          await Promise.resolve();
+        });
+      };
+      const over = () => run(null);
+      fireEvent.click(await screen.findByRole('button', { name: strings.worlds.join }));
+      const dialog = within(await screen.findByRole('dialog', { name: /Friend world/ }));
+      return { calls, dialog, over, run };
+    }
+    const own = strings.worlds.leaveOwn;
+
+    it.each([
+      ['worlds_join', {}],
+      ['worlds_wake_join', { hosting: false, sleeping: true }],
+    ])('closes the own open world with a save, then sends %s', async (command, room) => {
+      const { calls, dialog, over } = await besideOwn('saving', room);
+      expect(dialog.getByText(/My island/)).toBeVisible();
+      expect(dialog.getByText(/Lesha_Craft/)).toBeVisible();
+      fireEvent.click(dialog.getByRole('button', { name: own.yes }));
+      expect(await dialog.findByRole('button', { name: own.saving })).toBeVisible();
+      expect(JSON.stringify(called(calls, 'stop_game')[0]?.args)).toContain('"how":"save"');
+      // The game is over, the world is still being closed for friends.
+      await over();
+      expect(called(calls, command)).toHaveLength(0);
+      await act(async () => {
+        await emit('worlds://state', ownOpen(false));
+      });
+      await waitFor(() => {
+        expect(called(calls, command)).toHaveLength(1);
+      });
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+
+    it('waits for a game that saves as long as the launcher does elsewhere', async () => {
+      const { calls, dialog, run } = await besideOwn('saving');
+      fireEvent.click(dialog.getByRole('button', { name: own.yes }));
+      expect(await dialog.findByRole('button', { name: own.saving })).toBeVisible();
+      // Quiet too long while closing: the launcher's own answer, not a timer of the dialog.
+      await run({ ...game, state: 'stopping', stopOverdue: true });
+      expect(await dialog.findByText(strings.runs.stopOverdue)).toBeVisible();
+      expect(dialog.getByRole('button', { name: strings.runs.stopConfirm })).toBeVisible();
+      fireEvent.click(dialog.getByRole('button', { name: strings.runs.keepWaiting }));
+      await waitFor(() => {
+        expect(JSON.stringify(called(calls, 'stop_game')[1]?.args)).toContain('"how":"wait"');
+      });
+      await run({ ...game, state: 'stopping', stopOverdue: false });
+      expect(await dialog.findByRole('button', { name: own.saving })).toBeVisible();
+      expect(dialog.queryByText(strings.runs.stopOverdue)).toBeNull();
+    });
+
+    it('asks before a stop that loses what is not saved, and stays when told', async () => {
+      const { calls, dialog } = await besideOwn('ask');
+      fireEvent.click(dialog.getByRole('button', { name: own.yes }));
+      expect(await dialog.findByText(strings.runs.stopWarning)).toBeVisible();
+      expect(dialog.getByRole('button', { name: strings.runs.stopConfirm })).toBeVisible();
+      fireEvent.click(dialog.getByRole('button', { name: own.no }));
+      expect(screen.queryByRole('dialog')).toBeNull();
+      expect(called(calls, 'worlds_join')).toHaveLength(0);
+      expect(called(calls, 'stop_game')).toHaveLength(1);
+    });
+
+    it('closes another running game before Play in a friend\u2019s world', async () => {
+      let snapshot = snapshotFixture({
+        instances: [instanceFixture({ id: 'i-1', displayName: 'Survival' })],
+        currentRun: game,
+      });
+      const { calls } = setup(
+        {
+          get_app_snapshot: () => snapshot,
+          worlds_state: () => guestIn(OTHER),
+          worlds_room: () => ({ room: theirs, members: [] }),
+          worlds_instance: () => ({ instanceId: 'i-2', ready: true, consent: null }),
+          stop_game: () => 'saving',
+        },
+        true,
+        { initialRoom: OTHER },
+      );
+      act(() => {
+        appStore.refresh();
+      });
+      fireEvent.click(await screen.findByRole('button', { name: 'Play' }));
+      const dialog = within(await screen.findByRole('dialog', { name: /Friend world/ }));
+      expect(dialog.getByText(/Survival/)).toBeVisible();
+      fireEvent.click(dialog.getByRole('button', { name: own.closeGame }));
+      expect(await dialog.findByRole('button', { name: own.closingGame })).toBeVisible();
+      expect(called(calls, 'worlds_instance')).toHaveLength(0);
+      snapshot = { ...snapshot, currentRun: null, revision: snapshot.revision + 1 };
+      await act(async () => {
+        appStore.refresh();
+        await Promise.resolve();
+      });
+      await waitFor(() => {
+        expect(called(calls, 'worlds_play')).toHaveLength(1);
+      });
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+
+    const hosting = (beside: { plain: boolean; modded: boolean }): WorldsState => ({
+      ...idle,
+      hosting: {
+        room: ROOM,
+        world: WORLD,
+        phase: 'ready',
+        players: ['Host_Player', 'Lesha_Craft'],
+        paths: {},
+        pings: {},
+        betterHost: null,
+        ended: null,
+        reopening: false,
+        clean: null,
+        health: null,
+        beside,
+      },
+    });
+    /** Join in a friend's room beside the player's own open room. */
+    async function besideRoom(
+      beside: { plain: boolean; modded: boolean },
+      playing: boolean,
+      room: Partial<WorldsRoom> = {},
+    ) {
+      let snapshot = snapshotFixture({
+        instances: [instanceFixture({ id: 'i-1', worldRoom: ROOM })],
+        currentRun: playing ? game : null,
+      });
+      const { calls } = setup(
+        {
+          get_app_snapshot: () => snapshot,
+          worlds_state: () => hosting(beside),
+          worlds_room: () => ({ room: { ...theirs, ...room }, members: [] }),
+          stop_game: () => 'saving',
+        },
+        true,
+        { initialRoom: OTHER },
+      );
+      act(() => {
+        appStore.refresh();
+      });
+      await screen.findByRole('button', { name: strings.worlds.stopHosting });
+      const over = async () => {
+        snapshot = { ...snapshot, currentRun: null, revision: snapshot.revision + 1 };
+        await act(async () => {
+          appStore.refresh();
+          await Promise.resolve();
+        });
+      };
+      fireEvent.click(await screen.findByRole('button', { name: strings.worlds.join }));
+      return { calls, over };
+    }
+
+    it('joins a friend beside the own open room, at once where nothing has to close', async () => {
+      const { calls } = await besideRoom({ plain: true, modded: true }, false);
+      await waitFor(() => {
+        expect(called(calls, 'worlds_join')).toHaveLength(1);
+      });
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+
+    it('closes only the game when the own room can stay open', async () => {
+      const { calls, over } = await besideRoom({ plain: true, modded: false }, true);
+      const dialog = within(await screen.findByRole('dialog', { name: /Friend world/ }));
+      expect(dialog.getByText(own.stays({ world: '\u2068Our base\u2069' }))).toBeVisible();
+      expect(dialog.queryByText(/Lesha_Craft/)).toBeNull();
+      fireEvent.click(dialog.getByRole('button', { name: own.go }));
+      await over();
+      await waitFor(() => {
+        expect(called(calls, 'worlds_join')).toHaveLength(1);
+      });
+      expect(called(calls, 'worlds_stop_hosting')).toHaveLength(0);
+    });
+
+    it('closes the own room first when the memory is short for both', async () => {
+      const { calls } = await besideRoom({ plain: true, modded: false }, false, {
+        customMods: true,
+      });
+      const dialog = within(await screen.findByRole('dialog', { name: /Friend world/ }));
+      expect(dialog.getByText(/Lesha_Craft/)).toBeVisible();
+      expect(dialog.queryByText(/Host_Player/)).toBeNull();
+      fireEvent.click(dialog.getByRole('button', { name: own.yes }));
+      await waitFor(() => {
+        expect(called(calls, 'worlds_join')).toHaveLength(1);
+      });
+      const order = calls.map((c) => c.cmd).filter((c) => /stop_hosting|worlds_join$/.test(c));
+      expect(order).toEqual(['worlds_stop_hosting', 'worlds_join']);
+    });
+
+    it('shows both worlds with their own buttons', async () => {
+      const both = { ...hosting({ plain: true, modded: true }), guest: guestIn(OTHER).guest };
+      const { calls } = setup({ worlds_state: () => both });
+      const band = within(await screen.findByRole('region', { name: strings.worlds.state.label }));
+      expect(await band.findByText(/Our base/)).toBeVisible();
+      expect(band.getByText(/Friend world/)).toBeVisible();
+      expect(band.getAllByRole('button', { name: strings.worlds.play })).toHaveLength(2);
+      fireEvent.click(band.getByRole('button', { name: strings.worlds.disconnect }));
+      await waitFor(() => {
+        expect(called(calls, 'worlds_disconnect')).toHaveLength(1);
+      });
+      fireEvent.click(band.getByRole('button', { name: strings.worlds.stopHosting }));
+      await waitFor(() => {
+        expect(called(calls, 'worlds_stop_hosting')).toHaveLength(1);
+      });
+    });
+
+    it('says what to do when the memory is short for a world', async () => {
+      const short = strings.worlds.shortOfMemory;
+      const onPickGame = vi.fn();
+      setup(
+        {
+          worlds_host: () => {
+            throw Object.assign(new Error('short'), {
+              code: 'INSUFFICIENT_MEMORY',
+              retryable: false,
+              diagnosticId: 'd',
+              params: { physicalMib: 6144, neededMib: 7168 },
+              template: 'x',
+            });
+          },
+        },
+        true,
+        { onPickGame },
+      );
+      const openRoom = async () => {
+        const row = within((await screen.findByText('Our base')).closest('li') as HTMLElement);
+        fireEvent.click(row.getByRole('button', { name: strings.worlds.host }));
+        return within(await screen.findByRole('dialog', { name: short.title }));
+      };
+      let dialog = await openRoom();
+      expect(dialog.getByText(short.text({ have: '6', need: '7' }))).toBeVisible();
+      fireEvent.click(dialog.getByRole('button', { name: short.singleAction }));
+      expect(onPickGame).toHaveBeenCalledOnce();
+      expect(screen.queryByRole('dialog')).toBeNull();
+      // From the list the room's page opens with the choice of a friend.
+      dialog = await openRoom();
+      fireEvent.click(dialog.getByRole('button', { name: short.handoffAction }));
+      expect(await screen.findByRole('dialog', { name: 'Hand off hosting' })).toBeVisible();
+    });
   });
 });

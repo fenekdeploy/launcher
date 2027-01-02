@@ -345,20 +345,6 @@ static int glfw_mods(int meta) {
 
 static void *mg_symbol(const char *name) { return glfw.egl ? dlsym(glfw.egl, name) : NULL; }
 
-// A library of the app's own library folder, where this one is, by its bare name.
-static int beside(char *path, size_t size, const char *name) {
-  Dl_info info;
-  if (dladdr((void *)beside, &info) == 0 || info.dli_fname == NULL) return 0;
-  const char *slash = strrchr(info.dli_fname, '/');
-  if (slash == NULL) return 0;
-  size_t folder = (size_t)(slash - info.dli_fname);
-  if (folder + 1 + strlen(name) + 1 > size) return 0;
-  memcpy(path, info.dli_fname, folder);
-  path[folder] = '/';
-  strcpy(path + folder + 1, name);
-  return 1;
-}
-
 // A file of our Mesa's folder (LAUNCHER_MESA, set by the game screen from the folder the
 // core checked file by file for this game: src-tauri/src/phone_mesa.rs).
 static int in_mesa(char *path, size_t size, const char *name) {
@@ -428,16 +414,16 @@ static void read_settings(void) {
 // At the first OpenGL window, never for a game on Vulkan: it needs none of this.
 static int load_egl(void) {
   if (glfw.egl != NULL) return 1;
-  // The game's OpenGL sits beside this library, in the app's own library folder:
-  // MobileGlues, which is its own EGL too; for the versions before 1.17 gl4es, whose
-  // context is the system's EGL; or on Adreno, by the installation's choice, our Mesa's
-  // zink, with Mesa's own EGL (LAUNCHER_GL).
-  char path[PATH_MAX];
+  // The game's OpenGL (LAUNCHER_GL): MobileGlues, which is its own EGL too; for the versions
+  // before 1.17 gl4es, whose context is the system's EGL; or on Adreno, by the installation's
+  // choice, our Mesa's zink, with Mesa's own EGL. Its full path is in the app's own library
+  // folder or in a fix of the engine that the core checked for this game
+  // (LAUNCHER_GL_LIBRARY).
+  const char *path = getenv("LAUNCHER_GL_LIBRARY");
+  if (path == NULL || path[0] != '/') return egl_failed();
   if (glfw.zink) {
     glfw.egl = load_mesa();
-    if (glfw.egl == NULL || !beside(path, sizeof path, "libzink.so")) return egl_failed();
   } else {
-    if (!beside(path, sizeof path, glfw.gl4es ? "libgl4es.so" : "libmobileglues.so")) return egl_failed();
     glfw.egl = glfw.gl4es ? dlopen("libEGL.so", RTLD_NOW | RTLD_LOCAL)
                           : dlopen(path, RTLD_NOW | RTLD_LOCAL);
   }

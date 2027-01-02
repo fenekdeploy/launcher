@@ -1,16 +1,16 @@
 // 3D cosmetics: the catalog's cards to try on, and the stage with the tried items
 // on. The wardrobe shows them before the account too; only a signed-in one wears them,
 // through the account (decorData.ts has the rest).
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
 import a11y from '../../components/a11y.module.css';
 import { PickList } from '../../components/PickList';
 import { HelpTip } from '../../components/HelpTip';
 import { Icon } from '../../components/Icon';
 import { Segmented } from '../../components/Segmented';
 import type { DecorCatalog, DecorItem, Trophy } from '../../lib/contracts';
-import { ipc } from '../../lib/ipc';
 import { onPhone } from '../../lib/phone';
 import { numberLocale, strings } from '../../lib/strings';
+import { useSeen } from '../../lib/useSeen';
 import {
   DECOR_FILTERS,
   DECOR_GROUP,
@@ -27,32 +27,8 @@ import {
   toggleTrophy,
   useStageTrophies,
 } from '../achievements/trophies';
-import { useTrophyPicture } from '../achievements/rewards';
+import { PICTURES_AHEAD, useDecorPreview, useTrophyPicture } from '../achievements/rewards';
 import styles from './Skins.module.css';
-
-const previews = new Map<string, Promise<string>>();
-
-function usePreview(hash: string): string | null {
-  const [src, setSrc] = useState<string | null>(null);
-  useEffect(() => {
-    let live = true;
-    let asked = previews.get(hash);
-    if (asked === undefined) {
-      asked = ipc.skinsDecorPreview(hash);
-      previews.set(hash, asked);
-      asked.catch(() => previews.delete(hash));
-    }
-    asked
-      .then((url) => {
-        if (live) setSrc(url);
-      })
-      .catch(() => undefined);
-    return () => {
-      live = false;
-    };
-  }, [hash]);
-  return src;
-}
 
 function DecorCard({
   item,
@@ -66,11 +42,12 @@ function DecorCard({
   onTry: () => void;
 }) {
   const d = strings.accounts.skins.decor;
-  const src = usePreview(item.preview);
+  const card = useRef<HTMLLIElement>(null);
+  const src = useDecorPreview(useSeen(card, PICTURES_AHEAD) ? item : undefined);
   const name = decorName(item.id);
   const lock = item.unlock === 'special' ? d.special : d.reward;
   return (
-    <li className={styles.card} data-trying={tried || undefined}>
+    <li ref={card} className={styles.card} data-trying={tried || undefined}>
       <button
         type="button"
         className={styles.cardTry}

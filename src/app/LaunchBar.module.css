@@ -46,6 +46,7 @@ div.chosen {
   color: var(--color-accent-text);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 /* No installation chosen: an empty outline where its tile would be. */
@@ -55,6 +56,10 @@ div.chosen {
   block-size: 2.5rem;
   border-radius: 18%;
   border: 1px dashed var(--color-border-strong);
+}
+
+.alone {
+  flex: 1;
 }
 
 .what {
@@ -160,7 +165,8 @@ div.chosen {
 }
 
 .phase {
-  flex: 0 1 auto;
+  flex: none;
+  max-inline-size: 60%;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -269,6 +275,25 @@ div.chosen {
 
 :root[data-android] .operation {
   min-width: 0;
+}
+
+/* An upright phone: what runs, its percent at the line's end (as LaunchProgress). */
+.compact .phase {
+  max-inline-size: none;
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.compact .line .name {
+  flex: 1;
+  max-inline-size: none;
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+.compact .percent {
+  flex: none;
+  color: var(--color-text-muted);
 }
 
 /* A phone on its side: at the foot of the screens' column, which installation and who

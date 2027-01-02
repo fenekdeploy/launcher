@@ -134,7 +134,7 @@ impl LiveSource {
         match loader {
             None => self.metadata.plan(version_id, &ctx).await,
             Some(choice) => {
-                let (manifest, sha1) = self.resolver().resolve(choice, version_id).await?;
+                let (manifest, sha1) = self.loader_manifest(choice, version_id).await?;
                 let base = self
                     .metadata
                     .plan_in(
@@ -146,6 +146,15 @@ impl LiveSource {
                 plan::apply_loader(base, &manifest, &sha1, &ctx)
             }
         }
+    }
+
+    /// What installing a loader's build on the game takes, its installer's steps included.
+    pub async fn loader_manifest(
+        &self,
+        choice: &LoaderChoice,
+        game: &str,
+    ) -> LauncherResult<(manifest::LoaderManifest, Sha1)> {
+        self.resolver().resolve(choice, game).await
     }
 
     pub fn metadata(&self) -> &MetadataService<PublicClient> {
@@ -861,6 +870,18 @@ impl ProgressSink for Forward<'_> {
         self.host.app_state().publish_progress(update.clone());
     }
 
+    fn speed(&self, speed: &crate::download::Speed) {
+        let (kind, operation) = {
+            let update = lock_or(self.progress);
+            (update.kind, update.operation_id.clone())
+        };
+        self.host.app_state().console().info(format!(
+            "{} {}: {speed}",
+            crate::console::name(&kind),
+            crate::state::short(&operation)
+        ));
+    }
+
     fn corrupt(&self, path: &str) {
         lock_or(&self.corrupt).insert(path.to_owned());
     }
@@ -1479,7 +1500,9 @@ impl Operation {
         let installed = self
             .files_and_runtime(requests, &plan.runtime, report, phone_stand_in(&plan.game))
             .await?;
-        let generated = self.prepare_loader(&plan.game, &installed).await?;
+        let generated = self
+            .prepare_loader(&plan.game, &installed, crate::loader::binpatch::on())
+            .await?;
         self.phase(InstallState::Finalizing);
         lock::project_asset_index(
             &self.root,
@@ -1628,44 +1651,63 @@ impl Operation {
             ));
         }
         let mut renewed_lock: Option<InstallLock> = None;
-        if let Some(locked) = &lock.loader {
-            let (root, generated) = (self.root.clone(), locked.generated.clone());
-            let intact = tokio::task::spawn_blocking(move || {
-                processors::verify_generated(&root, &generated)
-            })
-            .await
-            .map_err(|_| LauncherError::internal("A file check stopped unexpectedly."))?;
-            if !intact {
-                // Rebuilt by the same installer from the same inputs.
-                let rebuilt = self.prepare_loader(&game, &installed).await?;
-                if !processors::verify_generated(&self.root, &locked.generated)
-                    && locked.kind == crate::loader::LoaderKind::OptiFine
-                    && !rebuilt.is_empty()
-                    && processors::verify_generated(&self.root, &rebuilt)
-                {
-                    // OptiFine's patcher writes other bytes each time it runs (another
-                    // installation with the same OptiFine runs it too): the files it just
-                    // built from the same pinned inputs are the record now (the owner's yes,
-                    // 2026-12-24), not a reason to make a new installation.
-                    let mut renewed = lock.clone();
-                    if let Some(loader) = &mut renewed.loader {
-                        loader.generated = rebuilt;
+        if let Some(locked) = &lock.loader
+            && !self.generated_there(&locked.generated).await?
+        {
+            // Rebuilt by the same installer from the same inputs.
+            let own_step = crate::loader::binpatch::on();
+            let mut rebuilt = self.prepare_loader(&game, &installed, own_step).await?;
+            let mut same = self.generated_there(&locked.generated).await?;
+            if !same && own_step && matches!(locked.kind, LoaderKind::Forge | LoaderKind::NeoForge)
+            {
+                // Recorded from the installer's own tool, which wrote other bytes on
+                // this device: that tool makes them again.
+                match self.prepare_loader(&game, &installed, false).await {
+                    Ok(again) => {
+                        rebuilt = again;
+                        same = self.generated_there(&locked.generated).await?;
                     }
-                    document::save(&self.root.install_lock(self.instance_id), &renewed, None)
-                        .map_err(|e| {
-                            LauncherError::from_io(&e, "Saving the installation record")
-                        })?;
-                    renewed_lock = Some(renewed);
-                    self.state()
-                        .console()
-                        .info("OptiFine was built again; the installation keeps the new build");
-                } else if !processors::verify_generated(&self.root, &locked.generated) {
-                    return Err(LauncherError::new(
-                        ErrorCode::RepairRequired,
-                        "The rebuilt mod loader files differ from the recorded ones. Create a \
-                         new installation for this loader version.",
-                    ));
+                    // The tool did not manage (a phone short of memory): the files the
+                    // launcher itself just built are whole, and are the record below.
+                    Err(e) => {
+                        self.check_cancel()?;
+                        if rebuilt.is_empty() || !self.generated_there(&rebuilt).await? {
+                            return Err(e);
+                        }
+                    }
                 }
+            }
+            if !same
+                && matches!(
+                    locked.kind,
+                    LoaderKind::OptiFine | LoaderKind::Forge | LoaderKind::NeoForge
+                )
+                && !rebuilt.is_empty()
+                && self.generated_there(&rebuilt).await?
+            {
+                // OptiFine's patcher writes other bytes each time it runs (another
+                // installation with the same OptiFine runs it too): the files it just
+                // built from the same pinned inputs are the record now (the owner's yes,
+                // 2026-12-24), not a reason to make a new installation. The same holds
+                // for Forge and NeoForge when the way their game is built was changed
+                // (`binpatch`) and Java on this device packs it differently.
+                let mut renewed = lock.clone();
+                if let Some(loader) = &mut renewed.loader {
+                    loader.generated = rebuilt;
+                }
+                document::save(&self.root.install_lock(self.instance_id), &renewed, None)
+                    .map_err(|e| LauncherError::from_io(&e, "Saving the installation record"))?;
+                renewed_lock = Some(renewed);
+                self.state().console().info(format!(
+                    "{} was built again; the installation keeps the new build",
+                    locked.kind.name()
+                ));
+            } else if !same {
+                return Err(LauncherError::new(
+                    ErrorCode::RepairRequired,
+                    "The rebuilt mod loader files differ from the recorded ones. Create a \
+                         new installation for this loader version.",
+                ));
             }
         }
         self.phase(InstallState::Finalizing);
@@ -1688,6 +1730,17 @@ impl Operation {
         Ok(())
     }
 
+    /// `verify_generated` off the thread that answers the launcher: it reads whole files.
+    async fn generated_there(
+        &self,
+        generated: &[crate::storage::models::LockedArtifact],
+    ) -> LauncherResult<bool> {
+        let (root, generated) = (self.root.clone(), generated.to_vec());
+        tokio::task::spawn_blocking(move || processors::verify_generated(&root, &generated))
+            .await
+            .map_err(|_| LauncherError::internal("A file check stopped unexpectedly."))
+    }
+
     /// Runs a Forge, NeoForge or OptiFine installer step after the downloads, or
     /// builds the game jar with its jar mods, and
     /// returns the files it produced. Nothing to do for other plans.
@@ -1695,6 +1748,7 @@ impl Operation {
         &self,
         game: &GamePlan,
         installed: &InstalledRuntime,
+        own_step: bool,
     ) -> LauncherResult<Vec<crate::storage::models::LockedArtifact>> {
         let Some(loader) = &game.loader else {
             return Ok(Vec::new());
@@ -1760,6 +1814,7 @@ impl Operation {
                 cancel: &cancel,
                 log: &log,
                 quiet_limit: processors::QUIET_LIMIT,
+                own_step,
             })
         })
         .await
@@ -1874,6 +1929,12 @@ impl Operation {
             }
             other => other?,
         };
+        if installed.left_out > 0 {
+            self.state().console().warn(format!(
+                "Windows refused {} of Java's files; Windows has its own copies, so Java goes on with those",
+                installed.left_out
+            ));
+        }
         if let Some(archive) = &installed.archive_download {
             report.downloads.downloaded_files += archive.downloaded_files;
             report.downloads.network_bytes += archive.network_bytes;

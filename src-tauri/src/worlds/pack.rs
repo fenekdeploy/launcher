@@ -53,7 +53,7 @@ use super::world::WorldFile;
 use crate::error::{ErrorCode, LauncherError, LauncherResult};
 use crate::loader::{LoaderChoice, LoaderKind};
 use crate::mods::content::Target;
-use crate::mods::pack::{ExportChoice, gather, hashes_of, known_path, loader_dependency};
+use crate::mods::pack::{ExportChoice, gather_only, hashes_of, known_path, loader_dependency};
 use crate::mods::publish::{MAX_OVERRIDE, MAX_OVERRIDES, Published, overridable};
 use crate::mods::{CDN_HOST, Catalog, FILES_HOST, FindState, Project};
 use crate::storage::paths::{DataRoot, InstanceId, Sha1, Sha256, WorldId};
@@ -398,7 +398,7 @@ fn meta_text(zip: &mut zip::ZipArchive<fs::File>, name: &str) -> Option<String> 
 }
 
 fn meta_json(zip: &mut zip::ZipArchive<fs::File>, name: &str) -> Option<Value> {
-    serde_json::from_str(&meta_text(zip, name)?).ok()
+    mod_meta::json::read(&meta_text(zip, name)?)
 }
 
 /// How many entries of a jar's directory the side check looks at.
@@ -504,7 +504,9 @@ fn disk(error: &std::io::Error) -> LauncherError {
 fn candidates(game: &Path) -> LauncherResult<Vec<Candidate>> {
     let mut out = Vec::new();
     let (mut mods, mut settings_bytes) = (0usize, 0u64);
-    for g in gather(game, ExportChoice::default())? {
+    // Only what a world takes counts toward the bounds: a mod may unpack tens of
+    // thousands of files into a folder of its own under `mods/`.
+    for g in gather_only(game, ExportChoice::default(), &allowed)? {
         if let Some(name) = mod_name(&g.path) {
             if crate::skins_mod::is_ours(name) {
                 continue;
@@ -858,6 +860,8 @@ pub enum MissingState {
     /// In the catalog now.
     Ready,
     NotFound,
+    /// The player passed it to friends, and the check of its file refused it.
+    Refused,
 }
 
 /// A mod jar the catalog did not have when the installation was looked at.
@@ -865,10 +869,12 @@ pub enum MissingState {
 pub struct MissingMod {
     pub name: String,
     pub state: MissingState,
+    /// The player passed it to friends with the world ([`super::pass`]): it is asked once.
+    pub passed: bool,
     #[serde(skip)]
     sha1: String,
     #[serde(skip)]
-    sha256: String,
+    pub(super) sha256: String,
     /// Its own description says it runs on one side only: guests of a player's own game
     /// do not need it.
     #[serde(skip)]
@@ -881,11 +887,22 @@ impl MissingMod {
         matches!(self.state, MissingState::Searching | MissingState::Checking)
     }
 
+    /// Nowhere to be found, and the player can still pass it to friends.
+    pub fn to_pass(&self) -> bool {
+        self.state == MissingState::NotFound && !self.passed
+    }
+
+    /// Nothing more will happen to it by itself.
+    pub fn stopped(&self) -> bool {
+        matches!(self.state, MissingState::NotFound | MissingState::Refused)
+    }
+
     #[cfg(test)]
     pub fn of(name: &str, state: MissingState) -> Self {
         Self {
             name: name.to_owned(),
             state,
+            passed: false,
             sha1: "0".repeat(40),
             sha256: "0".repeat(64),
             one_sided: false,
@@ -941,6 +958,18 @@ pub fn found_harmful(missing: &[MissingMod], harmful: &HashSet<String>) -> Optio
         .map(|m| m.name.as_str())
         .collect();
     (!bad.is_empty()).then(|| harmful_mods(&bad))
+}
+
+/// The installation was read anew: what the player did with the same files stays.
+pub fn remember(before: &[MissingMod], now: &mut [MissingMod]) {
+    for one in now {
+        if let Some(old) = before.iter().find(|m| m.passed && m.sha256 == one.sha256) {
+            one.passed = true;
+            if old.state == MissingState::Refused && one.state == MissingState::NotFound {
+                one.state = MissingState::Refused;
+            }
+        }
+    }
 }
 
 /// Looks at mods on their way to the catalog again, without reading the jars again. Offline
@@ -1044,6 +1073,7 @@ async fn look_up<C: Catalog>(
                         .get(&c.sha1)
                         .map_or(MissingState::Searching, |look| look_state(*look))
                 },
+                passed: false,
                 sha1: c.sha1.clone(),
                 sha256: c.sha256.clone(),
                 one_sided: matches!(c.jar_side, Some(JarSide::Stated(_))),

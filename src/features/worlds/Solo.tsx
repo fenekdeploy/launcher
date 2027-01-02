@@ -11,6 +11,7 @@ import type { InstanceSummary, WorldsSolo, WorldsState } from '../../lib/contrac
 import { blockedByHarmful, blockedByMods, canInvite, phoneLimit, phoneTooWeak } from './soloState';
 import { ipc, worldsProblemOf } from '../../lib/ipc';
 import { language, numberLocale, strings } from '../../lib/strings';
+import { useCommand } from '../../lib/useCommand';
 import { sitePageUrl } from '../../lib/sitePage';
 import { ShareWithFriends } from '../friends/ShareWithFriends';
 import { worldCallBody, worldInviteBody } from '../friends/worldInvite';
@@ -150,6 +151,7 @@ export function SoloBand({
   /** The world "Open anyway" was chosen for while the mods are looked for: its button and
    * window. */
   const [anywayFor, setAnywayFor] = useState<string | null>(null);
+  const pass = useCommand(() => ipc.worldsPassMods(null));
   const started = useCallback(() => {
     setAsked(false);
   }, []);
@@ -169,7 +171,8 @@ export function SoloBand({
   };
 
   if (solo.reach === 'mod_off') {
-    const done = turnedOn === instance.id || instance.launcherSkins;
+    const done =
+      turnedOn === instance.id || (instance.launcherSkins && instance.skinsAway !== true);
     return (
       <StateBand label={t.offTitle}>
         <BandRow
@@ -225,7 +228,11 @@ export function SoloBand({
   }
 
   if (blockedByHarmful(solo)) {
-    const bad = (solo.harmfulMods ?? []).map((name) => ({ name, state: 'not_found' as const }));
+    const bad = (solo.harmfulMods ?? []).map((name) => ({
+      name,
+      state: 'not_found' as const,
+      passed: false,
+    }));
     const only = bad.length === 1 ? bad[0] : undefined;
     const title =
       only === undefined
@@ -275,11 +282,27 @@ export function SoloBand({
         startOpen={startOpen}
       />
     );
+    const openAnyway = anyway
+      ? []
+      : [
+          {
+            kind: 'item' as const,
+            key: 'anyway',
+            label: t.openAnyway,
+            onSelect: () => {
+              setAnywayFor(here);
+            },
+          },
+        ];
     // Some are still on their way: the others wait with them.
     if (mods.some((m) => m.state === 'searching' || m.state === 'checking')) {
       const ready = mods.filter((m) => m.state === 'ready').length;
       const title =
-        only === undefined ? t.waitMany({ ready, total: mods.length }) : t.waitOne({ mod });
+        only === undefined
+          ? t.waitMany({ ready, total: mods.length })
+          : only.passed
+            ? t.checkOne({ mod })
+            : t.waitOne({ mod });
       return (
         <StateBand label={title}>
           <BandRow
@@ -288,26 +311,55 @@ export function SoloBand({
             hint={only === undefined ? names : t.waitHint}
             progress={only === undefined ? { value: ready, max: mods.length } : { value: null }}
             actions={anyway ? invite(true) : undefined}
-            more={[
-              ...(anyway
-                ? []
-                : [
-                    {
-                      kind: 'item' as const,
-                      key: 'anyway',
-                      label: t.openAnyway,
-                      onSelect: () => {
-                        setAnywayFor(here);
-                      },
-                    },
-                  ]),
-              files,
-            ]}
+            more={[...openAnyway, files]}
           />
         </StateBand>
       );
     }
-    const lost = mods.filter((m) => m.state === 'not_found');
+    const refused = mods.filter((m) => m.state === 'refused');
+    if (refused.length > 0) {
+      const bad = refused.length === 1 ? refused[0] : undefined;
+      const title =
+        bad === undefined
+          ? t.refusedMany({ count: refused.length })
+          : t.refusedOne({ mod: isolate(modOfJar(bad.name)) });
+      return (
+        <StateBand label={title}>
+          <BandRow
+            picture={picture}
+            warn
+            title={title}
+            hint={
+              <>
+                {bad === undefined && (
+                  <>
+                    <ModNames mods={refused} instanceId={instance.id} />
+                    <br />
+                  </>
+                )}
+                {t.harmfulRemove({ count: refused.length })}
+              </>
+            }
+            actions={
+              anyway ? (
+                invite(true)
+              ) : (
+                <Button size="small" onClick={files.onSelect}>
+                  <Icon name="folder" size={16} />
+                  {t.showFiles}
+                </Button>
+              )
+            }
+            more={openAnyway}
+          />
+        </StateBand>
+      );
+    }
+    const allLost = mods.filter((m) => m.state === 'not_found');
+    const toPass = allLost.filter((m) => !m.passed);
+    // Those the catalog does not take, once passed, friends install themselves.
+    const offered = toPass.length > 0;
+    const lost = offered ? toPass : allLost;
     const lostOne = lost.length === 1 ? lost[0] : undefined;
     const title =
       lostOne === undefined
@@ -327,11 +379,28 @@ export function SoloBand({
                   <br />
                 </>
               )}
-              {t.missingHint({ count: lost.length })}
+              {pass.error ??
+                (offered
+                  ? t.passHint({ count: lost.length })
+                  : t.missingHint({ count: lost.length }))}
             </>
           }
-          actions={invite(false)}
-          more={[files]}
+          actions={
+            anyway || !offered ? (
+              invite(anyway)
+            ) : (
+              <Button
+                size="small"
+                aria-disabled={pass.pending || undefined}
+                onClick={() => {
+                  if (!pass.pending) void pass.run();
+                }}
+              >
+                {strings.worlds.waiting.pass({ count: lost.length })}
+              </Button>
+            )
+          }
+          more={[...(offered ? openAnyway : []), files]}
         />
       </StateBand>
     );

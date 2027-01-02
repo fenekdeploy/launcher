@@ -65,6 +65,12 @@ pub fn web_view() -> Option<(String, String)> {
     Some((name, version))
 }
 
+/// Asks the game screen's touch controls (`GamePlugin.touch…`, `commands::touch`); None
+/// when the phone does not answer.
+pub fn touch(command: &str, about: serde_json::Value) -> Option<serde_json::Value> {
+    GAME.get()?.ask::<serde_json::Value>(command, about).ok()
+}
+
 /// Puts the "update your phone's browser" screen over the page (`GamePlugin.oldWebView`),
 /// with `words` from `crate::phone_webview::words`.
 pub fn old_web_view(words: serde_json::Value) {
@@ -202,12 +208,13 @@ pub fn wanted_take() -> Option<String> {
     crate::transfer::link::Link::parse_fragment(fragment).map(|_| fragment.to_owned())
 }
 
-/// A server's page on our site from an opened `fenek.to/play/…` (`GamePlugin.wantedPlay`):
-///the `fenek://play/…` link the app made of it, taken once; the core reads it again.
-pub fn wanted_play() -> Option<String> {
+/// A server's page on our site from an opened `fenek.to/play/…` or a player's
+/// invite, `fenek.to/i/…`: the `fenek://` link the app made of it
+/// (`GamePlugin.wantedSite`), taken once; the core reads it again.
+pub fn wanted_site() -> Option<String> {
     let answer = GAME
         .get()?
-        .ask::<serde_json::Value>("wantedPlay", serde_json::json!({}))
+        .ask::<serde_json::Value>("wantedSite", serde_json::json!({}))
         .ok()?;
     let link = answer.get("link")?.as_str()?;
     (!link.is_empty() && link.len() <= 120).then(|| link.to_owned())
@@ -518,6 +525,16 @@ impl Remote for GameProcess {
     }
 }
 
+/// Ends the launcher's own process at once, when everything it keeps is written.
+/// `process::exit` runs the exit handlers of every native library first, while the
+/// WebView's and the driver's threads still work: on a Pixel 11 (Android 17) the launcher
+/// crashed there (Test Lab, 2026-12-28), and Android counts that as a crash of the app.
+pub fn end_own_process() -> ! {
+    let _ = rustix::process::kill_process(rustix::process::getpid(), rustix::process::Signal::KILL);
+    // Only if the signal was refused, which it never is for one's own process.
+    std::process::exit(0)
+}
+
 /// Whether a command line's name is the expected process (`<app>:game`): the same name,
 /// or one with the same `:` suffix (the signal test already said it is this app's).
 fn same_process(name: &[u8], expected: &[u8]) -> bool {
@@ -566,11 +583,11 @@ pub struct ToolLaunch {
     pub java_start_failed: &'static str,
 }
 
-/// A step's heap: a quarter of the phone's memory, from 768 MiB to 2 GiB (the `java`
-/// launcher's own default share; a phone's process may not tell Java its memory).
+/// A step's heap: a quarter of the phone's memory, from 768 MiB to 1 GiB. Java fills what it
+/// is given, and Android ends a large process first.
 pub fn tool_memory_mib(physical_mib: Option<u64>) -> u32 {
     physical_mib.map_or(1024, |mib| {
-        u32::try_from((mib / 4).clamp(768, 2048)).unwrap_or(1024)
+        u32::try_from((mib / 4).clamp(768, 1024)).unwrap_or(1024)
     })
 }
 
@@ -589,10 +606,12 @@ pub struct ToolEnd {
 }
 
 /// Runs `tool` and hands each line of its output to `line`, ending it when `cancelled`
-/// says so or it prints nothing for `quiet_limit`.
+/// says so or it prints nothing for `quiet_limit`. `waits` hears once when the step has to
+/// wait for the launcher's screen ([`hand_over`]).
 pub fn run_tool(
     tool: &ToolLaunch,
     cancelled: &dyn Fn() -> bool,
+    waits: &dyn Fn(),
     quiet_limit: Duration,
     line: &mut dyn FnMut(String),
 ) -> LauncherResult<ToolEnd> {
@@ -603,13 +622,17 @@ pub fn run_tool(
         .map_err(|e| LauncherError::from_io(&e, "Starting the mod loader installer"))?;
     let text = serde_json::to_string(tool).map_err(|_| tool_unavailable())?;
     if text.len() > MAX_TOOL {
-        return Err(tool_unavailable().with_detail("step", "size".to_owned()));
+        return Err(tool_unavailable().with_detail("handOver", "size".to_owned()));
     }
-    game.ask::<serde_json::Value>("tool", serde_json::json!({ "launch": text }))
-        .map_err(|_| tool_unavailable().with_detail("step", "service".to_owned()))?;
+    if !hand_over(game, &text, cancelled, waits)? {
+        return Ok(ToolEnd {
+            status: None,
+            stalled: false,
+        });
+    }
     let pid = written_pid(&tool.run, b":tool").map_err(|process| {
         tool_unavailable()
-            .with_detail("step", "pid".to_owned())
+            .with_detail("handOver", "pid".to_owned())
             .with_detail("process", process.to_owned())
     })?;
     let mut process = GameProcess {
@@ -647,6 +670,47 @@ pub fn run_tool(
         }
         std::thread::sleep(Duration::from_millis(100));
     }
+}
+
+/// Gives the step to the `:tool` process; false when it was cancelled first. Only the
+/// launcher's screen can start that process, and a player leaves it while an installer's
+/// steps run for minutes: the step then waits until they are back, as the install itself
+/// goes on out of sight, instead of failing the whole install.
+fn hand_over(
+    game: &PluginHandle<Wry>,
+    launch: &str,
+    cancelled: &dyn Fn() -> bool,
+    waits: &dyn Fn(),
+) -> LauncherResult<bool> {
+    let mut told = false;
+    loop {
+        if cancelled() {
+            return Ok(false);
+        }
+        match game.ask::<serde_json::Value>("tool", serde_json::json!({ "launch": launch })) {
+            Ok(_) => return Ok(true),
+            Err(error) if waits_for_screen(&error) => {}
+            Err(_) => return Err(tool_unavailable().with_detail("handOver", "service".to_owned())),
+        }
+        if !told {
+            told = true;
+            waits();
+        }
+        std::thread::sleep(Duration::from_secs(1));
+    }
+}
+
+/// Whether the refusal ends once the launcher is on the screen again: its screen is gone,
+/// or Android starts no service for an app out of sight (12 and newer with an exception of
+/// its own, 8 to 11 with a plain "Not allowed to start service Intent … app is in
+/// background").
+fn waits_for_screen(error: &PluginInvokeError) -> bool {
+    if matches!(error, PluginInvokeError::UnreachableWebview) {
+        return true;
+    }
+    let text = error.to_string();
+    text.contains("BackgroundServiceStartNotAllowedException")
+        || text.contains("app is in background")
 }
 
 fn tool_unavailable() -> LauncherError {

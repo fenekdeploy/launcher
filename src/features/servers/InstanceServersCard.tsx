@@ -1,3 +1,4 @@
+import { ErrorLine } from '../../components/ErrorLine';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Button } from '../../components/Button';
 import { Icon } from '../../components/Icon';
@@ -13,6 +14,8 @@ import type {
 import { describeIpcError, ipc } from '../../lib/ipc';
 import { shownServerAddress } from '../../lib/serverAddress';
 import { strings } from '../../lib/strings';
+import { HelpTip } from '../../components/HelpTip';
+import { onPhone } from '../instances/onPhone';
 import cards from '../instances/InfoCard.module.css';
 import { useServerPlay } from '../feed/useServerPlay';
 import { GameAddForm, Grip, type RowDrag } from './GameServerParts';
@@ -26,6 +29,8 @@ import {
 } from './gameServers';
 import { ServerIcon } from './ServerIcon';
 import styles from './InstanceServers.module.css';
+
+const phone = onPhone();
 
 const t = strings.servers;
 const s = strings.feed.serverAd;
@@ -169,28 +174,29 @@ export function InstanceServersCard({
           <Icon name="server" size={18} />
         </span>
         <span className={cards.title}>
-          <strong>{t.instTitle}</strong>
-          <span className={cards.muted}>{t.instIntro}</span>
+          <strong className={styles.titleLine}>
+            {t.instTitle}
+            <HelpTip label={t.instTitle}>{t.instIntro}</HelpTip>
+          </strong>
         </span>
         {loaded.state === 'ready' && !adding && (
           <Button
             size="small"
             variant="secondary"
             disabled={locked}
+            className={phone ? styles.addSquare : undefined}
+            aria-label={phone ? t.gameAdd : undefined}
+            title={phone ? t.gameAdd : undefined}
             onClick={() => {
               setAdding(true);
             }}
           >
-            <Icon name="plus" size={16} />
-            {t.gameAdd}
+            <Icon name="plus" size={phone ? 18 : 16} />
+            {!phone && t.gameAdd}
           </Button>
         )}
       </div>
-      {loaded.state === 'failed' && (
-        <p className={styles.error} role="alert">
-          {t.instUnread}
-        </p>
-      )}
+      {loaded.state === 'failed' && <ErrorLine className={styles.error}>{t.instUnread}</ErrorLine>}
       {locked && <p className={cards.muted}>{t.instRunning}</p>}
       {adding && !locked && (
         <GameAddForm
@@ -375,9 +381,7 @@ export function InstanceServersCard({
                   </>
                 )}
                 {view.error !== null && (
-                  <p className={styles.error} role="alert">
-                    {view.error}
-                  </p>
+                  <ErrorLine className={styles.error}>{view.error}</ErrorLine>
                 )}
               </li>
             );
@@ -385,11 +389,7 @@ export function InstanceServersCard({
         </ul>
       )}
       {servers.length > 1 && !locked && <p className={cards.muted}>{t.gameMoveHint}</p>}
-      {failed !== null && (
-        <p className={styles.error} role="alert">
-          {failed}
-        </p>
-      )}
+      {failed !== null && <ErrorLine className={styles.error}>{failed}</ErrorLine>}
     </section>
   );
 }

@@ -23,6 +23,14 @@ VIAddVersionKey "CompanyName" "${LAUNCHER_PUBLISHER}"
 ; administrator rights; the link is the only argument the launcher is given.
 !define LAUNCHER_LINKS "Software\Classes\fenek"
 
+; An install that gives up says why by its exit code (crates/setup/src/outcome.rs
+; `PACKAGE_WRITE`, `PACKAGE_PLACE`), in place of NSIS' plain 2, which an uninstall keeps
+; for an open launcher it could not close (in-use.nsh).
+!define LAUNCHER_EXIT_WRITE 101
+!define LAUNCHER_EXIT_PLACE 102
+
+!define LAUNCHER_HOOKS "${__FILEDIR__}"
+
 ; A program is never written over the one in use: the package empties a file
 ; before it writes it, so an install cut short (Windows shutting down, a full disk, the
 ; process ended) left a launcher.exe of 0 bytes, which nothing on the computer repairs.
@@ -43,13 +51,17 @@ VIAddVersionKey "CompanyName" "${LAUNCHER_PUBLISHER}"
   SetOverwrite off
   ; Silent, the package passes over a file it could not open.
   ${If} ${Errors}
+    SetErrorLevel ${LAUNCHER_EXIT_WRITE}
     Abort
   ${EndIf}
 !macroend
 
 ; Puts <name>.new in place of <name>. An antivirus may hold either for a moment, so it is
 ; tried for ten seconds; a program that still runs cannot be replaced, but can be renamed.
-!macro LAUNCHER_PUT_IN_PLACE NAME
+; The install still succeeds over a file held by something else when that file will do:
+; SPARE is "1" for one already of this package, whole (a first install), or one whose older
+; version serves until the next update (our uninstaller).
+!macro LAUNCHER_PUT_IN_PLACE NAME SPARE
   Push $0
   Push $1
   ; On the disk before the name changes hands, so a power cut leaves no empty file.
@@ -79,9 +91,13 @@ VIAddVersionKey "CompanyName" "${LAUNCHER_PUBLISHER}"
         Rename "$INSTDIR\${NAME}.old" "$INSTDIR\${NAME}"
       ${EndIf}
       Delete "$INSTDIR\${NAME}.new"
-      Pop $1
-      Pop $0
-      Abort
+      ${IfNot} ${FileExists} "$INSTDIR\${NAME}"
+      ${OrIf} "${SPARE}" != "1"
+        Pop $1
+        Pop $0
+        SetErrorLevel ${LAUNCHER_EXIT_PLACE}
+        Abort
+      ${EndIf}
     ${EndIf}
   ${EndIf}
   ; Left while the old program runs; the next install removes it.
@@ -97,12 +113,22 @@ Function .onInstFailed
   Delete "$INSTDIR\launcher-uninstall.exe.new"
 FunctionEnd
 
+; "1" when no launcher was here before: what Tauri's template writes is then this
+; package's own, whole.
+Var LauncherFirst
+
 !macro NSIS_HOOK_PREINSTALL
+  !macroundef CheckIfAppIsRunning
+  !include "${LAUNCHER_HOOKS}\in-use.nsh"
+  StrCpy $LauncherFirst "0"
+  ${IfNot} ${FileExists} "$INSTDIR\${MAINBINARYNAME}.exe"
+    StrCpy $LauncherFirst "1"
+  ${EndIf}
   !insertmacro LAUNCHER_WRITE_BESIDE "${MAINBINARYNAME}.exe" "${MAINBINARYSRCPATH}"
 !macroend
 
 !macro NSIS_HOOK_POSTINSTALL
-  !insertmacro LAUNCHER_PUT_IN_PLACE "${MAINBINARYNAME}.exe"
+  !insertmacro LAUNCHER_PUT_IN_PLACE "${MAINBINARYNAME}.exe" $LauncherFirst
   WriteRegStr SHCTX "${LAUNCHER_LINKS}" "" "URL:${PRODUCTNAME}"
   WriteRegStr SHCTX "${LAUNCHER_LINKS}" "URL Protocol" ""
   WriteRegStr SHCTX "${LAUNCHER_LINKS}\DefaultIcon" "" "$\"$INSTDIR\${MAINBINARYNAME}.exe$\",0"
@@ -110,7 +136,7 @@ FunctionEnd
   !if /FileExists "${LAUNCHER_UNINSTALLER}"
     !insertmacro LAUNCHER_WRITE_BESIDE "launcher-uninstall.exe" "${LAUNCHER_UNINSTALLER}"
     File "/oname=launcher-uninstall.exe" "${LAUNCHER_UNINSTALLER}"
-    !insertmacro LAUNCHER_PUT_IN_PLACE "launcher-uninstall.exe"
+    !insertmacro LAUNCHER_PUT_IN_PLACE "launcher-uninstall.exe" "1"
     WriteRegStr SHCTX "${UNINSTKEY}" "UninstallString" "$\"$INSTDIR\launcher-uninstall.exe$\" --uninstall"
     WriteRegStr SHCTX "${UNINSTKEY}" "QuietUninstallString" "$\"$INSTDIR\launcher-uninstall.exe$\" --uninstall --silent"
   !endif

@@ -867,6 +867,9 @@ pub struct InstanceSummary {
     pub phone_resolution: crate::phone_resolution::PhoneResolution,
     /// Fenek Skins is added to the game where a jar exists for it.
     pub launcher_skins: bool,
+    /// The launcher leaves the mod out after its crash, though it is on.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub skins_away: bool,
     /// "Stop the broken thing" (variant C): the guard is on, whether this game and
     /// loader can have it now, and what it stopped in the last game that stopped anything.
     pub guard: bool,
@@ -962,6 +965,7 @@ impl InstanceSummary {
             open_console: instance.open_console,
             phone_resolution: instance.phone_resolution,
             launcher_skins: instance.launcher_skins,
+            skins_away: instance.without_skins_mod(),
             guard: instance.guard,
             guard_offered: crate::skins_mod::guards(
                 &instance.version_id,
@@ -1262,6 +1266,10 @@ pub struct RunSummary {
     /// the core's own note, never sent).
     #[serde(skip)]
     pub mac_window_ahead: bool,
+    /// The backend this game was told to draw with, else the one it said it draws with
+    /// (the core's own note, never sent).
+    #[serde(skip)]
+    pub drew: Option<crate::graphics::Backend>,
     /// True once the game's window has appeared (by OS window detection or log marker).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub window_opened: bool,

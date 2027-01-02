@@ -223,12 +223,12 @@ pub fn found_nothing(lang: Lang, clean: u32) -> String {
 
 /// "The other 69 say it's clean".
 pub fn others_clean(lang: Lang, clean: u32) -> String {
-    lang.say("un.virus.others", &[("n", Arg::Text(&clean.to_string()))])
+    number(lang, "un.virus.others", clean)
 }
 
 /// "of 70", under the ring's number.
 pub fn of_antiviruses(lang: Lang, all: u32) -> String {
-    lang.say("un.virus.of", &[("total", Arg::Text(&all.to_string()))])
+    lang.say("un.virus.of", &[("total", Arg::Number(u64::from(all)))])
 }
 
 /// "Version 1.2.9, checked yesterday".
@@ -247,6 +247,34 @@ pub fn checked(lang: Lang, version: &str, when: &When) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A count given as text fits no catalog with plural forms, and the fallback shows instead.
+    #[test]
+    fn counts_of_antiviruses_are_said_in_every_catalog() {
+        let en = Lang::En;
+        for &lang in super::super::langs() {
+            for n in [1, 2, 3, 5, 11, 21, 69, 70] {
+                let said = [
+                    doubt(lang, n),
+                    found_nothing(lang, n),
+                    others_clean(lang, n),
+                    of_antiviruses(lang, n),
+                ];
+                let fallback = [
+                    doubt(en, n),
+                    found_nothing(en, n),
+                    others_clean(en, n),
+                    of_antiviruses(en, n),
+                ];
+                for (said, fallback) in said.iter().zip(&fallback) {
+                    assert!(lang == en || said != fallback, "{} {said}", lang.tag());
+                }
+                for counted in &said[2..] {
+                    assert!(counted.contains(&n.to_string()), "{} {counted}", lang.tag());
+                }
+            }
+        }
+    }
 
     #[test]
     fn names_stand_out() {

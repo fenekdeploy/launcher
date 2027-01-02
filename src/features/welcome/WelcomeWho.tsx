@@ -1,3 +1,4 @@
+import { ErrorLine } from '../../components/ErrorLine';
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { Button } from '../../components/Button';
 import { HelpTip } from '../../components/HelpTip';
@@ -382,9 +383,9 @@ export function WelcomeWho({ snapshot, onNext }: { snapshot: AppSnapshot; onNext
           )}
         </span>
         {(shownBad && !fits) || add.error !== null ? (
-          <p id={errorId} className={styles.error} role="alert">
+          <ErrorLine id={errorId} className={styles.error}>
             {add.error ?? t.nickBad}
-          </p>
+          </ErrorLine>
         ) : null}
         {/* The rule once: the error says it when the nick does not fit. */}
         <p

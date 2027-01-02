@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-filming-worlds"
+description = "Enables the filming_worlds command without any pre-configured scope."
+commands.allow = ["filming_worlds"]
+
+[[permission]]
+identifier = "deny-filming-worlds"
+description = "Denies the filming_worlds command without any pre-configured scope."
+commands.deny = ["filming_worlds"]

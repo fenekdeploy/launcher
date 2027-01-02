@@ -10,15 +10,16 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <application>
-        <!-- 4096 Game Loop scenarios, one bit a try (LabPlay): 1 plays as a player would,
+        <!-- 32768 Game Loop scenarios, one bit a try (LabPlay): 1 plays as a player would,
              +1 the nearest view, +2 Java's quick compiler alone, +4 two starts, +8 no kept
              shader translations, +16 the newest game, +32 texture updates sent as they
              come, +64 the world caught up the game's own way, +128 looks at the
              drawing thread, +256 Vulkan, +512 1.16.5, +1024 zink,
-             +2048 zink in tiles. run.mjs always names the one it wants. -->
+             +2048 zink in tiles, +4096 a modpack, +8192 small texture updates sent together,
+             +16384 the driver's work on a thread of its own. run.mjs always names the one it wants. -->
         <meta-data
             android:name="com.google.test.loops"
-            android:value="4096" />
+            android:value="32768" />
         <activity
             android:name=".game.GameActivity"
             android:exported="true"

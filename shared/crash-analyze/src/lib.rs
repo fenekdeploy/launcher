@@ -19,8 +19,8 @@ use serde::{Deserialize, Serialize};
 
 pub use kinds::{
     ANALYZER_VERSION, CLOSED_BY_PLAYER, CONSOLE_QUESTION_LIMIT, CoreDiagnosis, CrashAction,
-    CrashInput, CrashKind, CrashNote, ExitInfo, RunFile, closed_by_its_window, compute_signature,
-    is_console_question,
+    CrashInput, CrashKind, CrashNote, ExitInfo, RunFile, SkinsFault, closed_by_its_window,
+    compute_signature, is_console_question,
 };
 pub use meta::{GameMeta, LogLevel, ModEntry, count_levels, game_of, level, unwrapped};
 pub use rules::{
@@ -637,6 +637,76 @@ Stacktrace:
         let other = report.replace("OutOfMemoryError", "IllegalStateException");
         let d = analyze_log(&other).diagnosis.expect("a known cause");
         assert_eq!(d.kind, "mod_failed_to_load");
+        // Forge's module before the class: more memory for the game would take the
+        // computer's last (a player's 1.20.1, 2026-12-31).
+        let forge = "\
+[Chunk Render Task Executor #2/ERROR] ChunkBuilder: Chunk build failed
+java.lang.OutOfMemoryError
+\tat MC-BOOTSTRAP/org.lwjgl@3.3.1+7/org.lwjgl.system.MemoryUtil.nmemReallocChecked(MemoryUtil.java:496)
+Process exited with code -805306369
+";
+        let d = analyze_log(forge).diagnosis.expect("a known cause");
+        assert_eq!(d.kind, "system_memory");
+        // The error and its frame are all there is.
+        let short: Vec<&str> = forge.lines().skip(1).take(2).collect();
+        let d = analyze_log(&short.join("\n"))
+            .diagnosis
+            .expect("a known cause");
+        assert_eq!(d.kind, "system_memory");
+    }
+
+    /// Windows' own code for a window that stopped responding: not the game's memory.
+    #[test]
+    fn a_window_closed_as_not_responding_is_not_memory() {
+        let diagnose = |loading, max_heap_mib, recommended, options: &[String]| {
+            let output =
+                ["[Render thread/INFO]: Created: 16x16 minecraft:textures/atlas".to_owned()];
+            diagnose_with(
+                &CrashInput {
+                    exit: ExitInfo {
+                        code: Some(-805_306_369),
+                        signal: None,
+                    },
+                    output: &output,
+                    crash_report: None,
+                    jvm_error: None,
+                    max_heap_mib,
+                    recommended_heap_mib: recommended,
+                    console_question: false,
+                    loading,
+                    jvm_options: options,
+                    sandbox: None,
+                },
+                &[],
+            )
+            .expect("a known cause")
+        };
+        // Before the menu: only the player's patience was short.
+        let early = diagnose(true, 4096, Some(8192), &[]);
+        assert_eq!(early.kind, CrashKind::NotResponding);
+        assert_eq!(early.signature, "not_responding:area=loading");
+        assert!(early.actions.is_empty());
+        assert!(!early.details.contains_key("suggested"));
+        // Later: more memory where the installation has less than it should.
+        let played = diagnose(false, 4096, Some(6144), &[]);
+        assert_eq!(played.kind, CrashKind::NotResponding);
+        assert!(!played.details.contains_key("area"));
+        assert_eq!(played.details["suggested"], "6144");
+        assert_eq!(played.actions, [CrashAction::MemorySettings]);
+        let enough = diagnose(false, 6144, Some(6144), &[]);
+        assert!(!enough.details.contains_key("suggested"));
+        assert!(enough.actions.is_empty());
+        // The player's own Java options hold the memory: it is changed there.
+        let own = diagnose(false, 4096, Some(6144), &["-Xmx3G".to_owned()]);
+        assert_eq!(own.details["memory"], "3072");
+        assert_eq!(own.actions, [CrashAction::JavaSettings]);
+        let large = diagnose(false, 4096, Some(6144), &["-Xmx8G".to_owned()]);
+        assert!(large.actions.is_empty());
+        // A log given to read says the same, without the numbers it does not know.
+        let log = analyze_log("[main/INFO]: Hello\nProcess exited with code -805306369\n");
+        let d = log.diagnosis.expect("a known cause");
+        assert_eq!(d.kind, "not_responding");
+        assert!(!d.details.contains_key("memory"));
     }
 
     #[test]

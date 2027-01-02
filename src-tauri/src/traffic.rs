@@ -133,7 +133,7 @@ fn slot(source: SourcePolicy) -> usize {
         | SourcePolicy::Routes
         | SourcePolicy::MojangSkins => 3,
         // RTX Remix is a mod.
-        SourcePolicy::ModsCatalog | SourcePolicy::RtxRemix => 4,
+        SourcePolicy::ModsCatalog | SourcePolicy::RtxRemix | SourcePolicy::Filming => 4,
     }
 }
 

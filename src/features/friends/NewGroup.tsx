@@ -1,3 +1,4 @@
+import { ErrorLine } from '../../components/ErrorLine';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '../../components/Button';
 import { Field } from '../../components/Field';
@@ -82,11 +83,7 @@ export function NewGroup({
           </label>
         ))}
       </fieldset>
-      {action.error !== null && (
-        <p className={styles.error} role="alert">
-          {action.error}
-        </p>
-      )}
+      {action.error !== null && <ErrorLine className={styles.error}>{action.error}</ErrorLine>}
       <div className={styles.inline}>
         <Button
           type="submit"

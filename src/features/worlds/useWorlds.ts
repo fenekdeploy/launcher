@@ -40,9 +40,20 @@ export function useWorldsState(): WorldsState {
   return state;
 }
 
-/** The room this computer gets ready, hosts or is a guest in, if any. */
-export function activeRoom(state: WorldsState): string | null {
-  return state.preparing?.room ?? state.hosting?.room ?? state.guest?.room ?? null;
+/** The rooms this computer is in or gets ready for: its own open world and a friend's,
+ * which go side by side. */
+export function roomsHere(state: WorldsState): { own: string | null; visit: string | null } {
+  const { preparing, hosting, guest } = state;
+  const joining = preparing?.stage === 'joining';
+  return {
+    own: hosting?.room ?? (joining ? null : (preparing?.room ?? null)),
+    visit: guest?.room ?? (joining ? preparing.room : null),
+  };
+}
+
+/** Whether this computer can go to a friend's world: its own one open here may stay so. */
+export function canJoin(state: WorldsState): boolean {
+  return state.preparing === null && state.guest === null;
 }
 
 /** How often rooms are asked again, for their open state and players. */

@@ -175,7 +175,7 @@
 /* Always there for screen readers; shows only with a line in it. */
 .toastPlace {
   position: fixed;
-  inset-block-end: calc(var(--bar-height) + var(--space-4));
+  inset-block-end: calc(var(--bar-height) + var(--tab-bar-height, 0px) + var(--space-4));
   inset-inline: var(--rail-width) 0;
   z-index: 6;
   display: flex;
@@ -205,9 +205,8 @@
 }
 
 .toastText {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
 }
 
 .toastButton {
@@ -1009,4 +1008,12 @@
 /* No status dots on a phone: the words say the state. */
 :root[data-android] .state::before {
   content: none;
+}
+
+/* A phone on its side has no tabs at the foot: the screens stand in a column. */
+@media (min-width: 601px) and (max-width: 1000px) and (max-height: 500px) {
+  .toastPlace {
+    inset-block-end: calc(var(--bar-height) + var(--space-4));
+    inset-inline-start: var(--side-width);
+  }
 }

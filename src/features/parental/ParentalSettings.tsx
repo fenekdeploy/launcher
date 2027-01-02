@@ -177,7 +177,7 @@ export function ParentalSettings({
           triesLeft={triesLeft}
           waitUntil={view.waitUntil}
           pending={setPin.pending || unlock.pending}
-          error={(asking === 'enter' ? unlock.error : setPin.error) ?? null}
+          error={asking === 'enter' ? unlock.error : setPin.error}
           onClose={() => {
             setAsking(null);
             setTriesLeft(null);

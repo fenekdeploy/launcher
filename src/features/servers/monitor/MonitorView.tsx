@@ -1,3 +1,4 @@
+import { ErrorLine } from '../../../components/ErrorLine';
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Button } from '../../../components/Button';
 import { Icon } from '../../../components/Icon';
@@ -371,11 +372,7 @@ function PlayBlock({
       <p className={styles.status} role="status">
         {copied ? s.copied : view.note ? strings.feed.gameRunning : ''}
       </p>
-      {view.error !== null && (
-        <p className={styles.error} role="alert">
-          {view.error}
-        </p>
-      )}
+      {view.error !== null && <ErrorLine className={styles.error}>{view.error}</ErrorLine>}
     </div>
   );
 }
@@ -1376,6 +1373,9 @@ export function MonitorView({
                 strip={page !== null}
                 network={snapshot.network}
                 text={state === 'busy' ? m.busy : m.failed}
+                report={
+                  state === 'busy' ? null : { category: 'feed', subcategory: 'servers_catalog' }
+                }
                 onRetry={() => {
                   setRefreshes((n) => n + 1);
                 }}

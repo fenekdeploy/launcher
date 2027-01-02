@@ -18,8 +18,12 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  * The cape drawn waving ({@link WavyCape}), then again in its glow if it has one. 26.1 and 26.2
  * submit it with a crumbling overlay after it, 26.3 without: each release has one of the
  * two calls, so each hook is optional.
+ *
+ * <p>Gives way to a mod that draws capes itself: of two redirects of one call the game
+ * keeps the mixin of higher priority, 1000 unless a mod says otherwise. Such a mod then draws
+ * our cape its own way.
  */
-@Mixin(CapeLayer.class)
+@Mixin(value = CapeLayer.class, priority = 500)
 abstract class CapeLayerMixin {
     private static final String SUBMIT = "submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/client/renderer/entity/state/AvatarRenderState;FF)V";
     private static final String DRAW = "Lnet/minecraft/client/renderer/SubmitNodeCollector;submitModel(Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/rendertype/RenderType;III";

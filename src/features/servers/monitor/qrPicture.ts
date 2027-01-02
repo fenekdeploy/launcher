@@ -6,3 +6,8 @@ export function serverQrSvg(link: string, size: number, title: string): string |
   const matrix = qrOf(link, undefined, 'H');
   return matrix === null ? null : qrSvgOf(matrix, size, title, mark);
 }
+
+/** An SVG as an address a picture takes. */
+export function svgUrl(svg: string): string {
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}

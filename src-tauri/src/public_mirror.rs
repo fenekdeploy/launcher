@@ -395,6 +395,14 @@ impl PublicMirror {
         self.apply_policy();
     }
 
+    /// The country of the player's address, once it is known.
+    pub fn country(&self) -> Option<String> {
+        self.country
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .clone()
+    }
+
     /// The mirror's URL for a file of `source` at `url`, if it copies it.
     pub fn url_for(&self, source: SourcePolicy, url: &Url) -> Option<Url> {
         if !matches!(

@@ -42,7 +42,7 @@ if (glow) {
 
 // "Stop the broken thing", on only with -Dfenekskins.guard: for the jar built
 // against a release with its hooks (1.17 on), whose gradle.properties set `guard`. Its own
-// Mixin config (guard/fabric-tickable) also guards 1.16, where the level ticks each
+// Mixin config (guard/fabric-tickable) also guards 1.15.2 and 1.16, where the level ticks each
 // tickable block entity itself.
 def guard = findProperty('guard') != null
 if (guard) {
@@ -51,7 +51,21 @@ if (guard) {
         java.srcDir "${rootDir}/guard/bound/java"
         java.srcDir "${rootDir}/guard/index/java"
         java.srcDir "${rootDir}/guard/fabric-tickable/java"
+        java.exclude { it.file == file("${rootDir}/guard/mojang/java/to/fenek/skins/game/GuardDimension.java") }
         resources.srcDir "${rootDir}/guard/fabric-tickable/resources"
+    }
+}
+// The jars built against 1.14.4 and 1.15.1 set `guard_tickable` instead: they name the
+// tickable block entity and the type of dimension themselves.
+def guardTickable = findProperty('guard_tickable') != null
+if (guardTickable) {
+    sourceSets.main {
+        java.srcDir "${rootDir}/guard/mojang/java"
+        java.srcDir "${rootDir}/guard/tickable/java"
+        java.srcDir "${rootDir}/guard/index/java"
+        java.srcDir "${rootDir}/guard/type-dimension/java"
+        java.exclude { it.file == file("${rootDir}/guard/mojang/java/to/fenek/skins/game/GuardDimension.java") }
+        resources.srcDir "${rootDir}/guard/mojang/resources"
     }
 }
 
@@ -69,7 +83,7 @@ tasks.withType(JavaCompile).configureEach {
 processResources {
     inputs.property 'version', project.version
     inputs.property 'minecraft', fabric_range
-    def mixins = '"fenekskins.mixins.json"' + (guard ? ', "fenekskins.guard.mixins.json"' : '') +
+    def mixins = '"fenekskins.mixins.json"' + (guard || guardTickable ? ', "fenekskins.guard.mixins.json"' : '') +
             (glow ? ', "fenekskins.glow.mixins.json"' : '')
     inputs.property 'mixins', mixins
     filesMatching('fabric.mod.json') {

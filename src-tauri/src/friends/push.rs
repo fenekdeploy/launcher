@@ -1,10 +1,12 @@
-//! Pushes for a closed launcher on a phone: a friend wrote or called.
+//! Pushes for a closed launcher on a phone: a friend wrote or called,
+//! came by the invite link, or brought a reward.
 //!
 //! A phone's launcher no longer stays in the background just because the player is
 //! signed in ([`crate::tray`]), so once it is closed it does not hear the live
 //! connection. While signed in and connected, the core asks the app's Kotlin side
 //! (`to.fenek.launcher.push.PushPlugin`) for the phone's Firebase token and gives it to
-//! the friends service (`POST /v1/push`), which pushes only the word `chat` or `call`.
+//! the friends service (`POST /v1/push`), which pushes only one word: `chat`, `call`,
+//! `joined` or `reward`.
 //! The phone writes the notification itself, in the words given here in the launcher's
 //! language, and only when the player keeps chat notifications on. Turning them off
 //! takes the token back; signing out drops it on the phone, so the service's next push
@@ -69,6 +71,8 @@ pub(super) async fn follow<R: Runtime>(friends: &Friends, app: &AppHandle<R>) {
         "on": on,
         "chat": crate::i18n::t(language.as_str(), "friends.pushMessage"),
         "call": crate::i18n::t(language.as_str(), "friends.pushCall"),
+        "joined": crate::i18n::t(language.as_str(), "friends.pushJoined"),
+        "reward": crate::i18n::t(language.as_str(), "friends.pushReward"),
         "channel": crate::i18n::t(language.as_str(), "friends.pushChannel"),
     });
     let token = tokio::task::spawn_blocking(move || {

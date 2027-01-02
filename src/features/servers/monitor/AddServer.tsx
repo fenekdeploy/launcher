@@ -1,3 +1,4 @@
+import { ErrorLine } from '../../../components/ErrorLine';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Button } from '../../../components/Button';
 import { Field } from '../../../components/Field';
@@ -400,9 +401,7 @@ export function AddServer({
     </button>
   );
   const problemLine = problem !== null && (
-    <p className={styles.error} role="alert">
-      {m.problems[problem]}
-    </p>
+    <ErrorLine className={styles.error}>{m.problems[problem]}</ErrorLine>
   );
   const at = step === 'done' ? STEPS.length : STEPS.indexOf(step);
   const stateOf = (index: number) => (index < at ? 'done' : index === at ? 'now' : 'next');

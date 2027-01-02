@@ -56,6 +56,10 @@ export function slotName(item: DecorItem): string {
   return strings.accounts.skins.decor.filters[DECOR_GROUP[item.slot]];
 }
 
+/** How far below the screen a list's cards ask for their pictures. Asked all at once, the
+ * whole catalog took a player 20 seconds (2027-01-01). */
+export const PICTURES_AHEAD = '400px';
+
 const previews = new Map<string, Promise<string>>();
 
 /** A cosmetic's card picture as a `data:` URL; null while it comes. */
@@ -163,9 +167,22 @@ export function useDecorMine(): [DecorMine | null, (mine: DecorMine) => void, bo
   return [mine, setMine, asked];
 }
 
+/** The last press of "Put on", done or not. */
+let wearing: Promise<unknown> = Promise.resolve();
+
 /** Puts these on over what is worn: each takes its slot from what was there. `trophies`
- * makes the trophies to wear of those worn; without it they stay as they are. */
-export async function wearRewards(
+ * makes the trophies to wear of those worn; without it they stay as they are. One goes
+ * after another, whatever window asked: two at once would both read what is worn before
+ * either is put on, and one would be lost. */
+export function wearRewards(
+  ...asked: Parameters<typeof wearOverWorn>
+): ReturnType<typeof wearOverWorn> {
+  const worn = wearing.then(() => wearOverWorn(...asked));
+  wearing = worn.catch(() => undefined);
+  return worn;
+}
+
+async function wearOverWorn(
   items: readonly DecorItem[],
   catalog: DecorCatalog,
   trophies?: (worn: readonly Trophy[]) => Trophy[],

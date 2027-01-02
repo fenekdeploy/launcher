@@ -16,6 +16,7 @@ use std::path::{Path, PathBuf};
 use base64::Engine as _;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
+use sha2::Digest as _;
 use tauri::{AppHandle, Runtime};
 
 use super::{Client, MAX_ANSWER_BYTES, line, our_id, server};
@@ -692,7 +693,8 @@ pub fn meta(
     }))
 }
 
-/// Writes the envelope the catalog takes from an already-opened file (blocking).
+/// Writes the envelope the catalog takes from an already-opened file (blocking), and gives
+/// the SHA-256 of the file as it went in.
 pub fn envelope(
     out: &Path,
     mut source: std::fs::File,
@@ -700,7 +702,7 @@ pub fn envelope(
     meta: &Value,
     icon: Option<(&[u8], &str)>,
     shots: &[(Vec<u8>, &str)],
-) -> LauncherResult<()> {
+) -> LauncherResult<String> {
     let failed =
         |_: std::io::Error| LauncherError::internal("Couldn’t prepare the file for sharing.");
     let zip_failed = |_: zip::result::ZipError| {
@@ -723,14 +725,134 @@ pub fn envelope(
     zip.start_file(format!("file/{upload_name}"), stored)
         .map_err(zip_failed)?;
     source.rewind().map_err(failed)?;
-    let copied = std::io::copy(&mut (&mut source).take(MAX_FILE + 1), &mut zip).map_err(failed)?;
+    let mut hash = sha2::Sha256::new();
+    let mut buffer = vec![0u8; 256 * 1024];
+    let mut copied = 0u64;
+    let mut source = source.take(MAX_FILE + 1);
+    loop {
+        let read = source.read(&mut buffer).map_err(failed)?;
+        if read == 0 {
+            break;
+        }
+        copied += read as u64;
+        hash.update(&buffer[..read]);
+        zip.write_all(&buffer[..read]).map_err(failed)?;
+    }
     if copied > MAX_FILE {
         return Err(LauncherError::invalid_input(
             "This file is larger than 64 MB and can’t be shared.",
         ));
     }
     zip.finish().map_err(zip_failed)?;
-    Ok(())
+    Ok(hex::encode(hash.finalize()))
+}
+
+/// The installation a file is shared from.
+pub struct For {
+    /// Its own folder, where the envelope is made.
+    pub dir: PathBuf,
+    pub game_dir: PathBuf,
+    pub game: String,
+    pub loader: Option<&'static str>,
+}
+
+/// Shares a file of the installation under the name and picture it gives itself, with no
+/// form: a pack's own mods, and those a world with friends lacks. Its title and the answer;
+/// no answer when the file is no longer the one meant by `sha256`, and nothing was sent.
+pub async fn share_as_is<R: Runtime>(
+    app: &AppHandle<R>,
+    client: &Client,
+    from: &For,
+    path: &str,
+    who: &str,
+    sha256: Option<&str>,
+    still_wanted: &(dyn Fn() -> bool + Send + Sync),
+) -> LauncherResult<(String, Option<Uploaded>)> {
+    let (file, kind, name) = resolve(&from.game_dir, path)?;
+    let draft = {
+        let name = name.clone();
+        tauri::async_runtime::spawn_blocking(move || draft(file, kind, &name))
+            .await
+            .map_err(|_| LauncherError::internal("Couldn’t read the file."))??
+    };
+    let title = title_as_is(draft.title, &name);
+    let form = ShareForm {
+        title: title.clone(),
+        summary: draft.summary,
+        who: who.to_owned(),
+        picture: draft.pictures.into_iter().next(),
+        shots: Vec::new(),
+    };
+    let meta = meta(&form, kind, &from.game, from.loader)?;
+    let picture = form.picture.as_deref().and_then(|p| picture_bytes(p).ok());
+    let (file, _, _) = resolve(&from.game_dir, path)?;
+    let part = PartFile::unique(&from.dir);
+    let went_in = {
+        let out = part.path().to_path_buf();
+        let upload = upload_name(&name, kind);
+        tauri::async_runtime::spawn_blocking(move || {
+            envelope(
+                &out,
+                file,
+                &upload,
+                &meta,
+                picture.as_ref().map(|(b, n)| (b.as_slice(), *n)),
+                &[],
+            )
+        })
+        .await
+        .map_err(|_| LauncherError::internal("Couldn’t prepare the file."))??
+    };
+    if sha256.is_some_and(|meant| !meant.eq_ignore_ascii_case(&went_in)) {
+        return Ok((title, None));
+    }
+    // Reading it took a while: the player may have signed in as somebody else meanwhile.
+    if !still_wanted() {
+        return Err(LauncherError::new(
+            crate::error::ErrorCode::OperationCancelled,
+            "The world change was interrupted.",
+        ));
+    }
+    // Friends get it by the room or the pack it goes with: no code of its own.
+    let uploaded = client.upload_own_file(app, part.path()).await?;
+    Ok((title, Some(uploaded)))
+}
+
+/// The title a file shared as is goes by: its own, else its file name, which keeps its
+/// extension where the name alone is too short for the catalog (`a.jar`). Cut to the
+/// catalog's longest.
+fn title_as_is(own: String, file: &str) -> String {
+    let fit = |text: &str| {
+        text.chars()
+            .take(MAX_TITLE)
+            .collect::<String>()
+            .trim()
+            .to_owned()
+    };
+    let named = |text: &str| fit(text).chars().filter(|c| c.is_alphanumeric()).count() >= 2;
+    if named(&own) {
+        return fit(&own);
+    }
+    let stem = match file.len().checked_sub(4) {
+        Some(at) if file.is_char_boundary(at) && file[at..].eq_ignore_ascii_case(".jar") => {
+            &file[..at]
+        }
+        _ => file,
+    };
+    fit(if named(stem) { stem } else { file })
+}
+
+/// What the catalog answered an upload of an own file, before any code is made for it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Uploaded {
+    /// Taken as a new version of the player's own project.
+    New {
+        project_id: String,
+        version_id: String,
+        checking: bool,
+    },
+    /// In the catalog already, or refused.
+    Answered(Shared),
 }
 
 /// What the catalog answered.
@@ -795,6 +917,31 @@ impl Client {
         app: &AppHandle<R>,
         envelope: &Path,
     ) -> LauncherResult<Shared> {
+        match self.upload_own_file(app, envelope).await? {
+            Uploaded::New {
+                project_id,
+                version_id,
+                checking,
+            } => {
+                let share = self.share(app, &version_id, None).await?;
+                Ok(Shared::Shared {
+                    project_id,
+                    version_id,
+                    code: share.code,
+                    checking,
+                })
+            }
+            Uploaded::Answered(shared) => Ok(shared),
+        }
+    }
+
+    /// Uploads a player's own file without making a code for it: what passes a mod to a
+    /// room's friends or along with a pack, who get it by the room or the pack.
+    pub async fn upload_own_file<R: Runtime>(
+        &self,
+        app: &AppHandle<R>,
+        envelope: &Path,
+    ) -> LauncherResult<Uploaded> {
         let bytes = {
             let path = envelope.to_path_buf();
             tauri::async_runtime::spawn_blocking(move || std::fs::read(path))
@@ -817,7 +964,7 @@ impl Client {
             && let Some(p) = value["inCatalog"].as_object()
         {
             let id = p.get("id").and_then(Value::as_str).filter(|i| our_id(i));
-            return Ok(Shared::InCatalog {
+            return Ok(Uploaded::Answered(Shared::InCatalog {
                 project_id: id.ok_or_else(server)?.to_owned(),
                 slug: line(
                     p.get("slug").and_then(Value::as_str).unwrap_or_default(),
@@ -827,7 +974,7 @@ impl Client {
                     p.get("title").and_then(Value::as_str).unwrap_or_default(),
                     200,
                 ),
-            });
+            }));
         }
         if status == 201 {
             let project = value["project"]["id"]
@@ -841,16 +988,14 @@ impl Client {
                 .ok_or_else(server)?
                 .to_owned();
             let checking = value["checking"].as_bool().unwrap_or(false);
-            let share = self.share(app, &version, None).await?;
-            return Ok(Shared::Shared {
+            return Ok(Uploaded::New {
                 project_id: project,
                 version_id: version,
-                code: share.code,
                 checking,
             });
         }
         if let Some(refused) = refused(status, &value) {
-            return Ok(refused);
+            return Ok(Uploaded::Answered(refused));
         }
         Err(super::publish_problem(status, &value))
     }
@@ -859,6 +1004,33 @@ impl Client {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_file_shared_as_is_always_has_a_title_the_catalog_takes() {
+        let title = |own: &str, file: &str| title_as_is(own.to_owned(), file);
+        assert_eq!(title("Better Trees", "trees.jar"), "Better Trees");
+        assert_eq!(title("", "BetterTrees.JAR"), "BetterTrees");
+        assert_eq!(title("x", "a.jar"), "a.jar");
+        assert_eq!(title("", "+.jar"), "+.jar");
+        assert_eq!(title("", "é.jar"), "é.jar");
+        assert_eq!(title("", "ab"), "ab");
+        let long = format!("{}.jar", "a".repeat(120));
+        assert_eq!(title("", &long).chars().count(), MAX_TITLE);
+        assert_eq!(title(&"b".repeat(120), "x.jar").chars().count(), MAX_TITLE);
+        for file in ["a.jar", "+.jar", "Q.JAR", "é.jar", "ab", long.as_str()] {
+            let form = ShareForm {
+                title: title("", file),
+                summary: String::new(),
+                who: "friends".into(),
+                picture: None,
+                shots: Vec::new(),
+            };
+            assert!(
+                meta(&form, "mod", "1.21.1", Some("fabric")).is_ok(),
+                "{file}"
+            );
+        }
+    }
 
     fn zip_of(entries: &[(&str, &[u8])]) -> tempfile::NamedTempFile {
         let file = tempfile::NamedTempFile::new().unwrap();
@@ -883,6 +1055,25 @@ mod tests {
                 .unwrap();
         }
         out
+    }
+
+    #[test]
+    fn the_envelope_tells_which_file_went_in() {
+        let dir = tempfile::tempdir().unwrap();
+        let (jar, out) = (dir.path().join("a.jar"), dir.path().join("out.zip"));
+        std::fs::write(&jar, vec![7u8; 300_000]).unwrap();
+        let mut file = std::fs::File::open(&jar).unwrap();
+        // Read before, as the draft does: the whole file still goes in.
+        file.read_exact(&mut [0u8; 10]).unwrap();
+        let hash = envelope(&out, file, "a.jar", &json!({}), None, &[]).unwrap();
+        assert_eq!(hash, hex::encode(sha2::Sha256::digest(vec![7u8; 300_000])));
+        let mut zip = zip::ZipArchive::new(std::fs::File::open(&out).unwrap()).unwrap();
+        let mut sent = Vec::new();
+        zip.by_name("file/a.jar")
+            .unwrap()
+            .read_to_end(&mut sent)
+            .unwrap();
+        assert_eq!(sent, vec![7u8; 300_000]);
     }
 
     #[test]

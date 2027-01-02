@@ -11,6 +11,7 @@ import net.minecraft.client.renderer.entity.layers.CapeLayer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
+import to.fenek.skins.core.Looks;
 
 /**
  * What glows in the dark for Minecraft 1.15 to 1.20.1, as 1.21.1's: the player drawn
@@ -39,37 +40,78 @@ public final class GlowLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
         if (player.isInvisible()) {
             return;
         }
-        VertexConsumer buffer = buffer(buffers, player.getSkinTextureLocation());
-        if (buffer != null) {
-            model.renderToBuffer(pose, buffer, FenekSkins.FULL_LIGHT, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
-        }
+        draw(Looks.Part.GLOW, pose, () -> {
+            VertexConsumer buffer = buffer(buffers, player.getSkinTextureLocation());
+            if (buffer != null) {
+                model.renderToBuffer(pose, buffer, FenekSkins.FULL_LIGHT, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
+            }
+        });
         DecorLayer.render(model, player, pose, buffers, light);
     }
 
-    /** The cape itself, as the game draws it: what the agents' cape hook calls before its glow. */
+    /** The cape itself, waving: what the agents' cape hook calls before its glow. */
     public static void cloak(PlayerModel<?> model, AbstractClientPlayer player, PoseStack pose,
             VertexConsumer buffer, int light, int overlay, float walk, float ticks) {
-        model.renderCloak(pose, buffer, light, overlay);
-    }
-
-    /** The cape just drawn by its layer, again in its glow if it has one. */
-    public static void cape(PlayerModel<?> model, AbstractClientPlayer player, PoseStack pose,
-            MultiBufferSource buffers) {
-        VertexConsumer buffer = buffer(buffers, player.getCloakTextureLocation());
-        if (buffer != null) {
-            model.renderCloak(pose, buffer, FenekSkins.FULL_LIGHT, OverlayTexture.NO_OVERLAY);
+        if (!draw(Looks.Part.CAPE, pose, () -> WavyCape.render(model, pose, buffer, light, overlay, walk, ticks))) {
+            model.renderCloak(pose, buffer, light, overlay);
         }
     }
 
-    /** The cape layer's draw, with its own arguments: what a jar with no Mixin calls after it. */
-    public static void cape(CapeLayer layer, PoseStack pose, MultiBufferSource buffers, int light,
-            AbstractClientPlayer player, float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks,
-            float netHeadYaw, float headPitch) {
-        cape(layer.getParentModel(), player, pose, buffers);
+    /** The cape just drawn by its layer, again in its glow if it has one, waving as it does. */
+    public static void cape(PlayerModel<?> model, AbstractClientPlayer player, PoseStack pose,
+            MultiBufferSource buffers) {
+        if (!Looks.on(Looks.Part.CAPE)) {
+            return;
+        }
+        draw(Looks.Part.GLOW, pose, () -> {
+            VertexConsumer buffer = buffer(buffers, player.getCloakTextureLocation());
+            if (buffer != null) {
+                WavyCape.again(model, pose, buffer, FenekSkins.FULL_LIGHT, OverlayTexture.NO_OVERLAY);
+            }
+        });
+    }
+
+    /** Before the cape layer draws the cape: it is drawn waving, and the game's own hidden. */
+    public static void before(PlayerModel<?> model, AbstractClientPlayer player, PoseStack pose,
+            MultiBufferSource buffers, int light, float walk, float ticks) {
+        draw(Looks.Part.CAPE, pose, () -> WavyCape.instead(model, pose,
+                buffers.getBuffer(RenderType.entitySolid(player.getCloakTextureLocation())), light,
+                OverlayTexture.NO_OVERLAY, walk, ticks));
+    }
+
+    /** After it: the cape's glow, still in its place. */
+    public static void after(PlayerModel<?> model, AbstractClientPlayer player, PoseStack pose,
+            MultiBufferSource buffers) {
+        WavyCape.show();
+        cape(model, player, pose, buffers);
+    }
+
+    /** What the draw of the cape becomes with no Mixin: its own arguments, then its layer's. */
+    public static void cape(PlayerModel<?> model, PoseStack pose, VertexConsumer buffer, int light, int overlay,
+            CapeLayer layer, PoseStack at, MultiBufferSource buffers, int lit, AbstractClientPlayer player,
+            float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw,
+            float headPitch) {
+        cloak(model, player, pose, buffer, light, overlay, limbSwingAmount, ageInTicks);
+        cape(model, player, pose, buffers);
     }
 
     private static VertexConsumer buffer(MultiBufferSource buffers, ResourceLocation texture) {
         ResourceLocation glow = FenekSkins.glow(texture);
         return glow == null ? null : buffers.getBuffer(RenderType.entityTranslucent(glow));
+    }
+
+    /**
+     * Draws one of our parts ({@link Looks}): false when it is off or failed, and a failed one
+     * leaves the pose where it found it, which the game checks at the end of the frame.
+     */
+    static boolean draw(Looks.Part part, PoseStack pose, Looks.Draw draw) {
+        PoseStack.Pose at = pose.last();
+        if (Looks.draw(part, draw)) {
+            return true;
+        }
+        for (int i = 0; i < 64 && pose.last() != at; i++) {
+            pose.popPose();
+        }
+        return false;
     }
 }

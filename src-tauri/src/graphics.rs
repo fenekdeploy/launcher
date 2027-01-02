@@ -2,7 +2,8 @@
 //!
 //! From 26.2 the game has two graphics backends and the argument
 //! `--graphicsBackend opengl|vulkan`. With the argument the game does not fall back to
-//! the other backend after a crash; in 26.4 its own "Default" picks one at random.
+//! the other backend after a crash; its own "Default" tries Vulkan first, and OpenGL only
+//! where Vulkan does not start (26.4.1; a test build of 26.4 picked one at random).
 //! An installation chooses "As in the game", OpenGL or Vulkan:
 //!
 //! - The argument is built only from [`Backend`], never from text of a form or a file,
@@ -10,7 +11,8 @@
 //! - "As in the game" passes OpenGL when Iris, Oculus or OptiFine is on and draws its
 //!   shaders only on OpenGL (Iris before 1.12, Oculus, OptiFine; Iris 1.12 for 26.3 and
 //!   26.4 has its own Vulkan renderer), nothing when the game's own setting names a
-//!   backend, and otherwise the backend the game last ran on, so 26.4 does not flip.
+//!   backend, OpenGL once the game crashed on Vulkan here, and otherwise the backend the
+//!   game last ran on.
 //! - The game's own words are read with a size limit, and only the known words count.
 
 use std::io::Read as _;
@@ -123,7 +125,8 @@ pub struct Record {
     /// shared or published again.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub for_other: Option<Backend>,
-    /// The game crashed in its graphics on Vulkan here: a pack's Vulkan is not taken.
+    /// The game crashed in its graphics on Vulkan here: a pack's Vulkan is not taken, and
+    /// a computer's "As in the game" is OpenGL until that crashes too.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub vulkan_crashed: bool,
     /// The phone's Vulkan driver lacks what this game needs, or there is none,
@@ -262,12 +265,18 @@ impl Record {
     }
 
     /// The game crashed in its graphics: a crash on Vulkan is kept,
-    /// and a pack's Vulkan gives way to "As in the game".
-    pub fn graphics_crashed(&mut self) {
-        let on_vulkan = self.choice == Choice::Vulkan
-            || (self.choice.is_game() && self.last == Some(Backend::Vulkan));
-        if on_vulkan {
+    /// and a pack's Vulkan gives way to "As in the game". `on` is the backend this very run
+    /// was on, never [`Self::last`], which may be another day's: without one only the
+    /// installation's own choice counts.
+    pub fn graphics_crashed(&mut self, on: Option<Backend>) {
+        let on = on
+            .filter(|_| self.offered || self.phone)
+            .or(self.choice.backend());
+        if on == Some(Backend::Vulkan) {
             self.vulkan_crashed = true;
+        } else if on.is_some() && self.offered && self.choice.is_game() {
+            // OpenGL fails here as well: the game's own order and fallback again.
+            self.vulkan_crashed = false;
         }
         if self.by_pack && self.choice == Choice::Vulkan {
             self.choice = Choice::Game;
@@ -361,6 +370,8 @@ pub struct Folder {
 pub enum Why {
     Chosen,
     Shaders,
+    /// The game crashed on Vulkan in this installation.
+    VulkanCrashed,
     Last,
     /// A phone's "Smoothest" where Vulkan is not for this phone.
     Phone,
@@ -373,6 +384,7 @@ impl Why {
         match self {
             Self::Chosen => "chosen for the installation",
             Self::Shaders => "this shader mod draws only on OpenGL",
+            Self::VulkanCrashed => "the game crashed on Vulkan here",
             Self::Last => "the backend the game last ran on",
             Self::Phone => "the phone's own choice",
             Self::PhoneVulkan => "the phone's driver has all the game needs",
@@ -384,6 +396,7 @@ impl Why {
 pub fn decide(
     choice: Choice,
     last: Option<Backend>,
+    vulkan_crashed: bool,
     folder: Folder,
     offered: bool,
 ) -> Option<(Backend, Why)> {
@@ -398,6 +411,9 @@ pub fn decide(
     }
     if folder.preferred.is_some() {
         return None;
+    }
+    if vulkan_crashed {
+        return Some((Backend::Opengl, Why::VulkanCrashed));
     }
     last.map(|backend| (backend, Why::Last))
 }
@@ -737,7 +753,7 @@ mod tests {
         // A graphics crash on the pack's Vulkan: noted, and the pack's choice goes.
         let mut crashed = Record::default();
         crashed.take_pack(Some(Backend::Vulkan), None, false);
-        crashed.graphics_crashed();
+        crashed.graphics_crashed(None);
         assert_eq!(
             (crashed.choice, crashed.by_pack, crashed.vulkan_crashed),
             (Choice::Game, false, true)
@@ -747,14 +763,17 @@ mod tests {
         // The player's own Vulkan stays theirs after a crash; the crash button offers OpenGL.
         let mut own = Record::default();
         own.chosen_by_hand(Choice::Vulkan);
-        own.graphics_crashed();
+        own.graphics_crashed(None);
         assert_eq!((own.choice, own.vulkan_crashed), (Choice::Vulkan, true));
         // An OpenGL crash says nothing about Vulkan.
         let mut gl = Record {
             last: Some(Backend::Opengl),
             ..Record::default()
         };
-        gl.graphics_crashed();
+        gl.graphics_crashed(gl.last);
+        assert!(!gl.vulkan_crashed);
+        // Vulkan named by the cause counts only for a game that has the choice.
+        gl.graphics_crashed(Some(Backend::Vulkan));
         assert!(!gl.vulkan_crashed);
     }
 
@@ -878,24 +897,24 @@ mod tests {
         };
         let last = Some(Backend::Vulkan);
         // No lwjgl-vulkan: never an argument.
-        assert_eq!(decide(Choice::Vulkan, last, none, false), None);
+        assert_eq!(decide(Choice::Vulkan, last, false, none, false), None);
         // A chosen backend wins over everything.
         assert_eq!(
-            decide(Choice::Vulkan, None, shaders, true),
+            decide(Choice::Vulkan, None, false, shaders, true),
             Some((Backend::Vulkan, Why::Chosen))
         );
         assert_eq!(
-            decide(Choice::Opengl, last, own, true),
+            decide(Choice::Opengl, last, false, own, true),
             Some((Backend::Opengl, Why::Chosen))
         );
         // "As in the game": shaders first, then the game's own setting, then the last one.
         assert_eq!(
-            decide(Choice::Game, last, shaders, true),
+            decide(Choice::Game, last, false, shaders, true),
             Some((Backend::Opengl, Why::Shaders))
         );
-        assert_eq!(decide(Choice::Game, last, own, true), None);
+        assert_eq!(decide(Choice::Game, last, false, own, true), None);
         assert_eq!(
-            decide(Choice::Game, last, none, true),
+            decide(Choice::Game, last, false, none, true),
             Some((Backend::Vulkan, Why::Last))
         );
         // Iris with its own Vulkan renderer (1.12+) holds nothing: the game's own
@@ -906,13 +925,14 @@ mod tests {
             ..none
         };
         assert_eq!(
-            decide(Choice::Game, last, iris_vulkan, true),
+            decide(Choice::Game, last, false, iris_vulkan, true),
             Some((Backend::Vulkan, Why::Last))
         );
         assert_eq!(
             decide(
                 Choice::Game,
                 last,
+                false,
                 Folder {
                     preferred: Some(Backend::Vulkan),
                     ..iris_vulkan
@@ -921,7 +941,71 @@ mod tests {
             ),
             None
         );
-        assert_eq!(decide(Choice::Game, None, none, true), None);
+        assert_eq!(decide(Choice::Game, None, false, none, true), None);
+    }
+
+    #[test]
+    fn after_a_crash_on_vulkan_as_in_the_game_is_opengl() {
+        let none = Folder::default();
+        let launch =
+            |r: &Record, folder| decide(r.choice, r.last, r.vulkan_crashed, folder, r.offered);
+        // As the launch service keeps a crash: noted, and the last backend forgotten.
+        let crash = |r: &mut Record| {
+            r.graphics_crashed(r.last);
+            r.last = None;
+        };
+        let mut record = Record {
+            offered: true,
+            last: Some(Backend::Vulkan),
+            ..Record::default()
+        };
+        crash(&mut record);
+        let opengl = Some((Backend::Opengl, Why::VulkanCrashed));
+        assert_eq!(launch(&record, none), opengl);
+        // It stays there once the game has run on OpenGL.
+        record.last = Some(Backend::Opengl);
+        assert_eq!(launch(&record, none), opengl);
+        // The game's own setting and the player's choice still win.
+        let own = Folder {
+            preferred: Some(Backend::Vulkan),
+            ..none
+        };
+        assert_eq!(launch(&record, own), None);
+        let mut chosen = record;
+        chosen.chosen_by_hand(Choice::Vulkan);
+        assert_eq!(launch(&chosen, none), Some((Backend::Vulkan, Why::Chosen)));
+        // OpenGL crashes too: back to the game's own order, which can fall back.
+        crash(&mut record);
+        assert_eq!(launch(&record, none), None);
+        // A game that ended while Vulkan started, before it said what it runs on.
+        let mut early = Record {
+            offered: true,
+            ..Record::default()
+        };
+        early.graphics_crashed(Some(Backend::Vulkan));
+        assert_eq!(launch(&early, none), opengl);
+        // A game held to OpenGL that ran on Vulkan before.
+        let mut held = Record {
+            offered: true,
+            last: Some(Backend::Vulkan),
+            ..Record::default()
+        };
+        held.graphics_crashed(Some(Backend::Opengl));
+        assert!(!held.vulkan_crashed);
+        // Nothing says what this run was on: nothing is learned.
+        held.graphics_crashed(None);
+        assert!(!held.vulkan_crashed);
+        early.graphics_crashed(None);
+        assert!(early.vulkan_crashed);
+        // A phone keeps the note: it decides in its own way.
+        let mut phone = Record {
+            phone: true,
+            vulkan_crashed: true,
+            last: Some(Backend::Opengl),
+            ..Record::default()
+        };
+        phone.graphics_crashed(phone.last);
+        assert!(phone.vulkan_crashed);
     }
 
     #[test]
@@ -1031,7 +1115,7 @@ mod tests {
         );
         let found = folder(root);
         assert!(found.shaders && found.shaders_on_vulkan);
-        assert_eq!(decide(Choice::Game, None, found, true), None);
+        assert_eq!(decide(Choice::Game, None, false, found, true), None);
         // Iris 1.11 for 26.2 has none: OpenGL.
         std::fs::remove_file(&new_iris).unwrap();
         let old_iris = mods.join("iris-fabric-1.11.4+mc26.2.jar");
@@ -1048,7 +1132,7 @@ mod tests {
         let found = folder(root);
         assert!(found.shaders && !found.shaders_on_vulkan);
         assert_eq!(
-            decide(Choice::Game, Some(Backend::Vulkan), found, true),
+            decide(Choice::Game, Some(Backend::Vulkan), false, found, true),
             Some((Backend::Opengl, Why::Shaders))
         );
         // A jar that is not a zip, or an empty one, is OpenGL only.

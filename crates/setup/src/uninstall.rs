@@ -2,9 +2,10 @@
 //!
 //! The order: wait for a running game (the window asks the player to leave it), then
 //! the NSIS package's own uninstaller silently in place (`_?=`: it closes the
-//! launcher, removes the program, the shortcuts and the app list's entry), then, when
-//! asked, the games, mods and worlds and the sign-ins. This program is in the folder
-//! it removes, so a `cmd` that waits for it to end removes it and the folder last.
+//! launcher, removes the program, the shortcuts and the app list's entry; where it is
+//! gone or does not run, this program removes them itself), then, when asked, the games,
+//! mods and worlds and the sign-ins. This program is in the folder it removes, so a `cmd`
+//! that waits for it to end removes it and the folder last.
 #![allow(unsafe_code)]
 
 use std::os::windows::process::CommandExt;
@@ -21,11 +22,13 @@ use windows::Win32::System::Threading::CREATE_NO_WINDOW;
 use windows::core::HSTRING;
 
 use crate::engine::{self, Disk};
+use crate::health::{self, Program};
 use crate::help::{self, Look, Reply};
 use crate::plan::{Env, LAUNCHER_EXE};
 use crate::reason;
 use crate::remove::{self, NSIS_UNINSTALLER};
-use crate::sys;
+use crate::ui::layout::Code;
+use crate::{moved, sys};
 
 const ACCOUNT_SUFFIX: &str = ".to.fenek.launcher";
 
@@ -34,8 +37,34 @@ const ACCOUNT_SUFFIX: &str = ".to.fenek.launcher";
 pub enum Failure {
     /// No launcher in this program's folder.
     NotInstalled,
-    /// The NSIS package's uninstaller failed; its exit code.
-    Package(Option<i32>),
+    /// `launcher.exe` could not be removed: how the package's own uninstaller ended
+    /// ([`Ran::letter`]) and Windows' number, when it gave one.
+    Stayed(Option<Code>),
+}
+
+/// How the NSIS package's own uninstaller ended.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Ran {
+    Well,
+    /// Its exit code: 2 when it could not close the launcher.
+    Error(Option<i32>),
+    /// Windows did not start it, with its number: an antivirus or a policy blocks it. No
+    /// number: it is damaged.
+    Blocked(Option<u32>),
+    /// Its file is gone.
+    Missing,
+}
+
+impl Ran {
+    /// The letter of the code the player sees (`E-32`).
+    fn letter(self) -> char {
+        match self {
+            Ran::Well => 'E',
+            Ran::Error(_) => 'X',
+            Ran::Blocked(_) => 'B',
+            Ran::Missing => 'N',
+        }
+    }
 }
 
 /// The launcher this program removes.
@@ -86,8 +115,7 @@ impl Target {
     }
 
     pub fn installed(&self) -> bool {
-        let dir = Path::new(&self.program);
-        dir.join(NSIS_UNINSTALLER).is_file() || dir.join(LAUNCHER_EXE).is_file()
+        removable(&self.program).is_ok()
     }
 
     /// The folder with the games, mods and worlds, as the window names it.
@@ -157,50 +185,131 @@ pub fn game_running_for(target: &Target) -> bool {
             && game_running(&default))
 }
 
-/// Whether the program can be removed: the NSIS package's uninstaller is there.
-/// Asked before anything else goes, so a damaged install keeps its shortcuts and
-/// start with Windows instead of losing them and staying.
+/// Whether this program has a launcher to remove. Our own uninstaller beside the package's
+/// or beside `launcher.exe` says so, or Windows' app list: both names alone may be another
+/// program's. Asked before anything else goes.
 pub fn removable(program: &str) -> Result<(), Failure> {
     let dir = Path::new(program);
-    if dir.join(NSIS_UNINSTALLER).is_file() {
+    let both = [NSIS_UNINSTALLER, moved::UNINSTALLER];
+    let there = both.iter().all(|name| dir.join(name).is_file())
+        || moved::is_ours(dir, sys::installed_dir().as_deref())
+        || sys::listed(program);
+    if there {
         Ok(())
-    } else if dir.join(LAUNCHER_EXE).is_file() {
-        Err(Failure::Package(None))
     } else {
         Err(Failure::NotInstalled)
     }
 }
 
-/// The NSIS package's uninstaller, silently and in place; then its own file, which
-/// it cannot remove while it runs.
+/// How long a file another program holds is tried: a launcher still closing, an antivirus
+/// that looks at it.
+const HELD_WAIT: Duration = Duration::from_secs(10);
+
+/// Removes the program, its shortcuts and its entry in Windows' app list: the package's
+/// own uninstaller does it, silently and in place, and this program what it did not.
 pub fn remove_program(program: &str) -> Result<(), Failure> {
     removable(program)?;
-    let dir = Path::new(program);
-    let nsis = dir.join(NSIS_UNINSTALLER);
+    let entry = sys::listed(program).then(sys::app_entry);
+    let result = finish(program, run_package(program), HELD_WAIT);
+    // The package takes the entry away even when `launcher.exe` stays: without it the
+    // player could not start the removal again.
+    if let (Err(_), Some(entry)) = (&result, entry) {
+        sys::put_back_entry(&entry);
+    }
+    result
+}
+
+/// The NSIS package's uninstaller, silently and in place.
+fn run_package(program: &str) -> Ran {
+    let nsis = Path::new(program).join(NSIS_UNINSTALLER);
+    match health::program(&nsis) {
+        Program::Missing => return Ran::Missing,
+        // Not started: Windows would show a box of its own about it and wait for an answer.
+        Program::Damaged => return Ran::Blocked(None),
+        Program::Whole | Program::Unknown => {}
+    }
     let status = Command::new(&nsis)
         .arg("/S")
         // NSIS takes the folder unquoted, as the last argument.
         .raw_arg(format!("_?={program}"))
-        .status()
-        .map_err(|_| Failure::Package(None))?;
-    if !status.success() {
-        return Err(Failure::Package(status.code()));
+        .status();
+    match status {
+        Ok(status) if status.success() => Ran::Well,
+        Ok(status) => Ran::Error(status.code()),
+        Err(e) => Ran::Blocked(moved::number(&e)),
     }
-    if dir.join(LAUNCHER_EXE).exists() {
-        return Err(Failure::Package(None));
+}
+
+/// What is left to do after the package's uninstaller, which `ran` so: it tries
+/// `launcher.exe` once and passes silently over one that is held.
+fn finish(program: &str, ran: Ran, wait: Duration) -> Result<(), Failure> {
+    let dir = Path::new(program);
+    let exe = dir.join(LAUNCHER_EXE);
+    let stayed = remove_held(&exe, wait, || sys::stop_program(&exe)).err();
+    let number = stayed.as_ref().and_then(moved::number);
+    // A program that runs cannot be removed, but can be renamed: with the shortcuts and
+    // the entry gone already, `clean_up_later` takes the renamed one.
+    let aside = stayed.is_some()
+        && ran == Ran::Well
+        && std::fs::rename(&exe, dir.join(remove::LAUNCHER_OLD)).is_ok();
+    crate::log::line(&format!(
+        "remove package={ran:?} launcher={} number={number:?}",
+        match (stayed.is_some(), aside) {
+            (false, _) => "gone",
+            (true, true) => "renamed",
+            (true, false) => "stayed",
+        }
+    ));
+    if stayed.is_some() && !aside {
+        return Err(Failure::Stayed(number.map(|n| Code(ran.letter(), n))));
+    }
+    if ran != Ran::Well {
+        remove_rest(program, &exe);
     }
     // The NSIS stub may still be closing, or the antivirus may still hold it, when its
     // exit is seen: on the ARM laptop its file was left (Package run, 2026-11-17).
-    let deadline = std::time::Instant::now() + Duration::from_secs(10);
-    while std::fs::remove_file(&nsis).is_err() && nsis.exists() {
-        if std::time::Instant::now() >= deadline {
-            break;
+    let _ = remove_held(&dir.join(NSIS_UNINSTALLER), wait, || ());
+    // A mending that waited for a restart has nothing left to mend.
+    sys::forget_mend_after_restart();
+    Ok(())
+}
+
+/// Removes the file, trying again while another program holds it, `between` the tries.
+fn remove_held(path: &Path, wait: Duration, between: impl Fn()) -> std::io::Result<()> {
+    let deadline = std::time::Instant::now() + wait;
+    loop {
+        match std::fs::remove_file(path) {
+            Ok(()) => return Ok(()),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(()),
+            // Also where Windows refuses even to look at the file: it is not known gone.
+            Err(e) => {
+                if std::time::Instant::now() >= deadline {
+                    return Err(e);
+                }
+            }
         }
+        between();
         std::thread::sleep(Duration::from_millis(200));
     }
-    // A mending that waited for a restart has nothing left to mend.
-    crate::sys::forget_mend_after_restart();
-    Ok(())
+}
+
+/// What the package's uninstaller takes besides the program, when it did not run to its
+/// end: what an install cut short left, the shortcuts that lead here, and in the registry
+/// only what names this launcher.
+fn remove_rest(program: &str, exe: &Path) {
+    let dir = Path::new(program);
+    for name in remove::LEFTOVERS {
+        let _ = std::fs::remove_file(dir.join(name));
+    }
+    if let Some(exe) = exe.to_str() {
+        for shortcut in sys::own_shortcut_folders()
+            .iter()
+            .flat_map(|folder| health::leading_here(folder, exe))
+        {
+            let _ = std::fs::remove_file(shortcut);
+        }
+    }
+    sys::forget_launcher(program);
 }
 
 /// How long the launcher's own run may take before it is stopped.
@@ -514,7 +623,7 @@ pub fn silent() -> u8 {
     if let Err(f) = removable(&target.program) {
         return match f {
             Failure::NotInstalled => 12,
-            Failure::Package(_) => 11,
+            Failure::Stayed(_) => 11,
         };
     }
     // The launcher takes its own things away while it is still there, asking nothing.
@@ -526,7 +635,7 @@ pub fn silent() -> u8 {
             0
         }
         Err(Failure::NotInstalled) => 12,
-        Err(Failure::Package(_)) => 11,
+        Err(Failure::Stayed(_)) => 11,
     }
 }
 
@@ -596,5 +705,122 @@ mod tests {
         write(u32::MAX - 3, me.to_str().unwrap());
         assert!(!game_running(&data_s));
         std::fs::remove_dir_all(&data).unwrap();
+    }
+
+    /// A launcher's folder with its programs, `launcher.exe` a real one.
+    fn installed(name: &str) -> (PathBuf, String) {
+        let dir = std::env::temp_dir().join(format!("setup-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let system = PathBuf::from(sys::system_dir().unwrap());
+        std::fs::copy(system.join("cmd.exe"), dir.join(LAUNCHER_EXE)).unwrap();
+        for other in [NSIS_UNINSTALLER, moved::UNINSTALLER] {
+            std::fs::write(dir.join(other), "no program").unwrap();
+        }
+        let program = dir.to_str().unwrap().to_owned();
+        (dir, program)
+    }
+
+    /// Opened so that nobody may remove or rename it, as an antivirus does.
+    fn held(path: &Path) -> std::fs::File {
+        crate::win::trust::open_locked(path).unwrap()
+    }
+
+    #[test]
+    fn a_launcher_held_for_a_moment_is_removed() {
+        let (dir, program) = installed("held-moment");
+        let file = held(&dir.join(LAUNCHER_EXE));
+        let release = std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_millis(900));
+            drop(file);
+        });
+        assert_eq!(finish(&program, Ran::Well, Duration::from_secs(8)), Ok(()));
+        release.join().unwrap();
+        assert!(!dir.join(LAUNCHER_EXE).exists());
+        assert!(!dir.join(NSIS_UNINSTALLER).exists());
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    /// The code names how the package's uninstaller ended and Windows' word on the file.
+    #[test]
+    fn a_launcher_held_for_good_stays_with_its_code() {
+        let (dir, program) = installed("held-good");
+        let file = held(&dir.join(LAUNCHER_EXE));
+        let wait = Duration::from_millis(400);
+        for (ran, letter) in [(Ran::Well, 'E'), (Ran::Error(Some(2)), 'X')] {
+            let stayed = finish(&program, ran, wait);
+            assert_eq!(stayed, Err(Failure::Stayed(Some(Code(letter, 32)))));
+        }
+        // The rest is there still, for another try.
+        assert!(dir.join(NSIS_UNINSTALLER).exists());
+        assert_eq!(removable(&program), Ok(()));
+        drop(file);
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    /// One that runs and has no window to be found by is put aside once the package has
+    /// taken everything else, and stays while it has not.
+    #[test]
+    fn a_running_launcher_is_renamed_after_the_package() {
+        let (dir, program) = installed("runs");
+        let mut child = Command::new(dir.join(LAUNCHER_EXE))
+            // Waits for a command that never comes.
+            .stdin(std::process::Stdio::piped())
+            .stdout(std::process::Stdio::null())
+            .creation_flags(CREATE_NO_WINDOW.0)
+            .spawn()
+            .unwrap();
+        let wait = Duration::from_millis(400);
+        let stayed = finish(&program, Ran::Missing, wait);
+        assert_eq!(stayed, Err(Failure::Stayed(Some(Code('N', 5)))));
+        assert!(dir.join(LAUNCHER_EXE).exists());
+        assert_eq!(finish(&program, Ran::Well, wait), Ok(()));
+        assert!(!dir.join(LAUNCHER_EXE).exists());
+        assert!(dir.join(remove::LAUNCHER_OLD).exists());
+        child.kill().unwrap();
+        child.wait().unwrap();
+        assert!(erase(&[program]));
+    }
+
+    /// A package's uninstaller that Windows does not start, or that is gone: the program
+    /// goes all the same, and a file of the player's stays.
+    #[test]
+    fn without_the_packages_uninstaller_the_program_goes() {
+        let (dir, program) = installed("no-package");
+        std::fs::write(dir.join("mine.txt"), "mine").unwrap();
+        std::fs::write(dir.join(remove::LAUNCHER_OLD), "old").unwrap();
+        assert_eq!(run_package(&program), Ran::Blocked(None));
+        assert_eq!(remove_program(&program), Ok(()));
+        let left = |dir: &Path| {
+            let names = std::fs::read_dir(dir).unwrap();
+            let mut names: Vec<_> = names.map(|e| e.unwrap().file_name()).collect();
+            names.sort();
+            names
+        };
+        assert_eq!(left(&dir), [moved::UNINSTALLER, "mine.txt"]);
+        std::fs::remove_dir_all(&dir).unwrap();
+
+        let (dir, program) = installed("no-package");
+        std::fs::remove_file(dir.join(NSIS_UNINSTALLER)).unwrap();
+        assert_eq!(run_package(&program), Ran::Missing);
+        assert_eq!(remove_program(&program), Ok(()));
+        assert_eq!(left(&dir), [moved::UNINSTALLER]);
+        assert_eq!(remove_program(&program), Err(Failure::NotInstalled));
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    /// Another program's `launcher.exe` and `uninstall.exe` beside a renamed copy of this
+    /// one are not ours.
+    #[test]
+    fn another_programs_launcher_is_not_removed() {
+        let (dir, program) = installed("theirs");
+        std::fs::remove_file(dir.join(moved::UNINSTALLER)).unwrap();
+        assert_eq!(remove_program(&program), Err(Failure::NotInstalled));
+        assert!(dir.join(NSIS_UNINSTALLER).exists());
+        assert!(dir.join(LAUNCHER_EXE).exists());
+        std::fs::remove_file(dir.join(NSIS_UNINSTALLER)).unwrap();
+        assert_eq!(remove_program(&program), Err(Failure::NotInstalled));
+        assert!(dir.join(LAUNCHER_EXE).exists());
+        std::fs::remove_dir_all(dir).unwrap();
     }
 }

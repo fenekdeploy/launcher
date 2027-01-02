@@ -38,3 +38,17 @@
 :global(:root[data-android]) .scene img {
   block-size: 11rem;
 }
+
+/* "Report this error" as plain words on a line of its own, at the card's text edge. */
+.report {
+  flex-basis: 100%;
+}
+
+.report > button {
+  margin-inline-start: calc(-0.875rem - 1px);
+}
+
+:root[data-android] .report > button {
+  inline-size: 100%;
+  margin-inline-start: 0;
+}

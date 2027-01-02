@@ -110,6 +110,7 @@ const kinds: CrashKind[] = [
   'server_hang',
   'debug_crash',
   'game_crash',
+  'not_responding',
   'terminated',
   'console_question',
   'phone_memory',
@@ -436,6 +437,57 @@ describe('CrashHelp', () => {
     };
     expect(undo.request.payload).toEqual({ instanceId: 'i-1', worlds: true });
     expect(screen.queryByRole('button', { name: 'Put back as it was' })).toBeNull();
+  });
+
+  it('starts a game closed while it loaded again, and offers memory only later', () => {
+    mockIPC(() => null);
+    const onPlay = vi.fn();
+    const show = (over: Partial<CrashDiagnosis>) =>
+      render(
+        <CrashHelp
+          instance={instanceFixture({ id: 'i-1' })}
+          run={{
+            ...run,
+            exitCode: -805306369,
+            diagnosis: {
+              ...diagnosis,
+              kind: 'not_responding',
+              details: {},
+              evidence: [],
+              suspects: [],
+              notes: [],
+              actions: [],
+              report: null,
+              ...over,
+            },
+          }}
+          onEditSettings={() => undefined}
+          onOpenBackups={() => undefined}
+          onPlay={onPlay}
+          busy={false}
+        />,
+      );
+    const loading = show({ details: { area: 'loading' } });
+    expect(loading.container).toHaveTextContent('The game was closed while loading');
+    expect(loading.container).toHaveTextContent('that’s normal, just wait');
+    expect(actionNames().slice(0, 2)).toEqual(['Play again', 'Ask Fenek']);
+    fireEvent.click(screen.getByRole('button', { name: 'Play again' }));
+    expect(onPlay).toHaveBeenCalledWith('i-1');
+    loading.unmount();
+
+    const played = show({
+      details: { memory: '4096', suggested: '6144' },
+      actions: ['raise_memory', 'memory_settings'],
+      fix: { memoryMib: 6144 },
+    });
+    expect(played.container).toHaveTextContent('The game froze and was closed');
+    expect(actionNames().slice(0, 2)).toEqual(['Give the game 6.0 GiB', 'Ask Fenek']);
+    played.unmount();
+
+    // Enough memory already: nothing about it.
+    show({ details: { memory: '6144' } });
+    expect(screen.queryByRole('button', { name: /GiB|Memory/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Play again' })).toBeNull();
   });
 
   it('offers the game again once a mod is off: two buttons, Fenek and Details in words', async () => {
@@ -1408,5 +1460,102 @@ describe('CrashHelp', () => {
         }
       }
     }
+  });
+
+  // Every cause as the player sees it on the card, with "What to do" open.
+  it.each<[string, CrashKind, Record<string, string>]>([
+    ...kinds.map((kind): [string, CrashKind, Record<string, string>] => [kind, kind, full]),
+    ['a library for desktop Linux', 'mod_failed_to_load', { ...full, area: 'android_native' }],
+    ['a library not aligned', 'mod_failed_to_load', { ...full, area: 'android_align' }],
+    [
+      'a library for the other Mac',
+      'mod_failed_to_load',
+      { ...full, area: 'macos_arch', have: 'x86_64', need: 'arm64' },
+    ],
+    ['a library for another system', 'mod_failed_to_load', { ...full, area: 'platform_native' }],
+    ['the loader’s list of mods', 'game_crash', { ...full, area: 'loader_mod_list' }],
+    ['a Mac’s window', 'native_crash', { ...full, area: 'macos_window' }],
+    ['LabyMod stopped', 'broken_installation', { area: 'labymod_guard' }],
+    ['the sandbox', 'sandbox_denied', full],
+  ])('says on the card what happened and what to do: %s', async (_, kind, details) => {
+    mockIPC(() => null);
+    const crash: CrashDiagnosis = {
+      ...diagnosis,
+      kind,
+      details,
+      notes: [],
+      suspects: [],
+      actions: ['open_config', 'open_game_folder', 'java_settings', 'loader_settings', 'backups'],
+    };
+    render(
+      <CrashHelp
+        instance={instanceFixture({ id: 'i-1' })}
+        run={{ ...run, signal: 11, diagnosis: crash }}
+        onEditSettings={() => undefined}
+        onOpenBackups={() => undefined}
+        busy={false}
+      />,
+    );
+    const text = crashText(crash);
+    const card = await screen.findByRole('region', { name: 'Why the game stopped' });
+    expect(card).toHaveTextContent(text.cause.replace(/\s+/g, ' ').trim());
+    whatToDo();
+    expect(screen.getByRole('tooltip')).toHaveTextContent(text.fix.replace(/\s+/g, ' ').trim());
+    fireEvent.click(screen.getByRole('button', { name: 'Details' }));
+    expect(card).toHaveTextContent('Signal 11');
+    expect(card.textContent).not.toMatch(/\{|undefined|\bnone\b/);
+  });
+
+  // Each fix: what its button says, what is said once it is done, and a failure of it.
+  it.each<[string, CrashAction, CrashDiagnosis['fix'], Partial<InstanceSummary>, string | null]>([
+    ['repair', 'repair', undefined, {}, 'Repair'],
+    ['less memory', 'raise_memory', { memoryMib: 6144 }, {}, null],
+    ['the right Java', 'install_java', { javaMajor: 21 }, {}, null],
+    ['the other graphics', 'switch_graphics', { graphics: 'opengl' }, {}, null],
+    ['the folder of data', 'move_data', undefined, {}, null],
+    ['a mod off', 'disable_mod', { disable: 'create.jar' }, {}, null],
+    [
+      'no sandbox',
+      'without_sandbox',
+      undefined,
+      { sandbox: { on: true, offline: false, support: 'full' } },
+      null,
+    ],
+  ])('does the fix and says so, or why it could not: %s', async (_, action, fix, own) => {
+    let refuse = true;
+    mockIPC((cmd) => {
+      const quiet = /^(mods_fix|crash_|bisect_|content_|undo_|stats_|restore_)/.test(cmd);
+      if (!quiet && refuse) throw new Error('The disk is read-only.');
+      return null;
+    });
+    const crash: CrashDiagnosis = {
+      ...diagnosis,
+      kind: 'missing_dependency',
+      notes: [],
+      actions: [action],
+      ...(fix === undefined ? {} : { fix }),
+    };
+    render(
+      <CrashHelp
+        instance={instanceFixture({ id: 'i-1', ...own })}
+        run={{ ...run, diagnosis: crash }}
+        onEditSettings={() => undefined}
+        onOpenBackups={() => undefined}
+        onPlay={() => undefined}
+        busy={false}
+      />,
+    );
+    const [first] = screen.getAllByRole('button').filter((b) => !b.hasAttribute('aria-label'));
+    if (first === undefined) throw new Error('no button');
+    fireEvent.click(first);
+    expect(await screen.findByText(/read-only/)).toBeVisible();
+    refuse = false;
+    await waitFor(() => {
+      expect(first).toBeEnabled();
+    });
+    fireEvent.click(first);
+    await waitFor(() => {
+      expect(screen.queryByText(/read-only/)).toBeNull();
+    });
   });
 });

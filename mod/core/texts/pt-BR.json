@@ -12,6 +12,8 @@
   "rejoin.back": "Você vai voltar ao mundo automaticamente. Não precisa apertar nada.",
   "rejoin.closed": "O dono fechou o mundo ou o servidor parou de funcionar muitas vezes. Você poderá voltar quando o mundo abrir de novo.",
   "rejoin.closedTitle": "O mundo está fechado",
+  "rejoin.lostTitle": "Conexão com o mundo perdida",
+  "rejoin.lostWhy": "A sua internet ou a do dono do mundo caiu.",
   "rejoin.menu": "Voltar ao menu",
   "rejoin.title": "O mundo está reiniciando…",
   "rejoin.waited": "Aguardando há {time}",

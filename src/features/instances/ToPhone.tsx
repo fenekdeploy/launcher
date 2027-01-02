@@ -166,7 +166,7 @@ export function ToPhone({ instance, onClose }: { instance: InstanceSummary; onCl
         error === null ? (
           <Loading label={t.preparing} />
         ) : (
-          <Notice tone="danger">
+          <Notice tone="danger" error={error}>
             <p id={leadId}>{error}</p>
           </Notice>
         )

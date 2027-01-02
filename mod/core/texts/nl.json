@@ -12,6 +12,8 @@
   "rejoin.back": "U keert automatisch terug naar de wereld. U hoeft nergens op te drukken.",
   "rejoin.closed": "De host heeft de wereld gesloten, of de server is te vaak gecrasht. U kunt terugkeren zodra de wereld weer open is.",
   "rejoin.closedTitle": "De wereld is gesloten",
+  "rejoin.lostTitle": "Verbinding met de wereld verbroken",
+  "rejoin.lostWhy": "Je internetverbinding of die van de host is weggevallen.",
   "rejoin.menu": "Terug naar menu",
   "rejoin.title": "De wereld start opnieuw…",
   "rejoin.waited": "Wachten: {time}",

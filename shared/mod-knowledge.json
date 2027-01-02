@@ -1,0 +1,199 @@
+{
+  "rtxConflicts": [],
+  "gamepadHas": [],
+  "gamepadPhone": {
+    "needsLibrary": ["controllable"],
+    "stops": {
+      "controllable": [
+        "1.12.2",
+        "1.13.2",
+        "1.14.2",
+        "1.14.3",
+        "1.14.4",
+        "1.15",
+        "1.15.1",
+        "1.15.2",
+        "1.16.1",
+        "1.16.2"
+      ]
+    }
+  },
+  "touchKeys": [
+    {
+      "mod": "fenekzoom",
+      "key": "key.fenekzoom.zoom",
+      "name": "Zoom",
+      "word": "zoom",
+      "usual": "key.keyboard.c",
+      "hold": true
+    },
+    {
+      "mod": "fenekpocketdebug",
+      "key": "key.fenekpocketdebug.cycle_card",
+      "name": "Pocket Debug",
+      "word": "card",
+      "usual": "key.keyboard.f7"
+    },
+    {
+      "mod": "fenekchestatlas",
+      "key": "key.fenekchestatlas.open_atlas",
+      "name": "Chest Atlas",
+      "word": "chests",
+      "usual": "key.keyboard.k"
+    },
+    {
+      "mod": "fenekrunenotes",
+      "key": "key.fenekrunenotes.open_codex",
+      "name": "Rune Notes",
+      "word": "runes",
+      "usual": "key.keyboard.r"
+    },
+    {
+      "mod": "fenekbackpacks",
+      "key": "key.fenekbackpacks.open",
+      "name": "Backpacks",
+      "word": "backpack",
+      "usual": "key.keyboard.b"
+    },
+    {
+      "mod": "fenekdynamiclights",
+      "key": "key.fenekdynamiclights.toggle",
+      "name": "Dynamic Lights",
+      "word": "lights",
+      "usual": "key.keyboard.g"
+    },
+    {
+      "mod": "fenekphysics",
+      "key": "key.fenekphysics.grab",
+      "name": "Physics",
+      "word": "physics",
+      "usual": "key.keyboard.z"
+    },
+    {
+      "mod": "fenekhealthbar",
+      "key": "key.fenekhealthbar.config",
+      "name": "Health Bar",
+      "word": "health",
+      "usual": "key.keyboard.h"
+    },
+    {
+      "mod": "feneklite",
+      "key": "key.feneklite.toggle",
+      "name": "Lite Shaders",
+      "word": "shaders",
+      "usual": "key.keyboard.f10"
+    },
+    {
+      "mod": "feneknemesis",
+      "key": "key.feneknemesis.open_ledger",
+      "name": "Nemesis",
+      "word": "nemesis",
+      "usual": "key.keyboard.n"
+    },
+    {
+      "mod": "fenekelytraslot",
+      "key": "key.fenekelytraslot.open_config",
+      "name": "Elytra Slot",
+      "word": "elytra",
+      "usual": "key.keyboard.x"
+    },
+    {
+      "mod": "fenekeatingmotion",
+      "key": "key.fenekeatingmotion.settings",
+      "name": "Eating Motion",
+      "word": "eating",
+      "usual": "key.keyboard.y"
+    },
+    {
+      "mod": "fenekambientpulse",
+      "key": "key.fenekambientpulse.settings",
+      "name": "Ambient Pulse",
+      "word": "sounds",
+      "usual": "key.keyboard.i"
+    },
+    {
+      "mod": "fenekchristmas",
+      "key": "key.fenekchristmas.config",
+      "name": "Christmas",
+      "word": "christmas",
+      "usual": "key.keyboard.j"
+    },
+    {
+      "mod": "fenekworldledger",
+      "key": "key.fenekworldledger.open_ledger",
+      "name": "World Ledger",
+      "word": "ledger"
+    },
+    {
+      "mod": "zoomify",
+      "key": "zoomify.key.zoom",
+      "name": "Zoomify",
+      "word": "zoom",
+      "hold": true
+    },
+    {
+      "mod": "ok_zoomer",
+      "key": "key.ok_zoomer.zoom",
+      "name": "Ok Zoomer",
+      "word": "zoom",
+      "hold": true
+    },
+    {
+      "mod": "xaeroworldmap",
+      "key": "gui.xaero_open_map",
+      "name": "World Map",
+      "word": "map"
+    },
+    {
+      "mod": "journeymap",
+      "key": "key.journeymap.map_toggle_alt",
+      "name": "JourneyMap",
+      "word": "map"
+    },
+    {
+      "mod": "voicechat",
+      "key": "key.voice_chat",
+      "name": "Voice Chat",
+      "word": "voice"
+    },
+    {
+      "mod": "travelersbackpack",
+      "key": "key.travelersbackpack.inventory",
+      "name": "Backpack",
+      "word": "backpack"
+    },
+    {
+      "mod": "sophisticatedbackpacks",
+      "key": "key.sophisticatedbackpacks.open_backpack",
+      "name": "Backpack",
+      "word": "backpack"
+    },
+    {
+      "mod": "emotecraft",
+      "key": "key.emotecraft.fastchoose",
+      "name": "Emotecraft",
+      "word": "emotes"
+    },
+    {
+      "mod": "combat_roll",
+      "key": "keybinds.combat_roll.roll",
+      "name": "Combat Roll",
+      "word": "roll"
+    },
+    {
+      "mod": "freecam",
+      "key": "key.freecam.toggle",
+      "name": "Freecam"
+    },
+    {
+      "mod": "curios",
+      "key": "key.curios.open.desc",
+      "name": "Curios"
+    },
+    {
+      "mod": "accessories",
+      "key": "accessories.key.open_accessories_screen",
+      "name": "Accessories"
+    }
+  ]
+}

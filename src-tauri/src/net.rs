@@ -106,6 +106,10 @@ pub enum SourcePolicy {
     /// the update server only, checked against the sums of
     /// `shared/linux-arm-natives.json`. Not on the mirror.
     LinuxArm,
+    /// Filming worlds of Fenek Studio's mods: files of our site's build under
+    /// `/assets/film-` only, checked against the SHA-256 of the signed list. Not on the
+    /// mirror.
+    Filming,
 }
 
 // `launchermeta` is Mojang's previous metadata host; older descriptors still
@@ -249,6 +253,7 @@ const ALL_SOURCE_HOSTS: &[&str] = &[
     "api.onedrive.com",
     GOOGLE_API_HOST,
     "upd.lapi.sh",
+    "fenek.to",
     "mediafilez.forgecdn.net",
     "sessionserver.mojang.com",
     "textures.minecraft.net",
@@ -302,6 +307,9 @@ pub const PHONE_NATIVES_PATH: &str = "/phone-natives/";
 const LINUX_ARM_HOSTS: &[&str] = &["upd.lapi.sh"];
 /// The only path [`SourcePolicy::LinuxArm`] reaches there.
 pub const LINUX_ARM_PATH: &str = "/linux-arm/";
+const FILMING_HOSTS: &[&str] = &["fenek.to"];
+/// The only files [`SourcePolicy::Filming`] reaches there.
+const FILMING_PATH: &str = "/assets/film-";
 /// The only path [`SourcePolicy::PhoneJava`] reaches there.
 pub const PHONE_JAVA_PATH: &str = "/phone-java/";
 /// The only path [`SourcePolicy::ExtraVersions`] reaches there.
@@ -338,6 +346,7 @@ impl SourcePolicy {
             Self::PhoneMesa => PHONE_MESA_HOSTS,
             Self::PhoneNatives => PHONE_NATIVES_HOSTS,
             Self::LinuxArm => LINUX_ARM_HOSTS,
+            Self::Filming => FILMING_HOSTS,
         }
     }
 
@@ -390,6 +399,7 @@ impl SourcePolicy {
                 | Self::PhoneMesa
                 | Self::PhoneNatives
                 | Self::LinuxArm
+                | Self::Filming
         )
     }
 
@@ -446,6 +456,8 @@ impl SourcePolicy {
             && (self != Self::PhoneMesa || url.path().starts_with(PHONE_MESA_PATH))
             && (self != Self::PhoneNatives || url.path().starts_with(PHONE_NATIVES_PATH))
             && (self != Self::LinuxArm || url.path().starts_with(LINUX_ARM_PATH))
+            && (self != Self::Filming
+                || (url.path().starts_with(FILMING_PATH) && url.query().is_none()))
             // Our mirror as a loader source: ModLoader's copies only.
             && (self != Self::ModLoaders
                 || url.host_str() != Some(crate::mirror::MIRROR_HOST)
@@ -1862,6 +1874,7 @@ mod tests {
             SourcePolicy::PhoneMesa,
             SourcePolicy::PhoneNatives,
             SourcePolicy::LinuxArm,
+            SourcePolicy::Filming,
         ];
         // Exhaustive match so adding a new SourcePolicy without adding it above fails to compile.
         for policy in all {
@@ -1891,7 +1904,8 @@ mod tests {
                 | SourcePolicy::PhoneJava
                 | SourcePolicy::PhoneMesa
                 | SourcePolicy::PhoneNatives
-                | SourcePolicy::LinuxArm => {}
+                | SourcePolicy::LinuxArm
+                | SourcePolicy::Filming => {}
             }
             for host in policy.hosts() {
                 assert!(ALL_SOURCE_HOSTS.contains(host), "{host}");

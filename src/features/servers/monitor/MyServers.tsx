@@ -1,3 +1,4 @@
+import { ErrorLine } from '../../../components/ErrorLine';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Button } from '../../../components/Button';
 import { Confirm } from '../../../components/Confirm';
@@ -24,7 +25,7 @@ import type {
   MyServer,
   MyServers as Mine,
 } from '../../../lib/contracts';
-import { ipc, monitorProblem } from '../../../lib/ipc';
+import { ipc, monitorProblem, saidAs } from '../../../lib/ipc';
 import { isolate, numberLocale, strings } from '../../../lib/strings';
 import { LauncherSignIn } from '../../accounts/LauncherSignIn';
 import { ServerIcon } from '../ServerIcon';
@@ -106,7 +107,8 @@ function ListedSwitch({ server, onSaved }: { server: MyServer; onSaved: () => vo
     try {
       await ipc.monitorEdit(server.id, { listed: on });
       onSaved();
-    } catch {
+    } catch (e) {
+      saidAs(y.listedFailed, e);
       setChosen(null);
       setFailed(true);
     } finally {
@@ -122,11 +124,7 @@ function ListedSwitch({ server, onSaved }: { server: MyServer; onSaved: () => vo
         pending={busy}
         onChange={(on) => void change(on)}
       />
-      {failed && (
-        <p className={styles.error} role="alert">
-          {y.listedFailed}
-        </p>
-      )}
+      {failed && <ErrorLine className={styles.error}>{y.listedFailed}</ErrorLine>}
     </div>
   );
 }
@@ -214,11 +212,7 @@ function AboutTab({
           setSaved(null);
         }}
       />
-      {problem !== null && (
-        <p className={styles.error} role="alert">
-          {m.problems[problem]}
-        </p>
-      )}
+      {problem !== null && <ErrorLine className={styles.error}>{m.problems[problem]}</ErrorLine>}
       <div className={styles.saveBar}>
         <p className={styles.saveText} role="status">
           {saved === 'sent' ? (
@@ -290,11 +284,7 @@ function LookTab({ server, onSaved }: { server: MyServer; onSaved: () => void })
         </div>
       )}
       <p className={styles.hint}>{y.bannerHint}</p>
-      {problem !== null && (
-        <p className={styles.error} role="alert">
-          {m.problems[problem]}
-        </p>
-      )}
+      {problem !== null && <ErrorLine className={styles.error}>{m.problems[problem]}</ErrorLine>}
       <div className={forms.actions}>
         <Button
           variant="primary"
@@ -672,9 +662,7 @@ function PeopleTab({
             </p>
           )}
           {alertProblem !== null && (
-            <p className={styles.error} role="alert">
-              {m.problems[alertProblem]}
-            </p>
+            <ErrorLine className={styles.error}>{m.problems[alertProblem]}</ErrorLine>
           )}
         </div>
       )}
@@ -707,11 +695,7 @@ function PeopleTab({
             </Button>
           </div>
         ))}
-      {problem !== null && (
-        <p className={styles.error} role="alert">
-          {m.problems[problem]}
-        </p>
-      )}
+      {problem !== null && <ErrorLine className={styles.error}>{m.problems[problem]}</ErrorLine>}
     </div>
   );
 }
@@ -1057,7 +1041,14 @@ export function MyServers({
             <LauncherSignIn account={snapshot.account.launcherAccount} />
           </>
         ) : problem !== null && mine === null ? (
-          <LoadFailed network={snapshot.network} text={m.problems[problem]} onRetry={reload} />
+          <LoadFailed
+            network={snapshot.network}
+            text={m.problems[problem]}
+            report={
+              problem === 'signed_out' ? null : { category: 'feed', subcategory: 'servers_catalog' }
+            }
+            onRetry={reload}
+          />
         ) : mine === null ? (
           <Loading label={y.loading} />
         ) : open !== undefined && chosen !== null ? (

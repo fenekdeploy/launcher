@@ -1,3 +1,4 @@
+import { strings } from '../../../lib/strings';
 import {
   cleanup,
   fireEvent,
@@ -228,5 +229,29 @@ describe('Key conflicts', () => {
     fireEvent.click(change);
     expect(within(list).queryByRole('button', { name: 'Press a key' })).toBeNull();
     expect(payloads(calls, 'key_set')).toEqual([]);
+  });
+});
+
+describe('every action of the game', () => {
+  it('names each by the game’s own words', async () => {
+    const names = Object.keys(strings.keyConflicts.vanilla).filter((name) => name !== 'hotbar');
+    core(
+      view({
+        conflicts: [...names, 'hotbar.3'].map((name, i) => ({
+          key: [
+            'key.keyboard.space',
+            'key.mouse.left',
+            'key.mouse.right',
+            'key.mouse.middle',
+            'key.mouse.4',
+          ][i % 5] as string,
+          modifier: null,
+          actions: [{ id: `key.${name}`, name: '', owner: '', vanilla: true }, jei],
+        })),
+      }),
+    );
+    render(<KeyConflictsCard instance={instance} running={false} />);
+    const dialog = await openList();
+    expect(within(dialog).getAllByText(strings.keyConflicts.vanilla.sneak)[0]).toBeVisible();
   });
 });

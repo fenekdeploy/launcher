@@ -1,3 +1,4 @@
+import { ErrorLine } from '../../components/ErrorLine';
 import { useMemo, useRef } from 'react';
 import { Button } from '../../components/Button';
 import { Icon } from '../../components/Icon';
@@ -113,11 +114,7 @@ function FirstRow({
           {strings.feed.gameRunning}
         </p>
       )}
-      {error !== null && (
-        <p className={styles.error} role="alert">
-          {error}
-        </p>
-      )}
+      {error !== null && <ErrorLine className={styles.error}>{error}</ErrorLine>}
     </li>
   );
 }

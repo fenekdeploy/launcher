@@ -1106,6 +1106,27 @@ fn the_guard_is_in_every_loaders_jar_from_1_16_5() {
     ] {
         assert!(!legacy_guarded_build(game, loader), "{game} {loader:?}");
     }
+    // From 1.0.81 every jar of ours but LabyMod's agent.
+    for (game, loader) in [
+        ("1.15.2", Some(Fabric)),
+        ("1.15.2", Some(Forge)),
+        ("1.14.4", Some(Quilt)),
+        ("1.14.4", None),
+        ("1.13.2", Some(Forge)),
+        ("1.13.2", None),
+        ("1.12.2", Some(Forge)),
+        ("26.3", Some(Fabric)),
+    ] {
+        assert!(any_guarded_build(game, loader), "{game} {loader:?}");
+    }
+    for (game, loader) in [
+        ("1.14.4", Some(OptiFine)),
+        ("1.12.2", Some(Cleanroom)),
+        ("1.7.2", Some(Forge)),
+        ("1.21.11", Some(LabyMod)),
+    ] {
+        assert!(!any_guarded_build(game, loader), "{game} {loader:?}");
+    }
 }
 
 #[test]
@@ -1133,6 +1154,28 @@ fn a_world_is_searched_in_only_where_quick_play_opens_it_and_the_jar_counts_tick
         ("1.20.1", Some(OptiFine)),
     ] {
         assert!(!world_probe_build(game, loader), "{game} {loader:?}");
+    }
+    // Before 1.20 the mod opens the world, in every loader's jar.
+    for (game, loader) in [
+        ("1.19.4", Some(Fabric)),
+        ("1.18.2", Some(Forge)),
+        ("1.16.5", Some(Quilt)),
+        ("1.14.4", Some(Forge)),
+        ("1.13.2", Some(Forge)),
+        ("1.8.9", Some(Forge)),
+        ("1.7.10", Some(Forge)),
+    ] {
+        assert!(world_open_build(game, loader), "{game} {loader:?}");
+    }
+    for (game, loader) in [
+        ("1.20.1", Some(Fabric)),
+        ("1.20.4", Some(Forge)),
+        ("1.12.2", None),
+        ("1.12.2", Some(OptiFine)),
+        ("1.12.2", Some(Cleanroom)),
+        ("1.7.2", Some(Forge)),
+    ] {
+        assert!(!world_open_build(game, loader), "{game} {loader:?}");
     }
     assert_eq!(
         probes_worlds("26.3", Some(Fabric)),

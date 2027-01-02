@@ -42,6 +42,76 @@ public final class CapeWave {
         }
     }
 
+    /** Takes the cape's faces one by one. */
+    public interface Faces {
+        /**
+         * @param xyz four corners in the cape part's own space: pixels, y down
+         * @param uv the corners' places in the texture, 0 to 1
+         * @param normal the face's direction, y down
+         */
+        void face(float[] xyz, float[] uv, float[] normal);
+    }
+
+    /** The cape's box, 10 by 16 by 1, in its 64 by 32 texture. */
+    private static final float[] X = {-5f, 5f};
+    private static final float[] Z = {-1f, 0f};
+    /**
+     * The sides of a one-row box as the game's own box lays them out: the direction, the four
+     * corners (each an x, a y and a z, 0 the smaller) and the texture's columns and rows from
+     * the strip's own row.
+     */
+    private static final int[][] SIDES = {
+        {0, -1, 0, 1, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 11, 1},
+        {-1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 1, 2},
+        {0, 0, -1, 1, 0, 0, 0, 0, 0, 0, 1, 0, 1, 1, 0, 1, 1, 11, 2},
+        {1, 0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1, 1, 1, 11, 1, 12, 2},
+        {0, 0, 1, 0, 0, 1, 1, 0, 1, 1, 1, 1, 0, 1, 1, 12, 1, 22, 2},
+    };
+    /** The hem, the last strip's lower face. */
+    private static final int[] HEM = {0, 1, 0, 1, 1, 0, 0, 1, 0, 0, 1, 1, 1, 1, 1, 11, 1, 21, 0};
+
+    /**
+     * The cape's faces with these bends, for releases whose own model parts can't be cut into
+     * strips: strip after strip, each hanging from the last one's lower edge.
+     */
+    public static void faces(float[] bends, Faces out) {
+        double turn = 0;
+        float y = 0f;
+        float z = 0f;
+        for (int row = 0; row < bends.length; row++) {
+            if (row > 0) {
+                y += (float) Math.cos(turn);
+                z += (float) Math.sin(turn);
+            }
+            turn += Math.toRadians(bends[row]);
+            float cos = (float) Math.cos(turn);
+            float sin = (float) Math.sin(turn);
+            for (int[] side : SIDES) {
+                face(side, row, y, z, cos, sin, out);
+            }
+            if (row == bends.length - 1) {
+                face(HEM, 0, y, z, cos, sin, out);
+            }
+        }
+    }
+
+    private static void face(int[] side, int row, float y, float z, float cos, float sin, Faces out) {
+        float[] xyz = new float[12];
+        for (int k = 0; k < 4; k++) {
+            float down = side[4 + k * 3];
+            float back = Z[side[5 + k * 3]];
+            xyz[k * 3] = X[side[3 + k * 3]];
+            xyz[k * 3 + 1] = y + down * cos - back * sin;
+            xyz[k * 3 + 2] = z + down * sin + back * cos;
+        }
+        float left = side[15] / 64f;
+        float top = (side[16] + row) / 32f;
+        float right = side[17] / 64f;
+        float bottom = (side[18] + row) / 32f;
+        out.face(xyz, new float[] {right, top, left, top, left, bottom, right, bottom},
+                new float[] {side[0], side[1] * cos - side[2] * sin, side[1] * sin + side[2] * cos});
+    }
+
     private static float clamp(float value, float min, float max) {
         return value < min ? min : value > max ? max : value;
     }

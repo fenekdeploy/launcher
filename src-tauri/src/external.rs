@@ -32,6 +32,8 @@ pub enum ExternalLink {
     Discord,
     /// Our official subreddit (r/FenekLauncher): the site's short link.
     Reddit,
+    /// The site's page for writing to us, when the launcher cannot send a report itself.
+    Contact,
 }
 
 impl ExternalLink {
@@ -50,6 +52,7 @@ impl ExternalLink {
             Self::PublicMirror => "public_mirror",
             Self::Discord => "discord",
             Self::Reddit => "reddit",
+            Self::Contact => "contact",
         }
     }
 
@@ -70,6 +73,7 @@ impl ExternalLink {
             Self::PublicMirror => crate::public_mirror::ABOUT,
             Self::Discord => "https://fenek.to/ds/",
             Self::Reddit => "https://fenek.to/rd/",
+            Self::Contact => "https://fenek.to/contact/?about=launcher",
         }
     }
 
@@ -151,8 +155,8 @@ const VK_HOST: &str = "vk.com";
 const RUTUBE_HOST: &str = "rutube.ru";
 const CLIPS_HOST: &str = "clips.twitch.tv";
 /// The site's pages a fixed link opens: the terms, the privacy notice and the short links
-/// to our Discord server and official subreddit.
-const SITE_PAGES: &[&str] = &["/terms/", "/privacy/", "/ds/", "/rd/"];
+/// to our Discord server and official subreddit, and the contact page.
+const SITE_PAGES: &[&str] = &["/terms/", "/privacy/", "/ds/", "/rd/", "/contact/"];
 /// The site's languages the launcher knows (`shared/help-errors.json`, as the site's
 /// addresses write them): a help page opens in the launcher's language when the site has
 /// it, else in the source language.
@@ -211,7 +215,7 @@ pub fn check_allowed(raw: &str) -> LauncherResult<Url> {
 }
 
 /// The help's own pages the launcher links by name (shared/help-pages.json): the phone's
-/// touch controls from "Touch controls on a phone" (stage 5).
+/// touch controls from "Touch controls" (stage 5).
 const HELP_PAGES: &[&str] = &["touch-controls"];
 
 /// A page of the site in a language, as the site links it: the source language at the root, the
@@ -449,6 +453,7 @@ mod tests {
             ExternalLink::PublicMirror,
             ExternalLink::Discord,
             ExternalLink::Reddit,
+            ExternalLink::Contact,
         ] {
             assert!(check_allowed(link.url()).is_ok(), "{link:?}");
         }
@@ -724,6 +729,7 @@ mod tests {
             ExternalLink::PublicMirror,
             ExternalLink::Discord,
             ExternalLink::Reddit,
+            ExternalLink::Contact,
         ];
         for link in all {
             assert_eq!(

@@ -32,7 +32,7 @@ export function useParentPin(): {
         mode="enter"
         triesLeft={triesLeft}
         pending={unlock.pending}
-        error={unlock.error ?? null}
+        error={unlock.error}
         onClose={close}
         onSubmit={(pin) => {
           void unlock.run(pin).then((answer) => {

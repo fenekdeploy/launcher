@@ -12,6 +12,8 @@
   "rejoin.back": "Veți reveni automat în lume. Nu trebuie să apăsați nimic.",
   "rejoin.closed": "Gazda a închis lumea sau serverul s-a oprit din cauza unor erori prea des. Puteți reveni când lumea se va deschide din nou.",
   "rejoin.closedTitle": "Lumea este închisă",
+  "rejoin.lostTitle": "Conexiunea cu lumea s-a întrerupt",
+  "rejoin.lostWhy": "Tu sau gazda ați pierdut conexiunea la internet.",
   "rejoin.menu": "Înapoi la meniu",
   "rejoin.title": "Lumea se repornește…",
   "rejoin.waited": "Așteptăm de {time}",

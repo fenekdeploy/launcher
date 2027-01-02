@@ -7,19 +7,22 @@
 //!
 //! A short link's visit names it the same way with
 //! `.s-<code>` before the creator's: `<stem>.s-tt2.r-<code>.exe`. The launcher
-//! sends that code with a newcomer's steps. The game look's mark (`look.rs`) goes among
+//! sends that code with a newcomer's steps. A friend's invite names it with
+//! `.i-<code>`: the launcher asks the player about it at its first start. The game look's mark (`look.rs`) goes among
 //! them the same way.
 
 /// The letters of a creator's code (`services/earn`'s `CODE_LETTERS`).
 const LETTERS: &[u8] = b"abcdefghjkmnpqrstuvwxyz23456789";
 /// A code's length.
 const LENGTH: usize = 7;
+/// An invite's code's length.
+const INVITE_LENGTH: usize = 8;
 /// Longer names are not the site's.
 const MAX_NAME: usize = 255;
 
-/// The site's marks after a file's own name, `r-` (a creator), `s-` (a short link) and
-/// `g-` (the game look, `look.rs`).
-const MARKS: [&str; 3] = ["r-", "s-", "g-"];
+/// The site's marks after a file's own name, `r-` (a creator), `s-` (a short link), `i-` (a
+/// friend's invite) and `g-` (the game look, `look.rs`).
+const MARKS: [&str; 4] = ["r-", "s-", "i-", "g-"];
 
 /// The word after `mark` among the marks the name ends with, the last one when
 /// there are more.
@@ -57,6 +60,14 @@ pub fn link_from_name(name: &str) -> Option<String> {
         .then(|| code.to_owned())
 }
 
+/// The code of a friend's invite in a file name (`services/friends` invites.rs): eight of
+/// the same letters.
+pub fn invite_from_name(name: &str) -> Option<String> {
+    let code = marked(name, "i-")?;
+    (code.len() == INVITE_LENGTH && code.bytes().all(|b| LETTERS.contains(&b)))
+        .then(|| code.to_owned())
+}
+
 /// `name (3)` is `name`: the browser's mark of a second download.
 fn without_copy_mark(stem: &str) -> &str {
     if let Some(inner) = stem.strip_suffix(')')
@@ -83,6 +94,11 @@ pub fn of_this_program() -> Option<String> {
 /// The short link's code in this program's own file name.
 pub fn link_of_this_program() -> Option<String> {
     link_from_name(&own_name()?)
+}
+
+/// The invite's code in this program's own file name.
+pub fn invite_of_this_program() -> Option<String> {
+    invite_from_name(&own_name()?)
 }
 
 #[cfg(test)]
@@ -119,6 +135,24 @@ mod tests {
         }
         let long = format!("{}.r-abc2345.exe", "a".repeat(300));
         assert_eq!(from_name(&long), None);
+    }
+
+    #[test]
+    fn reads_a_friends_invite_among_the_marks() {
+        let all = "Launcher_0.2.0_x64.s-tt2.i-k7qm3xrp.r-abc2345.g-1_21_4 (1).exe";
+        assert_eq!(invite_from_name(all).as_deref(), Some("k7qm3xrp"));
+        assert_eq!(link_from_name(all).as_deref(), Some("tt2"));
+        assert_eq!(from_name(all).as_deref(), Some("abc2345"));
+        for name in [
+            "Launcher_0.2.0_x64.exe",
+            "Launcher.i-k7qm3xr.exe",
+            "Launcher.i-k7qm3xrpp.exe",
+            "Launcher.i-k7qm3xr0.exe",
+            "Launcher.i-K7QM3XRP.exe",
+            "i-k7qm3xrp.exe",
+        ] {
+            assert_eq!(invite_from_name(name), None, "{name}");
+        }
     }
 
     #[test]

@@ -21,6 +21,10 @@ object LabPlay {
   // Left for GameActivity: texture updates go to the driver as they come, even where the
   // rules send them through rows of 64 pixels.
   const val DIRECT_UPLOADS = "lab-direct-uploads"
+  // Left for GameActivity: small texture updates go together on any phone.
+  const val BATCH_UPLOADS = "lab-batch-uploads"
+  // Left for GameActivity: the driver's work on a thread of its own on any phone.
+  const val GL_THREAD = "lab-gl-thread"
   // Left for GameActivity: looks at the drawing thread's native code, and the game changed
   // while it runs (DrawLab).
   const val LOOKS = "lab-looks"
@@ -51,10 +55,12 @@ object LabPlay {
     // +64 the world caught up the game's own way on a phone whose rules limit it; +128
     // looks at the drawing thread (GameActivity reads LOOKS); +256 the installation asks for
     // Vulkan; +512 1.16.5, which opens no world by itself (GameActivity reads MENU); +1024 the
-    // installation asks for zink, +2048 with that, Turnip draws in tiles (ZINK). The
-    // launcher's core reads the words after "play"
+    // installation asks for zink, +2048 with that, Turnip draws in tiles (ZINK); +4096 a modpack
+    // of the catalog instead of a bare game; +8192 small texture updates sent together
+    // (GameActivity reads BATCH_UPLOADS); +16384 the driver's work on a thread of its own
+    // (GameActivity reads GL_THREAD). The launcher's core reads the words after "play"
     // (commands/lab_play.rs). Anything else plays as a player would.
-    val tries = ((activity.intent?.getIntExtra("scenario", 1) ?: 1) - 1).takeIf { it in 0..4095 } ?: 0
+    val tries = ((activity.intent?.getIntExtra("scenario", 1) ?: 1) - 1).takeIf { it in 0..32767 } ?: 0
     val words =
       listOfNotNull(
         "play",
@@ -65,11 +71,14 @@ object LabPlay {
         "vulkan".takeIf { tries and 256 != 0 },
         "old".takeIf { tries and 512 != 0 },
         "zink".takeIf { tries and 1024 != 0 },
+        "pack".takeIf { tries and 4096 != 0 },
       )
     File(activity.filesDir, FILE).writeText(words.joinToString(" ") + "\n")
     File(activity.filesDir, QUICK_JIT).let { if (tries and 2 != 0) it.writeText("quick\n") else it.delete() }
     File(activity.filesDir, COLD).let { if (tries and 8 != 0) it.writeText("cold\n") else it.delete() }
     File(activity.filesDir, DIRECT_UPLOADS).let { if (tries and 32 != 0) it.writeText("direct\n") else it.delete() }
+    File(activity.filesDir, BATCH_UPLOADS).let { if (tries and 8192 != 0) it.writeText("batch\n") else it.delete() }
+    File(activity.filesDir, GL_THREAD).let { if (tries and 16384 != 0) it.writeText("on\n") else it.delete() }
     File(activity.filesDir, LOOKS).let { if (tries and 128 != 0) it.writeText("looks\n") else it.delete() }
     File(activity.filesDir, MENU).let { if (tries and 512 != 0) it.writeText("menu\n") else it.delete() }
     File(activity.filesDir, ZINK).let {

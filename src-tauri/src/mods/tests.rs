@@ -441,9 +441,11 @@ fn trailers_keep_one_playable_video_per_language_and_our_poster() {
     let project = Project::from(&json!({
         "id": id(4), "kind": "mod",
         "trailers": [
-            {"lang": "en", "youtube": "b25gytL76C4", "file": null, "poster": PICTURE},
+            {"lang": "en", "youtube": "b25gytL76C4", "file": null, "poster": PICTURE,
+             "seconds": 304, "title": " No Elytra "},
             {"lang": "EN", "youtube": "b25gytL76C4", "poster": PICTURE},
-            {"lang": "ru", "youtube": "bad id!", "file": farm, "poster": PICTURE},
+            {"lang": "ru", "youtube": "bad id!", "file": farm, "poster": PICTURE,
+             "seconds": -1, "title": "a\nb"},
             {"lang": "uk", "file": "https://evil.example/farm/x", "poster": PICTURE},
             {"lang": "pl", "file": farm, "poster": "https://evil.example/p.jpg"},
             {"lang": "<b>", "youtube": "b25gytL76C4", "poster": PICTURE},
@@ -459,17 +461,28 @@ fn trailers_keep_one_playable_video_per_language_and_our_poster() {
                 youtube: Some("b25gytL76C4".into()),
                 file: None,
                 poster: PICTURE.into(),
+                seconds: Some(304),
+                title: Some("No Elytra".into()),
             },
             Trailer {
                 lang: "ru".into(),
                 youtube: None,
                 file: Some(farm.clone()),
                 poster: PICTURE.into(),
+                seconds: None,
+                title: None,
             },
         ]
     );
     let none = Project::from(&json!({"id": id(5), "kind": "mod", "trailers": "x"})).unwrap();
-    assert!(none.trailers.is_empty());
+    assert!(none.trailers.is_empty() && none.videos.is_empty());
+    let long = Project::from(&json!({
+        "id": id(6), "kind": "mod",
+        "videos": [{"lang": "en", "youtube": "b25gytL76C4", "poster": PICTURE}],
+    }))
+    .unwrap();
+    assert!(long.trailers.is_empty());
+    assert_eq!(long.videos.len(), 1);
 }
 
 #[test]
@@ -775,6 +788,30 @@ fn import_requests_are_checked() {
 }
 
 #[test]
+fn a_computer_warns_of_a_large_pack_it_has_too_little_memory_for() {
+    use crate::validation::{MemoryRecommendation, Workload};
+    let short = |mods: u32, gets: u32, wanted: Option<u32>| {
+        let mut pack = PackNeeds::of(&json!({ "mods": mods })).unwrap();
+        pack.weigh(&MemoryRecommendation {
+            mib: gets,
+            workload: Workload::Modded { mods },
+            wanted_mib: wanted,
+        });
+        assert_eq!(pack.gets_mib, Some(gets));
+        assert_eq!(pack.needs_mib, Some(wanted.unwrap_or(gets)));
+        pack.short
+    };
+    // A pack of 436 mods asks for 8 GiB: half of it is too little, more is not.
+    assert!(short(436, 4096, Some(8192)));
+    assert!(short(436, 2048, Some(8192)));
+    assert!(!short(436, 6144, Some(8192)));
+    assert!(!short(436, 8192, None));
+    // A small one may start on less.
+    assert!(short(51, 3072, Some(6144)));
+    assert!(!short(50, 2048, Some(4096)));
+}
+
+#[test]
 fn a_pack_says_how_it_suits_a_phone_or_nothing() {
     let project = |mods: Value, fit: Value| {
         Project::of_json(&json!({
@@ -782,18 +819,21 @@ fn a_pack_says_how_it_suits_a_phone_or_nothing() {
             "slug": "pack", "title": "Pack", "mods": mods, "fit": fit,
         }))
         .unwrap()
-        .phone_fit
+        .pack_needs
     };
-    let fit = project(json!(493), json!("computer")).unwrap();
-    assert_eq!((fit.mods, fit.fit), (493, "computer"));
+    let pack = project(json!(493), json!("computer")).unwrap();
+    assert_eq!((pack.mods, pack.fit), (493, Some("computer")));
+    // The mods alone, as a computer is told, or with a word nobody knows.
+    for fit in [Value::Null, json!("<b>")] {
+        let pack = project(json!(493), fit).unwrap();
+        assert_eq!((pack.mods, pack.fit), (493, None));
+    }
     for (mods, fit) in [
-        (json!(493), Value::Null),
         (Value::Null, json!("light")),
         (json!(0), json!("light")),
         (json!(-3), json!("light")),
         (json!(99_999), json!("light")),
         (json!("493"), json!("light")),
-        (json!(493), json!("<b>")),
     ] {
         assert_eq!(project(mods, fit), None);
     }
@@ -6974,7 +7014,7 @@ mod publishing {
     use crate::mods::pack::ExportChoice;
     use crate::mods::publish::{
         PublishForm, Published, Target as Game, icon_name, meta, overridable, problem, refused,
-        sort, write,
+        sort, waits_for_place, write,
     };
 
     fn put(path: &Path, bytes: &[u8]) {
@@ -7331,12 +7371,43 @@ mod publishing {
         assert_eq!(refused(400, &answer), None);
         assert!(problem(409, "version_exists").is_some());
         assert!(problem(429, "too_many_packs").is_some());
+        assert!(problem(429, "too_many_files").is_some());
         assert!(problem(400, "anything").is_none());
         assert!(problem(400, "bad_upload").is_some());
         assert!(problem(429, "busy").is_some());
         let unconfirmed = problem(403, "email_not_confirmed").unwrap();
         assert_eq!(unconfirmed.code, ErrorCode::AuthForbidden);
         assert!(unconfirmed.message.contains("confirmed email"));
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_pack_waits_for_a_place_in_the_catalog() {
+        let cancel = crate::download::CancelToken::new();
+        let busy = json!({ "error": "busy" });
+        // Never free: the player hears it after five minutes.
+        let started = tokio::time::Instant::now();
+        let mut asked = 0;
+        while waits_for_place((429, &busy), asked, &cancel).await.unwrap() {
+            asked += 1;
+        }
+        assert_eq!(started.elapsed().as_secs(), 300);
+
+        // A place, or any other refusal, is not waited for.
+        for (status, answer) in [
+            (201, json!({ "upload": "x" })),
+            (429, json!({ "error": "too_many_packs" })),
+            (500, busy.clone()),
+        ] {
+            assert!(
+                !waits_for_place((status, &answer), 0, &cancel)
+                    .await
+                    .unwrap()
+            );
+        }
+
+        cancel.cancel();
+        let stopped = waits_for_place((429, &busy), 0, &cancel).await.unwrap_err();
+        assert_eq!(stopped.code, ErrorCode::OperationCancelled);
     }
 
     #[test]
@@ -7816,6 +7887,7 @@ mod shared_packs {
             frames: None,
             guard: false,
             guarded: None,
+            skins_eased: None,
             graphics: Default::default(),
             compat: Default::default(),
             sandbox: Default::default(),
@@ -7890,6 +7962,39 @@ mod shared_packs {
             newest(&shown, &pack, "1.20.1").await.unwrap(),
             Newest::Latest
         );
+    }
+
+    /// Who has a pack's release is offered the next release, not a beta; who has a beta
+    /// is offered whatever is newer.
+    #[tokio::test]
+    async fn a_packs_release_is_not_updated_to_a_beta() {
+        let pack = installed(None);
+        let mut shown = catalog(12);
+        shown.hidden.clear();
+        let channel = |shown: &mut Fake, version: u8, channel: &str| {
+            shown.versions.get_mut(&id(version)).unwrap().channel = channel.to_owned();
+        };
+        channel(&mut shown, 12, "beta");
+        assert_eq!(
+            newest(&shown, &pack, "1.21.1").await.unwrap(),
+            Newest::Latest
+        );
+        channel(&mut shown, 11, "alpha");
+        assert!(matches!(
+            newest(&shown, &pack, "1.21.1").await.unwrap(),
+            Newest::Newer { .. }
+        ));
+        // The player's version is gone from the catalog: a release first, a beta only of a
+        // pack that has no release.
+        let mut gone = installed(None);
+        gone.version_id = id(99);
+        for (left, offered) in [("release", 11), ("alpha", 12)] {
+            channel(&mut shown, 11, left);
+            match newest(&shown, &gone, "1.21.1").await.unwrap() {
+                Newest::Newer { version } => assert_eq!(version.id, id(offered)),
+                other => panic!("{other:?}"),
+            }
+        }
     }
 
     #[tokio::test]

@@ -1458,7 +1458,10 @@ fn new_installations_get_the_memory_their_kind_needs_unless_a_default_is_fixed()
         recommended.workload,
         validation::Workload::Modded { mods: 151 }
     );
-    assert_eq!(state.recommend_memory("1.21.1", false).unwrap().mib, 3072);
+    assert_eq!(
+        state.recommend_memory("1.21.1", false, 0).unwrap().mib,
+        3072
+    );
 
     // A fixed default wins; 0 goes back to the recommendation.
     let patch = |mib| {
@@ -1605,6 +1608,21 @@ fn a_room_gets_one_installation_of_its_own() {
         .unwrap();
     assert_ne!(first.id, mine.id, "the player's own is not used");
     assert_eq!(first.world_room.as_deref(), Some(room));
+    // While its world is open here, its game keeps to its share of the memory.
+    let usual = state.heap_for_launch(&first);
+    let limit = state.limit_room_heap(Some(room), usual - 256);
+    assert_eq!(state.heap_for_launch(&first), usual - 256);
+    // Beside it a game in a friend's world: whatever installation plays there.
+    let guest = state.limit_room_heap(None, usual - 512);
+    assert_eq!(state.heap_for_launch(&first), usual - 512);
+    assert!(state.heap_for_launch(&state.instance(mine.id).unwrap()) <= usual - 512);
+    drop(guest);
+    assert_eq!(state.heap_for_launch(&first), usual - 256);
+    drop(limit);
+    assert_eq!(state.heap_for_launch(&first), usual);
+    let other = state.limit_room_heap(Some("another"), 1);
+    assert_eq!(state.heap_for_launch(&first), usual);
+    drop(other);
     assert_eq!(first.display_name, "Our world");
     let again = state
         .room_instance(room, "Renamed", "1.21.1", None, 0)
@@ -1693,6 +1711,7 @@ pub(crate) fn game_run(run_id: &str, started_at: chrono::DateTime<Utc>) -> RunSu
         window_retry: false,
         window_restarted: false,
         mac_window_ahead: false,
+        drew: None,
         window_opened: false,
         startup: None,
     }

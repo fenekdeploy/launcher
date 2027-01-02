@@ -1,3 +1,5 @@
+import { readFileSync, readdirSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { addMissing } from './oldWebView';
@@ -137,5 +139,32 @@ describe('the old WebView fallbacks of Intl', () => {
       'Kira, Tim, Alex',
       '4 mods, 12 configs',
     ]);
+  });
+});
+
+/** The launcher's own code, without its tests. */
+function sources(folder: string): string[] {
+  return readdirSync(folder, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(folder, entry.name);
+    if (entry.isDirectory()) return sources(path);
+    return /\.tsx?$/.test(path) && !path.includes('.test.') ? [path] : [];
+  });
+}
+
+describe('regular expressions', () => {
+  // One that the WebView does not know stops the whole file at its first line, and no
+  // stand-in can help: Chrome 64 knows the letter categories, not the emoji properties of
+  // 71 and later, the `v` flag or inline flags; Safari before 16.4 has no lookbehind.
+  it('use only what the oldest webviews know', () => {
+    const known = /^(?:[LMNPSZC][a-z]?|Script=\w+)$/;
+    const found = sources(resolve(__dirname, '..')).flatMap((path) => {
+      const text = readFileSync(path, 'utf8');
+      const properties = [...text.matchAll(/\\p\{([^}]*)\}/gi)].map((m) => m[1] ?? '');
+      const wrong = properties.filter((name) => !known.test(name));
+      if (/\(\?<[=!]/.test(text)) wrong.push('lookbehind');
+      if (/\(\?[ims]*-?[ims]+:/.test(text)) wrong.push('inline flags');
+      return wrong.map((what) => `${path}: ${what}`);
+    });
+    expect(found).toEqual([]);
   });
 });

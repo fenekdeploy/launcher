@@ -13,6 +13,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import kotlin.math.roundToInt
 import to.fenek.launcher.stay.StayPlugin
 
 class MainActivity : TauriActivity() {
@@ -143,6 +144,14 @@ class MainActivity : TauriActivity() {
     super.onConfigurationChanged(newConfig)
     fitStatusBar()
     ViewCompat.requestApplyInsets(findViewById(android.R.id.content))
+    page?.let(::fitText)
+  }
+
+  // The page's words follow the phone's font size up to 130 %: at Android's largest, 200 %,
+  // tabs ran over each other and names broke every two letters.
+  private fun fitText(web: WebView) {
+    web.settings.textZoom =
+      (resources.configuration.fontScale * 100).roundToInt().coerceAtMost(MAX_TEXT_ZOOM)
   }
 
   // The page on this screen, made by the window library (again after a renderer ended).
@@ -151,6 +160,7 @@ class MainActivity : TauriActivity() {
   override fun onWebViewCreate(webView: WebView) {
     super.onWebViewCreate(webView)
     page = webView
+    fitText(webView)
   }
 
   // Told before `super`, which makes the web view's side forget this screen: from then on
@@ -209,6 +219,8 @@ class MainActivity : TauriActivity() {
   }
 
   companion object {
+    private const val MAX_TEXT_ZOOM = 130
+
     @Volatile private var now: java.lang.ref.WeakReference<MainActivity>? = null
 
     // Whether this screen was closed for a game (game/GamePlugin.kt, leaveLauncher), so

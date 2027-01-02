@@ -64,7 +64,9 @@ none for them: a profile without textures whose UUID is not a Mojang one (versio
   `CapeLayerMixin`, the agents' cape hooks (`AgentHooks.cape`, `GlowTargets.cape`) and
   `GlowLayer.cape`, so the glow waves with it. 1.21.2 to 1.21.8 draw the strips into the
   cape's buffer at once; 1.20.2 to 1.21.1 (`mc-1.21.1/common`) draw it as a chain of 16
-  one-row model parts. Releases before 1.20.2 draw the cape as the game does.
+  one-row model parts. 1.7.10 to 1.20.1 draw the strips' faces from `CapeWave.faces` in
+  their own `WavyCape` (one in `mc-1.7.10`, `mc-1.12.2` for 1.8.9 to 1.12.2, `mc-1.13.2`, and
+  `src/glow` of `mc-1.14.4-1.15.2/common` and `mc-1.16.5-1.20.1/common`).
 - Render scale (being measured): with `-Dfenekskins.scale=<percent>` (50 to 99) the
   1.21 and 1.21.1 Fabric, NeoForge and Forge jars draw the world into a smaller picture
   (`RenderScale`, `RenderScaleMixin` in `mc-1.21.1/common`) and stretch it over the game's
@@ -201,6 +203,32 @@ none for them: a profile without textures whose UUID is not a Mojang one (versio
   loader as `launchergametest-<loader>-<game version>.jar`. It does nothing unless the
   game is started with `-Dlaunchergametest.out=<folder>`.
 
+## Beside other mods
+
+Nothing we draw on a player is worth the player's game. The waving cape, the glow and the
+cosmetics go through `core/…/core/Looks.java` (`GlowLayer.draw` from 1.16.5 on, which also puts
+the pose stack back): an error in one, ours or of a mod that changed the same player, turns
+that part off until the game closes, says so once in the log and leaves the game's own look.
+
+- `-Dfenekskins.looks.off=cape,glow,decor` (or `all`) starts the game without those parts;
+  skins stay.
+- A hook that replaces a call (`@Redirect`) has `require = 0` and priority 500: where another
+  mod replaces the same call, that mod's stands and ours is skipped with a warning. Two
+  redirects at the same priority keep the first, which took Physics Mod's cloth cape away;
+  a required one that lost would stop the game. So for the cape and the guard.
+- Where our answer has to stand, no call is replaced at all. Mods for playing over the
+  internet (e4all) redirect the login's question "is this server in online mode", so for a
+  friend's login the hook names the login at the method's start (`Invite.login`) and changes
+  what `MinecraftServer.usesAuthentication` returns: whoever asks it through gets our answer.
+- "A friend has no rights" is answered at the start of the method and before every other mod
+  (priority 500): Custom LAN answers there too, and a hook at the method's end never ran.
+- `@Inject` at a method's head or end stays required: mods do not take those away, and
+  a required hook tells us when a new release moved it.
+- A skin of ours is a file of the game too from 26.4 on (`SkinFileMixin`, `Textures.file`):
+  the game keeps no pixels of a texture there, and a mod that shapes the player by the skin
+  (3D Skin Layers) asks for the file.
+- To look at it beside other mods: the photo script `other-mods`.
+
 ## Stop the broken thing
 
 When a mod's entity, block entity or inventory item throws from its tick, the game
@@ -230,7 +258,11 @@ things the next one crashes as without the guard.
   entity is gone: its own Mixin config (`guard/fabric-tickable/`) applies `bound` from 1.17
   only, and in 1.16 its plugin swaps the level's call to the tickable's tick in
   `Level.tickBlockEntities` for `TickableGuard`, by the intermediary names the entity's and
-  the item's Mixins also keep from 1.16. Nothing applies in 1.15, which has no dimension key.
+  the item's Mixins also keep from 1.15. 1.15 has no dimension key: `GuardDimension` finds
+  the dimension's name there by its type.
+- 1.14 to 1.15.2 take `tickable` and `index` with `guard/type-dimension/`, which names a
+  dimension by its type. Their Forge jars and 1.13.2's have no Mixin: the coremod
+  `fenekskins-guard.js` swaps the same calls, and 1.13.2 has `GuardHooks` of its own.
 - Forge 1.7.10 to 1.12.2, which have no Mixin: the coremod's `GuardTransformer` swaps three
   calls for `GuardHooks` ones, with the same arguments on the stack, only with the flag:
   the entity's and the block entity's tick in `World.updateEntities` (`updateEntity`, and
@@ -238,12 +270,12 @@ things the next one crashes as without the guard.
   `InventoryPlayer.decrementAnimations` (`ItemStack.updateAnimation`). 1.8.9 to 1.12.2
   share mc-1.12.2's hooks, with what 1.8.9 names otherwise in `src/tick/java`; 1.7.10 has
   its own. These games' names (`Pig`, `Chest`) become ids through `Guard.legacyId`.
-- The game with no loader, 1.16 on: the agent's `GuardAgent` swaps the same three
+- The game with no loader, 1.14 on: the agent's `GuardAgent` swaps the same three
   calls for `GuardSwaps` ones, which take the call's arguments and the object making it and
   go through `GuardHooks`. As with the skins' hooks, the names come from the remapped jar:
   `GuardTargets.targets` lists, in threes, the game's method, the call in it and the hook.
   One folder per shape, named by `guard_agent` in the release's gradle.properties:
-  `guard/agent-tickable/` (1.16 to 1.16.5), `guard/agent-index/` (1.17 to 1.21.4) and
+  `guard/agent-tickable/` (1.14 to 1.16.5), `guard/agent-index/` (1.17 to 1.21.4) and
   `guard/agent-slot/` (1.21.5 on). A block entity's ticker is a private class, so its method
   is named by the interface it implements (`TickingBlockEntity.tick`). 26.x has its own
   `GuardAgent`, on the JDK's class-file API as the rest of its agent, and takes
@@ -251,7 +283,8 @@ things the next one crashes as without the guard.
   loader swap the coremod's three calls the same way, for the Forge jar's `GuardHooks`
   (`guard/agent-legacy/`), with `guard/agent-legacy-tickable/` (1.8.9 on) or
   `guard/agent-legacy-tile/` (1.7.10) and, where the Forge jar's `GuardGame` names Forge's
-  own methods, `agents/legacy/guard-1.9.4-1.12.2/` (`tick_layer`).
+  own methods, `agents/legacy/guard-1.9.4-1.12.2/` (`tick_layer`); 1.13.2 has
+  `guard/agent-legacy-1.13/`.
 - `-Dfenekskins.skins=off` keeps the mod's skins off (`Nicks.ours`) when the launcher
   puts the mod in only for the guard, as the installation's skins are off.
 
@@ -432,7 +465,8 @@ far: 1.7.10 to 26.x (Fabric from 1.16).
 from a daemon thread four times a second, what the game shows. Once the title screen (or,
 from 1.20.2, the first-start accessibility screen) has stayed for 3 seconds with nothing
 loading over it, it writes `menu` to `probe.part` beside the file, moves it in place and
-ends the game with `Runtime.halt(0)`. It takes only a path of exactly that form, in a real
+ends the game with `Runtime.halt(0)`. Forge up to 1.12.2 throws from that call in a mod, so
+its entry point gives `Probe.endWith` Forge's own `exitJava`. The probe takes only a path of exactly that form, in a real
 folder (no link), where `probe` is missing or a regular file; anything else and the probe
 stays off. The screen and the overlay (1.14 on; 26.x keeps both in the client's GUI) are
 found by the types of the client's fields, which each game layer passes from
@@ -441,9 +475,11 @@ launcher then asks the player whether the game opened. Agents start `FenekSkins`
 with the first skin, so they never probe: a game without a loader has no mods to search.
 
 "Find the culprit in this world" opens a copy of the world that crashed through Quick
-Play and adds `-Dfenekskins.probe.world=<seconds>` (10 to 1800, plain digits). The probe
+Play and adds `-Dfenekskins.probe.world=<seconds>` (10 to 1800, plain digits). Before 1.20,
+which has no Quick Play, `-Dfenekskins.probe.open=<folder>` (small letters, digits and
+dashes) has the mod open the copy itself once the menu has stayed (`SearchWorld`). The probe
 then never answers for the menu: it reads the integrated server's tick count, which the
-Mojang-name layers (1.16.5 on) pass through `Probe.world` before `Probe.start`, and once the
+game layers pass through `Probe.world` before `Probe.start`, and once the
 server has run that many seconds of ticks (20 a second) since it started, it writes `world`
 the same way and ends the game. Ticks, not time, so a paused game does not count, and a new
 server (a lower count) starts over. A layer that passes no ticks gives no answer.
@@ -459,8 +495,8 @@ or "Dismount" by it, and a tap on a living thing under the crosshair hits it. No
 about the player, the world or the server is read. Each game layer from 1.14 to 26.x gives
 its own look in its own names from `FenekSkins.start` (1.14 to 1.20.1 find the
 abilities by the field's type, as 1.17 turned the field into a method); a question that
-fails on a release (a missing method) is asked no more and its word stays out. Releases
-before 1.14 have no look, so their touch controls stay as they are. Agents start
+fails on a release (a missing method) is asked no more and its word stays out. The look of
+1.7.10 to 1.13.2 is one class for them all, `invite-legacy/…/TouchLook.java`. Agents start
 `FenekSkins` with the first skin, which is the player's own as they join a world.
 
 The same thread writes `slots` beside `touch` for the arrow in the menus: with a
@@ -471,7 +507,18 @@ is not, and its fields have other names in every release and loader and no fixed
 Android, so `touch/Slots.java` finds it among the container screen's int fields by what
 they hold: a picture size of at least 100 by 100, its top centred and its left centred or
 moved by the recipe book (77). Two different fitting answers, or none, say nothing. The
-layers from 1.16.5 to 26.x give the container, its class, the menus' size and the slots.
+layers from 1.16.5 to 26.x give the container, its class, the menus' size and the slots, and
+`TouchLook` gives them for 1.7.10 to 1.13.2.
+
+And it writes `menu`, where the open menu has something to press, so the phone's own
+keys step aside only for a menu that reaches them: `"<width> <height> <step> <row> <row> …"`,
+the menus' size, the distance between the points asked about (8, or more on a wide screen)
+and for each row of points its bits, a hexadecimal digit for four, the leftmost the highest.
+In the world the line is empty. `touch/Cover.java` asks the menu itself whether a button,
+field or list row is at a point, through the game's two interfaces for such parts, which it
+knows by the shape of their methods, so any mod's menu made of the game's parts is read with
+no code for that mod. A mod's menu with fewer than three parts most likely draws the rest by
+itself: it gets `"<width> <height> ?"`, and the phone's keys step aside to be safe.
 
 ## Build
 

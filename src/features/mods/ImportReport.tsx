@@ -2,6 +2,7 @@
 // files the catalog does not know and what it found for each, and what stayed in the other
 // launcher. The same list on the review step (no buttons: there is no installation yet), on
 // the done step and in the installation's Installed tab (ImportBand).
+import { ErrorLine } from '../../components/ErrorLine';
 import { useId, useState } from 'react';
 import { Button } from '../../components/Button';
 import { Icon } from '../../components/Icon';
@@ -17,9 +18,12 @@ import { strings } from '../../lib/strings';
 import { AddDialog } from './AddDialog';
 import { AddToCatalog } from './AddToCatalog';
 import { updateEach } from './updateAll';
+import { onPhone } from '../instances/onPhone';
 import own from './ImportReport.module.css';
 import { LAUNCHER_NAMES, useImportReport } from './bringInReport';
 import { withCopy } from '../undo/copyGuard';
+
+const phone = onPhone();
 
 /** Files only: `client` says that the client's built-in mods stay, not how many. */
 const leftCount = (left: ModsImportLeft) =>
@@ -271,11 +275,7 @@ export function CatalogReport({
           )}
         </div>
       )}
-      {error !== null && (
-        <p className={own.error} role="alert">
-          {error}
-        </p>
-      )}
+      {error !== null && <ErrorLine className={own.error}>{error}</ErrorLine>}
       <LeftLine left={check.left} launcher={launcher} />
       {replacing !== null && replacing.offer !== null && instance !== null && (
         <AddDialog
@@ -348,16 +348,20 @@ export function ImportBand({
         <Button
           size="small"
           variant="ghost"
+          className={phone ? own.bandIconButton : undefined}
+          aria-label={phone ? (shown ? t.hide : t.show) : undefined}
+          title={phone ? (shown ? t.hide : t.show) : undefined}
           aria-expanded={shown}
           onClick={() => {
             setShown((s) => !s);
           }}
         >
-          {shown ? t.hide : t.show}
+          {phone ? <Icon name="down" size={18} /> : shown ? t.hide : t.show}
         </Button>
         <Button
           size="small"
           variant="ghost"
+          className={phone ? own.bandIconButton : undefined}
           aria-label={t.close}
           title={t.close}
           onClick={() => {

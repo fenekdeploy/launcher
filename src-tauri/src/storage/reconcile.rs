@@ -142,6 +142,7 @@ pub(crate) mod tests {
             frames: None,
             guard: false,
             guarded: None,
+            skins_eased: None,
             graphics: Default::default(),
             compat: Default::default(),
             sandbox: Default::default(),

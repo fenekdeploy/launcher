@@ -91,7 +91,7 @@
         "faq1q": "粉丝很少也能参加吗？",
         "faq1a": "可以。我们按播放量付费，不看粉丝数，新频道发布的 Shorts 也能获得数千次播放。",
         "faq2q": "真的能赚到钱吗？",
-        "faq2a": "是的。余额达到 {threshold} 后，收益会以 USDT 等加密货币支付到您的钱包。USDT 的设计目标是让每枚价值保持在约 1 美元。",
+        "faq2a": "是的。余额达到 {threshold} 后，收益会以 USDT 等加密货币支付到你的钱包。USDT 的设计目标是让每枚价值保持在约 1 美元。",
         "faq3q": "可以发布到哪些平台？",
         "faq3a": "YouTube、VK Video 和 VK 帖子、Twitch 及其剪辑、Telegram 和 Rutube。之后还会增加更多平台。同一个视频可以发布到所有这些平台。"
       },
@@ -245,7 +245,6 @@
         "empty": "还没有视频。在视频简介中加上你的专属链接，发布后再添加到这里。",
         "open": "打开",
         "recheck": "重新检查",
-        "recheckAt": "{time} 后可重新检查",
         "views": "{count, plural, other {# 次观看}}",
         "earned": "已赚取 {amount}",
         "window": "统计周期",
@@ -282,7 +281,7 @@
           "wait": "{time} 后可以重新检查。",
           "notReady": "暂不支持检查此平台的视频。",
           "platform": "平台未响应，请稍后重试。",
-          "missing": "此视频不在您的列表中，或已在统计中。",
+          "missing": "此视频不在你的列表中，或已在统计中。",
           "closed": "此账户无法参与该计划。",
           "notJoined": "请先加入计划。",
           "blocked": "此账户已被禁止参与该计划。",
@@ -317,12 +316,12 @@
       },
       "updateFirst": {
         "title": "更新启动器以使用“赚取收益”",
-        "lead": "“赚取收益”功能在此版本发布后有了变化，这里的价格或规则可能已过时。您的余额和视频都还在。",
-        "versions": "您当前使用的是 {mine}，需要 {needed} 或更新版本。",
+        "lead": "“赚取收益”功能在此版本发布后有了变化，这里的价格或规则可能已过时。你的余额和视频都还在。",
+        "versions": "你当前使用的是 {mine}，需要 {needed} 或更新版本。",
         "update": "更新",
         "later": "稍后"
       },
-      "helpTip": "收益按播放量乘以您的单价计算，发放前需要稍等一段时间。每天最多可提交 10 个视频，同时处于活跃状态的视频最多为 50 个。"
+      "helpTip": "收益按播放量乘以你的单价计算，发放前需要稍等一段时间。每天最多可提交 10 个视频，同时处于活跃状态的视频最多为 50 个。"
     },
     "palette": {
       "find": "搜索",
@@ -593,8 +592,8 @@
           "worlds": "好友联机世界暂时不可用。是我们这边的问题，不是你的",
           "mods": "模组目录暂时不可用。是我们这边的问题，不是你的",
           "skins": "皮肤服务暂时不可用。是我们这边的问题，不是你的",
-          "oauth": "Fenek 账户暂时无法登录。是我们这边的问题，不是您的",
-          "updates": "启动器更新和下载镜像站暂时不可用。是我们这边的问题，不是您的"
+          "oauth": "Fenek 账户暂时无法登录。是我们这边的问题，不是你的",
+          "updates": "启动器更新和下载镜像站暂时不可用。是我们这边的问题，不是你的"
         },
         "meaning": {
           "microsoft": "暂时无法登录或更换皮肤。",
@@ -678,10 +677,10 @@
         "video": "观看视频"
       },
       "forYou": {
-        "configure": "设置“为您推荐”",
+        "configure": "设置“为你推荐”",
         "hide": "隐藏",
         "resumeTitle": "继续游戏",
-        "resumeLine": "您最近的实例",
+        "resumeLine": "你最近的实例",
         "resumePlay": "开始游戏",
         "resumeMods": "模组",
         "resumeAll": "所有实例",
@@ -700,27 +699,32 @@
         "serversAllLine": "现在就有玩家在线",
         "serversOpen": "打开",
         "serversMore": "所有服务器",
-        "serversTurnOff": "不在“为您推荐”中显示服务器",
+        "serversTurnOff": "不在“为你推荐”中显示服务器",
         "recentShotsTitle": "最近截图：{count, number} 张",
         "recentShotsLine": "最近 14 天",
         "recentShotsOpen": "打开截图",
-        "channelsEmptyTitle": "您的 YouTube 和 Twitch 频道",
+        "channelsEmptyTitle": "你的 YouTube 和 Twitch 频道",
         "channelsEmptyLine": "添加喜爱的创作者，或在资讯中用 ★ 标记频道，他们的最新视频和直播就会出现在这里。",
         "channelsOpenSettings": "管理频道",
-        "channelsTurnOff": "不在“为您推荐”中显示您的频道",
+        "channelsTurnOff": "不在“为你推荐”中显示你的频道",
         "newVersionTitle": "Minecraft {version} 发布了",
-        "newVersionLine": "比您当前实例更新的版本",
+        "newVersionLine": "比你当前实例更新的版本",
         "newVersionInstall": "安装",
         "tipTurnOff": "不显示每日提示"
       }
     },
     "bootstrap": {
       "loading": "正在加载启动器…",
-      "errorTitle": "无法连接到启动器核心",
+      "errorTitle": "启动器未响应",
       "retry": "重试",
-      "unavailableTitle": "启动器数据不可用",
+      "unavailableTitle": "无法打开启动器文件夹",
       "noResponse": "启动器核心无响应。",
-      "refused": "启动器自身出错，操作未能完成。请重启启动器后重试，或更新启动器。"
+      "refused": "启动器自身出错，操作未能完成。请重启启动器后重试，或更新启动器。",
+      "errorText": "请重试。如果还是不行，请关闭启动器后重新打开。",
+      "unavailableText": "如果文件夹位于外接磁盘上，请连接该磁盘后重启启动器。",
+      "lockedTitle": "启动器已打开",
+      "lockedText": "另一个已打开的启动器正在使用你的游戏文件夹。请关闭它，然后重启此启动器。",
+      "restart": "重启"
     },
     "accountView": {
       "signInAgain": "重新登录",
@@ -796,7 +800,7 @@
       "launcherLabel": "{name}（启动器账户）",
       "launcherCheck": "重新检查",
       "launcherChecking": "正在检查…",
-      "launcherNowConfirmed": "邮箱已验证，现在可以使用好友和聊天功能了。",
+      "launcherNowConfirmed": "邮箱已验证，现在可以添加好友和聊天了。",
       "launcherStillNotConfirmed": "尚未验证。请打开邮件中的链接，然后重新检查。",
       "playMode": "启动模式",
       "modeDemo": "试玩",
@@ -822,8 +826,8 @@
       "gameFull": "完整版",
       "installs": "{count, plural, =0 {无实例} other {# 个实例}}",
       "defaultFor": "默认玩家：{name}",
-      "defaultNote": "未单独指定玩家的实例将使用标记的玩家启动，当前为 {name}。",
-      "defaultNoneNote": "尚未标记玩家。请先标记一位玩家，否则未单独指定玩家的实例将无法启动。",
+      "defaultNote": "未单独指定玩家的实例将使用默认玩家启动，当前为 {name}。",
+      "defaultNoneNote": "尚未设置默认玩家。请先选择一位默认玩家，否则未单独指定玩家的实例将无法启动。",
       "rowActions": "更多操作：{name}",
       "removeFromLauncher": "从启动器移除",
       "removeName": "移除玩家名",
@@ -848,7 +852,7 @@
       "launcherDeleteMenuHint": "将打开账户服务器页面，届时需要输入密码",
       "modeTitle": "不使用 Microsoft 游玩",
       "modeWhat": "这是什么意思",
-      "modeExplain": "启动器账户和无账户玩家名使用以下模式游玩。试玩：可游玩五个游戏日，不支持多人游戏。离线：无需验证账户即可游玩完整版，但此电脑上必须保留一个已购买游戏的 Microsoft 账户。",
+      "modeExplain": "使用 Fenek 账户或不登录账户、仅使用玩家名时，可以选择以下模式游玩。试玩：可游玩五个游戏日，不支持多人游戏。离线：无需验证账户即可游玩完整版，但此电脑上必须保留一个已购买游戏的 Microsoft 账户。",
       "modeAddMicrosoft": "添加 Microsoft 账户",
       "helpTitle": "帮助",
       "firstIntro": "选择以谁的身份游玩：添加 Microsoft 账户、启动器账户或玩家名后，即可启动游戏。",
@@ -867,7 +871,7 @@
         "code_expired": "验证码已过期，请获取新的验证码。",
         "server": "账户服务器出了点问题，请稍后重试。",
         "email_invalid": "这看起来不是有效的电子邮箱地址，请检查后重试。",
-        "adult_own_email": "这是您自己的邮箱，请改用家长或其他成年人的邮箱。",
+        "adult_own_email": "这是你自己的邮箱，请改用家长或其他成年人的邮箱。",
         "adult_kept": "已添加成年人的邮箱。如需添加其他邮箱，请先移除当前邮箱。",
         "wrong_password": "密码不正确，请检查后重试。",
         "held": "账户最近才找回，14 天内无法更改玩家名。",
@@ -1008,7 +1012,7 @@
           "bad_name": "名称最多 32 个字符，不能包含不可见字符或控制字符。",
           "gone": "此物品已在另一台电脑上被移除，不在衣柜中了。",
           "already_sent": "此物品已在装扮库中，或正在等待审核。",
-          "too_many_waiting": "您已有 20 张图片等待审核。请等待审核人员完成审核。",
+          "too_many_waiting": "你已有 20 张图片等待审核。请等待审核人员完成审核。",
           "not_own": "此图片已由其他作者发布在装扮库中，只有该作者可以提交。",
           "server": "皮肤服务器出了点问题，请稍后重试。",
           "looks_like_cape": "这似乎是披风，请在披风选项卡上传。",
@@ -1092,7 +1096,6 @@
             "cape": "衣柜的披风栏已满，请先移除一件披风再保存新的。",
             "set": "衣柜的套装栏已满，请先移除一套套装再保存新的。"
           },
-          "retry": "重试",
           "noPicture": "图片加载失败。",
           "trying": {
             "label": "试穿中",
@@ -1100,12 +1103,13 @@
             "cape": "正在试穿披风“{cape}”",
             "both": "正在试穿“{skin}”和披风“{cape}”",
             "set": "正在试穿套装“{name}”",
-            "text": "目前只是试穿，其他玩家看到的仍是您当前穿戴的物品。如果游戏已经启动，点击“穿戴”后，游戏中的装扮会在 6 分钟内更换。",
+            "text": "目前只是试穿，其他玩家看到的仍是你当前穿戴的物品。如果游戏已经启动，点击“穿戴”后，游戏中的装扮会在 6 分钟内更换。",
             "noSkin": "此套装不含皮肤，当前穿戴的皮肤将被脱下。",
             "noCape": "此套装不含披风，当前穿戴的披风将被脱下。",
             "cancel": "取消",
             "more": "更多操作"
-          }
+          },
+          "signedOutTitle": "请重新登录"
         },
         "newSkin": {
           "back": "衣柜",
@@ -1535,7 +1539,7 @@
           "shade": "饱和度和亮度",
           "hue": "色相",
           "hex": "HEX",
-          "describePlaceholder": "请详细描述服装、发型或配饰，让生成的皮肤更符合您的想法。",
+          "describePlaceholder": "请详细描述服装、发型或配饰，让生成的皮肤更符合你的想法。",
           "describeCape": "用文字描述披风",
           "describeCapePlaceholder": "说说想要的颜色、图案或氛围，细节越鲜明，披风就越出彩。",
           "describeSet": "用文字描述皮肤和披风",
@@ -1900,7 +1904,7 @@
           "noAccount": "请在“账户”中添加拥有 Minecraft 的 Microsoft 账户，即可在 Minecraft 游戏中穿上皮肤。",
           "loading": "正在查询 Minecraft…",
           "retry": "重试",
-          "separate": "启动器皮肤和 Minecraft 皮肤相互独立：前者只有安装了启动器模组的玩家能看到，后者所有玩家都能看到。",
+          "separate": "你用 Fenek 账户玩游戏时，装了我们这款模组的玩家能看到你在启动器里选的皮肤。你用 Microsoft 账户玩时，所有人都能看到你的 Minecraft 皮肤。",
           "problems": {
             "no_account": "此 Microsoft 账户已不在启动器中。",
             "sign_in": "请在“账户”中重新登录 Microsoft 账户。",
@@ -2089,13 +2093,16 @@
             "flower_pauldron": "繁花肩甲",
             "photo_camera": "老式相机",
             "ribbon_bow": "大蝴蝶结",
-            "jousting_pennant": "骑士三角旗"
+            "jousting_pennant": "骑士三角旗",
+            "lightning_wings": "闪电之翼",
+            "storm_crown": "雷暴王冠",
+            "storm_cub": "雷暴幼龙"
           }
         },
         "guest": {
           "title": "保存皮肤，在游戏中使用",
-          "help": "没有账户也能随意试穿。要将皮肤保存到衣柜并在游戏中使用，需要一个 Fenek 账户。注册免费，只需一个电子邮箱。所有安装了启动器模组的玩家都能看到您的皮肤。",
-          "againHelp": "您的衣柜还在。请重新登录，以使用和保存皮肤。"
+          "help": "没有账户也能随意试穿。要将皮肤保存到衣柜并在游戏中使用，需要一个 Fenek 账户。注册免费，只需一个电子邮箱。所有安装了启动器模组的玩家都能看到你的皮肤。",
+          "againHelp": "你的衣柜还在。请重新登录，以使用和保存皮肤。"
         }
       },
       "hero": {
@@ -2218,12 +2225,25 @@
       "launcherEmailSave": "保存",
       "launcherEmailFixed": "验证链接已发送至 {email}。请打开链接，完成邮箱验证。",
       "launcherEmailBounced": "邮件未送达",
-      "launcherBouncedHint": "邮件被退回了：邮箱不存在。请检查并修改邮箱地址，我们会重新发送邮件。"
+      "launcherBouncedHint": "邮件被退回了：邮箱不存在。请检查并修改邮箱地址，我们会重新发送邮件。",
+      "launcherEmailFull": "邮箱已满",
+      "launcherFullHint": "你的邮箱已满，我们无法投递邮件。请删除一些邮件，然后点击“重新发送邮件”，或换一个邮箱地址。"
     },
     "confirmEmail": {
       "resent": "邮件已发送，也请检查垃圾邮件文件夹。",
-      "openAccounts": "打开账户",
-      "text": "验证邮箱后即可使用此功能。请打开我们发送给你的邮件中的链接，然后点击“重新检查”。"
+      "text": "验证邮箱后即可使用此功能。",
+      "title": "只差验证邮箱了",
+      "how": "打开邮件中的链接，然后点击“重新检查”。",
+      "late": "最近邮件送达的速度比平时慢，有时要等几个小时。邮件会自行送达，无需重新发送。",
+      "change": "修改",
+      "sending": "发送中…",
+      "sent": "已发送",
+      "changed": "我们已向新邮箱地址发送链接。",
+      "bounced": "邮件被退回了，因为这个邮箱不存在。请检查地址。",
+      "notYet": "邮箱尚未验证。打开邮件中的链接。如果找不到邮件，看看垃圾邮件文件夹。",
+      "again": "重新发送",
+      "notYetLate": "邮箱尚未验证，邮件还在路上。",
+      "full": "你的邮箱已满，我们的邮件没能送达。删掉几封邮件，再点击“重新发送”。"
     },
     "phoneSignIn": {
       "title": "用手机登录",
@@ -3132,6 +3152,11 @@
           "title": "手机上的游戏在 Java 之外崩溃",
           "cause": "游戏在原生代码中崩溃{module, select, none {} other {（{module}）}}{signal, select, none {} other {，信号 {signal}}}。",
           "fix": "重新启动游戏。如果仍然崩溃，请发送崩溃报告，以便我们查明这款手机上的问题。"
+        },
+        "not_responding": {
+          "title": "游戏卡死后被关闭",
+          "cause": "游戏窗口停止响应，已被关闭。通常是因为游戏可用的内存不足，或其他程序占用了太多电脑资源。",
+          "fix": "请关闭其他程序并重新启动游戏。如果再次卡死，请降低渲染距离或关闭光影。"
         }
       },
       "helper": {
@@ -3160,7 +3185,7 @@
         "start": "查找问题模组",
         "estimate": "约需启动 {runs, plural, other {# 次}}，耗时约 {minutes} 分钟",
         "worldTitle": "在此世界中查找问题模组",
-        "worldOffer": "启动器会禁用一半模组，每次运行世界 {world} 的副本几分钟，反复测试，直到只剩一个或两个模组。不会打开您的原始世界，所有模组最后都会恢复原状。",
+        "worldOffer": "启动器会禁用一半模组，每次运行世界 {world} 的副本几分钟，反复测试，直到只剩一个或两个模组。不会打开你的原始世界，所有模组最后都会恢复原状。",
         "worldStart": "在此世界中查找",
         "askingWorld": "世界是否已运行几分钟且没有崩溃？",
         "heading": "正在查找问题模组",
@@ -3287,16 +3312,16 @@
       "macModArch": {
         "title": "模组不适用于这台 Mac 的处理器",
         "cause": "{modId, select, none {某个模组} other {模组 {modId}}}尝试加载适用于 {have} 架构的库（{module}），但这台 Mac 需要 {need} 架构的库。",
-        "fix": "禁用此模组，或选择适用于您的 Mac 处理器的版本。"
+        "fix": "禁用此模组，或选择适用于你的 Mac 处理器的版本。"
       },
       "platformModNative": {
         "title": "模组的本机库与当前系统不兼容",
-        "cause": "{modId, select, none {某个模组} other {模组 {modId}}}尝试加载本机库（{module}），但该库不适用于您的操作系统或处理器。",
-        "fix": "请禁用或移除此模组，或选择适用于您系统的版本。"
+        "cause": "{modId, select, none {某个模组} other {模组 {modId}}}尝试加载本机库（{module}），但该库不适用于你的操作系统或处理器。",
+        "fix": "请禁用或移除此模组，或选择适用于你系统的版本。"
       },
       "macWindow": {
         "title": "游戏窗口未打开",
-        "cause": "macOS 在打开旧版游戏窗口时出了问题。搭载 Apple 芯片的 Mac 偶尔会遇到这种情况，与您的模组无关。",
+        "cause": "macOS 在打开旧版游戏窗口时出了问题。搭载 Apple 芯片的 Mac 偶尔会遇到这种情况，与你的模组无关。",
         "fix": "请重新启动游戏，通常再试一次就能打开。"
       },
       "fixedIn": "Fenek {version} 已修复此问题。请更新启动器，然后重新启动游戏。",
@@ -3304,10 +3329,10 @@
       "compatAuto": "由于显卡问题，游戏未能启动。启动器已自动开启兼容模式，正在重新启动游戏。可以在实例设置中关闭兼容模式。",
       "loaderModList": {
         "title": "{loader} 模组列表出错",
-        "cause": "{loader} 在显示模组列表时崩溃了。这是模组加载器本身的问题，不是您的模组有问题。",
-        "fix": "下次请不要在模组列表中使用搜索和排序功能。您的模组和世界都没事。"
+        "cause": "{loader} 在显示模组列表时崩溃了。这是模组加载器本身的问题，不是你的模组有问题。",
+        "fix": "下次请不要在模组列表中使用搜索和排序功能。你的模组和世界都没事。"
       },
-      "memorySaveFix": "点击“减少内存占用”，启动器就会安装模组 {mod}。它能减少游戏的内存占用，不会改变您的世界。如果游戏仍然自动关闭，请降低渲染距离或移除部分模组。",
+      "memorySaveFix": "点击“减少内存占用”，启动器就会安装模组 {mod}。它能减少游戏的内存占用，不会改变你的世界。如果游戏仍然自动关闭，请降低渲染距离或移除部分模组。",
       "memorySaved": "已添加模组 {mod}，游戏的内存占用会更少。请重新启动游戏。可以在模组列表中移除该模组。",
       "moreShort": "了解更多",
       "playAgain": "再次游玩",
@@ -3315,6 +3340,21 @@
         "title": "已阻止 LabyMod 运行以保障安全",
         "cause": "LabyMod 的文件已被修改或损坏，启动器已阻止这些文件运行。",
         "fix": "点击“修复”，启动器会重新下载这些文件。"
+      },
+      "windowLoading": {
+        "title": "游戏在加载时被关闭",
+        "cause": "游戏窗口卡死后被关闭了。大型整合包启动时可能卡几分钟，这是正常的，请耐心等待。",
+        "fix": "请重新启动游戏，即使 Windows 提示未响应，也不要操作游戏窗口。先关闭其他程序，可以加快加载速度。"
+      },
+      "skinsLooks": {
+        "title": "我们的 Fenek Skins 模组发生错误",
+        "cause": "这是我们的问题，你没有弄坏任何东西。我们已关闭此实例中的飘动披风和装饰。皮肤会保留，你可以继续玩。",
+        "fix": "等 Fenek Skins 的修复版发布，或者你更改了模组，一切就会自动恢复。你的报告能帮我们更快地解决问题。"
+      },
+      "skinsAway": {
+        "title": "我们的 Fenek Skins 模组发生错误",
+        "cause": "这是我们的问题，你没有弄坏任何东西。我们已从此实例中移除了 Fenek Skins，你可以继续玩。修好后模组会自动恢复。",
+        "fix": "等 Fenek Skins 的修复版发布，或者你更改了模组，一切就会自动恢复。你的报告能帮我们更快地解决问题。"
       }
     },
     "reports": {
@@ -3349,8 +3389,7 @@
       "tellMore": "补充详情",
       "reportShown": "报告此错误",
       "brokenTitle": "此页面无法显示",
-      "brokenBody": "启动器窗口发生了错误，但其他部分仍可正常运行。请重试、重新加载窗口或发送报告。",
-      "tryAgain": "重试",
+      "brokenBody": "其他版块仍可正常使用。请重试，如果还是不行，请重新加载窗口。",
       "reload": "重新加载窗口",
       "offerShort": "发送报告",
       "refused": "服务未接受这份报告，我们没有收到。如果问题再次出现，请联系我们。"
@@ -3360,7 +3399,7 @@
       "consoleAction": "分享",
       "title": "分享游戏日志链接",
       "intro": "任何拿到链接的人都能在 {days, plural, other {# 天}}内查看这份日志。朋友或模组作者向你要日志时，把链接发给他们就行。",
-      "privacy": "创建链接前，会移除聊天内容、玩家名、IP 和服务器地址、世界名称、ID 以及您的用户文件夹路径。模组名称和版本会保留。",
+      "privacy": "创建链接前，会移除聊天内容、玩家名、IP 和服务器地址、世界名称、ID 以及你的用户文件夹路径。模组名称和版本会保留。",
       "loading": "正在准备日志…",
       "file": "文件",
       "size": "{lines, number} 行，{size}",
@@ -3519,12 +3558,12 @@
           "other": "其他问题"
         },
         "details": "详细说明（选填）",
-        "detailsExample": "例如：有人在聊天中索要您的账户密码",
+        "detailsExample": "例如：有人在聊天中索要你的账户密码",
         "needReason": "请选择具体问题。"
       },
       "logsWait": "还在查找日志。请稍等，或取消勾选，不附带日志直接发送。",
       "logsFailed": "未能找到日志。请再次点击“发送”，或取消勾选，不附带日志直接发送。",
-      "refused": "服务未能接收反馈，反馈尚未发送。您填写的内容还在，请移除部分文件后重试。",
+      "refused": "服务未能接收反馈，反馈尚未发送。你填写的内容还在，请移除部分文件后重试。",
       "already": "启动器可能已经有这个功能了"
     },
     "deleteInstance": {
@@ -3716,7 +3755,7 @@
       "unavailable": "此实例无法用作服务器：{reason}",
       "readme": "{name}：Minecraft 服务器\n\nMinecraft {minecraft}{loader}\n\n如何启动\n\n在带控制面板的服务器托管平台上：上传此导出包中的所有文件，然后选择 Java {java} 和启动文件 {start}。\n\n在自己的电脑上：安装 Java {java}，然后运行 start.bat（Windows）或 start.sh（Linux、macOS）。服务器使用 {memory} GB 内存，此数值已在脚本中设置。\n\n端口\n\n服务器监听端口 25565（TCP）。请在路由器或托管平台的防火墙中开放此端口。\n\nMinecraft EULA\n\n只有在 eula.txt 中接受 Minecraft EULA 后，服务器才能运行：https://aka.ms/MinecraftEULA\n\n谁可以加入\n\nwhitelist.json 和 ops.json 按玩家的 Minecraft 正版账户记录玩家。服务器首次启动时，会自动查找 white-list.txt 和 ops.txt 中玩家名对应的账户。\n\n好友\n\n好友需使用启动器中相同的实例和模组加入。\n\n此导出包包含 Mojang 和模组作者的文件，仅供自己的服务器使用。请勿公开分享。",
       "sideNeeded": "其他模组需要它",
-      "readmeFriends": "好友的物品\n\n这个世界中，每位好友的物品栏、进度和统计信息都保存在以下方对应 ID 命名的文件中。在您的服务器上，好友会根据其 Minecraft 正版账户获得一个新 ID。要让好友取回原来的物品，请按以下步骤操作：\n\n1. 让这位好友单独进入服务器一次，然后停止服务器。world/players/data 中最新的文件就是这位好友的，文件名就是新 ID。\n2. 在 world/players/data、world/players/advancements 和 world/players/stats 文件夹中，删除以新 ID 命名的文件，再将这位好友的旧文件重命名为刚才删除的文件名。\n\n{friends}"
+      "readmeFriends": "好友的物品\n\n这个世界中，每位好友的物品栏、进度和统计信息都保存在以下方对应 ID 命名的文件中。在你的服务器上，好友会根据其 Minecraft 正版账户获得一个新 ID。要让好友取回原来的物品，请按以下步骤操作：\n\n1. 让这位好友单独进入服务器一次，然后停止服务器。world/players/data 中最新的文件就是这位好友的，文件名就是新 ID。\n2. 在 world/players/data、world/players/advancements 和 world/players/stats 文件夹中，删除以新 ID 命名的文件，再将这位好友的旧文件重命名为刚才删除的文件名。\n\n{friends}"
     },
     "toPhone": {
       "action": "传到手机",
@@ -3978,7 +4017,7 @@
           "default": "操作系统为当前用户提供的文件夹。",
           "custom": "你选择的文件夹。",
           "portable": "便携模式：数据保存在启动器旁边，可以将整个文件夹移到另一台电脑上。",
-          "defaultForJava": "由于 Java 无法读取您的用户文件夹名称，因此使用 ProgramData 中的个人专用文件夹。"
+          "defaultForJava": "由于 Java 无法读取你的用户文件夹名称，因此使用 ProgramData 中的个人专用文件夹。"
         },
         "choose": "移到其他文件夹…",
         "toDefault": "移回默认文件夹",
@@ -4757,7 +4796,7 @@
         "otherOpen": "打开实例 {name} 在 {date} 的截图"
       },
       "start": {
-        "title": "您的截图会出现在这里",
+        "title": "你的截图会出现在这里",
         "text": "所有实例的截图都会自动汇集到这里，按实例和日期整理。",
         "steps": "使用方法",
         "create": "创建实例",
@@ -5027,7 +5066,7 @@
         "phoneFail": "手机启动失败",
         "phoneFailPartial": "部分手机存在问题",
         "phoneFailCheck": "{day}：{game}，{loader} {loaderVersion}，{phones, plural, other {# 台手机中有 {failed} 台启动失败}}（{reason}）",
-        "phoneFailHere": "此版本未能在我们的测试手机上启动（{reason}）。您仍可尝试安装，或选择其他版本。",
+        "phoneFailHere": "此版本未能在我们的测试手机上启动（{reason}）。你仍可尝试安装，或选择其他版本。",
         "phoneFailPartialHere": "此版本未能在部分测试手机上启动（{reason}），也可能无法在此设备上运行。",
         "phoneFailReasons": {
           "glibc": "使用了电脑版 Linux 的库",
@@ -5050,10 +5089,10 @@
         "platformFact": "系统",
         "otherPlatform": "其他系统",
         "otherPlatformFact": "仅包含适用于 {platforms} 的原生库，可能无法在当前系统上运行。",
-        "otherPlatformHere": "此版本仅包含适用于 {platforms} 的原生库，可能无法在这台电脑上启动。您仍可尝试安装，或选择其他版本。",
+        "otherPlatformHere": "此版本仅包含适用于 {platforms} 的原生库，可能无法在这台电脑上启动。你仍可尝试安装，或选择其他版本。",
         "osIncompatible": "不适用于此系统",
-        "osIncompatibleFact": "已标记为与您的操作系统不兼容。",
-        "osIncompatibleHere": "此模组已标记为与您的操作系统不兼容，可能无法启动。",
+        "osIncompatibleFact": "已标记为与你的操作系统不兼容。",
+        "osIncompatibleHere": "此模组已标记为与你的操作系统不兼容，可能无法启动。",
         "madeByPlayer": "由玩家制作",
         "latestFor": "适用于 Minecraft {game} · {loader} 的最新版",
         "latestGameFor": "适用于 Minecraft {game} 的最新版",
@@ -5066,7 +5105,10 @@
         "tooBig": "此整合包包含 {count, plural, other {# 个模组}}，需要约 {needs} GB 内存，但在这台手机上，游戏只能用到约 {gets} GB 内存。",
         "forComputer": "留到电脑上玩",
         "savedForComputer": "已留待电脑上玩",
-        "installAnyway": "仍然安装"
+        "installAnyway": "仍然安装",
+        "tooBigPc": "此整合包需要约 {needs} GB 内存，但这台电脑只能给游戏分配约 {gets} GB。游戏可能会卡死或崩溃。",
+        "videoReview": "视频评测",
+        "videoWatch": "观看，{count, plural, other {# 分钟}}"
       },
       "add": {
         "title": "将 {title} 添加到 {name}",
@@ -5154,7 +5196,7 @@
         "playOlder": "退回 {n} 并开始游戏",
         "playOff": "禁用并开始游戏",
         "driverTitle": "此显卡驱动会导致游戏崩溃",
-        "driverHelp": "我们发现，其他玩家使用此版本驱动时，游戏经常崩溃。如果您选择继续启动游戏，我们将不再针对这个驱动版本发出提醒。",
+        "driverHelp": "我们发现，其他玩家使用此版本驱动时，游戏经常崩溃。如果你选择继续启动游戏，我们将不再针对这个驱动版本发出提醒。",
         "driverText": "使用 {maker} {version} 驱动时，游戏经常崩溃。更新驱动可能解决此问题。",
         "driverTextFix": "使用 {maker} {version} 驱动时，游戏经常崩溃。{fix} 版本已修复此问题。",
         "driverUpdate": "更新显卡驱动",
@@ -5475,7 +5517,7 @@
         "exportFormat": "用于哪个启动器？",
         "exportModrinth": "Modrinth、Prism 等",
         "exportCurseforge": "CurseForge 应用",
-        "exportHint": "对于模组目录中收录的来自 Modrinth 的模组，只保存链接，其余内容会复制到文件中。已禁用的文件、日志和您的服务器列表不会包含在内。",
+        "exportHint": "对于模组目录中收录的来自 Modrinth 的模组，只保存链接，其余内容会复制到文件中。已禁用的文件、日志和你的服务器列表不会包含在内。",
         "exportHintCurseforge": "好友可在 CurseForge 中通过“导入”打开文件。应用会自动下载来自 CurseForge 的模组，其余内容会复制到文件中。已禁用的文件、日志和你的服务器列表不会包含在内。",
         "exportWorlds": "包含世界",
         "exportOptions": "包含游戏设置（options.txt）",
@@ -5610,7 +5652,7 @@
         "fewerCollections": "收起合集",
         "previousCollections": "上一组合集",
         "nextCollections": "下一组合集",
-        "fitsInstallation": "适用于您的实例",
+        "fitsInstallation": "适用于你的实例",
         "andMore": "{names} 等 {count} 项",
         "presets": {
           "popular-week": "本周热门",
@@ -5996,7 +6038,7 @@
         "nameLabel": "名称",
         "summaryLabel": "描述",
         "picture": "图片",
-        "pictureTip": "这些图片是 Fenek 从文件里找到的。您也可以换成自己的图片：支持 PNG、JPEG 或 WebP，大小不超过 512 KB，最好是正方形。",
+        "pictureTip": "这些图片是 Fenek 从文件里找到的。你也可以换成自己的图片：支持 PNG、JPEG 或 WebP，大小不超过 512 KB，最好是正方形。",
         "pictureFound": "来自文件，也可拖入自己的图片",
         "pictureFoundPhone": "来自文件，也可选择自己的图片",
         "pictureOwn": "自己的图片",
@@ -6005,7 +6047,7 @@
         "pictureBad": "这张图片无法使用。请试试不超过 512 KB 的 PNG、JPEG 或 WebP 图片。",
         "who": "分享给谁",
         "friends": "好友",
-        "friendsTip": "只有您发送给的好友才能看到。",
+        "friendsTip": "只有你发送给的好友才能看到。",
         "link": "持有链接的人",
         "linkTip": "任何拿到链接的人都能安装，但在目录中搜索不到。",
         "all": "在目录中公开",
@@ -6024,7 +6066,7 @@
         "sameTitle": "目录中已有此内容",
         "same": "这个文件与目录中的 {title} 相同。请把目录中的版本发给好友，这样他们也能收到更新。",
         "openCatalog": "在目录中查看",
-        "sayAi": "告诉您的 AI：",
+        "sayAi": "告诉你的 AI：",
         "copy": "复制",
         "copied": "已复制",
         "gotIt": "知道了",
@@ -6143,10 +6185,10 @@
       },
       "mine": {
         "shared": "我分享的",
-        "sharedHelp": "您分享的所有内容：整合包、模组、资源包和地图。分享后，如果实例有变化，Fenek 会发现并提示您更新。",
-        "sharedNone": "您还没有分享任何内容。",
+        "sharedHelp": "你分享的所有内容：整合包、模组、资源包和地图。分享后，如果实例有变化，Fenek 会发现并提示你更新。",
+        "sharedNone": "你还没有分享任何内容。",
         "ready": "可分享",
-        "readyHelp": "您尚未分享的含模组实例和个人文件。",
+        "readyHelp": "你尚未分享的含模组实例和个人文件。",
         "requests": "我的请求",
         "changed": "有更改",
         "checking": "审核中",
@@ -6175,32 +6217,32 @@
         "installation": "实例",
         "inInstallation": "位于「{name}」中",
         "files": "{count, plural, other {# 个文件}}",
-        "yours": "您的：{count}"
+        "yours": "你的：{count}"
       },
       "safety": {
         "fileLine": "{name} · {size}",
         "moreFiles": "还有 {count} 个",
         "unverifiedTitle": "{count, plural, other {非目录来源的模组（{count}）}}",
-        "unverifiedDesktopBody": "这个文件是从您的电脑添加的，我们尚未检查过。建议开启沙盒，防止模组影响游戏以外的内容。",
-        "unverifiedPhoneBody": "这个文件是从您的手机打开的，我们尚未检查过。请只添加您信任的文件。",
-        "unverifiedSandboxHint": "您随时可以在实例设置中关闭沙盒。",
+        "unverifiedDesktopBody": "这个文件是从你的电脑添加的，我们尚未检查过。建议开启沙盒，防止模组影响游戏以外的内容。",
+        "unverifiedPhoneBody": "这个文件是从你的手机打开的，我们尚未检查过。请只添加你信任的文件。",
+        "unverifiedSandboxHint": "你随时可以在实例设置中关闭沙盒。",
         "unverifiedPhoneNotice": "手机上没有沙盒，因此启动器无法在游戏运行时隔离这个模组。",
         "enableSandboxAndAdd": "开启沙盒并添加",
         "addWithoutSandbox": "不启用沙盒，直接添加",
         "addAnyway": "仍然添加",
         "structuralTitle": "{count, plural, other {可疑文件（{count}）}}",
         "structuralLead": "在压缩包内发现了普通模组通常不会包含的内容：",
-        "structuralHint": "普通的 Minecraft 模组不需要内置程序。如果您不确定这个文件的来源，最好不要添加。",
+        "structuralHint": "普通的 Minecraft 模组不需要内置程序。如果你不确定这个文件的来源，最好不要添加。",
         "addInOfflineSandbox": "在断网沙盒中添加",
         "blockedTitle": "{count, plural, other {文件已拦截（{count}）}}",
-        "blockedBody": "这个文件在有害模组名单中。为保护您的电脑和账户，启动器不会添加或运行它。",
-        "blockedHint": "如果您认为这是误判，请联系支持团队并提供文件名。",
+        "blockedBody": "这个文件在有害模组名单中。为保护你的电脑和账户，启动器不会添加或运行它。",
+        "blockedHint": "如果你认为这是误判，请联系支持团队并提供文件名。",
         "gotIt": "知道了",
         "prelaunchBlockedTitle": "{count, plural, other {mods 文件夹中有有害文件（{count}）}}",
         "prelaunchRiskTitle": "{count, plural, other {mods 文件夹中有可疑文件（{count}）}}",
         "prelaunchBody": "这个文件是从电脑直接放入实例文件夹的，没有经过启动器。",
         "prelaunchBlockedHint": "请先删除它，再安全启动游戏。",
-        "prelaunchRiskHint": "您可以立即删除这个文件后启动游戏，也可以在断网沙盒中启动。",
+        "prelaunchRiskHint": "你可以立即删除这个文件后启动游戏，也可以在断网沙盒中启动。",
         "removeAndPlay": "删除文件并开始游戏",
         "playInOfflineSandbox": "在断网沙盒中游戏",
         "playAnyway": "仍然启动",
@@ -6289,7 +6331,7 @@
         },
         "fitHow": "我们根据手机的内存、处理器和整合包的模组数量来判断。",
         "heavyHow": "这些整合包可能启动较慢，玩起来也会卡顿。尚未统计模组数量的整合包排在列表末尾。",
-        "computerHow": "这些整合包的模组太多，手机通常会内存不足。不过，您仍然可以安装其中的任意一个整合包。",
+        "computerHow": "这些整合包的模组太多，手机通常会内存不足。不过，你仍然可以安装其中的任意一个整合包。",
         "none": "这里还没有整合包。",
         "mods": "{count, plural, other {# 个模组}}",
         "words": {
@@ -6405,12 +6447,12 @@
         },
         "memory": "内存：{used} / {max}",
         "titleStarting": "“{room}”正在启动",
-        "titleUnknownStarting": "您的世界正在启动",
+        "titleUnknownStarting": "你的世界正在启动",
         "closesNext": "世界保存后就会关闭。",
         "titleReopening": "“{room}”正在重新开放",
-        "titleUnknownReopening": "您的世界正在重新开放",
+        "titleUnknownReopening": "你的世界正在重新开放",
         "reopeningShort": "连接已断开。好友会自动重新连接。",
-        "titleUnknownRestarting": "您的世界正在重启",
+        "titleUnknownRestarting": "你的世界正在重启",
         "crashed": "{why, select, hung {服务器在 {time} 卡死。} other {服务器在 {time} 崩溃。}}",
         "friendsReturn": "好友会自动重新连接。"
       },
@@ -6532,7 +6574,7 @@
         "moreSettings": "更多设置",
         "modsNote": "世界会使用此实例中的模组及其设置。",
         "specialNote": "特殊版本是 Minecraft 的特别版本，比如愚人节版本。好友需要使用完全相同的版本。",
-        "maxPlayersHigh": "超过 10 名玩家会明显增加您电脑的 CPU 和内存负担。",
+        "maxPlayersHigh": "超过 10 名玩家会明显增加你电脑的 CPU 和内存负担。",
         "viewDistance": "视距",
         "simulationDistance": "模拟距离",
         "chunks": "{count, plural, other {# 个区块}}",
@@ -6548,12 +6590,12 @@
         "signed_out": "请重新登录启动器账户。",
         "network": "无法连接到我们的世界服务器。请检查网络连接。",
         "server": "我们的世界服务器暂时无法使用。请稍后重试。",
-        "too_many": "尝试次数过多。请等待一分钟。",
+        "too_many": "尝试次数过多。请稍后再试。",
         "invalid": "我们的世界服务器未接受此请求。",
         "not_found": "此房间已不存在。",
         "forbidden": "只有房主或管理员才能执行此操作。",
         "banned": "你已被此房间封禁。",
-        "nick_unfit": "您在启动器中设置的玩家名不符合 Minecraft 的要求。请前往“账户”修改玩家名，长度须为 3–16 个字符，只能使用英文字母、数字或下划线。",
+        "nick_unfit": "你在启动器中设置的玩家名不符合 Minecraft 的要求。请前往“账户”修改玩家名，长度须为 3–16 个字符，只能使用英文字母、数字或下划线。",
         "invite_invalid": "邀请码错误、已被使用或已过期。",
         "not_member": "你不是此房间的成员。",
         "limit": "已达到上限：房间、设备或有效邀请各不能超过十个。",
@@ -6565,7 +6607,7 @@
         "ticket_invalid": "入场凭证已过期。请重试。",
         "wrong_session": "房主已重新开放世界。请重新加入。",
         "room_full": "世界人数已满。",
-        "already_connected": "已有人使用您的账户在此房间中游戏。",
+        "already_connected": "已有人使用你的账户在此房间中游戏。",
         "device": "我们的世界服务器未接受此电脑。请重试。",
         "refused": "我们的世界服务器拒绝了请求。",
         "solo_bind": "游戏未能向好友开放世界。请返回菜单，再重新进入世界。",
@@ -6686,17 +6728,17 @@
         "inviteText": "在“朋友”聊天或其他聊天软件中发送邀请码。",
         "playTitle": "一起玩",
         "playText": "只要你的启动器开着，世界就会保持开放。每次游戏结束后，启动器都会保存一份备份。",
-        "phoneText": "凭邀请码加入朋友的世界，或直接在游戏中邀请朋友加入您的世界。",
+        "phoneText": "凭邀请码加入朋友的世界，或直接在游戏中邀请朋友加入你的世界。",
         "phoneSteps": "如何邀请朋友加入自己的世界",
         "openTitle": "进入自己的世界",
         "openText": "启动游戏，进入一个单人世界。",
         "callTitle": "点击“邀请朋友”",
         "callText": "游戏的暂停菜单和此选项卡中都有这个按钮。",
-        "phonePlayText": "只要您还在游戏中，世界就会保持开放。"
+        "phonePlayText": "只要你还在游戏中，世界就会保持开放。"
       },
       "tip": {
         "mods": "想在世界里使用模组？创建世界时，选择带有模组的实例。启动器会自动为你的朋友安装相同的模组。",
-        "phone": "启动游戏，进入单人世界，然后在暂停菜单中点击“邀请朋友”。只要您还在游戏中，世界就会保持开放。"
+        "phone": "启动游戏，进入单人世界，然后在暂停菜单中点击“邀请朋友”。只要你还在游戏中，世界就会保持开放。"
       },
       "friendsNow": {
         "title": "在线好友",
@@ -6833,13 +6875,19 @@
         "metaMany": "模组已就绪：{ready, number}/{total, number}",
         "notMade": "世界未创建",
         "note": "{count, plural, other {正在查找并检查模组。准备就绪后，世界会自动创建。}}",
-        "slow": "{count, plural, =1 {检查花的时间有点长，但世界仍会自动创建。不想等？可以让好友安装这个模组，再从您的单人世界中邀请好友加入。} other {检查花的时间有点长，但世界仍会自动创建。不想等？可以让好友安装这些模组，再从您的单人世界中邀请好友加入。}}",
+        "slow": "{count, plural, =1 {检查花的时间有点长，但世界仍会自动创建。不想等？可以让好友安装这个模组，再从你的单人世界中邀请好友加入。} other {检查花的时间有点长，但世界仍会自动创建。不想等？可以让好友安装这些模组，再从你的单人世界中邀请好友加入。}}",
         "busy": "模组已就绪。关闭游戏后，世界就会自动创建。",
-        "missingOne": "未找到模组 {mod}。您仍然可以使用这个模组和好友一起玩：让好友也安装它，再从您的单人世界中邀请好友加入。",
-        "missingMany": "未找到这些模组。您仍然可以使用这些模组和好友一起玩：让好友也安装这些模组，再从您的单人世界中邀请好友加入。",
+        "missingOne": "未找到模组 {mod}。你仍然可以使用这个模组和好友一起玩：让好友也安装它，再从你的单人世界中邀请好友加入。",
+        "missingMany": "未找到这些模组。你仍然可以使用这些模组和好友一起玩：让好友也安装这些模组，再从你的单人世界中邀请好友加入。",
         "stop": "取消",
         "remove": "移除",
-        "play": "打开游戏"
+        "play": "打开游戏",
+        "passOne": "目录中没有模组 {mod}。我们可以将它随世界一起发送给你的好友。",
+        "passMany": "目录中没有这些模组。我们可以将它们随世界一起发送给你的好友。",
+        "pass": "{count, plural, other {发送模组}}",
+        "passed": "{count, plural, other {正在检查你的模组。准备就绪后，世界会自动创建。}}",
+        "refusedOne": "模组 {mod} 未通过检查。请将它从实例中移除，再重新创建世界。",
+        "refusedMany": "这些模组未通过检查。请将它们从实例中移除，再重新创建世界。"
       },
       "signedOut": {
         "ownTitle": "和好友共玩自己的世界",
@@ -6854,7 +6902,7 @@
         "friendsText": "看看谁正在玩，以及有哪些世界可以加入。",
         "reviewsTitle": "评价与目录",
         "reviewsText": "为模组评分，也能将自己的作品添加到目录。",
-        "phoneOwnText": "凭代码即可加入好友的世界，无需 IP 地址或端口。也能直接在游戏中邀请好友加入您的世界。"
+        "phoneOwnText": "凭代码即可加入好友的世界，无需 IP 地址或端口。也能直接在游戏中邀请好友加入你的世界。"
       },
       "check": {
         "menu": "连接诊断",
@@ -6883,18 +6931,18 @@
         "europe": "欧洲",
         "why": "为什么无法直连",
         "whyRouter": "你的路由器会为游戏连接的每个地址分配不同的端口，导致房主的电脑无法直接回应。通常可以尝试在路由器设置中开启 UPnP，或换个网络。",
-        "whyUdp": "您的网络屏蔽了 UDP，而直连必须使用 UDP。公司、学校的网络和部分 VPN 可能会有这种限制。",
+        "whyUdp": "你的网络屏蔽了 UDP，而直连必须使用 UDP。公司、学校的网络和部分 VPN 可能会有这种限制。",
         "whyCaptive": "这个网络需要先在浏览器页面中登录，酒店或咖啡馆的网络常有这种要求。完成登录前无法直连。",
         "whyHost": "你这边的网络正常。很可能是房主的路由器或网络阻止了直连。",
         "whyUnknown": "尚未找到两台电脑之间的直连线路，网络检查还未完成。",
         "reserve": "我们的中转节点已就绪：如果直连中断，游戏会自动切换到最近的中转节点。",
-        "hostLead": "世界保存在您的电脑上。这里可以查看每位访客连接世界的线路和延迟。",
+        "hostLead": "世界保存在你的电脑上。这里可以查看每位访客连接世界的线路和延迟。",
         "hostClosed": "世界已关闭，只有开放时才能看到访客的连接线路。下方显示的是这台电脑到我们各个中转节点的延迟。",
         "hostEmpty": "目前世界中没有访客，有人加入后就会显示他们的连接线路。下方显示的是这台电脑到我们各个中转节点的延迟。",
         "guests": "世界中的访客",
         "searchingGuest": "正在寻找连接线路",
         "hostWhy": "为什么部分访客需要中转",
-        "hostWhyRouter": "您的路由器会为连接世界的每个地址分配不同的端口，导致访客的电脑无法直接连接。通常可以尝试在路由器设置中开启 UPnP，或换个网络。",
+        "hostWhyRouter": "你的路由器会为连接世界的每个地址分配不同的端口，导致访客的电脑无法直接连接。通常可以尝试在路由器设置中开启 UPnP，或换个网络。",
         "hostWhyGuest": "你这边的网络正常。很可能是访客的路由器或网络阻止了直连。",
         "again": "重新检查",
         "copy": "复制报告",
@@ -6930,7 +6978,7 @@
         "phoneWeakHint": "这部手机同时运行服务器和游戏会太卡。可以请好友邀请你加入他们的世界。",
         "openAnyway": "仍然开放",
         "tooManyInvites": "这个世界已有 20 个有效邀请，暂时无法发送更多邀请。每个邀请的有效期为 24 小时，请稍后再试。",
-        "phoneWeakShort": "建议改请好友邀请您加入他们的世界。",
+        "phoneWeakShort": "建议改请好友邀请你加入他们的世界。",
         "harmfulOne": "模组 {mod} 有危险",
         "harmfulMany": "危险模组：{count, number} 个",
         "harmfulRemove": "{count, plural, =1 {移除这个模组后，才能邀请好友。} other {移除这些模组后，才能邀请好友。}}",
@@ -6941,7 +6989,11 @@
         "missingMany": "{count, plural, other {未找到 # 个模组}}",
         "missingHint": "{count, plural, =1 {好友需要自行安装这个模组。} other {好友需要自行安装这些模组。}}",
         "failedTitle": "无法向好友开放世界",
-        "again": "重试"
+        "again": "重试",
+        "checkOne": "正在检查模组 {mod}",
+        "passHint": "{count, plural, other {我们会把模组传给好友，他们无需自行安装。}}",
+        "refusedOne": "模组 {mod} 未通过检查",
+        "refusedMany": "{count, plural, other {# 个模组未通过检查}}"
       },
       "openCount": "已开放 · {online}/{max}",
       "playingCount": "{online}/{max}",
@@ -6951,46 +7003,46 @@
         "title": "此世界使用了第三方模组",
         "hint": "请选择一个已安装与房主相同模组的 Minecraft {version} 实例。",
         "pick": "要启动的实例",
-        "none": "您还没有可用的 Minecraft {version} 实例。请先创建一个实例，并安装与房主相同的模组。"
+        "none": "你还没有可用的 Minecraft {version} 实例。请先创建一个实例，并安装与房主相同的模组。"
       },
       "handoff": {
         "title": "转让房主",
         "intro": "请选择一位房间成员，由对方在自己的电脑上运行这个世界。",
         "memberLabel": "新房主",
         "noMembers": "请先邀请至少一位好友加入房间。",
-        "details": "启动器会先备份您的世界，再将存档、服务器配置和模组直接发送给新房主。您将成为房间管理员，新房主需要同意 Minecraft 最终用户许可协议（EULA）才能开放世界。传输完成前，请勿关闭 Fenek。",
+        "details": "启动器会先备份你的世界，再将存档、服务器配置和模组直接发送给新房主。你将成为房间管理员，新房主需要同意 Minecraft 最终用户许可协议（EULA）才能开放世界。传输完成前，请勿关闭 Fenek。",
         "stopFirst": "世界目前已开放。开始转让前，会先对所有玩家关闭世界。",
         "start": "开始转让",
         "stopAndStart": "关闭世界并转让",
         "starting": "正在准备…",
         "betterAction": "转让给 {nick}",
         "offerMeta": "{size} · {files, plural, other {# 个文件}}",
-        "offerHint": "在这台电脑上接受转让，即可下载世界并成为房主。首次开放世界前，您需要同意 Minecraft 最终用户许可协议（EULA）。传输完成前，请勿关闭 Fenek。",
+        "offerHint": "在这台电脑上接受转让，即可下载世界并成为房主。首次开放世界前，你需要同意 Minecraft 最终用户许可协议（EULA）。传输完成前，请勿关闭 Fenek。",
         "phoneOnly": "请在电脑上打开 Fenek，以接收并运行这个世界。",
         "accept": "接受并下载",
         "accepting": "正在接受…",
         "decline": "拒绝",
         "progress": "{done} / {total} · {files, number} / {totalFiles, number}",
-        "doneSource": "房主已转让。您现在是房间管理员，本地备份已保留。",
-        "doneTarget": "您现在是这个世界的房主了。请先同意 Minecraft 最终用户许可协议（EULA），准备好后即可开放世界。",
+        "doneSource": "房主已转让。你现在是房间管理员，本地备份已保留。",
+        "doneTarget": "你现在是这个世界的房主了。请先同意 Minecraft 最终用户许可协议（EULA），准备好后即可开放世界。",
         "failed": "转让未完成。世界仍由原房主持有。",
         "expired": "转让邀请在被接受前已过期。",
         "phases": {
           "preparing": "正在备份世界并准备传输…",
           "committing": "正在移交房间所有权…"
         },
-        "targetTitle": "{nick} 要将世界“{room}”转让给您",
-        "offerShort": "今后，这个世界将在您的电脑上运行。",
+        "targetTitle": "{nick} 要将世界“{room}”转让给你",
+        "offerShort": "今后，这个世界将在你的电脑上运行。",
         "sending": "正在转让世界“{room}”",
         "receiving": "正在下载世界“{room}”",
         "handed": "世界“{room}”已转让",
-        "taken": "您已成为世界“{room}”的房主",
+        "taken": "你已成为世界“{room}”的房主",
         "notDone": "世界“{room}”转让失败",
         "waitingFor": "正在等待 {nick} 在自己的电脑上接受转让…",
         "acceptAgain": "重新接受"
       },
       "keptOnPhone": "在这部手机上",
-      "phoneRoom": "开放房间需要电脑。在手机上，您可以直接在游戏中邀请好友：进入单人世界，然后点击“邀请好友”。",
+      "phoneRoom": "开放房间需要电脑。在手机上，你可以直接在游戏中邀请好友：进入单人世界，然后点击“邀请好友”。",
       "disconnectShort": "退出",
       "missing": {
         "more": "{count, plural, other {还有 # 个}}",
@@ -6999,8 +7051,35 @@
           "searching": "查找中",
           "checking": "检查中",
           "ready": "已就绪",
-          "not_found": "未找到"
+          "not_found": "未找到",
+          "refused": "未通过检查"
         }
+      },
+      "openFailed": "无法打开此世界",
+      "leaveOwn": {
+        "title": "加入“{room}”？",
+        "text": "你的世界“{world}”将被保存，游戏将关闭，随后你将进入好友的世界。",
+        "guests": "{count, plural, other {{names} 正在你的世界里玩。世界关闭后，正在里面玩的好友也会断开连接。}}",
+        "yes": "关闭我的世界并加入",
+        "saving": "正在保存你的世界…",
+        "no": "留在我的世界",
+        "stays": "你的游戏将关闭，随后你将进入好友的世界。“{world}”将保持开放，好友可以继续在其中游玩。",
+        "closes": "此电脑的内存不足以同时运行两个世界。“{world}”将被保存并关闭。",
+        "go": "加入好友的世界",
+        "game": "“{world}”仍然开着。游戏将保存并关闭，随后你将进入好友的世界。",
+        "closeGame": "关闭游戏并加入",
+        "keep": "继续游玩",
+        "closingGame": "正在关闭游戏…"
+      },
+      "shortOfMemory": {
+        "title": "内存不足，无法打开此世界",
+        "text": "此电脑有 {have} GB 内存，世界和你的游戏共需至少 {need} GB 内存。",
+        "single": "邀请好友进入单人世界",
+        "singleHint": "好友可以直接加入你的游戏，这样占用的内存更少。",
+        "singleAction": "选择游戏",
+        "handoff": "将此世界交给好友",
+        "handoffHint": "让电脑配置更高的好友在自己的电脑上打开世界，你再加入。",
+        "handoffAction": "选择好友"
       }
     },
     "advancements": {
@@ -7946,19 +8025,23 @@
       "quiet": "游戏时降低下载速度",
       "faster": "加速",
       "fasterTitle": "全速下载，直到当前下载任务完成",
-      "preparingPack": "资源目录端正在准备",
-      "preparingPackCount": "资源目录端正在准备：{kept} / {total}",
+      "preparingPack": "资源目录正在准备整合包",
+      "preparingPackCount": "资源目录正在准备整合包：{kept} / {total}",
       "retryWithoutCopy": "不创建副本并重试",
       "content": {
         "what": "{kind, select, mods {正在添加“{title}”} world {正在添加地图“{title}”} update_all {正在更新 {total, plural, other {# 个文件}}} mood_add {正在添加模组组“{title}”} fav_install {正在安装收藏中的 {total, plural, other {# 个项目}}} other {正在更新心情中的模组}}",
         "phase": "{phase, select, fetching {资源目录端正在获取文件} downloading {正在下载} unpacking {正在解压} other {正在开始}}",
         "steps": "已完成 {done, number} / {total, number}",
         "stepsFailed": "已完成 {done, number} / {total, number}，{failed, number} 个更新失败",
-        "done": "{kind, select, mods {已添加“{title}”。} world {地图已添加为世界“{world}”。} update_all {已更新 {updated, number} / {total, number}。} mood_add {已添加模组组“{title}”。} other {心情中的模组已更新。}}",
+        "done": "{kind, select, mods {已添加“{title}”。} world {地图已添加为世界“{world}”。} update_all {已更新 {updated, number} / {total, number}。} mood_add {已添加模组组合“{title}”。} other {心情中的模组已更新。}}",
         "favSkipped": "{count, plural, other {# 个项目未能安装。}}",
         "removeNamed": "从下载中移除“{name}”",
         "waiting": "{what}。当前任务完成后开始。"
-      }
+      },
+      "operation": "{kind, select, repair {正在修复} other {正在安装}}",
+      "inQueue": "排队中",
+      "toQueue": "加入队列",
+      "waitsShort": "等待联网"
     },
     "friends": {
       "open": "好友与聊天",
@@ -7966,7 +8049,7 @@
       "title": "好友",
       "close": "关闭",
       "allChats": "全部聊天",
-      "signedOut": "添加好友、聊天和发送世界邀请需要免费的启动器账户。在任何电脑上登录后，都能看到您的好友、聊天和邀请。",
+      "signedOut": "添加好友、聊天和发送世界邀请需要免费的启动器账户。在任何电脑上登录后，都能看到你的好友、聊天和邀请。",
       "offline": "未连接，正在重试…",
       "noFriends": "还没有好友。输入玩家名来添加吧。",
       "noRequests": "暂无申请。",
@@ -8022,15 +8105,14 @@
       "you": "你",
       "readOnly": "你们已不是好友：可以查看此聊天，但无法发送消息。",
       "online": "在线",
-      "playing": "正在玩 {game}",
       "showOnline": "向好友显示我的在线状态",
       "muted": "你已被管理员禁言，在 {until} 前无法发送消息。",
       "mutedForGood": "你已被管理员禁言，无法发送消息。",
-      "banned": "管理员已停用您的好友与聊天功能，直到 {until}。",
-      "bannedForGood": "管理员已停用您的好友与聊天功能。",
+      "banned": "管理员已停用你的好友与聊天功能，直到 {until}。",
+      "bannedForGood": "管理员已停用你的好友与聊天功能。",
       "spam": "垃圾消息",
       "declineAll": "全部拒绝",
-      "emailNeeded": "验证邮箱后即可使用好友与聊天。请打开我们发送的邮件中的链接，然后点击“再次检查”。",
+      "emailNeeded": "验证邮箱后即可使用好友与聊天功能。",
       "checking": "正在检查…",
       "loadingMessages": "正在加载消息…",
       "connecting": "正在连接…",
@@ -8129,11 +8211,11 @@
       "problems": {
         "signed_out": "请重新登录启动器账户。",
         "network": "无法连接到好友服务器。请稍后重试。",
-        "no_such_nick": "没有使用这个玩家名的玩家。",
+        "no_such_nick": "没人用这个玩家名。请问问好友在 Fenek 中用的玩家名，可能和 Minecraft 中的不一样。",
         "yourself": "这就是你自己。",
         "you_blocked": "你已拉黑这位玩家，请先解除拉黑。",
         "limit": "好友、申请或群组数量已达上限。",
-        "too_many": "操作太频繁，请稍等片刻再试。",
+        "too_many": "当前尝试次数过多。请稍后再试。",
         "not_friends": "只有好友之间才能进行此操作。",
         "not_owner": "只有群主才能进行此操作。",
         "invalid": "无法进行此操作。",
@@ -8141,7 +8223,8 @@
         "muted": "你已被管理员禁言，暂时无法发送消息。",
         "banned": "管理员已停用你的好友和聊天功能。",
         "email_not_confirmed": "使用好友和聊天功能前，需要先验证邮箱。请打开我们发送的邮件，或前往“账户”重新发送验证邮件。",
-        "links_paused": "你的账户向多位好友发送了同一个链接，因此发送链接的功能已暂时停用。如果不是你本人操作，请修改 Microsoft 账户密码。几小时后即可恢复发送链接。"
+        "links_paused": "你的账户向多位好友发送了同一个链接，因此发送链接的功能已暂时停用。如果不是你本人操作，请修改 Microsoft 账户密码。几小时后即可恢复发送链接。",
+        "no_such_invite": "此邀请已失效。请向好友索要新链接。"
       },
       "benefits": {
         "chats": {
@@ -8336,28 +8419,28 @@
       "presence": {
         "statusMenu": "状态",
         "online": "在线",
-        "onlineHint": "好友能看到您在线",
+        "onlineHint": "好友能看到你在线",
         "dnd": "请勿打扰",
         "dndHint": "关闭声音、通知和来电铃声",
         "invisible": "隐身",
-        "invisibleHint": "在好友看来，您处于离线状态",
+        "invisibleHint": "在好友看来，你处于离线状态",
         "onServer": "正在玩 {server}",
         "shareServer": "向好友显示我正在玩的服务器",
-        "shareServerHint": "好友可以一键加入您所在的公开服务器。",
+        "shareServerHint": "好友可以一键加入你所在的公开服务器。",
         "joinServer": "加入 {server}"
       },
       "addOrGroup": "添加好友或创建群聊",
       "fenek": {
         "name": "芬尼克",
         "role": "启动器 AI 助手",
-        "preview": "模组、闪退、和好友联机的问题，我都能帮忙",
+        "preview": "模组和闪退的问题，我都能帮忙",
         "tip": "芬尼克是 AI 助手，也会出错。请不要向它发送密码、邮箱地址或电话号码。",
         "tipOk": "知道了",
-        "greeting": "您好！我是芬尼克。关于实例、模组、和好友联机或闪退的问题，都可以问我，我会根据我们的帮助文档为您解答。",
+        "greeting": "你好！我是芬尼克。关于实例、模组、和好友联机或闪退的问题，都可以问我，我会根据我们的帮助文档为你解答。",
         "write": "问问芬尼克",
         "send": "发送",
         "typing": "芬尼克正在输入…",
-        "you": "您，{time}",
+        "you": "你，{time}",
         "fenekAt": "芬尼克，{time}",
         "help": "帮助：{title}",
         "actions": {
@@ -8370,19 +8453,19 @@
         },
         "kinds": {
           "fallback": "没能回答这个问题。请试着换个问法。",
-          "safety": "这件事最好和您信任的成年人聊聊。如果您感到难受或害怕，请告诉父母或其他认识的成年人。",
+          "safety": "这件事最好和你信任的成年人聊聊。如果你感到难受或害怕，请告诉父母或其他认识的成年人。",
           "off": "芬尼克正在休息，请过一会儿再来。"
         },
         "problems": {
           "signed_out": "请先登录启动器账户，再向芬尼克提问。",
           "network": "无法连接到服务器，请检查网络连接。",
           "away": "芬尼克暂时不在，请过一会儿再来。",
-          "waiting": "芬尼克还在回答您上一个问题。",
+          "waiting": "芬尼克还在回答你上一个问题。",
           "limit": "今天的提问次数已用完，请明天再来。",
           "busy": "现在向芬尼克提问的玩家很多，请一分钟后重试。",
           "slow": "芬尼克回答超时，请再问一次。",
-          "muted": "您目前无法在聊天中发言。",
-          "banned": "您的账户已被禁止使用聊天功能。",
+          "muted": "你目前无法在聊天中发言。",
+          "banned": "你的账户无法使用聊天功能。",
           "email_not_confirmed": "请先验证邮箱，再向芬尼克提问。",
           "invalid": "这个问题无法发送，请写短一些。",
           "server": "出了点问题，请重试。"
@@ -8396,10 +8479,10 @@
         "crashAsk": "问问芬尼克",
         "crashQuestion": "我的游戏停止运行了：{cause}。",
         "crashGame": "Minecraft {version}。",
-        "crashMods": "可能有问题的模组：{mods}。",
+        "crashMods": "这些模组可能导致了闪退：{mods}。",
         "crashWhat": "该怎么办？",
         "suggest": "建议补充到帮助文档",
-        "suggestHint": "只有这个问题会发送给团队，不包含您的名字或其他聊天记录。团队会根据这类问题，在帮助文档中补充解答。",
+        "suggestHint": "只有这个问题会发送给团队，不包含你的名字或其他聊天记录。团队会根据这类问题，在帮助文档中补充解答。",
         "suggested": "谢谢！团队会看看帮助文档还需要补充哪些内容。",
         "suggestedMark": "已发送给团队",
         "show": "显示：{place}",
@@ -8420,15 +8503,15 @@
           "place": "实例「{name}」· Minecraft {version}",
           "into": "安装到「{name}」· Minecraft {version}",
           "installDone": "{title} 已安装",
-          "already": "这里已经是这样了",
+          "already": "已经是这个设置了",
           "memory": "游戏内存：{amount}",
           "memoryAuto": "由启动器自动分配内存",
           "memoryDone": "已为游戏分配 {amount} 内存",
-          "memoryAutoDone": "由启动器自动分配内存",
-          "gamepadOn": "启用手柄游玩",
-          "gamepadOff": "禁用手柄游玩",
-          "gamepadOnDone": "已启用手柄游玩",
-          "gamepadOffDone": "已禁用手柄游玩",
+          "memoryAutoDone": "由启动器决定为游戏分配多少内存",
+          "gamepadOn": "启用手柄支持",
+          "gamepadOff": "禁用手柄支持",
+          "gamepadOnDone": "已启用手柄支持",
+          "gamepadOffDone": "已禁用手柄支持",
           "compatOn": "开启兼容模式",
           "compatOff": "关闭兼容模式",
           "compatOnDone": "兼容模式已开启",
@@ -8449,19 +8532,19 @@
           "newInstallationDone": "创建表单已打开",
           "installFailed": "{title} 安装失败，可在“模组”页面查看原因",
           "chooseInstallation": "选择实例",
-          "installNoneFits": "{title} 与您的所有实例都不兼容",
-          "noInstallations": "您还没有任何实例",
-          "packWhere": "将安装为独立实例",
+          "installNoneFits": "{title} 与你的所有实例都不兼容",
+          "noInstallations": "你还没有任何实例",
+          "packWhere": "将为整合包创建独立实例",
           "pageOpened": "页面已打开",
           "graphicsOpengl": "使用 OpenGL 渲染游戏",
           "graphicsVulkan": "使用 Vulkan 渲染游戏",
-          "graphicsGame": "让游戏自动选择渲染方式",
-          "graphicsDone": "游戏使用 {name} 渲染",
-          "graphicsGameDone": "由游戏自动选择渲染方式",
+          "graphicsGame": "让游戏在 OpenGL 和 Vulkan 之间自动选择",
+          "graphicsDone": "游戏现在使用 {name} 渲染",
+          "graphicsGameDone": "现在由游戏自动选择 OpenGL 或 Vulkan",
           "graphicsNotOffered": "仅 Minecraft 26.2 及更新版本支持切换此选项",
           "updateMods": "更新模组",
           "updateModsDone": "已更新模组：{count} 个",
-          "updateModsSome": "已更新 {count} 个，更新失败 {failed} 个。可在“模组”页面查看哪些更新失败",
+          "updateModsSome": "已更新 {count} 个，更新失败 {failed} 个。打开“模组”页面查看具体是哪些模组",
           "updateModsNone": "所有模组均为最新版本",
           "copy": "复制实例",
           "copyDone": "副本已创建：{name}",
@@ -8477,7 +8560,7 @@
           "padOff": "停用手柄控制启动器",
           "padOnDone": "现在可以用手柄控制启动器",
           "padOffDone": "已停用手柄控制启动器",
-          "crash": "打开上次闪退的窗口",
+          "crash": "查看上次闪退",
           "noCrash": "游戏最近没有闪退",
           "memoryTooMuch": "此电脑最多可为游戏分配 {amount} 内存",
           "newGame": "Minecraft {version}",
@@ -8490,7 +8573,7 @@
           "consoleOff": "不打开游戏日志窗口",
           "consoleOnDone": "日志窗口将随游戏一起打开",
           "consoleOffDone": "日志窗口将不再自动打开",
-          "ownOn": "为此实例使用独立游戏设置",
+          "ownOn": "为此实例单独设置游戏选项",
           "ownOff": "使用共享游戏设置",
           "ownOnDone": "此实例已使用独立游戏设置",
           "ownOffDone": "此实例已使用共享游戏设置",
@@ -8501,37 +8584,37 @@
           "duringGame": "游戏期间：{how}",
           "during": {
             "keep_open": "保持启动器打开",
-            "unload_and_return": "隐藏启动器，游戏结束后恢复",
+            "unload_and_return": "隐藏启动器，退出游戏后恢复",
             "close_launcher": "关闭启动器"
           },
-          "startOn": "开机时自动启动启动器",
-          "startOff": "开机时不自动启动启动器",
-          "startOnDone": "启动器将随开机自动启动",
-          "startOffDone": "启动器将不再随开机自动启动",
-          "discordOn": "在 Discord 显示您正在玩的游戏",
-          "discordOff": "不在 Discord 显示您正在玩的游戏",
-          "discordOnDone": "Discord 将显示您正在玩的游戏",
-          "discordOffDone": "Discord 将不再显示您正在玩的游戏",
+          "startOn": "开机时自动打开启动器",
+          "startOff": "开机时不自动打开启动器",
+          "startOnDone": "开机时，启动器会自动打开",
+          "startOffDone": "开机时，启动器不再自动打开",
+          "discordOn": "在 Discord 显示你正在玩的游戏",
+          "discordOff": "不在 Discord 显示你正在玩的游戏",
+          "discordOnDone": "Discord 将显示你正在玩的游戏",
+          "discordOffDone": "Discord 将不再显示你正在玩的游戏",
           "meteredOn": "下载大文件前询问",
           "meteredOff": "下载大文件前不询问",
-          "meteredOnDone": "下载大文件前会先询问您",
-          "meteredOffDone": "下载大文件前将不再询问您",
+          "meteredOnDone": "启动器会在开始大型下载任务前询问你",
+          "meteredOffDone": "启动器在开始大型下载任务前将不再询问你",
           "launcherUpdate": "检查启动器更新",
-          "launcherUpdateFound": "{version} 版本已发布，启动器顶部会显示更新提示",
-          "launcherUpdateNone": "您使用的已是最新版本",
+          "launcherUpdateFound": "{version} 版本已发布。你可以在启动器顶部进行更新",
+          "launcherUpdateNone": "你使用的已是最新版本",
           "backup": "备份实例及其中的世界",
           "backupDone": "备份已完成",
-          "inviteFriends": "邀请好友加入您的世界",
+          "inviteFriends": "邀请好友加入你的世界",
           "packCode": "生成分享码，让好友获取此实例",
           "packCodeDone": "给好友的分享码：{code}",
-          "bringIn": "从其他启动器导入实例",
-          "diagnostics": "保存启动器诊断文件以提供给团队",
+          "bringIn": "从其他启动器迁移实例",
+          "diagnostics": "保存启动器报告以提供给团队",
           "diagnosticsDone": "文件已保存",
           "wear": "穿戴 {name}",
           "wearDone": "已穿戴：{name}",
           "cosmeticMissing": "没有名为“{name}”的装饰",
-          "cosmeticLocked": "您尚未解锁“{name}”",
-          "capeMissing": "您没有名为“{name}”的披风",
+          "cosmeticLocked": "你尚未解锁“{name}”",
+          "capeMissing": "你没有名为“{name}”的披风",
           "backupWorld": "备份世界“{name}”",
           "backupWorldDone": "世界“{name}”已备份",
           "worldMissing": "此实例中没有名为“{name}”的世界"
@@ -8541,7 +8624,7 @@
           "yes": "有",
           "no": "没有",
           "why": "哪里有问题？",
-          "hint": "团队只会看到这次提问和回答，不会看到您的名字或其他聊天记录。",
+          "hint": "团队只会看到这次提问和回答，不会看到你的名字或其他聊天记录。",
           "reasons": {
             "off_topic": "答非所问",
             "not_worked": "没起作用",
@@ -8549,12 +8632,77 @@
           },
           "again": "换个回答",
           "askAgain": "这个回答没帮上忙。换个回答试试。"
+        },
+        "team": {
+          "name": "Fenek 团队",
+          "role": "关于你所提投诉的回复",
+          "people": "由真人回复，不是机器人",
+          "preview": "Fenek 团队：{text}"
         }
       },
       "safetyTipShort": "不要把密码、邮件或短信中的验证码告诉任何人，即使是好友也不行。",
       "askTitle": "登录后向芬尼克提问",
-      "askSignedOut": "您的问题已保存。登录后就能在这里看到。账户可以免费注册。",
-      "askFirst": "它能帮您解决模组、游戏崩溃和好友联机方面的问题。账户是免费的。"
+      "askSignedOut": "你的问题已保存。登录后就能在这里看到。账户可以免费注册。",
+      "askFirst": "它能帮你解决模组、游戏崩溃和好友联机方面的问题。账户是免费的。",
+      "bring": {
+        "title": "好友还没用 Fenek？",
+        "text": "请给好友发送邀请。对方安装启动器后，就会成为你的好友。",
+        "noneTitle": "Fenek 中没有名为 {nick} 的玩家",
+        "noneText": "请询问好友在这里使用的玩家名，这可能与 Minecraft 中的玩家名不同。如果好友还没有用 Fenek，就邀请对方来玩吧。",
+        "copy": "复制",
+        "copied": "已复制",
+        "copiedHint": "现在可以粘贴到任意聊天中发送给好友。",
+        "send": "发送给好友",
+        "qr": "二维码",
+        "qrHint": "好友就在身边？请让对方用手机摄像头扫码。",
+        "message": "一起来玩 Minecraft 吧！通过这个链接安装 Fenek，我们马上就能成为好友：{url}",
+        "came": "{opened} 人已打开，{friends} 人已成为好友",
+        "more": "更多",
+        "fresh": "更换链接",
+        "askTitle": "{nick} 邀请你一起玩",
+        "askText": "你是通过对方的邀请来的。互加好友后，就能看到彼此正在玩的游戏，并加入对方的世界。",
+        "askYes": "添加好友",
+        "askNo": "暂时不要",
+        "places": {
+          "vk": "VK",
+          "telegram": "Telegram",
+          "whatsapp": "WhatsApp",
+          "line": "LINE",
+          "viber": "Viber",
+          "messenger": "Messenger",
+          "kakaotalk": "KakaoTalk",
+          "zalo": "Zalo",
+          "wechat": "微信",
+          "qq": "QQ",
+          "discord": "Discord"
+        },
+        "pasteHint": "已复制邀请。请把邀请粘贴到 {app} 中你与好友的对话里。",
+        "failed": "未能获取你的邀请链接。",
+        "retry": "重试",
+        "renewed": "链接已更换，旧链接已失效。",
+        "friendsAlready": "你和 {nick} 已经是好友了。",
+        "badTitle": "此邀请已失效",
+        "ok": "知道了",
+        "copyFailed": "复制失败。请重试。",
+        "rewardFirst": "第一位好友开始游玩时",
+        "rewardMore": "有 {count} 位好友玩过游戏后",
+        "tryOn": "试穿",
+        "rewardsTitle": "好友邀请奖励",
+        "rewardNeed": "{count, plural, other {# 位好友}}",
+        "rewardGot": "已获得",
+        "rewardsNote": "好友通过你的链接加入并首次游玩后，才会计入人数。",
+        "rewardPlayed": "{played}/{count} 人已游玩",
+        "rewardOf": "{played}/{count}",
+        "rewardsOpen": "奖励",
+        "copyInvite": "复制邀请",
+        "guestsTitle": "通过你的链接加入的玩家",
+        "guestStates": {
+          "counted": "已游玩",
+          "waits": "尚未游玩",
+          "known": "之前已使用 Fenek"
+        },
+        "guestsAll": "查看全部（{count}）"
+      }
     },
     "voice": {
       "call": "呼叫",
@@ -8640,12 +8788,12 @@
         "keyWindowOnly": "系统不允许启动器检测其他窗口中的按键，因此按键仅在此窗口中有效。在 macOS 上，请前往“系统设置 → 隐私与安全性 → 辅助功能”，为启动器授权。",
         "thresholdValue": "{value} dB",
         "autoGain": "自动调节音量",
-        "autoGainHint": "平稳提高过小的麦克风音量，减轻突然的喊叫声。",
+        "autoGainHint": "平稳放大轻声说话的声音，减轻突然的喊叫声。",
         "hotkeys": "快捷键",
         "muteKey": "关闭麦克风",
         "deafenKey": "关闭声音",
         "keyClear": "清除",
-        "hotkeysHint": "通话时按快捷键即可切换，游戏中也能用。游戏也会响应同一次按键。"
+        "hotkeysHint": "通话时按快捷键即可开启或关闭麦克风和声音，游戏中也能用。游戏也会响应同一次按键。"
       },
       "keys": {
         "left": "{key}（左）",
@@ -9454,22 +9602,12 @@
       "createButton": "创建"
     },
     "touch": {
-      "title": "手机触控",
-      "intro": "这些是此实例中覆盖在游戏画面上的按钮。要移动按钮，请在游戏中打开菜单，点击“布局”。",
-      "none": "此实例没有专用布局，游戏会使用你为所有实例保存的通用布局，或默认布局。",
-      "preset": "预设布局“{name}”。",
-      "own": "此实例的专用布局，已在游戏中修改：{scheme}。",
-      "broken": "无法读取布局文件，游戏将使用默认布局。",
+      "title": "触控按钮",
+      "intro": "这些按钮会覆盖在游戏画面上。你可以在这里调整布局，也可以在游戏中打开菜单，点击“布局”进行调整。",
+      "broken": "布局文件已损坏，当前使用默认布局。",
       "loading": "正在读取布局…",
       "presets": "预设",
-      "next": "下次启动游戏时生效。",
-      "busy": "游戏运行或安装时，无法更改布局。",
-      "replace": "要将此实例的专用布局替换为“{name}”吗？你设置的按钮位置将丢失。",
-      "replaceYes": "替换",
-      "cancel": "取消",
-      "drop": "移除此实例的布局",
-      "dropOwn": "要移除此实例的专用布局吗？游戏将使用通用布局或默认布局。",
-      "dropYes": "移除",
+      "drop": "恢复默认布局",
       "help": "使用方法",
       "schemes": {
         "pad": "方向键与触屏",
@@ -9489,10 +9627,65 @@
         "usual": "使用摇杆，推到边缘疾跑",
         "bedrock": "跳跃按钮更大，无疾跑按钮",
         "fight": "使用准星，攻击和使用按钮更大",
-        "build": "选取方块和交换双手按钮位于跳跃上方",
+        "build": "“选取方块”和“交换主副手物品”按钮位于跳跃按钮上方",
         "large": "所有按钮放大至1.3倍",
         "minimal": "仅保留基本按钮，按钮更透明",
         "left": "摇杆在右侧"
+      },
+      "arrange": "调整按钮位置",
+      "share": "分享",
+      "load": "导入",
+      "more": "更多",
+      "forAll": "应用到所有实例",
+      "running": "游戏正在运行。暂时请在游戏内移动按钮：菜单 →“布局”。",
+      "done": "布局已应用",
+      "undo": "撤销",
+      "saveFailed": "未能保存布局，仍在使用原布局。",
+      "ownKeys": "{count, plural, =0 {没有自定义按钮} other {# 个自定义按钮}}",
+      "facts": "{scheme} · {keys}",
+      "shareWindow": {
+        "title": "分享布局",
+        "lead": "发送到好友聊天",
+        "send": "发送",
+        "sendTo": "向 {name} 发送布局",
+        "signedOut": "请先登录启动器账户，再向好友发送布局。",
+        "noFriends": "暂时没有好友。请添加好友，或将布局以文件形式发送。",
+        "nothing": "没人用这个玩家名。",
+        "file": "以文件形式",
+        "saved": "已保存",
+        "code": "复制代码",
+        "copied": "已复制",
+        "tooLong": "此布局太大，无法通过聊天消息发送。请以文件形式发送。",
+        "message": "我的触控按钮布局"
+      },
+      "loadWindow": {
+        "title": "导入布局",
+        "text": "支持 Fenek 的文件或代码，以及 Zalith Launcher、PojavLauncher、Amethyst、MojoLauncher 或 FCL 的布局。",
+        "pick": "选择文件",
+        "paste": "粘贴代码",
+        "wrongFile": "此文件中没有按钮布局。请选择由启动器保存的文件。",
+        "wrongCode": "复制的内容不是布局代码。请复制完整代码后重新粘贴。",
+        "newer": "此布局来自较新版本的 {launcher}，Fenek 暂时无法读取。"
+      },
+      "got": {
+        "from": "来自 {name} 的布局",
+        "lost": "{count, plural, other {# 个按钮未能导入}}",
+        "lostNames": "{names}：Fenek 有自己的操作方式。",
+        "where": "应用到",
+        "all": "所有实例",
+        "put": "应用此布局",
+        "running": "游戏正在运行。请关闭游戏后应用此布局。",
+        "failed": "未能更改布局，仍在使用原布局。",
+        "again": "重试",
+        "fromLauncher": "来自 {launcher} 的布局"
+      },
+      "chat": {
+        "yours": "你分享了一个布局",
+        "look": "查看",
+        "phone": "可在你的手机上使用。",
+        "broken": "布局已损坏",
+        "brokenText": "请让好友重新发送。",
+        "preview": "按钮布局"
       }
     },
     "undoChange": {
@@ -9727,7 +9920,7 @@
         "retrying": "正在打开…",
         "copyPath": "复制路径",
         "copied": "已复制",
-        "introShort": "手机无法打开此文件夹。您可以在这里添加文件，或自行在“文件”应用中打开文件夹。",
+        "introShort": "手机无法打开此文件夹。你可以在这里添加文件，或自行在“文件”应用中打开文件夹。",
         "howManual": "如何自行打开"
       },
       "fromGame": {
@@ -9937,7 +10130,7 @@
         "down": "正在从 {cloud} 下载世界",
         "move": "正在迁移世界到 {cloud}"
       },
-      "worldsTip": "单人游戏世界通过您自己的 Google Drive 或 OneDrive 中的应用专用文件夹同步，需要先开启实例同步。",
+      "worldsTip": "单人游戏世界通过你自己的 Google Drive 或 OneDrive 中的应用专用文件夹同步，需要先开启实例同步。",
       "devicesTip": "一个 Fenek 账户最多可同步 20 台设备。你可以随时点击“忘记”，断开旧设备的连接。",
       "cloudOther": "连接其他账户"
     },
@@ -9978,22 +10171,26 @@
         "keepSignIn": "正在登录"
       },
       "friends": {
-        "calling": "正在呼叫您",
+        "calling": "正在呼叫你",
         "siteLink": "来自启动器官网",
         "screenshot": "发来了一张截图",
-        "packInvite": "邀请您安装整合包",
+        "packInvite": "邀请你安装整合包",
         "packUpdated": "整合包已更新",
-        "friendRequest": "想加您为好友",
-        "mcFriendRequest": "想在 Minecraft 中加您为好友",
-        "mcWorld": "正在 Minecraft 世界中，您可以加入",
+        "friendRequest": "想加你为好友",
+        "mcFriendRequest": "想在 Minecraft 中加你为好友",
+        "mcWorld": "正在 Minecraft 世界中，你可以加入",
         "inviteWorld": "世界邀请",
         "inviteServer": "服务器邀请",
         "askWorld": "请求获得世界邀请",
-        "askOpenWorld": "请求您开放世界",
+        "askOpenWorld": "请求你开放世界",
         "catalogProject": "来自模组目录",
-        "pushMessage": "好友给您发来了一条消息",
-        "pushCall": "好友正在呼叫您",
-        "pushChannel": "好友消息"
+        "pushMessage": "好友给你发来了一条消息",
+        "pushCall": "好友正在呼叫你",
+        "pushChannel": "好友消息",
+        "inviteJoined": "通过你的链接加入，现已成为你的好友",
+        "inviteReward": "新饰品",
+        "pushJoined": "有好友通过你的邀请加入",
+        "pushReward": "好友已游玩，你获得了一个饰品"
       },
       "worlds": {
         "open": "世界已开放",
@@ -10001,7 +10198,7 @@
         "dutyGaveUp": "世界“{name}”已关闭：服务器频繁崩溃。世界已保存。",
         "dutyNotStarted": "世界“{name}”已关闭：服务器崩溃后未能重新启动。",
         "dutyWoken": "{by} 正在唤醒世界“{name}”：世界正在开放。",
-        "dutyNotWoken": "{by} 想加入世界“{name}”，但世界未能开放。请您在启动器中将其开放。"
+        "dutyNotWoken": "{by} 想加入世界“{name}”，但世界未能开放。请你在启动器中将其开放。"
       },
       "feed": {
         "startsIn": "{minutes} 分钟后开始",
@@ -10016,11 +10213,11 @@
         "env": "环境变量",
         "run": "执行",
         "notNow": "暂不执行",
-        "warning": "如果这些内容不是您刚刚亲自输入的，请点击“暂不执行”。"
+        "warning": "如果这些内容不是你刚刚亲自输入的，请点击“暂不执行”。"
       },
       "journal": {
         "fatalAlert": "启动器因内部错误而停止运行。\n\n错误记录已保存，请重新启动启动器以发送报告。",
-        "noWebview": "启动器无法启动：Windows 缺少 WebView2 组件。\n\n请重新安装 Fenek Launcher 以恢复该组件。您的世界和模组都还在。"
+        "noWebview": "启动器无法启动：Windows 缺少 WebView2 组件。\n\n请重新安装 Fenek Launcher 以恢复该组件。你的世界和模组都还在。"
       },
       "discord": {
         "getLauncher": "下载启动器",
@@ -10095,7 +10292,11 @@
         "whereGame": "游戏中",
         "whereMenus": "菜单中",
         "whereBoth": "全部",
-        "keyTogether": "触发的按键"
+        "keyTogether": "触发的按键",
+        "leave": "保存布局？",
+        "leaveDrop": "不保存",
+        "leaveKeep": "保存",
+        "notKept": "未能保存布局，请再点一次“完成”"
       },
       "phoneControls": {
         "pause": "暂停",
@@ -10110,7 +10311,7 @@
         "sprint": "疾跑",
         "inventory": "物品栏",
         "drop": "丢弃",
-        "swap": "交换双手",
+        "swap": "交换主副手物品",
         "players": "玩家",
         "pick": "选取方块",
         "screenshot": "截图",
@@ -10125,7 +10326,8 @@
         "pointer": "指针",
         "swimDown": "下潜",
         "flyDown": "下降",
-        "dismount": "下坐骑"
+        "dismount": "下坐骑",
+        "mods": "模组"
       },
       "phoneSettings": {
         "settings": "设置",
@@ -10224,10 +10426,10 @@
       },
       "packaging": {
         "macosMicrophone": "启动器仅在你与好友语音通话或测试麦克风时使用麦克风。",
-        "macosLocalNetwork": "启动器会查找您家庭网络中的 Minecraft 世界并直接连接，以便与好友一起游戏和语音通话。即使不授予此权限，也能正常连接互联网。",
+        "macosLocalNetwork": "启动器会查找你家庭网络中的 Minecraft 世界并直接连接，以便与好友一起游戏和语音通话。即使不授予此权限，也能正常连接互联网。",
         "desktopComment": "独立的 Minecraft：Java 版启动器",
-        "storePlay": "Fenek Launcher 帮您轻松玩上 Minecraft：Java 版。选择版本，按需添加 Forge、NeoForge、Fabric 或 Quilt，再点击“开始游戏”即可。启动器会自动下载所需的 Java。",
-        "storeCatalog": "模组、整合包、光影和资源包，都能在同一个资源库中找到。所有文件都会经过检查后再提供给您，热门模组还有我们撰写的评测。",
+        "storePlay": "Fenek Launcher 帮你轻松玩上 Minecraft：Java 版。选择版本，按需添加 Forge、NeoForge、Fabric 或 Quilt，再点击“开始游戏”即可。启动器会自动下载所需的 Java。",
+        "storeCatalog": "模组、整合包、光影和资源包，都能在同一个资源库中找到。所有文件都会经过检查后再提供给你，热门模组还有我们撰写的评测。",
         "storeFriends": "无需设置端口，就能和好友一起玩自己的世界、聊天，还能使用高清皮肤。世界会进行备份，“流畅游戏”功能也能帮助配置较低的电脑更流畅地运行游戏。",
         "storeNotOfficial": "本产品并非 Minecraft 官方产品，未经 Mojang 或 Microsoft 批准，也与其无关。"
       },
@@ -10237,8 +10439,8 @@
       },
       "customJava": {
         "title": "要运行此 Java 吗？",
-        "intro": "每次您游玩“{name}”时，启动器都会运行此程序。",
-        "warning": "如果此路径不是您输入的，请点击“取消”。",
+        "intro": "每次你游玩“{name}”时，启动器都会运行此程序。",
+        "warning": "如果此路径不是你输入的，请点击“取消”。",
         "run": "运行",
         "cancel": "取消"
       },
@@ -10307,17 +10509,52 @@
         "noBrowser": "这部手机没有浏览器，无法打开链接。",
         "help": "提示",
         "close": "关闭"
+      },
+      "phoneMods": {
+        "zoom": "缩放",
+        "card": "卡片",
+        "chests": "箱子",
+        "runes": "符文",
+        "backpack": "背包",
+        "lights": "光照",
+        "physics": "物理",
+        "health": "生命值",
+        "shaders": "光影",
+        "nemesis": "Nemesis",
+        "elytra": "鞘翅",
+        "eating": "进食",
+        "sounds": "音效",
+        "christmas": "圣诞节",
+        "ledger": "世界日志",
+        "map": "地图",
+        "voice": "语音",
+        "emotes": "表情动作",
+        "roll": "翻滚"
+      },
+      "phoneTips": {
+        "slowStart": "刚进入世界的几分钟里，手机需要生成周围的地形，可能会出现卡顿，之后就会流畅起来。",
+        "slowGame": "游戏卡顿？暂停游戏，点击 Fenek 的“{controls}”按钮，然后降低游戏分辨率。",
+        "fastScreen": "你的屏幕支持 {hz} Hz。暂停游戏，点击 Fenek 的“{controls}”按钮，将“{rate}”设为“{max}”。",
+        "gyro": "可以通过转动手机来环顾四周。暂停游戏，点击 Fenek 的“{controls}”按钮，然后点击“{gyro}”。",
+        "gamepad": "你可以更改手柄按钮的功能。暂停游戏，点击 Fenek 的“{controls}”按钮，然后点击“{gamepad}”。",
+        "mods": "Fenek 把你的模组按钮都放在“{mods}”下。暂停游戏，点击“{layout}”，就能把喜欢的按钮放到屏幕上。",
+        "friends": "想让好友加入你的世界？暂停游戏，点击 Fenek 的“{invite}”按钮，好友就可以通过互联网加入。",
+        "layout": "触控按钮可以移动和调整大小。暂停游戏，点击 Fenek 的“{layout}”按钮即可调整。",
+        "bedrock": "用惯了 Bedrock？暂停游戏，点击 Fenek 的“{controls}”按钮，再点击“{layouts}”，选择“{bedrock}”。",
+        "stack": "在箱子里，启用 Fenek 的“{shift}”按钮，轻点一下即可移动整组物品。",
+        "scroll": "用双指滑动即可滚动游戏菜单中的列表。",
+        "fps": "想查看 FPS？暂停游戏，点击 Fenek 的“{controls}”按钮，然后开启“{fps}”。"
       }
     },
     "accountSafety": {
-      "password": "您的启动器账户密码",
+      "password": "你的启动器账户密码",
       "menu": "账户保护",
       "menuHint": "无法使用邮箱时如何找回账户",
       "title": "账户保护",
-      "help": "如果您忘记了密码，也无法登录邮箱，可以通过这些方式找回账户。",
+      "help": "如果你忘记了密码，也无法登录邮箱，可以通过这些方式找回账户。启动器会自动记住你的设备，无需设置。",
       "adult": "成年人的邮箱",
       "adultNone": "未添加",
-      "adultWaiting": "{email}，尚未确认",
+      "adultWaiting": "未确认：{email}",
       "adultLeaving": "{email}，将于 {date} 移除",
       "adultAdd": "添加",
       "adultField": "家长或其他成年人的邮箱",
@@ -10332,9 +10569,9 @@
       "codeNew": "新恢复码",
       "codeNewHint": "旧恢复码将失效",
       "more": "更多：{name}",
-      "codeTitle": "您的恢复码",
-      "codeLead": "即使无法使用邮箱，您也能凭此恢复码找回账户。恢复码仅显示一次。",
-      "codeWarning": "请勿将恢复码透露给任何人，包括朋友或自称客服的人。我们绝不会向您索要恢复码。",
+      "codeTitle": "你的恢复码",
+      "codeLead": "即使无法使用邮箱，你也能凭此恢复码找回账户。恢复码仅显示一次。",
+      "codeWarning": "请勿将恢复码透露给任何人，包括朋友或自称客服的人。我们绝不会向你索要恢复码。",
       "codeTip": "请保存为图片，交给家长保管。",
       "codeSavePicture": "保存为图片",
       "codeDone": "已保存",
@@ -10347,21 +10584,21 @@
       "lastUsed": "上次使用：{date}",
       "forget": "忘记设备",
       "forgetHint": "此设备将无法再用于找回账户",
-      "askTitle": "有人正在尝试找回您的账户",
-      "askLead": "如果不阻止，对方将获得新密码，您也会在所有设备上退出登录。",
+      "askTitle": "有人正在尝试找回你的账户",
+      "askLead": "如果不阻止，对方将获得新密码，你也会在所有设备上退出登录。",
       "askFrom": "来源",
       "askDevice": "设备",
       "askEnds": "生效时间",
       "askStop": "不是我，阻止",
       "askMine": "是我本人",
-      "askStopped": "已阻止，账户仍由您掌握。如果有人知道您的密码，请修改密码。",
+      "askStopped": "已阻止，账户仍由你掌握。如果有人知道你的密码，请修改密码。",
       "signOutTitle": "退出账户 {nick}？",
       "signOutMine": "我的电脑",
       "signOutMinePhone": "我的手机",
-      "signOutMineHint": "如果您忘记密码，可以用此设备找回账户",
+      "signOutMineHint": "如果你忘记密码，可以用此设备找回账户",
       "signOutShared": "学校或共用电脑",
       "signOutSharedPhone": "他人的手机",
-      "signOutSharedHint": "我们会忘记此设备，任何人都无法再用它找回您的账户",
+      "signOutSharedHint": "我们会忘记此设备，任何人都无法再用它找回你的账户",
       "totp": "双重验证",
       "totpOff": "已关闭",
       "totpOn": "已启用 · {count, plural, other {剩余 # 个备用码}}",
@@ -10384,14 +10621,14 @@
       "leadVersion": "Minecraft {version} 是为搭载 Intel 处理器的 Mac 开发的。安装 Apple 的 Rosetta 2 后，此版本就能在这台 Mac 上运行。只需安装一次。",
       "tryAgain": "重试",
       "howToInstall": "安装 Rosetta 2",
-      "password": "Mac 会要求输入登录密码。如果您不知道密码，请让大人帮忙输入。",
+      "password": "Mac 会要求输入登录密码。如果你不知道密码，请让大人帮忙输入。",
       "install": "安装",
       "notNow": "暂不安装",
       "installing": "正在安装 Rosetta 2…完成后会自动继续安装 {name}。",
       "installingAlone": "正在安装 Rosetta 2…",
       "cancelled": "密码窗口已关闭，Rosetta 2 未安装。",
       "failed": "无法安装 Rosetta 2。请检查网络连接后重试。",
-      "help": "Rosetta 2 是 Apple 提供的免费工具，能让为 Intel Mac 开发的应用在搭载 Apple 芯片的 Mac 上运行。点击“安装”即表示您接受 Apple 的 Rosetta 2 许可协议。您也可以自行安装：打开“终端”，运行 {command}。"
+      "help": "Rosetta 2 是 Apple 提供的免费工具，能让为 Intel Mac 开发的应用在搭载 Apple 芯片的 Mac 上运行。点击“安装”即表示你接受 Apple 的 Rosetta 2 许可协议。你也可以自行安装：打开“终端”，运行 {command}。"
     },
     "achievements": {
       "title": "成就",
@@ -10415,7 +10652,7 @@
       "noneGame": "安装 1.12 或更新版本后，这里就会显示进度。",
       "noneMods": "游玩自带进度的模组后，这里就会显示它们的进度。",
       "noneHere": "这里暂时没有内容。",
-      "failed": "无法加载成就。",
+      "failed": "无法加载你的成就",
       "earned": "已获得",
       "place": "“{world}” · {instance} · {date}",
       "toastAll": "全部成就",
@@ -10516,13 +10753,25 @@
         "artist": {
           "name": "画师",
           "how": "为 Fenek 绘画创作，由 Fenek 团队颁发"
+        },
+        "invite_friend": {
+          "name": "人多更热闹",
+          "how": "邀请一位好友使用 Fenek，等对方第一次玩游戏"
+        },
+        "invite_friends_3": {
+          "name": "组队出发",
+          "how": "让 {count, plural, other {# 位好友}} 通过你的链接来 Fenek 游玩"
+        },
+        "invite_friends_5": {
+          "name": "派对焦点",
+          "how": "让 {count, plural, other {# 位好友}} 通过你的链接来 Fenek 游玩"
         }
       },
       "byNick": "在玩家名旁显示",
-      "byNickHint": "好友可以在好友列表和聊天中看到您玩家名旁的徽章，最多显示三个。",
+      "byNickHint": "好友可以在好友列表和聊天中看到你玩家名旁的徽章，最多显示三个。",
       "byNickFull": "已选中三个徽章。先取消一个，才能显示这个。",
       "byNickFailed": "保存失败，请稍等一分钟再试。",
-      "byNickEmail": "验证邮箱后，好友就能看到您玩家名旁的徽章。请打开我们发给您的邮件中的链接，然后点击“重新检查”。",
+      "byNickEmail": "验证邮箱后，好友就能看到你的玩家名旁边的徽章。",
       "badgesLabel": "徽章：{names}",
       "rewards": {
         "title": "奖励",
@@ -10539,7 +10788,7 @@
         "newAchievements": "{count, plural, other {# 个新成就}}",
         "moreRewards": "{count, plural, other {还有 # 项奖励}}",
         "choose": "前往装扮选择",
-        "signIn": "登录您的 Fenek 账户后即可穿戴。",
+        "signIn": "登录你的 Fenek 账户后即可穿戴。",
         "wearFailed": "穿戴失败，请稍等一分钟再试。",
         "trophy": "奖杯",
         "trophiesGot": "{count, plural, other {+# 个奖杯}}",
@@ -10559,7 +10808,8 @@
         "controlsHint": "左键拖动旋转 · 右键拖动平移 · 滚轮缩放 · 双击重置",
         "signInWear": "登录并佩戴"
       },
-      "helpTip": "三个标签页分别记录启动器、Minecraft 和模组的成就。点击任意奖励或奖杯，即可在 3D 预览中试戴。最多可佩戴 3 个奖杯，并在玩家名旁展示 3 枚徽章。"
+      "helpTip": "三个标签页分别记录启动器、Minecraft 和模组的成就。点击任意奖励或奖杯，即可在 3D 预览中试戴。最多可佩戴 3 个奖杯，并在玩家名旁展示 3 枚徽章。",
+      "failedText": "请重试。如果还是不行，请重启启动器。"
     },
     "space": {
       "title": "空间不足",
@@ -10595,12 +10845,12 @@
       },
       "bin": {
         "title": "回收站 · {size}",
-        "text": "已删除的文件仍在占用空间。清空回收站前，Windows 会请您确认。",
+        "text": "已删除的文件仍在占用空间。清空回收站前，Windows 会请你确认。",
         "button": "清空"
       },
       "system": {
         "title": "系统存储",
-        "text": "系统会列出大文件、临时文件和您不使用的应用。",
+        "text": "系统会列出大文件、临时文件和你不使用的应用。",
         "phoneTitle": "手机存储",
         "phoneText": "显示哪些内容正在占用存储空间。",
         "button": "打开"
@@ -10641,7 +10891,7 @@
     "oldSafari": {
       "title": "更新 Safari",
       "lead": "启动器需要通过 Safari 显示窗口。这台 Mac 上的 Safari 版本太旧，部分页面无法显示。更新是免费的。",
-      "password": "Mac 可能会要求输入密码。如果您不知道密码，请找大人帮忙。",
+      "password": "Mac 可能会要求输入密码。如果你不知道密码，请找大人帮忙。",
       "now": "当前 Safari {version} · 需要 16.4 或更高版本",
       "needs": "需要 Safari 16.4 或更高版本",
       "open": "打开软件更新",
@@ -10651,7 +10901,7 @@
       "help1": "点击“打开软件更新”。",
       "help2": "安装其中提供的 macOS 或 Safari 更新。",
       "help3": "重新打开启动器。",
-      "helpKeep": "您的文件、世界和设置都不会丢失。"
+      "helpKeep": "你的文件、世界和设置都不会丢失。"
     },
     "loadFailed": {
       "offlineTitle": "未连接网络",
@@ -10683,6 +10933,40 @@
       "setupNickText": "游戏已购买，但设置玩家名后才能启动。",
       "setupXbox": "只差一步：创建 Xbox 个人资料",
       "savedRestrictedText": "请让家长在 Microsoft 家庭设置中允许在线游戏。"
+    },
+    "filming": {
+      "title": "创建拍摄世界",
+      "text": "一个全新的世界，所有场景都已搭建好。从列表中选一个场景，就可以开始拍摄。",
+      "worlds": "在哪儿拍摄？",
+      "others": "其他地点",
+      "facts": "{scenes} 个场景 · Minecraft {game} · {loader}",
+      "finding": "正在寻找拍摄地点…",
+      "picture": "正在加载图片…",
+      "noPlaces": "拍摄地点加载失败，稍后再试。",
+      "making": "正在安装模组并创建世界…",
+      "failed": "无法创建拍摄世界。",
+      "create": "创建",
+      "ready": "你的拍摄世界已就绪",
+      "installation": "拍摄：{mod}",
+      "place": "世界：{name}",
+      "readyText": "进入游戏后，场景列表会自动打开。之后点击物品栏里的指南针即可。",
+      "play": "开始游戏",
+      "cancel": "取消",
+      "close": "关闭",
+      "lands": {
+        "badlands": "恶地",
+        "cherry": "樱花山丘",
+        "desert": "沙漠",
+        "forest": "黑森林",
+        "jungle": "丛林",
+        "meadow": "草甸",
+        "mushroom": "蘑菇岛",
+        "peaks": "雪峰",
+        "rocks": "岩石峭壁",
+        "savanna": "热带草原",
+        "snow": "雪原",
+        "taiga": "针叶林"
+      }
     }
   },
   "errors": {
@@ -11279,7 +11563,6 @@
     "Couldn’t find the system settings folder.": "无法确定系统设置文件夹的位置。",
     "The system's random number generator failed.": "系统随机数生成器发生故障。",
     "Couldn’t start the test process.": "无法启动测试进程。",
-    "Couldn’t read the touch layout.": "无法读取触控布局。",
     "Couldn’t save the touch layout.": "无法保存触控布局。",
     "The transfer was stopped.": "传输已停止。",
     "Couldn’t set up the tunnel.": "无法配置隧道。",
@@ -11383,7 +11666,7 @@
     "This pack code no longer works. Ask for a new one.": "此代码已不再对应任何整合包。请索取新代码。",
     "This code is now for a different version of the pack. Enter the code again.": "此代码现在对应整合包的另一个版本。请重新打开此代码。",
     "Couldn’t find this collection. Only public collections can be read, so check that it isn’t private.": "未找到此合集。只能读取公开合集，请确认它未设为私密。",
-    "This computer has {physicalMib} MiB of memory. The game ({gameMib} MiB), the world server ({serverMib} MiB) and the system ({reserveMib} MiB) need more. Give the server or the game less memory.": "这台电脑有 {physicalMib} MiB 内存，不足以同时满足游戏（{gameMib} MiB）、世界服务器（{serverMib} MiB）和系统（{reserveMib} MiB）的需要。请减少分配给服务器或游戏的内存。",
+    "This computer has {physicalMib} MiB of memory. An open world needs at least {neededMib} MiB: {gameMib} for the game, {serverMib} for the world and {reserveMib} for the system.": "此电脑有 {physicalMib} MiB 内存。开启一个世界需要至少 {neededMib} MiB 内存：游戏 {gameMib} MiB、世界 {serverMib} MiB、系统 {reserveMib} MiB。",
     "This computer is already in a room. Leave it first.": "这台电脑已加入一个房间。请先退出该房间。",
     "This computer isn’t connected to a home network.": "这台电脑未连接到家庭网络。",
     "This computer reports {physicalMib} MiB of memory, which leaves less than {minHeapMib} MiB for the game after memory is set aside for the system.": "这台电脑报告的内存为 {physicalMib} MiB，扣除系统预留内存后，可供游戏使用的内存不足 {minHeapMib} MiB。",
@@ -11806,6 +12089,18 @@
     "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "此房间的整合包包含未列在清单中的模组，无法安装。请让房主重新开放带模组的世界。",
     "Your device’s clock is wrong. Set the right date and time, then try again.": "此设备的时间不正确。请设置正确的日期和时间后重试。",
     "There’s nothing to bring in here. Choose another launcher’s folder, a mods folder or a zip with a world.": "这里没有可迁移的内容。请选择其他启动器的文件夹、模组文件夹或包含世界的 zip 压缩包。",
-    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "此世界来自手机或主机上的 Minecraft（Bedrock Edition），Java Edition 无法打开。"
+    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "此世界来自手机或主机上的 Minecraft（Bedrock Edition），Java Edition 无法打开。",
+    "Your account has already shared 15 new files today. Try again tomorrow.": "你的账户今天已分享 15 个新文件，请明天再试。",
+    "Couldn’t open the layout editor.": "无法打开布局编辑器。",
+    "Couldn’t save the file.": "无法保存文件。",
+    "This is not a touch layout.": "这不是触控按钮布局。",
+    "This layout change can’t be undone anymore.": "此布局更改已无法撤销。",
+    "Touch controls are only on a phone.": "触控按钮仅在手机上可用。",
+    "Couldn’t load this place’s picture.": "无法加载此地点的图片。",
+    "The mod couldn’t be added to this installation.": "无法将模组添加到此实例。",
+    "The mod has no version for this Minecraft version yet.": "此模组暂不支持这个版本的 Minecraft。",
+    "This filming world is no longer there.": "此拍摄世界已不存在。",
+    "This filming world needs a different Minecraft version or mod loader than this installation has.": "这个拍摄世界需要的 Minecraft 版本或模组加载器与当前实例使用的不同。",
+    "This mod has no filming world.": "此模组没有拍摄世界。"
   }
 }

@@ -1,3 +1,4 @@
+import { ErrorLine } from '../../components/ErrorLine';
 import { type ReactNode, useId, useRef, useState } from 'react';
 import { type MenuItem, MoreMenu } from '../../app/MoreMenu';
 import { Button } from '../../components/Button';
@@ -243,11 +244,7 @@ export function MinecraftTab({
               {t.mc.turnOn}
             </Button>
           </span>
-          {error !== null && (
-            <p className={styles.error} role="alert">
-              {error}
-            </p>
-          )}
+          {error !== null && <ErrorLine className={styles.error}>{error}</ErrorLine>}
         </div>
         <div className={styles.pane}>
           {account}
@@ -266,11 +263,7 @@ export function MinecraftTab({
         {note}
         {problem}
         {playing && <Notice tone="info">{t.mc.playing}</Notice>}
-        {error !== null && (
-          <p className={styles.error} role="alert">
-            {error}
-          </p>
-        )}
+        {error !== null && <ErrorLine className={styles.error}>{error}</ErrorLine>}
         {view.friends.length > 0 && <Search value={query} onChange={setQuery} />}
         {view.friends.length === 0 ? (
           <p className={styles.muted}>{t.mc.noFriends}</p>

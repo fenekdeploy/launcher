@@ -29,6 +29,8 @@ interface LabAsked {
   /** The game version to play: 1.21.4, the one the world is made for, or the newest
    * release the lab knows (`lab_play.rs`). */
   version: string;
+  /** The catalog's version of the modpack to install instead of the bare game. */
+  pack: string | null;
 }
 
 /** A step in the phone's log, through the core's standard error (WebView's console may
@@ -61,20 +63,33 @@ function progressWords(now: AppSnapshot | null): string {
   );
 }
 
-async function play(asked: LabAsked): Promise<void> {
-  // Only a plain version id goes into the log and the request.
-  const version = /^[0-9][0-9.]{0,15}$/.test(asked.version) ? asked.version : '1.21.4';
-  say(`making the installation of ${version}`);
+async function installGame(version: string): Promise<InstanceSummary> {
   const instance = await invoke<InstanceSummary>('create_instance', {
     request: {
       requestId: crypto.randomUUID(),
       payload: { displayName: 'Lab', versionId: version },
     },
   });
-  const began = Date.now();
   await invoke<OperationStarted>('install_instance', {
     request: { requestId: crypto.randomUUID(), payload: { instanceId: instance.id } },
   });
+  return instance;
+}
+
+/** A modpack of the catalog, as its Install button puts it in. */
+async function installPack(version: string): Promise<InstanceSummary> {
+  const queued = await invoke<{ instance: InstanceSummary }>('mods_enqueue_pack_install', {
+    request: { requestId: crypto.randomUUID(), payload: { version, displayName: 'Lab' } },
+  });
+  return queued.instance;
+}
+
+async function play(asked: LabAsked): Promise<void> {
+  // Only a plain version id goes into the log and the request.
+  const version = /^[0-9][0-9.]{0,15}$/.test(asked.version) ? asked.version : '1.21.4';
+  say(`making the installation of ${version}${asked.pack ? ', a modpack' : ''}`);
+  const began = Date.now();
+  const instance = asked.pack ? await installPack(asked.pack) : await installGame(version);
   let installed = false;
   let saidMinute = 0;
   while (Date.now() - began < INSTALL_MINUTES * 60_000) {

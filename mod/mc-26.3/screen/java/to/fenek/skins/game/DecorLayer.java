@@ -20,6 +20,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.Items;
 import to.fenek.skins.core.DecorModel;
+import to.fenek.skins.core.Looks;
 
 /**
  * Cosmetics for Minecraft 26.x (1.21.11 and the newest snapshot keep a copy): each item a player wears, hung on the model part it
@@ -41,6 +42,11 @@ public final class DecorLayer extends RenderLayer<AvatarRenderState, PlayerModel
     /** The player's cosmetics, on this model as it stands for this state. */
     public static void submit(PoseStack pose, SubmitNodeCollector collector, int light, AvatarRenderState state,
             PlayerModel model) {
+        GlowLayer.draw(Looks.Part.DECOR, pose, () -> put(pose, collector, light, state, model));
+    }
+
+    private static void put(PoseStack pose, SubmitNodeCollector collector, int light, AvatarRenderState state,
+            PlayerModel model) {
         // A spectator shows only the head; the agents' body hook runs for them too.
         if (state.isInvisible || state.isSpectator) {
             return;
@@ -54,7 +60,9 @@ public final class DecorLayer extends RenderLayer<AvatarRenderState, PlayerModel
             at(pose, model, model.head), at(pose, model, model.body), at(pose, model, model.rightArm),
             at(pose, model, model.leftArm),
         };
-        boolean helmet = !state.headEquipment.isEmpty();
+        // headEquipment holds armour only: a pumpkin or a block is headItem, a skull wornHeadType.
+        boolean helmet = !state.headEquipment.isEmpty() || !state.headItem.isEmpty()
+            || state.wornHeadType != null;
         boolean elytra = state.chestEquipment.is(Items.ELYTRA);
         long now = System.currentTimeMillis();
         double seconds = now / 1000.0;
@@ -65,11 +73,12 @@ public final class DecorLayer extends RenderLayer<AvatarRenderState, PlayerModel
             List<float[]> faces = faces(one.model, seconds);
             Identifier frame = one.frame(now);
             collector.submitCustomGeometry(pose, RenderTypes.entityTranslucent(frame),
-                    (unused, buffer) -> draw(buffer, parts, faces, light));
+                    (unused, buffer) -> Looks.draw(Looks.Part.DECOR, () -> draw(buffer, parts, faces, light)));
             Identifier glow = FenekSkins.glow(frame);
             if (glow != null) {
                 collector.order(1).submitCustomGeometry(pose, RenderTypes.entityTranslucent(glow),
-                        (unused, buffer) -> draw(buffer, parts, faces, FenekSkins.FULL_LIGHT));
+                        (unused, buffer) -> Looks.draw(Looks.Part.DECOR,
+                                () -> draw(buffer, parts, faces, FenekSkins.FULL_LIGHT)));
             }
         }
     }

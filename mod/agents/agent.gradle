@@ -48,6 +48,11 @@ sourceSets.main {
         java.srcDir "${rootDir}/guard/mojang/java"
         java.srcDir "${rootDir}/${guard_agent}"
         java.exclude 'to/fenek/skins/guard/GuardPlugin.java'
+        // The dimension's name before 1.16 (`guard_dimension`, under mod/).
+        if (findProperty('guard_dimension')) {
+            java.srcDir "${rootDir}/${guard_dimension}"
+            java.exclude { it.file == file("${rootDir}/guard/mojang/java/to/fenek/skins/game/GuardDimension.java") }
+        }
     }
 }
 

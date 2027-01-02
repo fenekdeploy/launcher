@@ -48,6 +48,9 @@ modules:
       env:
         CARGO_HOME: /run/build/fenek-launcher/cargo
         CARGO_NET_OFFLINE: 'true'
+        # The interface's build needs over 2 GB, Node's own limit on the build machines
+        # (build/debian12/run.sh has the same line).
+        NODE_OPTIONS: --max-old-space-size=4096
     build-commands:
       - npm run build
       # custom-protocol makes it a release build that serves the bundled interface; without

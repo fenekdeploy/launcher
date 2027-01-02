@@ -85,7 +85,8 @@ struct Raw {
     #[serde(default)]
     about: String,
     /// Read one by one: an entry this launcher cannot read, such as one with a field that
-    /// came later, is left out alone.
+    /// came later, is left out alone. The engine's fixes are entries of their own shape
+    /// (`crate::phone_engine`).
     libraries: Vec<serde_json::Value>,
 }
 
@@ -185,28 +186,38 @@ fn library_ok(library: &Library) -> bool {
 /// Reads a list: None when it is not right as a whole; a library that is not right is
 /// left out.
 pub fn parse(text: &str) -> Option<Vec<Library>> {
-    let raw: Raw = serde_json::from_str(text).ok()?;
-    if raw.about.len() > MAX_ABOUT || raw.libraries.len() > MAX_LIBRARIES {
-        return None;
-    }
-    Some(
-        raw.libraries
-            .into_iter()
-            .filter_map(|library| serde_json::from_value(library).ok())
-            .filter(library_ok)
-            .collect(),
-    )
+    raw(text).map(libraries)
 }
 
-/// The list in use: the signed one while it holds and is right, else the built-in one.
-pub fn list() -> Vec<Library> {
+fn libraries(entries: Vec<serde_json::Value>) -> Vec<Library> {
+    entries
+        .into_iter()
+        .filter_map(|library| serde_json::from_value(library).ok())
+        .filter(library_ok)
+        .collect()
+}
+
+/// A list's entries as they are; None when it is not right as a whole.
+fn raw(text: &str) -> Option<Vec<serde_json::Value>> {
+    let raw: Raw = serde_json::from_str(text).ok()?;
+    (raw.about.len() <= MAX_ABOUT && raw.libraries.len() <= MAX_LIBRARIES).then_some(raw.libraries)
+}
+
+/// The entries of the list in use: the signed one while it holds and is right, else the
+/// built-in one.
+pub(crate) fn entries() -> Vec<serde_json::Value> {
     if let Some(data) = crate::signed_data::current(crate::signed_data::PHONE_MOD_LIBRARIES)
         && let Ok(text) = serde_json::to_string(&*data)
-        && let Some(list) = parse(&text)
+        && let Some(entries) = raw(&text)
     {
-        return list;
+        return entries;
     }
-    parse(LIST).unwrap_or_default()
+    raw(LIST).unwrap_or_default()
+}
+
+/// The libraries of the list in use.
+pub fn list() -> Vec<Library> {
+    libraries(entries())
 }
 
 /// The libraries a game on this device takes from us: the list on a phone, none elsewhere.

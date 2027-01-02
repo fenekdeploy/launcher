@@ -6,17 +6,22 @@ import { problemText } from './useFriends';
 export function useAction() {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** The service's word for what went wrong, for a caller that shows more than its text. */
+  const [problem, setProblem] = useState<ReturnType<typeof friendsProblem> | null>(null);
   const run = async <T>(work: () => Promise<T>): Promise<T | null> => {
     setPending(true);
     setError(null);
+    setProblem(null);
     try {
       return await work();
     } catch (e) {
-      setError(problemText(friendsProblem(e)));
+      const word = friendsProblem(e);
+      setProblem(word);
+      setError(problemText(word));
       return null;
     } finally {
       setPending(false);
     }
   };
-  return { pending, error, run };
+  return { pending, error, problem, run };
 }

@@ -118,6 +118,25 @@ describe('DiagnosticsView', () => {
     expect(await screen.findByText('linux / x86_64')).toBeVisible();
   });
 
+  it('waits for the launcher core, says when it does not answer, and asks it again', async () => {
+    let answer: (info: typeof appInfoFixture) => void = () => undefined;
+    let asked = 0;
+    mockIPC((cmd) => {
+      if (cmd !== 'get_app_info') return null;
+      asked += 1;
+      if (asked === 1) throw new Error('No answer.');
+      return new Promise((resolve) => {
+        answer = resolve;
+      });
+    });
+    render(<DiagnosticsView snapshot={snapshot} />);
+    expect(await screen.findByText(/Couldn’t reach the launcher core/)).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByText('Contacting the launcher core…')).toBeVisible();
+    answer(appInfoFixture);
+    expect(await screen.findByText('2.12.4')).toBeVisible();
+  });
+
   it('shows the install under way first, but not a game run', () => {
     backend(true);
     const id = instanceFixture().id;

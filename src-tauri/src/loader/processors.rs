@@ -16,11 +16,15 @@
 //! - Mojang's mappings, which one processor would download itself, are taken
 //!   from a verified download instead whenever the processor would copy them
 //!   unchanged;
+//! - the last step, which lays the loader's changes over the game, the launcher does
+//!   itself, without Java ([`binpatch`]); the installer's own tool runs when that does
+//!   not work, or when the update server turns it off;
 //! - every file the step produced is hashed and recorded in the install lock, so
 //!   launch checks it and Repair can rebuild it.
 //!
 //! The step runs on a blocking thread and stops the running tool on cancel.
 
+use std::cell::Cell;
 use std::collections::BTreeMap;
 use std::io::{BufRead, BufReader, Read};
 use std::path::{Path, PathBuf};
@@ -29,6 +33,7 @@ use std::time::Duration;
 
 use sha1::Digest as _;
 
+use super::binpatch;
 use super::coordinate::Coordinate;
 use super::manifest::{
     InstallSide, Installer, LoaderManifest, MAVEN_PREFIX, installer_entry, maven_path,
@@ -55,6 +60,8 @@ pub struct Inputs<'a> {
     pub log: &'a (dyn Fn(String) + Sync),
     /// How long a step may print nothing ([`QUIET_LIMIT`]).
     pub quiet_limit: Duration,
+    /// Whether the launcher does the steps it knows itself ([`binpatch`]).
+    pub own_step: bool,
 }
 
 /// What the server side of the step needs (W12): the files go to the Maven
@@ -73,6 +80,7 @@ pub struct ServerInputs<'a> {
     pub cancel: &'a CancelToken,
     pub log: &'a (dyn Fn(String) + Sync),
     pub quiet_limit: Duration,
+    pub own_step: bool,
 }
 
 /// One run of the step, for either side.
@@ -84,6 +92,9 @@ struct Step<'a> {
     cancel: &'a CancelToken,
     log: &'a (dyn Fn(String) + Sync),
     quiet_limit: Duration,
+    own_step: bool,
+    /// Whether the launcher did one of the steps in this run.
+    did_own: Cell<bool>,
     side: InstallSide,
     game_jar: PathBuf,
     /// Mojang's mappings for the side: DATA_ROOT-relative path and SHA-1.
@@ -180,7 +191,7 @@ pub fn prepare(inputs: &Inputs<'_>) -> LauncherResult<Vec<LockedArtifact>> {
     }
     unpack(inputs.root, installer, &bytes)?;
     if !installer.processors.is_empty() {
-        let step = Step {
+        let mut step = Step {
             root: inputs.root,
             manifest,
             java: inputs.java,
@@ -188,6 +199,8 @@ pub fn prepare(inputs: &Inputs<'_>) -> LauncherResult<Vec<LockedArtifact>> {
             cancel: inputs.cancel,
             log: inputs.log,
             quiet_limit: inputs.quiet_limit,
+            own_step: inputs.own_step,
+            did_own: Cell::new(false),
             side: InstallSide::Client,
             game_jar: resolve_managed_path(inputs.root, &inputs.plan.client.path)?,
             mappings: inputs
@@ -198,7 +211,7 @@ pub fn prepare(inputs: &Inputs<'_>) -> LauncherResult<Vec<LockedArtifact>> {
             libraries: &inputs.plan.libraries,
         };
         std::fs::create_dir_all(&inputs.work_dir).map_err(|e| storage_error(&e))?;
-        let result = run_processors(&step, installer, &installer_path, &bytes);
+        let result = run_steps(&mut step, installer, &installer_path, &bytes);
         let _ = std::fs::remove_dir_all(&inputs.work_dir);
         result?;
     }
@@ -225,7 +238,7 @@ pub fn prepare_server(inputs: &ServerInputs<'_>) -> LauncherResult<Vec<LockedArt
         ));
     }
     unpack(inputs.root, installer, &bytes)?;
-    let step = Step {
+    let mut step = Step {
         root: inputs.root,
         manifest,
         java: inputs.java,
@@ -233,13 +246,15 @@ pub fn prepare_server(inputs: &ServerInputs<'_>) -> LauncherResult<Vec<LockedArt
         cancel: inputs.cancel,
         log: inputs.log,
         quiet_limit: inputs.quiet_limit,
+        own_step: inputs.own_step,
+        did_own: Cell::new(false),
         side: InstallSide::Server,
         game_jar: inputs.server_jar.clone(),
         mappings: inputs.mappings.clone(),
         libraries: &[],
     };
     std::fs::create_dir_all(&inputs.work_dir).map_err(|e| storage_error(&e))?;
-    let result = run_processors(&step, installer, &installer_path, &bytes);
+    let result = run_steps(&mut step, installer, &installer_path, &bytes);
     let _ = std::fs::remove_dir_all(&inputs.work_dir);
     result?;
 
@@ -399,6 +414,40 @@ fn main_class(jar: &Path) -> LauncherResult<String> {
         .ok_or_else(|| unsupported("installer tool main class"))
 }
 
+/// Runs the steps, with the launcher's own where it has them. If they fail after one of
+/// those, all are run again with the installer's tools alone: the step that failed may
+/// have been given what the launcher made. `run` is told whether to use the launcher's
+/// own steps, and says whether it did.
+fn either_way(
+    own_step: bool,
+    mut run: impl FnMut(bool) -> (LauncherResult<()>, bool),
+) -> LauncherResult<()> {
+    match run(own_step) {
+        (Err(error), true) if error.code == ErrorCode::LoaderInstallFailed => run(false).0,
+        (result, _) => result,
+    }
+}
+
+fn run_steps(
+    inputs: &mut Step<'_>,
+    installer: &Installer,
+    installer_path: &Path,
+    bytes: &[u8],
+) -> LauncherResult<()> {
+    either_way(inputs.own_step, |own_step| {
+        if inputs.did_own.take() {
+            count_step("again");
+            (inputs.log)(format!(
+                "{} installer: the steps run again, with its own tools alone",
+                inputs.manifest.kind.name()
+            ));
+        }
+        inputs.own_step = own_step;
+        let result = run_processors(inputs, installer, installer_path, bytes);
+        (result, inputs.did_own.get())
+    })
+}
+
 fn run_processors(
     inputs: &Step<'_>,
     installer: &Installer,
@@ -448,7 +497,7 @@ fn run_processors(
                 inputs.manifest.kind.name(),
                 inputs.side.key()
             ));
-        } else {
+        } else if !own_step(inputs, &processor.jar, &args, &format!("{step}/{total}"))? {
             let jar = maven_file(root, &processor.jar)?;
             let mut classpath = vec![path_text(&jar)?];
             for entry in &processor.classpath {
@@ -508,6 +557,55 @@ fn run_processors(
         }
     }
     Ok(())
+}
+
+/// Counts how one of the launcher's own steps went (`stats::usage::LOADER_STEPS`), so a
+/// tool that changed, or a device it does not work on, shows without a player's letter.
+fn count_step(word: &'static str) {
+    use crate::stats::{Area, Note, count, usage};
+    let area = |area, word| count(&Note::Event { area, word });
+    area(Area::LoaderStep, word);
+    if word != "done" {
+        area(Area::LoaderStepOs, usage::this_os());
+    }
+}
+
+/// Does the step in the launcher when it is one it knows ([`binpatch`]); false leaves it to
+/// the installer's own Java tool.
+fn own_step(inputs: &Step<'_>, tool: &str, args: &[String], step: &str) -> LauncherResult<bool> {
+    if !inputs.own_step {
+        return Ok(false);
+    }
+    let loader = inputs.manifest.kind.name();
+    let outcome = if super::tools::plain_names(tool, args) {
+        plain_mappings(inputs, args)?
+    } else {
+        binpatch::run(tool, args, &inputs.root.maven_root(), inputs.cancel)
+    };
+    match outcome {
+        binpatch::Outcome::Done => {
+            (inputs.log)(format!(
+                "{loader} installer step {step}: {tool}, done by the launcher itself"
+            ));
+            inputs.did_own.set(true);
+            count_step("done");
+            Ok(true)
+        }
+        binpatch::Outcome::NotOurs => {
+            if super::tools::stands_in_for(tool, args) {
+                count_step("new");
+            }
+            Ok(false)
+        }
+        binpatch::Outcome::Cancelled => Err(cancelled()),
+        binpatch::Outcome::Failed(reason) => {
+            count_step("failed");
+            (inputs.log)(format!(
+                "{loader} installer step {step}: {reason}, so the installer's own tool runs"
+            ));
+            Ok(false)
+        }
+    }
 }
 
 /// Removes a declared output that does not match and the tool's `.cache` file
@@ -575,17 +673,55 @@ fn realms_arguments(inputs: &Step<'_>, args: &mut Vec<String>) -> LauncherResult
 /// `DOWNLOAD_MOJMAPS` without `--sanitize` copies Mojang's mappings of the side
 /// unchanged; the verified copy replaces the tool's own download.
 fn copy_mappings(inputs: &Step<'_>, args: &[String]) -> LauncherResult<bool> {
+    if args.iter().any(|a| a == "--sanitize") {
+        return Ok(false);
+    }
+    let Some((content, output)) = verified_mappings(inputs, args)? else {
+        return Ok(false);
+    };
+    if let Some(parent) = output.parent() {
+        std::fs::create_dir_all(parent).map_err(|e| storage_error(&e))?;
+    }
+    atomic::write(&output, &content).map_err(|e| storage_error(&e))?;
+    Ok(true)
+}
+
+/// The step that writes Mojang's mappings without comments and types, from the verified copy.
+fn plain_mappings(inputs: &Step<'_>, args: &[String]) -> LauncherResult<binpatch::Outcome> {
+    use super::names::{Mapping, NAMES};
+    let Some((content, output)) = verified_mappings(inputs, args)? else {
+        return Ok(binpatch::Outcome::NotOurs);
+    };
+    let plain = std::str::from_utf8(&content)
+        .ok()
+        .and_then(|text| Mapping::read(text, false)?.plain())
+        .ok_or(NAMES);
+    let put = |text: String| super::jar::put(&output, text.as_bytes());
+    Ok(match plain.and_then(put) {
+        Ok(()) => binpatch::Outcome::Done,
+        Err(reason) => binpatch::Outcome::Failed(reason),
+    })
+}
+
+/// What a `DOWNLOAD_MOJMAPS` step asks for, when the verified copy has it: Mojang's mappings
+/// of the side, and where they go.
+fn verified_mappings(
+    inputs: &Step<'_>,
+    args: &[String],
+) -> LauncherResult<Option<(Vec<u8>, PathBuf)>> {
     let task = args
         .windows(2)
         .find(|w| w[0] == "--task")
         .map(|w| w[1].as_str());
     if task != Some("DOWNLOAD_MOJMAPS")
-        || args.iter().any(|a| a == "--sanitize")
         || args
             .windows(2)
             .any(|w| w[0] == "--side" && w[1] != inputs.side.key())
+        || args
+            .windows(2)
+            .any(|w| w[0] == "--version" && w[1] != inputs.manifest.game_version)
     {
-        return Ok(false);
+        return Ok(None);
     }
     let (Some((mappings, mappings_sha1)), Some(output)) = (
         inputs.mappings.as_ref(),
@@ -593,7 +729,7 @@ fn copy_mappings(inputs: &Step<'_>, args: &[String]) -> LauncherResult<bool> {
             .find(|w| w[0] == "--output")
             .map(|w| PathBuf::from(&w[1])),
     ) else {
-        return Ok(false);
+        return Ok(None);
     };
     let source = resolve_managed_path(inputs.root, mappings)?;
     let content = std::fs::read(&source).map_err(|e| storage_error(&e))?;
@@ -606,11 +742,7 @@ fn copy_mappings(inputs: &Step<'_>, args: &[String]) -> LauncherResult<bool> {
     if !crate::storage::paths::is_within(&inputs.root.maven_root(), &output) {
         return Err(unsupported("installer output path"));
     }
-    if let Some(parent) = output.parent() {
-        std::fs::create_dir_all(parent).map_err(|e| storage_error(&e))?;
-    }
-    atomic::write(&output, &content).map_err(|e| storage_error(&e))?;
-    Ok(true)
+    Ok(Some((content, output)))
 }
 
 /// What running one installer tool needs.
@@ -663,7 +795,7 @@ fn follow_phone(
 ) -> LauncherResult<Followed> {
     use crate::launch::android::{TOOL_FORMAT, ToolLaunch, run_tool as run_on_phone};
     let language = crate::journal::current_language();
-    let tool = ToolLaunch {
+    let mut tool = ToolLaunch {
         version: TOOL_FORMAT,
         run: inputs.work_dir.join(".tool"),
         dir: inputs.work_dir.to_path_buf(),
@@ -682,27 +814,89 @@ fn follow_phone(
         files_damaged: crate::i18n::t(&language, "phoneEditor.filesDamaged"),
         java_start_failed: crate::i18n::t(&language, "phoneEditor.toolJavaStartFailed"),
     };
-    let mut lines = std::collections::VecDeque::new();
-    let mut count = 0usize;
-    let end = run_on_phone(
-        &tool,
-        &|| inputs.cancel.is_cancelled(),
-        inputs.quiet_limit,
-        &mut |line| {
-            count += 1;
-            if lines.len() == OUTPUT_TAIL {
-                lines.pop_front();
+    let mut tries = 0;
+    loop {
+        let mut lines = std::collections::VecDeque::new();
+        let mut count = 0usize;
+        let end = run_on_phone(
+            &tool,
+            &|| inputs.cancel.is_cancelled(),
+            &|| {
+                (inputs.log)(
+                "  waiting for the launcher to be on the screen: the step can't start without it"
+                    .to_owned(),
+            );
+            },
+            inputs.quiet_limit,
+            &mut |line| {
+                count += 1;
+                if lines.len() == OUTPUT_TAIL {
+                    lines.pop_front();
+                }
+                lines.push_back(line);
+            },
+        )
+        .inspect_err(|e| {
+            // Fixed words only: where the hand-over ended, and whether the process was there.
+            let why = serde_json::to_string(&e.safe_details).unwrap_or_default();
+            (inputs.log)(format!("  the step did not start: {why}"));
+        })
+        .map_err(|e| e.with_detail("step", main.to_owned()))?;
+        if let Some(pause) = end.status.and_then(|status| {
+            again_after_kill(
+                std::os::unix::process::ExitStatusExt::signal(&status),
+                tries,
+            )
+        }) {
+            tries += 1;
+            tool.memory_mib = less_memory(tool.memory_mib);
+            (inputs.log)(format!(
+                "  the system ended the step, trying again in {} s with {} MiB",
+                pause.as_secs(),
+                tool.memory_mib
+            ));
+            if !wait_unless_cancelled(inputs.cancel, pause) {
+                return Err(cancelled());
             }
-            lines.push_back(line);
-        },
-    )
-    .map_err(|e| e.with_detail("step", main.to_owned()))?;
-    Ok(Followed {
-        status: end.status,
-        stalled: end.stalled,
-        lines,
-        count,
-    })
+            continue;
+        }
+        return Ok(Followed {
+            status: end.status,
+            stalled: end.stalled,
+            lines,
+            count,
+        });
+    }
+}
+
+/// Android ends the step's process when the phone runs short of memory, most often while
+/// the player is in another app: the pause before the step runs again, `None` when it ended
+/// some other way or was tried enough. A step can run twice: its files are checked by their
+/// hashes at the end.
+#[cfg(any(test, target_os = "android"))]
+fn again_after_kill(signal: Option<i32>, tries: usize) -> Option<Duration> {
+    const PAUSES: [Duration; 2] = [Duration::from_secs(5), Duration::from_secs(20)];
+    PAUSES.get(tries).copied().filter(|_| signal == Some(9))
+}
+
+/// The next try's Java memory: a third less, never under what the steps need (the largest,
+/// the renaming of 1.20.1's classes, runs in 256 MiB).
+#[cfg(any(test, target_os = "android"))]
+fn less_memory(mib: u32) -> u32 {
+    (mib / 3 * 2).max(384)
+}
+
+/// Waits; `false` when the install was cancelled meanwhile.
+#[cfg(any(test, target_os = "android"))]
+fn wait_unless_cancelled(cancel: &CancelToken, pause: Duration) -> bool {
+    let until = std::time::Instant::now() + pause;
+    while std::time::Instant::now() < until {
+        if cancel.is_cancelled() {
+            return false;
+        }
+        std::thread::sleep(Duration::from_millis(100).min(pause));
+    }
+    !cancel.is_cancelled()
 }
 
 /// A computer's way: the Java program, its output through pipes.
@@ -967,6 +1161,22 @@ mod tests {
     }
 
     #[test]
+    fn a_step_the_system_ended_runs_again_twice() {
+        assert!(again_after_kill(Some(9), 0).is_some());
+        assert!(again_after_kill(Some(9), 1).is_some());
+        assert_eq!(again_after_kill(Some(9), 2), None);
+        // An error of the step itself, or a crash of Java, is the same the next time.
+        assert_eq!(again_after_kill(None, 0), None);
+        assert_eq!(again_after_kill(Some(11), 0), None);
+        assert_eq!(less_memory(768), 512);
+        assert_eq!(less_memory(less_memory(768)), 384);
+        let cancel = CancelToken::new();
+        assert!(wait_unless_cancelled(&cancel, Duration::from_millis(1)));
+        cancel.cancel();
+        assert!(!wait_unless_cancelled(&cancel, Duration::from_secs(60)));
+    }
+
+    #[test]
     fn a_stale_output_and_its_cache_are_removed_inside_the_maven_tree_only() {
         let dir = tempfile::tempdir().unwrap();
         let root = DataRoot::new(dir.path().to_path_buf()).unwrap();
@@ -1079,5 +1289,36 @@ mod tests {
         .unwrap_err();
         assert_eq!(error.code, ErrorCode::PermissionDenied);
         assert!(error.message.contains("Java was blocked from starting"));
+    }
+
+    /// The ways of building that ran, one after another, when each ends as `ends` says.
+    fn ways(own_step: bool, ends: &[(Option<ErrorCode>, bool)]) -> (Vec<bool>, bool) {
+        let mut ran = Vec::new();
+        let result = either_way(own_step, |own| {
+            let (error, did_own) = ends[ran.len()];
+            ran.push(own);
+            let result = error.map_or(Ok(()), |code| Err(LauncherError::new(code, "x")));
+            (result, did_own)
+        });
+        (ran, result.is_ok())
+    }
+
+    #[test]
+    fn steps_that_fail_after_the_launchers_own_run_again_with_the_loaders_tools() {
+        let failed = Some(ErrorCode::LoaderInstallFailed);
+        assert_eq!(ways(true, &[(None, true)]), (vec![true], true));
+        assert_eq!(
+            ways(true, &[(failed, true), (None, false)]),
+            (vec![true, false], true)
+        );
+        assert_eq!(
+            ways(true, &[(failed, true), (failed, false)]),
+            (vec![true, false], false)
+        );
+        // Nothing of the launcher's own was in it, or the player stopped it.
+        assert_eq!(ways(true, &[(failed, false)]), (vec![true], false));
+        assert_eq!(ways(false, &[(failed, false)]), (vec![false], false));
+        let cancelled = Some(ErrorCode::OperationCancelled);
+        assert_eq!(ways(true, &[(cancelled, true)]), (vec![true], false));
     }
 }

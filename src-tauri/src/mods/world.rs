@@ -288,6 +288,38 @@ pub async fn plan<C: Catalog>(
 }
 
 impl Installer {
+    /// Downloads a filming world's zip, checked against the signed list; where it is.
+    pub async fn filming_world(
+        &self,
+        root: &DataRoot,
+        id: InstanceId,
+        place: &crate::filming::Place,
+        cancel: &CancelToken,
+    ) -> LauncherResult<PathBuf> {
+        let source = crate::net::SourcePolicy::Filming;
+        let request = DownloadRequest {
+            source,
+            url: source.check(&place.world_url())?,
+            path: format!("instances/{id}/pack/filming.zip"),
+            size: place.world.size,
+            digest: Digest::Sha256(Sha256::parse(&place.world.sha256)?),
+            label: Some("filming.zip".to_owned()),
+        };
+        Executor::new(
+            self.transport.clone(),
+            root.clone(),
+            ExecutorConfig::patient(),
+        )
+        .run(
+            uuid::Uuid::new_v4(),
+            vec![request],
+            cancel,
+            &crate::download::NoProgress,
+        )
+        .await?;
+        Ok(root.instance_dir(id).join("pack").join("filming.zip"))
+    }
+
     /// Adds the map of a catalog version to an installation as a new world;
     /// its folder name.
     pub async fn install_world<C: Catalog>(

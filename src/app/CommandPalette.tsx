@@ -29,6 +29,7 @@ import { type MainAction, mainActionOf } from '../features/instances/mainAction'
 import { heapLabel } from '../features/instances/settings/heapLabel';
 import { installKind } from '../features/mods/helpers';
 import { bestVersion } from '../features/mods/versions';
+import { onPhone } from '../features/instances/onPhone';
 import styles from './CommandPalette.module.css';
 import {
   CAPS,
@@ -60,6 +61,9 @@ import { otherLayout } from './keyboardLayout';
 import { recentQueries, rememberQuery } from './recentQueries';
 import { knownReleases } from '../features/mods/gameVersions';
 import { HEAP_STEP, scaleEnd } from '../features/instances/settings/heapScale';
+
+/** A phone: adding a mod is a plus, as on the catalog's cards. */
+const phone = onPhone();
 
 /** The catalog is asked this long after the last key, not on every key. */
 const CATALOG_DELAY_MS = 250;
@@ -240,7 +244,7 @@ function QuickControl({
         id={id}
         size="small"
         variant="secondary"
-        className={styles.quickButton}
+        className={[styles.quickButton, phone && styles.quickSquare].filter(Boolean).join(' ')}
         tabIndex={-1}
         aria-hidden="true"
         onMouseDown={keepFocus}
@@ -249,8 +253,10 @@ function QuickControl({
           onRun();
         }}
       >
-        <Icon name="plus" size={16} />
-        <bdi>{t.installInto({ name: installTo?.displayName ?? '' })}</bdi>
+        <Icon name="plus" size={phone ? 18 : 16} />
+        <bdi className={phone ? styles.visuallyHidden : undefined}>
+          {t.installInto({ name: installTo?.displayName ?? '' })}
+        </bdi>
       </Button>
     );
   }

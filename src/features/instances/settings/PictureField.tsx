@@ -1,3 +1,4 @@
+import { ErrorLine } from '../../../components/ErrorLine';
 import { useId, useRef, useState } from 'react';
 import { Dialog } from '../../../components/Dialog';
 import { Icon } from '../../../components/Icon';
@@ -177,11 +178,7 @@ export function PictureField({
           void takePicture(file);
         }}
       />
-      {problem !== null && (
-        <p className={styles.problem} role="alert">
-          {problem}
-        </p>
-      )}
+      {problem !== null && <ErrorLine className={styles.problem}>{problem}</ErrorLine>}
       {worlds !== null && (
         <Dialog
           title={t.worldsTitle}

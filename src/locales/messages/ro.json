@@ -245,7 +245,6 @@
         "empty": "Nu ai încă niciun clip. Publică un clip cu linkul tău în descriere, apoi adaugă-l aici.",
         "open": "Deschide",
         "recheck": "Verifică iar",
-        "recheckAt": "Verifică iar după {time}",
         "views": "{count, plural, one {# vizualizare} few {# vizualizări} other {# de vizualizări}}",
         "earned": "câștigat: {amount}",
         "window": "Perioadă de numărare",
@@ -716,11 +715,16 @@
     },
     "bootstrap": {
       "loading": "Se încarcă Launcherul…",
-      "errorTitle": "Conectarea la nucleul Launcherului a eșuat",
+      "errorTitle": "Launcherul nu răspunde",
       "retry": "Reîncearcă",
-      "unavailableTitle": "Datele Launcherului nu sunt disponibile",
+      "unavailableTitle": "Folderul Launcherului nu se deschide",
       "noResponse": "Nucleul Launcherului nu a răspuns.",
-      "refused": "Nu a mers din cauza unei erori a Launcherului. Repornește Launcherul și încearcă din nou sau actualizează-l."
+      "refused": "Nu a mers din cauza unei erori a Launcherului. Repornește Launcherul și încearcă din nou sau actualizează-l.",
+      "errorText": "Încearcă din nou. Dacă nu merge, închide Launcherul și deschide-l din nou.",
+      "unavailableText": "Dacă folderul se află pe un disc extern, conectează discul și repornește Launcherul.",
+      "lockedTitle": "Launcherul este deja deschis",
+      "lockedText": "Alt Launcher deschis folosește folderul tău cu jocuri. Închide-l, apoi repornește-l pe acesta.",
+      "restart": "Repornește"
     },
     "accountView": {
       "signInAgain": "Conectează-te din nou",
@@ -796,7 +800,7 @@
       "launcherLabel": "{name} (cont de Launcher)",
       "launcherCheck": "Verifică din nou",
       "launcherChecking": "Se verifică…",
-      "launcherNowConfirmed": "E-mail confirmat: acum ai acces la prieteni și chaturi.",
+      "launcherNowConfirmed": "E-mail confirmat. Acum poți să adaugi prieteni și să vorbești pe chat.",
       "launcherStillNotConfirmed": "Încă nu e confirmat. Deschide linkul din e-mail, apoi verifică din nou.",
       "playMode": "Mod de lansare",
       "modeDemo": "Demo",
@@ -822,8 +826,8 @@
       "gameFull": "Joc complet",
       "installs": "{count, plural, =0 {Nicio instalare} one {# instalare} few {# instalări} other {# de instalări}}",
       "defaultFor": "Jucător implicit: {name}",
-      "defaultNote": "Instalările fără un jucător propriu pornesc cu jucătorul marcat. Acum acesta este {name}.",
-      "defaultNoneNote": "Niciun jucător nu este marcat. Instalările fără un jucător propriu nu vor porni până nu marchezi unul.",
+      "defaultNote": "Dacă nu ai ales un jucător pentru o instalare, jocul pornește cu jucătorul implicit. În prezent, acesta este {name}.",
+      "defaultNoneNote": "Nu ai ales un jucător implicit. Instalările pentru care nu ai ales un jucător nu vor porni până nu alegi unul.",
       "rowActions": "Alte acțiuni: {name}",
       "removeFromLauncher": "Elimină din Launcher",
       "removeName": "Elimină numele",
@@ -836,7 +840,7 @@
       "newNameAs": "Va juca: {mode}",
       "namePlaceholder": "De exemplu, Steve",
       "signingInTitle": "Conectare la Microsoft…",
-      "launcherConfirmHint": "Deschide linkul din e-mail. Prietenii și chaturile rămân inaccesibile până îți confirmi e-mailul.",
+      "launcherConfirmHint": "Deschide linkul din e-mail. Nu vei avea acces la prieteni și chaturi până îți confirmi e-mailul.",
       "launcherConfirmedButton": "Am confirmat",
       "launcherSignInEnded": "Reconectează-te",
       "launcherSignInAgain": "Reconectează-te",
@@ -848,7 +852,7 @@
       "launcherDeleteMenuHint": "Deschide pagina serverului de conturi, unde vei avea nevoie de parolă",
       "modeTitle": "Joacă fără Microsoft",
       "modeWhat": "Ce înseamnă asta",
-      "modeExplain": "Așa joci cu un cont de Launcher sau cu un nume fără cont. Demo: cinci zile în joc, fără multiplayer. Offline: jocul complet fără verificarea contului, dar numai cât timp pe acest computer există un cont Microsoft pe care ai cumpărat jocul.",
+      "modeExplain": "În aceste moduri poți juca folosind un cont Fenek sau doar un nume, fără cont. Demo: cinci zile în joc, fără multiplayer. Offline: jocul complet fără verificarea contului, dar numai cât timp pe acest computer există un cont Microsoft pe care ai cumpărat jocul.",
       "modeAddMicrosoft": "Adaugă un cont Microsoft",
       "helpTitle": "Ajutor",
       "firstIntro": "Alege cu ce jucător intri în joc. Poți porni jocul după ce adaugi un cont Microsoft, un cont de Launcher sau un nume.",
@@ -1092,7 +1096,6 @@
             "cape": "Nu mai este loc pentru pelerine în garderobă. Elimină una pentru a salva alta.",
             "set": "Nu mai este loc pentru seturi în garderobă. Elimină unul pentru a salva altul."
           },
-          "retry": "Reîncearcă",
           "noPicture": "Imaginea nu s-a încărcat.",
           "trying": {
             "label": "În probă",
@@ -1105,7 +1108,8 @@
             "noCape": "Acest set nu are pelerină, așa că pelerina pe care o porți va fi dată jos.",
             "cancel": "Anulează",
             "more": "Alte acțiuni"
-          }
+          },
+          "signedOutTitle": "Conectează-te din nou"
         },
         "newSkin": {
           "back": "Garderobă",
@@ -1900,7 +1904,7 @@
           "noAccount": "Adaugă un cont Microsoft care deține Minecraft în „Conturi” ca să poți purta skinuri chiar în Minecraft.",
           "loading": "Se cer date de la Minecraft…",
           "retry": "Reîncearcă",
-          "separate": "Skinul din Launcher și cel din Minecraft sunt separate: pe primul îl văd jucătorii cu modul Launcherului, pe al doilea îl văd toți.",
+          "separate": "Când joci cu un cont Fenek, jucătorii care au modul nostru văd skinul tău din launcher. Cu un cont Microsoft, toată lumea îți vede skinul din Minecraft.",
           "problems": {
             "no_account": "Acest cont Microsoft nu mai este în Launcher.",
             "sign_in": "Conectează-te din nou la contul Microsoft din „Conturi”.",
@@ -2089,7 +2093,10 @@
             "flower_pauldron": "Umărar înflorit",
             "photo_camera": "Aparat foto vechi",
             "ribbon_bow": "Fundă mare",
-            "jousting_pennant": "Fanion de turnir"
+            "jousting_pennant": "Fanion de turnir",
+            "lightning_wings": "Aripi de fulger",
+            "storm_crown": "Coroană de furtună",
+            "storm_cub": "Pui de dragon al furtunii"
           }
         },
         "guest": {
@@ -2218,12 +2225,25 @@
       "launcherEmailSave": "Salvează",
       "launcherEmailFixed": "Ți-am trimis un link la {email}. Deschide-l ca să-ți confirmi adresa de e-mail.",
       "launcherEmailBounced": "e-mailul nu a ajuns",
-      "launcherBouncedHint": "E-mailul s-a întors: această adresă nu există. Verifică adresa și corecteaz-o, apoi îți vom trimite un nou e-mail."
+      "launcherBouncedHint": "E-mailul s-a întors: această adresă nu există. Verifică adresa și corecteaz-o, apoi îți vom trimite un nou e-mail.",
+      "launcherEmailFull": "căsuța de e-mail e plină",
+      "launcherFullHint": "Nu ți-am putut trimite e-mailul fiindcă ai căsuța plină. Șterge câteva e-mailuri și apasă pe „Retrimite e-mailul” sau folosește altă adresă."
     },
     "confirmEmail": {
       "resent": "E-mail trimis. Verifică și dosarul Spam.",
-      "openAccounts": "Deschide Conturi",
-      "text": "Poți accesa această secțiune după ce îți confirmi adresa de e-mail. Deschide linkul din e-mailul pe care ți l-am trimis, apoi apasă „Verifică din nou”."
+      "text": "Poți accesa această secțiune după ce îți confirmi adresa de e-mail.",
+      "title": "Mai trebuie doar să confirmi adresa de e-mail",
+      "how": "Deschide linkul din e-mail, apoi apasă „Verifică din nou”.",
+      "late": "Mesajele ajung acum mai greu decât de obicei, uneori după câteva ore. Îl vei primi pe al tău fără să fie nevoie să-l retrimiți.",
+      "change": "Schimbă",
+      "sending": "Se trimite…",
+      "sent": "Trimis",
+      "changed": "Am trimis un link la noua adresă.",
+      "bounced": "Mesajul nostru s-a întors: căsuța de e-mail nu există. Verifică adresa.",
+      "notYet": "Adresa nu este încă confirmată. Deschide linkul din e-mail și, dacă nu găsești mesajul, verifică folderul de spam.",
+      "again": "Retrimite",
+      "notYetLate": "Adresa nu este încă confirmată: mesajul este încă pe drum.",
+      "full": "Căsuța ta de e-mail este plină, așa că mesajul nostru nu a încăput. Șterge câteva mesaje, apoi apasă „Retrimite”."
     },
     "phoneSignIn": {
       "title": "Conectare de pe telefon",
@@ -3132,6 +3152,11 @@
           "title": "Jocul s-a blocat în afara Java pe telefon",
           "cause": "Jocul s-a blocat în cod nativ{module, select, none {} other { ({module})}}{signal, select, none {} other {, semnal {signal}}}.",
           "fix": "Pornește jocul din nou. Dacă problema persistă, trimite-ne raportul de eroare ca să aflăm ce nu funcționează pe acest telefon."
+        },
+        "not_responding": {
+          "title": "Jocul s-a blocat și a fost închis",
+          "cause": "Fereastra jocului nu mai răspundea și a fost închisă. De obicei, jocul nu are destulă memorie sau alte programe solicită prea mult calculatorul.",
+          "fix": "Închide celelalte programe și pornește din nou jocul. Dacă se blochează iar, micșorează distanța de randare sau dezactivează shaderele."
         }
       },
       "helper": {
@@ -3315,6 +3340,21 @@
         "title": "LabyMod a fost oprit pentru siguranța ta",
         "cause": "Fișierele LabyMod au fost modificate sau deteriorate, așa că Launcherul nu le-a lăsat să ruleze.",
         "fix": "Apasă pe Repară, iar Launcherul va descărca din nou acele fișiere."
+      },
+      "windowLoading": {
+        "title": "Jocul a fost închis în timpul încărcării",
+        "cause": "Fereastra jocului s-a blocat și a fost închisă. Modpackurile mari se blochează câteva minute la pornire. Este normal, trebuie doar să aștepți.",
+        "fix": "Pornește din nou jocul și lasă fereastra în pace, chiar dacă Windows spune că nu răspunde. Închide mai întâi celelalte programe ca să se încarce mai repede."
+      },
+      "skinsLooks": {
+        "title": "Eroare în modul nostru Fenek Skins",
+        "cause": "E vina noastră, tu n-ai stricat nimic. Am dezactivat deja pelerina care flutură și accesoriile cosmetice din această instalare. Skinul tău rămâne, așa că poți juca în continuare.",
+        "fix": "Totul revine automat când apare o versiune corectată a modului Fenek Skins sau când îți schimbi modurile. Raportul tău ne ajută să rezolvăm problema mai repede."
+      },
+      "skinsAway": {
+        "title": "Eroare în modul nostru Fenek Skins",
+        "cause": "E vina noastră, tu n-ai stricat nimic. Am eliminat deja Fenek Skins din această instalare, așa că poți juca în continuare. Modul revine automat imediat ce îl reparăm.",
+        "fix": "Totul revine automat când apare o versiune corectată a modului Fenek Skins sau când îți schimbi modurile. Raportul tău ne ajută să rezolvăm problema mai repede."
       }
     },
     "reports": {
@@ -3349,8 +3389,7 @@
       "tellMore": "Spune-ne mai multe",
       "reportShown": "Raportează eroarea",
       "brokenTitle": "Acest ecran nu mai funcționează",
-      "brokenBody": "A apărut o eroare în fereastra Launcherului, dar restul funcționează în continuare. Încearcă din nou, reîncarcă fereastra sau trimite un raport.",
-      "tryAgain": "Reîncearcă",
+      "brokenBody": "Celelalte secțiuni funcționează în continuare. Încearcă din nou, iar dacă nu merge, reîncarcă fereastra.",
       "reload": "Reîncarcă fereastra",
       "offerShort": "Trimite un raport",
       "refused": "Serviciul nu a acceptat raportul, așa că nu a ajuns la noi. Dacă eroarea se repetă, scrie-ne."
@@ -5066,7 +5105,10 @@
         "tooBig": "Acest modpack are {count, plural, one {# mod} few {# moduri} other {# de moduri}}. Are nevoie de aproximativ {needs} GB de memorie, dar pe acest telefon jocul are la dispoziție doar aproximativ {gets} GB.",
         "forComputer": "Păstrează pentru calculator",
         "savedForComputer": "Păstrat pentru calculator",
-        "installAnyway": "Instalează oricum"
+        "installAnyway": "Instalează oricum",
+        "tooBigPc": "Acest modpack are nevoie de aproximativ {needs} GB de memorie, dar pe acest calculator jocul primește aproximativ {gets} GB. S-ar putea bloca sau închide brusc.",
+        "videoReview": "Recenzie video",
+        "videoWatch": "Vizionează, {count, plural, one {# minut} few {# minute} other {# de minute}}"
       },
       "add": {
         "title": "Adaugă {title} în {name}",
@@ -6548,7 +6590,7 @@
         "signed_out": "Conectează-te din nou la contul tău din Launcher.",
         "network": "Serverul nostru de lumi nu poate fi contactat. Verifică-ți conexiunea.",
         "server": "Serverul nostru de lumi nu funcționează momentan. Încearcă mai târziu.",
-        "too_many": "Prea multe încercări. Așteaptă un minut.",
+        "too_many": "Prea multe încercări. Încearcă mai târziu.",
         "invalid": "Serverul nostru de lumi nu a acceptat această cerere.",
         "not_found": "Această cameră nu mai există.",
         "forbidden": "Doar proprietarul camerei sau un administrator poate face asta.",
@@ -6839,7 +6881,13 @@
         "missingMany": "Nu am găsit aceste moduri. Puteți totuși să vă jucați împreună cu ele: roagă-ți prietenul să le instaleze și el, apoi invită-l în lumea ta pentru un singur jucător.",
         "stop": "Anulează",
         "remove": "Elimină",
-        "play": "Deschide jocul"
+        "play": "Deschide jocul",
+        "passOne": "Modul {mod} nu este în catalog. Îl putem trimite prietenilor tăi împreună cu lumea.",
+        "passMany": "Aceste moduri nu sunt în catalog. Le putem trimite prietenilor tăi împreună cu lumea.",
+        "pass": "{count, plural, one {Trimite modul} few {Trimite modurile} other {Trimite modurile}}",
+        "passed": "{count, plural, one {Verificăm modul tău. Lumea ta va fi creată automat când totul este gata.} few {Verificăm modurile tale. Lumea ta va fi creată automat când totul este gata.} other {Verificăm modurile tale. Lumea ta va fi creată automat când totul este gata.}}",
+        "refusedOne": "Modul {mod} nu a trecut verificarea. Elimină-l din instalare și creează lumea din nou.",
+        "refusedMany": "Aceste moduri nu au trecut verificarea. Elimină-le din instalare și creează lumea din nou."
       },
       "signedOut": {
         "ownTitle": "Lumea ta cu prietenii",
@@ -6941,7 +6989,11 @@
         "missingMany": "{count, plural, one {Nu am găsit # mod} few {Nu am găsit # moduri} other {Nu am găsit # de moduri}}",
         "missingHint": "{count, plural, one {Prietenii vor trebui să-l instaleze singuri.} few {Prietenii vor trebui să le instaleze singuri.} other {Prietenii vor trebui să le instaleze singuri.}}",
         "failedTitle": "Nu am putut deschide lumea pentru prieteni",
-        "again": "Încearcă din nou"
+        "again": "Încearcă din nou",
+        "checkOne": "Se verifică modul {mod}",
+        "passHint": "{count, plural, one {Îl putem trimite prietenilor tăi, ca să nu fie nevoie să instaleze nimic.} few {Le putem trimite prietenilor tăi, ca să nu fie nevoie să instaleze nimic.} other {Le putem trimite prietenilor tăi, ca să nu fie nevoie să instaleze nimic.}}",
+        "refusedOne": "Modul {mod} nu a trecut verificarea",
+        "refusedMany": "{count, plural, one {# mod nu a trecut verificarea} few {# moduri nu au trecut verificarea} other {# de moduri nu au trecut verificarea}}"
       },
       "openCount": "Deschisă · {online} din {max}",
       "playingCount": "{online} din {max}",
@@ -6999,8 +7051,35 @@
           "searching": "Se caută",
           "checking": "Se verifică",
           "ready": "Gata",
-          "not_found": "Negăsit"
+          "not_found": "Negăsit",
+          "refused": "Nu a trecut verificarea"
         }
+      },
+      "openFailed": "Lumea nu s-a putut deschide",
+      "leaveOwn": {
+        "title": "Intri în „{room}”?",
+        "text": "Lumea ta „{world}” va fi salvată, jocul tău se va închide și vei intra în lumea prietenului tău.",
+        "guests": "{count, plural, one {Acum joacă {names} în lumea ta. Aceasta se va închide pentru el.} few {Acum joacă {names} în lumea ta. Aceasta se va închide pentru ei.} other {Acum joacă {names} în lumea ta. Aceasta se va închide pentru ei.}}",
+        "yes": "Închid lumea mea și intru",
+        "saving": "Se salvează lumea ta…",
+        "no": "Rămân în lumea mea",
+        "stays": "Jocul tău se va închide și vei intra la prietenul tău. „{world}” rămâne deschisă, așa că prietenii tăi pot juca în continuare acolo.",
+        "closes": "Calculatorul nu are destulă memorie pentru două lumi simultan. „{world}” va fi salvată și închisă.",
+        "go": "Intru la prieten",
+        "game": "„{world}” este încă deschisă. Jocul va salva progresul și se va închide, iar tu vei intra în lumea prietenului tău.",
+        "closeGame": "Închid jocul și intru",
+        "keep": "Continui să joc",
+        "closingGame": "Se închide jocul…"
+      },
+      "shortOfMemory": {
+        "title": "Memorie insuficientă pentru a deschide această lume",
+        "text": "Calculatorul are {have} GB de memorie. Lumea și jocul tău au nevoie împreună de cel puțin {need} GB.",
+        "single": "Invită prietenii într-o lume singleplayer",
+        "singleHint": "Intră direct în jocul tău, așa că este nevoie de mai puțină memorie.",
+        "singleAction": "Alege jocul",
+        "handoff": "Transferă această lume unui prieten",
+        "handoffHint": "Un prieten cu un calculator mai puternic o deschide, iar tu intri la el.",
+        "handoffAction": "Alege un prieten"
       }
     },
     "advancements": {
@@ -7946,19 +8025,23 @@
       "quiet": "Mai lent în timpul jocului",
       "faster": "Mai rapid",
       "fasterTitle": "Descarcă la viteză maximă până se termină descărcările curente",
-      "preparingPack": "Se pregătește în catalog",
-      "preparingPackCount": "Se pregătește în catalog: {kept} din {total}",
+      "preparingPack": "Catalogul pregătește modpack-ul",
+      "preparingPackCount": "Catalogul pregătește modpack-ul: {kept} din {total}",
       "retryWithoutCopy": "Reîncearcă fără copie",
       "content": {
         "what": "{kind, select, mods {Se adaugă „{title}”} world {Se adaugă harta „{title}”} update_all {Se actualizează {total, plural, one {# fișier} few {# fișiere} other {# de fișiere}}} mood_add {Se adaugă grupul „{title}”} fav_install {Se instalează {total, plural, one {# proiect} few {# proiecte} other {# de proiecte}} din favorite} other {Se actualizează modurile dispoziției}}",
         "phase": "{phase, select, fetching {Catalogul preia fișierele} downloading {Se descarcă} unpacking {Se dezarhivează} other {Se pornește}}",
         "steps": "Finalizate: {done, number} din {total, number}",
         "stepsFailed": "Finalizate: {done, number} din {total, number}, neactualizate: {failed, number}",
-        "done": "{kind, select, mods {S-a adăugat „{title}”.} world {Harta a fost adăugată ca lumea „{world}”.} update_all {Actualizate: {updated, number} din {total, number}.} mood_add {S-a adăugat grupul „{title}”.} other {Modurile dispoziției sunt la zi.}}",
+        "done": "{kind, select, mods {S-a adăugat „{title}”.} world {Harta a fost adăugată ca lume cu numele „{world}”.} update_all {Actualizate: {updated, number} din {total, number}.} mood_add {S-a adăugat grupul „{title}”.} other {Modurile asociate acestei stări de spirit sunt la zi.}}",
         "favSkipped": "{count, plural, one {# proiect nu a putut fi instalat.} few {# proiecte nu au putut fi instalate.} other {# de proiecte nu au putut fi instalate.}}",
         "removeNamed": "Elimină „{name}” din Descărcări",
         "waiting": "{what}. Va începe după terminarea operațiunii curente."
-      }
+      },
+      "operation": "{kind, select, repair {Se repară} other {Se instalează}}",
+      "inQueue": "În așteptare",
+      "toQueue": "Pune în așteptare",
+      "waitsShort": "Se așteaptă conectarea la internet"
     },
     "friends": {
       "open": "Prieteni și chaturi",
@@ -8022,7 +8105,6 @@
       "you": "Tu",
       "readOnly": "Nu mai sunteți prieteni. Poți citi acest chat, dar nu poți scrie în el.",
       "online": "Online",
-      "playing": "Joacă {game}",
       "showOnline": "Arată-le prietenilor când sunt online",
       "muted": "Un moderator ți-a restricționat accesul la mesaje. Nu poți trimite mesaje până la {until}.",
       "mutedForGood": "Un moderator ți-a restricționat accesul la mesaje. Nu poți trimite mesaje.",
@@ -8030,7 +8112,7 @@
       "bannedForGood": "Un moderator ți-a dezactivat accesul la prieteni și chaturi.",
       "spam": "Spam",
       "declineAll": "Respinge tot",
-      "emailNeeded": "Vei avea acces la prieteni și chaturi după ce îți confirmi adresa de e-mail. Deschide linkul din e-mailul trimis de noi, apoi apasă „Verifică din nou”.",
+      "emailNeeded": "Vei avea acces la prieteni și chaturi după ce îți confirmi adresa de e-mail.",
       "checking": "Se verifică…",
       "loadingMessages": "Se încarcă mesajele…",
       "connecting": "Se conectează…",
@@ -8129,11 +8211,11 @@
       "problems": {
         "signed_out": "Conectează-te din nou la contul tău de Launcher.",
         "network": "Serverul nostru pentru prieteni nu este disponibil. Încearcă mai târziu.",
-        "no_such_nick": "Nu există nimeni cu acest nick.",
+        "no_such_nick": "Nu există nimeni cu acest nick. Întreabă-ți prietenul ce nick are în Fenek, fiindcă poate fi diferit de cel din Minecraft.",
         "yourself": "Acesta ești tu.",
         "you_blocked": "Ai blocat această persoană. Deblocheaz-o mai întâi.",
         "limit": "Ai atins limita de prieteni, cereri sau grupuri.",
-        "too_many": "Prea repede. Așteaptă puțin și încearcă din nou.",
+        "too_many": "Ai încercat de prea multe ori. Încearcă mai târziu.",
         "not_friends": "Poți face asta doar cu prietenii.",
         "not_owner": "Doar proprietarul grupului poate face asta.",
         "invalid": "Nu poți face asta.",
@@ -8141,7 +8223,8 @@
         "muted": "Un moderator ți-a restricționat accesul la chat. Deocamdată nu poți trimite mesaje.",
         "banned": "Un moderator ți-a dezactivat accesul la prieteni și chaturi.",
         "email_not_confirmed": "Pentru prieteni și chaturi, ai nevoie de o adresă de e-mail confirmată. Deschide e-mailul trimis de noi sau trimite-l din nou din secțiunea Conturi.",
-        "links_paused": "Linkurile sunt dezactivate temporar: același link a fost trimis din contul tău multor prieteni. Dacă nu ai fost tu, schimbă parola contului Microsoft. Linkurile vor funcționa din nou în câteva ore."
+        "links_paused": "Linkurile sunt dezactivate temporar: același link a fost trimis din contul tău multor prieteni. Dacă nu ai fost tu, schimbă parola contului Microsoft. Linkurile vor funcționa din nou în câteva ore.",
+        "no_such_invite": "Invitația nu mai funcționează. Cere-i prietenului tău un link nou."
       },
       "benefits": {
         "chats": {
@@ -8350,7 +8433,7 @@
       "fenek": {
         "name": "Fenek",
         "role": "Asistent IA pentru Launcher",
-        "preview": "Te ajut cu moduri, blocări ale jocului și jocul cu prietenii",
+        "preview": "Te pot ajuta cu modurile și când jocul se închide brusc",
         "tip": "Fenek este un asistent IA și poate greși. Nu-i trimite parole, adrese de e-mail sau numere de telefon.",
         "tipOk": "Am înțeles",
         "greeting": "Salut! Sunt Fenek. Întreabă-mă despre instalări, moduri, jocul cu prietenii sau blocări ale jocului, iar eu voi căuta răspunsul în paginile noastre de ajutor.",
@@ -8396,9 +8479,9 @@
         "crashAsk": "Întreabă-l pe Fenek",
         "crashQuestion": "Jocul meu s-a oprit: {cause}.",
         "crashGame": "Minecraft {version}.",
-        "crashMods": "Modurile care par să fie de vină: {mods}.",
+        "crashMods": "E posibil ca jocul să se fi închis brusc din cauza acestor moduri: {mods}.",
         "crashWhat": "Ce să fac?",
-        "suggest": "Propune pentru ajutor",
+        "suggest": "Propune întrebarea pentru Ajutor",
         "suggestHint": "Doar această întrebare ajunge la echipă, fără numele tău sau restul conversației. Echipa adaugă în paginile de ajutor răspunsuri la astfel de întrebări.",
         "suggested": "Mulțumim! Echipa va vedea ce să adauge în paginile de ajutor.",
         "suggestedMark": "Trimis echipei",
@@ -8420,15 +8503,15 @@
           "place": "Instalarea {name} · Minecraft {version}",
           "into": "În {name} · Minecraft {version}",
           "installDone": "{title}: instalat",
-          "already": "Deja e așa aici",
+          "already": "Este deja setat așa",
           "memory": "Memorie pentru joc: {amount}",
           "memoryAuto": "Memorie aleasă de Launcher",
           "memoryDone": "Jocul are alocați {amount}",
-          "memoryAutoDone": "Launcherul alege memoria",
-          "gamepadOn": "Activează jocul cu un controler",
-          "gamepadOff": "Dezactivează jocul cu un controler",
-          "gamepadOnDone": "Jocul cu un controler este activat",
-          "gamepadOffDone": "Jocul cu un controler este dezactivat",
+          "memoryAutoDone": "Launcherul decide câtă memorie primește jocul",
+          "gamepadOn": "Activează suportul pentru controler",
+          "gamepadOff": "Dezactivează suportul pentru controler",
+          "gamepadOnDone": "Suportul pentru controler este activat",
+          "gamepadOffDone": "Suportul pentru controler este dezactivat",
           "compatOn": "Activează modul de compatibilitate",
           "compatOff": "Dezactivează modul de compatibilitate",
           "compatOnDone": "Modul de compatibilitate este activat",
@@ -8447,21 +8530,21 @@
           "opened": "Deschis",
           "newInstallation": "Creează o instalare nouă",
           "newInstallationDone": "Formularul este deschis",
-          "installFailed": "{title} nu s-a instalat. Vezi motivul în Moduri",
+          "installFailed": "{title} nu s-a instalat. Vezi motivul în secțiunea Moduri",
           "chooseInstallation": "Alege o instalare",
-          "installNoneFits": "{title} nu este compatibil cu nicio instalare de-a ta",
+          "installNoneFits": "{title} nu funcționează cu niciuna dintre instalările tale",
           "noInstallations": "Nu ai încă nicio instalare",
-          "packWhere": "Se instalează ca instalare separată",
+          "packWhere": "Modpackul va avea propria instalare",
           "pageOpened": "Pagina este deschisă",
-          "graphicsOpengl": "Redă jocul cu OpenGL",
-          "graphicsVulkan": "Redă jocul cu Vulkan",
-          "graphicsGame": "Lasă jocul să aleagă cum redă grafica",
-          "graphicsDone": "Jocul redă grafica folosind {name}",
-          "graphicsGameDone": "Jocul alege singur cum redă grafica",
+          "graphicsOpengl": "Folosește OpenGL pentru grafică",
+          "graphicsVulkan": "Folosește Vulkan pentru grafică",
+          "graphicsGame": "Lasă jocul să aleagă între OpenGL și Vulkan",
+          "graphicsDone": "Jocul folosește acum {name} pentru grafică",
+          "graphicsGameDone": "Jocul alege acum singur între OpenGL și Vulkan",
           "graphicsNotOffered": "Poți schimba asta doar în Minecraft 26.2 sau mai nou",
           "updateMods": "Actualizează modurile",
           "updateModsDone": "Moduri actualizate: {count}",
-          "updateModsSome": "Actualizate: {count}. Neactualizate: {failed}. Vezi care sunt în Moduri",
+          "updateModsSome": "Actualizate: {count}. Actualizări eșuate: {failed}. Deschide Moduri ca să vezi care sunt",
           "updateModsNone": "Toate modurile sunt la zi",
           "copy": "Creează o copie a instalării",
           "copyDone": "Copia este gata: {name}",
@@ -8477,20 +8560,20 @@
           "padOff": "Oprește controlul Launcherului cu un controler",
           "padOnDone": "Poți controla Launcherul cu un controler",
           "padOffDone": "Controlerul nu mai controlează Launcherul",
-          "crash": "Deschide fereastra ultimei blocări a jocului",
+          "crash": "Arată ultima închidere bruscă a jocului",
           "noCrash": "Jocul nu s-a blocat în ultima vreme",
-          "memoryTooMuch": "Acest computer poate aloca jocului cel mult {amount}",
+          "memoryTooMuch": "Acest calculator poate aloca jocului cel mult {amount}",
           "newGame": "Minecraft {version}",
           "newGameWith": "Minecraft {version} cu {loader}",
           "fullscreenOn": "Pornește jocul pe tot ecranul",
           "fullscreenOff": "Pornește jocul în fereastră",
           "fullscreenOnDone": "Jocul pornește pe tot ecranul",
           "fullscreenOffDone": "Jocul pornește în fereastră",
-          "consoleOn": "Deschide jurnalul odată cu jocul",
+          "consoleOn": "Deschide fereastra jurnalului odată cu jocul",
           "consoleOff": "Nu deschide fereastra jurnalului",
           "consoleOnDone": "Fereastra jurnalului se deschide odată cu jocul",
           "consoleOffDone": "Fereastra jurnalului nu se mai deschide",
-          "ownOn": "Folosește setări de joc proprii instalării",
+          "ownOn": "Folosește setări de joc separate pentru această instalare",
           "ownOff": "Folosește setările de joc comune",
           "ownOnDone": "Instalarea are propriile setări de joc",
           "ownOffDone": "Instalarea folosește setările de joc comune",
@@ -8501,31 +8584,31 @@
           "duringGame": "În timpul jocului: {how}",
           "during": {
             "keep_open": "ține Launcher-ul deschis",
-            "unload_and_return": "ascunde Launcher-ul și readu-l după joc",
+            "unload_and_return": "ascunde launcherul și afișează-l din nou când ieși din joc",
             "close_launcher": "închide Launcher-ul"
           },
-          "startOn": "Pornește Launcher-ul odată cu calculatorul",
-          "startOff": "Nu porni Launcher-ul odată cu calculatorul",
-          "startOnDone": "Launcher-ul pornește odată cu calculatorul",
-          "startOffDone": "Launcher-ul nu mai pornește odată cu calculatorul",
+          "startOn": "Pornește launcherul odată cu calculatorul",
+          "startOff": "Nu porni launcherul odată cu calculatorul",
+          "startOnDone": "Launcherul pornește odată cu calculatorul",
+          "startOffDone": "Launcherul nu mai pornește odată cu calculatorul",
           "discordOn": "Arată pe Discord ce joci",
           "discordOff": "Nu mai arăta pe Discord ce joci",
           "discordOnDone": "Discord arată ce joci",
           "discordOffDone": "Discord nu mai arată ce joci",
           "meteredOn": "Cere confirmare pentru descărcările mari",
           "meteredOff": "Nu cere confirmare pentru descărcările mari",
-          "meteredOnDone": "Se cere confirmare înainte de descărcările mari",
-          "meteredOffDone": "Nu se mai cere confirmare înainte de descărcările mari",
-          "launcherUpdate": "Caută o versiune nouă de Launcher",
-          "launcherUpdateFound": "A apărut versiunea {version}: o găsești în partea de sus a Launcher-ului",
+          "meteredOnDone": "Launcherul va cere confirmare înainte de descărcările mari",
+          "meteredOffDone": "Launcherul nu va mai cere confirmare înainte de descărcările mari",
+          "launcherUpdate": "Caută o versiune nouă a launcherului",
+          "launcherUpdateFound": "A apărut versiunea {version}. Poți actualiza launcherul din partea de sus a ferestrei",
           "launcherUpdateNone": "Ai cea mai nouă versiune",
           "backup": "Fă un backup al instalării, inclusiv al lumilor",
           "backupDone": "Backup creat",
           "inviteFriends": "Invită-ți prietenii în lumea ta",
           "packCode": "Creează un cod pentru a distribui instalarea prietenilor",
           "packCodeDone": "Codul pentru prieteni: {code}",
-          "bringIn": "Importă o instalare din alt Launcher",
-          "diagnostics": "Salvează un fișier despre Launcher pentru echipă",
+          "bringIn": "Mută o instalare din alt launcher",
+          "diagnostics": "Salvează un raport despre launcher pentru echipă",
           "diagnosticsDone": "Fișierul a fost salvat",
           "wear": "Pune-ți {name}",
           "wearDone": "Acum porți {name}",
@@ -8549,12 +8632,77 @@
           },
           "again": "Încearcă alt răspuns",
           "askAgain": "Nu m-a ajutat. Încearcă alt răspuns."
+        },
+        "team": {
+          "name": "Echipa Fenek",
+          "role": "Răspuns la sesizarea ta",
+          "people": "Îți scriu oameni, nu un bot",
+          "preview": "Echipa Fenek: {text}"
         }
       },
       "safetyTipShort": "Nu spune nimănui parola sau codurile din e-mailuri și SMS-uri, nici măcar prietenilor.",
       "askTitle": "Intră în cont ca să-l întrebi pe Fenek",
       "askSignedOut": "Ți-am salvat întrebarea. O vei găsi aici după ce intri în cont. Contul este gratuit.",
-      "askFirst": "Te poate ajuta când ai probleme cu modurile, când jocul se închide pe neașteptate sau când vrei să te joci cu prietenii. Contul este gratuit."
+      "askFirst": "Te poate ajuta când ai probleme cu modurile, când jocul se închide pe neașteptate sau când vrei să te joci cu prietenii. Contul este gratuit.",
+      "bring": {
+        "title": "Prietenul tău nu e încă pe Fenek?",
+        "text": "Trimite-i o invitație. După ce instalează Launcherul, va apărea în lista ta de prieteni.",
+        "noneTitle": "Nimeni pe Fenek nu are nickul {nick}",
+        "noneText": "Întreabă-ți prietenul ce nick folosește aici. Poate fi diferit de cel din Minecraft. Dacă nu e încă pe Fenek, invită-l.",
+        "copy": "Copiază",
+        "copied": "Copiat",
+        "copiedHint": "Acum lipește invitația în orice chat cu prietenul tău.",
+        "send": "Trimite unui prieten",
+        "qr": "Cod QR",
+        "qrHint": "Prietenul tău e lângă tine? Roagă-l să îndrepte camera telefonului spre cod.",
+        "message": "Hai să jucăm Minecraft împreună! Instalează Fenek de la acest link și vom fi imediat prieteni: {url}",
+        "came": "Au deschis linkul: {opened}, prieteni noi: {friends}",
+        "more": "Mai multe",
+        "fresh": "Schimbă linkul",
+        "askTitle": "{nick} vrea să jucați împreună",
+        "askText": "Ai venit prin invitația lui. Adăugați-vă ca prieteni ca să vedeți cine ce joacă și să intrați unul în lumea celuilalt.",
+        "askYes": "Adaugă la prieteni",
+        "askNo": "Nu acum",
+        "places": {
+          "vk": "VK",
+          "telegram": "Telegram",
+          "whatsapp": "WhatsApp",
+          "line": "LINE",
+          "viber": "Viber",
+          "messenger": "Messenger",
+          "kakaotalk": "KakaoTalk",
+          "zalo": "Zalo",
+          "wechat": "WeChat",
+          "qq": "QQ",
+          "discord": "Discord"
+        },
+        "pasteHint": "Invitația a fost copiată. Lipește-o în conversația cu prietenul tău din {app}.",
+        "failed": "Nu s-a putut obține linkul tău de invitație.",
+        "retry": "Încearcă din nou",
+        "renewed": "Linkul a fost schimbat. Cel vechi nu mai funcționează.",
+        "friendsAlready": "Tu și {nick} sunteți deja prieteni.",
+        "badTitle": "Această invitație nu funcționează",
+        "ok": "Am înțeles",
+        "copyFailed": "Nu s-a putut copia. Încearcă din nou.",
+        "rewardFirst": "Când joacă primul tău prieten",
+        "rewardMore": "Pentru {count, plural, one {# prieten care joacă} few {# prieteni care joacă} other {# de prieteni care joacă}}",
+        "tryOn": "Probează",
+        "rewardsTitle": "Recompense pentru prieteni",
+        "rewardNeed": "{count, plural, one {# prieten} few {# prieteni} other {# de prieteni}}",
+        "rewardGot": "Al tău",
+        "rewardsNote": "Un prieten se pune la socoteală după ce intră prin linkul tău și joacă prima dată.",
+        "rewardPlayed": "Au jucat {played} din {count}",
+        "rewardOf": "{played} din {count}",
+        "rewardsOpen": "Recompense",
+        "copyInvite": "Copiază invitația",
+        "guestsTitle": "Au venit prin linkul tău",
+        "guestStates": {
+          "counted": "A jucat",
+          "waits": "Nu a jucat încă",
+          "known": "Avea deja Fenek"
+        },
+        "guestsAll": "Arată-i pe toți ({count})"
+      }
     },
     "voice": {
       "call": "Sună",
@@ -8589,7 +8737,7 @@
       "hours": "{hours} h {minutes} min",
       "problems": {
         "signed_out": "Conectează-te din nou la contul tău de Launcher.",
-        "network": "Apelul nu se poate conecta. Verifică conexiunea la internet și încearcă din nou.",
+        "network": "Nu s-a putut stabili conexiunea pentru apel. Verifică conexiunea la internet și încearcă din nou.",
         "not_friends": "Doar prietenii se pot suna între ei.",
         "muted": "Un moderator ți-a restricționat accesul, așa că momentan nu poți suna.",
         "full": "Nu mai sunt locuri în acest apel.",
@@ -8634,18 +8782,18 @@
         "pushKeyChoose": "Alege o tastă",
         "pushKeyChange": "Schimbă",
         "pushKeyListening": "Apasă o tastă sau un buton al mouse-ului… Apasă Esc pentru a anula.",
-        "pushKeyHint": "Ține tasta apăsată ca să vorbești, chiar și în joc. Și jocul va înregistra apăsarea.",
+        "pushKeyHint": "Ține tasta apăsată ca să vorbești, chiar și în joc. Tasta apăsată va avea efect și în joc.",
         "pushKeyMac": "Pe macOS, sistemul îți va cere să permiți accesul Launcherului în setările de Accesibilitate. Fără această permisiune, tasta funcționează doar în fereastra Launcherului.",
         "pushKeyNone": "Alege o tastă. Până atunci, microfonul nu se va activa.",
         "keyWindowOnly": "Sistemul nu permite Launcherului să detecteze apăsarea tastei în alte ferestre, așa că funcționează doar aici. Pe macOS, permite accesul Launcherului din Configurări sistem → Intimitate și securitate → Accesibilitate.",
         "thresholdValue": "{value} dB",
         "autoGain": "Reglare automată a volumului",
-        "autoGainHint": "Crește treptat volumul microfoanelor care se aud încet și atenuează țipetele bruște.",
+        "autoGainHint": "Crește treptat volumul vocilor care se aud încet și atenuează țipetele bruște.",
         "hotkeys": "Taste rapide",
         "muteKey": "Oprește microfonul",
         "deafenKey": "Oprește sunetul",
         "keyClear": "Șterge",
-        "hotkeysHint": "Apasă tasta pentru a activa sau dezactiva opțiunea în timpul apelului, chiar și în joc. Tasta apăsată va avea efect și în joc."
+        "hotkeysHint": "Apasă tastele pentru a porni sau opri microfonul și sunetul în timpul apelului, chiar și în joc. Tastele apăsate vor avea efect și în joc."
       },
       "keys": {
         "left": "{key} (stânga)",
@@ -9454,22 +9602,12 @@
       "createButton": "Creează"
     },
     "touch": {
-      "title": "Comenzi tactile pe telefon",
-      "intro": "Acestea sunt butoanele afișate peste joc în această instalare. Ca să le muți, deschide meniul din joc și apasă pe „Dispunere”.",
-      "none": "Această instalare nu are o dispunere proprie, așa că jocul o folosește pe cea salvată pentru toate instalările sau pe cea implicită.",
-      "preset": "Dispunerea predefinită „{name}”.",
-      "own": "Dispunerea proprie a acestei instalări, modificată în joc: {scheme}.",
-      "broken": "Fișierul cu dispunerea nu poate fi citit, așa că jocul va folosi dispunerea implicită.",
+      "title": "Comenzi tactile",
+      "intro": "Aceste butoane apar peste joc. Le poți aranja aici sau chiar în joc: deschide meniul jocului și apasă „Aranjare”.",
+      "broken": "Fișierul cu aranjarea este deteriorat, așa că se folosește aranjarea implicită.",
       "loading": "Se încarcă dispunerea…",
       "presets": "Predefinite",
-      "next": "Se aplică la următoarea pornire a jocului.",
-      "busy": "Nu poți schimba dispunerea cât timp jocul rulează sau se instalează.",
-      "replace": "Înlocuiești dispunerea proprie a acestei instalări cu „{name}”? Pozițiile butoanelor tale se vor pierde.",
-      "replaceYes": "Înlocuiește",
-      "cancel": "Anulează",
-      "drop": "Elimină dispunerea instalării",
-      "dropOwn": "Elimini dispunerea proprie a acestei instalări? Jocul va folosi dispunerea comună sau pe cea implicită.",
-      "dropYes": "Elimină",
+      "drop": "Revino la aranjarea implicită",
       "help": "Cum le folosești",
       "schemes": {
         "pad": "D-pad și atingere",
@@ -9489,10 +9627,65 @@
         "usual": "Joystick cu sprint la margine",
         "bedrock": "Buton mare de săritură, fără buton de sprint",
         "fight": "Reticul, butoane mari de atac și folosire",
-        "build": "Alegerea blocului și schimbarea mâinilor deasupra săriturii",
+        "build": "„Alege blocul” și „Schimbă obiectele din mâini” deasupra butonului de săritură",
         "large": "Totul de 1,3 ori mai mare",
         "minimal": "Doar butoanele esențiale, mai transparente",
         "left": "Joystick în dreapta"
+      },
+      "arrange": "Aranjează butoanele",
+      "share": "Distribuie",
+      "load": "Încarcă",
+      "more": "Mai multe",
+      "forAll": "Folosește pentru toate instalările",
+      "running": "Jocul rulează. Deocamdată, mută butoanele chiar în joc: meniu → „Aranjare”.",
+      "done": "Aranjare activă",
+      "undo": "Anulează ultima acțiune",
+      "saveFailed": "Aranjarea nu a fost salvată. Cea veche rămâne activă.",
+      "ownKeys": "{count, plural, =0 {Niciun buton personalizat} one {# buton personalizat} few {# butoane personalizate} other {# de butoane personalizate}}",
+      "facts": "{scheme} · {keys}",
+      "shareWindow": {
+        "title": "Distribuie aranjarea",
+        "lead": "În chatul cu un prieten",
+        "send": "Trimite",
+        "sendTo": "Trimite aranjarea către {name}",
+        "signedOut": "Conectează-te la contul tău din Launcher pentru a trimite aranjarea unui prieten.",
+        "noFriends": "Nu ai încă prieteni. Adaugă câțiva sau trimite aranjarea ca fișier.",
+        "nothing": "Nimeni cu acest nick.",
+        "file": "Ca fișier",
+        "saved": "Salvat",
+        "code": "Copiază codul",
+        "copied": "Copiat",
+        "tooLong": "Aranjarea este prea mare pentru un mesaj în chat. Trimite-o ca fișier.",
+        "message": "Aranjarea mea pentru comenzi tactile"
+      },
+      "loadWindow": {
+        "title": "Încarcă o aranjare",
+        "text": "Un fișier sau cod Fenek ori o aranjare din Zalith Launcher, PojavLauncher, Amethyst, MojoLauncher sau FCL.",
+        "pick": "Alege un fișier",
+        "paste": "Lipește un cod",
+        "wrongFile": "Fișierul nu conține o aranjare a butoanelor. Alege un fișier salvat de Launcherul tău.",
+        "wrongCode": "Textul copiat nu este un cod de aranjare. Copiază codul complet și lipește-l din nou.",
+        "newer": "Aranjarea a fost creată într-o versiune mai nouă de {launcher}. Fenek nu o poate citi încă."
+      },
+      "got": {
+        "from": "Aranjare de la {name}",
+        "lost": "{count, plural, one {# buton nu a fost preluat} few {# butoane nu au fost preluate} other {# de butoane nu au fost preluate}}",
+        "lostNames": "{names}: Fenek are propriile comenzi pentru asta.",
+        "where": "Unde se folosește",
+        "all": "Toate instalările",
+        "put": "Folosește aranjarea",
+        "running": "Jocul rulează. Închide-l pentru a folosi această aranjare.",
+        "failed": "Aranjarea nu a fost schimbată. Cea veche rămâne activă.",
+        "again": "Încearcă din nou",
+        "fromLauncher": "Aranjare din {launcher}"
+      },
+      "chat": {
+        "yours": "Ai distribuit o aranjare",
+        "look": "Vezi",
+        "phone": "O poți folosi pe telefon.",
+        "broken": "Aranjare deteriorată",
+        "brokenText": "Roagă-ți prietenul să o trimită din nou.",
+        "preview": "Aranjarea butoanelor"
       }
     },
     "undoChange": {
@@ -9767,7 +9960,7 @@
       "changePin": "Schimbă PIN-ul",
       "turnOff": "Dezactivează",
       "wholeComputer": "Limită pentru tot PC-ul:",
-      "microsoftFamily": "Microsoft Family Safety",
+      "microsoftFamily": "Siguranța familiei Microsoft",
       "pinNewTitle": "PIN-ul părintelui",
       "pinNew": "PIN nou, între 4 și 6 cifre",
       "pinAgain": "Repetă PIN-ul",
@@ -9993,7 +10186,11 @@
         "catalogProject": "Din catalogul de moduri",
         "pushMessage": "Un prieten ți-a trimis un mesaj",
         "pushCall": "Te sună un prieten",
-        "pushChannel": "Mesaje de la prieteni"
+        "pushChannel": "Mesaje de la prieteni",
+        "inviteJoined": "acum este prietenul tău: a venit prin linkul tău",
+        "inviteReward": "Accesoriu cosmetic nou",
+        "pushJoined": "Un prieten a venit prin invitația ta",
+        "pushReward": "Prietenul tău a jucat, iar tu ai primit un accesoriu cosmetic"
       },
       "worlds": {
         "open": "Lumea este deschisă",
@@ -10095,7 +10292,11 @@
         "whereGame": "În joc",
         "whereMenus": "În meniuri",
         "whereBoth": "Peste tot",
-        "keyTogether": "Taste apăsate"
+        "keyTogether": "Taste apăsate",
+        "leave": "Salvezi aranjarea?",
+        "leaveDrop": "Nu salva",
+        "leaveKeep": "Salvează",
+        "notKept": "Aranjarea nu s-a putut salva. Apasă din nou „Gata”"
       },
       "phoneControls": {
         "pause": "Pauză",
@@ -10110,7 +10311,7 @@
         "sprint": "Sprint",
         "inventory": "Inventar",
         "drop": "Aruncă",
-        "swap": "Schimbă mâinile",
+        "swap": "Schimbă obiectele din mâini",
         "players": "Jucători",
         "pick": "Alege blocul",
         "screenshot": "Captură de ecran",
@@ -10125,7 +10326,8 @@
         "pointer": "Cursor",
         "swimDown": "Scufundă-te",
         "flyDown": "Jos",
-        "dismount": "Coboară"
+        "dismount": "Coboară",
+        "mods": "Moduri"
       },
       "phoneSettings": {
         "settings": "Setări",
@@ -10307,6 +10509,41 @@
         "noBrowser": "Pe acest telefon nu există un browser care să deschidă linkul.",
         "help": "Ajutor",
         "close": "Închide"
+      },
+      "phoneMods": {
+        "zoom": "Zoom",
+        "card": "Cartonaș",
+        "chests": "Cufere",
+        "runes": "Rune",
+        "backpack": "Rucsac",
+        "lights": "Lumină",
+        "physics": "Fizică",
+        "health": "Viață",
+        "shaders": "Shadere",
+        "nemesis": "Nemesis",
+        "elytra": "Elitre",
+        "eating": "Mâncare",
+        "sounds": "Sunete",
+        "christmas": "Crăciun",
+        "ledger": "Jurnalul lumii",
+        "map": "Hartă",
+        "voice": "Voce",
+        "emotes": "Emoții",
+        "roll": "Rostogolire"
+      },
+      "phoneTips": {
+        "slowStart": "În primele minute într-o lume, jocul s-ar putea mișca sacadat în timp ce telefonul generează terenul din jurul tău. Apoi va merge mai lin.",
+        "slowGame": "Jocul merge greu? Pune pauză, apasă butonul Fenek „{controls}” și micșorează rezoluția jocului.",
+        "fastScreen": "Ecranul tău poate funcționa la {hz} Hz. Pune pauză, apasă butonul Fenek „{controls}” și setează „{rate}” la „{max}”.",
+        "gyro": "Te poți uita în jur rotind telefonul. Pune pauză, apasă butonul Fenek „{controls}”, apoi „{gyro}”.",
+        "gamepad": "Poți schimba funcțiile butoanelor controllerului. Pune pauză, apasă butonul Fenek „{controls}”, apoi „{gamepad}”.",
+        "mods": "Fenek grupează butoanele modurilor tale în „{mods}”. Pune pauză și apasă „{layout}” ca să le pui pe cele preferate pe ecran.",
+        "friends": "Vrei un prieten în lumea ta? Pune pauză și apasă butonul Fenek „{invite}”. Prietenul se conectează prin internet.",
+        "layout": "Poți muta butoanele tactile și le poți schimba mărimea. Pune pauză și apasă butonul Fenek „{layout}”.",
+        "bedrock": "Te-ai obișnuit cu Bedrock? Pune pauză, apasă butonul Fenek „{controls}”, apoi „{layouts}” și alege „{bedrock}”.",
+        "stack": "Într-un cufăr, activează butonul Fenek „{shift}” și o atingere va muta întregul teanc.",
+        "scroll": "Derulează listele din meniurile jocului cu două degete.",
+        "fps": "Vrei să vezi câte FPS ai? Pune pauză, apasă butonul Fenek „{controls}” și activează „{fps}”."
       }
     },
     "accountSafety": {
@@ -10314,11 +10551,11 @@
       "menu": "Protecția contului",
       "menuHint": "Cum recuperați contul fără e-mail",
       "title": "Protecția contului",
-      "help": "Dacă uitați parola și nu mai aveți acces la e-mail, aceste metode vă ajută să vă recuperați contul.",
+      "help": "Dacă uiți parola și nu mai ai acces la e-mail, aceste metode te ajută să îți recuperezi contul. Launcherul îți memorează automat dispozitivele, așa că nu trebuie să configurezi nimic.",
       "adult": "E-mailul unui adult",
       "adultNone": "Neadăugat",
-      "adultWaiting": "{email}, încă neconfirmat",
-      "adultLeaving": "{email}, va fi eliminat pe {date}",
+      "adultWaiting": "Neconfirmat: {email}",
+      "adultLeaving": "{email} va fi eliminat pe {date}",
       "adultAdd": "Adăugați",
       "adultField": "E-mailul unui părinte sau al altui adult",
       "adultSend": "Trimiteți linkul",
@@ -10348,10 +10585,10 @@
       "forget": "Uitați",
       "forgetHint": "Contul nu va mai putea fi recuperat de pe acest dispozitiv",
       "askTitle": "Cineva încearcă să vă recupereze contul",
-      "askLead": "Dacă nu opriți recuperarea, acea persoană va primi o parolă nouă, iar dumneavoastră veți fi deconectat de pe toate dispozitivele.",
+      "askLead": "Dacă nu oprești recuperarea, acea persoană va primi o parolă nouă, iar tu vei fi deconectat de pe toate dispozitivele.",
       "askFrom": "De unde",
       "askDevice": "Dispozitiv",
-      "askEnds": "Când",
+      "askEnds": "Data recuperării",
       "askMine": "Sunt eu",
       "askStopped": "Am oprit recuperarea. Contul rămâne al dumneavoastră. Dacă cineva vă știe parola, schimbați-o.",
       "signOutTitle": "Vă deconectați din contul {nick}?",
@@ -10415,7 +10652,7 @@
       "noneGame": "Progresele apar aici după ce instalezi versiunea 1.12 sau una mai nouă.",
       "noneMods": "Joacă-te cu moduri care au propriile progrese, iar acestea vor apărea aici.",
       "noneHere": "Încă nu e nimic aici.",
-      "failed": "Nu s-au putut încărca realizările.",
+      "failed": "Nu s-au putut încărca realizările tale",
       "earned": "Obținută",
       "place": "„{world}” · {instance} · {date}",
       "toastAll": "Toate realizările",
@@ -10516,13 +10753,25 @@
         "artist": {
           "name": "Artist",
           "how": "Acordată de echipa Fenek pentru desene create pentru Fenek"
+        },
+        "invite_friend": {
+          "name": "Cu cât mai mulți, cu atât mai bine",
+          "how": "Invită un prieten în Fenek și așteaptă să joace prima dată"
+        },
+        "invite_friends_3": {
+          "name": "Strânge echipa",
+          "how": "Convinge {count, plural, one {# prieten} few {# prieteni} other {# de prieteni}} să joace pe Fenek folosind linkul tău"
+        },
+        "invite_friends_5": {
+          "name": "Sufletul petrecerii",
+          "how": "Convinge {count, plural, one {# prieten} few {# prieteni} other {# de prieteni}} să joace pe Fenek folosind linkul tău"
         }
       },
       "byNick": "Arată lângă nick",
       "byNickHint": "Prietenii văd până la trei insigne lângă nickul tău în „Prieteni” și în chaturi.",
       "byNickFull": "Ai ales deja trei insigne. Scoate una ca să o arăți pe aceasta.",
       "byNickFailed": "Nu s-a putut salva. Încearcă din nou peste un minut.",
-      "byNickEmail": "Prietenii vor vedea insignele lângă nickul tău după ce îți confirmi adresa de e-mail. Deschide linkul din e-mailul pe care ți l-am trimis, apoi apasă „Verifică din nou”.",
+      "byNickEmail": "Prietenii vor vedea insignele lângă nickul tău după ce îți confirmi adresa de e-mail.",
       "badgesLabel": "Insigne: {names}",
       "rewards": {
         "title": "Recompense",
@@ -10559,7 +10808,8 @@
         "controlsHint": "Trage pentru a roti · trage cu butonul drept pentru a muta · derulează pentru zoom · dublu clic pentru resetare",
         "signInWear": "Conectează-te și echipează-te"
       },
-      "helpTip": "Realizările sunt împărțite în trei file: Launcher, Minecraft și Moduri. Apasă pe orice recompensă sau trofeu ca să vezi în 3D cum îți stă. Poți purta până la 3 trofee și poți afișa până la 3 insigne lângă nick."
+      "helpTip": "Realizările sunt împărțite în trei file: Launcher, Minecraft și Moduri. Apasă pe orice recompensă sau trofeu ca să vezi în 3D cum îți stă. Poți purta până la 3 trofee și poți afișa până la 3 insigne lângă nick.",
+      "failedText": "Încearcă din nou. Dacă nu merge, repornește Launcherul."
     },
     "space": {
       "title": "Spațiu insuficient",
@@ -10683,6 +10933,40 @@
       "setupNickText": "Ai cumpărat jocul, dar nu va porni fără un nick.",
       "setupXbox": "Mai trebuie un profil Xbox",
       "savedRestrictedText": "Roagă un adult să permită jocul online în setările de familie Microsoft."
+    },
+    "filming": {
+      "title": "Creează o lume pentru filmare",
+      "text": "O lume nouă în care toate scenele sunt deja construite. Alege o scenă din listă și începe să filmezi.",
+      "worlds": "Unde filmăm?",
+      "others": "Alte locuri",
+      "facts": "Scene: {scenes} · Minecraft {game} · {loader}",
+      "finding": "Căutăm locuri pentru filmare…",
+      "picture": "Se încarcă imaginea…",
+      "noPlaces": "Nu s-au putut încărca locurile pentru filmare. Încearcă din nou peste puțin timp.",
+      "making": "Instalăm modul și creăm lumea…",
+      "failed": "Nu s-a putut crea lumea pentru filmare.",
+      "create": "Creează",
+      "ready": "Lumea ta pentru filmare e gata",
+      "installation": "Filmare: {mod}",
+      "place": "Lume: {name}",
+      "readyText": "Lista scenelor se deschide singură în joc. Mai târziu, apasă pe busola din inventar.",
+      "play": "Joacă",
+      "cancel": "Anulează",
+      "close": "Închide",
+      "lands": {
+        "badlands": "Ținuturi aride",
+        "cherry": "Deal cu cireși",
+        "desert": "Deșert",
+        "forest": "Pădure întunecată",
+        "jungle": "Junglă",
+        "meadow": "Pajiște",
+        "mushroom": "Insula ciupercilor",
+        "peaks": "Vârfuri înzăpezite",
+        "rocks": "Stânci abrupte",
+        "savanna": "Savană",
+        "snow": "Câmpie înzăpezită",
+        "taiga": "Taiga"
+      }
     }
   },
   "errors": {
@@ -11278,7 +11562,6 @@
     "Couldn’t find the system settings folder.": "Locația folderului de setări al sistemului nu este cunoscută.",
     "The system's random number generator failed.": "Generatorul de numere aleatorii al sistemului a dat o eroare.",
     "Couldn’t start the test process.": "Nu s-a putut porni procesul de testare.",
-    "Couldn’t read the touch layout.": "Nu s-a putut citi aranjamentul comenzilor tactile.",
     "Couldn’t save the touch layout.": "Nu s-a putut salva aranjamentul comenzilor tactile.",
     "The transfer was stopped.": "Transferul a fost oprit.",
     "Couldn’t set up the tunnel.": "Nu s-a putut configura tunelul.",
@@ -11381,7 +11664,7 @@
     "This pack code no longer works. Ask for a new one.": "Acest cod nu mai duce la un modpack. Cere un cod nou.",
     "This code is now for a different version of the pack. Enter the code again.": "Acest cod duce acum la altă versiune a modpackului. Deschide codul din nou.",
     "Couldn’t find this collection. Only public collections can be read, so check that it isn’t private.": "Colecția nu a fost găsită. Pot fi citite doar colecțiile publice: verifică să nu fie privată.",
-    "This computer has {physicalMib} MiB of memory. The game ({gameMib} MiB), the world server ({serverMib} MiB) and the system ({reserveMib} MiB) need more. Give the server or the game less memory.": "Acest computer are {physicalMib} MiB de memorie. Jocul ({gameMib} MiB), serverul lumii ({serverMib} MiB) și sistemul ({reserveMib} MiB) au nevoie de mai mult. Alocă mai puțină memorie serverului sau jocului.",
+    "This computer has {physicalMib} MiB of memory. An open world needs at least {neededMib} MiB: {gameMib} for the game, {serverMib} for the world and {reserveMib} for the system.": "Calculatorul are {physicalMib} MiB de memorie. O lume deschisă are nevoie de cel puțin {neededMib} MiB: {gameMib} pentru joc, {serverMib} pentru lume și {reserveMib} pentru sistem.",
     "This computer is already in a room. Leave it first.": "Acest computer este deja într-o cameră. Ieși mai întâi din ea.",
     "This computer isn’t connected to a home network.": "Acest computer nu este conectat la o rețea de domiciliu.",
     "This computer reports {physicalMib} MiB of memory, which leaves less than {minHeapMib} MiB for the game after memory is set aside for the system.": "Acest computer raportează {physicalMib} MiB de memorie. După rezervarea memoriei pentru sistem, rămân mai puțin de {minHeapMib} MiB pentru joc.",
@@ -11806,6 +12089,18 @@
     "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "Nu poți instala modpackul acestei camere, deoarece conține moduri care nu sunt pe lista lui. Roagă proprietarul să deschidă din nou lumea cu moduri.",
     "Your device’s clock is wrong. Set the right date and time, then try again.": "Ceasul dispozitivului tău nu este setat corect. Setează data și ora corecte, apoi încearcă din nou.",
     "There’s nothing to bring in here. Choose another launcher’s folder, a mods folder or a zip with a world.": "Nu ai nimic de importat de aici. Alege folderul altui Launcher, un folder cu moduri sau o arhivă zip cu o lume.",
-    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "Această lume este din Minecraft pentru telefoane și console (Bedrock Edition). Java Edition nu o poate deschide."
+    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "Această lume este din Minecraft pentru telefoane și console (Bedrock Edition). Java Edition nu o poate deschide.",
+    "Your account has already shared 15 new files today. Try again tomorrow.": "Contul tău a partajat deja 15 fișiere noi astăzi. Încearcă din nou mâine.",
+    "Couldn’t open the layout editor.": "Nu s-a putut deschide editorul de aranjare.",
+    "Couldn’t save the file.": "Nu s-a putut salva fișierul.",
+    "This is not a touch layout.": "Aceasta nu este o aranjare a comenzilor tactile.",
+    "This layout change can’t be undone anymore.": "Această schimbare de aranjare nu mai poate fi anulată.",
+    "Touch controls are only on a phone.": "Comenzile tactile sunt disponibile doar pe telefon.",
+    "Couldn’t load this place’s picture.": "Nu s-a putut încărca imaginea acestui loc.",
+    "The mod couldn’t be added to this installation.": "Modul nu a putut fi adăugat la această instalare.",
+    "The mod has no version for this Minecraft version yet.": "Modul nu are încă o versiune pentru această versiune de Minecraft.",
+    "This filming world is no longer there.": "Această lume pentru filmare nu mai există.",
+    "This filming world needs a different Minecraft version or mod loader than this installation has.": "Această lume pentru filmare necesită altă versiune de Minecraft sau alt mod loader decât cel din această instalare.",
+    "This mod has no filming world.": "Acest mod nu are o lume pentru filmare."
   }
 }

@@ -7,7 +7,7 @@ import { strings } from '../../lib/strings';
 import { useCommand } from '../../lib/useCommand';
 import { isolate } from '../mods/helpers';
 import { ModNames } from './MissingMods';
-import { modOfJar } from './modOfJar';
+import { modOfJar, showMods } from './modOfJar';
 import { RoomTile } from './RoomIcon';
 import { worldsErrorText } from './useWorlds';
 import styles from './Worlds.module.css';
@@ -31,17 +31,34 @@ export function WaitingWorld({
 }) {
   const t = strings.worlds.waiting;
   const play = useCommand((requestId: string, id: string) => ipc.launchGame(id, requestId));
+  const pass = useCommand((_requestId: string, id: string) => ipc.worldsPassMods(id));
   const { mods, failed } = world;
   const lost = mods.filter((m) => m.state === 'not_found');
+  // Those the catalog does not take, once passed, friends install themselves.
+  const toPass = lost.filter((m) => !m.passed);
+  const refused = mods.filter((m) => m.state === 'refused');
   const still = mods.some((m) => m.state === 'searching' || m.state === 'checking');
   // One that is nowhere ends the wait at once: the world cannot be made without it.
   const missing = lost.length > 0;
-  const stopped = missing || failed !== null;
+  const stopped = missing || refused.length > 0 || failed !== null;
   const only = mods.length === 1 ? mods[0] : undefined;
-  const lostOne = lost.length === 1 ? lost[0] : undefined;
+  const named = refused.length > 0 ? refused : toPass.length > 0 ? toPass : lost;
+  const namedOne = named.length === 1 ? named[0] : undefined;
+  const offered = failed === null && refused.length === 0 && toPass.length > 0;
   const slow = world.slow && !stopped && still;
   // Playing together without the world is offered only where no reason forbids those mods.
-  const canOpen = failed === null && (missing || slow) && instance?.health === 'ready';
+  const canOpen =
+    failed === null &&
+    refused.length === 0 &&
+    !offered &&
+    (missing || slow) &&
+    instance?.health === 'ready';
+  const words =
+    refused.length > 0
+      ? { one: t.refusedOne, many: t.refusedMany }
+      : offered
+        ? { one: t.passOne, many: t.passMany }
+        : { one: t.missingOne, many: t.missingMany };
   return (
     <li className={styles.roomRow}>
       <RoomTile
@@ -71,14 +88,14 @@ export function WaitingWorld({
       <p className={styles.rowNote} role="status">
         {failed !== null ? (
           worldsErrorText(failed)
-        ) : missing ? (
-          lostOne !== undefined ? (
-            t.missingOne({ mod: isolate(modOfJar(lostOne.name)) })
+        ) : stopped ? (
+          namedOne !== undefined ? (
+            words.one({ mod: isolate(modOfJar(namedOne.name)) })
           ) : (
             <>
-              <ModNames mods={lost} instanceId={world.instanceId} />
+              <ModNames mods={named} instanceId={world.instanceId} />
               <br />
-              {t.missingMany}
+              {words.many}
             </>
           )
         ) : world.blocked ? (
@@ -91,11 +108,36 @@ export function WaitingWorld({
                 <br />
               </>
             )}
-            {slow ? t.slow({ count: mods.length }) : t.note({ count: mods.length })}
+            {slow
+              ? t.slow({ count: mods.length })
+              : mods.some((m) => m.passed && m.state === 'checking')
+                ? t.passed({ count: mods.length })
+                : t.note({ count: mods.length })}
           </>
         )}
       </p>
       <div className={styles.rowActions}>
+        {offered && (
+          <Button
+            size="small"
+            aria-disabled={pass.pending || undefined}
+            onClick={() => {
+              if (!pass.pending) void pass.run(world.id);
+            }}
+          >
+            {t.pass({ count: toPass.length })}
+          </Button>
+        )}
+        {failed === null && refused.length > 0 && (
+          <Button
+            size="small"
+            onClick={() => {
+              showMods(world.instanceId);
+            }}
+          >
+            {strings.worlds.solo.showFiles}
+          </Button>
+        )}
         {canOpen && (
           <Button
             size="small"
@@ -107,13 +149,17 @@ export function WaitingWorld({
             {t.play}
           </Button>
         )}
-        <Button size="small" variant={stopped && canOpen ? 'ghost' : 'secondary'} onClick={onDrop}>
+        <Button
+          size="small"
+          variant={stopped && failed === null ? 'ghost' : 'secondary'}
+          onClick={onDrop}
+        >
           {stopped ? t.remove : t.stop}
         </Button>
       </div>
-      {play.error !== null && (
+      {(pass.error ?? play.error) !== null && (
         <div className={styles.rowWide}>
-          <Notice tone="danger">{play.error}</Notice>
+          <Notice tone="danger">{pass.error ?? play.error}</Notice>
         </div>
       )}
     </li>

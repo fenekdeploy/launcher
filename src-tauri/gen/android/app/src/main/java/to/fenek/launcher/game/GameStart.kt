@@ -26,8 +26,9 @@ import java.io.File
 // The game screen while the game starts: until the
 // game draws its first frame, the installation's picture, name and facts line, the
 // crafting grid with "Starting the game…" and a "Stop" button, over the whole screen; the
-// touch controls wait under it. Colors are tokens.css's, following the launcher's chosen
-// theme or falling back to the phone's system theme.
+// touch controls wait under it. Under the waiting row, a tip about this phone.
+// Colors are tokens.css's, following the launcher's chosen theme or falling back to the
+// phone's system theme.
 internal class GameStart(context: Context, private val onStop: () -> Unit) : FrameLayout(context) {
   private var night =
     (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
@@ -50,6 +51,14 @@ internal class GameStart(context: Context, private val onStop: () -> Unit) : Fra
   private val facts = line(14f, false).apply { visibility = View.GONE }
   private val status = line(14f, false)
   private val grid = Grid()
+  // Two lines from the start, so a longer tip moves nothing.
+  private val tip =
+    line(14f, false).apply {
+      minLines = 2
+      maxLines = 3
+      setLineSpacing(px(3f).toFloat(), 1f)
+      visibility = View.GONE
+    }
   private val stop =
     TextView(context).apply {
       setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
@@ -90,6 +99,7 @@ internal class GameStart(context: Context, private val onStop: () -> Unit) : Fra
         setPadding(px(24f), 0, px(24f), 0)
         addView(head)
         addView(waiting, spaced(24f))
+        addView(tip, spaced(20f))
       }
     addView(column, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER))
     // The bottom end corner: clear of display cutouts and system bars (SHORT_EDGES).
@@ -126,6 +136,7 @@ internal class GameStart(context: Context, private val onStop: () -> Unit) : Fra
     title.setTextColor(ink)
     facts.setTextColor(muted)
     status.setTextColor(muted)
+    tip.setTextColor(ink)
     stop.setTextColor(ink)
     stop.background = box(surface, borderStrong, 8f)
     grid.invalidate()
@@ -153,6 +164,58 @@ internal class GameStart(context: Context, private val onStop: () -> Unit) : Fra
 
   private var words = TouchWords()
 
+  private var tips: List<StartTip> = listOf()
+  private var onTip: (StartTip) -> Unit = {}
+  private var tipAt = 0
+  private val nextTip =
+    Runnable {
+      tip.animate().alpha(0f).setDuration(150).withEndAction {
+        tipAt = (tipAt + 1) % tips.size
+        sayTip()
+        tip.animate().alpha(1f).setDuration(150).start()
+      }.start()
+    }
+
+  /** Shows `list` one after another; `shown` hears of each the first time it is seen. */
+  fun tips(list: List<StartTip>, shown: (StartTip) -> Unit) {
+    if (list.isEmpty() || tips.isNotEmpty()) return
+    tips = list
+    onTip = shown
+    fitTip(width, height)
+  }
+
+  // Beside "Stop" on both sides, as the tip stands in the middle; a window too small for the
+  // tip has none.
+  private fun fitTip(across: Int, down: Int) {
+    if (tips.isEmpty() || across == 0) return
+    val room = across - 2 * (stop.width + (stop.layoutParams as LayoutParams).marginEnd + px(16f))
+    val fits = stop.width > 0 && room >= px(200f) && down >= px(320f)
+    val wide = minOf(room, px(420f))
+    // Only a new width: setting one asks for another layout, which comes back here.
+    if (fits && tip.maxWidth != wide) tip.maxWidth = wide
+    if (fits == (tip.visibility == View.VISIBLE)) return
+    tip.visibility = if (fits) View.VISIBLE else View.GONE
+    removeCallbacks(nextTip)
+    if (fits) sayTip()
+  }
+
+  private var said = 0
+
+  private fun sayTip() {
+    tip.text = tips[tipAt].text
+    if (tipAt == said) {
+      said++
+      onTip(tips[tipAt])
+    }
+    if (tips.size > 1) postDelayed(nextTip, StartTips.SHOWN_MS)
+  }
+
+  override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
+    super.onLayout(changed, left, top, right, bottom)
+    // After this pass: a view asked to lay out again inside one is passed over.
+    if (tips.isNotEmpty()) post { fitTip(right - left, bottom - top) }
+  }
+
   /** Whether the game has written nothing for [QUIET_MS]: the grid stands still and the
    * line says the game is not responding, until the game writes again. */
   var quiet = false
@@ -166,6 +229,8 @@ internal class GameStart(context: Context, private val onStop: () -> Unit) : Fra
   /** Off the screen in 150 ms, then gone. */
   fun leave(then: () -> Unit) {
     isClickable = false
+    removeCallbacks(nextTip)
+    tip.animate().cancel()
     animate().alpha(0f).setDuration(150).withEndAction {
       grid.stop()
       then()

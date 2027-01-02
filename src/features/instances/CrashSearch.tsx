@@ -223,45 +223,49 @@ export function CrashSearch({ instanceId, status, busy }: CardProps) {
   if (status.state === 'unfinished' || status.state === 'damaged') {
     const damaged = status.state === 'damaged';
     return (
-      <Panel title={t.heading} level={4}>
-        <Notice tone="warning">{damaged ? t.damaged : t.unfinished}</Notice>
-        <div className={styles.actions}>
-          {damaged ? (
-            <Button
-              size="small"
-              disabled={pending}
-              onClick={() => {
-                call(() => ipc.bisectDismiss(instanceId));
-              }}
-            >
-              {t.forget}
-            </Button>
-          ) : (
-            <>
+      <>
+        <Notice
+          tone="warning"
+          actions={
+            damaged ? (
               <Button
                 size="small"
-                variant="primary"
-                disabled={busy || pending}
+                disabled={pending}
                 onClick={() => {
-                  call(() => ipc.bisectResume(instanceId));
+                  call(() => ipc.bisectDismiss(instanceId));
                 }}
               >
-                {t.resume}
+                {t.forget}
               </Button>
-              <Button
-                size="small"
-                disabled={busy || pending}
-                onClick={() => {
-                  call(() => ipc.bisectPutBack(instanceId));
-                }}
-              >
-                {t.putBack}
-              </Button>
-            </>
-          )}
-        </div>
+            ) : (
+              <>
+                <Button
+                  size="small"
+                  variant="primary"
+                  disabled={busy || pending}
+                  onClick={() => {
+                    call(() => ipc.bisectResume(instanceId));
+                  }}
+                >
+                  {t.resume}
+                </Button>
+                <Button
+                  size="small"
+                  disabled={busy || pending}
+                  onClick={() => {
+                    call(() => ipc.bisectPutBack(instanceId));
+                  }}
+                >
+                  {t.putBack}
+                </Button>
+              </>
+            )
+          }
+        >
+          {damaged ? t.damaged : t.unfinished}
+        </Notice>
         {errorNotice}
-      </Panel>
+      </>
     );
   }
 

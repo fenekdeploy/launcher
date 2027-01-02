@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-worlds-pass-mods"
+description = "Enables the worlds_pass_mods command without any pre-configured scope."
+commands.allow = ["worlds_pass_mods"]
+
+[[permission]]
+identifier = "deny-worlds-pass-mods"
+description = "Denies the worlds_pass_mods command without any pre-configured scope."
+commands.deny = ["worlds_pass_mods"]

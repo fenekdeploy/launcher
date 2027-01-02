@@ -245,7 +245,6 @@
         "empty": "Engin myndbönd enn. Birtu myndband með tenglinum þínum í lýsingunni og bættu því svo við hér.",
         "open": "Opna",
         "recheck": "Athuga aftur",
-        "recheckAt": "Athuga aftur eftir {time}",
         "views": "{count, plural, one {# áhorf} other {# áhorf}}",
         "earned": "unnið inn: {amount}",
         "window": "Talningartímabil",
@@ -716,11 +715,16 @@
     },
     "bootstrap": {
       "loading": "Hleð ræsiforritinu…",
-      "errorTitle": "Ekki náðist samband við kjarna ræsiforritsins",
+      "errorTitle": "Ræsiforritið svarar ekki",
       "retry": "Reyna aftur",
-      "unavailableTitle": "Gögn ræsiforritsins eru ekki tiltæk",
+      "unavailableTitle": "Ekki hægt að opna möppu ræsiforritsins",
       "noResponse": "Kjarni ræsiforritsins svaraði ekki.",
-      "refused": "Þetta tókst ekki vegna villu í ræsiforritinu. Endurræstu það og reyndu aftur eða uppfærðu það."
+      "refused": "Þetta tókst ekki vegna villu í ræsiforritinu. Endurræstu það og reyndu aftur eða uppfærðu það.",
+      "errorText": "Reyndu aftur. Ef það hjálpar ekki skaltu loka ræsiforritinu og opna það aftur.",
+      "unavailableText": "Ef mappan er á utanáliggjandi diski skaltu tengja hann og endurræsa ræsiforritið.",
+      "lockedTitle": "Ræsiforritið er þegar opið",
+      "lockedText": "Annað ræsiforrit sem er opið notar leikjamöppuna þína. Lokaðu því og endurræstu þetta.",
+      "restart": "Endurræsa"
     },
     "accountView": {
       "signInAgain": "Skrá inn aftur",
@@ -770,7 +774,7 @@
       "nameLabel": "Nafn spilara",
       "nameHint": "3 til 16 latneskir stafir, tölustafir eða undirstrik.",
       "addProfile": "Bæta við",
-      "pendingSignOut": "{name}: ekki hefur enn tekist að fjarlægja vistuðu innskráninguna úr þessari tölvu.",
+      "pendingSignOut": "{name}: ekki hefur enn tekist að fjarlægja vistuðu innskráningargögnin úr þessari tölvu.",
       "retryRemove": "Reyna aftur",
       "microsoftLabel": "{name} (Microsoft)",
       "notokenLabel": "{name}",
@@ -796,7 +800,7 @@
       "launcherLabel": "{name} (aðgangur ræsiforrits)",
       "launcherCheck": "Athuga aftur",
       "launcherChecking": "Athuga…",
-      "launcherNowConfirmed": "Netfang staðfest: vinir og spjall eru nú aðgengileg.",
+      "launcherNowConfirmed": "Netfang staðfest. Nú geturðu bætt við vinum og spjallað.",
       "launcherStillNotConfirmed": "Ekki enn staðfest. Opnaðu tengilinn í tölvupóstinum og athugaðu svo aftur.",
       "playMode": "Ræsingarhamur",
       "modeDemo": "Prufuútgáfa",
@@ -822,21 +826,21 @@
       "gameFull": "Allur leikurinn",
       "installs": "{count, plural, =0 {Engar uppsetningar} one {# uppsetning} other {# uppsetningar}}",
       "defaultFor": "Sjálfgefinn spilari: {name}",
-      "defaultNote": "Uppsetningar án eigin spilara ræsast með merkta spilaranum. Nú er það {name}.",
-      "defaultNoneNote": "Enginn spilari er merktur. Uppsetningar án eigin spilara ræsast ekki fyrr en þú merkir einn.",
+      "defaultNote": "Ef enginn spilari hefur verið valinn fyrir uppsetningu er sjálfgefni spilarinn notaður. Sem stendur er það {name}.",
+      "defaultNoneNote": "Enginn sjálfgefinn spilari hefur verið valinn. Uppsetningar sem enginn spilari hefur verið valinn fyrir ræsast ekki fyrr en sjálfgefinn spilari hefur verið valinn.",
       "rowActions": "Fleiri aðgerðir: {name}",
       "removeFromLauncher": "Fjarlægja úr ræsiforriti",
       "removeName": "Fjarlægja nafn",
       "removeQuestion": "Fjarlægja {name} úr ræsiforritinu?",
-      "removeExplain": "Vistuðu innskráningunni verður eytt úr þessari tölvu. Það hefur engin áhrif á Microsoft-aðganginn þinn eða leikinn.",
+      "removeExplain": "Vistuðu innskráningargögnunum verður eytt úr þessari tölvu. Það hefur engin áhrif á Microsoft-aðganginn þinn eða leikinn.",
       "removeNameQuestion": "Fjarlægja nafnið {name}?",
       "removeAction": "Fjarlægja",
-      "signOutMenuHint": "Vinir og spjall verða óaðgengileg þar til þú skráir þig inn aftur",
+      "signOutMenuHint": "Vinir og spjall verða óaðgengileg þar til skráð er inn aftur",
       "nameKeys": "Enter bætir við, Esc hættir við.",
       "newNameAs": "Spilað verður: {mode}",
       "namePlaceholder": "Til dæmis Steve",
       "signingInTitle": "Skrái inn hjá Microsoft…",
-      "launcherConfirmHint": "Opnaðu tengilinn í tölvupóstinum. Vinir og spjall eru óaðgengileg þar til netfangið þitt hefur verið staðfest.",
+      "launcherConfirmHint": "Nauðsynlegt er að opna tengilinn í tölvupóstinum. Vinir og spjall verða óaðgengileg þar til netfangið hefur verið staðfest.",
       "launcherConfirmedButton": "Ég hef staðfest",
       "launcherSignInEnded": "Skráðu þig inn aftur",
       "launcherSignInAgain": "Skrá inn aftur",
@@ -848,7 +852,7 @@
       "launcherDeleteMenuHint": "Opnar síðu aðgangsþjónsins, þar sem þú þarft lykilorðið þitt",
       "modeTitle": "Spila án Microsoft",
       "modeWhat": "Hvað þetta þýðir",
-      "modeExplain": "Svona er spilað með aðgangi ræsiforrits eða nafni án aðgangs. Prufuútgáfa: fimm dagar í leiknum án fjölspilunar. Án nettengingar: allur leikurinn án aðgangsathugunar, en aðeins meðan Microsoft-aðgangur sem á leikinn er á þessari tölvu.",
+      "modeExplain": "Í þessum hömum er hægt að spila með Fenek-aðgangi eða bara með notandanafni, án aðgangs. Prufuútgáfa: fimm dagar í leiknum án fjölspilunar. Án nettengingar: allur leikurinn án aðgangsathugunar, en aðeins meðan Microsoft-aðgangur sem á leikinn er á þessari tölvu.",
       "modeAddMicrosoft": "Bæta við Microsoft-aðgangi",
       "helpTitle": "Hjálp",
       "firstIntro": "Veldu hver spilar. Hægt verður að ræsa leikinn þegar þú hefur bætt við Microsoft-aðgangi, aðgangi ræsiforrits eða nafni.",
@@ -1092,7 +1096,6 @@
             "cape": "Ekki er pláss fyrir fleiri skikkjur í fataskápnum. Fjarlægðu eina til að vista nýja.",
             "set": "Ekki er pláss fyrir fleiri sett í fataskápnum. Fjarlægðu eitt til að vista nýtt."
           },
-          "retry": "Reyna aftur",
           "noPicture": "Myndin hlóðst ekki.",
           "trying": {
             "label": "Mátun",
@@ -1105,7 +1108,8 @@
             "noCape": "Í þessu setti er engin skikkja, svo skikkjan sem þú notar verður tekin af.",
             "cancel": "Hætta við",
             "more": "Fleiri aðgerðir"
-          }
+          },
+          "signedOutTitle": "Skráðu þig inn aftur"
         },
         "newSkin": {
           "back": "Fataskápur",
@@ -1900,7 +1904,7 @@
           "noAccount": "Bættu við Microsoft-aðgangi sem á Minecraft undir „Aðgangar“ til að nota ásýndir í Minecraft sjálfu.",
           "loading": "Sæki gögn frá Minecraft…",
           "retry": "Reyna aftur",
-          "separate": "Ásýnd ræsiforritsins og ásýnd Minecraft eru aðskildar. Spilarar með mod ræsiforritsins sjá þá fyrri og allir sjá þá síðari.",
+          "separate": "Þegar þú spilar með Fenek-aðgang sjá spilarar með modið okkar ásýndina þína úr ræsiforritinu. Með Microsoft-aðgang sjá allir Minecraft-ásýndina þína.",
           "problems": {
             "no_account": "Þessi Microsoft-aðgangur er ekki lengur í ræsiforritinu.",
             "sign_in": "Skráðu þig aftur inn á Microsoft-aðganginn þinn undir „Aðgangar“.",
@@ -2089,7 +2093,10 @@
             "flower_pauldron": "Blómstrandi axlarhlíf",
             "photo_camera": "Gömul myndavél",
             "ribbon_bow": "Stór slaufa",
-            "jousting_pennant": "Riddaravimpill"
+            "jousting_pennant": "Riddaravimpill",
+            "lightning_wings": "Eldingarvængir",
+            "storm_crown": "Þrumukóróna",
+            "storm_cub": "Stormdrekaungi"
           }
         },
         "guest": {
@@ -2218,12 +2225,25 @@
       "launcherEmailSave": "Vista",
       "launcherEmailFixed": "Við höfum sent tengil á {email}. Opnaðu hann til að staðfesta netfangið þitt.",
       "launcherEmailBounced": "tölvupósturinn komst ekki til skila",
-      "launcherBouncedHint": "Tölvupósturinn kom til baka: þetta pósthólf er ekki til. Athugaðu netfangið og leiðréttu það, þá sendum við nýjan tölvupóst."
+      "launcherBouncedHint": "Tölvupósturinn kom til baka: þetta pósthólf er ekki til. Athugaðu netfangið og leiðréttu það, þá sendum við nýjan tölvupóst.",
+      "launcherEmailFull": "pósthólfið er fullt",
+      "launcherFullHint": "Ekki tókst að afhenda tölvupóstinn því pósthólfið er fullt. Vinsamlegast eyðið óþarfa tölvupóstum og ýtið á „Senda póstinn aftur“ eða notið annað netfang."
     },
     "confirmEmail": {
       "resent": "Tölvupóstur sendur. Athugaðu líka ruslpóstinn.",
-      "openAccounts": "Opna aðganga",
-      "text": "Þetta opnast þegar þú hefur staðfest netfangið þitt. Opnaðu hlekkinn í tölvupóstinum sem við sendum þér og ýttu svo á „Athuga aftur“."
+      "text": "Þetta opnast þegar þú hefur staðfest netfangið þitt.",
+      "title": "Þú átt bara eftir að staðfesta netfangið",
+      "how": "Opnaðu hlekkinn í tölvupóstinum og ýttu svo á „Athuga aftur“.",
+      "late": "Tölvupóstur er lengur á leiðinni en venjulega núna, stundum í nokkrar klukkustundir. Pósturinn þinn skilar sér sjálfkrafa, svo þú þarft ekki að biðja um annan.",
+      "change": "Breyta",
+      "sending": "Sendi…",
+      "sent": "Sent",
+      "changed": "Við sendum hlekk á nýja netfangið.",
+      "bounced": "Pósturinn okkar kom til baka: þetta pósthólf er ekki til. Athugaðu netfangið.",
+      "notYet": "Netfangið er ekki staðfest enn. Opnaðu hlekkinn í tölvupóstinum. Athugaðu ruslpóstmöppuna ef þú finnur hann ekki.",
+      "again": "Senda aftur",
+      "notYetLate": "Netfangið er ekki staðfest enn: pósturinn er enn á leiðinni.",
+      "full": "Pósthólfið þitt er fullt og því komst pósturinn okkar ekki til skila. Eyddu nokkrum tölvupóstum og ýttu svo á „Senda aftur“."
     },
     "phoneSignIn": {
       "title": "Skrá inn úr síma",
@@ -3132,6 +3152,11 @@
           "title": "Leikurinn hrundi utan Java í símanum",
           "cause": "Leikurinn hrundi í vélarkóða{module, select, none {} other { ({module})}}{signal, select, none {} other {, merki {signal}}}.",
           "fix": "Ræstu leikinn aftur. Ef þetta heldur áfram skaltu senda hrunskýrsluna svo við getum fundið út hvað bilar í þessum síma."
+        },
+        "not_responding": {
+          "title": "Leikurinn fraus og honum var lokað",
+          "cause": "Leikjaglugginn hætti að svara og honum var lokað. Oftast vantar leikinn minni eða önnur forrit halda tölvunni upptekinni.",
+          "fix": "Lokaðu öðrum forritum og ræstu leikinn aftur. Ef hann frýs aftur skaltu minnka teiknifjarlægðina eða slökkva á shaderum."
         }
       },
       "helper": {
@@ -3315,6 +3340,21 @@
         "title": "Öryggisvörn stöðvaði LabyMod",
         "cause": "Skrám LabyMod var breytt eða þær skemmdust, svo ræsiforritið kom í veg fyrir að þær væru keyrðar.",
         "fix": "Ýtið á „Gera við“ og ræsiforritið sækir skrárnar aftur."
+      },
+      "windowLoading": {
+        "title": "Leiknum var lokað meðan hann hlóðst",
+        "cause": "Leikjaglugginn fraus og honum var lokað. Stórir modpakkar frjósa í nokkrar mínútur í byrjun. Það er eðlilegt, bíddu bara.",
+        "fix": "Ræstu leikinn aftur og láttu gluggann í friði, jafnvel þótt Windows segi að hann svari ekki. Lokaðu fyrst öðrum forritum svo leikurinn hlaðist hraðar."
+      },
+      "skinsLooks": {
+        "title": "Villa í modinu okkar, Fenek Skins",
+        "cause": "Þetta eru okkar mistök, þú hefur ekki skemmt neitt. Við höfum þegar slökkt á blaktandi skikkjunni og skrautmununum í þessari uppsetningu. Þú heldur ásýndinni þinni, svo haltu bara áfram að spila.",
+        "fix": "Allt kemur sjálfkrafa aftur þegar lagfærð útgáfa af Fenek Skins kemur út eða þegar þú breytir modunum þínum. Villuskýrslan þín hjálpar okkur að laga villuna fyrr."
+      },
+      "skinsAway": {
+        "title": "Villa í modinu okkar, Fenek Skins",
+        "cause": "Þetta eru okkar mistök, þú hefur ekki skemmt neitt. Við höfum þegar fjarlægt Fenek Skins úr þessari uppsetningu, svo þú getur haldið áfram að spila. Modið kemur sjálfkrafa aftur þegar við höfum lagað það.",
+        "fix": "Allt kemur sjálfkrafa aftur þegar lagfærð útgáfa af Fenek Skins kemur út eða þegar þú breytir modunum þínum. Villuskýrslan þín hjálpar okkur að laga villuna fyrr."
       }
     },
     "reports": {
@@ -3349,8 +3389,7 @@
       "tellMore": "Segja nánar frá",
       "reportShown": "Tilkynna þessa villu",
       "brokenTitle": "Ekki tókst að birta síðuna",
-      "brokenBody": "Villa kom upp í glugga ræsiforritsins en aðrir hlutar þess virka enn. Reyndu aftur, endurhladdu gluggann eða sendu skýrslu.",
-      "tryAgain": "Reyna aftur",
+      "brokenBody": "Hinir hlutar ræsiforritsins virka enn. Reyndu aftur og endurhladdu gluggann ef það hjálpar ekki.",
       "reload": "Endurhlaða gluggann",
       "offerShort": "Senda skýrslu",
       "refused": "Þjónustan tók ekki við skýrslunni, svo hún barst okkur ekki. Ef villan kemur upp aftur skuluð þið skrifa okkur."
@@ -5979,7 +6018,10 @@
         "tooBig": "Þessi modpakki inniheldur {count, plural, one {# mod} other {# mod}}. Hann þarf um {needs} GB af vinnsluminni en í þessum síma fær leikurinn um {gets} GB.",
         "forComputer": "Geyma fyrir tölvu",
         "savedForComputer": "Geymdur fyrir tölvu",
-        "installAnyway": "Setja samt upp"
+        "installAnyway": "Setja samt upp",
+        "tooBigPc": "Þessi modpakki þarf um {needs} GB af minni en í þessari tölvu fær leikurinn um {gets} GB. Leikurinn gæti frosið eða hrunið.",
+        "videoReview": "Myndbandsumsögn",
+        "videoWatch": "Horfa, {count, plural, one {# mínúta} other {# mínútur}}"
       },
       "ownShare": {
         "button": "Deila",
@@ -6548,7 +6590,7 @@
         "signed_out": "Skráðu þig aftur inn á aðganginn þinn í ræsiforritinu.",
         "network": "Ekki næst samband við netþjóninn okkar fyrir heima. Athugaðu nettenginguna.",
         "server": "Netþjónninn okkar fyrir heima virkar ekki núna. Reyndu aftur síðar.",
-        "too_many": "Of margar tilraunir. Bíddu í eina mínútu.",
+        "too_many": "Of margar tilraunir. Reyndu aftur síðar.",
         "invalid": "Netþjónninn okkar fyrir heima samþykkti ekki þessa beiðni.",
         "not_found": "Þetta herbergi er ekki lengur til.",
         "forbidden": "Aðeins eigandi herbergisins eða stjórnandi getur gert þetta.",
@@ -6838,7 +6880,14 @@
         "missingMany": "Þessi mod fundust ekki. Þið getið samt spilað saman með þessi mod: biddu vin þinn um að setja þau líka upp og bjóddu honum svo í einspilunarheiminn þinn.",
         "stop": "Hætta við",
         "remove": "Fjarlægja",
-        "play": "Opna leikinn"
+        "play": "Opna leikinn",
+        "passOne": "Modið {mod} er ekki í safninu. Við getum sent það til vina þinna með heiminum.",
+        "passMany": "Þessi mod eru ekki í safninu. Við getum sent þau til vina þinna með heiminum.",
+        "refusedOne": "Modið {mod} stóðst ekki athugunina. Vinsamlegast fjarlægið það úr uppsetningunni og búið til heiminn aftur.",
+        "refusedMany": "Þessi mod stóðust ekki athugunina. Vinsamlegast fjarlægið þau úr uppsetningunni og búið til heiminn aftur.",
+        "slow": "{count, plural, one {Athugunin dregst á langinn en heimurinn verður samt búinn til sjálfkrafa. Til að sleppa biðinni er hægt að biðja vin um að setja upp þetta mod og senda honum svo boð úr eigin einspilunarheimi.} other {Athugunin dregst á langinn en heimurinn verður samt búinn til sjálfkrafa. Til að sleppa biðinni er hægt að biðja vin um að setja upp þessi mod og senda honum svo boð úr eigin einspilunarheimi.}}",
+        "pass": "{count, plural, one {Senda modið} other {Senda modin}}",
+        "passed": "{count, plural, one {Við erum að athuga modið. Heimurinn verður búinn til sjálfkrafa um leið og modið er tilbúið.} other {Við erum að athuga modin. Heimurinn verður búinn til sjálfkrafa um leið og modin eru tilbúin.}}"
       },
       "signedOut": {
         "ownTitle": "Þinn heimur með vinum",
@@ -6928,7 +6977,7 @@
         "phoneWeakHint": "Netþjónninn og leikurinn keyra of hægt saman á þessum síma. Vinir þínir geta boðið þér í sinn heim í staðinn.",
         "phoneLimit": "Allt að {count, plural, one {# vinur} other {# vinir}} í einu: síminn keyrir bæði heiminn og leikinn þinn, svo hann hitnar meira og rafhlaðan tæmist hraðar.",
         "openAnyway": "Opna samt",
-        "tooManyInvites": "Það eru þegar 20 virk boð í þennan heim. Hvert boð gildir í sólarhring. Reyndu aftur síðar.",
+        "tooManyInvites": "Það eru þegar 20 virk boð í þennan heim. Hvert boð gildir í sólarhring. Vinsamlegast reynið aftur síðar.",
         "phoneWeakShort": "Biddu frekar vini þína að bjóða þér í sinn heim.",
         "harmfulOne": "Modið {mod} er hættulegt",
         "harmfulMany": "Hættuleg mod: {count, number}",
@@ -6940,7 +6989,11 @@
         "missingMany": "{count, plural, one {# mod fannst ekki} other {# mod fundust ekki}}",
         "missingHint": "{count, plural, =1 {Vinir þínir þurfa að setja það upp sjálfir.} one {Vinir þínir þurfa að setja þau upp sjálfir.} other {Vinir þínir þurfa að setja þau upp sjálfir.}}",
         "failedTitle": "Ekki tókst að opna heiminn fyrir vinum",
-        "again": "Reyna aftur"
+        "again": "Reyna aftur",
+        "checkOne": "Athuga modið {mod}",
+        "passHint": "{count, plural, one {Við getum sent það til vina ykkar svo þeir þurfi ekki að setja neitt upp.} other {Við getum sent þau til vina ykkar svo þeir þurfi ekki að setja neitt upp.}}",
+        "refusedOne": "Modið {mod} stóðst ekki athugunina",
+        "refusedMany": "{count, plural, one {# mod stóðst ekki athugunina} other {# mod stóðust ekki athugunina}}"
       },
       "openCount": "Opinn · {online} af {max}",
       "playingCount": "{online} af {max}",
@@ -6998,8 +7051,35 @@
           "searching": "Leita",
           "checking": "Athuga",
           "ready": "Tilbúið",
-          "not_found": "Fannst ekki"
+          "not_found": "Fannst ekki",
+          "refused": "Stóðst ekki athugun"
         }
+      },
+      "openFailed": "Ekki tókst að opna heiminn",
+      "leaveOwn": {
+        "title": "Fara inn í „{room}“?",
+        "text": "Heimurinn þinn „{world}“ verður vistaður, leiknum þínum verður lokað og þú ferð inn í heim vinar þíns.",
+        "guests": "{count, plural, one {{names} er að spila í heiminum þínum núna. Hann lokast fyrir viðkomandi.} other {{names} eru að spila í heiminum þínum núna. Hann lokast fyrir þeim.}}",
+        "yes": "Loka heiminum mínum og fara inn",
+        "saving": "Vista heiminn þinn…",
+        "no": "Vera áfram í mínum heimi",
+        "stays": "Leiknum þínum verður lokað og þú ferð til vinar þíns. „{world}“ helst opinn svo vinir þínir geti haldið áfram að spila þar.",
+        "closes": "Tölvan er ekki með nóg minni fyrir tvo heima í einu. „{world}“ verður vistaður og honum lokað.",
+        "go": "Fara til vinar",
+        "game": "„{world}“ er enn opinn. Leikurinn verður vistaður og honum lokað og þú ferð inn í heim vinar þíns.",
+        "closeGame": "Loka leiknum og fara inn",
+        "keep": "Halda áfram að spila",
+        "closingGame": "Loka leiknum…"
+      },
+      "shortOfMemory": {
+        "title": "Ekki nóg minni til að opna heiminn",
+        "text": "Þessi tölva er með {have} GB af minni. Heimurinn og leikurinn þinn þurfa saman að minnsta kosti {need} GB.",
+        "single": "Bjóddu vinum í einspilunarheim",
+        "singleHint": "Þeir koma beint inn í leikinn þinn og þá þarf minna vinnsluminni.",
+        "singleAction": "Velja leik",
+        "handoff": "Láttu vin fá þennan heim",
+        "handoffHint": "Vinur með öflugri tölvu opnar hann og þú ferð inn til hans.",
+        "handoffAction": "Velja vin"
       }
     },
     "advancements": {
@@ -7957,7 +8037,11 @@
         "favSkipped": "{count, plural, one {Ekki tókst að setja upp # verkefni.} other {Ekki tókst að setja upp # verkefni.}}",
         "removeNamed": "Fjarlægja „{name}“ úr niðurhali",
         "waiting": "{what}. Hefst þegar núverandi aðgerð lýkur."
-      }
+      },
+      "operation": "{kind, select, repair {Viðgerð} other {Uppsetning}}",
+      "inQueue": "Í biðröð",
+      "toQueue": "Í biðröð",
+      "waitsShort": "Bíð eftir neti"
     },
     "friends": {
       "open": "Vinir og spjall",
@@ -8021,7 +8105,6 @@
       "you": "Þú",
       "readOnly": "Þið eruð ekki lengur vinir. Þú getur lesið þetta spjall en ekki skrifað í það.",
       "online": "Á netinu",
-      "playing": "Spilar {game}",
       "showOnline": "Sýna vinum þegar ég er á netinu",
       "muted": "Umsjónarmaður hefur bannað þér að senda skilaboð til {until}.",
       "mutedForGood": "Umsjónarmaður hefur bannað þér að senda skilaboð.",
@@ -8029,7 +8112,7 @@
       "bannedForGood": "Umsjónarmaður hefur lokað fyrir vini og spjall hjá þér.",
       "spam": "Ruslpóstur",
       "declineAll": "Hafna öllum",
-      "emailNeeded": "Vinir og spjall verða aðgengileg þegar þú staðfestir netfangið þitt. Opnaðu tengilinn í tölvupóstinum sem við sendum þér og ýttu svo á „Athuga aftur“.",
+      "emailNeeded": "Vinir og spjall verða aðgengileg þegar þú hefur staðfest netfangið þitt.",
       "checking": "Athuga…",
       "loadingMessages": "Hleð skilaboðum…",
       "connecting": "Tengist…",
@@ -8128,11 +8211,11 @@
       "problems": {
         "signed_out": "Skráðu þig aftur inn á aðganginn þinn í ræsiforritinu.",
         "network": "Ekki næst samband við vinaþjóninn okkar. Reyndu aftur síðar.",
-        "no_such_nick": "Enginn er með þetta notandanafn.",
+        "no_such_nick": "Enginn er með þetta notandanafn. Spurðu vin þinn um notandanafn hans í Fenek: það getur verið annað en í Minecraft.",
         "yourself": "Þetta ert þú.",
         "you_blocked": "Þú hefur lokað á þennan notanda. Afléttu lokuninni fyrst.",
         "limit": "Þú hefur náð hámarksfjölda vina, beiðna eða hópa.",
-        "too_many": "Of margar tilraunir í einu. Bíddu aðeins og reyndu aftur.",
+        "too_many": "Of margar tilraunir í bili. Reyndu aftur síðar.",
         "not_friends": "Þetta er aðeins hægt með vinum.",
         "not_owner": "Aðeins eigandi hópsins getur gert þetta.",
         "invalid": "Þetta er ekki hægt.",
@@ -8140,7 +8223,8 @@
         "muted": "Umsjónarmaður hefur þaggað niður í þér. Þú getur ekki sent skilaboð í bili.",
         "banned": "Umsjónarmaður hefur lokað fyrir aðgang þinn að vinum og spjalli.",
         "email_not_confirmed": "Þú þarft staðfest netfang til að nota vini og spjall. Opnaðu tölvupóstinn sem við sendum þér eða sendu hann aftur undir Aðgangar.",
-        "links_paused": "Slökkt er á tenglum í bili því sami tengill var sendur til margra vina af aðganginum þínum. Ef það varst ekki þú skaltu breyta Microsoft-lykilorðinu þínu. Tenglar virka aftur eftir um tvær klukkustundir."
+        "links_paused": "Slökkt er á tenglum í bili því sami tengill var sendur til margra vina af aðganginum þínum. Ef það varst ekki þú skaltu breyta Microsoft-lykilorðinu þínu. Tenglar virka aftur eftir um tvær klukkustundir.",
+        "no_such_invite": "Þetta boð virkar ekki lengur. Biddu vin þinn um nýjan hlekk."
       },
       "benefits": {
         "chats": {
@@ -8349,7 +8433,7 @@
       "fenek": {
         "name": "Fenek",
         "role": "Gervigreindaraðstoð ræsiforritsins",
-        "preview": "Ég get hjálpað með mod, hrun og að spila með vinum",
+        "preview": "Ég get hjálpað með mod og hrun",
         "tip": "Fenek er gervigreindaraðstoðarmaður og honum getur skjátlast. Ekki senda honum lykilorð, netföng eða símanúmer.",
         "tipOk": "Skilið",
         "greeting": "Hæ! Ég er Fenek. Spurðu mig um uppsetningar, mod, að spila með vinum eða hrun og ég leita að svari í hjálparsíðunum okkar.",
@@ -8381,7 +8465,7 @@
           "busy": "Margir spilarar eru að spyrja Fenek núna. Reyndu aftur eftir mínútu.",
           "slow": "Fenek náði ekki að svara í tæka tíð. Spurðu aftur.",
           "muted": "Þú mátt ekki skrifa í spjallinu eins og er.",
-          "banned": "Aðgangurinn þinn hefur ekki aðgang að spjalli.",
+          "banned": "Ekki er hægt að spjalla með þessum aðgangi.",
           "email_not_confirmed": "Staðfestu netfangið þitt til að spyrja Fenek.",
           "invalid": "Ekki er hægt að senda þessa spurningu. Styttu hana.",
           "server": "Eitthvað fór úrskeiðis. Reyndu aftur."
@@ -8395,9 +8479,9 @@
         "crashAsk": "Spyrja Fenek",
         "crashQuestion": "Leikurinn minn stöðvaðist: {cause}.",
         "crashGame": "Minecraft {version}.",
-        "crashMods": "Vandinn virðist tengjast þessum modum: {mods}.",
+        "crashMods": "Þessi mod kunna að hafa valdið hruninu: {mods}.",
         "crashWhat": "Hvað á ég að gera?",
-        "suggest": "Senda ábendingu í hjálpina",
+        "suggest": "Stinga upp á þessu fyrir hjálpina",
         "suggestHint": "Aðeins þessi spurning er send til teymisins, án nafns þíns eða annarra skilaboða í samtalinu. Teymið bætir svörum við svona spurningum á hjálparsíðurnar.",
         "suggested": "Takk! Teymið skoðar hverju má bæta við á hjálparsíðurnar.",
         "suggestedMark": "Sent til teymisins",
@@ -8419,15 +8503,15 @@
           "place": "Uppsetningin „{name}“ · Minecraft {version}",
           "into": "Í „{name}“ · Minecraft {version}",
           "installDone": "{title}: uppsett",
-          "already": "Þetta er þegar svona hér",
+          "already": "Þetta er þegar stillt svona",
           "memory": "Minni fyrir leikinn: {amount}",
           "memoryAuto": "Ræsiforritið velur minnið",
           "memoryDone": "Leiknum er úthlutað {amount}",
-          "memoryAutoDone": "Ræsiforritið velur minnið",
-          "gamepadOn": "Virkja spilun með leikjastýringu",
-          "gamepadOff": "Slökkva á spilun með leikjastýringu",
-          "gamepadOnDone": "Spilun með leikjastýringu er virk",
-          "gamepadOffDone": "Slökkt er á spilun með leikjastýringu",
+          "memoryAutoDone": "Ræsiforritið ákveður hversu mikið minni leikurinn fær",
+          "gamepadOn": "Virkja stuðning við leikjastýringu",
+          "gamepadOff": "Slökkva á stuðningi við leikjastýringu",
+          "gamepadOnDone": "Stuðningur við leikjastýringu er virkur",
+          "gamepadOffDone": "Slökkt er á stuðningi við leikjastýringu",
           "compatOn": "Kveikja á samhæfingarham",
           "compatOff": "Slökkva á samhæfingarham",
           "compatOnDone": "Kveikt er á samhæfingarham",
@@ -8448,19 +8532,19 @@
           "newInstallationDone": "Eyðublaðið er opið",
           "installFailed": "Ekki tókst að setja upp {title}. Ástæðan sést undir „Mod“",
           "chooseInstallation": "Velja uppsetningu",
-          "installNoneFits": "{title} passar ekki við neina af uppsetningunum þínum",
+          "installNoneFits": "{title} virkar ekki með neinni af uppsetningunum",
           "noInstallations": "Þú ert ekki með neinar uppsetningar enn",
-          "packWhere": "Þetta verður sér uppsetning",
+          "packWhere": "Modpakkinn fær sína eigin uppsetningu",
           "pageOpened": "Síðan er opin",
           "graphicsOpengl": "Nota OpenGL fyrir grafík",
           "graphicsVulkan": "Nota Vulkan fyrir grafík",
-          "graphicsGame": "Leyfa leiknum að velja grafíkaðferð",
-          "graphicsDone": "Leikurinn notar {name} fyrir grafík",
-          "graphicsGameDone": "Leikurinn velur grafíkaðferð sjálfur",
+          "graphicsGame": "Leyfa leiknum að velja á milli OpenGL og Vulkan",
+          "graphicsDone": "Leikurinn notar nú {name} fyrir grafík",
+          "graphicsGameDone": "Leikurinn velur nú sjálfur á milli OpenGL og Vulkan",
           "graphicsNotOffered": "Aðeins er hægt að breyta þessu í Minecraft 26.2 og nýrri útgáfum",
           "updateMods": "Uppfæra mod",
           "updateModsDone": "Uppfærð mod: {count}",
-          "updateModsSome": "Uppfært: {count}. Mistókst: {failed}. Undir „Mod“ sést hvaða mod það voru",
+          "updateModsSome": "Uppfært: {count}. Mistókst: {failed}. Í „Mod“ sést hvaða mod tókst ekki að uppfæra",
           "updateModsNone": "Öll mod eru þegar uppfærð",
           "copy": "Afrita uppsetninguna",
           "copyDone": "Afritið er tilbúið: {name}",
@@ -8476,20 +8560,20 @@
           "padOff": "Hætta að stjórna ræsiforritinu með leikjastýringu",
           "padOnDone": "Hægt er að stjórna ræsiforritinu með leikjastýringu",
           "padOffDone": "Leikjastýringin stjórnar ekki lengur ræsiforritinu",
-          "crash": "Opna gluggann fyrir síðasta hrun",
+          "crash": "Sýna síðasta hrun",
           "noCrash": "Leikurinn hefur ekki hrunið undanfarið",
-          "memoryTooMuch": "Þessi tölva getur úthlutað leiknum mest {amount}",
+          "memoryTooMuch": "Þessi tölva getur í mesta lagi gefið leiknum {amount} af minni",
           "newGame": "Minecraft {version}",
           "newGameWith": "Minecraft {version} með {loader}",
           "fullscreenOn": "Ræsa leikinn á öllum skjánum",
           "fullscreenOff": "Ræsa leikinn í glugga",
           "fullscreenOnDone": "Leikurinn ræsist á öllum skjánum",
           "fullscreenOffDone": "Leikurinn ræsist í glugga",
-          "consoleOn": "Opna annálsglugga með leiknum",
+          "consoleOn": "Opna annálsgluggann með leiknum",
           "consoleOff": "Ekki opna annálsglugga leiksins",
           "consoleOnDone": "Annálsglugginn opnast með leiknum",
           "consoleOffDone": "Annálsglugginn opnast ekki lengur",
-          "ownOn": "Nota sérstakar leikstillingar fyrir uppsetninguna",
+          "ownOn": "Gefa uppsetningunni eigin leikstillingar",
           "ownOff": "Nota sameiginlegar leikstillingar",
           "ownOnDone": "Uppsetningin er með eigin leikstillingar",
           "ownOffDone": "Uppsetningin notar sameiginlegar leikstillingar",
@@ -8500,23 +8584,23 @@
           "duringGame": "Meðan þú spilar: {how}",
           "during": {
             "keep_open": "ræsiforritið helst opið",
-            "unload_and_return": "ræsiforritið felur sig og birtist aftur á eftir",
+            "unload_and_return": "fela ræsiforritið og sýna það aftur þegar leiknum er lokað",
             "close_launcher": "ræsiforritið lokast"
           },
-          "startOn": "Ræsa ræsiforritið með tölvunni",
-          "startOff": "Ekki ræsa ræsiforritið með tölvunni",
-          "startOnDone": "Ræsiforritið ræsist með tölvunni",
-          "startOffDone": "Ræsiforritið ræsist ekki lengur sjálfkrafa",
+          "startOn": "Opna ræsiforritið þegar tölvan fer í gang",
+          "startOff": "Ekki opna ræsiforritið þegar tölvan fer í gang",
+          "startOnDone": "Ræsiforritið opnast þegar tölvan fer í gang",
+          "startOffDone": "Ræsiforritið opnast ekki lengur þegar tölvan fer í gang",
           "discordOn": "Sýna á Discord hvað þú spilar",
           "discordOff": "Ekki sýna á Discord hvað þú spilar",
           "discordOnDone": "Discord sýnir hvað þú spilar",
           "discordOffDone": "Discord sýnir ekki lengur hvað þú spilar",
           "meteredOn": "Spyrja fyrir stór niðurhöl",
           "meteredOff": "Ekki spyrja fyrir stór niðurhöl",
-          "meteredOnDone": "Spurt er áður en stór niðurhöl hefjast",
-          "meteredOffDone": "Ekki er lengur spurt áður en stór niðurhöl hefjast",
+          "meteredOnDone": "Ræsiforritið mun spyrja áður en stór niðurhöl hefjast",
+          "meteredOffDone": "Ræsiforritið spyr ekki lengur áður en stór niðurhöl hefjast",
           "launcherUpdate": "Leita að nýrri útgáfu ræsiforritsins",
-          "launcherUpdateFound": "Útgáfa {version} er komin: ræsiforritið býður hana efst í glugganum",
+          "launcherUpdateFound": "Útgáfa {version} er komin. Hægt er að uppfæra ræsiforritið efst í glugganum",
           "launcherUpdateNone": "Þú ert með nýjustu útgáfuna",
           "backup": "Afrita uppsetninguna ásamt heimum",
           "backupDone": "Afritið er tilbúið",
@@ -8524,12 +8608,12 @@
           "packCode": "Búa til kóða til að deila uppsetningunni með vinum",
           "packCodeDone": "Kóðinn fyrir vini: {code}",
           "bringIn": "Flytja uppsetningu úr öðru ræsiforriti",
-          "diagnostics": "Vista skrá um ræsiforritið fyrir teymið",
+          "diagnostics": "Vista skýrslu um ræsiforritið fyrir teymið",
           "diagnosticsDone": "Skráin hefur verið vistuð",
           "wear": "Klæðast {name}",
           "wearDone": "Þú klæðist nú {name}",
           "cosmeticMissing": "Enginn útlitshlutur heitir „{name}“",
-          "cosmeticLocked": "Þú hefur ekki enn opnað fyrir „{name}“",
+          "cosmeticLocked": "Enn á eftir að opna fyrir „{name}“",
           "capeMissing": "Þú átt enga skikkju sem heitir „{name}“",
           "backupWorld": "Afrita heiminn „{name}“",
           "backupWorldDone": "Afrit af heiminum „{name}“ er tilbúið",
@@ -8548,12 +8632,77 @@
           },
           "again": "Prófa annað svar",
           "askAgain": "Þetta hjálpaði ekki. Prófaðu að svara öðruvísi."
+        },
+        "team": {
+          "name": "Fenek-teymið",
+          "role": "Svar við kvörtuninni þinni",
+          "people": "Fólk skrifar, ekki vélmenni",
+          "preview": "Fenek-teymið: {text}"
         }
       },
       "safetyTipShort": "Aldrei gefa neinum upp lykilorðið þitt eða kóða úr tölvupósti og SMS-skilaboðum, ekki einu sinni vinum.",
       "askTitle": "Skráðu þig inn til að spyrja Fenek",
       "askSignedOut": "Við höfum vistað spurninguna þína. Hún birtist hér þegar þú skráir þig inn. Aðgangurinn er ókeypis.",
-      "askFirst": "Hann getur hjálpað til við að leysa vandamál með mod og hrun og auðveldað þér að spila með vinum. Aðgangur er ókeypis."
+      "askFirst": "Hann getur hjálpað til við að leysa vandamál með mod og hrun og auðveldað þér að spila með vinum. Aðgangur er ókeypis.",
+      "bring": {
+        "title": "Er vinur þinn ekki kominn í Fenek?",
+        "text": "Sendu honum boð. Þegar hann setur ræsiforritið upp verður hann vinur þinn þar.",
+        "noneTitle": "Enginn í Fenek heitir {nick}",
+        "noneText": "Spurðu vin þinn hvað notandanafn hans sé hér: það getur verið annað en í Minecraft. Bjóddu honum ef hann er ekki kominn í Fenek.",
+        "copy": "Afrita",
+        "copied": "Afritað",
+        "copiedHint": "Límdu nú hlekkinn inn í hvaða spjall sem er við vin þinn.",
+        "send": "Senda vini",
+        "qr": "QR-kóði",
+        "qrHint": "Er vinur þinn hjá þér? Láttu hann beina myndavél símans hingað.",
+        "message": "Spilum Minecraft saman! Sæktu Fenek með þessum hlekk og við verðum vinir strax: {url}",
+        "came": "{opened} opnuðu hlekkinn, {friends} urðu vinir",
+        "more": "Meira",
+        "fresh": "Breyta hlekknum",
+        "askTitle": "{nick} vill spila með þér",
+        "askText": "Þú komst hingað í boði þessa spilara. Gerist vinir til að sjá hver er að spila hvað og komast inn í heima hvor annars.",
+        "askYes": "Bæta við vini",
+        "askNo": "Ekki núna",
+        "places": {
+          "vk": "VK",
+          "telegram": "Telegram",
+          "whatsapp": "WhatsApp",
+          "line": "LINE",
+          "viber": "Viber",
+          "messenger": "Messenger",
+          "kakaotalk": "KakaoTalk",
+          "zalo": "Zalo",
+          "wechat": "WeChat",
+          "qq": "QQ",
+          "discord": "Discord"
+        },
+        "pasteHint": "Boð afritað. Límdu það inn í spjallið við vin þinn í {app}.",
+        "failed": "Ekki tókst að sækja boðshlekkinn þinn.",
+        "retry": "Reyna aftur",
+        "renewed": "Hlekknum hefur verið breytt. Sá gamli virkar ekki lengur.",
+        "friendsAlready": "Þú og {nick} eruð nú þegar vinir.",
+        "badTitle": "Þetta boð virkar ekki",
+        "ok": "Allt í lagi",
+        "copyFailed": "Ekki tókst að afrita. Reyndu aftur.",
+        "rewardFirst": "Þegar fyrsti vinur þinn spilar",
+        "rewardMore": "Fyrir {count, plural, one {# vin sem spilar} other {# vini sem spila}}",
+        "tryOn": "Máta",
+        "rewardsTitle": "Verðlaun fyrir vini",
+        "rewardNeed": "{count, plural, one {# vinur} other {# vinir}}",
+        "rewardGot": "Þitt",
+        "rewardsNote": "Vinur telst með þegar hann notar hlekkinn þinn og spilar í fyrsta sinn.",
+        "rewardPlayed": "{played, plural, one {# af {count} hefur spilað} other {# af {count} hafa spilað}}",
+        "rewardOf": "{played} af {count}",
+        "rewardsOpen": "Verðlaun",
+        "copyInvite": "Afrita boð",
+        "guestsTitle": "Komu í gegnum hlekkinn þinn",
+        "guestStates": {
+          "counted": "Hefur spilað",
+          "waits": "Hefur ekki spilað enn",
+          "known": "Var þegar með Fenek"
+        },
+        "guestsAll": "Sýna alla ({count})"
+      }
     },
     "voice": {
       "call": "Hringja",
@@ -8588,7 +8737,7 @@
       "hours": "{hours} klst. {minutes} mín.",
       "problems": {
         "signed_out": "Skráðu þig aftur inn á aðganginn þinn í ræsiforritinu.",
-        "network": "Ekki næst samband. Athugaðu nettenginguna og reyndu aftur.",
+        "network": "Ekki næst samband. Vinsamlegast athugið nettenginguna og reynið aftur.",
         "not_friends": "Aðeins vinir geta hringt hver í annan.",
         "muted": "Stjórnandi hefur takmarkað aðganginn þinn, svo þú getur ekki hringt í bili.",
         "full": "Ekkert pláss er eftir í þessu símtali.",
@@ -8633,18 +8782,18 @@
         "pushKeyChoose": "Velja lykil",
         "pushKeyChange": "Breyta",
         "pushKeyListening": "Ýttu á lykil eða músarhnapp… Ýttu á Esc til að hætta við.",
-        "pushKeyHint": "Haltu honum inni til að tala, líka í leiknum. Leikurinn nemur líka þegar þú ýtir á hann.",
+        "pushKeyHint": "Halda þarf lyklinum inni til að tala. Þetta virkar líka í leiknum, en leikurinn bregst einnig við ásláttinum.",
         "pushKeyMac": "Á macOS biður kerfið þig um að veita ræsiforritinu heimild í aðgengisstillingum. Án hennar virkar takkinn aðeins í glugga ræsiforritsins.",
         "pushKeyNone": "Veldu lykil. Hljóðneminn fer ekki í gang fyrr en þú hefur gert það.",
         "keyWindowOnly": "Kerfið leyfir ræsiforritinu ekki að nema þegar ýtt er á takkann í öðrum gluggum, svo hann virkar aðeins hér. Á macOS skaltu veita ræsiforritinu heimild í Kerfisstillingar → Persónuvernd og öryggi → Aðgengi.",
         "thresholdValue": "{value} dB",
         "autoGain": "Sjálfvirk hljóðjöfnun",
-        "autoGainHint": "Hækkar mjúklega í lágværum hljóðnemum og deyfir skyndileg hróp.",
+        "autoGainHint": "Eykur hljóðstyrkinn smám saman þegar talað er lágt og deyfir skyndileg hróp.",
         "hotkeys": "Flýtilyklar",
         "muteKey": "Slökkva á hljóðnema",
         "deafenKey": "Slökkva á hljóði",
         "keyClear": "Hreinsa",
-        "hotkeysHint": "Ýttu á flýtilykilinn til að kveikja eða slökkva í símtali, líka inni í leiknum. Leikurinn bregst líka við takkanum."
+        "hotkeysHint": "Notaðu flýtilyklana til að kveikja og slökkva á hljóðnema og hljóði í símtali, líka í leiknum. Leikurinn bregst líka við þegar þú ýtir á þá."
       },
       "keys": {
         "left": "{key} (vinstri)",
@@ -9453,22 +9602,12 @@
       "createButton": "Búa til"
     },
     "touch": {
-      "title": "Snertistýring í síma",
-      "intro": "Þessir hnappar birtast yfir leiknum í þessari uppsetningu. Til að færa þá skaltu opna valmyndina í leiknum og ýta á „Hnappaskipan“.",
-      "none": "Þessi uppsetning hefur enga eigin hnappaskipan. Leikurinn notar því þá sem þú vistaðir fyrir allar uppsetningar, eða þá venjulegu.",
-      "preset": "Tilbúin hnappaskipan „{name}“.",
-      "own": "Eigin hnappaskipan þessarar uppsetningar, breytt í leiknum: {scheme}.",
-      "broken": "Ekki er hægt að lesa hnappaskipanarskrána. Leikurinn notar því venjulegu hnappaskipanina.",
+      "title": "Snertistýring",
+      "intro": "Þessir hnappar birtast yfir leiknum. Þú getur raðað þeim hér eða í leiknum sjálfum: opnaðu valmynd leiksins og ýttu á „Uppröðun“.",
+      "broken": "Uppröðunarskráin er skemmd svo sjálfgefna uppröðunin er virk.",
       "loading": "Les hnappaskipan…",
       "presets": "Tilbúnar skipanir",
-      "next": "Tekur gildi næst þegar leikurinn er ræstur.",
-      "busy": "Þú getur ekki breytt hnappaskipaninni á meðan leikurinn er í gangi eða verið er að setja hann upp.",
-      "replace": "Skipta eigin hnappaskipan þessarar uppsetningar út fyrir „{name}“? Staðsetningar hnappanna þinna glatast.",
-      "replaceYes": "Skipta út",
-      "cancel": "Hætta við",
-      "drop": "Fjarlægja hnappaskipan uppsetningar",
-      "dropOwn": "Fjarlægja eigin hnappaskipan þessarar uppsetningar? Leikurinn notar þá sameiginlegu eða venjulegu hnappaskipanina.",
-      "dropYes": "Fjarlægja",
+      "drop": "Endurheimta sjálfgefna uppröðun",
       "help": "Leiðbeiningar",
       "schemes": {
         "pad": "Örvatakkar og snerting",
@@ -9488,10 +9627,65 @@
         "usual": "Stýripinni, sprettur við jaðarinn",
         "bedrock": "Stór stökkhnappur, enginn spretthnappur",
         "fight": "Mið, stórir „Ráðast á“- og „Nota“-hnappar",
-        "build": "„Velja kubb“ og „Skipta um hönd“ fyrir ofan stökkhnappinn",
+        "build": "„Velja kubb“ og „Víxla höndum“ fyrir ofan stökkhnappinn",
         "large": "Allt 1,3 sinnum stærra",
         "minimal": "Aðeins það helsta, gegnsærri hnappar",
         "left": "Stýripinni hægra megin"
+      },
+      "arrange": "Raða hnöppum",
+      "share": "Deila",
+      "load": "Hlaða",
+      "more": "Meira",
+      "forAll": "Nota í öllum uppsetningum",
+      "running": "Leikurinn er í gangi. Færðu hnappana í leiknum í bili: valmynd → „Uppröðun“.",
+      "done": "Uppröðun virk",
+      "undo": "Afturkalla",
+      "saveFailed": "Ekki tókst að vista uppröðunina. Sú fyrri er enn virk.",
+      "ownKeys": "{count, plural, =0 {Engir sérsniðnir hnappar} one {# sérsniðinn hnappur} other {# sérsniðnir hnappar}}",
+      "facts": "{scheme} · {keys}",
+      "shareWindow": {
+        "title": "Deila uppröðun",
+        "lead": "Í spjall við vin",
+        "send": "Senda",
+        "sendTo": "Senda uppröðunina til {name}",
+        "signedOut": "Skráðu þig inn á aðganginn þinn í ræsiforritinu til að senda vini uppröðunina.",
+        "noFriends": "Engir vinir enn. Bættu við vinum eða sendu uppröðunina sem skrá.",
+        "nothing": "Enginn með þetta notandanafn.",
+        "file": "Sem skrá",
+        "saved": "Vistað",
+        "code": "Afrita kóða",
+        "copied": "Afritað",
+        "tooLong": "Þessi uppröðun er of stór fyrir spjallskilaboð. Sendu hana sem skrá.",
+        "message": "Uppröðun snertihnappanna minna"
+      },
+      "loadWindow": {
+        "title": "Hlaða inn uppröðun",
+        "text": "Fenek-skrá eða -kóði eða uppröðun úr Zalith Launcher, PojavLauncher, Amethyst, MojoLauncher eða FCL.",
+        "pick": "Velja skrá",
+        "paste": "Líma kóða",
+        "wrongFile": "Engin hnappauppröðun er í þessari skrá. Veldu skrá sem ræsiforritið þitt vistaði.",
+        "wrongCode": "Það sem þú afritaðir er ekki uppröðunarkóði. Afritaðu allan kóðann og límdu hann aftur.",
+        "newer": "Þessi uppröðun er úr nýrri útgáfu af {launcher}. Fenek getur ekki lesið hana enn."
+      },
+      "got": {
+        "from": "Uppröðun frá {name}",
+        "lost": "{count, plural, one {# hnappur fluttist ekki yfir} other {# hnappar fluttust ekki yfir}}",
+        "lostNames": "{names}: Fenek er með sína eigin leið til að gera þetta.",
+        "where": "Hvar á að nota hana",
+        "all": "Allar uppsetningar",
+        "put": "Nota þessa uppröðun",
+        "running": "Leikurinn er í gangi. Lokaðu honum til að nota þessa uppröðun.",
+        "failed": "Ekki tókst að breyta uppröðuninni. Sú fyrri er enn virk.",
+        "again": "Reyna aftur",
+        "fromLauncher": "Uppröðun úr {launcher}"
+      },
+      "chat": {
+        "yours": "Þú deildir uppröðun",
+        "look": "Skoða",
+        "phone": "Þú getur notað hana í símanum þínum.",
+        "broken": "Skemmd uppröðun",
+        "brokenText": "Biddu vin þinn að senda hana aftur.",
+        "preview": "Uppröðun hnappa"
       }
     },
     "undoChange": {
@@ -9992,7 +10186,11 @@
         "catalogProject": "Úr modasafninu",
         "pushMessage": "Vinur sendi þér skilaboð",
         "pushCall": "Vinur hringir í þig",
-        "pushChannel": "Skilaboð frá vinum"
+        "pushChannel": "Skilaboð frá vinum",
+        "inviteJoined": "notaði hlekkinn þinn og er nú vinur þinn",
+        "inviteReward": "Nýtt skraut",
+        "pushJoined": "Vinur þáði boðið þitt",
+        "pushReward": "Vinur þinn spilaði og þú fékkst skraut"
       },
       "worlds": {
         "open": "Heimurinn er opinn",
@@ -10094,7 +10292,11 @@
         "whereGame": "Í leik",
         "whereMenus": "Í valmyndum",
         "whereBoth": "Bæði",
-        "keyTogether": "Takkar sem hann ýtir á"
+        "keyTogether": "Takkar sem hann ýtir á",
+        "leave": "Vista uppröðunina?",
+        "leaveDrop": "Ekki vista",
+        "leaveKeep": "Vista",
+        "notKept": "Ekki tókst að vista uppröðunina. Ýttu aftur á „Lokið“"
       },
       "phoneControls": {
         "pause": "Hlé",
@@ -10109,7 +10311,7 @@
         "sprint": "Spretthlaup",
         "inventory": "Birgðir",
         "drop": "Henda",
-        "swap": "Skipta um hönd",
+        "swap": "Víxla höndum",
         "players": "Spilarar",
         "pick": "Velja kubb",
         "screenshot": "Skjáskot",
@@ -10124,7 +10326,8 @@
         "pointer": "Bendill",
         "swimDown": "Kafa",
         "flyDown": "Niður",
-        "dismount": "Fara af baki"
+        "dismount": "Fara af baki",
+        "mods": "Mod"
       },
       "phoneSettings": {
         "settings": "Stillingar",
@@ -10306,6 +10509,41 @@
         "noBrowser": "Enginn vafri er í þessum síma til að opna tengilinn.",
         "help": "Hjálp",
         "close": "Loka"
+      },
+      "phoneMods": {
+        "zoom": "Aðdráttur",
+        "card": "Spjald",
+        "chests": "Kistur",
+        "runes": "Rúnir",
+        "backpack": "Bakpoki",
+        "lights": "Ljós",
+        "physics": "Eðlisfræði",
+        "health": "Heilsa",
+        "shaders": "Shaderar",
+        "nemesis": "Nemesis",
+        "elytra": "Þekjuvængir",
+        "eating": "Matur",
+        "sounds": "Hljóð",
+        "christmas": "Jól",
+        "ledger": "Heimsannáll",
+        "map": "Kort",
+        "voice": "Rödd",
+        "emotes": "Hreyfitjáningar",
+        "roll": "Kollhnís"
+      },
+      "phoneTips": {
+        "slowStart": "Búast má við nokkru hökti fyrstu mínúturnar í heimi á meðan síminn þinn býr til landið í kringum þig. Eftir það verður spilunin mýkri.",
+        "slowGame": "Höktir leikurinn? Settu leikinn á pásu, ýttu á Fenek-hnappinn „{controls}“ og minnkaðu upplausn leiksins.",
+        "fastScreen": "Skjárinn þinn styður {hz} Hz. Settu leikinn á pásu, ýttu á Fenek-hnappinn „{controls}“ og stilltu „{rate}“ á „{max}“.",
+        "gyro": "Þú getur horft í kringum þig með því að snúa símanum. Settu leikinn á pásu, ýttu á Fenek-hnappinn „{controls}“ og síðan á „{gyro}“.",
+        "gamepad": "Þú getur breytt því hvað hnappar leikjastýringarinnar gera. Settu leikinn á pásu, ýttu á Fenek-hnappinn „{controls}“ og síðan á „{gamepad}“.",
+        "mods": "Fenek geymir hnappa modanna þinna undir „{mods}“. Settu leikinn á pásu og ýttu á „{layout}“ til að setja uppáhaldshnappana þína á skjáinn.",
+        "friends": "Viltu fá vin í heiminn þinn? Settu leikinn á pásu og ýttu á Fenek-hnappinn „{invite}“. Vinurinn tengist um netið.",
+        "layout": "Þú getur fært snertihnappana og breytt stærð þeirra. Settu leikinn á pásu og ýttu á Fenek-hnappinn „{layout}“.",
+        "bedrock": "Vanur Bedrock? Settu leikinn á pásu, ýttu á Fenek-hnappinn „{controls}“, síðan á „{layouts}“ og veldu „{bedrock}“.",
+        "stack": "Þegar kista er opin skaltu kveikja á Fenek-hnappnum „{shift}“ til að færa heilan stafla með einni snertingu.",
+        "scroll": "Renndu tveimur fingrum yfir skjáinn til að fletta listum í valmyndum leiksins.",
+        "fps": "Viltu sjá FPS-töluna? Settu leikinn á pásu, ýttu á Fenek-hnappinn „{controls}“ og kveiktu á „{fps}“."
       }
     },
     "accountSafety": {
@@ -10313,11 +10551,11 @@
       "menu": "Aðgangsvernd",
       "menuHint": "Endurheimtu aðganginn án tölvupósts",
       "title": "Aðgangsvernd",
-      "help": "Ef þú gleymir lykilorðinu og kemst ekki í tölvupóstinn þinn geturðu endurheimt aðganginn með þessum leiðum.",
+      "help": "Þessar leiðir hjálpa við að endurheimta aðganginn ef lykilorðið gleymist og ekki er hægt að komast í tölvupóstinn. Ræsiforritið man sjálfkrafa eftir tækjunum svo það þarf ekkert að stilla.",
       "adult": "Netfang fullorðins",
       "adultNone": "Ekki bætt við",
-      "adultWaiting": "{email}, ekki staðfest enn",
-      "adultLeaving": "{email}, verður fjarlægt {date}",
+      "adultWaiting": "Óstaðfest: {email}",
+      "adultLeaving": "{email} verður fjarlægt {date}",
       "adultAdd": "Bæta við",
       "adultField": "Netfang foreldris eða annars fullorðins",
       "adultSend": "Senda tengil",
@@ -10347,10 +10585,10 @@
       "forget": "Gleyma",
       "forgetHint": "Ekki verður hægt að endurheimta aðganginn með þessu tæki",
       "askTitle": "Einhver er að reyna að endurheimta aðganginn þinn",
-      "askLead": "Ef þú stöðvar þetta ekki fær viðkomandi nýtt lykilorð og þú skráist út á öllum tækjum.",
+      "askLead": "Ef endurheimtin er ekki stöðvuð fær viðkomandi nýtt lykilorð og skrá þarf inn aftur á öllum tækjum.",
       "askFrom": "Hvaðan",
       "askDevice": "Tæki",
-      "askEnds": "Hvenær",
+      "askEnds": "Dagsetning endurheimtar",
       "askStop": "Stöðva, þetta er ekki ég",
       "askMine": "Þetta er ég",
       "askStopped": "Þetta var stöðvað. Aðgangurinn er áfram þinn. Breyttu lykilorðinu ef einhver annar veit það.",
@@ -10414,7 +10652,7 @@
       "noneGame": "Framfarir birtast hér þegar útgáfa 1.12 eða nýrri hefur verið sett upp.",
       "noneMods": "Spilaðu með modum sem hafa eigin framfarir og þær birtast hér.",
       "noneHere": "Ekkert hér enn.",
-      "failed": "Ekki tókst að hlaða afrekunum.",
+      "failed": "Ekki tókst að hlaða afrekunum þínum",
       "earned": "Áunnið",
       "place": "„{world}“ · {instance} · {date}",
       "toastAll": "Öll afrek",
@@ -10515,13 +10753,25 @@
         "artist": {
           "name": "Listamaður",
           "how": "Veitt af Fenek-teyminu fyrir myndlist gerða fyrir Fenek"
+        },
+        "invite_friend": {
+          "name": "Því fleiri, því skemmtilegra",
+          "how": "Bjóddu vini í Fenek og bíddu eftir að hann spili í fyrsta sinn"
+        },
+        "invite_friends_3": {
+          "name": "Komdu þér upp liði",
+          "how": "Fáðu {count, plural, one {# vin} other {# vini}} til að spila Fenek í gegnum hlekkinn þinn"
+        },
+        "invite_friends_5": {
+          "name": "Hrókur alls fagnaðar",
+          "how": "Fáðu {count, plural, one {# vin} other {# vini}} til að spila Fenek í gegnum hlekkinn þinn"
         }
       },
       "byNick": "Sýna við notandanafnið mitt",
       "byNickHint": "Vinir sjá allt að þrjú merki við notandanafnið þitt í „Vinir“ og í spjalli.",
       "byNickFull": "Þrjú merki eru þegar valin. Taktu eitt af til að sýna þetta.",
       "byNickFailed": "Ekki tókst að vista. Reyndu aftur eftir mínútu.",
-      "byNickEmail": "Vinir sjá merki við notandanafnið þitt þegar þú hefur staðfest netfangið þitt. Opnaðu tengilinn í tölvupóstinum sem við sendum þér og ýttu svo á „Athuga aftur“.",
+      "byNickEmail": "Vinir sjá merkin við notandanafnið þitt þegar þú hefur staðfest netfangið þitt.",
       "badgesLabel": "Merki: {names}",
       "rewards": {
         "title": "Verðlaun",
@@ -10558,7 +10808,8 @@
         "controlsHint": "Dragðu til að snúa · dragðu með hægri músarhnappi til að færa · skrunaðu til að þysja · tvísmelltu til að endurstilla",
         "signInWear": "Skrá mig inn og setja á mig"
       },
-      "helpTip": "Afrek skiptast í þrjá flipa: Ræsiforrit, Minecraft og Mod. Smelltu á verðlaun eða verðlaunagrip til að máta í þrívídd. Þú getur borið allt að 3 verðlaunagripi og sýnt allt að 3 merki við notandanafnið þitt."
+      "helpTip": "Afrek skiptast í þrjá flipa: Ræsiforrit, Minecraft og Mod. Smelltu á verðlaun eða verðlaunagrip til að máta í þrívídd. Þú getur borið allt að 3 verðlaunagripi og sýnt allt að 3 merki við notandanafnið þitt.",
+      "failedText": "Reyndu aftur. Ef það hjálpar ekki skaltu endurræsa ræsiforritið."
     },
     "space": {
       "title": "Ekki nóg pláss",
@@ -10682,6 +10933,40 @@
       "setupNickText": "Þú átt leikinn en hann fer ekki í gang án notandanafns.",
       "setupXbox": "Bara eftir að búa til Xbox-prófíl",
       "savedRestrictedText": "Biddu fullorðinn um að leyfa netspilun í fjölskyldustillingum Microsoft."
+    },
+    "filming": {
+      "title": "Búa til heim fyrir upptökur",
+      "text": "Nýr heimur þar sem búið er að byggja allar senurnar. Veldu senu af listanum og byrjaðu að taka upp.",
+      "worlds": "Hvar eigum við að taka upp?",
+      "others": "Aðrir staðir",
+      "facts": "Senur: {scenes} · Minecraft {game} · {loader}",
+      "finding": "Leita að upptökustöðum…",
+      "picture": "Hleð myndinni…",
+      "noPlaces": "Ekki tókst að hlaða upptökustöðunum. Reyndu aftur eftir smástund.",
+      "making": "Set upp modið og bý til heiminn…",
+      "failed": "Ekki tókst að búa til heiminn fyrir upptökur.",
+      "create": "Búa til",
+      "ready": "Heimurinn þinn fyrir upptökur er tilbúinn",
+      "installation": "Upptökur: {mod}",
+      "place": "Heimur: {name}",
+      "readyText": "Senulistinn opnast sjálfkrafa í leiknum. Síðar ýtirðu á áttavitann í birgðunum þínum.",
+      "play": "Spila",
+      "cancel": "Hætta við",
+      "close": "Loka",
+      "lands": {
+        "badlands": "Hrikalandslag",
+        "cherry": "Kirsuberjahæð",
+        "desert": "Eyðimörk",
+        "forest": "Dimmur skógur",
+        "jungle": "Frumskógur",
+        "meadow": "Engi",
+        "mushroom": "Sveppaeyja",
+        "peaks": "Snævi þaktir tindar",
+        "rocks": "Klettaveggir",
+        "savanna": "Savanna",
+        "snow": "Snævi þakin slétta",
+        "taiga": "Barrskógur"
+      }
     }
   },
   "errors": {
@@ -11277,7 +11562,6 @@
     "Couldn’t find the system settings folder.": "Staðsetning kerfisstillingamöppunnar er óþekkt.",
     "The system's random number generator failed.": "Slembitalnagjafi kerfisins brást.",
     "Couldn’t start the test process.": "Ekki tókst að ræsa prófunarferlið.",
-    "Couldn’t read the touch layout.": "Ekki tókst að lesa uppsetningu snertistýringa.",
     "Couldn’t save the touch layout.": "Ekki tókst að vista uppsetningu snertistýringa.",
     "The transfer was stopped.": "Flutningurinn var stöðvaður.",
     "Couldn’t set up the tunnel.": "Ekki tókst að stilla göngin.",
@@ -11381,7 +11665,7 @@
     "This pack code no longer works. Ask for a new one.": "Þessi kóði vísar ekki lengur á modpakka. Biddu um nýjan kóða.",
     "This code is now for a different version of the pack. Enter the code again.": "Þessi kóði vísar nú á aðra útgáfu modpakkans. Opnaðu kóðann aftur.",
     "Couldn’t find this collection. Only public collections can be read, so check that it isn’t private.": "Safnið fannst ekki. Aðeins er hægt að lesa opinber söfn: athugaðu hvort það sé einkasafn.",
-    "This computer has {physicalMib} MiB of memory. The game ({gameMib} MiB), the world server ({serverMib} MiB) and the system ({reserveMib} MiB) need more. Give the server or the game less memory.": "Þessi tölva er með {physicalMib} MiB af vinnsluminni. Leikurinn ({gameMib} MiB), netþjónn heimsins ({serverMib} MiB) og kerfið ({reserveMib} MiB) þurfa meira. Úthlutaðu netþjóninum eða leiknum minna minni.",
+    "This computer has {physicalMib} MiB of memory. An open world needs at least {neededMib} MiB: {gameMib} for the game, {serverMib} for the world and {reserveMib} for the system.": "Þessi tölva er með {physicalMib} MiB af minni. Opinn heimur þarf að minnsta kosti {neededMib} MiB: {gameMib} fyrir leikinn, {serverMib} fyrir heiminn og {reserveMib} fyrir kerfið.",
     "This computer is already in a room. Leave it first.": "Þessi tölva er þegar í herbergi. Farðu fyrst úr því.",
     "This computer isn’t connected to a home network.": "Þessi tölva er ekki tengd heimaneti.",
     "This computer reports {physicalMib} MiB of memory, which leaves less than {minHeapMib} MiB for the game after memory is set aside for the system.": "Tölvan segist vera með {physicalMib} MiB af vinnsluminni. Eftir að minni hefur verið tekið frá fyrir kerfið er minna en {minHeapMib} MiB eftir fyrir leikinn.",
@@ -11805,6 +12089,18 @@
     "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "Ekki er hægt að setja upp modpakka þessa herbergis því hann inniheldur mod sem eru ekki á listanum hans. Biddu eigandann að opna heiminn aftur með modum.",
     "Your device’s clock is wrong. Set the right date and time, then try again.": "Klukkan í tækinu þínu er röng. Stilltu rétta dagsetningu og tíma og reyndu svo aftur.",
     "There’s nothing to bring in here. Choose another launcher’s folder, a mods folder or a zip with a world.": "Hér er ekkert til að flytja inn. Veldu möppu annars ræsiforrits, möppu með modum eða zip-skrá með heimi.",
-    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "Þessi heimur er úr Minecraft fyrir síma og leikjatölvur (Bedrock Edition). Java Edition getur ekki opnað hann."
+    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "Þessi heimur er úr Minecraft fyrir síma og leikjatölvur (Bedrock Edition). Java Edition getur ekki opnað hann.",
+    "Your account has already shared 15 new files today. Try again tomorrow.": "Nú þegar hafa 15 nýjar skrár verið sendar frá þessum aðgangi í dag. Vinsamlegast reynið aftur á morgun.",
+    "Couldn’t open the layout editor.": "Ekki tókst að opna uppröðunarritilinn.",
+    "Couldn’t save the file.": "Ekki tókst að vista skrána.",
+    "This is not a touch layout.": "Þetta er ekki uppröðun snertihnappa.",
+    "This layout change can’t be undone anymore.": "Ekki er lengur hægt að afturkalla þessa breytingu á uppröðuninni.",
+    "Touch controls are only on a phone.": "Snertistýring er aðeins í síma.",
+    "Couldn’t load this place’s picture.": "Ekki tókst að hlaða myndinni af þessum stað.",
+    "The mod couldn’t be added to this installation.": "Ekki tókst að bæta modinu við þessa uppsetningu.",
+    "The mod has no version for this Minecraft version yet.": "Modið er ekki enn til fyrir þessa Minecraft-útgáfu.",
+    "This filming world is no longer there.": "Þessi heimur fyrir upptökur er ekki lengur til.",
+    "This filming world needs a different Minecraft version or mod loader than this installation has.": "Þessi heimur fyrir upptökur þarf aðra Minecraft-útgáfu eða annan modhleðara en er í þessari uppsetningu.",
+    "This mod has no filming world.": "Þessu modi fylgir enginn heimur fyrir upptökur."
   }
 }

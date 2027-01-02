@@ -1,7 +1,8 @@
+import { strings } from '../../lib/strings';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { mockIPC } from '@tauri-apps/api/mocks';
 import { describe, expect, it } from 'vitest';
-import type { NickView } from '../../lib/contracts';
+import type { NickProblem, NickView } from '../../lib/contracts';
 import { NickDialog } from './NickDialog';
 
 const fresh: NickView = {
@@ -206,4 +207,40 @@ describe('NickDialog', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(await screen.findByLabelText('Nick in Minecraft')).toBeVisible();
   });
+});
+
+describe('every refusal of a nick', () => {
+  it('says each in its own words', async () => {
+    let refusal: NickProblem = 'network';
+    setup({
+      nick_view: fresh,
+      nick_check: ({ name }: Args) => ({ name, status: 'available', personal: false }),
+      nick_create: () => new Error(refusal),
+    });
+    const words = strings.accounts.nick.problems;
+    await screen.findByLabelText('Nick in Minecraft');
+    let n = 0;
+    for (const problem of [
+      'no_account',
+      'sign_in',
+      'network',
+      'rate_limited',
+      'too_soon',
+      'refused',
+      'server',
+      'not_allowed',
+    ] as const) {
+      refusal = problem;
+      n += 1;
+      fireEvent.change(field(), { target: { value: `SwiftFox${String(n)}` } });
+      await waitFor(
+        () => {
+          expect(make()).toBeEnabled();
+        },
+        { timeout: 3000 },
+      );
+      fireEvent.click(make());
+      expect((await screen.findAllByText(words[problem]))[0]).toBeVisible();
+    }
+  }, 20_000);
 });

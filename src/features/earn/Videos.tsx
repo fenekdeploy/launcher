@@ -238,6 +238,9 @@ function VideoRow({
       )}
       {problem !== null && <p className={styles.muted}>{problem}</p>}
       {video.note !== '' && <p className={styles.muted}>{t.note({ note: isolate(video.note) })}</p>}
+      {canRecheck && waitUntil !== null && (
+        <p className={styles.muted}>{t.done.wait({ time: isolate(when(waitUntil)) })}</p>
+      )}
       <div className={styles.actions}>
         <Button
           size="small"
@@ -249,12 +252,11 @@ function VideoRow({
           <Icon name="video" size={16} />
           {t.open}
         </Button>
-        {canRecheck && (
+        {canRecheck && waitUntil === null && (
           <RefreshButton
             kind="check"
             size="small"
-            disabled={waitUntil !== null}
-            label={waitUntil === null ? t.recheck : t.recheckAt({ time: isolate(when(waitUntil)) })}
+            label={t.recheck}
             onRefresh={() => onRecheck(video.id)}
           />
         )}

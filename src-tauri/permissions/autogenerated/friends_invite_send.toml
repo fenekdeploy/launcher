@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-friends-invite-send"
+description = "Enables the friends_invite_send command without any pre-configured scope."
+commands.allow = ["friends_invite_send"]
+
+[[permission]]
+identifier = "deny-friends-invite-send"
+description = "Denies the friends_invite_send command without any pre-configured scope."
+commands.deny = ["friends_invite_send"]

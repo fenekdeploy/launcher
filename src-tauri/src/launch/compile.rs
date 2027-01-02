@@ -110,6 +110,16 @@ pub struct LaunchIdentity {
     pub offline: bool,
 }
 
+/// A run of "Find the culprit in this world".
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ProbeWorld {
+    /// Seconds of the world's ticks to play.
+    pub seconds: u32,
+    /// Before 1.20, without Quick Play: the mod opens the copy from the menu, as
+    /// `-Dfenekskins.probe.open`.
+    pub from_menu: bool,
+}
+
 pub struct LaunchInputs<'a> {
     pub plan: &'a GamePlan,
     pub root: &'a DataRoot,
@@ -175,7 +185,7 @@ pub struct LaunchInputs<'a> {
     /// "Find the culprit in this world": with [`Self::probe`], the seconds of the
     /// world's ticks a run plays before the mod writes `world`, as
     /// `-Dfenekskins.probe.world`.
-    pub probe_world: Option<u32>,
+    pub probe_world: Option<ProbeWorld>,
     /// A phone's run (stage 4): the file the skins mod writes the player's
     /// state to for the touch controls, as `-Dfenekskins.touch`.
     pub touch: Option<&'a Path>,
@@ -504,13 +514,24 @@ pub fn compile(inputs: &LaunchInputs<'_>) -> LauncherResult<CompiledLaunch> {
             crate::bisect::PROBE_PROPERTY,
             path_text(probe)?
         ));
-        if let Some(seconds) = inputs.probe_world.filter(|s| {
-            (crate::bisect::world::MIN_SECONDS..=crate::bisect::world::MAX_SECONDS).contains(s)
+        if let Some(world) = inputs.probe_world.filter(|w| {
+            (crate::bisect::world::MIN_SECONDS..=crate::bisect::world::MAX_SECONDS)
+                .contains(&w.seconds)
         }) {
             jvm_args.push(format!(
-                "-D{}={seconds}",
-                crate::skins_mod::WORLD_PROBE_PROPERTY
+                "-D{}={}",
+                crate::skins_mod::WORLD_PROBE_PROPERTY,
+                world.seconds
             ));
+            if world.from_menu {
+                jvm_args.push(format!(
+                    "-D{}={}",
+                    crate::skins_mod::WORLD_OPEN_PROPERTY,
+                    crate::bisect::world::COPY
+                ));
+                // Forge up to 1.15 asks before it opens a world that had more mods.
+                jvm_args.push("-Dfml.queryResult=confirm".to_owned());
+            }
         }
     }
     if let Some(touch) = inputs.touch {

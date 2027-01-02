@@ -30,6 +30,7 @@ pub mod memory;
 pub mod ops;
 pub mod output;
 pub mod pack;
+mod pass;
 pub mod ping;
 pub mod players;
 pub mod properties;

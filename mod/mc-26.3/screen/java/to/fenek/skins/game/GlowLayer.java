@@ -7,10 +7,10 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
+import to.fenek.skins.core.Looks;
 
 /**
  * What glows in the dark for Minecraft 26.x: the player drawn again over itself in
@@ -28,11 +28,7 @@ public final class GlowLayer extends RenderLayer<AvatarRenderState, PlayerModel>
         if (state.isInvisible || state.skin == null) {
             return;
         }
-        Identifier glow = FenekSkins.glow(state.skin.body().texturePath());
-        if (glow != null) {
-            Across.submitModel(collector.order(1), getParentModel(), state, pose, RenderTypes.entityTranslucent(glow),
-                    FenekSkins.FULL_LIGHT, OverlayTexture.NO_OVERLAY, 0);
-        }
+        draw(collector, getParentModel(), state, pose, FenekSkins.glow(state.skin.body().texturePath()));
     }
 
     /**
@@ -46,13 +42,36 @@ public final class GlowLayer extends RenderLayer<AvatarRenderState, PlayerModel>
             return;
         }
         Identifier glow = FenekSkins.glow(state.skin.cape().texturePath());
-        if (glow != null) {
-            RenderType type = RenderTypes.entityTranslucent(glow);
-            if (outline != 0 || !WavyCape.submit(collector.order(1), model, state, pose, type, FenekSkins.FULL_LIGHT,
-                    OverlayTexture.NO_OVERLAY, 0)) {
-                Across.submitModel(collector.order(1), model, state, pose, type, FenekSkins.FULL_LIGHT,
-                        OverlayTexture.NO_OVERLAY, 0);
-            }
+        if (glow == null || !Looks.on(Looks.Part.GLOW)) {
+            return;
         }
+        if (outline != 0
+                || !WavyCape.submit(collector.order(1), model, state, pose, RenderTypes.entityTranslucent(glow),
+                FenekSkins.FULL_LIGHT, OverlayTexture.NO_OVERLAY, 0)) {
+            draw(collector, model, state, pose, glow);
+        }
+    }
+
+    private static void draw(SubmitNodeCollector collector, Model<? super AvatarRenderState> model,
+            AvatarRenderState state, PoseStack pose, Identifier glow) {
+        if (glow != null) {
+            draw(Looks.Part.GLOW, pose, () -> Across.submitModel(collector.order(1), model, state, pose,
+                    RenderTypes.entityTranslucent(glow), FenekSkins.FULL_LIGHT, OverlayTexture.NO_OVERLAY, 0));
+        }
+    }
+
+    /**
+     * Draws one of our parts ({@link Looks}): false when it is off or failed, and a failed one
+     * leaves the pose where it found it, which the game checks at the end of the frame.
+     */
+    static boolean draw(Looks.Part part, PoseStack pose, Looks.Draw draw) {
+        PoseStack.Pose at = pose.last();
+        if (Looks.draw(part, draw)) {
+            return true;
+        }
+        for (int i = 0; i < 64 && pose.last() != at; i++) {
+            pose.popPose();
+        }
+        return false;
     }
 }

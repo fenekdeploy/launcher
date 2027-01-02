@@ -1,12 +1,17 @@
+import { strings } from '../../../lib/strings';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { mockIPC } from '@tauri-apps/api/mocks';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type {
-  AppSnapshot,
-  MonitorDetails,
-  MonitorServer,
-  MyServer,
-  MyServers as Mine,
+import {
+  type AppSnapshot,
+  MONITOR_PROBLEMS,
+  type MonitorDetails,
+  type MonitorEventKind,
+  type MonitorProblem,
+  type MonitorReason,
+  type MonitorServer,
+  type MyServer,
+  type MyServers as Mine,
 } from '../../../lib/contracts';
 import { accountFixture, snapshotFixture } from '../../../test/fixtures';
 import { forgetServerAds } from '../../feed/useServerAds';
@@ -853,6 +858,24 @@ describe('votes in the catalog', () => {
     expect(sent(calls, 'monitor_vote')).toHaveLength(2);
   });
 
+  it('says why a vote did not count, each in its own words', async () => {
+    let refusal: MonitorProblem = 'offline';
+    backend({
+      monitor_page: () => ({ servers: [one], ads: [], total: 1, page: 1, pages: 1, moved: 0 }),
+      monitor_categories: () => [],
+      monitor_server: () => details,
+      monitor_vote: () => refusal,
+    });
+    render(<MonitorView snapshot={signedIn()} onBack={() => {}} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'More about Server 1' }));
+    // An unconfirmed email has its own block in place of the button, tested above.
+    for (const problem of MONITOR_PROBLEMS.filter((p) => p !== 'email_not_confirmed')) {
+      refusal = problem;
+      fireEvent.click(await screen.findByRole('button', { name: 'Vote' }));
+      expect((await screen.findAllByText(strings.monitor.problems[problem]))[0]).toBeTruthy();
+    }
+  });
+
   it('shows the confirm block for an unconfirmed email and votes once it is confirmed', async () => {
     let votes = 0;
     const calls = backend({
@@ -869,7 +892,7 @@ describe('votes in the catalog', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'More about Server 1' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Vote' }));
     expect(await screen.findByText('Only accounts with a confirmed email can vote.')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Resend email' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Send again' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Check again' }));
     expect(await screen.findByText(/^Thanks! Votes: .?4.?$/)).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Check again' })).toBeNull();
@@ -895,5 +918,46 @@ describe('votes in the catalog', () => {
     expect(screen.getByRole('heading', { name: 'Add a server' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Catalog' }));
     expect(screen.getByRole('heading', { name: 'Server catalog' })).toBeTruthy();
+  });
+});
+
+describe('every refusal and event', () => {
+  it('names every event of a server’s history and every reason', async () => {
+    const y = strings.monitor.mine;
+    const events = Object.keys(y.events) as MonitorEventKind[];
+    const reasons = Object.keys(y.reasons) as MonitorReason[];
+    backend({
+      monitor_mine: () => ({
+        servers: [
+          mine({
+            history: events.map((event, i) => ({
+              at: 1_800_000_200 + i,
+              event,
+              reason: reasons[i % reasons.length] ?? null,
+              note: null,
+            })),
+          }),
+        ],
+        claims: [],
+      }),
+    });
+    render(<MyServers snapshot={signedIn()} onBack={() => {}} onAdd={() => {}} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Old name' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Statistics' }));
+    for (const event of events) expect(document.body.textContent).toContain(y.events[event]);
+  });
+
+  it('marks a server that waits, is a draft or is hidden', async () => {
+    backend({
+      monitor_mine: () => ({
+        servers: (['draft', 'pending', 'hidden', 'live'] as const).map((state, i) =>
+          mine({ id: String(i), name: `Server ${state}`, state }),
+        ),
+        claims: [],
+      }),
+    });
+    render(<MyServers snapshot={signedIn()} onBack={() => {}} onAdd={() => {}} />);
+    for (const state of ['draft', 'pending', 'hidden'] as const)
+      expect((await screen.findAllByText(strings.monitor.mine.states[state]))[0]).toBeTruthy();
   });
 });

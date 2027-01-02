@@ -17,6 +17,7 @@ import { HelpTip } from '../../components/HelpTip';
 import { Icon } from '../../components/Icon';
 import a11y from '../../components/a11y.module.css';
 import { LiveStatus } from '../../components/LiveStatus';
+import { FailedCard, RetryButton } from '../../components/LoadFailed';
 import { Notice } from '../../components/Notice';
 import { Panel } from '../../components/Panel';
 import { Screen } from '../../components/Screen';
@@ -1462,23 +1463,22 @@ function MyReviewsList({
     // while the next check runs.
     if (error === null) return <Loading label={t.loading} silent />;
     return checking && !retried ? null : (
-      <Panel>
-        {!checking && <Notice tone="danger">{error}</Notice>}
-        <div>
-          <Button
-            size="small"
-            aria-disabled={checking || undefined}
-            onClick={() => {
-              if (checking) return;
+      <FailedCard
+        title={strings.loadFailed.title}
+        text={error}
+        report={{ category: 'launcher', subcategory: 'interface' }}
+        alert={!checking}
+        actions={
+          <RetryButton
+            busy={checking}
+            onRetry={() => {
               setChecking(true);
               setRetried(true);
               void load(() => mounted.current);
             }}
-          >
-            {t.retry}
-          </Button>
-        </div>
-      </Panel>
+          />
+        }
+      />
     );
   }
 

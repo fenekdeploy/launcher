@@ -35,6 +35,7 @@ pub mod external;
 pub mod feed;
 pub mod fenek;
 pub mod file_dialog;
+pub mod filming;
 pub mod frames;
 pub mod friends;
 pub mod gallery;
@@ -65,6 +66,7 @@ pub mod log_share;
 pub mod mc_friends;
 pub mod mc_skin;
 pub mod mirror;
+pub mod mod_keys;
 pub mod mods;
 pub mod monitor;
 pub mod net;
@@ -73,6 +75,7 @@ pub mod opened;
 pub mod parental;
 pub mod pc_driver;
 pub mod pc_fps;
+pub mod phone_engine;
 pub mod phone_fps;
 pub mod phone_mesa;
 pub mod phone_mod_libraries;
@@ -103,11 +106,13 @@ pub mod signed_data;
 pub mod site_link;
 pub mod skins;
 pub mod skins_create;
+pub mod skins_ease;
 pub mod skins_import;
 pub mod skins_mod;
 pub mod smooth;
 pub mod smooth_plan;
 pub mod space;
+pub mod start_tips;
 pub mod state;
 pub mod stats;
 #[cfg(target_os = "android")]
@@ -121,6 +126,7 @@ pub mod sync;
 pub mod system_locale;
 #[cfg(all(test, unix))]
 mod test_script;
+pub mod touch_import;
 pub mod touch_layout;
 pub mod traffic;
 pub mod transfer;
@@ -867,23 +873,26 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     // preferred language so the welcome screen, RTL direction, and native
     // texts open in the user's language on Android, macOS, Linux, and Windows.
     // Explicit installer choices below still win on Windows.
-    if state.settings_is_new()
-        && let Some(language) = system_locale::initial_language()
-    {
+    let first_start = state.settings_is_new();
+    if first_start && let Some(language) = system_locale::initial_language() {
         state.apply_initial_language(language);
     }
     // What the Windows installer chose, before the window's first look
     // and before the statistics start.
-    // A portable launcher's choices lie beside it (crates/setup `write_choices`).
-    let portable_dir = crate::location::launcher_folder()
-        .filter(|dir| dir.join(crate::location::PORTABLE_MARKER).is_file());
-    let installer_turned_stats_off = portable_dir
-        .or_else(|| app.path().app_config_dir().ok())
+    let choices_dir = setup_choices::folder(app.handle());
+    let mut came_by = None;
+    let installer_turned_stats_off = choices_dir
+        .as_deref()
         .and_then(|dir| {
-            let applied = setup_choices::apply(&state, &setup_choices::read(&dir)?);
+            let choices = setup_choices::read(dir)?;
+            let applied = setup_choices::apply(&state, &choices);
+            came_by = choices.invite;
             // Kept when the settings could not be saved: applied again next start.
             if applied.saved {
-                setup_choices::done(&dir);
+                match &came_by {
+                    Some(code) => setup_choices::keep_invite(dir, code),
+                    None => setup_choices::done(dir),
+                }
             }
             Some(applied.stats_turned_off)
         })
@@ -901,6 +910,18 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
                 },
             )
             .stats_turned_off);
+    // The same for an AppImage by a friend's invite, at its first start alone: the
+    // name stays.
+    #[cfg(target_os = "linux")]
+    if first_start {
+        came_by = app_menu::own_appimage()
+            .as_deref()
+            .and_then(std::path::Path::file_name)
+            .and_then(|name| setup_choices::invite_in_name(&name.to_string_lossy()));
+        if let (Some(dir), Some(code)) = (&choices_dir, &came_by) {
+            setup_choices::keep_invite(dir, code);
+        }
+    }
     // An AppImage keeps the name it was downloaded with: a creator's link put
     // their code in it.
     #[cfg(target_os = "linux")]
@@ -946,7 +967,7 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     journal::set_stats(state.settings().stats);
     // The launcher's own log and failure records.
     // Counted once the statistics are up (below); an event before them is lost.
-    let mut failed_install = false;
+    let mut failed_install = None;
     if let Some(root) = state.data_root() {
         // Parental control's rules and lock.
         crate::parental::shared().load(&root);
@@ -982,7 +1003,7 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         }
         if let Some(note) = going_back {
             state.console().warn(note.line);
-            failed_install = note.not_installed;
+            failed_install = note.why_not;
         }
         state.console().info(format!(
             "Launcher {version} started ({} {})",
@@ -1030,6 +1051,9 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     };
     // Links from the website wait here for the interface.
     app.manage(site_link::SiteLinks::default());
+    if let Some(code) = came_by {
+        app.state::<site_link::SiteLinks>().came_by(code);
+    }
     app.manage(gallery::game::GameShots::default());
     app.manage(opened::Opened::default());
     app.manage(commands::Metadata(metadata.clone()));
@@ -1212,12 +1236,8 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
             reports::forget_stats(&app.state::<AppState>());
         }
         stats::set_global(&stats);
-        if failed_install {
-            stats::event(
-                &app.state::<AppState>(),
-                stats::Area::Update,
-                "failed_install",
-            );
+        if let Some(word) = failed_install {
+            update::count_failed_install(&app.state::<AppState>(), word);
         }
         // A start on SteamOS counts; nothing of the computer goes with it.
         {
@@ -1817,6 +1837,10 @@ pub fn run() {
     journal::install_panic_hook();
     // Without WebView2 no window can open: put back from beside the launcher.
     #[cfg(windows)]
+    if update::staged::waits_for_its_update() {
+        return;
+    }
+    #[cfg(windows)]
     if webview_gone::handed_over() {
         return;
     }
@@ -2110,6 +2134,10 @@ pub fn run() {
             let updates = handle.state::<Arc<update::Updates>>();
             updates.at_exit(&handle.state::<AppState>());
             updates.install_on_close(&handle.state::<AppState>());
+            // An install that failed here was counted after the counts above were kept.
+            stats.seal(&handle.state::<AppState>());
+            #[cfg(target_os = "android")]
+            launch::android::end_own_process();
         }
         _ => {}
     });
@@ -2226,7 +2254,6 @@ fn every_command<R: tauri::Runtime>()
         commands::open_driver_page,
         commands::gamepad_on,
         commands::gamepad_off,
-        commands::touch_layout,
         commands::game_servers,
         commands::game_server_status,
         commands::edit_game_servers,
@@ -2236,7 +2263,16 @@ fn every_command<R: tauri::Runtime>()
         commands::keys::key_set,
         commands::keys::key_fine,
         commands::keys::key_conflicts_shown,
-        commands::set_touch_layout,
+        commands::touch::touch_layout,
+        commands::touch::set_touch_layout,
+        commands::touch::put_touch_layout,
+        commands::touch::undo_touch_layout,
+        commands::touch::touch_code,
+        commands::touch::save_touch_layout,
+        commands::touch::load_touch_layout,
+        commands::touch::read_touch_code,
+        commands::touch::touch_pictures,
+        commands::touch::arrange_touch_layout,
         commands::open_touch_help,
         commands::set_instance_loader,
         commands::pick_java_file,
@@ -2281,6 +2317,7 @@ fn every_command<R: tauri::Runtime>()
         commands::set_default_profile,
         commands::set_instance_profile,
         commands::open_external,
+        commands::restart_launcher,
         commands::open_crash_help,
         commands::open_error_help,
         commands::help_error_codes,
@@ -2333,6 +2370,7 @@ fn every_command<R: tauri::Runtime>()
         commands::steam_fix,
         commands::steam_offer,
         commands::stats_links,
+        commands::stats_invite,
         commands::stats_fenek,
         commands::set_instance_guard,
         commands::reviews_logs,
@@ -2425,6 +2463,10 @@ fn every_command<R: tauri::Runtime>()
         commands::nick::nick_change,
         commands::nick::nick_recheck,
         commands::friends_request,
+        commands::friends_invite,
+        commands::friends_invite_look,
+        commands::friends_invite_join,
+        commands::friends_invite_send,
         commands::friends_act,
         commands::friends_open_direct,
         commands::friends_send_pack,
@@ -2443,6 +2485,7 @@ fn every_command<R: tauri::Runtime>()
         commands::fenek_ask,
         commands::fenek_report,
         commands::fenek_suggest,
+        commands::fenek_replies_seen,
         commands::fenek_open_help,
         commands::fenek_show_way,
         commands::voice_devices,
@@ -2509,6 +2552,9 @@ fn every_command<R: tauri::Runtime>()
         commands::content_queue::mods_cancel_content,
         commands::content_queue::mods_retry_content_without_copy,
         commands::mods_enqueue_mood_install,
+        commands::filming::filming_worlds,
+        commands::filming::filming_picture,
+        commands::filming::filming_create,
         commands::mods_enqueue_import,
         commands::mods_export_pack,
         commands::mods_publish_check,
@@ -2693,6 +2739,7 @@ fn every_command<R: tauri::Runtime>()
         commands::worlds_activity,
         commands::worlds_create,
         commands::worlds_waiting_drop,
+        commands::worlds_pass_mods,
         commands::worlds_mod_sources,
         commands::worlds_watched,
         commands::worlds_watch,

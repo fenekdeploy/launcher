@@ -5,7 +5,7 @@ import { Dialog } from '../../components/Dialog';
 import dialog from '../../components/Dialog.module.css';
 import { Notice } from '../../components/Notice';
 import type { SteamState } from '../../lib/contracts';
-import { ipc } from '../../lib/ipc';
+import { ipc, saidAs } from '../../lib/ipc';
 import { strings } from '../../lib/strings';
 import { SteamDialog } from './SteamDialog';
 import { steamStateOf } from './useSteamState';
@@ -125,9 +125,9 @@ function FixTiles({ steam, onClose }: { steam: SteamState; onClose: () => void }
                 : t.failed,
           );
       })
-      .catch(() => {
+      .catch((e: unknown) => {
         setPending(false);
-        setProblem(t.failed);
+        setProblem(saidAs(t.failed, e));
       });
   };
   return (

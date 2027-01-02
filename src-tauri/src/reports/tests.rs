@@ -80,6 +80,8 @@ fn crashed_run(state: &AppState) -> Subject {
         signature: String::new(),
         fix: Default::default(),
         ours: false,
+        skins_fault: None,
+        skins_eased: None,
         changes: None,
         in_world: None,
     };
@@ -593,6 +595,7 @@ async fn a_world_server_report_hides_the_guests_and_says_crash_or_hang() {
             port: 25001,
             rcon_port: 25002,
             rcon_password: crate::secrets::SecretString::new("secret"),
+            most_view_distance: None,
         },
         &[nick("Mitya_2014"), nick("Quiet_Ann")],
         None,
@@ -785,6 +788,20 @@ fn a_cut_text_fits_its_room() {
         assert!(!cut.trim_end().ends_with("left out]"), "{cut}");
     }
     assert_eq!(newest("short", 100), "short");
+}
+
+/// A phone's list of memory alone is longer than a report: the crashed thread, which
+/// stands before it, stays, and so does the memory at the end.
+#[test]
+fn a_long_java_error_keeps_its_crashed_thread() {
+    let start = "---------------  T H R E A D  ---------------\nC  [libIMGegl.so+0x35eb0]\n";
+    let maps = "7248f53000-7248f6d000 r--p /vendor/lib64/libIMGegl.so \u{1f600}\n".repeat(20_000);
+    let cut = jvm_error(&format!("{start}{maps}MemAvailable: 485536 kB\n"));
+    assert!(cut.len() <= MAX_FILE_BYTES, "{}", cut.len());
+    assert!(cut.starts_with(start));
+    assert!(cut.ends_with("MemAvailable: 485536 kB\n"));
+    assert_eq!(cut.matches("lines left out]").count(), 1);
+    assert_eq!(jvm_error(start), start);
 }
 
 #[tokio::test]

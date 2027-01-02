@@ -18,7 +18,7 @@ use std::time::{Duration, Instant};
 use serde_json::{Value, json};
 use tauri::{AppHandle, Runtime};
 
-use super::book::{Book, Rule};
+use super::book::Book;
 use super::store::{self, Store, Taken};
 use crate::friends::{Friends, FriendsProblem};
 use crate::storage::paths::DataRoot;
@@ -53,6 +53,13 @@ pub fn due(force: bool) -> bool {
     }
     *last = Some(Instant::now());
     true
+}
+
+/// The account holds something new: the next check reads it whenever the last one was.
+pub fn news() {
+    *LAST
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner) = None;
 }
 
 /// Which value of a key wins.
@@ -123,7 +130,7 @@ fn time(at: i64, now: i64) -> Option<i64> {
 /// service refuses it.
 fn items(store: &Store, book: &Book, now: i64) -> BTreeMap<String, (i64, Keep, Value)> {
     let mut out = BTreeMap::new();
-    let hand = |id: &str| book.items().any(|i| i.id == id && i.rule == Rule::Hand);
+    let hand = |id: &str| book.items().any(|i| i.id == id && i.rule.given());
     for (id, at) in &store.earned {
         if let (true, false, Some(at)) = (word(id), hand(id), time(*at, now)) {
             out.insert(format!("earned/{id}"), (at, Keep::Earliest, json!(at)));

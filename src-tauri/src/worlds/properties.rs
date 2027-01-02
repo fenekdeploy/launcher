@@ -215,6 +215,9 @@ pub struct RunBinding {
     pub port: u16,
     pub rcon_port: u16,
     pub rcon_password: SecretString,
+    /// The farthest this run sees and simulates, whatever the settings say: a server
+    /// started with little memory ([`super::memory::most_view_distance`]).
+    pub most_view_distance: Option<u8>,
 }
 
 /// The whole file for a server of `version`. `settings` must have passed
@@ -232,6 +235,7 @@ pub fn render(
     } else {
         settings.difficulty
     };
+    let most = binding.most_view_distance.unwrap_or(u8::MAX);
     let entries: [(&str, String); 39] = [
         // Who may enter is decided by the tunnel and the whitelist (A3).
         ("online-mode", "false".into()),
@@ -274,6 +278,7 @@ pub fn render(
             settings
                 .view_distance
                 .unwrap_or(DEFAULT_VIEW_DISTANCE)
+                .min(most)
                 .to_string(),
         ),
         (
@@ -281,6 +286,7 @@ pub fn render(
             settings
                 .simulation_distance
                 .unwrap_or(DEFAULT_SIMULATION_DISTANCE)
+                .min(most)
                 .to_string(),
         ),
         ("spawn-protection", "0".into()),
@@ -417,6 +423,7 @@ mod tests {
             port: 40001,
             rcon_port: 40002,
             rcon_password: SecretString::new("0123abcd"),
+            most_view_distance: None,
         }
     }
 
@@ -523,6 +530,14 @@ mod tests {
         let text = render(&custom, &binding(), newest(), true);
         assert_eq!(value(&text, "view-distance"), vec!["14".to_owned()]);
         assert_eq!(value(&text, "simulation-distance"), vec!["6".to_owned()]);
+        // A server with little memory sees no farther than it can keep.
+        let tight = RunBinding {
+            most_view_distance: Some(5),
+            ..binding()
+        };
+        let text = render(&custom, &tight, newest(), true);
+        assert_eq!(value(&text, "view-distance"), vec!["5".to_owned()]);
+        assert_eq!(value(&text, "simulation-distance"), vec!["5".to_owned()]);
         assert_eq!(value(&text, "allow-flight"), vec!["false".to_owned()]);
 
         let vanilla_flight = WorldSettings {

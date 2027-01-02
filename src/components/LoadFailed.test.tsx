@@ -10,6 +10,7 @@ describe('a screen that could not load', () => {
         network={network}
         text="The service did not answer."
         asksItself={asksItself}
+        report={null}
         onRetry={retry}
       />
     );
@@ -28,10 +29,19 @@ describe('a screen that could not load', () => {
 
   it('names what failed while there is internet', () => {
     render(
-      <LoadFailed network="online" text="The service did not answer." busy onRetry={vi.fn()} />,
+      <LoadFailed
+        network="online"
+        text="The service did not answer."
+        busy
+        report={null}
+        onRetry={vi.fn()}
+      />,
     );
     expect(screen.getByRole('alert', { name: 'Couldn’t load this page' })).toBeVisible();
     expect(screen.getByText('The service did not answer.')).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Try again' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Try again' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
   });
 });

@@ -245,7 +245,6 @@
         "empty": "Wala pang video. Mag-publish ng video na may link mo sa description, saka idagdag dito.",
         "open": "Buksan",
         "recheck": "Suriin muli",
-        "recheckAt": "Suriin muli pagkalipas ng {time}",
         "views": "{count, plural, one {# panonood} other {# panonood}}",
         "earned": "kinita: {amount}",
         "window": "Panahon ng pagbibilang",
@@ -716,11 +715,16 @@
     },
     "bootstrap": {
       "loading": "Nilo-load ang Launcher…",
-      "errorTitle": "Hindi makakonekta sa core ng Launcher",
+      "errorTitle": "Hindi tumutugon ang Launcher",
       "retry": "Subukan muli",
-      "unavailableTitle": "Hindi available ang data ng Launcher",
+      "unavailableTitle": "Hindi mabuksan ang folder ng Launcher",
       "noResponse": "Hindi tumugon ang core ng Launcher.",
-      "refused": "Hindi natuloy dahil sa error sa Launcher mismo. I-restart ang Launcher at subukan muli, o i-update ito."
+      "refused": "Hindi natuloy dahil sa error sa Launcher mismo. I-restart ang Launcher at subukan muli, o i-update ito.",
+      "errorText": "Subukan muli. Kung hindi pa rin gumana, isara ang Launcher at buksan ito muli.",
+      "unavailableText": "Kung nasa external drive ito, ikonekta ang drive at i-restart ang Launcher.",
+      "lockedTitle": "Bukas na ang Launcher",
+      "lockedText": "Ginagamit ng isa pang bukas na Launcher ang folder ng inyong mga laro. Isara iyon at i-restart ito.",
+      "restart": "I-restart"
     },
     "accountView": {
       "signInAgain": "Mag-sign in muli",
@@ -770,7 +774,7 @@
       "nameLabel": "Pangalan ng manlalaro",
       "nameHint": "3 hanggang 16 na titik na Latin, numero o underscore.",
       "addProfile": "Idagdag",
-      "pendingSignOut": "{name}: hindi pa maalis sa computer na ito ang naka-save na pag-sign in.",
+      "pendingSignOut": "{name}: hindi pa maalis sa computer na ito ang naka-save na impormasyon sa pag-sign in.",
       "retryRemove": "Subukang alisin ulit",
       "microsoftLabel": "{name} (Microsoft)",
       "notokenLabel": "{name}",
@@ -796,7 +800,7 @@
       "launcherLabel": "{name} (Account sa Launcher)",
       "launcherCheck": "Tingnan ulit",
       "launcherChecking": "Tinitingnan…",
-      "launcherNowConfirmed": "Kumpirmado na ang email: puwede nang gamitin ang mga kaibigan at chat.",
+      "launcherNowConfirmed": "Kumpirmado na ang email. Puwede na kayong magdagdag ng mga kaibigan at makipag-chat.",
       "launcherStillNotConfirmed": "Hindi pa kumpirmado. Buksan ang link sa email, saka tingnan ulit.",
       "playMode": "Mode ng paglunsad",
       "modeDemo": "Demo",
@@ -822,21 +826,21 @@
       "gameFull": "Buong laro",
       "installs": "{count, plural, =0 {Walang Instance} one {# Instance} other {# na Instance}}",
       "defaultFor": "Default na manlalaro: {name}",
-      "defaultNote": "Ang mga Instance na walang sariling manlalaro ay magbubukas gamit ang napiling manlalaro. Sa ngayon, si {name} iyon.",
-      "defaultNoneNote": "Walang napiling manlalaro, kaya hindi magbubukas ang mga Instance na walang sariling manlalaro hangga't hindi ka pumipili ng isa.",
+      "defaultNote": "Kung walang napiling manlalaro para sa isang Instance, ang default na manlalaro ang gagamitin. Sa ngayon, si {name} ang default.",
+      "defaultNoneNote": "Wala pang napiling default na manlalaro, kaya hindi magsisimula ang mga Instance na walang nakatalagang manlalaro hangga't hindi kayo nakakapili ng isa.",
       "rowActions": "Iba pang aksyon: {name}",
       "removeFromLauncher": "Alisin sa Launcher",
       "removeName": "Alisin ang pangalan",
       "removeQuestion": "Alisin si {name} sa Launcher?",
-      "removeExplain": "Mabubura sa computer na ito ang naka-save na pag-sign in. Hindi maaapektuhan ang iyong Microsoft Account at ang laro.",
+      "removeExplain": "Mabubura sa computer na ito ang naka-save na impormasyon sa pag-sign in. Hindi maaapektuhan ang iyong Microsoft Account at ang laro.",
       "removeNameQuestion": "Alisin ang pangalang {name}?",
       "removeAction": "Alisin",
-      "signOutMenuHint": "Hindi magagamit ang mga kaibigan at chat hanggang mag-sign in ka ulit",
+      "signOutMenuHint": "Hindi ninyo maa-access ang listahan ng mga kaibigan at mga chat hangga't hindi kayo nagsa-sign in ulit",
       "nameKeys": "Enter para idagdag, Esc para kanselahin.",
       "newNameAs": "Maglalaro sa: {mode}",
       "namePlaceholder": "Halimbawa, Steve",
       "signingInTitle": "Nagsa-sign in sa Microsoft…",
-      "launcherConfirmHint": "Buksan ang link sa email. Hindi magagamit ang mga kaibigan at chat hangga't hindi kumpirmado ang email mo.",
+      "launcherConfirmHint": "Buksan ang link sa email. Hindi ninyo maa-access ang listahan ng mga kaibigan at mga chat hangga't hindi ninyo nakukumpirma ang inyong email.",
       "launcherConfirmedButton": "Nakumpirma ko na",
       "launcherSignInEnded": "Mag-sign in ulit",
       "launcherSignInAgain": "Mag-sign in ulit",
@@ -1092,7 +1096,6 @@
             "cape": "Wala nang lugar para sa mga kapa sa aparador. Mag-alis ng isa para makapag-save ng bago.",
             "set": "Wala nang lugar para sa mga set sa aparador. Mag-alis ng isa para makapag-save ng bago."
           },
-          "retry": "Subukan ulit",
           "noPicture": "Hindi nag-load ang larawan.",
           "trying": {
             "label": "Sinusukat",
@@ -1105,7 +1108,8 @@
             "noCape": "Walang kapa ang set na ito, kaya huhubarin ang suot mong kapa.",
             "cancel": "Kanselahin",
             "more": "Iba pang aksyon"
-          }
+          },
+          "signedOutTitle": "Mag-sign in muli"
         },
         "newSkin": {
           "back": "Aparador",
@@ -1900,7 +1904,7 @@
           "noAccount": "Magdagdag ng Microsoft Account na may Minecraft sa “Mga Account” para makapagsuot ng mga Skin sa mismong Minecraft.",
           "loading": "Kumukuha ng datos sa Minecraft…",
           "retry": "Subukan muli",
-          "separate": "Magkahiwalay ang Skin sa Launcher at sa Minecraft. Ang una ay nakikita ng mga manlalarong may Mod ng Launcher, at ang pangalawa ay nakikita ng lahat.",
+          "separate": "Kapag naglaro ka gamit ang Fenek account, makikita ng mga manlalarong gumagamit ng mod namin ang skin mo sa launcher. Kapag Microsoft account ang gamit mo, makikita ng lahat ang skin mo sa Minecraft.",
           "problems": {
             "no_account": "Wala na sa Launcher ang Microsoft Account na ito.",
             "sign_in": "Mag-sign in muli sa inyong Microsoft Account sa “Mga Account”.",
@@ -2089,7 +2093,10 @@
             "flower_pauldron": "Namumulaklak na baluti sa balikat",
             "photo_camera": "Lumang kamera",
             "ribbon_bow": "Malaking laso",
-            "jousting_pennant": "Banderin ng kabalyero"
+            "jousting_pennant": "Banderin ng kabalyero",
+            "lightning_wings": "Mga pakpak ng kidlat",
+            "storm_crown": "Korona ng bagyo",
+            "storm_cub": "Batang dragon ng bagyo"
           }
         },
         "guest": {
@@ -2218,12 +2225,25 @@
       "launcherEmailSave": "I-save",
       "launcherEmailFixed": "Nagpadala na kami ng link sa {email}. Buksan ito para kumpirmahin ang email mo.",
       "launcherEmailBounced": "hindi dumating ang email",
-      "launcherBouncedHint": "Bumalik ang email: walang ganitong email address. Tingnan at itama ang address para makapagpadala kami ng bago."
+      "launcherBouncedHint": "Bumalik ang email: walang ganitong email address. Tingnan at itama ang address para makapagpadala kami ng bago.",
+      "launcherEmailFull": "puno na ang mailbox",
+      "launcherFullHint": "Hindi namin maihatid ang email dahil puno na ang mailbox ninyo. Magbura ng ilang email at pindutin ang “Ipadala ulit ang email”, o gumamit ng ibang email address."
     },
     "confirmEmail": {
       "resent": "Naipadala na ang email. Tingnan din ang spam folder mo.",
-      "openAccounts": "Buksan ang mga Account",
-      "text": "Magbubukas ito kapag nakumpirma mo na ang email mo. Buksan ang link sa email na ipinadala namin, saka pindutin ang “Tingnan ulit”."
+      "text": "Magagamit ito kapag nakumpirma mo na ang email mo.",
+      "title": "Kumpirmahin na lang ang email mo",
+      "how": "Buksan ang link sa email, saka pindutin ang “Tingnan ulit”.",
+      "late": "Mas matagal dumating ang mga email ngayon kaysa karaniwan, minsan ilang oras. Darating din ang email mo, kaya hindi na kailangang ipadalang muli.",
+      "change": "Palitan",
+      "sending": "Ipinapadala…",
+      "sent": "Naipadala na",
+      "changed": "Nagpadala kami ng link sa bagong email address.",
+      "bounced": "Bumalik ang email namin dahil walang ganoong email address. Suriin ang address.",
+      "notYet": "Hindi pa kumpirmado. Buksan ang link sa email. Kung hindi mo ito makita, tingnan ang spam folder mo.",
+      "again": "Ipadala muli",
+      "notYetLate": "Hindi pa kumpirmado ang email mo. Paparating pa lang ang mensahe.",
+      "full": "Puno na ang mailbox mo, kaya hindi dumating ang email namin. Mag-delete ng ilang email, saka pindutin ang “Ipadala muli”."
     },
     "phoneSignIn": {
       "title": "Mag-sign in sa phone",
@@ -3132,6 +3152,11 @@
           "title": "Nag-crash ang laro sa labas ng Java sa telepono",
           "cause": "Nag-crash ang laro sa native code{module, select, none {} other { ({module})}}{signal, select, none {} other {, signal {signal}}}.",
           "fix": "Buksan ulit ang laro. Kung paulit-ulit itong nangyayari, ipadala ang ulat ng pag-crash para malaman namin kung ano ang pumapalya sa teleponong ito."
+        },
+        "not_responding": {
+          "title": "Nag-freeze ang laro at isinara ito",
+          "cause": "Hindi na tumugon ang window ng laro, kaya isinara ito. Karaniwan itong nangyayari kapag kulang ang memory ng laro o abala ang computer sa ibang mga program.",
+          "fix": "Isara ang ibang mga program at buksan muli ang laro. Kung mag-freeze ulit, babaan ang render distance o i-off ang mga Shader."
         }
       },
       "helper": {
@@ -3315,6 +3340,21 @@
         "title": "Itinigil ang LabyMod para sa kaligtasan ninyo",
         "cause": "Nabago o nasira ang mga file ng LabyMod, kaya hindi pinayagan ng Launcher na tumakbo ang mga ito.",
         "fix": "Pindutin ang Ayusin para i-download ulit ng Launcher ang mga file na iyon."
+      },
+      "windowLoading": {
+        "title": "Isinara ang laro habang naglo-load",
+        "cause": "Nag-freeze ang window ng laro at isinara ito. Normal lang na mag-freeze nang ilang minuto ang malalaking Modpack sa simula. Maghintay lang.",
+        "fix": "Buksan muli ang laro at huwag galawin ang window nito, kahit sabihin ng Windows na hindi ito tumutugon. Isara muna ang ibang mga program para mas mabilis itong mag-load."
+      },
+      "skinsLooks": {
+        "title": "Nagka-error ang mod naming Fenek Skins",
+        "cause": "Pagkakamali namin ito, wala kang nasira. Na-disable na namin ang pumapagaspas na kapa at mga dekorasyon sa instance na ito. Mananatili ang skin mo, kaya puwede ka nang magpatuloy sa paglalaro.",
+        "fix": "Awtomatikong babalik sa dati ang lahat kapag lumabas na ang naayos na bersyon ng Fenek Skins o kapag pinalitan mo ang mga mod mo. Makakatulong ang report mo para mas mabilis namin itong maayos."
+      },
+      "skinsAway": {
+        "title": "Nagka-error ang mod naming Fenek Skins",
+        "cause": "Pagkakamali namin ito, wala kang nasira. Inalis na namin ang Fenek Skins sa instance na ito, kaya magpatuloy ka sa paglalaro. Awtomatiko itong babalik kapag naayos na namin.",
+        "fix": "Awtomatikong babalik sa dati ang lahat kapag lumabas na ang naayos na bersyon ng Fenek Skins o kapag pinalitan mo ang mga mod mo. Makakatulong ang report mo para mas mabilis namin itong maayos."
       }
     },
     "reports": {
@@ -3349,8 +3389,7 @@
       "tellMore": "Magkuwento pa",
       "reportShown": "Iulat ang error",
       "brokenTitle": "Hindi gumagana ang screen na ito",
-      "brokenBody": "Nagkaroon ng error sa window ng Launcher, pero gumagana pa ang ibang bahagi nito. Subukan ninyong muli, i-reload ang window, o magpadala ng ulat.",
-      "tryAgain": "Subukan ulit",
+      "brokenBody": "Gumagana pa ang ibang bahagi. Subukan muli, at kung hindi pa rin gumana, i-reload ang window.",
       "reload": "I-reload ang window",
       "offerShort": "Magpadala ng ulat",
       "refused": "Hindi tinanggap ng serbisyo ang ulat na ito, kaya hindi namin ito natanggap. Kung maulit ang error, padalhan ninyo kami ng mensahe."
@@ -5066,7 +5105,10 @@
         "tooBig": "May {count, plural, one {# Mod} other {# Mod}} ang Modpack na ito. Kailangan nito ng mga {needs} GB na memory, pero mga {gets} GB lang ang magagamit ng laro sa phone na ito.",
         "forComputer": "I-save para sa computer",
         "savedForComputer": "Na-save para sa computer",
-        "installAnyway": "I-install pa rin"
+        "installAnyway": "I-install pa rin",
+        "tooBigPc": "Kailangan ng Modpack na ito ng humigit-kumulang {needs} GB na memory, pero mga {gets} GB lang ang makukuha ng laro sa computer na ito. Maaari itong mag-freeze o mag-crash.",
+        "videoReview": "Review sa video",
+        "videoWatch": "Panoorin, {count, plural, one {# minuto} other {# na minuto}}"
       },
       "add": {
         "title": "Idagdag ang {title} sa {name}",
@@ -6548,7 +6590,7 @@
         "signed_out": "Mag-sign in ulit sa iyong Account sa Launcher.",
         "network": "Hindi makakonekta sa aming Server ng mga Mundo. Tingnan ang iyong koneksyon.",
         "server": "Hindi gumagana ngayon ang aming Server ng mga Mundo. Subukan ulit mamaya.",
-        "too_many": "Masyado nang maraming pagsubok. Maghintay ng isang minuto.",
+        "too_many": "Masyado nang maraming pagsubok. Subukan muli mamaya.",
         "invalid": "Hindi tinanggap ng aming Server ng mga Mundo ang kahilingang ito.",
         "not_found": "Wala na ang Room na ito.",
         "forbidden": "Ang may-ari o tagapamahala lang ng Room ang puwedeng gumawa nito.",
@@ -6839,7 +6881,13 @@
         "missingMany": "Hindi namin mahanap ang mga Mod na ito. Puwede pa rin kayong maglaro nang magkasama gamit ang mga ito: ipa-install din ang mga ito sa kaibigan ninyo, saka siya imbitahan mula sa inyong single-player na Mundo.",
         "stop": "Kanselahin",
         "remove": "Alisin",
-        "play": "Buksan ang laro"
+        "play": "Buksan ang laro",
+        "passOne": "Wala sa katalogo ang Mod na {mod}. Puwede namin itong ipadala sa mga kaibigan ninyo kasama ng Mundo.",
+        "passMany": "Wala sa katalogo ang mga Mod na ito. Puwede naming ipadala ang mga ito sa mga kaibigan ninyo kasama ng Mundo.",
+        "pass": "{count, plural, =1 {Ipadala ang Mod} one {Ipadala ang mga Mod} other {Ipadala ang mga Mod}}",
+        "passed": "{count, plural, =1 {Sinusuri namin ang Mod ninyo. Awtomatikong magagawa ang Mundo ninyo kapag handa na ang lahat.} one {Sinusuri namin ang mga Mod ninyo. Awtomatikong magagawa ang Mundo ninyo kapag handa na ang lahat.} other {Sinusuri namin ang mga Mod ninyo. Awtomatikong magagawa ang Mundo ninyo kapag handa na ang lahat.}}",
+        "refusedOne": "Hindi pumasa sa pagsusuri ang Mod na {mod}. Alisin ito sa Instance at gawin ulit ang Mundo.",
+        "refusedMany": "Hindi pumasa sa pagsusuri ang mga Mod na ito. Alisin ang mga ito sa Instance at gawin ulit ang Mundo."
       },
       "signedOut": {
         "ownTitle": "Sariling Mundo kasama ang barkada",
@@ -6929,7 +6977,7 @@
         "phoneWeakTitle": "Hindi kaya ng phone na ito ang Mundo para sa mga kaibigan",
         "phoneWeakHint": "Masyadong mabagal sa phone na ito ang sabay na pagpapatakbo ng Server at laro. Puwede ka na lang imbitahan ng mga kaibigan mo sa Mundo nila.",
         "openAnyway": "Buksan pa rin",
-        "tooManyInvites": "May 20 aktibong imbitasyon na sa Mundong ito, kaya hindi na muna kayo makakapagpadala ng iba. Bawat isa ay may bisa nang 24 oras. Subukan ulit mamaya.",
+        "tooManyInvites": "May 20 aktibong imbitasyon na sa Mundong ito, kaya hindi na muna kayo makakapagpadala ng iba. May bisa ang bawat imbitasyon sa loob ng 24 oras. Subukan ulit mamaya.",
         "phoneWeakShort": "Magpaimbita na lang kayo sa Mundo ng mga kaibigan ninyo.",
         "harmfulOne": "Mapanganib ang Mod na {mod}",
         "harmfulMany": "Mga mapanganib na Mod: {count, number}",
@@ -6941,7 +6989,11 @@
         "missingMany": "{count, plural, one {Hindi makita ang # Mod} other {Hindi makita ang # Mod}}",
         "missingHint": "{count, plural, =1 {Kailangang ang mga kaibigan ninyo mismo ang mag-install nito.} one {Kailangang ang mga kaibigan ninyo mismo ang mag-install ng mga ito.} other {Kailangang ang mga kaibigan ninyo mismo ang mag-install ng mga ito.}}",
         "failedTitle": "Hindi mabuksan ang Mundo sa mga kaibigan",
-        "again": "Subukan ulit"
+        "again": "Subukan ulit",
+        "checkOne": "Sinusuri ang Mod na {mod}",
+        "passHint": "{count, plural, =1 {Ipapadala namin ito sa mga kaibigan ninyo para wala na silang kailangang i-install.} one {Ipapadala namin ang mga ito sa mga kaibigan ninyo para wala na silang kailangang i-install.} other {Ipapadala namin ang mga ito sa mga kaibigan ninyo para wala na silang kailangang i-install.}}",
+        "refusedOne": "Hindi pumasa sa pagsusuri ang Mod na {mod}",
+        "refusedMany": "{count, plural, one {Hindi pumasa sa pagsusuri ang # Mod} other {Hindi pumasa sa pagsusuri ang # Mod}}"
       },
       "openCount": "Bukas · {online} sa {max}",
       "playingCount": "{online} sa {max}",
@@ -6999,8 +7051,35 @@
           "searching": "Hinahanap",
           "checking": "Sinusuri",
           "ready": "Handa na",
-          "not_found": "Hindi nahanap"
+          "not_found": "Hindi nahanap",
+          "refused": "Hindi pumasa sa pagsusuri"
         }
+      },
+      "openFailed": "Hindi mabuksan ang mundong ito",
+      "leaveOwn": {
+        "title": "Sumali sa “{room}”?",
+        "text": "Mase-save ang inyong mundong “{world}”, magsasara ang laro, at sasali kayo sa mundo ng kaibigan ninyo.",
+        "guests": "{count, plural, one {Kasalukuyang naglalaro sa inyong mundo: {names}. Magsasara rin ito para sa sinumang naroon.} other {Kasalukuyang naglalaro sa inyong mundo: {names}. Magsasara rin ito para sa sinumang naroon.}}",
+        "yes": "Isara ang mundo ko at sumali",
+        "saving": "Sine-save ang inyong mundo…",
+        "no": "Manatili sa mundo ko",
+        "stays": "Magsasara ang inyong laro at sasali kayo sa kaibigan ninyo. Mananatiling bukas ang “{world}” kaya makakapaglaro pa rin doon ang inyong mga kaibigan.",
+        "closes": "Hindi sapat ang memory ng computer na ito para sa dalawang mundo nang sabay. Mase-save at magsasara ang “{world}”.",
+        "go": "Sumali sa kaibigan ko",
+        "game": "Bukas pa ang “{world}”. Mase-save at magsasara ang laro, at sasali kayo sa mundo ng kaibigan ninyo.",
+        "closeGame": "Isara ang laro at sumali",
+        "keep": "Magpatuloy sa paglalaro",
+        "closingGame": "Isinasara ang laro…"
+      },
+      "shortOfMemory": {
+        "title": "Kulang ang memory para buksan ang mundong ito",
+        "text": "May {have} GB na memory ang computer na ito. Kailangan ng mundo at ng inyong laro ng kahit {need} GB sa kabuuan.",
+        "single": "Mag-imbita ng mga kaibigan sa single-player na mundo",
+        "singleHint": "Direkta silang sasali sa inyong laro kaya mas kaunting memory ang kailangan.",
+        "singleAction": "Pumili ng laro",
+        "handoff": "Ipaubaya ang mundong ito sa isang kaibigan",
+        "handoffHint": "Isang kaibigang may mas malakas na computer ang magbubukas nito, at sasali kayo sa kanya.",
+        "handoffAction": "Pumili ng kaibigan"
       }
     },
     "advancements": {
@@ -7946,8 +8025,8 @@
       "quiet": "Mas mabagal habang naglalaro",
       "faster": "Pabilisin",
       "fasterTitle": "Mag-download sa buong bilis hanggang matapos ang mga kasalukuyang download",
-      "preparingPack": "Inihahanda sa katalogo",
-      "preparingPackCount": "Inihahanda sa katalogo: {kept} sa {total}",
+      "preparingPack": "Inihahanda sa katalogo ang Modpack",
+      "preparingPackCount": "Inihahanda sa katalogo ang Modpack: {kept} sa {total}",
       "retryWithoutCopy": "Ulitin nang walang kopya",
       "content": {
         "what": "{kind, select, mods {Idinaragdag ang “{title}”} world {Idinaragdag ang map na “{title}”} update_all {Ina-update ang {total, plural, one {# file} other {# file}}} mood_add {Idinaragdag ang grupong “{title}”} fav_install {Ini-install ang {total, plural, one {# proyekto} other {# proyekto}} mula sa mga paborito} other {Ina-update ang mga Mod ng mood}}",
@@ -7958,7 +8037,11 @@
         "favSkipped": "{count, plural, one {Hindi na-install ang # proyekto.} other {Hindi na-install ang # proyekto.}}",
         "removeNamed": "Alisin ang “{name}” sa Mga Download",
         "waiting": "{what}. Magsisimula kapag natapos ang kasalukuyang gawain."
-      }
+      },
+      "operation": "{kind, select, repair {Inaayos} other {Ini-install}}",
+      "inQueue": "Nakapila",
+      "toQueue": "Ipila",
+      "waitsShort": "Naghihintay ng internet"
     },
     "friends": {
       "open": "Mga kaibigan at chat",
@@ -8022,7 +8105,6 @@
       "you": "Ikaw",
       "readOnly": "Hindi na kayo magkaibigan. Puwede mong basahin ang chat na ito pero hindi ka makakapagpadala ng mensahe rito.",
       "online": "Online",
-      "playing": "Naglalaro ng {game}",
       "showOnline": "Ipakita sa mga kaibigan na online ako",
       "muted": "Ni-mute ka ng moderator. Hindi ka makakapagpadala ng mensahe hanggang {until}.",
       "mutedForGood": "Ni-mute ka ng moderator. Hindi ka makakapagpadala ng mensahe.",
@@ -8030,7 +8112,7 @@
       "bannedForGood": "Hinarang ng moderator ang access ninyo sa mga kaibigan at chat.",
       "spam": "Spam",
       "declineAll": "Tanggihan lahat",
-      "emailNeeded": "Magagamit mo ang mga kaibigan at chat kapag nakumpirma mo na ang email mo. Buksan ang link sa email na ipinadala namin, saka pindutin ang “Suriin muli”.",
+      "emailNeeded": "Magagamit mo ang mga feature para sa mga kaibigan at chat kapag nakumpirma mo na ang email mo.",
       "checking": "Sinusuri…",
       "loadingMessages": "Nilo-load ang mga mensahe…",
       "connecting": "Kumokonekta…",
@@ -8129,11 +8211,11 @@
       "problems": {
         "signed_out": "Mag-sign in ulit sa iyong Account sa Launcher.",
         "network": "Hindi makakonekta sa aming Server para sa mga kaibigan. Subukan ulit mamaya.",
-        "no_such_nick": "Walang may ganyang Username.",
+        "no_such_nick": "Walang may ganyang Username. Tanungin ang inyong kaibigan kung ano ang Username niya sa Fenek: maaaring iba ito sa Minecraft.",
         "yourself": "Ikaw 'yan.",
         "you_blocked": "Na-block mo ang taong ito. I-unblock mo muna siya.",
         "limit": "Naabot mo na ang limitasyon sa mga kaibigan, kahilingan o grupo.",
-        "too_many": "Masyadong mabilis. Maghintay sandali at subukan ulit.",
+        "too_many": "Masyado nang maraming pagsubok sa ngayon. Subukan ulit mamaya.",
         "not_friends": "Puwede lang ito sa mga kaibigan.",
         "not_owner": "May-ari lang ng grupo ang puwedeng gumawa nito.",
         "invalid": "Hindi puwede 'yan.",
@@ -8141,7 +8223,8 @@
         "muted": "Na-mute ka ng moderator. Hindi ka muna makakapagpadala ng mga mensahe.",
         "banned": "Hinarang ng moderator ang pag-access mo sa mga kaibigan at chat.",
         "email_not_confirmed": "Kailangang kumpirmado ang email mo para magamit ang mga kaibigan at chat. Buksan ang email na ipinadala namin, o ipadala ulit ito sa Mga Account.",
-        "links_paused": "Pansamantalang naka-off ang mga link dahil ipinadala ang parehong link mula sa iyong Account sa maraming kaibigan. Kung hindi ikaw iyon, palitan ang password mo sa Microsoft. Gagana ulit ang mga link pagkalipas ng ilang oras."
+        "links_paused": "Pansamantalang naka-off ang mga link dahil ipinadala ang parehong link mula sa iyong Account sa maraming kaibigan. Kung hindi ikaw iyon, palitan ang password mo sa Microsoft. Gagana ulit ang mga link pagkalipas ng ilang oras.",
+        "no_such_invite": "Hindi na gumagana ang imbitasyong ito. Humingi ng bagong link sa inyong kaibigan."
       },
       "benefits": {
         "chats": {
@@ -8350,7 +8433,7 @@
       "fenek": {
         "name": "Fenek",
         "role": "AI na katulong sa Launcher",
-        "preview": "Tutulong ako sa mga Mod, pag-crash at paglalaro kasama ang mga kaibigan",
+        "preview": "Matutulungan ko kayo sa mga Mod at pag-crash ng laro",
         "tip": "AI na katulong si Fenek at puwede siyang magkamali. Huwag ninyong ipadala sa kanya ang mga password, email address o numero ng telepono.",
         "tipOk": "Naintindihan ko",
         "greeting": "Hi! Ako si Fenek. Magtanong kayo tungkol sa mga Instance, Mod, paglalaro kasama ang mga kaibigan o pag-crash, at hahanapin ko ang sagot sa aming mga pahina ng tulong.",
@@ -8396,9 +8479,9 @@
         "crashAsk": "Tanungin si Fenek",
         "crashQuestion": "Huminto ang laro ko: {cause}.",
         "crashGame": "Minecraft {version}.",
-        "crashMods": "Mukhang ang problema ay nasa mga Mod na ito: {mods}.",
+        "crashMods": "Posibleng ang mga Mod na ito ang sanhi ng pag-crash: {mods}.",
         "crashWhat": "Ano ang dapat kong gawin?",
-        "suggest": "Imungkahi sa tulong",
+        "suggest": "Imungkahi ito para sa Tulong",
         "suggestHint": "Ang tanong na ito lang ang ipapadala sa team, hindi kasama ang inyong pangalan o ang iba pang mensahe sa chat. Gagamitin ng team ang mga tanong na tulad nito para magdagdag ng mga sagot sa mga pahina ng tulong.",
         "suggested": "Salamat! Titingnan ng team kung ano ang maidaragdag sa mga pahina ng tulong.",
         "suggestedMark": "Naipadala sa team",
@@ -8424,11 +8507,11 @@
           "memory": "Memory para sa laro: {amount}",
           "memoryAuto": "Launcher ang pipili ng memory",
           "memoryDone": "Nakalaan sa laro ang {amount}",
-          "memoryAutoDone": "Launcher ang pipili ng memory",
-          "gamepadOn": "I-on ang paglalaro gamit ang gamepad",
-          "gamepadOff": "I-off ang paglalaro gamit ang gamepad",
-          "gamepadOnDone": "Naka-on ang paglalaro gamit ang gamepad",
-          "gamepadOffDone": "Naka-off ang paglalaro gamit ang gamepad",
+          "memoryAutoDone": "Ang Launcher ang magpapasya kung gaano kalaking memory ang ilalaan sa laro",
+          "gamepadOn": "I-on ang suporta sa gamepad",
+          "gamepadOff": "I-off ang suporta sa gamepad",
+          "gamepadOnDone": "Naka-on ang suporta sa gamepad",
+          "gamepadOffDone": "Naka-off ang suporta sa gamepad",
           "compatOn": "I-on ang compatibility mode",
           "compatOff": "I-off ang compatibility mode",
           "compatOnDone": "Naka-on ang compatibility mode",
@@ -8451,17 +8534,17 @@
           "chooseInstallation": "Pumili ng Instance",
           "installNoneFits": "Hindi tugma ang {title} sa alinman sa inyong mga Instance",
           "noInstallations": "Wala pa kayong Instance",
-          "packWhere": "Mai-install ito bilang hiwalay na Instance",
+          "packWhere": "Magkakaroon ng sariling Instance ang Modpack",
           "pageOpened": "Bukas na ang pahina nito",
           "graphicsOpengl": "Gamitin ang OpenGL para sa graphics",
           "graphicsVulkan": "Gamitin ang Vulkan para sa graphics",
-          "graphicsGame": "Laro ang papiliin ng paraan ng pag-render",
-          "graphicsDone": "Gumagamit ang laro ng {name} para sa graphics",
-          "graphicsGameDone": "Laro ang pumipili ng paraan ng pag-render",
+          "graphicsGame": "Hayaang ang laro ang pumili kung OpenGL o Vulkan ang gagamitin",
+          "graphicsDone": "{name} na ang ginagamit ng laro para sa graphics",
+          "graphicsGameDone": "Ang laro na ang pumipili kung OpenGL o Vulkan ang gagamitin",
           "graphicsNotOffered": "Sa Minecraft 26.2 at mas bago lang ito puwedeng baguhin",
           "updateMods": "I-update ang mga Mod",
           "updateModsDone": "Mga Mod na na-update: {count}",
-          "updateModsSome": "Na-update: {count}. Hindi na-update: {failed}, makikita kung alin sa screen na Mga Mod",
+          "updateModsSome": "Na-update: {count}. Hindi na-update: {failed}. Buksan ang Mga Mod para makita kung alin",
           "updateModsNone": "Napapanahon na ang lahat ng Mod",
           "copy": "Gumawa ng kopya ng Instance",
           "copyDone": "Handa na ang kopya: {name}",
@@ -8490,7 +8573,7 @@
           "consoleOff": "Huwag buksan ang log window ng laro",
           "consoleOnDone": "Bubukas ang log window kasabay ng laro",
           "consoleOffDone": "Hindi na bubukas ang log window",
-          "ownOn": "Gumamit ng sariling setting ng laro sa Instance",
+          "ownOn": "Bigyan ang Instance na ito ng sarili nitong mga setting ng laro",
           "ownOff": "Gamitin ang mga pangkalahatang setting ng laro",
           "ownOnDone": "May sarili nang mga setting ng laro ang Instance",
           "ownOffDone": "Ginagamit na ng Instance ang mga pangkalahatang setting ng laro",
@@ -8501,7 +8584,7 @@
           "duringGame": "Habang naglalaro kayo: {how}",
           "during": {
             "keep_open": "mananatiling bukas ang Launcher",
-            "unload_and_return": "itatago ang Launcher at ibabalik pagkatapos",
+            "unload_and_return": "itatago ang Launcher at ibabalik kapag lumabas kayo sa laro",
             "close_launcher": "isasara ang Launcher"
           },
           "startOn": "Buksan ang Launcher pagkabukas ng computer",
@@ -8514,10 +8597,10 @@
           "discordOffDone": "Hindi na ipinapakita sa Discord ang nilalaro ninyo",
           "meteredOn": "Magtanong bago mag-download ng malalaking file",
           "meteredOff": "Huwag magtanong bago mag-download ng malalaking file",
-          "meteredOnDone": "Magtatanong muna bago mag-download ng malalaking file",
-          "meteredOffDone": "Hindi na magtatanong bago mag-download ng malalaking file",
+          "meteredOnDone": "Magtatanong muna ang Launcher bago simulan ang malalaking download",
+          "meteredOffDone": "Hindi na magtatanong ang Launcher bago simulan ang malalaking download",
           "launcherUpdate": "Tingnan kung may bagong bersiyon ng Launcher",
-          "launcherUpdateFound": "May bersiyon {version} na: makikita sa itaas ng Launcher ang alok na mag-update",
+          "launcherUpdateFound": "Available na ang bersiyong {version}. Puwede kayong mag-update sa itaas ng Launcher",
           "launcherUpdateNone": "Nasa inyo na ang pinakabagong bersiyon",
           "backup": "Gumawa ng Backup ng Instance at mga Mundo nito",
           "backupDone": "Nagawa na ang Backup",
@@ -8525,7 +8608,7 @@
           "packCode": "Gumawa ng code para makuha ng mga kaibigan ang Instance na ito",
           "packCodeDone": "Code para sa mga kaibigan: {code}",
           "bringIn": "Ilipat ang Instance mula sa ibang Launcher",
-          "diagnostics": "Mag-save ng file tungkol sa Launcher para sa team",
+          "diagnostics": "Mag-save ng ulat tungkol sa Launcher para sa team",
           "diagnosticsDone": "Na-save na ang file",
           "wear": "Isuot ang {name}",
           "wearDone": "Suot na ninyo ang {name}",
@@ -8547,14 +8630,79 @@
             "not_worked": "Hindi gumana",
             "unclear": "Mahirap intindihin"
           },
-          "again": "Sumagot sa ibang paraan",
+          "again": "Sumubok ng ibang sagot",
           "askAgain": "Hindi iyon nakatulong. Sumagot ka sa ibang paraan."
+        },
+        "team": {
+          "name": "Team ng Fenek",
+          "role": "Sagot sa reklamo mo",
+          "people": "Tao ang nagsulat, hindi bot",
+          "preview": "Team ng Fenek: {text}"
         }
       },
       "safetyTipShort": "Huwag ninyong ibigay kaninuman ang password ninyo o ang mga code mula sa email at text, kahit sa mga kaibigan.",
       "askTitle": "Mag-sign in kayo para magtanong kay Fenek",
       "askSignedOut": "Na-save na namin ang tanong ninyo. Makikita ninyo ito rito kapag nag-sign in kayo. Libre ang Account.",
-      "askFirst": "Makakatulong ito sa mga Mod, pag-crash at paglalaro kasama ang mga kaibigan. Libre ang Account."
+      "askFirst": "Makakatulong ito sa mga Mod, pag-crash at paglalaro kasama ang mga kaibigan. Libre ang Account.",
+      "bring": {
+        "title": "Wala pa sa Fenek ang inyong kaibigan?",
+        "text": "Magpadala ng imbitasyon: kapag na-install niya ang Launcher, madadagdag siya sa inyong mga kaibigan.",
+        "noneTitle": "Walang may Username na {nick} sa Fenek",
+        "noneText": "Tanungin ang inyong kaibigan kung ano ang Username niya rito: maaaring iba ito sa Minecraft. At kung wala pa siya sa Fenek, imbitahan siya.",
+        "copy": "Kopyahin",
+        "copied": "Nakopya na",
+        "copiedHint": "I-paste na ito sa kahit anong chat kasama ang inyong kaibigan.",
+        "send": "Ipadala sa kaibigan",
+        "qr": "QR code",
+        "qrHint": "Katabi ba ninyo ang kaibigan ninyo? Ipatutok sa kanya ang camera ng phone niya rito.",
+        "message": "Tara, laro tayo ng Minecraft! I-install mo ang Fenek gamit ang link na ito para maging friends agad tayo: {url}",
+        "came": "{opened} ang nagbukas, {friends} ang naging kaibigan",
+        "more": "Higit pa",
+        "fresh": "Palitan ang link",
+        "askTitle": "Niyaya kayo ni {nick} na maglaro",
+        "askText": "Nakarating kayo rito sa pamamagitan ng imbitasyon niya. Kapag magkaibigan na kayo, makikita ninyo ang nilalaro ng isa’t isa at makakapasok kayo sa mundo ng isa’t isa.",
+        "askYes": "Magdagdag ng kaibigan",
+        "askNo": "Huwag muna",
+        "places": {
+          "vk": "VK",
+          "telegram": "Telegram",
+          "whatsapp": "WhatsApp",
+          "line": "LINE",
+          "viber": "Viber",
+          "messenger": "Messenger",
+          "kakaotalk": "KakaoTalk",
+          "zalo": "Zalo",
+          "wechat": "WeChat",
+          "qq": "QQ",
+          "discord": "Discord"
+        },
+        "pasteHint": "Nakopya na ang imbitasyon. I-paste ito sa chat kasama ang inyong kaibigan sa {app}.",
+        "failed": "Hindi makuha ang inyong link ng imbitasyon.",
+        "retry": "Subukan muli",
+        "renewed": "Napalitan na ang link. Hindi na gumagana ang luma.",
+        "friendsAlready": "Magkaibigan na kayo ni {nick}.",
+        "badTitle": "Hindi gumagana ang imbitasyong ito",
+        "ok": "Sige",
+        "copyFailed": "Hindi makopya. Subukan muli.",
+        "rewardFirst": "Kapag nakapaglaro ang unang kaibigan ninyo",
+        "rewardMore": "Kapag nakapaglaro ang {count} kaibigan",
+        "tryOn": "Subukang isuot",
+        "rewardsTitle": "Mga reward sa pag-imbita ng kaibigan",
+        "rewardNeed": "{count, plural, one {# kaibigan} other {# kaibigan}}",
+        "rewardGot": "Sa inyo na",
+        "rewardsNote": "Mabibilang ang kaibigan kapag dumating siya mula sa inyong link at nakapaglaro sa unang pagkakataon.",
+        "rewardPlayed": "{played} sa {count} ang nakapaglaro",
+        "rewardOf": "{played} sa {count}",
+        "rewardsOpen": "Mga reward",
+        "copyInvite": "Kopyahin ang imbitasyon",
+        "guestsTitle": "Dumating mula sa inyong link",
+        "guestStates": {
+          "counted": "Nakapaglaro na",
+          "waits": "Hindi pa nakapaglalaro",
+          "known": "May Fenek na dati"
+        },
+        "guestsAll": "Ipakita lahat ({count})"
+      }
     },
     "voice": {
       "call": "Tumawag",
@@ -8634,18 +8782,18 @@
         "pushKeyChoose": "Pumili ng key",
         "pushKeyChange": "Palitan",
         "pushKeyListening": "Pumindot ng key o button ng mouse… Esc para kanselahin.",
-        "pushKeyHint": "Pindutin nang matagal para magsalita, kahit nasa laro. Matatanggap din ng laro ang pagpindot.",
+        "pushKeyHint": "Pindutin nang matagal para magsalita, kahit nasa laro. Tutugon din ang laro sa pagpindot na iyon.",
         "pushKeyMac": "Sa macOS, hihilingin ng system na bigyan mo ang Launcher ng access sa Accessibility. Kung hindi, sa window lang ng Launcher gagana ang key.",
         "pushKeyNone": "Pumili ng key. Hindi bubukas ang mikropono hangga't wala kang napipili.",
         "keyWindowOnly": "Hindi pinapayagan ng system ang Launcher na matukoy ang pagpindot ng key sa ibang window, kaya dito lang ito gumagana. Sa macOS, payagan ang Launcher sa System Settings → Privacy & Security → Accessibility.",
         "thresholdValue": "{value} dB",
         "autoGain": "Awtomatikong pagpantay ng lakas",
-        "autoGainHint": "Dahan-dahang nilalakasan ang mahinang mikropono at pinapahina ang biglang pagsigaw.",
+        "autoGainHint": "Dahan-dahang nilalakasan ang mahinang boses at pinapahina ang biglang pagsigaw.",
         "hotkeys": "Mga hotkey",
         "muteKey": "I-off ang mikropono",
         "deafenKey": "I-off ang tunog",
         "keyClear": "Alisin",
-        "hotkeysHint": "Pindutin para i-on o i-off habang nasa tawag, kahit naglalaro. Tutugon din ang laro sa pagpindot na iyon."
+        "hotkeysHint": "Pindutin para i-on o i-off ang mikropono at tunog habang nasa tawag, kahit naglalaro. Tutugon din ang laro sa pagpindot na iyon."
       },
       "keys": {
         "left": "{key} (kaliwa)",
@@ -9454,22 +9602,12 @@
       "createButton": "Gumawa"
     },
     "touch": {
-      "title": "Touch control sa phone",
-      "intro": "Ito ang mga button sa ibabaw ng laro sa Instance na ito. Para ilipat ang mga ito, buksan ang menu sa laro at i-tap ang “Layout”.",
-      "none": "Walang sariling layout ang Instance na ito, kaya gagamitin ng laro ang na-save mo para sa lahat ng Instance, o ang karaniwang layout.",
-      "preset": "Nakahandang layout na “{name}”.",
-      "own": "Sariling layout ng Instance na ito, na binago sa laro: {scheme}.",
-      "broken": "Hindi mabasa ang file ng layout, kaya gagamitin ng laro ang karaniwang layout.",
+      "title": "Mga touch control",
+      "intro": "Ito ang mga button na nakikita sa ibabaw ng laro. Maaaring ayusin ang mga ito rito o sa mismong laro: buksan ang menu sa laro at i-tap ang “Ayos”.",
+      "broken": "Sira ang file ng ayos, kaya ginagamit ang default na ayos.",
       "loading": "Binabasa ang layout…",
       "presets": "Mga Preset",
-      "next": "Magkakabisa ito sa susunod na pagbukas ng laro.",
-      "busy": "Hindi puwedeng baguhin ang layout habang bukas o ini-install ang laro.",
-      "replace": "Palitan ng “{name}” ang sariling layout ng Instance na ito? Mawawala ang pagkakaayos mo ng mga button.",
-      "replaceYes": "Palitan",
-      "cancel": "Kanselahin",
-      "drop": "Alisin ang layout ng Instance",
-      "dropOwn": "Alisin ang sariling layout ng Instance na ito? Gagamitin ng laro ang layout para sa lahat o ang karaniwang layout.",
-      "dropYes": "Alisin",
+      "drop": "Ibalik sa default",
       "help": "Paano gamitin",
       "schemes": {
         "pad": "D-pad at tap",
@@ -9489,10 +9627,65 @@
         "usual": "Joystick, takbo sa gilid nito",
         "bedrock": "Malaking button na Talon, walang button na Takbo",
         "fight": "Crosshair, malalaking button na Atake at Gamitin",
-        "build": "Piliin ang Block at Palit-kamay sa itaas ng Talon",
+        "build": "“Piliin ang Block” at “Pagpalitin ang mga Hawak” sa itaas ng “Tumalon”",
         "large": "Lahat ay 1.3 beses na mas malaki",
         "minimal": "Mga kailangan lang, mas transparent na mga button",
         "left": "Joystick sa kanan"
+      },
+      "arrange": "Ayusin ang mga button",
+      "share": "Ibahagi",
+      "load": "I-load",
+      "more": "Higit pa",
+      "forAll": "Gamitin sa lahat ng Instance",
+      "running": "Tumatakbo ang laro. Ilipat muna ang mga button sa mismong laro: menu → “Ayos”.",
+      "done": "Nailapat na ang ayos",
+      "undo": "I-undo",
+      "saveFailed": "Hindi na-save ang ayos. Ang dating ayos pa rin ang ginagamit.",
+      "ownKeys": "{count, plural, =0 {Walang custom na button} one {# custom na button} other {# custom na button}}",
+      "facts": "{scheme} · {keys}",
+      "shareWindow": {
+        "title": "Ibahagi ang ayos",
+        "lead": "Sa chat ng kaibigan",
+        "send": "Ipadala",
+        "sendTo": "Ipadala ang ayos kay {name}",
+        "signedOut": "Mag-sign in sa Account ninyo sa Launcher para maipadala ang ayos sa kaibigan.",
+        "noFriends": "Wala pang kaibigan. Magdagdag ng kaibigan o ipadala ang ayos bilang file.",
+        "nothing": "Walang may ganyang Username.",
+        "file": "Bilang file",
+        "saved": "Na-save na",
+        "code": "Kopyahin ang code",
+        "copied": "Nakopya na",
+        "tooLong": "Masyadong malaki ang ayos na ito para sa mensahe sa chat. Ipadala ito bilang file.",
+        "message": "Ayos ng mga touch control ko"
+      },
+      "loadWindow": {
+        "title": "Mag-load ng ayos",
+        "text": "File o code mula sa Fenek, o ayos mula sa Zalith Launcher, PojavLauncher, Amethyst, MojoLauncher o FCL.",
+        "pick": "Pumili ng file",
+        "paste": "Mag-paste ng code",
+        "wrongFile": "Walang ayos ng mga button sa file na ito. Pumili ng file na na-save ng inyong Launcher.",
+        "wrongCode": "Hindi code ng ayos ang nakopya ninyo. Kopyahin ang buong code at i-paste muli.",
+        "newer": "Galing ang ayos na ito sa mas bagong bersiyon ng {launcher}. Hindi pa ito mabasa ng Fenek."
+      },
+      "got": {
+        "from": "Ayos mula kay {name}",
+        "lost": "{count, plural, one {# button ang hindi naisama} other {# button ang hindi naisama}}",
+        "lostNames": "{names}: may sariling control ang Fenek para rito.",
+        "where": "Saan gagamitin",
+        "all": "Lahat ng Instance",
+        "put": "Gamitin ang ayos na ito",
+        "running": "Tumatakbo ang laro. Isara ito para magamit ang ayos na ito.",
+        "failed": "Hindi napalitan ang ayos. Ang dating ayos pa rin ang ginagamit.",
+        "again": "Subukan muli",
+        "fromLauncher": "Ayos mula sa {launcher}"
+      },
+      "chat": {
+        "yours": "Nagbahagi kayo ng ayos",
+        "look": "Tingnan",
+        "phone": "Magagamit ninyo ito sa inyong phone.",
+        "broken": "Sirang ayos",
+        "brokenText": "Hilingin sa kaibigan ninyong ipadala itong muli.",
+        "preview": "Ayos ng mga button"
       }
     },
     "undoChange": {
@@ -9993,7 +10186,11 @@
         "catalogProject": "Mula sa katalogo ng mga Mod",
         "pushChannel": "Mga mensahe mula sa mga kaibigan",
         "pushMessage": "Nagpadala ng mensahe sa inyo ang isang kaibigan",
-        "pushCall": "May tumatawag sa inyo na kaibigan"
+        "pushCall": "May tumatawag sa inyo na kaibigan",
+        "inviteJoined": "ay kaibigan na ninyo: dumating siya mula sa inyong link",
+        "inviteReward": "Bagong cosmetic item",
+        "pushJoined": "May kaibigang dumating mula sa inyong imbitasyon",
+        "pushReward": "Nakapaglaro na ang kaibigan ninyo kaya nakakuha kayo ng cosmetic item"
       },
       "worlds": {
         "open": "Bukas na ang Mundo",
@@ -10095,7 +10292,11 @@
         "whereGame": "Sa laro",
         "whereMenus": "Sa mga menu",
         "whereBoth": "Pareho",
-        "keyTogether": "Mga key na pipindutin"
+        "keyTogether": "Mga key na pipindutin",
+        "leave": "I-save ang ayos?",
+        "leaveDrop": "Huwag i-save",
+        "leaveKeep": "I-save",
+        "notKept": "Hindi ma-save ang ayos. I-tap muli ang “Tapos”"
       },
       "phoneControls": {
         "pause": "I-pause",
@@ -10125,7 +10326,8 @@
         "swimDown": "Sumisid",
         "flyDown": "Pababa",
         "dismount": "Bumaba",
-        "sneak": "Yumuko"
+        "sneak": "Yumuko",
+        "mods": "Mga Mod"
       },
       "phoneSettings": {
         "settings": "Mga Setting",
@@ -10307,6 +10509,41 @@
         "noBrowser": "Walang browser sa phone na ito para buksan ang link.",
         "help": "Gabay",
         "close": "Isara"
+      },
+      "phoneMods": {
+        "zoom": "Zoom",
+        "card": "Kard",
+        "chests": "Mga Kaban",
+        "runes": "Mga Rune",
+        "backpack": "Backpack",
+        "lights": "Ilaw",
+        "physics": "Pisika",
+        "health": "Kalusugan",
+        "shaders": "Mga Shader",
+        "nemesis": "Nemesis",
+        "elytra": "Elytra",
+        "eating": "Pagkain",
+        "sounds": "Mga Tunog",
+        "christmas": "Pasko",
+        "ledger": "Talaan ng Mundo",
+        "map": "Mapa",
+        "voice": "Boses",
+        "emotes": "Mga Emote",
+        "roll": "Paggulong"
+      },
+      "phoneTips": {
+        "slowStart": "Maaaring medyo putol-putol ang laro sa unang ilang minuto sa mundo habang binubuo ng phone ninyo ang lupain sa paligid. Magiging mas maayos ito pagkatapos.",
+        "slowGame": "Mabagal ba ang laro? I-pause, i-tap ang “{controls}” na button ng Fenek, at babaan ang resolution ng laro.",
+        "fastScreen": "Kayang tumakbo ang screen ninyo sa {hz} Hz. I-pause, i-tap ang “{controls}” na button ng Fenek, at itakda ang “{rate}” sa “{max}”.",
+        "gyro": "Paikutin ninyo ang phone para tumingin sa paligid. I-pause ang laro, i-tap ang button na “{controls}” ng Fenek, saka ang “{gyro}”.",
+        "gamepad": "Maaaring baguhin ang ginagawa ng mga button ng gamepad ninyo. I-pause, i-tap ang “{controls}” na button ng Fenek, saka ang “{gamepad}”.",
+        "mods": "Nasa ilalim ng “{mods}” ang mga button ng inyong mga Mod sa Fenek. I-pause at i-tap ang “{layout}” para mailagay sa screen ang mga paborito ninyo.",
+        "friends": "Gusto ba ninyong sumali ang isang kaibigan sa inyong mundo? I-pause ang laro at i-tap ang button na “{invite}” ng Fenek. Makakasali siya sa pamamagitan ng internet.",
+        "layout": "Maaaring ilipat at baguhin ang laki ng mga touch button. I-pause at i-tap ang “{layout}” na button ng Fenek.",
+        "bedrock": "Sanay ba kayo sa Bedrock? I-pause, i-tap ang “{controls}” na button ng Fenek, saka ang “{layouts}”, at piliin ang “{bedrock}”.",
+        "stack": "Sa isang chest, i-on ang “{shift}” na button ng Fenek para mailipat ang buong stack sa isang tap lang.",
+        "scroll": "Gumamit ng dalawang daliri para mag-scroll sa mga listahan sa menu ng laro.",
+        "fps": "Gusto ba ninyong makita ang FPS? I-pause, i-tap ang “{controls}” na button ng Fenek, at i-on ang “{fps}”."
       }
     },
     "accountSafety": {
@@ -10314,11 +10551,11 @@
       "menu": "Proteksiyon ng Account",
       "menuHint": "Paano mababawi ang Account kahit walang email",
       "title": "Proteksiyon ng Account",
-      "help": "Kung malimutan ninyo ang password at hindi mabuksan ang email ninyo, makakatulong ang mga ito para mabawi ang Account ninyo.",
+      "help": "Kung malimutan ninyo ang password at hindi mabuksan ang email ninyo, makakatulong ang mga ito para mabawi ang Account ninyo. Awtomatikong tinatandaan ng Launcher ang mga device ninyo, kaya wala na kayong kailangang i-set up.",
       "adult": "Email ng nakatatanda",
       "adultNone": "Wala pang idinagdag",
-      "adultWaiting": "{email}, hindi pa nakumpirma",
-      "adultLeaving": "{email}, aalisin sa {date}",
+      "adultWaiting": "Hindi pa nakumpirma: {email}",
+      "adultLeaving": "Aalisin ang {email} sa {date}",
       "adultAdd": "Idagdag",
       "adultField": "Email ng magulang o ibang nakatatanda",
       "adultSend": "Ipadala ang link",
@@ -10351,7 +10588,7 @@
       "askLead": "Kapag hindi ninyo ito pinigilan, makakakuha siya ng bagong password at masa-sign out kayo sa lahat ng device.",
       "askFrom": "Mula sa",
       "askDevice": "Device",
-      "askEnds": "Mangyayari sa",
+      "askEnds": "Petsa ng pagbawi",
       "askStop": "Pigilan, hindi ako iyan",
       "askMine": "Ako iyan",
       "askStopped": "Napigilan na. Nasa inyo pa rin ang Account ninyo. Kung may ibang nakakaalam ng password ninyo, palitan ito.",
@@ -10415,7 +10652,7 @@
       "noneGame": "Lalabas dito ang mga tagumpay kapag may naka-install nang bersiyong 1.12 o mas bago.",
       "noneMods": "Maglaro gamit ang mga Mod na may sariling mga tagumpay para lumabas ang mga ito rito.",
       "noneHere": "Wala pa rito.",
-      "failed": "Hindi ma-load ang mga tagumpay.",
+      "failed": "Hindi ma-load ang inyong mga tagumpay",
       "earned": "Nakamit",
       "place": "“{world}” · {instance} · {date}",
       "toastAll": "Lahat ng tagumpay",
@@ -10516,13 +10753,25 @@
         "artist": {
           "name": "Alagad ng sining",
           "how": "Iginagawad ng Fenek team para sa mga likhang-sining para sa Fenek"
+        },
+        "invite_friend": {
+          "name": "Mas marami, mas masaya",
+          "how": "Mag-imbita ng kaibigan sa Fenek at hintayin ang una niyang paglalaro"
+        },
+        "invite_friends_3": {
+          "name": "Buo na ang tropa",
+          "how": "Gamitin ang inyong link para yayain ang {count, plural, one {# kaibigan} other {# kaibigan}} na maglaro sa Fenek"
+        },
+        "invite_friends_5": {
+          "name": "Bida ng barkada",
+          "how": "Gamitin ang inyong link para yayain ang {count, plural, one {# kaibigan} other {# kaibigan}} na maglaro sa Fenek"
         }
       },
       "byNick": "Ipakita sa tabi ng Username",
       "byNickHint": "Hanggang tatlong badge ang makikita ng mga kaibigan mo sa tabi ng Username mo sa Mga Kaibigan at sa mga chat.",
       "byNickFull": "Tatlong badge na ang napili. Alisin ang isa para maipakita ito.",
       "byNickFailed": "Hindi na-save. Subukan ulit pagkalipas ng isang minuto.",
-      "byNickEmail": "Makikita ng mga kaibigan mo ang mga badge sa tabi ng Username mo kapag nakumpirma mo na ang email mo. Buksan ang link sa email na ipinadala namin, tapos pindutin ang “Tingnan ulit”.",
+      "byNickEmail": "Makikita ng mga kaibigan mo ang mga badge sa tabi ng username mo kapag nakumpirma mo na ang email mo.",
       "badgesLabel": "Mga badge: {names}",
       "rewards": {
         "title": "Mga Gantimpala",
@@ -10559,7 +10808,8 @@
         "controlsHint": "I-drag para paikutin · i-right-drag para ilipat · mag-scroll para mag-zoom · i-double-click para i-reset",
         "signInWear": "Mag-sign in at isuot"
       },
-      "helpTip": "Nasa tatlong tab ang mga tagumpay: Launcher, Minecraft at Mga Mod. I-click ang kahit anong gantimpala o tropeo para isukat ito sa 3D. Puwede kayong magsuot ng hanggang 3 tropeo at magpakita ng hanggang 3 badge sa tabi ng Username ninyo."
+      "helpTip": "Nasa tatlong tab ang mga tagumpay: Launcher, Minecraft at Mga Mod. I-click ang kahit anong gantimpala o tropeo para isukat ito sa 3D. Puwede kayong magsuot ng hanggang 3 tropeo at magpakita ng hanggang 3 badge sa tabi ng Username ninyo.",
+      "failedText": "Subukan muli. Kung hindi pa rin gumana, i-restart ang Launcher."
     },
     "space": {
       "title": "Kulang ang espasyo",
@@ -10683,6 +10933,40 @@
       "setupNickText": "Nabili na ninyo ang laro, pero hindi ito mabubuksan nang walang Username.",
       "setupXbox": "Gumawa na lang ng Xbox profile",
       "savedRestrictedText": "Hilingin sa isang nakatatanda na payagan ang online na paglalaro sa mga setting ng pamilya sa Microsoft."
+    },
+    "filming": {
+      "title": "Gumawa ng mundong pang-video",
+      "text": "Nabuo na ang lahat ng eksena sa bagong mundong ito. Pumili ng eksena sa listahan at magsimula nang mag-video.",
+      "worlds": "Saan tayo magvi-video?",
+      "others": "Iba pang lugar",
+      "facts": "Bilang ng mga eksena: {scenes} · Minecraft {game} · {loader}",
+      "finding": "Naghahanap ng lugar na pang-video…",
+      "picture": "Naglo-load ng larawan…",
+      "noPlaces": "Hindi na-load ang mga lugar na pang-video. Subukan ulit pagkalipas ng ilang sandali.",
+      "making": "Ini-install ang mod at ginagawa ang mundo…",
+      "failed": "Hindi nagawa ang mundong pang-video.",
+      "create": "Gumawa",
+      "ready": "Handa na ang mundo mo para sa pagvi-video",
+      "installation": "Pagvi-video: {mod}",
+      "place": "Mundo: {name}",
+      "readyText": "Kusang bubukas ang listahan ng mga eksena sa loob ng laro. Sa susunod, pindutin ang compass sa inventory mo.",
+      "play": "Maglaro",
+      "cancel": "Kanselahin",
+      "close": "Isara",
+      "lands": {
+        "badlands": "Tigang na lupain",
+        "cherry": "Burol ng mga puno ng cherry",
+        "desert": "Disyerto",
+        "forest": "Madilim na gubat",
+        "jungle": "Gubat na tropikal",
+        "meadow": "Parang",
+        "mushroom": "Isla ng mga kabute",
+        "peaks": "Mga taluktok na may niyebe",
+        "rocks": "Mabatong bangin",
+        "savanna": "Sabana",
+        "snow": "Kapatagang may niyebe",
+        "taiga": "Taiga"
+      }
     }
   },
   "errors": {
@@ -11279,7 +11563,6 @@
     "Couldn’t find the system settings folder.": "Hindi matukoy ang folder ng mga setting ng system.",
     "The system's random number generator failed.": "Pumalya ang random number generator ng system.",
     "Couldn’t start the test process.": "Hindi masimulan ang prosesong pansubok.",
-    "Couldn’t read the touch layout.": "Hindi mabasa ang ayos ng mga touch control.",
     "Couldn’t save the touch layout.": "Hindi ma-save ang ayos ng mga touch control.",
     "The transfer was stopped.": "Itinigil ang paglilipat.",
     "Couldn’t set up the tunnel.": "Hindi ma-set up ang tunnel.",
@@ -11383,7 +11666,7 @@
     "This pack code no longer works. Ask for a new one.": "Wala nang Modpack na mabubuksan gamit ang code na ito. Humingi ng bagong code.",
     "This code is now for a different version of the pack. Enter the code again.": "Ibang bersiyon na ng Modpack ang binubuksan ng code na ito. Buksan ulit ang code.",
     "Couldn’t find this collection. Only public collections can be read, so check that it isn’t private.": "Hindi nakita ang koleksiyong ito. Mga pampublikong koleksiyon lang ang mababasa: tiyaking hindi ito pribado.",
-    "This computer has {physicalMib} MiB of memory. The game ({gameMib} MiB), the world server ({serverMib} MiB) and the system ({reserveMib} MiB) need more. Give the server or the game less memory.": "May {physicalMib} MiB na memory ang computer na ito. Mas malaki rito ang kailangan ng laro ({gameMib} MiB), Server ng Mundo ({serverMib} MiB), at system ({reserveMib} MiB). Bawasan ang memory na nakalaan sa Server o laro.",
+    "This computer has {physicalMib} MiB of memory. An open world needs at least {neededMib} MiB: {gameMib} for the game, {serverMib} for the world and {reserveMib} for the system.": "May {physicalMib} MiB na memory ang computer na ito. Kailangan ng bukas na mundo ng kahit {neededMib} MiB: {gameMib} para sa laro, {serverMib} para sa mundo, at {reserveMib} para sa system.",
     "This computer is already in a room. Leave it first.": "Nasa isang Room na ang computer na ito. Umalis muna rito.",
     "This computer isn’t connected to a home network.": "Hindi nakakonekta ang computer na ito sa home network.",
     "This computer reports {physicalMib} MiB of memory, which leaves less than {minHeapMib} MiB for the game after memory is set aside for the system.": "Ayon sa computer na ito, mayroon itong {physicalMib} MiB na memory. Matapos maglaan para sa system, wala pang {minHeapMib} MiB ang natitira para sa laro.",
@@ -11806,6 +12089,18 @@
     "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "Hindi ma-install ang Modpack ng Room na ito dahil may mga Mod dito na wala sa listahan nito. Hilingin sa may-ari na buksan ulit ang Mundo na may mga Mod.",
     "Your device’s clock is wrong. Set the right date and time, then try again.": "Mali ang oras sa device na ito. Itakda ang tamang petsa at oras, saka subukan ulit.",
     "There’s nothing to bring in here. Choose another launcher’s folder, a mods folder or a zip with a world.": "Walang maililipat dito. Pumili ng folder ng ibang Launcher, folder na may mga Mod, o zip na may Mundo.",
-    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "Mula sa Minecraft para sa telepono o console (Bedrock Edition) ang Mundong ito. Hindi ito mabubuksan ng Java Edition."
+    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "Mula sa Minecraft para sa telepono o console (Bedrock Edition) ang Mundong ito. Hindi ito mabubuksan ng Java Edition.",
+    "Your account has already shared 15 new files today. Try again tomorrow.": "Nakapagbahagi na ang Account ninyo ng 15 bagong file ngayong araw. Subukan ulit bukas.",
+    "Couldn’t open the layout editor.": "Hindi mabuksan ang editor ng ayos.",
+    "Couldn’t save the file.": "Hindi ma-save ang file.",
+    "This is not a touch layout.": "Hindi ito ayos ng mga touch button.",
+    "This layout change can’t be undone anymore.": "Hindi na maaaring i-undo ang pagbabagong ito sa ayos.",
+    "Touch controls are only on a phone.": "Sa phone lang may touch control.",
+    "Couldn’t load this place’s picture.": "Hindi na-load ang larawan ng lugar na ito.",
+    "The mod couldn’t be added to this installation.": "Hindi naidagdag ang mod sa instance na ito.",
+    "The mod has no version for this Minecraft version yet.": "Wala pa ang mod na ito para sa bersyong ito ng Minecraft.",
+    "This filming world is no longer there.": "Wala na ang mundong pang-video na ito.",
+    "This filming world needs a different Minecraft version or mod loader than this installation has.": "Kailangan ng mundong pang-video na ito ng ibang bersyon ng Minecraft o ibang mod loader kaysa sa mayroon sa instance na ito.",
+    "This mod has no filming world.": "Walang mundong pang-video ang mod na ito."
   }
 }

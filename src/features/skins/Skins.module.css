@@ -55,12 +55,6 @@
   white-space: nowrap;
 }
 
-.signIn {
-  display: grid;
-  justify-items: start;
-  gap: var(--space-3);
-}
-
 /* The character. */
 .stage {
   min-width: 0;
@@ -1517,14 +1511,6 @@ button.cardTry:hover .cardPicture {
   padding-inline-start: 2.5rem;
 }
 
-.catalogProblem {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-3);
-  margin-block: var(--space-2);
-}
-
 .catalogGrid {
   grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
   gap: var(--space-2);
@@ -2024,7 +2010,6 @@ button.cardTry:hover .cardPicture {
   border-color: var(--color-border-strong);
 }
 
-.mcProblem,
 .mcChanged {
   display: grid;
   justify-items: start;
@@ -2320,4 +2305,9 @@ button.cardTry:hover .cardPicture {
   :root[data-android] .tryText {
     flex-basis: 8rem;
   }
+}
+
+:root[data-android] .cardNameText {
+  overflow: visible;
+  white-space: normal;
 }

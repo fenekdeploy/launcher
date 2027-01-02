@@ -12,6 +12,7 @@ import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.Direction;
 import to.fenek.skins.core.CapeWave;
+import to.fenek.skins.core.Looks;
 
 /**
  * A cape that waves (Minecraft 1.21.11, as mc-26.3/screen's): the game's cape drawn as
@@ -51,6 +52,12 @@ public final class WavyCape {
         if (outline != 0 || !(model instanceof PlayerCapeModel cape)) {
             return false;
         }
+        return GlowLayer.draw(Looks.Part.CAPE, pose,
+                () -> put(collector, cape, state, pose, type, light, overlay));
+    }
+
+    private static void put(OrderedSubmitNodeCollector collector, PlayerCapeModel cape, AvatarRenderState state,
+            PoseStack pose, RenderType type, int light, int overlay) {
         cape.setupAnim(state);
         ModelPart root = cape.root();
         ModelPart body = root.getChild("body");
@@ -74,12 +81,11 @@ public final class WavyCape {
         // The hem is the last strip's lower face, so it turns with that strip.
         PoseStack.Pose hem = rows[rows.length - 1];
 
-        collector.submitCustomGeometry(pose, type, (unused, buffer) -> {
+        collector.submitCustomGeometry(pose, type, (unused, buffer) -> Looks.draw(Looks.Part.CAPE, () -> {
             for (int row = 0; row < rows.length; row++) {
                 STRIPS[row].compile(rows[row], buffer, light, overlay, -1);
             }
             HEM.compile(hem, buffer, light, overlay, -1);
-        });
-        return true;
+        }));
     }
 }

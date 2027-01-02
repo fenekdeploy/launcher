@@ -345,9 +345,14 @@ export function localizeError(error: CoreText): string {
   // Shown with its diagnostic ID, a danger notice can offer to report it; a
   // player's own cancel is no fault of the launcher's and has nothing to report,
   // nor has a request made while there is no internet.
-  if (PLAYERS_OWN.has(error.code ?? '') || failedOffline(error.code)) forgetText(text);
-  else if (error.diagnosticId !== undefined) rememberShown(text, error.diagnosticId);
+  noteShown(text, error);
   return text;
+}
+
+/** `text` is what the player sees for `error`: its report starts with the error's ID. */
+export function noteShown(text: string, error: CoreText): void {
+  if (PLAYERS_OWN.has(error.code ?? '') || failedOffline(error.code)) forgetText(text);
+  else if (error.diagnosticId !== undefined) rememberShown(text, error.diagnosticId, error.code);
 }
 
 function localizeCore(error: CoreText): string {

@@ -99,3 +99,16 @@
     grid-column: 3 / -1;
   }
 }
+
+.titleLine {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.addSquare {
+  justify-content: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  padding: 0;
+}

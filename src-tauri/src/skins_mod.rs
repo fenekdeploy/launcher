@@ -117,8 +117,9 @@ pub const GUARD_FROM: Option<&str> = Some("0.8.8");
 /// `-Dfenekskins.skins=off`: the mod is in the game only for the guard, as the
 /// installation's skins are off, and draws no skin.
 pub const SKINS_OFF: &str = "-Dfenekskins.skins=off";
-/// Bands whose jars have no guard: before 1.16.5, where the game ticks things otherwise
-/// (Forge 1.7.10 to 1.12.2 have it from [`LEGACY_GUARD_FROM`], agents from [`AGENT_GUARD_FROM`]).
+/// Bands whose jars had no guard before [`GUARD_ALL_FROM`]: before 1.16.5, where the game
+/// ticks things otherwise (Forge 1.7.10 to 1.12.2 have it from [`LEGACY_GUARD_FROM`], agents
+/// from [`AGENT_GUARD_FROM`]).
 const UNGUARDED: &[&str] = &[
     "1.15.2-1.16.4",
     "1.15-1.15.1",
@@ -150,6 +151,11 @@ pub const GUARD_1_16_FROM: Option<&str> = Some("0.8.9");
 /// redirect them. Not under OptiFine: 0.8.9, the release that brought it.
 pub const AGENT_GUARD_FROM: Option<&str> = Some("0.8.9");
 
+/// The first mod version whose every jar has the guard, 1.13.2 to 1.15.2 included, but
+/// LabyMod's agent. Not in [`FEATURES_FROM`]: a list going back below it only takes the guard
+/// away from those releases.
+pub const GUARD_ALL_FROM: Option<&str> = Some("1.0.81");
+
 /// Whether the pinned mod is `from` or later.
 fn released(from: Option<&str>) -> bool {
     version_at_least(MOD_VERSION, from)
@@ -169,7 +175,8 @@ pub fn capabilities_for(
 /// Whether the active mod's jar for this game and loader has the guard: a loader's jar
 /// from 1.17 on, in 1.16 from [`GUARD_1_16_FROM`] (Forge 1.16.5's ticks block entities
 /// from the level itself), Forge's 1.7.10 to 1.12.2 jars from [`LEGACY_GUARD_FROM`], and the
-/// agents from 1.16 on and from 1.7.10 to 1.12.2 from [`AGENT_GUARD_FROM`].
+/// agents from 1.16 on and from 1.7.10 to 1.12.2 from [`AGENT_GUARD_FROM`]; every jar from
+/// [`GUARD_ALL_FROM`].
 pub fn guards(game: &str, loader: Option<LoaderKind>) -> bool {
     guards_with(list::active(None).as_ref(), game, loader)
 }
@@ -213,6 +220,12 @@ fn legacy_guarded_build(game: &str, loader: Option<LoaderKind>) -> bool {
 
 fn guarded_build(game: &str, loader: Option<LoaderKind>) -> bool {
     !game.starts_with("1.15") && !game.starts_with("1.16") && has_guard(game, loader)
+}
+
+/// A jar of ours with the guard from [`GUARD_ALL_FROM`]: any loader's, and the agent for the
+/// game with no loader (never under OptiFine, nor LabyMod's).
+fn any_guarded_build(game: &str, loader: Option<LoaderKind>) -> bool {
+    Build::find(game, loader).is_some_and(|build| !build.target.is_agent() || loader.is_none())
 }
 
 /// Whether the jar for this game and loader has the guard's hooks at all.
@@ -290,9 +303,15 @@ fn parental_build(label: &str) -> bool {
 pub const WORLD_PROBE_FROM: Option<&str> = Some("0.8.8");
 pub const WORLD_PROBE_PROPERTY: &str = "fenekskins.probe.world";
 
-/// Whether a crash search can play a world of this game: Quick Play opens one (1.20 on)
-/// and the active mod's jar for the loader counts the world's ticks (its game layers in
-/// Mojang's names, the same jars as the guard's).
+/// The first mod version whose loaders' jars before 1.20, which has no Quick Play, open the
+/// world themselves from the menu (`-Dfenekskins.probe.open`) and count its ticks. Not in
+/// [`FEATURES_FROM`]: a list going back below it only takes this search away.
+pub const WORLD_OPEN_FROM: Option<&str> = Some("1.0.81");
+pub const WORLD_OPEN_PROPERTY: &str = "fenekskins.probe.open";
+
+/// Whether a crash search can play a world of this game: Quick Play opens one (1.20 on),
+/// or the mod does (before), and the active mod's jar for the loader counts the world's
+/// ticks.
 pub fn probes_worlds(game: &str, loader: Option<LoaderKind>) -> bool {
     probes_worlds_with(list::active(None).as_ref(), game, loader)
 }
@@ -312,6 +331,13 @@ fn world_probe_build(game: &str, loader: Option<LoaderKind>) -> bool {
         && guarded_build(game, loader)
 }
 
+/// A loader's jar for a game before 1.20, from [`WORLD_OPEN_FROM`].
+fn world_open_build(game: &str, loader: Option<LoaderKind>) -> bool {
+    loader.is_some()
+        && !crate::launch::server::quick_play(game)
+        && Build::find(game, loader).is_some_and(|build| !build.target.is_agent())
+}
+
 fn builtin_capabilities(game: &str, loader: Option<LoaderKind>) -> Capabilities {
     let build = Build::find(game, loader);
     Capabilities {
@@ -321,8 +347,10 @@ fn builtin_capabilities(game: &str, loader: Option<LoaderKind>) -> Capabilities 
             && (guarded_build(game, loader)
                 || (released(LEGACY_GUARD_FROM) && legacy_guarded_build(game, loader))
                 || (released(GUARD_1_16_FROM) && guarded_1_16_build(game, loader))
-                || (released(AGENT_GUARD_FROM) && agent_guarded_build(game, loader))),
-        world_probe: released(WORLD_PROBE_FROM) && world_probe_build(game, loader),
+                || (released(AGENT_GUARD_FROM) && agent_guarded_build(game, loader))
+                || (released(GUARD_ALL_FROM) && any_guarded_build(game, loader))),
+        world_probe: (released(WORLD_PROBE_FROM) && world_probe_build(game, loader))
+            || (released(WORLD_OPEN_FROM) && world_open_build(game, loader)),
         parental: build.is_some_and(|b| {
             (released(PARENTAL_FROM) && parental_build(b.label)) || released(PARENTAL_OLD_FROM)
         }),
@@ -347,8 +375,9 @@ fn listed_capabilities(
     let version = list.version.as_str();
     if let Some(flags) = jar.features.as_deref() {
         let has = |name: &str| flags.iter().any(|f| f == name);
-        let shared_1_15 =
-            game.starts_with("1.15") && jar.games.iter().any(|g| !g.starts_with("1.15"));
+        let shared_1_15 = !version_at_least(version, GUARD_ALL_FROM)
+            && game.starts_with("1.15")
+            && jar.games.iter().any(|g| !g.starts_with("1.15"));
         let guard = has("guard")
             && (jar.target != "agent" || loader.is_none())
             && !shared_1_15
@@ -359,7 +388,9 @@ fn listed_capabilities(
             && loader.is_some()
             && jar.target != "agent"
             && jar.target != "labymod"
-            && crate::launch::server::opens_worlds(game, loader);
+            && (crate::launch::server::opens_worlds(game, loader)
+                || (version_at_least(version, WORLD_OPEN_FROM)
+                    && !crate::launch::server::quick_play(game)));
         return Capabilities {
             probe: has("probe"),
             touch: has("touch"),
@@ -1534,6 +1565,15 @@ fn find_in<'a>(table: &'a [Jar], game: &str, loader: Option<LoaderKind>) -> Opti
     table
         .iter()
         .find(|j| j.games.contains(&game) && j.target == target && j.pinned())
+}
+
+/// The mod version a game of this release and loader would start with now.
+pub fn coming(
+    listed: Option<&list::List>,
+    game: &str,
+    loader: Option<LoaderKind>,
+) -> Option<String> {
+    choose(JARS, listed, game, loader).map(|pick| pick.version)
 }
 
 /// `fenekskins-*.jar`, in any case (Windows names are case-insensitive).

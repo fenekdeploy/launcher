@@ -313,7 +313,10 @@ export function InstanceDetails({
             />
           )}
         </div>
-        {onPhone() && instance.health === 'ready' && <TouchCard instance={instance} />}
+        {onPhone() && instance.health === 'ready' && (
+          // Another installation never shows the last one's layout, errors or "Undo".
+          <TouchCard key={`touch-${instance.id}`} instance={instance} />
+        )}
         {snapshot !== undefined && <InstanceServersCard instance={instance} snapshot={snapshot} />}
         <InstanceSaves
           // Another installation starts with nothing said of the last one. The keys of

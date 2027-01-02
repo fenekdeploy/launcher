@@ -84,12 +84,12 @@ pub fn jar_ids(game_dir: &Path, relative: &Path) -> BTreeSet<String> {
     };
     let mut found: Vec<String> = Vec::new();
     if let Some(json) = text("fabric.mod.json") {
-        let value: Value = serde_json::from_str(&json).unwrap_or(Value::Null);
+        let value = mod_meta::json::read(&json).unwrap_or(Value::Null);
         found.extend(value["id"].as_str().map(str::to_owned));
         found.extend(strings(&value["provides"]));
     }
     if let Some(json) = text("quilt.mod.json") {
-        let value: Value = serde_json::from_str(&json).unwrap_or(Value::Null);
+        let value = mod_meta::json::read(&json).unwrap_or(Value::Null);
         let loader = &value["quilt_loader"];
         found.extend(loader["id"].as_str().map(str::to_owned));
         found.extend(strings(&loader["provides"]));
@@ -100,7 +100,7 @@ pub fn jar_ids(game_dir: &Path, relative: &Path) -> BTreeSet<String> {
         }
     }
     if let Some(json) = text("mcmod.info") {
-        let value: Value = serde_json::from_str(&json).unwrap_or(Value::Null);
+        let value = mod_meta::json::read(&json).unwrap_or(Value::Null);
         let list = value.as_array().or_else(|| value["modList"].as_array());
         for item in list.into_iter().flatten() {
             found.extend(item["modid"].as_str().map(str::to_owned));

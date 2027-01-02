@@ -1387,7 +1387,9 @@ fn the_words_are_the_services() {
         ("LAUNCH_BUSY", &usage::LAUNCH_BUSY[..]),
         ("LAUNCH_FAILS", &usage::LAUNCH_FAILS[..]),
         ("INSTALL_DENIALS", &usage::INSTALL_DENIALS[..]),
+        ("UPDATE_FAILS", &usage::UPDATE_FAILS[..]),
         ("LOADER_FAILS", &usage::LOADER_FAILS[..]),
+        ("LOADER_STEPS", &usage::LOADER_STEPS[..]),
         ("VERSION_KINDS", &usage::VERSION_KINDS[..]),
         ("TOUCH", &usage::TOUCH[..]),
         ("RESUMES", &usage::RESUMES[..]),
@@ -1398,6 +1400,7 @@ fn the_words_are_the_services() {
         ("FAVS", &usage::FAVS[..]),
         ("ROOM_QUESTS", &usage::ROOM_QUESTS[..]),
         ("MC_FRIENDS", &usage::MC_FRIENDS[..]),
+        ("INVITES", &usage::INVITES[..]),
         ("KEYS", &usage::KEYS[..]),
         ("DUPLICATES", &usage::DUPLICATES[..]),
         ("CRASH_CHANGES", &usage::CRASH_CHANGES[..]),
@@ -1410,6 +1413,8 @@ fn the_words_are_the_services() {
         ("WORLD_RTT", &usage::WORLD_RTT[..]),
         ("WORLD_JITTER", &usage::WORLD_JITTER[..]),
         ("WORLD_LOSS", &usage::WORLD_LOSS[..]),
+        ("WORLD_LAGS", &usage::WORLD_LAGS[..]),
+        ("WORLD_BUSY", &usage::WORLD_BUSY[..]),
     ] {
         assert_eq!(list(name), ours, "{name}");
     }
@@ -1469,7 +1474,9 @@ fn the_words_are_the_services() {
         ("LAUNCH_BUSY", &usage::LAUNCH_BUSY[..]),
         ("LAUNCH_FAILS", &usage::LAUNCH_FAILS[..]),
         ("INSTALL_DENIALS", &usage::INSTALL_DENIALS[..]),
+        ("UPDATE_FAILS", &usage::UPDATE_FAILS[..]),
         ("LOADER_FAILS", &usage::LOADER_FAILS[..]),
+        ("LOADER_STEPS", &usage::LOADER_STEPS[..]),
         ("OSES", &usage::OSES[..]),
         ("VERSION_KINDS", &usage::VERSION_KINDS[..]),
         ("TOUCH", &usage::TOUCH[..]),
@@ -1481,6 +1488,7 @@ fn the_words_are_the_services() {
         ("FAVS", &usage::FAVS[..]),
         ("ROOM_QUESTS", &usage::ROOM_QUESTS[..]),
         ("MC_FRIENDS", &usage::MC_FRIENDS[..]),
+        ("INVITES", &usage::INVITES[..]),
         ("KEYS", &usage::KEYS[..]),
         ("DUPLICATES", &usage::DUPLICATES[..]),
         ("CRASH_CHANGES", &usage::CRASH_CHANGES[..]),
@@ -1499,6 +1507,8 @@ fn the_words_are_the_services() {
         ("WORLD_RTT", &usage::WORLD_RTT[..]),
         ("WORLD_JITTER", &usage::WORLD_JITTER[..]),
         ("WORLD_LOSS", &usage::WORLD_LOSS[..]),
+        ("WORLD_LAGS", &usage::WORLD_LAGS[..]),
+        ("WORLD_BUSY", &usage::WORLD_BUSY[..]),
         ("FENEK", &usage::FENEK[..]),
         ("FENEK_ACTS", &usage::FENEK_ACTS[..]),
         ("LOADERS", &usage::LOADERS[..]),
@@ -2196,6 +2206,8 @@ fn a_phones_title_time_and_graphics_chip_are_words_of_the_service() {
         signature: String::new(),
         fix: Default::default(),
         ours: false,
+        skins_fault: None,
+        skins_eased: None,
         changes: None,
         in_world: None,
     };
@@ -2742,6 +2754,37 @@ async fn minecraft_friends_count_their_step_only() {
     assert_eq!(
         usage[0]["usage"]["events"],
         json!({ "mc_friends:opened": 20, "mc_friends:play_together": 1 })
+    );
+}
+
+#[tokio::test]
+async fn invites_count_their_step_only() {
+    let (_dir, state, stats, fake, _clock) = setup();
+    stats.init(&state);
+    for _ in 0..30 {
+        stats.note(&Note::Event {
+            area: Area::Invite,
+            word: "copied",
+        });
+    }
+    // A code, its link and a friend's nick are never words of the list.
+    for word in [
+        "added",
+        "k7qm3xrp",
+        "https://fenek.to/i/k7qm3xrp",
+        "Kira_Mine",
+    ] {
+        stats.note(&Note::Event {
+            area: Area::Invite,
+            word,
+        });
+    }
+    stats.seal(&state);
+    stats.send(&state).await;
+    let usage = sent_with(&fake, "usage");
+    assert_eq!(
+        usage[0]["usage"]["events"],
+        json!({ "invite:copied": 20, "invite:added": 1 })
     );
 }
 

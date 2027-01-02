@@ -382,6 +382,7 @@ async fn ensure_processed(
             cancel: &cancel,
             log: &log,
             quiet_limit: processors::QUIET_LIMIT,
+            own_step: crate::loader::binpatch::on(),
         })?;
         let bytes = serde_json::to_vec(&files)
             .map_err(|_| LauncherError::internal("Couldn’t save the server’s files."))?;

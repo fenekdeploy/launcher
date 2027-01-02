@@ -57,6 +57,8 @@ import { updateEach } from './updateAll';
 import { duplicateFirst } from '../instances/duplicateFirst';
 import { FixableProblems } from './FixableProblems';
 import { LinksDialog } from './LinksDialog';
+import { CrashSearch } from '../instances/CrashSearch';
+import { useBisect } from '../instances/useBisect';
 import { MoodNews } from '../instances/moods/MoodNews';
 import catalog from './Catalog.module.css';
 import styles from './Mods.module.css';
@@ -722,10 +724,14 @@ export function ContentSection({
 
   const duplicating = duplicateRun !== null && duplicateRun.step !== 'done';
   const updatingAll = (batch !== null && batch.done < batch.total) || duplicating;
+  // A crash search holds the mods until it ends or puts them back: every switch here
+  // would be refused, so its own card stands above the list.
+  const search = useBisect(id);
+  const searching = search.state !== 'idle' && search.state !== 'done';
   // Something else holds the installation (the game runs, it installs): nothing here
   // changes, and the controls say so. A change made here holds them too, but they keep
   // the focus while it goes.
-  const waiting = instance.busy;
+  const waiting = instance.busy || searching;
   const own = working || updatingAll;
   const items = view?.items ?? [];
   // Each offer for a file still there, at its path now.
@@ -1083,7 +1089,8 @@ export function ContentSection({
           <span>{t.dropHint}</span>
         </div>
       )}
-      {instance.busy && <Notice tone="info">{t.busy}</Notice>}
+      {searching && <CrashSearch instanceId={id} status={search} busy={instance.busy} />}
+      {instance.busy && !searching && <Notice tone="info">{t.busy}</Notice>}
       {error !== null && <Notice tone="danger">{error}</Notice>}
       {dropReport !== null && (
         <Notice

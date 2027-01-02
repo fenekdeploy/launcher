@@ -1,0 +1,23 @@
+/* Words in the line itself, underlined: a button would be larger than the error. */
+.report {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  cursor: pointer;
+}
+
+.report:hover {
+  text-decoration-thickness: 2px;
+}
+
+.report:focus-visible {
+  border-radius: var(--radius-xs);
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}

@@ -87,7 +87,7 @@ fn run(
     std::fs::write(&archive, bytes).unwrap();
     let dest = dir.path().join("out");
     std::fs::create_dir(&dest).unwrap();
-    let result = extract(&archive, format, &dest, limits);
+    let result = extract(&archive, format, &dest, limits).map(drop);
     (dir, result)
 }
 
@@ -373,4 +373,77 @@ fn work_is_tried_again_only_while_the_file_is_held() {
     });
     assert!(missing.is_err());
     assert_eq!(tries, 1);
+}
+
+/// A file whose bytes the system will not give.
+struct Refused;
+
+impl Read for Refused {
+    fn read(&mut self, _: &mut [u8]) -> io::Result<usize> {
+        Err(io::ErrorKind::PermissionDenied.into())
+    }
+}
+
+#[test]
+fn a_refused_library_windows_has_too_is_left_out() {
+    let dir = tempfile::tempdir().unwrap();
+    let parts = |name: &str| vec!["bin".to_owned(), name.to_owned()];
+    let mut x = Extractor::new(dir.path(), Limits::default());
+
+    // A Windows without its own copy needs the package's.
+    x.windows_has_own = false;
+    let error = x
+        .file(&parts("ucrtbase.dll"), 4, false, &mut Refused)
+        .unwrap_err();
+    assert_eq!(error.code, ErrorCode::PermissionDenied);
+
+    let dir = tempfile::tempdir().unwrap();
+    let mut x = Extractor::new(dir.path(), Limits::default());
+    x.windows_has_own = true;
+    for name in ["ucrtbase.dll", "api-ms-win-crt-runtime-l1-1-0.dll"] {
+        x.file(&parts(name), 4, false, &mut Refused).unwrap();
+        assert!(!dir.path().join("bin").join(name).exists(), "{name}");
+    }
+    assert_eq!(x.left_out, 2);
+    // Java's own libraries, and the ones Windows does not bring, are never left out.
+    for name in [
+        "java.dll",
+        "vcruntime140.dll",
+        "msvcp140.dll",
+        "ucrtbase.dll.txt",
+    ] {
+        let error = x.file(&parts(name), 4, false, &mut Refused).unwrap_err();
+        assert_eq!(error.code, ErrorCode::PermissionDenied, "{name}");
+    }
+    // Where nothing refuses it, the package's copy is written as before.
+    let mut x = Extractor::new(dir.path(), Limits::default());
+    x.windows_has_own = true;
+    x.file(&parts("UCRTBASE.dll"), 4, false, &mut &b"code"[..])
+        .unwrap();
+    assert_eq!(x.left_out, 0);
+    assert!(dir.path().join("bin").join("UCRTBASE.dll").is_file());
+}
+
+/// On a real Windows: the file is held by another program for good.
+#[cfg(windows)]
+#[test]
+fn a_held_library_does_not_stop_java_on_windows() {
+    use std::os::windows::fs::OpenOptionsExt;
+    let dir = tempfile::tempdir().unwrap();
+    let source = dir.path().join("blob");
+    std::fs::write(&source, b"code").unwrap();
+    let _held = OpenOptions::new()
+        .read(true)
+        .share_mode(0)
+        .open(&source)
+        .unwrap();
+    let dest = dir.path().join("out");
+    std::fs::create_dir(&dest).unwrap();
+    let entry = Listed::File {
+        source: source.clone(),
+        size: 4,
+        executable: false,
+    };
+    let left_out = materialize([("bin/ucrtbase.dll", entry)], &dest, Limits::default()).unwrap();
+    assert_eq!(left_out, 1);
 }

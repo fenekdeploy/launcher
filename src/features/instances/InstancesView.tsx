@@ -255,7 +255,6 @@ export function InstancesView({
         setEditing(false);
         if (id !== selectedId) void select.run(id);
       }}
-      onPlay={onPlay}
     />
   );
 

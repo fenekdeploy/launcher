@@ -1,3 +1,4 @@
+import { FailedCard, RetryButton } from '../../../components/LoadFailed';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { usePhoneBack } from '../../../app/useBackCloses';
 import { Button } from '../../../components/Button';
@@ -131,13 +132,12 @@ export function MoodBuilder({ initialMood = null, maxBlocks, onDone }: MoodBuild
         error === null ? (
           <Loading label={strings.loaders.loading} />
         ) : (
-          <div className={styles.problem}>
-            <Notice tone="danger">{t.failed}</Notice>
-            <Button onClick={retry}>
-              <Icon name="refresh" size={16} />
-              {strings.createForm.retry}
-            </Button>
-          </div>
+          <FailedCard
+            title={strings.loadFailed.title}
+            text={t.failed}
+            report={{ category: 'mods', subcategory: 'catalog' }}
+            actions={<RetryButton onRetry={retry} />}
+          />
         )
       ) : (
         <Builder
@@ -485,7 +485,11 @@ function Builder({
           )}
         </Field>
         {asking !== null && <Approval approval={asking} />}
-        {failure !== null && <Notice tone="danger">{failure}</Notice>}
+        {failure !== null && (
+          <div className={styles.failure}>
+            <Notice tone="danger">{failure}</Notice>
+          </div>
+        )}
         <div className={create.summaryFoot}>
           <Button
             variant="primary"

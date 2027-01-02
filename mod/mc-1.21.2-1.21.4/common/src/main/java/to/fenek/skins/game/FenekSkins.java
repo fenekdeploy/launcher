@@ -12,9 +12,11 @@ import to.fenek.skins.core.SkinImage;
 import to.fenek.skins.core.Skins;
 import to.fenek.skins.core.Texture;
 import to.fenek.skins.probe.Probe;
+import to.fenek.skins.touch.Cover;
 import to.fenek.skins.touch.Touch;
 import com.mojang.authlib.GameProfile;
 import com.mojang.blaze3d.platform.NativeImage;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -24,6 +26,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.events.ContainerEventHandler;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.AccessibilityOnboardingScreen;
 import net.minecraft.client.gui.screens.Overlay;
 import net.minecraft.client.gui.screens.Screen;
@@ -142,6 +146,17 @@ public final class FenekSkins implements Skins.Sink {
                     // A screen's size is the menus' size; the window's getter came in 1.15.
                     Screen screen = Minecraft.getInstance().screen;
                     return screen == null ? null : new int[] {screen.width, screen.height};
+                }
+
+                // What the open menu has to press, for the phone's own keys to step aside.
+                @Override
+                public Object screen() {
+                    return Minecraft.getInstance().screen;
+                }
+
+                @Override
+                public void parts(Object screen, List<Cover.Part> into) {
+                    Cover.read(screen, GuiEventListener.class, ContainerEventHandler.class, into);
                 }
 
                 @Override
@@ -311,7 +326,7 @@ public final class FenekSkins implements Skins.Sink {
     private static ResourceLocation[][] register(Texture texture, byte[] png) {
         ResourceLocation[] frames = new ResourceLocation[texture.frames];
         ResourceLocation[] glows = new ResourceLocation[texture.frames];
-        try (NativeImage image = NativeImage.read(png)) {
+        try (NativeImage image = NativeImage.read(new ByteArrayInputStream(png))) {
             if (image.getWidth() != texture.width || image.getHeight() != texture.height) {
                 return null;
             }

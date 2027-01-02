@@ -745,6 +745,7 @@ export function FavouritesSection({
           {readyAnswer.state === 'failed' && (
             <Notice
               tone="warning"
+              error={readyAnswer.error}
               actions={
                 <Button
                   size="small"
@@ -762,6 +763,7 @@ export function FavouritesSection({
           {friend.state === 'failed' && (
             <Notice
               tone="warning"
+              error={friend.error}
               actions={
                 <>
                   <Button

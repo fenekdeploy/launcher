@@ -3,6 +3,7 @@
 // new badges and a row per reward to put it on. One achievement, several, several for one
 // slot (the figure shows them in turn) and very many (the list folds, the window never
 // grows past the screen) all take this window; a phone shows it as a sheet.
+import { ErrorLine } from '../../components/ErrorLine';
 import {
   type CSSProperties,
   useContext,
@@ -22,6 +23,7 @@ import type {
   Trophy,
 } from '../../lib/contracts';
 import { usePhoneBack } from '../../app/useBackCloses';
+import { saidAs } from '../../lib/ipc';
 import { onPhone } from '../../lib/phone';
 import { useSideways } from '../../lib/phoneScreen';
 import { strings } from '../../lib/strings';
@@ -455,7 +457,8 @@ export function RewardMoment({
         setWaving(true);
         if (list.length === 1) setPinned((list[0] as DecorItem).id);
       })
-      .catch(() => {
+      .catch((e: unknown) => {
+        saidAs(r.wearFailed, e);
         setFailed(true);
       })
       .finally(() => {
@@ -603,11 +606,7 @@ export function RewardMoment({
               {r.moreRewards({ count: got.length - MAX_ROWS })}
             </button>
           )}
-          {failed && (
-            <p className={styles.note} role="alert">
-              {r.wearFailed}
-            </p>
-          )}
+          {failed && <ErrorLine className={styles.note}>{r.wearFailed}</ErrorLine>}
         </div>
         <div className={styles.momentFoot}>
           {asked && !canWear && (

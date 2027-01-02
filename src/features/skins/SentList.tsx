@@ -143,20 +143,24 @@ export function SentList({ onBack }: { onBack: () => void }) {
         </p>
       )}
       {problem !== null && (
-        <div className={styles.catalogProblem}>
-          <Notice tone="warning">{sentProblemText(problem, 'mine')}</Notice>
-          {list === null && (
-            <Button
-              size="small"
-              onClick={() => {
-                setProblem(null);
-                setAttempt((n) => n + 1);
-              }}
-            >
-              {c.retry}
-            </Button>
-          )}
-        </div>
+        <Notice
+          tone="warning"
+          actions={
+            list === null ? (
+              <Button
+                size="small"
+                onClick={() => {
+                  setProblem(null);
+                  setAttempt((n) => n + 1);
+                }}
+              >
+                {c.retry}
+              </Button>
+            ) : undefined
+          }
+        >
+          {sentProblemText(problem, 'mine')}
+        </Notice>
       )}
     </section>
   );

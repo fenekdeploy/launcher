@@ -188,3 +188,53 @@ describe('CrashSearch', () => {
     expect(screen.getByRole('button', { name: 'Restore mods' })).toBeDisabled();
   });
 });
+
+describe('every state of the search', () => {
+  const mod = (file: string, title: string) => ({ file, title });
+  it.each<[string, BisectStatus, RegExp]>([
+    ['reading the mods', { state: 'reading' }, /./],
+    [
+      'two mods together',
+      {
+        state: 'done',
+        end: 'found',
+        runs: 7,
+        mods: [mod('a.jar', 'Create'), mod('b.jar', 'Sodium')],
+        restored,
+      },
+      /Create/,
+    ],
+    [
+      'not the mods',
+      {
+        state: 'done',
+        end: 'notMods',
+        runs: 3,
+        restored,
+        crashRun: RUN,
+      },
+      /./,
+    ],
+    ['the crash did not come back', { state: 'done', end: 'notAgain', runs: 2, restored }, /./],
+    ...(['limit', 'unclear', 'changed', 'failed', 'player'] as const).map(
+      (why): [string, BisectStatus, RegExp] => [
+        `stopped: ${why}`,
+        { state: 'done', end: 'stopped', why, runs: 9, restored },
+        /9/,
+      ],
+    ),
+    ['a damaged record', { state: 'damaged' }, /./],
+  ])('says it: %s', async (_, status, said) => {
+    mockIPC(() => {
+      throw new Error('The files are in use.');
+    });
+    const { container } = render(<CrashSearch instanceId={ID} status={status} busy={false} />);
+    expect(container).toHaveTextContent(said);
+    expect(container.textContent).not.toMatch(/\{|undefined/);
+    // A press that fails says why.
+    const [first] = screen.getAllByRole('button');
+    if (first === undefined) throw new Error('no button');
+    fireEvent.click(first);
+    expect(await screen.findByText(/in use/)).toBeVisible();
+  });
+});

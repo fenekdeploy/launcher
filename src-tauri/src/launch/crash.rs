@@ -16,8 +16,8 @@ pub mod world;
 
 pub use crash_analyze::{
     ANALYZER_VERSION, CLOSED_BY_PLAYER, CONSOLE_QUESTION_LIMIT, CoreDiagnosis, CrashAction,
-    CrashInput, CrashKind, CrashNote, ExitInfo, RunFile, closed_by_its_window, driver_vendor,
-    is_console_question,
+    CrashInput, CrashKind, CrashNote, ExitInfo, RunFile, SkinsFault, closed_by_its_window,
+    driver_vendor, is_console_question,
 };
 #[cfg(test)]
 use crash_analyze::{
@@ -57,6 +57,13 @@ pub struct CrashDiagnosis {
     /// frames counter (`to.fenek.*`). Such groups are fixed first.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub ours: bool,
+    /// The skins mod itself ended the game.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub skins_fault: Option<SkinsFault>,
+    /// What the launcher took from the mod for the next game because of it
+    /// ([`crate::skins_ease`]): the crash window says it, not the cause.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub skins_eased: Option<crate::skins_ease::Step>,
     /// What changed in the installation since its last good game: none
     /// without a record of both launches.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -79,6 +86,8 @@ impl From<CoreDiagnosis> for CrashDiagnosis {
             signature: core.signature,
             fix: CrashFix::default(),
             ours: core.ours,
+            skins_fault: core.skins_fault,
+            skins_eased: None,
             changes: None,
             in_world: None,
         }
@@ -154,6 +163,8 @@ fn diagnosis(kind: CrashKind, details: &[(&str, String)], lines: Vec<String>) ->
         signature: String::new(),
         fix: CrashFix::default(),
         ours: false,
+        skins_fault: None,
+        skins_eased: None,
         changes: None,
         in_world: None,
     }
@@ -177,7 +188,7 @@ fn diagnose_with(
 /// first frames. The computer's causes that speak of a computer become the phone's.
 ///
 /// A Java heap that ran out asks for more memory only up to the phone's own share
-/// (`recommended_heap_mib`, a quarter of it): more makes Android end the game sooner. Other
+/// (`recommended_heap_mib`, a quarter of it, more for a large pack): more makes Android end the game sooner. Other
 /// kinds of running out (Metaspace, an array too big) get no number at all, and a game
 /// that died with no reason from Android is not said to be force-closed.
 pub fn on_phone(
@@ -203,6 +214,11 @@ pub fn on_phone(
     // no reason for it (android.rs, try_wait): nothing says what ended it.
     if d.kind == CrashKind::Killed && exit.is_none() {
         d = self::diagnosis(CrashKind::Unknown, &[], Vec::new());
+        // Android 10 and older tell nobody why: counted apart from a reason that got lost
+        // and from a game that ended by itself.
+        let old = super::phone::device().is_some_and(|d| (1..30).contains(&d.android));
+        let word = if old { "old" } else { "none" };
+        d.details.insert("android".to_owned(), word.to_owned());
     }
     if d.kind == CrashKind::OutOfMemory {
         phone_heap(&mut d, max_heap_mib, recommended_heap_mib);

@@ -1,3 +1,4 @@
+import { ErrorLine } from '../../../components/ErrorLine';
 import { useEffect, useState } from 'react';
 import { Button } from '../../../components/Button';
 import { Confirm } from '../../../components/Confirm';
@@ -646,9 +647,9 @@ function BuildDialog({
           </div>
         )}
         {(problem ?? saveProblem) !== null && (
-          <p className={styles.error} role="alert">
+          <ErrorLine className={styles.error}>
             {m.problems[problem ?? saveProblem ?? 'server']}
-          </p>
+          </ErrorLine>
         )}
         {asking && build !== null ? (
           <Confirm
@@ -946,9 +947,7 @@ export function BuildsTab({ server, onSaved }: { server: MyServer; onSaved: () =
         )}
       </section>
       {problem !== null && editing === null && (
-        <p className={styles.error} role="alert">
-          {m.problems[problem]}
-        </p>
+        <ErrorLine className={styles.error}>{m.problems[problem]}</ErrorLine>
       )}
       {saved !== null && (
         <Notice tone="info" live>

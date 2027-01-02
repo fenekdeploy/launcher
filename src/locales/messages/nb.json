@@ -245,7 +245,6 @@
         "empty": "Ingen videoer ennå. Publiser en video med lenken din i beskrivelsen, og legg den til her.",
         "open": "Åpne",
         "recheck": "Sjekk igjen",
-        "recheckAt": "Sjekk igjen etter {time}",
         "views": "{count, plural, one {# visning} other {# visninger}}",
         "earned": "tjent {amount}",
         "window": "Telleperiode",
@@ -716,11 +715,16 @@
     },
     "bootstrap": {
       "loading": "Laster launcheren…",
-      "errorTitle": "Kunne ikke koble til launcherkjernen",
+      "errorTitle": "Launcheren svarer ikke",
       "retry": "Prøv igjen",
-      "unavailableTitle": "Launcherdata er utilgjengelige",
+      "unavailableTitle": "Kan ikke åpne launcherens mappe",
       "noResponse": "Launcherkjernen svarte ikke.",
-      "refused": "Det gikk ikke på grunn av en feil i selve launcheren. Start launcheren på nytt og prøv igjen, eller oppdater den."
+      "refused": "Det gikk ikke på grunn av en feil i selve launcheren. Start launcheren på nytt og prøv igjen, eller oppdater den.",
+      "errorText": "Prøv igjen. Hvis det ikke hjelper, lukk launcheren og åpne den på nytt.",
+      "unavailableText": "Hvis mappen ligger på en ekstern disk, koble til disken og start launcheren på nytt.",
+      "lockedTitle": "Launcheren er allerede åpen",
+      "lockedText": "En annen åpen launcher bruker spillmappen din. Lukk den og start denne launcheren på nytt.",
+      "restart": "Start på nytt"
     },
     "accountView": {
       "signInAgain": "Logg inn igjen",
@@ -796,7 +800,7 @@
       "launcherLabel": "{name} (Launcher-konto)",
       "launcherCheck": "Sjekk igjen",
       "launcherChecking": "Sjekker…",
-      "launcherNowConfirmed": "E-post bekreftet: Du har nå tilgang til venner og chatter.",
+      "launcherNowConfirmed": "E-post bekreftet. Nå kan du legge til venner og chatte.",
       "launcherStillNotConfirmed": "Ikke bekreftet ennå. Åpne lenken i e-posten og sjekk igjen.",
       "playMode": "Startmodus",
       "modeDemo": "Demo",
@@ -821,8 +825,8 @@
       "gameFull": "Hele spillet",
       "installs": "{count, plural, =0 {Ingen installasjoner} one {# installasjon} other {# installasjoner}}",
       "defaultFor": "Standardspiller: {name}",
-      "defaultNote": "Installasjoner uten egen spiller starter som den merkede spilleren. Nå er det {name}.",
-      "defaultNoneNote": "Ingen spiller er merket. Installasjoner uten egen spiller starter ikke før du merker en.",
+      "defaultNote": "Installasjoner uten egen spiller bruker standardspilleren. Nå er det {name}.",
+      "defaultNoneNote": "Ingen standardspiller er valgt. Installasjoner uten egen spiller starter ikke før du velger en.",
       "rowActions": "Flere valg: {name}",
       "removeFromLauncher": "Fjern fra Launcher",
       "removeName": "Fjern navn",
@@ -835,7 +839,7 @@
       "newNameAs": "Spiller i: {mode}",
       "namePlaceholder": "For eksempel Steve",
       "signingInTitle": "Logger inn på Microsoft…",
-      "launcherConfirmHint": "Åpne lenken i e-posten. Venner og chatter er utilgjengelige til e-postadressen din er bekreftet.",
+      "launcherConfirmHint": "Åpne lenken i e-posten. Venner og chatter er utilgjengelige til du har bekreftet e-postadressen din.",
       "launcherConfirmedButton": "Jeg har bekreftet",
       "launcherSignInEnded": "Logg inn igjen",
       "launcherSignInAgain": "Logg inn igjen",
@@ -846,7 +850,7 @@
       "launcherDeleteMenuHint": "Åpner kontoserverens side, der du trenger passordet ditt",
       "modeTitle": "Spill uten Microsoft",
       "modeWhat": "Hva betyr dette?",
-      "modeExplain": "Slik spiller du med en Launcher-konto eller et navn uten konto. Demo: fem dager i spillet uten flerspiller. Frakoblet: hele spillet uten kontosjekk, men bare så lenge en Microsoft-konto som eier spillet er lagt til på denne datamaskinen.",
+      "modeExplain": "I disse modusene kan du spille med en Fenek-konto eller bare med et navn, uten konto. Demo: fem dager i spillet uten flerspiller. Frakoblet: hele spillet uten kontosjekk, men bare så lenge en Microsoft-konto som eier spillet er lagt til på denne datamaskinen.",
       "modeAddMicrosoft": "Legg til Microsoft-konto",
       "helpTitle": "Hjelp",
       "firstIntro": "Velg hvem du vil spille som. Du kan starte spillet når du har lagt til en Microsoft-konto, en Launcher-konto eller et navn.",
@@ -1081,7 +1085,6 @@
             "set": "Det er ikke plass til flere sett i garderoben. Fjern ett for å lagre et nytt.",
             "skin": "Det er ikke plass til flere skin i garderoben. Fjern et for å lagre et nytt."
           },
-          "retry": "Prøv igjen",
           "noPicture": "Bildet ble ikke lastet inn.",
           "trying": {
             "label": "Prøver",
@@ -1095,7 +1098,8 @@
             "more": "Flere handlinger",
             "noSkin": "Dette settet har ikke noe skin, så skinet du har på deg, blir tatt av."
           },
-          "byNick": "Hent skin etter kallenavn"
+          "byNick": "Hent skin etter kallenavn",
+          "signedOutTitle": "Logg inn på nytt"
         },
         "newSkin": {
           "back": "Garderobe",
@@ -1898,7 +1902,7 @@
           "historyHint": "De siste 10 skinene denne kontoen har brukt i Minecraft, lagres på denne datamaskinen.",
           "changed": "Skinet ble endret på minecraft.net eller i en annen launcher.",
           "noAccount": "Legg til en Microsoft-konto med Minecraft under «Kontoer» for å bruke skin i selve Minecraft.",
-          "separate": "Skinet i launcheren og skinet i Minecraft er uavhengige av hverandre. Spillere med modden til launcheren ser det første, og alle ser det andre.",
+          "separate": "Når du spiller med en Fenek-konto, ser spillere med modden vår skinet ditt fra launcheren. Med en Microsoft-konto ser alle Minecraft-skinet ditt.",
           "worn": "Du bruker nå dette skinet i Minecraft. Alle spillere kan se det på alle servere.",
           "wornOn": "Du bruker nå dette skinet i Minecraft med kontoen {name}. Alle spillere kan se det på alle servere.",
           "wornEverywhere": "Du bruker nå skinet i launcheren og i Minecraft."
@@ -2087,7 +2091,10 @@
             "flower_pauldron": "Blomstrende skuldervern",
             "photo_camera": "Gammelt kamera",
             "ribbon_bow": "Stor sløyfe",
-            "jousting_pennant": "Riddervimpel"
+            "jousting_pennant": "Riddervimpel",
+            "lightning_wings": "Lynvinger",
+            "storm_crown": "Stormkrone",
+            "storm_cub": "Ung stormdrage"
           }
         },
         "guest": {
@@ -2218,12 +2225,25 @@
       "launcherEmailSave": "Lagre",
       "launcherEmailFixed": "Vi har sendt en lenke til {email}. Åpne den for å bekrefte e-postadressen din.",
       "launcherEmailBounced": "e-posten kom ikke fram",
-      "launcherBouncedHint": "E-posten kom i retur: E-postadressen finnes ikke. Sjekk adressen og rett den, så sender vi en ny e-post."
+      "launcherBouncedHint": "E-posten kom i retur: E-postadressen finnes ikke. Sjekk adressen og rett den, så sender vi en ny e-post.",
+      "launcherEmailFull": "postboksen er full",
+      "launcherFullHint": "Vi kunne ikke levere e-posten fordi postboksen din er full. Slett noen e-poster og trykk på «Send e-post på nytt», eller bruk en annen e-postadresse."
     },
     "confirmEmail": {
       "resent": "E-post sendt. Sjekk også søppelpostmappen.",
-      "openAccounts": "Åpne Kontoer",
-      "text": "Dette blir tilgjengelig når du har bekreftet e-postadressen din. Åpne lenken i e-posten vi sendte deg, og trykk på «Sjekk igjen»."
+      "text": "Dette blir tilgjengelig når du har bekreftet e-postadressen din.",
+      "title": "Du trenger bare å bekrefte e-postadressen din",
+      "how": "Åpne lenken i e-posten, og trykk deretter på «Sjekk igjen».",
+      "late": "Akkurat nå tar det lengre tid enn vanlig før e-post kommer fram, noen ganger flere timer. E-posten din kommer av seg selv, så du trenger ikke be om en ny.",
+      "change": "Endre",
+      "sending": "Sender…",
+      "sent": "Sendt",
+      "changed": "Vi har sendt en lenke til den nye adressen.",
+      "bounced": "E-posten vår kom i retur: denne postkassen finnes ikke. Sjekk adressen.",
+      "notYet": "Ikke bekreftet ennå. Åpne lenken i e-posten. Sjekk søppelposten hvis du ikke finner den.",
+      "again": "Send på nytt",
+      "notYetLate": "Ikke bekreftet ennå: e-posten er fortsatt på vei.",
+      "full": "Postkassen din er full, så e-posten vår kom ikke fram. Slett noen e-poster, og trykk deretter på «Send på nytt»."
     },
     "phoneSignIn": {
       "title": "Logg inn fra mobilen",
@@ -3131,6 +3151,11 @@
           "title": "Spillet krasjet utenfor Java på telefonen",
           "cause": "Spillet krasjet i maskinkode{module, select, none {} other { ({module})}}{signal, select, none {} other {, signal {signal}}}.",
           "fix": "Start spillet igjen. Hvis det fortsetter, send oss krasjrapporten, slik at vi kan finne ut hva som går galt på denne telefonen."
+        },
+        "not_responding": {
+          "title": "Spillet frøs og ble lukket",
+          "cause": "Spillvinduet sluttet å svare og ble lukket. Som oftest skyldes det at spillet har for lite minne, eller at datamaskinen er opptatt med andre programmer.",
+          "fix": "Lukk andre programmer og start spillet på nytt. Hvis det fryser igjen, senk gjengivelsesavstanden eller slå av shaders."
         }
       },
       "helper": {
@@ -3315,6 +3340,21 @@
         "title": "LabyMod ble stoppet for din sikkerhet",
         "cause": "Filene til LabyMod ble endret eller skadet, så Launcheren hindret dem i å kjøre.",
         "fix": "Trykk på «Reparer», så laster Launcheren ned filene på nytt."
+      },
+      "windowLoading": {
+        "title": "Spillet ble lukket under innlasting",
+        "cause": "Spillvinduet frøs og ble lukket. Store modpakker fryser i noen minutter ved oppstart. Det er normalt, bare vent.",
+        "fix": "Start spillet på nytt og la vinduet være i fred, selv om Windows sier at det ikke svarer. Lukk andre programmer først, så lastes spillet inn raskere."
+      },
+      "skinsLooks": {
+        "title": "Det oppsto en feil i modden vår Fenek Skins",
+        "cause": "Dette er vår feil, du har ikke ødelagt noe. Vi har allerede slått av den flagrende kappen og de kosmetiske gjenstandene i denne installasjonen. Du beholder skinet ditt, så bare spill videre.",
+        "fix": "Alt kommer tilbake av seg selv når en rettet versjon av Fenek Skins kommer ut, eller når du endrer moddene dine. Feilrapporten din hjelper oss med å løse problemet raskere."
+      },
+      "skinsAway": {
+        "title": "Det oppsto en feil i modden vår Fenek Skins",
+        "cause": "Dette er vår feil, du har ikke ødelagt noe. Vi har allerede fjernet Fenek Skins fra denne installasjonen, så bare spill videre. Modden kommer tilbake av seg selv når vi har rettet feilen.",
+        "fix": "Alt kommer tilbake av seg selv når en rettet versjon av Fenek Skins kommer ut, eller når du endrer moddene dine. Feilrapporten din hjelper oss med å løse problemet raskere."
       }
     },
     "reports": {
@@ -3349,8 +3389,7 @@
       "tellMore": "Fortell mer",
       "reportShown": "Rapporter feilen",
       "brokenTitle": "Denne siden kunne ikke vises",
-      "brokenBody": "Det oppstod en feil i launchervinduet, men resten av launcheren fungerer fortsatt. Prøv igjen, last inn vinduet på nytt eller send en rapport.",
-      "tryAgain": "Prøv igjen",
+      "brokenBody": "De andre delene fungerer fortsatt. Prøv igjen. Hvis det ikke hjelper, last inn vinduet på nytt.",
       "reload": "Last inn vinduet på nytt",
       "offerShort": "Send rapport",
       "refused": "Tjenesten godtok ikke rapporten, så vi har ikke mottatt den. Skriv til oss hvis feilen oppstår igjen."
@@ -5066,7 +5105,10 @@
         "tooBig": "Denne modpakken har {count, plural, one {# mod} other {# mods}}. Den trenger omtrent {needs} GB minne, men på denne telefonen får spillet omtrent {gets} GB.",
         "forComputer": "Lagre for bruk på PC",
         "savedForComputer": "Lagret for bruk på PC",
-        "installAnyway": "Installer likevel"
+        "installAnyway": "Installer likevel",
+        "tooBigPc": "Denne modpakken trenger omtrent {needs} GB minne, men på denne datamaskinen får spillet omtrent {gets} GB. Det kan fryse eller krasje.",
+        "videoReview": "Videoanmeldelse",
+        "videoWatch": "Se, {count, plural, one {# minutt} other {# minutter}}"
       },
       "add": {
         "title": "Legg til {title} i {name}",
@@ -6548,7 +6590,7 @@
         "signed_out": "Logg inn på Launcher-kontoen din igjen.",
         "network": "Kan ikke nå serveren vår for verdener. Sjekk tilkoblingen din.",
         "server": "Serveren vår for verdener virker ikke akkurat nå. Prøv igjen senere.",
-        "too_many": "For mange forsøk. Vent et minutt.",
+        "too_many": "For mange forsøk. Prøv igjen senere.",
         "invalid": "Serveren vår for verdener godtok ikke denne forespørselen.",
         "not_found": "Dette rommet finnes ikke lenger.",
         "forbidden": "Bare rommets eier eller en administrator kan gjøre dette.",
@@ -6839,7 +6881,13 @@
         "missingMany": "Vi fant ikke disse modsene. Dere kan fortsatt spille sammen med dem: Be vennen din installere dem også, og inviter vennen fra enspillerverdenen din.",
         "stop": "Avbryt",
         "remove": "Fjern",
-        "play": "Åpne spillet"
+        "play": "Åpne spillet",
+        "passOne": "{mod} finnes ikke i katalogen. Vi kan sende den til vennene dine sammen med verdenen.",
+        "passMany": "Disse modsene finnes ikke i katalogen. Vi kan sende dem til vennene dine sammen med verdenen.",
+        "pass": "{count, plural, one {Send modden} other {Send modsene}}",
+        "passed": "{count, plural, one {Vi sjekker modden din. Verdenen din opprettes automatisk når alt er klart.} other {Vi sjekker modsene dine. Verdenen din opprettes automatisk når alt er klart.}}",
+        "refusedOne": "{mod} ble ikke godkjent i sjekken vår. Fjern den fra installasjonen og opprett verdenen på nytt.",
+        "refusedMany": "Disse modsene ble ikke godkjent i sjekken vår. Fjern dem fra installasjonen og opprett verdenen på nytt."
       },
       "signedOut": {
         "ownTitle": "Din egen verden med venner",
@@ -6941,7 +6989,11 @@
         "missingMany": "{count, plural, one {Fant ikke # mod} other {Fant ikke # modder}}",
         "missingHint": "{count, plural, one {Vennene dine må installere den selv.} other {Vennene dine må installere dem selv.}}",
         "failedTitle": "Kunne ikke åpne verdenen for venner",
-        "again": "Prøv igjen"
+        "again": "Prøv igjen",
+        "checkOne": "Sjekker {mod}",
+        "passHint": "{count, plural, one {Vi kan sende den til vennene dine, så de slipper å installere noe.} other {Vi kan sende dem til vennene dine, så de slipper å installere noe.}}",
+        "refusedOne": "{mod} bestod ikke sjekken",
+        "refusedMany": "{count, plural, one {# mod bestod ikke sjekken} other {# modder bestod ikke sjekken}}"
       },
       "openCount": "Åpen · {online} av {max}",
       "playingCount": "{online} av {max}",
@@ -6999,8 +7051,35 @@
           "searching": "Leter",
           "checking": "Sjekker",
           "ready": "Klar",
-          "not_found": "Ikke funnet"
+          "not_found": "Ikke funnet",
+          "refused": "Ikke godkjent"
         }
+      },
+      "openFailed": "Kunne ikke åpne denne verdenen",
+      "leaveOwn": {
+        "title": "Bli med i «{room}»?",
+        "text": "Verdenen din «{world}» lagres, spillet ditt lukkes, og du blir med i vennens verden.",
+        "guests": "{count, plural, one {{names} spiller i verdenen din nå. Den vil bli lukket for denne spilleren.} other {{names} spiller i verdenen din nå. Den vil bli lukket for dem.}}",
+        "yes": "Lukk verdenen min og bli med",
+        "saving": "Lagrer verdenen din…",
+        "no": "Bli i verdenen min",
+        "stays": "Spillet ditt lukkes, og du blir med vennen din. «{world}» forblir åpen, slik at vennene dine kan spille videre der.",
+        "closes": "Denne datamaskinen har ikke nok minne til to verdener samtidig. «{world}» lagres og lukkes.",
+        "go": "Bli med vennen min",
+        "game": "«{world}» er fortsatt åpen. Spillet lagres og lukkes, og du blir med i vennens verden.",
+        "closeGame": "Lukk spillet og bli med",
+        "keep": "Fortsett å spille",
+        "closingGame": "Lukker spillet…"
+      },
+      "shortOfMemory": {
+        "title": "Ikke nok minne til å åpne denne verdenen",
+        "text": "Denne datamaskinen har {have} GB minne. Verdenen og spillet ditt trenger til sammen minst {need} GB.",
+        "single": "Inviter venner til en enkeltspillerverden",
+        "singleHint": "De blir med direkte i spillet ditt, så det trengs mindre minne.",
+        "singleAction": "Velg et spill",
+        "handoff": "Overlat denne verdenen til en venn",
+        "handoffHint": "En venn med en kraftigere datamaskin åpner verdenen, og du blir med.",
+        "handoffAction": "Velg en venn"
       }
     },
     "advancements": {
@@ -7946,8 +8025,8 @@
       "quiet": "Tregere mens du spiller",
       "faster": "Raskere",
       "fasterTitle": "Last ned med full hastighet til de pågående nedlastingene er ferdige",
-      "preparingPack": "Klargjøres i katalogen",
-      "preparingPackCount": "Klargjøres i katalogen: {kept} av {total}",
+      "preparingPack": "Katalogen klargjør modpakken",
+      "preparingPackCount": "Katalogen klargjør modpakken: {kept} av {total}",
       "retryWithoutCopy": "Prøv igjen uten kopi",
       "content": {
         "what": "{kind, select, mods {Legger til «{title}»} world {Legger til kartet «{title}»} update_all {Oppdaterer {total, plural, one {# fil} other {# filer}}} mood_add {Legger til modgruppen «{title}»} fav_install {Installerer {total, plural, one {# prosjekt} other {# prosjekter}} fra favoritter} other {Oppdaterer moddene i stemningen}}",
@@ -7958,7 +8037,11 @@
         "favSkipped": "{count, plural, one {# prosjekt kunne ikke installeres.} other {# prosjekter kunne ikke installeres.}}",
         "removeNamed": "Fjern «{name}» fra nedlastinger",
         "waiting": "{what}. Starter når den pågående oppgaven er ferdig."
-      }
+      },
+      "operation": "{kind, select, repair {Reparerer} other {Installerer}}",
+      "inQueue": "I kø",
+      "toQueue": "Legg i kø",
+      "waitsShort": "Venter på internett"
     },
     "friends": {
       "open": "Venner og chatter",
@@ -8022,7 +8105,6 @@
       "you": "Du",
       "readOnly": "Dere er ikke venner lenger. Du kan lese denne chatten, men ikke skrive i den.",
       "online": "Pålogget",
-      "playing": "Spiller {game}",
       "showOnline": "Vis venner når jeg er pålogget",
       "muted": "En moderator har gitt deg skriveforbud. Du kan ikke sende meldinger før {until}.",
       "mutedForGood": "En moderator har gitt deg skriveforbud. Du kan ikke sende meldinger.",
@@ -8030,7 +8112,7 @@
       "bannedForGood": "En moderator har stengt tilgangen din til venner og chatter.",
       "spam": "Søppelmeldinger",
       "declineAll": "Avslå alle",
-      "emailNeeded": "Venner og chatter blir tilgjengelige når du bekrefter e-postadressen din. Åpne lenken i e-posten vi sendte deg, og trykk deretter på «Sjekk igjen».",
+      "emailNeeded": "Venner og chatter blir tilgjengelige når du har bekreftet e-postadressen din.",
       "checking": "Sjekker…",
       "loadingMessages": "Laster meldinger…",
       "connecting": "Kobler til…",
@@ -8126,11 +8208,11 @@
       "problems": {
         "signed_out": "Logg inn på launcherkontoen din igjen.",
         "network": "Vi får ikke kontakt med venneserveren vår. Prøv igjen senere.",
-        "no_such_nick": "Ingen har dette kallenavnet.",
+        "no_such_nick": "Ingen har dette kallenavnet. Spør vennen din om kallenavnet i Fenek. Det kan være annerledes enn i Minecraft.",
         "yourself": "Det er deg.",
         "you_blocked": "Du har blokkert denne personen. Opphev blokkeringen først.",
         "limit": "Du har nådd grensen for venner, forespørsler eller grupper.",
-        "too_many": "Det går for fort. Vent litt og prøv igjen.",
+        "too_many": "For mange forsøk akkurat nå. Prøv igjen senere.",
         "not_friends": "Dette kan du bare gjøre med venner.",
         "not_owner": "Bare eieren av gruppen kan gjøre dette.",
         "invalid": "Det går ikke an.",
@@ -8138,7 +8220,8 @@
         "muted": "En moderator har midlertidig hindret deg i å sende meldinger.",
         "banned": "En moderator har stengt tilgangen din til venner og chatter.",
         "email_not_confirmed": "Du må bekrefte e-postadressen din for å bruke venner og chatter. Åpne e-posten vi sendte deg, eller send den på nytt under Kontoer.",
-        "links_paused": "Lenker er midlertidig slått av fordi den samme lenken ble sendt fra kontoen din til mange venner. Hvis det ikke var deg, må du endre passordet til Microsoft-kontoen din. Lenker vil fungere igjen om et par timer."
+        "links_paused": "Lenker er midlertidig slått av fordi den samme lenken ble sendt fra kontoen din til mange venner. Hvis det ikke var deg, må du endre passordet til Microsoft-kontoen din. Lenker vil fungere igjen om et par timer.",
+        "no_such_invite": "Denne invitasjonen virker ikke lenger. Be vennen din om en ny lenke."
       },
       "benefits": {
         "chats": {
@@ -8350,7 +8433,7 @@
       "fenek": {
         "name": "Fenek",
         "role": "Launcherens KI-hjelper",
-        "preview": "Jeg hjelper deg med mods, krasj og å spille med venner",
+        "preview": "Jeg kan hjelpe med mods og krasj",
         "tip": "Fenek er en KI-hjelper og kan ta feil. Ikke send passord, e-postadresser eller telefonnumre.",
         "tipOk": "Skjønner",
         "greeting": "Hei! Jeg er Fenek. Spør meg om installasjoner, mods, å spille med venner eller krasj, så finner jeg svar i hjelpesidene våre.",
@@ -8382,7 +8465,7 @@
           "busy": "Mange spillere spør Fenek akkurat nå. Prøv igjen om et minutt.",
           "slow": "Fenek brukte for lang tid på å svare. Spør på nytt.",
           "muted": "Du kan ikke skrive i chatter akkurat nå.",
-          "banned": "Kontoen din har ikke tilgang til chatter.",
+          "banned": "Denne kontoen har ikke tilgang til chat.",
           "email_not_confirmed": "Bekreft e-postadressen din for å spørre Fenek.",
           "invalid": "Spørsmålet kan ikke sendes. Skriv det kortere.",
           "server": "Noe gikk galt. Prøv igjen."
@@ -8396,9 +8479,9 @@
         "crashAsk": "Spør Fenek",
         "crashQuestion": "Spillet mitt stoppet: {cause}.",
         "crashGame": "Minecraft {version}.",
-        "crashMods": "Det ser ut til å skyldes disse modene: {mods}.",
+        "crashMods": "Disse moddene kan ha forårsaket krasjet: {mods}.",
         "crashWhat": "Hva skal jeg gjøre?",
-        "suggest": "Foreslå til hjelpesidene",
+        "suggest": "Foreslå dette til hjelpesidene",
         "suggestHint": "Bare dette spørsmålet sendes til teamet, uten navnet ditt eller resten av samtalen. Teamet legger til svar på slike spørsmål i hjelpesidene.",
         "suggested": "Takk! Teamet vil se hva de kan legge til i hjelpesidene.",
         "suggestedMark": "Sendt til teamet",
@@ -8420,15 +8503,15 @@
           "place": "Installasjonen «{name}» · Minecraft {version}",
           "into": "I «{name}» · Minecraft {version}",
           "installDone": "{title} er installert",
-          "already": "Det er allerede slik her",
+          "already": "Dette er allerede stilt inn",
           "memory": "Minne til spillet: {amount}",
           "memoryAuto": "Launcheren velger minnemengden",
           "memoryDone": "Spillet får {amount}",
-          "memoryAutoDone": "Launcheren velger minnemengden",
-          "gamepadOn": "Slå på spilling med håndkontroller",
-          "gamepadOff": "Slå av spilling med håndkontroller",
-          "gamepadOnDone": "Spilling med håndkontroller er på",
-          "gamepadOffDone": "Spilling med håndkontroller er av",
+          "memoryAutoDone": "Launcheren velger hvor mye minne spillet får",
+          "gamepadOn": "Slå på støtte for håndkontroller",
+          "gamepadOff": "Slå av støtte for håndkontroller",
+          "gamepadOnDone": "Støtte for håndkontroller er på",
+          "gamepadOffDone": "Støtte for håndkontroller er av",
           "compatOn": "Slå på kompatibilitetsmodus",
           "compatOff": "Slå av kompatibilitetsmodus",
           "compatOnDone": "Kompatibilitetsmodus er på",
@@ -8449,19 +8532,19 @@
           "newInstallationDone": "Skjemaet er åpent",
           "installFailed": "Kunne ikke installere {title}. Se hvorfor under Mods",
           "chooseInstallation": "Velg en installasjon",
-          "installNoneFits": "{title} passer ikke til noen av installasjonene dine",
+          "installNoneFits": "{title} fungerer ikke med noen av installasjonene",
           "noInstallations": "Du har ingen installasjoner ennå",
           "packWhere": "Den får sin egen installasjon",
           "pageOpened": "Siden er åpen",
-          "graphicsOpengl": "Vis spillet med OpenGL",
-          "graphicsVulkan": "Vis spillet med Vulkan",
-          "graphicsGame": "La spillet velge grafikkmetode",
-          "graphicsDone": "Spillet bruker {name} til grafikken",
-          "graphicsGameDone": "Spillet velger selv grafikkmetode",
+          "graphicsOpengl": "Bruk OpenGL til grafikken",
+          "graphicsVulkan": "Bruk Vulkan til grafikken",
+          "graphicsGame": "La spillet velge mellom OpenGL og Vulkan",
+          "graphicsDone": "Spillet bruker nå {name} til grafikken",
+          "graphicsGameDone": "Spillet velger nå mellom OpenGL og Vulkan",
           "graphicsNotOffered": "Dette kan bare endres i Minecraft 26.2 og nyere",
           "updateMods": "Oppdater mods",
           "updateModsDone": "Mods oppdatert: {count}",
-          "updateModsSome": "Oppdatert: {count}. Ikke oppdatert: {failed}. Se hvilke under Mods",
+          "updateModsSome": "Oppdatert: {count}. Mislyktes: {failed}. Åpne Mods for å se hvilke",
           "updateModsNone": "Alle mods er oppdatert",
           "copy": "Lag en kopi av installasjonen",
           "copyDone": "Kopien er klar: {name}",
@@ -8477,7 +8560,7 @@
           "padOff": "Slå av håndkontrollstyring i launcheren",
           "padOnDone": "Launcheren kan styres med håndkontroller",
           "padOffDone": "Håndkontrolleren styrer ikke lenger launcheren",
-          "crash": "Åpne vinduet for siste krasj",
+          "crash": "Vis det siste krasjet",
           "noCrash": "Spillet har ikke krasjet i det siste",
           "memoryTooMuch": "Denne datamaskinen kan gi spillet høyst {amount}",
           "newGame": "Minecraft {version}",
@@ -8501,36 +8584,36 @@
           "duringGame": "Mens du spiller: {how}",
           "during": {
             "keep_open": "hold launcheren åpen",
-            "unload_and_return": "skjul launcheren og vis den igjen etterpå",
+            "unload_and_return": "skjul launcheren og vis den igjen når spillet avsluttes",
             "close_launcher": "lukk launcheren"
           },
-          "startOn": "Start launcheren med datamaskinen",
-          "startOff": "Ikke start launcheren med datamaskinen",
-          "startOnDone": "Launcheren starter med datamaskinen",
-          "startOffDone": "Launcheren starter ikke lenger automatisk",
+          "startOn": "Åpne launcheren når datamaskinen starter",
+          "startOff": "Ikke åpne launcheren når datamaskinen starter",
+          "startOnDone": "Launcheren åpnes når datamaskinen starter",
+          "startOffDone": "Launcheren åpnes ikke lenger når datamaskinen starter",
           "discordOn": "Vis hva du spiller i Discord",
           "discordOff": "Slutt å vise hva du spiller i Discord",
           "discordOnDone": "Discord viser hva du spiller",
           "discordOffDone": "Discord viser ikke lenger hva du spiller",
           "meteredOn": "Spør før store nedlastinger",
           "meteredOff": "Ikke spør før store nedlastinger",
-          "meteredOnDone": "Du blir spurt før store nedlastinger",
-          "meteredOffDone": "Du blir ikke lenger spurt før store nedlastinger",
+          "meteredOnDone": "Launcheren spør før store nedlastinger",
+          "meteredOffDone": "Launcheren spør ikke før store nedlastinger",
           "launcherUpdate": "Se etter en ny versjon av launcheren",
-          "launcherUpdateFound": "Versjon {version} er ute: du får tilbud om den øverst i launcheren",
+          "launcherUpdateFound": "Versjon {version} er tilgjengelig. Launcheren kan oppdateres øverst i vinduet",
           "launcherUpdateNone": "Du har den nyeste versjonen",
           "backup": "Sikkerhetskopier installasjonen med verdener",
           "backupDone": "Sikkerhetskopien er laget",
           "inviteFriends": "Inviter venner til verdenen din",
           "packCode": "Lag en kode så venner kan få denne installasjonen",
           "packCodeDone": "Koden til vennene dine: {code}",
-          "bringIn": "Hent en installasjon fra en annen launcher",
-          "diagnostics": "Lagre en fil om launcheren til teamet",
+          "bringIn": "Flytt en installasjon fra en annen launcher",
+          "diagnostics": "Lagre en launcherrapport til teamet",
           "diagnosticsDone": "Filen er lagret",
           "wear": "Ta på {name}",
           "wearDone": "Du har på deg {name}",
           "cosmeticMissing": "Det finnes ingen pyntegjenstand som heter {name}",
-          "cosmeticLocked": "Du har ikke låst opp {name} ennå",
+          "cosmeticLocked": "{name} er ikke låst opp ennå",
           "capeMissing": "Du har ingen kappe som heter {name}",
           "backupWorld": "Sikkerhetskopier verdenen {name}",
           "backupWorldDone": "Verdenen {name} er sikkerhetskopiert",
@@ -8549,12 +8632,77 @@
           },
           "again": "Prøv et annet svar",
           "askAgain": "Det hjalp ikke. Prøv et annet svar."
+        },
+        "team": {
+          "name": "Fenek-teamet",
+          "role": "Svar på klagen din",
+          "people": "Det er mennesker som skriver, ikke en bot",
+          "preview": "Fenek-teamet: {text}"
         }
       },
       "safetyTipShort": "Ikke del passordet ditt eller koder fra e-post og SMS med noen, ikke engang venner.",
       "askTitle": "Logg inn for å spørre Fenek",
       "askSignedOut": "Vi har lagret spørsmålet ditt. Du finner det her når du har logget inn. Det er gratis å ha en konto.",
-      "askFirst": "Den kan hjelpe deg med modder, krasj og å spille med venner. Det er gratis å lage en konto."
+      "askFirst": "Den kan hjelpe deg med modder, krasj og å spille med venner. Det er gratis å lage en konto.",
+      "bring": {
+        "title": "Er ikke vennen din på Fenek ennå?",
+        "text": "Send en invitasjon. Så snart vennen installerer launcheren, blir dere venner.",
+        "noneTitle": "Ingen på Fenek heter {nick}",
+        "noneText": "Spør vennen din om kallenavnet her. Det kan være annerledes enn i Minecraft. Send en invitasjon hvis vennen ikke er på Fenek ennå.",
+        "copy": "Kopier",
+        "copied": "Kopiert",
+        "copiedHint": "Lim nå inn invitasjonen i en valgfri chat med vennen din.",
+        "send": "Send til en venn",
+        "qr": "QR-kode",
+        "qrHint": "Er vennen din ved siden av deg? Be vennen rette mobilkameraet hit.",
+        "message": "La oss spille Minecraft sammen! Skaff deg Fenek med denne lenken, så blir vi venner med en gang: {url}",
+        "came": "{opened} åpnet lenken, {friends} ble venner",
+        "more": "Mer",
+        "fresh": "Endre lenken",
+        "askTitle": "{nick} vil spille med deg",
+        "askText": "Du kom hit via en invitasjon fra denne spilleren. Bli venner for å se hvem som spiller hva, og bli med i hverandres verdener.",
+        "askYes": "Legg til venn",
+        "askNo": "Ikke nå",
+        "places": {
+          "vk": "VK",
+          "telegram": "Telegram",
+          "whatsapp": "WhatsApp",
+          "line": "LINE",
+          "viber": "Viber",
+          "messenger": "Messenger",
+          "kakaotalk": "KakaoTalk",
+          "zalo": "Zalo",
+          "wechat": "WeChat",
+          "qq": "QQ",
+          "discord": "Discord"
+        },
+        "pasteHint": "Invitasjonen er kopiert. Lim den inn i chatten med vennen din i {app}.",
+        "failed": "Kunne ikke hente invitasjonslenken din.",
+        "retry": "Prøv igjen",
+        "renewed": "Lenken er endret. Den gamle virker ikke lenger.",
+        "friendsAlready": "Du og {nick} er allerede venner.",
+        "badTitle": "Denne invitasjonen virker ikke",
+        "ok": "Skjønner",
+        "copyFailed": "Kunne ikke kopiere. Prøv igjen.",
+        "rewardFirst": "Når den første vennen din spiller",
+        "rewardMore": "For {count, plural, one {# venn som spiller} other {# venner som spiller}}",
+        "tryOn": "Prøv på",
+        "rewardsTitle": "Belønninger for nye venner",
+        "rewardNeed": "{count, plural, one {# venn} other {# venner}}",
+        "rewardGot": "Din",
+        "rewardsNote": "En venn teller så snart vennen har kommet via lenken din og spilt for første gang.",
+        "rewardPlayed": "{played} av {count} har spilt",
+        "rewardOf": "{played} av {count}",
+        "rewardsOpen": "Belønninger",
+        "copyInvite": "Kopier invitasjonen",
+        "guestsTitle": "Kom via lenken din",
+        "guestStates": {
+          "counted": "Har spilt",
+          "waits": "Har ikke spilt ennå",
+          "known": "Hadde Fenek fra før"
+        },
+        "guestsAll": "Vis alle ({count})"
+      }
     },
     "voice": {
       "call": "Ring",
@@ -8634,18 +8782,18 @@
         "pushKeyChoose": "Velg en tast",
         "pushKeyChange": "Endre",
         "pushKeyListening": "Trykk på en tast eller museknapp… Trykk Esc for å avbryte.",
-        "pushKeyHint": "Hold den inne for å snakke, også i spillet. Spillet registrerer også tastetrykket.",
+        "pushKeyHint": "Hold tasten inne for å snakke, også i spillet. Spillet registrerer også tastetrykket.",
         "pushKeyMac": "På macOS vil systemet be deg gi Launcheren tilgang under Tilgjengelighet i innstillingene. Uten dette virker tasten bare i Launcher-vinduet.",
         "pushKeyNone": "Velg en tast. Mikrofonen slås ikke på før du har valgt en.",
         "keyWindowOnly": "Systemet lar ikke Launcheren registrere tastetrykk i andre vinduer, så tasten virker bare her. På macOS gir du Launcheren tilgang under Systeminnstillinger → Personvern og sikkerhet → Tilgjengelighet.",
         "thresholdValue": "{value} dB",
         "autoGain": "Automatisk volumjustering",
-        "autoGainHint": "Øker lyden fra lave mikrofoner gradvis og demper plutselige rop.",
+        "autoGainHint": "Forsterker lave stemmer gradvis og demper plutselige rop.",
         "hotkeys": "Hurtigtaster",
         "muteKey": "Slå av mikrofon",
         "deafenKey": "Slå av lyd",
         "keyClear": "Fjern",
-        "hotkeysHint": "Trykk for å slå av eller på under en samtale, også mens du spiller. Tastetrykket blir også registrert i spillet."
+        "hotkeysHint": "Tastene slår mikrofonen og lyden av eller på under en samtale, også mens du spiller. Tastetrykket blir også registrert i spillet."
       },
       "keys": {
         "left": "{key} (venstre)",
@@ -9454,22 +9602,12 @@
       "createButton": "Opprett"
     },
     "touch": {
-      "title": "Berøringskontroll på mobil",
-      "intro": "Dette er knappene som vises oppå spillet i denne installasjonen. For å flytte dem åpner du menyen i spillet og trykker på «Oppsett».",
-      "none": "Denne installasjonen har ikke et eget oppsett. Spillet bruker derfor oppsettet du har lagret for alle installasjoner, eller standardoppsettet.",
-      "preset": "Forhåndsdefinert oppsett: «{name}».",
-      "own": "Denne installasjonens eget oppsett, endret i spillet: {scheme}.",
-      "broken": "Kan ikke lese oppsettsfilen. Spillet bruker standardoppsettet i stedet.",
+      "title": "Berøringskontroll",
+      "intro": "Disse knappene vises oppå spillet. Du kan plassere dem her eller i selve spillet: åpne menyen i spillet og trykk på «Oppsett».",
+      "broken": "Oppsettsfilen er skadet. Derfor er standardoppsettet aktivt.",
       "loading": "Leser oppsettet …",
       "presets": "Ferdige oppsett",
-      "next": "Gjelder fra neste gang spillet startes.",
-      "busy": "Du kan ikke endre oppsettet mens spillet kjører eller installeres.",
-      "replace": "Vil du erstatte denne installasjonens eget oppsett med «{name}»? Knappeplasseringene dine går tapt.",
-      "replaceYes": "Erstatt",
-      "cancel": "Avbryt",
-      "drop": "Fjern installasjonens oppsett",
-      "dropOwn": "Vil du fjerne denne installasjonens eget oppsett? Spillet bruker det felles oppsettet eller standardoppsettet.",
-      "dropYes": "Fjern",
+      "drop": "Tilbakestill til standard",
       "help": "Slik bruker du dem",
       "schemes": {
         "pad": "Styrekors og trykk",
@@ -9493,6 +9631,61 @@
         "large": "Alt er 1,3 ganger større",
         "minimal": "Bare det viktigste, mer gjennomsiktige knapper",
         "left": "Styrespak til høyre"
+      },
+      "arrange": "Plasser knappene",
+      "share": "Del",
+      "load": "Last inn",
+      "more": "Mer",
+      "forAll": "Bruk for alle installasjoner",
+      "running": "Spillet kjører. Flytt foreløpig knappene i spillet: meny → «Oppsett».",
+      "done": "Oppsettet er aktivt",
+      "undo": "Angre",
+      "saveFailed": "Oppsettet ble ikke lagret. Det gamle er fortsatt i bruk.",
+      "ownKeys": "{count, plural, =0 {Ingen egendefinerte knapper} one {# egendefinert knapp} other {# egendefinerte knapper}}",
+      "facts": "{scheme} · {keys}",
+      "shareWindow": {
+        "title": "Del oppsettet",
+        "lead": "I chat med en venn",
+        "send": "Send",
+        "sendTo": "Send oppsettet til {name}",
+        "signedOut": "Logg inn på launcher-kontoen din for å sende oppsettet til en venn.",
+        "noFriends": "Du har ingen venner ennå. Legg til noen, eller send oppsettet som en fil.",
+        "nothing": "Ingen har det kallenavnet.",
+        "file": "Som fil",
+        "saved": "Lagret",
+        "code": "Kopier kode",
+        "copied": "Kopiert",
+        "tooLong": "Dette oppsettet er for stort for en chatmelding. Send det som en fil.",
+        "message": "Mitt oppsett for berøringskontroll"
+      },
+      "loadWindow": {
+        "title": "Last inn et oppsett",
+        "text": "En Fenek-fil eller -kode, eller et oppsett fra Zalith Launcher, PojavLauncher, Amethyst, MojoLauncher eller FCL.",
+        "pick": "Velg fil",
+        "paste": "Lim inn kode",
+        "wrongFile": "Denne filen inneholder ikke noe knappeoppsett. Velg en fil som launcheren din har lagret.",
+        "wrongCode": "Det du kopierte, er ikke en oppsettskode. Kopier hele koden og lim den inn på nytt.",
+        "newer": "Dette oppsettet kommer fra en nyere versjon av {launcher}. Fenek kan ikke lese det ennå."
+      },
+      "got": {
+        "from": "Oppsett fra {name}",
+        "lost": "{count, plural, one {# knapp ble ikke med} other {# knapper ble ikke med}}",
+        "lostNames": "{names}: Fenek har sin egen måte å styre disse funksjonene på.",
+        "where": "Hvor det skal brukes",
+        "all": "Alle installasjoner",
+        "put": "Bruk dette oppsettet",
+        "running": "Spillet kjører. Lukk det for å bruke dette oppsettet.",
+        "failed": "Oppsettet ble ikke endret. Det gamle er fortsatt i bruk.",
+        "again": "Prøv igjen",
+        "fromLauncher": "Oppsett fra {launcher}"
+      },
+      "chat": {
+        "yours": "Du delte et oppsett",
+        "look": "Ta en titt",
+        "phone": "Du kan bruke det på mobilen din.",
+        "broken": "Skadet oppsett",
+        "brokenText": "Be vennen din sende det på nytt.",
+        "preview": "Knappeoppsett"
       }
     },
     "undoChange": {
@@ -9993,7 +10186,11 @@
         "catalogProject": "Fra modkatalogen",
         "pushMessage": "En venn sendte deg en melding",
         "pushCall": "En venn ringer deg",
-        "pushChannel": "Meldinger fra venner"
+        "pushChannel": "Meldinger fra venner",
+        "inviteJoined": "kom via lenken din og er nå vennen din",
+        "inviteReward": "Ny kosmetisk gjenstand",
+        "pushJoined": "En venn kom via invitasjonen din",
+        "pushReward": "Vennen din spilte, og du fikk en kosmetisk gjenstand"
       },
       "worlds": {
         "open": "Verdenen er åpen",
@@ -10095,7 +10292,11 @@
         "whereGame": "Spillet",
         "whereMenus": "Menyer",
         "whereBoth": "Begge",
-        "keyTogether": "Taster som trykkes"
+        "keyTogether": "Taster som trykkes",
+        "leave": "Lagre oppsettet?",
+        "leaveDrop": "Ikke lagre",
+        "leaveKeep": "Lagre",
+        "notKept": "Kunne ikke lagre oppsettet. Trykk på «Ferdig» igjen"
       },
       "phoneControls": {
         "pause": "Pause",
@@ -10125,7 +10326,8 @@
         "pointer": "Peker",
         "swimDown": "Dykk",
         "flyDown": "Ned",
-        "dismount": "Gå av"
+        "dismount": "Gå av",
+        "mods": "Modder"
       },
       "phoneSettings": {
         "settings": "Innstillinger",
@@ -10307,6 +10509,41 @@
         "noBrowser": "Denne telefonen har ingen nettleser som kan åpne lenken.",
         "help": "Hjelp",
         "close": "Lukk"
+      },
+      "phoneMods": {
+        "zoom": "Zoom",
+        "card": "Kort",
+        "chests": "Kister",
+        "runes": "Runer",
+        "backpack": "Ryggsekk",
+        "lights": "Lys",
+        "physics": "Fysikk",
+        "health": "Helse",
+        "shaders": "Shadere",
+        "nemesis": "Nemesis",
+        "elytra": "Elytra",
+        "eating": "Spising",
+        "sounds": "Lyder",
+        "christmas": "Jul",
+        "ledger": "Verdenslogg",
+        "map": "Kart",
+        "voice": "Stemme",
+        "emotes": "Gester",
+        "roll": "Rulling"
+      },
+      "phoneTips": {
+        "slowStart": "De første minuttene i en verden kan det hakke mens mobilen bygger terrenget rundt deg. Etterpå går det jevnere.",
+        "slowGame": "Går spillet tregt? Sett spillet på pause, trykk på Feneks «{controls}»-knapp og senk spilloppløsningen.",
+        "fastScreen": "Skjermen din støtter {hz} Hz. Sett spillet på pause, trykk på Feneks «{controls}»-knapp og sett «{rate}» til «{max}».",
+        "gyro": "Du kan se deg rundt ved å snu på mobilen. Sett spillet på pause, trykk på Feneks «{controls}»-knapp og deretter på «{gyro}».",
+        "gamepad": "Du kan endre hva knappene på spillkontrolleren gjør. Sett spillet på pause, trykk på Feneks «{controls}»-knapp og deretter på «{gamepad}».",
+        "mods": "Fenek samler knappene til moddene dine under «{mods}». Sett spillet på pause og trykk på «{layout}» for å plassere favorittene på skjermen.",
+        "friends": "Vil du ha en venn i verdenen din? Sett spillet på pause og trykk på Feneks «{invite}»-knapp. Vennen blir med via internett.",
+        "layout": "Du kan flytte og endre størrelsen på berøringsknappene. Sett spillet på pause og trykk på Feneks «{layout}»-knapp.",
+        "bedrock": "Vant til Bedrock? Sett spillet på pause, trykk på Feneks «{controls}»-knapp, deretter «{layouts}», og velg «{bedrock}».",
+        "stack": "I en kiste kan du slå på Feneks «{shift}»-knapp og flytte hele stabelen med ett trykk.",
+        "scroll": "Bla i lister i spillmenyene med to fingre.",
+        "fps": "Vil du se FPS? Sett spillet på pause, trykk på Feneks «{controls}»-knapp og slå på «{fps}»."
       }
     },
     "accountSafety": {
@@ -10314,11 +10551,11 @@
       "menu": "Kontobeskyttelse",
       "menuHint": "Få tilbake kontoen uten e-post",
       "title": "Kontobeskyttelse",
-      "help": "Hvis du glemmer passordet og ikke kommer inn på e-posten din, kan dette hjelpe deg med å få tilbake kontoen.",
+      "help": "Hvis du glemmer passordet og ikke kommer inn på e-posten din, kan dette hjelpe deg med å få tilbake kontoen. Launcheren husker enhetene dine automatisk, så du trenger ikke å sette opp noe.",
       "adult": "E-post til en voksen",
       "adultNone": "Ikke lagt til",
-      "adultWaiting": "{email}, ikke bekreftet ennå",
-      "adultLeaving": "{email}, fjernes {date}",
+      "adultWaiting": "Ikke bekreftet: {email}",
+      "adultLeaving": "{email} fjernes {date}",
       "adultAdd": "Legg til",
       "adultField": "E-postadressen til en forelder eller en annen voksen",
       "adultSend": "Send lenke",
@@ -10348,10 +10585,10 @@
       "forget": "Glem",
       "forgetHint": "Kontoen kan ikke lenger gjenopprettes fra denne enheten",
       "askTitle": "Noen prøver å gjenopprette kontoen din",
-      "askLead": "Hvis du ikke stopper det, får de et nytt passord, og du blir logget ut på alle enheter.",
+      "askLead": "Hvis du ikke stopper gjenopprettingen, får denne personen et nytt passord, og du blir logget ut på alle enheter.",
       "askFrom": "Fra",
       "askDevice": "Enhet",
-      "askEnds": "Når",
+      "askEnds": "Dato for gjenoppretting",
       "askStop": "Stopp, det er ikke meg",
       "askMine": "Det er meg",
       "askStopped": "Stoppet. Kontoen er fortsatt din. Bytt passord hvis noen andre kjenner det.",
@@ -10415,7 +10652,7 @@
       "noneGame": "Fremskritt vises her når du har installert versjon 1.12 eller nyere.",
       "noneMods": "Spill med modder som har egne fremskritt, så dukker de opp her.",
       "noneHere": "Ingenting her ennå.",
-      "failed": "Kunne ikke laste inn prestasjonene.",
+      "failed": "Kunne ikke laste inn prestasjonene dine",
       "earned": "Oppnådd",
       "place": "«{world}» · {instance} · {date}",
       "toastAll": "Alle prestasjoner",
@@ -10516,13 +10753,25 @@
         "artist": {
           "name": "Kunstner",
           "how": "Gis av Fenek-teamet for tegninger laget til Fenek"
+        },
+        "invite_friend": {
+          "name": "Jo flere, desto bedre",
+          "how": "Inviter en venn til Fenek og vent til vennen spiller for første gang"
+        },
+        "invite_friends_3": {
+          "name": "Samle gjengen",
+          "how": "Få {count, plural, one {# venn} other {# venner}} til å spille med Fenek via lenken din"
+        },
+        "invite_friends_5": {
+          "name": "Festens midtpunkt",
+          "how": "Få {count, plural, one {# venn} other {# venner}} til å spille med Fenek via lenken din"
         }
       },
       "byNick": "Vis ved kallenavnet mitt",
       "byNickHint": "Venner ser opptil tre merker ved siden av kallenavnet ditt i Venner og i chatter.",
       "byNickFull": "Du har allerede valgt tre merker. Fjern ett for å vise dette.",
       "byNickFailed": "Kunne ikke lagre. Prøv igjen om et minutt.",
-      "byNickEmail": "Venner kan se merkene ved kallenavnet ditt når du har bekreftet e-postadressen din. Åpne lenken i e-posten vi sendte deg, og trykk på «Sjekk igjen».",
+      "byNickEmail": "Vennene dine ser merkene ved kallenavnet ditt når du har bekreftet e-postadressen din.",
       "badgesLabel": "Merker: {names}",
       "rewards": {
         "title": "Belønninger",
@@ -10559,7 +10808,8 @@
         "controlsHint": "Dra for å rotere · høyredra for å flytte · rull for å zoome · dobbeltklikk for å tilbakestille",
         "signInWear": "Logg inn og ta på"
       },
-      "helpTip": "Prestasjonene er fordelt på tre faner: Launcher, Minecraft og Modder. Klikk på en belønning eller et trofé for å prøve det i 3D. Du kan ha på opptil 3 trofeer og vise opptil 3 merker ved kallenavnet ditt."
+      "helpTip": "Prestasjonene er fordelt på tre faner: Launcher, Minecraft og Modder. Klikk på en belønning eller et trofé for å prøve det i 3D. Du kan ha på opptil 3 trofeer og vise opptil 3 merker ved kallenavnet ditt.",
+      "failedText": "Prøv igjen. Hvis det ikke hjelper, start launcheren på nytt."
     },
     "space": {
       "title": "Ikke nok plass",
@@ -10683,6 +10933,40 @@
       "setupNickText": "Du eier spillet, men det starter ikke uten et kallenavn.",
       "setupXbox": "Bare Xbox-profilen gjenstår",
       "savedRestrictedText": "Be en voksen om å tillate nettspill i familieinnstillingene hos Microsoft."
+    },
+    "filming": {
+      "title": "Lag en verden til filming",
+      "text": "En ny verden der alle scenene allerede er bygd. Velg en scene fra lista, og begynn å filme.",
+      "worlds": "Hvor skal vi filme?",
+      "others": "Andre steder",
+      "facts": "{scenes} scener · Minecraft {game} · {loader}",
+      "finding": "Leter etter steder å filme…",
+      "picture": "Laster bildet…",
+      "noPlaces": "Kunne ikke laste inn filmstedene. Prøv igjen om litt.",
+      "making": "Installerer modden og lager verdenen…",
+      "failed": "Kunne ikke lage verdenen til filming.",
+      "create": "Opprett",
+      "ready": "Verdenen din til filming er klar",
+      "installation": "Filming: {mod}",
+      "place": "Verden: {name}",
+      "readyText": "Scenelista åpnes av seg selv i spillet. Trykk senere på kompasset i inventaret ditt.",
+      "play": "Spill",
+      "cancel": "Avbryt",
+      "close": "Lukk",
+      "lands": {
+        "badlands": "Ødemark",
+        "cherry": "Kirsebærbakke",
+        "desert": "Ørken",
+        "forest": "Mørk skog",
+        "jungle": "Jungel",
+        "meadow": "Eng",
+        "mushroom": "Soppøy",
+        "peaks": "Snødekte topper",
+        "rocks": "Klippevegger",
+        "savanna": "Savanne",
+        "snow": "Snødekt slette",
+        "taiga": "Taiga"
+      }
     }
   },
   "errors": {
@@ -11279,7 +11563,6 @@
     "Couldn’t find the system settings folder.": "Finner ikke ut hvor systemets innstillingsmappe er.",
     "The system's random number generator failed.": "Systemets generator for tilfeldige tall sviktet.",
     "Couldn’t start the test process.": "Kunne ikke starte testprosessen.",
-    "Couldn’t read the touch layout.": "Kunne ikke lese oppsettet for berøringskontroller.",
     "Couldn’t save the touch layout.": "Kunne ikke lagre oppsettet for berøringskontroller.",
     "The transfer was stopped.": "Overføringen ble stoppet.",
     "Couldn’t set up the tunnel.": "Kunne ikke konfigurere tunnelen.",
@@ -11383,7 +11666,7 @@
     "This pack code no longer works. Ask for a new one.": "Denne koden fører ikke lenger til en modpakke. Be om en ny kode.",
     "This code is now for a different version of the pack. Enter the code again.": "Denne koden fører nå til en annen versjon av modpakken. Åpne koden igjen.",
     "Couldn’t find this collection. Only public collections can be read, so check that it isn’t private.": "Fant ikke denne samlingen. Bare offentlige samlinger kan leses. Sjekk at den ikke er privat.",
-    "This computer has {physicalMib} MiB of memory. The game ({gameMib} MiB), the world server ({serverMib} MiB) and the system ({reserveMib} MiB) need more. Give the server or the game less memory.": "Denne datamaskinen har {physicalMib} MiB minne. Spillet ({gameMib} MiB), serveren til verdenen ({serverMib} MiB) og systemet ({reserveMib} MiB) trenger mer. Tildel mindre minne til serveren eller spillet.",
+    "This computer has {physicalMib} MiB of memory. An open world needs at least {neededMib} MiB: {gameMib} for the game, {serverMib} for the world and {reserveMib} for the system.": "Denne datamaskinen har {physicalMib} MiB minne. En åpen verden trenger minst {neededMib} MiB: {gameMib} til spillet, {serverMib} til verdenen og {reserveMib} til systemet.",
     "This computer is already in a room. Leave it first.": "Denne datamaskinen er allerede i et rom. Forlat rommet først.",
     "This computer isn’t connected to a home network.": "Denne datamaskinen er ikke koblet til et hjemmenettverk.",
     "This computer reports {physicalMib} MiB of memory, which leaves less than {minHeapMib} MiB for the game after memory is set aside for the system.": "Denne datamaskinen oppgir at den har {physicalMib} MiB minne. Etter at minne er satt av til systemet, er det mindre enn {minHeapMib} MiB igjen til spillet.",
@@ -11806,6 +12089,18 @@
     "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "Modpakken til dette rommet inneholder modder som ikke står på listen, og kan derfor ikke installeres. Be eieren åpne verdenen med modder på nytt.",
     "Your device’s clock is wrong. Set the right date and time, then try again.": "Klokken på denne enheten går feil. Still inn riktig dato og klokkeslett, og prøv igjen.",
     "There’s nothing to bring in here. Choose another launcher’s folder, a mods folder or a zip with a world.": "Her er det ingenting å overføre. Velg mappen til en annen launcher, en mappe med modder eller en zip-fil med en verden.",
-    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "Denne verdenen er fra Minecraft for telefoner og konsoller (Bedrock Edition). Java Edition kan ikke åpne den."
+    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "Denne verdenen er fra Minecraft for telefoner og konsoller (Bedrock Edition). Java Edition kan ikke åpne den.",
+    "Your account has already shared 15 new files today. Try again tomorrow.": "Kontoen din har allerede delt 15 nye filer i dag. Prøv igjen i morgen.",
+    "Couldn’t open the layout editor.": "Kunne ikke åpne oppsettsredigereren.",
+    "Couldn’t save the file.": "Kunne ikke lagre filen.",
+    "This is not a touch layout.": "Dette er ikke et oppsett for berøringskontroll.",
+    "This layout change can’t be undone anymore.": "Denne oppsettsendringen kan ikke angres lenger.",
+    "Touch controls are only on a phone.": "Berøringskontroller finnes bare på mobil.",
+    "Couldn’t load this place’s picture.": "Kunne ikke laste inn bildet av dette stedet.",
+    "The mod couldn’t be added to this installation.": "Kunne ikke legge til modden i denne installasjonen.",
+    "The mod has no version for this Minecraft version yet.": "Modden har ingen versjon for denne Minecraft-versjonen ennå.",
+    "This filming world is no longer there.": "Denne verdenen til filming finnes ikke lenger.",
+    "This filming world needs a different Minecraft version or mod loader than this installation has.": "Denne verdenen til filming trenger en annen Minecraft-versjon eller modlaster enn den som er i installasjonen.",
+    "This mod has no filming world.": "Denne modden har ingen verden til filming."
   }
 }

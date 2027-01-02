@@ -1,3 +1,4 @@
+import { LAUNCHER_ACCOUNT_PROBLEMS } from '../../lib/contracts';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { mockIPC } from '@tauri-apps/api/mocks';
 import { strings } from '../../lib/strings';
@@ -226,7 +227,7 @@ describe('Accounts: the players table', () => {
     // What the mark means, with who it is now, opens from the heading's "?".
     fireEvent.click(screen.getByRole('button', { name: 'Help: Who’s playing' }));
     expect(
-      screen.getByText(/launch as the marked player\. Right now that’s Steve_Test \(Microsoft\)/),
+      screen.getByText(/use the default player\. Right now that’s Steve_Test \(Microsoft\)/),
     ).toBeVisible();
   });
 
@@ -243,7 +244,7 @@ describe('Accounts: the players table', () => {
   it('says who plays when no one is marked', () => {
     setup({ ...players, defaultProfile: null });
     fireEvent.click(screen.getByRole('button', { name: 'Help: Who’s playing' }));
-    expect(screen.getByText(/No player is marked,/)).toBeVisible();
+    expect(screen.getByText(/No default player is set,/)).toBeVisible();
   });
 
   it('shows what each plays: the full game, or the demo and offline as switched', () => {
@@ -561,7 +562,7 @@ describe('Accounts: play without Microsoft', () => {
     fireEvent.click(what);
     expect(what).toHaveAttribute('aria-expanded', 'true');
     expect(
-      screen.getByText(/This is how Fenek accounts and names without an account/),
+      screen.getByText(/These modes are for Fenek accounts and names without an account/),
     ).toBeVisible();
   });
 
@@ -642,7 +643,7 @@ describe('Accounts: the launcher account card', () => {
     expect(within(card()).getByText('Email not confirmed yet')).toBeVisible();
     fireEvent.click(within(card()).getByRole('button', { name: 'I’ve confirmed it' }));
     expect(
-      await screen.findByText(/Email confirmed: friends and chats are now open/),
+      await screen.findByText(/Email confirmed\. You can now add friends and chat/),
     ).toBeVisible();
     fireEvent.click(within(card()).getByRole('button', { name: 'Resend email' }));
     await waitFor(() => {
@@ -652,7 +653,8 @@ describe('Accounts: the launcher account card', () => {
 
   it('says a letter came back and offers to fix the address instead of sending again', async () => {
     mockIPC((cmd) => {
-      if (cmd === 'launcher_account_email') return { email: 'stve@gmaii.test', bounced: true };
+      if (cmd === 'launcher_account_email')
+        return { email: 'stve@gmaii.test', bounced: true, full: false, late: false };
       if (cmd === 'skins_microsoft_heads') return {};
       return null;
     });
@@ -670,6 +672,112 @@ describe('Accounts: the launcher account card', () => {
     expect(screen.getByRole('dialog', { name: 'Fix your email' })).toBeVisible();
   });
 
+  it('shows no other account’s address when its own cannot be read', async () => {
+    let email: unknown = { email: 'first@example.test', bounced: true, full: false, late: false };
+    mockIPC((cmd) => {
+      if (cmd === 'launcher_account_email') {
+        if (email === null) throw new Error('network');
+        return email;
+      }
+      if (cmd === 'skins_microsoft_heads') return {};
+      return null;
+    });
+    const view = (id: string) => (
+      <AccountView
+        snapshot={snapshotWith({
+          ...players,
+          launcherAccount: launcher({ id, emailVerified: false }),
+        })}
+      />
+    );
+    const { rerender } = render(view('a'));
+    expect(await within(card()).findByText('first@example.test')).toBeVisible();
+    email = null;
+    rerender(view('b'));
+    expect(within(card()).queryByText('first@example.test')).toBeNull();
+    expect(within(card()).queryByText('email didn’t arrive')).toBeNull();
+    expect(within(card()).getByRole('button', { name: 'Resend email' })).toBeVisible();
+  });
+
+  it('forgets what it said of one account once another signs in', async () => {
+    mockIPC((cmd) => {
+      if (cmd === 'launcher_account_email')
+        return { email: 'first@example.test', bounced: true, full: false, late: false };
+      if (cmd === 'skins_microsoft_heads') return {};
+      return null;
+    });
+    const view = (id: string) => (
+      <AccountView
+        snapshot={snapshotWith({
+          ...players,
+          launcherAccount: launcher({ id, emailVerified: id === 'b' }),
+        })}
+      />
+    );
+    const { rerender } = render(view('a'));
+    expect(await within(card()).findByText('first@example.test')).toBeVisible();
+    fireEvent.click(within(card()).getByRole('button', { name: 'Fix email' }));
+    const dialog = screen.getByRole('dialog', { name: 'Fix your email' });
+    fireEvent.change(within(dialog).getByRole('textbox'), {
+      target: { value: 'right@example.test' },
+    });
+    fireEvent.click(
+      within(dialog).getByRole('button', { name: strings.accounts.launcherEmailSave }),
+    );
+    expect(await within(card()).findByText(/right@example\.test/)).toBeVisible();
+    rerender(view('b'));
+    expect(within(card()).queryByText(/right@example\.test/)).toBeNull();
+  });
+
+  it('says that letters are slow and offers no other one', async () => {
+    mockIPC((cmd) => {
+      if (cmd === 'launcher_account_email')
+        return { email: 'steve@example.test', bounced: false, full: false, late: true };
+      if (cmd === 'skins_microsoft_heads') return {};
+      return null;
+    });
+    render(
+      <AccountView
+        snapshot={snapshotWith({ ...players, launcherAccount: launcher({ emailVerified: false }) })}
+      />,
+    );
+    expect(await within(card()).findByText(/taking longer than usual/)).toBeVisible();
+    expect(within(card()).queryByRole('button', { name: 'Resend email' })).toBeNull();
+    expect(within(card()).getByRole('button', { name: 'I’ve confirmed it' })).toBeVisible();
+    expect(within(card()).getByRole('button', { name: 'Fix email' })).toBeVisible();
+  });
+
+  it('says the mailbox is full and offers to send again, and is back to waiting after it', async () => {
+    let full = true;
+    mockIPC((cmd) => {
+      if (cmd === 'launcher_account_email')
+        return { email: 'steve@example.test', bounced: false, full, late: false };
+      if (cmd === 'launcher_account_resend_confirmation') full = false;
+      if (cmd === 'skins_microsoft_heads') return {};
+      return null;
+    });
+    render(
+      <AccountView
+        snapshot={snapshotWith({ ...players, launcherAccount: launcher({ emailVerified: false }) })}
+      />,
+    );
+    expect(await within(card()).findByText('mailbox is full')).toBeVisible();
+    expect(within(card()).getByText(/your mailbox is full/)).toBeVisible();
+    const buttons = within(card())
+      .getAllByRole('button')
+      .map((b) => b.textContent);
+    expect(buttons.indexOf('Resend email')).toBeLessThan(buttons.indexOf('I’ve confirmed it'));
+    const resend = within(card()).getByRole('button', { name: 'Resend email' });
+    expect(resend).toHaveClass(/primary/);
+    expect(within(card()).getByRole('button', { name: 'Fix email' })).toBeVisible();
+    fireEvent.click(resend);
+    expect(await within(card()).findByText('not confirmed yet')).toBeVisible();
+    expect(within(card()).queryByText('mailbox is full')).toBeNull();
+    expect(within(card()).getByRole('button', { name: 'I’ve confirmed it' })).toHaveClass(
+      /primary/,
+    );
+  });
+
   describe('fixing a wrong email', () => {
     /** The card of an account not confirmed yet; `answers` are what the service says to
      * each new address, in turn. */
@@ -677,7 +785,8 @@ describe('Accounts: the launcher account card', () => {
       const calls: Calls = [];
       mockIPC((cmd, args) => {
         calls.push({ cmd, args });
-        if (cmd === 'launcher_account_email') return { email: 'stve@exmaple.test', bounced: false };
+        if (cmd === 'launcher_account_email')
+          return { email: 'stve@exmaple.test', bounced: false, full: false };
         if (cmd === 'launcher_account_set_email') return answers.shift() ?? null;
         if (cmd === 'skins_microsoft_heads') return {};
         return null;
@@ -764,7 +873,9 @@ describe('Accounts: the launcher account card', () => {
       agent.mockReturnValue('Mozilla/5.0 (Linux; Android 16) AppleWebKit/537.36');
       try {
         mockIPC((cmd) =>
-          cmd === 'launcher_account_email' ? { email: 'stve@exmaple.test', bounced: false } : null,
+          cmd === 'launcher_account_email'
+            ? { email: 'stve@exmaple.test', bounced: false, full: false }
+            : null,
         );
         render(
           <AccountView
@@ -1221,5 +1332,12 @@ describe('Accounts: the launcher account from a phone', () => {
     fireEvent.click(screen.getByRole('button', { name: 'From the phone' }));
     const dialog = await screen.findByRole('dialog', { name: 'Launcher account from your phone' });
     expect(await within(dialog).findByText(/Can't reach our account server. Check/)).toBeVisible();
+  });
+});
+
+describe('every refusal of the launcher account', () => {
+  it.each(LAUNCHER_ACCOUNT_PROBLEMS)('says it in its own words: %s', (problem) => {
+    setup({ launcherAccount: launcher({ id: null, nick: null, problem }) });
+    expect(screen.getAllByText(strings.accounts.launcherProblems[problem])[0]).toBeInTheDocument();
   });
 });

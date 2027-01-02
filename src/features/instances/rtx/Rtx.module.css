@@ -85,12 +85,6 @@
   font-size: var(--font-size-sm);
 }
 
-.problem {
-  display: grid;
-  justify-items: start;
-  gap: var(--space-3);
-}
-
 .entry {
   display: flex;
   flex-wrap: wrap;

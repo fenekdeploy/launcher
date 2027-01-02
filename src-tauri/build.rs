@@ -125,6 +125,14 @@ fn main() {
         "key_fine",
         "key_conflicts_shown",
         "set_touch_layout",
+        "put_touch_layout",
+        "undo_touch_layout",
+        "touch_code",
+        "save_touch_layout",
+        "load_touch_layout",
+        "read_touch_code",
+        "touch_pictures",
+        "arrange_touch_layout",
         "open_touch_help",
         "set_instance_loader",
         "pick_java_file",
@@ -181,6 +189,7 @@ fn main() {
         "set_default_profile",
         "set_instance_profile",
         "open_external",
+        "restart_launcher",
         "open_crash_help",
         "open_error_help",
         "help_error_codes",
@@ -236,6 +245,7 @@ fn main() {
         "steam_fix",
         "steam_offer",
         "stats_links",
+        "stats_invite",
         "stats_fenek",
         "set_instance_guard",
         "check_for_update",
@@ -311,6 +321,10 @@ fn main() {
         "nick_change",
         "nick_recheck",
         "friends_request",
+        "friends_invite",
+        "friends_invite_look",
+        "friends_invite_join",
+        "friends_invite_send",
         "friends_act",
         "friends_open_direct",
         "friends_send_pack",
@@ -329,6 +343,7 @@ fn main() {
         "fenek_ask",
         "fenek_report",
         "fenek_suggest",
+        "fenek_replies_seen",
         "fenek_open_help",
         "fenek_show_way",
         "voice_devices",
@@ -403,6 +418,9 @@ fn main() {
         "mods_cancel_content",
         "mods_retry_content_without_copy",
         "mods_enqueue_mood_install",
+        "filming_worlds",
+        "filming_picture",
+        "filming_create",
         "mods_enqueue_import",
         "mods_mood_update",
         "mods_apply_pack",
@@ -608,6 +626,7 @@ fn main() {
         "worlds_activity",
         "worlds_create",
         "worlds_waiting_drop",
+        "worlds_pass_mods",
         "worlds_mod_sources",
         "worlds_watched",
         "worlds_watch",
@@ -772,6 +791,15 @@ fn generate_native_i18n() {
             .and_then(serde_json::Value::as_str)
         {
             flat.insert("nav.newAnswers".to_owned(), new_answers.to_owned());
+        }
+        // The cosmetics a notification names.
+        for id in ["lightning_wings", "storm_crown", "storm_cub"] {
+            if let Some(name) = parsed
+                .pointer(&format!("/ui/accounts/skins/decor/items/{id}"))
+                .and_then(serde_json::Value::as_str)
+            {
+                flat.insert(format!("cosmetics.{id}"), name.to_owned());
+            }
         }
         catalogs.push((tag.clone(), flat));
     }

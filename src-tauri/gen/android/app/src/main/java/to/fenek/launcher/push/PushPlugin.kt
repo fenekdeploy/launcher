@@ -20,9 +20,12 @@ import to.fenek.launcher.MainActivity
 class WordsArgs {
   // Whether the player wants chat notifications (Settings).
   var on: Boolean = false
-  // A friend wrote, a friend calls, and the channel's name: the launcher's own words.
+  // A friend wrote, a friend calls, a friend came by the invite link, one brought a
+  // reward, and the channel's name: the launcher's own words.
   var chat: String = ""
   var call: String = ""
+  var joined: String = ""
+  var reward: String = ""
   var channel: String = ""
 }
 
@@ -98,6 +101,8 @@ class PushPlugin(private val activity: Activity) : Plugin(activity) {
         .putBoolean(ON, args.on)
         .putString(CHAT, args.chat.take(MAX_TEXT))
         .putString(CALL, args.call.take(MAX_TEXT))
+        .putString(JOINED, args.joined.take(MAX_TEXT))
+        .putString(REWARD, args.reward.take(MAX_TEXT))
         .putString(CHANNEL, args.channel.take(MAX_TEXT))
         .apply()
       invoke.resolve()
@@ -131,6 +136,8 @@ class PushPlugin(private val activity: Activity) : Plugin(activity) {
     private const val GIVEN = "given"
     const val CHAT = "chat"
     const val CALL = "call"
+    const val JOINED = "joined"
+    const val REWARD = "reward"
     const val CHANNEL = "channel"
     private const val MAX_TEXT = 200
     private const val STAY_PREFS = "stay"

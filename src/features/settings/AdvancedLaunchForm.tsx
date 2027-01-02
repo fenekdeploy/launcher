@@ -1,3 +1,4 @@
+import { ErrorLine } from '../../components/ErrorLine';
 import { useEffect, useId, useState } from 'react';
 import { Button } from '../../components/Button';
 import { Choice } from '../../components/Choice';
@@ -322,9 +323,7 @@ export function AdvancedLaunchForm({
                   </Button>
                 </div>
                 {problems[index] !== null && (
-                  <p className={styles.problem} role="alert">
-                    {problems[index]}
-                  </p>
+                  <ErrorLine className={styles.problem}>{problems[index]}</ErrorLine>
                 )}
               </div>
             ))}

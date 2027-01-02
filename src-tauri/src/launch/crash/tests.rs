@@ -21,6 +21,7 @@ fn input<'a>(exit: ExitInfo, lines: &'a [String]) -> CrashInput<'a> {
         max_heap_mib: 4096,
         recommended_heap_mib: None,
         console_question: false,
+        loading: false,
         jvm_options: &[],
         sandbox: None,
     }
@@ -232,6 +233,128 @@ fn a_world_file_cut_short_is_no_broken_mod() {
 }
 
 #[test]
+fn an_old_forge_names_the_jar_it_could_not_read() {
+    let lines = output(
+        "java.util.zip.ZipException: invalid LOC header (bad signature)\n\
+         \tat java.util.zip.ZipFile.read(Native Method)\n\
+         [Client thread/ERROR] FML: There was a problem reading the entry kotlin/A.class in the jar /data/instances/1/game/mods/Forgelin-1.8.4.jar - probably a corrupt zip",
+    );
+    let d = diagnose(&input(failed(255), &lines)).expect("diagnosis");
+    assert_eq!(d.kind, CrashKind::CorruptModFile);
+    assert_eq!(detail(&d, "file"), "Forgelin-1.8.4.jar");
+    assert_eq!(detail(&d, "place"), "mods");
+}
+
+#[test]
+fn an_old_forge_is_not_believed_about_jars_for_a_newer_java() {
+    // Forge 1.7.10 on a phone's LWJGL with a cut mod (2027-01-01): its own words on the cut
+    // one name it, and the lines on LWJGL come first or after.
+    let lwjgl = "[Client thread/ERROR] [FML]: There was a problem reading the entry META-INF/versions/11/module-info.class in the jar /data/engine/lwjgl-egl.jar - probably a corrupt zip";
+    let cut = "[main/ERROR] [FML]: Unable to read the jar file cut-1.0.jar - ignoring\n\
+         java.util.zip.ZipException: error in opening zip file\n\
+         \tat java.util.zip.ZipFile.open(Native Method)";
+    for text in [format!("{cut}\n{lwjgl}"), format!("{lwjgl}\n{cut}")] {
+        let d = diagnose(&input(failed(1), &output(&text))).expect("diagnosis");
+        assert_eq!(d.kind, CrashKind::CorruptModFile);
+        assert_eq!(detail(&d, "file"), "cut-1.0.jar");
+        assert_eq!(detail(&d, "place"), "mods");
+        assert_eq!(d.actions, [CrashAction::OpenMods]);
+    }
+    let d = diagnose(&input(failed(1), &output(lwjgl))).expect("diagnosis");
+    assert_eq!(d.kind, CrashKind::Unknown);
+}
+
+#[test]
+fn a_mod_of_another_game_version_is_named_by_fabric() {
+    let lines = output(
+        "Exception in thread \"main\" java.lang.RuntimeException: Failed to read classTweaker file from mod entity_model_features\n\
+         \tat net.fabricmc.loader.impl.FabricLoaderImpl.loadClassTweakers(FabricLoaderImpl.java:543)\n\
+         Caused by: net.fabricmc.loader.impl.lib.classtweaker.reader.ClassTweakerFormatException: line 1: Namespace (intermediary) does not match current runtime namespace (official)",
+    );
+    let d = diagnose(&input(failed(1), &lines)).expect("diagnosis");
+    assert_eq!(d.kind, CrashKind::ModFailedToLoad);
+    assert_eq!(detail(&d, "modId"), "entity_model_features");
+}
+
+#[test]
+fn a_mod_that_needs_the_context_of_a_newer_forge() {
+    let log = |frame: &str| {
+        output(&format!(
+            "[modloading-worker-0/ERROR] net.minecraftforge.fml.javafmlmod.FMLModContainer: Failed to create mod instance. ModID: sonic, class net.example.SonicMod\n\
+             java.lang.NoSuchMethodException: net.example.SonicMod.<init>()\n\
+             \tat java.base/java.lang.Class.getConstructor0(Class.java:3587)\n\
+             \tat {frame}\n\
+             \tFailure message: Sonic Craft (sonic) has failed to load correctly",
+        ))
+    };
+    for frame in [
+        "LAYER PLUGIN/javafmllanguage@1.20.1-47.3.0/net.minecraftforge.fml.javafmlmod.FMLModContainer.constructMod(FMLModContainer.java:70)",
+        "net.minecraftforge.fml.javafmlmod.FMLModContainer.constructMod(FMLModContainer.java:70) ~[javafmllanguage-1.20.1-47.3.0.jar%23283!/:?] {}",
+    ] {
+        let d = diagnose(&input(failed(1), &log(frame))).expect("diagnosis");
+        assert_eq!(d.kind, CrashKind::LoaderTooOld);
+        assert_eq!(detail(&d, "mod"), "Sonic Craft");
+        assert_eq!(detail(&d, "found"), "47.3.0");
+        assert_eq!(detail(&d, "required"), "47.3.10+");
+        assert!(d.actions.contains(&CrashAction::LoaderSettings));
+    }
+    // A Forge that passes the context: the mod's own fault.
+    for version in ["47.3.10", "47.4.0"] {
+        let frame = format!(
+            "LAYER PLUGIN/javafmllanguage@1.20.1-{version}/net.minecraftforge.fml.javafmlmod.FMLModContainer.constructMod(FMLModContainer.java:70)"
+        );
+        let d = diagnose(&input(failed(1), &log(&frame))).expect("diagnosis");
+        assert_eq!(d.kind, CrashKind::ModFailedToLoad, "{version}");
+    }
+}
+
+#[test]
+fn a_failure_in_the_games_vulkan_code_is_the_graphics() {
+    let text = |frame: &str| {
+        format!(
+            "---- Minecraft Crash Report ----\nDescription: Render Frame\n\n\
+             java.lang.IllegalStateException: Failed to allocate descriptor set from new pool\n\
+             \tat {frame}\n\
+             \tat com.mojang.renderpearl.backend.vulkan.VulkanRenderPass.draw(VulkanRenderPass.java:209)\n\
+             \tat net.minecraft.client.renderer.LevelRenderer.render(LevelRenderer.java:1)\n",
+        )
+    };
+    let d = report(&text(
+        "com.mojang.renderpearl.backend.vulkan.VulkanCommandEncoder.allocateDescriptorSet(VulkanCommandEncoder.java:253)",
+    ));
+    assert_eq!(d.kind, CrashKind::GraphicsDriver);
+    assert_eq!(detail(&d, "backend"), "vulkan");
+    let phone = on_phone(Some(d), None, 1024, None).expect("diagnosis");
+    assert_eq!(phone.kind, CrashKind::PhoneGraphics);
+    assert_eq!(detail(&phone, "backend"), "vulkan");
+    // A mod's code that failed inside a draw is not Vulkan's.
+    let d = report(&text("com.example.Mod.draw(Mod.java:10)"));
+    assert_eq!(d.kind, CrashKind::GameCrash);
+}
+
+/// 26.4.1 loads its files anew when the card's memory runs out, and ends at the first
+/// picture it then lacks: the report's own exception names neither Vulkan nor the memory.
+#[test]
+fn pictures_lost_to_a_full_graphics_card_are_the_graphics() {
+    let text = |reason: &str| {
+        format!(
+            "---- Minecraft Crash Report ----\nDescription: Render Frame\n\n\
+             java.lang.IllegalStateException: Tried to lookup sprite, but atlas is not initialized\n\
+             \tat net.minecraft.client.renderer.texture.TextureAtlas.getSprite(TextureAtlas.java:253)\n\n\
+             A detailed walkthrough of the error, its code path and all known details is as follows:\n\n\
+             -- Last reload --\nDetails:\n\tRecovery reason: {reason}\n",
+        )
+    };
+    let d = report(&text(
+        "java.util.concurrent.CompletionException: java.lang.IllegalStateException: VK_ERROR_OUT_OF_DEVICE_MEMORY: Failed to create image",
+    ));
+    assert_eq!(d.kind, CrashKind::GraphicsDriver);
+    assert_eq!(detail(&d, "backend"), "vulkan");
+    let d = report(&text("java.io.IOException: a resource pack"));
+    assert_eq!(d.kind, CrashKind::GameCrash);
+}
+
+#[test]
 fn a_saved_file_cut_short_in_the_log_is_no_broken_mod() {
     // 1.12.2 names no class of its own; Windows ended it as not responding.
     let saved = "[12:00:01] [Server thread/WARN]: Failed to load player data\n\
@@ -239,7 +362,7 @@ fn a_saved_file_cut_short_in_the_log_is_no_broken_mod() {
          \tat java.util.zip.InflaterInputStream.fill(InflaterInputStream.java:240) ~[?:1.8.0_51]\n\
          \tat java.util.zip.GZIPInputStream.read(GZIPInputStream.java:117) ~[?:1.8.0_51]\n\
          \tat gi.a(SourceFile:25) ~[1.12.2.jar:?]\n";
-    assert_eq!(run(-805_306_369, saved).kind, CrashKind::OutOfMemory);
+    assert_eq!(run(-805_306_369, saved).kind, CrashKind::NotResponding);
     assert_ne!(run(1, saved).kind, CrashKind::CorruptModFile);
     // An archive's own classes in the trace, or no trace at all: a damaged jar.
     for jar in [
@@ -403,6 +526,83 @@ fn fabric_missing_mod() {
     assert_eq!(detail(&d, "dependency"), "Sodium");
     assert_eq!(detail(&d, "count"), "2");
     assert_eq!(d.evidence.len(), 2);
+}
+
+#[test]
+fn a_mods_name_may_hold_an_apostrophe() {
+    let d = run(
+        1,
+        "\t - Mod 'Reese's Sodium Options' (reeses-sodium-options) 2.2.6-beta.1+mc26.3 requires version 0.9.3-beta.1+mc26.3 of mod 'Sodium' (sodium), but only the wrong version is present: 0.9.3+mc26.3!",
+    );
+    assert_eq!(d.kind, CrashKind::WrongDependencyVersion);
+    assert_eq!(detail(&d, "mod"), "Reese's Sodium Options");
+    assert_eq!(detail(&d, "modId"), "reeses-sodium-options");
+    assert_eq!(detail(&d, "dependency"), "Sodium");
+    assert_eq!(detail(&d, "required"), "0.9.3-beta.1+mc26.3");
+    assert_eq!(detail(&d, "found"), "0.9.3+mc26.3");
+    let d = run(
+        1,
+        "\t - Mod 'Alex's Mobs' (alexsmobs) 1.0 is incompatible with any version of mod 'Farmer's Delight' (farmersdelight), but a matching version is present: 1.2!",
+    );
+    assert_eq!(detail(&d, "modId"), "alexsmobs");
+}
+
+/// What launchers from before a rule get: the repository's list alone.
+#[test]
+fn the_repository_s_crash_patterns_find_their_crashes() {
+    let file: serde_json::Value =
+        serde_json::from_str(include_str!("../../../../shared/crash-patterns.json")).unwrap();
+    let list: Vec<(String, regex::Regex)> = CrashPattern::read(&file)
+        .iter()
+        .map(|e| (e.kind.clone(), regex::Regex::new(&e.pattern).unwrap()))
+        .collect();
+    let found = |line: &str| {
+        let (kind, c) = list
+            .iter()
+            .find_map(|(kind, pattern)| Some((kind.as_str(), pattern.captures(line)?)))?;
+        let group = |name| c.name(name).map_or("", |m| m.as_str()).to_owned();
+        Some((kind, group("mod"), group("needs"), group("version")))
+    };
+    let named = |kind, by: &str, needs: &str, version: &str| {
+        Some((kind, by.to_owned(), needs.to_owned(), version.to_owned()))
+    };
+    assert_eq!(
+        found(
+            "java.lang.RuntimeException: Non-unique Mixin config name a.mixins.json used by the mods zoom and zoom_smooth"
+        ),
+        named("mod_failed_to_load", "zoom_smooth", "", "")
+    );
+    assert_eq!(
+        found(
+            "\t - Mod 'Reese's Sodium Options' (reeses-sodium-options) 2.2.6 requires version 0.9.3-beta.1+mc26.3 of mod 'Sodium' (sodium), but only the wrong version is present: 0.9.3+mc26.3!"
+        ),
+        named(
+            "wrong_dependency_version",
+            "reeses-sodium-options",
+            "sodium",
+            "0.9.3-beta.1+mc26.3"
+        )
+    );
+    // "or later" is no exact version: none is named.
+    assert_eq!(
+        found(
+            "\t - Mod 'Alex's Mobs' (alexsmobs) 1.0 requires version 2.1 or later of citadel, which is missing!"
+        ),
+        named("missing_dependency", "alexsmobs", "citadel", "")
+    );
+    // The game and Java are no mods a player could update.
+    assert_eq!(
+        found(
+            "\t - Mod 'Alex's Mobs' (alexsmobs) 1.0 requires version 1.20.1 of 'Minecraft' (minecraft), but only the wrong version is present: 1.20.4!"
+        ),
+        None
+    );
+    assert_eq!(
+        found(
+            "java.lang.IllegalStateException: VK_ERROR_OUT_OF_DEVICE_MEMORY: Failed to allocate VkBuffer"
+        ),
+        named("graphics_driver", "", "", "")
+    );
 }
 
 #[test]
@@ -687,6 +887,12 @@ fn graphics_driver_vendors() {
             "libvulkan_intel.so",
             "mesa",
         ),
+        ("C  [libIMGegl.so+0x35eb0]", "libIMGegl.so", "powervr"),
+        (
+            "C  [libGLESv2_mtk.so+0x8a2c4]",
+            "libGLESv2_mtk.so",
+            "powervr",
+        ),
         // Windows' OpenGL layer, before any driver frame.
         ("C  [OPENGL32.dll+0x2c1f]", "OPENGL32.dll", "windows"),
     ] {
@@ -695,6 +901,112 @@ fn graphics_driver_vendors() {
         assert_eq!(detail(&d, "module"), module);
         assert_eq!(detail(&d, "vendor"), vendor);
     }
+}
+
+#[test]
+fn a_crash_inside_vulkan_is_vulkans_before_the_game_says_so() {
+    let backend = |d: &CrashDiagnosis| d.details.get("backend").cloned();
+    for frame in [
+        "C  [igvk64.dll+0x91a0]",
+        "C  [amdvlk64.dll+0x3c10]",
+        "C  [libvulkan_radeon.so+0x5d2e0]",
+        "C  [nvoglv64.dll+0xd0f3c1]\nj  org.lwjgl.vulkan.VK10.nvkCreateDevice(JJJJ)I+0",
+    ] {
+        let d = native(frame);
+        assert_eq!(d.kind, CrashKind::GraphicsDriver, "{frame}");
+        assert_eq!(backend(&d).as_deref(), Some("vulkan"), "{frame}");
+    }
+    // NVIDIA's file serves both, and OpenGL's own says nothing of Vulkan.
+    for frame in ["C  [nvoglv64.dll+0xd0f3c1]", "C  [atio6axx.dll+0x1a2b3c]"] {
+        assert_eq!(backend(&native(frame)), None, "{frame}");
+    }
+    let lost = "java.lang.IllegalStateException: VK_ERROR_DEVICE_LOST: Failed to submit";
+    let d = crash_analyze::diagnose_with(
+        &input(failed(1), &output(lost)),
+        crash_analyze::bundled_patterns(),
+    )
+    .expect("diagnosis");
+    assert_eq!(d.kind, CrashKind::GraphicsDriver);
+    assert_eq!(d.details["backend"], "vulkan");
+}
+
+#[test]
+fn a_shaders_line_does_not_hide_a_crash_of_java() {
+    let shader = "Invalid shaders/core/pick_color.json: Couldn't compile fragment program (mod_resources, shimmer:pick_color) : 0:1";
+    let text = hs_err("C  [libc.so.6+0x1]");
+    for line in [shader.to_owned(), shader.replace("shimmer:", "")] {
+        let d = diagnose(&CrashInput {
+            jvm_error: Some(RunFile {
+                name: "hs_err_pid4242.log",
+                text: &text,
+            }),
+            ..input(failed(-1_073_741_819), &output(&line))
+        })
+        .expect("diagnosis");
+        assert_eq!(d.kind, CrashKind::NativeCrash, "{line}");
+        // Anyone can write it in the chat.
+        let chat = run(
+            1,
+            &format!("[Render thread/INFO]: [System] [CHAT] <Bob> {line}"),
+        );
+        assert_eq!(chat.kind, CrashKind::Unknown, "{line}");
+    }
+}
+
+#[test]
+fn a_mods_shader_that_does_not_compile_names_the_mod() {
+    let line = |who: &str| {
+        format!(
+            "Caused by: net.minecraft.server.ChainedJsonException: Invalid shaders/core/pick_color.json: Couldn't compile fragment program ({who}) : 0:1(10): error: GLSL 4.30 is not supported."
+        )
+    };
+    for (who, id) in [
+        ("mod_resources, shimmer:pick_color", "shimmer"),
+        ("some-mod, some-mod:sky/clouds", "some-mod"),
+    ] {
+        let d = run(1, &line(who));
+        assert_eq!(d.kind, CrashKind::ModFailedToLoad, "{who}");
+        assert_eq!(detail(&d, "modId"), id);
+        assert_eq!(d.signature, format!("mod_failed_to_load:modId={id}"));
+    }
+    // A resource pack's shader under a name of its own: neither a mod nor the card.
+    for who in [
+        "file/Glow (2).zip, glow:bloom",
+        "file/Glow.zip, glow:bloom",
+        "server, glow:bloom",
+    ] {
+        let d = run(1, &line(who));
+        assert!(
+            !matches!(
+                d.kind,
+                CrashKind::ModFailedToLoad | CrashKind::OpenglUnsupported
+            ),
+            "{who}"
+        );
+    }
+    // The game's and the loader's own shaders: the card's OpenGL.
+    for who in [
+        "vanilla, blit_screen",
+        "mod_resources, forge:rendertype_entity_unlit_translucent",
+    ] {
+        assert_eq!(
+            run(1, &line(who)).kind,
+            CrashKind::OpenglUnsupported,
+            "{who}"
+        );
+    }
+    // An error the game went on after is not why it ended, nor the card's fault.
+    let report = "---- Minecraft Crash Report ----\nDescription: Ticking screen\n\njava.lang.IllegalStateException: x\n\tat a.b.c(D.java:1)\n";
+    let lines = output(&line("mod_resources, shimmer:pick_color"));
+    let d = diagnose(&CrashInput {
+        crash_report: Some(RunFile {
+            name: "crash-2026-12-31_10.00.00-client.txt",
+            text: report,
+        }),
+        ..input(failed(1), &lines)
+    })
+    .expect("diagnosis");
+    assert_eq!(d.kind, CrashKind::GameCrash);
 }
 
 #[test]
@@ -805,6 +1117,28 @@ fn the_vulkan_loader_that_ends_the_game_is_the_driver() {
 }
 
 #[test]
+fn a_native_crash_without_a_card_driver_is_the_drawing() {
+    let said = |card: &str| {
+        format!(
+            "[Render thread/INFO] com.mojang.blaze3d.systems.RenderSystem: OpenGL Renderer: D3D12 ({card})\n\
+             [Render thread/INFO] x: Loaded 2 advancements"
+        )
+    };
+    let basic = said("Microsoft Basic Render Driver");
+    let d = run(-1_073_740_791, &basic);
+    assert_eq!(d.kind, CrashKind::GraphicsDriver);
+    assert_eq!(detail(&d, "module"), "d3d12");
+    // A real card behind Direct3D 12, a game that ended by itself, and words in the chat.
+    assert_eq!(
+        run(-1_073_740_791, &said("Intel(R) HD Graphics 4000")).kind,
+        CrashKind::NativeCrash
+    );
+    assert_ne!(run(1, &basic).kind, CrashKind::GraphicsDriver);
+    let chat = "[Render thread/INFO] net.minecraft.client.gui.components.ChatComponent: [CHAT] <a> OpenGL Renderer: D3D12 (Microsoft Basic Render Driver)";
+    assert_eq!(run(-1_073_740_791, chat).kind, CrashKind::NativeCrash);
+}
+
+#[test]
 fn android_startup_lwjgl_probes_do_not_hide_real_vulkan_opengl_crash() {
     let out = output(
         "java.lang.UnsatisfiedLinkError: no pojavexec in java.library.path: /data/app/~~abc==/to.fenek.launcher-xyz==/lib/arm64\n\
@@ -850,6 +1184,48 @@ fn a_network_refusal_is_not_a_file_the_game_may_not_touch() {
         "java.nio.file.AccessDeniedException: C:\\Games\\mc\\options.txt",
     );
     assert_eq!(d.kind, CrashKind::FileAccess);
+}
+
+/// Windows' Smart App Control refused a mod's library (RTX Remix): the file is named.
+#[test]
+fn a_library_windows_blocks_is_named_in_any_language() {
+    // Any library in any folder, whatever language Windows speaks: its words are not read.
+    for (path, words) in [
+        (
+            "C:\\Games\\mc\\remix-sdk\\remixbridge.dll",
+            "An Application Control policy has blocked this file",
+        ),
+        (
+            "D:\\My games\\pack\\natives\\opus_win.dll",
+            "Eine Richtlinie hat diese Datei blockiert",
+        ),
+        ("\\\\nas\\mc\\natives\\sqlite.DLL", "???????? ??????????"),
+    ] {
+        let d = run(
+            1,
+            &format!("Caused by: java.lang.UnsatisfiedLinkError: {path}: {words}"),
+        );
+        assert_eq!(d.kind, CrashKind::FileAccess, "{path}");
+        assert_eq!(d.details["file"], path.rsplit('\\').next().unwrap());
+    }
+}
+
+#[test]
+fn a_library_windows_could_not_run_is_not_called_blocked() {
+    for words in [
+        "%1 ist keine zulässige Win32-Anwendung",
+        "Can't load IA 32-bit .dll on a AMD 64-bit platform",
+        "Can't find dependent libraries",
+        "A dynamic link library (DLL) initialization routine failed",
+    ] {
+        let d = run(
+            1,
+            &format!(
+                "java.lang.UnsatisfiedLinkError: C:\\Users\\player\\.voicechat\\opus_win.dll: {words}"
+            ),
+        );
+        assert_ne!(d.kind, CrashKind::FileAccess, "{words}");
+    }
 }
 
 #[test]
@@ -999,6 +1375,106 @@ fn signatures_carry_no_paths() {
     );
 }
 
+/// the crash window says "our mistake" only where the mod itself ended the game.
+#[test]
+fn only_our_own_crash_is_the_skins_mods_fault() {
+    let fault = |trace: &str| {
+        report(&format!(
+            "---- Minecraft Crash Report ----\nDescription: Rendering entity in world\n\n{trace}\n\
+             A detailed walkthrough of the error, its code path and all known details is as follows:\n\
+             -- Head --\nStacktrace:\n\tat to.fenek.skins.game.GlowLayer.draw(GlowLayer.java:1)\n"
+        ))
+        .skins_fault
+    };
+    let game = "\tat net.minecraft.class_898.method_3954(class_898.java:145)\n";
+    let other = "\tat com.example.other.Renderer.draw(Renderer.java:5)\n";
+    let ours = "\tat knot//to.fenek.skins.invite.Invite.login(Invite.java:42)\n";
+    let boom = "java.lang.NullPointerException: boom\n";
+    // Drawing goes first, whatever calls of the game stand over it.
+    assert_eq!(
+        fault(&format!(
+            "{boom}{game}\tat to.fenek.skins.game.WavyCape.draw(WavyCape.java:42)\n{game}"
+        )),
+        Some(SkinsFault::Looks)
+    );
+    assert_eq!(fault(&format!("{boom}{ours}{game}")), Some(SkinsFault::Mod));
+    assert_eq!(
+        fault(&format!(
+            "{boom}\tat net.minecraft.class_746.handler$zza000$fenekskins$tick(class_746.java:1)\n"
+        )),
+        Some(SkinsFault::Mod)
+    );
+    // Another mod threw under our frame, or in the cause below ours.
+    assert_eq!(fault(&format!("{boom}{other}{ours}")), None);
+    for handler in [
+        "redirect",
+        "modifyReturnValue",
+        "modifyReceiver",
+        "wrapMethod",
+        "localvar",
+        "args",
+        "constant",
+    ] {
+        assert_eq!(
+            fault(&format!(
+                "{boom}\tat net.minecraft.class_746.{handler}$abc000$other$tick(class_746.java:1)\n{ours}"
+            )),
+            None,
+            "{handler}"
+        );
+    }
+    assert_eq!(
+        fault(&format!(
+            "java.lang.RuntimeException: outer\n{ours}Caused by: {boom}{other}\t... 3 more\n"
+        )),
+        None
+    );
+    // The guard stands around the game's own ticks, and the report's other parts do not count.
+    for guard in [
+        "knot//to.fenek.skins.game.GuardHooks.entity(GuardHooks.java:1)",
+        "to.fenek.skins.game.GuardHooks$$Lambda/0x00007f0.run(Unknown Source)",
+        "to.fenek.skins.game.TickableGuard.tick(TickableGuard.java:1)",
+        "to.fenek.skins.game.GuardSwaps.tick(GuardSwaps.java:1)",
+        "to.fenek.skins.game.GuardGame.tick(GuardGame.java:1)",
+        "to.fenek.skins.guard.Guard.run(Guard.java:1)",
+        "net.minecraft.class_638.redirect$zza000$fenekskins$guardEntity(class_638.java:1)",
+    ] {
+        assert_eq!(
+            fault(&format!("{boom}{game}\tat {guard}\n{game}")),
+            None,
+            "{guard}"
+        );
+    }
+    assert_eq!(fault(&format!("{boom}{game}")), None);
+}
+
+/// Memory, the graphics card and the disk keep their own window, and so does a game whose
+/// caught error of ours stands far above its end.
+#[test]
+fn a_cause_of_its_own_is_not_the_skins_mods_fault() {
+    let ours = "\tat to.fenek.skins.game.GlowLayer.draw(GlowLayer.java:42)\n";
+    let d = report(&format!(
+        "---- Minecraft Crash Report ----\nDescription: Rendering entity in world\n\n\
+         java.lang.OutOfMemoryError: Java heap space\n{ours}"
+    ));
+    assert_eq!(d.kind, CrashKind::OutOfMemory);
+    assert!(d.ours);
+    assert_eq!(d.skins_fault, None);
+
+    let ended = |after: usize| {
+        let mut lines = vec![
+            "java.lang.NullPointerException: boom".to_owned(),
+            ours.trim_end().to_owned(),
+        ];
+        lines.extend((0..after).map(|i| format!("[Render thread/INFO]: line {i}")));
+        diagnose(&input(failed(1), &lines))
+            .expect("diagnosis")
+            .skins_fault
+    };
+    assert_eq!(ended(3), Some(SkinsFault::Looks));
+    assert_eq!(ended(100), None);
+}
+
 #[test]
 fn our_own_code_in_a_stack_is_marked_and_grouped_apart() {
     let ours = report(
@@ -1114,7 +1590,7 @@ fn other_crash_report_names_category_and_transformer_suspects() {
 #[test]
 fn windows_exit_codes() {
     for (code, kind) in [
-        (-805_306_369, CrashKind::OutOfMemory),
+        (-805_306_369, CrashKind::NotResponding),
         (-1_073_741_819, CrashKind::NativeCrash),
         (-1_073_740_791, CrashKind::NativeCrash),
         (-1_073_741_571, CrashKind::NativeCrash),
@@ -1124,9 +1600,7 @@ fn windows_exit_codes() {
     ] {
         let d = run(code, "");
         assert_eq!(d.kind, kind, "{code}");
-        if kind == CrashKind::OutOfMemory {
-            assert_eq!(detail(&d, "suggested"), "6144");
-        }
+        assert_eq!(detail(&d, "suggested"), "", "{code}");
         assert_eq!(detail(&d, "exitCode"), code.to_string());
     }
 }
@@ -1846,7 +2320,7 @@ fn a_phone_game_with_no_reason_from_android_is_not_said_to_be_force_closed() {
     let killed = || Some(diagnosis(CrashKind::Killed, &[], Vec::new()));
     let gone = on_phone(killed(), None, 2048, Some(1024)).expect("gone");
     assert_eq!(gone.kind, CrashKind::Unknown);
-    assert!(gone.signature.starts_with("unknown"), "{}", gone.signature);
+    assert_eq!(gone.signature, "unknown:android=none");
     // A kill Android names keeps its words.
     let named = on_phone(killed(), Some(&exit("signaled", 9)), 2048, None).expect("named");
     assert_eq!(named.kind, CrashKind::Killed);

@@ -1669,3 +1669,19 @@ async fn the_jar_and_the_catalog_decide_together() {
     // The catalog says nothing: its client-only code decides.
     assert_eq!(side("mods/own.jar"), (Side::Client, SideFrom::Jar));
 }
+
+/// A mod may unpack its own data under `mods/`: gigabytes of it that a world never takes
+/// do not make the installation "too large" for one.
+#[test]
+fn what_a_world_does_not_take_does_not_count() {
+    let dir = tempfile::tempdir().unwrap();
+    std::fs::create_dir_all(dir.path().join("mods/terrain")).unwrap();
+    let big = std::fs::File::create(dir.path().join("mods/terrain/world.bin")).unwrap();
+    big.set_len(5 * 1024 * 1024 * 1024).unwrap();
+    std::fs::write(dir.path().join("mods/a.jar"), fabric_jar("a", None)).unwrap();
+    let found = candidates(dir.path()).unwrap();
+    assert_eq!(
+        found.iter().map(|c| c.path.as_str()).collect::<Vec<_>>(),
+        ["mods/a.jar"]
+    );
+}

@@ -245,7 +245,6 @@
         "empty": "Nog geen video's. Plaats een video met je link in de beschrijving en voeg die hier toe.",
         "open": "Openen",
         "recheck": "Opnieuw controleren",
-        "recheckAt": "Opnieuw controleren na {time}",
         "views": "{count, plural, one {# weergave} other {# weergaven}}",
         "earned": "{amount} verdiend",
         "window": "Telperiode",
@@ -716,11 +715,16 @@
     },
     "bootstrap": {
       "loading": "Launcher laden…",
-      "errorTitle": "Geen verbinding met de Launcherkern",
+      "errorTitle": "De launcher reageert niet",
       "retry": "Opnieuw",
-      "unavailableTitle": "Launchergegevens niet beschikbaar",
+      "unavailableTitle": "Kan de launchermap niet openen",
       "noResponse": "De Launcherkern reageerde niet.",
-      "refused": "Dat is niet gelukt door een fout in de Launcher. Start de Launcher opnieuw en probeer het nog eens, of werk hem bij."
+      "refused": "Dat is niet gelukt door een fout in de Launcher. Start de Launcher opnieuw en probeer het nog eens, of werk hem bij.",
+      "errorText": "Probeer het opnieuw. Helpt dat niet? Sluit de launcher dan af en open hem opnieuw.",
+      "unavailableText": "Staat de map op een externe schijf? Sluit de schijf aan en start de launcher opnieuw.",
+      "lockedTitle": "De launcher staat al open",
+      "lockedText": "Een andere geopende launcher gebruikt je spelmap. Sluit die af en start deze launcher opnieuw.",
+      "restart": "Opnieuw starten"
     },
     "accountView": {
       "signInAgain": "Opnieuw aanmelden",
@@ -796,7 +800,7 @@
       "launcherLabel": "{name} (Launcher-account)",
       "launcherCheck": "Opnieuw controleren",
       "launcherChecking": "Controleren…",
-      "launcherNowConfirmed": "E-mailadres bevestigd: vrienden en chats zijn nu beschikbaar.",
+      "launcherNowConfirmed": "E-mailadres bevestigd. Je kunt nu vrienden toevoegen en chatten.",
       "launcherStillNotConfirmed": "Nog niet bevestigd. Open de link in de e-mail en controleer opnieuw.",
       "playMode": "Startmodus",
       "modeDemo": "Demo",
@@ -822,8 +826,8 @@
       "gameFull": "Volledig spel",
       "installs": "{count, plural, =0 {Geen installaties} one {# installatie} other {# installaties}}",
       "defaultFor": "Standaardspeler: {name}",
-      "defaultNote": "Installaties zonder eigen speler starten als de gemarkeerde speler. Op dit moment is dat {name}.",
-      "defaultNoneNote": "Er is geen speler gemarkeerd. Installaties zonder eigen speler starten pas als je een speler markeert.",
+      "defaultNote": "Installaties zonder eigen speler starten als de standaardspeler. Op dit moment is dat {name}.",
+      "defaultNoneNote": "Er is geen standaardspeler ingesteld. Installaties zonder eigen speler starten pas als je een standaardspeler kiest.",
       "rowActions": "Meer acties: {name}",
       "removeFromLauncher": "Uit Launcher verwijderen",
       "removeName": "Naam verwijderen",
@@ -848,7 +852,7 @@
       "launcherDeleteMenuHint": "Opent de pagina van de accountserver, waar je je wachtwoord nodig hebt",
       "modeTitle": "Spelen zonder Microsoft",
       "modeWhat": "Wat betekent dit?",
-      "modeExplain": "Zo speel je met een Launcher-account of een naam zonder account. Demo: vijf dagen in het spel zonder multiplayer. Offline: het volledige spel zonder accountcontrole, maar alleen zolang er op deze computer een Microsoft-account staat waarop het spel is gekocht.",
+      "modeExplain": "Deze spelmodi zijn bedoeld voor spelers met een Fenek-account en spelers die alleen een spelersnaam gebruiken, zonder account. Demo: vijf dagen in het spel zonder multiplayer. Offline: het volledige spel zonder accountcontrole, maar alleen zolang er op deze computer een Microsoft-account staat waarop het spel is gekocht.",
       "modeAddMicrosoft": "Microsoft-account toevoegen",
       "helpTitle": "Help",
       "firstIntro": "Kies wie er speelt. Je kunt het spel starten zodra je een Microsoft-account, een Launcher-account of een naam toevoegt.",
@@ -1092,7 +1096,6 @@
             "cape": "Er is geen ruimte meer voor capes in je garderobe. Verwijder er een om een nieuwe op te slaan.",
             "set": "Er is geen ruimte meer voor sets in je garderobe. Verwijder er een om een nieuwe op te slaan."
           },
-          "retry": "Opnieuw",
           "noPicture": "De afbeelding is niet geladen.",
           "trying": {
             "label": "Passen",
@@ -1105,7 +1108,8 @@
             "noCape": "Deze set heeft geen cape. De cape die je draagt, wordt dus uitgetrokken.",
             "cancel": "Annuleren",
             "more": "Meer acties"
-          }
+          },
+          "signedOutTitle": "Opnieuw inloggen"
         },
         "newSkin": {
           "back": "Garderobe",
@@ -1900,7 +1904,7 @@
           "noAccount": "Voeg bij ‘Accounts’ een Microsoft-account met Minecraft toe om skins in Minecraft zelf te dragen.",
           "loading": "Minecraft raadplegen…",
           "retry": "Opnieuw proberen",
-          "separate": "De skin van de Launcher en de Minecraft-skin staan los van elkaar: spelers met de mod van de Launcher zien de eerste, iedereen ziet de tweede.",
+          "separate": "Speel je met een Fenek-account, dan zien spelers met onze mod je skin van de launcher. Met een Microsoft-account ziet iedereen je Minecraft-skin.",
           "problems": {
             "no_account": "Dit Microsoft-account staat niet meer in de Launcher.",
             "sign_in": "Meld je bij ‘Accounts’ opnieuw aan met je Microsoft-account.",
@@ -2089,7 +2093,10 @@
             "flower_pauldron": "Bloeiend schouderstuk",
             "photo_camera": "Oud fototoestel",
             "ribbon_bow": "Grote strik",
-            "jousting_pennant": "Ridderwimpel"
+            "jousting_pennant": "Ridderwimpel",
+            "lightning_wings": "Bliksemvleugels",
+            "storm_crown": "Stormkroon",
+            "storm_cub": "Jonge stormdraak"
           }
         },
         "guest": {
@@ -2218,12 +2225,25 @@
       "launcherEmailSave": "Opslaan",
       "launcherEmailFixed": "We hebben een link naar {email} gestuurd. Open die om je e-mailadres te bevestigen.",
       "launcherEmailBounced": "e-mail niet aangekomen",
-      "launcherBouncedHint": "De e-mail kwam terug: dit e-mailadres bestaat niet. Controleer het adres en pas het aan, dan sturen we een nieuwe e-mail."
+      "launcherBouncedHint": "De e-mail kwam terug: dit e-mailadres bestaat niet. Controleer het adres en pas het aan, dan sturen we een nieuwe e-mail.",
+      "launcherEmailFull": "mailbox is vol",
+      "launcherFullHint": "We konden de e-mail niet bezorgen omdat je mailbox vol is. Verwijder wat e-mails en druk op ‘E-mail opnieuw sturen’, of gebruik een ander e-mailadres."
     },
     "confirmEmail": {
       "resent": "E-mail verstuurd. Kijk ook in je spammap.",
-      "openAccounts": "Accounts openen",
-      "text": "Dit gaat open zodra je je e-mailadres hebt bevestigd. Open de link in de e-mail die we je hebben gestuurd en klik daarna op ‘Opnieuw controleren’."
+      "text": "Dit gaat open zodra je je e-mailadres hebt bevestigd.",
+      "title": "Bevestig alleen nog je e-mailadres",
+      "how": "Open de link in de e-mail en klik daarna op “Opnieuw controleren”.",
+      "late": "E-mails doen er op dit moment langer over dan normaal, soms een paar uur. Die van jou komt vanzelf aan, dus je hoeft hem niet opnieuw aan te vragen.",
+      "change": "Wijzigen",
+      "sending": "Versturen…",
+      "sent": "Verstuurd",
+      "changed": "We hebben een link naar het nieuwe adres gestuurd.",
+      "bounced": "Onze e-mail kwam terug: deze mailbox bestaat niet. Controleer het adres.",
+      "notYet": "Nog niet bevestigd. Open de link in de e-mail. Kun je die niet vinden, kijk dan in je spammap.",
+      "again": "Opnieuw sturen",
+      "notYetLate": "Nog niet bevestigd: de e-mail is nog onderweg.",
+      "full": "Je mailbox is vol, dus onze e-mail is niet aangekomen. Verwijder een paar e-mails en klik daarna op “Opnieuw sturen”."
     },
     "phoneSignIn": {
       "title": "Inloggen via je telefoon",
@@ -3132,6 +3152,11 @@
           "title": "Het spel crashte buiten Java op de telefoon",
           "cause": "Het spel is gecrasht in native code{module, select, none {} other { ({module})}}{signal, select, none {} other {, signaal {signal}}}.",
           "fix": "Start het spel opnieuw. Blijft dit gebeuren? Stuur dan het crashrapport, zodat we kunnen uitzoeken wat er misgaat op deze telefoon."
+        },
+        "not_responding": {
+          "title": "Het spel liep vast en is afgesloten",
+          "cause": "Het spelvenster reageerde niet meer en is afgesloten. Meestal heeft het spel te weinig geheugen of houden andere programma's de computer bezig.",
+          "fix": "Sluit andere programma's af en start het spel opnieuw. Loopt het weer vast? Verlaag dan de renderafstand of schakel shaders uit."
         }
       },
       "helper": {
@@ -3315,6 +3340,21 @@
         "title": "LabyMod is voor je veiligheid gestopt",
         "cause": "De bestanden van LabyMod zijn gewijzigd of beschadigd. Daarom heeft de Launcher ze niet laten starten.",
         "fix": "Klik op Herstellen. De Launcher downloadt die bestanden dan opnieuw."
+      },
+      "windowLoading": {
+        "title": "Het spel is afgesloten tijdens het laden",
+        "cause": "Het spelvenster liep vast en is afgesloten. Grote modpacks lopen bij het opstarten een paar minuten vast. Dat is normaal. Wacht even af.",
+        "fix": "Start het spel opnieuw en laat het venster met rust, ook als Windows meldt dat het niet reageert. Sluit eerst andere programma's af, zodat het spel sneller laadt."
+      },
+      "skinsLooks": {
+        "title": "Er is iets misgegaan met onze mod Fenek Skins",
+        "cause": "Dit is onze fout, je hebt niets kapotgemaakt. We hebben de wapperende cape en de cosmetische items in deze installatie al uitgezet. Je skin blijft gewoon, dus speel gerust verder.",
+        "fix": "Alles komt vanzelf terug zodra er een gerepareerde versie van Fenek Skins uitkomt of je je mods wijzigt. Met je melding kunnen we het probleem sneller oplossen."
+      },
+      "skinsAway": {
+        "title": "Er is iets misgegaan met onze mod Fenek Skins",
+        "cause": "Dit is onze fout, je hebt niets kapotgemaakt. We hebben Fenek Skins al uit deze installatie verwijderd, dus speel gerust verder. De mod komt vanzelf terug zodra we hem hebben gerepareerd.",
+        "fix": "Alles komt vanzelf terug zodra er een gerepareerde versie van Fenek Skins uitkomt of je je mods wijzigt. Met je melding kunnen we het probleem sneller oplossen."
       }
     },
     "reports": {
@@ -3349,8 +3389,7 @@
       "tellMore": "Meer vertellen",
       "reportShown": "Deze fout melden",
       "brokenTitle": "Dit scherm werkt niet meer",
-      "brokenBody": "Er is een fout opgetreden in het venster van de Launcher, maar de rest van de Launcher werkt nog. Probeer het opnieuw, herlaad het venster of stuur een rapport.",
-      "tryAgain": "Opnieuw proberen",
+      "brokenBody": "De andere onderdelen werken nog. Probeer het opnieuw. Helpt dat niet, laad het venster dan opnieuw.",
       "reload": "Venster herladen",
       "offerShort": "Rapport versturen",
       "refused": "De dienst heeft dit rapport niet geaccepteerd, dus we hebben het niet ontvangen. Neem contact met ons op als de crash opnieuw optreedt."
@@ -5066,7 +5105,10 @@
         "tooBig": "Dit Modpack bevat {count, plural, one {# Mod} other {# Mods}} en heeft ongeveer {needs} GB geheugen nodig. Op deze telefoon krijgt het spel maar ongeveer {gets} GB.",
         "forComputer": "Bewaren voor de computer",
         "savedForComputer": "Bewaard voor de computer",
-        "installAnyway": "Toch installeren"
+        "installAnyway": "Toch installeren",
+        "tooBigPc": "Dit modpack heeft ongeveer {needs} GB geheugen nodig, maar op deze computer krijgt het spel ongeveer {gets} GB. Het kan vastlopen of crashen.",
+        "videoReview": "Videoreview",
+        "videoWatch": "Bekijken, {count, plural, one {# minuut} other {# minuten}}"
       },
       "add": {
         "title": "{title} toevoegen aan {name}",
@@ -6364,7 +6406,7 @@
       "hosting": {
         "title": "{room} is open",
         "players": "{count, plural, =0 {Er speelt nog niemand} one {# speler: {names}} other {# spelers: {names}}}",
-        "health": "{tps} TPS, {ms} ms per tick",
+        "health": "{tps} TPS, {ms} ms/tick",
         "behind": "{count, plural, one {De server liep # keer achter in de afgelopen 10 minuten} other {De server liep # keer achter in de afgelopen 10 minuten}}",
         "ended": {
           "stopped": "De wereld is gesloten en opgeslagen.",
@@ -6548,7 +6590,7 @@
         "signed_out": "Log opnieuw in op je Launcher-account.",
         "network": "Onze server voor werelden is niet bereikbaar. Controleer je verbinding.",
         "server": "Onze server voor werelden werkt momenteel niet. Probeer het later opnieuw.",
-        "too_many": "Te veel pogingen. Wacht een minuut.",
+        "too_many": "Te veel pogingen. Probeer het later opnieuw.",
         "invalid": "Onze server voor werelden heeft dit verzoek niet geaccepteerd.",
         "not_found": "Deze kamer bestaat niet meer.",
         "forbidden": "Alleen de eigenaar of een beheerder van de kamer kan dit doen.",
@@ -6839,7 +6881,13 @@
         "missingMany": "We konden deze mods niet vinden. Je kunt nog steeds samen spelen met deze mods: vraag je vriend om ze ook te installeren en nodig die daarna uit vanuit je singleplayerwereld.",
         "stop": "Annuleren",
         "remove": "Verwijderen",
-        "play": "Spel openen"
+        "play": "Spel openen",
+        "passOne": "{mod} staat niet in de catalogus. We kunnen deze mod samen met de wereld naar je vrienden sturen.",
+        "passMany": "Deze mods staan niet in de catalogus. We kunnen ze samen met de wereld naar je vrienden sturen.",
+        "pass": "{count, plural, one {Mod versturen} other {Mods versturen}}",
+        "passed": "{count, plural, one {We controleren je mod. Zodra alles klaar is, wordt je wereld automatisch aangemaakt.} other {We controleren je mods. Zodra alles klaar is, wordt je wereld automatisch aangemaakt.}}",
+        "refusedOne": "{mod} is niet door onze controle gekomen. Verwijder deze mod uit de installatie en maak de wereld opnieuw aan.",
+        "refusedMany": "Deze mods zijn niet door onze controle gekomen. Verwijder ze uit de installatie en maak de wereld opnieuw aan."
       },
       "signedOut": {
         "ownTitle": "Je eigen Wereld met vrienden",
@@ -6941,7 +6989,11 @@
         "missingMany": "{count, plural, one {# Mod niet gevonden} other {# Mods niet gevonden}}",
         "missingHint": "{count, plural, one {Je vrienden moeten deze Mod zelf installeren.} other {Je vrienden moeten deze Mods zelf installeren.}}",
         "failedTitle": "Wereld openen voor vrienden mislukt",
-        "again": "Opnieuw proberen"
+        "again": "Opnieuw proberen",
+        "checkOne": "{mod} controleren",
+        "passHint": "{count, plural, one {We kunnen deze Mod naar je vrienden sturen, zodat ze zelf niets hoeven te installeren.} other {We kunnen deze Mods naar je vrienden sturen, zodat ze zelf niets hoeven te installeren.}}",
+        "refusedOne": "{mod} is niet door onze controle gekomen",
+        "refusedMany": "{count, plural, one {# Mod is niet door onze controle gekomen} other {# Mods zijn niet door onze controle gekomen}}"
       },
       "openCount": "Open · {online} van {max}",
       "playingCount": "{online} van {max}",
@@ -6999,8 +7051,35 @@
           "searching": "Zoeken",
           "checking": "Controleren",
           "ready": "Klaar",
-          "not_found": "Niet gevonden"
+          "not_found": "Niet gevonden",
+          "refused": "Controle niet doorstaan"
         }
+      },
+      "openFailed": "Kan deze wereld niet openen",
+      "leaveOwn": {
+        "title": "Meedoen in “{room}”?",
+        "text": "Je wereld “{world}” wordt opgeslagen, het spel sluit af en je doet mee in de wereld van je vriend.",
+        "guests": "{count, plural, one {{names} speelt nu in je wereld. Voor die speler gaat de wereld dicht.} other {{names} spelen nu in je wereld. Voor hen gaat de wereld dicht.}}",
+        "yes": "Mijn wereld sluiten en meedoen",
+        "saving": "Je wereld opslaan…",
+        "no": "In mijn wereld blijven",
+        "stays": "Het spel sluit af en je gaat bij je vriend spelen. “{world}” blijft open, zodat je vrienden daar verder kunnen spelen.",
+        "closes": "Deze computer heeft niet genoeg geheugen voor twee werelden tegelijk. “{world}” wordt opgeslagen en afgesloten.",
+        "go": "Bij mijn vriend spelen",
+        "game": "“{world}” staat nog open. Het spel slaat je voortgang op en sluit af, en je gaat naar de wereld van je vriend.",
+        "closeGame": "Spel sluiten en meedoen",
+        "keep": "Verder spelen",
+        "closingGame": "Spel afsluiten…"
+      },
+      "shortOfMemory": {
+        "title": "Niet genoeg geheugen om deze wereld te openen",
+        "text": "Deze computer heeft {have} GB geheugen. De wereld en je spel hebben samen minstens {need} GB nodig.",
+        "single": "Nodig vrienden uit in een singleplayerwereld",
+        "singleHint": "Ze doen rechtstreeks mee in je spel, dus is er minder geheugen nodig.",
+        "singleAction": "Spel kiezen",
+        "handoff": "Geef deze wereld door aan een vriend",
+        "handoffHint": "Een vriend met een krachtigere computer opent de wereld. Daarna doe je mee.",
+        "handoffAction": "Vriend kiezen"
       }
     },
     "advancements": {
@@ -7946,8 +8025,8 @@
       "quiet": "Trager tijdens spelen",
       "faster": "Sneller",
       "fasterTitle": "Op volle snelheid downloaden tot de huidige downloads klaar zijn",
-      "preparingPack": "Voorbereiden in de catalogus",
-      "preparingPackCount": "Voorbereiden in de catalogus: {kept} van {total}",
+      "preparingPack": "De catalogus bereidt het Modpack voor",
+      "preparingPackCount": "De catalogus bereidt het Modpack voor: {kept} van {total}",
       "retryWithoutCopy": "Opnieuw zonder kopie",
       "content": {
         "what": "{kind, select, mods {‘{title}’ toevoegen} world {Kaart ‘{title}’ toevoegen} update_all {{total, plural, one {# bestand} other {# bestanden}} bijwerken} mood_add {Modgroep ‘{title}’ toevoegen} fav_install {{total, plural, one {# project} other {# projecten}} uit favorieten installeren} other {Mods van de stemming bijwerken}}",
@@ -7958,7 +8037,11 @@
         "favSkipped": "{count, plural, one {# project kon niet worden geïnstalleerd.} other {# projecten konden niet worden geïnstalleerd.}}",
         "removeNamed": "‘{name}’ uit Downloads verwijderen",
         "waiting": "{what}. Start zodra de huidige taak klaar is."
-      }
+      },
+      "operation": "{kind, select, repair {Herstellen} other {Installeren}}",
+      "inQueue": "In de wachtrij",
+      "toQueue": "In wachtrij zetten",
+      "waitsShort": "Wachten op internet"
     },
     "friends": {
       "open": "Vrienden en chats",
@@ -8022,7 +8105,6 @@
       "you": "Jij",
       "readOnly": "Jullie zijn geen vrienden meer. Je kunt deze chat nog lezen, maar geen berichten meer sturen.",
       "online": "Online",
-      "playing": "Speelt {game}",
       "showOnline": "Vrienden laten zien dat ik online ben",
       "muted": "Je kunt tot {until} geen berichten sturen: een moderator heeft je een chatverbod gegeven.",
       "mutedForGood": "Je kunt geen berichten sturen: een moderator heeft je een chatverbod gegeven.",
@@ -8030,7 +8112,7 @@
       "bannedForGood": "Een moderator heeft vrienden en chats voor je uitgeschakeld.",
       "spam": "Spam",
       "declineAll": "Alles weigeren",
-      "emailNeeded": "Vrienden en chats worden beschikbaar zodra je je e-mailadres bevestigt. Open de link in de e-mail die we je hebben gestuurd en klik daarna op ‘Opnieuw controleren’.",
+      "emailNeeded": "Vrienden en chats zijn beschikbaar zodra je je e-mailadres hebt bevestigd.",
       "checking": "Controleren…",
       "loadingMessages": "Berichten laden…",
       "connecting": "Verbinden…",
@@ -8129,11 +8211,11 @@
       "problems": {
         "signed_out": "Meld je opnieuw aan bij je launcheraccount.",
         "network": "Onze vriendenserver is niet bereikbaar. Probeer het later opnieuw.",
-        "no_such_nick": "Er is niemand met deze spelersnaam.",
+        "no_such_nick": "Er is niemand met deze spelersnaam. Vraag je vriend naar de spelersnaam in Fenek: die kan verschillen van de naam in Minecraft.",
         "yourself": "Dat ben je zelf.",
         "you_blocked": "Je hebt deze persoon geblokkeerd. Deblokkeer die eerst.",
         "limit": "Je hebt het maximale aantal vrienden, verzoeken of groepen bereikt.",
-        "too_many": "Dat gaat te snel. Wacht even en probeer het opnieuw.",
+        "too_many": "Te veel pogingen op dit moment. Probeer het later opnieuw.",
         "not_friends": "Dit kan alleen met vrienden.",
         "not_owner": "Alleen de eigenaar van de groep kan dit doen.",
         "invalid": "Dat kan niet.",
@@ -8141,7 +8223,8 @@
         "muted": "Een moderator heeft je het zwijgen opgelegd. Je kunt voorlopig geen berichten sturen.",
         "banned": "Een moderator heeft je toegang tot vrienden en chats geblokkeerd.",
         "email_not_confirmed": "Voor vrienden en chats moet je e-mailadres bevestigd zijn. Open onze e-mail of verstuur die opnieuw via Accounts.",
-        "links_paused": "Links zijn voorlopig uitgeschakeld omdat dezelfde link vanuit je account naar veel vrienden is gestuurd. Was jij dat niet? Wijzig dan je Microsoft-wachtwoord. Over een paar uur werken links weer."
+        "links_paused": "Links zijn voorlopig uitgeschakeld omdat dezelfde link vanuit je account naar veel vrienden is gestuurd. Was jij dat niet? Wijzig dan je Microsoft-wachtwoord. Over een paar uur werken links weer.",
+        "no_such_invite": "Deze uitnodiging werkt niet meer. Vraag je vriend om een nieuwe link."
       },
       "benefits": {
         "chats": {
@@ -8350,7 +8433,7 @@
       "fenek": {
         "name": "Fenek",
         "role": "AI-hulp van de Launcher",
-        "preview": "Ik help je met mods, crashes en samen spelen met vrienden",
+        "preview": "Ik help je met mods en crashes",
         "tip": "Fenek is een AI-hulp en kan fouten maken. Stuur geen wachtwoorden, e-mailadressen of telefoonnummers.",
         "tipOk": "Begrepen",
         "greeting": "Hoi! Ik ben Fenek. Stel me vragen over installaties, mods, samen spelen met vrienden of crashes. Ik zoek het antwoord op in onze hulppagina's.",
@@ -8396,9 +8479,9 @@
         "crashAsk": "Vraag het Fenek",
         "crashQuestion": "Mijn spel is gestopt: {cause}.",
         "crashGame": "Minecraft {version}.",
-        "crashMods": "Het lijkt aan deze mods te liggen: {mods}.",
+        "crashMods": "Deze mods hebben de crash mogelijk veroorzaakt: {mods}.",
         "crashWhat": "Wat moet ik doen?",
-        "suggest": "Voorstellen voor hulppagina's",
+        "suggest": "Dit voorstellen voor de hulppagina’s",
         "suggestHint": "Alleen deze vraag gaat naar het team, zonder je naam of de rest van het gesprek. Het team vult de hulppagina's aan met antwoorden op dit soort vragen.",
         "suggested": "Bedankt! Het team bekijkt wat er aan de hulppagina's kan worden toegevoegd.",
         "suggestedMark": "Naar het team verstuurd",
@@ -8420,15 +8503,15 @@
           "place": "Installatie {name} · Minecraft {version}",
           "into": "In {name} · Minecraft {version}",
           "installDone": "{title} is geïnstalleerd",
-          "already": "Dat is hier al zo",
+          "already": "Dit is al zo ingesteld",
           "memory": "Geheugen voor het spel: {amount}",
           "memoryAuto": "Geheugen gekozen door de Launcher",
           "memoryDone": "Het spel krijgt {amount}",
-          "memoryAutoDone": "De Launcher kiest het geheugen",
-          "gamepadOn": "Spelen met gamepad inschakelen",
-          "gamepadOff": "Spelen met gamepad uitschakelen",
-          "gamepadOnDone": "Spelen met gamepad is ingeschakeld",
-          "gamepadOffDone": "Spelen met gamepad is uitgeschakeld",
+          "memoryAutoDone": "De launcher bepaalt hoeveel geheugen het spel krijgt",
+          "gamepadOn": "Gamepadondersteuning inschakelen",
+          "gamepadOff": "Gamepadondersteuning uitschakelen",
+          "gamepadOnDone": "Gamepadondersteuning is ingeschakeld",
+          "gamepadOffDone": "Gamepadondersteuning is uitgeschakeld",
           "compatOn": "Compatibiliteitsmodus inschakelen",
           "compatOff": "Compatibiliteitsmodus uitschakelen",
           "compatOnDone": "Compatibiliteitsmodus is ingeschakeld",
@@ -8447,21 +8530,21 @@
           "opened": "Geopend",
           "newInstallation": "Nieuwe installatie maken",
           "newInstallationDone": "Het formulier is geopend",
-          "installFailed": "{title} kon niet worden geïnstalleerd. Bij Mods zie je waarom",
+          "installFailed": "Installatie van {title} mislukt. Bij Mods zie je waarom",
           "chooseInstallation": "Installatie kiezen",
-          "installNoneFits": "{title} is niet geschikt voor je installaties",
+          "installNoneFits": "{title} werkt met geen enkele van je installaties",
           "noInstallations": "Je hebt nog geen installaties",
-          "packWhere": "Dit krijgt een eigen installatie",
+          "packWhere": "Het modpack krijgt een eigen installatie",
           "pageOpened": "De pagina is geopend",
-          "graphicsOpengl": "Het spel weergeven met OpenGL",
-          "graphicsVulkan": "Het spel weergeven met Vulkan",
-          "graphicsGame": "Het spel de weergavemethode laten kiezen",
-          "graphicsDone": "Het spel gebruikt {name} voor de weergave",
-          "graphicsGameDone": "Het spel kiest zelf de weergavemethode",
+          "graphicsOpengl": "OpenGL gebruiken voor de weergave",
+          "graphicsVulkan": "Vulkan gebruiken voor de weergave",
+          "graphicsGame": "Het spel laten kiezen tussen OpenGL en Vulkan",
+          "graphicsDone": "Het spel gebruikt nu {name} voor de weergave",
+          "graphicsGameDone": "Het spel kiest nu zelf tussen OpenGL en Vulkan",
           "graphicsNotOffered": "Dit kun je alleen wijzigen in Minecraft 26.2 en nieuwer",
           "updateMods": "Mods bijwerken",
           "updateModsDone": "Mods bijgewerkt: {count}",
-          "updateModsSome": "Bijgewerkt: {count}. Niet bijgewerkt: {failed}. Bij Mods zie je welke",
+          "updateModsSome": "Bijgewerkt: {count}. Mislukt: {failed}. Open Mods om te zien om welke mods het gaat",
           "updateModsNone": "Alle mods zijn al up-to-date",
           "copy": "Kopie van de installatie maken",
           "copyDone": "De kopie is klaar: {name}",
@@ -8477,9 +8560,9 @@
           "padOff": "Launcher bedienen met gamepad uitschakelen",
           "padOnDone": "Je kunt de Launcher met een gamepad bedienen",
           "padOffDone": "De gamepad bedient de Launcher niet meer",
-          "crash": "Venster van de laatste crash openen",
+          "crash": "Laatste crash bekijken",
           "noCrash": "Het spel is de laatste tijd niet gecrasht",
-          "memoryTooMuch": "Deze computer kan het spel maximaal {amount} geven",
+          "memoryTooMuch": "Deze computer kan het spel maximaal {amount} geheugen geven",
           "newGame": "Minecraft {version}",
           "newGameWith": "Minecraft {version} met {loader}",
           "fullscreenOn": "Spel starten op volledig scherm",
@@ -8501,31 +8584,31 @@
           "duringGame": "Tijdens het spelen: {how}",
           "during": {
             "keep_open": "de Launcher openhouden",
-            "unload_and_return": "de Launcher verbergen en daarna weer tonen",
+            "unload_and_return": "de launcher verbergen en weer tonen als je het spel afsluit",
             "close_launcher": "de Launcher sluiten"
           },
-          "startOn": "Launcher starten met de computer",
-          "startOff": "Launcher niet starten met de computer",
-          "startOnDone": "De Launcher start samen met de computer",
-          "startOffDone": "De Launcher start niet meer samen met de computer",
+          "startOn": "Launcher openen bij het opstarten van de computer",
+          "startOff": "Launcher niet openen bij het opstarten van de computer",
+          "startOnDone": "De launcher start samen met de computer",
+          "startOffDone": "De launcher start niet meer samen met de computer",
           "discordOn": "In Discord tonen wat je speelt",
           "discordOff": "Niet meer in Discord tonen wat je speelt",
           "discordOnDone": "Discord toont wat je speelt",
           "discordOffDone": "Discord toont niet meer wat je speelt",
           "meteredOn": "Toestemming vragen voor grote downloads",
           "meteredOff": "Geen toestemming vragen voor grote downloads",
-          "meteredOnDone": "Voor grote downloads wordt eerst toestemming gevraagd",
-          "meteredOffDone": "Voor grote downloads wordt geen toestemming meer gevraagd",
-          "launcherUpdate": "Controleren op een nieuwe Launcher-versie",
-          "launcherUpdateFound": "Versie {version} is uit: je vindt de update bovenaan in de Launcher",
+          "meteredOnDone": "De launcher vraagt voortaan toestemming voor grote downloads",
+          "meteredOffDone": "De launcher vraagt geen toestemming meer voor grote downloads",
+          "launcherUpdate": "Controleren op een nieuwe launcherversie",
+          "launcherUpdateFound": "Versie {version} is beschikbaar. Bovenaan in het venster kun je de launcher bijwerken",
           "launcherUpdateNone": "Je hebt de nieuwste versie",
           "backup": "Back-up maken van de installatie met alle werelden",
-          "backupDone": "De back-up is gemaakt",
+          "backupDone": "Back-up gemaakt",
           "inviteFriends": "Vrienden uitnodigen in je wereld",
           "packCode": "Code maken om deze installatie met vrienden te delen",
           "packCodeDone": "De code voor je vrienden: {code}",
-          "bringIn": "Installatie overzetten uit een andere Launcher",
-          "diagnostics": "Bestand met Launcher-gegevens opslaan voor het team",
+          "bringIn": "Installatie overzetten uit een andere launcher",
+          "diagnostics": "Launcherrapport opslaan voor het team",
           "diagnosticsDone": "Het bestand is opgeslagen",
           "wear": "{name} aantrekken",
           "wearDone": "Je draagt nu {name}",
@@ -8547,14 +8630,79 @@
             "not_worked": "Werkte niet",
             "unclear": "Onduidelijk"
           },
-          "again": "Ander antwoord proberen",
+          "again": "Ander antwoord vragen",
           "askAgain": "Dat heeft niet geholpen. Geef een ander antwoord."
+        },
+        "team": {
+          "name": "Fenek-team",
+          "role": "Antwoord op je klacht",
+          "people": "Hier schrijven mensen, geen bot",
+          "preview": "Fenek-team: {text}"
         }
       },
       "safetyTipShort": "Geef nooit je wachtwoord of codes uit e-mails en sms'jes aan iemand, ook niet aan vrienden.",
       "askTitle": "Log in om Fenek iets te vragen",
       "askSignedOut": "We hebben je vraag opgeslagen. Zodra je inlogt, zie je die hier terug. Een account is gratis.",
-      "askFirst": "Hij kan je helpen met mods, crashes en samen spelen met vrienden. Een account is gratis."
+      "askFirst": "Hij kan je helpen met mods, crashes en samen spelen met vrienden. Een account is gratis.",
+      "bring": {
+        "title": "Zit je vriend nog niet op Fenek?",
+        "text": "Stuur een uitnodiging: zodra je vriend de launcher installeert, staat die in je vriendenlijst.",
+        "noneTitle": "Op Fenek heet niemand {nick}",
+        "noneText": "Vraag je vriend naar de spelersnaam hier: die kan verschillen van de naam in Minecraft. Zit je vriend nog niet op Fenek? Nodig die dan uit.",
+        "copy": "Kopiëren",
+        "copied": "Gekopieerd",
+        "copiedHint": "Plak de uitnodiging nu in een chat met je vriend. Het maakt niet uit welke.",
+        "send": "Naar vriend sturen",
+        "qr": "QR-code",
+        "qrHint": "Staat je vriend naast je? Vraag je vriend om de camera van de telefoon hierop te richten.",
+        "message": "Laten we samen Minecraft spelen! Installeer Fenek via deze link, dan zijn we meteen vrienden: {url}",
+        "came": "Link geopend door: {opened}. Nieuwe vrienden: {friends}",
+        "more": "Meer",
+        "fresh": "Link wijzigen",
+        "askTitle": "{nick} wil met je spelen",
+        "askText": "Je bent hier via deze uitnodiging. Als jullie vrienden worden, kun je zien wie wat speelt en in elkaars werelden spelen.",
+        "askYes": "Vriend toevoegen",
+        "askNo": "Nu niet",
+        "places": {
+          "vk": "VK",
+          "telegram": "Telegram",
+          "whatsapp": "WhatsApp",
+          "line": "LINE",
+          "viber": "Viber",
+          "messenger": "Messenger",
+          "kakaotalk": "KakaoTalk",
+          "zalo": "Zalo",
+          "wechat": "WeChat",
+          "qq": "QQ",
+          "discord": "Discord"
+        },
+        "pasteHint": "Uitnodiging gekopieerd. Plak die in de chat met je vriend in {app}.",
+        "failed": "Kan je uitnodigingslink niet ophalen.",
+        "retry": "Opnieuw",
+        "renewed": "De link is gewijzigd. De oude werkt niet meer.",
+        "friendsAlready": "Jij en {nick} zijn al vrienden.",
+        "badTitle": "Deze uitnodiging werkt niet",
+        "ok": "Begrepen",
+        "copyFailed": "Kopiëren mislukt. Probeer het opnieuw.",
+        "rewardFirst": "Als je eerste vriend speelt",
+        "rewardMore": "Voor {count, plural, one {# vriend die speelt} other {# vrienden die spelen}}",
+        "tryOn": "Passen",
+        "rewardsTitle": "Beloningen voor het uitnodigen van vrienden",
+        "rewardNeed": "{count, plural, one {# vriend} other {# vrienden}}",
+        "rewardGot": "Van jou",
+        "rewardsNote": "Een vriend telt mee zodra die via je link komt en voor het eerst speelt.",
+        "rewardPlayed": "Al gespeeld: {played} van {count}",
+        "rewardOf": "{played} van {count}",
+        "rewardsOpen": "Beloningen",
+        "copyInvite": "Uitnodiging kopiëren",
+        "guestsTitle": "Via je link gekomen",
+        "guestStates": {
+          "counted": "Heeft gespeeld",
+          "waits": "Heeft nog niet gespeeld",
+          "known": "Had Fenek al"
+        },
+        "guestsAll": "Iedereen tonen ({count})"
+      }
     },
     "voice": {
       "call": "Bellen",
@@ -8589,7 +8737,7 @@
       "hours": "{hours} u {minutes} min",
       "problems": {
         "signed_out": "Log opnieuw in op je Launcher-account.",
-        "network": "Het gesprek kan geen verbinding maken. Controleer je internetverbinding en probeer het opnieuw.",
+        "network": "Verbinding maken voor het gesprek lukt niet. Controleer je internetverbinding en probeer het opnieuw.",
         "not_friends": "Alleen vrienden kunnen elkaar bellen.",
         "muted": "Een moderator heeft je een beperking opgelegd. Je kunt voorlopig niet bellen.",
         "full": "Dit gesprek zit vol.",
@@ -8634,18 +8782,18 @@
         "pushKeyChoose": "Toets kiezen",
         "pushKeyChange": "Wijzigen",
         "pushKeyListening": "Druk op een toets of muisknop… Druk op Esc om te annuleren.",
-        "pushKeyHint": "Houd deze ingedrukt om te praten, ook in het spel. Het spel registreert de toetsdruk ook.",
+        "pushKeyHint": "Houd deze toets ingedrukt om te praten, ook in het spel. Het spel reageert ook op die toetsdruk.",
         "pushKeyMac": "Op macOS vraagt het systeem je om de Launcher toestemming te geven bij Toegankelijkheid. Zonder die toestemming werkt de toets alleen in het Launcher-venster.",
         "pushKeyNone": "Kies een toets. Tot die tijd gaat de microfoon niet aan.",
         "keyWindowOnly": "Je systeem laat de Launcher geen toetsaanslagen in andere vensters herkennen. De toets werkt daarom alleen hier. Geef op macOS de Launcher toestemming via Systeeminstellingen → Privacy en beveiliging → Toegankelijkheid.",
         "thresholdValue": "{value} dB",
         "autoGain": "Automatische volumeregeling",
-        "autoGainHint": "Maakt zachte microfoons geleidelijk luider en dempt plotseling geschreeuw.",
+        "autoGainHint": "Maakt zachte stemmen geleidelijk luider en dempt plotseling geschreeuw.",
         "hotkeys": "Sneltoetsen",
         "muteKey": "Microfoon uit",
         "deafenKey": "Geluid uit",
         "keyClear": "Wissen",
-        "hotkeysHint": "Druk tijdens een gesprek om aan of uit te zetten, ook in het spel. Het spel reageert ook op die toetsdruk."
+        "hotkeysHint": "Met deze toetsen zet je tijdens een gesprek je microfoon en geluid aan of uit, ook in het spel. Het spel reageert ook op die toetsdruk."
       },
       "keys": {
         "left": "{key} (links)",
@@ -9454,22 +9602,12 @@
       "createButton": "Aanmaken"
     },
     "touch": {
-      "title": "Aanraakbediening op je telefoon",
-      "intro": "Dit zijn de knoppen die in deze installatie over het spel staan. Wil je ze verplaatsen? Open dan het menu in het spel en tik op ‘Indeling’.",
-      "none": "Deze installatie heeft geen eigen indeling. Het spel gebruikt de indeling die je voor alle installaties hebt opgeslagen, of de standaardindeling.",
-      "preset": "Vooraf ingestelde indeling ‘{name}’.",
-      "own": "Eigen indeling van deze installatie, aangepast in het spel: {scheme}.",
-      "broken": "Het bestand met de indeling kan niet worden gelezen. Het spel gebruikt daarom de standaardindeling.",
+      "title": "Aanraakbediening",
+      "intro": "Deze knoppen staan over het spel heen. Je kunt ze hier ordenen of in het spel zelf: open het spelmenu en tik op “Indeling”.",
+      "broken": "Het bestand met de indeling is beschadigd. Het spel gebruikt daarom de standaardindeling.",
       "loading": "Indeling laden…",
       "presets": "Voorinstellingen",
-      "next": "Dit gaat in wanneer je het spel opnieuw start.",
-      "busy": "Je kunt de indeling niet wijzigen terwijl het spel draait of wordt geïnstalleerd.",
-      "replace": "De eigen indeling van deze installatie vervangen door ‘{name}’? Je knopposities gaan verloren.",
-      "replaceYes": "Vervangen",
-      "cancel": "Annuleren",
-      "drop": "Indeling van installatie verwijderen",
-      "dropOwn": "De eigen indeling van deze installatie verwijderen? Het spel gebruikt dan de gedeelde indeling of de standaardindeling.",
-      "dropYes": "Verwijderen",
+      "drop": "Standaard herstellen",
       "help": "Zo werkt het",
       "schemes": {
         "pad": "D-pad en tikken",
@@ -9493,6 +9631,61 @@
         "large": "Alles 1,3 keer zo groot",
         "minimal": "Alleen de basisknoppen, doorzichtiger",
         "left": "Joystick rechts"
+      },
+      "arrange": "Knoppen ordenen",
+      "share": "Delen",
+      "load": "Laden",
+      "more": "Meer",
+      "forAll": "Voor alle installaties gebruiken",
+      "running": "Het spel draait. Verplaats de knoppen voorlopig in het spel: menu → “Indeling”.",
+      "done": "Indeling actief",
+      "undo": "Ongedaan maken",
+      "saveFailed": "De indeling is niet opgeslagen. De vorige is nog actief.",
+      "ownKeys": "{count, plural, =0 {Geen eigen knoppen} one {# eigen knop} other {# eigen knoppen}}",
+      "facts": "{scheme} · {keys}",
+      "shareWindow": {
+        "title": "Indeling delen",
+        "lead": "In een chat met een vriend",
+        "send": "Versturen",
+        "sendTo": "Indeling naar {name} sturen",
+        "signedOut": "Log in op je launcheraccount om de indeling naar een vriend te sturen.",
+        "noFriends": "Nog geen vrienden. Voeg er een paar toe of verstuur de indeling als bestand.",
+        "nothing": "Er is niemand met die spelersnaam.",
+        "file": "Als bestand",
+        "saved": "Opgeslagen",
+        "code": "Code kopiëren",
+        "copied": "Gekopieerd",
+        "tooLong": "Deze indeling is te groot voor een chatbericht. Verstuur die als bestand.",
+        "message": "Mijn indeling voor aanraakbediening"
+      },
+      "loadWindow": {
+        "title": "Indeling laden",
+        "text": "Een Fenek-bestand of -code, of een indeling uit Zalith Launcher, PojavLauncher, Amethyst, MojoLauncher of FCL.",
+        "pick": "Bestand kiezen",
+        "paste": "Code plakken",
+        "wrongFile": "Dit bestand bevat geen knopindeling. Kies een bestand dat je launcher heeft opgeslagen.",
+        "wrongCode": "De gekopieerde tekst is geen indelingscode. Kopieer de volledige code en plak die opnieuw.",
+        "newer": "Deze indeling komt uit een nieuwere versie van {launcher}. Fenek kan die nog niet lezen."
+      },
+      "got": {
+        "from": "Indeling van {name}",
+        "lost": "{count, plural, one {# knop is niet overgenomen} other {# knoppen zijn niet overgenomen}}",
+        "lostNames": "{names}: Fenek heeft hiervoor eigen bediening.",
+        "where": "Waar wil je de indeling gebruiken?",
+        "all": "Alle installaties",
+        "put": "Deze indeling gebruiken",
+        "running": "Het spel draait. Sluit het af om deze indeling te gebruiken.",
+        "failed": "Het is niet gelukt de indeling te wijzigen. De vorige is nog actief.",
+        "again": "Opnieuw",
+        "fromLauncher": "Indeling uit {launcher}"
+      },
+      "chat": {
+        "yours": "Je hebt een indeling gedeeld",
+        "look": "Bekijken",
+        "phone": "Je kunt die op je telefoon gebruiken.",
+        "broken": "Beschadigde indeling",
+        "brokenText": "Vraag je vriend om de indeling opnieuw te sturen.",
+        "preview": "Knopindeling"
       }
     },
     "undoChange": {
@@ -9993,7 +10186,11 @@
         "catalogProject": "Uit de Modcatalogus",
         "pushMessage": "Een vriend heeft je een bericht gestuurd",
         "pushCall": "Een vriend belt je",
-        "pushChannel": "Berichten van vrienden"
+        "pushChannel": "Berichten van vrienden",
+        "inviteJoined": "is via je link gekomen en is nu je vriend",
+        "inviteReward": "Nieuw cosmetisch item",
+        "pushJoined": "Een vriend is via je uitnodiging gekomen",
+        "pushReward": "Je vriend heeft gespeeld en jij hebt een cosmetisch item gekregen"
       },
       "worlds": {
         "open": "De wereld is open",
@@ -10095,7 +10292,11 @@
         "whereGame": "In het spel",
         "whereMenus": "In menu’s",
         "whereBoth": "Overal",
-        "keyTogether": "Toetsen die de knop indrukt"
+        "keyTogether": "Toetsen die de knop indrukt",
+        "leave": "Indeling opslaan?",
+        "leaveDrop": "Niet opslaan",
+        "leaveKeep": "Opslaan",
+        "notKept": "Kan de indeling niet opslaan. Tik opnieuw op “Klaar”"
       },
       "phoneControls": {
         "pause": "Pauze",
@@ -10125,7 +10326,8 @@
         "pointer": "Aanwijzer",
         "swimDown": "Duiken",
         "flyDown": "Omlaag",
-        "dismount": "Afstappen"
+        "dismount": "Afstappen",
+        "mods": "Mods"
       },
       "phoneSettings": {
         "settings": "Instellingen",
@@ -10307,6 +10509,41 @@
         "noBrowser": "Op deze telefoon staat geen browser om de link te openen.",
         "help": "Hulp",
         "close": "Sluiten"
+      },
+      "phoneMods": {
+        "zoom": "Zoom",
+        "card": "Kaart",
+        "chests": "Kisten",
+        "runes": "Runen",
+        "backpack": "Rugzak",
+        "lights": "Licht",
+        "physics": "Fysica",
+        "health": "Gezondheid",
+        "shaders": "Shaders",
+        "nemesis": "Nemesis",
+        "elytra": "Dekschild",
+        "eating": "Eten",
+        "sounds": "Geluiden",
+        "christmas": "Kerst",
+        "ledger": "Wereldlogboek",
+        "map": "Kaart",
+        "voice": "Stem",
+        "emotes": "Emotes",
+        "roll": "Koprol"
+      },
+      "phoneTips": {
+        "slowStart": "In de eerste paar minuten in een wereld kan het spel haperen terwijl je telefoon het terrein om je heen genereert. Daarna loopt het soepeler.",
+        "slowGame": "Is het spel traag? Pauzeer het spel, tik op de knop “{controls}” van Fenek en verlaag de spelresolutie.",
+        "fastScreen": "Je scherm ondersteunt {hz} Hz. Pauzeer het spel, tik op de knop “{controls}” van Fenek en stel “{rate}” in op “{max}”.",
+        "gyro": "Je kunt om je heen kijken door je telefoon te draaien. Pauzeer het spel, tik op de knop “{controls}” van Fenek en daarna op “{gyro}”.",
+        "gamepad": "Je kunt veranderen wat de knoppen op je gamepad doen. Pauzeer het spel, tik op de knop “{controls}” van Fenek en daarna op “{gamepad}”.",
+        "mods": "Fenek verzamelt de knoppen van je mods onder “{mods}”. Pauzeer het spel en tik op “{layout}” om je favoriete knoppen op het scherm te zetten.",
+        "friends": "Wil je een vriend in je wereld? Pauzeer het spel en tik op de knop “{invite}” van Fenek. Je vriend doet mee via internet.",
+        "layout": "Je kunt de aanraakknoppen verplaatsen en groter of kleiner maken. Pauzeer het spel en tik op de knop “{layout}” van Fenek.",
+        "bedrock": "Gewend aan Bedrock? Pauzeer het spel, tik op de knop “{controls}” van Fenek en daarna op “{layouts}”. Kies “{bedrock}”.",
+        "stack": "Schakel in een kist de knop “{shift}” van Fenek in. Met één tik verplaats je dan de hele stapel.",
+        "scroll": "Scrol met twee vingers door lijsten in de spelmenu's.",
+        "fps": "Wil je je FPS zien? Pauzeer het spel, tik op de knop “{controls}” van Fenek en schakel “{fps}” in."
       }
     },
     "accountSafety": {
@@ -10314,11 +10551,11 @@
       "menu": "Accountbeveiliging",
       "menuHint": "Uw account terugkrijgen zonder e-mail",
       "title": "Accountbeveiliging",
-      "help": "Wachtwoord vergeten en geen toegang meer tot uw e-mail? Hiermee krijgt u uw account terug.",
+      "help": "Wachtwoord vergeten en geen toegang meer tot je e-mail? Hiermee krijg je je account terug. De Launcher onthoudt je apparaten automatisch, dus je hoeft niets in te stellen.",
       "adult": "E-mailadres van een volwassene",
       "adultNone": "Niet toegevoegd",
-      "adultWaiting": "{email}, nog niet bevestigd",
-      "adultLeaving": "{email}, wordt verwijderd op {date}",
+      "adultWaiting": "Nog niet bevestigd: {email}",
+      "adultLeaving": "{email} wordt verwijderd op {date}",
       "adultAdd": "Toevoegen",
       "adultField": "E-mailadres van een ouder of andere volwassene",
       "adultSend": "Link versturen",
@@ -10348,10 +10585,10 @@
       "forget": "Vergeten",
       "forgetHint": "Via dit apparaat kan uw account niet meer worden hersteld",
       "askTitle": "Iemand probeert uw account te herstellen",
-      "askLead": "Als u dit niet stopt, krijgt die persoon een nieuw wachtwoord en wordt u op alle apparaten afgemeld.",
+      "askLead": "Als je dit niet stopt, krijgt die persoon een nieuw wachtwoord en word je op alle apparaten afgemeld.",
       "askFrom": "Vanaf",
       "askDevice": "Apparaat",
-      "askEnds": "Wanneer",
+      "askEnds": "Hersteldatum",
       "askStop": "Stoppen, dat ben ik niet",
       "askMine": "Dat ben ik",
       "askStopped": "Gestopt. Uw account blijft van u. Wijzig uw wachtwoord als iemand anders het kent.",
@@ -10415,7 +10652,7 @@
       "noneGame": "Je voortgang verschijnt hier zodra je versie 1.12 of nieuwer hebt geïnstalleerd.",
       "noneMods": "Speel met mods die hun eigen voortgang hebben. Die verschijnt dan hier.",
       "noneHere": "Hier staat nog niets.",
-      "failed": "Kon de prestaties niet laden.",
+      "failed": "Kan je prestaties niet laden",
       "earned": "Behaald",
       "place": "‘{world}’ · {instance} · {date}",
       "toastAll": "Alle prestaties",
@@ -10516,13 +10753,25 @@
         "artist": {
           "name": "Kunstenaar",
           "how": "Toegekend door het Fenek-team voor tekeningen voor Fenek"
+        },
+        "invite_friend": {
+          "name": "Hoe meer zielen, hoe meer vreugd",
+          "how": "Nodig een vriend uit voor Fenek en wacht tot die voor het eerst speelt"
+        },
+        "invite_friends_3": {
+          "name": "Samen een team",
+          "how": "Laat {count, plural, one {# vriend} other {# vrienden}} via je link met Fenek spelen"
+        },
+        "invite_friends_5": {
+          "name": "Sfeermaker",
+          "how": "Laat {count, plural, one {# vriend} other {# vrienden}} via je link met Fenek spelen"
         }
       },
       "byNick": "Naast mijn spelersnaam tonen",
       "byNickHint": "Vrienden zien maximaal drie badges naast je spelersnaam in Vrienden en in chats.",
       "byNickFull": "Je hebt al drie badges gekozen. Haal er één weg om deze te tonen.",
       "byNickFailed": "Opslaan is niet gelukt. Probeer het over een minuut opnieuw.",
-      "byNickEmail": "Vrienden zien badges naast je spelersnaam zodra je je e-mailadres bevestigt. Open de link in de e-mail die we je hebben gestuurd en klik op ‘Opnieuw controleren’.",
+      "byNickEmail": "Vrienden zien de badges naast je spelersnaam zodra je je e-mailadres hebt bevestigd.",
       "badgesLabel": "Badges: {names}",
       "rewards": {
         "title": "Beloningen",
@@ -10559,7 +10808,8 @@
         "controlsHint": "Sleep om te draaien · sleep met de rechtermuisknop om te verplaatsen · scrol om te zoomen · dubbelklik om te herstellen",
         "signInWear": "Inloggen en dragen"
       },
-      "helpTip": "Prestaties zijn verdeeld over drie tabbladen: Launcher, Minecraft en Mods. Klik op een beloning of trofee om die in 3D te passen. Je kunt maximaal 3 trofeeën dragen en maximaal 3 badges naast je spelersnaam tonen."
+      "helpTip": "Prestaties zijn verdeeld over drie tabbladen: Launcher, Minecraft en Mods. Klik op een beloning of trofee om die in 3D te passen. Je kunt maximaal 3 trofeeën dragen en maximaal 3 badges naast je spelersnaam tonen.",
+      "failedText": "Probeer het opnieuw. Helpt dat niet, start de launcher dan opnieuw."
     },
     "space": {
       "title": "Niet genoeg ruimte",
@@ -10683,6 +10933,40 @@
       "setupNickText": "Je hebt de game gekocht, maar zonder spelersnaam start die niet.",
       "setupXbox": "Maak nog een Xbox-profiel",
       "savedRestrictedText": "Vraag een volwassene om online spelen toe te staan in de gezinsinstellingen van Microsoft."
+    },
+    "filming": {
+      "title": "Wereld maken om te filmen",
+      "text": "Een nieuwe wereld waarin alle scènes al gebouwd zijn. Kies een scène uit de lijst en begin met filmen.",
+      "worlds": "Waar gaan we filmen?",
+      "others": "Andere plekken",
+      "facts": "{scenes} scènes · Minecraft {game} · {loader}",
+      "finding": "We zoeken filmlocaties…",
+      "picture": "Afbeelding laden…",
+      "noPlaces": "Het laden van de filmlocaties is mislukt. Probeer het zo nog eens.",
+      "making": "We installeren de mod en maken de wereld…",
+      "failed": "Het is niet gelukt om de wereld voor het filmen te maken.",
+      "create": "Maken",
+      "ready": "Je wereld om te filmen is klaar",
+      "installation": "Filmen: {mod}",
+      "place": "Wereld: {name}",
+      "readyText": "De scènelijst opent vanzelf in het spel. Klik later op het kompas in je inventaris.",
+      "play": "Spelen",
+      "cancel": "Annuleren",
+      "close": "Sluiten",
+      "lands": {
+        "badlands": "Badlands",
+        "cherry": "Kersenheuvel",
+        "desert": "Woestijn",
+        "forest": "Donker bos",
+        "jungle": "Jungle",
+        "meadow": "Weide",
+        "mushroom": "Paddenstoeleneiland",
+        "peaks": "Besneeuwde toppen",
+        "rocks": "Rotskliffen",
+        "savanna": "Savanne",
+        "snow": "Besneeuwde vlakte",
+        "taiga": "Taiga"
+      }
     }
   },
   "errors": {
@@ -11279,7 +11563,6 @@
     "Couldn’t find the system settings folder.": "De map met systeeminstellingen is onbekend.",
     "The system's random number generator failed.": "De generator voor willekeurige getallen van het systeem is uitgevallen.",
     "Couldn’t start the test process.": "Het testproces kon niet worden gestart.",
-    "Couldn’t read the touch layout.": "De indeling voor aanraakbediening kon niet worden gelezen.",
     "Couldn’t save the touch layout.": "De indeling voor aanraakbediening kon niet worden opgeslagen.",
     "The transfer was stopped.": "De overdracht is gestopt.",
     "Couldn’t set up the tunnel.": "De tunnel kon niet worden ingesteld.",
@@ -11383,7 +11666,7 @@
     "This pack code no longer works. Ask for a new one.": "Deze code verwijst niet meer naar een modpack. Vraag om een nieuwe code.",
     "This code is now for a different version of the pack. Enter the code again.": "Deze code verwijst nu naar een andere versie van het modpack. Open de code opnieuw.",
     "Couldn’t find this collection. Only public collections can be read, so check that it isn’t private.": "Deze collectie is niet gevonden. Alleen openbare collecties kunnen worden gelezen. Controleer of de collectie niet privé is.",
-    "This computer has {physicalMib} MiB of memory. The game ({gameMib} MiB), the world server ({serverMib} MiB) and the system ({reserveMib} MiB) need more. Give the server or the game less memory.": "Deze computer heeft {physicalMib} MiB geheugen. Het spel ({gameMib} MiB), de server van de wereld ({serverMib} MiB) en het systeem ({reserveMib} MiB) hebben samen meer nodig. Wijs minder geheugen toe aan de server of het spel.",
+    "This computer has {physicalMib} MiB of memory. An open world needs at least {neededMib} MiB: {gameMib} for the game, {serverMib} for the world and {reserveMib} for the system.": "Deze computer heeft {physicalMib} MiB geheugen. Een open wereld heeft minstens {neededMib} MiB nodig: {gameMib} voor het spel, {serverMib} voor de wereld en {reserveMib} voor het systeem.",
     "This computer is already in a room. Leave it first.": "Deze computer zit al in een kamer. Verlaat die eerst.",
     "This computer isn’t connected to a home network.": "Deze computer is niet verbonden met een thuisnetwerk.",
     "This computer reports {physicalMib} MiB of memory, which leaves less than {minHeapMib} MiB for the game after memory is set aside for the system.": "Deze computer meldt {physicalMib} MiB geheugen. Na het reserveren van geheugen voor het systeem blijft er minder dan {minHeapMib} MiB over voor het spel.",
@@ -11806,6 +12089,18 @@
     "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "Je kunt het Modpack van deze Kamer niet installeren, omdat er Mods in zitten die niet op de lijst staan. Vraag de eigenaar om de Wereld opnieuw met Mods te openen.",
     "Your device’s clock is wrong. Set the right date and time, then try again.": "De klok van je apparaat staat verkeerd. Stel de juiste datum en tijd in en probeer het opnieuw.",
     "There’s nothing to bring in here. Choose another launcher’s folder, a mods folder or a zip with a world.": "Hier is niets om over te zetten. Kies de map van een andere Launcher, een map met mods of een zipbestand met een wereld.",
-    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "Deze wereld komt uit Minecraft voor telefoons en consoles (Bedrock Edition). Java Edition kan deze wereld niet openen."
+    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "Deze wereld komt uit Minecraft voor telefoons en consoles (Bedrock Edition). Java Edition kan deze wereld niet openen.",
+    "Your account has already shared 15 new files today. Try again tomorrow.": "Je Account heeft vandaag al 15 nieuwe bestanden gedeeld. Probeer het morgen opnieuw.",
+    "Couldn’t open the layout editor.": "Kan de indelingseditor niet openen.",
+    "Couldn’t save the file.": "Kan het bestand niet opslaan.",
+    "This is not a touch layout.": "Dit is geen indeling voor aanraakbediening.",
+    "This layout change can’t be undone anymore.": "Je kunt deze wijziging van de indeling niet meer ongedaan maken.",
+    "Touch controls are only on a phone.": "Aanraakbediening is alleen beschikbaar op een telefoon.",
+    "Couldn’t load this place’s picture.": "Het is niet gelukt om de afbeelding van deze plek te laden.",
+    "The mod couldn’t be added to this installation.": "Het is niet gelukt om de mod aan deze installatie toe te voegen.",
+    "The mod has no version for this Minecraft version yet.": "De mod heeft nog geen versie voor deze Minecraft-versie.",
+    "This filming world is no longer there.": "Deze wereld om te filmen bestaat niet meer.",
+    "This filming world needs a different Minecraft version or mod loader than this installation has.": "Voor deze filmwereld heb je een andere Minecraft-versie of modloader nodig dan die van deze installatie.",
+    "This mod has no filming world.": "Deze mod heeft geen wereld om in te filmen."
   }
 }

@@ -1,3 +1,4 @@
+import { ErrorLine } from '../../components/ErrorLine';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '../../components/Button';
 import { Field } from '../../components/Field';
@@ -6,6 +7,7 @@ import { ipc } from '../../lib/ipc';
 import { strings } from '../../lib/strings';
 import { focusLost } from './focus';
 import styles from './Friends.module.css';
+import { BringFriend } from './BringFriend';
 import { useAction } from './useAction';
 
 const t = strings.friends;
@@ -25,7 +27,10 @@ export function AddFriend({
 }) {
   const [nick, setNick] = useState('');
   const [notice, setNotice] = useState<string | null>(null);
+  /** The nick no one has, until another is asked for. */
+  const [asked, setAsked] = useState('');
   const action = useAction();
+  const missing = action.problem === 'no_such_nick';
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (!focusNow) return;
@@ -42,6 +47,7 @@ export function AddFriend({
           if (wanted.length === 0 || action.pending) return;
           const by = document.activeElement;
           setNotice(null);
+          setAsked(wanted);
           void action
             .run(() => ipc.friendsRequest(wanted))
             .then((result) => {
@@ -84,11 +90,10 @@ export function AddFriend({
           {notice}
         </p>
       )}
-      {action.error !== null && (
-        <p className={styles.error} role="alert">
-          {action.error}
-        </p>
+      {action.error !== null && !missing && (
+        <ErrorLine className={styles.error}>{action.error}</ErrorLine>
       )}
+      <BringFriend missing={missing ? asked : null} />
     </div>
   );
 }

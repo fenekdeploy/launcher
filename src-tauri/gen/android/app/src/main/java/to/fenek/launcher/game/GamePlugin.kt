@@ -1,6 +1,7 @@
 package to.fenek.launcher.game
 
 import android.app.Activity
+import android.content.ClipboardManager
 import to.fenek.launcher.MainActivity
 import android.app.ActivityManager
 import android.content.Context
@@ -12,6 +13,8 @@ import android.os.Process
 import android.view.accessibility.AccessibilityManager
 import android.webkit.WebView
 import java.util.Locale
+import org.json.JSONArray
+import org.json.JSONObject
 import to.fenek.launcher.LauncherBack
 import to.fenek.launcher.LauncherExit
 import to.fenek.launcher.OldWebView
@@ -37,6 +40,13 @@ class OldWebViewArgs {
   lateinit var settings: String
   lateinit var close: String
   lateinit var tip: String
+}
+
+@InvokeArg
+class TouchArgs {
+  // What TouchPlan.from reads, as JSON text; a null layout is the installation's own.
+  lateinit var plan: String
+  var layouts: String = "[]"
 }
 
 @InvokeArg
@@ -102,7 +112,7 @@ class GamePlugin(private val activity: Activity) : Plugin(activity) {
     screenOf(intent)?.let { wanted = it; took = true }
     codeOf(intent)?.let { linkCode = it; took = true }
     takeOf(intent)?.let { takeLink = it; took = true }
-    playOf(intent)?.let { playLink = it; took = true }
+    (playOf(intent) ?: inviteOf(intent))?.let { siteLink = it; took = true }
     return took
   }
 
@@ -141,7 +151,7 @@ class GamePlugin(private val activity: Activity) : Plugin(activity) {
   // launcher's own `fenek://play/…` link, made only of the path's number or short name, a
   // build from 1 to 4 and a `from` word; the core reads it again and asks the service for
   // a name's number. The link only opens the server's screen.
-  @Volatile private var playLink: String? = null
+  @Volatile private var siteLink: String? = null
 
   private fun playOf(intent: Intent?): String? {
     if (intent?.action != Intent.ACTION_VIEW) return null
@@ -170,10 +180,28 @@ class GamePlugin(private val activity: Activity) : Plugin(activity) {
     }
   }
 
+  // A player's invite: https://fenek.to/i/<code> as an App Link, or the invite
+  // page's `fenek://invite/<code>`. Only the code's eight letters and digits go across, as
+  // the launcher's own link; the core reads it again and the player decides.
+  private fun inviteOf(intent: Intent?): String? {
+    if (intent?.action != Intent.ACTION_VIEW) return null
+    val uri = intent.data ?: return null
+    val parts = uri.pathSegments ?: return null
+    val code = when {
+      uri.scheme == "https" && uri.host == TAKE_HOST && parts.size == 2 && parts[0] == "i" -> parts[1]
+      uri.scheme == "fenek" && uri.host == "invite" && parts.size == 1 -> parts[0]
+      else -> return null
+    }
+    if (code.length != 8 || !code.all { c -> c in 'a'..'z' || c in 'A'..'Z' || c in '0'..'9' }) {
+      return null
+    }
+    return "fenek://invite/$code"
+  }
+
   @Command
-  fun wantedPlay(invoke: Invoke) {
-    val link = playLink
-    playLink = null
+  fun wantedSite(invoke: Invoke) {
+    val link = siteLink
+    siteLink = null
     invoke.resolve(JSObject().put("link", link ?: ""))
   }
 
@@ -434,6 +462,73 @@ class GamePlugin(private val activity: Activity) : Plugin(activity) {
     } catch (e: Exception) {
       invoke.reject(e.javaClass.simpleName)
     }
+  }
+
+  // The touch controls in the launcher (TouchEditor): pictures of layouts as this
+  // phone's game screen places them.
+  @Command
+  fun touchPictures(invoke: Invoke) = touch(invoke) { screen, plan, layouts ->
+    invoke.resolve(JSObject(TouchPictures.of(screen, plan, layouts).toString()))
+  }
+
+  // Layouts from elsewhere made fit for an installation's mods and its player
+  // (TouchControls.received).
+  @Command
+  fun touchReceived(invoke: Invoke) = touch(invoke) { screen, plan, layouts ->
+    val received = plan.controls(screen).received(TouchLayout.parse(layouts.getJSONObject(0).toString()))
+    invoke.resolve(JSObject().put("layout", JSObject(received.json())))
+  }
+
+  // Opens the editor; answers once it is closed, whether the player kept the layout.
+  @Command
+  fun touchEdit(invoke: Invoke) = touch(invoke) { screen, plan, _ ->
+    TouchEditorActivity.open(screen, plan) { kept -> invoke.resolve(JSObject().put("kept", kept)) }
+  }
+
+  // Where the layout for every installation is (TouchLayout.forAll).
+  @Command
+  fun touchForAll(invoke: Invoke) =
+    invoke.resolve(JSObject().put("path", TouchLayout.forAll(activity).absolutePath))
+
+  // The player pressed "Paste a code": only then is the system's clipboard read, and only
+  // as much as a code in a message takes.
+  @Command
+  fun touchPaste(invoke: Invoke) {
+    activity.runOnUiThread {
+      val text =
+        try {
+          activity.getSystemService(ClipboardManager::class.java)
+            ?.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.text?.toString()
+        } catch (e: RuntimeException) {
+          null
+        }
+      invoke.resolve(JSObject().put("text", (text ?: "").take(2 * TouchLayout.MAX_CODE)))
+    }
+  }
+
+  private fun touch(invoke: Invoke, then: (Activity, TouchPlan, JSONArray) -> Unit) {
+    try {
+      val args = invoke.parseArgs(TouchArgs::class.java)
+      val plan = TouchPlan.from(activity, JSONObject(args.plan))
+      val layouts = JSONArray(args.layouts)
+      activity.runOnUiThread {
+        try {
+          then(MainActivity.screen(activity), plan, layouts)
+        } catch (e: Exception) {
+          refused(invoke, e)
+        }
+      }
+    } catch (e: Exception) {
+      refused(invoke, e)
+    }
+  }
+
+  // Said in Android's log by the name of what went wrong and where, never its words: they
+  // may hold a path or a label.
+  private fun refused(invoke: Invoke, e: Exception) {
+    val at = e.stackTrace.firstOrNull { it.className.startsWith("to.fenek.") }
+    android.util.Log.w("game", "touch: ${invoke.command} refused, ${e.javaClass.simpleName} at ${at?.fileName}:${at?.lineNumber}")
+    invoke.reject(e.javaClass.simpleName)
   }
 
   // The "update your phone's browser" screen over the white page, with the core's words in

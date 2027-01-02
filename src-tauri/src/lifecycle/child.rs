@@ -983,8 +983,9 @@ mod tests {
 
     /// Starts a shell that leaves a process behind (a grandchild, which starts its own
     /// child on Windows) and then exits at once, or, with `crash`, keeps running until it
-    /// is killed; true when what it left was still running two seconds after the shell
-    /// ended.
+    /// is killed; true when what it left was still running after the shell ended. What it
+    /// leaves writes its file every second, and only what comes after the end counts: a
+    /// busy machine can take seconds to get to the kill.
     fn left_behind_outlives(tree: Tree, crash: bool) -> bool {
         let dir = tempfile::tempdir().unwrap();
         let marker = dir.path().join("late");
@@ -992,7 +993,8 @@ mod tests {
         let command = {
             let mut command = Command::new("/bin/sh");
             command.arg("-c").arg(format!(
-                "(sleep 2; touch '{}') >/dev/null 2>&1 </dev/null & {}",
+                "(for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do sleep 1; touch '{}'; done) \
+                 >/dev/null 2>&1 </dev/null & {}",
                 marker.display(),
                 if crash { "sleep 30" } else { "exit 0" }
             ));
@@ -1005,7 +1007,8 @@ mod tests {
             assert!(!path.contains([' ', '"', '&']), "{path}");
             let mut command = Command::new("cmd.exe");
             command.raw_arg(format!(
-                "/D /C start \"\" /B cmd /D /C \"ping -n 3 127.0.0.1 >NUL & echo x>{path}\" \
+                "/D /C start \"\" /B cmd /D /C \"for /L %i in (1,1,15) do \
+                 @(ping -n 2 127.0.0.1 >NUL & echo x>{path})\" \
                  >NUL 2>NUL <NUL & {}",
                 if crash {
                     "ping -n 30 127.0.0.1 >NUL"
@@ -1037,6 +1040,8 @@ mod tests {
         if !crash {
             assert!(outcome.status.unwrap().success());
         }
+        thread::sleep(Duration::from_millis(500));
+        let _ = std::fs::remove_file(&marker);
         thread::sleep(Duration::from_secs(4));
         marker.exists()
     }

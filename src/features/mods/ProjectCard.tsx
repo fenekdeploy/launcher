@@ -3,7 +3,7 @@ import { Button } from '../../components/Button';
 import { HelpTip } from '../../components/HelpTip';
 import { Icon } from '../../components/Icon';
 import { Notice } from '../../components/Notice';
-import type { InstanceSummary, ModsPhoneFit, ModsProject, ModsVersion } from '../../lib/contracts';
+import type { InstanceSummary, ModsPackNeeds, ModsProject, ModsVersion } from '../../lib/contracts';
 import { describeIpcError, ipc } from '../../lib/ipc';
 import { parseProjectShare, projectPageUrl, projectShareBody } from '../../lib/projectShare';
 import { language, numberLocale, strings } from '../../lib/strings';
@@ -94,6 +94,16 @@ function hintOf(offer: Offer, instance: InstanceSummary | null, kind: ModsProjec
   }
 }
 
+/** A word the card's narrow title would break in two: the name is written smaller. */
+const LONG_WORD = /\S{11}/;
+
+/** Memory in GB, to one digit after the point. */
+function gb(mib: number): string {
+  return (Math.round((mib / 1024) * 10) / 10).toLocaleString(numberLocale(), {
+    maximumFractionDigits: 1,
+  });
+}
+
 /** Why a pack is better on a computer, and the bookmark that keeps it for one. */
 function ForComputer({
   project,
@@ -102,14 +112,10 @@ function ForComputer({
 }: {
   project: string;
   title: string;
-  fit: ModsPhoneFit;
+  fit: ModsPackNeeds;
 }) {
   const t = strings.mods.project;
   const { saved, pending, press } = useBookmark(project, title);
-  const gb = (mib: number) =>
-    (Math.round((mib / 1024) * 10) / 10).toLocaleString(numberLocale(), {
-      maximumFractionDigits: 1,
-    });
   return (
     <>
       {fit.needsMib !== null && fit.getsMib !== null && fit.needsMib > fit.getsMib && (
@@ -183,7 +189,10 @@ export function ProjectCard({
   const hint = hintOf(offer, instance, project.kind);
   // A pack that this phone will most likely not hold: the computer comes first.
   const tooBig =
-    offer.state === 'pack' && project.phoneFit?.fit === 'computer' ? project.phoneFit : null;
+    offer.state === 'pack' && project.packNeeds?.fit === 'computer' ? project.packNeeds : null;
+  // A computer with far less memory than the pack needs: said, and still installed.
+  const short =
+    offer.state === 'pack' && project.packNeeds?.short === true ? project.packNeeds : null;
   const version = offer.state === 'add' || offer.state === 'update' ? offer.version : null;
   const keep = version !== null && version.saved !== 'all';
   // Shared by the slug the site writes; a project whose slug the site would not take
@@ -196,7 +205,13 @@ export function ProjectCard({
       <div className={styles.cardHead}>
         <ProjectIcon hit={project} className={styles.bigIcon} />
         <div className={styles.cardTitle}>
-          <h2 id={headingId} ref={headingRef} tabIndex={-1} className={styles.name} dir="auto">
+          <h2
+            id={headingId}
+            ref={headingRef}
+            tabIndex={-1}
+            className={[styles.name, LONG_WORD.test(title) ? styles.nameLong : ''].join(' ')}
+            dir="auto"
+          >
             {title}
           </h2>
           {authors.length > 0 && (
@@ -249,6 +264,11 @@ export function ProjectCard({
           </Button>
         ) : offer.state === 'installed' ? null : offer.state === 'pack' ? (
           <span title={offer.version === undefined ? (offer.reason ?? t.noVersions) : undefined}>
+            {short !== null && short.needsMib !== null && short.getsMib !== null && (
+              <Notice tone="warning">
+                {t.tooBigPc({ needs: gb(short.needsMib), gets: gb(short.getsMib) })}
+              </Notice>
+            )}
             {tooBig !== null && <ForComputer project={project.id} title={title} fit={tooBig} />}
             <Button
               variant={tooBig === null ? 'primary' : 'secondary'}

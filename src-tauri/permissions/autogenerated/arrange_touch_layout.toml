@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-arrange-touch-layout"
+description = "Enables the arrange_touch_layout command without any pre-configured scope."
+commands.allow = ["arrange_touch_layout"]
+
+[[permission]]
+identifier = "deny-arrange-touch-layout"
+description = "Denies the arrange_touch_layout command without any pre-configured scope."
+commands.deny = ["arrange_touch_layout"]

@@ -49,7 +49,7 @@ export function RoomAvatar({
   );
 }
 
-/** A dot and "In Our base", "On server", "Playing …", "Do not disturb", "Online" or "Offline". */
+/** A dot and "In Our base", "On server", "Minecraft 1.21.4", "Do not disturb", "Online" or "Offline". */
 export function Presence({
   person,
   label,

@@ -11,9 +11,9 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 
 /**
  * A block entity's tick through the guard, in fenekskins.guard.mixins.json: the
- * shape of 1.16.5, where the level ticks each tickable block entity itself.
+ * shape of 1.14 to 1.16.5, where the level ticks each tickable block entity itself.
  */
-@Mixin(Level.class)
+@Mixin(value = Level.class, priority = 500)
 abstract class GuardBlockEntityMixin {
     @Redirect(method = "tickBlockEntities", at = @At(value = "INVOKE",
         target = "Lnet/minecraft/world/level/block/entity/TickableBlockEntity;tick()V"))

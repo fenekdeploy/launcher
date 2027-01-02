@@ -77,6 +77,8 @@ public final class Invite {
      * closed, until the world is left and the game shuts its listener.
      */
     static final Set<Integer> UNGATED = ConcurrentHashMap.newKeySet();
+    /** The login each network thread is checking ({@link #login}). */
+    private static final ThreadLocal<Object> LOGIN = new ThreadLocal<>();
     private static Thread thread;
 
     private Invite() {}
@@ -123,6 +125,32 @@ public final class Invite {
             return online;
         }
         return !Lan.open(login, channel, host.host(server), host.folder(server));
+    }
+
+    /** The login the game checks on this thread from now on; null once it is done. */
+    public static void login(Object login) {
+        if (login == null) {
+            LOGIN.remove();
+        } else {
+            LOGIN.set(login);
+        }
+    }
+
+    /**
+     * {@link #auth(boolean, Object)} for the login of this thread; any other asker gets the game's
+     * answer. A login that ended with an error was not taken off: the game closes its connection.
+     */
+    public static boolean auth(boolean online) {
+        Object login = LOGIN.get();
+        if (login == null) {
+            return online;
+        }
+        Channel channel = Reflect.channel(login);
+        if (channel != null && !channel.isOpen()) {
+            LOGIN.remove();
+            return online;
+        }
+        return auth(online, login);
     }
 
     /** The server a connection listener belongs to, or null. */

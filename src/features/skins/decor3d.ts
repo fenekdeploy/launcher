@@ -87,6 +87,21 @@ export class DecorOnStage {
     }
   }
 
+  /** How high the shown items reach at rest, in the character's units from its neck; null with
+   * none. */
+  top(): number | null {
+    let top: number | null = null;
+    for (const { item } of this.shown) {
+      for (const face of decorFaces(item.model, 0)) {
+        for (let k = 1; k < 12; k += 3) {
+          const y = face.xyz[k] ?? 0;
+          if (top === null || y > top) top = y;
+        }
+      }
+    }
+    return top;
+  }
+
   /** Bounding centre and radius of all shown decor meshes in `playerObject`'s local space. */
   bounds(): { center: [number, number, number]; radius: number } | null {
     if (this.shown.length === 0) return null;
@@ -127,7 +142,6 @@ export class DecorOnStage {
     texture.magFilter = T.NearestFilter;
     texture.minFilter = T.NearestFilter;
     texture.flipY = false;
-    texture.colorSpace = T.SRGBColorSpace;
     const material = new T.MeshStandardMaterial({
       map: texture,
       transparent: true,

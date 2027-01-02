@@ -208,7 +208,7 @@ fn graphics_fix(d: &CrashDiagnosis, setup: &Setup<'_>) -> Option<crate::graphics
     if !setup.graphics
         || !matches!(
             d.kind,
-            CrashKind::OpenglUnsupported | CrashKind::GraphicsDriver
+            CrashKind::OpenglUnsupported | CrashKind::GraphicsDriver | CrashKind::PhoneGraphics
         )
     {
         return None;
@@ -247,7 +247,9 @@ fn memory_fix(d: &CrashDiagnosis, setup: &Setup<'_>) -> Option<u32> {
     }
     let limit = setup.heap_limit_mib?;
     let wanted: u32 = match d.kind {
-        CrashKind::OutOfMemory => d.details.get("suggested")?.parse().ok()?,
+        CrashKind::OutOfMemory | CrashKind::NotResponding => {
+            d.details.get("suggested")?.parse().ok()?
+        }
         // The pack's own minimum, rounded up to a whole half GiB. A device that cannot
         // give the minimum gets no raise: less than the pack refuses to start with
         // would only take the device's memory (a 4 GiB phone offered 3072 for 4096).
@@ -383,7 +385,9 @@ fn mod_to_disable(d: &CrashDiagnosis, mods: &Path) -> Option<String> {
     match culprit(d)? {
         Culprit::File(file) => {
             let file = file.rsplit(['/', '\\']).next().unwrap_or(file);
-            jars_in(mods).into_iter().find(|j| j == file)
+            jars_in(mods)
+                .into_iter()
+                .find(|j| j == file && !crate::skins_mod::is_ours(j))
         }
         Culprit::Id(id) => jar_of_mod(mods, id),
     }
@@ -429,7 +433,8 @@ pub(crate) fn open_jar(mods: &Path, jar: &str, max: u64) -> Option<std::fs::File
 /// The jar in `mods/` that is the mod `id` (as its own manifest names it, not a
 /// nested one), when exactly one is and no other jar there needs it; never one of
 /// the mods nearly all others need ([`KEPT`]). The crash window's known solution
-/// turns a mod off by its id through this too.
+/// turns a mod off by its id through this too. Never our own skins mod: its crash is
+/// the launcher's to ease, not a button that takes the player's skins away.
 pub fn jar_of_mod(mods: &Path, id: &str) -> Option<String> {
     if id.is_empty() || KEPT.contains(&id.to_ascii_lowercase().as_str()) {
         return None;
@@ -456,7 +461,7 @@ pub fn jar_of_mod(mods: &Path, id: &str) -> Option<String> {
         }
     }
     match found.as_slice() {
-        [one] if needed.is_empty() => Some((*one).clone()),
+        [one] if needed.is_empty() && !crate::skins_mod::is_ours(one) => Some((*one).clone()),
         _ => None,
     }
 }
@@ -485,6 +490,8 @@ mod tests {
             signature: String::new(),
             fix: CrashFix::default(),
             ours: false,
+            skins_fault: None,
+            skins_eased: None,
             changes: None,
             in_world: None,
         }
@@ -755,6 +762,16 @@ mod tests {
         offer(&mut d, &small);
         assert_eq!(d.fix.memory_mib, None);
 
+        // A frozen game is given more where its installation has too little.
+        let frozen = |details: &[(&str, &str)], actions| {
+            let mut d = diagnosis(CrashKind::NotResponding, details, actions);
+            offer(&mut d, &setup(None));
+            d.fix.memory_mib
+        };
+        let settings = vec![CrashAction::MemorySettings];
+        assert_eq!(frozen(&[("suggested", "6144")], settings), Some(6144));
+        assert_eq!(frozen(&[("area", "loading")], Vec::new()), None);
+
         // Memory set by the JVM options is changed there.
         let mut d = diagnosis(
             CrashKind::OutOfMemory,
@@ -927,6 +944,11 @@ mod tests {
         let mut d = failed(CrashKind::GraphicsDriver, "opengl");
         offer(&mut d, &both);
         assert_eq!(d.fix.graphics, Some(Backend::Vulkan));
+        // A phone with Vulkan chosen by hand.
+        let mut d = failed(CrashKind::PhoneGraphics, "vulkan");
+        offer(&mut d, &both);
+        assert_eq!(d.fix.graphics, Some(Backend::Opengl));
+        assert_eq!(d.actions[0], CrashAction::SwitchGraphics);
         // Not before 26.2, not for another kind, not for an unknown or junk backend.
         let mut d = failed(CrashKind::GraphicsDriver, "opengl");
         offer(&mut d, &setup(None));

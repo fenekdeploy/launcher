@@ -1,3 +1,4 @@
+import { ErrorLine } from '../../components/ErrorLine';
 import { useState } from 'react';
 import { Button } from '../../components/Button';
 import forms from '../../components/forms.module.css';
@@ -113,11 +114,7 @@ export function InviteCard({
             </Button>
           </div>
         ))}
-      {join.error !== null && (
-        <p className={styles.error} role="alert">
-          {join.error}
-        </p>
-      )}
+      {join.error !== null && <ErrorLine className={styles.error}>{join.error}</ErrorLine>}
     </div>
   );
 }

@@ -403,7 +403,10 @@ fn a_world_probe_alone_keeps_the_skins_off() {
         skins_api: None,
         legacy_tweaker: None,
         probe: Some(&probe),
-        probe_world: Some(60),
+        probe_world: Some(ProbeWorld {
+            seconds: 60,
+            from_menu: false,
+        }),
         touch: None,
         guard: None,
         parental: None,
@@ -1406,7 +1409,7 @@ fn a_world_probe_gives_its_seconds_only_with_the_probe_and_in_bounds() {
     let dir = PathBuf::from("/tmp/g");
     let probe = PathBuf::from("/tmp/g/runs/r1/probe");
     let id = identity();
-    let inputs = |probe, probe_world| LaunchInputs {
+    let inputs = |probe, probe_world: Option<(u32, bool)>| LaunchInputs {
         plan: &p,
         root: &root,
         game_dir: &dir,
@@ -1430,7 +1433,7 @@ fn a_world_probe_gives_its_seconds_only_with_the_probe_and_in_bounds() {
         skins_api: None,
         legacy_tweaker: None,
         probe,
-        probe_world,
+        probe_world: probe_world.map(|(seconds, from_menu)| ProbeWorld { seconds, from_menu }),
         touch: None,
         guard: None,
         parental: None,
@@ -1443,23 +1446,33 @@ fn a_world_probe_gives_its_seconds_only_with_the_probe_and_in_bounds() {
     let world = |c: &CompiledLaunch| {
         c.jvm_args
             .iter()
-            .filter(|a| a.starts_with("-Dfenekskins.probe.world="))
+            .filter(|a| a.starts_with("-Dfenekskins.probe.") || a.starts_with("-Dfml."))
             .cloned()
             .collect::<Vec<_>>()
     };
-    let with = compile(&inputs(Some(probe.as_path()), Some(120))).unwrap();
+    let with = compile(&inputs(Some(probe.as_path()), Some((120, false)))).unwrap();
     assert_eq!(world(&with), ["-Dfenekskins.probe.world=120"]);
     assert!(
         with.jvm_args
             .contains(&"-Dfenekskins.probe=/tmp/g/runs/r1/probe".to_owned())
     );
-    for (probe, seconds) in [
-        (None, Some(120)),
+    // Before 1.20 the mod opens the copy, and Forge's question about missing mods is answered.
+    let from_menu = compile(&inputs(Some(probe.as_path()), Some((120, true)))).unwrap();
+    assert_eq!(
+        world(&from_menu),
+        [
+            "-Dfenekskins.probe.world=120",
+            "-Dfenekskins.probe.open=launcher-culprit-search",
+            "-Dfml.queryResult=confirm"
+        ]
+    );
+    for (probe, play) in [
+        (None, Some((120, true))),
         (Some(probe.as_path()), None),
-        (Some(probe.as_path()), Some(5)),
-        (Some(probe.as_path()), Some(100_000)),
+        (Some(probe.as_path()), Some((5, true))),
+        (Some(probe.as_path()), Some((100_000, true))),
     ] {
-        assert!(world(&compile(&inputs(probe, seconds)).unwrap()).is_empty());
+        assert!(world(&compile(&inputs(probe, play)).unwrap()).is_empty());
     }
 }
 

@@ -55,6 +55,18 @@ pub struct Updating {
     pub launcher: Option<String>,
     /// `Some(true)` = dark, `Some(false)` = light, `None` = system theme.
     pub dark: Option<bool>,
+    /// The launcher closed and nobody waits for it (`--behind`): no card unless the
+    /// player opens the launcher meanwhile.
+    pub behind: Option<Behind>,
+}
+
+/// What a launcher updated behind its closed window does next.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Behind {
+    /// It was closed: it stays closed.
+    Closed,
+    /// It was in the tray: it goes back there.
+    Tray,
 }
 
 /// Who asked the uninstaller to mend the launcher at once (`--mend`).
@@ -139,6 +151,8 @@ pub struct Args {
     pub creator: Option<String>,
     /// A short link's code from this program's file name (`creator`).
     pub link: Option<String>,
+    /// A friend's invite from this program's file name (`creator`).
+    pub invite: Option<String>,
     /// The game look from this program's file name (`look`), never from the command
     /// line.
     pub look: Option<crate::look::Look>,
@@ -164,6 +178,7 @@ impl Default for Args {
             check_webview: None,
             creator: None,
             link: None,
+            invite: None,
             look: None,
         }
     }
@@ -185,6 +200,7 @@ pub fn parse<I: IntoIterator<Item = String>>(args: I) -> Result<Args, ArgsError>
     let mut updating_dark: Option<bool> = None;
     let mut updating_package: Option<String> = None;
     let mut updating_launcher: Option<String> = None;
+    let mut updating_behind: Option<Behind> = None;
     let mut unknown_lang: Option<String> = None;
     for (count, arg) in args.into_iter().enumerate() {
         if count >= MAX_ARGS {
@@ -302,6 +318,13 @@ pub fn parse<I: IntoIterator<Item = String>>(args: I) -> Result<Args, ArgsError>
                 }
             }
             "--launcher" => updating_launcher = Some(text()?),
+            "--behind" => {
+                updating_behind = Some(match text()?.as_str() {
+                    "closed" => Behind::Closed,
+                    "tray" => Behind::Tray,
+                    _ => return Err(ArgsError("--behind must be closed or tray.".into())),
+                });
+            }
             _ => return Err(ArgsError(format!("Unknown argument: {name}."))),
         }
     }
@@ -325,7 +348,8 @@ pub fn parse<I: IntoIterator<Item = String>>(args: I) -> Result<Args, ArgsError>
         || updating_version.is_some()
         || updating_dark.is_some()
         || updating_package.is_some()
-        || updating_launcher.is_some();
+        || updating_launcher.is_some()
+        || updating_behind.is_some();
     if let Some(tag) = unknown_lang
         && !any_updating
     {
@@ -343,7 +367,8 @@ pub fn parse<I: IntoIterator<Item = String>>(args: I) -> Result<Args, ArgsError>
     if any_updating {
         if !updating_flag || out.uninstall || out.mend.is_some() || out.silent || install_only {
             return Err(ArgsError(
-                "--updating takes only --pid, --version, --package, --launcher, --lang and --theme.".into(),
+                "--updating takes only --pid, --version, --package, --launcher, --lang, --theme and --behind."
+                    .into(),
             ));
         }
         let (Some(pid), Some(version), Some(package)) =
@@ -372,6 +397,7 @@ pub fn parse<I: IntoIterator<Item = String>>(args: I) -> Result<Args, ArgsError>
             package,
             launcher: updating_launcher,
             dark: updating_dark,
+            behind: updating_behind,
         });
         return Ok(out);
     }
@@ -629,10 +655,29 @@ mod tests {
                 package: r"C:\Users\Kid\AppData\Local\Temp\fenek-update-4242.exe".into(),
                 launcher: Some(r"C:\Games\Fenek\launcher.exe".into()),
                 dark: Some(true),
+                behind: None,
             })
         );
         assert_eq!(a.language, Some("ru"));
         let pkg = r"--package=C:\Temp\fenek-update-42.exe";
+        for (word, behind) in [
+            ("--behind=closed", Some(Behind::Closed)),
+            ("--behind=tray", Some(Behind::Tray)),
+        ] {
+            let a = args(&["--updating", "--pid=42", "--version=1.0.0", pkg, word]).unwrap();
+            assert_eq!(a.updating.unwrap().behind, behind);
+        }
+        assert!(
+            args(&[
+                "--updating",
+                "--pid=42",
+                "--version=1.0.0",
+                pkg,
+                "--behind=x"
+            ])
+            .is_err()
+        );
+        assert!(args(&["--behind=tray"]).is_err());
         for bad in [
             &["--updating"][..],
             &["--updating", "--pid=42", "--version=1.0.0"],

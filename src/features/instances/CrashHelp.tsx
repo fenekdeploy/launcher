@@ -187,6 +187,9 @@ export function CrashHelp({
   // A crash the launcher could not explain teaches the analyser most: its report
   // is the main thing to do.
   const unexplained = diagnosis.kind === 'unknown';
+  // Our skins mod broke the game and the launcher has already eased it: nothing is
+  // left to fix, so the game again comes first and the report beside it.
+  const eased = diagnosis.skinsEased !== undefined && onPlay !== undefined;
   const openFolder = useCommand((requestId: string, folder: GameFolder | null) =>
     ipc.openInstanceFolder(instance.id, requestId, folder),
   );
@@ -292,6 +295,7 @@ export function CrashHelp({
   const looked = signature === '' || (known !== null && known.run === run.runId);
   // Not for a crash the offered update fixes: the cure is known.
   const offersHelper =
+    !eased &&
     HELPER_KINDS.includes(diagnosis.kind) &&
     looked &&
     fixedIn === null &&
@@ -595,6 +599,7 @@ export function CrashHelp({
   // it, and 1.2.3's crashes drawing an entity through the skins mod came with no report.
   const reportFirst =
     fixedIn === null &&
+    !eased &&
     (unexplained ||
       diagnosis.ours === true ||
       (diagnosis.kind === 'game_crash' && instance.loader === null));
@@ -603,6 +608,7 @@ export function CrashHelp({
   // A crash we have few reports of asks for one: with the main button, unless an
   // action fixes something; then the report is the first of the quiet words.
   const wanted =
+    !eased &&
     !reportFirst &&
     !worldFirst &&
     REPORT_KINDS.includes(diagnosis.kind) &&
@@ -616,7 +622,7 @@ export function CrashHelp({
   // Fenek's answer brings its own button, the main one.
   const answerActs = answer?.action !== undefined && available(answer.action);
   const visible =
-    reportFirst || worldFirst || fixedIn !== null || answer !== null || fixedNow
+    eased || reportFirst || worldFirst || fixedIn !== null || answer !== null || fixedNow
       ? []
       : wanted
         ? repairs
@@ -646,10 +652,10 @@ export function CrashHelp({
   const reported = (reportFirst || wanted) && !answerActs && !fixedNow && reportMain;
   // The two buttons are taken by a broken world's own fixes, or by "Play again" and what
   // it goes back on: Fenek is a word under them then, and the report waits in "Details".
-  const taken = worldFirst || fixedNow;
+  const taken = worldFirst || fixedNow || eased;
   const ways: Way[] = taken ? [] : [...others.slice(0, 1), ...(reported ? [] : [report])];
   const files: Way[] = [
-    ...(taken && !reported ? [report] : []),
+    ...(taken && !reported && !eased ? [report] : []),
     ...others.slice(taken ? 0 : 1),
     ...tucked.filter((action) => action in folders).map(wayOf),
     {
@@ -712,7 +718,13 @@ export function CrashHelp({
     .filter(Boolean)
     .join(' · ');
 
-  const again = fixedNow ? (
+  // A game closed while it still loaded needs only another start and patience.
+  const unfinished =
+    onPlay !== undefined &&
+    diagnosis.kind === 'not_responding' &&
+    diagnosis.details.area === 'loading' &&
+    fixedIn === null;
+  const playAgain = onPlay !== undefined && (
     <Button
       variant="primary"
       size="small"
@@ -723,7 +735,8 @@ export function CrashHelp({
     >
       <Icon name="play" size={14} /> {t.playAgain}
     </Button>
-  ) : undefined;
+  );
+  const again = fixedNow && playAgain;
   const phone = onPhone();
   const [lead, lastWord] = lastWordOf(text.cause);
   const reportButton = (reportFirst || wanted) && !fixedNow && reportMain && (
@@ -741,7 +754,7 @@ export function CrashHelp({
   // A crash nothing here fixes has Fenek alone.
   const fenekLook = taken
     ? 'ghost'
-    : fixedIn === null && visible.length === 0 && !reportFirst && !wanted
+    : fixedIn === null && !unfinished && visible.length === 0 && !reportFirst && !wanted
       ? 'primary'
       : 'secondary';
   const helperCard = offersHelper && (
@@ -917,6 +930,12 @@ export function CrashHelp({
             {t.updateLauncher}
           </Button>
         )}
+        {(unfinished || eased) && !fixedNow && playAgain}
+        {eased && (
+          <Button size="small" onClick={report.onClick}>
+            {report.label}
+          </Button>
+        )}
         {answer === null && reportMain && reportButton}
         {visible.map((action, index) => (
           <Button
@@ -947,7 +966,7 @@ export function CrashHelp({
             {way.label}
           </Button>
         ))}
-        {search}
+        {!eased && search}
         <Button
           variant="ghost"
           size="small"

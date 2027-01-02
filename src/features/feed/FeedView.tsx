@@ -793,6 +793,9 @@ export function FeedView({
             asksItself
             network={snapshot.network}
             text={t.problems[result.problem]}
+            report={
+              result.problem === 'disabled' ? null : { category: 'feed', subcategory: 'news' }
+            }
             onRetry={() => {
               setToast(null);
               void fetchFeed(true).finally(() => {

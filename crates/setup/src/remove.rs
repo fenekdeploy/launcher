@@ -16,6 +16,16 @@ use crate::winpath;
 
 /// The NSIS package's own uninstaller in the program's folder.
 pub const NSIS_UNINSTALLER: &str = "uninstall.exe";
+/// A `launcher.exe` that could not be removed or replaced while it ran.
+pub const LAUNCHER_OLD: &str = "launcher.exe.old";
+/// What an install or an update cut short leaves beside the programs
+/// (`src-tauri/nsis/hooks.nsh`).
+pub const LEFTOVERS: [&str; 4] = [
+    "launcher.exe.new",
+    LAUNCHER_OLD,
+    "launcher-uninstall.exe.new",
+    "launcher-uninstall.exe.old",
+];
 
 /// The launcher's secrets in Windows' Credential Manager: `keyring` names them
 /// `<key>.<service>`, with the keys `msa-refresh:<profile>` (`src-tauri/src/auth`), the
@@ -338,7 +348,8 @@ pub fn nsis_tail(raw: &str) -> Option<&str> {
 /// it has exited (a running program cannot remove itself). Nothing goes while a
 /// launcher is in the folder: it was installed again meanwhile, and the file of this name
 /// is the new one's. A repair or an update from this very window has renamed the running
-/// uninstaller to `<name>.old` (`moved`), and that file goes too. The command gets the
+/// uninstaller to `<name>.old` (`moved`), and a launcher that still ran was renamed the
+/// same way; those files go too. The command gets the
 /// paths as they were checked, in their one written form. `None` for a path that `cmd`
 /// would read as something else (`%`, a quote), and for a program that is not a file
 /// inside the folder: `del` of a folder empties it.
@@ -353,12 +364,18 @@ pub fn cleanup_args(exe: &str, dir: &str) -> Option<String> {
     // stands in brackets of its own: `cmd` counts what follows it after `&` as part of it,
     // and the folder stayed whenever the file went at the first try.
     let old = format!("{exe}{}", crate::moved::OLD);
-    let remove = format!("(if not exist \"{dir}\\{LAUNCHER_EXE}\" del /f /q \"{exe}\" \"{old}\")");
-    let again = |file: &str| format!("(if exist \"{file}\" (ping -n 6 127.0.0.1 >nul & {remove}))");
+    let unless = format!("if not exist \"{dir}\\{LAUNCHER_EXE}\"");
+    let remove = format!("({unless} del /f /q \"{exe}\" \"{old}\")");
+    let launcher = format!("{dir}\\{LAUNCHER_OLD}");
+    let remove_launcher = format!("({unless} del /f /q \"{launcher}\")");
+    let again = |file: &str, remove: &str| {
+        format!("(if exist \"{file}\" (ping -n 6 127.0.0.1 >nul & {remove}))")
+    };
     Some(format!(
-        "/d /q /v:off /c \"ping -n 3 127.0.0.1 >nul & {remove} & {} & {} & rmdir \"{dir}\"\"",
-        again(&exe),
-        again(&old),
+        "/d /q /v:off /c \"ping -n 3 127.0.0.1 >nul & {remove} & {} & {} & {remove_launcher} & {} & rmdir \"{dir}\"\"",
+        again(&exe, &remove),
+        again(&old, &remove),
+        again(&launcher, &remove_launcher),
     ))
 }
 
@@ -776,7 +793,7 @@ mod tests {
         assert_eq!(
             cleanup_args(exe, dir).as_deref(),
             Some(
-                r#"/d /q /v:off /c "ping -n 3 127.0.0.1 >nul & (if not exist "C:\Users\Alex\AppData\Local\Launcher\launcher.exe" del /f /q "C:\Users\Alex\AppData\Local\Launcher\launcher-uninstall.exe" "C:\Users\Alex\AppData\Local\Launcher\launcher-uninstall.exe.old") & (if exist "C:\Users\Alex\AppData\Local\Launcher\launcher-uninstall.exe" (ping -n 6 127.0.0.1 >nul & (if not exist "C:\Users\Alex\AppData\Local\Launcher\launcher.exe" del /f /q "C:\Users\Alex\AppData\Local\Launcher\launcher-uninstall.exe" "C:\Users\Alex\AppData\Local\Launcher\launcher-uninstall.exe.old"))) & (if exist "C:\Users\Alex\AppData\Local\Launcher\launcher-uninstall.exe.old" (ping -n 6 127.0.0.1 >nul & (if not exist "C:\Users\Alex\AppData\Local\Launcher\launcher.exe" del /f /q "C:\Users\Alex\AppData\Local\Launcher\launcher-uninstall.exe" "C:\Users\Alex\AppData\Local\Launcher\launcher-uninstall.exe.old"))) & rmdir "C:\Users\Alex\AppData\Local\Launcher"""#
+                r#"/d /q /v:off /c "ping -n 3 127.0.0.1 >nul & (if not exist "C:\Users\Alex\AppData\Local\Launcher\launcher.exe" del /f /q "C:\Users\Alex\AppData\Local\Launcher\launcher-uninstall.exe" "C:\Users\Alex\AppData\Local\Launcher\launcher-uninstall.exe.old") & (if exist "C:\Users\Alex\AppData\Local\Launcher\launcher-uninstall.exe" (ping -n 6 127.0.0.1 >nul & (if not exist "C:\Users\Alex\AppData\Local\Launcher\launcher.exe" del /f /q "C:\Users\Alex\AppData\Local\Launcher\launcher-uninstall.exe" "C:\Users\Alex\AppData\Local\Launcher\launcher-uninstall.exe.old"))) & (if exist "C:\Users\Alex\AppData\Local\Launcher\launcher-uninstall.exe.old" (ping -n 6 127.0.0.1 >nul & (if not exist "C:\Users\Alex\AppData\Local\Launcher\launcher.exe" del /f /q "C:\Users\Alex\AppData\Local\Launcher\launcher-uninstall.exe" "C:\Users\Alex\AppData\Local\Launcher\launcher-uninstall.exe.old"))) & (if not exist "C:\Users\Alex\AppData\Local\Launcher\launcher.exe" del /f /q "C:\Users\Alex\AppData\Local\Launcher\launcher.exe.old") & (if exist "C:\Users\Alex\AppData\Local\Launcher\launcher.exe.old" (ping -n 6 127.0.0.1 >nul & (if not exist "C:\Users\Alex\AppData\Local\Launcher\launcher.exe" del /f /q "C:\Users\Alex\AppData\Local\Launcher\launcher.exe.old"))) & rmdir "C:\Users\Alex\AppData\Local\Launcher"""#
             )
         );
         // Anything cmd would read: nothing is run.
@@ -817,6 +834,15 @@ mod tests {
             fs::write(&exe, "x").unwrap();
             // As a repair from the same window leaves it.
             fs::write(dir.join("launcher-uninstall.exe.old"), "running").unwrap();
+            // A launcher that ran on when it was removed (`uninstall`), and still runs at
+            // the first try: the cleanup comes to it after two seconds, then after seven.
+            let old = dir.join(LAUNCHER_OLD);
+            fs::write(&old, "ran").unwrap();
+            let runs = crate::win::trust::open_locked(&old).unwrap();
+            std::thread::spawn(move || {
+                std::thread::sleep(std::time::Duration::from_secs(4));
+                drop(runs);
+            });
             if again {
                 fs::write(dir.join(LAUNCHER_EXE), "new").unwrap();
             }

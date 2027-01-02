@@ -91,7 +91,7 @@
         "faq1q": "訂閱者很少也能參加嗎？",
         "faq1a": "可以。我們按觀看次數付費，不看訂閱人數。新頻道的 Shorts 也能有數千次觀看。",
         "faq2q": "真的能領到錢嗎？",
-        "faq2a": "可以。餘額累積滿 {threshold} 後，就能以 USDT 等加密貨幣領款，款項會轉入您的錢包。USDT 的設計目標是讓每枚價值維持在約 1 美元。",
+        "faq2a": "可以。餘額累積滿 {threshold} 後，就能以 USDT 等加密貨幣領款，款項會轉入你的錢包。USDT 的設計目標是讓每枚價值維持在約 1 美元。",
         "faq3q": "可以發布在哪些平台？",
         "faq3a": "YouTube、VK Video 和 VK 貼文、Twitch 和 Twitch 剪輯、Telegram，以及 Rutube。之後還會新增更多平台。同一支影片可以發布到所有平台。"
       },
@@ -245,7 +245,6 @@
         "empty": "還沒有影片。在說明中放上你的連結並發布影片，再新增到這裡。",
         "open": "開啟",
         "recheck": "重新檢查",
-        "recheckAt": "{time} 後再檢查",
         "views": "{count, plural, other {# 次觀看}}",
         "earned": "已賺取 {amount}",
         "window": "計算期間",
@@ -317,12 +316,12 @@
       },
       "updateFirst": {
         "title": "更新啟動器以使用「賺取獎勵」",
-        "lead": "這個版本推出後，「賺取獎勵」功能已有變更，這裡的價格或規則可能已過時。您的餘額和影片都還在。",
-        "versions": "您目前使用的是 {mine}，需要 {needed} 或更新版本才能使用「賺取獎勵」。",
+        "lead": "這個版本推出後，「賺取獎勵」功能已有變更，這裡的價格或規則可能已過時。你的餘額和影片都還在。",
+        "versions": "你目前使用的是 {mine}，需要 {needed} 或更新版本才能使用「賺取獎勵」。",
         "update": "更新",
         "later": "稍後"
       },
-      "helpTip": "收益以觀看次數乘上您的費率計算，會暫時保留一小段時間後再付款。每天最多可提交 10 部影片，同時最多可有 50 部影片持續計算收益。"
+      "helpTip": "收益以觀看次數乘上你的費率計算，會暫時保留一小段時間後再付款。每天最多可提交 10 部影片，同時最多可有 50 部影片持續計算收益。"
     },
     "palette": {
       "find": "搜尋",
@@ -716,11 +715,16 @@
     },
     "bootstrap": {
       "loading": "正在載入啟動器…",
-      "errorTitle": "無法連線至啟動器核心",
+      "errorTitle": "啟動器沒有回應",
       "retry": "重試",
-      "unavailableTitle": "無法取得啟動器資料",
+      "unavailableTitle": "無法開啟啟動器資料夾",
       "noResponse": "啟動器核心沒有回應。",
-      "refused": "啟動器發生錯誤，無法完成操作。請重新啟動啟動器後再試一次，或更新啟動器。"
+      "refused": "啟動器發生錯誤，無法完成操作。請重新啟動啟動器後再試一次，或更新啟動器。",
+      "errorText": "請再試一次。如果還是不行，請關閉啟動器後重新開啟。",
+      "unavailableText": "如果資料夾位在外接硬碟上，請接上硬碟，再重新啟動啟動器。",
+      "lockedTitle": "啟動器已開啟",
+      "lockedText": "另一個已開啟的啟動器正在使用你的遊戲資料夾。請關閉它，再重新啟動目前這個啟動器。",
+      "restart": "重新啟動"
     },
     "accountView": {
       "signInAgain": "重新登入",
@@ -796,7 +800,7 @@
       "launcherLabel": "{name}（啟動器帳號）",
       "launcherCheck": "再次檢查",
       "launcherChecking": "檢查中…",
-      "launcherNowConfirmed": "電子郵件已驗證：現在可以使用好友與聊天功能了。",
+      "launcherNowConfirmed": "電子郵件已驗證。現在可以新增好友和聊天了。",
       "launcherStillNotConfirmed": "尚未驗證。請開啟信中的連結，再次檢查。",
       "playMode": "啟動模式",
       "modeDemo": "試玩",
@@ -822,8 +826,8 @@
       "gameFull": "完整遊戲",
       "installs": "{count, plural, =0 {沒有實例} other {# 個實例}}",
       "defaultFor": "預設玩家：{name}",
-      "defaultNote": "未指定玩家的實例會以標記的玩家身分啟動，目前為 {name}。",
-      "defaultNoneNote": "尚未標記任何玩家。請先標記一位玩家，才能啟動未指定玩家的實例。",
+      "defaultNote": "未指定玩家的實例會以預設玩家身分啟動，目前為 {name}。",
+      "defaultNoneNote": "尚未設定預設玩家。請先選擇一位預設玩家，才能啟動未指定玩家的實例。",
       "rowActions": "更多操作：{name}",
       "removeFromLauncher": "從啟動器移除",
       "removeName": "移除名稱",
@@ -848,7 +852,7 @@
       "launcherDeleteMenuHint": "開啟帳號伺服器頁面，屆時需要輸入密碼",
       "modeTitle": "不使用 Microsoft 遊玩",
       "modeWhat": "模式說明",
-      "modeExplain": "啟動器帳號與未使用帳號的玩家名稱會以這種方式遊玩。試玩：可遊玩五個遊戲日，不支援多人遊戲。離線：不驗證帳號即可遊玩完整遊戲，但這台電腦上必須保留已購買遊戲的 Microsoft 帳號。",
+      "modeExplain": "使用 Fenek 帳號，或不登入帳號、只用玩家名稱遊玩時，都可以使用這些模式。試玩：可遊玩五個遊戲日，不支援多人遊戲。離線：不驗證帳號即可遊玩完整遊戲，但這台電腦上必須保留已購買遊戲的 Microsoft 帳號。",
       "modeAddMicrosoft": "新增 Microsoft 帳號",
       "helpTitle": "說明",
       "firstIntro": "選擇遊玩身分：新增 Microsoft 帳號、啟動器帳號或玩家名稱後，即可啟動遊戲。",
@@ -867,7 +871,7 @@
         "code_expired": "代碼已過期，請取得新的代碼。",
         "server": "帳號伺服器發生問題，請稍後再試。",
         "email_invalid": "電子郵件地址格式似乎不正確，請檢查後再試一次。",
-        "adult_own_email": "這是您自己的電子郵件地址，請改填家長或其他成年人的電子郵件地址。",
+        "adult_own_email": "這是你自己的電子郵件地址，請改填家長或其他成年人的電子郵件地址。",
         "adult_kept": "已新增成年人的電子郵件地址，請先移除，再新增其他地址。",
         "wrong_password": "密碼不正確，請檢查後再試一次。",
         "held": "帳號最近才找回，因此 14 天內無法變更玩家名稱。",
@@ -988,7 +992,7 @@
           "frameOf": "第 {frame} 格，共 {count} 格 · {ms, number} 毫秒"
         },
         "problems": {
-          "signed_out": "請登入您的 Fenek 帳號，即可儲存及使用外觀。",
+          "signed_out": "請登入你的 Fenek 帳號，即可儲存及使用外觀。",
           "network": "無法連線至我們的外觀伺服器。請檢查網路連線後再試一次。",
           "unreadable": "無法讀取檔案。",
           "bad_png": "這不是 PNG、GIF、APNG、JPEG、WebP 或 BMP 圖片，或是檔案已損毀。",
@@ -1008,7 +1012,7 @@
           "bad_name": "名稱最多 32 個字元，不能包含不可見字元或控制字元。",
           "gone": "這個項目已從另一台電腦移除，不在衣櫥裡了。",
           "already_sent": "這個項目已在目錄中，或正在等待審核。",
-          "too_many_waiting": "您已有 20 張圖片等待審核。請等審核人員檢查完畢。",
+          "too_many_waiting": "你已有 20 張圖片等待審核。請等審核人員檢查完畢。",
           "not_own": "這張圖片已由其他作者加入目錄，只有該作者可以投稿。",
           "server": "外觀伺服器發生問題。請稍後再試。",
           "looks_like_cape": "這看起來是披風。請到披風分頁上傳。",
@@ -1092,7 +1096,6 @@
             "cape": "衣櫥的披風空間已滿。請先移除一件，才能儲存新披風。",
             "set": "衣櫥的搭配空間已滿。請先移除一組，才能儲存新搭配。"
           },
-          "retry": "再試一次",
           "noPicture": "圖片載入失敗。",
           "trying": {
             "label": "試穿中",
@@ -1100,12 +1103,13 @@
             "cape": "正在試穿披風「{cape}」",
             "both": "正在試穿「{skin}」和披風「{cape}」",
             "set": "正在試穿搭配「{name}」",
-            "text": "目前只是試穿，其他玩家看到的仍是您原本穿戴的物品。如果遊戲已經啟動，按下「穿戴」後，穿戴的物品會在 6 分鐘內變更。",
+            "text": "目前只是試穿，其他玩家看到的仍是你原本穿戴的物品。如果遊戲已經啟動，按下「穿戴」後，穿戴的物品會在 6 分鐘內變更。",
             "noSkin": "這組搭配不含外觀，目前穿戴的外觀將被脫下。",
             "noCape": "這組搭配不含披風，目前穿戴的披風將被脫下。",
             "cancel": "取消",
             "more": "更多操作"
-          }
+          },
+          "signedOutTitle": "請重新登入"
         },
         "newSkin": {
           "back": "衣櫥",
@@ -1535,7 +1539,7 @@
           "shade": "飽和度與亮度",
           "hue": "色相",
           "hex": "HEX",
-          "describePlaceholder": "請詳細描述服裝、髮型或配件，讓外觀更符合您的想像。",
+          "describePlaceholder": "請詳細描述服裝、髮型或配件，讓外觀更符合你的想像。",
           "describeCape": "請用文字描述披風",
           "describeCapePlaceholder": "請描述想要的顏色、標誌或氛圍，細節越鮮明，披風就越有特色。",
           "describeSet": "請用文字描述外觀和披風",
@@ -1900,7 +1904,7 @@
           "noAccount": "請在「帳號」中新增擁有 Minecraft 的 Microsoft 帳號，才能在 Minecraft 遊戲中穿上外觀。",
           "loading": "正在向 Minecraft 查詢…",
           "retry": "重試",
-          "separate": "啟動器外觀與 Minecraft 外觀彼此獨立：裝有啟動器模組的玩家會看到前者，所有玩家都能看到後者。",
+          "separate": "你用 Fenek 帳號遊玩時，裝了我們這款模組的玩家會看到你在啟動器裡選的外觀。用 Microsoft 帳號遊玩時，所有玩家都會看到你的 Minecraft 外觀。",
           "problems": {
             "no_account": "此 Microsoft 帳戶已不在啟動器中。",
             "sign_in": "請在「帳號」中重新登入 Microsoft 帳號。",
@@ -2089,13 +2093,16 @@
             "flower_pauldron": "繁花肩甲",
             "photo_camera": "老式相機",
             "ribbon_bow": "大蝴蝶結",
-            "jousting_pennant": "騎士三角旗"
+            "jousting_pennant": "騎士三角旗",
+            "lightning_wings": "閃電雙翼",
+            "storm_crown": "雷霆王冠",
+            "storm_cub": "雷霆幼龍"
           }
         },
         "guest": {
           "title": "儲存外觀，在遊戲中使用",
-          "help": "沒有帳號也能自由試穿。若要將外觀儲存至衣櫃並在遊戲中使用，需要有 Fenek 帳號。只要有電子郵件就能免費註冊。所有安裝啟動器模組的玩家都能看見您的外觀。",
-          "againHelp": "您的衣櫃還在。請重新登入，即可使用及儲存外觀。"
+          "help": "沒有帳號也能自由試穿。若要將外觀儲存至衣櫃並在遊戲中使用，需要有 Fenek 帳號。只要有電子郵件就能免費註冊。所有安裝啟動器模組的玩家都能看見你的外觀。",
+          "againHelp": "你的衣櫃還在。請重新登入，即可使用及儲存外觀。"
         }
       },
       "hero": {
@@ -2218,12 +2225,25 @@
       "launcherEmailSave": "儲存",
       "launcherEmailFixed": "已將連結寄到 {email}。請開啟連結，完成電子郵件驗證。",
       "launcherEmailBounced": "驗證信未送達",
-      "launcherBouncedHint": "驗證信被退回了：這個電子郵件地址不存在。請檢查並修正地址，我們就會重新寄送驗證信。"
+      "launcherBouncedHint": "驗證信被退回了：這個電子郵件地址不存在。請檢查並修正地址，我們就會重新寄送驗證信。",
+      "launcherEmailFull": "信箱已滿",
+      "launcherFullHint": "你的信箱已滿，無法收到我們寄出的信件。請刪除一些郵件，再按「重寄驗證信」，或改用其他電子郵件地址。"
     },
     "confirmEmail": {
       "resent": "郵件已寄出，也請檢查垃圾郵件資料夾。",
-      "openAccounts": "開啟帳號",
-      "text": "驗證電子郵件地址後即可開啟此功能。請點開我們寄給您的郵件中的連結，再按「重新檢查」。"
+      "text": "驗證電子郵件地址後就能使用這項功能。",
+      "title": "只差驗證電子郵件了",
+      "how": "開啟郵件中的連結，再按「重新檢查」。",
+      "late": "目前電子郵件比平常晚送達，有時得等上幾個小時。你的郵件會自行送達，不必重寄。",
+      "change": "變更",
+      "sending": "傳送中…",
+      "sent": "已寄出",
+      "changed": "我們已將連結寄到新的電子郵件地址。",
+      "bounced": "郵件被退回了，找不到這個信箱。請確認地址是否正確。",
+      "notYet": "尚未驗證。開啟郵件中的連結，如果找不到郵件，也看一下垃圾郵件資料夾。",
+      "again": "重新寄送",
+      "notYetLate": "尚未驗證，郵件還在傳送途中。",
+      "full": "你的信箱已滿，郵件無法送達。刪除幾封郵件，再按「重新寄送」。"
     },
     "phoneSignIn": {
       "title": "使用手機登入",
@@ -3132,6 +3152,11 @@
           "title": "手機上的遊戲在 Java 以外當機",
           "cause": "遊戲在原生程式碼中當機{module, select, none {} other {（{module}）}}{signal, select, none {} other {，訊號 {signal}}}。",
           "fix": "重新啟動遊戲。如果持續發生，請傳送當機報告，讓我們找出這款手機上出了什麼問題。"
+        },
+        "not_responding": {
+          "title": "遊戲無回應，已關閉",
+          "cause": "遊戲視窗停止回應，因此已關閉。最常見的原因是遊戲的記憶體不足，或電腦正忙著執行其他程式。",
+          "fix": "請關閉其他程式，再啟動遊戲。如果再次無回應，請縮短渲染距離或關閉光影。"
         }
       },
       "helper": {
@@ -3287,12 +3312,12 @@
       "macModArch": {
         "title": "模組不適用於這台 Mac 的處理器",
         "cause": "{modId, select, none {某個模組} other {模組 {modId}}}嘗試載入適用於 {have} 架構的程式庫（{module}），但這台 Mac 需要的是 {need} 架構。",
-        "fix": "請停用這個模組，或選擇適用於您 Mac 處理器的版本。"
+        "fix": "請停用這個模組，或選擇適用於你 Mac 處理器的版本。"
       },
       "platformModNative": {
         "title": "模組的原生程式庫與此系統不相容",
-        "cause": "{modId, select, none {某個模組} other {模組 {modId}}}嘗試載入的原生程式庫（{module}）不適用於您的作業系統或處理器。",
-        "fix": "請停用或移除此模組，或改用適合您系統的版本。"
+        "cause": "{modId, select, none {某個模組} other {模組 {modId}}}嘗試載入的原生程式庫（{module}）不適用於你的作業系統或處理器。",
+        "fix": "請停用或移除此模組，或改用適合你系統的版本。"
       },
       "macWindow": {
         "title": "遊戲視窗未開啟",
@@ -3304,24 +3329,39 @@
       "compatAuto": "由於顯示卡發生問題，遊戲無法啟動，因此啟動器已自動開啟相容模式，正在重新啟動遊戲。你可以在實例設定中關閉相容模式。",
       "loaderModList": {
         "title": "{loader} 模組清單發生錯誤",
-        "cause": "{loader} 在顯示自己的模組清單時當機了。這是模組載入器本身的錯誤，不是您的模組有問題。",
-        "fix": "下次請不要在模組清單中使用搜尋或排序功能。您的模組和世界都沒事。"
+        "cause": "{loader} 在顯示自己的模組清單時當機了。這是模組載入器本身的錯誤，不是你的模組有問題。",
+        "fix": "下次請不要在模組清單中使用搜尋或排序功能。你的模組和世界都沒事。"
       },
-      "memorySaveFix": "按下「減少記憶體用量」，啟動器就會安裝 {mod}。這個模組能減少遊戲的記憶體用量，不會改變您的世界。如果遊戲還是會關閉，請降低視距或移除部分模組。",
-      "memorySaved": "已加入 {mod}，遊戲現在會使用更少的記憶體。請重新啟動遊戲。您可以在模組清單中移除這個模組。",
+      "memorySaveFix": "按下「減少記憶體用量」，啟動器就會安裝 {mod}。這個模組能減少遊戲的記憶體用量，不會改變你的世界。如果遊戲還是會關閉，請降低視距或移除部分模組。",
+      "memorySaved": "已加入 {mod}，遊戲現在會使用更少的記憶體。請重新啟動遊戲。你可以在模組清單中移除這個模組。",
       "moreShort": "了解更多",
       "playAgain": "再次遊玩",
       "labymodGuard": {
-        "title": "為確保您的安全，已阻止 LabyMod 執行",
+        "title": "為確保你的安全，已阻止 LabyMod 執行",
         "cause": "LabyMod 的檔案已遭變更或損毀，因此啟動器已阻止這些檔案執行。",
         "fix": "按一下「修復」，啟動器就會重新下載這些檔案。"
+      },
+      "windowLoading": {
+        "title": "遊戲在載入時遭到關閉",
+        "cause": "遊戲視窗無回應，因此已關閉。大型模組包剛啟動時可能會卡住幾分鐘，這是正常現象，請耐心等候。",
+        "fix": "請重新啟動遊戲，不要操作遊戲視窗，即使 Windows 顯示沒有回應也一樣。先關閉其他程式，遊戲就能更快載入。"
+      },
+      "skinsLooks": {
+        "title": "我們的 Fenek Skins 模組發生錯誤",
+        "cause": "這是我們的問題，不是你弄壞的。我們已停用這個實例中的飄動披風和裝飾品。你的外觀會保留，可以繼續玩。",
+        "fix": "Fenek Skins 推出修正版或你更換模組後，一切就會自動恢復。你的回報能幫我們更快修正問題。"
+      },
+      "skinsAway": {
+        "title": "我們的 Fenek Skins 模組發生錯誤",
+        "cause": "這是我們的問題，不是你弄壞的。我們已將 Fenek Skins 從這個實例移除，你可以繼續玩。修好後會自動恢復。",
+        "fix": "Fenek Skins 推出修正版或你更換模組後，一切就會自動恢復。你的回報能幫我們更快修正問題。"
       }
     },
     "reports": {
       "offer": "傳送報告給開發團隊",
       "title": "給開發團隊的報告",
       "intro": "報告能幫助我們修正閃退問題，並提供更清楚的說明。傳送前，你可以在下方查看將傳送的所有內容。",
-      "privacy": "聊天內容、玩家名稱、IP 與伺服器位址、世界名稱、識別碼及您的主目錄路徑都會移除。模組名稱與版本則會保留。",
+      "privacy": "聊天內容、玩家名稱、IP 與伺服器位址、世界名稱、識別碼及你的主目錄路徑都會移除。模組名稱與版本則會保留。",
       "loading": "正在準備報告…",
       "removed": "已移除：{chatLines, plural, other {# 行聊天內容}}、{names, plural, other {# 個名稱}}、{addresses, plural, other {# 個位址}}、{worlds, plural, other {# 個世界名稱}}、{ids, plural, other {# 個識別碼}}。",
       "files": "要傳送的檔案",
@@ -3349,8 +3389,7 @@
       "tellMore": "提供更多資訊",
       "reportShown": "回報此錯誤",
       "brokenTitle": "此畫面無法顯示",
-      "brokenBody": "啟動器視窗發生錯誤，但其他部分仍可正常運作。請再試一次、重新載入視窗，或傳送報告。",
-      "tryAgain": "再試一次",
+      "brokenBody": "其他區塊仍可正常使用。請再試一次，如果還是不行，請重新載入視窗。",
       "reload": "重新載入視窗",
       "offerShort": "傳送報告",
       "refused": "服務未接受這份報告，因此我們沒有收到。如果再次發生錯誤，請寫信告訴我們。"
@@ -3360,7 +3399,7 @@
       "consoleAction": "分享",
       "title": "分享遊戲日誌連結",
       "intro": "任何取得連結的人，都能在 {days, plural, other {# 天}}內閱讀這份日誌。朋友或模組作者向你索取日誌時，就可以傳送這個連結。",
-      "privacy": "建立連結前，會先移除聊天內容、玩家名稱、IP 和伺服器位址、世界名稱、識別碼，以及您的主資料夾路徑。模組名稱和版本則會保留。",
+      "privacy": "建立連結前，會先移除聊天內容、玩家名稱、IP 和伺服器位址、世界名稱、識別碼，以及你的主資料夾路徑。模組名稱和版本則會保留。",
       "loading": "正在準備日誌…",
       "file": "檔案",
       "size": "{lines, number} 行，{size}",
@@ -3519,12 +3558,12 @@
           "other": "其他"
         },
         "details": "詳細說明（選填）",
-        "detailsExample": "例如：有人在聊天中索取您的帳號密碼",
+        "detailsExample": "例如：有人在聊天中索取你的帳號密碼",
         "needReason": "請選擇問題類型。"
       },
       "logsWait": "還在尋找記錄。請稍候，或取消勾選，不附上記錄直接傳送。",
       "logsFailed": "找不到記錄。請再按一次「傳送」，或取消勾選，不附上記錄直接傳送。",
-      "refused": "服務無法接受這則意見，因此尚未送出。您填寫的內容仍保留在這裡，請移除部分檔案後再試一次。",
+      "refused": "服務無法接受這則意見，因此尚未送出。你填寫的內容仍保留在這裡，請移除部分檔案後再試一次。",
       "already": "啟動器可能已經有這個功能了"
     },
     "deleteInstance": {
@@ -3716,7 +3755,7 @@
       "unavailable": "此實例無法作為伺服器：{reason}",
       "readme": "{name}：Minecraft 伺服器\n\nMinecraft {minecraft}{loader}\n\n啟動方式\n\n使用附控制台的代管服務：上傳此套件的所有檔案，然後選擇 Java {java} 和啟動檔案 {start}。\n\n使用自己的電腦：安裝 Java {java}，然後執行 start.bat（Windows）或 start.sh（Linux、macOS）。伺服器會依指令碼中的設定，使用 {memory} GB 記憶體。\n\n連接埠\n\n伺服器使用連接埠 25565（TCP）接收連線。請在路由器或代管服務的防火牆中開放此連接埠。\n\nMinecraft EULA\n\n必須先在 eula.txt 中同意 Minecraft EULA，伺服器才能執行：https://aka.ms/MinecraftEULA\n\n誰可以加入\n\nwhitelist.json 和 ops.json 以玩家的正版 Minecraft 帳號記錄名單。伺服器首次啟動時，會自動查找 white-list.txt 和 ops.txt 中的玩家名稱所對應的帳號。\n\n朋友\n\n朋友須使用啟動器中相同的實例，並安裝相同的模組才能加入。\n\n此套件內含 Mojang 和模組作者的檔案，僅供自己的伺服器使用。請勿公開分享。",
       "sideNeeded": "其他模組需要",
-      "readmeFriends": "朋友的物品\n\n這個世界中，每位朋友的物品欄、進度和統計資料都儲存在以下列 ID 命名的檔案中。在您的伺服器上，朋友會依自己的 Minecraft 正版授權取得新的 ID。若要讓朋友取回原本的物品：\n\n1. 請讓這位朋友單獨加入伺服器一次，然後停止伺服器。world/players/data 中最新的檔案就是這位朋友的資料，檔名就是新的 ID。\n2. 在 world/players/data、world/players/advancements 和 world/players/stats 資料夾中，刪除以新 ID 命名的檔案，再將這位朋友原本的檔案改成相同的新 ID 檔名。\n\n{friends}"
+      "readmeFriends": "朋友的物品\n\n這個世界中，每位朋友的物品欄、進度和統計資料都儲存在以下列 ID 命名的檔案中。在你的伺服器上，朋友會依自己的 Minecraft 正版授權取得新的 ID。若要讓朋友取回原本的物品：\n\n1. 請讓這位朋友單獨加入伺服器一次，然後停止伺服器。world/players/data 中最新的檔案就是這位朋友的資料，檔名就是新的 ID。\n2. 在 world/players/data、world/players/advancements 和 world/players/stats 資料夾中，刪除以新 ID 命名的檔案，再將這位朋友原本的檔案改成相同的新 ID 檔名。\n\n{friends}"
     },
     "toPhone": {
       "action": "傳到手機",
@@ -3978,7 +4017,7 @@
           "default": "作業系統提供的使用者資料夾。",
           "custom": "你選擇的資料夾。",
           "portable": "可攜式模式：資料存放在啟動器旁，可將整個資料夾移到其他電腦。",
-          "defaultForJava": "由於 Java 無法讀取您的使用者資料夾名稱，因此改用您在 ProgramData 中的專用資料夾。"
+          "defaultForJava": "由於 Java 無法讀取你的使用者資料夾名稱，因此改用你在 ProgramData 中的專用資料夾。"
         },
         "choose": "移到其他資料夾…",
         "toDefault": "移回預設資料夾",
@@ -4757,7 +4796,7 @@
         "otherOpen": "開啟 {name} 於 {date} 的螢幕擷取畫面"
       },
       "start": {
-        "title": "您的螢幕擷取畫面會顯示在這裡",
+        "title": "你的螢幕擷取畫面會顯示在這裡",
         "text": "所有實例的螢幕擷取畫面都會自動集中在這裡，依實例和日期分類。",
         "steps": "使用方式",
         "create": "建立實例",
@@ -5027,7 +5066,7 @@
         "phoneFail": "手機啟動失敗",
         "phoneFailPartial": "部分手機有問題",
         "phoneFailCheck": "{day}：{game}，{loader} {loaderVersion}，在 {phones, plural, other {# 支手機}}中有 {failed} 支啟動失敗（{reason}）",
-        "phoneFailHere": "這個版本無法在我們的測試手機上啟動（{reason}）。您仍可試著安裝，或選擇其他版本。",
+        "phoneFailHere": "這個版本無法在我們的測試手機上啟動（{reason}）。你仍可試著安裝，或選擇其他版本。",
         "phoneFailPartialHere": "這個版本在部分測試手機上無法啟動（{reason}），可能也無法在這部裝置上執行。",
         "phoneFailReasons": {
           "glibc": "使用電腦版 Linux 程式庫",
@@ -5066,7 +5105,10 @@
         "tooBig": "這個模組包有 {count, plural, other {# 個模組}}，需要約 {needs} GB 的記憶體，但這支手機只能提供約 {gets} GB 給遊戲使用。",
         "forComputer": "留待電腦安裝",
         "savedForComputer": "已留待電腦安裝",
-        "installAnyway": "仍要安裝"
+        "installAnyway": "仍要安裝",
+        "tooBigPc": "這個模組包需要約 {needs} GB 的記憶體，但這台電腦只能分配約 {gets} GB 給遊戲。遊戲可能會卡住或當機。",
+        "videoReview": "影片評測",
+        "videoWatch": "觀看，{count, plural, other {# 分鐘}}"
       },
       "add": {
         "title": "將 {title} 加入 {name}",
@@ -5154,7 +5196,7 @@
         "playOlder": "還原至 {n} 並開始遊戲",
         "playOff": "停用並開始遊戲",
         "driverTitle": "此顯示驅動程式會讓遊戲當掉",
-        "driverHelp": "其他玩家使用這個版本的驅動程式時，遊戲經常當掉。如果您仍選擇啟動遊戲，我們就不會再詢問您是否要使用這個版本。",
+        "driverHelp": "其他玩家使用這個版本的驅動程式時，遊戲經常當掉。如果你仍選擇啟動遊戲，我們就不會再詢問你是否要使用這個版本。",
         "driverText": "使用 {maker} 驅動程式 {version} 時，遊戲經常當掉。更新驅動程式可能可以解決問題。",
         "driverTextFix": "使用 {maker} 驅動程式 {version} 時，遊戲經常當掉。{fix} 版已修正這個問題。",
         "driverUpdate": "更新顯示驅動程式",
@@ -5475,7 +5517,7 @@
         "exportFormat": "要用哪個啟動器開啟？",
         "exportModrinth": "Modrinth、Prism 等",
         "exportCurseforge": "CurseForge 應用程式",
-        "exportHint": "目錄中辨識為來自 Modrinth 的模組會儲存為連結，其餘內容則複製到檔案內。已停用的檔案、記錄檔和您的伺服器清單不會包含在內。",
+        "exportHint": "目錄中辨識為來自 Modrinth 的模組會儲存為連結，其餘內容則複製到檔案內。已停用的檔案、記錄檔和你的伺服器清單不會包含在內。",
         "exportHintCurseforge": "朋友可在 CurseForge 中使用「匯入」開啟檔案。應用程式會自行下載來自 CurseForge 的模組，其餘內容則複製到檔案內。已停用的檔案、記錄檔和你的伺服器清單不會包含在內。",
         "exportWorlds": "包含世界",
         "exportOptions": "包含遊戲設定 (options.txt)",
@@ -5610,7 +5652,7 @@
         "fewerCollections": "收合精選集",
         "previousCollections": "上一組精選集",
         "nextCollections": "下一組精選集",
-        "fitsInstallation": "適用於您的實例",
+        "fitsInstallation": "適用於你的實例",
         "andMore": "{names}，以及其他 {count} 個",
         "presets": {
           "popular-week": "本週熱門",
@@ -5996,7 +6038,7 @@
         "nameLabel": "名稱",
         "summaryLabel": "說明",
         "picture": "圖片",
-        "pictureTip": "這些是 Fenek 在檔案裡找到的圖片。您也可以換成自己的圖片：支援 512 KB 以下的 PNG、JPEG 或 WebP，建議使用正方形圖片。",
+        "pictureTip": "這些是 Fenek 在檔案裡找到的圖片。你也可以換成自己的圖片：支援 512 KB 以下的 PNG、JPEG 或 WebP，建議使用正方形圖片。",
         "pictureFound": "來自檔案，也可拖入自己的圖片",
         "pictureFoundPhone": "來自檔案，也可選擇自己的圖片",
         "pictureOwn": "自己的圖片",
@@ -6005,7 +6047,7 @@
         "pictureBad": "這張圖片無法使用。請試試 512 KB 以下的 PNG、JPEG 或 WebP 圖片。",
         "who": "分享對象",
         "friends": "好友",
-        "friendsTip": "只有您傳送的好友看得到。",
+        "friendsTip": "只有你傳送的好友看得到。",
         "link": "有連結的人",
         "linkTip": "任何有連結的人都能安裝，但不會出現在目錄的搜尋結果中。",
         "all": "目錄中的所有人",
@@ -6024,7 +6066,7 @@
         "sameTitle": "目錄裡已經有了",
         "same": "這個檔案和目錄裡的 {title} 一模一樣。請把目錄裡的版本傳給好友，他們也能收到後續更新。",
         "openCatalog": "在目錄中開啟",
-        "sayAi": "請對您的 AI 說：",
+        "sayAi": "請對你的 AI 說：",
         "copy": "複製",
         "copied": "已複製",
         "gotIt": "了解",
@@ -6143,10 +6185,10 @@
       },
       "mine": {
         "shared": "我分享的內容",
-        "sharedHelp": "您分享過的所有內容：模組包、模組、資源包和地圖。分享後若實例有變更，Fenek 會偵測到並提醒您更新。",
-        "sharedNone": "您還沒有分享任何內容。",
+        "sharedHelp": "你分享過的所有內容：模組包、模組、資源包和地圖。分享後若實例有變更，Fenek 會偵測到並提醒你更新。",
+        "sharedNone": "你還沒有分享任何內容。",
         "ready": "可分享的內容",
-        "readyHelp": "您尚未分享的含模組實例和個人檔案。",
+        "readyHelp": "你尚未分享的含模組實例和個人檔案。",
         "requests": "我的申請",
         "changed": "有變更",
         "checking": "審核中",
@@ -6175,32 +6217,32 @@
         "installation": "實例",
         "inInstallation": "在「{name}」中",
         "files": "{count, plural, other {# 個檔案}}",
-        "yours": "您的：{count}"
+        "yours": "你的：{count}"
       },
       "safety": {
         "fileLine": "{name} · {size}",
         "moreFiles": "還有 {count} 個",
         "unverifiedTitle": "{count, plural, other {非目錄來源的模組（{count} 個）}}",
-        "unverifiedDesktopBody": "這個檔案是從您的電腦加入的，我們尚未檢查過。建議開啟沙箱，將模組限制在遊戲內運作。",
-        "unverifiedPhoneBody": "這個檔案是從您的手機開啟的，我們尚未檢查過。請只加入您信任的檔案。",
-        "unverifiedSandboxHint": "您隨時可以在實例設定中關閉沙箱。",
+        "unverifiedDesktopBody": "這個檔案是從你的電腦加入的，我們尚未檢查過。建議開啟沙箱，將模組限制在遊戲內運作。",
+        "unverifiedPhoneBody": "這個檔案是從你的手機開啟的，我們尚未檢查過。請只加入你信任的檔案。",
+        "unverifiedSandboxHint": "你隨時可以在實例設定中關閉沙箱。",
         "unverifiedPhoneNotice": "手機上沒有沙箱，因此啟動器無法在遊戲執行時隔離這個模組。",
         "enableSandboxAndAdd": "開啟沙箱並加入",
         "addWithoutSandbox": "不開啟沙箱並加入",
         "addAnyway": "仍要加入",
         "structuralTitle": "{count, plural, other {可疑檔案（{count} 個）}}",
         "structuralLead": "在壓縮檔內發現了一般模組通常不會包含的項目：",
-        "structuralHint": "一般的 Minecraft 模組不需要內建程式。如果您不確定這個檔案的來源，最好不要加入。",
+        "structuralHint": "一般的 Minecraft 模組不需要內建程式。如果你不確定這個檔案的來源，最好不要加入。",
         "addInOfflineSandbox": "以離線沙箱加入",
         "blockedTitle": "{count, plural, other {已封鎖檔案（{count} 個）}}",
-        "blockedBody": "這個檔案已列入有害模組清單。為了保護您的電腦和帳號，啟動器無法加入或執行這個檔案。",
-        "blockedHint": "如果您認為這是誤判，請聯絡客服並提供檔案名稱。",
+        "blockedBody": "這個檔案已列入有害模組清單。為了保護你的電腦和帳號，啟動器無法加入或執行這個檔案。",
+        "blockedHint": "如果你認為這是誤判，請聯絡客服並提供檔案名稱。",
         "gotIt": "知道了",
         "prelaunchBlockedTitle": "{count, plural, other {mods 資料夾中有有害檔案（{count} 個）}}",
         "prelaunchRiskTitle": "{count, plural, other {mods 資料夾中有可疑檔案（{count} 個）}}",
         "prelaunchBody": "這個檔案是從電腦直接放入實例資料夾的，並非透過啟動器加入。",
         "prelaunchBlockedHint": "請立即移除這個檔案，才能安全啟動遊戲。",
-        "prelaunchRiskHint": "您可以立即移除這個檔案，再啟動遊戲，或是在離線沙箱中啟動。",
+        "prelaunchRiskHint": "你可以立即移除這個檔案，再啟動遊戲，或是在離線沙箱中啟動。",
         "removeAndPlay": "移除檔案並遊玩",
         "playInOfflineSandbox": "以離線沙箱遊玩",
         "playAnyway": "仍要啟動",
@@ -6289,7 +6331,7 @@
         },
         "fitHow": "我們會依照手機的記憶體、處理器，以及模組包內的模組數量來分類。",
         "heavyHow": "這些模組包可能啟動較慢，玩起來也可能有點卡。還沒統計模組數量的模組包會排在清單最後。",
-        "computerHow": "這些模組包的模組太多，手機通常會記憶體不足。不過，您還是可以安裝。",
+        "computerHow": "這些模組包的模組太多，手機通常會記憶體不足。不過，你還是可以安裝。",
         "none": "這裡還沒有模組包。",
         "mods": "{count, plural, other {# 個模組}}",
         "words": {
@@ -6405,12 +6447,12 @@
         },
         "memory": "記憶體：{used}／{max}",
         "titleStarting": "「{room}」正在啟動",
-        "titleUnknownStarting": "您的世界正在啟動",
+        "titleUnknownStarting": "你的世界正在啟動",
         "closesNext": "世界儲存完成後就會關閉。",
         "titleReopening": "「{room}」正在重新開放",
-        "titleUnknownReopening": "您的世界正在重新開放",
+        "titleUnknownReopening": "你的世界正在重新開放",
         "reopeningShort": "連線已中斷，朋友們會自動重新連線。",
-        "titleUnknownRestarting": "您的世界正在重新啟動",
+        "titleUnknownRestarting": "你的世界正在重新啟動",
         "crashed": "{why, select, hung {伺服器在 {time} 停止回應。} other {伺服器在 {time} 當機。}}",
         "friendsReturn": "朋友們會自動重新連線。"
       },
@@ -6548,12 +6590,12 @@
         "signed_out": "請重新登入啟動器帳號。",
         "network": "無法連線至我們的世界伺服器。請檢查網路連線。",
         "server": "我們的世界伺服器目前無法運作。請稍後再試。",
-        "too_many": "嘗試次數過多。請等一分鐘。",
+        "too_many": "嘗試次數過多。請稍後再試。",
         "invalid": "我們的世界伺服器未接受這項請求。",
         "not_found": "這個房間已不存在。",
         "forbidden": "只有房主或管理員可以這麼做。",
         "banned": "你已被這個房間封鎖。",
-        "nick_unfit": "您在啟動器中設定的玩家名稱不適用於 Minecraft。請到「帳號」變更玩家名稱。名稱須由 3 至 16 個英文字母、數字或底線組成。",
+        "nick_unfit": "你在啟動器中設定的玩家名稱不適用於 Minecraft。請到「帳號」變更玩家名稱。名稱須由 3 至 16 個英文字母、數字或底線組成。",
         "invite_invalid": "邀請碼錯誤、已使用或已過期。",
         "not_member": "你不是這個房間的成員。",
         "limit": "已達上限：房間、裝置或有效邀請各最多 10 個。",
@@ -6565,7 +6607,7 @@
         "ticket_invalid": "進入許可已過期。請再試一次。",
         "wrong_session": "房主已重新開放世界。請重新加入。",
         "room_full": "世界人數已滿。",
-        "already_connected": "已有人使用您的帳號在這個房間中遊玩。",
+        "already_connected": "已有人使用你的帳號在這個房間中遊玩。",
         "device": "我們的世界伺服器未接受這台電腦。請再試一次。",
         "refused": "我們的世界伺服器拒絕了這項請求。",
         "solo_bind": "遊戲無法將世界開放給好友。請回到選單，再重新進入世界。",
@@ -6686,17 +6728,17 @@
         "inviteText": "透過「朋友」聊天室或任何通訊軟體傳送邀請碼。",
         "playTitle": "一起玩",
         "playText": "只要你的啟動器開著，世界就會保持開放。每次遊玩結束後，啟動器都會儲存備份。",
-        "phoneText": "使用邀請碼加入朋友的世界，或直接在遊戲中邀請朋友加入您的世界。",
+        "phoneText": "使用邀請碼加入朋友的世界，或直接在遊戲中邀請朋友加入你的世界。",
         "phoneSteps": "如何邀請朋友加入自己的世界",
-        "openTitle": "進入您的世界",
+        "openTitle": "進入你的世界",
         "openText": "啟動遊戲並進入單人世界。",
         "callTitle": "點選「邀請朋友」",
         "callText": "遊戲的暫停選單和這個分頁都有這個按鈕。",
-        "phonePlayText": "只要您還在遊戲中，世界就會保持開放。"
+        "phonePlayText": "只要你還在遊戲中，世界就會保持開放。"
       },
       "tip": {
         "mods": "想在世界中使用模組？建立世界時，請選擇有模組的實例。啟動器會自動為朋友安裝相同的模組。",
-        "phone": "啟動遊戲，進入單人世界，然後在暫停選單中點選「邀請朋友」。只要您還在遊戲中，世界就會保持開放。"
+        "phone": "啟動遊戲，進入單人世界，然後在暫停選單中點選「邀請朋友」。只要你還在遊戲中，世界就會保持開放。"
       },
       "friendsNow": {
         "title": "線上好友",
@@ -6821,7 +6863,7 @@
         "prepTitle": "提前準備",
         "prepText": "現在先下載好所有內容，世界開放後，只要幾秒就能加入。",
         "prepGame": "Minecraft {version}",
-        "prepWithMods": "Minecraft {version} 和{count, plural, other { # 個世界模組}}",
+        "prepWithMods": "Minecraft {version} 和{count, plural, other {世界使用的 # 個模組}}",
         "prepWithSomeMods": "Minecraft {version} 和世界使用的模組",
         "prepNoteGame": "遊戲及此版本所需的 Java。",
         "prepNoteMods": "遊戲、Java 和世界使用的模組。安裝模組前，啟動器會先列出有哪些模組。",
@@ -6832,14 +6874,20 @@
         "metaOne": "等待模組 {mod}",
         "metaMany": "模組已就緒：{ready, number}/{total, number}",
         "notMade": "世界尚未建立",
-        "note": "{count, plural, other {正在尋找並檢查模組。一切就緒後，就會自動建立您的世界。}}",
-        "slow": "{count, plural, =1 {檢查花的時間比較久，但完成後仍會自動建立您的世界。不想等的話，可以先請好友安裝這個模組，再從您的單人世界邀請對方加入。} other {檢查花的時間比較久，但完成後仍會自動建立您的世界。不想等的話，可以先請好友安裝這些模組，再從您的單人世界邀請對方加入。}}",
-        "busy": "模組已準備就緒。關閉遊戲後，就會自動建立您的世界。",
-        "missingOne": "找不到模組 {mod}。您還是可以使用這個模組和好友一起玩：請好友也安裝這個模組，再從您的單人世界邀請對方加入。",
-        "missingMany": "找不到這些模組。您還是可以使用這些模組和好友一起玩：請好友也安裝這些模組，再從您的單人世界邀請對方加入。",
+        "note": "{count, plural, other {正在尋找並檢查模組。一切就緒後，就會自動建立你的世界。}}",
+        "slow": "{count, plural, =1 {檢查花的時間比較久，但完成後仍會自動建立你的世界。不想等的話，可以先請好友安裝這個模組，再從你的單人世界邀請對方加入。} other {檢查花的時間比較久，但完成後仍會自動建立你的世界。不想等的話，可以先請好友安裝這些模組，再從你的單人世界邀請對方加入。}}",
+        "busy": "模組已準備就緒。關閉遊戲後，就會自動建立你的世界。",
+        "missingOne": "找不到模組 {mod}。你還是可以使用這個模組和好友一起玩：請好友也安裝這個模組，再從你的單人世界邀請對方加入。",
+        "missingMany": "找不到這些模組。你還是可以使用這些模組和好友一起玩：請好友也安裝這些模組，再從你的單人世界邀請對方加入。",
         "stop": "取消",
         "remove": "移除",
-        "play": "開啟遊戲"
+        "play": "開啟遊戲",
+        "passOne": "目錄中沒有模組 {mod}。我們可以將它連同世界一起傳送給好友。",
+        "passMany": "目錄中沒有這些模組。我們可以將它們連同世界一起傳送給好友。",
+        "pass": "{count, plural, other {傳送模組}}",
+        "passed": "{count, plural, other {正在檢查你的模組。一切就緒後，就會自動建立你的世界。}}",
+        "refusedOne": "模組 {mod} 未通過檢查。請從實例中移除這個模組，再重新建立世界。",
+        "refusedMany": "這些模組未通過檢查。請從實例中移除這些模組，再重新建立世界。"
       },
       "signedOut": {
         "ownTitle": "和朋友玩自己的世界",
@@ -6854,7 +6902,7 @@
         "friendsText": "看看誰正在玩，以及你可以加入哪些世界。",
         "reviewsTitle": "評論與目錄",
         "reviewsText": "為模組評分，也能將自己的作品加入目錄。",
-        "phoneOwnText": "輸入代碼就能加入朋友的世界，不用設定 IP 位址或連接埠。也能直接在遊戲中邀請朋友加入您的世界。"
+        "phoneOwnText": "輸入代碼就能加入朋友的世界，不用設定 IP 位址或連接埠。也能直接在遊戲中邀請朋友加入你的世界。"
       },
       "check": {
         "menu": "連線檢查",
@@ -6883,18 +6931,18 @@
         "europe": "歐洲",
         "why": "為何無法直接連線",
         "whyRouter": "你的路由器會為遊戲連線的每個位址分配不同的連接埠，因此房主的電腦無法直接回應。在路由器設定中開啟 UPnP，或改用其他網路，通常能改善這個問題。",
-        "whyUdp": "您的網路封鎖了 UDP，但直接連線只能使用 UDP。公司、學校的網路和某些 VPN 可能會有這種情況。",
+        "whyUdp": "你的網路封鎖了 UDP，但直接連線只能使用 UDP。公司、學校的網路和某些 VPN 可能會有這種情況。",
         "whyCaptive": "這個網路需要你先在瀏覽器的網頁中登入，飯店或咖啡廳的網路常有這種要求。登入前無法直接連線。",
         "whyHost": "你這邊的網路正常，很可能是房主的路由器或網路擋住了直接連線。",
         "whyUnknown": "尚未找到兩台電腦之間的直接連線路徑，網路檢查仍在進行中。",
         "reserve": "我們的中繼站已準備就緒：如果直接連線中斷，遊戲會自動切換到最近的中繼站。",
-        "hostLead": "世界儲存在您的電腦上。您可以在這裡查看每位訪客的連線路徑與延遲。",
+        "hostLead": "世界儲存在你的電腦上。你可以在這裡查看每位訪客的連線路徑與延遲。",
         "hostClosed": "世界已關閉。世界開放時才會顯示訪客的連線路徑。下方是這台電腦連到我們各個中繼站的延遲。",
         "hostEmpty": "目前世界裡沒有訪客。有人加入後，就會顯示他們的連線路徑。下方是這台電腦連到我們各個中繼站的延遲。",
         "guests": "世界中的訪客",
         "searchingGuest": "正在尋找連線路徑",
         "hostWhy": "為何有些訪客需透過中繼站",
-        "hostWhyRouter": "您的路由器會為世界連線的每個位址分配不同的連接埠，因此訪客的電腦無法直接連入。在路由器設定中開啟 UPnP，或改用其他網路，通常能改善這個問題。",
+        "hostWhyRouter": "你的路由器會為世界連線的每個位址分配不同的連接埠，因此訪客的電腦無法直接連入。在路由器設定中開啟 UPnP，或改用其他網路，通常能改善這個問題。",
         "hostWhyGuest": "你這邊的網路正常，很可能是訪客的路由器或網路擋住了直接連線。",
         "again": "重新檢查",
         "copy": "複製報告",
@@ -6930,7 +6978,7 @@
         "phoneWeakHint": "這支手機同時執行伺服器和遊戲會太慢。可以改請好友邀請你加入他們的世界。",
         "openAnyway": "仍要開放",
         "tooManyInvites": "這個世界已有 20 份尚未到期的邀請，暫時無法再邀請。每份邀請的有效期限為一天，請稍後再試。",
-        "phoneWeakShort": "可以改請好友邀請您加入他們的世界。",
+        "phoneWeakShort": "可以改請好友邀請你加入他們的世界。",
         "harmfulOne": "模組 {mod} 有危險",
         "harmfulMany": "危險模組：{count, number} 個",
         "harmfulRemove": "{count, plural, =1 {移除這個模組後，才能邀請好友。} other {移除這些模組後，才能邀請好友。}}",
@@ -6941,7 +6989,11 @@
         "missingMany": "{count, plural, other {找不到 # 個模組}}",
         "missingHint": "{count, plural, =1 {好友必須自行安裝這個模組。} other {好友必須自行安裝這些模組。}}",
         "failedTitle": "無法對好友開放世界",
-        "again": "重試"
+        "again": "重試",
+        "checkOne": "正在檢查模組 {mod}",
+        "passHint": "{count, plural, other {我們可以將模組傳給好友，他們不必自行安裝。}}",
+        "refusedOne": "模組 {mod} 未通過檢查",
+        "refusedMany": "{count, plural, other {# 個模組未通過檢查}}"
       },
       "openCount": "已開放 · {online}/{max}",
       "playingCount": "{online}/{max}",
@@ -6958,33 +7010,33 @@
         "intro": "選擇一位房間成員，由對方在自己的電腦上執行這個世界。",
         "memberLabel": "新房主",
         "noMembers": "請先邀請至少一位朋友加入房間。",
-        "details": "啟動器會先備份您的世界，再將存檔、伺服器設定和模組直接傳給新房主。您將成為房間管理員，新房主則需要先接受 Minecraft EULA 才能開啟世界。傳輸完成前，請勿關閉 Fenek。",
+        "details": "啟動器會先備份你的世界，再將存檔、伺服器設定和模組直接傳給新房主。你將成為房間管理員，新房主則需要先接受 Minecraft EULA 才能開啟世界。傳輸完成前，請勿關閉 Fenek。",
         "stopFirst": "世界目前已開啟。開始移交前，會先關閉世界，所有玩家都會中斷連線。",
         "start": "開始移交",
         "stopAndStart": "關閉世界並移交",
         "starting": "準備中…",
         "betterAction": "移交給 {nick}",
         "offerMeta": "{size} · {files, plural, other {# 個檔案}}",
-        "offerHint": "在這台電腦上接受移交，即可下載世界並成為房主。首次開啟世界前，您需要先接受 Minecraft EULA。傳輸完成前，請勿關閉 Fenek。",
+        "offerHint": "在這台電腦上接受移交，即可下載世界並成為房主。首次開啟世界前，你需要先接受 Minecraft EULA。傳輸完成前，請勿關閉 Fenek。",
         "phoneOnly": "請在電腦上開啟 Fenek，以接收並執行這個世界。",
         "accept": "接受並下載",
         "accepting": "正在接受…",
         "decline": "拒絕",
         "progress": "{done} / {total} · {files, number} / {totalFiles, number}",
-        "doneSource": "房主身分已移交。您現在是房間管理員，電腦上的備份也已保留。",
-        "doneTarget": "您現在是這個世界的房主。接受 Minecraft EULA 後，隨時都能開啟世界。",
+        "doneSource": "房主身分已移交。你現在是房間管理員，電腦上的備份也已保留。",
+        "doneTarget": "你現在是這個世界的房主。接受 Minecraft EULA 後，隨時都能開啟世界。",
         "failed": "移交未完成。世界仍由原擁有者持有。",
         "expired": "移交邀請尚未被接受就已到期。",
         "phases": {
           "preparing": "正在備份世界並準備傳輸…",
           "committing": "正在移交房間擁有權…"
         },
-        "targetTitle": "{nick} 要將世界「{room}」移交給您",
-        "offerShort": "之後，這個世界將在您的電腦上執行。",
+        "targetTitle": "{nick} 要將世界「{room}」移交給你",
+        "offerShort": "之後，這個世界將在你的電腦上執行。",
         "sending": "正在移交世界「{room}」",
         "receiving": "正在下載世界「{room}」",
         "handed": "世界「{room}」已移交",
-        "taken": "您已成為世界「{room}」的房主",
+        "taken": "你已成為世界「{room}」的房主",
         "notDone": "世界「{room}」移交失敗",
         "waitingFor": "正在等待 {nick} 在自己的電腦上接受移交…",
         "acceptAgain": "再次接受"
@@ -6999,8 +7051,35 @@
           "searching": "尋找中",
           "checking": "檢查中",
           "ready": "已就緒",
-          "not_found": "找不到"
+          "not_found": "找不到",
+          "refused": "未通過檢查"
         }
+      },
+      "openFailed": "無法開啟世界",
+      "leaveOwn": {
+        "title": "要加入「{room}」嗎？",
+        "text": "你的世界「{world}」將會儲存，遊戲會關閉，接著你將加入好友的世界。",
+        "guests": "{count, plural, other {{names} 目前正在你的世界遊玩。世界關閉後，正在遊玩的好友也會中斷連線。}}",
+        "yes": "關閉我的世界並加入",
+        "saving": "正在儲存你的世界…",
+        "no": "留在我的世界",
+        "stays": "你的遊戲會關閉，接著你將加入好友的世界。「{world}」會保持開啟，好友可以繼續在那裡遊玩。",
+        "closes": "這台電腦的記憶體不足以同時執行兩個世界。「{world}」將會儲存並關閉。",
+        "go": "加入好友的世界",
+        "game": "「{world}」的遊戲仍在執行。遊戲將會儲存並關閉，接著你將加入好友的世界。",
+        "closeGame": "關閉遊戲並加入",
+        "keep": "繼續遊玩",
+        "closingGame": "正在關閉遊戲…"
+      },
+      "shortOfMemory": {
+        "title": "記憶體不足，無法開啟世界",
+        "text": "這台電腦有 {have} GB 的記憶體。世界和你的遊戲合計至少需要 {need} GB。",
+        "single": "邀請好友加入單人世界",
+        "singleHint": "好友會直接加入你的遊戲，這樣需要的記憶體較少。",
+        "singleAction": "選擇遊戲",
+        "handoff": "將這個世界交給好友",
+        "handoffHint": "請電腦效能較好的好友在自己的電腦上開啟這個世界，你再加入。",
+        "handoffAction": "選擇好友"
       }
     },
     "advancements": {
@@ -7619,7 +7698,7 @@
             "downloadFailed": "無法下載模組。請檢查網路連線後再試一次。",
             "saveTitle": "儲存 Fenek Link",
             "stepKey": "請將以下內容寫入 config/fenek-link.properties",
-            "keyHint": "安裝模組並首次啟動伺服器後，就會產生這個檔案。請勿洩漏金鑰：任何取得金鑰的人都能更改您的伺服器模組包。",
+            "keyHint": "安裝模組並首次啟動伺服器後，就會產生這個檔案。請勿洩漏金鑰：任何取得金鑰的人都能更改你的伺服器模組包。",
             "keyMade": "金鑰建立時間：{when}。建立新金鑰後，舊金鑰就會失效。",
             "newKey": "建立新金鑰",
             "makingKey": "正在建立金鑰…",
@@ -7701,7 +7780,7 @@
         "shortcutFailed": "無法建立捷徑。"
       },
       "emptyTitle": "伺服器列表目前是空的",
-      "emptyText": "搶先加入您的伺服器，完全免費！"
+      "emptyText": "搶先加入你的伺服器，完全免費！"
     },
     "metered": {
       "toggle": "計量付費連線",
@@ -7946,8 +8025,8 @@
       "quiet": "遊戲中降低下載速度",
       "faster": "加速",
       "fasterTitle": "以全速下載，直到目前的下載項目全部完成",
-      "preparingPack": "目錄正在準備",
-      "preparingPackCount": "目錄正在準備：{kept} / {total}",
+      "preparingPack": "目錄正在準備模組包",
+      "preparingPackCount": "目錄正在準備模組包：{kept} / {total}",
       "retryWithoutCopy": "不建立副本並重試",
       "content": {
         "what": "{kind, select, mods {正在加入「{title}」} world {正在加入地圖「{title}」} update_all {正在更新 {total, plural, other {# 個檔案}}} mood_add {正在加入模組群組「{title}」} fav_install {正在安裝收藏中的 {total, plural, other {# 個項目}}} other {正在更新心情的模組}}",
@@ -7958,7 +8037,11 @@
         "favSkipped": "{count, plural, other {# 個項目無法安裝。}}",
         "removeNamed": "將「{name}」從下載中移除",
         "waiting": "{what}。目前的作業完成後就會開始。"
-      }
+      },
+      "operation": "{kind, select, repair {正在修復} other {正在安裝}}",
+      "inQueue": "排隊中",
+      "toQueue": "加入佇列",
+      "waitsShort": "等待網路連線"
     },
     "friends": {
       "open": "好友與聊天",
@@ -7966,7 +8049,7 @@
       "title": "好友",
       "close": "關閉",
       "allChats": "所有聊天",
-      "signedOut": "新增好友、聊天和傳送世界邀請需要免費的啟動器帳號。在任何一台電腦上登入帳號，就能看到您的好友、聊天和邀請。",
+      "signedOut": "新增好友、聊天和傳送世界邀請需要免費的啟動器帳號。在任何一台電腦上登入帳號，就能看到你的好友、聊天和邀請。",
       "offline": "未連線，正在重試…",
       "noFriends": "還沒有好友。輸入玩家名稱來新增好友吧。",
       "noRequests": "沒有好友邀請。",
@@ -8022,15 +8105,14 @@
       "you": "你",
       "readOnly": "你們已不再是好友，可以查看這段聊天，但無法傳送訊息。",
       "online": "在線上",
-      "playing": "正在玩 {game}",
       "showOnline": "向好友顯示我在線上",
       "muted": "你已被管理員禁言，在 {until} 前無法傳送訊息。",
       "mutedForGood": "你已被管理員禁言，無法傳送訊息。",
-      "banned": "管理員已停用您的好友與聊天功能，直到 {until}。",
-      "bannedForGood": "管理員已停用您的好友與聊天功能。",
+      "banned": "管理員已停用你的好友與聊天功能，直到 {until}。",
+      "bannedForGood": "管理員已停用你的好友與聊天功能。",
       "spam": "垃圾訊息",
       "declineAll": "全部拒絕",
-      "emailNeeded": "驗證電子郵件地址後，就能使用好友與聊天功能。請開啟我們寄給你的郵件中的連結，再按「再次檢查」。",
+      "emailNeeded": "驗證電子郵件後，就能使用好友與聊天功能。",
       "checking": "正在檢查…",
       "loadingMessages": "正在載入訊息…",
       "connecting": "正在連線…",
@@ -8129,11 +8211,11 @@
       "problems": {
         "signed_out": "請重新登入啟動器帳號。",
         "network": "無法連線至好友伺服器，請稍後再試。",
-        "no_such_nick": "找不到使用這個玩家名稱的人。",
+        "no_such_nick": "找不到使用這個玩家名稱的人。請向好友確認對方在 Fenek 的玩家名稱，可能和 Minecraft 的不同。",
         "yourself": "這是你自己。",
         "you_blocked": "你已封鎖這位玩家，請先解除封鎖。",
         "limit": "好友、邀請或群組數量已達上限。",
-        "too_many": "操作太快了，請稍等一下再試。",
+        "too_many": "嘗試次數過多。請稍後再試。",
         "not_friends": "只有好友之間才能這樣做。",
         "not_owner": "只有群組擁有者才能這樣做。",
         "invalid": "無法這樣做。",
@@ -8141,7 +8223,8 @@
         "muted": "你已被管理員禁言，目前無法傳送訊息。",
         "banned": "管理員已停用你的好友與聊天功能。",
         "email_not_confirmed": "必須先驗證電子郵件地址，才能使用好友與聊天功能。請開啟我們寄給你的驗證信，或到「帳號」重新寄送。",
-        "links_paused": "由於你的帳號向多位好友傳送了相同連結，目前已暫停傳送連結的功能。如果不是你本人操作，請變更 Microsoft 密碼。幾個小時後就能再次傳送連結。"
+        "links_paused": "由於你的帳號向多位好友傳送了相同連結，目前已暫停傳送連結的功能。如果不是你本人操作，請變更 Microsoft 密碼。幾個小時後就能再次傳送連結。",
+        "no_such_invite": "這個邀請已失效。請向好友索取新的連結。"
       },
       "benefits": {
         "chats": {
@@ -8336,28 +8419,28 @@
       "presence": {
         "statusMenu": "狀態",
         "online": "在線上",
-        "onlineHint": "好友能看到您在線上",
+        "onlineHint": "好友能看到你在線上",
         "dnd": "請勿打擾",
         "dndHint": "關閉音效、通知和來電鈴聲",
         "invisible": "隱身",
         "invisibleHint": "向好友顯示為離線",
         "onServer": "正在 {server} 遊玩",
         "shareServer": "向好友顯示我正在玩的伺服器",
-        "shareServerHint": "好友只要按一下，就能加入您正在玩的公開伺服器。",
+        "shareServerHint": "好友只要按一下，就能加入你正在玩的公開伺服器。",
         "joinServer": "加入 {server}"
       },
       "addOrGroup": "新增好友或建立群組",
       "fenek": {
         "name": "芬尼克",
         "role": "啟動器 AI 助手",
-        "preview": "模組、遊戲當掉或和朋友一起玩的問題，我都能幫忙",
+        "preview": "模組和遊戲當掉的問題，我都能幫忙",
         "tip": "芬尼克是 AI 助手，也可能出錯。請勿傳送密碼、電子郵件地址或電話號碼給它。",
         "tipOk": "知道了",
-        "greeting": "您好！我是芬尼克。有關實例、模組、和朋友一起玩或遊戲當掉的問題，都可以問我，我會從我們的說明文件中找答案。",
+        "greeting": "你好！我是芬尼克。有關實例、模組、和朋友一起玩或遊戲當掉的問題，都可以問我，我會從我們的說明文件中找答案。",
         "write": "問問芬尼克",
         "send": "傳送",
         "typing": "芬尼克正在輸入…",
-        "you": "您，{time}",
+        "you": "你，{time}",
         "fenekAt": "芬尼克，{time}",
         "help": "說明：{title}",
         "actions": {
@@ -8370,19 +8453,19 @@
         },
         "kinds": {
           "fallback": "我沒能回答這個問題，請試著換個方式問。",
-          "safety": "這件事最好和您信任的大人聊聊。如果您感到難受或害怕，請告訴父母或其他認識的大人。",
+          "safety": "這件事最好和你信任的大人聊聊。如果你感到難受或害怕，請告訴父母或其他認識的大人。",
           "off": "芬尼克正在休息，請稍後再來。"
         },
         "problems": {
           "signed_out": "請先登入啟動器帳號，才能向芬尼克提問。",
           "network": "無法連線至伺服器，請檢查網路連線。",
           "away": "芬尼克目前不在，請稍後再來。",
-          "waiting": "芬尼克還在回答您的上一個問題。",
+          "waiting": "芬尼克還在回答你的上一個問題。",
           "limit": "今天的提問次數已用完，請明天再來。",
           "busy": "現在有很多玩家向芬尼克提問，請一分鐘後再試。",
           "slow": "芬尼克回答逾時，請再問一次。",
-          "muted": "您目前無法在聊天室發言。",
-          "banned": "您的帳號無法使用聊天室。",
+          "muted": "你目前無法在聊天室發言。",
+          "banned": "你的帳號無法使用聊天室。",
           "email_not_confirmed": "請先驗證電子郵件地址，才能向芬尼克提問。",
           "invalid": "這個問題無法傳送，請寫短一點。",
           "server": "發生問題，請再試一次。"
@@ -8396,10 +8479,10 @@
         "crashAsk": "問問芬尼克",
         "crashQuestion": "我的遊戲停止運作了：{cause}。",
         "crashGame": "Minecraft {version}。",
-        "crashMods": "可能有問題的模組：{mods}。",
+        "crashMods": "這些模組可能導致遊戲當掉：{mods}。",
         "crashWhat": "我該怎麼辦？",
         "suggest": "建議加入說明文件",
-        "suggestHint": "只會將這個問題傳給團隊，不會附上您的姓名或其他對話內容。團隊會根據這類問題，在說明文件中補上解答。",
+        "suggestHint": "只會將這個問題傳給團隊，不會附上你的姓名或其他對話內容。團隊會根據這類問題，在說明文件中補上解答。",
         "suggested": "謝謝！團隊會看看說明文件可以補充哪些內容。",
         "suggestedMark": "已傳送給團隊",
         "show": "顯示：{place}",
@@ -8420,15 +8503,15 @@
           "place": "實例「{name}」· Minecraft {version}",
           "into": "安裝至「{name}」· Minecraft {version}",
           "installDone": "{title} 已安裝",
-          "already": "這裡已經是這樣設定了",
+          "already": "已經是這樣設定了",
           "memory": "遊戲記憶體：{amount}",
           "memoryAuto": "由啟動器決定記憶體用量",
           "memoryDone": "已分配 {amount} 給遊戲",
-          "memoryAutoDone": "記憶體用量由啟動器決定",
-          "gamepadOn": "啟用控制器遊玩",
-          "gamepadOff": "停用控制器遊玩",
-          "gamepadOnDone": "已啟用控制器遊玩",
-          "gamepadOffDone": "已停用控制器遊玩",
+          "memoryAutoDone": "由啟動器決定分配多少記憶體給遊戲",
+          "gamepadOn": "啟用控制器支援",
+          "gamepadOff": "停用控制器支援",
+          "gamepadOnDone": "已啟用控制器支援",
+          "gamepadOffDone": "已停用控制器支援",
           "compatOn": "啟用相容模式",
           "compatOff": "停用相容模式",
           "compatOnDone": "已啟用相容模式",
@@ -8447,21 +8530,21 @@
           "opened": "已開啟",
           "newInstallation": "建立新實例",
           "newInstallationDone": "已開啟建立表單",
-          "installFailed": "無法安裝 {title}，請到「模組」查看原因",
+          "installFailed": "無法安裝 {title}，可到「模組」查看原因",
           "chooseInstallation": "選擇實例",
-          "installNoneFits": "{title} 與您的所有實例都不相容",
-          "noInstallations": "您還沒有任何實例",
-          "packWhere": "將安裝為獨立實例",
+          "installNoneFits": "{title} 與你的所有實例都不相容",
+          "noInstallations": "你還沒有任何實例",
+          "packWhere": "將為模組包建立獨立實例",
           "pageOpened": "已開啟頁面",
           "graphicsOpengl": "使用 OpenGL 繪製遊戲畫面",
           "graphicsVulkan": "使用 Vulkan 繪製遊戲畫面",
-          "graphicsGame": "讓遊戲自行選擇繪製方式",
-          "graphicsDone": "遊戲使用 {name} 繪製畫面",
-          "graphicsGameDone": "由遊戲自行選擇繪製方式",
+          "graphicsGame": "讓遊戲自行選擇 OpenGL 或 Vulkan",
+          "graphicsDone": "遊戲現在使用 {name} 繪製畫面",
+          "graphicsGameDone": "現在由遊戲自行選擇 OpenGL 或 Vulkan",
           "graphicsNotOffered": "只有 Minecraft 26.2 以上版本才能變更此設定",
           "updateMods": "更新模組",
           "updateModsDone": "已更新 {count} 個模組",
-          "updateModsSome": "已更新 {count} 個，另有 {failed} 個更新失敗，請到「模組」查看",
+          "updateModsSome": "已更新 {count} 個，另有 {failed} 個更新失敗。請開啟「模組」查看是哪些模組",
           "updateModsNone": "所有模組都已是最新版本",
           "copy": "複製實例",
           "copyDone": "已建立副本：{name}",
@@ -8477,7 +8560,7 @@
           "padOff": "停用控制器操作啟動器",
           "padOnDone": "現在可以使用控制器操作啟動器",
           "padOffDone": "已停用控制器操作啟動器",
-          "crash": "開啟上次遊戲當掉的視窗",
+          "crash": "查看上次遊戲當掉的資訊",
           "noCrash": "遊戲最近沒有當掉",
           "memoryTooMuch": "這部電腦最多能分配 {amount} 記憶體給遊戲",
           "newGame": "Minecraft {version}",
@@ -8490,7 +8573,7 @@
           "consoleOff": "不開啟遊戲記錄視窗",
           "consoleOnDone": "記錄視窗會隨遊戲一起開啟",
           "consoleOffDone": "記錄視窗不會再自動開啟",
-          "ownOn": "為此實例使用獨立遊戲設定",
+          "ownOn": "讓這個實例使用自己的遊戲設定",
           "ownOff": "使用共用遊戲設定",
           "ownOnDone": "此實例已使用獨立遊戲設定",
           "ownOffDone": "此實例已使用共用遊戲設定",
@@ -8501,37 +8584,37 @@
           "duringGame": "遊戲期間：{how}",
           "during": {
             "keep_open": "保持啟動器開啟",
-            "unload_and_return": "隱藏啟動器，遊戲結束後再顯示",
+            "unload_and_return": "隱藏啟動器，離開遊戲後再顯示",
             "close_launcher": "關閉啟動器"
           },
-          "startOn": "開機時自動啟動啟動器",
-          "startOff": "開機時不自動啟動啟動器",
-          "startOnDone": "啟動器會在開機時自動啟動",
-          "startOffDone": "啟動器不會再於開機時自動啟動",
-          "discordOn": "在 Discord 顯示您正在玩的遊戲",
-          "discordOff": "不在 Discord 顯示您正在玩的遊戲",
-          "discordOnDone": "Discord 會顯示您正在玩的遊戲",
-          "discordOffDone": "Discord 不會再顯示您正在玩的遊戲",
+          "startOn": "開機時自動開啟啟動器",
+          "startOff": "開機時不自動開啟啟動器",
+          "startOnDone": "啟動器會在開機時自動開啟",
+          "startOffDone": "啟動器不會再於開機時自動開啟",
+          "discordOn": "在 Discord 顯示你正在玩的遊戲",
+          "discordOff": "不在 Discord 顯示你正在玩的遊戲",
+          "discordOnDone": "Discord 會顯示你正在玩的遊戲",
+          "discordOffDone": "Discord 不會再顯示你正在玩的遊戲",
           "meteredOn": "下載大型檔案前先詢問",
           "meteredOff": "下載大型檔案前不詢問",
-          "meteredOnDone": "下載大型檔案前會先詢問",
-          "meteredOffDone": "下載大型檔案前不會再詢問",
+          "meteredOnDone": "下載大量資料前，啟動器會先詢問你",
+          "meteredOffDone": "下載大量資料前，啟動器不會再詢問你",
           "launcherUpdate": "檢查啟動器更新",
-          "launcherUpdateFound": "{version} 版已推出，啟動器上方會顯示更新提示",
-          "launcherUpdateNone": "您使用的已是最新版本",
+          "launcherUpdateFound": "{version} 版已推出。你可以在啟動器上方進行更新",
+          "launcherUpdateNone": "你使用的已是最新版本",
           "backup": "備份實例及其中的世界",
           "backupDone": "備份已完成",
-          "inviteFriends": "邀請朋友加入您的世界",
+          "inviteFriends": "邀請朋友加入你的世界",
           "packCode": "產生代碼，讓朋友取得此實例",
           "packCodeDone": "給朋友的代碼：{code}",
-          "bringIn": "從其他啟動器匯入實例",
-          "diagnostics": "儲存啟動器資訊檔供團隊查看",
+          "bringIn": "從其他啟動器轉移實例",
+          "diagnostics": "儲存啟動器報告供團隊查看",
           "diagnosticsDone": "檔案已儲存",
           "wear": "穿戴 {name}",
           "wearDone": "已穿戴 {name}",
           "cosmeticMissing": "沒有名為「{name}」的裝飾品",
-          "cosmeticLocked": "您尚未解鎖「{name}」",
-          "capeMissing": "您沒有名為「{name}」的披風",
+          "cosmeticLocked": "你尚未解鎖「{name}」",
+          "capeMissing": "你沒有名為「{name}」的披風",
           "backupWorld": "備份世界「{name}」",
           "backupWorldDone": "世界「{name}」已備份",
           "worldMissing": "此實例中沒有名為「{name}」的世界"
@@ -8541,7 +8624,7 @@
           "yes": "有",
           "no": "沒有",
           "why": "哪裡有問題？",
-          "hint": "團隊只會看到這個問題和回答，不會看到您的名字或其他對話內容。",
+          "hint": "團隊只會看到這個問題和回答，不會看到你的名字或其他對話內容。",
           "reasons": {
             "off_topic": "答非所問",
             "not_worked": "沒有效果",
@@ -8549,12 +8632,77 @@
           },
           "again": "換個回答",
           "askAgain": "這個回答沒有幫助，請換個方式回答。"
+        },
+        "team": {
+          "name": "Fenek 團隊",
+          "role": "回覆你的申訴",
+          "people": "由真人撰寫，不是機器人",
+          "preview": "Fenek 團隊：{text}"
         }
       },
       "safetyTipShort": "別把密碼、電子郵件或簡訊中的驗證碼告訴任何人，就算是好友也一樣。",
       "askTitle": "登入以詢問 Fenek",
-      "askSignedOut": "已儲存您的問題，登入後就能在這裡看到。帳號完全免費。",
-      "askFirst": "它能協助您解決模組、遊戲閃退及與好友連線遊玩時遇到的問題。帳號是免費的。"
+      "askSignedOut": "已儲存你的問題，登入後就能在這裡看到。帳號完全免費。",
+      "askFirst": "它能協助你解決模組、遊戲閃退及與好友連線遊玩時遇到的問題。帳號是免費的。",
+      "bring": {
+        "title": "好友還沒加入 Fenek 嗎？",
+        "text": "傳送邀請給好友，對方安裝啟動器後就會成為你的好友。",
+        "noneTitle": "Fenek 上沒有人使用玩家名稱 {nick}",
+        "noneText": "請向好友確認在 Fenek 的玩家名稱，可能和 Minecraft 的不同。如果好友還沒加入 Fenek，就邀請對方吧。",
+        "copy": "複製",
+        "copied": "已複製",
+        "copiedHint": "接著在任何聊天室貼上並傳送給好友。",
+        "send": "傳送給好友",
+        "qr": "QR Code",
+        "qrHint": "好友就在身旁嗎？請讓對方用手機相機掃描這裡。",
+        "message": "一起玩 Minecraft 吧！用這個連結安裝 Fenek，我們馬上就會成為好友：{url}",
+        "came": "{opened} 人已開啟，{friends} 人已成為好友",
+        "more": "更多",
+        "fresh": "更換連結",
+        "askTitle": "{nick} 邀你一起玩",
+        "askText": "你是透過對方的邀請加入的。互加好友後，就能看到彼此正在玩什麼，也能加入彼此的世界。",
+        "askYes": "加為好友",
+        "askNo": "暫時不要",
+        "places": {
+          "vk": "VK",
+          "telegram": "Telegram",
+          "whatsapp": "WhatsApp",
+          "line": "LINE",
+          "viber": "Viber",
+          "messenger": "Messenger",
+          "kakaotalk": "KakaoTalk",
+          "zalo": "Zalo",
+          "wechat": "WeChat",
+          "qq": "QQ",
+          "discord": "Discord"
+        },
+        "pasteHint": "已複製邀請。在 {app} 中貼上並傳送給好友。",
+        "failed": "無法取得你的邀請連結。",
+        "retry": "再試一次",
+        "renewed": "已更換連結。舊連結已失效。",
+        "friendsAlready": "你與 {nick} 已經是好友了。",
+        "badTitle": "邀請已失效",
+        "ok": "知道了",
+        "copyFailed": "無法複製。請再試一次。",
+        "rewardFirst": "第一位好友遊玩時",
+        "rewardMore": "{count} 位好友遊玩後",
+        "tryOn": "試穿",
+        "rewardsTitle": "邀請好友獎勵",
+        "rewardNeed": "{count, plural, other {# 位好友}}",
+        "rewardGot": "已取得",
+        "rewardsNote": "好友透過你的連結加入並首次遊玩後，才會計入。",
+        "rewardPlayed": "{count} 位中已有 {played} 位遊玩",
+        "rewardOf": "{played} / {count}",
+        "rewardsOpen": "獎勵",
+        "copyInvite": "複製邀請",
+        "guestsTitle": "透過你的連結加入的人",
+        "guestStates": {
+          "counted": "已遊玩",
+          "waits": "尚未遊玩",
+          "known": "原本就在 Fenek"
+        },
+        "guestsAll": "顯示全部（{count}）"
+      }
     },
     "voice": {
       "call": "撥打",
@@ -8634,18 +8782,18 @@
         "pushKeyChoose": "選擇按鍵",
         "pushKeyChange": "變更",
         "pushKeyListening": "按下鍵盤或滑鼠按鍵…按 Esc 取消。",
-        "pushKeyHint": "按住就能說話，在遊戲中也能使用。遊戲也會收到這個按鍵操作。",
+        "pushKeyHint": "按住就能說話，在遊戲中也能使用。遊戲也會收到同一次按鍵輸入。",
         "pushKeyMac": "在 macOS 上，系統會要求你在「輔助使用」設定中允許啟動器存取。未授權時，按鍵只能在啟動器視窗中使用。",
         "pushKeyNone": "請先選擇按鍵，否則麥克風不會開啟。",
         "keyWindowOnly": "系統不允許啟動器偵測其他視窗中的按鍵操作，因此按鍵只能在這裡使用。在 macOS 上，請前往「系統設定」→「隱私權與安全性」→「輔助使用」，允許啟動器存取。",
         "thresholdValue": "{value} dB",
         "autoGain": "自動調整音量",
-        "autoGainHint": "平順地提高過小的麥克風音量，並降低突然的喊叫聲。",
+        "autoGainHint": "平順地提高過小的說話聲，並降低突然的喊叫聲。",
         "hotkeys": "快速鍵",
         "muteKey": "關閉麥克風",
         "deafenKey": "關閉聲音",
         "keyClear": "清除",
-        "hotkeysHint": "通話時可按快速鍵切換，遊戲中也能使用。遊戲也會收到同一次按鍵輸入。"
+        "hotkeysHint": "通話時可按快速鍵開關麥克風和聲音，遊戲中也能使用。遊戲也會收到同一次按鍵輸入。"
       },
       "keys": {
         "left": "{key}（左）",
@@ -9454,22 +9602,12 @@
       "createButton": "建立"
     },
     "touch": {
-      "title": "手機觸控操作",
-      "intro": "這些是此實例中顯示在遊戲畫面上的按鈕。若要移動按鈕，請在遊戲中開啟選單，點選「配置」。",
-      "none": "此實例沒有專用配置，遊戲會使用你為所有實例儲存的共用配置，或是一般配置。",
-      "preset": "預設配置「{name}」。",
-      "own": "此實例的專用配置，已在遊戲中修改：{scheme}。",
-      "broken": "無法讀取配置檔案，遊戲將使用一般配置。",
+      "title": "觸控按鍵",
+      "intro": "這些按鍵會顯示在遊戲畫面上。你可以在這裡調整位置，也可以在遊戲中開啟選單，點選「按鍵配置」。",
+      "broken": "配置檔案已損毀，目前使用預設配置。",
       "loading": "正在讀取配置…",
       "presets": "預設配置",
-      "next": "下次啟動遊戲時生效。",
-      "busy": "遊戲執行或安裝期間無法變更配置。",
-      "replace": "要將此實例的專用配置換成「{name}」嗎？你設定的按鈕位置將會遺失。",
-      "replaceYes": "取代",
-      "cancel": "取消",
-      "drop": "移除此實例的配置",
-      "dropOwn": "要移除此實例的專用配置嗎？遊戲將使用共用配置或一般配置。",
-      "dropYes": "移除",
+      "drop": "還原預設配置",
       "help": "使用方式",
       "schemes": {
         "pad": "方向鍵與點按",
@@ -9489,10 +9627,65 @@
         "usual": "搖桿推到邊緣即可疾跑",
         "bedrock": "加大跳躍按鈕，無疾跑按鈕",
         "fight": "使用準星，加大攻擊與使用按鈕",
-        "build": "選取方塊與交換雙手按鈕位於跳躍按鈕上方",
+        "build": "選取方塊與交換主副手物品按鈕位於跳躍按鈕上方",
         "large": "全部放大為 1.3 倍",
         "minimal": "只留基本按鈕，透明度較高",
         "left": "搖桿在右側"
+      },
+      "arrange": "排列按鍵",
+      "share": "分享",
+      "load": "載入",
+      "more": "更多",
+      "forAll": "套用至所有實例",
+      "running": "遊戲正在執行。目前可在遊戲中移動按鍵：選單 →「按鍵配置」。",
+      "done": "已套用配置",
+      "undo": "復原",
+      "saveFailed": "無法儲存配置，仍使用原有配置。",
+      "ownKeys": "{count, plural, =0 {沒有自訂按鍵} other {# 個自訂按鍵}}",
+      "facts": "{scheme} · {keys}",
+      "shareWindow": {
+        "title": "分享按鍵配置",
+        "lead": "傳送到好友聊天室",
+        "send": "傳送",
+        "sendTo": "將配置傳送給 {name}",
+        "signedOut": "請登入啟動器帳號，以便將配置傳送給好友。",
+        "noFriends": "目前沒有好友。請新增好友，或將配置以檔案傳送。",
+        "nothing": "找不到使用這個玩家名稱的人。",
+        "file": "以檔案分享",
+        "saved": "已儲存",
+        "code": "複製代碼",
+        "copied": "已複製",
+        "tooLong": "此配置太大，無法在聊天訊息中傳送。請改以檔案傳送。",
+        "message": "我的觸控按鍵配置"
+      },
+      "loadWindow": {
+        "title": "載入配置",
+        "text": "支援 Fenek 的檔案或代碼，以及 Zalith Launcher、PojavLauncher、Amethyst、MojoLauncher 或 FCL 的配置。",
+        "pick": "選擇檔案",
+        "paste": "貼上代碼",
+        "wrongFile": "這個檔案中沒有按鍵配置。請選擇啟動器儲存的檔案。",
+        "wrongCode": "你複製的文字不是配置代碼。請複製完整代碼後再貼上。",
+        "newer": "此配置由較新版的 {launcher} 建立，Fenek 目前無法讀取。"
+      },
+      "got": {
+        "from": "來自 {name} 的配置",
+        "lost": "{count, plural, other {有 # 個按鍵未能匯入}}",
+        "lostNames": "{names}：Fenek 有自己的操作方式。",
+        "where": "要套用至何處",
+        "all": "所有實例",
+        "put": "套用此配置",
+        "running": "遊戲正在執行。請關閉遊戲後套用配置。",
+        "failed": "無法套用配置，仍使用原有配置。",
+        "again": "再試一次",
+        "fromLauncher": "來自 {launcher} 的配置"
+      },
+      "chat": {
+        "yours": "你分享了按鍵配置",
+        "look": "查看",
+        "phone": "你可以在手機上套用。",
+        "broken": "配置已損毀",
+        "brokenText": "請好友重新傳送。",
+        "preview": "按鍵配置"
       }
     },
     "undoChange": {
@@ -9978,22 +10171,26 @@
         "keepSignIn": "正在登入"
       },
       "friends": {
-        "calling": "正在打電話給您",
+        "calling": "正在打電話給你",
         "siteLink": "來自啟動器網站",
         "screenshot": "傳送了螢幕擷取畫面",
-        "packInvite": "邀請您安裝模組包",
+        "packInvite": "邀請你安裝模組包",
         "packUpdated": "模組包已更新",
-        "friendRequest": "想加您為好友",
-        "mcFriendRequest": "想在 Minecraft 中加您為好友",
-        "mcWorld": "正在 Minecraft 世界中，您可以加入",
+        "friendRequest": "想加你為好友",
+        "mcFriendRequest": "想在 Minecraft 中加你為好友",
+        "mcWorld": "正在 Minecraft 世界中，你可以加入",
         "inviteWorld": "世界邀請",
         "inviteServer": "伺服器邀請",
         "askWorld": "請求世界邀請",
-        "askOpenWorld": "請您開放世界",
+        "askOpenWorld": "請你開放世界",
         "catalogProject": "來自模組目錄",
-        "pushMessage": "好友傳送了訊息給您",
-        "pushCall": "好友正在打電話給您",
-        "pushChannel": "好友訊息"
+        "pushMessage": "好友傳送了訊息給你",
+        "pushCall": "好友正在打電話給你",
+        "pushChannel": "好友訊息",
+        "inviteJoined": "透過你的連結加入，已成為你的好友",
+        "inviteReward": "新飾品",
+        "pushJoined": "有好友透過你的邀請加入了",
+        "pushReward": "好友已遊玩，你獲得了一件飾品"
       },
       "worlds": {
         "open": "世界已開放",
@@ -10020,7 +10217,7 @@
       },
       "journal": {
         "fatalAlert": "啟動器因內部錯誤而停止運作。\n\n錯誤記錄已儲存，請重新啟動啟動器以傳送報告。",
-        "noWebview": "Windows 缺少 WebView2 元件，啟動器無法啟動。\n\n請重新安裝 Fenek Launcher 以還原此元件。您的世界和模組都還在。"
+        "noWebview": "Windows 缺少 WebView2 元件，啟動器無法啟動。\n\n請重新安裝 Fenek Launcher 以還原此元件。你的世界和模組都還在。"
       },
       "discord": {
         "getLauncher": "下載啟動器",
@@ -10095,7 +10292,11 @@
         "whereGame": "遊戲中",
         "whereMenus": "選單中",
         "whereBoth": "兩者皆顯示",
-        "keyTogether": "觸發的按鍵"
+        "keyTogether": "觸發的按鍵",
+        "leave": "要儲存配置嗎？",
+        "leaveDrop": "不儲存",
+        "leaveKeep": "儲存",
+        "notKept": "無法儲存配置。請再次點選「完成」"
       },
       "phoneControls": {
         "pause": "暫停",
@@ -10125,7 +10326,8 @@
         "pointer": "游標",
         "swimDown": "下潛",
         "flyDown": "下降",
-        "dismount": "下坐騎"
+        "dismount": "下坐騎",
+        "mods": "模組"
       },
       "phoneSettings": {
         "settings": "設定",
@@ -10224,11 +10426,11 @@
       },
       "packaging": {
         "macosMicrophone": "啟動器只會在你和朋友語音通話或測試麥克風時使用麥克風。",
-        "macosLocalNetwork": "啟動器會尋找您家用網路中的 Minecraft 世界，並直接連線，讓您與朋友一起遊玩和語音通話。即使不授予此權限，仍可使用網際網路。",
+        "macosLocalNetwork": "啟動器會尋找你家用網路中的 Minecraft 世界，並直接連線，讓你與朋友一起遊玩和語音通話。即使不授予此權限，仍可使用網際網路。",
         "desktopComment": "獨立的 Minecraft: Java Edition 啟動器",
-        "storePlay": "Fenek Launcher 幫您準備好 Minecraft: Java Edition，隨時開始遊玩。選擇版本，依喜好加入 Forge、NeoForge、Fabric 或 Quilt，再按下「開始遊戲」。啟動器會自動下載所需的 Java。",
-        "storeCatalog": "模組、模組包、光影和資源包都集中在同一個目錄中。所有檔案都會先經過檢查，再提供給您下載，熱門模組還有我們撰寫的介紹與評測。",
-        "storeFriends": "不必設定連接埠，就能邀朋友一起玩您的世界、聊天，還能換上 HD 外觀。世界會自動備份，「流暢遊玩」也能讓效能較弱的電腦玩得更順。",
+        "storePlay": "Fenek Launcher 幫你準備好 Minecraft: Java Edition，隨時開始遊玩。選擇版本，依喜好加入 Forge、NeoForge、Fabric 或 Quilt，再按下「開始遊戲」。啟動器會自動下載所需的 Java。",
+        "storeCatalog": "模組、模組包、光影和資源包都集中在同一個目錄中。所有檔案都會先經過檢查，再提供給你下載，熱門模組還有我們撰寫的介紹與評測。",
+        "storeFriends": "不必設定連接埠，就能邀朋友一起玩你的世界、聊天，還能換上 HD 外觀。世界會自動備份，「流暢遊玩」也能讓效能較弱的電腦玩得更順。",
         "storeNotOfficial": "本產品並非 Minecraft 官方產品，未經 Mojang 或 Microsoft 認可，也與兩者無關。"
       },
       "files": {
@@ -10237,8 +10439,8 @@
       },
       "customJava": {
         "title": "要執行這個 Java 嗎？",
-        "intro": "每當您遊玩「{name}」時，啟動器都會執行這個程式。",
-        "warning": "如果這個路徑不是您輸入的，請按「取消」。",
+        "intro": "每當你遊玩「{name}」時，啟動器都會執行這個程式。",
+        "warning": "如果這個路徑不是你輸入的，請按「取消」。",
         "run": "執行",
         "cancel": "取消"
       },
@@ -10254,17 +10456,17 @@
       "authCallback": {
         "subtitle": "啟動器登入",
         "okTitle": "已登入",
-        "okBodyDesktop": "啟動器會自動回到前景。您可以關閉此分頁。",
-        "okBodyAndroid": "您可以返回啟動器。如果沒有自動開啟，請點選下方按鈕。",
+        "okBodyDesktop": "啟動器會自動回到前景。你可以關閉此分頁。",
+        "okBodyAndroid": "你可以返回啟動器。如果沒有自動開啟，請點選下方按鈕。",
         "cancelTitle": "未完成登入",
-        "cancelBodyDesktop": "登入已取消或遭拒。請返回啟動器，您可以關閉此分頁。",
+        "cancelBodyDesktop": "登入已取消或遭拒。請返回啟動器，你可以關閉此分頁。",
         "cancelBodyAndroid": "登入已取消或遭拒。請返回啟動器再試一次。",
         "invalidTitle": "連結已失效",
         "invalidBodyDesktop": "此請求已過期或已使用過。請關閉此分頁，並在啟動器中重新登入。",
         "invalidBodyAndroid": "此請求已過期或已使用過。請從啟動器重新登入。",
         "returnButton": "返回 Fenek",
         "openButton": "開啟 Fenek",
-        "closeTab": "您可以關閉此分頁。"
+        "closeTab": "你可以關閉此分頁。"
       },
       "phoneLinks": {
         "packs": "資源包",
@@ -10307,18 +10509,53 @@
         "noBrowser": "這支手機沒有瀏覽器，無法開啟連結。",
         "help": "提示",
         "close": "關閉"
+      },
+      "phoneMods": {
+        "zoom": "縮放",
+        "card": "卡片",
+        "chests": "儲物箱",
+        "runes": "符文",
+        "backpack": "背包",
+        "lights": "光照",
+        "physics": "物理",
+        "health": "生命值",
+        "shaders": "光影",
+        "nemesis": "Nemesis",
+        "elytra": "鞘翅",
+        "eating": "進食",
+        "sounds": "音效",
+        "christmas": "聖誕節",
+        "ledger": "世界日誌",
+        "map": "地圖",
+        "voice": "語音",
+        "emotes": "表情動作",
+        "roll": "翻滾"
+      },
+      "phoneTips": {
+        "slowStart": "進入世界後的前幾分鐘可能有些卡頓，因為手機正在產生周圍的地形。之後就會變得流暢。",
+        "slowGame": "遊戲不流暢嗎？請暫停遊戲，點選 Fenek 的「{controls}」按鍵，降低遊戲解析度。",
+        "fastScreen": "你的螢幕支援 {hz} Hz。暫停遊戲，點選 Fenek 的「{controls}」，將「{rate}」設為「{max}」。",
+        "gyro": "轉動手機就能環顧四周。暫停遊戲，點選 Fenek 的「{controls}」，再點選「{gyro}」。",
+        "gamepad": "你可以變更遊戲控制器各按鍵的功能。暫停遊戲，點選 Fenek 的「{controls}」，再點選「{gamepad}」。",
+        "mods": "Fenek 已將你的模組按鍵集中在「{mods}」中。暫停遊戲並點選「{layout}」，就能把喜歡的按鍵放到畫面上。",
+        "friends": "暫停遊戲並點選 Fenek 的「{invite}」按鍵，好友就能透過網路加入你的世界。",
+        "layout": "你可以移動觸控按鍵，也可以調整大小。暫停遊戲並點選 Fenek 的「{layout}」按鍵。",
+        "bedrock": "習慣 Bedrock 的操作方式嗎？暫停遊戲，點選 Fenek 的「{controls}」→「{layouts}」→「{bedrock}」。",
+        "stack": "開啟儲物箱時，啟用 Fenek 的「{shift}」按鍵，輕點一下就能移動整組物品。",
+        "scroll": "在遊戲選單中，用兩根手指捲動清單。",
+        "fps": "想查看 FPS 嗎？暫停遊戲，點選 Fenek 的「{controls}」按鍵，再開啟「{fps}」。"
       }
     },
     "accountSafety": {
-      "password": "您的啟動器帳號密碼",
+      "password": "你的啟動器帳號密碼",
       "menu": "帳號保護",
       "menuHint": "無法使用電子郵件時找回帳號的方法",
       "title": "帳號保護",
-      "help": "如果您忘記密碼，又無法登入電子信箱，這些方法可以幫您找回帳號。",
+      "help": "如果你忘記密碼，又無法登入電子信箱，這些方法可以幫你找回帳號。啟動器會自動記住你的裝置，不需要另外設定。",
       "adult": "大人的電子郵件地址",
       "adultNone": "尚未新增",
-      "adultWaiting": "{email}，尚未確認",
-      "adultLeaving": "{email}，將於 {date} 移除",
+      "adultWaiting": "尚未確認：{email}",
+      "adultLeaving": "{email} 將於 {date} 移除",
       "adultAdd": "新增",
       "adultField": "家長或其他大人的電子郵件地址",
       "adultSend": "傳送連結",
@@ -10332,9 +10569,9 @@
       "codeNew": "新復原碼",
       "codeNewHint": "舊復原碼將會失效",
       "more": "更多：{name}",
-      "codeTitle": "您的帳號復原碼",
+      "codeTitle": "你的帳號復原碼",
       "codeLead": "即使無法使用電子郵件，也能用這組復原碼找回帳號。復原碼只會顯示一次。",
-      "codeWarning": "請勿將復原碼告訴任何人，包括朋友或自稱客服的人員。我們絕不會向您索取復原碼。",
+      "codeWarning": "請勿將復原碼告訴任何人，包括朋友或自稱客服的人員。我們絕不會向你索取復原碼。",
       "codeTip": "請儲存成圖片，交給家長保管。",
       "codeSavePicture": "儲存成圖片",
       "codeDone": "已儲存復原碼",
@@ -10347,21 +10584,21 @@
       "lastUsed": "上次使用：{date}",
       "forget": "忘記裝置",
       "forgetHint": "將無法再用這部裝置找回帳號",
-      "askTitle": "有人正嘗試找回您的帳號",
-      "askLead": "如果您不阻止，對方將取得新密碼，而您在所有裝置上的帳號都會被登出。",
+      "askTitle": "有人正嘗試找回你的帳號",
+      "askLead": "如果你不阻止復原，對方將取得新密碼，而你在所有裝置上的帳號都會被登出。",
       "askFrom": "來源",
       "askDevice": "裝置",
       "askEnds": "生效時間",
       "askStop": "不是我，阻止復原",
       "askMine": "是我本人",
-      "askStopped": "已阻止復原，您的帳號仍由您掌控。如果有人知道您的密碼，請變更密碼。",
+      "askStopped": "已阻止復原，你的帳號仍由你掌控。如果有人知道你的密碼，請變更密碼。",
       "signOutTitle": "要登出 {nick} 嗎？",
       "signOutMine": "我的電腦",
       "signOutMinePhone": "我的手機",
-      "signOutMineHint": "如果您忘記密碼，可以用這部裝置找回帳號",
+      "signOutMineHint": "如果你忘記密碼，可以用這部裝置找回帳號",
       "signOutShared": "學校或共用電腦",
       "signOutSharedPhone": "別人的手機",
-      "signOutSharedHint": "我們會忘記這部裝置，這樣就沒有人能用它找回您的帳號",
+      "signOutSharedHint": "我們會忘記這部裝置，這樣就沒有人能用它找回你的帳號",
       "totp": "雙因素驗證",
       "totpOff": "已關閉",
       "totpOn": "已啟用 · {count, plural, other {剩餘 # 組備用碼}}",
@@ -10384,14 +10621,14 @@
       "leadVersion": "Minecraft {version} 是為搭載 Intel 處理器的 Mac 設計的。安裝 Apple 的 Rosetta 2，就能在這部 Mac 上執行。只需安裝一次即可。",
       "tryAgain": "重試",
       "howToInstall": "安裝 Rosetta 2",
-      "password": "Mac 會要求輸入登入密碼。如果您不知道密碼，請找大人幫忙輸入。",
+      "password": "Mac 會要求輸入登入密碼。如果你不知道密碼，請找大人幫忙輸入。",
       "install": "安裝",
       "notNow": "暫時不要",
       "installing": "正在安裝 Rosetta 2…完成後會自動繼續安裝 {name}。",
       "installingAlone": "正在安裝 Rosetta 2…",
       "cancelled": "密碼視窗已關閉，因此未安裝 Rosetta 2。",
       "failed": "無法安裝 Rosetta 2。請檢查網路連線後重試。",
-      "help": "Rosetta 2 是 Apple 提供的免費工具，可讓為 Intel Mac 設計的 App 在搭載 Apple 晶片的 Mac 上執行。按下「安裝」即表示您接受 Apple 的授權條款。您也可以自行安裝：開啟「終端機」並執行 {command}。"
+      "help": "Rosetta 2 是 Apple 提供的免費工具，可讓為 Intel Mac 設計的 App 在搭載 Apple 晶片的 Mac 上執行。按下「安裝」即表示你接受 Apple 的授權條款。你也可以自行安裝：開啟「終端機」並執行 {command}。"
     },
     "achievements": {
       "title": "成就",
@@ -10415,7 +10652,7 @@
       "noneGame": "安裝 1.12 或更新版本後，這裡就會顯示進度。",
       "noneMods": "遊玩有專屬進度的模組後，這裡就會顯示模組進度。",
       "noneHere": "這裡還沒有內容。",
-      "failed": "無法載入成就。",
+      "failed": "無法載入成就",
       "earned": "已獲得",
       "place": "「{world}」· {instance} · {date}",
       "toastAll": "所有成就",
@@ -10516,13 +10753,25 @@
         "artist": {
           "name": "畫家",
           "how": "為 Fenek 繪製作品，由 Fenek 團隊頒發"
+        },
+        "invite_friend": {
+          "name": "人多更好玩",
+          "how": "邀請好友加入 Fenek，等好友第一次遊玩"
+        },
+        "invite_friends_3": {
+          "name": "組隊出發",
+          "how": "透過你的連結邀請 {count, plural, other {# 位好友}} 加入 Fenek 並各遊玩一次"
+        },
+        "invite_friends_5": {
+          "name": "人氣王",
+          "how": "透過你的連結邀請 {count, plural, other {# 位好友}} 加入 Fenek 並各遊玩一次"
         }
       },
       "byNick": "在玩家名稱旁顯示",
-      "byNickHint": "好友會在「好友」和聊天室中，看到您玩家名稱旁最多三個徽章。",
+      "byNickHint": "好友會在「好友」和聊天室中，看到你玩家名稱旁最多三個徽章。",
       "byNickFull": "已選擇三個徽章。請先取消選擇其中一個，才能顯示這個徽章。",
       "byNickFailed": "無法儲存。請過一分鐘再試。",
-      "byNickEmail": "驗證電子郵件後，好友就能看到您玩家名稱旁的徽章。請開啟我們寄給您的郵件中的連結，再按「再次檢查」。",
+      "byNickEmail": "驗證電子郵件後，好友就能看到你的玩家名稱旁邊的徽章。",
       "badgesLabel": "徽章：{names}",
       "rewards": {
         "title": "獎勵",
@@ -10539,7 +10788,7 @@
         "newAchievements": "{count, plural, other {# 個新成就}}",
         "moreRewards": "{count, plural, other {還有 # 個獎勵}}",
         "choose": "前往裝飾選擇",
-        "signIn": "請登入您的 Fenek 帳號才能穿戴。",
+        "signIn": "請登入你的 Fenek 帳號才能穿戴。",
         "wearFailed": "無法穿戴。請過一分鐘再試。",
         "trophy": "獎盃",
         "trophiesGot": "{count, plural, other {+# 個獎盃}}",
@@ -10559,7 +10808,8 @@
         "controlsHint": "左鍵拖曳旋轉 · 右鍵拖曳移動 · 滾輪縮放 · 按兩下重設",
         "signInWear": "登入並穿戴"
       },
-      "helpTip": "三個分頁分別記錄啟動器、Minecraft 和模組成就。點選任一獎勵或獎盃，就能以 3D 預覽試戴效果。您最多可以戴上 3 座獎盃，並在玩家名稱旁展示 3 枚徽章。"
+      "helpTip": "三個分頁分別記錄啟動器、Minecraft 和模組成就。點選任一獎勵或獎盃，就能以 3D 預覽試戴效果。你最多可以戴上 3 座獎盃，並在玩家名稱旁展示 3 枚徽章。",
+      "failedText": "請再試一次。如果還是不行，請重新啟動啟動器。"
     },
     "space": {
       "title": "空間不足",
@@ -10600,7 +10850,7 @@
       },
       "system": {
         "title": "系統儲存空間",
-        "text": "系統會列出大型檔案、暫存檔，以及您不使用的應用程式。",
+        "text": "系統會列出大型檔案、暫存檔，以及你不使用的應用程式。",
         "phoneTitle": "手機儲存空間",
         "phoneText": "顯示哪些項目占用了儲存空間。",
         "button": "開啟"
@@ -10641,7 +10891,7 @@
     "oldSafari": {
       "title": "更新 Safari",
       "lead": "啟動器需要透過 Safari 顯示視窗。這台 Mac 的 Safari 版本太舊，部分畫面會無法顯示。更新完全免費。",
-      "password": "Mac 可能會要求輸入密碼。如果您不知道密碼，請找大人幫忙。",
+      "password": "Mac 可能會要求輸入密碼。如果你不知道密碼，請找大人幫忙。",
       "now": "目前為 Safari {version} · 需要 16.4 或以上版本",
       "needs": "需要 Safari 16.4 或以上版本",
       "open": "開啟軟體更新",
@@ -10651,7 +10901,7 @@
       "help1": "按一下「開啟軟體更新」。",
       "help2": "安裝畫面上提供的 macOS 或 Safari 更新。",
       "help3": "重新開啟啟動器。",
-      "helpKeep": "您的檔案、世界和設定都會保留。"
+      "helpKeep": "你的檔案、世界和設定都會保留。"
     },
     "loadFailed": {
       "offlineTitle": "沒有網路連線",
@@ -10683,6 +10933,40 @@
       "setupNickText": "已購買遊戲，但需要先設定玩家名稱才能啟動。",
       "setupXbox": "只差建立 Xbox 設定檔",
       "savedRestrictedText": "請大人在 Microsoft 家庭設定中允許連線遊玩。"
+    },
+    "filming": {
+      "title": "建立拍攝世界",
+      "text": "全新的世界，裡面的場景都已搭建完成。從清單選個場景就能開始拍攝。",
+      "worlds": "要在哪裡拍攝？",
+      "others": "其他地點",
+      "facts": "{scenes} 個場景 · Minecraft {game} · {loader}",
+      "finding": "正在尋找拍攝地點…",
+      "picture": "正在載入圖片…",
+      "noPlaces": "無法載入拍攝地點，等一下再試。",
+      "making": "正在安裝模組並建立世界…",
+      "failed": "無法建立拍攝世界。",
+      "create": "建立",
+      "ready": "你的拍攝世界準備好了",
+      "installation": "拍攝：{mod}",
+      "place": "世界：{name}",
+      "readyText": "遊戲內會自動開啟場景清單。之後按一下物品欄裡的指南針即可開啟。",
+      "play": "開始遊戲",
+      "cancel": "取消",
+      "close": "關閉",
+      "lands": {
+        "badlands": "惡地",
+        "cherry": "櫻花山丘",
+        "desert": "沙漠",
+        "forest": "黑森林",
+        "jungle": "叢林",
+        "meadow": "草甸",
+        "mushroom": "蘑菇島",
+        "peaks": "雪峰",
+        "rocks": "岩石峭壁",
+        "savanna": "熱帶莽原",
+        "snow": "雪原",
+        "taiga": "針葉林"
+      }
     }
   },
   "errors": {
@@ -11279,7 +11563,6 @@
     "Couldn’t find the system settings folder.": "無法確定系統設定資料夾的位置。",
     "The system's random number generator failed.": "系統的亂數產生器發生錯誤。",
     "Couldn’t start the test process.": "無法啟動測試處理程序。",
-    "Couldn’t read the touch layout.": "無法讀取觸控配置。",
     "Couldn’t save the touch layout.": "無法儲存觸控配置。",
     "The transfer was stopped.": "傳輸已停止。",
     "Couldn’t set up the tunnel.": "無法設定通道。",
@@ -11383,7 +11666,7 @@
     "This pack code no longer works. Ask for a new one.": "這個代碼已無法連到模組包。請索取新代碼。",
     "This code is now for a different version of the pack. Enter the code again.": "這個代碼現在指向模組包的另一個版本。請重新開啟代碼。",
     "Couldn’t find this collection. Only public collections can be read, so check that it isn’t private.": "找不到這個收藏集。只能讀取公開收藏集，請確認它未設為私人。",
-    "This computer has {physicalMib} MiB of memory. The game ({gameMib} MiB), the world server ({serverMib} MiB) and the system ({reserveMib} MiB) need more. Give the server or the game less memory.": "這台電腦有 {physicalMib} MiB 記憶體，不足以同時供遊戲（{gameMib} MiB）、世界伺服器（{serverMib} MiB）及系統（{reserveMib} MiB）使用。請減少分配給伺服器或遊戲的記憶體。",
+    "This computer has {physicalMib} MiB of memory. An open world needs at least {neededMib} MiB: {gameMib} for the game, {serverMib} for the world and {reserveMib} for the system.": "這台電腦有 {physicalMib} MiB 的記憶體。開啟一個世界至少需要 {neededMib} MiB，其中遊戲需要 {gameMib} MiB，世界需要 {serverMib} MiB，系統需要 {reserveMib} MiB。",
     "This computer is already in a room. Leave it first.": "這台電腦已在房間中。請先離開該房間。",
     "This computer isn’t connected to a home network.": "這台電腦未連線至家用網路。",
     "This computer reports {physicalMib} MiB of memory, which leaves less than {minHeapMib} MiB for the game after memory is set aside for the system.": "這台電腦回報有 {physicalMib} MiB 記憶體，扣除系統預留空間後，可供遊戲使用的記憶體不足 {minHeapMib} MiB。",
@@ -11612,8 +11895,8 @@
     "Your account has already published 5 new modpacks today. Try again tomorrow.": "你的帳號今天已發布 5 個新模組包，請明天再試。",
     "Your modpacks take up 2 GB in the catalog, which is the most one account can use.": "你的模組包已占用目錄中 2 GB 的空間，已達每個帳號的上限。",
     "We couldn’t remove your saved sign-in from the system password store. Try signing out again.": "無法從系統密碼儲存區移除已儲存的登入資訊，請再試著登出一次。",
-    "Your sign-in has expired or been revoked. Please sign in again.": "您的登入狀態已過期或遭撤銷，請重新登入。",
-    "Your sign-in has expired. Please sign in again.": "您的登入狀態已過期，請重新登入。",
+    "Your sign-in has expired or been revoked. Please sign in again.": "你的登入狀態已過期或遭撤銷，請重新登入。",
+    "Your sign-in has expired. Please sign in again.": "你的登入狀態已過期，請重新登入。",
     "{context}: something went wrong with a file.": "{context}：檔案操作失敗。",
     "{context}: your antivirus blocked the file. Add the launcher’s data folder to its exceptions and try again.": "{context}：防毒軟體封鎖了檔案。請將啟動器的資料資料夾加入防毒軟體的排除項目，然後再試一次。",
     "{context}: your disk is full. Free up some space and try again.": "{context}：磁碟空間已滿。請釋出一些空間後再試一次。",
@@ -11806,6 +12089,18 @@
     "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "這個房間的模組包包含清單上沒有的模組，因此無法安裝。請房主重新開放含有模組的世界。",
     "Your device’s clock is wrong. Set the right date and time, then try again.": "這台裝置的時間不正確。請設定正確的日期和時間後再試。",
     "There’s nothing to bring in here. Choose another launcher’s folder, a mods folder or a zip with a world.": "這裡沒有可匯入的內容。請選擇其他啟動器的資料夾、模組資料夾，或含有世界的 zip 壓縮檔。",
-    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "這個世界來自手機或遊戲主機版的 Minecraft（Bedrock Edition），無法用 Java Edition 開啟。"
+    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "這個世界來自手機或遊戲主機版的 Minecraft（Bedrock Edition），無法用 Java Edition 開啟。",
+    "Your account has already shared 15 new files today. Try again tomorrow.": "你的帳號今天已分享 15 個新檔案，請明天再試。",
+    "Couldn’t open the layout editor.": "無法開啟按鍵配置編輯器。",
+    "Couldn’t save the file.": "無法儲存檔案。",
+    "This is not a touch layout.": "這不是觸控按鍵配置。",
+    "This layout change can’t be undone anymore.": "這次配置變更已無法復原。",
+    "Touch controls are only on a phone.": "只有手機才支援觸控按鍵。",
+    "Couldn’t load this place’s picture.": "無法載入這個地點的圖片。",
+    "The mod couldn’t be added to this installation.": "無法將模組加入這個實例。",
+    "The mod has no version for this Minecraft version yet.": "這個模組還不支援這個版本的 Minecraft。",
+    "This filming world is no longer there.": "這個拍攝世界已經不存在了。",
+    "This filming world needs a different Minecraft version or mod loader than this installation has.": "這個拍攝世界需要的 Minecraft 版本或模組載入器，和目前實例使用的不同。",
+    "This mod has no filming world.": "這個模組沒有拍攝世界。"
   }
 }

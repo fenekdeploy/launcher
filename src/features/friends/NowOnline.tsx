@@ -1,3 +1,4 @@
+import { ErrorLine } from '../../components/ErrorLine';
 import { useEffect, useId, useState } from 'react';
 import { NickBadges } from '../achievements/NickBadges';
 import { Button } from '../../components/Button';
@@ -121,11 +122,7 @@ function FriendServerPlace({
           </span>
         )}
       </div>
-      {join.error !== null && (
-        <p className={styles.error} role="alert">
-          {join.error}
-        </p>
-      )}
+      {join.error !== null && <ErrorLine className={styles.error}>{join.error}</ErrorLine>}
     </>
   );
 }
@@ -198,11 +195,7 @@ export function NowOnline({
             <HelpTip label={t.nowOnline}>{t.chooseChat}</HelpTip>
           </span>
         </div>
-        {action.error !== null && (
-          <p className={styles.error} role="alert">
-            {action.error}
-          </p>
-        )}
+        {action.error !== null && <ErrorLine className={styles.error}>{action.error}</ErrorLine>}
         {shown.length === 0 ? (
           <p className={styles.muted}>{t.nobodyOnline}</p>
         ) : (
@@ -345,11 +338,7 @@ export function NowOnline({
           <h3 id={requestId} className={styles.subtitle}>
             {t.tabCount({ label: t.tabs.requests, count: view.incoming.length })}
           </h3>
-          {answer.error !== null && (
-            <p className={styles.error} role="alert">
-              {answer.error}
-            </p>
-          )}
+          {answer.error !== null && <ErrorLine className={styles.error}>{answer.error}</ErrorLine>}
           <div className={styles.nowCard}>
             <div className={styles.nowWho}>
               <PlayerHead nick={first.nick} heads={heads} size={36} />

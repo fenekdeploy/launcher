@@ -62,4 +62,50 @@ class CapeWaveTest {
         }
         return max - min;
     }
+
+    @Test
+    void aStraightCapeIsTheGamesOwnBox() {
+        int[] count = {0};
+        float[] low = {99f, 99f, 99f};
+        float[] high = {-99f, -99f, -99f};
+        CapeWave.faces(new float[CapeWave.ROWS], (xyz, uv, normal) -> {
+            count[0]++;
+            for (int k = 0; k < 4; k++) {
+                for (int axis = 0; axis < 3; axis++) {
+                    low[axis] = Math.min(low[axis], xyz[k * 3 + axis]);
+                    high[axis] = Math.max(high[axis], xyz[k * 3 + axis]);
+                }
+                if (normal[2] == -1f) {
+                    // The front's pixels: columns 1 to 11 from the left, a row below the box's top.
+                    assertEquals((1f + 5f + xyz[k * 3]) / 64f, uv[k * 2], 1e-5);
+                    assertEquals((1f + xyz[k * 3 + 1]) / 32f, uv[k * 2 + 1], 1e-5);
+                    assertEquals(-1f, xyz[k * 3 + 2], 1e-5);
+                }
+            }
+        });
+        assertEquals(CapeWave.ROWS * 5 + 1, count[0]);
+        assertArrayEquals(new float[] {-5f, 0f, -1f}, low, 1e-4f);
+        assertArrayEquals(new float[] {5f, 16f, 0f}, high, 1e-4f);
+    }
+
+    @Test
+    void theStripsHangTogetherHoweverTheyBend() {
+        float[] bends = new float[CapeWave.ROWS];
+        CapeWave.bends(1f, 0f, 31.7f, bends);
+        // The back's lower corners of a strip are the next one's upper corners.
+        java.util.List<float[]> backs = new java.util.ArrayList<>();
+        CapeWave.faces(bends, (xyz, uv, normal) -> {
+            assertEquals(1.0, Math.sqrt(normal[0] * normal[0] + normal[1] * normal[1] + normal[2] * normal[2]), 1e-4);
+            if (uv[2] == 12f / 64f) {
+                backs.add(xyz);
+            }
+        });
+        assertEquals(CapeWave.ROWS, backs.size());
+        for (int row = 1; row < backs.size(); row++) {
+            float[] above = backs.get(row - 1);
+            float[] below = backs.get(row);
+            assertEquals(above[10], below[1], 1e-4, "row " + row);
+            assertEquals(above[11], below[2], 1e-4, "row " + row);
+        }
+    }
 }

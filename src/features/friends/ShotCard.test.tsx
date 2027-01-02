@@ -2,10 +2,10 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { emit } from '@tauri-apps/api/event';
 import { mockIPC } from '@tauri-apps/api/mocks';
 import { afterEach, describe, expect, it } from 'vitest';
-import type { ChatMessage } from '../../lib/contracts';
+import { type ChatMessage, SHOT_PROBLEMS } from '../../lib/contracts';
 import { ShotCard } from './ShotCard';
 import { ShotPicker } from './ShotPicker';
-import { shotFacts } from './shot';
+import { shotFacts, shotProblemText } from './shot';
 
 const PICTURE = 'data:image/png;base64,iVBORw0KGgo=';
 const KIRA = '5d1c0a52-6a0e-4c43-9a51-1f6f3b8d2a01';
@@ -296,5 +296,16 @@ describe('ShotPicker', () => {
     expect(
       await screen.findByText('No screenshots yet. Press F2 in the game to take one.'),
     ).toBeVisible();
+  });
+});
+
+describe('every refusal of a screenshot', () => {
+  it('says each in its own words', async () => {
+    for (const problem of SHOT_PROBLEMS) {
+      backend({ shot_fetch: () => refuse(problem) });
+      card(shotMessage(KIRA));
+      expect(await screen.findByText(shotProblemText(problem))).toBeVisible();
+      cleanup();
+    }
   });
 });

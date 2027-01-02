@@ -313,15 +313,18 @@ pub fn build_dir(root: &DataRoot, build: &Build) -> PathBuf {
 
 /// Whether `path` is a plain file of `size` bytes with this sum, never a link.
 pub(crate) fn file_ok(path: &Path, sha256: &str, size: u64) -> bool {
-    let Ok(metadata) = std::fs::symlink_metadata(path) else {
+    let Some(name) = path.file_name().and_then(|name| name.to_str()) else {
         return false;
     };
-    if !metadata.is_file() || metadata.len() != size {
+    let Ok(Some(mut handle)) = crate::storage::plain::open_found(path, name) else {
+        return false;
+    };
+    if !handle
+        .metadata()
+        .is_ok_and(|found| found.is_file() && found.len() == size)
+    {
         return false;
     }
-    let Ok(mut handle) = std::fs::File::open(path) else {
-        return false;
-    };
     let mut hasher = Sha256Hasher::new();
     let mut buffer = vec![0u8; 1 << 16];
     let mut read = 0u64;

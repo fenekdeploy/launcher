@@ -236,6 +236,8 @@ struct RunSettings {
     launcher_skins: bool,
     /// "Stop the broken thing" (variant C): the installation's guard is on.
     guard: bool,
+    /// What the skins mod goes without after its own crash.
+    skins_eased: Option<crate::skins_ease::Record>,
     /// The LiteLoader build kept in `mods/` next to Forge.
     liteloader: Option<String>,
     /// NVIDIA's RTX Remix.
@@ -677,6 +679,7 @@ impl LaunchService {
             window_retry: false,
             window_restarted: false,
             mac_window_ahead: false,
+            drew: None,
             window_opened: true,
             startup: None,
         });
@@ -1078,6 +1081,7 @@ impl LaunchService {
             window_retry: false,
             window_restarted,
             mac_window_ahead: false,
+            drew: None,
             window_opened: false,
             startup: None,
         });
@@ -1125,7 +1129,7 @@ impl LaunchService {
             }
         }
 
-        // Forge 1.17.1 to 1.20.1 gets its whole settings file before its first start
+        // Forge 1.14.4 to 1.20.1 gets its whole settings file before its first start
         // (`fml_toml::forge_settings`): its own one now and then ends the start.
         let old_forge = instance
             .loader
@@ -1151,13 +1155,11 @@ impl LaunchService {
         // NeoForge and Forge start without their own loading window on a phone
         // (stage 13, `phone::no_early_window`). Forge before 1.20.1 build 47.0.4 has no
         // such window, and a key it does not know would start the correction above.
-        let fml = instance.loader.as_ref().map(|l| l.kind);
         if crate::smooth::PHONE
-            && !old_forge
-            && matches!(
-                fml,
-                Some(crate::loader::LoaderKind::NeoForge | crate::loader::LoaderKind::Forge)
-            )
+            && instance
+                .loader
+                .as_ref()
+                .is_some_and(crate::worlds::fml_toml::has_early_window)
         {
             let game = root.game_dir(instance_id);
             let done =
@@ -1454,6 +1456,7 @@ impl LaunchService {
                 crate::graphics::decide(
                     instance.graphics.choice,
                     instance.graphics.last,
+                    instance.graphics.vulkan_crashed,
                     folder,
                     true,
                 )
@@ -1465,6 +1468,8 @@ impl LaunchService {
                     .info(format!("Graphics: {}, {}", backend.word(), why.words()));
             }
         }
+        let drew = crate::graphics::named(&game_arguments);
+        state.update_run(&run_id, |run| run.drew = drew);
         // What the game starts with, to compare after a crash; a crash search's
         // run is not a game the player started.
         if !probe {
@@ -1510,6 +1515,7 @@ impl LaunchService {
                     launcher_skins: instance.launcher_skins,
                     // A crash search looks for the crash: never with the guard.
                     guard: instance.guard && !probe,
+                    skins_eased: instance.skins_eased.clone(),
                     liteloader: instance.liteloader.clone(),
                     rtx: instance.rtx.clone(),
                     probe,
@@ -1752,6 +1758,7 @@ impl LaunchService {
             fullscreen,
             launcher_skins,
             guard,
+            skins_eased,
             liteloader,
             rtx,
             probe,
@@ -2050,6 +2057,29 @@ impl LaunchService {
             }
             _ => None,
         };
+        // After a crash of our own: this game goes without what crashed, until the
+        // installation gets another version of the mod or its other mods change.
+        let eased = match skins_eased {
+            Some(record) => {
+                let coming = skins_mod::coming(listed.as_ref(), &lock.version_id, loader_kind);
+                let mods = game_dir.join("mods");
+                let mark = tokio::task::spawn_blocking(move || crate::skins_ease::mods_mark(&mods))
+                    .await
+                    .unwrap_or_default();
+                if coming.is_none_or(|version| record.holds(&version, &mark)) {
+                    Some(record.step)
+                } else {
+                    let _ = self
+                        .host
+                        .app_state()
+                        .update_instance(instance_id, |i| i.skins_eased = None);
+                    None
+                }
+            }
+            None => None,
+        };
+        let without_mod = eased == Some(crate::skins_ease::Step::All);
+        let (launcher_skins, guard) = (launcher_skins && !without_mod, guard && !without_mod);
         // The guard is a part of the mod: with it on, the mod is in the game even
         // when the installation's skins are off, and then draws none.
         let guard = guard && skins_mod::guards_with(listed.as_ref(), &lock.version_id, loader_kind);
@@ -2117,6 +2147,9 @@ impl LaunchService {
         let jvm_arguments: Vec<String> = rtx_launch
             .iter()
             .flat_map(|l| l.jvm.iter().cloned())
+            .chain(
+                (skins.active && eased.is_some()).then(|| crate::skins_ease::LOOKS_OFF.to_owned()),
+            )
             .chain(jvm_arguments)
             .collect();
         check_cancel()?;
@@ -2144,6 +2177,15 @@ impl LaunchService {
             console.warn(problem);
         } else if skins.active {
             console.info("Fenek Skins added to the game");
+        }
+        if eased.is_some() {
+            console.info("Fenek Skins: eased after its own crash");
+        }
+        // Which version this game had, for a crash of its own.
+        if let Some(version) = &skins.version {
+            let logs = root.run_logs(run);
+            let _ = std::fs::create_dir_all(&logs);
+            let _ = std::fs::write(logs.join(crate::skins_ease::VERSION_FILE), version);
         }
         // Games before 1.6: the game folder set before the game starts, and for the
         // oldest the window's close said; Forge 1.7: its tweakers sorted for Java 8.
@@ -2344,7 +2386,12 @@ impl LaunchService {
             trust_store: trust_store.as_deref(),
             legacy_tweaker: legacy_tweaker.as_deref(),
             probe: probe.then_some(probe_out.as_path()),
-            probe_world: probe_world.filter(|_| armed && skins.capabilities.world_probe),
+            probe_world: probe_world
+                .filter(|_| armed && skins.capabilities.world_probe)
+                .map(|seconds| super::compile::ProbeWorld {
+                    seconds,
+                    from_menu: !super::server::quick_play(&lock.version_id),
+                }),
             touch: touch.then_some(touch_out.as_path()),
             guard: guard.then_some(guard_out.as_path()),
             parental: parental_here.then_some(parental_out.as_path()),
@@ -2454,7 +2501,8 @@ impl LaunchService {
                 launch.jvm.push(option);
             }
             // Create's drawing library writes past its memory, which on a phone is Java's
-            // too (`FlywheelLevel.java`).
+            // too (`FlywheelLevel.java`), and its shaders for 1.16.5 end a game that draws
+            // with gl4es (`FlywheelShaders.java`).
             if plan.loader.is_some()
                 && has_mods(&game_dir)
                 && let Some(option) = crate::compat::flywheel_option(root)
@@ -2517,10 +2565,10 @@ impl LaunchService {
                 gpu: device.as_ref().map_or("unknown", |d| d.gpu),
                 android: device.as_ref().map_or(0, |d| d.android),
             };
-            launch.pace = crate::phone_pace::for_launch(
-                crate::smooth::this_phone_tier(self.host.app_state().physical_mib()),
-                this_phone,
-            );
+            let tier = crate::smooth::this_phone_tier(self.host.app_state().physical_mib());
+            launch.pace = crate::phone_pace::for_launch(tier, this_phone);
+            // The driver's work on a thread of its own.
+            launch.gl_thread = crate::phone_pace::gl_thread(tier, this_phone);
             // Texture updates the way the phone's driver is quick at; the pack
             // older launchers held animated blocks still with is taken out.
             launch.uploads = crate::phone_pace::uploads(this_phone);
@@ -2595,6 +2643,35 @@ impl LaunchService {
                     }
                 }
                 check_cancel()?;
+                // A fix of the engine, checked the same way; without it the game
+                // runs on the APK's own.
+                if let Some(fix) = crate::phone_engine::for_game(
+                    &game,
+                    loader,
+                    launch.java,
+                    self.host.app_state().app_version(),
+                ) {
+                    match crate::phone_natives::have(
+                        root,
+                        self.phone_natives.as_ref(),
+                        &fix,
+                        &natives_in_use,
+                        cancel,
+                    )
+                    .await
+                    {
+                        Some(dir) => {
+                            launch = launch.with_engine(dir, &root.runtimes_dir())?;
+                            natives_in_use.push(crate::phone_natives::key(&fix));
+                            console.info(format!("Engine fix {} added to the game", fix.id));
+                        }
+                        None => console.warn(format!(
+                            "Engine fix {} could not be downloaded or checked: the game starts without it",
+                            fix.id
+                        )),
+                    }
+                    check_cancel()?;
+                }
             }
             // Libraries that this game's mods carry only for computers: ours are
             // loaded in their place; without one its mod fails as it would.
@@ -2638,6 +2715,28 @@ impl LaunchService {
                 }
                 check_cancel()?;
             }
+            // Buttons for the keys of this game's mods.
+            let keys = crate::mod_keys::list();
+            if plan.loader.is_some() && !keys.is_empty() {
+                let mods = game_dir.join("mods");
+                let (run, stop) = (run_dir.clone(), cancel.clone());
+                let language = language.clone();
+                launch.mod_keys = tokio::task::spawn_blocking(move || {
+                    crate::mod_keys::buttons(&mods, &run, &keys, language.as_str(), &stop)
+                })
+                .await
+                .unwrap_or_default();
+                check_cancel()?;
+            }
+            // Tips about this phone and this game while it starts.
+            launch.tips = crate::start_tips::for_launch(
+                language.as_str(),
+                crate::start_tips::Game {
+                    tier: crate::smooth::this_phone_tier(self.host.app_state().physical_mib()),
+                    mods: launch.mod_keys.len(),
+                    hosts: launch.hosts,
+                },
+            );
             // After zink: the facts line says how the game draws.
             if let Some(version) = version {
                 launch.facts = super::phone::start_facts(&version, &launch, phone_renderer);
@@ -3069,6 +3168,10 @@ impl LaunchService {
         let asked = Arc::new(std::sync::atomic::AtomicBool::new(false));
         let (sink_asked, question_id) = (Arc::clone(&asked), run_id.to_owned());
         let (mut questions, mut ended) = (0u32, false);
+        // Whether it came to its menu: a window that stopped responding before it was a
+        // large pack still loading.
+        let loaded = Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let (sink_loaded, mut menu) = (Arc::clone(&loaded), super::logs::Loaded::default());
         let server_run = run_id.to_owned();
         let (sink_ad, finish_ad) = (ad.clone(), ad);
         // How long a phone's game takes to its title screen (stage 10), once a run.
@@ -3081,6 +3184,7 @@ impl LaunchService {
             _ => None,
         };
         let (graphics_instance, mut graphics_seen) = (instance_id, false);
+        let graphics_run = run_id.to_owned();
         // The game's window in compatibility mode, once a run.
         let mut compat_opened = compat.filter(|_| !probe);
         // The same for a catalog's modpack.
@@ -3157,6 +3261,9 @@ impl LaunchService {
                     ms.min(crate::frames::MAX_BEHIND_LINE_MS),
                     std::sync::atomic::Ordering::Relaxed,
                 );
+            }
+            if menu.line(&line.text) {
+                sink_loaded.store(true, std::sync::atomic::Ordering::Relaxed);
             }
             if !window_notified && super::logs::opens_game_window(&line.text) {
                 window_notified = true;
@@ -3261,6 +3368,9 @@ impl LaunchService {
                 let _ = console_host
                     .app_state()
                     .update_instance(graphics_instance, |i| i.graphics.last = Some(backend));
+                console_host
+                    .app_state()
+                    .update_run(&graphics_run, |run| run.drew = Some(backend));
             }
             // The server the game joins, for inviting friends, with the
             // code it was joined with where the launcher is sure of it.
@@ -3418,6 +3528,7 @@ impl LaunchService {
             let exit = outcome.status.as_ref().ok().map(super::crash::ExitInfo::of);
             // The player's own Stop needs no explanation.
             let asked = asked.load(std::sync::atomic::Ordering::SeqCst);
+            let loading = !loaded.load(std::sync::atomic::Ordering::Relaxed);
             // Which touch scheme and ready layout the phone's player played with
             // (stage 5): two known words the game screen left in its run.
             if let Some(run) = phone_run.as_deref() {
@@ -3445,12 +3556,13 @@ impl LaunchService {
                 explain(
                     state,
                     instance_id,
-                    (exit, asked),
+                    (exit, asked, loading),
                     &lines,
                     (&game_dir, &crash_logs),
                     (spawned_at, &files_before),
                     &crash_redactor,
                     phone_run.as_deref(),
+                    probe,
                 )
             });
             // A game before 1.6 exits with code 1 when its window is closed.
@@ -4101,12 +4213,13 @@ fn end_run(
 fn explain(
     state: &crate::state::AppState,
     instance_id: InstanceId,
-    (exit, console_question): (super::crash::ExitInfo, bool),
+    (exit, console_question, loading): (super::crash::ExitInfo, bool, bool),
     output: &[String],
     (game_dir, logs_dir): (&std::path::Path, &std::path::Path),
     (spawned_at, before): (std::time::SystemTime, &super::crash::files::Before),
     redactor: &Redactor,
     phone_run: Option<&std::path::Path>,
+    probe: bool,
 ) -> Option<super::crash::CrashDiagnosis> {
     use super::crash::{self, CrashInput, RunFile};
     let files = crash::files::collect(game_dir, spawned_at, before, output, redactor);
@@ -4128,6 +4241,7 @@ fn explain(
             .map_or(0, |i| state.heap_for_launch(&i)),
         recommended_heap_mib: state.recommend_memory_for(instance_id).ok().map(|r| r.mib),
         console_question,
+        loading,
         jvm_options: &jvm_options,
         // The sandbox's own folder when it closed this game in.
         sandbox: state
@@ -4152,6 +4266,9 @@ fn explain(
     }
     if let Some(diagnosis) = diagnosis.as_mut() {
         offer_fixes(state, instance_id, game_dir, diagnosis);
+        if !probe {
+            ease_skins(state, instance_id, (game_dir, logs_dir), diagnosis);
+        }
         // What changed since the last good game, and a crash in the world.
         let record = state
             .data_root()
@@ -4186,7 +4303,10 @@ fn explain(
             (&files.jvm_error, crash::JVM_ERROR_COPY),
         ] {
             if let Some((_, text)) = file {
-                let _ = crate::storage::atomic::write(&logs_dir.join(name), text.as_bytes());
+                let _ = crate::storage::atomic::write(
+                    &logs_dir.join(name),
+                    crash::files::kept(text).as_bytes(),
+                );
             }
         }
     }
@@ -4209,6 +4329,42 @@ fn memory_mods(instance: &crate::storage::models::InstanceFile) -> Vec<String> {
     match crate::smooth_plan::current().part("ferritecore") {
         Some(crate::smooth_plan::Part::Mods { has, .. }) => has.clone(),
         _ => Vec::new(),
+    }
+}
+
+/// A crash of our own skins mod: the next games of the installation go without what
+/// crashed, and the crash window says so.
+fn ease_skins(
+    state: &crate::state::AppState,
+    instance_id: InstanceId,
+    (game_dir, logs_dir): (&std::path::Path, &std::path::Path),
+    diagnosis: &mut super::crash::CrashDiagnosis,
+) {
+    use crate::skins_ease;
+    let Some(fault) = diagnosis.skins_fault else {
+        return;
+    };
+    let Some(version) = skins_ease::version_of_run(logs_dir) else {
+        return;
+    };
+    let mods = skins_ease::mods_mark(&game_dir.join("mods"));
+    let mut step = None;
+    let eased = state.update_instance(instance_id, |i| {
+        let now = i
+            .skins_eased
+            .as_ref()
+            .filter(|record| record.holds(&version, &mods))
+            .map(|record| record.step);
+        let next = skins_ease::next(fault, now);
+        step = Some(next);
+        i.skins_eased = Some(skins_ease::Record {
+            step: next,
+            version: version.clone(),
+            mods: mods.clone(),
+        });
+    });
+    if eased.is_ok() {
+        diagnosis.skins_eased = step;
     }
 }
 
@@ -4243,17 +4399,28 @@ fn offer_fixes(
         crate::stats::sandbox(state, crate::stats::SandboxStep::Denied);
     }
     // A graphics crash in "As in the game": the backend it last ran on is no longer
-    // passed, so the game's own choice and fallback work again.
+    // passed. After Vulkan the next start is on OpenGL; after OpenGL the game's own choice
+    // and fallback work again.
     let graphics_crash = matches!(
         diagnosis.kind,
         super::crash::CrashKind::OpenglUnsupported
             | super::crash::CrashKind::GraphicsDriver
             | super::crash::CrashKind::PhoneGraphics
     );
-    if graphics_crash {
+    let cause = diagnosis
+        .details
+        .get("backend")
+        .and_then(|word| crate::graphics::Backend::from_word(word));
+    // Compatibility mode draws with Mesa on OpenGL: its crash says nothing about
+    // the card's own backends.
+    let by_mesa = crate::compat::OFFERED && instance.compat.on && instance.rtx.is_none();
+    // What this run was told or said to draw with, else what the cause names: a game that
+    // ends while Vulkan starts never says it runs on it.
+    let on = state.current_run().and_then(|run| run.drew).or(cause);
+    if graphics_crash && (!by_mesa || on == Some(crate::graphics::Backend::Vulkan)) {
         // A crash on Vulkan is kept; a modpack's Vulkan gives way.
         let _ = state.update_instance(instance_id, |i| {
-            i.graphics.graphics_crashed();
+            i.graphics.graphics_crashed(on);
             if i.graphics.choice.is_game() {
                 i.graphics.last = None;
             }
@@ -4267,7 +4434,13 @@ fn offer_fixes(
             heap_mib: state.heap_for_launch(&instance),
             heap_limit_mib: state.heap_limit_mib(),
             java,
-            graphics: instance.graphics.offered && !crate::smooth::PHONE,
+            // A phone picks its graphics by itself: only a Vulkan chosen by hand has a way
+            // back.
+            graphics: if crate::smooth::PHONE {
+                instance.graphics.choice == crate::graphics::Choice::Vulkan
+            } else {
+                instance.graphics.offered
+            },
             // RTX Remix draws through NVIDIA's runtime, never Mesa's.
             compat: (crate::compat::OFFERED && instance.rtx.is_none()).then_some(instance.compat),
             driver_page: cfg!(windows),

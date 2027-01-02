@@ -6,6 +6,7 @@ import { Button } from '../../components/Button';
 import { Dialog } from '../../components/Dialog';
 import { HelpTip } from '../../components/HelpTip';
 import { Icon } from '../../components/Icon';
+import { FailedCard, RetryButton } from '../../components/LoadFailed';
 import { Notice } from '../../components/Notice';
 import { ProgressBar } from '../../components/ProgressBar';
 import { Screen } from '../../components/Screen';
@@ -22,7 +23,7 @@ import type {
   DecorItem,
   Trophy,
 } from '../../lib/contracts';
-import { emailNotConfirmed, ipc } from '../../lib/ipc';
+import { emailNotConfirmed, ipc, saidAs } from '../../lib/ipc';
 import { language, strings } from '../../lib/strings';
 import { onPhone } from '../../lib/phone';
 import { useMedia, useSideways } from '../../lib/phoneScreen';
@@ -621,7 +622,10 @@ function ShowByNick({ id }: { id: string }) {
             .achievementsShow(next ? [...shown, id] : shown.filter((b) => b !== id))
             .catch((e: unknown) => {
               if (emailNotConfirmed(e)) setRefusedEmail(true);
-              else setFailed(true);
+              else {
+                saidAs(t.byNickFailed, e);
+                setFailed(true);
+              }
             })
             .finally(() => {
               setPending(false);
@@ -897,7 +901,8 @@ function RewardPanel({
             setFailed(false);
             wearRewards([reward], catalog)
               .then(setMine)
-              .catch(() => {
+              .catch((e: unknown) => {
+                saidAs(r.wearFailed, e);
                 setFailed(true);
               })
               .finally(() => {
@@ -988,7 +993,8 @@ function TrophyPanel({
             ipc
               .skinsDecorWear(mine.worn, toggleTrophy(mine.trophies, entry, catalog))
               .then(setMine)
-              .catch(() => {
+              .catch((e: unknown) => {
+                saidAs(r.wearFailed, e);
                 setFailed(true);
               })
               .finally(() => {
@@ -1235,6 +1241,7 @@ export function AchievementsScreen() {
   const id = useId();
   const [view, setView] = useState<AchievementsView | null>(null);
   const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [which, setWhich] = useState<Which>('launcher');
   const [detail, setDetail] = useState<AchievementItem | null>(null);
   const [modReward, setModReward] = useState<ModRewardEntry | null>(null);
@@ -1257,13 +1264,14 @@ export function AchievementsScreen() {
         // What was new stays marked for this visit; the next one starts clean.
         void ipc.achievementsSeen().catch(() => undefined);
       })
-      .catch(() => {
+      .catch((e: unknown) => {
+        saidAs(t.failedText, e);
         if (live) setFailed(true);
       });
     return () => {
       live = false;
     };
-  }, []);
+  }, [attempt]);
 
   const groups = view === null ? [] : launcherGroups(view);
   const launcher = groups.flatMap((g) => g.items);
@@ -1292,7 +1300,21 @@ export function AchievementsScreen() {
         </button>
       }
     >
-      {failed && <Notice tone="danger">{t.failed}</Notice>}
+      {failed && (
+        <FailedCard
+          title={t.failed}
+          text={t.failedText}
+          report={{ category: 'launcher', subcategory: 'interface' }}
+          actions={
+            <RetryButton
+              onRetry={() => {
+                setFailed(false);
+                setAttempt((n) => n + 1);
+              }}
+            />
+          }
+        />
+      )}
       <RewardsContext.Provider value={rewards}>
         <TrophyLooksContext.Provider value={view?.collection ?? NO_LOOKS}>
           {view !== null && (

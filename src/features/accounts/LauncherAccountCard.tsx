@@ -1,3 +1,4 @@
+import { ErrorLine } from '../../components/ErrorLine';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { MenuItem } from '../../app/MoreMenu';
 import { Button } from '../../components/Button';
@@ -106,8 +107,21 @@ export function LauncherAccountCard({
   // read again after it is fixed. Never kept.
   // A letter to it that came back (no such mailbox) turns the card to fixing it.
   const [readAddress, setAddress] = useState<LauncherAccountEmail | null>(null);
+  // Another account: what was read, said or asked for the last one goes, its address first.
+  const [of, setOf] = useState(view.id);
+  if (of !== view.id) {
+    setOf(view.id);
+    setAddress(null);
+    setDone(null);
+    setProblem(null);
+    setFixing(false);
+  }
   const address = waiting && readAddress !== null ? readAddress.email : null;
   const bounced = waiting && readAddress?.bounced === true;
+  // The mailbox had no room for the letter: sending it again comes first.
+  const full = waiting && !bounced && readAddress?.full === true;
+  // Letters take hours right now: it comes by itself, so nothing asks for another.
+  const late = waiting && !bounced && !full && readAddress?.late === true;
   useEffect(() => {
     if (!waiting) return undefined;
     let live = true;
@@ -120,7 +134,7 @@ export function LauncherAccountCard({
     return () => {
       live = false;
     };
-  }, [waiting, done]);
+  }, [waiting, done, view.id]);
   const recheckRef = useRef(recheck);
   useEffect(() => {
     recheckRef.current = recheck;
@@ -162,7 +176,7 @@ export function LauncherAccountCard({
   };
 
   /** "I've confirmed it": the primary button while the letter may still come, an
-   * ordinary one once it came back. */
+   * ordinary one once it came back or did not fit. */
   const confirmedButton = (primary: boolean) => (
     <Button
       variant={primary ? 'primary' : 'secondary'}
@@ -253,6 +267,10 @@ export function LauncherAccountCard({
             <span className={[styles.emailWord, styles.emailBounced].join(' ')}>
               {a.launcherEmailBounced}
             </span>
+          ) : full ? (
+            <span className={[styles.emailWord, styles.emailBounced].join(' ')}>
+              {a.launcherEmailFull}
+            </span>
           ) : (
             <span className={styles.emailWord}>{a.launcherEmailUnconfirmed}</span>
           )}
@@ -333,7 +351,15 @@ export function LauncherAccountCard({
   } else if (!view.emailVerified) {
     body = (
       <>
-        <p className={styles.hint}>{bounced ? a.launcherBouncedHint : a.launcherConfirmHint}</p>
+        <p className={styles.hint}>
+          {bounced
+            ? a.launcherBouncedHint
+            : full
+              ? a.launcherFullHint
+              : late
+                ? strings.confirmEmail.late
+                : a.launcherConfirmHint}
+        </p>
         {bounced ? (
           // The letter came back: fixing the address comes first, and sending again to
           // it would only come back too.
@@ -345,22 +371,26 @@ export function LauncherAccountCard({
           </div>
         ) : (
           <div className={styles.actions}>
-            {confirmedButton(true)}
-            <Button
-              size="small"
-              aria-disabled={resend.pending || undefined}
-              onClick={() => {
-                if (resend.pending) return;
-                setDone(null);
-                void resend.run().then((result) => {
-                  if (result === undefined) return;
-                  setProblem(result);
-                  if (result === null) setDone(a.launcherResent);
-                });
-              }}
-            >
-              {a.launcherResend}
-            </Button>
+            {!full && confirmedButton(true)}
+            {!late && (
+              <Button
+                variant={full ? 'primary' : 'secondary'}
+                size="small"
+                aria-disabled={resend.pending || undefined}
+                onClick={() => {
+                  if (resend.pending) return;
+                  setDone(null);
+                  void resend.run().then((result) => {
+                    if (result === undefined) return;
+                    setProblem(result);
+                    if (result === null) setDone(a.launcherResent);
+                  });
+                }}
+              >
+                {a.launcherResend}
+              </Button>
+            )}
+            {full && confirmedButton(false)}
             {!onPhone() && (
               <Button size="small" onClick={fixEmail}>
                 {a.launcherFixEmail}
@@ -528,9 +558,9 @@ function NickForm({
         }}
       />
       {problem !== null && (
-        <p id={problemId} className={styles.error} role="alert">
+        <ErrorLine id={problemId} className={styles.error}>
           {a.launcherProblems[problem]}
-        </p>
+        </ErrorLine>
       )}
       <p id={hintId} className={styles.hint}>
         {a.nameHint}

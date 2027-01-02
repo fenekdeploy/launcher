@@ -3,6 +3,7 @@ import { mockIPC } from '@tauri-apps/api/mocks';
 import { describe, expect, it } from 'vitest';
 import type { ModsOwnFileDraft, ModsOwnFileShared } from '../../../lib/contracts';
 import { instanceFixture, snapshotFixture } from '../../../test/fixtures';
+import { refusalWords } from '../ownFileWords';
 import { ShareFilePage } from './ShareFilePage';
 
 const instance = instanceFixture({
@@ -176,5 +177,31 @@ describe("sharing a player's own file", () => {
       payload: { path: string };
     };
     expect(sent.payload.path).toBe('saves/Kira Island');
+  });
+});
+
+describe('every refusal of a file', () => {
+  const pack: ModsOwnFileDraft = { ...draft, kind: 'resourcepack', fileName: 'fire.zip' };
+  const shader: ModsOwnFileDraft = { ...draft, kind: 'shader', fileName: 'glow.zip' };
+  it.each<[string, string[], ModsOwnFileDraft]>([
+    ['taken_id', ['fire', 'fire-mod'], draft],
+    ['wrong_loader', [], draft],
+    ['not_a_mod', [], draft],
+    ['not_a_pack', [], pack],
+    ['not_allowed', ['run.sh'], shader],
+    ['not_allowed', ['run.sh'], world],
+    ['not_a_world', [], world],
+    ['players_data', ['playerdata/1.dat'], world],
+    ['bad_shot', [], world],
+    ['too_big', [], draft],
+    ['words', [], draft],
+    ['dangerous', [], draft],
+  ])('says %s in its own words %o', async (code, paths, found) => {
+    setup({ outcome: 'refused', code, paths }, found);
+    fireEvent.click(await screen.findByRole('button', { name: 'Share' }));
+    const { says } = refusalWords(code, paths, found, instance);
+    await waitFor(() => {
+      expect(document.body).toHaveTextContent(says);
+    });
   });
 });

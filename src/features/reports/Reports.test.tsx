@@ -282,12 +282,12 @@ describe('ErrorBoundary', () => {
     );
     expect(screen.getByText(strings.reports.brokenTitle)).toBeInTheDocument();
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: strings.reports.offer })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: strings.reports.reportShown })).toBeInTheDocument();
     });
     const recorded = calls.find((c) => c.cmd === 'report_frontend_error');
     expect(recorded?.args.message).toBe('render failed');
     expect(String(recorded?.args.stack)).toContain('Component stack');
-    fireEvent.click(screen.getByRole('button', { name: strings.reports.offer }));
+    fireEvent.click(screen.getByRole('button', { name: strings.reports.reportShown }));
     await waitFor(() => {
       expect(calls.find((c) => c.cmd === 'preview_crash_report')?.args.subject).toEqual({
         type: 'launcher',

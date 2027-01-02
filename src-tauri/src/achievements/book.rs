@@ -74,9 +74,17 @@ pub enum Rule {
     /// Never earned by playing: the team gives it by hand (beta testers,
     /// bloggers), and the account brings it ([`super::account`]).
     Hand,
+    /// New players who came by the player's own invite link and have played: only the
+    /// friends service knows them, so it counts them and gives the achievement.
+    Invites(u64),
 }
 
 impl Rule {
+    /// Whether the account brings it (`grant/<id>`) and nothing here earns it.
+    pub fn given(&self) -> bool {
+        matches!(self, Self::Hand | Self::Invites(_))
+    }
+
     /// The fact this rule reads ([`super::facts`]) and the value it needs.
     pub fn need(&self) -> (String, u64) {
         match self {
@@ -95,6 +103,7 @@ impl Rule {
                 (format!("event:{area}:{}", words.join(",")), *count)
             }
             Self::Hand => ("hand".to_owned(), 1),
+            Self::Invites(n) => ("invites".to_owned(), *n),
         }
     }
 }
@@ -270,6 +279,7 @@ fn rule(value: &Value) -> Option<Rule> {
         "loaders" => counted(Rule::Loaders),
         "mods" => counted(Rule::Mods),
         "friends" => counted(Rule::Friends),
+        "invites" => counted(Rule::Invites),
         "snapshot" => only(o, &["kind"]).then_some(Rule::Snapshot),
         "account" => only(o, &["kind"]).then_some(Rule::Account),
         "hand" => only(o, &["kind"]).then_some(Rule::Hand),
@@ -364,7 +374,23 @@ pub fn read(data: &Value) -> Option<Book> {
 pub fn current() -> Book {
     crate::signed_data::current(KIND)
         .and_then(|data| read(&data))
+        .map(with_invites)
         .unwrap_or_else(built_in)
+}
+
+/// The signed book names the rule `invites` as `hand` for launchers that do not know it
+/// (`scripts/achievements-signed.mjs`): it comes back from the built-in book.
+pub(super) fn with_invites(mut book: Book) -> Book {
+    let own = built_in();
+    for item in book.groups.iter_mut().flat_map(|g| g.items.iter_mut()) {
+        if item.rule == Rule::Hand
+            && let Some(known) = own.items().find(|i| i.id == item.id)
+            && matches!(known.rule, Rule::Invites(_))
+        {
+            item.rule = known.rule.clone();
+        }
+    }
+    book
 }
 
 /// The book the launcher was built with.

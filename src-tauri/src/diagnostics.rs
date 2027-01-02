@@ -79,12 +79,42 @@ pub fn sanitize(text: &str, home: Option<&Path>, data_root: &Path) -> String {
     if let Some(root) = data_root.to_str().filter(|r| r.len() > 1) {
         out = out.replace(root, "<data>");
     }
-    if let Some(home) = home.and_then(Path::to_str).filter(|h| h.len() > 1) {
-        out = out.replace(home, "~");
+    if let Some(home) = home.and_then(Path::to_str).filter(|h| h.len() > 1)
+        && let Ok(word) = Regex::new(&regex::escape(home))
+    {
+        out = without_home(&out, &word);
     }
     for (pattern, replacement) in TOKEN_PATTERNS.iter() {
         out = pattern.replace_all(&out, *replacement).into_owned();
     }
+    out
+}
+
+/// `~` in place of the home folder `home` finds. Of a longer name that only starts as its
+/// own (`Ana.Smith` beside `Ana`), the whole name goes.
+fn without_home(text: &str, home: &Regex) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut at = 0;
+    for found in home.find_iter(text) {
+        if found.start() < at {
+            continue;
+        }
+        out.push_str(&text[at..found.start()]);
+        let folder = found.as_str();
+        let more = crate::reports::scrub::name_goes_on(
+            &text[found.end()..],
+            folder.contains(':') || folder.starts_with("/Users/"),
+        );
+        match folder.rfind(['/', '\\']).filter(|_| more > 0) {
+            Some(parent) => {
+                out.push_str(&folder[..=parent]);
+                out.push_str("<user>");
+            }
+            None => out.push('~'),
+        }
+        at = found.end() + more;
+    }
+    out.push_str(&text[at..]);
     out
 }
 
@@ -109,10 +139,11 @@ fn spellings(folder: &Path) -> Option<Regex> {
 /// are written, with the user name of any other home folder.
 fn exported(text: &str, home: Option<&Path>, data_root: &Path) -> String {
     let mut out = sanitize(text, home, data_root);
-    for (folder, mark) in [(Some(data_root), "<data>"), (home, "~")] {
-        if let Some(spelled) = folder.and_then(spellings) {
-            out = spelled.replace_all(&out, mark).into_owned();
-        }
+    if let Some(spelled) = spellings(data_root) {
+        out = spelled.replace_all(&out, "<data>").into_owned();
+    }
+    if let Some(spelled) = home.and_then(spellings) {
+        out = without_home(&out, &spelled);
     }
     crate::reports::scrub::HOME
         .replace_all(&out, "${1}<user>")
@@ -382,6 +413,34 @@ mod tests {
         // Another user's home folder keeps no name either.
         let out = exported("at /home/someone/.minecraft", None, Path::new("/nowhere"));
         assert_eq!(out, "at /home/<user>/.minecraft");
+    }
+
+    #[test]
+    fn a_neighbours_name_that_starts_as_the_own_goes_whole() {
+        let root = Path::new("/nowhere");
+        for (home, text, hidden) in [
+            ("/home/ana", "/home/ana.smith/x", "/home/<user>/x"),
+            (
+                "/home/ana",
+                "no /home/anastasia, sorry",
+                "no /home/<user>, sorry",
+            ),
+            ("/home/ana", "see /home/ana. Then a/b", "see ~. Then a/b"),
+            ("/home/ana", "/home/ana is not in a/b", "~ is not in a/b"),
+            (
+                r"C:\Users\Ana",
+                r"C:\Users\Ana Smith\x",
+                r"C:\Users\<user>\x",
+            ),
+            (
+                r"C:\Users\Ana",
+                r"c:/users/ana.smith/x",
+                "c:/users/<user>/x",
+            ),
+            (r"C:\Users\Ana", r"C:\Users\Ana\x", r"~\x"),
+        ] {
+            assert_eq!(exported(text, Some(Path::new(home)), root), hidden);
+        }
     }
 
     #[test]

@@ -7,6 +7,7 @@ import type {
   FenekAction,
   FenekAnswer,
   FenekProject,
+  FenekReply,
   FenekShot,
   FenekTurn,
   ModsKind,
@@ -70,6 +71,9 @@ export interface FenekConversation {
   /** When the conversation began: the greeting's time. */
   started: number;
   lines: FenekLine[];
+  /** When the newest of the team's replies the player cleared with it was written (Unix
+   * seconds), or 0: those up to it stay away. */
+  cleared: number;
 }
 
 const key = (account: string) => `fenek.chat.${account}`;
@@ -185,14 +189,18 @@ export function loadConversation(account: string, now = Date.now()): FenekConver
         const v = value as Record<string, unknown>;
         const lines = Array.isArray(v.lines) ? v.lines.slice(-MAX_LINES).map(lineOf) : [];
         if (typeof v.started === 'number' && Number.isFinite(v.started)) {
-          return { started: v.started, lines: lines.filter((l) => l !== null) };
+          return {
+            started: v.started,
+            lines: lines.filter((l) => l !== null),
+            cleared: typeof v.cleared === 'number' && Number.isFinite(v.cleared) ? v.cleared : 0,
+          };
         }
       }
     }
   } catch {
     // Storage that cannot be read starts a new conversation.
   }
-  return { started: now, lines: [] };
+  return { started: now, lines: [], cleared: 0 };
 }
 
 /** Keeps the conversation on this device. */
@@ -219,13 +227,30 @@ export function changeConversation(
   return changed;
 }
 
-/** Forgets the account's conversation on this device. */
-export function clearConversation(account: string) {
-  try {
-    window.localStorage.removeItem(key(account));
-  } catch {
-    // Nothing to forget.
-  }
+/** Forgets the account's conversation on this device, with the team's `replies` in it; the
+ * new one. */
+export function clearConversation(
+  account: string,
+  replies: readonly FenekReply[],
+): FenekConversation {
+  const cleared = Math.max(0, ...replies.map((r) => r.at));
+  const fresh = { started: Date.now(), lines: [], cleared };
+  saveConversation(account, fresh);
+  return fresh;
+}
+
+/** What the chat shows: the device's lines, each with its place in the conversation, and
+ * the team's replies since it was last cleared, by time. */
+export function shownLines(
+  { lines, cleared }: FenekConversation,
+  replies: readonly FenekReply[],
+): ({ at: number; line: FenekLine; index: number } | { at: number; reply: FenekReply })[] {
+  return [
+    ...lines.map((line, index) => ({ at: line.at, line, index })),
+    ...replies
+      .filter((reply) => reply.at > cleared)
+      .map((reply) => ({ at: reply.at * 1000, reply })),
+  ].sort((a, b) => a.at - b.at);
 }
 
 /** The latest turns a question takes with it: the player's, and Fenek's own words. */

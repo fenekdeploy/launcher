@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 
 /// Bumped when the rules change, so reports and statistics say which rules
 /// explained a crash.
-pub const ANALYZER_VERSION: u32 = 18;
+pub const ANALYZER_VERSION: u32 = 22;
 
 /// After this many unanswered console questions the launcher ends the game.
 pub const CONSOLE_QUESTION_LIMIT: u32 = 3;
@@ -100,6 +100,9 @@ pub enum CrashKind {
     DebugCrash,
     /// The game wrote a crash report; its category is named.
     GameCrash,
+    /// The game's window stopped responding, and Windows closed the game: the player
+    /// pressed "Close the program", or ended it in Task Manager.
+    NotResponding,
     /// Stopped by another program (not by the launcher's Stop).
     Terminated,
     /// The game asked a question in a console nobody can answer; the launcher
@@ -154,6 +157,7 @@ impl CrashKind {
         Self::ServerHang,
         Self::DebugCrash,
         Self::GameCrash,
+        Self::NotResponding,
         Self::Terminated,
         Self::ConsoleQuestion,
         Self::Unknown,
@@ -201,6 +205,7 @@ impl CrashKind {
             Self::ServerHang => "server_hang",
             Self::DebugCrash => "debug_crash",
             Self::GameCrash => "game_crash",
+            Self::NotResponding => "not_responding",
             Self::Terminated => "terminated",
             Self::ConsoleQuestion => "console_question",
             Self::Unknown => "unknown",
@@ -287,6 +292,19 @@ pub struct CoreDiagnosis {
     /// frames counter (`to.fenek.*`).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub ours: bool,
+    /// The skins mod itself ended the game, not only stood somewhere in the trace.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub skins_fault: Option<SkinsFault>,
+}
+
+/// Which part of the skins mod ended the game: what a launcher can turn off next.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum SkinsFault {
+    /// Drawing the cape, the glow or the cosmetics.
+    Looks,
+    /// Anything else of it.
+    Mod,
 }
 
 impl CoreDiagnosis {
@@ -445,6 +463,9 @@ pub struct CrashInput<'a> {
     pub recommended_heap_mib: Option<u32>,
     /// The launcher ended the game because it kept asking on the console.
     pub console_question: bool,
+    /// The game ended before its main menu, as the launcher saw in its output. False
+    /// where nobody watched it, such as a log given to read.
+    pub loading: bool,
     /// The installation's own JVM options: they come after the launcher's
     /// memory options and win over them.
     pub jvm_options: &'a [String],

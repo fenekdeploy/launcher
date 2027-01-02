@@ -195,6 +195,7 @@ export function SaveRules({
           <Segmented<GameMode>
             label={t.rules.mode}
             fill
+            className={styles.modes}
             value={rules.mode}
             disabled={shut}
             pending={command.pending}

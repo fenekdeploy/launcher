@@ -247,7 +247,7 @@ export function SharePage({
   const [working, setWorking] = useState(false);
   const [sending, setSending] = useState<{ bytes: number; total: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [confirm, setConfirm] = useState<string | null>(null);
+  const [confirm, setConfirm] = useState(false);
   const [result, setResult] = useState<Result>({ step: 'form' });
   const [hiding, setHiding] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
@@ -423,7 +423,7 @@ export function SharePage({
   const start = () => {
     setWorking(true);
     setError(null);
-    setConfirm(null);
+    setConfirm(false);
     setSending(null);
     ipc
       .modsPublish({
@@ -450,7 +450,7 @@ export function SharePage({
         else setAgain((n) => n + 1);
       })
       .catch((e: unknown) => {
-        if (emailNotConfirmed(e)) setConfirm(describeIpcError(e));
+        if (emailNotConfirmed(e)) setConfirm(true);
         else setError(describeIpcError(e));
       })
       .finally(() => {
@@ -879,7 +879,7 @@ export function SharePage({
               </div>
             )}
             {error !== null && <Notice tone="danger">{error}</Notice>}
-            {confirm !== null && <ConfirmEmail text={confirm} onConfirmed={start} />}
+            {confirm && <ConfirmEmail onConfirmed={start} />}
           </WhoCard>
         </section>
       </div>

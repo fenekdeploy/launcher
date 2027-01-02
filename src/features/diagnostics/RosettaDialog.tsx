@@ -5,7 +5,7 @@ import { Icon } from '../../components/Icon';
 import { Loading, LoadingGrid } from '../../components/Loading';
 import { Notice } from '../../components/Notice';
 import type { AppSnapshot, InstanceSummary } from '../../lib/contracts';
-import { ipc } from '../../lib/ipc';
+import { ipc, saidAs } from '../../lib/ipc';
 import { strings } from '../../lib/strings';
 import { useCommand } from '../../lib/useCommand';
 import styles from './RosettaDialog.module.css';
@@ -134,6 +134,7 @@ function RosettaModal({
         else onClose();
       },
       (reason: unknown) => {
+        saidAs(t.failed, reason);
         setPhase(isRosettaCancelled(reason) ? 'cancelled' : 'failed');
       },
     );

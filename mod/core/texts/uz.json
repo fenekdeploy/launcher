@@ -12,6 +12,8 @@
   "rejoin.back": "Olamga avtomatik qaytasiz. Hech narsani bosishingiz shart emas.",
   "rejoin.closed": "Olam egasi uni yopdi yoki server juda ko‘p marta ishdan chiqdi. Olam yana ochilganda qaytishingiz mumkin.",
   "rejoin.closedTitle": "Olam yopiq",
+  "rejoin.lostTitle": "Olam bilan aloqa uzildi",
+  "rejoin.lostWhy": "Sizda yoki olam egasida internet uzildi.",
   "rejoin.menu": "Menyuga",
   "rejoin.title": "Olam qayta ishga tushmoqda…",
   "rejoin.waited": "Kutish: {time}",

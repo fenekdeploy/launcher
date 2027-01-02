@@ -7,6 +7,9 @@ import static org.lwjgl.glfw.GLFW.*;
 import static org.lwjgl.opengl.GL33C.*;
 import static org.lwjgl.system.MemoryStack.stackPush;
 
+import java.awt.Font;
+import java.awt.Graphics2D;
+import java.awt.image.BufferedImage;
 import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
@@ -32,6 +35,23 @@ public final class GameCheck {
     System.setProperty("java.awt.headless", "false");
     if (!java.awt.GraphicsEnvironment.isHeadless()) fail("AWT looks for windows");
     javax.imageio.ImageIO.getReaderFormatNames();
+    // Mods draw their text with AWT's fonts, here the phone's (fontconfig.properties).
+    try {
+      BufferedImage picture = new BufferedImage(200, 40, BufferedImage.TYPE_INT_ARGB);
+      Graphics2D graphics = picture.createGraphics();
+      int drawn = 0;
+      for (String name : new String[] {Font.SANS_SERIF, Font.SERIF, Font.MONOSPACED}) {
+        graphics.setFont(new Font(name, Font.PLAIN, 24));
+        graphics.drawString("Fenek", 4, 30);
+        int before = drawn;
+        for (int pixel : picture.getRGB(0, 0, 200, 40, null, 0, 200)) if (pixel != 0) drawn++;
+        if (drawn == before) fail("a font of AWT draws nothing");
+      }
+      System.out.println("game check fonts " + drawn);
+    } catch (Throwable e) {
+      e.printStackTrace(System.out);
+      fail("AWT has no fonts");
+    }
 
     // The window as the game opens it: through GLFW, here our stand-in
     // (android/game/glfw), on MobileGlues' EGL.

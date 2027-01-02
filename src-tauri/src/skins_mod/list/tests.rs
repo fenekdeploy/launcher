@@ -427,13 +427,26 @@ fn signed_list_features_drive_capabilities_and_allow_remote_overrides() {
         Some(LoaderKind::NeoForge)
     ));
 
-    // Shared Fabric 1.15.2-1.20.1 jar keeps 1.15.2 unguarded and gates world-probe by 1.20+.
-    assert!(!crate::skins_mod::guards_with(
-        Some(&list),
-        "1.15.2",
-        Some(LoaderKind::Fabric)
-    ));
-    assert!(!crate::skins_mod::probes_worlds_with(
+    // Shared Fabric 1.15.2-1.20.1 jar keeps 1.15.2 unguarded before 1.0.81, from which the
+    // mod also opens the world itself before 1.20.
+    let mut before = list.clone();
+    before.version = "1.0.80".to_owned();
+    for (game, there) in [("1.15.2", false), ("1.16.5", false), ("1.20.1", true)] {
+        assert_eq!(
+            crate::skins_mod::probes_worlds_with(Some(&before), game, Some(LoaderKind::Fabric)),
+            there,
+            "{game}"
+        );
+    }
+    for (from, there) in [(&before, false), (&list, true)] {
+        assert_eq!(
+            crate::skins_mod::guards_with(Some(from), "1.15.2", Some(LoaderKind::Fabric)),
+            there,
+            "{}",
+            from.version
+        );
+    }
+    assert!(crate::skins_mod::probes_worlds_with(
         Some(&list),
         "1.15.2",
         Some(LoaderKind::Fabric)
@@ -443,7 +456,7 @@ fn signed_list_features_drive_capabilities_and_allow_remote_overrides() {
         "1.16.5",
         Some(LoaderKind::Fabric)
     ));
-    assert!(!crate::skins_mod::probes_worlds_with(
+    assert!(crate::skins_mod::probes_worlds_with(
         Some(&list),
         "1.16.5",
         Some(LoaderKind::Fabric)

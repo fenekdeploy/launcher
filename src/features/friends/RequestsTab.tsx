@@ -1,3 +1,4 @@
+import { ErrorLine } from '../../components/ErrorLine';
 import { useId, useRef } from 'react';
 import { Button } from '../../components/Button';
 import type { FriendAction, FriendPerson, FriendsView } from '../../lib/contracts';
@@ -63,11 +64,7 @@ export function RequestsTab({
   return (
     <div className={styles.split}>
       <div className={styles.side}>
-        {action.error !== null && (
-          <p className={styles.error} role="alert">
-            {action.error}
-          </p>
-        )}
+        {action.error !== null && <ErrorLine className={styles.error}>{action.error}</ErrorLine>}
         {view.incoming.length > 0 && (
           <section className={styles.group} aria-labelledby={incomingId}>
             <div className={styles.groupHead}>

@@ -17,13 +17,12 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
 /**
  * The guard's Mixin config in the Fabric jar for 1.15.2 to 1.20.1, on only with
- * {@code -Dfenekskins.guard}. The entity's and the item's Mixins fit 1.16 on as they
+ * {@code -Dfenekskins.guard}. The entity's and the item's Mixins fit 1.15.2 on as they
  * are: their methods keep their intermediary names. A block entity ticks in a chunk's
  * bound ticker from 1.17 ({@code GuardBlockEntityMixin}); before, the level ticks each
  * tickable block entity itself, a type gone by 1.20.1, so there the call in
  * {@code Level.tickBlockEntities} is sent through {@link
- * to.fenek.skins.game.TickableGuard} instead. 1.15 has no dimension key for the
- * guard's record: nothing applies there.
+ * to.fenek.skins.game.TickableGuard} instead.
  */
 public final class FabricGuardPlugin implements IMixinConfigPlugin {
     private static final String LEVEL = "net.minecraft.class_1937";
@@ -44,7 +43,7 @@ public final class FabricGuardPlugin implements IMixinConfigPlugin {
     }
 
     private boolean ticksItself() {
-        return minor == 16;
+        return minor == 15 || minor == 16;
     }
 
     @Override
@@ -57,7 +56,7 @@ public final class FabricGuardPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        return minor >= 16 && Guard.on();
+        return minor >= 15 && Guard.on();
     }
 
     @Override

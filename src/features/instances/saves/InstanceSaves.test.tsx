@@ -84,10 +84,13 @@ describe('saveLine', () => {
       'Survival · 1 h · today · in the cloud',
     );
     expect(saveLine(world('W'), { state: 'copy', device: 'Honor 200' }, NOW)).toBe(
-      'Survival · 1 h · today · copy from Honor 200',
+      'copy from Honor 200',
     );
     expect(saveLine(world('W'), { state: 'copy', device: null }, NOW)).toBe(
-      'Survival · 1 h · today · copy from another device',
+      'copy from another device',
+    );
+    expect(saveLine(world('W'), { state: 'hereOnly', device: null }, NOW)).toBe(
+      'this device only · today',
     );
   });
 });
@@ -108,7 +111,7 @@ describe('InstanceSaves', () => {
     render(<InstanceSaves instance={instance} data={data} />);
     const region = screen.getByRole('region', { name: 'Worlds' });
     expect(await within(region).findByText(/in the cloud$/)).toBeTruthy();
-    expect(within(region).getByText(/this device only$/)).toBeTruthy();
+    expect(within(region).getByText(/^this device only/)).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Actions for “Island at the edge”' }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'Keep on this device only' }));
@@ -138,8 +141,8 @@ describe('InstanceSaves', () => {
     });
     render(<InstanceSaves instance={instance} data={data} />);
     const region = screen.getByRole('region', { name: 'Worlds' });
-    expect(await within(region).findByText(/open on Honor 200$/)).toBeTruthy();
-    expect(within(region).getByText(/open on another device$/)).toBeTruthy();
+    expect(await within(region).findByText('open on Honor 200')).toBeTruthy();
+    expect(within(region).getByText('open on another device')).toBeTruthy();
     expect(
       within(region).getByText(
         'One of these worlds is open on another device. Playing it here too will keep both copies.',

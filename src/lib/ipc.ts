@@ -14,7 +14,7 @@ import {
   playerReady,
 } from './launchCheck';
 import { noteCommand } from './shownErrors';
-import { language, localizeError } from './strings';
+import { language, localizeError, noteShown } from './strings';
 import { strings } from './strings';
 import {
   type AchievementsCheck,
@@ -106,6 +106,7 @@ import {
   type LoaderVersion,
   type MutationRequest,
   type ModsImportQueued,
+  type FilmedMod,
   type ModsPackQueued,
   type ModsYoursPick,
   type OperationStarted,
@@ -118,8 +119,14 @@ import {
   type BackupInfo,
   type BackupOverview,
   type Gallery,
+  type PutTouchLayoutPayload,
+  type TouchChanged,
+  type TouchFound,
+  type TouchLayoutFile,
   type TouchLayoutPayload,
   type TouchLayoutView,
+  type TouchLoaded,
+  type TouchPictures,
   type GameServersView,
   type GameServerStatus,
   type GameServersPayload,
@@ -162,7 +169,10 @@ import {
   type FriendAction,
   type FriendRequestResult,
   type FriendsProblem,
+  type FriendInvite,
   type FriendsView,
+  type InviteHost,
+  type InvitePlace,
   type CallView,
   type VoiceDevices,
   type VoiceState,
@@ -332,6 +342,7 @@ import {
   type ModsInstallPayload,
   type ModsNeededBy,
   type ModsLinks,
+  type InviteStep,
   type LinksStep,
   type ModsPack,
   type ModsMoods,
@@ -446,6 +457,7 @@ async function safeToStart(instanceId: string): Promise<boolean> {
   const safety = await invoke<SafetyPrompt | null>('mods_safety_before_launch', {
     instanceId,
   }).catch(() => null);
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- the core may answer with nothing
   return askSafetyBeforeLaunch(safety ?? null);
 }
 
@@ -719,8 +731,29 @@ export const ipc = {
     invoke<GameServersView>('edit_game_servers', { request: mutation(payload, requestId) }),
   touchLayout: (instanceId: string): Promise<TouchLayoutView> =>
     invoke<TouchLayoutView>('touch_layout', { instanceId }),
-  setTouchLayout: (payload: TouchLayoutPayload, requestId?: string): Promise<TouchLayoutView> =>
-    invoke<TouchLayoutView>('set_touch_layout', { request: mutation(payload, requestId) }),
+  setTouchLayout: (payload: TouchLayoutPayload, requestId?: string): Promise<TouchChanged> =>
+    invoke<TouchChanged>('set_touch_layout', { request: mutation(payload, requestId) }),
+  putTouchLayout: (payload: PutTouchLayoutPayload, requestId?: string): Promise<TouchChanged> =>
+    invoke<TouchChanged>('put_touch_layout', { request: mutation(payload, requestId) }),
+  undoTouchLayout: (undo: number, requestId?: string): Promise<void> =>
+    invoke('undo_touch_layout', { request: mutation({ undo }, requestId) }),
+  /** The game's own editor over the last screenshot; whether the player kept the layout. */
+  arrangeTouchLayout: (instanceId: string): Promise<boolean> =>
+    invoke<boolean>('arrange_touch_layout', { instanceId }),
+  touchCode: (instanceId: string): Promise<string> => invoke<string>('touch_code', { instanceId }),
+  /** The saved file's name; null when the player closed the dialog. */
+  saveTouchLayout: (instanceId: string, title: string): Promise<string | null> =>
+    invoke<string | null>('save_touch_layout', { instanceId, title }),
+  loadTouchLayout: (from: 'file' | 'clipboard', title: string): Promise<TouchLoaded> =>
+    invoke<TouchLoaded>('load_touch_layout', { from, title }),
+  readTouchCode: (text: string): Promise<TouchFound | null> =>
+    invoke<TouchFound | null>('read_touch_code', { text }),
+  /** null where no phone answers: the interface places the controls itself. */
+  touchPictures: (
+    instanceId: string | null,
+    layouts: readonly TouchLayoutFile[],
+  ): Promise<TouchPictures | null> =>
+    invoke<TouchPictures | null>('touch_pictures', { instanceId, layouts }),
   openTouchHelp: (language: string): Promise<void> => invoke('open_touch_help', { language }),
   setInstanceLoader: (
     payload: SetInstanceLoaderPayload,
@@ -1173,6 +1206,10 @@ export const ipc = {
     invoke('stats_crash_changes', { step }),
   /** A step of the "Links" dialog, as a word the core knows. */
   statsLinks: (step: LinksStep): Promise<void> => invoke('stats_links', { step }),
+  /** A step of an invite link, as a word the core knows. Nobody waits for it. */
+  statsInvite: (step: InviteStep): void => {
+    void invoke('stats_invite', { step }).catch(() => undefined);
+  },
   /** An anonymous Fenek AI assistant interaction in the launcher. */
   statsFenek: (
     step:
@@ -1201,6 +1238,8 @@ export const ipc = {
   updateSpace: (): Promise<UpdateSpace | null> => invoke<UpdateSpace | null>('update_space'),
   downloadUpdate: (): Promise<UpdateView> => invoke<UpdateView>('download_update'),
   /** Installs the downloaded update and starts the new version. */
+  /** The launcher starts anew: its folder could not be opened. */
+  restartLauncher: (): Promise<void> => invoke('restart_launcher'),
   restartToUpdate: (): Promise<void> => invoke('restart_to_update'),
   dismissWhatsNew: (): Promise<void> => invoke('dismiss_whats_new'),
   /** "Faster": what downloads now goes at full speed although the game runs. */
@@ -1305,6 +1344,15 @@ export const ipc = {
   friendsState: (): Promise<FriendsView> => invoke<FriendsView>('friends_state'),
   friendsRequest: (nick: string): Promise<FriendRequestResult> =>
     invoke<FriendRequestResult>('friends_request', { nick }),
+  /** The player's own invite link; `renew` changes it. */
+  friendsInvite: (renew = false): Promise<FriendInvite> =>
+    invoke<FriendInvite>('friends_invite', { renew }),
+  friendsInviteLook: (code: string): Promise<InviteHost> =>
+    invoke<InviteHost>('friends_invite_look', { code }),
+  friendsInviteJoin: (code: string): Promise<void> => invoke('friends_invite_join', { code }),
+  /** Opens a messenger with the message, or with null a phone's share sheet. */
+  friendsInviteSend: (code: string, text: string, place: InvitePlace | null): Promise<void> =>
+    invoke('friends_invite_send', { code, text, place }),
   friendsAct: (action: FriendAction, id: string): Promise<void> =>
     invoke('friends_act', { action, id }),
   /** Minecraft's own friends of a Microsoft account. */
@@ -1412,6 +1460,8 @@ export const ipc = {
   /** Sends one question Fenek could not answer to the help's list, on the player's press. */
   fenekSuggest: (question: string, lang: string): Promise<void> =>
     invoke('fenek_suggest', { question, lang }),
+  /** The player saw the team's replies written up to `at` (Unix seconds). */
+  fenekRepliesSeen: (at: number): Promise<void> => invoke('fenek_replies_seen', { at }),
   fenekOpenHelp: (path: string): Promise<void> => invoke('fenek_open_help', { path }),
   /** The way to the screen an answer shows, or null for one this launcher does not show. */
   fenekShowWay: (shot: FenekShot): Promise<FenekWay | null> =>
@@ -1789,6 +1839,18 @@ export const ipc = {
     invoke<ModsPackQueued>('mods_enqueue_mood_install', {
       request: mutation(payload, requestId),
     }),
+  /** A Studio mod's filming worlds, by its slug. */
+  filmingWorlds: (slug: string): Promise<FilmedMod> =>
+    invoke<FilmedMod>('filming_worlds', { slug }),
+  /** The picture of one of its places, as a `data:` address. */
+  filmingPicture: (slug: string, place: string): Promise<string> =>
+    invoke<string>('filming_picture', { slug, place }),
+  /** Makes an installation with the mod and a filming world, and queues its install. */
+  filmingCreate: (
+    payload: { slug: string; place: string; displayName: string; worldName: string },
+    requestId?: string,
+  ): Promise<ModsPackQueued> =>
+    invoke<ModsPackQueued>('filming_create', { request: mutation(payload, requestId) }),
   /** Creates one or more imported installations and queues copying + Minecraft/loader install in Downloads. */
   modsEnqueueImport: (
     builds: {
@@ -2425,6 +2487,8 @@ export const ipc = {
   worldsImport: (payload: WorldsImportPayload): Promise<WorldsRoom | null> =>
     invoke<WorldsRoom | null>('worlds_import', { payload }),
   /** Calls off a world waiting for its mods, or puts away one that was not made. */
+  /** Sends the mods nobody has to friends with the world: a waiting one, or the running game's. */
+  worldsPassMods: (id: string | null): Promise<void> => invoke('worlds_pass_mods', { id }),
   worldsWaitingDrop: (id: string): Promise<void> => invoke('worlds_waiting_drop', { id }),
   /** The mods of a world on this computer, by name, for its room page. */
   worldsWorldMods: (world: string): Promise<WorldsWorldMod[]> =>
@@ -2706,6 +2770,15 @@ export function isLauncherError(error: unknown): error is LauncherError {
 const TAURI_REFUSAL = /^(?:Command \S+ not (?:allowed by ACL|found)|\S+ not allowed\b)/;
 
 /** Converts an unknown IPC rejection into a message that is safe to show. */
+/**
+ * A screen's own words for a failure, `text`, in place of the core's: the report under
+ * them still names the error behind.
+ */
+export function saidAs(text: string, error: unknown): string {
+  if (isLauncherError(error)) noteShown(text, error);
+  return text;
+}
+
 export function describeIpcError(error: unknown): string {
   if (isLauncherError(error) && error.message.length > 0) {
     return localizeError(error);
@@ -2795,6 +2868,13 @@ function listenTo<T>(name: string, handler: (payload: T) => void): () => void {
 /** Something may have been earned: a word the achievements count was noted. */
 export function onAchievementsChanged(handler: () => void): () => void {
   return listenTo<null>('achievements://changed', () => {
+    handler();
+  });
+}
+
+/** Somebody came by the player's invite link or brought a reward. */
+export function onInviteChanged(handler: () => void): () => void {
+  return listenTo<null>('friends://invite', () => {
     handler();
   });
 }

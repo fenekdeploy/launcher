@@ -1,10 +1,10 @@
 import { Component, useState, type ErrorInfo, type ReactNode } from 'react';
 import { Button } from '../../components/Button';
-import { Notice } from '../../components/Notice';
+import { FailedCard, RetryButton } from '../../components/LoadFailed';
 import { reportFrontendError } from '../../lib/ipc';
+import { reportShown } from '../reviews/openReview';
 import { strings } from '../../lib/strings';
 import { ReportDialog } from './ReportDialog';
-import styles from './Reports.module.css';
 
 const t = strings.reports;
 
@@ -66,38 +66,37 @@ export class ErrorBoundary extends Component<BoundaryProps, BoundaryState> {
 function Broken({ failureId, onRetry }: { failureId: string | null; onRetry: () => void }) {
   const [reporting, setReporting] = useState(false);
   return (
-    <Notice tone="danger">
-      <div className={styles.offer}>
-        <p>
-          <strong>{t.brokenTitle}</strong>
-        </p>
-        <p>{t.brokenBody}</p>
-        <div className={styles.actions}>
-          <Button variant="primary" onClick={onRetry}>
-            {t.tryAgain}
-          </Button>
+    <>
+      <FailedCard
+        whole
+        reportButton={
           <Button
+            variant="ghost"
             onClick={() => {
-              window.location.reload();
+              // Not written down, the failure still has the review form.
+              if (failureId === null)
+                reportShown({ category: 'launcher', subcategory: 'interface' });
+              else setReporting(true);
             }}
           >
-            {t.reload}
+            {strings.reports.reportShown}
           </Button>
-        </div>
-        {failureId !== null && (
-          <div className={styles.links}>
+        }
+        title={t.brokenTitle}
+        text={t.brokenBody}
+        actions={
+          <>
+            <RetryButton onRetry={onRetry} />
             <Button
-              variant="ghost"
-              size="small"
               onClick={() => {
-                setReporting(true);
+                window.location.reload();
               }}
             >
-              {t.offer}
+              {t.reload}
             </Button>
-          </div>
-        )}
-      </div>
+          </>
+        }
+      />
       {reporting && failureId !== null && (
         <ReportDialog
           subject={{ type: 'launcher', failureId }}
@@ -106,6 +105,6 @@ function Broken({ failureId, onRetry }: { failureId: string | null; onRetry: () 
           }}
         />
       )}
-    </Notice>
+    </>
   );
 }

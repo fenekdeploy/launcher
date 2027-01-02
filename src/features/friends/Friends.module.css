@@ -1375,6 +1375,18 @@
   white-space: nowrap;
 }
 
+.who .presence {
+  align-items: flex-start;
+}
+
+.who .presenceText {
+  white-space: normal;
+}
+
+.who .dot {
+  margin-block-start: 0.4em;
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -2439,6 +2451,46 @@ button.shotPicture:focus-visible {
   white-space: nowrap;
 }
 
+/* The team's reply to a complaint about an answer: a card with the launcher's mark and an
+   accent edge, so nobody takes it for an answer of Fenek's. */
+.teamReply {
+  display: grid;
+  gap: var(--space-2);
+  border: 1px solid var(--color-accent);
+  background: var(--color-surface);
+}
+
+.teamHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.teamLogo {
+  inline-size: 34px;
+  block-size: 34px;
+}
+
+.teamWho {
+  display: grid;
+  line-height: 1.25;
+}
+
+.teamName {
+  color: var(--color-accent-text);
+}
+
+.teamText {
+  margin: 0;
+}
+
+.teamQuote,
+.teamQuote:hover {
+  margin: 0;
+  background: color-mix(in srgb, var(--color-accent) 9%, transparent);
+  cursor: default;
+}
+
 .bubbleWithReply {
   display: flex;
   flex-direction: column;
@@ -2802,4 +2854,24 @@ button.shotPicture:focus-visible {
   :global(:root[data-android]) .chatBack {
     display: grid;
   }
+}
+
+/* A phone: joining the call is its picture alone, so the group's name stays whole. */
+:root[data-android] .chatMenu > button[data-icon-start='headphones'] {
+  gap: 0;
+  inline-size: 2rem;
+  padding: 0;
+  font-size: 0;
+}
+
+:root[data-android] .chatMenu > button[data-icon-start='headphones'] > svg {
+  margin: 0;
+}
+
+/* What a shared pack is: every fact in sight, in two lines where a chat is narrow. */
+.packFacts {
+  text-wrap: balance;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 400;
 }

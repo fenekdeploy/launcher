@@ -263,6 +263,7 @@ impl LastGame {
             window_retry: false,
             window_restarted: false,
             mac_window_ahead: false,
+            drew: None,
             window_opened: true,
             startup: None,
         })
@@ -524,6 +525,8 @@ mod tests {
             signature: String::new(),
             fix: CrashFix::default(),
             ours: false,
+            skins_fault: None,
+            skins_eased: None,
             changes: None,
             in_world: None,
         }

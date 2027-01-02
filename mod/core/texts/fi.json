@@ -12,6 +12,8 @@
   "rejoin.back": "Palaat maailmaan automaattisesti. Mitään ei tarvitse painaa.",
   "rejoin.closed": "Isäntä sulki maailman tai sen palvelin kaatui liian usein. Voit palata, kun maailma avataan uudelleen.",
   "rejoin.closedTitle": "Maailma on suljettu",
+  "rejoin.lostTitle": "Yhteys maailmaan katkesi",
+  "rejoin.lostWhy": "Sinun tai maailman isännän nettiyhteys katkesi.",
   "rejoin.menu": "Valikkoon",
   "rejoin.title": "Maailma käynnistyy uudelleen…",
   "rejoin.waited": "Odotettu {time}",

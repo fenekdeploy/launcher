@@ -43,6 +43,8 @@ const OUTPUT_LINES: usize = 1500;
 const OUTPUT_HEAD_LINES: usize = 300;
 /// The most of a file the start of the output may take.
 const OUTPUT_HEAD_BYTES: usize = 96 * 1024;
+/// How much of the start of Java's error file a report keeps.
+const JVM_ERROR_HEAD_BYTES: usize = 192 * 1024;
 /// Mod files of one installation listed in a report, and hashed.
 const MAX_MODS_LISTED: usize = 600;
 const MAX_MODS_HASHED: usize = 400;
@@ -277,6 +279,28 @@ pub(crate) fn newest(text: &str, max: usize) -> String {
     format!("{header}{rest}")
 }
 
+/// The oldest part of a text in at most `max` bytes.
+fn oldest(text: &str, max: usize) -> &str {
+    let mut cut = text.len().min(max);
+    while !text.is_char_boundary(cut) {
+        cut -= 1;
+    }
+    &text[..cut]
+}
+
+/// Java's own error file: what it names first, the crashed thread with its stack and
+/// registers, and the end with the computer's memory. A phone's file is longer than a
+/// report takes, for its list of some thousand pieces of memory, which goes first.
+fn jvm_error(text: &str) -> String {
+    if text.len() <= MAX_FILE_BYTES {
+        return text.to_owned();
+    }
+    let head = oldest(text, JVM_ERROR_HEAD_BYTES);
+    let head = head.rfind('\n').map_or(head, |end| &head[..=end]);
+    let rest = newest(&text[head.len()..], MAX_FILE_BYTES - head.len());
+    format!("{head}{rest}")
+}
+
 /// The start and the end of a game's output: the start names Java, the
 /// loader, the mods and the errors of loading them, the end shows the crash.
 fn start_and_end(text: &str) -> String {
@@ -284,14 +308,8 @@ fn start_and_end(text: &str) -> String {
     if lines.len() <= OUTPUT_HEAD_LINES + OUTPUT_LINES {
         return newest(&lines.join("\n"), MAX_FILE_BYTES);
     }
-    let mut head = lines[..OUTPUT_HEAD_LINES].join("\n");
-    if head.len() > OUTPUT_HEAD_BYTES {
-        let mut cut = OUTPUT_HEAD_BYTES;
-        while !head.is_char_boundary(cut) {
-            cut -= 1;
-        }
-        head.truncate(cut);
-    }
+    let head = lines[..OUTPUT_HEAD_LINES].join("\n");
+    let head = oldest(&head, OUTPUT_HEAD_BYTES);
     let left = lines.len() - OUTPUT_HEAD_LINES - OUTPUT_LINES;
     let tail = lines[lines.len() - OUTPUT_LINES..].join("\n");
     let tail = newest(&tail, MAX_FILE_BYTES - head.len() - 64);
@@ -894,6 +912,8 @@ impl Reports {
                         // No world name, options or configs from the changes.
                         let text = if name == crate::launch::crash::DIAGNOSIS_FILE {
                             crate::launch::crash::world::for_report(&text)
+                        } else if name == crate::launch::crash::JVM_ERROR_COPY {
+                            jvm_error(&text)
                         } else {
                             text
                         };

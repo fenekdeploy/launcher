@@ -1,4 +1,4 @@
-import type { CrashKind, CrashNote } from '../../lib/contracts';
+import type { CrashDiagnosis, CrashKind, CrashNote } from '../../lib/contracts';
 import { strings } from '../../lib/strings';
 import { crashValues, type CrashValues } from './crashValues';
 
@@ -32,6 +32,9 @@ function texts(kind: CrashKind, details: Record<string, string>): KindTexts {
   if (kind === 'game_crash' && details.area === 'loader_mod_list') {
     return strings.crash.loaderModList as unknown as KindTexts;
   }
+  if (kind === 'not_responding' && details.area === 'loading') {
+    return strings.crash.windowLoading;
+  }
   if (kind === 'native_crash' && details.area === 'macos_window') {
     return strings.crash.macWindow;
   }
@@ -47,8 +50,17 @@ export function crashTitle(kind: CrashKind, details: Record<string, string> = {}
 }
 
 /** What happened and what to do, in the current language. */
-export function crashText(note: CrashNote): { title: string; cause: string; fix: string } {
-  const message = texts(note.kind, note.details);
+export function crashText(note: CrashNote & Pick<CrashDiagnosis, 'skinsEased'>): {
+  title: string;
+  cause: string;
+  fix: string;
+} {
+  const message =
+    note.skinsEased === undefined
+      ? texts(note.kind, note.details)
+      : note.skinsEased === 'looks'
+        ? strings.crash.skinsLooks
+        : strings.crash.skinsAway;
   return {
     title: say(message.title, note.details),
     cause: say(message.cause, note.details),

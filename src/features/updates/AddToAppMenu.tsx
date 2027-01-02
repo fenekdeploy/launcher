@@ -4,7 +4,7 @@ import { Dialog } from '../../components/Dialog';
 import dialog from '../../components/Dialog.module.css';
 import { Notice } from '../../components/Notice';
 import type { AddedToAppMenu } from '../../lib/contracts';
-import { ipc } from '../../lib/ipc';
+import { ipc, saidAs } from '../../lib/ipc';
 import { strings } from '../../lib/strings';
 
 const t = strings.appMenu;
@@ -55,7 +55,8 @@ export function MenuQuestion({ onClose }: { onClose: () => void }) {
         if (added === 'added') onClose();
         else setFailure(added);
       })
-      .catch(() => {
+      .catch((e: unknown) => {
+        saidAs(t.failed, e);
         setPending(false);
         setFailure('failed');
       });

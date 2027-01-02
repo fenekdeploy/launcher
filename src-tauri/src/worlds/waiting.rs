@@ -96,16 +96,12 @@ struct Entry {
 impl Entry {
     /// Nothing more will happen by itself.
     fn stopped(&self) -> bool {
-        self.view.failed.is_some()
-            || self
-                .view
-                .mods
-                .iter()
-                .any(|m| m.state == MissingState::NotFound)
+        self.view.failed.is_some() || self.view.mods.iter().any(MissingMod::stopped)
     }
 
     /// What a look at the mods found, and when the next one is due.
-    fn looked(&mut self, mods: Vec<MissingMod>, now: Instant) {
+    fn looked(&mut self, mut mods: Vec<MissingMod>, now: Instant) {
+        pack::remember(&self.view.mods, &mut mods);
         self.view.slow = mods.iter().any(MissingMod::on_the_way)
             && now.saturating_duration_since(self.since) >= SLOW_AFTER;
         self.view.mods = mods;
@@ -188,6 +184,32 @@ impl Waiting {
         Ok(())
     }
 
+    /// The installation of a world that stopped and its mods to pass to friends, now
+    /// marked as being passed.
+    pub(super) fn pass(&self, id: &str) -> Option<(InstanceId, Vec<super::pass::Meant>)> {
+        let mut list = lock(&self.list);
+        let List { account, entries } = &mut *list;
+        let entry = entries
+            .iter_mut()
+            .find(|e| e.view.id == id && e.owner == *account && !e.busy)?;
+        if entry.view.failed.is_some() {
+            return None;
+        }
+        let names = super::pass::start(&mut entry.view.mods)?;
+        entry.busy = true;
+        Some((entry.view.instance_id, names))
+    }
+
+    /// What became of the mods passed; a world still on its way is looked at right now.
+    pub(super) fn passed(&self, id: &str, files: &[super::pass::Meant], done: &super::pass::Done) {
+        self.change(id, |e| {
+            e.busy = false;
+            super::pass::finish(&mut e.view.mods, files, done);
+            e.since = Instant::now();
+            e.next = e.since;
+        });
+    }
+
     fn remove(&self, id: &str) {
         lock(&self.list).entries.retain(|e| e.view.id != id);
     }
@@ -244,7 +266,7 @@ impl Waiting {
 }
 
 /// The launcher account signed in now.
-fn account_of(state: &AppState) -> Option<String> {
+pub(super) fn account_of(state: &AppState) -> Option<String> {
     state.accounts_file().launcher_account.map(|a| a.id)
 }
 
@@ -364,7 +386,8 @@ impl Worlds {
         request: NewWorld,
         mut missing: Vec<MissingMod>,
     ) {
-        pack::look_again(&mods.client, &mut missing).await;
+        let catalog = self.client.catalog(&mods.client).await;
+        pack::look_again(&catalog, &mut missing).await;
         // One held back as harmful would stay "being checked" for ever.
         let harmful = pack::found_harmful(&missing, &*mods.harmful_best_effort(state).await);
         self.account_now(state);

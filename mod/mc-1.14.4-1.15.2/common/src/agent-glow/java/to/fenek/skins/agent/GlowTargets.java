@@ -33,8 +33,8 @@ public final class GlowTargets {
     public static void cape(PlayerModel<?> model, float scale, CapeLayer layer, AbstractClientPlayer player,
             float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw,
             float headPitch, float size) {
-        model.renderCloak(scale);
-        GlowLayer.cape(model, player, scale);
+        GlowLayer.cape(model, scale, layer, player, limbSwing, limbSwingAmount, partialTick, ageInTicks, netHeadYaw,
+                headPitch, size);
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})

@@ -1,3 +1,4 @@
+import { ErrorLine } from '../../components/ErrorLine';
 import { type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { type MenuItem, MoreMenu } from '../../app/MoreMenu';
 import { Button } from '../../components/Button';
@@ -45,7 +46,7 @@ const tones: Record<AccountState, StatusTone> = {
 
 /** Official pages that help with a given state. Opened by Rust via an allowlist. */
 /** The account help links; the public mirror's page is linked where it serves files. */
-type AccountLink = Exclude<ExternalLink, 'public_mirror' | 'discord' | 'reddit'>;
+type AccountLink = Exclude<ExternalLink, 'public_mirror' | 'discord' | 'reddit' | 'contact'>;
 
 const helpLinks: Partial<Record<AccountState, AccountLink[]>> = {
   no_access: ['buy_minecraft', 'minecraft_help'],
@@ -525,9 +526,9 @@ function NewName({ mode, onClose }: { mode: string; onClose: () => void }) {
           <Button onClick={onClose}>{a.launcherCancel}</Button>
         </div>
         {add.error !== null && (
-          <p id={errorId} className={styles.error} role="alert">
+          <ErrorLine id={errorId} className={styles.error}>
             {add.error}
-          </p>
+          </ErrorLine>
         )}
         <p id={hintId} className={styles.hint}>
           {a.nameHint} {a.nameKeys}

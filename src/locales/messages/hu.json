@@ -245,7 +245,6 @@
         "empty": "Még nincsenek videóid. Tegyél közzé egy videót a saját linkeddel a leírásában, majd add hozzá itt.",
         "open": "Megnyitás",
         "recheck": "Újraellenőrzés",
-        "recheckAt": "Újraellenőrzés {time} után",
         "views": "{count, plural, one {# megtekintés} other {# megtekintés}}",
         "earned": "kereset: {amount}",
         "window": "Elszámolási időszak",
@@ -716,11 +715,16 @@
     },
     "bootstrap": {
       "loading": "A Launcher betöltése…",
-      "errorTitle": "Nem sikerült kapcsolódni a Launcher magjához",
+      "errorTitle": "A launcher nem válaszol",
       "retry": "Újra",
-      "unavailableTitle": "A Launcher adatai nem érhetők el",
+      "unavailableTitle": "Nem nyitható meg a launcher mappája",
       "noResponse": "A Launcher magja nem válaszolt.",
-      "refused": "A Launcher hibája miatt nem sikerült. Indítsa újra a Launchert, és próbálja meg még egyszer, vagy frissítse."
+      "refused": "A Launcher hibája miatt nem sikerült. Indítsa újra a Launchert, és próbálja meg még egyszer, vagy frissítse.",
+      "errorText": "Próbáld újra. Ha nem segít, zárd be a launchert, és nyisd meg újra.",
+      "unavailableText": "Ha a mappa külső meghajtón van, csatlakoztasd a meghajtót, majd indítsd újra a launchert.",
+      "lockedTitle": "A launcher már nyitva van",
+      "lockedText": "Egy másik, nyitva lévő launcher használja a játékaid mappáját. Zárd be, majd indítsd újra ezt a launchert.",
+      "restart": "Újraindítás"
     },
     "accountView": {
       "signInAgain": "Újbóli bejelentkezés",
@@ -796,7 +800,7 @@
       "launcherLabel": "{name} (Launcher-fiók)",
       "launcherCheck": "Újraellenőrzés",
       "launcherChecking": "Ellenőrzés…",
-      "launcherNowConfirmed": "E-mail-cím megerősítve: most már eléred a barátokat és a csevegéseket.",
+      "launcherNowConfirmed": "E-mail-cím megerősítve. Most már hozzáadhatsz barátokat és cseveghetsz velük.",
       "launcherStillNotConfirmed": "Még nincs megerősítve. Nyisd meg az e-mailben lévő hivatkozást, majd ellenőrizd újra.",
       "playMode": "Indítási mód",
       "modeDemo": "Demó",
@@ -822,8 +826,8 @@
       "gameFull": "Teljes játék",
       "installs": "{count, plural, =0 {Nincs telepítés} one {# telepítés} other {# telepítés}}",
       "defaultFor": "Alapértelmezett játékos: {name}",
-      "defaultNote": "Azok a telepítések, amelyekhez nincs külön játékos megadva, a kijelölt játékossal indulnak. Jelenleg: {name}.",
-      "defaultNoneNote": "Nincs kijelölt játékos. A saját játékos nélküli telepítések addig nem indulnak el, amíg ki nem jelölsz valakit.",
+      "defaultNote": "Azok a telepítések, amelyekhez nincs külön játékos megadva, az alapértelmezett játékossal indulnak. Jelenleg: {name}.",
+      "defaultNoneNote": "Nincs alapértelmezett játékos. A saját játékos nélküli telepítések addig nem indulnak el, amíg ki nem választasz egyet.",
       "rowActions": "További műveletek: {name}",
       "removeFromLauncher": "Eltávolítás a Launcherből",
       "removeName": "Név eltávolítása",
@@ -848,7 +852,7 @@
       "launcherDeleteMenuHint": "Megnyitja a fiókszerver oldalát, ahol szükséged lesz a jelszavadra",
       "modeTitle": "Játék Microsoft nélkül",
       "modeWhat": "Mit jelent ez?",
-      "modeExplain": "A Launcher-fiókokkal és a fiók nélküli nevekkel így játszhatsz. Demó: öt játékbeli nap, többjátékos mód nélkül. Offline: a teljes játék fiókellenőrzés nélkül, de csak addig, amíg ezen a gépen van egy olyan Microsoft-fiók, amelyhez megvásárolt játék tartozik.",
+      "modeExplain": "Fenek-fiókkal vagy fiók nélkül, csak játékosnévvel ezekben a módokban játszhatsz. Demó: öt játékbeli nap, többjátékos mód nélkül. Offline: a teljes játék fiókellenőrzés nélkül, de csak addig, amíg ezen a gépen van egy olyan Microsoft-fiók, amellyel megvásárolták a Minecraftot.",
       "modeAddMicrosoft": "Microsoft-fiók hozzáadása",
       "helpTitle": "Súgó",
       "firstIntro": "Válaszd ki, melyik játékossal játszol. A játék indításához adj hozzá egy Microsoft-fiókot, Launcher-fiókot vagy nevet.",
@@ -1092,7 +1096,6 @@
             "cape": "Nincs több hely a ruhatárban a köpenyeknek. Távolíts el egyet, hogy újat menthess.",
             "set": "Nincs több hely a ruhatárban az összeállításoknak. Távolíts el egyet, hogy újat menthess."
           },
-          "retry": "Újra",
           "noPicture": "A kép nem töltődött be.",
           "trying": {
             "label": "Próba",
@@ -1105,7 +1108,8 @@
             "noCape": "Ebben az összeállításban nincs köpeny, ezért a most viselt köpenyedet levesszük.",
             "cancel": "Mégse",
             "more": "További műveletek"
-          }
+          },
+          "signedOutTitle": "Jelentkezz be újra"
         },
         "newSkin": {
           "back": "Ruhatár",
@@ -1900,7 +1904,7 @@
           "noAccount": "Adjon hozzá egy Minecrafttal rendelkező Microsoft-fiókot a „Fiókok” résznél, hogy magában a Minecraftban is felvehessen kinézeteket.",
           "loading": "Minecraft lekérdezése…",
           "retry": "Újra",
-          "separate": "A Launcherben és a Minecraftban használt kinézeted különálló. Az elsőt a Launcher modját használó játékosok látják, a másodikat mindenki.",
+          "separate": "Ha Fenek-fiókkal játszol, a launcherben beállított skinedet a modunkat használó játékosok látják. Microsoft-fiókkal mindenki a Minecraft-skinedet látja.",
           "problems": {
             "no_account": "Ez a Microsoft-fiók már nincs a Launcherben.",
             "sign_in": "Jelentkezzen be újra a Microsoft-fiókjába a „Fiókok” résznél.",
@@ -2089,7 +2093,10 @@
             "flower_pauldron": "Virágzó vállvért",
             "photo_camera": "Régi fényképezőgép",
             "ribbon_bow": "Nagy szalagmasni",
-            "jousting_pennant": "Lovagi zászlócska"
+            "jousting_pennant": "Lovagi zászlócska",
+            "lightning_wings": "Villámszárnyak",
+            "storm_crown": "Viharkorona",
+            "storm_cub": "Viharsárkányfióka"
           }
         },
         "guest": {
@@ -2218,12 +2225,25 @@
       "launcherEmailSave": "Mentés",
       "launcherEmailFixed": "Elküldtük a hivatkozást erre a címre: {email}. Nyisd meg az e-mail-címed megerősítéséhez.",
       "launcherEmailBounced": "az e-mail nem érkezett meg",
-      "launcherBouncedHint": "Az e-mail visszaérkezett: nincs ilyen postafiók. Ellenőrizze és javítsa ki a címet, és küldünk egy új e-mailt."
+      "launcherBouncedHint": "Az e-mail visszaérkezett: nincs ilyen postafiók. Ellenőrizze és javítsa ki a címet, és küldünk egy új e-mailt.",
+      "launcherEmailFull": "megtelt a postafiók",
+      "launcherFullHint": "Nem tudtuk kézbesíteni az e-mailt, mert megtelt a postafiókod. Törölj néhány levelet, majd kattints a „Levél újraküldése” gombra, vagy adj meg másik e-mail-címet."
     },
     "confirmEmail": {
       "resent": "E-mail elküldve. Nézd meg a spam mappát is.",
-      "openAccounts": "Fiókok megnyitása",
-      "text": "Ez az e-mail-címed megerősítése után nyílik meg. Nyisd meg az elküldött e-mailben lévő hivatkozást, majd kattints az „Újraellenőrzés” gombra."
+      "text": "Ez az e-mail-címed megerősítése után nyílik meg.",
+      "title": "Már csak az e-mail-címedet kell megerősítened",
+      "how": "Nyisd meg a levélben lévő linket, majd kattints az „Újraellenőrzés” gombra.",
+      "late": "A levelek most a szokásosnál lassabban érkeznek meg, néha csak néhány óra múlva. A tiéd is magától megérkezik, nem kell újraküldened.",
+      "change": "Módosítás",
+      "sending": "Küldés…",
+      "sent": "Elküldve",
+      "changed": "Elküldtük a linket az új címre.",
+      "bounced": "Visszajött a levelünk: ilyen postafiók nincs. Ellenőrizd a címet.",
+      "notYet": "Még nincs megerősítve. Nyisd meg az e-mailben lévő linket. Ha nem találod a levelet, nézd meg a Levélszemét mappát is.",
+      "again": "Újraküldés",
+      "notYetLate": "Még nincs megerősítve: a levél úton van.",
+      "full": "Megtelt a postafiókod, ezért a levelünk nem fért el. Törölj néhány levelet, majd kattints az „Újraküldés” gombra."
     },
     "phoneSignIn": {
       "title": "Belépés telefonról",
@@ -3132,6 +3152,11 @@
           "title": "A játék a Javán kívül omlott össze a telefonon",
           "cause": "A játék natív kódban omlott össze{module, select, none {} other { ({module})}}{signal, select, none {} other {, jelzés: {signal}}}.",
           "fix": "Indítsd újra a játékot. Ha a hiba ismétlődik, küldd el a hibajelentést, hogy kideríthessük, mi okozza a hibát ezen a telefonon."
+        },
+        "not_responding": {
+          "title": "A játék lefagyott, ezért bezártuk",
+          "cause": "A játék ablaka nem válaszolt, ezért bezártuk. Legtöbbször ilyenkor kevés a memória a játéknak, vagy más programok terhelik a gépet.",
+          "fix": "Zárd be a többi programot, és indítsd el újra a játékot. Ha megint lefagy, csökkentsd a látótávolságot, vagy kapcsold ki a shadereket."
         }
       },
       "helper": {
@@ -3315,6 +3340,21 @@
         "title": "A védelem leállította a LabyModot",
         "cause": "A LabyMod fájljai megváltoztak vagy megsérültek, ezért a Launcher nem engedte futtatni őket.",
         "fix": "Kattints a Javítás gombra, és a Launcher újra letölti ezeket a fájlokat."
+      },
+      "windowLoading": {
+        "title": "Betöltés közben bezártuk a játékot",
+        "cause": "A játék ablaka lefagyott, ezért bezártuk. A nagy modcsomagok indításkor pár percre lefagynak. Ez normális, csak várj.",
+        "fix": "Indítsd el újra a játékot, és ne nyúlj az ablakához, még akkor sem, ha a Windows szerint nem válaszol. Előtte zárd be a többi programot, így gyorsabban betölt a játék."
+      },
+      "skinsLooks": {
+        "title": "Hiba történt a Fenek Skins-modunkban",
+        "cause": "Ez a mi hibánk, te nem rontottál el semmit. Ebben a telepítésben már kikapcsoltuk a lobogó köpenyt és a díszítőelemeket. A skined megmarad, nyugodtan játssz tovább.",
+        "fix": "Minden magától visszaáll, amint megjelenik a Fenek Skins javított változata, vagy módosítod a modjaidat. A jelentésed segít, hogy hamarabb kijavíthassuk a hibát."
+      },
+      "skinsAway": {
+        "title": "Hiba történt a Fenek Skins-modunkban",
+        "cause": "Ez a mi hibánk, te nem rontottál el semmit. A Fenek Skins-modot már eltávolítottuk ebből a telepítésből, nyugodtan játssz tovább. Ha megjavítottuk, magától visszakerül.",
+        "fix": "Minden magától visszaáll, amint megjelenik a Fenek Skins javított változata, vagy módosítod a modjaidat. A jelentésed segít, hogy hamarabb kijavíthassuk a hibát."
       }
     },
     "reports": {
@@ -3349,8 +3389,7 @@
       "tellMore": "További részletek",
       "reportShown": "Hiba jelentése",
       "brokenTitle": "Ez a képernyő nem jeleníthető meg",
-      "brokenBody": "Hiba történt a Launcher ablakában, de a többi része továbbra is működik. Próbálja újra, töltse újra az ablakot, vagy küldjön jelentést.",
-      "tryAgain": "Újra",
+      "brokenBody": "A többi rész továbbra is működik. Próbáld újra. Ha nem segít, töltsd újra az ablakot.",
       "reload": "Ablak újratöltése",
       "offerShort": "Jelentés küldése",
       "refused": "A szolgáltatás nem fogadta el a jelentést, így nem jutott el hozzánk. Ha újra előfordul a hiba, írj nekünk."
@@ -5066,7 +5105,10 @@
         "tooBig": "Ebben a modcsomagban {count, plural, one {# mod} other {# mod}} van. Körülbelül {needs} GB memóriára van szüksége, de ezen a telefonon a játék csak körülbelül {gets} GB-ot kap.",
         "forComputer": "Mentés számítógépes használatra",
         "savedForComputer": "Mentve számítógépes használatra",
-        "installAnyway": "Telepítés mégis"
+        "installAnyway": "Telepítés mégis",
+        "tooBigPc": "Ennek a modcsomagnak kb. {needs} GB memóriára van szüksége, de ezen a gépen a játék kb. {gets} GB-ot kap. Lefagyhat vagy összeomolhat.",
+        "videoReview": "Videós bemutató",
+        "videoWatch": "Megnézem, {count, plural, one {# perc} other {# perc}}"
       },
       "add": {
         "title": "{title} hozzáadása: {name}",
@@ -6548,7 +6590,7 @@
         "signed_out": "Jelentkezz be újra a Launcher-fiókodba.",
         "network": "A világokat kezelő szerverünk nem érhető el. Ellenőrizd az internetkapcsolatodat.",
         "server": "A világokat kezelő szerverünk most nem működik. Próbáld újra később.",
-        "too_many": "Túl sok próbálkozás. Várj egy percet.",
+        "too_many": "Túl sok próbálkozás. Próbáld újra később.",
         "invalid": "A világokat kezelő szerverünk nem fogadta el ezt a kérést.",
         "not_found": "Ez a szoba már nem létezik.",
         "forbidden": "Ezt csak a szoba tulajdonosa vagy egy kezelője teheti meg.",
@@ -6839,7 +6881,13 @@
         "missingMany": "Ezeket a modokat nem találtuk. Ettől még játszhattok velük együtt: kérd meg a barátodat, hogy ő is telepítse őket, majd hívd meg az egyjátékos világodból.",
         "stop": "Mégse",
         "remove": "Eltávolítás",
-        "play": "Játék indítása"
+        "play": "Játék indítása",
+        "passOne": "Ez a mod nincs a katalógusban: {mod}. A világgal együtt elküldhetjük a barátaidnak.",
+        "passMany": "Ezek a modok nincsenek a katalógusban. A világgal együtt elküldhetjük őket a barátaidnak.",
+        "pass": "{count, plural, one {Mod küldése} other {Modok küldése}}",
+        "passed": "{count, plural, one {Ellenőrizzük a mododat. Ha kész, a világod automatikusan létrejön.} other {Ellenőrizzük a modjaidat. Ha mind kész, a világod automatikusan létrejön.}}",
+        "refusedOne": "Ez a mod nem ment át az ellenőrzésen: {mod}. Távolítsd el a telepítésből, és hozd létre újra a világot.",
+        "refusedMany": "Ezek a modok nem mentek át az ellenőrzésen. Távolítsd el őket a telepítésből, és hozd létre újra a világot."
       },
       "signedOut": {
         "ownTitle": "Saját világ barátokkal",
@@ -6941,7 +6989,11 @@
         "missingMany": "{count, plural, one {# mod nem található} other {# mod nem található}}",
         "missingHint": "{count, plural, one {A barátaidnak maguknak kell telepíteniük.} other {A barátaidnak maguknak kell telepíteniük őket.}}",
         "failedTitle": "Nem sikerült megnyitni a világot a barátoknak",
-        "again": "Újra"
+        "again": "Újra",
+        "checkOne": "A(z) {mod} mod ellenőrzése",
+        "passHint": "{count, plural, one {Elküldjük a barátaidnak, így nekik semmit sem kell telepíteniük.} other {Elküldjük őket a barátaidnak, így nekik semmit sem kell telepíteniük.}}",
+        "refusedOne": "A(z) {mod} mod nem ment át az ellenőrzésen",
+        "refusedMany": "{count, plural, one {# mod nem ment át az ellenőrzésen} other {# mod nem ment át az ellenőrzésen}}"
       },
       "openCount": "Nyitva · {online} / {max}",
       "playingCount": "{online} / {max}",
@@ -6999,8 +7051,35 @@
           "searching": "Keresés",
           "checking": "Ellenőrzés",
           "ready": "Kész",
-          "not_found": "Nem található"
+          "not_found": "Nem található",
+          "refused": "Nem ment át az ellenőrzésen"
         }
+      },
+      "openFailed": "Nem sikerült megnyitni ezt a világot",
+      "leaveOwn": {
+        "title": "Csatlakozol a(z) „{room}” világhoz?",
+        "text": "A „{world}” világodat elmentjük, a játékod bezárul, és csatlakozol a barátod világához.",
+        "guests": "{count, plural, one {Most {names} játszik a világodban. Neki bezárul a világ.} other {Most {names} játszanak a világodban. Nekik bezárul a világ.}}",
+        "yes": "Világom bezárása és csatlakozás",
+        "saving": "Világod mentése…",
+        "no": "Maradok a világomban",
+        "stays": "A játékod bezárul, és csatlakozol a barátodhoz. A „{world}” világ nyitva marad, így a barátaid tovább játszhatnak benne.",
+        "closes": "Ezen a gépen nincs elég memória két világ egyidejű futtatásához. A „{world}” világot elmentjük és bezárjuk.",
+        "go": "Csatlakozás a barátomhoz",
+        "game": "A „{world}” még nyitva van. A játék mentés után bezárul, és csatlakozol a barátod világához.",
+        "closeGame": "Játék bezárása és csatlakozás",
+        "keep": "Játszom tovább",
+        "closingGame": "Játék bezárása…"
+      },
+      "shortOfMemory": {
+        "title": "Nincs elég memória a világ megnyitásához",
+        "text": "Ezen a gépen {have} GB memória van. A világnak és a játékodnak együtt legalább {need} GB-ra van szüksége.",
+        "single": "Hívd meg barátaidat egy egyjátékos világba",
+        "singleHint": "Közvetlenül a játékodhoz csatlakoznak, így kevesebb memória kell.",
+        "singleAction": "Játék kiválasztása",
+        "handoff": "Add át ezt a világot egy barátodnak",
+        "handoffHint": "Egy erősebb géppel játszó barátod megnyitja, te pedig csatlakozol hozzá.",
+        "handoffAction": "Barát kiválasztása"
       }
     },
     "advancements": {
@@ -7946,8 +8025,8 @@
       "quiet": "Játék közben lassabban",
       "faster": "Gyorsabban",
       "fasterTitle": "Letöltés teljes sebességgel a jelenlegi letöltések befejezéséig",
-      "preparingPack": "Előkészítés a katalógusban",
-      "preparingPackCount": "Előkészítés a katalógusban: {total} – ebből kész: {kept}",
+      "preparingPack": "A katalógus előkészíti a modcsomagot",
+      "preparingPackCount": "A katalógus előkészíti a modcsomagot: {total} – ebből kész: {kept}",
       "retryWithoutCopy": "Újra mentés nélkül",
       "content": {
         "what": "{kind, select, mods {„{title}” hozzáadása} world {„{title}” térkép hozzáadása} update_all {{total, plural, one {# fájl} other {# fájl}} frissítése} mood_add {„{title}” modcsoport hozzáadása} fav_install {{total, plural, one {# projekt} other {# projekt}} telepítése a kedvencekből} other {A hangulat modjainak frissítése}}",
@@ -7958,7 +8037,11 @@
         "favSkipped": "{count, plural, one {# projektet nem sikerült telepíteni.} other {# projektet nem sikerült telepíteni.}}",
         "removeNamed": "„{name}” eltávolítása a letöltések közül",
         "waiting": "{what}. A jelenlegi művelet befejezése után indul."
-      }
+      },
+      "operation": "{kind, select, repair {Javítás} other {Telepítés}}",
+      "inQueue": "Várólistán",
+      "toQueue": "Várólistára",
+      "waitsShort": "Internetre vár"
     },
     "friends": {
       "open": "Barátok és csevegések",
@@ -8022,7 +8105,6 @@
       "you": "Te",
       "readOnly": "Már nem vagytok barátok: a csevegést olvashatod, de nem írhatsz bele.",
       "online": "Elérhető",
-      "playing": "Ezzel játszik: {game}",
       "showOnline": "A barátaim lássák, ha elérhető vagyok",
       "muted": "Egy moderátor elnémított. Eddig nem küldhetsz üzenetet: {until}.",
       "mutedForGood": "Nem küldhetsz üzenetet: egy moderátor elnémított.",
@@ -8030,7 +8112,7 @@
       "bannedForGood": "Egy moderátor letiltotta a hozzáférését a barátlistához és a csevegésekhez.",
       "spam": "Spam",
       "declineAll": "Összes elutasítása",
-      "emailNeeded": "A barátok és csevegések az e-mail-címed megerősítése után lesznek elérhetők. Nyisd meg az elküldött levélben lévő hivatkozást, majd kattints az „Újraellenőrzés” gombra.",
+      "emailNeeded": "A barátok és csevegések az e-mail-címed megerősítése után lesznek elérhetők.",
       "checking": "Ellenőrzés…",
       "loadingMessages": "Üzenetek betöltése…",
       "connecting": "Csatlakozás…",
@@ -8129,11 +8211,11 @@
       "problems": {
         "signed_out": "Jelentkezz be újra a Launcher-fiókodba.",
         "network": "A barátok szervere nem érhető el. Próbáld újra később.",
-        "no_such_nick": "Nincs senki ezzel a játékosnévvel.",
+        "no_such_nick": "Nincs senki ezzel a játékosnévvel. Kérdezd meg a barátod Fenekben használt nevét. Eltérhet a Minecraftban használt nevétől.",
         "yourself": "Ez te vagy.",
         "you_blocked": "Letiltottad ezt a játékost. Előbb oldd fel a tiltását.",
         "limit": "Elérted a barátok, jelölések vagy csoportok megengedett számát.",
-        "too_many": "Túl gyorsan próbálkozol. Várj egy kicsit, és próbáld újra.",
+        "too_many": "Most túl sok a próbálkozás. Próbáld újra később.",
         "not_friends": "Ezt csak barátokkal teheted meg.",
         "not_owner": "Ezt csak a csoport tulajdonosa teheti meg.",
         "invalid": "Ezt nem lehet megtenni.",
@@ -8141,7 +8223,8 @@
         "muted": "Egy moderátor elnémított. Egyelőre nem küldhetsz üzeneteket.",
         "banned": "Egy moderátor letiltotta számodra a barátok és a csevegés használatát.",
         "email_not_confirmed": "A barátok és a csevegés használatához meg kell erősítened az e-mail-címedet. Nyisd meg a levelünket, vagy küldd el újra a Fiókok résznél.",
-        "links_paused": "A linkküldés átmenetileg le van tiltva, mert a fiókodból ugyanazt a linket sok barátnak elküldték. Ha nem te voltál, változtasd meg a Microsoft-jelszavadat. Pár óra múlva újra küldhetsz linkeket."
+        "links_paused": "A linkküldés átmenetileg le van tiltva, mert a fiókodból ugyanazt a linket sok barátnak elküldték. Ha nem te voltál, változtasd meg a Microsoft-jelszavadat. Pár óra múlva újra küldhetsz linkeket.",
+        "no_such_invite": "Ez a meghívó már nem működik. Kérj új linket a barátodtól."
       },
       "benefits": {
         "chats": {
@@ -8350,7 +8433,7 @@
       "fenek": {
         "name": "Fenek",
         "role": "A Launcher MI-segédje",
-        "preview": "Segítek a modokkal, az összeomlásokkal és a közös játékkal kapcsolatban",
+        "preview": "A modokkal is segítek, és akkor is, ha összeomlik a játék",
         "tip": "Fenek egy MI-segéd, és tévedhet. Ne küldjön neki jelszót, e-mail-címet vagy telefonszámot.",
         "tipOk": "Értem",
         "greeting": "Üdv! Fenek vagyok. Kérdezzen a telepítésekről, a modokról, a közös játékról vagy az összeomlásokról, és megkeresem a választ a súgónkban.",
@@ -8382,7 +8465,7 @@
           "busy": "Most sok játékos kérdez Fenektől. Próbálja újra egy perc múlva.",
           "slow": "Fenek nem válaszolt időben. Tegye fel újra a kérdést.",
           "muted": "Most nem írhat a csevegésekbe.",
-          "banned": "Ezzel a fiókkal nem használhatók a csevegések.",
+          "banned": "A fiókoddal nem cseveghetsz.",
           "email_not_confirmed": "Erősítse meg az e-mail-címét, hogy kérdezhessen Fenektől.",
           "invalid": "Ezt a kérdést nem lehet elküldeni. Fogalmazzon rövidebben.",
           "server": "Valami hiba történt. Próbálja újra."
@@ -8396,9 +8479,9 @@
         "crashAsk": "Kérdés Feneknek",
         "crashQuestion": "Leállt a játékom: {cause}.",
         "crashGame": "Minecraft {version}.",
-        "crashMods": "Úgy tűnik, ezek a modok okozzák: {mods}.",
+        "crashMods": "Ezek a modok okozhatták az összeomlást: {mods}.",
         "crashWhat": "Mit tegyek?",
-        "suggest": "Javaslat a súgóhoz",
+        "suggest": "Kérdés javaslása a súgóba",
         "suggestHint": "Csak ezt a kérdést küldjük el a csapatnak, az Ön neve és a beszélgetés többi része nélkül. A csapat az ilyen kérdésekre adott válaszokkal bővíti a súgót.",
         "suggested": "Köszönjük! A csapat megnézi, mivel érdemes bővíteni a súgót.",
         "suggestedMark": "Elküldve a csapatnak",
@@ -8424,11 +8507,11 @@
           "memory": "A játék memóriája: {amount}",
           "memoryAuto": "A memóriát a Launcher választja ki",
           "memoryDone": "A játéknak kiosztott memória: {amount}",
-          "memoryAutoDone": "A memóriát a Launcher választja ki",
-          "gamepadOn": "Kontrolleres játék bekapcsolása",
-          "gamepadOff": "Kontrolleres játék kikapcsolása",
-          "gamepadOnDone": "Kontrolleres játék bekapcsolva",
-          "gamepadOffDone": "Kontrolleres játék kikapcsolva",
+          "memoryAutoDone": "A launcher dönti el, mennyi memóriát kap a játék",
+          "gamepadOn": "Kontrollertámogatás bekapcsolása",
+          "gamepadOff": "Kontrollertámogatás kikapcsolása",
+          "gamepadOnDone": "Kontrollertámogatás bekapcsolva",
+          "gamepadOffDone": "Kontrollertámogatás kikapcsolva",
           "compatOn": "Kompatibilitási mód bekapcsolása",
           "compatOff": "Kompatibilitási mód kikapcsolása",
           "compatOnDone": "Kompatibilitási mód bekapcsolva",
@@ -8447,21 +8530,21 @@
           "opened": "Megnyitva",
           "newInstallation": "Új telepítés létrehozása",
           "newInstallationDone": "Az űrlap megnyitva",
-          "installFailed": "Nem sikerült telepíteni: {title}. Az ok a Modok oldalon látható",
+          "installFailed": "Nem sikerült telepíteni: {title}. Az okot a „Modok” oldalon láthatod",
           "chooseInstallation": "Telepítés kiválasztása",
-          "installNoneFits": "{title} egyik telepítésével sem kompatibilis",
+          "installNoneFits": "Egyik telepítéseddel sem működik: {title}",
           "noInstallations": "Még nincs egyetlen telepítése sem",
-          "packWhere": "Külön telepítésként kerül fel",
+          "packWhere": "A modcsomag saját telepítést kap",
           "pageOpened": "Az oldal megnyitva",
           "graphicsOpengl": "Játék megjelenítése OpenGL-lel",
           "graphicsVulkan": "Játék megjelenítése Vulkannal",
-          "graphicsGame": "Megjelenítés módja a játékra bízva",
-          "graphicsDone": "A játék megjelenítése: {name}",
-          "graphicsGameDone": "A játék maga választja ki a megjelenítés módját",
-          "graphicsNotOffered": "Ez csak a Minecraft 26.2-es és újabb verzióiban módosítható",
+          "graphicsGame": "A játék válasszon az OpenGL és a Vulkan közül",
+          "graphicsDone": "A játék most ezt használja a megjelenítéshez: {name}",
+          "graphicsGameDone": "Mostantól a játék választ az OpenGL és a Vulkan közül",
+          "graphicsNotOffered": "Ezt csak a Minecraft 26.2-es és újabb verzióiban módosíthatod",
           "updateMods": "Modok frissítése",
           "updateModsDone": "Frissített modok: {count}",
-          "updateModsSome": "Frissítve: {count}. Sikertelen: {failed}. A Modok oldalon látható, melyek nem frissültek",
+          "updateModsSome": "Frissítve: {count}. Sikertelen: {failed}. Nyisd meg a „Modok” oldalt, hogy lásd, mely modokról van szó",
           "updateModsNone": "Minden mod naprakész",
           "copy": "Telepítés másolása",
           "copyDone": "A másolat elkészült: {name}",
@@ -8477,9 +8560,9 @@
           "padOff": "Launcher kontrolleres vezérlésének kikapcsolása",
           "padOnDone": "A Launcher kontrollerrel is vezérelhető",
           "padOffDone": "A Launcher már nem vezérelhető kontrollerrel",
-          "crash": "Legutóbbi összeomlás ablakának megnyitása",
+          "crash": "Legutóbbi összeomlás megjelenítése",
           "noCrash": "A játék mostanában nem omlott össze",
-          "memoryTooMuch": "Ezen a gépen legfeljebb {amount} memória adható a játéknak",
+          "memoryTooMuch": "Ezen a gépen legfeljebb {amount} memóriát adhatsz a játéknak",
           "newGame": "Minecraft {version}",
           "newGameWith": "Minecraft {version}, modbetöltő: {loader}",
           "fullscreenOn": "Játék indítása teljes képernyőn",
@@ -8501,36 +8584,36 @@
           "duringGame": "Játék közben: {how}",
           "during": {
             "keep_open": "a Launcher nyitva marad",
-            "unload_and_return": "a Launcher elrejtőzik, majd a játék után visszatér",
+            "unload_and_return": "a launcher tűnjön el, majd jelenjen meg újra, amikor kilépsz a játékból",
             "close_launcher": "a Launcher bezárul"
           },
-          "startOn": "Launcher indítása a számítógéppel együtt",
-          "startOff": "Launcher automatikus indításának kikapcsolása",
-          "startOnDone": "A Launcher a számítógéppel együtt indul",
-          "startOffDone": "A Launcher többé nem indul el automatikusan",
+          "startOn": "A launcher indítása a számítógéppel együtt",
+          "startOff": "A launcher ne induljon el a számítógéppel együtt",
+          "startOnDone": "A launcher a számítógéppel együtt indul",
+          "startOffDone": "A launcher többé nem indul el a számítógéppel együtt",
           "discordOn": "Játéktevékenység megjelenítése a Discordon",
           "discordOff": "Játéktevékenység elrejtése a Discordon",
           "discordOnDone": "A Discord megmutatja, mivel játszik",
           "discordOffDone": "A Discord többé nem mutatja meg, mivel játszik",
           "meteredOn": "Megerősítés kérése nagy letöltések előtt",
           "meteredOff": "Nagy letöltések megerősítés nélkül",
-          "meteredOnDone": "A nagy letöltések előtt megerősítést kérünk",
-          "meteredOffDone": "A nagy letöltések előtt többé nem kérünk megerősítést",
+          "meteredOnDone": "A launcher engedélyt kér majd a nagy letöltések előtt",
+          "meteredOffDone": "A launcher többé nem kér engedélyt a nagy letöltések előtt",
           "launcherUpdate": "Launcher-frissítés keresése",
-          "launcherUpdateFound": "Megjelent a(z) {version} verzió: a Launcher fent ajánlja fel",
+          "launcherUpdateFound": "Elérhető verzió: {version}. A launchert az ablak tetején frissítheted",
           "launcherUpdateNone": "Önnél a legújabb verzió van",
           "backup": "Telepítés és világok biztonsági mentése",
           "backupDone": "Elkészült a biztonsági mentés",
           "inviteFriends": "Barátok meghívása a világába",
           "packCode": "Kód készítése a telepítés megosztásához",
           "packCodeDone": "Kód a barátoknak: {code}",
-          "bringIn": "Telepítés átvitele másik Launcherből",
-          "diagnostics": "Launcher-adatok mentése fájlba a csapatnak",
+          "bringIn": "Telepítés átvitele másik launcherből",
+          "diagnostics": "Jelentés mentése a launcherről a csapatnak",
           "diagnosticsDone": "A fájlt elmentettük",
           "wear": "{name} felvétele",
           "wearDone": "Felvéve: {name}",
           "cosmeticMissing": "Nincs „{name}” nevű díszítőelem",
-          "cosmeticLocked": "Ez még nincs feloldva Önnek: {name}",
+          "cosmeticLocked": "Ezt még nem oldottad fel: {name}",
           "capeMissing": "Önnek nincs „{name}” nevű köpenye",
           "backupWorld": "Világ biztonsági mentése: {name}",
           "backupWorldDone": "Elkészült a(z) „{name}” világ biztonsági mentése",
@@ -8549,12 +8632,77 @@
           },
           "again": "Másik válasz kérése",
           "askAgain": "Ez nem segített. Próbálj más választ adni."
+        },
+        "team": {
+          "name": "Fenek csapata",
+          "role": "Válasz a panaszodra",
+          "people": "Emberek írják, nem bot",
+          "preview": "Fenek csapata: {text}"
         }
       },
       "safetyTipShort": "Soha ne árulja el senkinek a jelszavát vagy az e-mailben és SMS-ben kapott kódokat, még a barátainak sem.",
       "askTitle": "Kérdezne Fenektől? Jelentkezzen be!",
       "askSignedOut": "Elmentettük a kérdését. Bejelentkezés után itt találja. A fiók ingyenes.",
-      "askFirst": "Segít a modokkal, a játék összeomlásával és a közös játékkal kapcsolatos kérdésekben. A fiók ingyenes."
+      "askFirst": "Segít a modokkal, a játék összeomlásával és a közös játékkal kapcsolatos kérdésekben. A fiók ingyenes.",
+      "bring": {
+        "title": "A barátod még nincs a Fenekben?",
+        "text": "Küldj neki meghívót: amint telepíti a launchert, bekerül a barátaid közé.",
+        "noneTitle": "Nincs {nick} nevű játékos a Fenekben",
+        "noneText": "Kérdezd meg, milyen játékosnevet használ itt a barátod. Eltérhet a Minecraftban használt nevétől. Ha még nincs a Fenekben, hívd meg.",
+        "copy": "Másolás",
+        "copied": "Másolva",
+        "copiedHint": "Most illeszd be a barátodnak szóló meghívót bármelyik chatbe.",
+        "send": "Küldés barátnak",
+        "qr": "QR-kód",
+        "qrHint": "Melletted van a barátod? Irányítsa ide a telefonja kameráját.",
+        "message": "Minecraftozzunk együtt! Telepítsd a Feneket erről a linkről, és rögtön barátok leszünk: {url}",
+        "came": "A linket megnyitók száma: {opened}, új barátok: {friends}",
+        "more": "Továbbiak",
+        "fresh": "Link cseréje",
+        "askTitle": "{nick} veled szeretne játszani",
+        "askText": "Az ő meghívójával érkeztél. Legyetek barátok, hogy lássátok, ki mivel játszik, és csatlakozhassatok egymás világához.",
+        "askYes": "Barát hozzáadása",
+        "askNo": "Most nem",
+        "places": {
+          "vk": "VK",
+          "telegram": "Telegram",
+          "whatsapp": "WhatsApp",
+          "line": "LINE",
+          "viber": "Viber",
+          "messenger": "Messenger",
+          "kakaotalk": "KakaoTalk",
+          "zalo": "Zalo",
+          "wechat": "WeChat",
+          "qq": "QQ",
+          "discord": "Discord"
+        },
+        "pasteHint": "Kimásoltuk a meghívót. Illeszd be a barátoddal folytatott beszélgetésbe ebben az appban: {app}.",
+        "failed": "Nem sikerült lekérni a meghívólinkedet.",
+        "retry": "Próbáld újra",
+        "renewed": "A link megváltozott. A régi már nem működik.",
+        "friendsAlready": "{nick} már a barátod.",
+        "badTitle": "Ez a meghívó nem működik",
+        "ok": "Értem",
+        "copyFailed": "Nem sikerült másolni. Próbáld újra.",
+        "rewardFirst": "Amikor az első barátod játszik",
+        "rewardMore": "{count} játszó barát után",
+        "tryOn": "Felpróbálás",
+        "rewardsTitle": "Jutalmak a barátokért",
+        "rewardNeed": "{count, plural, one {# barát} other {# barát}}",
+        "rewardGot": "A tiéd",
+        "rewardsNote": "Egy barátod akkor számít bele a jutalomba, ha a linkeden keresztül érkezik, és először játszik.",
+        "rewardPlayed": "{count} barátból {played} játszott",
+        "rewardOf": "{played} / {count}",
+        "rewardsOpen": "Jutalmak",
+        "copyInvite": "Meghívó másolása",
+        "guestsTitle": "A linkeden keresztül érkeztek",
+        "guestStates": {
+          "counted": "Játszott",
+          "waits": "Még nem játszott",
+          "known": "Már megvolt neki a Fenek"
+        },
+        "guestsAll": "Összes megjelenítése ({count})"
+      }
     },
     "voice": {
       "call": "Hívás",
@@ -8634,13 +8782,13 @@
         "pushKeyChoose": "Billentyű választása",
         "pushKeyChange": "Módosítás",
         "pushKeyListening": "Nyomj meg egy billentyűt vagy egérgombot… Mégse: Esc.",
-        "pushKeyHint": "Tartsd lenyomva, hogy beszélj, akár játék közben is. A gombnyomást a játék is érzékeli.",
+        "pushKeyHint": "Tartsd lenyomva, amíg beszélsz, akár játék közben is. A billentyűleütést a játék is érzékeli.",
         "pushKeyMac": "macOS-en a rendszer megkér, hogy engedélyezd a Launcher hozzáférését a Kisegítő lehetőségek beállításaiban. Enélkül a billentyű csak a Launcher ablakában működik.",
         "pushKeyNone": "Válassz egy billentyűt. Addig nem kapcsol be a mikrofon.",
         "keyWindowOnly": "A rendszer nem engedi, hogy a Launcher más ablakokban is érzékelje a gombnyomást, ezért a billentyű csak itt működik. macOS-en engedélyezd a Launcher hozzáférését itt: Rendszerbeállítások → Adatvédelem és biztonság → Kisegítő lehetőségek.",
         "thresholdValue": "{value} dB",
         "autoGain": "Automatikus hangerőszabályozás",
-        "autoGainHint": "Finoman felerősíti a halk mikrofon hangját, és tompítja a hirtelen kiáltásokat.",
+        "autoGainHint": "Finoman felerősíti a halk beszédet, és tompítja a hirtelen kiáltásokat.",
         "hotkeys": "Gyorsbillentyűk",
         "muteKey": "Mikrofon kikapcsolása",
         "deafenKey": "Hang kikapcsolása",
@@ -9454,22 +9602,12 @@
       "createButton": "Létrehozás"
     },
     "touch": {
-      "title": "Érintésvezérlés telefonon",
-      "intro": "Ezek a játék fölött megjelenő gombok ebben a telepítésben. Az áthelyezésükhöz nyisd meg a játék menüjét, és koppints az „Elrendezés” gombra.",
-      "none": "Ennek a telepítésnek nincs saját elrendezése. A játék az összes telepítéshez mentett közös elrendezést vagy az alapértelmezettet használja.",
-      "preset": "Előre beállított elrendezés: „{name}”.",
-      "own": "A telepítés saját, játékban módosított elrendezése: {scheme}.",
-      "broken": "Az elrendezés fájlja nem olvasható, ezért a játék az alapértelmezettet használja.",
+      "title": "Érintésvezérlés",
+      "intro": "Ezek a gombok a játék fölött jelennek meg. Itt vagy magában a játékban is elrendezheted őket: nyisd meg a játék menüjét, és koppints az „Elrendezés” gombra.",
+      "broken": "Az elrendezés fájlja sérült, ezért a játék az alapértelmezettet használja.",
       "loading": "Elrendezés beolvasása…",
       "presets": "Minták",
-      "next": "A módosítás a játék következő indításakor lép életbe.",
-      "busy": "Amíg a játék fut vagy települ, nem módosíthatod az elrendezést.",
-      "replace": "Lecseréled a telepítés saját elrendezését erre: „{name}”? A gombok általad beállított helye elvész.",
-      "replaceYes": "Csere",
-      "cancel": "Mégse",
-      "drop": "Telepítés elrendezésének törlése",
-      "dropOwn": "Törlöd a telepítés saját elrendezését? A játék a közös vagy az alapértelmezett elrendezést fogja használni.",
-      "dropYes": "Törlés",
+      "drop": "Alapértelmezett visszaállítása",
       "help": "Használat",
       "schemes": {
         "pad": "Iránygombok és koppintás",
@@ -9493,6 +9631,61 @@
         "large": "Minden 1,3-szor akkora",
         "minimal": "Csak az alapgombok, áttetszőbben",
         "left": "Botkormány a jobb oldalon"
+      },
+      "arrange": "Gombok elrendezése",
+      "share": "Megosztás",
+      "load": "Betöltés",
+      "more": "Továbbiak",
+      "forAll": "Használat minden telepítéshez",
+      "running": "A játék fut. Egyelőre a játékban helyezd át a gombokat: menü → „Elrendezés”.",
+      "done": "Elrendezés beállítva",
+      "undo": "Visszavonás",
+      "saveFailed": "Nem sikerült menteni az elrendezést. A korábbi maradt érvényben.",
+      "ownKeys": "{count, plural, =0 {Nincs saját gomb} one {# saját gomb} other {# saját gomb}}",
+      "facts": "{scheme} · {keys}",
+      "shareWindow": {
+        "title": "Elrendezés megosztása",
+        "lead": "Barátnak chaten",
+        "send": "Küldés",
+        "sendTo": "Elrendezés küldése neki: {name}",
+        "signedOut": "Jelentkezz be a launcherben a fiókodba, hogy elküldhesd az elrendezést egy barátodnak.",
+        "noFriends": "Még nincsenek barátaid. Adj hozzá barátokat, vagy küldd el az elrendezést fájlként.",
+        "nothing": "Nincs senki ezzel a játékosnévvel.",
+        "file": "Fájlként",
+        "saved": "Mentve",
+        "code": "Kód másolása",
+        "copied": "Másolva",
+        "tooLong": "Ez az elrendezés túl nagy egy chatüzenethez. Küldd el fájlként.",
+        "message": "Az érintőgombjaim elrendezése"
+      },
+      "loadWindow": {
+        "title": "Elrendezés betöltése",
+        "text": "Fenek-fájl vagy -kód, illetve a Zalith Launcher, a PojavLauncher, az Amethyst, a MojoLauncher vagy az FCL elrendezése.",
+        "pick": "Fájl kiválasztása",
+        "paste": "Kód beillesztése",
+        "wrongFile": "Ebben a fájlban nincs gombelrendezés. Olyan fájlt válassz, amelyet a launchered mentett.",
+        "wrongCode": "A kimásolt szöveg nem elrendezéskód. Másold ki a teljes kódot, és illeszd be újra.",
+        "newer": "Ez az elrendezés a(z) {launcher} újabb verziójában készült. A Fenek még nem tudja beolvasni."
+      },
+      "got": {
+        "from": "Elrendezés tőle: {name}",
+        "lost": "{count, plural, one {# gombot nem sikerült átvenni} other {# gombot nem sikerült átvenni}}",
+        "lostNames": "{names}: erre a Fenek saját vezérlést használ.",
+        "where": "Hol használod?",
+        "all": "Minden telepítéshez",
+        "put": "Elrendezés használata",
+        "running": "A játék fut. Az elrendezés használatához zárd be a játékot.",
+        "failed": "Nem sikerült módosítani az elrendezést. A korábbi maradt érvényben.",
+        "again": "Próbáld újra",
+        "fromLauncher": "Elrendezés innen: {launcher}"
+      },
+      "chat": {
+        "yours": "Megosztottál egy elrendezést",
+        "look": "Megnézem",
+        "phone": "A telefonodon használhatod.",
+        "broken": "Sérült elrendezés",
+        "brokenText": "Kérd meg a barátodat, hogy küldje el újra.",
+        "preview": "Gombelrendezés"
       }
     },
     "undoChange": {
@@ -9993,7 +10186,11 @@
         "catalogProject": "A modkatalógusból",
         "pushMessage": "Egy barátja üzenetet küldött Önnek",
         "pushCall": "Egy barátja hívja Önt",
-        "pushChannel": "Üzenetek a barátoktól"
+        "pushChannel": "Üzenetek a barátoktól",
+        "inviteJoined": "mostantól a barátod: a linkeden keresztül érkezett",
+        "inviteReward": "Új dísz",
+        "pushJoined": "Egy barátod a meghívóddal érkezett",
+        "pushReward": "A barátod játszott, te pedig kaptál egy díszt"
       },
       "worlds": {
         "open": "A világ meg van nyitva",
@@ -10095,7 +10292,11 @@
         "whereGame": "Játékban",
         "whereMenus": "Menükben",
         "whereBoth": "Mindkettőben",
-        "keyTogether": "Lenyomott billentyűk"
+        "keyTogether": "Lenyomott billentyűk",
+        "leave": "Mented az elrendezést?",
+        "leaveDrop": "Mentés nélkül",
+        "leaveKeep": "Mentés",
+        "notKept": "Nem sikerült menteni az elrendezést. Koppints újra a „Kész” gombra"
       },
       "phoneControls": {
         "pause": "Szünet",
@@ -10125,7 +10326,8 @@
         "pointer": "Mutató",
         "swimDown": "Merülés",
         "flyDown": "Le",
-        "dismount": "Leszállás"
+        "dismount": "Leszállás",
+        "mods": "Modok"
       },
       "phoneSettings": {
         "settings": "Beállítások",
@@ -10307,6 +10509,41 @@
         "noBrowser": "Ezen a telefonon nincs böngésző a hivatkozás megnyitásához.",
         "help": "Súgó",
         "close": "Bezárás"
+      },
+      "phoneMods": {
+        "zoom": "Nagyítás",
+        "card": "Kártya",
+        "chests": "Ládák",
+        "runes": "Rúnák",
+        "backpack": "Hátizsák",
+        "lights": "Fények",
+        "physics": "Fizika",
+        "health": "Életerő",
+        "shaders": "Shaderek",
+        "nemesis": "Nemesis",
+        "elytra": "Szárnyfedő",
+        "eating": "Evés",
+        "sounds": "Hangok",
+        "christmas": "Karácsony",
+        "ledger": "Világnapló",
+        "map": "Térkép",
+        "voice": "Beszéd",
+        "emotes": "Gesztusok",
+        "roll": "Bukfenc"
+      },
+      "phoneTips": {
+        "slowStart": "A világban töltött első percekben akadozhat a játék, miközben a telefonod létrehozza körülötted a terepet. Utána gördülékenyebben fut.",
+        "slowGame": "Akadozik a játék? Szüneteltesd, koppints a Fenek „{controls}” gombjára, és csökkentsd a játék felbontását.",
+        "fastScreen": "A kijelződ {hz} Hz-en is működhet. Szüneteltesd a játékot, koppints a Fenek „{controls}” gombjára, majd a „{rate}” beállításnál válaszd a „{max}” lehetőséget.",
+        "gyro": "A telefonod elfordításával is körülnézhetsz. Szüneteltesd a játékot, koppints a Fenek „{controls}” gombjára, majd a „{gyro}” gombra.",
+        "gamepad": "Megváltoztathatod a kontrollered gombjainak funkcióját. Szüneteltesd a játékot, koppints a Fenek „{controls}” gombjára, majd a „{gamepad}” gombra.",
+        "mods": "A Fenek a modjaid gombjait a „{mods}” gomb alá gyűjti. Szüneteltesd a játékot, és koppints a „{layout}” gombra, hogy a kedvenceidet kitehesd a képernyőre.",
+        "friends": "Szeretnéd, ha a barátod csatlakozna a világodhoz? Szüneteltesd a játékot, és koppints a Fenek „{invite}” gombjára. A barátod az interneten keresztül csatlakozik.",
+        "layout": "Az érintőgombokat áthelyezheted, a méretüket pedig módosíthatod. Szüneteltesd a játékot, és koppints a Fenek „{layout}” gombjára.",
+        "bedrock": "A Bedrockhoz szoktál? Szüneteltesd a játékot, koppints a Fenek „{controls}” gombjára, majd a „{layouts}” gombra, és válaszd ki: „{bedrock}”.",
+        "stack": "A ládában kapcsold be a Fenek „{shift}” gombját, és egyetlen koppintással átmozgathatod az egész tárgyhalmot.",
+        "scroll": "A játék menüiben két ujjal görgesd a listákat.",
+        "fps": "Szeretnéd látni az FPS-t? Szüneteltesd a játékot, koppints a Fenek „{controls}” gombjára, és kapcsold be a „{fps}” beállítást."
       }
     },
     "accountSafety": {
@@ -10314,10 +10551,10 @@
       "menu": "Fiókvédelem",
       "menuHint": "Fiók visszaszerzése e-mail nélkül",
       "title": "Fiókvédelem",
-      "help": "Ha elfelejti a jelszavát, és az e-mailjeihez sem fér hozzá, ezekkel visszaszerezheti a fiókját.",
+      "help": "Ha elfelejted a jelszavadat, és az e-mailjeidhez sem férsz hozzá, ezekkel visszaszerezheted a fiókodat. A Launcher automatikusan megjegyzi az eszközeidet, így semmit sem kell beállítanod.",
       "adult": "Felnőtt e-mail-címe",
       "adultNone": "Nincs megadva",
-      "adultWaiting": "{email}, még nincs megerősítve",
+      "adultWaiting": "Nincs megerősítve: {email}",
       "adultLeaving": "{email}, eltávolítás: {date}",
       "adultAdd": "Hozzáadás",
       "adultField": "Szülő vagy más felnőtt e-mail-címe",
@@ -10348,10 +10585,10 @@
       "forget": "Elfelejtés",
       "forgetHint": "Erről az eszközről többé nem lehet visszaszerezni a fiókot",
       "askTitle": "Valaki megpróbálja visszaszerezni a fiókját",
-      "askLead": "Ha nem állítja le, az illető új jelszót kap, Ön pedig minden eszközön kijelentkezik a fiókjából.",
+      "askLead": "Ha nem állítod le a helyreállítást, az illető új jelszót kap, téged pedig minden eszközön kijelentkeztetünk a fiókodból.",
       "askFrom": "Honnan",
       "askDevice": "Eszköz",
-      "askEnds": "Mikor",
+      "askEnds": "Helyreállítás dátuma",
       "askStop": "Leállítás, nem én vagyok",
       "askMine": "Én vagyok",
       "askStopped": "Leállítottuk, a fiókja továbbra is az Öné. Ha valaki tudja a jelszavát, változtassa meg.",
@@ -10415,7 +10652,7 @@
       "noneGame": "A teljesítmények akkor jelennek meg itt, ha telepítve van az 1.12-es vagy egy újabb verzió.",
       "noneMods": "Játsszon saját teljesítményeket tartalmazó modokkal, és a teljesítmények itt is megjelennek.",
       "noneHere": "Itt még nincs semmi.",
-      "failed": "Nem sikerült betölteni a teljesítményeket.",
+      "failed": "Nem sikerült betölteni a teljesítményeidet",
       "earned": "Megszerezve",
       "place": "„{world}” · {instance} · {date}",
       "toastAll": "Összes teljesítmény",
@@ -10516,13 +10753,25 @@
         "artist": {
           "name": "Művész",
           "how": "A Fenek csapatától a Fenek számára készített rajzokért"
+        },
+        "invite_friend": {
+          "name": "Minél többen, annál jobb",
+          "how": "Hívd meg egy barátodat a Fenekbe, és várd meg, amíg először játszik"
+        },
+        "invite_friends_3": {
+          "name": "Saját csapat",
+          "how": "Vedd rá {count, plural, one {# barátodat} other {# barátodat}}, hogy a linkeddel játsszon a Fenekkel"
+        },
+        "invite_friends_5": {
+          "name": "A társaság lelke",
+          "how": "Vedd rá {count, plural, one {# barátodat} other {# barátodat}}, hogy a linkeddel játsszon a Fenekkel"
         }
       },
       "byNick": "Játékosnév mellett",
       "byNickHint": "Barátai legfeljebb három jelvényt látnak a játékosneve mellett a Barátoknál és a csevegésekben.",
       "byNickFull": "Már három jelvény van kiválasztva. Vegye le az egyiket, hogy ezt megjeleníthesse.",
       "byNickFailed": "Nem sikerült menteni. Próbálja újra egy perc múlva.",
-      "byNickEmail": "A játékosneve melletti jelvényeket akkor látják majd a barátai, ha megerősíti az e-mail-címét. Nyissa meg az elküldött levelünkben található hivatkozást, majd kattintson az „Újraellenőrzés” gombra.",
+      "byNickEmail": "A játékosneved melletti jelvényeket akkor látják a barátaid, ha megerősíted az e-mail-címedet.",
       "badgesLabel": "Jelvények: {names}",
       "rewards": {
         "title": "Jutalmak",
@@ -10559,7 +10808,8 @@
         "controlsHint": "Húzás bal gombbal: forgatás · jobb gombbal: mozgatás · görgetés: nagyítás · dupla kattintás: alaphelyzet",
         "signInWear": "Belépés és felvétel"
       },
-      "helpTip": "A három fülön a Launcher, a Minecraft és a modok teljesítményei láthatók. Kattintson bármelyik jutalomra vagy trófeára a 3D-s felpróbáláshoz. Egyszerre legfeljebb 3 trófeát viselhet, és 3 jelvényt jeleníthet meg a játékosneve mellett."
+      "helpTip": "A három fülön a Launcher, a Minecraft és a modok teljesítményei láthatók. Kattintson bármelyik jutalomra vagy trófeára a 3D-s felpróbáláshoz. Egyszerre legfeljebb 3 trófeát viselhet, és 3 jelvényt jeleníthet meg a játékosneve mellett.",
+      "failedText": "Próbáld újra. Ha nem segít, indítsd újra a launchert."
     },
     "space": {
       "title": "Nincs elég hely",
@@ -10683,6 +10933,40 @@
       "setupNickText": "Már megvetted a játékot, de játékosnév nélkül nem indul el.",
       "setupXbox": "Már csak egy Xbox-profil kell",
       "savedRestrictedText": "Kérj meg egy felnőttet, hogy engedélyezze az online játékot a Microsoft családi beállításaiban."
+    },
+    "filming": {
+      "title": "Forgatási világ létrehozása",
+      "text": "Új világ, amelyben már minden jelenethez kész a díszlet. Válassz jelenetet a listáról, és már forgathatsz is.",
+      "worlds": "Hol forgatunk?",
+      "others": "Más helyszínek",
+      "facts": "{scenes} jelenet · Minecraft {game} · {loader}",
+      "finding": "Forgatási helyszínek keresése…",
+      "picture": "Kép betöltése…",
+      "noPlaces": "Nem sikerült betölteni a forgatási helyszíneket. Próbáld újra egy kis idő múlva.",
+      "making": "A mod telepítése és a világ létrehozása…",
+      "failed": "Nem sikerült létrehozni a forgatási világot.",
+      "create": "Létrehozás",
+      "ready": "Elkészült a forgatási világod",
+      "installation": "Forgatás: {mod}",
+      "place": "Világ: {name}",
+      "readyText": "A játékban magától megnyílik a jelenetek listája. Később kattints az eszköztáradban lévő iránytűre.",
+      "play": "Játék",
+      "cancel": "Mégse",
+      "close": "Bezárás",
+      "lands": {
+        "badlands": "Kopárvidék",
+        "cherry": "Cseresznyevirágos domb",
+        "desert": "Sivatag",
+        "forest": "Sötét erdő",
+        "jungle": "Dzsungel",
+        "meadow": "Rét",
+        "mushroom": "Gombasziget",
+        "peaks": "Havas hegycsúcsok",
+        "rocks": "Sziklás szirtek",
+        "savanna": "Szavanna",
+        "snow": "Havas síkság",
+        "taiga": "Tajga"
+      }
     }
   },
   "errors": {
@@ -11279,7 +11563,6 @@
     "Couldn’t find the system settings folder.": "A rendszer beállításmappájának helye ismeretlen.",
     "The system's random number generator failed.": "Hiba történt a rendszer véletlenszám-generátorában.",
     "Couldn’t start the test process.": "Nem sikerült elindítani a tesztfolyamatot.",
-    "Couldn’t read the touch layout.": "Nem sikerült beolvasni az érintésvezérlés kiosztását.",
     "Couldn’t save the touch layout.": "Nem sikerült menteni az érintésvezérlés kiosztását.",
     "The transfer was stopped.": "Az átvitel leállítva.",
     "Couldn’t set up the tunnel.": "Nem sikerült beállítani az alagutat.",
@@ -11383,7 +11666,7 @@
     "This pack code no longer works. Ask for a new one.": "Ez a kód már nem vezet modcsomaghoz. Kérj újat.",
     "This code is now for a different version of the pack. Enter the code again.": "Ez a kód már a modcsomag másik verziójához vezet. Nyisd meg újra a kódot.",
     "Couldn’t find this collection. Only public collections can be read, so check that it isn’t private.": "A gyűjtemény nem található. Csak nyilvános gyűjtemények olvashatók be: ellenőrizd, hogy nem privát-e.",
-    "This computer has {physicalMib} MiB of memory. The game ({gameMib} MiB), the world server ({serverMib} MiB) and the system ({reserveMib} MiB) need more. Give the server or the game less memory.": "Ezen a számítógépen {physicalMib} MiB memória van. A játéknak ({gameMib} MiB), a világ szerverének ({serverMib} MiB) és a rendszernek ({reserveMib} MiB) ennél több kell. Állíts be kevesebb memóriát a szervernek vagy a játéknak.",
+    "This computer has {physicalMib} MiB of memory. An open world needs at least {neededMib} MiB: {gameMib} for the game, {serverMib} for the world and {reserveMib} for the system.": "Ezen a gépen {physicalMib} MiB memória van. Egy nyitott világhoz legalább {neededMib} MiB kell: {gameMib} a játékhoz, {serverMib} a világhoz és {reserveMib} a rendszerhez.",
     "This computer is already in a room. Leave it first.": "Ez a számítógép már egy szobában van. Előbb lépj ki onnan.",
     "This computer isn’t connected to a home network.": "Ez a számítógép nem csatlakozik otthoni hálózathoz.",
     "This computer reports {physicalMib} MiB of memory, which leaves less than {minHeapMib} MiB for the game after memory is set aside for the system.": "A számítógép adatai szerint {physicalMib} MiB memória áll rendelkezésre. A rendszernek fenntartott memória levonása után kevesebb mint {minHeapMib} MiB marad a játéknak.",
@@ -11806,6 +12089,18 @@
     "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "Nem telepítheted a szoba modcsomagját, mert olyan modok is vannak benne, amelyek nem szerepelnek a listáján. Kérd meg a tulajdonost, hogy nyissa meg újra a világot modokkal.",
     "Your device’s clock is wrong. Set the right date and time, then try again.": "Az eszközöd órája rosszul jár. Állítsd be a helyes dátumot és időt, majd próbáld újra.",
     "There’s nothing to bring in here. Choose another launcher’s folder, a mods folder or a zip with a world.": "Itt nincs mit átvenni. Válaszd ki egy másik Launcher mappáját, egy modokat tartalmazó mappát vagy egy világot tartalmazó zip-fájlt.",
-    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "Ez a világ a Minecraft telefonos vagy konzolos változatából (Bedrock Edition) származik. A Java Edition nem tudja megnyitni."
+    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "Ez a világ a Minecraft telefonos vagy konzolos változatából (Bedrock Edition) származik. A Java Edition nem tudja megnyitni.",
+    "Your account has already shared 15 new files today. Try again tomorrow.": "A fiókoddal ma már megosztottál 15 új fájlt. Próbáld újra holnap.",
+    "Couldn’t open the layout editor.": "Nem sikerült megnyitni az elrendezésszerkesztőt.",
+    "Couldn’t save the file.": "Nem sikerült menteni a fájlt.",
+    "This is not a touch layout.": "Ez nem érintésvezérlési elrendezés.",
+    "This layout change can’t be undone anymore.": "Az elrendezésnek ez a módosítása már nem vonható vissza.",
+    "Touch controls are only on a phone.": "Érintésvezérlés csak telefonon érhető el.",
+    "Couldn’t load this place’s picture.": "Nem sikerült betölteni a helyszín képét.",
+    "The mod couldn’t be added to this installation.": "Nem sikerült hozzáadni a modot ehhez a telepítéshez.",
+    "The mod has no version for this Minecraft version yet.": "A modnak még nincs ehhez a Minecraft-verzióhoz készült kiadása.",
+    "This filming world is no longer there.": "Ez a forgatási világ már nem létezik.",
+    "This filming world needs a different Minecraft version or mod loader than this installation has.": "Ehhez a forgatási világhoz másik Minecraft-verzió vagy modbetöltő kell, mint amelyik ebben a telepítésben van.",
+    "This mod has no filming world.": "Ehhez a modhoz nincs forgatási világ."
   }
 }

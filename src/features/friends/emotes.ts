@@ -56,7 +56,10 @@ export function emoteFallback(id: string): string {
   return EMOTE_FALLBACKS[id] ?? '🦊';
 }
 
-const EMOJI_SEGMENT = /\p{Extended_Pictographic}/u;
+// Emoji and the symbols of their blocks, by number: a WebView older than Chrome 71 does
+// not know the emoji property and stops the launcher at its start on a pattern with it.
+const EMOJI_SEGMENT =
+  /[\u00A9\u00AE\u203C\u2049\u2122\u2139\u2194-\u2199\u21A9\u21AA\u231A-\u23FF\u24C2\u25AA-\u25FE\u2600-\u27BF\u2934\u2935\u2B05-\u2B55\u3030\u303D\u3297\u3299\u{1F000}-\u{1FAFF}]/u;
 const HAS_WORD_CHAR = /[\p{L}\p{N}]/u;
 
 /** Splits text into user-perceived grapheme clusters using Intl.Segmenter when available. */

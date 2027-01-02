@@ -356,7 +356,7 @@
 .toast {
   position: fixed;
   z-index: 50;
-  inset-block-end: calc(var(--bar-height) + var(--space-4));
+  inset-block-end: calc(var(--bar-height) + var(--tab-bar-height, 0px) + var(--space-4));
   inset-inline-end: var(--space-6);
   display: flex;
   align-items: center;
@@ -818,4 +818,11 @@
 .wholeTab img {
   inline-size: 30px;
   block-size: 30px;
+}
+
+/* A phone on its side has no tabs at the foot: the screens stand in a column. */
+@media (min-width: 601px) and (max-width: 1000px) and (max-height: 500px) {
+  .toast {
+    inset-block-end: calc(var(--bar-height) + var(--space-4));
+  }
 }

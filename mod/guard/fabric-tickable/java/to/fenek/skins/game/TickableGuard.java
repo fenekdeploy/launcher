@@ -9,7 +9,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
 /**
- * A tickable block entity's tick through the guard on Fabric 1.16: the level's
+ * A tickable block entity's tick through the guard on Fabric 1.15.2 to 1.16.5: the level's
  * call to it is sent here ({@code FabricGuardPlugin}). The type is gone by 1.20.1, which
  * this jar is built against, so its tick is found by its intermediary name.
  */

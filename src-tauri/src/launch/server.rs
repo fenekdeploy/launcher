@@ -465,7 +465,7 @@ fn forge_opens_worlds_too_early(version_id: &str) -> bool {
 }
 
 /// Quick play came with 1.20 (snapshot 23w14a).
-fn quick_play(version_id: &str) -> bool {
+pub(crate) fn quick_play(version_id: &str) -> bool {
     if let Some(week) = super::onboarding::weekly(version_id) {
         return week >= (23, 14);
     }

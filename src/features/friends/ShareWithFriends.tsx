@@ -492,15 +492,9 @@ function FriendRow({
       <PlayerHead nick={friend.nick} heads={heads} size={28} />
       <span className={styles.who}>
         <bdi className={styles.nick}>{friend.nick}</bdi>
-        <Presence person={friend} />
+        {state === 'failed' && why === undefined ? <Failed /> : <Presence person={friend} />}
       </span>
-      <SendButton
-        name={friend.nick}
-        words={words}
-        state={state}
-        told={why !== undefined}
-        onSend={onSend}
-      />
+      <SendButton name={friend.nick} words={words} state={state} onSend={onSend} />
       {state === 'failed' && why !== undefined && (
         <span className={styles.why} role="alert">
           {why}
@@ -530,15 +524,13 @@ function GroupRow({
       </span>
       <span className={styles.who}>
         <bdi className={styles.nick}>{room.name}</bdi>
-        <span className={styles.muted}>{common().group({ count: room.members.length })}</span>
+        {state === 'failed' && why === undefined ? (
+          <Failed />
+        ) : (
+          <span className={styles.muted}>{common().group({ count: room.members.length })}</span>
+        )}
       </span>
-      <SendButton
-        name={room.name}
-        words={words}
-        state={state}
-        told={why !== undefined}
-        onSend={onSend}
-      />
+      <SendButton name={room.name} words={words} state={state} onSend={onSend} />
       {state === 'failed' && why !== undefined && (
         <span className={styles.why} role="alert">
           {why}
@@ -548,19 +540,25 @@ function GroupRow({
   );
 }
 
+/** Why nothing was sent, in place of the row's second line. */
+function Failed() {
+  return (
+    <span className={styles.failed} role="alert">
+      {common().failed}
+    </span>
+  );
+}
+
 /** «Invite», then «Sent» with a tick; «Try again» when it did not go. */
 function SendButton({
   name,
   words,
   state,
-  told,
   onSend,
 }: {
   name: string;
   words: ShareWords;
   state: Sent | undefined;
-  /** The row says why it failed. */
-  told: boolean;
   onSend: () => void;
 }) {
   const t = common();
@@ -574,11 +572,6 @@ function SendButton({
   }
   return (
     <span className={styles.send}>
-      {state === 'failed' && !told && (
-        <span className={styles.failed} role="alert">
-          {t.failed}
-        </span>
-      )}
       <Button
         size="small"
         variant="secondary"
@@ -635,7 +628,14 @@ export function LinkPart({ url, words }: { url: string; words: ShareWords }) {
 }
 
 /** The friends to send it to, inside another window (a shared file's last step). */
-export function FriendsPart({ share }: { share: Shared }) {
+export function FriendsPart({
+  share,
+  onLeave = () => undefined,
+}: {
+  share: Shared;
+  /** "Add a friend" goes to another screen: the window around it closes. */
+  onLeave?: () => void;
+}) {
   const view = useFriends();
-  return <Friends view={view} share={share} held={() => false} onClose={() => undefined} />;
+  return <Friends view={view} share={share} held={() => false} onClose={onLeave} />;
 }

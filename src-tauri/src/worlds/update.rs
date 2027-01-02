@@ -682,12 +682,13 @@ async fn try_trial<F: Fetch>(run: &Trial<'_, F>, trial: WorldId) -> LauncherResu
     let permit = run
         .activity
         .try_acquire_hosting(trial.uuid(), operation_id.clone())?;
+    let share = memory::share(run.physical_memory_bytes, run.game_heap_mib, true)?;
     let launch = host::Launch {
         root: run.root,
         world_id: trial,
         java: &java,
-        server_heap_mib: memory::DEFAULT_MODDED_SERVER_HEAP_MIB,
-        game_heap_mib: run.game_heap_mib,
+        server_heap_mib: share.server_heap_mib,
+        game_heap_mib: share.game_heap_mib,
         physical_memory_bytes: run.physical_memory_bytes,
         members: &[],
         owner: None,

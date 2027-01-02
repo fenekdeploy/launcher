@@ -1,3 +1,4 @@
+import { ErrorLine } from '../../components/ErrorLine';
 import { useEffect, useState } from 'react';
 import { Button } from '../../components/Button';
 import { Icon } from '../../components/Icon';
@@ -121,11 +122,7 @@ export function WorldAskCard({
             </div>
           </>
         ))}
-      {error !== null && (
-        <p className={styles.error} role="alert">
-          {error}
-        </p>
-      )}
+      {error !== null && <ErrorLine className={styles.error}>{error}</ErrorLine>}
     </div>
   );
 }

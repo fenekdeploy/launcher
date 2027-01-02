@@ -1,3 +1,4 @@
+import { ErrorLine } from '../../components/ErrorLine';
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { Button } from '../../components/Button';
 import { Icon } from '../../components/Icon';
@@ -198,9 +199,9 @@ export function FirstOpen({
               </Button>
             </form>
             {add.error !== null && (
-              <p id={errorId} className={styles.error} role="alert">
+              <ErrorLine id={errorId} className={styles.error}>
                 {add.error}
-              </p>
+              </ErrorLine>
             )}
             <p id={hintId} className={styles.hint}>
               {a.nameHint}

@@ -737,8 +737,11 @@ fn rules_for(tier: Tier, phone: bool) -> &'static [(&'static str, Rule, bool)] {
 
 /// A phone's settings: lower than a computer's of the same tier, every one written in
 /// a new file (a phone's first game should not start at the game's own defaults), and
-/// frames held at 60 to keep it cool and its battery longer; a strong phone's at 120, as
-/// its screen may run at up to 120 Hz (`crate::phone_pace`).
+/// frames held by the screen, not by the game: 60 Hz to keep it cool, up to 120 on a strong
+/// phone or when the player asks for the most (`crate::phone_pace`). The game's own
+/// limit only stands above the highest rate: it counts its wait from when the last one
+/// ended, always a little late, so a limit of 60 on a 60 Hz screen drew 55 to 58 (Test Lab,
+/// 2026-12-24 to 2026-12-30), and it kept 60 frames on a screen the player had set to 120.
 fn phone_rules(tier: Tier) -> &'static [(&'static str, Rule, bool)] {
     match tier {
         Tier::Light => &[
@@ -753,7 +756,7 @@ fn phone_rules(tier: Tier) -> &'static [(&'static str, Rule, bool)] {
             ("mipmapLevels", Rule::AtMost(0), true),
             // The blur behind menus over a world (1.20.5+) redraws the screen several times.
             ("menuBackgroundBlurriness", Rule::AtMost(0), true),
-            ("maxFps", Rule::AtMost(60), true),
+            ("maxFps", Rule::AtMost(130), true),
         ],
         Tier::Middle => &[
             ("renderDistance", Rule::AtMost(8), true),
@@ -767,14 +770,14 @@ fn phone_rules(tier: Tier) -> &'static [(&'static str, Rule, bool)] {
             ("mipmapLevels", Rule::AtMost(2), true),
             // The blur behind menus over a world (1.20.5+) redraws the screen several times.
             ("menuBackgroundBlurriness", Rule::AtMost(0), true),
-            ("maxFps", Rule::AtMost(60), true),
+            ("maxFps", Rule::AtMost(130), true),
         ],
         Tier::Strong => &[
             ("renderDistance", Rule::AtMost(12), true),
             ("simulationDistance", Rule::AtMost(8), true),
             ("renderClouds", Rule::Clouds("fast"), true),
             ("biomeBlendRadius", Rule::AtMost(2), true),
-            ("maxFps", Rule::AtMost(120), true),
+            ("maxFps", Rule::AtMost(130), true),
         ],
     }
 }
@@ -1238,7 +1241,7 @@ mod tests {
             assert!(changes.iter().all(|c| c.was.is_none()));
             assert!(value(&fresh, "maxFps").is_some());
             let fps: i64 = value(&fresh, "maxFps").unwrap().parse().unwrap();
-            assert!(fps <= 120);
+            assert!(fps <= 130);
         }
     }
 
@@ -1249,7 +1252,7 @@ mod tests {
         assert!(first_options_for(&game, Tier::Middle, true, false).unwrap());
         let text = std::fs::read_to_string(game.join(OPTIONS)).unwrap();
         assert_eq!(value(&text, "renderDistance"), Some("8"));
-        assert_eq!(value(&text, "maxFps"), Some("60"));
+        assert_eq!(value(&text, "maxFps"), Some("130"));
         // The game's (or a pack's) own file is never touched again.
         std::fs::write(game.join(OPTIONS), VANILLA).unwrap();
         assert!(!first_options_for(&game, Tier::Light, true, false).unwrap());

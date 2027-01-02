@@ -56,6 +56,14 @@ public final class EngineCheck {
       if (STBImageResize.nstbir_resize_uint8(
               MemoryUtil.memAddress(from), 2, 2, 0, MemoryUtil.memAddress(to), 1, 1, 0, 7) != 0)
         fail("stb resize took 7 channels");
+      // The generic call of JourneyMap: the box filter, edges held.
+      to.putInt(0, 0);
+      done = STBImageResize.nstbir_resize_uint8_generic(MemoryUtil.memAddress(from), 2, 2, 0,
+          MemoryUtil.memAddress(to), 1, 1, 0, 4, -1, 0, 1, 1, 0, 0L);
+      red = to.get(0) & 0xFF;
+      blue = to.get(2) & 0xFF;
+      if (done != 1 || red < 100 || red > 155 || blue < 100 || blue > 155)
+        fail("stb generic resize");
     }
     // The message box as the games and mods before LWJGL 3.4 ask for it: it answers with
     // the default button at once, and never waits on a console. "OK or Cancel" is always

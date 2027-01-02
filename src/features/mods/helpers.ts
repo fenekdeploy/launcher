@@ -321,7 +321,15 @@ export function isLauncherMod(fileName: string): boolean {
 
 /** The trailer the interface's language shows: its own, else the source language's. */
 export function trailerOf(project: ModsProject): ModsTrailer | null {
-  const list = project.trailers ?? [];
+  return inOurLanguage(project.trailers ?? []);
+}
+
+/** The long video review it shows, the same way. */
+export function videoOf(project: ModsProject): ModsTrailer | null {
+  return inOurLanguage(project.videos ?? []);
+}
+
+function inOurLanguage(list: readonly ModsTrailer[]): ModsTrailer | null {
   const lang = language().toLowerCase();
   const base = lang.split('-')[0];
   return (

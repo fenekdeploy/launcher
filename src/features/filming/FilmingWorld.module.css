@@ -1,0 +1,131 @@
+.body {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.picture {
+  overflow: hidden;
+  background: var(--color-surface-sunken);
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.picture img,
+.small img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.picture .waiting {
+  min-block-size: 0;
+  block-size: 100%;
+}
+
+/* A picture that did not come: the place can still be made. */
+.blank {
+  display: grid;
+  place-items: center;
+  block-size: 100%;
+  color: var(--color-text-muted);
+}
+
+.worlds {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.head {
+  grid-column: 1 / -1;
+  min-block-size: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.world {
+  align-content: start;
+  display: grid;
+  gap: var(--space-1);
+  cursor: pointer;
+  font-size: var(--font-size-sm);
+  text-align: center;
+}
+
+.world input {
+  position: absolute;
+  opacity: 0;
+}
+
+.small {
+  overflow: hidden;
+  background: var(--color-surface-sunken);
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-sm);
+  outline: 1px solid var(--color-border);
+}
+
+.world:has(:checked) .small {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.world:has(:focus-visible) .small {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.mod {
+  display: flex;
+
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.mod img {
+  border-radius: var(--radius-sm);
+}
+
+.mod span {
+  display: grid;
+}
+
+.muted {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* Where a name will stand while the list comes: as wide as most, a line high. */
+.soon {
+  justify-self: center;
+  inline-size: 60%;
+  background: var(--color-border-soft);
+  background-clip: content-box;
+  padding-block: 0.25rem;
+  line-height: calc(1lh - 0.5rem);
+  border-radius: var(--radius-sm);
+}
+
+.mod .soon {
+  justify-self: start;
+  inline-size: 11rem;
+}
+
+/* The window is the card already. */
+.failed {
+  margin-block-end: var(--space-4);
+}
+
+.failed > * > *,
+:root[data-android] .failed > * > * {
+  padding: 0;
+  border: 0;
+}

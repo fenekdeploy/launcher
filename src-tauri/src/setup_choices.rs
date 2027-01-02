@@ -5,13 +5,14 @@
 //! its marker, so the choices travel with it. The launcher reads it at start, before the
 //! main window takes its first look, and removes it once its choices are saved in the
 //! settings (one it cannot use at once); until then it is read again at the next start.
+//! A friend's invite stays in it until the interface takes it.
 //!
 //! The file may only carry the interface language for the first start, the
 //! choice to turn the anonymous statistics **off**: nothing in it can turn
 //! them back on, the choice to start **with the system** (off unless the
-//! player ticked it; nothing in it turns it off), and the creator's code from the
-//! installer's file name
-//! A file that is too large, not a plain file, of another schema or
+//! player ticked it; nothing in it turns it off), and the codes from the installer's
+//! file name: a creator's, a short link's and a friend's
+//! invite. A file that is too large, not a plain file, of another schema or
 //! not JSON is removed and ignored.
 
 use std::fs;
@@ -44,6 +45,8 @@ struct Raw {
     creator: Option<String>,
     #[serde(default)]
     link: Option<String>,
+    #[serde(default)]
+    invite: Option<String>,
 }
 
 /// What the launcher takes from the installer.
@@ -60,6 +63,9 @@ pub struct Choices {
     /// A short link's code in the installer's file name,
     /// when it is one.
     pub link: Option<String>,
+    /// The code of the friend's invite the player came by: the start asks about
+    /// it as if its link was opened; no setting keeps it.
+    pub invite: Option<String>,
 }
 
 impl Choices {
@@ -69,6 +75,7 @@ impl Choices {
             && !self.autostart_on
             && self.creator.is_none()
             && self.link.is_none()
+            && self.invite.is_none()
     }
 }
 
@@ -80,9 +87,14 @@ pub fn link_code(code: &str) -> bool {
     (1..=3).contains(&letters) && digits.len() <= 3 && digits.bytes().all(|b| b.is_ascii_digit())
 }
 
-/// The short link's code in a downloaded file's name, `<stem>.s-<code>[.r-<creator>].<ext>`
-/// (an AppImage's; the installer reads its own). `None` when there is none.
-pub fn link_in_name(name: &str) -> Option<String> {
+/// The site's marks after a file's own name: `r-` (a creator), `s-` (a short link) and
+/// `i-` (a friend's invite).
+const MARKS: [&str; 3] = ["r-", "s-", "i-"];
+
+/// The word after `mark` in a downloaded file's name,
+/// `<stem>[.s-<link>][.i-<invite>][.r-<creator>].<ext>` (an AppImage's; the installer
+/// reads its own). A browser may add ` (1)` before the extension.
+pub fn mark_in_name<'a>(name: &'a str, mark: &str) -> Option<&'a str> {
     if name.len() > 255 {
         return None;
     }
@@ -93,15 +105,25 @@ pub fn link_in_name(name: &str) -> Option<String> {
         .filter(|(_, n)| (1..=3).contains(&n.len()) && n.bytes().all(|b| b.is_ascii_digit()))
         .map_or(stem, |(before, _)| before);
     let parts: Vec<&str> = stem.split('.').collect();
-    for part in parts.iter().skip(1).rev() {
-        if let Some(code) = part.strip_prefix("s-") {
-            return link_code(code).then(|| code.to_owned());
-        }
-        if !part.starts_with("r-") {
-            return None;
-        }
-    }
-    None
+    // The first part is the file's own name, never a mark.
+    parts
+        .iter()
+        .skip(1)
+        .rev()
+        .take_while(|part| MARKS.iter().any(|m| part.starts_with(m)))
+        .find_map(|part| part.strip_prefix(mark))
+}
+
+/// The short link's code in a downloaded file's name, or `None`.
+pub fn link_in_name(name: &str) -> Option<String> {
+    mark_in_name(name, "s-")
+        .filter(|code| link_code(code))
+        .map(str::to_owned)
+}
+
+/// The code of a friend's invite in a downloaded file's name, or `None`.
+pub fn invite_in_name(name: &str) -> Option<String> {
+    crate::friends::invite::read_code(mark_in_name(name, "i-")?)
 }
 
 /// The short link's code in the APK this phone installed: the site writes it into the
@@ -150,6 +172,9 @@ pub fn parse(bytes: &[u8]) -> Option<Choices> {
         autostart_on: raw.autostart == Some(true),
         creator: raw.creator.filter(|c| crate::earn::creator_code(c)),
         link: raw.link.filter(|c| link_code(c)),
+        invite: raw
+            .invite
+            .and_then(|c| crate::friends::invite::read_code(&c)),
     })
 }
 
@@ -188,6 +213,40 @@ pub fn done(config_dir: &Path) {
         }
         Err(_) => {}
     }
+}
+
+/// Keeps a friend's invite in the file alone, for the next start, until the
+/// interface takes it ([`invite_taken`]): the launcher can be closed during its welcome.
+pub fn keep_invite(config_dir: &Path, code: &str) {
+    done(config_dir);
+    let kept = serde_json::json!({ "schemaVersion": SCHEMA, "invite": code });
+    // Without the file it waits in this run only.
+    let _ = fs::create_dir_all(config_dir)
+        .and_then(|()| fs::write(config_dir.join(FILE), kept.to_string()));
+}
+
+/// The interface has the invite: a file that [`keep_invite`] left goes. One that still
+/// holds choices of the installer stays for [`apply`].
+pub fn invite_taken(config_dir: &Path) {
+    if read(config_dir).is_some_and(|choices| {
+        choices.invite.is_some()
+            && Choices {
+                invite: None,
+                ..choices
+            }
+            .is_empty()
+    }) {
+        done(config_dir);
+    }
+}
+
+/// The folder of [`FILE`]: a portable launcher's choices lie beside it (crates/setup
+/// `write_choices`).
+pub fn folder<R: tauri::Runtime>(app: &tauri::AppHandle<R>) -> Option<std::path::PathBuf> {
+    use tauri::Manager;
+    crate::location::launcher_folder()
+        .filter(|dir| dir.join(crate::location::PORTABLE_MARKER).is_file())
+        .or_else(|| app.path().app_config_dir().ok())
 }
 
 /// What [`apply`] did.
@@ -283,6 +342,54 @@ mod tests {
             assert_eq!(parse(junk.as_bytes()).unwrap().creator, None, "{junk}");
         }
         assert_eq!(parse(br#"{"schemaVersion":1,"creator":7}"#), None);
+    }
+
+    #[test]
+    fn reads_a_friends_invite_only_when_it_is_one() {
+        let choices = parse(br#"{"schemaVersion":1,"invite":"k7qm3xrp"}"#).unwrap();
+        assert_eq!(choices.invite.as_deref(), Some("k7qm3xrp"));
+        assert!(!choices.is_empty());
+        for junk in ["k7qm3xr", "k7qm3xr0", "../../x", ""] {
+            let raw = format!(r#"{{"schemaVersion":1,"invite":"{junk}"}}"#);
+            assert_eq!(parse(raw.as_bytes()).unwrap().invite, None, "{junk}");
+        }
+    }
+
+    #[test]
+    fn a_friends_invite_stays_until_it_is_taken() {
+        let dir = temp().join("not-there-yet");
+        invite_taken(&dir);
+        keep_invite(&dir, "k7qm3xrp");
+        let kept = read(&dir).unwrap();
+        assert_eq!(kept.invite.as_deref(), Some("k7qm3xrp"));
+        assert!(kept.language.is_none() && !kept.autostart_on && !kept.stats_off);
+        invite_taken(&dir);
+        assert!(!dir.join(FILE).exists());
+        // Choices that could not be saved yet are not lost with it.
+        let raw = r#"{"schemaVersion":1,"stats":false,"invite":"k7qm3xrp"}"#;
+        fs::write(dir.join(FILE), raw).unwrap();
+        invite_taken(&dir);
+        assert!(read(&dir).unwrap().stats_off);
+        fs::remove_dir_all(dir.parent().unwrap()).unwrap();
+    }
+
+    #[test]
+    fn reads_every_mark_of_a_downloaded_name() {
+        let name = "Fenek.AppImage.s-tt2.i-k7qm3xrp.r-abc2345 (1).AppImage";
+        assert_eq!(link_in_name(name).as_deref(), Some("tt2"));
+        assert_eq!(invite_in_name(name).as_deref(), Some("k7qm3xrp"));
+        assert_eq!(
+            crate::earn::creator_in_name(name).as_deref(),
+            Some("abc2345")
+        );
+        for name in [
+            "Fenek.AppImage",
+            "i-k7qm3xrp.AppImage",
+            "Fenek.i-k7qm3xr0.AppImage",
+            "Fenek.i-k7qm3xrp.x.AppImage",
+        ] {
+            assert_eq!(invite_in_name(name), None, "{name}");
+        }
     }
 
     #[test]

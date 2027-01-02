@@ -6,6 +6,7 @@
 use serde::Serialize;
 
 use crate::error::{ErrorCode, LauncherError, LauncherResult};
+use crate::signed_data::tuning::Knob;
 use crate::storage::models::Resolution;
 
 pub const MIN_HEAP_MIB: u32 = 1024;
@@ -159,6 +160,28 @@ const FEW_MODS: u32 = 50;
 /// More than this many mods is a large pack.
 const MANY_MODS: u32 = 150;
 
+/// A phone's large pack: from this many mods, on a phone that reports this much
+/// memory (an 8 GB one about 7.5 GiB), the game gets this much at least, though it is more
+/// than the quarter every other game gets there. A heap of 0 turns it off.
+pub const PHONE_PACK_FROM_MODS: Knob = Knob {
+    name: "phonePackFromMods",
+    built_in: 100,
+    min: 50,
+    max: 1000,
+};
+pub const PHONE_PACK_FROM_MIB: Knob = Knob {
+    name: "phonePackFromMib",
+    built_in: 7 * 1024,
+    min: 5 * 1024,
+    max: 16 * 1024,
+};
+pub const PHONE_PACK_HEAP_MIB: Knob = Knob {
+    name: "phonePackHeapMib",
+    built_in: 3072,
+    min: 0,
+    max: 6 * 1024,
+};
+
 /// Release versions before 1.13 and every alpha, beta, classic and indev id.
 fn legacy_version(version_id: &str) -> bool {
     if let Some(rest) = version_id.strip_prefix("1.") {
@@ -209,14 +232,26 @@ impl MemoryPolicy {
     /// memory counts in whole GiB as people know it: a 16 GiB computer reports
     /// a little less (16093 MiB here) and still gives 8192 MiB.
     pub fn recommend(&self, workload: Workload) -> MemoryRecommendation {
+        self.recommend_on(workload, cfg!(target_os = "android"))
+    }
+
+    fn recommend_on(&self, workload: Workload, mobile: bool) -> MemoryRecommendation {
         let wanted = workload.heap_mib();
         let gib = (self.physical_mib + 512) / 1024;
         // A phone keeps much of its memory for the system and its apps, and ends a game
-        // that takes too much: a quarter there.
-        let share = if cfg!(target_os = "android") { 4 } else { 2 };
-        let half = u32::try_from(gib * 1024 / share).unwrap_or(u32::MAX);
+        // that takes too much: a quarter there, and more only for a large pack.
+        let share = gib * 1024 / if mobile { 4 } else { 2 };
+        let large_pack = mobile
+            && self.physical_mib >= PHONE_PACK_FROM_MIB.get()
+            && matches!(workload, Workload::Modded { mods }
+                if u64::from(mods) >= PHONE_PACK_FROM_MODS.get());
+        let share = if large_pack {
+            share.max(PHONE_PACK_HEAP_MIB.get())
+        } else {
+            share
+        };
         let mib = wanted
-            .min(half)
+            .min(u32::try_from(share).unwrap_or(u32::MAX))
             .min(self.max_heap_mib)
             .max(self.min_heap_mib);
         MemoryRecommendation {
@@ -398,6 +433,27 @@ mod tests {
         let p4 = MemoryPolicy::from_physical_bytes(4 * GIB).unwrap();
         assert_eq!(p4.recommend(Workload::Vanilla).mib, 2048);
         assert_eq!(p4.recommend(Workload::Legacy).wanted_mib, None);
+    }
+
+    #[test]
+    fn a_large_pack_gets_more_on_a_phone_with_room() {
+        let mib = |phone: u64, mods| {
+            MemoryPolicy::from_physical_bytes_for(phone * MIB, true)
+                .unwrap()
+                .recommend_on(Workload::Modded { mods }, true)
+                .mib
+        };
+        // 8 GB: the quarter up to 99 mods, 3 GiB from 100.
+        assert_eq!((mib(7700, 0), mib(7700, 99)), (2048, 2048));
+        assert_eq!((mib(7700, 100), mib(7700, 330)), (3072, 3072));
+        // 4 and 6 GB: the quarter whatever the pack.
+        assert_eq!((mib(3700, 330), mib(5600, 330)), (1024, 1280));
+        // 16 GB: its quarter is more already.
+        assert_eq!(mib(15_400, 330), 3840);
+        // A computer gives half, as before.
+        let pc = MemoryPolicy::from_physical_bytes_for(8 * GIB, false).unwrap();
+        let large = pc.recommend_on(Workload::Modded { mods: 330 }, false);
+        assert_eq!(large.mib, 4096);
     }
 
     #[test]

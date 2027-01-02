@@ -10,6 +10,7 @@ import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.PlayerRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
+import to.fenek.skins.core.Looks;
 
 /**
  * What glows in the dark for Minecraft 1.21.5 to 1.21.8: the player drawn again over
@@ -40,7 +41,10 @@ public final class GlowLayer extends RenderLayer<PlayerRenderState, PlayerModel>
             return;
         }
         ResourceLocation glow = FenekSkins.glow(state.skin.capeTexture());
-        if (glow == null || !WavyCape.render(model, state, pose, buffers.getBuffer(RenderType.entityTranslucent(glow)),
+        if (glow == null || !Looks.on(Looks.Part.GLOW)) {
+            return;
+        }
+        if (!WavyCape.render(model, state, pose, buffers.getBuffer(RenderType.entityTranslucent(glow)),
                 FenekSkins.FULL_LIGHT, OverlayTexture.NO_OVERLAY)) {
             draw(model, pose, buffers, glow);
         }
@@ -48,8 +52,24 @@ public final class GlowLayer extends RenderLayer<PlayerRenderState, PlayerModel>
 
     private static void draw(Model model, PoseStack pose, MultiBufferSource buffers, ResourceLocation glow) {
         if (glow != null) {
-            model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityTranslucent(glow)), FenekSkins.FULL_LIGHT,
-                    OverlayTexture.NO_OVERLAY);
+            draw(Looks.Part.GLOW, pose, () -> model.renderToBuffer(pose,
+                    buffers.getBuffer(RenderType.entityTranslucent(glow)), FenekSkins.FULL_LIGHT,
+                    OverlayTexture.NO_OVERLAY));
         }
+    }
+
+    /**
+     * Draws one of our parts ({@link Looks}): false when it is off or failed, and a failed one
+     * leaves the pose where it found it, which the game checks at the end of the frame.
+     */
+    static boolean draw(Looks.Part part, PoseStack pose, Looks.Draw draw) {
+        PoseStack.Pose at = pose.last();
+        if (Looks.draw(part, draw)) {
+            return true;
+        }
+        for (int i = 0; i < 64 && pose.last() != at; i++) {
+            pose.popPose();
+        }
+        return false;
     }
 }

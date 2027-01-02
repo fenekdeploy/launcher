@@ -246,3 +246,23 @@ button.head:focus-visible {
   flex: none;
   color: var(--color-accent-text);
 }
+
+/* A phone: the title keeps the row, its two actions are pictures. */
+.bandIconButton {
+  flex: none;
+  justify-content: center;
+  inline-size: 2rem;
+  padding: 0;
+}
+
+.bandIconButton[aria-expanded='true'] > svg {
+  transform: rotate(180deg);
+}
+
+:root[data-android] .bandHead {
+  gap: var(--space-1);
+}
+
+:root[data-android] .bandIcon {
+  display: none;
+}

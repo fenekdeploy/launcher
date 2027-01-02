@@ -964,12 +964,16 @@ fn is_executable_magic(head: &[u8]) -> bool {
         return true;
     }
     // A universal Mach-O: a class file's magic, then its number of architectures, which no
-    // class's version number is this small.
-    if matches!(magic, 0xCAFE_BABE | 0xCAFE_BABF)
-        && head.len() >= 8
-        && (1..=44).contains(&u32::from_be_bytes([head[4], head[5], head[6], head[7]]))
-    {
-        return true;
+    // class's version number is this small; in either byte order.
+    if let Some(&[a, b, c, d]) = head.get(4..8) {
+        let count = match magic {
+            0xCAFE_BABE | 0xCAFE_BABF => u32::from_be_bytes([a, b, c, d]),
+            0xBEBA_FECA | 0xBFBA_FECA => u32::from_le_bytes([a, b, c, d]),
+            _ => 0,
+        };
+        if (1..=44).contains(&count) {
+            return true;
+        }
     }
     // Windows PE: `MZ` + valid `e_lfanew` pointing to `PE\0\0`
     if head.starts_with(b"MZ") && head.len() >= 64 {
@@ -1184,6 +1188,12 @@ mod tests {
         ));
         assert!(is_executable_magic(
             b"\xca\xfe\xba\xbf\0\0\0\x01\x01\0\0\x07"
+        ));
+        assert!(is_executable_magic(
+            b"\xbe\xba\xfe\xca\x02\0\0\0\x07\0\0\x01"
+        ));
+        assert!(is_executable_magic(
+            b"\xbf\xba\xfe\xca\x01\0\0\0\x07\0\0\x01"
         ));
         // Java 1.1, Java 8 and a preview class.
         assert!(!is_executable_magic(b"\xca\xfe\xba\xbe\0\x03\0\x2d\0\x10"));

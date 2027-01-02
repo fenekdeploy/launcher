@@ -6,12 +6,14 @@ import to.fenek.skins.core.DecorModel;
 import to.fenek.skins.core.DiskCache;
 import to.fenek.skins.core.Glow;
 import to.fenek.skins.core.Nicks;
+import to.fenek.skins.core.Png;
 import to.fenek.skins.core.Profile;
 import to.fenek.skins.core.Rules;
 import to.fenek.skins.core.SkinImage;
 import to.fenek.skins.core.Skins;
 import to.fenek.skins.core.Texture;
 import to.fenek.skins.probe.Probe;
+import to.fenek.skins.touch.Cover;
 import to.fenek.skins.touch.Touch;
 import com.mojang.authlib.GameProfile;
 import com.mojang.blaze3d.platform.NativeImage;
@@ -24,6 +26,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.events.ContainerEventHandler;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.AccessibilityOnboardingScreen;
 import net.minecraft.client.gui.screens.Overlay;
 import net.minecraft.client.gui.screens.Screen;
@@ -49,6 +53,8 @@ import org.slf4j.LoggerFactory;
  */
 public final class FenekSkins implements Skins.Sink {
     public static final String ID = "fenekskins";
+    /** A skin up to this size (its whole strip of frames) is given to other mods as a file. */
+    private static final long FILE_PIXELS = 1024 * 1024;
     private static final Logger LOG = LoggerFactory.getLogger("Fenek Skins");
     private static FenekSkins instance;
 
@@ -144,6 +150,17 @@ public final class FenekSkins implements Skins.Sink {
                     // A screen's size is the menus' size; the window's getter came in 1.15.
                     Screen screen = (Screen) Probe.held(Minecraft.getInstance(), Screen.class);
                     return screen == null ? null : new int[] {screen.width, screen.height};
+                }
+
+                // What the open menu has to press, for the phone's own keys to step aside.
+                @Override
+                public Object screen() {
+                    return Probe.held(Minecraft.getInstance(), Screen.class);
+                }
+
+                @Override
+                public void parts(Object screen, List<Cover.Part> into) {
+                    Cover.read(screen, GuiEventListener.class, ContainerEventHandler.class, into);
                 }
 
                 @Override
@@ -319,25 +336,20 @@ public final class FenekSkins implements Skins.Sink {
             int height = texture.frameHeight();
             byte[] mask = Glow.mask(png, texture.width, texture.height);
             for (int f = 0; f < texture.frames; f++) {
-                int[] argb = new int[width * height];
-                for (int y = 0; y < height; y++) {
-                    for (int x = 0; x < width; x++) {
-                        argb[y * width + x] = image.getPixel(x, f * height + y);
-                    }
-                }
+                int[] argb = pixels(image, texture, f);
                 int[] lit = mask == null ? null : Glow.asAlpha(mask, f * width * height, width * height);
                 int frameHeight = height;
                 if (texture.kind == Rules.Kind.SKIN) {
-                    if (height * 2 == width) {
-                        argb = SkinImage.upgradeLegacy(argb, width);
-                        lit = lit == null ? null : SkinImage.upgradeLegacy(lit, width);
-                        frameHeight = width;
-                    }
-                    SkinImage.opaqueInnerLayer(argb, width);
+                    frameHeight = width;
+                    lit = lit == null || height == width ? lit : SkinImage.upgradeLegacy(lit, width);
                 }
                 String name = texture.kind.name().toLowerCase(java.util.Locale.ROOT) + "/" + texture.hash + "/" + f;
                 frames[f] = Identifier.fromNamespaceAndPath(ID, name);
                 Textures.register(frames[f], image(argb, width, frameHeight));
+                if (texture.kind == Rules.Kind.SKIN && (long) width * texture.height <= FILE_PIXELS) {
+                    int frame = f;
+                    Textures.file(frames[f], () -> file(texture, png, frame));
+                }
                 int[] glow = lit == null ? null : Glow.frame(argb, Glow.fromAlpha(lit));
                 if (glow != null) {
                     glows[f] = Identifier.fromNamespaceAndPath(ID, "glow/" + name);
@@ -356,6 +368,34 @@ public final class FenekSkins implements Skins.Sink {
                     Textures.release(glows[f]);
                 }
             }
+            return null;
+        }
+    }
+
+    /** A frame's pixels as the game draws them: a skin always as the square one. */
+    private static int[] pixels(NativeImage image, Texture texture, int frame) {
+        int width = texture.width;
+        int height = texture.frameHeight();
+        int[] argb = new int[width * height];
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                argb[y * width + x] = image.getPixel(x, frame * height + y);
+            }
+        }
+        if (texture.kind == Rules.Kind.SKIN) {
+            if (height * 2 == width) {
+                argb = SkinImage.upgradeLegacy(argb, width);
+            }
+            SkinImage.opaqueInnerLayer(argb, width);
+        }
+        return argb;
+    }
+
+    /** One frame of a skin as a PNG of its own, for another mod ({@link Textures#file}). */
+    private static byte[] file(Texture texture, byte[] png, int frame) {
+        try (NativeImage image = NativeImage.read(png)) {
+            return Png.encode(texture.width, texture.width, pixels(image, texture, frame));
+        } catch (IOException | RuntimeException e) {
             return null;
         }
     }

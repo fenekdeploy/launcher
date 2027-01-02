@@ -105,8 +105,9 @@ pub enum Failure {
     Signature,
     /// Microsoft's installer ended without WebView2 in place; its exit code.
     WebView(Option<i32>),
-    /// The uninstaller: the NSIS package's uninstaller failed; its exit code.
-    Remove(Option<i32>),
+    /// The uninstaller: `launcher.exe` stayed; how the package's own uninstaller ended
+    /// and Windows' number (`remove::Ran`).
+    Remove(Option<Code>),
     /// The uninstaller: no launcher in its folder any more.
     NotInstalled,
 }
@@ -213,7 +214,9 @@ pub enum Stuck {
 
 /// What went wrong, as the player reads it out to us: the step's letter and Windows' or
 /// the service's number (`P-32`): D the download, S its signature, T the temporary folder,
-/// P putting the files in place, W WebView2, L the launcher's start.
+/// P putting the files in place, W WebView2, L the launcher's start. A removal's letter
+/// says how the package's own uninstaller ended (`uninstall::Ran`), and the number why
+/// `launcher.exe` stayed: E well, X with an error, B it was damaged or not started, N it was gone.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Code(pub char, pub u32);
 
@@ -1130,6 +1133,16 @@ fn steps_screen(o: &mut Out, failure: Option<Failure>) {
         None if p.cancellable => o.footer_right(&[(w.cancel, Action::Cancel, false)]),
         None => o.footer_right(&[(w.minimize, Action::Minimize, false)]),
     }
+}
+
+/// "Cancel" takes the place of "Install" the moment it is pressed, so the second press of
+/// a double click lands on it and stopped the install (most canceled installs ended in
+/// the first 30 seconds). Until this long after the start it is not taken.
+const CANCEL_AFTER: std::time::Duration = std::time::Duration::from_secs(2);
+
+/// Whether "Cancel" comes too soon after the install began to be meant.
+pub fn cancel_too_soon(since_start: std::time::Duration) -> bool {
+    since_start < CANCEL_AFTER
 }
 
 /// Microsoft's installer is slower than usual from here.
@@ -3620,7 +3633,7 @@ pub mod tests {
                             ..removal_sample(
                                 lang,
                                 dark,
-                                Screen::Failed(Failure::Remove(Some(5))),
+                                Screen::Failed(Failure::Remove(Some(Code('E', 5)))),
                                 |_| {},
                             )
                         },
@@ -3630,7 +3643,7 @@ pub mod tests {
                         removal_sample(
                             lang,
                             dark,
-                            Screen::Failed(Failure::Remove(Some(2))),
+                            Screen::Failed(Failure::Remove(Some(Code('E', 32)))),
                             |_| {},
                         ),
                     ),
@@ -4135,6 +4148,25 @@ pub mod tests {
                 assert!(pressed != hover, "{name}: {action:?} pressed");
             }
         }
+    }
+
+    #[test]
+    fn a_double_click_on_install_does_not_cancel_it() {
+        use std::time::Duration;
+        let at = |m: &Model, action: Action| {
+            let items = build(m, &Rough);
+            let item = items.iter().find(|i| i.action == Some(action)).unwrap();
+            item.rect
+        };
+        // The two buttons share their place, which is why the time counts.
+        let install = at(&sample(Lang::En, false, Screen::Main), Action::Install);
+        let mut working = sample(Lang::En, false, Screen::Working);
+        working.progress.cancellable = true;
+        let cancel = at(&working, Action::Cancel);
+        assert!(install.contains(cancel.x + cancel.w / 2.0, cancel.y + cancel.h / 2.0));
+        assert!(cancel_too_soon(Duration::ZERO));
+        assert!(cancel_too_soon(Duration::from_millis(1500)));
+        assert!(!cancel_too_soon(Duration::from_secs(2)));
     }
 
     #[test]

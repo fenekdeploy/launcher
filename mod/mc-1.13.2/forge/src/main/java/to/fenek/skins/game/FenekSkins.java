@@ -12,6 +12,8 @@ import to.fenek.skins.core.SkinImage;
 import to.fenek.skins.core.Skins;
 import to.fenek.skins.core.Texture;
 import to.fenek.skins.probe.Probe;
+import to.fenek.skins.rejoin.RejoinWatch;
+import to.fenek.skins.touch.Touch;
 import com.mojang.authlib.GameProfile;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -29,6 +31,7 @@ import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.network.NetworkPlayerInfo;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.NativeImage;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.ResourceLocation;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -79,10 +82,17 @@ public final class FenekSkins implements Skins.Sink {
     public static synchronized void start(Path gameDir, String version) {
         if (instance == null) {
             instance = new FenekSkins(gameDir, version);
+            // "Find the culprit in this world": opens it and tells its ticks, if asked.
+            SearchWorld search = new SearchWorld(Minecraft::getInstance, task -> Minecraft.getInstance().addScheduledTask(task));
+            Probe.world(search, search);
             // "Find the culprit": says when the menu is shown, if the launcher asks.
             Probe.start(Minecraft::getInstance, GuiScreen.class, null, GuiMainMenu.class);
             // Parental control: the minutes left above the hotbar, then the game closes.
             SafeLine.start();
+            // "Connection to the world lost": a room's world is waited for and joined again.
+            RejoinWatch.start(new RestartWatch(Minecraft::getInstance, task -> Minecraft.getInstance().addScheduledTask(task)));
+            // Buttons by the player's state on a phone (stage 4), if the launcher asks.
+            Touch.start(new TouchLook(Minecraft::getInstance, p -> p.abilities.isFlying, EntityPlayer::isPassenger));
         }
     }
 

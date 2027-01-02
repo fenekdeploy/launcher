@@ -216,6 +216,14 @@ pub fn tidy_restores(dir: &Path) {
     }
 }
 
+/// What a backup of a world the game or a server plays right now leaves out: files that
+/// stay locked while it runs, which Windows lets nobody read, so that one of them failed
+/// the whole backup. The game's `session.lock` is made anew at every start, and so is the
+/// index SQLite keeps beside a mod's database (`DistantHorizons.sqlite-shm`).
+pub fn held_while_running(path: &str) -> bool {
+    path == "session.lock" || path.ends_with("-shm")
+}
+
 pub fn valid_world_name(name: &str) -> bool {
     !name.is_empty()
         && name != "."
@@ -939,8 +947,7 @@ impl Store {
     }
 
     /// [`Self::create`] without the files whose relative path `leave_out`
-    /// names (a running world server's `session.lock`, which Windows will not
-    /// let anyone read).
+    /// names ([`held_while_running`], for a world somebody plays).
     pub fn create_leaving_out(
         &self,
         source: &Path,

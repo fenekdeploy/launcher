@@ -1,9 +1,10 @@
+import { ErrorLine } from '../../components/ErrorLine';
 import { useEffect, useState, type ReactNode } from 'react';
 import type { MenuItem } from '../../app/MoreMenu';
 import { Button } from '../../components/Button';
 import { Icon, type IconName } from '../../components/Icon';
 import type { FeedEvent, FeedEventKind } from '../../lib/contracts';
-import { ipc } from '../../lib/ipc';
+import { ipc, saidAs } from '../../lib/ipc';
 import { strings } from '../../lib/strings';
 import { Cell } from './Card';
 import { hideEvent, isEventHidden } from './hiddenEvents';
@@ -177,7 +178,8 @@ export function useEventCells(
       .then((ids) => {
         setReminded(ids);
       })
-      .catch(() => {
+      .catch((e: unknown) => {
+        saidAs(t.remindProblem, e);
         setProblem(true);
       })
       .finally(() => {
@@ -200,11 +202,7 @@ export function useEventCells(
       >
         {event.text !== null && <p className={styles.note}>{event.text}</p>}
         {image !== null && <img className={styles.shot} src={image} alt="" loading="lazy" />}
-        {problem && (
-          <p className={styles.problem} role="alert">
-            {t.remindProblem}
-          </p>
-        )}
+        {problem && <ErrorLine className={styles.problem}>{t.remindProblem}</ErrorLine>}
         <div className={styles.actions}>
           {going && event.url !== null && (
             <Button variant="primary" onClick={open}>

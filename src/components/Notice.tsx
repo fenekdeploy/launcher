@@ -1,11 +1,11 @@
 import { useSyncExternalStore, type ReactNode } from 'react';
-import { openReview } from '../features/reviews/openReview';
+import { reportShown } from '../features/reviews/openReview';
 import {
   dismissNotice,
   isNoticeDismissed,
   onDismissedNoticesChange,
 } from '../lib/dismissedNotices';
-import { shownError } from '../lib/shownErrors';
+import { ourFailure, reportOf, type ReportTopic } from '../lib/reportable';
 import { strings } from '../lib/strings';
 import { Button } from './Button';
 import { Icon } from './Icon';
@@ -21,6 +21,8 @@ interface NoticeProps {
   /** Small buttons at the inline end, the line's text centred on them; they move under
    * the text when the line is narrow. */
   actions?: ReactNode;
+  /** The error behind `children` that are more than its text, or that a warning says. */
+  error?: string | null;
   /** When set, shows a close button that hides this notice permanently on this device. */
   dismissKey?: string;
   /** Runs after the player closes a dismissible notice. */
@@ -31,14 +33,15 @@ const icons = { info: 'info', warning: 'warn', danger: 'warn' } as const;
 
 /**
  * A line on a tinted ground with its tone's icon at the inline start (concept A). A
- * danger notice that shows an error from the core offers "Report the error" with
- * its diagnostic ID.
+ * notice that shows an error of ours offers "Report the error", with the diagnostic ID
+ * of one from the core.
  */
 export function Notice({
   tone,
   live = true,
   children,
   actions,
+  error = null,
   dismissKey,
   onDismiss,
 }: NoticeProps) {
@@ -49,7 +52,16 @@ export function Notice({
   if (dismissed) return null;
 
   const role = !live ? undefined : tone === 'danger' ? 'alert' : 'status';
-  const shown = tone === 'danger' && typeof children === 'string' ? shownError(children) : null;
+  // A warning mostly says what the player can put right: only a failure of ours counts.
+  const said = typeof children === 'string' ? children : null;
+  const shown =
+    error !== null
+      ? reportOf(error)
+      : said === null || tone === 'info'
+        ? null
+        : tone === 'danger'
+          ? reportOf(said)
+          : ourFailure(said);
   // "Report the error" stands with the notice's own buttons, at the inline end.
   const buttons =
     shown === null ? (
@@ -57,11 +69,7 @@ export function Notice({
     ) : (
       <>
         {actions}
-        <ReportShown
-          diagnosticId={shown.diagnosticId}
-          category={shown.category}
-          subcategory={shown.subcategory}
-        />
+        <ReportShown {...shown} />
       </>
     );
   const classes = [styles.notice, styles[tone], buttons !== undefined && styles.withActions]
@@ -93,30 +101,20 @@ export function Notice({
 
 /** "Report the error": the review form, with the error's diagnostic ID and logs. */
 export function ReportShown({
-  diagnosticId,
-  category,
-  subcategory = '',
   quiet = false,
-}: {
-  diagnosticId: string;
-  category: string;
-  /** '' leaves the form's first subcategory of `category`. */
-  subcategory?: string;
+  size = 'small',
+  ...topic
+}: ReportTopic & {
+  size?: 'small' | 'normal';
   /** As plain words, beside another button of the kind. */
   quiet?: boolean;
 }) {
   return (
     <Button
       variant={quiet ? 'ghost' : 'secondary'}
-      size="small"
+      size={size}
       onClick={() => {
-        openReview({
-          kind: 'bug',
-          category,
-          ...(subcategory === '' ? {} : { subcategory }),
-          diagnosticId,
-          logs: true,
-        });
+        reportShown(topic);
       }}
     >
       {strings.reports.reportShown}

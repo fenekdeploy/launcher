@@ -4,7 +4,7 @@ import { Dialog } from '../../components/Dialog';
 import dialog from '../../components/Dialog.module.css';
 import { Notice } from '../../components/Notice';
 import type { SteamOutcome, SteamState } from '../../lib/contracts';
-import { ipc } from '../../lib/ipc';
+import { ipc, saidAs } from '../../lib/ipc';
 import { strings } from '../../lib/strings';
 import { drawCovers, type CoverMark } from './covers';
 
@@ -84,9 +84,9 @@ export function SteamDialog({ target, mode, steam, onDone, onClose }: SteamDialo
         return;
       }
       setProblem(failure(outcome));
-    } catch {
+    } catch (e) {
       setPending(false);
-      setProblem(t.failed);
+      setProblem(saidAs(t.failed, e));
     }
   };
   return (

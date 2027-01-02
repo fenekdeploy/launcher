@@ -12,6 +12,8 @@
   "rejoin.back": "Automatikusan visszatér a világba. Nem kell semmit megnyomnia.",
   "rejoin.closed": "A házigazda bezárta a világot, vagy a szerver túl gyakran összeomlott. Akkor térhet vissza, ha a világ újra megnyílik.",
   "rejoin.closedTitle": "A világ zárva van",
+  "rejoin.lostTitle": "Megszakadt a kapcsolat a világgal",
+  "rejoin.lostWhy": "Megszakadt az internetkapcsolatod vagy a házigazdáé.",
   "rejoin.menu": "Vissza a menübe",
   "rejoin.title": "A világ újraindul…",
   "rejoin.waited": "Várakozás: {time}",

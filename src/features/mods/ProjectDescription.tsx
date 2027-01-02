@@ -7,9 +7,9 @@ import { Segmented } from '../../components/Segmented';
 import a11y from '../../components/a11y.module.css';
 import { Dialog } from '../../components/Dialog';
 import { coveredByDialog } from '../../components/dialogStack';
-import { ourPicture, trailerOf } from './helpers';
+import { ourPicture, trailerOf, videoOf } from './helpers';
 import { ProjectReview } from './ProjectReview';
-import { TrailerTile } from './ProjectTrailer';
+import { TrailerTile, VideoStrip } from './ProjectTrailer';
 import { RichText } from './RichText';
 import catalog from './Catalog.module.css';
 import styles from './Project.module.css';
@@ -225,7 +225,11 @@ export function ProjectDescription({
   const [open, setOpen] = useState<number | null>(null);
   const ours = review === null ? [] : reviewPictures(review);
   const pictures = ours.length > 0 ? ours : picturesOf(project);
-  const trailer = trailerOf(project);
+  // A phone shows both as rows under the card instead.
+  const video = onPhone() ? null : videoOf(project);
+  const beside = onPhone() ? null : trailerOf(project);
+  // The long review takes the trailer along.
+  const trailer = video === null ? beside : null;
   const { translation, waiting, late } = useTranslation(project);
   // A translation ready while the player reads the original does not replace it unasked.
   const [original, setOriginal] = useState<boolean | null>(null);
@@ -306,11 +310,11 @@ export function ProjectDescription({
           </span>
         )}
       </div>
+      {video !== null && <VideoStrip project={project} video={video} trailer={beside} />}
       {showReview ? (
         <>
           {/* The review has its own pictures; the trailer leads it in a strip of its own. */}
-          {/* A phone shows the trailer as a row under the card instead. */}
-          {trailer !== null && !onPhone() && (
+          {trailer !== null && (
             <ul className={styles.gallery} aria-label={t.gallery}>
               <TrailerTile project={project} trailer={trailer} />
             </ul>
@@ -349,7 +353,7 @@ export function ProjectDescription({
               {whole ? t.showLess : t.showWhole}
             </button>
           )}
-          {(pictures.length > 0 || (trailer !== null && !onPhone())) && (
+          {(pictures.length > 0 || trailer !== null) && (
             <ul className={styles.gallery} aria-label={t.gallery}>
               {trailer !== null && <TrailerTile project={project} trailer={trailer} />}
               {pictures.map((picture, index) => (

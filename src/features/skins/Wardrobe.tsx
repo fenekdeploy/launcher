@@ -11,6 +11,7 @@ import {
 import { Button } from '../../components/Button';
 import { MicrosoftMark } from '../../components/MicrosoftMark';
 import { Icon } from '../../components/Icon';
+import { FailedCard, RetryButton } from '../../components/LoadFailed';
 import { Notice } from '../../components/Notice';
 import { Screen } from '../../components/Screen';
 import type {
@@ -1154,18 +1155,38 @@ export function Wardrobe({
           {loading ? (
             <Loading label={s.loading} />
           ) : (
-            <div className={styles.signIn}>
-              <Notice tone="warning">{s.problems[problem ?? 'server']}</Notice>
-              <Button
-                onClick={() => {
-                  setLoading(true);
-                  setProblem(null);
-                  setAttempt((n) => n + 1);
-                }}
-              >
-                {w.retry}
-              </Button>
-            </div>
+            <FailedCard
+              calm={problem === 'signed_out'}
+              title={problem === 'signed_out' ? w.signedOutTitle : strings.loadFailed.title}
+              text={s.problems[problem ?? 'server']}
+              report={
+                problem === 'signed_out' ? null : { category: 'skins', subcategory: 'upload' }
+              }
+              actions={
+                problem === 'signed_out' ? (
+                  <Button
+                    variant="primary"
+                    onClick={() => {
+                      ipc
+                        .launcherAccountOpen('login', strings.windowTitles.accountLogin)
+                        .catch(() => {
+                          setProblem('server');
+                        });
+                    }}
+                  >
+                    {strings.accounts.launcherSignIn}
+                  </Button>
+                ) : (
+                  <RetryButton
+                    onRetry={() => {
+                      setLoading(true);
+                      setProblem(null);
+                      setAttempt((n) => n + 1);
+                    }}
+                  />
+                )
+              }
+            />
           )}
         </Screen>
         {status}
@@ -1473,10 +1494,9 @@ export function Wardrobe({
       onHandOverCreate?.(sessionId);
       return;
     }
-    const own =
-      [pieces?.skin, pieces?.cape]
-        .map((piece) => (piece === null || piece === undefined ? null : showcaseOf(piece.hash)))
-        .find((found) => found !== null) ?? undefined;
+    const own = [pieces?.skin, pieces?.cape]
+      .map((piece) => (piece === null || piece === undefined ? null : showcaseOf(piece.hash)))
+      .find((found) => found !== null);
     const taking: Promise<PickedTexture> | null =
       made?.kind === 'skin' && made.recipe !== undefined
         ? ipc.skinsCreateTake(

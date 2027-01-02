@@ -1,7 +1,9 @@
-import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { ErrorLine } from '../../components/ErrorLine';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Button } from '../../components/Button';
 import { ipc } from '../../lib/ipc';
 import { strings } from '../../lib/strings';
+import { useSeen } from '../../lib/useSeen';
 import { worldsErrorText } from '../worlds/useWorlds';
 import { focusLost } from './focus';
 import { known, look, looking, mayLookByItself, type Looked } from './inviteLooks';
@@ -10,22 +12,6 @@ import { markStep } from '../../lib/onboarding';
 import { gameVersionName } from '../../lib/format';
 
 const t = strings.friends;
-/** True once the element has come into view; at once where that cannot be told. */
-function useSeen(element: RefObject<HTMLElement | null>): boolean {
-  const [seen, setSeen] = useState(() => typeof IntersectionObserver === 'undefined');
-  useEffect(() => {
-    const node = element.current;
-    if (seen || node === null) return;
-    const observer = new IntersectionObserver((records) => {
-      if (records.some((record) => record.isIntersecting)) setSeen(true);
-    });
-    observer.observe(node);
-    return () => {
-      observer.disconnect();
-    };
-  }, [element, seen]);
-  return seen;
-}
 
 /**
  * An invite to a world in the chat. Once in view the card shows what the world is (its
@@ -189,11 +175,7 @@ export function WorldInviteCard({
           )}
         </div>
       )}
-      {error !== null && (
-        <p className={styles.error} role="alert">
-          {error}
-        </p>
-      )}
+      {error !== null && <ErrorLine className={styles.error}>{error}</ErrorLine>}
     </div>
   );
 }

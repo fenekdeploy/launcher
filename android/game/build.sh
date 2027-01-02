@@ -92,14 +92,21 @@ java "$here/check/ClassMajors.java" 52 "$assets"/lwjgl-mr/*.jar || {
   echo "::error::the engine's LWJGL has classes Java 8 cannot load" >&2
   exit 1
 }
-# Their module descriptions only up to Java 21, the newest Java that reads lwjgl-mr: Forge's
-# and NeoForge's jar reader on Java 17 or 21 cannot read lwjgl.jar's Java 25 one and names
-# the jar by its file, so no module org.lwjgl is left for the other LWJGL modules.
-java "$here/check/OlderModules.java" 21 "$assets"/lwjgl-mr/*.jar
-mr_core="$(jar --list --file "$assets/lwjgl-mr/lwjgl.jar")"
-if [ "$(grep -cE '^META-INF/versions/(2[2-9]|[3-9][0-9])/module-info\.class$' <<<"$mr_core")" != 0 ] ||
-  [ "$(grep -cx 'META-INF/versions/11/module-info.class' <<<"$mr_core")" != 1 ]; then
-  echo "::error::lwjgl-mr/lwjgl.jar must describe module org.lwjgl for Java 11 to 21 only" >&2
+# Nothing above Java 21 in them, the newest Java that reads lwjgl-mr. An old Fabric Loader
+# (1.17 to 1.19 packs) reads every class on the class path, versioned ones too, and its ASM
+# stops at lwjgl.jar's Java 25 classes before the game starts. Forge's and NeoForge's jar
+# reader on Java 17 or 21 cannot read its Java 25 module description and names the jar by its
+# file, so no module org.lwjgl is left for the other LWJGL modules.
+java "$here/check/OlderVersions.java" 21 "$assets"/lwjgl-mr/*.jar
+for jar in "$assets"/lwjgl-mr/*.jar; do
+  mr_files="$(jar --list --file "$jar")"
+  if grep -qE '^META-INF/versions/(2[2-9]|[3-9][0-9]|[0-9]{3,})/' <<<"$mr_files"; then
+    echo "::error::lwjgl-mr/$(basename "$jar") has files for a Java above 21" >&2
+    exit 1
+  fi
+done
+if [ "$(jar --list --file "$assets/lwjgl-mr/lwjgl.jar" | grep -cx 'META-INF/versions/11/module-info.class')" != 1 ]; then
+  echo "::error::lwjgl-mr/lwjgl.jar must describe module org.lwjgl for Java 11 to 21" >&2
   exit 1
 fi
 # LWJGL's jars as plain jars for Java 25 (stage 13): a mod loader's module layer
@@ -172,6 +179,11 @@ mv "$work/asm-all.jar" "$assets/asm8/asm-all.jar"
 # compiles LWJGL with JDK 25 alone, which binds `buffer.position(n)` and its kin to methods
 # Java 8 does not have. With ASM from just above.
 java -cp "$assets/asm/asm.jar" "$here/check/Java8Buffers.java" "$assets"/lwjgl-mr/*.jar
+javap -cp "$assets/lwjgl-mr/lwjgl-openal.jar" org.lwjgl.openal.ALC10 |
+  grep 'org.lwjgl.openal.ALCcontext alcGetCurrentContext()' >/dev/null || {
+  echo "::error::lwjgl-mr's ALC10 has no alcGetCurrentContext of LWJGL 2" >&2
+  exit 1
+}
 
 # Their licences and where each came from (the Java runtime's are in jre/legal).
 cp -R "$work/engine/licenses" "$assets/licenses"
@@ -265,6 +277,9 @@ if compgen -G "$libs/libEGL*.so" >/dev/null || compgen -G "$libs/libGLESv*.so" >
   echo "::error::jniLibs carries a library named like the system's EGL or OpenGL ES" >&2
   exit 1
 fi
+
+# Java's logical fonts on the phone's own (GameActivity.kt).
+cp "$here/fontconfig.properties" "$assets/fontconfig.properties"
 
 # 5. The list. Paths as GameFiles.kt takes them: plain names, no "..", no hidden files.
 find "$assets" -type l | grep . >/dev/null && { echo "::error::assets/game has links" >&2; exit 1; }

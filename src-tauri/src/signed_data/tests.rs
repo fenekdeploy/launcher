@@ -380,6 +380,10 @@ fn a_threshold_from_the_server_counts_only_within_its_bounds() {
         &crate::duty::RESTARTS,
         &crate::duty::RESTART_HOLD,
         &crate::duty::HANG_AFTER,
+        &crate::worlds::memory::LEAST_SERVER_HEAP,
+        &crate::worlds::memory::LEAST_MODDED_SERVER_HEAP,
+        &crate::worlds::memory::LEAST_GAME_HEAP,
+        &crate::worlds::memory::LEAST_MODDED_GAME_HEAP,
         &crate::log_share::MAX_KIB,
         &crate::log_share::PER_DAY,
         &crate::friends::COMEBACK,
@@ -393,6 +397,12 @@ fn a_threshold_from_the_server_counts_only_within_its_bounds() {
         &crate::smooth::AUTO_FPS,
         &crate::smooth::AUTO_LOW_FPS,
         &crate::smooth::AUTO_MINUTES,
+        &crate::loader::binpatch::OWN_STEP,
+        &crate::validation::PHONE_PACK_FROM_MODS,
+        &crate::validation::PHONE_PACK_FROM_MIB,
+        &crate::validation::PHONE_PACK_HEAP_MIB,
+        &crate::mods::PACK_WARN_ABOVE_MODS,
+        &crate::mods::PACK_WARN_PERCENT,
     ];
     // The repository's file holds every threshold with the launcher's own value, and
     // nothing else.
@@ -441,6 +451,11 @@ fn a_threshold_from_the_server_counts_only_within_its_bounds() {
 
 #[test]
 fn crash_patterns_keep_only_well_formed_entries() {
+    // Until the server's copy is here, the launcher's own.
+    assert_eq!(
+        crash_patterns::entries().len(),
+        crash_analyze::bundled_patterns().len()
+    );
     use crash_analyze::CrashPattern;
 
     let long = "a".repeat(CrashPattern::MAX_CHARS + 1);
@@ -852,7 +867,7 @@ fn signed_index_parses_and_filters_by_platform_and_serial() {
             .is_ok(),
         "Routes policy must allow /v1/signed/index.json"
     );
-    let parsed = parse_index(br#"{"serials":{"tuning":100,"phone-runtimes":200,"compat-mesa":300,"labymod":400,"unknown":999}}"#).unwrap();
+    let parsed = parse_index(br#"{"serials":{"tuning":100,"phone-runtimes":200,"compat-mesa":300,"labymod":400,"filming":500,"unknown":999}}"#).unwrap();
     assert_eq!(parsed.get("tuning"), Some(&100));
     assert!(parse_index(b"{}").is_none());
     assert!(parse_index(br#"{"serials":{},"extra":1}"#).is_none());
@@ -876,6 +891,9 @@ fn signed_index_parses_and_filters_by_platform_and_serial() {
         .map(|(k, _)| k)
         .collect();
     assert!(!to_fetch.contains(&"unknown"));
+    // The filming worlds' list is fetched only for their window.
+    assert!(!to_fetch.contains(&FILMING));
+    assert!(is_newer(&parsed, FILMING, NOW));
     assert_eq!(to_fetch.contains(&PHONE_RUNTIMES), crate::smooth::PHONE);
     assert_eq!(to_fetch.contains(&COMPAT_MESA), cfg!(windows));
     assert_eq!(to_fetch.contains(&LABYMOD), !crate::smooth::PHONE);
@@ -942,4 +960,53 @@ fn the_refused_builds_kind_is_the_servers() {
         .collect();
     ours.sort_unstable();
     assert_eq!(loaders, ours);
+}
+
+/// The update service takes the filming worlds' kind with the launcher's bounds.
+#[cfg(dev_tree)]
+#[test]
+fn the_filming_kind_is_the_servers() {
+    use crate::filming::{MAX_MODS, MAX_PICTURE, MAX_PLACES, MAX_SCENES, MAX_WORLD};
+    let server = include_str!("../../../services/upd/src/signed_data.rs");
+    assert!(KINDS.contains(&(FILMING, 512 * 1024)));
+    assert!(server.contains("(\"filming\", 512 * 1024),"));
+    for line in [
+        "const MAX_FILMED_MODS: usize = 64;",
+        "const MAX_FILMING_PLACES: usize = 64;",
+        "const MAX_FILMING_SCENES: u64 = 24;",
+        "const MAX_FILMING_WORLD: u64 = 16 * 1024 * 1024;",
+        "const MAX_FILMING_PICTURE: u64 = 300 * 1024;",
+    ] {
+        assert!(server.contains(line), "{line}");
+    }
+    assert_eq!((MAX_MODS, MAX_PLACES, MAX_SCENES), (64, 64, 24));
+    assert_eq!((MAX_WORLD, MAX_PICTURE), (16 * 1024 * 1024, 300 * 1024));
+    assert!(is_path("/v1/signed/filming.json"));
+}
+
+/// The update service takes the installer tools' kind with the launcher's bounds, and only
+/// habits the launcher has.
+#[cfg(dev_tree)]
+#[test]
+fn the_loader_tools_kind_is_the_servers() {
+    let server = include_str!("../../../services/upd/src/signed_data.rs");
+    assert!(KINDS.contains(&(LOADER_TOOLS, 32 * 1024)));
+    assert!(server.contains("(\"loader-tools\", 32 * 1024),"));
+    assert!(server.contains("const MAX_LOADER_TOOLS: usize = 200;"));
+    assert_eq!(crate::loader::tools::MAX_TOOLS, 200);
+    assert!(is_path("/v1/signed/loader-tools.json"));
+    assert!(active_on_this_platform(LOADER_TOOLS));
+    let code = concat!(
+        include_str!("../loader/binpatch.rs"),
+        include_str!("../loader/tools.rs"),
+        include_str!("../loader/renamer.rs"),
+        include_str!("../loader/splitter.rs")
+    );
+    let (_, habits) = server
+        .split_once("const LOADER_TOOL_HABITS: &[&str] = &[")
+        .unwrap();
+    for habit in habits.split_once("];").unwrap().0.split(',') {
+        let habit = habit.trim();
+        assert!(habit.is_empty() || code.contains(habit), "{habit}");
+    }
 }

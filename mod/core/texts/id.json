@@ -12,6 +12,8 @@
   "rejoin.back": "Anda akan masuk kembali ke Dunia secara otomatis. Tidak perlu menekan apa pun.",
   "rejoin.closed": "Pemilik menutup Dunia, atau Server-nya terlalu sering mogok. Anda bisa kembali setelah Dunia dibuka lagi.",
   "rejoin.closedTitle": "Dunia ditutup",
+  "rejoin.lostTitle": "Koneksi ke Dunia terputus",
+  "rejoin.lostWhy": "Koneksi internet kamu atau pemilik Dunia terputus.",
   "rejoin.menu": "Ke menu",
   "rejoin.title": "Dunia dimulai ulang…",
   "rejoin.waited": "Menunggu {time}",

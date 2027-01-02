@@ -58,6 +58,10 @@ struct Run {
 
 static RUNS: Mutex<Vec<Run>> = Mutex::new(Vec::new());
 
+/// Held across each write of a game's file; true once the launcher closes, after which only
+/// "closed" is written, so a late write can't leave a world marked open.
+static CLOSING: Mutex<bool> = Mutex::new(false);
+
 /// A game of `room` starts with `share` as its shared folder, joining
 /// 127.0.0.1:`port`.
 pub fn register(share: &Path, room: &str, port: u16) {
@@ -129,17 +133,35 @@ pub fn watch<R: Runtime>(app: &AppHandle<R>) {
                     None => (None, State::Closed),
                 };
                 let text = text(port, state);
-                let mut runs = lock(&RUNS);
-                for run in runs.iter_mut().filter(|r| r.share == share) {
-                    if run.written.as_deref() != Some(text.as_str()) && write(&run.share, &text) {
-                        run.written = Some(text.clone());
+                let written = lock(&RUNS)
+                    .iter()
+                    .find(|r| r.share == share)
+                    .and_then(|r| r.written.clone());
+                // The files away from the shared list and the async threads: on Windows a
+                // write waits a moment while the game or an antivirus holds the file.
+                let fresh = (written.as_deref() != Some(text.as_str())).then(|| text.clone());
+                let at = share.clone();
+                let Ok((wrote, came_back)) = tauri::async_runtime::spawn_blocking(move || {
+                    let wrote = fresh.filter(|text| {
+                        let closing = lock(&CLOSING);
+                        !*closing && write(&at, text)
+                    });
+                    (wrote, rejoined(&at))
+                })
+                .await
+                else {
+                    continue;
+                };
+                if let Some(wrote) = wrote {
+                    for run in lock(&RUNS).iter_mut().filter(|r| r.share == share) {
+                        run.written = Some(wrote.clone());
                     }
-                    if rejoined(&run.share) {
-                        crate::stats::duty(
-                            &handle.state::<crate::state::AppState>(),
-                            crate::stats::Duty::Rejoined,
-                        );
-                    }
+                }
+                if came_back {
+                    crate::stats::duty(
+                        &handle.state::<crate::state::AppState>(),
+                        crate::stats::Duty::Rejoined,
+                    );
                 }
             }
         }
@@ -150,6 +172,8 @@ pub fn watch<R: Runtime>(app: &AppHandle<R>) {
 /// does not go on joining a door nobody keeps.
 pub fn close_all() {
     let closed = text(None, State::Closed);
+    let mut closing = lock(&CLOSING);
+    *closing = true;
     for run in lock(&RUNS).iter_mut() {
         if plain_folder(&run.share) && write(&run.share, &closed) {
             run.written = Some(closed.clone());

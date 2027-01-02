@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { mockIPC } from '@tauri-apps/api/mocks';
 import { describe, expect, it, vi } from 'vitest';
 import type { InstanceSummary, ModsImportFound } from '../../lib/contracts';
+import { strings } from '../../lib/strings';
 import { instanceFixture } from '../../test/fixtures';
 import { dropOn } from '../../test/fileDrop';
 import { onAskOpened } from '../files/askOpened';
@@ -77,10 +78,9 @@ function setup(answers: Answers = {}, existing: InstanceSummary[] = []) {
     { shouldMockEvents: true },
   );
   const onDone = vi.fn();
-  const onPlay = vi.fn();
   const onClose = vi.fn();
-  render(<ImportDialog existing={existing} onClose={onClose} onDone={onDone} onPlay={onPlay} />);
-  return { calls, onDone, onPlay, onClose, instance };
+  render(<ImportDialog existing={existing} onClose={onClose} onDone={onDone} />);
+  return { calls, onDone, onClose, instance };
 }
 
 const named = (cmd: string, calls: { cmd: string; args: Record<string, unknown> }[]) =>
@@ -479,6 +479,15 @@ describe('ImportDialog', () => {
     expect(await screen.findByText('2 modpacks in this folder')).toBeVisible();
     expect(screen.getByText('TLauncher')).toBeVisible();
   });
+
+  it.each(Object.keys(strings.mods.bringIn.formats) as ModsImportFound['format'][])(
+    'names what each kind of source is: %s',
+    async (format) => {
+      setup({ mods_import_pick: () => ({ found: [{ ...found, format }], skipped: 0 }) });
+      fireEvent.click(screen.getByRole('button', { name: 'Choose a folder…' }));
+      expect((await screen.findAllByText(strings.mods.bringIn.formats[format]))[0]).toBeVisible();
+    },
+  );
 
   it('says what the catalog knows before queueing the import', async () => {
     const check = {

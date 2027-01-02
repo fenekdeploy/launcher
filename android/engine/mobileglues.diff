@@ -1,17 +1,1138 @@
 diff --git a/MobileGlues-cpp/CMakeLists.txt b/MobileGlues-cpp/CMakeLists.txt
-index 0426186..bef31dd 100644
+index 0426186..90471f1 100644
 --- a/MobileGlues-cpp/CMakeLists.txt
 +++ b/MobileGlues-cpp/CMakeLists.txt
-@@ -109,6 +109,7 @@ add_library(${CMAKE_PROJECT_NAME} SHARED
+@@ -109,6 +109,8 @@ add_library(${CMAKE_PROJECT_NAME} SHARED
      egl/context.cpp
      gl/pixel.cpp
      gl/transfer.cpp
 +    gl/upload_batch.cpp
++    gl/command_thread.cpp
      gl/random_string_gen.cpp
      gl/ExtWrappers/DSAWrapper.cpp
      gl/ExtWrappers/MultiBindWrapper.cpp
+diff --git a/MobileGlues-cpp/egl/egl.cpp b/MobileGlues-cpp/egl/egl.cpp
+index 61b2759..82f2e2e 100644
+--- a/MobileGlues-cpp/egl/egl.cpp
++++ b/MobileGlues-cpp/egl/egl.cpp
+@@ -6,6 +6,7 @@
+ // End of Source File Header
+ 
+ #include "egl.h"
++#include "../gl/command_thread.h"
+ #include "context.h"
+ #include "../config/settings.h"
+ #include "../gl/FSR1/FSR1.h"
+@@ -408,7 +409,7 @@ namespace {
+     EGLBoolean presentSurface(EGLDisplay dpy, EGLSurface surface) {
+         LOAD_EGL(eglSwapBuffers)
+         if (global_settings.fsr1_setting == FSR1_Quality_Preset::Disabled) {
+-            return egl_eglSwapBuffers(dpy, surface);
++            return mg_command_thread_swap(dpy, surface, egl_eglSwapBuffers);
+         }
+         ApplyFSR();
+         const EGLBoolean result = egl_eglSwapBuffers(dpy, surface);
+@@ -426,7 +427,7 @@ namespace {
+     EGLBoolean presentSurfaceWithDamage(EGLDisplay dpy, EGLSurface surface, EGLint* rects, EGLint n_rects,
+                                         SwapWithDamageFn backend) {
+         const bool fsr_on = global_settings.fsr1_setting != FSR1_Quality_Preset::Disabled;
+-        if (backend != nullptr && !fsr_on) {
++        if (backend != nullptr && !fsr_on && !mg_command_thread_holds()) {
+             return backend(dpy, surface, rects, n_rects);
+         }
+         // Once, not once a frame: a damage swap runs every frame the host presents
+@@ -633,6 +634,7 @@ extern "C"
+     EGL_API EGLBoolean eglDestroySurface(EGLDisplay dpy, EGLSurface surface) {
+         LOG_D("eglDestroySurface, dpy: %p, surface: %p", dpy, surface);
+         LOAD_EGL(eglDestroySurface)
++        mg_command_thread_pause();
+         return egl_eglDestroySurface(dpy, surface);
+     }
+ 
+@@ -712,7 +714,7 @@ extern "C"
+     EGL_API EGLBoolean eglSwapInterval(EGLDisplay dpy, EGLint interval) {
+         LOG_D("eglSwapInterval, dpy: %p, interval: %d", dpy, interval);
+         LOAD_EGL(eglSwapInterval)
+-        return egl_eglSwapInterval(dpy, interval);
++        return mg_command_thread_interval(dpy, interval, egl_eglSwapInterval);
+     }
+ 
+     EGL_API EGLContext eglCreateContext(EGLDisplay dpy, EGLConfig config, EGLContext share_context,
+@@ -773,6 +775,7 @@ extern "C"
+     EGL_API EGLBoolean eglDestroyContext(EGLDisplay dpy, EGLContext ctx) {
+         LOG_D("eglDestroyContext, dpy: %p, ctx: %p", dpy, ctx);
+         LOAD_EGL(eglDestroyContext)
++        mg_command_thread_pause();
+         std::lock_guard<std::mutex> lifecycle(context_lifecycle_mutex);
+         MGContext* before = mg_context_find(ctx);
+         const EGLBoolean result = egl_eglDestroyContext(dpy, ctx);
+@@ -783,6 +786,7 @@ extern "C"
+             // still current, and the record has to keep answering until the last
+             // thread makes something else current.
+             mg_context_destroy(ctx);
++            mg_command_thread_context_destroyed(ctx);
+         }
+         return result;
+     }
+@@ -791,7 +795,7 @@ extern "C"
+         LOG_D("eglMakeCurrent, dpy: %p, draw: %p, read: %p, ctx: %p", dpy, draw, read, ctx);
+         LOAD_EGL(eglMakeCurrent)
+         MGContext* before = mg_context_find(ctx);
+-        const EGLBoolean result = egl_eglMakeCurrent(dpy, draw, read, ctx);
++        const EGLBoolean result = mg_command_thread_make_current(dpy, draw, read, ctx, egl_eglMakeCurrent);
+         ETRACE("eglMakeCurrent(dpy=%p, draw=%p, read=%p, ctx=%p, MGContext=%llu) -> %s", dpy, draw, read, ctx,
+                before ? before->id : 0ULL, result == EGL_TRUE ? "ok" : "FAILED");
+         // Only on success: a failed make-current leaves the previous context
+@@ -802,18 +806,21 @@ extern "C"
+ 
+     EGL_API EGLContext eglGetCurrentContext(void) {
+         LOG_D("eglGetCurrentContext");
++        if (mg_command_thread_holds()) return mg_command_thread_context();
+         LOAD_EGL(eglGetCurrentContext)
+         return egl_eglGetCurrentContext();
+     }
+ 
+     EGL_API EGLSurface eglGetCurrentSurface(EGLint readdraw) {
+         LOG_D("eglGetCurrentSurface, readdraw: %d", readdraw);
++        if (mg_command_thread_holds()) return mg_command_thread_surface();
+         LOAD_EGL(eglGetCurrentSurface)
+         return egl_eglGetCurrentSurface(readdraw);
+     }
+ 
+     EGL_API EGLDisplay eglGetCurrentDisplay(void) {
+         LOG_D("eglGetCurrentDisplay");
++        if (mg_command_thread_holds()) return mg_command_thread_display();
+         LOAD_EGL(eglGetCurrentDisplay)
+         return egl_eglGetCurrentDisplay();
+     }
+diff --git a/MobileGlues-cpp/gl/command_thread.cpp b/MobileGlues-cpp/gl/command_thread.cpp
+new file mode 100644
+index 0000000..4001feb
+--- /dev/null
++++ b/MobileGlues-cpp/gl/command_thread.cpp
+@@ -0,0 +1,958 @@
++// MobileGlues - gl/command_thread.cpp
++// Copyright (c) 2025-2026 MobileGL-Dev
++// Licensed under the GNU Lesser General Public License v2.1:
++//   https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt
++// SPDX-License-Identifier: LGPL-2.1-only
++// End of Source File Header
++
++// See gl/command_thread.h.
++
++#include "command_thread.h"
++
++#include <GL/gl.h>
++#include <algorithm>
++#include <android/log.h>
++#include <atomic>
++#include <cstdint>
++#include <cstdlib>
++#include <cstring>
++#include <linux/futex.h>
++#include <new>
++#include <pthread.h>
++#include <sched.h>
++#include <string>
++#include <sys/resource.h>
++#include <sys/syscall.h>
++#include <time.h>
++#include <tuple>
++#include <type_traits>
++#include <unistd.h>
++#include <unordered_map>
++#include <vector>
++
++#include "../gles/functions.h"
++#include "../gles/loader.h"
++
++namespace {
++
++int64_t now() {
++    timespec t{};
++    clock_gettime(CLOCK_MONOTONIC, &t);
++    return t.tv_sec * 1000000000LL + t.tv_nsec;
++}
++
++void futex_wait(std::atomic<uint32_t>& word, uint32_t value) {
++    syscall(SYS_futex, reinterpret_cast<uint32_t*>(&word), FUTEX_WAIT_PRIVATE, value, nullptr, nullptr, 0);
++}
++
++void futex_wake(std::atomic<uint32_t>& word) {
++    syscall(SYS_futex, reinterpret_cast<uint32_t*>(&word), FUTEX_WAKE_PRIVATE, 1, nullptr, nullptr, 0);
++}
++
++// ---------------------------------------------------------------------------------------
++// The functions by number, and their times.
++
++enum : int {
++#define X(name) k_##name,
++    MG_GLES_FUNCTIONS(X)
++#undef X
++        k_swap,
++    k_throttle,
++    k_full,
++    k_multi_draw,
++    kFunctions
++};
++const char* const kNames[kFunctions] = {
++#define X(name) #name,
++    MG_GLES_FUNCTIONS(X)
++#undef X
++        "swap",
++    "frame ahead", "queue full", "several draws in one"};
++
++struct times_t {
++    int64_t spent[kFunctions] = {};
++    uint32_t calls[kFunctions] = {};
++    int64_t since = 0;
++};
++times_t driver_times, wait_times; // the driver's functions; the game's thread waiting
++bool timing = false;
++constexpr int64_t kTell = 5000000000LL;
++
++void tell(times_t& times, const char* what, int64_t at) {
++    if (times.since == 0) times.since = at;
++    if (at - times.since < kTell) return;
++    int order[kFunctions];
++    int64_t all = 0;
++    for (int i = 0; i < kFunctions; i++) {
++        order[i] = i;
++        all += times.spent[i];
++    }
++    constexpr int kTold = 14;
++    std::partial_sort(order, order + kTold, order + kFunctions,
++                      [&](int a, int b) { return times.spent[a] > times.spent[b]; });
++    std::string line;
++    for (int i = 0; i < kTold; i++) {
++        const int f = order[i];
++        if (times.calls[f] == 0 || times.spent[f] < 1000000) break;
++        line += std::string(line.empty() ? "" : ", ") + kNames[f] + " " + std::to_string(times.spent[f] / 1000000) +
++                " x" + std::to_string(times.calls[f]);
++    }
++    __android_log_print(ANDROID_LOG_INFO, "game", "%s: %lld of %lld ms: %s", what,
++                        static_cast<long long>(all / 1000000), static_cast<long long>((at - times.since) / 1000000),
++                        line.c_str());
++    times = times_t();
++    times.since = at;
++}
++
++class timed_t {
++public:
++    timed_t(times_t& times, int function) : times_(times), function_(function), from_(timing ? now() : 0) {}
++    ~timed_t() {
++        if (from_ == 0) return;
++        times_.spent[function_] += now() - from_;
++        times_.calls[function_]++;
++    }
++
++private:
++    times_t& times_;
++    int function_;
++    int64_t from_;
++};
++
++// ---------------------------------------------------------------------------------------
++// The queue: one writer (the game's thread), one reader (ours).
++
++using run_t = void (*)(void*);
++struct alignas(16) command_t {
++    run_t run; // null: the rest of the ring is empty, go on at its start
++    size_t size;
++};
++constexpr size_t kRing = 4 * 1024 * 1024;
++// Larger data is copied to memory of its own.
++constexpr size_t kInline = 16 * 1024;
++// Such copies may hold this much at once: past it the game's thread waits for the driver.
++constexpr size_t kCopies = 32 * 1024 * 1024;
++// A sleeping thread is woken for this many bytes of commands, or for a wait or a frame.
++constexpr size_t kWake = 4 * 1024;
++
++alignas(64) uint8_t ring[kRing];
++alignas(64) std::atomic<uint64_t> written{0};
++alignas(64) std::atomic<uint64_t> done{0};
++alignas(64) std::atomic<uint32_t> sleeping{0};
++uint64_t writing = 0, woken_at = 0; // the writer's own
++std::atomic<size_t> copied{0};      // bytes in copies the thread has not used yet
++
++bool wanted = false; // LAUNCHER_GL_THREAD says "on"
++std::atomic<bool> on{false}; // the thread holds the context now; the game's thread writes it
++pthread_t game_thread;
++pthread_t thread;
++bool made = false;
++
++gles_func_t real; // the driver's own
++
++void wake() {
++    woken_at = writing;
++    if (sleeping.load(std::memory_order_seq_cst) != 0) {
++        sleeping.store(0, std::memory_order_seq_cst);
++        futex_wake(sleeping);
++    }
++}
++
++void* room(size_t size) {
++    if (writing + size - done.load(std::memory_order_acquire) > kRing) {
++        const timed_t timed(wait_times, k_full);
++        wake();
++        while (writing + size - done.load(std::memory_order_acquire) > kRing) usleep(100);
++    }
++    return ring + writing % kRing;
++}
++
++void publish(size_t size) {
++    writing += size;
++    written.store(writing, std::memory_order_seq_cst);
++    if (writing - woken_at >= kWake) wake();
++}
++
++// Writes one command holding a T, run by `Run`, with `more` bytes behind it.
++template <class T> T* put(run_t run, size_t more, size_t& size) {
++    static_assert(alignof(T) <= 16);
++    size = (sizeof(command_t) + ((sizeof(T) + 15) & ~size_t{15}) + more + 15) & ~size_t{15};
++    const size_t left = kRing - writing % kRing;
++    if (left < size) {
++        auto* skip = static_cast<command_t*>(room(left));
++        skip->run = nullptr;
++        skip->size = left;
++        publish(left);
++    }
++    auto* command = static_cast<command_t*>(room(size));
++    command->run = run;
++    command->size = size;
++    return reinterpret_cast<T*>(command + 1);
++}
++
++template <class F> void later(F&& f) {
++    using T = std::decay_t<F>;
++    size_t size = 0;
++    T* at = put<T>([](void* p) { (*static_cast<T*>(p))(); }, 0, size);
++    new (at) T(std::forward<F>(f));
++    publish(size);
++}
++
++template <class F> void there(int function, F&& f);
++
++// f(copy of the bytes), later; f(nullptr) without bytes. With no memory for a copy, f has the
++// game's own bytes and the game's thread waits.
++template <class F> void later_with(const void* data, size_t bytes, F&& f) {
++    if (data == nullptr) return later([f] { f(nullptr); });
++    if (bytes > kInline) {
++        void* copy = copied.load(std::memory_order_relaxed) + bytes > kCopies ? nullptr : malloc(bytes);
++        if (copy == nullptr) return there(k_full, [&] { f(data); });
++        memcpy(copy, data, bytes);
++        copied.fetch_add(bytes, std::memory_order_relaxed);
++        return later([f, copy, bytes] {
++            f(copy);
++            free(copy);
++            copied.fetch_sub(bytes, std::memory_order_relaxed);
++        });
++    }
++    using T = std::decay_t<F>;
++    constexpr size_t kHead = (sizeof(T) + 15) & ~size_t{15};
++    size_t size = 0;
++    T* at = put<T>(
++        [](void* p) { (*static_cast<T*>(p))(static_cast<const void*>(static_cast<uint8_t*>(p) + kHead)); }, bytes,
++        size);
++    new (at) T(std::forward<F>(f));
++    memcpy(reinterpret_cast<uint8_t*>(at) + kHead, data, bytes);
++    publish(size);
++}
++
++// f on the thread, and only then on.
++template <class F> void there(int function, F&& f) {
++    const timed_t timed(wait_times, function);
++    std::atomic<uint32_t> state{0};
++    later([&f, &state] {
++        f();
++        if (state.exchange(1, std::memory_order_acq_rel) == 2) futex_wake(state);
++    });
++    wake();
++    for (int i = 0; i < 200; i++) {
++        if (state.load(std::memory_order_acquire) == 1) return;
++        sched_yield();
++    }
++    uint32_t none = 0;
++    if (state.compare_exchange_strong(none, 2, std::memory_order_acq_rel)) {
++        while (state.load(std::memory_order_acquire) == 2) futex_wait(state, 2);
++    }
++}
++
++void* serve(void*) {
++    pthread_setname_np(pthread_self(), "gl-commands");
++    // As the drawing thread's own.
++    setpriority(PRIO_PROCESS, static_cast<id_t>(gettid()), -10);
++    uint64_t at = 0;
++    for (;;) {
++        if (at == written.load(std::memory_order_acquire)) {
++            sleeping.store(1, std::memory_order_seq_cst);
++            if (at == written.load(std::memory_order_seq_cst)) futex_wait(sleeping, 1);
++            sleeping.store(0, std::memory_order_seq_cst);
++            continue;
++        }
++        auto* command = reinterpret_cast<command_t*>(ring + at % kRing);
++        const size_t size = command->size;
++        if (command->run != nullptr) command->run(command + 1);
++        at += size;
++        done.store(at, std::memory_order_release);
++    }
++    return nullptr;
++}
++
++// Whether a call goes into the queue: the thread has the context, and this is the game's.
++bool queued() { return on && pthread_equal(pthread_self(), game_thread); }
++
++// ---------------------------------------------------------------------------------------
++// What the game's thread must know to copy a texture's pixels, and what is asked at each
++// small update (gl/upload_batch.cpp): the texture bound.
++
++struct shadow_t {
++    GLint alignment = 4, row_length = 0, image_height = 0, skip_rows = 0, skip_pixels = 0, skip_images = 0;
++    GLuint unpack_buffer = 0;
++    GLuint unit = 0; // the active one, counted from GL_TEXTURE0
++    static constexpr GLuint kUnits = 32;
++    GLuint bound[kUnits] = {}; // at GL_TEXTURE_2D; a later unit's is asked of the driver
++} shadow;
++
++GLint driver_get(GLenum name) {
++    GLint value = 0;
++    real.glGetIntegerv(name, &value);
++    return value;
++}
++
++void read_shadow() {
++    shadow.alignment = driver_get(GL_UNPACK_ALIGNMENT);
++    shadow.row_length = driver_get(GL_UNPACK_ROW_LENGTH);
++    shadow.image_height = driver_get(GL_UNPACK_IMAGE_HEIGHT);
++    shadow.skip_rows = driver_get(GL_UNPACK_SKIP_ROWS);
++    shadow.skip_pixels = driver_get(GL_UNPACK_SKIP_PIXELS);
++    shadow.skip_images = driver_get(GL_UNPACK_SKIP_IMAGES);
++    shadow.unpack_buffer = static_cast<GLuint>(driver_get(GL_PIXEL_UNPACK_BUFFER_BINDING));
++    shadow.unit = static_cast<GLuint>(driver_get(GL_ACTIVE_TEXTURE)) - GL_TEXTURE0;
++    const auto units = static_cast<GLuint>(driver_get(GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS));
++    for (GLuint i = 0; i < std::min(units, shadow_t::kUnits); i++) {
++        real.glActiveTexture(GL_TEXTURE0 + i);
++        shadow.bound[i] = static_cast<GLuint>(driver_get(GL_TEXTURE_BINDING_2D));
++    }
++    real.glActiveTexture(GL_TEXTURE0 + shadow.unit);
++}
++
++size_t pixel_size(GLenum format, GLenum type) {
++    size_t parts = 0;
++    switch (format) {
++    case GL_RED: case GL_RED_INTEGER: case GL_DEPTH_COMPONENT: case GL_ALPHA: case GL_LUMINANCE: parts = 1; break;
++    case GL_RG: case GL_RG_INTEGER: case GL_LUMINANCE_ALPHA: parts = 2; break;
++    case GL_RGB: case GL_RGB_INTEGER: parts = 3; break;
++    case GL_RGBA: case GL_RGBA_INTEGER: case GL_BGRA: parts = 4; break;
++    default: return 0;
++    }
++    switch (type) {
++    case GL_UNSIGNED_BYTE: case GL_BYTE: return parts;
++    case GL_UNSIGNED_SHORT: case GL_SHORT: case GL_HALF_FLOAT: return parts * 2;
++    case GL_UNSIGNED_INT: case GL_INT: case GL_FLOAT: return parts * 4;
++    default: return 0;
++    }
++}
++
++// The bytes a 2D update reads from the game's memory, all that lies before them too, so
++// the driver's own skips stay right. 0: not known here.
++size_t pixels_size(GLsizei width, GLsizei height, GLenum format, GLenum type) {
++    const size_t pixel = pixel_size(format, type);
++    if (pixel == 0 || width <= 0 || height <= 0) return 0;
++    const size_t align = shadow.alignment > 0 ? static_cast<size_t>(shadow.alignment) : 4;
++    const size_t row = static_cast<size_t>(shadow.row_length > 0 ? shadow.row_length : width) * pixel;
++    const size_t stride = (row + align - 1) / align * align;
++    return (static_cast<size_t>(shadow.skip_rows) + height - 1) * stride +
++           (static_cast<size_t>(shadow.skip_pixels) + width) * pixel;
++}
++
++// ---------------------------------------------------------------------------------------
++// In front of each function.
++
++// A pointer that is an offset into a buffer: no phone maps memory this low.
++bool is_offset(const void* p) { return reinterpret_cast<uintptr_t>(p) < (uintptr_t{1} << 31); }
++
++template <int Number, auto Function> struct call_t;
++template <int Number, class R, class... A, R (*gles_func_t::*Function)(A...)> struct call_t<Number, Function> {
++    static R direct(A... args) {
++        const timed_t timed(driver_times, Number);
++        return (real.*Function)(args...);
++    }
++    static R any(A... args) {
++        if (!queued()) return direct(args...);
++        if constexpr (std::is_void_v<R> && !(std::is_pointer_v<A> || ...)) {
++            later([args...] { direct(args...); });
++        } else if constexpr (std::is_void_v<R>) {
++            there(Number, [&] { direct(args...); });
++        } else {
++            R result{};
++            there(Number, [&] { result = direct(args...); });
++            return result;
++        }
++    }
++};
++
++#define DIRECT(name) (call_t<k_##name, &gles_func_t::name>::direct)
++#define WAITING(name) (call_t<k_##name, &gles_func_t::name>::any)
++
++// Arrays of `count` times `Each` values, copied.
++template <int Number, auto Function, int Each> struct uniform_t;
++template <int Number, int Each, class V, void (*gles_func_t::*Function)(GLint, GLsizei, const V*)>
++struct uniform_t<Number, Function, Each> {
++    static void call(GLint location, GLsizei count, const V* value) {
++        constexpr auto direct = call_t<Number, Function>::direct;
++        if (!queued() || count <= 0) return call_t<Number, Function>::any(location, count, value);
++        later_with(value, sizeof(V) * Each * count,
++                   [=](const void* v) { direct(location, count, static_cast<const V*>(v)); });
++    }
++};
++template <int Number, auto Function, int Each> struct matrix_t {
++    static void call(GLint location, GLsizei count, GLboolean transpose, const GLfloat* value) {
++        constexpr auto direct = call_t<Number, Function>::direct;
++        if (!queued() || count <= 0) return call_t<Number, Function>::any(location, count, transpose, value);
++        later_with(value, sizeof(GLfloat) * Each * count,
++                   [=](const void* v) { direct(location, count, transpose, static_cast<const GLfloat*>(v)); });
++    }
++};
++// (n, names)
++template <int Number, auto Function> struct names_t {
++    static void call(GLsizei n, const GLuint* names) {
++        constexpr auto direct = call_t<Number, Function>::direct;
++        if (!queued() || n <= 0 || names == nullptr) return call_t<Number, Function>::any(n, names);
++        if constexpr (Number == k_glDeleteBuffers) {
++            for (GLsizei i = 0; i < n; i++)
++                if (names[i] == shadow.unpack_buffer) shadow.unpack_buffer = 0;
++        }
++        if constexpr (Number == k_glDeleteTextures) {
++            // A texture deleted is let go of at every unit.
++            for (GLuint& bound : shadow.bound)
++                if (bound != 0 && std::find(names, names + n, bound) != names + n) bound = 0;
++        }
++        later_with(names, sizeof(GLuint) * n, [=](const void* v) { direct(n, static_cast<const GLuint*>(v)); });
++    }
++};
++
++void pixel_store(GLenum name, GLint value) {
++    switch (name) {
++    case GL_UNPACK_ALIGNMENT: shadow.alignment = value; break;
++    case GL_UNPACK_ROW_LENGTH: shadow.row_length = value; break;
++    case GL_UNPACK_IMAGE_HEIGHT: shadow.image_height = value; break;
++    case GL_UNPACK_SKIP_ROWS: shadow.skip_rows = value; break;
++    case GL_UNPACK_SKIP_PIXELS: shadow.skip_pixels = value; break;
++    case GL_UNPACK_SKIP_IMAGES: shadow.skip_images = value; break;
++    default: break;
++    }
++    WAITING(glPixelStorei)(name, value);
++}
++
++void bind_buffer(GLenum target, GLuint buffer) {
++    if (target == GL_PIXEL_UNPACK_BUFFER) shadow.unpack_buffer = buffer;
++    WAITING(glBindBuffer)(target, buffer);
++}
++
++void active_texture(GLenum unit) {
++    shadow.unit = unit - GL_TEXTURE0;
++    WAITING(glActiveTexture)(unit);
++}
++
++void bind_texture(GLenum target, GLuint texture) {
++    if (target == GL_TEXTURE_2D && shadow.unit < shadow_t::kUnits) shadow.bound[shadow.unit] = texture;
++    WAITING(glBindTexture)(target, texture);
++}
++
++void buffer_data(GLenum target, GLsizeiptr size, const void* data, GLenum usage) {
++    if (!queued() || size < 0) return WAITING(glBufferData)(target, size, data, usage);
++    later_with(data, static_cast<size_t>(size), [=](const void* d) { DIRECT(glBufferData)(target, size, d, usage); });
++}
++
++void buffer_sub_data(GLenum target, GLintptr offset, GLsizeiptr size, const void* data) {
++    if (!queued() || size <= 0 || data == nullptr) return WAITING(glBufferSubData)(target, offset, size, data);
++    later_with(data, static_cast<size_t>(size),
++               [=](const void* d) { DIRECT(glBufferSubData)(target, offset, size, d); });
++}
++
++void tex_sub_image(GLenum target, GLint level, GLint x, GLint y, GLsizei width, GLsizei height, GLenum format,
++                   GLenum type, const void* pixels) {
++    if (!queued()) return DIRECT(glTexSubImage2D)(target, level, x, y, width, height, format, type, pixels);
++    if (shadow.unpack_buffer != 0 && is_offset(pixels))
++        return later([=] { DIRECT(glTexSubImage2D)(target, level, x, y, width, height, format, type, pixels); });
++    const size_t bytes = pixels == nullptr ? 0 : pixels_size(width, height, format, type);
++    if (bytes == 0) return WAITING(glTexSubImage2D)(target, level, x, y, width, height, format, type, pixels);
++    later_with(pixels, bytes, [=](const void* p) {
++        DIRECT(glTexSubImage2D)(target, level, x, y, width, height, format, type, p);
++    });
++}
++
++void vertex_attrib(GLuint index, GLint size, GLenum type, GLboolean normalized, GLsizei stride, const void* at) {
++    if (!queued() || !is_offset(at)) return WAITING(glVertexAttribPointer)(index, size, type, normalized, stride, at);
++    later([=] { DIRECT(glVertexAttribPointer)(index, size, type, normalized, stride, at); });
++}
++
++void vertex_attrib_i(GLuint index, GLint size, GLenum type, GLsizei stride, const void* at) {
++    if (!queued() || !is_offset(at)) return WAITING(glVertexAttribIPointer)(index, size, type, stride, at);
++    later([=] { DIRECT(glVertexAttribIPointer)(index, size, type, stride, at); });
++}
++
++// A draw whose one pointer is an offset into the buffer of indices or commands.
++template <int Number, auto Function> struct draw_t;
++template <int Number, class... A, void (*gles_func_t::*Function)(A...)> struct draw_t<Number, Function> {
++    static bool offset(const void* p) { return is_offset(p); }
++    template <class T> static bool offset(T) { return true; }
++    static void call(A... args) {
++        constexpr auto direct = call_t<Number, Function>::direct;
++        if (!queued() || !(offset(args) && ...)) return call_t<Number, Function>::any(args...);
++        later([args...] { direct(args...); });
++    }
++};
++
++// Several draws in one call (Sodium's land): the arrays are copied behind each other.
++// Two of the three are not among the loader's functions (gl/multidraw.cpp finds them).
++mg_multi_draw_arrays_t driver_arrays = nullptr;
++mg_multi_draw_elements_t driver_elements = nullptr;
++
++template <bool kBase>
++void multi_draw(GLenum mode, const GLsizei* count, GLenum type, const void* const* indices, GLsizei n,
++                const GLint* base) {
++    const auto direct = [mode, type, n](const GLsizei* c, const void* const* i, const GLint* b) {
++        const timed_t timed(driver_times, k_multi_draw);
++        if constexpr (kBase) real.glMultiDrawElementsBaseVertexEXT(mode, c, type, i, n, b);
++        else driver_elements(mode, c, type, i, n);
++    };
++    if (!queued()) return direct(count, indices, base);
++    if (n <= 0 || count == nullptr || indices == nullptr || (kBase && base == nullptr) ||
++        !std::all_of(indices, indices + n, is_offset))
++        return there(k_multi_draw, [&] { direct(count, indices, base); });
++    const size_t pointers = sizeof(void*) * n, numbers = sizeof(GLsizei) * n;
++    static std::vector<uint8_t> all;
++    all.resize(pointers + numbers * 2);
++    memcpy(all.data(), indices, pointers);
++    memcpy(all.data() + pointers, count, numbers);
++    if (kBase) memcpy(all.data() + pointers + numbers, base, numbers);
++    later_with(all.data(), all.size(), [=](const void* p) {
++        const auto* at = static_cast<const uint8_t*>(p);
++        direct(reinterpret_cast<const GLsizei*>(at + pointers), reinterpret_cast<const void* const*>(at),
++               reinterpret_cast<const GLint*>(at + pointers + numbers));
++    });
++}
++void multi_draw_elements(GLenum mode, const GLsizei* count, GLenum type, const void* const* indices, GLsizei n) {
++    multi_draw<false>(mode, count, type, indices, n, nullptr);
++}
++void multi_draw_elements_base(GLenum mode, const GLsizei* count, GLenum type, const void* const* indices, GLsizei n,
++                              const GLint* base) {
++    multi_draw<true>(mode, count, type, indices, n, base);
++}
++void multi_draw_arrays(GLenum mode, const GLint* first, const GLsizei* count, GLsizei n) {
++    const auto direct = [mode, n](const GLint* f, const GLsizei* c) {
++        const timed_t timed(driver_times, k_multi_draw);
++        driver_arrays(mode, f, c, n);
++    };
++    if (!queued()) return direct(first, count);
++    if (n <= 0 || first == nullptr || count == nullptr) return there(k_multi_draw, [&] { direct(first, count); });
++    static std::vector<GLint> all;
++    all.assign(first, first + n);
++    all.insert(all.end(), count, count + n);
++    later_with(all.data(), sizeof(GLint) * all.size(), [=](const void* p) {
++        const auto* at = static_cast<const GLint*>(p);
++        direct(at, at + n);
++    });
++}
++
++void draw_buffers(GLsizei n, const GLenum* buffers) {
++    if (!queued() || n <= 0 || buffers == nullptr) return WAITING(glDrawBuffers)(n, buffers);
++    later_with(buffers, sizeof(GLenum) * n,
++               [=](const void* b) { DIRECT(glDrawBuffers)(n, static_cast<const GLenum*>(b)); });
++}
++
++void invalidate(GLenum target, GLsizei n, const GLenum* attachments) {
++    if (!queued() || n <= 0 || attachments == nullptr) return WAITING(glInvalidateFramebuffer)(target, n, attachments);
++    later_with(attachments, sizeof(GLenum) * n,
++               [=](const void* a) { DIRECT(glInvalidateFramebuffer)(target, n, static_cast<const GLenum*>(a)); });
++}
++
++void clear_buffer(GLenum buffer, GLint which, const GLfloat* value) {
++    if (!queued() || value == nullptr) return WAITING(glClearBufferfv)(buffer, which, value);
++    later_with(value, sizeof(GLfloat) * (buffer == GL_COLOR ? 4 : 1),
++               [=](const void* v) { DIRECT(glClearBufferfv)(buffer, which, static_cast<const GLfloat*>(v)); });
++}
++
++// New names. The driver is asked for a stock of them at a time, and for the next stock
++// while this one is handed out, so the game never waits for a number: it makes a buffer
++// for each piece of land, and each would wait for all the work queued before it.
++uint32_t stock_context = 0; // another context has names of its own
++
++template <int Number, auto Function> struct stock_t {
++    static constexpr GLsizei kStock = 64;
++    static inline GLuint names[kStock], next[kStock];
++    static inline GLsizei left = 0;
++    static inline uint32_t from = 0;
++    static inline std::atomic<bool> ready{false};
++    static void order() {
++        ready.store(false, std::memory_order_relaxed);
++        later([] {
++            call_t<Number, Function>::direct(kStock, next);
++            ready.store(true, std::memory_order_release);
++        });
++    }
++    static void call(GLsizei n, GLuint* out) {
++        if (!queued() || n <= 0 || n > kStock || out == nullptr) return call_t<Number, Function>::any(n, out);
++        if (from != stock_context) {
++            from = stock_context;
++            left = 0;
++            order();
++        }
++        for (GLsizei i = 0; i < n; i++) {
++            if (left == 0) {
++                // The stock was ordered before this, so the thread has it once it is here.
++                if (!ready.load(std::memory_order_acquire)) there(Number, [] {});
++                memcpy(names, next, sizeof names);
++                left = kStock;
++                order();
++            }
++            out[i] = names[--left];
++        }
++    }
++};
++
++uint32_t frames = 0; // shown by the game, its thread's own
++
++// Fences. The game gets a number of ours at once, and the thread looks after each frame
++// which of them the phone has passed, so asking about an old one waits for nothing.
++struct fence_t {
++    GLsync sync = nullptr; // the driver's, null when it made none; known to whoever has the context
++    std::atomic<bool> passed{false};
++    uint32_t asked = UINT32_MAX; // the game's thread's own: the frame it last heard "not yet" in
++};
++std::unordered_map<uintptr_t, fence_t*> fences; // the game's thread's own
++uintptr_t last_fence = 0;
++std::vector<fence_t*> open_fences; // in order; whoever has the context
++
++fence_t* fence_of(GLsync sync) {
++    const auto at = fences.find(reinterpret_cast<uintptr_t>(sync));
++    return at == fences.end() ? nullptr : at->second;
++}
++
++// Whether a question that does not wait may hear "not yet" at once: what is known is as of
++// the last frame shown. Only once a frame, so a loop that asks until it is so gets there.
++bool not_yet(fence_t* fence) {
++    if (!queued() || fence->asked == frames) return false;
++    fence->asked = frames;
++    return true;
++}
++
++bool has_passed(GLenum answer) { return answer == GL_ALREADY_SIGNALED || answer == GL_CONDITION_SATISFIED; }
++
++void look_at_fences() {
++    size_t passed = 0;
++    for (; passed < open_fences.size(); passed++) {
++        if (!has_passed(real.glClientWaitSync(open_fences[passed]->sync, 0, 0))) break;
++        open_fences[passed]->passed.store(true, std::memory_order_release);
++    }
++    open_fences.erase(open_fences.begin(), open_fences.begin() + static_cast<std::ptrdiff_t>(passed));
++}
++
++GLsync fence_sync(GLenum condition, GLbitfield flags) {
++    auto* fence = new fence_t;
++    const auto make = [=] {
++        fence->sync = DIRECT(glFenceSync)(condition, flags);
++        if (fence->sync != nullptr) open_fences.push_back(fence);
++    };
++    if (queued()) {
++        later(make);
++    } else {
++        make();
++        if (fence->sync == nullptr) {
++            delete fence;
++            return nullptr;
++        }
++    }
++    fences.emplace(++last_fence, fence);
++    return reinterpret_cast<GLsync>(last_fence);
++}
++
++GLenum client_wait_sync(GLsync sync, GLbitfield flags, GLuint64 timeout) {
++    fence_t* fence = fence_of(sync);
++    if (fence == nullptr) return GL_WAIT_FAILED;
++    if (fence->passed.load(std::memory_order_acquire)) return GL_ALREADY_SIGNALED;
++    if (timeout == 0 && not_yet(fence)) return GL_TIMEOUT_EXPIRED;
++    GLenum answer = GL_WAIT_FAILED;
++    const auto wait = [&] {
++        if (fence->sync != nullptr) answer = DIRECT(glClientWaitSync)(fence->sync, flags, timeout);
++    };
++    if (queued()) there(k_glClientWaitSync, wait);
++    else wait();
++    return answer;
++}
++
++void wait_sync(GLsync sync, GLbitfield flags, GLuint64 timeout) {
++    fence_t* fence = fence_of(sync);
++    if (fence == nullptr) return;
++    const auto wait = [=] {
++        if (fence->sync != nullptr) DIRECT(glWaitSync)(fence->sync, flags, timeout);
++    };
++    if (queued()) later(wait);
++    else wait();
++}
++
++void get_sync(GLsync sync, GLenum name, GLsizei room, GLsizei* length, GLint* values) {
++    fence_t* fence = fence_of(sync);
++    if (fence == nullptr) return;
++    if (name == GL_SYNC_STATUS && room > 0 && values != nullptr) {
++        const bool passed = fence->passed.load(std::memory_order_acquire);
++        if (passed || not_yet(fence)) {
++            *values = passed ? GL_SIGNALED : GL_UNSIGNALED;
++            if (length != nullptr) *length = 1;
++            return;
++        }
++    }
++    const auto get = [=] {
++        if (fence->sync != nullptr) DIRECT(glGetSynciv)(fence->sync, name, room, length, values);
++    };
++    if (queued()) there(k_glGetSynciv, get);
++    else get();
++}
++
++GLboolean is_sync(GLsync sync) { return fence_of(sync) != nullptr ? GL_TRUE : GL_FALSE; }
++
++void delete_sync(GLsync sync) {
++    fence_t* fence = fence_of(sync);
++    if (fence == nullptr) return;
++    fences.erase(reinterpret_cast<uintptr_t>(sync));
++    const auto drop = [=] {
++        open_fences.erase(std::remove(open_fences.begin(), open_fences.end(), fence), open_fences.end());
++        if (fence->sync != nullptr) DIRECT(glDeleteSync)(fence->sync);
++        delete fence;
++    };
++    if (queued()) later(drop);
++    else drop();
++}
++
++// The driver says no here only where the phone's whole screen memory was lost.
++GLboolean unmap_buffer(GLenum target) {
++    if (!queued()) return DIRECT(glUnmapBuffer)(target);
++    later([=] { DIRECT(glUnmapBuffer)(target); });
++    return GL_TRUE;
++}
++
++void get_integer(GLenum name, GLint* value) {
++    if (queued() && value != nullptr) {
++        switch (name) {
++        case GL_UNPACK_ALIGNMENT: *value = shadow.alignment; return;
++        case GL_UNPACK_ROW_LENGTH: *value = shadow.row_length; return;
++        case GL_UNPACK_IMAGE_HEIGHT: *value = shadow.image_height; return;
++        case GL_UNPACK_SKIP_ROWS: *value = shadow.skip_rows; return;
++        case GL_UNPACK_SKIP_PIXELS: *value = shadow.skip_pixels; return;
++        case GL_UNPACK_SKIP_IMAGES: *value = shadow.skip_images; return;
++        case GL_PIXEL_UNPACK_BUFFER_BINDING: *value = static_cast<GLint>(shadow.unpack_buffer); return;
++        case GL_ACTIVE_TEXTURE: *value = static_cast<GLint>(GL_TEXTURE0 + shadow.unit); return;
++        case GL_TEXTURE_BINDING_2D:
++            if (shadow.unit >= shadow_t::kUnits) break;
++            *value = static_cast<GLint>(shadow.bound[shadow.unit]);
++            return;
++        default: break;
++        }
++    }
++    WAITING(glGetIntegerv)(name, value);
++}
++
++void finish() {
++    if (!queued()) return DIRECT(glFinish)();
++    there(k_glFinish, [] { DIRECT(glFinish)(); });
++}
++
++void install() {
++#define X(name)                                                                                                        \
++    if (GLES.name != nullptr) GLES.name = WAITING(name);
++    MG_GLES_FUNCTIONS(X)
++#undef X
++    if (!wanted) return;
++#define SET(name, function)                                                                                            \
++    if (GLES.name != nullptr) GLES.name = function;
++#define UNIFORM(name, each) SET(name, (&uniform_t<k_##name, &gles_func_t::name, each>::call))
++#define MATRIX(name, each) SET(name, (&matrix_t<k_##name, &gles_func_t::name, each>::call))
++#define NAMES(name) SET(name, (&names_t<k_##name, &gles_func_t::name>::call))
++#define STOCK(name) SET(name, (&stock_t<k_##name, &gles_func_t::name>::call))
++#define DRAW(name) SET(name, (&draw_t<k_##name, &gles_func_t::name>::call))
++    UNIFORM(glUniform1fv, 1)
++    UNIFORM(glUniform2fv, 2)
++    UNIFORM(glUniform3fv, 3)
++    UNIFORM(glUniform4fv, 4)
++    UNIFORM(glUniform1iv, 1)
++    UNIFORM(glUniform2iv, 2)
++    UNIFORM(glUniform3iv, 3)
++    UNIFORM(glUniform4iv, 4)
++    UNIFORM(glUniform1uiv, 1)
++    UNIFORM(glUniform2uiv, 2)
++    UNIFORM(glUniform3uiv, 3)
++    UNIFORM(glUniform4uiv, 4)
++    MATRIX(glUniformMatrix2fv, 4)
++    MATRIX(glUniformMatrix3fv, 9)
++    MATRIX(glUniformMatrix4fv, 16)
++    NAMES(glDeleteBuffers)
++    NAMES(glDeleteTextures)
++    NAMES(glDeleteFramebuffers)
++    NAMES(glDeleteRenderbuffers)
++    NAMES(glDeleteVertexArrays)
++    STOCK(glGenBuffers)
++    STOCK(glGenVertexArrays)
++    STOCK(glGenTextures)
++    DRAW(glDrawElements)
++    DRAW(glDrawRangeElements)
++    DRAW(glDrawElementsInstanced)
++    DRAW(glDrawElementsBaseVertex)
++    DRAW(glDrawRangeElementsBaseVertex)
++    DRAW(glDrawElementsInstancedBaseVertex)
++    DRAW(glDrawArraysIndirect)
++    DRAW(glDrawElementsIndirect)
++    DRAW(glMultiDrawArraysIndirectEXT)
++    DRAW(glMultiDrawElementsIndirectEXT)
++    SET(glMultiDrawElementsBaseVertexEXT, multi_draw_elements_base)
++    SET(glPixelStorei, pixel_store)
++    SET(glBindBuffer, bind_buffer)
++    SET(glActiveTexture, active_texture)
++    SET(glBindTexture, bind_texture)
++    SET(glBufferData, buffer_data)
++    SET(glBufferSubData, buffer_sub_data)
++    SET(glTexSubImage2D, tex_sub_image)
++    SET(glVertexAttribPointer, vertex_attrib)
++    SET(glVertexAttribIPointer, vertex_attrib_i)
++    SET(glDrawBuffers, draw_buffers)
++    SET(glInvalidateFramebuffer, invalidate)
++    SET(glClearBufferfv, clear_buffer)
++    SET(glFenceSync, fence_sync)
++    SET(glClientWaitSync, client_wait_sync)
++    SET(glWaitSync, wait_sync)
++    SET(glGetSynciv, get_sync)
++    SET(glIsSync, is_sync)
++    SET(glDeleteSync, delete_sync)
++    SET(glUnmapBuffer, unmap_buffer)
++    SET(glGetIntegerv, get_integer)
++    SET(glFinish, finish)
++}
++
++// ---------------------------------------------------------------------------------------
++// The context, and frames.
++
++using make_current_t = EGLBoolean (*)(EGLDisplay, EGLSurface, EGLSurface, EGLContext);
++using current_t = EGLContext (*)();
++make_current_t make_current = nullptr;
++current_t current_context = nullptr;
++EGLDisplay display = EGL_NO_DISPLAY;
++EGLSurface shown = EGL_NO_SURFACE;
++EGLContext context = EGL_NO_CONTEXT;
++std::atomic<uint32_t> frames_done{0};
++std::atomic<uint32_t> swap_result{EGL_TRUE};
++
++void give(EGLDisplay dpy, EGLSurface surface) {
++    if (make_current == nullptr) {
++        make_current = reinterpret_cast<make_current_t>(proc_address(egl, "eglMakeCurrent"));
++        current_context = reinterpret_cast<current_t>(proc_address(egl, "eglGetCurrentContext"));
++    }
++    if (make_current == nullptr || current_context == nullptr) {
++        wanted = false;
++        return;
++    }
++    const EGLContext now_current = current_context();
++    if (now_current == EGL_NO_CONTEXT) return;
++    if (now_current != context) {
++        stock_context++;
++        // Another context cannot answer for these: one of them would hold up every later
++        // one. The game still hears of each from the driver when it asks.
++        open_fences.clear();
++    }
++    context = now_current;
++    game_thread = pthread_self();
++    if (!made) {
++        if (pthread_create(&thread, nullptr, serve, nullptr) != 0) {
++            wanted = false;
++            return;
++        }
++        pthread_detach(thread);
++        made = true;
++    }
++    read_shadow();
++    if (!make_current(dpy, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT)) return;
++    bool taken = false;
++    there(k_swap, [&] { taken = make_current(dpy, surface, surface, context); });
++    if (!taken) {
++        make_current(dpy, surface, surface, context);
++        wanted = false;
++        __android_log_print(ANDROID_LOG_INFO, "game", "gl thread: does not take the context");
++        return;
++    }
++    display = dpy;
++    shown = surface;
++    swap_result = EGL_TRUE;
++    on = true;
++    __android_log_print(ANDROID_LOG_INFO, "game", "gl thread: on");
++}
++
++} // namespace
++
++void mg_command_thread_init() {
++    const char* how = getenv("LAUNCHER_GL_THREAD");
++    if (how == nullptr) return;
++    wanted = strstr(how, "on") != nullptr;
++    timing = strstr(how, "times") != nullptr;
++    if (!wanted && !timing) return;
++    real = GLES;
++    install();
++}
++
++void mg_command_thread_multi_draws(mg_multi_draw_arrays_t* arrays, mg_multi_draw_elements_t* elements) {
++    if (!wanted) return;
++    if (*arrays != nullptr) {
++        driver_arrays = *arrays;
++        *arrays = multi_draw_arrays;
++    }
++    if (*elements != nullptr) {
++        driver_elements = *elements;
++        *elements = multi_draw_elements;
++    }
++}
++
++bool mg_command_thread_holds() { return queued(); }
++
++EGLContext mg_command_thread_context() { return context; }
++EGLSurface mg_command_thread_surface() { return shown; }
++EGLDisplay mg_command_thread_display() { return display; }
++
++// The thread lets go of the context; false when it did not hold this thread's.
++static bool let_go() {
++    if (!queued()) return false;
++    there(k_swap, [] { make_current(display, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT); });
++    on = false;
++    return true;
++}
++
++void mg_command_thread_pause() {
++    if (let_go()) make_current(display, shown, shown, context);
++}
++
++// The old surface is made current again only where the change fails: its window may be going.
++EGLBoolean mg_command_thread_make_current(EGLDisplay dpy, EGLSurface draw, EGLSurface read, EGLContext ctx,
++                                          EGLBoolean (*make)(EGLDisplay, EGLSurface, EGLSurface, EGLContext)) {
++    const bool held = let_go();
++    const EGLBoolean result = make(dpy, draw, read, ctx);
++    if (held && result != EGL_TRUE) make_current(display, shown, shown, context);
++    return result;
++}
++
++// A later context may come at the same address: nothing kept for this one is right for it.
++void mg_command_thread_context_destroyed(EGLContext ctx) {
++    if (on || ctx == EGL_NO_CONTEXT || ctx != context) return;
++    context = EGL_NO_CONTEXT;
++    stock_context++;
++    open_fences.clear();
++    for (auto& fence : fences) fence.second->sync = nullptr;
++}
++
++EGLBoolean mg_command_thread_swap(EGLDisplay dpy, EGLSurface surface, EGLBoolean (*swap)(EGLDisplay, EGLSurface)) {
++    // Another thread of the game with a context of its own: the queue has one writer.
++    if (on && !queued()) return swap(dpy, surface);
++    const auto show = [=] {
++        EGLBoolean result;
++        {
++            const timed_t timed(driver_times, k_swap);
++            result = swap(dpy, surface);
++        }
++        if (wanted && !open_fences.empty()) look_at_fences();
++        if (timing) tell(driver_times, "gl times", now());
++        return result;
++    };
++    if (!queued()) {
++        const EGLBoolean result = show();
++        if (wanted && result == EGL_TRUE) give(dpy, surface);
++        return result;
++    }
++    later([=] {
++        swap_result.store(show(), std::memory_order_relaxed);
++        frames_done.fetch_add(1, std::memory_order_release);
++        futex_wake(frames_done);
++    });
++    frames++;
++    wake();
++    {
++        const timed_t timed(wait_times, k_throttle);
++        for (;;) {
++            const uint32_t shown_now = frames_done.load(std::memory_order_acquire);
++            if (frames - shown_now <= 1) break;
++            futex_wait(frames_done, shown_now);
++        }
++    }
++    if (timing) tell(wait_times, "gl waits", now());
++    return swap_result.load(std::memory_order_relaxed);
++}
++
++EGLBoolean mg_command_thread_interval(EGLDisplay dpy, EGLint interval, EGLBoolean (*set)(EGLDisplay, EGLint)) {
++    if (!queued()) return set(dpy, interval);
++    EGLBoolean result = EGL_FALSE;
++    there(k_swap, [&] { result = set(dpy, interval); });
++    return result;
++}
+diff --git a/MobileGlues-cpp/gl/command_thread.h b/MobileGlues-cpp/gl/command_thread.h
+new file mode 100644
+index 0000000..79a7a86
+--- /dev/null
++++ b/MobileGlues-cpp/gl/command_thread.h
+@@ -0,0 +1,56 @@
++// MobileGlues - gl/command_thread.h
++// Copyright (c) 2025-2026 MobileGL-Dev
++// Licensed under the GNU Lesser General Public License v2.1:
++//   https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt
++// SPDX-License-Identifier: LGPL-2.1-only
++// End of Source File Header
++
++// The driver's work on a thread of its own (LAUNCHER_GL_THREAD, words "on" and "times").
++//
++// A phone's driver takes a large part of the drawing thread's time, and the game does all
++// of its own work on that same thread. With "on" every call of the driver's functions is
++// written into a queue, and one thread, which holds the context, makes them in the same
++// order. What answers something waits for it. The game may be one frame ahead of the
++// driver. With "times" the driver's functions are timed, and every five seconds the
++// longest are said in the game's log, names and numbers only.
++
++#ifndef MOBILEGLUES_COMMAND_THREAD_H
++#define MOBILEGLUES_COMMAND_THREAD_H
++
++#include <EGL/egl.h>
++#include <GL/gl.h>
++
++// Puts the queue in front of the driver's functions; called once they are all known.
++void mg_command_thread_init();
++
++// Before the game's thread destroys a surface or a context: takes the context back from the
++// thread. The next frame shown gives it away again.
++void mg_command_thread_pause();
++
++// eglMakeCurrent, `make` being the driver's: the thread lets go of the context first.
++EGLBoolean mg_command_thread_make_current(EGLDisplay dpy, EGLSurface draw, EGLSurface read, EGLContext ctx,
++                                          EGLBoolean (*make)(EGLDisplay, EGLSurface, EGLSurface, EGLContext));
++
++// After the driver destroyed a context: what was kept for it goes.
++void mg_command_thread_context_destroyed(EGLContext ctx);
++
++// Two driver functions found outside the loader (gl/multidraw.cpp), put behind the queue too.
++typedef void (*mg_multi_draw_arrays_t)(GLenum, const GLint*, const GLsizei*, GLsizei);
++typedef void (*mg_multi_draw_elements_t)(GLenum, const GLsizei*, GLenum, const void* const*, GLsizei);
++void mg_command_thread_multi_draws(mg_multi_draw_arrays_t* arrays, mg_multi_draw_elements_t* elements);
++
++// Whether the thread holds the calling thread's context, and what it then has current:
++// the driver would answer the game's thread that nothing is.
++bool mg_command_thread_holds();
++EGLContext mg_command_thread_context();
++EGLSurface mg_command_thread_surface();
++EGLDisplay mg_command_thread_display();
++
++// A frame shown: `swap` is the driver's eglSwapBuffers.
++EGLBoolean mg_command_thread_swap(EGLDisplay dpy, EGLSurface surface,
++                                  EGLBoolean (*swap)(EGLDisplay, EGLSurface));
++
++// eglSwapInterval where the context is current.
++EGLBoolean mg_command_thread_interval(EGLDisplay dpy, EGLint interval, EGLBoolean (*set)(EGLDisplay, EGLint));
++
++#endif // MOBILEGLUES_COMMAND_THREAD_H
 diff --git a/MobileGlues-cpp/gl/framebuffer.cpp b/MobileGlues-cpp/gl/framebuffer.cpp
-index cb2585a..cfb329e 100644
+index cb2585a..1aeffec 100644
 --- a/MobileGlues-cpp/gl/framebuffer.cpp
 +++ b/MobileGlues-cpp/gl/framebuffer.cpp
 @@ -11,6 +11,7 @@
@@ -38,6 +1159,28 @@ index cb2585a..cfb329e 100644
      GLES.glFramebufferTexture(target, attachment, texture, level);
  }
  // Wrapped rather than passed straight through, so the record knows about them.
+diff --git a/MobileGlues-cpp/gl/getter.cpp b/MobileGlues-cpp/gl/getter.cpp
+index 485d2ca..a11e3e7 100644
+--- a/MobileGlues-cpp/gl/getter.cpp
++++ b/MobileGlues-cpp/gl/getter.cpp
+@@ -5,6 +5,7 @@
+ // SPDX-License-Identifier: LGPL-2.1-only
+ // End of Source File Header
+ 
++#include "command_thread.h"
+ #include "getter.h"
+ #include "enable.h"
+ #include "../egl/context.h"
+@@ -184,7 +185,8 @@ GLenum glGetError() {
+     LOG()
+     // Both are consumed whether or not they get reported: leaving either latched
+     // would hand it to a later, unrelated glGetError.
+-    const GLenum backend = GLES.glGetError();
++    // With the driver on a thread of its own (gl/command_thread.h) asking would wait for it.
++    const GLenum backend = mg_command_thread_holds() ? GL_NO_ERROR : GLES.glGetError();
+     const GLenum frontend = g_frontend_error;
+     g_frontend_error = GL_NO_ERROR;
+ 
 diff --git a/MobileGlues-cpp/gl/gl_native.cpp b/MobileGlues-cpp/gl/gl_native.cpp
 index 9c0ec31..bfc9d94 100644
 --- a/MobileGlues-cpp/gl/gl_native.cpp
@@ -60,7 +1203,7 @@ index 9c0ec31..bfc9d94 100644
  NATIVE_FUNCTION_HEAD(void, glDebugMessageInsert, GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar *buf) NATIVE_FUNCTION_END_NO_RETURN(void, glDebugMessageInsert, source,type,id,severity,length,buf)
  NATIVE_FUNCTION_HEAD(void, glDebugMessageCallback, GLDEBUGPROC callback, const void *userParam) NATIVE_FUNCTION_END_NO_RETURN(void, glDebugMessageCallback, callback,userParam)
 diff --git a/MobileGlues-cpp/gl/glsl/glsl_for_es.cpp b/MobileGlues-cpp/gl/glsl/glsl_for_es.cpp
-index c7eee88..b773721 100644
+index c7eee88..90c67f0 100644
 --- a/MobileGlues-cpp/gl/glsl/glsl_for_es.cpp
 +++ b/MobileGlues-cpp/gl/glsl/glsl_for_es.cpp
 @@ -249,7 +249,12 @@ std::string process_uniform_declarations(const std::string& glslCode) {
@@ -434,10 +1577,15 @@ index 017a228..a077e30 100644
  #endif
 \ No newline at end of file
 diff --git a/MobileGlues-cpp/gl/multidraw.cpp b/MobileGlues-cpp/gl/multidraw.cpp
-index b925887..a846a12 100644
+index b925887..84ad460 100644
 --- a/MobileGlues-cpp/gl/multidraw.cpp
 +++ b/MobileGlues-cpp/gl/multidraw.cpp
-@@ -10,6 +10,7 @@
+@@ -6,10 +6,12 @@
+ // End of Source File Header
+ 
+ #include "multidraw.h"
++#include "command_thread.h"
+ #include "../config/settings.h"
  #include "buffer.h"
  #include "enable.h"
  #include "restart.h"
@@ -445,7 +1593,15 @@ index b925887..a846a12 100644
  #include "../egl/context.h"
  #include <algorithm>
  #include <atomic>
-@@ -1189,6 +1190,7 @@ void mg_glMultiDrawElements_multiarrays(GLenum mode, const GLsizei* count, GLenu
+@@ -208,6 +210,7 @@ bool mg_multi_draw_arrays_ext_available() {
+             const char* elements_name = ext ? "glMultiDrawElementsEXT" : "glMultiDrawElementsANGLE";
+             g_mda_ext = reinterpret_cast<mg_pfn_multi_draw_arrays_ext>(dlsym(gles, arrays_name));
+             g_mde_ext = reinterpret_cast<mg_pfn_multi_draw_elements_ext>(dlsym(gles, elements_name));
++            mg_command_thread_multi_draws(&g_mda_ext, &g_mde_ext);
+         }
+         LOG_D("multidraw: multi_draw_arrays ext=%d angle=%d arrays=%p elements=%p", (int)ext, (int)angle,
+               (void*)g_mda_ext, (void*)g_mde_ext)
+@@ -1189,6 +1192,7 @@ void mg_glMultiDrawElements_multiarrays(GLenum mode, const GLsizei* count, GLenu
  
      prepareForDraw();
  
@@ -453,7 +1609,7 @@ index b925887..a846a12 100644
      const bool probing = (g_mda_state == md_probe_state_t::Unprobed);
      if (probing) mg_md_drain();
  
-@@ -1753,6 +1755,7 @@ void mg_glMultiDrawArrays_multiarrays(GLenum mode, const GLint* first, const GLs
+@@ -1753,6 +1757,7 @@ void mg_glMultiDrawArrays_multiarrays(GLenum mode, const GLint* first, const GLs
  
      prepareForDraw();
  
@@ -521,7 +1677,7 @@ index cf4043d..b04ba8d 100644
          GLchar infoLog[512];
          GLES.glGetShaderInfoLog(shader, 512, nullptr, infoLog);
 diff --git a/MobileGlues-cpp/gl/texture.cpp b/MobileGlues-cpp/gl/texture.cpp
-index f4dd2f7..6081a93 100644
+index f4dd2f7..cd60bb0 100644
 --- a/MobileGlues-cpp/gl/texture.cpp
 +++ b/MobileGlues-cpp/gl/texture.cpp
 @@ -16,6 +16,7 @@
@@ -982,10 +2138,10 @@ index 13d1d61..6003051 100644
  #ifdef __cplusplus
 diff --git a/MobileGlues-cpp/gl/upload_batch.cpp b/MobileGlues-cpp/gl/upload_batch.cpp
 new file mode 100644
-index 0000000..c88c864
+index 0000000..44151c2
 --- /dev/null
 +++ b/MobileGlues-cpp/gl/upload_batch.cpp
-@@ -0,0 +1,390 @@
+@@ -0,0 +1,404 @@
 +// MobileGlues - gl/upload_batch.cpp
 +// Copyright (c) 2025-2026 MobileGL-Dev
 +// Licensed under the GNU Lesser General Public License v2.1:
@@ -1242,6 +2398,15 @@ index 0000000..c88c864
 +    if (target == GL_TEXTURE_2D) anew(static_cast<GLuint>(get(GL_TEXTURE_BINDING_2D)));
 +};
 +
++// A level made anew. Only the first one makes the texture another one: what else writes to
++// it stays true while a smaller level is added.
++constexpr auto on_new_level = [](GLenum target, GLint level, auto...) {
++    if (target != GL_TEXTURE_2D) return;
++    const auto bound = static_cast<GLuint>(get(GL_TEXTURE_BINDING_2D));
++    if (level == 0) anew(bound);
++    else if (bound == batch.texture) forget();
++};
++
 +bool level_ready(GLuint texture, GLint l) {
 +    level_t& level = batch.levels[l];
 +    if (!level.pixels.empty()) return true;
@@ -1281,10 +2446,10 @@ index 0000000..c88c864
 +                 &g::glMultiDrawElementsBaseVertexEXT, &g::glDispatchCompute, &g::glDispatchComputeIndirect,
 +                 &g::glBlitFramebuffer, &g::glReadPixels, &g::glReadnPixels, &g::glCopyTexSubImage3D, &g::glFlush,
 +                 &g::glFinish, &g::glFenceSync>();
-+    observe_and<&g::glTexImage2D, on_new>();
++    observe_and<&g::glTexImage2D, on_new_level>();
 +    observe_and<&g::glTexStorage2D, on_new>();
-+    observe_and<&g::glCompressedTexImage2D, on_new>();
-+    observe_and<&g::glCopyTexImage2D, on_new>();
++    observe_and<&g::glCompressedTexImage2D, on_new_level>();
++    observe_and<&g::glCopyTexImage2D, on_new_level>();
 +    observe_and<&g::glGenerateMipmap, on_target>();
 +    observe_and<&g::glCopyTexSubImage2D, on_target>();
 +    observe_and<&g::glCompressedTexSubImage2D, on_target>();
@@ -1332,7 +2497,12 @@ index 0000000..c88c864
 +            GLint w = 0, h = 0;
 +            real.glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_WIDTH, &w);
 +            real.glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_HEIGHT, &h);
-+            if (w < kMinSide || h < kMinSide || w > kMaxSide || h > kMaxSide) return false;
++            if (w < kMinSide || h < kMinSide || w > kMaxSide || h > kMaxSide) {
++                // Not asked again until it is made anew: the light's texture is updated
++                // 20 times a second, and each question waits for the driver.
++                batch.others.insert(texture);
++                return false;
++            }
 +            batch.seen = texture;
 +            batch.bursts = 0;
 +            batch.updates = 0;
@@ -1416,21 +2586,404 @@ index 0000000..349c9c9
 +void mg_upload_batch_before_draw();
 +
 +#endif // MOBILEGLUES_GL_UPLOAD_BATCH_H_
+diff --git a/MobileGlues-cpp/gles/functions.h b/MobileGlues-cpp/gles/functions.h
+new file mode 100644
+index 0000000..9137391
+--- /dev/null
++++ b/MobileGlues-cpp/gles/functions.h
+@@ -0,0 +1,375 @@
++// MobileGlues - gles/functions.h
++// Copyright (c) 2025-2026 MobileGL-Dev
++// Licensed under the GNU Lesser General Public License v2.1:
++//   https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt
++// SPDX-License-Identifier: LGPL-2.1-only
++// End of Source File Header
++
++// Every function of gles_func_t (gles/gles.h), for X(name).
++#define MG_GLES_FUNCTIONS(X) \
++    X(glActiveTexture) \
++    X(glAttachShader) \
++    X(glBindAttribLocation) \
++    X(glBindBuffer) \
++    X(glBindFramebuffer) \
++    X(glBindRenderbuffer) \
++    X(glBindTexture) \
++    X(glBlendColor) \
++    X(glBlendEquation) \
++    X(glBlendEquationSeparate) \
++    X(glBlendFunc) \
++    X(glBlendFuncSeparate) \
++    X(glBufferData) \
++    X(glBufferSubData) \
++    X(glCheckFramebufferStatus) \
++    X(glClear) \
++    X(glClearColor) \
++    X(glClearDepthf) \
++    X(glClearStencil) \
++    X(glColorMask) \
++    X(glCompileShader) \
++    X(glCompressedTexImage2D) \
++    X(glCompressedTexSubImage2D) \
++    X(glCopyTexImage2D) \
++    X(glCopyTexSubImage2D) \
++    X(glCreateProgram) \
++    X(glCreateShader) \
++    X(glCullFace) \
++    X(glDeleteBuffers) \
++    X(glDeleteFramebuffers) \
++    X(glDeleteProgram) \
++    X(glDeleteRenderbuffers) \
++    X(glDeleteShader) \
++    X(glDeleteTextures) \
++    X(glDepthFunc) \
++    X(glDepthMask) \
++    X(glDepthRangef) \
++    X(glDetachShader) \
++    X(glDisable) \
++    X(glDisableVertexAttribArray) \
++    X(glDrawArrays) \
++    X(glDrawElements) \
++    X(glEnable) \
++    X(glEnableVertexAttribArray) \
++    X(glFinish) \
++    X(glFlush) \
++    X(glFramebufferRenderbuffer) \
++    X(glFramebufferTexture2D) \
++    X(glFrontFace) \
++    X(glGenBuffers) \
++    X(glGenerateMipmap) \
++    X(glGenFramebuffers) \
++    X(glGenRenderbuffers) \
++    X(glGenTextures) \
++    X(glGetActiveAttrib) \
++    X(glGetActiveUniform) \
++    X(glGetAttachedShaders) \
++    X(glGetAttribLocation) \
++    X(glGetBooleanv) \
++    X(glGetBufferParameteriv) \
++    X(glGetError) \
++    X(glGetString) \
++    X(glGetStringi) \
++    X(glGetFloatv) \
++    X(glGetFramebufferAttachmentParameteriv) \
++    X(glGetIntegerv) \
++    X(glGetProgramiv) \
++    X(glGetProgramInfoLog) \
++    X(glGetRenderbufferParameteriv) \
++    X(glGetShaderiv) \
++    X(glGetShaderInfoLog) \
++    X(glGetShaderPrecisionFormat) \
++    X(glGetShaderSource) \
++    X(glGetTexParameterfv) \
++    X(glGetTexParameteriv) \
++    X(glGetUniformfv) \
++    X(glGetUniformiv) \
++    X(glGetUniformLocation) \
++    X(glGetVertexAttribfv) \
++    X(glGetVertexAttribiv) \
++    X(glGetVertexAttribPointerv) \
++    X(glHint) \
++    X(glIsBuffer) \
++    X(glIsEnabled) \
++    X(glIsFramebuffer) \
++    X(glIsProgram) \
++    X(glIsRenderbuffer) \
++    X(glIsShader) \
++    X(glIsTexture) \
++    X(glLineWidth) \
++    X(glLinkProgram) \
++    X(glPixelStorei) \
++    X(glPolygonOffset) \
++    X(glReadPixels) \
++    X(glReleaseShaderCompiler) \
++    X(glRenderbufferStorage) \
++    X(glSampleCoverage) \
++    X(glScissor) \
++    X(glShaderBinary) \
++    X(glShaderSource) \
++    X(glStencilFunc) \
++    X(glStencilFuncSeparate) \
++    X(glStencilMask) \
++    X(glStencilMaskSeparate) \
++    X(glStencilOp) \
++    X(glStencilOpSeparate) \
++    X(glTexImage2D) \
++    X(glTexParameterf) \
++    X(glTexParameterfv) \
++    X(glTexParameteri) \
++    X(glTexParameteriv) \
++    X(glTexSubImage2D) \
++    X(glUniform1f) \
++    X(glUniform1fv) \
++    X(glUniform1i) \
++    X(glUniform1iv) \
++    X(glUniform2f) \
++    X(glUniform2fv) \
++    X(glUniform2i) \
++    X(glUniform2iv) \
++    X(glUniform3f) \
++    X(glUniform3fv) \
++    X(glUniform3i) \
++    X(glUniform3iv) \
++    X(glUniform4f) \
++    X(glUniform4fv) \
++    X(glUniform4i) \
++    X(glUniform4iv) \
++    X(glUniformMatrix2fv) \
++    X(glUniformMatrix3fv) \
++    X(glUniformMatrix4fv) \
++    X(glUseProgram) \
++    X(glValidateProgram) \
++    X(glVertexAttrib1f) \
++    X(glVertexAttrib1fv) \
++    X(glVertexAttrib2f) \
++    X(glVertexAttrib2fv) \
++    X(glVertexAttrib3f) \
++    X(glVertexAttrib3fv) \
++    X(glVertexAttrib4f) \
++    X(glVertexAttrib4fv) \
++    X(glVertexAttribPointer) \
++    X(glViewport) \
++    X(glReadBuffer) \
++    X(glDrawRangeElements) \
++    X(glTexImage3D) \
++    X(glTexSubImage3D) \
++    X(glCopyTexSubImage3D) \
++    X(glCompressedTexImage3D) \
++    X(glCompressedTexSubImage3D) \
++    X(glGenQueries) \
++    X(glDeleteQueries) \
++    X(glIsQuery) \
++    X(glBeginQuery) \
++    X(glEndQuery) \
++    X(glGetQueryiv) \
++    X(glGetQueryObjectuiv) \
++    X(glUnmapBuffer) \
++    X(glGetBufferPointerv) \
++    X(glDrawBuffers) \
++    X(glUniformMatrix2x3fv) \
++    X(glUniformMatrix3x2fv) \
++    X(glUniformMatrix2x4fv) \
++    X(glUniformMatrix4x2fv) \
++    X(glUniformMatrix3x4fv) \
++    X(glUniformMatrix4x3fv) \
++    X(glBlitFramebuffer) \
++    X(glRenderbufferStorageMultisample) \
++    X(glFramebufferTextureLayer) \
++    X(glFlushMappedBufferRange) \
++    X(glBindVertexArray) \
++    X(glDeleteVertexArrays) \
++    X(glGenVertexArrays) \
++    X(glIsVertexArray) \
++    X(glGetIntegeri_v) \
++    X(glBeginTransformFeedback) \
++    X(glEndTransformFeedback) \
++    X(glBindBufferRange) \
++    X(glBindBufferBase) \
++    X(glTransformFeedbackVaryings) \
++    X(glGetTransformFeedbackVarying) \
++    X(glVertexAttribIPointer) \
++    X(glGetVertexAttribIiv) \
++    X(glGetVertexAttribIuiv) \
++    X(glVertexAttribI4i) \
++    X(glVertexAttribI4ui) \
++    X(glVertexAttribI4iv) \
++    X(glVertexAttribI4uiv) \
++    X(glGetUniformuiv) \
++    X(glGetFragDataLocation) \
++    X(glUniform1ui) \
++    X(glUniform2ui) \
++    X(glUniform3ui) \
++    X(glUniform4ui) \
++    X(glUniform1uiv) \
++    X(glUniform2uiv) \
++    X(glUniform3uiv) \
++    X(glUniform4uiv) \
++    X(glClearBufferiv) \
++    X(glClearBufferuiv) \
++    X(glClearBufferfv) \
++    X(glClearBufferfi) \
++    X(glCopyBufferSubData) \
++    X(glGetUniformIndices) \
++    X(glGetActiveUniformsiv) \
++    X(glGetUniformBlockIndex) \
++    X(glGetActiveUniformBlockiv) \
++    X(glGetActiveUniformBlockName) \
++    X(glUniformBlockBinding) \
++    X(glDrawArraysInstanced) \
++    X(glDrawElementsInstanced) \
++    X(glFenceSync) \
++    X(glIsSync) \
++    X(glDeleteSync) \
++    X(glClientWaitSync) \
++    X(glWaitSync) \
++    X(glGetInteger64v) \
++    X(glGetSynciv) \
++    X(glGetInteger64i_v) \
++    X(glGetBufferParameteri64v) \
++    X(glGenSamplers) \
++    X(glDeleteSamplers) \
++    X(glIsSampler) \
++    X(glBindSampler) \
++    X(glSamplerParameteri) \
++    X(glSamplerParameteriv) \
++    X(glSamplerParameterf) \
++    X(glSamplerParameterfv) \
++    X(glGetSamplerParameteriv) \
++    X(glGetSamplerParameterfv) \
++    X(glVertexAttribDivisor) \
++    X(glBindTransformFeedback) \
++    X(glDeleteTransformFeedbacks) \
++    X(glGenTransformFeedbacks) \
++    X(glIsTransformFeedback) \
++    X(glPauseTransformFeedback) \
++    X(glResumeTransformFeedback) \
++    X(glGetProgramBinary) \
++    X(glProgramBinary) \
++    X(glProgramParameteri) \
++    X(glInvalidateFramebuffer) \
++    X(glInvalidateSubFramebuffer) \
++    X(glTexStorage2D) \
++    X(glTexStorage3D) \
++    X(glGetInternalformativ) \
++    X(glDispatchCompute) \
++    X(glDispatchComputeIndirect) \
++    X(glDrawArraysIndirect) \
++    X(glDrawElementsIndirect) \
++    X(glFramebufferParameteri) \
++    X(glGetFramebufferParameteriv) \
++    X(glGetProgramInterfaceiv) \
++    X(glGetProgramResourceIndex) \
++    X(glGetProgramResourceName) \
++    X(glGetProgramResourceiv) \
++    X(glGetProgramResourceLocation) \
++    X(glUseProgramStages) \
++    X(glActiveShaderProgram) \
++    X(glCreateShaderProgramv) \
++    X(glBindProgramPipeline) \
++    X(glDeleteProgramPipelines) \
++    X(glGenProgramPipelines) \
++    X(glIsProgramPipeline) \
++    X(glGetProgramPipelineiv) \
++    X(glProgramUniform1i) \
++    X(glProgramUniform2i) \
++    X(glProgramUniform3i) \
++    X(glProgramUniform4i) \
++    X(glProgramUniform1ui) \
++    X(glProgramUniform2ui) \
++    X(glProgramUniform3ui) \
++    X(glProgramUniform4ui) \
++    X(glProgramUniform1f) \
++    X(glProgramUniform2f) \
++    X(glProgramUniform3f) \
++    X(glProgramUniform4f) \
++    X(glProgramUniform1iv) \
++    X(glProgramUniform2iv) \
++    X(glProgramUniform3iv) \
++    X(glProgramUniform4iv) \
++    X(glProgramUniform1uiv) \
++    X(glProgramUniform2uiv) \
++    X(glProgramUniform3uiv) \
++    X(glProgramUniform4uiv) \
++    X(glProgramUniform1fv) \
++    X(glProgramUniform2fv) \
++    X(glProgramUniform3fv) \
++    X(glProgramUniform4fv) \
++    X(glProgramUniformMatrix2fv) \
++    X(glProgramUniformMatrix3fv) \
++    X(glProgramUniformMatrix4fv) \
++    X(glProgramUniformMatrix2x3fv) \
++    X(glProgramUniformMatrix3x2fv) \
++    X(glProgramUniformMatrix2x4fv) \
++    X(glProgramUniformMatrix4x2fv) \
++    X(glProgramUniformMatrix3x4fv) \
++    X(glProgramUniformMatrix4x3fv) \
++    X(glValidateProgramPipeline) \
++    X(glGetProgramPipelineInfoLog) \
++    X(glBindImageTexture) \
++    X(glGetBooleani_v) \
++    X(glMemoryBarrier) \
++    X(glMemoryBarrierByRegion) \
++    X(glTexStorage2DMultisample) \
++    X(glGetMultisamplefv) \
++    X(glSampleMaski) \
++    X(glGetTexLevelParameteriv) \
++    X(glGetTexLevelParameterfv) \
++    X(glBindVertexBuffer) \
++    X(glVertexAttribFormat) \
++    X(glVertexAttribIFormat) \
++    X(glVertexAttribBinding) \
++    X(glVertexBindingDivisor) \
++    X(glBlendBarrier) \
++    X(glCopyImageSubData) \
++    X(glDebugMessageControl) \
++    X(glDebugMessageInsert) \
++    X(glDebugMessageCallback) \
++    X(glGetDebugMessageLog) \
++    X(glPushDebugGroup) \
++    X(glPopDebugGroup) \
++    X(glObjectLabel) \
++    X(glGetObjectLabel) \
++    X(glObjectPtrLabel) \
++    X(glGetObjectPtrLabel) \
++    X(glGetPointerv) \
++    X(glEnablei) \
++    X(glDisablei) \
++    X(glBlendEquationi) \
++    X(glBlendEquationSeparatei) \
++    X(glBlendFunci) \
++    X(glBlendFuncSeparatei) \
++    X(glColorMaski) \
++    X(glIsEnabledi) \
++    X(glDrawElementsBaseVertex) \
++    X(glDrawRangeElementsBaseVertex) \
++    X(glDrawElementsInstancedBaseVertex) \
++    X(glFramebufferTexture) \
++    X(glPrimitiveBoundingBox) \
++    X(glGetGraphicsResetStatus) \
++    X(glReadnPixels) \
++    X(glGetnUniformfv) \
++    X(glGetnUniformiv) \
++    X(glGetnUniformuiv) \
++    X(glMinSampleShading) \
++    X(glPatchParameteri) \
++    X(glTexParameterIiv) \
++    X(glTexParameterIuiv) \
++    X(glGetTexParameterIiv) \
++    X(glGetTexParameterIuiv) \
++    X(glSamplerParameterIiv) \
++    X(glSamplerParameterIuiv) \
++    X(glGetSamplerParameterIiv) \
++    X(glGetSamplerParameterIuiv) \
++    X(glTexBuffer) \
++    X(glTexBufferRange) \
++    X(glTexStorage3DMultisample) \
++    X(glMapBufferRange) \
++    X(glBufferStorageEXT) \
++    X(glGetQueryObjectivEXT) \
++    X(glGetQueryObjecti64vEXT) \
++    X(glBindFragDataLocationEXT) \
++    X(glMapBufferOES) \
++    X(glMultiDrawArraysIndirectEXT) \
++    X(glMultiDrawElementsIndirectEXT) \
++    X(glMultiDrawElementsBaseVertexEXT)
 diff --git a/MobileGlues-cpp/gles/loader.cpp b/MobileGlues-cpp/gles/loader.cpp
-index 726ff47..5645020 100644
+index 726ff47..edb60ee 100644
 --- a/MobileGlues-cpp/gles/loader.cpp
 +++ b/MobileGlues-cpp/gles/loader.cpp
-@@ -21,6 +21,7 @@
+@@ -21,6 +21,8 @@
  #include "../gl/getter.h"
  #include "../config/settings.h"
  #include "../gl/texture.h"
++#include "../gl/command_thread.h"
 +#include "../gl/upload_batch.h"
  #include "../gl/framebuffer.h"
  
  #define DEBUG 0
-@@ -696,4 +697,5 @@ void init_target_gles() {
+@@ -696,4 +698,6 @@ void init_target_gles() {
              g_gles_func.glDrawElementsBaseVertex = nullptr;
          }
      }
++    mg_command_thread_init();
 +    mg_upload_batch_init();
  }

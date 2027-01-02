@@ -10,6 +10,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.util.ResourceLocation;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
+import to.fenek.skins.core.Looks;
 
 /**
  * What glows in the dark for Minecraft 1.7.10, which has no render layers: the
@@ -31,9 +32,23 @@ public final class GlowLayer {
         }
         ResourceLocation glow = FenekSkins.glow(((AbstractClientPlayer) entity).getLocationSkin());
         if (glow != null) {
-            float[] light = lit(glow);
-            model.render(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scale);
-            unlit(light);
+            Looks.draw(Looks.Part.GLOW, () -> {
+                // Another mod's part of the model can fail halfway: its moves are taken back.
+                int depth = GL11.glGetInteger(GL11.GL_MODELVIEW_STACK_DEPTH);
+                boolean drawn = false;
+                float[] light = lit(glow);
+                try {
+                    model.render(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scale);
+                    drawn = true;
+                } finally {
+                    unlit(light);
+                    if (!drawn) {
+                        for (int i = GL11.glGetInteger(GL11.GL_MODELVIEW_STACK_DEPTH); i > depth; i--) {
+                            GL11.glPopMatrix();
+                        }
+                    }
+                }
+            });
         }
         // The cosmetics, on the parts as the model just stood.
         if (model instanceof ModelBiped) {
@@ -41,14 +56,26 @@ public final class GlowLayer {
         }
     }
 
-    /** The player renderer's draw of the cape: the cape as always, then again in its glow if it has one. */
+    /** Told as the cape's layer starts: how fast the player walks and its age, which the cape waves by. */
+    public static void moves(AbstractClientPlayer player, float partialTick) {
+        float walk = player.prevLimbSwingAmount
+                + (player.limbSwingAmount - player.prevLimbSwingAmount) * partialTick;
+        WavyCape.moves(walk, player.ticksExisted + partialTick);
+    }
+
+    /** The player renderer's draw of the cape: the cape waving, then again in its glow if it has one. */
     public static void cape(ModelBiped model, float scale, AbstractClientPlayer player) {
-        model.renderCloak(scale);
+        WavyCape.render(model, scale);
         ResourceLocation glow = FenekSkins.glow(player.getLocationCape());
-        if (glow != null) {
-            float[] light = lit(glow);
-            model.renderCloak(scale);
-            unlit(light);
+        if (glow != null && Looks.on(Looks.Part.CAPE)) {
+            Looks.draw(Looks.Part.GLOW, () -> {
+                float[] light = lit(glow);
+                try {
+                    WavyCape.again(model, scale);
+                } finally {
+                    unlit(light);
+                }
+            });
         }
     }
 

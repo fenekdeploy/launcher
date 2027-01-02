@@ -127,7 +127,9 @@ export function ServerPackDialog({
           <Loading label={t.loading} />
         ) : (
           <>
-            <Notice tone="danger">{t.unavailable({ reason: error })}</Notice>
+            <Notice tone="danger" error={error}>
+              {t.unavailable({ reason: error })}
+            </Notice>
           </>
         )}
       </Dialog>

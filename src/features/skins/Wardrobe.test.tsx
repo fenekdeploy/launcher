@@ -8,21 +8,26 @@ import type {
   CatalogEntry,
   CatalogPage,
   Closet,
+  DecorCatalog,
   DroppedFile,
   LauncherAccountView,
   PickedTexture,
   SentEntry,
   SkinRecipe,
+  SkinsProblem,
   Wardrobe,
   WardrobeChange,
   WardrobeItem,
   WardrobeSet,
   WornTexture,
 } from '../../lib/contracts';
+import { SKINS_PROBLEMS } from '../../lib/contracts';
 import { MoreMenu } from '../../app/MoreMenu';
 import { snapshotFixture } from '../../test/fixtures';
 import { dropOn, dropped } from '../../test/fileDrop';
+import { strings } from '../../lib/strings';
 import { CreateSessionStore } from './createKit';
+import { DecorPicker } from './Decor';
 import { onOwnSkinChanged } from './ownSkin';
 import { SkinsView } from './SkinsView';
 
@@ -539,6 +544,48 @@ describe('cosmetics', () => {
       ['fox_ears', 'angel_wings'],
     ]);
     expect(screen.queryByRole('region', { name: 'Trying on' })).not.toBeInTheDocument();
+  });
+
+  it('asks for a cosmetic’s picture once its card is near the screen, not for all at once', async () => {
+    const near = new Map<Element, () => void>();
+    class Watcher {
+      private readonly tell: () => void;
+      constructor(tell: (entries: { isIntersecting: boolean }[]) => void) {
+        this.tell = () => {
+          tell([{ isIntersecting: true }]);
+        };
+      }
+      observe(node: Element) {
+        near.set(node, this.tell);
+      }
+      disconnect() {}
+    }
+    vi.stubGlobal('IntersectionObserver', Watcher);
+    try {
+      const calls = await setup({
+        skins_decor_catalog: catalog,
+        skins_decor_mine: { worn: [], open: [], trophies: [] },
+        skins_decor_preview: PNG,
+      });
+      fireEvent.click(screen.getByRole('tab', { name: 'Cosmetics' }));
+      const card = (await screen.findByRole('button', { name: 'Try on Fox ears' })).closest('li');
+      if (card === null) throw new Error('no card for Fox ears');
+      // Cards watch from an effect, which a loaded machine may run later.
+      await waitFor(() => {
+        expect(near.has(card)).toBe(true);
+      });
+      expect(named(calls, 'skins_decor_preview')).toEqual([]);
+      act(() => {
+        near.get(card)?.();
+      });
+      await waitFor(() => {
+        expect(named(calls, 'skins_decor_preview').map((c) => c.args.hash)).toEqual([HASH(7)]);
+      });
+    } finally {
+      // Before the watcher goes: a card still mounted would look for it.
+      cleanup();
+      vi.unstubAllGlobals();
+    }
   });
 
   it('disables Wear when only locked cosmetics are tried, and lets locked chips be removed', async () => {
@@ -3003,5 +3050,123 @@ describe('sending to the catalog', () => {
     });
     fireEvent.click(within(mine).getByRole('button', { name: 'Whole catalog' }));
     expect(await screen.findByRole('searchbox', { name: 'Search the catalog' })).toBeVisible();
+  });
+});
+
+describe('every word of the skins', () => {
+  const names = strings.accounts.skins;
+
+  it('names every cosmetic', async () => {
+    const h = (n: number) => String(n).repeat(64).slice(0, 64);
+    const ids = Object.keys(names.decor.items);
+    const slots = ['head', 'face', 'neck', 'waist', 'back', 'tail'];
+    const { container } = render(
+      <DecorPicker
+        catalog={{
+          items: ids.map((item, i) => ({
+            id: item,
+            slot: slots[i % slots.length] as 'head',
+            unlock: (['free', 'reward', 'special'] as const)[i % 3] ?? 'free',
+            autoColour: true,
+            preview: h(1),
+            slim: null,
+            model: h(2),
+            texture: { hash: h(3), width: 16, height: 16, frames: 1, frameMs: [] },
+            slots: null,
+          })) as unknown as DecorCatalog['items'],
+          trophyItems: [],
+          trophyForms: [] as never,
+        }}
+        tried={ids.slice(0, 1)}
+        open={[]}
+        onTry={() => undefined}
+      />,
+    );
+    await act(async () => Promise.resolve());
+    expect(screen.getAllByRole('listitem')).toHaveLength(ids.length);
+    // A name of the catalog, never the ID with spaces.
+    for (const name of Object.values(names.decor.items)) expect(container).toHaveTextContent(name);
+  });
+
+  it('names every part of a skin and of a cape', async () => {
+    const parts = names.create.partNames as Record<string, Record<string, string>>;
+    const capes = names.create.capeNames as Record<string, Record<string, string>>;
+    await openCreate({
+      skins_create_choices: (args: Record<string, unknown>) =>
+        Object.keys(parts[args.field as string] ?? {}).map((value) => ({ value, preview: PNG })),
+      skins_create_cape_choices: (args: Record<string, unknown>) =>
+        Object.keys(
+          capes[String(args.field).startsWith('layer') ? 'shape' : (args.field as string)] ?? {
+            none: '',
+          },
+        ).map((value) => ({ value, preview: PNG, recipe: args.recipe })),
+    });
+    const panel = screen.getByRole('tabpanel');
+    fireEvent.click(within(panel).getByRole('button', { name: 'Random' }));
+    await within(panel).findByRole('button', { name: 'Try on variant 4' });
+    const first = () => within(panel).getAllByRole('button', { name: 'By parts' })[0];
+    fireEvent.click(first() as HTMLElement);
+    for (const [section, field] of [
+      ['Head', 'headwear'],
+      ['Face', 'mouth'],
+      ['Clothes', 'bottom'],
+      ['Things', 'wings'],
+      ['Body', 'body'],
+    ] as const) {
+      fireEvent.click(within(panel).getByRole('radio', { name: section }));
+      const last = Object.values(parts[field] ?? {}).at(-1) ?? '';
+      expect((await within(panel).findAllByRole('button', { name: last }))[0]).toBeVisible();
+    }
+    fireEvent.click(within(panel).getByRole('button', { name: 'All variants' }));
+
+    fireEvent.change(within(panel).getByRole('combobox', { name: 'What to make' }), {
+      target: { value: 'cape' },
+    });
+    fireEvent.click(within(panel).getByRole('button', { name: 'Random' }));
+    await waitFor(() => {
+      expect(first()).toBeDefined();
+      expect(within(panel).getByRole('button', { name: 'Try on variant 4' })).toBeVisible();
+    });
+    fireEvent.click(first() as HTMLElement);
+    for (const [section, field] of [
+      ['Cloth', 'background'],
+      ['Emblem', 'emblem'],
+      ['Finish', 'border'],
+    ] as const) {
+      fireEvent.click(within(panel).getByRole('radio', { name: section }));
+      const last = Object.values(capes[field] ?? {}).at(-1) ?? '';
+      expect((await within(panel).findAllByRole('button', { name: last }))[0]).toBeVisible();
+    }
+  });
+
+  it('says every problem in its own words', async () => {
+    let refusal: SkinsProblem = 'network';
+    await setup({ skins_pick: () => refusal });
+    for (const problem of SKINS_PROBLEMS) {
+      refusal = problem;
+      fireEvent.click(screen.getByRole('button', { name: /^Upload a skin/ }));
+      expect(await screen.findByText(names.problems[problem])).toBeVisible();
+    }
+  });
+
+  it('says every change made to a file', async () => {
+    const notes = [
+      { kind: 'merged', from: 40, to: 32 },
+      { kind: 'converted', format: 'jpeg' },
+      { kind: 'cropped', from: '70×70', to: '64×64' },
+      { kind: 'scaled', from: '100×100', to: '128×128' },
+      { kind: 'capeCanvas', from: '46×22', to: '64×32' },
+      { kind: 'leftover', from: '64×200', to: '64×192' },
+      { kind: 'holes', count: 12 },
+      { kind: 'solidLayer' },
+      { kind: 'glowLost' },
+      { kind: 'compressed' },
+    ];
+    await setup({ skins_pick: picked({ source: 'apng', notes: notes as never }) });
+    fireEvent.click(screen.getByRole('button', { name: /^Upload a skin/ }));
+    const form = await screen.findByRole('form', { name: 'New skin' });
+    for (const text of [names.notes.solidLayer, names.notes.compressed])
+      expect(within(form).getByText(text)).toBeVisible();
+    expect(form).toHaveTextContent('12 empty pixels');
   });
 });

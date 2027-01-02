@@ -1,3 +1,4 @@
+import { ErrorLine } from '../components/ErrorLine';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Button } from '../components/Button';
 import { Icon, type IconName } from '../components/Icon';
@@ -124,13 +125,13 @@ export function LaunchBar({
             />
             <span className={styles.what}>
               <span className={styles.name}>{ts.latest({ version: latest })}</span>
-              <span className={styles.note}>{ts.barLatest}</span>
+              <span className={styles.note}>
+                {phone ? strings.mods.bringIn.latestRelease : ts.barLatest}
+              </span>
             </span>
           </div>
           {quickPlay.error !== null && (
-            <p className={styles.error} role="alert">
-              {quickPlay.error}
-            </p>
+            <ErrorLine className={styles.error}>{quickPlay.error}</ErrorLine>
           )}
           <div className={styles.end}>
             <Button
@@ -155,12 +156,21 @@ export function LaunchBar({
     return (
       <section className={styles.bar} aria-label={strings.nav.launchBar}>
         <BarSnow />
-        <span className={styles.emptyTile} aria-hidden="true" />
-        <p className={styles.what}>
-          <span className={styles.name}>{strings.nav.noInstallation}</span>
-        </p>
+        {/* A phone: the button alone, which says the same. */}
+        {!phone && (
+          <>
+            <span className={styles.emptyTile} aria-hidden="true" />
+            <p className={styles.what}>
+              <span className={styles.name}>{strings.nav.noInstallation}</span>
+            </p>
+          </>
+        )}
         {onOpenInstallations !== undefined && (
-          <Button variant="primary" onClick={onOpenInstallations}>
+          <Button
+            variant="primary"
+            className={phone ? styles.alone : undefined}
+            onClick={onOpenInstallations}
+          >
             {snapshot.instances.length === 0
               ? strings.nav.openInstallations
               : strings.nav.chooseInstallation}
@@ -351,6 +361,17 @@ function ChosenBar({
         {main.label}
       </p>
     );
+  } else if (main.queued && main.kind !== 'play' && main.kind !== 'none') {
+    // It waits its turn: a state in place of the button, as while the game runs.
+    action = (
+      <p
+        className={styles.state}
+        role="status"
+        title={offline ? strings.downloads.waitingForNetwork : strings.downloads.queued}
+      >
+        {offline ? strings.downloads.waitsShort : strings.downloads.inQueue}
+      </p>
+    );
   } else if (closed !== null) {
     action = <ClosedForToday closed={closed} />;
   } else if (withoutSandbox) {
@@ -459,10 +480,18 @@ function ChosenBar({
         disabled={!main.enabled}
         onClick={pressMain}
         className={[styles.launch, side && styles.playSquare].filter(Boolean).join(' ')}
-        aria-label={side ? main.label : undefined}
+        aria-label={side || (phone && main.kind === 'queue') ? main.label : undefined}
         title={side ? main.label : undefined}
       >
-        {side ? <Icon name={ACTION_ICONS[main.kind] ?? 'downloads'} size={22} /> : main.label}
+        {side ? (
+          <Icon name={ACTION_ICONS[main.kind] ?? 'downloads'} size={22} />
+        ) : phone && main.kind === 'queue' ? (
+          strings.downloads.toQueue
+        ) : phone && main.label === strings.install.retry ? (
+          strings.bootstrap.retry
+        ) : (
+          main.label
+        )}
       </Button>
     );
   }
@@ -478,7 +507,8 @@ function ChosenBar({
           ) : (
             <>
               <bdi>{gameLabel(instance)}</bdi>
-              {health !== 'ready' && <> · {strings.instances.health[health]}</>}
+              {/* On a phone the button beside it says what is needed. */}
+              {health !== 'ready' && !phone && <> · {strings.instances.health[health]}</>}
               {closed === null && left !== null && left <= LEFT_SHOWN && (
                 <> · {strings.parental.left({ time: minutesText(left) })}</>
               )}
@@ -511,16 +541,7 @@ function ChosenBar({
       ) : (
         <div className={styles.chosen}>{chosen}</div>
       )}
-      {error !== null && !withoutSandbox && (
-        <p className={styles.error} role="alert">
-          {error}
-        </p>
-      )}
-      {main.queued && (
-        <p className={styles.note} role="status">
-          {offline ? strings.downloads.waitingForNetwork : strings.downloads.queued}
-        </p>
-      )}
+      {error !== null && !withoutSandbox && <ErrorLine className={styles.error}>{error}</ErrorLine>}
       <div className={[styles.end, choosesPlayer && styles.withPlayer].filter(Boolean).join(' ')}>
         {choosesPlayer && (
           <PlayAs
@@ -658,9 +679,16 @@ function OperationStrip({
   const cancelling = progress?.phase === 'cancel_requested';
   const problem = cancel.error ?? error;
   const side = useSideways() && problem === null;
+  const compact = phone && !side;
+  const percent = percentTail(progress).replace(/^[\s,،、·]+/, '');
+  const name = (
+    <span className={styles.name} dir="auto">
+      {running?.displayName ?? strings.downloads.unknown}
+    </span>
+  );
   return (
     <section
-      className={barClass(side)}
+      className={[barClass(side), compact && styles.compact].filter(Boolean).join(' ')}
       data-side-foot={side ? '' : undefined}
       aria-label={strings.nav.launchBar}
     >
@@ -672,19 +700,28 @@ function OperationStrip({
       )}
       <div className={styles.operation}>
         <p className={styles.line}>
-          <span className={styles.name} dir="auto">
-            {running?.displayName ?? strings.downloads.unknown}
-          </span>
+          {/* An upright phone: what runs, then where, then the percent; the step and the
+              numbers are in Downloads. */}
+          {!compact && name}
           <span className={styles.phase}>
             {/* Read out when the phase changes, not with every percent. */}
-            <span role="status">{stateLine(operation.kind, progress)}</span>
-            {side ? (
-              <b>{percentTail(progress).replace(/^[\s,،、·]+/, '')}</b>
-            ) : (
-              percentTail(progress)
-            )}
+            <span role="status">
+              {!compact
+                ? stateLine(operation.kind, progress)
+                : cancelling
+                  ? strings.install.cancelling
+                  : strings.downloads.operation({ kind: operation.kind })}
+            </span>
+            {side ? <b>{percent}</b> : !compact && percentTail(progress)}
           </span>
-          <span className={styles.details}>{detailSentences(progress).join(' ')}</span>
+          {compact ? (
+            <>
+              {name}
+              <span className={styles.percent}>{percent}</span>
+            </>
+          ) : (
+            <span className={styles.details}>{detailSentences(progress)[0]}</span>
+          )}
         </p>
         <ProgressBar
           value={progressPercent(progress)}
@@ -709,12 +746,21 @@ function OperationStrip({
         )}
         <Button
           variant="secondary"
+          className={compact ? styles.playSquare : undefined}
+          aria-label={compact ? strings.install.cancel : undefined}
+          title={compact ? strings.install.cancel : undefined}
           aria-disabled={cancel.pending || cancelling || undefined}
           onClick={() => {
             if (!cancel.pending && !cancelling) void cancel.run(operation.operationId);
           }}
         >
-          {cancelling ? strings.install.cancelling : strings.install.cancel}
+          {compact ? (
+            <Icon name="x" size={18} />
+          ) : cancelling ? (
+            strings.install.cancelling
+          ) : (
+            strings.install.cancel
+          )}
         </Button>
       </div>
     </section>

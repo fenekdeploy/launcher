@@ -144,7 +144,8 @@ pub fn values(book: &Book, known: &Known, store: &mut Store) -> BTreeMap<String,
             ),
             Rule::Account => u64::from(known.account),
             Rule::Friends(_) => known.friends.unwrap_or(0),
-            Rule::Hand => 0,
+            // Counted by the service: the account brings the value (`store.raise` keeps it).
+            Rule::Hand | Rule::Invites(_) => 0,
             Rule::Event { area, words, .. } => words
                 .iter()
                 .map(|w| {

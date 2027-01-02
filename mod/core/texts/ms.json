@@ -12,6 +12,8 @@
   "rejoin.back": "Anda akan masuk semula ke dunia secara automatik. Tak perlu tekan apa-apa.",
   "rejoin.closed": "Hos telah menutup dunia, atau pelayannya terlalu kerap ranap. Anda boleh masuk semula apabila dunia dibuka semula.",
   "rejoin.closedTitle": "Dunia ditutup",
+  "rejoin.lostTitle": "Sambungan ke dunia terputus",
+  "rejoin.lostWhy": "Sambungan internet anda atau hos terputus.",
   "rejoin.menu": "Kembali ke menu",
   "rejoin.title": "Dunia sedang dimulakan semula…",
   "rejoin.waited": "Menunggu {time}",

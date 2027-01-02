@@ -42,7 +42,8 @@ describe('useCompatRetry', () => {
     const play = (id: string) => {
       plays.push(id);
     };
-    const later = new Date(Date.now() + 1000);
+    // Far ahead: a busy machine may take seconds to render the window first.
+    const later = new Date(Date.now() + 60_000);
     const { rerender } = renderHook(
       ({ s }: { s: AppSnapshot }) => {
         useCompatRetry(s, play);
@@ -81,7 +82,7 @@ describe('useCompatRetry', () => {
 
   it("starts a phone's game again once after Vulkan crashed or stayed black", () => {
     const plays: string[] = [];
-    const later = new Date(Date.now() + 1000);
+    const later = new Date(Date.now() + 60_000);
     const { rerender } = renderHook(
       ({ s }: { s: AppSnapshot }) => {
         useCompatRetry(s, (id) => {

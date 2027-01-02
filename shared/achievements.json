@@ -1,5 +1,5 @@
 {
-  "about": "The launcher's own achievements: groups in the order the screen shows them, each item with its picture (a chat emote), the rule that earns it and, for a simple one, the game's item its trophy shows (a hard one opens a cosmetic instead, named by the cosmetic). An item's name and how-to live in the launcher's language catalogs (achievements.items.<id>); an item marked ship: true also goes out with them and its drawings, for launchers built before it.",
+  "about": "The launcher's own achievements: groups in the order the screen shows them, each item with its picture (a chat emote), the rule that earns it and, for a simple one, the game's item its trophy shows (a hard one opens a cosmetic instead, named by the cosmetic). An item's name and how-to live in the launcher's language catalogs (achievements.items.<id>); an item marked ship: true also goes out with them and its drawings, for launchers built before it. The rule invites (friends who came by the player's link) is signed as hand: launchers before it refuse a list with a rule they do not know.",
   "groups": [
     {
       "id": "start",
@@ -53,6 +53,24 @@
           "icon": "fenek_hi",
           "trophy": "minecraft:cake",
           "rule": { "kind": "friends", "count": 1 }
+        },
+        {
+          "id": "invite_friend",
+          "icon": "fenek_hi",
+          "rule": { "kind": "invites", "count": 1 },
+          "ship": true
+        },
+        {
+          "id": "invite_friends_3",
+          "icon": "fenek_party",
+          "rule": { "kind": "invites", "count": 3 },
+          "ship": true
+        },
+        {
+          "id": "invite_friends_5",
+          "icon": "fenek_starry",
+          "rule": { "kind": "invites", "count": 5 },
+          "ship": true
         },
         {
           "id": "open_world",

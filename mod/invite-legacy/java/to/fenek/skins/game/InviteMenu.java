@@ -1,6 +1,7 @@
 package to.fenek.skins.game;
 
 import to.fenek.skins.invite.Menu;
+import to.fenek.skins.touch.Cover;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
@@ -155,6 +156,33 @@ public final class InviteMenu {
             }
         }
         return buttons;
+    }
+
+    /** The first button of a screen gets other words. */
+    static void rename(GuiScreen screen, String text) throws ReflectiveOperationException {
+        for (GuiButton button : buttons(screen)) {
+            button.displayString = text;
+            return;
+        }
+    }
+
+    /** The buttons a menu shows, for the phone's own keys to step aside ({@link Cover}). */
+    static void parts(GuiScreen screen, List<Cover.Part> into) throws ReflectiveOperationException {
+        for (final GuiButton button : buttons(screen)) {
+            if (!button.visible) {
+                continue;
+            }
+            final int left = at(button, 0);
+            final int top = at(button, 1);
+            final int right = left + at(button, 2);
+            final int bottom = top + at(button, 3);
+            into.add(new Cover.Part() {
+                @Override
+                public Object at(double x, double y) {
+                    return x >= left && y >= top && x < right && y < bottom ? button : null;
+                }
+            });
+        }
     }
 
     /** The button goes into each list that holds {@code next}, right before it. */

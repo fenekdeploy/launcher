@@ -3,8 +3,8 @@
 //!
 //! Before every run the world is copied afresh to [`COPY`] in `saves/`, so each run
 //! starts where the crash did and the player's own world is never opened. The game
-//! opens the copy through Quick Play (1.20 and later) and the skins mod writes `world`
-//! once its server has run [`World::seconds`] of ticks there without a crash
+//! opens the copy through Quick Play from 1.20 on, and before that the skins mod opens it
+//! from the menu (`-Dfenekskins.probe.open`). The mod writes `world` once its server has run [`World::seconds`] of ticks there without a crash
 //! (`-Dfenekskins.probe.world`). The copy goes when the search puts its files back.
 
 use std::path::{Path, PathBuf};

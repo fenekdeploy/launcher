@@ -245,7 +245,6 @@
         "empty": "Ancora nessun video. Pubblica un video con il tuo link nella descrizione, poi aggiungilo qui.",
         "open": "Apri",
         "recheck": "Ricontrolla",
-        "recheckAt": "Ricontrolla dopo {time}",
         "views": "{count, plural, many {# visualizzazioni} one {# visualizzazione} other {# visualizzazioni}}",
         "earned": "guadagnati {amount}",
         "window": "Periodo di conteggio",
@@ -716,11 +715,16 @@
     },
     "bootstrap": {
       "loading": "Caricamento del Launcher…",
-      "errorTitle": "Connessione al nucleo del Launcher non riuscita",
+      "errorTitle": "Il Launcher non risponde",
       "retry": "Riprova",
-      "unavailableTitle": "Dati del Launcher non disponibili",
+      "unavailableTitle": "Impossibile aprire la cartella del Launcher",
       "noResponse": "Il nucleo del Launcher non ha risposto.",
-      "refused": "Non ha funzionato a causa di un errore del Launcher. Riavvia il Launcher e riprova, oppure aggiornalo."
+      "refused": "Non ha funzionato a causa di un errore del Launcher. Riavvia il Launcher e riprova, oppure aggiornalo.",
+      "errorText": "Riprova. Se non funziona, chiudi il Launcher e riaprilo.",
+      "unavailableText": "Se la cartella è su un'unità esterna, collegala e riavvia il Launcher.",
+      "lockedTitle": "Il Launcher è già aperto",
+      "lockedText": "Un altro Launcher aperto sta utilizzando la cartella dei tuoi giochi. Chiudilo e riavvia questo.",
+      "restart": "Riavvia"
     },
     "accountView": {
       "signInAgain": "Accedi di nuovo",
@@ -770,7 +774,7 @@
       "nameLabel": "Nome giocatore",
       "nameHint": "Da 3 a 16 lettere latine, cifre o trattini bassi.",
       "addProfile": "Aggiungi",
-      "pendingSignOut": "{name}: non è stato ancora possibile rimuovere l'accesso salvato da questo computer.",
+      "pendingSignOut": "{name}: non è stato ancora possibile rimuovere i dati di accesso salvati da questo computer.",
       "retryRemove": "Riprova a rimuovere",
       "microsoftLabel": "{name} (Microsoft)",
       "notokenLabel": "{name}",
@@ -796,7 +800,7 @@
       "launcherLabel": "{name} (account del launcher)",
       "launcherCheck": "Ricontrolla",
       "launcherChecking": "Verifica…",
-      "launcherNowConfirmed": "Email confermata: ora puoi usare amici e chat.",
+      "launcherNowConfirmed": "Email confermata. Ora può aggiungere amici e parlare in chat.",
       "launcherStillNotConfirmed": "Non ancora confermata. Apri il link nell'email e poi ricontrolla.",
       "playMode": "Modalità di avvio",
       "modeDemo": "Demo",
@@ -821,21 +825,21 @@
       "gameFull": "Gioco completo",
       "installs": "{count, plural, =0 {Nessuna installazione} many {# installazioni} one {# installazione} other {# installazioni}}",
       "defaultFor": "Giocatore predefinito: {name}",
-      "defaultNote": "Le installazioni senza un giocatore assegnato si avviano con quello selezionato, al momento {name}.",
-      "defaultNoneNote": "Nessun giocatore selezionato: le installazioni senza un giocatore assegnato non si avvieranno finché non ne selezioni uno.",
+      "defaultNote": "Le installazioni senza un giocatore assegnato usano quello predefinito, al momento {name}.",
+      "defaultNoneNote": "Nessun giocatore predefinito selezionato: le installazioni senza un giocatore assegnato non si avvieranno finché non ne sceglie uno.",
       "rowActions": "Altre azioni: {name}",
       "removeFromLauncher": "Rimuovi dal launcher",
       "removeName": "Rimuovi nome",
       "removeQuestion": "Rimuovere {name} dal launcher?",
-      "removeExplain": "L'accesso salvato verrà eliminato da questo computer. Il tuo account Microsoft e il gioco non subiranno modifiche.",
+      "removeExplain": "L'accesso salvato verrà eliminato da questo computer. Il suo account Microsoft e il gioco non subiranno modifiche.",
       "removeNameQuestion": "Rimuovere il nome {name}?",
       "removeAction": "Rimuovi",
-      "signOutMenuHint": "Amici e chat non saranno disponibili finché non accedi di nuovo",
+      "signOutMenuHint": "Amici e chat non saranno disponibili finché non accede di nuovo",
       "nameKeys": "Invio per aggiungere, Esc per annullare.",
       "newNameAs": "Modalità: {mode}",
       "namePlaceholder": "Per esempio, Steve",
       "signingInTitle": "Accesso a Microsoft…",
-      "launcherConfirmHint": "Apri il link nell'email. Amici e chat non saranno disponibili finché non confermi l'email.",
+      "launcherConfirmHint": "Apri il link nell’email. Amici e chat non saranno disponibili finché non confermerai la tua email.",
       "launcherConfirmedButton": "Ho confermato",
       "launcherSignInEnded": "Accedi di nuovo",
       "launcherSignInAgain": "Accedi di nuovo",
@@ -846,7 +850,7 @@
       "launcherDeleteMenuHint": "Si aprirà la pagina del server degli account, dove servirà la tua password",
       "modeTitle": "Gioca senza Microsoft",
       "modeWhat": "Cosa significa",
-      "modeExplain": "Gli account del launcher e i nomi senza account giocano così. Demo: cinque giorni di gioco senza multigiocatore. Offline: il gioco completo senza verifica dell'account, ma solo finché su questo computer è presente un account Microsoft con cui è stato acquistato il gioco.",
+      "modeExplain": "Queste modalità sono disponibili per chi gioca con un account Fenek o solo con un nome, senza account. Demo: cinque giorni di gioco senza multigiocatore. Offline: il gioco completo senza verifica dell'account, ma solo finché su questo computer è presente un account Microsoft con cui è stato acquistato il gioco.",
       "modeAddMicrosoft": "Aggiungi account Microsoft",
       "helpTitle": "Aiuto",
       "firstIntro": "Scegli chi gioca: potrai avviare il gioco dopo aver aggiunto un account Microsoft, un account del launcher o un nome.",
@@ -873,7 +877,7 @@
         "password_needed": "Per cambiare l'email, inserisci la password dell'account.",
         "second_factor": "La verifica in due passaggi è attiva sul tuo account. Per questa modifica, vai nelle impostazioni di sicurezza dell'account sul sito.",
         "email_no_mail": "Le email non arrivano a questo indirizzo. Controlla cosa c'è dopo la @.",
-        "email_not_confirmed": "Prima confermi il suo indirizzo email, poi riprovi."
+        "email_not_confirmed": "Prima conferma il tuo indirizzo email, poi riprova."
       },
       "skins": {
         "cape": "Mantello",
@@ -992,7 +996,7 @@
           "bad_name": "Il nome può contenere al massimo 32 caratteri, senza caratteri invisibili o di controllo.",
           "gone": "Questo elemento non è più nel guardaroba: è stato rimosso da un altro computer.",
           "already_sent": "Questo elemento è già nel catalogo o in attesa di verifica.",
-          "too_many_waiting": "Ha già 20 immagini in attesa di verifica. Attenda che i moderatori le controllino.",
+          "too_many_waiting": "Hai già 20 invii in attesa di verifica. Aspetta che i moderatori li abbiano controllati.",
           "not_own": "Questa immagine è già nel catalogo a nome di un altro autore. Solo quell'autore può inviarla.",
           "looks_like_cape": "Sembra un mantello. Caricalo nella scheda dei mantelli.",
           "network": "Impossibile contattare il nostro server degli aspetti del personaggio. Controlla la connessione e riprova.",
@@ -1003,7 +1007,7 @@
           "server": "Qualcosa è andato storto sul server degli aspetti del personaggio. Riprova più tardi.",
           "looks_like_skin": "Sembra un aspetto del personaggio. Caricalo nella scheda degli aspetti del personaggio.",
           "locked": "Questo accessorio non è ancora sbloccato: puoi provarlo, ma non indossarlo.",
-          "banned": "I moderatori hanno rimosso questa immagine perché violava le regole. Non è possibile caricarla di nuovo: ne scelga un'altra."
+          "banned": "I moderatori hanno rimosso questa immagine perché violava le regole, quindi non puoi caricarla. Scegline un’altra."
         },
         "check": {
           "capeWaiting": "Il tuo mantello è in fase di verifica. Gli altri giocatori lo vedranno dopo il controllo, di solito entro un minuto.",
@@ -1078,7 +1082,6 @@
             "cape": "Nel guardaroba non c'è più spazio per i mantelli. Rimuovine uno per salvarne uno nuovo.",
             "set": "Nel guardaroba non c'è più spazio per i completi. Rimuovine uno per salvarne uno nuovo."
           },
-          "retry": "Riprova",
           "noPicture": "L'immagine non è stata caricata.",
           "trying": {
             "label": "In prova",
@@ -1094,7 +1097,8 @@
           },
           "account": "Account del Launcher: {nick}",
           "byNick": "Prendi un aspetto per nickname",
-          "byFriend": "Oppure usa il nickname di un amico"
+          "byFriend": "Oppure usa il nickname di un amico",
+          "signedOutTitle": "Accedi di nuovo"
         },
         "newSkin": {
           "back": "Guardaroba",
@@ -1178,7 +1182,7 @@
             "name": "Nome nel catalogo",
             "style": "Stile",
             "byNick": "Firma col mio nickname",
-            "byNickHint": "Se lasci l'opzione disattivata, il catalogo non mostrerà l'autore.",
+            "byNickHint": "Se lasci l’opzione disattivata, il catalogo non mostrerà alcun autore.",
             "license": "Questa immagine è opera mia e la condivido con licenza CC BY-SA 4.0",
             "licenseRemix": "Questa rielaborazione è opera mia e la condivido con licenza CC BY-SA 4.0",
             "licenseHint": "Gli altri potranno indossarlo e modificarlo citando l'autore. Non inviare lavori altrui: i moderatori li rimuoveranno.",
@@ -1498,10 +1502,10 @@
           "colorNow": "attuale",
           "tone": "tonalità {n}",
           "drawFailed": "Non è stato possibile disegnare le varianti. Riprova.",
-          "rateLimited": "Troppe descrizioni nell'ultima ora. Attenda un po' o usi «Casuale».",
+          "rateLimited": "Troppe descrizioni nell’ultima ora. Aspetta un po’ o usa «Casuale».",
           "busy": "Molti giocatori stanno usando questa funzione. Riprova tra un minuto.",
           "refused": "Questa descrizione non è stata accettata. Descrivi il personaggio in un altro modo, senza nomi di persone reali o personaggi di altre opere.",
-          "emptyNoWords": "Prema «Casuale»: le varianti appariranno qui.",
+          "emptyNoWords": "Premi «Casuale»: vedrai qui le varianti.",
           "similarTried": "Simili a questa",
           "earlier": "Precedenti",
           "earlierPick": "Ripristina la variante precedente {n}",
@@ -1517,7 +1521,7 @@
           "whatSet": "Completo: aspetto e mantello",
           "modOnly": "Solo chi ha la mod del Launcher vede l'aspetto del personaggio in HD e animato. Gli altri lo vedono nelle dimensioni standard (64 pixel) e senza animazioni.",
           "unavailable": "La creazione tramite descrizione è disattivata al momento. Parti da un aspetto del personaggio casuale e componilo con le varie parti.",
-          "empty": "Descriva un aspetto del personaggio o prema «Casuale»: le varianti appariranno qui.",
+          "empty": "Descrivi un aspetto del personaggio o premi «Casuale»: vedrai qui le varianti.",
           "notice": "Il nostro codice disegna le immagini usando parti già pronte; l'IA sceglie solo le parti e i colori. Ogni variante viene controllata come qualsiasi aspetto del personaggio caricato.",
           "tryingText": "Salvalo per conservarlo o indossalo subito. In entrambi i casi, l'aspetto del personaggio viene caricato.",
           "defaultName": "Il mio aspetto del personaggio",
@@ -1858,7 +1862,7 @@
             "count": "{n, plural, one {# pixel luminoso} many {# pixel luminosi} other {# pixel luminosi}}",
             "none": "Ancora nessun pixel luminoso.",
             "clear": "Spegni tutto",
-            "tooMuch": "L'effetto luminoso contiene troppi dettagli minuti e non entra nel file. L'aspetto del personaggio verrà salvato senza l'effetto luminoso. Semplifichi l'effetto o rimuova alcuni fotogrammi."
+            "tooMuch": "L’effetto luminoso ha troppi piccoli dettagli e non entra nel file. L’aspetto del personaggio verrà quindi salvato senza l’effetto. Semplifica l’effetto o elimina qualche fotogramma."
           }
         },
         "minecraft": {
@@ -1885,7 +1889,7 @@
           "retry": "Riprova",
           "problems": {
             "no_account": "Questo account Microsoft non è più nel launcher.",
-            "sign_in": "Acceda di nuovo al suo account Microsoft nella sezione «Account».",
+            "sign_in": "Accedi di nuovo al tuo account Microsoft nella sezione «Account».",
             "network": "Impossibile contattare i servizi di Minecraft. Controlla la connessione e riprova.",
             "no_minecraft": "Questo account Microsoft non possiede Minecraft.",
             "rate_limited": "Troppi tentativi. Riprova tra un minuto.",
@@ -1899,8 +1903,8 @@
           "defaultSkin": "Aspetto del personaggio predefinito di Minecraft",
           "historyHint": "Su questo computer sono salvati gli ultimi 10 aspetti del personaggio che ha usato in Minecraft con questo account.",
           "changed": "L'aspetto del personaggio è stato cambiato su minecraft.net o in un altro Launcher.",
-          "noAccount": "Aggiunga un account Microsoft con Minecraft nella sezione «Account» per usare gli aspetti del personaggio in Minecraft stesso.",
-          "separate": "L'aspetto del personaggio del Launcher e quello di Minecraft sono indipendenti: il primo è visibile ai giocatori con la mod del Launcher, il secondo a tutti."
+          "noAccount": "Aggiungi un account Microsoft con Minecraft nella sezione «Account» per usare gli aspetti del personaggio direttamente in Minecraft.",
+          "separate": "I giocatori con la nostra mod vedono l’aspetto scelto nel Launcher per il tuo personaggio quando giochi con un account Fenek. Con un account Microsoft, tutti vedono il tuo aspetto di Minecraft."
         },
         "viewOptions": "Posa, vista e sfondo",
         "skin": "Aspetto del personaggio",
@@ -2087,7 +2091,10 @@
             "flower_pauldron": "Spallaccio fiorito",
             "photo_camera": "Vecchia macchina fotografica",
             "ribbon_bow": "Grande fiocco",
-            "jousting_pennant": "Gagliardetto da torneo"
+            "jousting_pennant": "Gagliardetto da torneo",
+            "lightning_wings": "Ali di fulmine",
+            "storm_crown": "Corona della tempesta",
+            "storm_cub": "Draghetto della tempesta"
           }
         },
         "guest": {
@@ -2218,12 +2225,25 @@
       "launcherEmailSave": "Salva",
       "launcherEmailFixed": "Abbiamo inviato un link a {email}. Aprilo per confermare l'indirizzo email.",
       "launcherEmailBounced": "email non recapitata",
-      "launcherBouncedHint": "L'email è tornata indietro: la casella di posta non esiste. Controlla e correggi l'indirizzo: ti invieremo una nuova email."
+      "launcherBouncedHint": "L'email è tornata indietro: la casella di posta non esiste. Controlla e correggi l'indirizzo: ti invieremo una nuova email.",
+      "launcherEmailFull": "casella di posta piena",
+      "launcherFullHint": "Non siamo riusciti a consegnarti l’email perché la tua casella di posta è piena. Elimina qualche email e premi «Reinvia email», oppure usa un altro indirizzo."
     },
     "confirmEmail": {
       "resent": "Email inviata. Controlla anche la cartella spam.",
-      "openAccounts": "Apri Account",
-      "text": "Questa sezione si aprirà quando confermerai l'email. Apri il link nell'email che ti abbiamo inviato, poi premi «Controlla di nuovo»."
+      "text": "Questa sezione si aprirà quando confermerai l’email.",
+      "title": "Ti resta solo da confermare l’email",
+      "how": "Apri il link nell’email, poi premi «Ricontrolla».",
+      "late": "In questo momento le email ci mettono più del solito ad arrivare, a volte qualche ora. La tua arriverà da sola, non serve reinviarla.",
+      "change": "Modifica",
+      "sending": "Invio in corso…",
+      "sent": "Inviata",
+      "changed": "Abbiamo inviato un link al nuovo indirizzo.",
+      "bounced": "La nostra email è tornata indietro perché quella casella di posta non esiste. Controlla l’indirizzo.",
+      "notYet": "Email non ancora confermata. Apri il link nell’email e, se non la trovi, controlla la cartella spam.",
+      "again": "Reinvia",
+      "notYetLate": "Email non ancora confermata. Il messaggio è ancora in arrivo.",
+      "full": "La tua casella di posta è piena, quindi la nostra email non è arrivata. Elimina qualche email e premi «Reinvia»."
     },
     "phoneSignIn": {
       "title": "Accedi dal telefono",
@@ -2263,7 +2283,7 @@
         "callsItself": "Nome del computer: {device}",
         "countries": "Richiesta da: {asked} · Ti trovi in: {here}",
         "unknownCountry": "sconosciuto",
-        "otherCountry": "La richiesta arriva da un paese diverso da quello in cui ti trovi ora. Può succedere quando qualcun altro ti invia il codice o il link: se confermi, potrà accedere al tuo account. Conferma solo se hai la certezza che sia il tuo computer.",
+        "otherCountry": "La richiesta arriva da un paese diverso da quello in cui ti trovi. Può succedere quando qualcun altro ti invia il codice o il link: se confermi, quella persona accederà al tuo account. Conferma solo se hai la certezza che si tratti del tuo computer.",
         "anyway": "Accedi comunque"
       }
     },
@@ -2852,7 +2872,7 @@
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
       "phoneRendererHint": "Auto sceglie MobileGlues per Minecraft 1.17 e versioni successive e GL4ES per la 1.16 e versioni precedenti. Modifichi questa impostazione solo se il gioco o una mod presenta errori grafici.",
-      "phoneRendererWarnMobileglues": "MobileGlues non supporta il vecchio OpenGL 2.1: con Minecraft 1.16 e versioni precedenti lo schermo potrebbe restare vuoto. Scelga GL4ES o Auto.",
+      "phoneRendererWarnMobileglues": "MobileGlues non supporta il vecchio OpenGL 2.1: con Minecraft 1.16 e versioni precedenti lo schermo potrebbe restare vuoto. Scegli GL4ES o Auto.",
       "memoryUnit": "MiB",
       "memoryOutside": "Su questo computer la memoria massima deve essere compresa tra {min, number, ::group-off} e {max, number, ::group-off} MiB.",
       "memoryWhole": "Indichi la quantità massima di memoria in MiB usando un numero intero."
@@ -2897,7 +2917,7 @@
       "modOn": "Riattiva",
       "modBackOn": "{name} è di nuovo attiva.",
       "memoryRaised": "Ora il gioco ha {memory} di memoria.",
-      "javaChosen": "Il Launcher sta installando Java {major}. Al termine dell'installazione, avvii il gioco.",
+      "javaChosen": "Il Launcher sta installando Java {major}. Quando avrà finito, avvia il gioco.",
       "switchGraphics": "Avvia con {backend}",
       "graphicsChosen": "Ora l'installazione si avvia con {backend}. Puoi tornare a \"Come nel gioco\" nelle sue impostazioni.",
       "compatFix": "Installa il driver più recente dal sito del produttore della scheda video. Se non ce n'è uno più recente, attiva la modalità compatibilità: il gioco sarà più lento, ma si aprirà.",
@@ -2940,7 +2960,7 @@
         "java_too_old": {
           "title": "Serve una versione di Java più recente",
           "cause": "{required, select, none {Il gioco o una delle sue mod richiede una versione di Java più recente} other {Il gioco o una delle sue mod richiede Java {required}}}{found, select, none {.} other {, ma il gioco è stato avviato con Java {found}.}}",
-          "fix": "Scegli Java del launcher per questa installazione: il launcher selezionerà la versione giusta. Se usi una tua versione di Java, scegline una più recente."
+          "fix": "Scegli Java del Launcher per questa installazione: il Launcher selezionerà la versione giusta. Se hai scelto una tua versione di Java, scegline una più recente."
         },
         "java_too_new": {
           "title": "Serve una versione di Java precedente",
@@ -2950,12 +2970,12 @@
         "missing_dependency": {
           "title": "Una mod richiede un'altra mod",
           "cause": "{mod} richiede {dependency}{required, select, none {} other { ({required})}}, che però non è installata.{count, plural, =1 {} one { In totale manca # mod.} many { In totale mancano # mod.} other { In totale mancano # mod.}}",
-          "fix": "Installi {dependency} dal catalogo oppure disattivi {mod}."
+          "fix": "Installa {dependency} dal catalogo oppure disattiva {mod}."
         },
         "wrong_dependency_version": {
           "title": "Una mod richiede un'altra versione di un'altra mod",
           "cause": "{mod} richiede una versione diversa di {dependency}{required, select, none {} other {: {required}}}{found, select, none {} other {, ma è installata la versione {found}}}.{count, plural, =1 {} one { In totale, # mod richiede una versione diversa di un'altra mod.} many { In totale, # mod richiedono una versione diversa di un'altra mod.} other { In totale, # mod richiedono una versione diversa di un'altra mod.}}",
-          "fix": "Installi la versione giusta di {dependency} dal catalogo oppure disattivi {mod}."
+          "fix": "Installa la versione giusta di {dependency} dal catalogo oppure disattiva {mod}."
         },
         "wrong_minecraft_version": {
           "title": "Una mod è per un'altra versione di Minecraft",
@@ -2980,7 +3000,7 @@
         "mod_for_other_loader": {
           "title": "Una mod è per un altro loader",
           "cause": "{file, select, none {Alcuni file nella cartella delle mod sono {loader, select, none {creati per un altro loader} other {mod per {loader}}}, quindi il loader di questa installazione li ignora.} other {{file} è {loader, select, none {una mod per un altro loader} other {una mod per {loader}}}, quindi il loader di questa installazione non può eseguirla.}}",
-          "fix": "Per ogni mod interessata, installi la versione adatta al loader di questa installazione oppure disattivi la mod."
+          "fix": "Per ogni mod interessata, installa la versione adatta al mod loader di questa installazione oppure disattivala."
         },
         "corrupt_mod_file": {
           "title": "Un file è danneggiato",
@@ -2995,12 +3015,12 @@
         "mixin_failed": {
           "title": "Una mod non ha potuto modificare il codice del gioco",
           "cause": "{modId, select, none {Una mod} other {La mod {modId}}} non è riuscita ad applicare le sue modifiche al gioco (Mixin). Di solito significa che è stata creata per un'altra versione di Minecraft o di un'altra mod, oppure che è in conflitto con un'altra mod.",
-          "fix": "Aggiorni o rimuova questa mod. Nella pagina della mod è indicata la versione compatibile con la sua versione di Minecraft e con il suo mod loader."
+          "fix": "Aggiorna o rimuovi questa mod. La sua pagina indica quale versione è compatibile con la tua versione di Minecraft e con il tuo mod loader."
         },
         "mod_failed_to_load": {
           "title": "Una mod non si è avviata",
           "cause": "{modId, select, none {Una mod} other {La mod {modId}}} ha riscontrato un errore mentre il loader la avviava.",
-          "fix": "La aggiorni o la rimuova. Se il problema è iniziato da poco, rimuova le ultime mod aggiunte."
+          "fix": "Aggiornala o rimuovila. Se i crash sono iniziati da poco, rimuovi le ultime mod che hai aggiunto."
         },
         "optifine_conflict": {
           "title": "OptiFine qui non funziona",
@@ -3010,7 +3030,7 @@
         "out_of_memory": {
           "title": "Il gioco ha esaurito la memoria",
           "cause": "{options, select, none {Il gioco ha usato tutti i {memory, number, ::group-off} MiB assegnati.} other {Il gioco ha usato tutti i {memory, number, ::group-off} MiB assegnati dal parametro JVM {options}.}}",
-          "fix": "{options, select, none {{suggested, select, none {Il telefono non ha altra memoria da assegnare al gioco. Riduca la distanza di rendering o rimuova alcune mod o alcuni shader, poi riavvii il gioco.} other {Assegni più memoria all'installazione: può iniziare con {suggested, number, ::group-off} MiB. Molte mod, gli shader o una distanza di rendering elevata richiedono più memoria.}}} other {Rimuova {options} dai parametri JVM dell'installazione e imposti la memoria nelle sue impostazioni: può iniziare con {suggested, number, ::group-off} MiB. Il parametro JVM ha la precedenza su questa impostazione.}}"
+          "fix": "{options, select, none {{suggested, select, none {Il telefono non ha altra memoria da assegnare al gioco. Riduci la distanza di rendering oppure rimuovi alcune mod o alcuni shader, poi riavvia il gioco.} other {Assegna più memoria all’installazione: {suggested, number, ::group-off} MiB sono un buon punto di partenza. Con tante mod, gli shader o una distanza di rendering elevata serve più memoria.}}} other {Rimuovi {options} dai parametri JVM dell’installazione e scegli quanta memoria assegnarle nelle impostazioni: per iniziare vanno bene {suggested, number, ::group-off} MiB. Il parametro JVM ha la precedenza su questa impostazione.}}"
         },
         "pack_needs_memory": {
           "title": "Il modpack richiede più memoria",
@@ -3125,12 +3145,17 @@
         "phone_graphics": {
           "title": "Errore grafico del telefono",
           "cause": "Il gioco si è arrestato nel driver grafico del telefono{vendor, select, adreno { (Adreno)} mali { (Mali)} powervr { (PowerVR)} xclipse { (Xclipse)} mobileglues { (livello MobileGlues)} gl4es { (livello gl4es)} other {}}: {module}.",
-          "fix": "Riduca la qualità grafica e disattivi gli shader. Se il problema si ripete, aggiorni il sistema del telefono e ci invii il rapporto sull'arresto anomalo, così potremo esaminare il problema sul suo modello di telefono."
+          "fix": "Riduci la qualità grafica e disattiva gli shader. Se l’errore si ripete, aggiorna il sistema del telefono e inviaci il report del crash, così potremo esaminare il problema sul tuo modello."
         },
         "phone_crash": {
           "title": "Arresto del gioco fuori da Java sul telefono",
           "cause": "Il gioco si è arrestato nel codice nativo{module, select, none {} other { ({module})}}{signal, select, none {} other {, segnale {signal}}}.",
           "fix": "Riavvia il gioco. Se il problema si ripete, invia il rapporto sull'arresto anomalo per aiutarci a capire cosa non funziona su questo telefono."
+        },
+        "not_responding": {
+          "title": "Il gioco si è bloccato ed è stato chiuso",
+          "cause": "La finestra del gioco ha smesso di rispondere ed è stata chiusa. Nella maggior parte dei casi manca memoria per il gioco o altri programmi tengono occupato il computer.",
+          "fix": "Chiudi gli altri programmi e riavvia il gioco. Se si blocca di nuovo, riduci la distanza di rendering o disattiva gli shader."
         }
       },
       "helper": {
@@ -3207,7 +3232,7 @@
         "title": "Cosa è cambiato da quando il gioco funzionava",
         "since": "Ultima volta che il gioco ha funzionato: {date}",
         "same": "Nell'installazione non è cambiato nulla da quando il gioco funzionava",
-        "sameHint": "Quindi è probabile che una mod dia problemi durante il gioco e che l'installazione non c'entri.",
+        "sameHint": "Quindi è probabile che una mod dia problemi durante il gioco e che l’installazione non c’entri.",
         "caution": "Una modifica fatta nello stesso periodo non è per forza la causa, ma è un buon punto da cui partire.",
         "more": "{count, plural, many {Altre # modifiche} one {Un'altra modifica} other {Altre # modifiche}}",
         "rows": {
@@ -3292,7 +3317,7 @@
       "platformModNative": {
         "title": "La libreria nativa di una mod non è compatibile con questo sistema",
         "cause": "{modId, select, none {Una mod} other {La mod {modId}}} ha tentato di caricare una libreria nativa ({module}) non compatibile con il suo sistema operativo o processore.",
-        "fix": "Disattivi o rimuova questa mod, oppure scelga una versione adatta al suo sistema."
+        "fix": "Disattiva o rimuovi questa mod, oppure scegli un’altra versione adatta al tuo sistema."
       },
       "macWindow": {
         "title": "La finestra di gioco non si è aperta",
@@ -3305,16 +3330,31 @@
       "loaderModList": {
         "title": "Errore nell’elenco mod di {loader}",
         "cause": "{loader} si è bloccato nel proprio elenco delle mod. È un errore del mod loader, non delle sue mod.",
-        "fix": "La prossima volta, non usi la ricerca o l’ordinamento nell’elenco delle mod. Le sue mod e i suoi mondi sono a posto."
+        "fix": "La prossima volta, non usare la ricerca né l’ordinamento nell’elenco delle mod. Le tue mod e i tuoi mondi sono a posto."
       },
-      "memorySaveFix": "Prema «Riduci l'uso di memoria» per installare {mod}. Questa mod riduce l'uso di memoria del gioco senza modificare il mondo. Se il gioco continua a chiudersi, riduca la distanza di rendering o rimuova alcune mod.",
-      "memorySaved": "La mod {mod} è stata aggiunta. Ora il gioco userà meno memoria. Lo riavvii. Può rimuovere la mod dall'elenco delle mod.",
+      "memorySaveFix": "Premi «Riduci l'uso di memoria» per installare {mod}. Questa mod riduce l’uso di memoria del gioco senza modificare il tuo mondo. Se il gioco continua a chiudersi, riduci la distanza di rendering o rimuovi alcune mod.",
+      "memorySaved": "Abbiamo aggiunto la mod {mod}, quindi ora il gioco usa meno memoria. Puoi rimuoverla dall’elenco delle mod.",
       "moreShort": "Scopri di più",
       "playAgain": "Gioca di nuovo",
       "labymodGuard": {
         "title": "LabyMod bloccato per sicurezza",
         "cause": "I file di LabyMod sono stati modificati o danneggiati, quindi il Launcher ne ha bloccato l'esecuzione.",
-        "fix": "Prema «Ripristina» e il Launcher scaricherà di nuovo questi file."
+        "fix": "Premi «Ripristina» e il Launcher scaricherà di nuovo quei file."
+      },
+      "windowLoading": {
+        "title": "Il gioco è stato chiuso durante il caricamento",
+        "cause": "La finestra del gioco si è bloccata ed è stata chiusa. I modpack grandi si bloccano per qualche minuto all'avvio: è normale, basta aspettare.",
+        "fix": "Avvia di nuovo il gioco e lascia stare la finestra, anche se Windows dice che non risponde. Chiudi prima gli altri programmi, così il gioco si carica più in fretta."
+      },
+      "skinsLooks": {
+        "title": "Errore nella nostra mod Fenek Skins",
+        "cause": "L’errore è nostro, tu non hai rotto niente. Abbiamo già disattivato il mantello svolazzante e gli accessori estetici in questa installazione. L’aspetto del tuo personaggio resta invariato, quindi puoi continuare a giocare.",
+        "fix": "Tutto tornerà automaticamente come prima quando uscirà una versione corretta di Fenek Skins o quando cambierai le tue mod. Il tuo report ci aiuta a sistemare il problema prima."
+      },
+      "skinsAway": {
+        "title": "Errore nella nostra mod Fenek Skins",
+        "cause": "L’errore è nostro, tu non hai rotto niente. Abbiamo già rimosso Fenek Skins da questa installazione, quindi puoi continuare a giocare. La mod tornerà automaticamente appena l’avremo sistemata.",
+        "fix": "Tutto tornerà automaticamente come prima quando uscirà una versione corretta di Fenek Skins o quando cambierai le tue mod. Il tuo report ci aiuta a sistemare il problema prima."
       }
     },
     "reports": {
@@ -3349,11 +3389,10 @@
       "tellMore": "Raccontaci di più",
       "reportShown": "Segnala questo errore",
       "brokenTitle": "Impossibile mostrare questa schermata",
-      "brokenBody": "Si è verificato un errore nella finestra del launcher, ma il resto del launcher funziona ancora. Riprovi, ricarichi la finestra o invii un report.",
-      "tryAgain": "Riprova",
+      "brokenBody": "Le altre sezioni funzionano ancora. Riprova e, se non funziona, ricarica la finestra.",
       "reload": "Ricarica la finestra",
       "offerShort": "Invia un report",
-      "refused": "Il servizio non ha accettato questo report, quindi non ci è arrivato. Se l'errore si ripete, ci scriva."
+      "refused": "Il servizio non ha accettato questo report, quindi non ci è arrivato. Se il crash si ripete, scrivici."
     },
     "logShare": {
       "action": "Condividi link al log",
@@ -3508,7 +3547,7 @@
       "fromGallery": "dalle schermate",
       "noScreenshots": "Non ci sono ancora schermate.",
       "screenshotOf": "Schermata da {name}",
-      "needWords": "Prima scriva qualche parola.",
+      "needWords": "Prima scrivi qualche parola.",
       "complaint": {
         "legend": "Cosa non va nel server {name}?",
         "reasons": {
@@ -3522,9 +3561,9 @@
         "detailsExample": "Ad esempio: in chat chiedono la password dell'account",
         "needReason": "Indichi cosa non va."
       },
-      "logsWait": "Ricerca dei log ancora in corso. Attenda un momento o tolga la spunta per inviare senza log.",
-      "logsFailed": "Non è stato possibile trovare i log. Prema di nuovo «Invia» o tolga la spunta per inviare senza log.",
-      "refused": "Il servizio non ha accettato la sua recensione, che quindi non è stata inviata. Il suo messaggio è ancora qui: rimuova alcuni file e riprovi.",
+      "logsWait": "Stiamo ancora cercando i tuoi log. Aspetta un momento o togli la spunta per inviare senza allegarli.",
+      "logsFailed": "Non siamo riusciti a trovare i tuoi log. Premi di nuovo «Invia» oppure togli la spunta per inviare senza allegarli.",
+      "refused": "Il servizio non ha accettato la tua recensione. Il tuo messaggio è ancora qui. Rimuovi qualche file e riprova.",
       "already": "Forse c'è già nel launcher"
     },
     "deleteInstance": {
@@ -3626,9 +3665,9 @@
       "bigScreenHint": "Riquadri grandi per la TV o Steam Deck. Puoi aprire e chiudere questa vista anche con il tasto Visualizza del gamepad.",
       "settingsTitle": "Gamepad nel launcher",
       "settingsSwitch": "Controlla il launcher con il gamepad",
-      "settingsHint": "Premi un tasto su un gamepad collegato per far apparire una cornice con cui spostarti nel launcher. Usa il mouse o la tastiera per tornare ai controlli normali.",
+      "settingsHint": "Premi un tasto su un gamepad collegato: comparirà una cornice che puoi spostare nel Launcher. Usa il mouse o la tastiera per tornare ai controlli normali.",
       "soundsSwitch": "Suoni del gamepad",
-      "soundsHint": "Clic leggeri quando sposti la cornice e premi i tasti."
+      "soundsHint": "Clic leggeri quando si sposta la cornice e si premono i tasti."
     },
     "instanceShortcut": {
       "desktop": "Collegamento sul desktop",
@@ -3714,9 +3753,9 @@
       "step2": "Nel pannello di controllo del servizio di hosting, scegli Java {java} e il file di avvio {start}. Su un computer, esegui start.bat (Windows) o start.sh.",
       "step3": "Apri la porta 25565. Gli amici devono usare la stessa installazione con le stesse mod.",
       "unavailable": "Questa installazione non può diventare un server: {reason}",
-      "readme": "{name}: un server Minecraft\n\nMinecraft {minecraft}{loader}\n\nCome avviarlo\n\nSu un servizio di hosting con pannello di controllo: carichi tutti i file di questo pacchetto, poi scelga Java {java} e il file di avvio {start}.\n\nSul proprio computer: installi Java {java}, poi esegua start.bat (Windows) o start.sh (Linux, macOS). Il server usa {memory} GB di memoria, come impostato negli script.\n\nPorta\n\nIl server è in ascolto sulla porta 25565 (TCP). La apra nel router o nel firewall del servizio di hosting.\n\nEULA di Minecraft\n\nIl server funziona solo se l’EULA di Minecraft è stata accettata in eula.txt: https://aka.ms/MinecraftEULA\n\nChi può entrare\n\nIn whitelist.json e ops.json i giocatori sono elencati in base al loro account Minecraft con licenza. Al primo avvio, il server troverà automaticamente gli account corrispondenti ai nickname in white-list.txt e ops.txt.\n\nAmici\n\nGli amici devono usare la stessa installazione nel Launcher, con le stesse mod.\n\nQuesto pacchetto contiene file di Mojang e degli autori delle mod ed è destinato solo al suo server. Non lo condivida pubblicamente.",
+      "readme": "{name}: un server Minecraft\n\nMinecraft {minecraft}{loader}\n\nCome avviarlo\n\nSu un servizio di hosting con pannello di controllo: carica tutti i file di questo pacchetto, poi seleziona Java {java} e il file di avvio {start}.\n\nSul tuo computer: installa Java {java}, poi esegui start.bat (Windows) o start.sh (Linux, macOS). Il server usa {memory} GB di memoria, come impostato negli script.\n\nPorta\n\nIl server è in ascolto sulla porta 25565 (TCP). Aprila nel router o nel firewall del servizio di hosting.\n\nEULA di Minecraft\n\nIl server funziona solo dopo che hai accettato l’EULA di Minecraft in eula.txt: https://aka.ms/MinecraftEULA\n\nChi può entrare\n\nIn whitelist.json e ops.json i giocatori sono elencati in base al loro account Minecraft con licenza. Al primo avvio, il server cercherà automaticamente i nickname presenti in white-list.txt e ops.txt.\n\nAmici\n\nGli amici entrano usando la stessa installazione nel Launcher e le stesse mod.\n\nQuesto pacchetto contiene file di Mojang e degli autori delle mod ed è destinato solo al tuo server. Non condividerlo pubblicamente.",
       "sideNeeded": "richiesta da un’altra mod",
-      "readmeFriends": "Gli oggetti degli amici\n\nIn questo mondo, l’inventario, i progressi e le statistiche di ogni amico sono conservati in file che hanno come nome l’ID riportato nell’elenco qui sotto. Sul suo server, ogni amico riceverà un nuovo ID in base alla propria licenza di Minecraft. Per restituire gli oggetti a un amico:\n\n1. Chieda al suo amico di entrare una volta nel server, senza gli altri, poi arresti il server. Il file più recente in world/players/data è il suo e il nome del file è il nuovo ID.\n2. Nelle cartelle world/players/data, world/players/advancements e world/players/stats, elimini i file con il nuovo ID e assegni i loro nomi ai vecchi file del suo amico.\n\n{friends}"
+      "readmeFriends": "Gli oggetti degli amici\n\nIn questo mondo l’inventario, i progressi e le statistiche di ogni amico sono conservati in file che hanno come nome l’ID riportato qui sotto. Sul tuo server un amico riceverà un nuovo ID in base alla propria licenza di Minecraft. Per restituirgli i suoi oggetti:\n\n1. Fai entrare il tuo amico una volta, senza gli altri, poi arresta il server. Il file più recente in world/players/data è il suo e il nome di quel file è il nuovo ID.\n2. Nelle cartelle world/players/data, world/players/advancements e world/players/stats, elimina i file con il nuovo ID e dai i loro nomi ai vecchi file del tuo amico.\n\n{friends}"
     },
     "toPhone": {
       "action": "Invia al telefono",
@@ -3970,7 +4009,7 @@
         "gameLanguage": "Lingua del gioco",
         "gameLanguageLauncher": "Come nel launcher: {name}",
         "gameLanguageLauncherNone": "Come nel launcher",
-        "gameLanguageHint": "Se cambi lingua nel gioco, il launcher ricorderà la tua scelta."
+        "gameLanguageHint": "Se cambi lingua nel gioco, il Launcher ricorderà la tua scelta."
       },
       "dataFolder": {
         "modes": {
@@ -4196,7 +4235,7 @@
       "counted": "Cosa contiamo",
       "countedItems": {
         "versions": "Versioni del launcher, del gioco e del sistema",
-        "runs": "Avvii, crash, codici di errore e rapporti sui crash aperti o inviati",
+        "runs": "Avvii, crash, codici di errore e report dei crash che hai aperto o inviato",
         "installs": "Installazioni, mod dal catalogo, aggiornamenti e velocità del launcher",
         "sections": "Quali sezioni hai aperto",
         "ads": "Visualizzazioni degli annunci dei server",
@@ -4211,7 +4250,7 @@
         "chat": "Chat, ricerche e testi degli errori",
         "order": "L’ordine e l’orario delle tue azioni"
       },
-      "totals": "Inviamo solo i totali giornalieri. Disattivando le statistiche, elimini tutto ciò che non è ancora stato inviato.",
+      "totals": "Inviamo solo i totali giornalieri. Se disattivi le statistiche, tutto ciò che non è ancora stato inviato viene eliminato.",
       "whatIsSent": "Cosa inviamo",
       "sentIntro": "Esattamente ciò che riceviamo, nel formato in cui viene inviato.",
       "sentNext": "Prossimo invio",
@@ -4312,7 +4351,7 @@
       "stop": "Interrompi ed esci",
       "cancel": "Annulla",
       "jobTitle": "Preparazione dei file di gioco in corso",
-      "jobBody": "Se esci ora, annullerai l’installazione o la riparazione. I file già verificati verranno conservati per la prossima volta. Se lasci il launcher in esecuzione in background, la sua finestra riapparirà quando tutto sarà pronto.",
+      "jobBody": "Se esci ora, annulli l’installazione o il ripristino. I file già verificati verranno conservati per la prossima volta. Se lasci il Launcher in esecuzione in background, la sua finestra riapparirà quando tutto sarà pronto.",
       "jobStop": "Annulla ed esci",
       "hostingTitle": "Il tuo mondo è aperto agli amici",
       "hostingBody": "Se esci, il mondo verrà salvato e chiuso per tutti i giocatori al suo interno. Per tenerlo aperto, lascia il launcher in esecuzione in background.",
@@ -4389,7 +4428,7 @@
         "steps": "Passaggi",
         "lines": "Tutte le righe"
       },
-      "stepsEmpty": "Ancora nulla. Avvii l'installazione o il gioco per vedere qui tutti i passaggi.",
+      "stepsEmpty": "Ancora nulla. Avvia un’installazione o il gioco e qui vedrai tutti i passaggi.",
       "task": {
         "installing": "Installazione",
         "repairing": "Ripristino",
@@ -4497,7 +4536,7 @@
         "interrupted": "Interrotta"
       },
       "exportTitle": "Esporta diagnostica",
-      "exportExplanation": "Crea un file ZIP da allegare a una richiesta di assistenza. Contiene informazioni sul Launcher e sul sistema, versioni e stato delle installazioni, risultati delle operazioni recenti e l'output degli ultimi tre avvii registrato dal Launcher. I percorsi della cartella utente e della cartella del Launcher vengono abbreviati e i token di accesso vengono rimossi.",
+      "exportExplanation": "Crea un file ZIP che puoi allegare a una richiesta di assistenza. Contiene informazioni sul Launcher e sul tuo sistema, versioni e stato delle installazioni, risultati delle operazioni recenti e l’output che il Launcher ha registrato durante gli ultimi tre avvii. I percorsi della tua cartella utente e della cartella del Launcher vengono abbreviati e i token di accesso vengono rimossi.",
       "exportButton": "Esporta…",
       "exported": "Salvato come {name}. Controlla il file prima di inviarlo.",
       "exportCancelled": "Esportazione annullata.",
@@ -4606,7 +4645,7 @@
       "afterPlay": "Backup dei mondi modificati dopo il gioco",
       "afterPlayHint": "Al termine di ogni sessione di gioco, viene creato automaticamente un backup di ogni mondo modificato.",
       "keep": "Backup automatici da conservare per mondo",
-      "keepHint": "I backup automatici più vecchi vengono eliminati. Quelli creati da te restano finché non li elimini.",
+      "keepHint": "I backup automatici più vecchi vengono eliminati. Quelli che crei tu restano finché non li elimini.",
       "save": "Salva",
       "worlds": "Mondi",
       "noWorlds": "Questa installazione non ha ancora mondi.",
@@ -5066,7 +5105,10 @@
         "tooBig": "Questo modpack contiene {count, plural, one {# mod} many {# mod} other {# mod}}. Richiede circa {needs} GB di memoria, ma su questo telefono il gioco ne avrà a disposizione circa {gets} GB.",
         "forComputer": "Salva per il PC",
         "savedForComputer": "Salvato per il PC",
-        "installAnyway": "Installa comunque"
+        "installAnyway": "Installa comunque",
+        "tooBigPc": "Questo modpack richiede circa {needs} GB di memoria, ma su questo computer al gioco vengono assegnati circa {gets} GB. Potrebbe bloccarsi o andare in crash.",
+        "videoReview": "Videorecensione",
+        "videoWatch": "Guarda, {count, plural, one {# minuto} many {# minuti} other {# minuti}}"
       },
       "add": {
         "title": "Aggiungi {title} a {name}",
@@ -5997,12 +6039,12 @@
         "summaryLabel": "Descrizione",
         "picture": "Immagine",
         "pictureTip": "Fenek ha trovato queste immagini nel file. Può usarne una sua: PNG, JPEG o WebP fino a 512 KB, meglio se quadrata.",
-        "pictureFound": "Dal file, oppure trascini la sua",
-        "pictureFoundPhone": "Dal file, oppure scelga la sua",
+        "pictureFound": "Dal file, oppure trascina la tua immagine",
+        "pictureFoundPhone": "Dal file, oppure scegli la tua immagine",
         "pictureOwn": "La sua immagine",
         "pictureDrop": "Rilasci per usare questa immagine",
         "pictureRemove": "Rimuovi immagine",
-        "pictureBad": "Questa immagine non va bene. Provi con un’immagine PNG, JPEG o WebP fino a 512 KB.",
+        "pictureBad": "Questa immagine non va bene. Prova con un’immagine PNG, JPEG o WebP fino a 512 KB.",
         "who": "Destinatari",
         "friends": "Amici",
         "friendsTip": "Sarà visibile solo agli amici a cui la invierà.",
@@ -6019,7 +6061,7 @@
         "checkingTip": "Stiamo controllando che il file non contenga virus. I suoi amici potranno installarlo appena il controllo sarà terminato.",
         "inviteTitle": "Invii ai suoi amici",
         "inviteLead": "I suoi amici riceveranno una scheda in chat e potranno installare tutto con un clic.",
-        "inviteNoFriends": "Aggiunga degli amici per poter inviare loro i contenuti.",
+        "inviteNoFriends": "Aggiungi degli amici per poterglielo inviare.",
         "inviteNoLauncherHint": "Gli amici che non hanno ancora il Launcher possono aprire questa pagina.",
         "sameTitle": "È già nel catalogo",
         "same": "Il file è identico a {title} nel catalogo. Invii quello ai suoi amici: riceveranno anche gli aggiornamenti.",
@@ -6040,7 +6082,7 @@
         "notAllowed": "Il pacchetto contiene codice o un programma: {paths}. Un pacchetto può contenere solo immagini, suoni e testi.",
         "notAllowedPrompt": "Rimuovi questi file dal pacchetto: {paths}.",
         "dangerous": "Il controllo ha rilevato qualcosa di pericoloso in questo file, quindi non è possibile condividerlo.",
-        "dangerousPrompt": "Ricompila la mod da zero, senza codice che scarichi o avvii altri programmi.",
+        "dangerousPrompt": "Ricrea la mod da zero, senza codice che scarichi o avvii altri programmi.",
         "tooBig": "Il file supera i 64 MB, quindi non è possibile condividerlo.",
         "words": "Il nome o la descrizione contiene parole o un link che non possono essere mostrati a tutti. Li modifichi oppure condivida il contenuto solo con gli amici o tramite link.",
         "titleWorld": "Condividi una mappa",
@@ -6056,13 +6098,13 @@
         "worldLeftTip": "Fenek rimuove inventari, statistiche e progressi dei giocatori: appartengono a chi ha giocato in questo mondo. Tutto ciò che è stato costruito resta nella mappa.",
         "mapLeftTip": "Il catalogo non accetta mappe che contengono archivi o programmi. Anche un pacchetto di dati compresso funzionerà, se lo estrae in una cartella separata dentro datapacks.",
         "shots": "Schermate",
-        "shotsTip": "Ne selezioni fino a 6 per la pagina nel catalogo. La prima sarà la copertina.",
+        "shotsTip": "Selezionane fino a 6 per la pagina del catalogo. La prima sarà la copertina.",
         "addShot": "Aggiungi una tua schermata",
-        "shotBad": "Questa immagine non va bene. Provi con un’immagine PNG, JPEG o WebP fino a 2 MB.",
+        "shotBad": "Questa immagine non va bene. Prova con un’immagine PNG, JPEG o WebP fino a 2 MB.",
         "mapNotAllowed": "La mappa contiene archivi o programmi: {paths}. Il catalogo non accetta mappe che li contengono.",
         "notAWorld": "Fenek non ha trovato un mondo in questa mappa.",
-        "playersData": "Nella mappa sono rimasti oggetti o statistiche dei giocatori: {paths}. Fenek li rimuoverà: provi a condividerla di nuovo.",
-        "badShot": "Una delle schermate non va bene. Ne scelga un’altra.",
+        "playersData": "Nella mappa sono rimasti oggetti o statistiche dei giocatori: {paths}. Fenek li lascerà fuori, quindi prova a condividerla di nuovo.",
+        "badShot": "Una delle schermate non va bene. Scegline un’altra.",
         "doneMap": "Mappa pubblicata"
       },
       "sharePack": {
@@ -6182,7 +6224,7 @@
         "moreFiles": "+{count} in più",
         "unverifiedTitle": "{count, plural, one {Mod non presente nel catalogo} many {Mod non presenti nel catalogo ({count})} other {Mod non presenti nel catalogo ({count})}}",
         "unverifiedDesktopBody": "Non abbiamo verificato questo file: viene aggiunto dal suo computer. È meglio attivare la sandbox, che impedisce alle mod di agire al di fuori del gioco.",
-        "unverifiedPhoneBody": "Non abbiamo verificato questo file: viene aperto dal suo telefono. Aggiunga solo file di cui si fida.",
+        "unverifiedPhoneBody": "Non abbiamo verificato questo file: viene aperto dal tuo telefono. Aggiungi solo file di cui ti fidi.",
         "unverifiedSandboxHint": "Può disattivare la sandbox in qualsiasi momento nelle impostazioni dell'installazione.",
         "unverifiedPhoneNotice": "Sul telefono non è disponibile una sandbox, quindi il Launcher non può isolare questa mod durante il gioco.",
         "enableSandboxAndAdd": "Attiva la sandbox e aggiungi",
@@ -6194,12 +6236,12 @@
         "addInOfflineSandbox": "Aggiungi nella sandbox offline",
         "blockedTitle": "{count, plural, one {File bloccato} many {File bloccati ({count})} other {File bloccati ({count})}}",
         "blockedBody": "Questo file è nell'elenco delle mod dannose. Per proteggere il suo computer e i suoi account, il Launcher non può aggiungerlo né eseguirlo.",
-        "blockedHint": "Se ritiene che sia un errore, contatti l'assistenza indicando il nome del file.",
+        "blockedHint": "Se pensi che sia un errore, contatta l’assistenza indicando il nome del file.",
         "gotIt": "Ho capito",
         "prelaunchBlockedTitle": "{count, plural, one {File dannoso nella cartella mods} many {File dannosi nella cartella mods ({count})} other {File dannosi nella cartella mods ({count})}}",
         "prelaunchRiskTitle": "{count, plural, one {File sospetto nella cartella mods} many {File sospetti nella cartella mods ({count})} other {File sospetti nella cartella mods ({count})}}",
         "prelaunchBody": "Questo file è stato inserito nella cartella dell'installazione direttamente dal computer, senza passare dal Launcher.",
-        "prelaunchBlockedHint": "Lo elimini ora per avviare il gioco in sicurezza.",
+        "prelaunchBlockedHint": "Rimuovilo ora per avviare il gioco in sicurezza.",
         "prelaunchRiskHint": "Può eliminare subito il file e giocare senza, oppure avviare il gioco in una sandbox senza accesso a Internet.",
         "removeAndPlay": "Elimina il file e gioca",
         "playInOfflineSandbox": "Gioca nella sandbox offline",
@@ -6358,7 +6400,7 @@
       },
       "hosting": {
         "players": "{count, plural, =0 {Non sta ancora giocando nessuno} one {# giocatore: {names}} many {# giocatori: {names}} other {# giocatori: {names}}}",
-        "health": "{tps} TPS, {ms} ms per tick",
+        "health": "{tps} TPS, {ms} ms per ogni tick",
         "behind": "{count, plural, one {Il server è rimasto indietro # volta negli ultimi 10 minuti} many {Il server è rimasto indietro # volte negli ultimi 10 minuti} other {Il server è rimasto indietro # volte negli ultimi 10 minuti}}",
         "ended": {
           "stopped": "Il mondo è stato chiuso e salvato.",
@@ -6376,7 +6418,7 @@
         "titleUnknownClosed": "Il tuo mondo è chiuso",
         "restarted": "{why, select, hung {Il server ha smesso di rispondere alle {time} ed è stato riavviato.} other {Il server è andato in crash alle {time} ed è stato riavviato.}}",
         "restartMod": "La causa potrebbe essere la mod «{mod}».",
-        "restartCount": "Riavvii nell'ultima ora: {count} su {limit}.",
+        "restartCount": "Riavvii nell’ultima ora: {count} su {limit}.",
         "rescue": {
           "title": "{count, plural, one {Il server è andato in crash # volta in un'ora, quindi il mondo è stato chiuso.} many {Il server è andato in crash # volte in un'ora, quindi il mondo è stato chiuso.} other {Il server è andato in crash # volte in un'ora, quindi il mondo è stato chiuso.}}",
           "mod": "La causa potrebbe essere la mod «{mod}».",
@@ -6388,7 +6430,7 @@
           "report": "Invia segnalazione",
           "reportHint": "Cercheremo di capire perché il server continua ad andare in crash. La segnalazione include il registro del server e l'elenco delle mod, ma non i nickname né gli indirizzi.",
           "restoreConfirm": "Ripristinare il mondo dal backup del {time}? Tutto ciò che è stato costruito dopo andrà perso. Verrà salvato anche un backup del mondo attuale.",
-          "restored": "Il mondo è stato ripristinato dal backup. Prema Gioca per riaprirlo.",
+          "restored": "Il mondo è stato ripristinato dal backup. Premi «Gioca» per riaprirlo.",
           "disabled": "La mod «{mod}» è disattivata sul server. Premi Gioca per riaprire il mondo.",
           "sent": "Segnalazione inviata. Grazie!",
           "saved": "Il tuo mondo è stato salvato.",
@@ -6543,12 +6585,12 @@
         "signed_out": "Accedi di nuovo al tuo account del launcher.",
         "network": "Il nostro server dei mondi non è raggiungibile. Controlla la connessione.",
         "server": "Il nostro server dei mondi al momento non funziona. Riprova più tardi.",
-        "too_many": "Troppi tentativi. Attendi un minuto.",
+        "too_many": "Troppi tentativi. Riprova più tardi.",
         "invalid": "Il nostro server dei mondi non ha accettato questa richiesta.",
         "not_found": "Questa stanza non esiste più.",
         "forbidden": "Solo il proprietario della stanza o un gestore può farlo.",
         "banned": "Non puoi accedere a questa stanza perché sei stato bannato.",
-        "nick_unfit": "Il suo nickname nel Launcher non è valido come nome in Minecraft. Lo cambi in «Account»: deve contenere da 3 a 16 lettere latine, cifre o trattini bassi.",
+        "nick_unfit": "Il tuo nickname nel Launcher non è valido come nome in Minecraft. Vai in Account e cambialo: deve contenere da 3 a 16 lettere dell’alfabeto inglese, cifre o trattini bassi.",
         "invite_invalid": "Questo codice d'invito è errato, è già stato usato o è scaduto.",
         "not_member": "Non fai parte di questa stanza.",
         "limit": "Hai raggiunto il limite: al massimo dieci stanze, dispositivi o inviti aperti.",
@@ -6581,7 +6623,7 @@
         "handoff_active": "È in corso il trasferimento di questo mondo a un altro membro. Attendi che finisca o annullalo.",
         "hosting_active": "Il mondo al momento è aperto. Chiudilo prima di passare a un altro membro il compito di ospitarlo.",
         "no_files_yet": "Questo mondo non ha ancora file. Compariranno quando qualcuno ci giocherà per la prima volta.",
-        "clock": "La data e l'ora di questo dispositivo sono sbagliate. Imposti la data e l'ora corrette, poi riprovi."
+        "clock": "La data e l’ora del tuo dispositivo sono sbagliate. Imposta quelle corrette, poi riprova."
       },
       "import": {
         "open": "Importa un mondo",
@@ -6681,17 +6723,17 @@
         "inviteText": "Invii il codice nella chat Amici o in qualsiasi app di messaggistica.",
         "playTitle": "Giocate insieme",
         "playText": "Il mondo resta aperto finché il tuo Launcher è aperto. Dopo ogni partita, il Launcher salva un backup.",
-        "phoneText": "Entri nel mondo di un amico con un codice o inviti gli amici nel suo direttamente dal gioco.",
+        "phoneText": "Entra nel mondo di un amico con un codice oppure invita gli amici nel tuo mondo direttamente dal gioco.",
         "phoneSteps": "Come invitare gli amici nel proprio mondo",
-        "openTitle": "Entri nel suo mondo",
-        "openText": "Avvii il gioco ed entri in un mondo per giocatore singolo.",
-        "callTitle": "Tocchi «Invita amici»",
+        "openTitle": "Apri il tuo mondo",
+        "openText": "Avvia il gioco ed entra in un mondo per giocatore singolo.",
+        "callTitle": "Tocca «Invita amici»",
         "callText": "Il pulsante si trova nel menu di pausa del gioco e in questa scheda.",
         "phonePlayText": "Il mondo resta aperto finché rimane in gioco."
       },
       "tip": {
         "mods": "Vuoi un mondo con Mod? Quando crei il mondo, scegli un'Installazione con Mod. Il Launcher installerà automaticamente le stesse Mod per i tuoi amici.",
-        "phone": "Avvii il gioco, entri in un mondo per giocatore singolo e tocchi «Invita amici» nel menu di pausa. Il mondo resta aperto finché rimane in gioco."
+        "phone": "Avvia il gioco, entra in un mondo per giocatore singolo e tocca «Invita amici» nel menu di pausa. Il mondo resta aperto mentre sei in gioco."
       },
       "friendsNow": {
         "title": "Amici online",
@@ -6816,7 +6858,7 @@
         "prepTitle": "Preparati in anticipo",
         "prepText": "Scarica tutto ora: quando il mondo aprirà, entrerai in pochi secondi.",
         "prepGame": "Minecraft {version}",
-        "prepWithMods": "Minecraft {version} e {count, plural, many {# mod del mondo} one {# mod del mondo} other {# mod del mondo}}",
+        "prepWithMods": "Minecraft {version} e {count, plural, one {# mod del mondo} many {# mod del mondo} other {# mod del mondo}}",
         "prepWithSomeMods": "Minecraft {version} e le mod del mondo",
         "prepNoteGame": "Il gioco e Java per questa versione.",
         "prepNoteMods": "Il gioco, Java e le mod del mondo. Prima di installare le mod, il Launcher ti mostrerà quali sono.",
@@ -6828,13 +6870,19 @@
         "metaMany": "mod pronte: {ready, number} su {total, number}",
         "notMade": "mondo non creato",
         "note": "{count, plural, one {Stiamo cercando e controllando la mod. Il tuo mondo verrà creato automaticamente appena sarà tutto pronto.} many {Stiamo cercando e controllando le mod. Il tuo mondo verrà creato automaticamente appena sarà tutto pronto.} other {Stiamo cercando e controllando le mod. Il tuo mondo verrà creato automaticamente appena sarà tutto pronto.}}",
-        "slow": "{count, plural, one {La verifica sta richiedendo più tempo del previsto, ma il mondo verrà creato automaticamente. Non vuole aspettare? Chieda a un amico di installare questa mod, poi lo inviti nel Suo mondo per giocatore singolo.} many {La verifica sta richiedendo più tempo del previsto, ma il mondo verrà creato automaticamente. Non vuole aspettare? Chieda a un amico di installare queste mod, poi lo inviti nel Suo mondo per giocatore singolo.} other {La verifica sta richiedendo più tempo del previsto, ma il mondo verrà creato automaticamente. Non vuole aspettare? Chieda a un amico di installare queste mod, poi lo inviti nel Suo mondo per giocatore singolo.}}",
+        "slow": "{count, plural, one {La verifica sta richiedendo tempo, ma il tuo mondo verrà comunque creato. Non vuoi aspettare? Chiedi a un amico di installare questa mod, poi invitalo dal tuo mondo per giocatore singolo.} many {La verifica sta richiedendo tempo, ma il tuo mondo verrà comunque creato. Non vuoi aspettare? Chiedi a un amico di installare queste mod, poi invitalo dal tuo mondo per giocatore singolo.} other {La verifica sta richiedendo tempo, ma il tuo mondo verrà comunque creato. Non vuoi aspettare? Chiedi a un amico di installare queste mod, poi invitalo dal tuo mondo per giocatore singolo.}}",
         "busy": "Le mod sono pronte. Il mondo verrà creato automaticamente appena chiuderà il gioco.",
-        "missingOne": "Non è stato possibile trovare la mod {mod}. Può comunque usarla per giocare con un amico: gli chieda di installarla anche lui, poi lo inviti nel Suo mondo per giocatore singolo.",
-        "missingMany": "Non è stato possibile trovare queste mod. Può comunque usarle per giocare con un amico: gli chieda di installarle anche lui, poi lo inviti nel Suo mondo per giocatore singolo.",
+        "missingOne": "Non abbiamo trovato {mod}. Puoi comunque usare questa mod per giocare insieme a un amico: chiedigli di installarla anche lui, poi invitalo dal tuo mondo per giocatore singolo.",
+        "missingMany": "Non abbiamo trovato queste mod. Puoi comunque usarle per giocare insieme a un amico: chiedigli di installarle anche lui, poi invitalo dal tuo mondo per giocatore singolo.",
         "stop": "Annulla",
         "remove": "Rimuovi",
-        "play": "Apri il gioco"
+        "play": "Apri il gioco",
+        "passOne": "La mod {mod} non è nel catalogo. Possiamo inviarla ai Suoi amici insieme al mondo.",
+        "passMany": "Queste mod non sono nel catalogo. Possiamo inviarle ai Suoi amici insieme al mondo.",
+        "pass": "{count, plural, one {Invia la mod} many {Invia le mod} other {Invia le mod}}",
+        "passed": "{count, plural, one {Stiamo controllando la Sua mod. Il mondo verrà creato automaticamente appena sarà tutto pronto.} many {Stiamo controllando le Sue mod. Il mondo verrà creato automaticamente appena sarà tutto pronto.} other {Stiamo controllando le Sue mod. Il mondo verrà creato automaticamente appena sarà tutto pronto.}}",
+        "refusedOne": "{mod} non ha superato la nostra verifica. Rimuovi la mod dall’installazione e crea di nuovo il mondo.",
+        "refusedMany": "Queste mod non hanno superato la nostra verifica. Rimuovile dall’installazione e crea di nuovo il mondo."
       },
       "signedOut": {
         "ownTitle": "Il tuo mondo con gli amici",
@@ -6849,7 +6897,7 @@
         "reviewsText": "Valuta le mod e aggiungi i tuoi progetti al catalogo.",
         "moreTitle": "Altri vantaggi dell'account del launcher",
         "skinsTitle": "Aspetti del personaggio e mantelli",
-        "phoneOwnText": "Entri nei mondi degli amici con un codice, senza indirizzi IP o porte. Li inviti nel suo mondo direttamente dal gioco."
+        "phoneOwnText": "Entra nei mondi degli amici con un codice, senza indirizzi IP o porte. Invitali nel tuo mondo direttamente dal gioco."
       },
       "check": {
         "menu": "Test connessione",
@@ -6924,11 +6972,11 @@
         "youIn": "Sei nel mondo «{world}»",
         "sharedTitle": "«{world}» è aperto agli amici",
         "openAnyway": "Apri comunque",
-        "tooManyInvites": "Ci sono già 20 inviti attivi per questo mondo. Ogni invito vale 24 ore: riprovi più tardi.",
-        "phoneWeakShort": "Chieda invece ai Suoi amici di invitarLa nel loro mondo.",
+        "tooManyInvites": "Ci sono già 20 inviti attivi per questo mondo. Ogni invito vale un giorno, quindi riprova più tardi.",
+        "phoneWeakShort": "Chiedi invece ai tuoi amici di invitarti nel loro mondo.",
         "harmfulOne": "La mod {mod} è pericolosa",
         "harmfulMany": "Mod pericolose: {count, number}",
-        "harmfulRemove": "{count, plural, one {La rimuova per invitare amici.} many {Le rimuova per invitare amici.} other {Le rimuova per invitare amici.}}",
+        "harmfulRemove": "{count, plural, one {Rimuovila per invitare gli amici.} many {Rimuovile per invitare gli amici.} other {Rimuovile per invitare gli amici.}}",
         "waitOne": "Ricerca della mod {mod}",
         "waitMany": "Ricerca delle mod: {ready, number} su {total, number} pronte",
         "waitHint": "Dopo la verifica potrai invitare amici.",
@@ -6936,7 +6984,11 @@
         "missingMany": "{count, plural, one {# mod non trovata} many {# mod non trovate} other {# mod non trovate}}",
         "missingHint": "{count, plural, one {I tuoi amici dovranno installarla da soli.} many {I tuoi amici dovranno installarle da soli.} other {I tuoi amici dovranno installarle da soli.}}",
         "failedTitle": "Impossibile aprire il mondo agli amici",
-        "again": "Riprova"
+        "again": "Riprova",
+        "checkOne": "Verifica della mod {mod}",
+        "passHint": "{count, plural, one {La invieremo agli amici, così non dovranno installare nulla.} many {Le invieremo agli amici, così non dovranno installare nulla.} other {Le invieremo agli amici, così non dovranno installare nulla.}}",
+        "refusedOne": "La mod {mod} non ha superato la verifica",
+        "refusedMany": "{count, plural, one {# mod non ha superato la verifica} many {# mod non hanno superato la verifica} other {# mod non hanno superato la verifica}}"
       },
       "memberMenu": "Azioni per {nick}",
       "removeConfirm": "Vuoi rimuovere {nick} dalla stanza? Potrà tornare solo con un nuovo invito.",
@@ -6955,24 +7007,24 @@
       },
       "handoff": {
         "title": "Trasferisci l'hosting",
-        "intro": "Scelga il membro della stanza che ospiterà questo mondo sul proprio computer.",
+        "intro": "Scegli quale membro della stanza ospiterà il mondo sul proprio computer.",
         "memberLabel": "Nuovo host",
         "noMembers": "Prima inviti almeno un amico nella stanza.",
-        "details": "Il Launcher creerà prima un backup del mondo, poi invierà il salvataggio, le impostazioni del server e le mod direttamente al nuovo host. Lei diventerà gestore della stanza e il nuovo host dovrà accettare l’EULA di Minecraft prima di aprire il mondo. Non chiuda Fenek fino al termine del trasferimento.",
+        "details": "Il Launcher creerà prima un backup del tuo mondo, poi invierà il salvataggio, la configurazione del server e le mod direttamente al nuovo host. Diventerai gestore della stanza e il nuovo host dovrà accettare l’EULA di Minecraft prima di aprire il mondo. Tieni Fenek aperto fino al termine del trasferimento.",
         "stopFirst": "Il mondo è attualmente aperto. Prima di avviare il trasferimento, verrà chiuso per tutti i giocatori.",
         "start": "Avvia il trasferimento",
         "stopAndStart": "Chiudi il mondo e trasferisci",
         "starting": "Preparazione…",
         "betterAction": "Trasferisci a {nick}",
         "offerMeta": "{size} · {files, plural, one {# file} many {# file} other {# file}}",
-        "offerHint": "Accetti il trasferimento su questo computer per scaricare il mondo e diventarne l’host. Prima di aprirlo per la prima volta dovrà accettare l’EULA di Minecraft. Non chiuda Fenek fino al termine del trasferimento.",
-        "phoneOnly": "Apra Fenek su un computer per accettare questo mondo e ospitarlo.",
+        "offerHint": "Accetta il trasferimento su questo computer per scaricare il mondo e diventarne l’host. Dovrai accettare l’EULA di Minecraft prima di aprirlo. Tieni Fenek aperto fino al termine del trasferimento.",
+        "phoneOnly": "Apri Fenek su un computer per accettare questo mondo e ospitarlo.",
         "accept": "Accetta e scarica",
         "accepting": "Accettazione…",
         "decline": "Rifiuta",
         "progress": "{done} di {total} · {files, number} di {totalFiles, number}",
-        "doneSource": "Hosting trasferito. Lei è ora gestore della stanza e il backup locale è stato conservato.",
-        "doneTarget": "Ora è l’host di questo mondo. Accetti l’EULA di Minecraft e apra il mondo quando vuole.",
+        "doneSource": "Hosting trasferito. Ora sei gestore della stanza e hai ancora un backup sul tuo computer.",
+        "doneTarget": "Ora sei l’host di questo mondo. Accetta l’EULA di Minecraft e aprilo quando sei pronto.",
         "failed": "Il trasferimento non è stato completato. Il mondo è rimasto al precedente proprietario.",
         "expired": "La proposta di trasferimento è scaduta prima di essere accettata.",
         "phases": {
@@ -6990,7 +7042,7 @@
         "acceptAgain": "Accetta di nuovo"
       },
       "keptOnPhone": "Su questo telefono",
-      "phoneRoom": "Per aprire una stanza serve un computer. Dal telefono può invitare gli amici direttamente dal gioco: entri in un mondo per giocatore singolo e tocchi «Invita amici».",
+      "phoneRoom": "Per aprire una stanza serve un computer. Sul telefono puoi invitare gli amici direttamente dal gioco: entra in un mondo per giocatore singolo e tocca «Invita amici».",
       "disconnectShort": "Esci",
       "missing": {
         "more": "{count, plural, one {e un’altra} many {e altre #} other {e altre #}}",
@@ -6999,8 +7051,35 @@
           "searching": "Ricerca",
           "checking": "Verifica",
           "ready": "Pronta",
-          "not_found": "Non trovata"
+          "not_found": "Non trovata",
+          "refused": "Verifica non superata"
         }
+      },
+      "openFailed": "Impossibile aprire questo mondo",
+      "leaveOwn": {
+        "title": "Entrare in «{room}»?",
+        "text": "Il tuo mondo «{world}» verrà salvato, il gioco si chiuderà e tu entrerai nel mondo del tuo amico.",
+        "guests": "{count, plural, one {{names} sta giocando nel tuo mondo. Il mondo si chiuderà per quel giocatore.} many {{names} stanno giocando nel tuo mondo. Il mondo si chiuderà per loro.} other {{names} stanno giocando nel tuo mondo. Il mondo si chiuderà per loro.}}",
+        "yes": "Chiudi il mio mondo ed entra",
+        "saving": "Salvataggio del tuo mondo…",
+        "no": "Resta nel mio mondo",
+        "stays": "Il gioco si chiuderà e raggiungerai il tuo amico. «{world}» resterà aperto, così i tuoi amici potranno continuare a giocare lì.",
+        "closes": "Questo computer non ha abbastanza memoria per due mondi contemporaneamente. «{world}» verrà salvato e chiuso.",
+        "go": "Raggiungi il mio amico",
+        "game": "«{world}» è ancora aperto. Il gioco salverà i progressi e si chiuderà, poi entrerai nel mondo del tuo amico.",
+        "closeGame": "Chiudi il gioco ed entra",
+        "keep": "Continua a giocare",
+        "closingGame": "Chiusura del gioco…"
+      },
+      "shortOfMemory": {
+        "title": "Memoria insufficiente per aprire questo mondo",
+        "text": "Questo computer ha {have} GB di memoria. Il mondo e il tuo gioco insieme richiedono almeno {need} GB.",
+        "single": "Invita gli amici in un mondo in modalità Giocatore singolo",
+        "singleHint": "Entrano direttamente nella tua partita, quindi serve meno memoria.",
+        "singleAction": "Scegli un gioco",
+        "handoff": "Affida questo mondo a un amico",
+        "handoffHint": "Un amico con un computer più potente apre il mondo e tu entri nella sua partita.",
+        "handoffAction": "Scegli un amico"
       }
     },
     "advancements": {
@@ -7108,7 +7187,7 @@
       "gameAddTitle": "Server per indirizzo",
       "gameAddAddress": "Indirizzo",
       "gameAddName": "Nome",
-      "gameAddNameHint": "Facoltativo. Se lo lasci vuoto, il nome sarà “Server di Minecraft”, come nel gioco.",
+      "gameAddNameHint": "Facoltativo. Se lo lasci vuoto, il nome sarà «Server di Minecraft», come nel gioco.",
       "gameAddNote": "Il server apparirà anche nel menu Multigiocatore di tutte le installazioni che usano l'elenco condiviso.",
       "gameAddSubmit": "Aggiungi",
       "gameCancel": "Annulla",
@@ -7287,8 +7366,8 @@
         "loader": "Scegli un loader di mod: Fabric, Quilt, Forge o NeoForge.",
         "banned": "Puoi vietare al massimo 50 mod del catalogo.",
         "server": "Qualcosa è andato storto. Riprova.",
-        "webhook": "Inserisca un link valido per il webhook di Discord (https://discord.com/api/webhooks/…).",
-        "webhook_failed": "Discord non ha accettato il messaggio di prova. Controlli che il webhook non sia stato eliminato."
+        "webhook": "Inserisci un link valido per il webhook di Discord (https://discord.com/api/webhooks/…).",
+        "webhook_failed": "Discord non ha accettato il messaggio di prova. Controlla che il webhook esista ancora."
       },
       "add": {
         "title": "Aggiungi server",
@@ -7662,7 +7741,7 @@
         "periodMonth": "30 giorni",
         "downSince": "Non risponde da {since}",
         "alertsTitle": "Avvisi di interruzione (Discord)",
-        "alertsHint": "Incolli il webhook di un canale Discord per ricevere una notifica se il server non risponde a 2 controlli orari consecutivi e quando torna online.",
+        "alertsHint": "Incolla il webhook di un canale Discord per ricevere una notifica se il server non risponde a 2 controlli orari consecutivi e quando torna online.",
         "alertsPlaceholder": "https://discord.com/api/webhooks/…",
         "alertsSave": "Salva webhook",
         "alertsTest": "Invia test",
@@ -7672,7 +7751,7 @@
         "alertsRemoved": "Webhook rimosso.",
         "alertsActive": "Collegato: {masked}",
         "listed": "Mostra nel catalogo server",
-        "listedHint": "Se disattivi questa opzione, solo chi ha il link o il codice QR troverà il server. I modpack e l'accesso con un clic continueranno a funzionare.",
+        "listedHint": "Se disattivi questa opzione, solo chi ha il link o il codice QR troverà il server. I modpack e l’accesso con un clic continueranno a funzionare.",
         "linkOnly": "Solo tramite link",
         "listedFailed": "Non è stato possibile cambiare l'opzione. Riprova."
       },
@@ -7701,11 +7780,11 @@
         "shortcutFailed": "Impossibile creare il collegamento."
       },
       "emptyTitle": "Ancora nessun server nel catalogo",
-      "emptyText": "Aggiunga per primo il suo server. È gratis!"
+      "emptyText": "Sii il primo ad aggiungere il tuo server. È gratis!"
     },
     "metered": {
       "toggle": "Connessione a consumo",
-      "toggleHint": "Chiedi conferma prima dei download di grandi dimensioni e tieni traccia del consumo dati. Attiva questa opzione se usi i dati mobili o un piano con un limite di dati.",
+      "toggleHint": "Chiedi conferma prima dei download di grandi dimensioni e tieni traccia del consumo di dati. Attiva questa opzione se usi i dati mobili o un piano con un limite di dati.",
       "warn": "Chiedi conferma per download oltre (MiB)",
       "warnHint": "0 significa chiedere conferma prima di ogni download.",
       "limit": "Limite mensile (MiB)",
@@ -7736,7 +7815,7 @@
       "monthUsed": "Dati usati questo mese: {used}.",
       "monthUsedOfLimit": "Dati usati questo mese: {used} su {limit}.",
       "showQuestion": "Mostra richiesta",
-      "wholeNumber": "Inserisca un numero intero maggiore o uguale a 0, ad esempio 500."
+      "wholeNumber": "Inserisci un numero intero da 0 in su, ad esempio 500."
     },
     "network": {
       "offline": "Offline",
@@ -7764,7 +7843,7 @@
       "checked": "Ogni file viene verificato tramite la sua somma di controllo, da qualunque sito provenga.",
       "inUse": "Al momento non disponibili o più lenti del mirror: {sites}. Download dal mirror del Launcher.",
       "public": "Mirror pubblici dei file di gioco",
-      "publicHint": "BMCLAPI è un mirror in Cina gestito da volontari. Può fornire i file del gioco e dei Mod loader quando i siti originali non rispondono o sono lenti. Viene usato solo se il tuo indirizzo IP è in Cina e solo per i file di cui il Launcher conosce la somma di controllo. I suoi server possono vedere il tuo indirizzo IP e i nomi dei file che scarichi.",
+      "publicHint": "BMCLAPI è un mirror in Cina gestito da volontari. Può fornire i file del gioco e dei mod loader quando i siti originali non rispondono o sono lenti. Viene usato solo se il tuo indirizzo IP è in Cina e solo per i file di cui il Launcher conosce la somma di controllo. I suoi server possono vedere il tuo indirizzo IP e i nomi dei file che scarichi.",
       "publicOff": "Disattivato finché i download provengono solo dai siti originali.",
       "publicInUse": "Alcuni file di gioco provengono da {name}, un mirror pubblico.",
       "publicAbout": "Informazioni su {name}"
@@ -7777,7 +7856,7 @@
         "cloudflare": "Cloudflare"
       },
       "hints": {
-        "automatic": "Il Launcher controlla i percorsi ogni ora, quando cambi rete e dopo un errore. Continua a usare Cloudflare finché funziona bene.",
+        "automatic": "Il Launcher controlla i percorsi ogni ora, ogni volta che cambi rete e dopo qualsiasi errore. Continua a usare Cloudflare finché funziona bene.",
         "cloudflare": "Passa sempre direttamente da Cloudflare."
       },
       "edges": {
@@ -7854,7 +7933,7 @@
           "downloading": "Download della versione {version}…",
           "ready": "La versione {version} è stata scaricata e si installerà quando chiudi il launcher.",
           "failed": "L'ultimo aggiornamento non è riuscito.",
-          "readyPhone": "La versione {version} è stata scaricata. Prema «Installa» per installarla.",
+          "readyPhone": "La versione {version} è stata scaricata. Premi «Installa» per aggiornare.",
           "readyRestart": "La versione {version} è stata scaricata. Riavvia il launcher per installarla."
         },
         "fromStore": "Gli aggiornamenti arrivano dallo store di app da cui hai installato il Launcher."
@@ -7863,9 +7942,9 @@
         "network": "Impossibile scaricare l'aggiornamento. Il launcher riproverà più tardi.",
         "signature": "La firma dell'aggiornamento non ha superato la verifica, quindi l'aggiornamento non è stato installato.",
         "install": "Impossibile installare l'aggiornamento. Scaricalo dal link.",
-        "storage": "Sul telefono non c'è abbastanza spazio libero per l'aggiornamento. Liberi un po' di spazio e tocchi di nuovo «Aggiorna».",
-        "blocked": "Il telefono non ha consentito al launcher di installare l'aggiornamento. Può succedere a causa di un profilo di lavoro, del controllo parentale o di Play Protect. Scarichi la nuova versione da fenek.to.",
-        "conflict": "Il launcher sul telefono è stato installato da un'altra fonte, quindi questo aggiornamento non può sostituirlo. Lo aggiorni da dove l'ha scaricato, oppure lo disinstalli e installi il launcher da fenek.to."
+        "storage": "Sul tuo telefono non c’è abbastanza spazio libero per l’aggiornamento. Libera un po’ di spazio e tocca di nuovo «Aggiorna».",
+        "blocked": "Il tuo telefono non ha permesso al Launcher di installare l’aggiornamento. Un profilo di lavoro, il controllo parentale o Play Protect possono impedirlo. Scarica la nuova versione da fenek.to.",
+        "conflict": "Il Launcher sul tuo telefono proviene da un’altra fonte, quindi questo aggiornamento non può sostituirlo. Aggiornalo da dove l’hai scaricato oppure disinstallalo e installa il Launcher da fenek.to."
       },
       "rolledBack": "La versione {failed} non si è avviata correttamente, quindi il launcher è tornato alla versione {version}. Le tue impostazioni sono rimaste come prima dell'aggiornamento. La versione {failed} non verrà più installata, ma verrà installata una versione corretta.",
       "notesLead": "Novità:",
@@ -7946,19 +8025,23 @@
       "quiet": "Più lento mentre giochi",
       "faster": "Più veloce",
       "fasterTitle": "Scarica alla massima velocità fino al termine dei download in corso",
-      "preparingPack": "Preparazione nel catalogo",
-      "preparingPackCount": "Preparazione nel catalogo: {kept} di {total}",
+      "preparingPack": "Il catalogo sta preparando il Modpack",
+      "preparingPackCount": "Il catalogo sta preparando il Modpack: {kept} di {total}",
       "retryWithoutCopy": "Riprova senza copia",
       "content": {
         "what": "{kind, select, mods {Aggiunta di «{title}»} world {Aggiunta della mappa «{title}»} update_all {Aggiornamento di {total, plural, one {# file} many {# file} other {# file}}} mood_add {Aggiunta del gruppo «{title}»} fav_install {Installazione di {total, plural, one {# progetto} many {# progetti} other {# progetti}} dai preferiti} other {Aggiornamento delle Mod dell’atmosfera}}",
         "phase": "{phase, select, fetching {Il catalogo sta recuperando i file} downloading {Download in corso} unpacking {Estrazione in corso} other {Avvio in corso}}",
         "steps": "Completati {done, number} di {total, number}",
         "stepsFailed": "Completati {done, number} di {total, number}, aggiornamenti non riusciti: {failed, number}",
-        "done": "{kind, select, mods {«{title}» aggiunto.} world {Mappa aggiunta come Mondo «{world}».} update_all {Aggiornati {updated, number} di {total, number}.} mood_add {Gruppo «{title}» aggiunto.} other {Le Mod dell’atmosfera sono aggiornate.}}",
+        "done": "{kind, select, mods {«{title}» aggiunta.} world {Mappa aggiunta come Mondo «{world}».} update_all {Aggiornati {updated, number} di {total, number}.} mood_add {Gruppo «{title}» aggiunto.} other {Le Mod dell’atmosfera sono aggiornate.}}",
         "favSkipped": "{count, plural, one {Impossibile installare # progetto.} many {Impossibile installare # progetti.} other {Impossibile installare # progetti.}}",
         "removeNamed": "Rimuovi «{name}» dai Download",
         "waiting": "{what}. Inizierà al termine dell'operazione in corso."
-      }
+      },
+      "operation": "{kind, select, repair {Riparazione} other {Installazione}}",
+      "inQueue": "In coda",
+      "toQueue": "Accoda",
+      "waitsShort": "In attesa di Internet"
     },
     "friends": {
       "open": "Amici e chat",
@@ -7966,14 +8049,14 @@
       "title": "Amici",
       "close": "Chiudi",
       "allChats": "Tutte le chat",
-      "signedOut": "Per aggiungere amici, chattare e invitare nei mondi serve un account gratuito del Launcher. Acceda da qualsiasi computer per ritrovare i suoi amici, le chat e gli inviti.",
+      "signedOut": "Per aggiungere amici, chattare e invitarli nei mondi serve un account gratuito del Launcher. Accedi da qualsiasi computer per ritrovare i tuoi amici, le chat e gli inviti.",
       "offline": "Connessione assente. Nuovo tentativo…",
       "noFriends": "Non hai ancora amici. Aggiungine uno tramite il suo nickname.",
       "noRequests": "Nessuna richiesta.",
       "incoming": "Richieste di amicizia",
       "outgoing": "Inviate",
       "addLabel": "Aggiungi un amico per nickname",
-      "addHint": "Inserisca il nickname esatto, come appare nel Launcher.",
+      "addHint": "Inserisci il suo nickname esattamente come appare nel Launcher.",
       "add": "Invia richiesta",
       "message": "Scrivi",
       "remove": "Rimuovi",
@@ -8003,7 +8086,7 @@
       "reported": "Segnalazione inviata. Grazie.",
       "reportReason": "Cosa c'è che non va?",
       "linkWarning": "Questo messaggio contiene un link che porta fuori dal Launcher: non inserire mai lì la password del tuo account e installa le mod solo dal catalogo.",
-      "spreadWarning": "Questo link è stato inviato a molti amici in pochi minuti. Succede spesso quando un account viene violato, quindi non lo apra.",
+      "spreadWarning": "Questo link è stato inviato a molti amici in pochi minuti. È quello che succede quando un account viene violato, quindi non aprirlo.",
       "secretWarning": "Questo messaggio chiede una password o un codice. Non darli mai a nessuno, nemmeno a un amico: è così che vengono rubati gli account. Se non sembra il tuo amico a scrivere, il suo account potrebbe essere stato rubato.",
       "secretGive": "Sembra che tu stia inviando una password o un codice di accesso. I truffatori li chiedono anche fingendosi tuoi amici.",
       "secretGiveSend": "Invia comunque",
@@ -8017,7 +8100,6 @@
       "you": "Tu",
       "readOnly": "Non siete più amici: puoi leggere questa chat, ma non scriverci.",
       "online": "Online",
-      "playing": "Gioca a {game}",
       "showOnline": "Mostra agli amici quando sono online",
       "muted": "Non puoi inviare messaggi fino a {until}: un moderatore ti ha silenziato.",
       "mutedForGood": "Non puoi inviare messaggi: un moderatore ti ha silenziato.",
@@ -8025,7 +8107,7 @@
       "bannedForGood": "Un moderatore le ha bloccato l'accesso ad amici e chat.",
       "spam": "Spam",
       "declineAll": "Rifiuta tutte",
-      "emailNeeded": "Amici e chat saranno disponibili dopo la conferma della tua email. Apri il link nell'email che ti abbiamo inviato, poi premi «Controlla di nuovo».",
+      "emailNeeded": "Amici e chat saranno disponibili dopo la conferma della tua email.",
       "checking": "Controllo…",
       "loadingMessages": "Caricamento messaggi…",
       "connecting": "Connessione…",
@@ -8112,11 +8194,11 @@
       "problems": {
         "signed_out": "Accedi di nuovo al tuo account del launcher.",
         "network": "Il nostro server degli amici non è raggiungibile. Riprova più tardi.",
-        "no_such_nick": "Non c'è nessuno con questo nickname.",
+        "no_such_nick": "Non c'è nessuno con questo nickname. Chiedi al tuo amico il suo nickname su Fenek: potrebbe essere diverso da quello di Minecraft.",
         "yourself": "Sei tu.",
         "you_blocked": "Hai bloccato questa persona. Prima devi sbloccarla.",
         "limit": "Hai raggiunto il limite di amici, richieste o gruppi.",
-        "too_many": "Stai andando troppo in fretta. Aspetta un momento e riprova.",
+        "too_many": "Troppi tentativi per ora. Riprova più tardi.",
         "not_friends": "Puoi farlo solo con gli amici.",
         "not_owner": "Solo il proprietario del gruppo può farlo.",
         "invalid": "Non puoi farlo.",
@@ -8124,7 +8206,8 @@
         "muted": "Un moderatore ti ha silenziato. Per ora non puoi inviare messaggi.",
         "banned": "Un moderatore ti ha bloccato l'accesso ad amici e chat.",
         "email_not_confirmed": "Per usare amici e chat devi confermare il tuo indirizzo email. Apri l'email che ti abbiamo inviato oppure inviala di nuovo dalla sezione Account.",
-        "links_paused": "I link sono temporaneamente disattivati perché dal tuo account è stato inviato lo stesso link a molti amici. Se non sei stato tu, cambia la password del tuo account Microsoft. I link torneranno a funzionare tra un paio d'ore."
+        "links_paused": "I link sono temporaneamente disattivati perché dal tuo account è stato inviato lo stesso link a molti amici. Se non sei stato tu, cambia la password del tuo account Microsoft. I link torneranno a funzionare tra un paio d'ore.",
+        "no_such_invite": "Questo invito non funziona più. Chiedi al tuo amico un nuovo link."
       },
       "benefits": {
         "chats": {
@@ -8292,7 +8375,7 @@
       "nowFriends": "Ora tu e {nick} siete amici.",
       "confirmBlock": "Vuoi bloccare {nick}? Non riceverà alcun avviso.",
       "confirmRemove": "Vuoi rimuovere {nick} dagli amici?",
-      "spreadBanner": "L'account di {nick} potrebbe essere stato violato: da questo account è stato inviato lo stesso link a molti amici. Non lo apra e non invii codici. Contatti il suo amico fuori da questa chat e gli chieda se è stato lui a inviare il link.",
+      "spreadBanner": "L’account di {nick} potrebbe essere stato violato: da quell’account è stato inviato lo stesso link a molti amici. Non aprirlo e non inviare codici. Contatta il tuo amico fuori da questa chat e chiedigli se è stato lui a inviarlo.",
       "invitedTo": "{nick} ti invita su un server",
       "inviteSent": "Invito inviato a {nick}.",
       "invitedToWorld": "{nick} ti invita in un mondo",
@@ -8350,14 +8433,14 @@
       "fenek": {
         "name": "Fenek",
         "role": "Assistente IA del Launcher",
-        "preview": "Posso aiutarla con le mod, i crash e il gioco con gli amici",
+        "preview": "Posso aiutare con le mod e i crash",
         "tip": "Fenek è un assistente IA e può sbagliare. Non gli invii password, indirizzi email o numeri di telefono.",
         "tipOk": "Ho capito",
-        "greeting": "Ciao! Sono Fenek. Mi faccia domande su installazioni, mod, gioco con gli amici o crash: cercherò la risposta nella nostra guida.",
-        "write": "Chieda a Fenek",
+        "greeting": "Ciao! Sono Fenek. Chiedimi delle installazioni, delle mod, di come giocare con gli amici o dei crash: troverò la risposta nelle nostre pagine di aiuto.",
+        "write": "Chiedi a Fenek",
         "send": "Invia",
         "typing": "Fenek sta scrivendo…",
-        "you": "Lei, {time}",
+        "you": "Tu, {time}",
         "fenekAt": "Fenek, {time}",
         "help": "Guida: {title}",
         "actions": {
@@ -8369,23 +8452,23 @@
           "ask_team": "Chiedi al team"
         },
         "kinds": {
-          "fallback": "Non sono riuscito a rispondere. Provi a formulare la domanda in un altro modo.",
+          "fallback": "Non sono riuscito a rispondere. Prova a chiedermelo in un altro modo.",
           "safety": "È meglio parlarne con un adulto di cui si fida. Se sta male o ha paura, lo dica ai suoi genitori o a un altro adulto che conosce.",
-          "off": "Fenek si sta prendendo una pausa. Torni tra un po'."
+          "off": "Fenek si sta prendendo una pausa. Torna tra un po’."
         },
         "problems": {
-          "signed_out": "Acceda al suo account del Launcher per fare una domanda a Fenek.",
-          "network": "Impossibile contattare il server. Controlli la connessione a Internet.",
-          "away": "Fenek al momento non c'è. Torni tra un po'.",
+          "signed_out": "Accedi al tuo account del Launcher per chiedere a Fenek.",
+          "network": "Impossibile contattare il server. Controlla la tua connessione a Internet.",
+          "away": "Fenek al momento non c’è. Torna tra un po’.",
           "waiting": "Fenek sta ancora rispondendo alla sua ultima domanda.",
-          "limit": "Per oggi ha esaurito le domande. Torni domani.",
-          "busy": "Molti giocatori stanno facendo domande a Fenek. Riprovi tra un minuto.",
-          "slow": "Fenek non ha risposto in tempo. Ripeta la domanda.",
+          "limit": "Per oggi hai esaurito le domande. Torna domani.",
+          "busy": "In questo momento molti giocatori stanno facendo domande a Fenek. Riprova tra un minuto.",
+          "slow": "Fenek non ha risposto in tempo. Ripeti la domanda.",
           "muted": "Al momento non può scrivere nelle chat.",
-          "banned": "Il suo account non può usare le chat.",
-          "email_not_confirmed": "Confermi il suo indirizzo email per fare una domanda a Fenek.",
-          "invalid": "Impossibile inviare questa domanda. Provi ad accorciarla.",
-          "server": "Qualcosa è andato storto. Riprovi."
+          "banned": "Questo account non ha accesso alle chat.",
+          "email_not_confirmed": "Conferma la tua email per chiedere a Fenek.",
+          "invalid": "Impossibile inviare questa domanda. Accorciala.",
+          "server": "Qualcosa è andato storto. Riprova."
         },
         "secret": "Sembra un codice o una password. A Fenek non servono, quindi il messaggio non è stato inviato.",
         "menu": "Azioni chat di Fenek",
@@ -8396,9 +8479,9 @@
         "crashAsk": "Chiedi a Fenek",
         "crashQuestion": "Il gioco si è interrotto: {cause}.",
         "crashGame": "Minecraft {version}.",
-        "crashMods": "Sembra che il problema siano queste mod: {mods}.",
+        "crashMods": "Queste mod potrebbero aver causato il crash: {mods}.",
         "crashWhat": "Cosa devo fare?",
-        "suggest": "Proponi per la guida",
+        "suggest": "Suggerisci un’aggiunta alla guida",
         "suggestHint": "Al team verrà inviata solo questa domanda, senza il suo nome né il resto della chat. Il team usa queste domande per aggiungere risposte alla guida.",
         "suggested": "Grazie! Il team valuterà cosa aggiungere alla guida.",
         "suggestedMark": "Inviato al team",
@@ -8420,15 +8503,15 @@
           "place": "Installazione «{name}» · Minecraft {version}",
           "into": "In «{name}» · Minecraft {version}",
           "installDone": "{title}: installazione completata",
-          "already": "È già così",
+          "already": "È già impostato così",
           "memory": "Memoria per il gioco: {amount}",
           "memoryAuto": "Memoria scelta dal Launcher",
           "memoryDone": "Memoria assegnata al gioco: {amount}",
-          "memoryAutoDone": "Il Launcher sceglie la memoria",
-          "gamepadOn": "Attiva il gioco con gamepad",
-          "gamepadOff": "Disattiva il gioco con gamepad",
-          "gamepadOnDone": "Gioco con gamepad attivato",
-          "gamepadOffDone": "Gioco con gamepad disattivato",
+          "memoryAutoDone": "Il Launcher decide quanta memoria assegnare al gioco",
+          "gamepadOn": "Attiva il supporto per gamepad",
+          "gamepadOff": "Disattiva il supporto per gamepad",
+          "gamepadOnDone": "Supporto per gamepad attivato",
+          "gamepadOffDone": "Supporto per gamepad disattivato",
           "compatOn": "Attiva modalità compatibilità",
           "compatOff": "Disattiva modalità compatibilità",
           "compatOnDone": "Modalità compatibilità attivata",
@@ -8449,19 +8532,19 @@
           "newInstallationDone": "Modulo aperto",
           "installFailed": "Impossibile installare {title}. Il motivo è indicato in Mod",
           "chooseInstallation": "Scegli un'installazione",
-          "installNoneFits": "{title} non è compatibile con nessuna delle tue installazioni",
+          "installNoneFits": "{title} non è compatibile con nessuna delle sue installazioni",
           "noInstallations": "Non hai ancora nessuna installazione",
-          "packWhere": "Verrà creata un'installazione separata",
+          "packWhere": "Il modpack avrà un'installazione propria",
           "pageOpened": "Pagina aperta",
           "graphicsOpengl": "Usa OpenGL per la grafica",
           "graphicsVulkan": "Usa Vulkan per la grafica",
-          "graphicsGame": "Lascia al gioco la scelta della grafica",
-          "graphicsDone": "Il gioco usa {name} per la grafica",
-          "graphicsGameDone": "Il gioco sceglie come gestire la grafica",
+          "graphicsGame": "Lascia che il gioco scelga tra OpenGL e Vulkan",
+          "graphicsDone": "Ora il gioco usa {name} per la grafica",
+          "graphicsGameDone": "Ora il gioco sceglie tra OpenGL e Vulkan",
           "graphicsNotOffered": "Questa impostazione si può cambiare solo in Minecraft 26.2 e versioni successive",
           "updateMods": "Aggiorna le mod",
           "updateModsDone": "Mod aggiornate: {count}",
-          "updateModsSome": "Aggiornate: {count}. Non aggiornate: {failed}. In Mod è indicato quali",
+          "updateModsSome": "Mod aggiornate: {count}. Aggiornamenti non riusciti: {failed}. Nella sezione «Mod» può vedere quali mod non si sono aggiornate",
           "updateModsNone": "Tutte le mod sono già aggiornate",
           "copy": "Crea una copia dell'installazione",
           "copyDone": "La copia è pronta: {name}",
@@ -8479,18 +8562,18 @@
           "padOffDone": "Il gamepad non controlla più il Launcher",
           "crash": "Apri la finestra dell'ultimo crash",
           "noCrash": "Il gioco non ha avuto crash di recente",
-          "memoryTooMuch": "Questo computer può assegnare al gioco al massimo {amount}",
+          "memoryTooMuch": "Questo computer può assegnare al gioco al massimo {amount} di memoria",
           "newGame": "Minecraft {version}",
           "newGameWith": "Minecraft {version} con {loader}",
           "fullscreenOn": "Avvia il gioco a schermo intero",
           "fullscreenOff": "Avvia il gioco in finestra",
           "fullscreenOnDone": "Il gioco si avvia a schermo intero",
           "fullscreenOffDone": "Il gioco si avvia in finestra",
-          "consoleOn": "Apri la finestra del log con il gioco",
+          "consoleOn": "Apri la finestra del log all’avvio del gioco",
           "consoleOff": "Non aprire la finestra del log",
           "consoleOnDone": "La finestra del log si apre insieme al gioco",
           "consoleOffDone": "La finestra del log non si apre più",
-          "ownOn": "Usa impostazioni di gioco dedicate per l'installazione",
+          "ownOn": "Usa impostazioni di gioco dedicate per questa installazione",
           "ownOff": "Usa le impostazioni di gioco condivise",
           "ownOnDone": "L'installazione ha impostazioni di gioco dedicate",
           "ownOffDone": "L'installazione usa le impostazioni di gioco condivise",
@@ -8501,36 +8584,36 @@
           "duringGame": "Durante il gioco: {how}",
           "during": {
             "keep_open": "il Launcher resta aperto",
-            "unload_and_return": "il Launcher si nasconde e riappare alla fine",
+            "unload_and_return": "il Launcher si nasconde e riappare all'uscita dal gioco",
             "close_launcher": "il Launcher si chiude"
           },
           "startOn": "Avvia il Launcher all'accensione del computer",
           "startOff": "Non avviare il Launcher all'accensione del computer",
           "startOnDone": "Il Launcher si avvia all'accensione del computer",
-          "startOffDone": "Il Launcher non si avvia più automaticamente",
+          "startOffDone": "Il Launcher non si avvia più all'accensione del computer",
           "discordOn": "Mostra su Discord a cosa gioca",
           "discordOff": "Non mostrare su Discord a cosa gioca",
           "discordOnDone": "Discord mostra a cosa gioca",
           "discordOffDone": "Discord non mostra più a cosa gioca",
           "meteredOn": "Chiedi conferma prima dei download pesanti",
           "meteredOff": "Non chiedere conferma prima dei download pesanti",
-          "meteredOnDone": "Verrà chiesta conferma prima dei download pesanti",
-          "meteredOffDone": "Non verrà più chiesta conferma prima dei download pesanti",
+          "meteredOnDone": "Il Launcher chiederà conferma prima dei download di grandi dimensioni",
+          "meteredOffDone": "Il Launcher non chiederà più conferma prima dei download di grandi dimensioni",
           "launcherUpdate": "Cerca aggiornamenti del Launcher",
-          "launcherUpdateFound": "È uscita la versione {version}: il Launcher la proporrà in alto",
+          "launcherUpdateFound": "È disponibile la versione {version}. Si può aggiornare il Launcher dalla parte alta della finestra",
           "launcherUpdateNone": "Ha già la versione più recente",
           "backup": "Crea un backup dell'installazione con i suoi mondi",
           "backupDone": "Backup creato",
           "inviteFriends": "Invita gli amici nel proprio mondo",
           "packCode": "Crea un codice per condividere l'installazione con gli amici",
           "packCodeDone": "Il codice per gli amici: {code}",
-          "bringIn": "Importa un'installazione da un altro Launcher",
-          "diagnostics": "Salva un file sul Launcher per il team",
+          "bringIn": "Trasferisci un’installazione da un altro Launcher",
+          "diagnostics": "Salva un rapporto sul Launcher per il team",
           "diagnosticsDone": "File salvato",
           "wear": "Indossa {name}",
           "wearDone": "Indossato: {name}",
           "cosmeticMissing": "Non esiste un elemento cosmetico chiamato «{name}»",
-          "cosmeticLocked": "Non ha ancora sbloccato «{name}»",
+          "cosmeticLocked": "«{name}» non è ancora sbloccato",
           "capeMissing": "Non ha un mantello chiamato «{name}»",
           "backupWorld": "Crea un backup del mondo «{name}»",
           "backupWorldDone": "Backup del mondo «{name}» creato",
@@ -8547,14 +8630,79 @@
             "not_worked": "Non ha funzionato",
             "unclear": "Poco chiaro"
           },
-          "again": "Prova un'altra risposta",
+          "again": "Altra risposta",
           "askAgain": "Non è stato utile. Prova a rispondere in un altro modo."
+        },
+        "team": {
+          "name": "Team Fenek",
+          "role": "Risposta alla tua segnalazione",
+          "people": "Scrivono persone, non un bot",
+          "preview": "Team Fenek: {text}"
         }
       },
       "safetyTipShort": "Non dia a nessuno la sua password o i codici ricevuti via email e SMS, nemmeno agli amici.",
-      "askTitle": "Acceda per fare una domanda a Fenek",
+      "askTitle": "Accedi per chiedere a Fenek",
       "askSignedOut": "Abbiamo salvato la sua domanda. La ritroverà qui dopo l'accesso. L'account è gratuito.",
-      "askFirst": "Può dare una mano con le mod, con i crash e con il gioco tra amici. L'account è gratuito."
+      "askFirst": "Può dare una mano con le mod, con i crash e con il gioco tra amici. L'account è gratuito.",
+      "bring": {
+        "title": "Il tuo amico non è ancora su Fenek?",
+        "text": "Mandagli un invito. Appena installerà il Launcher, comparirà nella tua lista degli amici.",
+        "noneTitle": "Su Fenek non c'è nessuno di nome {nick}",
+        "noneText": "Chiedi al tuo amico che nickname usa qui: potrebbe essere diverso da quello di Minecraft. Se non è ancora su Fenek, invitalo.",
+        "copy": "Copia",
+        "copied": "Copiato",
+        "copiedHint": "Ora incolla l'invito in una chat a tua scelta con il tuo amico.",
+        "send": "Invia a un amico",
+        "qr": "Codice QR",
+        "qrHint": "Il tuo amico è vicino a te? Fagli puntare qui la fotocamera del telefono.",
+        "message": "Giochiamo insieme a Minecraft! Scarica Fenek con questo link e saremo subito amici: {url}",
+        "came": "Link aperto da: {opened}. Nuovi amici: {friends}",
+        "more": "Altro",
+        "fresh": "Cambia link",
+        "askTitle": "{nick} vuole giocare con te",
+        "askText": "Sei arrivato tramite il suo invito. Diventate amici per vedere chi gioca a cosa ed entrare nei rispettivi mondi.",
+        "askYes": "Aggiungi agli amici",
+        "askNo": "Non ora",
+        "places": {
+          "vk": "VK",
+          "telegram": "Telegram",
+          "whatsapp": "WhatsApp",
+          "line": "LINE",
+          "viber": "Viber",
+          "messenger": "Messenger",
+          "kakaotalk": "KakaoTalk",
+          "zalo": "Zalo",
+          "wechat": "WeChat",
+          "qq": "QQ",
+          "discord": "Discord"
+        },
+        "pasteHint": "Invito copiato. Incollalo nella chat con il tuo amico su {app}.",
+        "failed": "Impossibile ottenere il tuo link d'invito.",
+        "retry": "Riprova",
+        "renewed": "Il link è cambiato. Quello vecchio non funziona più.",
+        "friendsAlready": "Tu e {nick} siete già amici.",
+        "badTitle": "Questo invito non funziona",
+        "ok": "Ho capito",
+        "copyFailed": "Impossibile copiare. Riprova.",
+        "rewardFirst": "Quando il tuo primo amico giocherà",
+        "rewardMore": "Per {count, plural, one {# amico che gioca} many {# amici che giocano} other {# amici che giocano}}",
+        "tryOn": "Prova",
+        "rewardsTitle": "Ricompense per gli inviti",
+        "rewardNeed": "{count, plural, one {# amico} many {# amici} other {# amici}}",
+        "rewardGot": "Tuo",
+        "rewardsNote": "Un amico conta da quando arriva tramite il tuo link e gioca per la prima volta.",
+        "rewardPlayed": "Hanno giocato: {played} su {count}",
+        "rewardOf": "{played} su {count}",
+        "rewardsOpen": "Ricompense",
+        "copyInvite": "Copia l'invito",
+        "guestsTitle": "Arrivati dal tuo link",
+        "guestStates": {
+          "counted": "Ha giocato",
+          "waits": "Non ha ancora giocato",
+          "known": "Aveva già Fenek"
+        },
+        "guestsAll": "Mostra tutti ({count})"
+      }
     },
     "voice": {
       "call": "Chiama",
@@ -8585,7 +8733,7 @@
       "hours": "{hours} h {minutes} min",
       "problems": {
         "signed_out": "Accedi di nuovo al tuo account del launcher.",
-        "network": "Impossibile connettere la chiamata. Controlla la connessione a Internet e riprova.",
+        "network": "Impossibile stabilire la connessione per la chiamata. Controlla la tua connessione a Internet e riprova.",
         "not_friends": "Solo gli amici possono chiamarsi.",
         "muted": "Un moderatore ha limitato il tuo account: per ora non puoi chiamare.",
         "full": "Non ci sono posti liberi in questa chiamata.",
@@ -8630,18 +8778,18 @@
         "pushKeyChoose": "Scegli un tasto",
         "pushKeyChange": "Cambia",
         "pushKeyListening": "Premi un tasto o un pulsante del mouse… Premi Esc per annullare.",
-        "pushKeyHint": "Tienilo premuto per parlare, anche nel gioco. Il tasto verrà rilevato anche dal gioco.",
+        "pushKeyHint": "Tieni premuto il tasto per parlare, anche durante il gioco. Il gioco rileverà comunque la pressione del tasto.",
         "pushKeyMac": "Su macOS, il sistema ti chiederà di autorizzare il launcher nelle impostazioni di Accessibilità. Senza questa autorizzazione, il tasto funziona solo nella finestra del launcher.",
         "pushKeyNone": "Scegli un tasto. Finché non lo fai, il microfono non si attiverà.",
         "keyWindowOnly": "Il sistema non consente al launcher di rilevare il tasto nelle altre finestre, quindi funziona solo qui. Su macOS, autorizza il launcher in Impostazioni di Sistema → Privacy e sicurezza → Accessibilità.",
         "thresholdValue": "{value} dB",
         "autoGain": "Regolazione automatica del volume",
-        "autoGainHint": "Alza gradualmente il volume dei microfoni troppo bassi e attenua le urla improvvise.",
+        "autoGainHint": "Alza gradualmente il volume delle voci troppo basse e attenua le urla improvvise.",
         "hotkeys": "Tasti rapidi",
         "muteKey": "Disattiva microfono",
         "deafenKey": "Disattiva audio",
         "keyClear": "Rimuovi",
-        "hotkeysHint": "Premi il tasto per attivare o disattivare la funzione durante una chiamata, anche mentre giochi. Il tasto verrà rilevato anche dal gioco."
+        "hotkeysHint": "I tasti consentono di attivare o disattivare il microfono e l’audio durante una chiamata, anche durante il gioco. Il tasto verrà rilevato anche dal gioco."
       },
       "keys": {
         "left": "{key} (sinistro)",
@@ -8964,7 +9112,7 @@
         "compact": "Compatta"
       },
       "motion": "Animazioni",
-      "motionHint": "Transizioni fluide. Se le disattivi, tutto cambia all'istante, come quando riduci le animazioni nelle impostazioni di sistema.",
+      "motionHint": "Transizioni fluide. Se le disattivi, tutto cambia all’istante, come con l’impostazione di sistema per ridurre il movimento.",
       "contrast": "Contrasto elevato",
       "contrastHint": "Testi e bordi sono più scuri nell'aspetto chiaro e più chiari in quello scuro.",
       "snow": "Neve in inverno",
@@ -9275,7 +9423,7 @@
     "appMenu": {
       "title": "Aggiungere il Launcher al menu applicazioni?",
       "body": "È in esecuzione da un file AppImage e non è ancora nel menu applicazioni.",
-      "plan": "Lo aggiungeremo con un'icona. Se sposti il file, il collegamento lo ritroverà al prossimo avvio del Launcher. Se elimini il file, il collegamento sparirà dal menu.",
+      "plan": "Lo aggiungeremo lì con un’icona. Se sposti il file, il collegamento lo ritroverà al prossimo avvio del Launcher. Se elimini il file, il collegamento sparirà dal menu.",
       "add": "Aggiungi",
       "never": "Non chiedere",
       "notNow": "Non ora",
@@ -9413,8 +9561,8 @@
         "notNow": "Non ora",
         "crashTitle": "Aggiornare il driver video?",
         "crashLead": "Il gioco si è chiuso per un errore nel driver della scheda video. Di solito basta aggiornare il driver per risolvere il problema.",
-        "crashAfterTitle": "Poi torni a giocare",
-        "crashAfterText": "Se il gioco si chiude ancora in modo anomalo, lo avvii in modalità compatibilità."
+        "crashAfterTitle": "Poi torna a giocare",
+        "crashAfterText": "Se il gioco continua ad andare in crash, avvialo in modalità compatibilità."
       },
       "noLoader": "Non è possibile aggiungere mod per migliorare le prestazioni senza un mod loader",
       "auto": {
@@ -9454,22 +9602,12 @@
       "createButton": "Crea"
     },
     "touch": {
-      "title": "Comandi touch sul telefono",
-      "intro": "Questi pulsanti compaiono sopra il gioco in questa installazione. Per spostarli, apri il menu nel gioco e tocca “Layout”.",
-      "none": "Questa installazione non ha un layout proprio: il gioco userà quello salvato per tutte le installazioni oppure quello standard.",
-      "preset": "Layout predefinito “{name}”.",
-      "own": "Layout personalizzato di questa installazione, modificato nel gioco: {scheme}.",
-      "broken": "Impossibile leggere il file del layout. Il gioco userà quello standard.",
+      "title": "Comandi touch",
+      "intro": "Questi pulsanti compaiono sopra il gioco. Puoi disporli qui o nel gioco stesso: apri il menu del gioco e tocca «Disposizione».",
+      "broken": "Il file della disposizione è danneggiato, quindi è attiva la disposizione predefinita.",
       "loading": "Lettura del layout…",
       "presets": "Predefiniti",
-      "next": "La modifica avrà effetto al prossimo avvio del gioco.",
-      "busy": "Non puoi cambiare il layout mentre il gioco è in esecuzione o in fase di installazione.",
-      "replace": "Sostituire il layout personalizzato di questa installazione con “{name}”? Le posizioni dei tuoi pulsanti andranno perse.",
-      "replaceYes": "Sostituisci",
-      "cancel": "Annulla",
-      "drop": "Rimuovi il layout dell’installazione",
-      "dropOwn": "Rimuovere il layout personalizzato di questa installazione? Il gioco userà quello condiviso oppure quello standard.",
-      "dropYes": "Rimuovi",
+      "drop": "Ripristina disposizione predefinita",
       "help": "Come si usano",
       "schemes": {
         "pad": "Croce direzionale e tocco",
@@ -9489,10 +9627,65 @@
         "usual": "Joystick con scatto al bordo",
         "bedrock": "Pulsante del salto grande, senza pulsante per correre",
         "fight": "Mirino, pulsanti Attacca e Usa grandi",
-        "build": "Scegli blocco e Scambia oggetti nelle mani sopra Salto",
+        "build": "«Scegli blocco» e «Scambia oggetti nelle mani» sopra il pulsante di salto",
         "large": "Tutto 1,3 volte più grande",
         "minimal": "Solo l’essenziale, pulsanti più trasparenti",
         "left": "Joystick a destra"
+      },
+      "arrange": "Disponi pulsanti",
+      "share": "Condividi",
+      "load": "Carica",
+      "more": "Altro",
+      "forAll": "Usa per tutte le installazioni",
+      "running": "Il gioco è in esecuzione. Per ora sposta i pulsanti direttamente nel gioco: menu → «Disposizione».",
+      "done": "Disposizione attiva",
+      "undo": "Annulla",
+      "saveFailed": "Impossibile salvare la disposizione. Quella precedente è ancora attiva.",
+      "ownKeys": "{count, plural, =0 {Nessun pulsante personalizzato} one {# pulsante personalizzato} many {# pulsanti personalizzati} other {# pulsanti personalizzati}}",
+      "facts": "{scheme} · {keys}",
+      "shareWindow": {
+        "title": "Condividi disposizione",
+        "lead": "Nella chat con un amico",
+        "send": "Invia",
+        "sendTo": "Invia disposizione a {name}",
+        "signedOut": "Accedi al tuo account del Launcher per inviare la disposizione a un amico.",
+        "noFriends": "Non hai ancora amici. Aggiungine qualcuno o invia la disposizione come file.",
+        "nothing": "Non c'è nessuno con questo nickname.",
+        "file": "Come file",
+        "saved": "Salvato",
+        "code": "Copia codice",
+        "copied": "Copiato",
+        "tooLong": "Questa disposizione è troppo grande per un messaggio di chat. Inviala come file.",
+        "message": "La mia disposizione dei comandi touch"
+      },
+      "loadWindow": {
+        "title": "Carica disposizione",
+        "text": "Un file o un codice di Fenek, oppure una disposizione di Zalith Launcher, PojavLauncher, Amethyst, MojoLauncher o FCL.",
+        "pick": "Scegli file",
+        "paste": "Incolla codice",
+        "wrongFile": "Questo file non contiene una disposizione dei pulsanti. Scegli un file salvato dal tuo Launcher.",
+        "wrongCode": "Il testo che hai copiato non è un codice di disposizione. Copia tutto il codice e incollalo di nuovo.",
+        "newer": "Questa disposizione proviene da una versione più recente di {launcher}. Fenek non può ancora leggerla."
+      },
+      "got": {
+        "from": "Disposizione di {name}",
+        "lost": "{count, plural, one {# pulsante non è stato importato} many {# pulsanti non sono stati importati} other {# pulsanti non sono stati importati}}",
+        "lostNames": "{names}: Fenek ha i suoi comandi per queste funzioni.",
+        "where": "Dove usarla",
+        "all": "Tutte le installazioni",
+        "put": "Usa questa disposizione",
+        "running": "Il gioco è in esecuzione. Chiudilo per usare questa disposizione.",
+        "failed": "Impossibile cambiare la disposizione. Quella precedente è ancora attiva.",
+        "again": "Riprova",
+        "fromLauncher": "Disposizione da {launcher}"
+      },
+      "chat": {
+        "yours": "Hai condiviso una disposizione",
+        "look": "Dai un'occhiata",
+        "phone": "Puoi usarla sul tuo telefono.",
+        "broken": "Disposizione danneggiata",
+        "brokenText": "Chiedi al tuo amico di inviarla di nuovo.",
+        "preview": "Disposizione dei pulsanti"
       }
     },
     "undoChange": {
@@ -9714,28 +9907,28 @@
         "pathLabel": "Percorso nel gestore file",
         "filesApp": "File",
         "appName": "Fenek Launcher",
-        "step1": "Apra l'app File (o ZArchiver).",
-        "step2": "Nel menu laterale, selezioni Fenek Launcher.",
-        "step3Root": "Apra la cartella {target}.",
-        "step3Sub": "Apra {target} → {subpath}.",
+        "step1": "Apri l’app File (o ZArchiver).",
+        "step2": "Nel menu laterale, seleziona Fenek Launcher.",
+        "step3Root": "Apri la cartella {target}.",
+        "step3Sub": "Apri {target} → {subpath}.",
         "addMod": "Aggiungi un file .jar dal telefono",
         "addingMod": "Aggiunta…",
-        "pickModTitle": "Scelga una mod (.jar)",
+        "pickModTitle": "Scegli una mod (.jar)",
         "modAdded": "Aggiunto come {name}.",
         "retry": "Riprova",
         "retryFull": "Riprova ad aprire",
         "retrying": "Apertura…",
         "copyPath": "Copia percorso",
         "copied": "Copiato",
-        "introShort": "Il telefono non è riuscito ad aprire questa cartella. Aggiunga un file qui oppure apra la cartella dall'app File.",
+        "introShort": "Il tuo telefono non è riuscito ad aprire questa cartella. Aggiungi un file qui oppure apri tu la cartella nell’app File.",
         "howManual": "Come aprirla manualmente"
       },
       "fromGame": {
         "title": "Impossibile aggiungere il file",
         "pick": {
-          "mods": "Scelga una mod (.jar)",
-          "resourcepacks": "Scelga un pacchetto di risorse (.zip)",
-          "shaderpacks": "Scelga un pacchetto di shader (.zip)"
+          "mods": "Scegli una mod (.jar)",
+          "resourcepacks": "Scegli un pacchetto di risorse (.zip)",
+          "shaderpacks": "Scegli un pacchetto shader (.zip)"
         },
         "another": "Scegli un altro file",
         "back": "Torna al gioco"
@@ -9811,7 +10004,7 @@
       "playersFriends": "Dagli amici",
       "playersPin": "Con PIN",
       "playersHelp": "I giocatori possono condividere mod e pacchetti di risorse creati da loro, spesso con l'aiuto dell'IA. «Dagli amici» li nasconde nel catalogo, ma gli amici possono comunque inviarti i propri. Anche «Con PIN» li nasconde, e per installare un file ricevuto da un amico serve il PIN.",
-      "helpTip": "Proteggi con un PIN i limiti di gioco giornalieri, l'ora di dormire e le regole sulle mod dei giocatori. Annota il codice di recupero mostrato quando imposti il PIN.",
+      "helpTip": "Proteggi con un PIN i limiti di gioco giornalieri, gli orari in cui andare a dormire e le regole sulle mod dei giocatori. Annota il codice di recupero mostrato quando imposti il PIN.",
       "limitTip": "I limiti per i giorni feriali e il weekend tengono conto del tempo di gioco totale su tutti i dispositivi sincronizzati. Usa «Più tempo» per aggiungere minuti extra per oggi."
     },
     "fromComputer": {
@@ -9862,7 +10055,7 @@
       "problem": {
         "signed_out": "Accedi di nuovo al tuo account del launcher per continuare la sincronizzazione.",
         "forgotten": "Questo dispositivo è stato rimosso dalla sincronizzazione da un altro dispositivo. Attivi la sincronizzazione per aggiungerlo di nuovo.",
-        "full": "Hai raggiunto il limite di dispositivi per il tuo account. Dimentica un dispositivo che non usi più.",
+        "full": "Il tuo account ha raggiunto il limite di dispositivi. Dimentica un dispositivo che non usi più.",
         "later": "Impossibile contattare il server di sincronizzazione. Il launcher riproverà automaticamente.",
         "refused": "Il server di sincronizzazione non ha accettato la richiesta. Riprova più tardi."
       },
@@ -9897,7 +10090,7 @@
         "cloud_full": "Lo spazio su {cloud} è esaurito. Libera un po' di spazio per riprendere la sincronizzazione dei tuoi mondi.",
         "in_onedrive": "I tuoi mondi sono salvati su OneDrive. Collega OneDrive anche su questo dispositivo per continuare a sincronizzarli.",
         "in_google": "I tuoi mondi sono salvati su Google Drive. Collega Google Drive anche su questo dispositivo per continuare a sincronizzarli.",
-        "other_account": "Alcuni mondi non sono presenti in questo account {cloud}. Probabilmente su un altro dispositivo è collegato un account diverso: lo colleghi anche qui."
+        "other_account": "Alcuni mondi non si trovano in questo account {cloud}. Probabilmente un altro dispositivo usa un account diverso: collegalo anche qui."
       },
       "pickText": "Il launcher può vedere solo la propria cartella nel cloud, non gli altri tuoi file.",
       "pickOneDriveAccount": "Il tuo account Microsoft, come in Minecraft",
@@ -9993,7 +10186,11 @@
         "catalogProject": "Dal catalogo delle Mod",
         "pushChannel": "Messaggi dagli amici",
         "pushMessage": "Un amico le ha inviato un messaggio",
-        "pushCall": "Un amico la sta chiamando"
+        "pushCall": "Un amico la sta chiamando",
+        "inviteJoined": "è ora tuo amico: è arrivato tramite il tuo link",
+        "inviteReward": "Nuovo oggetto cosmetico",
+        "pushJoined": "Un amico è arrivato tramite il tuo invito",
+        "pushReward": "Il tuo amico ha giocato e hai ricevuto un oggetto cosmetico"
       },
       "worlds": {
         "open": "Il mondo è aperto",
@@ -10001,7 +10198,7 @@
         "dutyGaveUp": "Il mondo «{name}» è stato chiuso: il server andava in crash troppo spesso. Il mondo è stato salvato.",
         "dutyNotStarted": "Il mondo «{name}» è stato chiuso: il server è andato in crash e non si è più riavviato.",
         "dutyWoken": "{by} sta riattivando il mondo «{name}»: apertura in corso.",
-        "dutyNotWoken": "{by} vuole entrare nel mondo «{name}», ma non si è aperto. Lo apra nel Launcher."
+        "dutyNotWoken": "{by} voleva entrare nel mondo «{name}», ma non si è aperto. Aprilo nel Launcher."
       },
       "feed": {
         "startsIn": "Inizia tra {minutes} min",
@@ -10016,7 +10213,7 @@
         "env": "Variabili di ambiente",
         "run": "Esegui",
         "notNow": "Non ora",
-        "warning": "Se non l’ha appena digitato lei, prema «Non ora»."
+        "warning": "Se non l’hai appena digitato tu, premi «Non ora»."
       },
       "journal": {
         "fatalAlert": "Il Launcher si è arrestato a causa di un errore interno.\n\nL'errore è stato registrato: riavvia il Launcher per inviare una segnalazione.",
@@ -10041,11 +10238,11 @@
         "seen": "Visibile",
         "add": "Aggiungi",
         "blocked": "Non si può mettere il pulsante qui. Tornerà al suo posto",
-        "libraryHint": "Tocchi un pulsante per aggiungerlo allo schermo. Quelli verdi ci sono già",
+        "libraryHint": "Tocca un pulsante per aggiungerlo allo schermo. Quelli verdi ci sono già",
         "addKey": "Aggiungi un tasto",
         "layouts": "Disposizioni",
         "reset": "Ripristina",
-        "hint": "Trascini un pulsante con il dito. Lo tocchi per modificarlo",
+        "hint": "Trascina un pulsante per spostarlo. Toccalo per modificarlo",
         "presetUsual": "Standard",
         "presetBedrock": "Come in Bedrock",
         "presetFights": "Combattimento",
@@ -10095,7 +10292,11 @@
         "whereGame": "In gioco",
         "whereMenus": "Nei menu",
         "whereBoth": "Ovunque",
-        "keyTogether": "Tasti premuti"
+        "keyTogether": "Tasti premuti",
+        "leave": "Salvare la disposizione?",
+        "leaveDrop": "Non salvare",
+        "leaveKeep": "Salva",
+        "notKept": "Impossibile salvare la disposizione. Tocca di nuovo «Fatto»"
       },
       "phoneControls": {
         "pause": "Pausa",
@@ -10110,7 +10311,7 @@
         "sprint": "Scatta",
         "inventory": "Inventario",
         "drop": "Getta",
-        "swap": "Scambia mani",
+        "swap": "Scambia oggetti nelle mani",
         "players": "Giocatori",
         "pick": "Scegli blocco",
         "screenshot": "Schermata",
@@ -10125,7 +10326,8 @@
         "pointer": "Puntatore",
         "swimDown": "Immergiti",
         "flyDown": "Giù",
-        "dismount": "Scendi"
+        "dismount": "Scendi",
+        "mods": "Mod"
       },
       "phoneSettings": {
         "settings": "Impostazioni",
@@ -10151,9 +10353,9 @@
         "ratePhone": "Ora {hz} Hz: lo ha deciso il telefono",
         "rateHow": "Come attivarla",
         "rateHowLead": "Il Launcher richiede {asked} Hz al telefono, ma il telefono mantiene il gioco a {now}. Per cambiarlo, occorre usare le impostazioni del telefono:",
-        "rateHowStepOpen": "Apra le impostazioni dello schermo con il pulsante qui sotto.",
+        "rateHowStepOpen": "Apri le impostazioni dello schermo con il pulsante qui sotto.",
         "rateHowStepFind": "Cerchi «{setting}».",
-        "rateHowStepChoose": "Scelga «{choice}» e torni al gioco.",
+        "rateHowStepChoose": "Scegli «{choice}» e torna al gioco.",
         "rateSettingRefresh": "Frequenza di aggiornamento dello schermo",
         "rateSettingSmoothness": "Fluidità di movimento",
         "rateChoiceHigh": "Alta",
@@ -10174,14 +10376,14 @@
         "calibration": "Calibrazione",
         "calibrateHint": "Appoggi il telefono su un tavolo",
         "calibrated": "Fatto",
-        "calibrateMoved": "Il telefono si è mosso, riprovi",
+        "calibrateMoved": "Il telefono si è mosso, riprova",
         "calibrateFew": "Il sensore ha raccolto dati insufficienti, riprova",
         "calibrateAgain": "Riprova",
         "showFps": "Mostra FPS",
         "gigabytes": "GB",
         "decimal": ",",
         "fpsHot": "Il telefono è caldo",
-        "fpsMemory": "Memoria insufficiente: chiuda altre app",
+        "fpsMemory": "Poca memoria: chiudi altre app",
         "fpsHeavy": "Troppo impegnativo per il telefono",
         "lowerResolution": "Riduci risoluzione",
         "inMenus": "Nei menu",
@@ -10233,12 +10435,12 @@
       },
       "files": {
         "portableMarker": "Questo Launcher salva i dati nella cartella launcher-data accanto al proprio file eseguibile.\nElimina questo file per tornare a usare la cartella dei dati utente.\n",
-        "diagnosticsReadme": "Esportazione dei dati diagnostici del Launcher\n\nContenuto dell'archivio:\n- summary.json: versione del Launcher, sistema operativo, impostazioni, versioni e stato delle Installazioni,\n  risultati delle operazioni e degli avvii recenti, avvisi di archiviazione, stato degli Account (senza dati del profilo).\n- jobs.json: risultati delle operazioni di installazione e riparazione (senza piani né elenchi di file).\n- runs/{run}/output*.log: output del gioco registrato dal Launcher durante gli ultimi avvii;\n  dopo un arresto anomalo, anche diagnosis.json (la spiegazione), crash-report.txt e\n  jvm-error.log (copie dei file dell'arresto anomalo del gioco con i dati sensibili rimossi).\n- launcher.log: la parte finale del registro del Launcher.\n- launcher-crashes/*.json: problemi del Launcher stesso (errori, blocchi, chiusure anomale).\n\nNon vengono mai inclusi: dati degli Account, token di accesso, file degli argomenti di avvio, registrazioni\nrelative alle installazioni, Mondi, Schermate, impostazioni di gioco o altri file delle cartelle del gioco.\nI percorsi della cartella utente e della cartella dei dati del Launcher vengono abbreviati; i valori simili a token vengono sostituiti con\n{redacted}. Controlla i file prima di condividerli.\n"
+        "diagnosticsReadme": "Esportazione dei dati diagnostici del Launcher\n\nContenuto dell’archivio:\n- summary.json: versione del Launcher, sistema operativo, impostazioni, versioni e stato delle installazioni,\n  risultati delle operazioni e degli avvii recenti, avvisi sull’archiviazione, stato degli account (senza dati del profilo).\n- jobs.json: risultati delle installazioni e dei ripristini (senza piani né elenchi di file).\n- runs/{run}/output*.log: output del gioco registrato dal Launcher durante gli ultimi avvii;\n  dopo un crash, anche diagnosis.json (la spiegazione), crash-report.txt e\n  jvm-error.log (copie dei file di crash del gioco con i dati sensibili rimossi).\n- launcher.log: la parte finale del log del Launcher.\n- launcher-crashes/*.json: problemi del Launcher stesso (errori, blocchi, chiusure anomale).\n\nNon vengono mai inclusi: registri degli account, token di accesso, file degli argomenti di avvio, registrazioni\nrelative alle installazioni, mondi, schermate, impostazioni o altri file delle cartelle del gioco.\nI percorsi della cartella utente e della cartella dei dati del Launcher vengono abbreviati; i valori simili a token vengono sostituiti con\n{redacted}. Controlla i file prima di condividerli.\n"
       },
       "customJava": {
         "title": "Eseguire questa Java?",
         "intro": "Il Launcher eseguirà questo programma ogni volta che giocherà a «{name}».",
-        "warning": "Se non ha inserito lei questo percorso, prema «Annulla».",
+        "warning": "Se non hai inserito tu questo percorso, premi «Annulla».",
         "run": "Esegui",
         "cancel": "Annulla"
       },
@@ -10307,6 +10509,41 @@
         "noBrowser": "Su questo telefono non c'è un browser per aprire il link.",
         "help": "Aiuto",
         "close": "Chiudi"
+      },
+      "phoneMods": {
+        "zoom": "Zoom",
+        "card": "Scheda",
+        "chests": "Bauli",
+        "runes": "Rune",
+        "backpack": "Zaino",
+        "lights": "Luci",
+        "physics": "Fisica",
+        "health": "Salute",
+        "shaders": "Shader",
+        "nemesis": "Nemesi",
+        "elytra": "Elitre",
+        "eating": "Cibo",
+        "sounds": "Suoni",
+        "christmas": "Natale",
+        "ledger": "Registro del mondo",
+        "map": "Mappa",
+        "voice": "Voce",
+        "emotes": "Emote",
+        "roll": "Capriola"
+      },
+      "phoneTips": {
+        "slowStart": "Nei primi minuti in un mondo il gioco potrebbe andare a scatti, mentre il telefono genera il terreno intorno a te. Poi diventa più fluido.",
+        "slowGame": "Il gioco va lento? Mettilo in pausa, tocca il pulsante «{controls}» di Fenek e riduci la risoluzione di gioco.",
+        "fastScreen": "Il tuo schermo supporta {hz} Hz. Metti il gioco in pausa, tocca il pulsante «{controls}» di Fenek e imposta «{rate}» su «{max}».",
+        "gyro": "Puoi guardarti intorno ruotando il telefono. Metti il gioco in pausa, tocca il pulsante «{controls}» di Fenek e poi «{gyro}».",
+        "gamepad": "Puoi cambiare la funzione dei pulsanti del gamepad. Metti il gioco in pausa, tocca il pulsante «{controls}» di Fenek e poi «{gamepad}».",
+        "mods": "Fenek raccoglie i pulsanti delle tue mod sotto «{mods}». Metti il gioco in pausa e tocca «{layout}» per mettere i tuoi preferiti sullo schermo.",
+        "friends": "Vuoi un amico nel tuo mondo? Metti il gioco in pausa e tocca il pulsante «{invite}» di Fenek. Il tuo amico entrerà tramite Internet.",
+        "layout": "Puoi spostare e ridimensionare i pulsanti touch. Metti il gioco in pausa e tocca il pulsante «{layout}» di Fenek.",
+        "bedrock": "Sei abituato a Bedrock? Metti il gioco in pausa, tocca il pulsante «{controls}» di Fenek, poi «{layouts}» e scegli «{bedrock}».",
+        "stack": "In un baule, attiva il pulsante «{shift}» di Fenek: con un tocco sposterai l’intera pila.",
+        "scroll": "Scorri gli elenchi nei menu del gioco con due dita.",
+        "fps": "Vuoi vedere i tuoi FPS? Metti il gioco in pausa, tocca il pulsante «{controls}» di Fenek e attiva «{fps}»."
       }
     },
     "accountSafety": {
@@ -10314,11 +10551,11 @@
       "menu": "Protezione account",
       "menuHint": "Recuperare l’account senza email",
       "title": "Protezione account",
-      "help": "Se dimentica la password e non riesce ad accedere alla sua email, questi metodi le permettono di recuperare l’account.",
+      "help": "Se dimentica la password e non riesce ad accedere alla sua email, questi metodi le permettono di recuperare l’account. Il Launcher ricorda automaticamente i suoi dispositivi, senza bisogno di configurare nulla.",
       "adult": "Email di un adulto",
       "adultNone": "Non aggiunta",
-      "adultWaiting": "{email}, non ancora confermata",
-      "adultLeaving": "{email}, verrà rimossa il {date}",
+      "adultWaiting": "Non confermata: {email}",
+      "adultLeaving": "{email} verrà rimossa il {date}",
       "adultAdd": "Aggiungi",
       "adultField": "Email di un genitore o di un altro adulto",
       "adultSend": "Invia link",
@@ -10348,13 +10585,13 @@
       "forget": "Dimentica",
       "forgetHint": "Non potrà più essere usato per recuperare l’account",
       "askTitle": "Qualcuno sta cercando di recuperare il suo account",
-      "askLead": "Se non blocca la richiesta, questa persona riceverà una nuova password e lei verrà disconnesso da tutti i dispositivi.",
+      "askLead": "Se non blocchi la richiesta, questa persona riceverà una nuova password e tu verrai disconnesso da tutti i dispositivi.",
       "askFrom": "Da",
       "askDevice": "Dispositivo",
-      "askEnds": "Quando",
+      "askEnds": "Data del recupero",
       "askStop": "Blocca, non sono io",
       "askMine": "Sono io",
-      "askStopped": "Richiesta bloccata. Il suo account resta al sicuro. Se qualcuno conosce la sua password, la cambi.",
+      "askStopped": "Bloccata. L’account resta tuo. Se qualcuno conosce la tua password, cambiala.",
       "signOutTitle": "Uscire dall’account {nick}?",
       "signOutMine": "Il mio computer",
       "signOutMinePhone": "Il mio telefono",
@@ -10384,14 +10621,14 @@
       "leadVersion": "Minecraft {version} è stato creato per i Mac con processore Intel. Rosetta 2 di Apple permette di eseguirlo su questo Mac e basta installarla una sola volta.",
       "tryAgain": "Riprova",
       "howToInstall": "Installa Rosetta 2",
-      "password": "Il Mac chiederà la sua password. Se non la conosce, chieda a un adulto di inserirla.",
+      "password": "Il tuo Mac ti chiederà la password. Se non la conosci, chiedi a un adulto di inserirla.",
       "install": "Installa",
       "notNow": "Non ora",
       "installing": "Installazione di Rosetta 2… Al termine, l'installazione di {name} riprenderà automaticamente.",
       "installingAlone": "Installazione di Rosetta 2…",
       "cancelled": "Rosetta 2 non è stata installata perché la finestra della password è stata chiusa.",
-      "failed": "Impossibile installare Rosetta 2. Controlli la connessione a Internet e riprovi.",
-      "help": "Rosetta 2 è un programma gratuito di Apple che permette di eseguire le app create per i Mac con processore Intel sui Mac con chip Apple. Premendo «Installa», accetta la licenza Apple di Rosetta 2. Può anche installarla manualmente: apra Terminale ed esegua {command}."
+      "failed": "Impossibile installare Rosetta 2. Controlla la connessione a Internet e riprova.",
+      "help": "Rosetta 2 è uno strumento gratuito di Apple che permette alle app create per i Mac con processore Intel di funzionare sui Mac con chip Apple. Premendo «Installa» accetti la licenza Apple di Rosetta 2. Puoi anche installarla manualmente: apri Terminale ed esegui {command}."
     },
     "achievements": {
       "title": "Progressi",
@@ -10415,7 +10652,7 @@
       "noneGame": "I progressi appariranno qui dopo aver installato la versione 1.12 o una successiva.",
       "noneMods": "I progressi delle mod appariranno qui dopo aver giocato con mod che ne hanno di propri.",
       "noneHere": "Qui non c’è ancora nulla.",
-      "failed": "Impossibile caricare i progressi.",
+      "failed": "Impossibile caricare i tuoi progressi",
       "earned": "Ottenuto",
       "place": "«{world}» · {instance} · {date}",
       "toastAll": "Tutti i progressi",
@@ -10516,13 +10753,25 @@
         "artist": {
           "name": "Artista",
           "how": "Assegnato dal team Fenek per i disegni realizzati per Fenek"
+        },
+        "invite_friend": {
+          "name": "Più siamo, meglio è",
+          "how": "Invita un amico su Fenek e aspetta che giochi per la prima volta"
+        },
+        "invite_friends_3": {
+          "name": "Fai squadra",
+          "how": "Fai giocare {count, plural, one {# amico} many {# amici} other {# amici}} su Fenek tramite il tuo link"
+        },
+        "invite_friends_5": {
+          "name": "L'anima della festa",
+          "how": "Fai giocare {count, plural, one {# amico} many {# amici} other {# amici}} su Fenek tramite il tuo link"
         }
       },
       "byNick": "Mostra accanto al nickname",
       "byNickHint": "Gli amici vedranno fino a tre distintivi accanto al tuo nickname in Amici e nelle chat.",
       "byNickFull": "Hai già scelto tre distintivi. Rimuovine uno per mostrare questo.",
       "byNickFailed": "Impossibile salvare. Riprova tra un minuto.",
-      "byNickEmail": "Gli amici vedranno i distintivi accanto al tuo nickname dopo che avrai confermato la tua email. Apri il link nell’email che ti abbiamo inviato, poi premi «Verifica di nuovo».",
+      "byNickEmail": "Gli amici vedranno i distintivi accanto al tuo nickname dopo che avrai confermato la tua email.",
       "badgesLabel": "Distintivi: {names}",
       "rewards": {
         "title": "Ricompense",
@@ -10559,7 +10808,8 @@
         "controlsHint": "Trascina per ruotare · trascina col tasto destro per spostare · rotellina per lo zoom · doppio clic per ripristinare",
         "signInWear": "Accedi e indossa"
       },
-      "helpTip": "Le tre schede raccolgono i progressi del Launcher, di Minecraft e delle mod. Faccia clic su una ricompensa o su un trofeo per vedere come le sta in 3D. Può indossare fino a 3 trofei e mostrare fino a 3 distintivi accanto al suo nickname."
+      "helpTip": "Gli obiettivi sono divisi in tre schede: Launcher, Minecraft e Mod. Per vedere in 3D come ti sta una ricompensa o un trofeo, fai clic sull’oggetto che vuoi provare. Puoi indossare fino a 3 trofei e mostrare fino a 3 distintivi accanto al tuo nickname.",
+      "failedText": "Riprova. Se non funziona, riavvia il Launcher."
     },
     "space": {
       "title": "Spazio insufficiente",
@@ -10636,7 +10886,7 @@
       "seconds": "{seconds, number, ::.#} s",
       "stop": "Interrompi",
       "stopping": "Interruzione…",
-      "quiet": "Il gioco non scrive nulla da un po’. Con i modpack più grandi può capitare: attenda ancora un po’."
+      "quiet": "Il gioco non scrive nulla da un po’. Con i modpack di grandi dimensioni può capitare che ci voglia tanto, quindi aspetta ancora un po’."
     },
     "oldSafari": {
       "lead": "Il Launcher usa Safari per visualizzare le sue finestre. Su questo Mac, Safari è troppo vecchio e alcune schermate non saranno visibili. L’aggiornamento è gratuito.",
@@ -10646,12 +10896,12 @@
       "anyway": "Apri comunque",
       "helpTitle": "Come aggiornare",
       "helpKeep": "File, mondi e impostazioni non andranno persi.",
-      "password": "Il Mac potrebbe chiedere la password. Se non la conosce, chieda a un adulto.",
-      "notOpened": "Aggiornamento Software non si è aperto. Apra Preferenze di Sistema, poi Aggiornamento Software.",
-      "help1": "Faccia clic su «Apri Aggiornamento Software».",
-      "help2": "Installi l’aggiornamento di macOS o Safari proposto.",
-      "help3": "Apra di nuovo il Launcher.",
-      "title": "Aggiorni Safari"
+      "password": "Il tuo Mac potrebbe chiederti la password. Se non la conosci, chiedi a un adulto.",
+      "notOpened": "Aggiornamento Software non si è aperto. Apri Preferenze di Sistema, poi Aggiornamento Software.",
+      "help1": "Fai clic su «Apri Aggiornamento Software».",
+      "help2": "Installa l’aggiornamento di macOS o Safari proposto.",
+      "help3": "Apri di nuovo il Launcher.",
+      "title": "Aggiorna Safari"
     },
     "loadFailed": {
       "offlineTitle": "Nessuna connessione",
@@ -10660,29 +10910,63 @@
       "retry": "Riprova"
     },
     "signInWays": {
-      "noGameText": "Ha acquistato il gioco con un'altra email? Acceda con quell'account. Minecraft per telefono o console (Bedrock) è un gioco diverso e non è valido qui.",
+      "noGameText": "Hai acquistato il gioco con un’altra email? Accedi con quell’account. Minecraft per telefono o console (Bedrock) è un gioco a parte.",
       "buy": "Acquista il gioco",
       "other": "Usa un altro account",
       "byNick": "Gioca con un nickname",
       "childTitle": "Questo account è di un minore",
-      "childText": "Chieda a un adulto di consentire il gioco online nelle impostazioni della famiglia Microsoft. Poi acceda di nuovo.",
+      "childText": "Chiedi a un adulto di consentire il gioco online nelle impostazioni della famiglia Microsoft, poi accedi di nuovo.",
       "family": "Impostazioni famiglia",
       "termsTitle": "Mancano solo i termini Xbox da accettare",
-      "termsText": "Acceda a xbox.com con questo account e accetti i termini. Poi acceda di nuovo qui.",
+      "termsText": "Accedi a xbox.com con questo account e accetta i termini, poi accedi di nuovo qui.",
       "xbox": "Apri xbox.com",
       "declinedTitle": "Accesso annullato dal telefono",
-      "declinedText": "Se è successo per errore, richieda un nuovo codice.",
+      "declinedText": "Non volevi farlo? Richiedi un nuovo codice.",
       "offlineTitle": "Impossibile ottenere un codice",
       "retry": "Riprova",
-      "savedReauth": "Acceda di nuovo a {name}",
+      "savedReauth": "Accedi di nuovo a {name}",
       "savedReauthText": "La sessione è scaduta e Microsoft richiede un nuovo accesso. Il gioco non si avvierà finché non avrà effettuato l'accesso.",
       "savedNoGame": "L'account {name} non ha più il gioco",
-      "savedNoGameText": "L'abbonamento Game Pass potrebbe essere scaduto. Lo rinnovi oppure acceda con l'account con cui è stato acquistato il gioco.",
+      "savedNoGameText": "Il tuo Game Pass potrebbe essere scaduto. Rinnovalo oppure accedi con l’account con cui è stato acquistato il gioco.",
       "savedRestricted": "L'account {name} ha delle restrizioni",
       "setupNick": "Manca solo un nickname",
       "setupNickText": "Il gioco è stato acquistato, ma senza un nickname non si avvierà.",
       "setupXbox": "Manca solo un profilo Xbox",
-      "savedRestrictedText": "Chieda a un adulto di consentire il gioco online nelle impostazioni della famiglia Microsoft."
+      "savedRestrictedText": "Chiedi a un adulto di consentire il gioco online nelle impostazioni della famiglia Microsoft."
+    },
+    "filming": {
+      "title": "Crea un mondo per le riprese",
+      "text": "Un mondo nuovo con tutte le scene già costruite. Scegline una dall’elenco e inizia a registrare.",
+      "worlds": "Dove giriamo?",
+      "others": "Altri luoghi",
+      "facts": "Scene: {scenes} · Minecraft {game} · {loader}",
+      "finding": "Ricerca di luoghi per le riprese…",
+      "picture": "Caricamento dell’immagine…",
+      "noPlaces": "Non siamo riusciti a caricare i luoghi per le riprese. Riprova tra poco.",
+      "making": "Installazione della mod e creazione del mondo…",
+      "failed": "Impossibile creare il mondo per le riprese.",
+      "create": "Crea",
+      "ready": "Il tuo mondo per le riprese è pronto",
+      "installation": "Riprese: {mod}",
+      "place": "Mondo: {name}",
+      "readyText": "Nel gioco si apre automaticamente l’elenco delle scene. In seguito, fai clic sulla bussola nel tuo inventario.",
+      "play": "Gioca",
+      "cancel": "Annulla",
+      "close": "Chiudi",
+      "lands": {
+        "badlands": "Calanchi",
+        "cherry": "Collina dei ciliegi",
+        "desert": "Deserto",
+        "forest": "Foresta oscura",
+        "jungle": "Giungla",
+        "meadow": "Prato",
+        "mushroom": "Isola dei funghi",
+        "peaks": "Cime innevate",
+        "rocks": "Scogliere rocciose",
+        "savanna": "Savana",
+        "snow": "Pianura innevata",
+        "taiga": "Taiga"
+      }
     }
   },
   "errors": {
@@ -10695,7 +10979,7 @@
     "A data pack with this name is already there.": "È già presente un pacchetto di dati con questo nome.",
     "A demo player name must be 3 to 16 Latin letters, digits or underscores.": "Il nome del giocatore nella demo deve contenere da 3 a 16 lettere latine, cifre o trattini bassi.",
     "A download was redirected to an address the launcher doesn’t trust.": "Un download è stato reindirizzato a un indirizzo non considerato attendibile dal launcher.",
-    "A file changed while the server pack was being made. Try again.": "Un file è cambiato durante la creazione del pacchetto per il server. Riprovi.",
+    "A file changed while the server pack was being made. Try again.": "Un file è cambiato durante la creazione del pacchetto per il server. Riprova.",
     "A file check stopped unexpectedly.": "La verifica dei file si è interrotta in modo imprevisto.",
     "Couldn’t read a file. Add it again.": "Impossibile leggere un file. Aggiungilo di nuovo.",
     "A file in the world has a name that can’t go into a server pack.": "Un file del mondo ha un nome non consentito in un pacchetto per il server.",
@@ -10857,7 +11141,7 @@
     "JVM options must fit on one line, with no control characters.": "Le opzioni JVM devono essere su una sola riga, senza caratteri di controllo.",
     "Couldn’t check Java": "Impossibile verificare Java",
     "Couldn’t start Java.": "Impossibile avviare Java.",
-    "Java was blocked from starting. Your antivirus or system security settings might be stopping it. Allow the launcher’s Java, then try again.": "L'avvio di Java è stato bloccato. La causa potrebbe essere l'antivirus o le impostazioni di sicurezza del sistema. Consenta l'esecuzione di Java usata dal Launcher, poi riprovi.",
+    "Java was blocked from starting. Your antivirus or system security settings might be stopping it. Allow the launcher’s Java, then try again.": "L’avvio di Java è stato bloccato. Potrebbero impedirlo l’antivirus o le impostazioni di sicurezza del sistema. Consenti l’esecuzione della versione di Java usata dal Launcher, poi riprova.",
     "LabyMod doesn’t have a server. For a world with mods, you need Fabric, Quilt, Forge or NeoForge.": "LabyMod non ha un server: per un mondo con mod serve Fabric, Quilt, Forge o NeoForge.",
     "LabyMod isn’t available on this system yet.": "LabyMod non è ancora disponibile su questo sistema.",
     "LabyMod profile": "Profilo LabyMod",
@@ -11015,7 +11299,7 @@
     "Server packs aren’t available for this Minecraft version yet.": "I pacchetti per il server non sono ancora disponibili per questa versione di Minecraft.",
     "Servers with a mod loader aren’t available here.": "I server con un mod loader non sono disponibili qui.",
     "Settings are read-only because they were written by a newer launcher version or could not be read.": "Le impostazioni sono di sola lettura perché sono state salvate da una versione più recente del launcher o non è stato possibile leggerle.",
-    "Couldn’t read your settings, so the defaults are being used. Changes won’t be saved until you restart the launcher.": "Impossibile leggere le impostazioni: verranno usate quelle predefinite. Le modifiche non saranno salvate finché non riavvii il launcher.",
+    "Couldn’t read your settings, so the defaults are being used. Changes won’t be saved until you restart the launcher.": "Impossibile leggere le tue impostazioni. Vengono usate quelle predefinite. Le modifiche non verranno salvate finché non riavvii il Launcher.",
     "Settings were damaged and have been reset to defaults. The damaged file was kept as {file}.": "Le impostazioni erano danneggiate e sono state ripristinate ai valori predefiniti. Il file danneggiato è stato conservato come {file}.",
     "Settings were damaged and restored from the last good copy. The damaged file was kept as {file}.": "Le impostazioni erano danneggiate e sono state ripristinate dall'ultima copia funzionante. Il file danneggiato è stato conservato come {file}.",
     "Sign in again to play.": "Accedi di nuovo per giocare.",
@@ -11166,7 +11450,7 @@
     "The launcher can’t run lwjgl3ify servers yet. A world with mods needs Fabric, Quilt, Forge or NeoForge.": "Il launcher non avvia ancora i server lwjgl3ify: per un mondo con mod serve Fabric, Quilt, Forge o NeoForge.",
     "The launcher doesn’t have this Java.": "Questa versione di Java non è disponibile nel launcher.",
     "The launcher isn’t ready yet.": "Il launcher non è ancora pronto.",
-    "The launcher restarted while this game was running, so its output and exit code are not available. Installing and playing were blocked until it ended.": "Il launcher si è riavviato mentre il gioco era in esecuzione, quindi l'output e il codice di uscita non sono disponibili. Le installazioni e gli avvii del gioco sono rimasti bloccati fino alla sua chiusura.",
+    "The launcher restarted while this game was running, so its output and exit code are not available. Installing and playing were blocked until it ended.": "Il Launcher si è riavviato mentre il gioco era in esecuzione, quindi l’output e il codice di uscita del gioco non sono disponibili. Le installazioni e gli avvii del gioco sono rimasti bloccati fino alla sua chiusura.",
     "The launcher sets {option} itself; window size and fullscreen are separate settings.": "Il launcher imposta {option} automaticamente; le dimensioni della finestra e lo schermo intero si regolano separatamente.",
     "The launcher stopped before this finished. Files it already checked were kept, so start it again to continue.": "Il launcher si è chiuso prima del termine dell'operazione. I file verificati sono stati conservati: riavvia l'operazione per continuare.",
     "The launcher's data folder has disappeared.": "La cartella dei dati del launcher è scomparsa.",
@@ -11267,7 +11551,6 @@
     "Couldn’t find the system settings folder.": "La cartella delle impostazioni di sistema è sconosciuta.",
     "The system's random number generator failed.": "Errore del generatore di numeri casuali del sistema.",
     "Couldn’t start the test process.": "Impossibile avviare il processo di prova.",
-    "Couldn’t read the touch layout.": "Impossibile leggere la disposizione dei comandi touch.",
     "Couldn’t save the touch layout.": "Impossibile salvare la disposizione dei comandi touch.",
     "The transfer was stopped.": "Trasferimento interrotto.",
     "Couldn’t set up the tunnel.": "Impossibile configurare il tunnel.",
@@ -11370,7 +11653,7 @@
     "This pack code no longer works. Ask for a new one.": "Questo codice non rimanda più a un modpack. Chiedine uno nuovo.",
     "This code is now for a different version of the pack. Enter the code again.": "Ora questo codice rimanda a una versione diversa del modpack. Apri di nuovo il codice.",
     "Couldn’t find this collection. Only public collections can be read, so check that it isn’t private.": "Raccolta non trovata. Si possono leggere solo le raccolte pubbliche: controlla che non sia privata.",
-    "This computer has {physicalMib} MiB of memory. The game ({gameMib} MiB), the world server ({serverMib} MiB) and the system ({reserveMib} MiB) need more. Give the server or the game less memory.": "Questo computer ha {physicalMib} MiB di memoria. Il gioco ({gameMib} MiB), il server del mondo ({serverMib} MiB) e il sistema ({reserveMib} MiB) ne richiedono di più. Assegna meno memoria al server o al gioco.",
+    "This computer has {physicalMib} MiB of memory. An open world needs at least {neededMib} MiB: {gameMib} for the game, {serverMib} for the world and {reserveMib} for the system.": "Questo computer ha {physicalMib} MiB di memoria. Un mondo aperto richiede almeno {neededMib} MiB: {gameMib} per il gioco, {serverMib} per il mondo e {reserveMib} per il sistema.",
     "This computer is already in a room. Leave it first.": "Questo computer è già in una stanza. Prima esci dalla stanza.",
     "This computer isn’t connected to a home network.": "Questo computer non è connesso a una rete domestica.",
     "This computer reports {physicalMib} MiB of memory, which leaves less than {minHeapMib} MiB for the game after memory is set aside for the system.": "Questo computer indica {physicalMib} MiB di memoria: dopo aver riservato la memoria per il sistema, restano meno di {minHeapMib} MiB per il gioco.",
@@ -11592,8 +11875,8 @@
     "Your account has already published 5 new modpacks today. Try again tomorrow.": "Il tuo account ha già pubblicato 5 nuovi modpack oggi. Riprova domani.",
     "Your modpacks take up 2 GB in the catalog, which is the most one account can use.": "I tuoi modpack occupano 2 GB nel catalogo: è il limite per un account.",
     "We couldn’t remove your saved sign-in from the system password store. Try signing out again.": "Non è stato possibile rimuovere le credenziali salvate dall'archivio password del sistema. Prova a disconnetterti di nuovo.",
-    "Your sign-in has expired or been revoked. Please sign in again.": "La sua sessione è scaduta o è stata revocata. Acceda di nuovo.",
-    "Your sign-in has expired. Please sign in again.": "La sua sessione è scaduta. Acceda di nuovo.",
+    "Your sign-in has expired or been revoked. Please sign in again.": "La tua sessione è scaduta o è stata revocata. Accedi di nuovo.",
+    "Your sign-in has expired. Please sign in again.": "La tua sessione è scaduta. Accedi di nuovo.",
     "{context}: something went wrong with a file.": "{context}: operazione su file non riuscita.",
     "{context}: your antivirus blocked the file. Add the launcher’s data folder to its exceptions and try again.": "{context}: l'antivirus ha bloccato il file. Aggiungi la cartella dei dati del launcher alle eccezioni dell'antivirus, poi riprova.",
     "{context}: your disk is full. Free up some space and try again.": "{context}: il disco è pieno. Libera spazio e riprova.",
@@ -11771,19 +12054,19 @@
     "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "La precedente eliminazione di questa installazione non è terminata e i suoi file sono ancora in uso. Riavvia il Launcher e riprova.",
     "This file is too large to share.": "Questo file è troppo grande per essere condiviso.",
     "This server's game version isn't known yet.": "La versione del gioco su questo server non è ancora nota.",
-    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Questa versione di Java è per Mac con chip Apple e non può funzionare su questo Mac. Ne scelga un'altra nelle impostazioni del gioco o lasci la scelta al launcher.",
+    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Questa versione di Java è per Mac con chip Apple e non può funzionare su questo Mac. Scegline un’altra nelle impostazioni del gioco oppure lascia la scelta al Launcher.",
     "Handoff failed: the world’s settings are too big.": "Trasferimento dell'hosting non riuscito: le impostazioni del mondo occupano troppo spazio.",
     "Hosting was stopped while the world started.": "L'hosting è stato interrotto durante l'avvio del mondo.",
-    "Java can’t read this folder’s path, so games wouldn’t start from it. Choose a folder whose path has only Latin letters and digits, without “!”.": "Java non riesce a leggere il percorso di questa cartella, quindi i giochi non potrebbero avviarsi da qui. Scelga una cartella il cui percorso contenga solo lettere latine e cifre, senza «!».",
+    "Java can’t read this folder’s path, so games wouldn’t start from it. Choose a folder whose path has only Latin letters and digits, without “!”.": "Java non riesce a leggere il percorso di questa cartella, quindi i giochi non potrebbero avviarsi da qui. Scegli una cartella il cui percorso contenga solo lettere latine e cifre, senza «!».",
     "This world hasn’t been played yet, so it has no files.": "Nessuno ha ancora giocato in questo mondo, quindi non ci sono ancora file.",
-    "A download ended early. Check the internet connection and try again.": "Un download si è interrotto prima del termine. Controlli la connessione a Internet e riprovi.",
+    "A download ended early. Check the internet connection and try again.": "Un download si è interrotto prima del termine. Controlla la connessione a Internet e riprova.",
     "A download source sent the wrong part of the file.": "Una fonte dei download ha inviato la parte sbagliata del file.",
-    "A download source was very slow. Check the internet connection and try again.": "Una fonte dei download rispondeva troppo lentamente. Controlli la connessione a Internet e riprovi.",
-    "A download stopped receiving data. Check the internet connection and try again.": "La ricezione dei dati si è interrotta durante il download. Controlli la connessione a Internet e riprovi.",
+    "A download source was very slow. Check the internet connection and try again.": "Una fonte dei download era molto lenta. Controlla la connessione a Internet e riprova.",
+    "A download stopped receiving data. Check the internet connection and try again.": "La ricezione dei dati si è interrotta durante un download. Controlla la connessione a Internet e riprova.",
     "A download stopped unexpectedly.": "Un download si è interrotto in modo imprevisto.",
     "A downloaded file did not have its expected size.": "Un file scaricato ha una dimensione diversa da quella prevista.",
     "A downloaded file did not match its expected checksum.": "La somma di controllo di un file scaricato non corrisponde a quella prevista.",
-    "A friend’s mod that was still being checked may have added or changed files in the mods folder, so those files were removed. Press Play again to start.": "Una mod di un amico ancora in fase di verifica potrebbe aver aggiunto o modificato file nella cartella delle mod. Per questo, quei file sono stati rimossi. Prema di nuovo «Gioca» per avviare il gioco.",
+    "A friend’s mod that was still being checked may have added or changed files in the mods folder, so those files were removed. Press Play again to start.": "Una mod di un amico che stavamo ancora verificando potrebbe aver aggiunto o modificato dei file nella cartella delle mod, quindi quei file sono stati rimossi. Premi di nuovo «Gioca» per avviare il gioco.",
     "A game file path cannot be passed to LabyMod.": "Impossibile passare a LabyMod il percorso di un file di gioco.",
     "A planned file location is not safe.": "La posizione scelta per un file non è sicura.",
     "A runtime task stopped unexpectedly.": "Un'operazione su Java si è interrotta in modo imprevisto.",
@@ -11795,17 +12078,29 @@
     "Metadata lists the same file with different sizes or hashes.": "Nei metadati della versione, lo stesso file è indicato con dimensioni o somme di controllo diverse.",
     "Modpacks with this loader can’t be shared yet. You can share ones with Fabric, Quilt, Forge, NeoForge or no loader.": "Non puoi ancora condividere modpack con questo mod loader. Puoi condividere quelli con Fabric, Quilt, Forge, NeoForge o senza mod loader.",
     "Saving a download failed": "Impossibile salvare il download",
-    "Some of these files couldn’t be deleted, so the game didn’t start. Close the programs that use them and try again.": "Non è stato possibile eliminare alcuni di questi file, quindi il gioco non si è avviato. Chiuda i programmi che li usano e riprovi.",
+    "Some of these files couldn’t be deleted, so the game didn’t start. Close the programs that use them and try again.": "Non siamo riusciti a eliminare alcuni di questi file, quindi il gioco non si è avviato. Chiudi i programmi che li usano e riprova.",
     "The Java runtime path has no parent folder.": "Il percorso del runtime Java non ha una cartella superiore.",
     "The installation was cancelled.": "Installazione annullata.",
     "The launch stopped unexpectedly.": "L'avvio si è interrotto inaspettatamente.",
     "The runtime location is invalid.": "Il percorso di Java non è valido.",
     "There is not enough free disk space for the download.": "Spazio su disco insufficiente per il download.",
     "Too many native libraries for LabyMod.": "Troppe librerie native per LabyMod.",
-    "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "Non è possibile installare il modpack di questa stanza perché contiene mod che non sono nel suo elenco. Chieda al proprietario di riaprire il mondo con le mod.",
-    "Your device’s clock is wrong. Set the right date and time, then try again.": "La data e l'ora del dispositivo sono sbagliate. Imposti la data e l'ora corrette e riprovi.",
-    "The launcher couldn’t turn some mods back on after the search for the culprit. Close any program that’s using the mods folder and try again.": "Il Launcher non è riuscito a riattivare alcune mod dopo la ricerca della mod responsabile. Chiuda i programmi che usano la cartella mods e riprovi.",
+    "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "Non puoi installare il modpack di questa stanza perché contiene mod che non sono nel suo elenco. Chiedi al proprietario di riaprire il mondo con le mod.",
+    "Your device’s clock is wrong. Set the right date and time, then try again.": "La data e l’ora del tuo dispositivo sono sbagliate. Imposta quelle corrette, poi riprova.",
+    "The launcher couldn’t turn some mods back on after the search for the culprit. Close any program that’s using the mods folder and try again.": "Il Launcher non è riuscito a riattivare alcune mod dopo la ricerca della mod responsabile. Chiudi i programmi che usano la cartella delle mod e riprova.",
     "There’s nothing to bring in here. Choose another launcher’s folder, a mods folder or a zip with a world.": "Qui non c'è nulla da trasferire. Scegli la cartella di un altro launcher, una cartella con mod o un file zip con un mondo.",
-    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "Questo mondo proviene da Minecraft per telefoni e console (Bedrock Edition). Java Edition non può aprirlo."
+    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "Questo mondo proviene da Minecraft per telefoni e console (Bedrock Edition). Java Edition non può aprirlo.",
+    "Your account has already shared 15 new files today. Try again tomorrow.": "Il tuo account ha già condiviso 15 nuovi file oggi. Riprova domani.",
+    "Couldn’t open the layout editor.": "Impossibile aprire l'editor della disposizione.",
+    "Couldn’t save the file.": "Impossibile salvare il file.",
+    "This is not a touch layout.": "Questa non è una disposizione dei comandi touch.",
+    "This layout change can’t be undone anymore.": "Non è più possibile annullare questa modifica alla disposizione.",
+    "Touch controls are only on a phone.": "I comandi touch sono disponibili solo sul telefono.",
+    "Couldn’t load this place’s picture.": "Impossibile caricare l’immagine di questo luogo.",
+    "The mod couldn’t be added to this installation.": "Impossibile aggiungere la mod a questa installazione.",
+    "The mod has no version for this Minecraft version yet.": "La mod non è ancora disponibile per questa versione di Minecraft.",
+    "This filming world is no longer there.": "Questo mondo per le riprese non esiste più.",
+    "This filming world needs a different Minecraft version or mod loader than this installation has.": "Per questo mondo per le riprese serve una versione di Minecraft diversa da quella di questa installazione o un altro mod loader.",
+    "This mod has no filming world.": "Questa mod non ha un mondo per le riprese."
   }
 }

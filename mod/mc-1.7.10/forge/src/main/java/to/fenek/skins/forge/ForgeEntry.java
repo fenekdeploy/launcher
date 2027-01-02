@@ -1,6 +1,8 @@
 package to.fenek.skins.forge;
 
 import to.fenek.skins.game.FenekSkins;
+import to.fenek.skins.probe.Probe;
+import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.Mod;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
 
@@ -14,6 +16,8 @@ public final class ForgeEntry {
         if (!event.getSide().isClient()) {
             return;
         }
+        // Forge lets a mod end the game only through itself.
+        Probe.endWith(() -> FMLCommonHandler.instance().exitJava(0, true));
         FenekSkins.start(event.getModConfigurationDirectory().toPath().getParent(),
                 event.getModMetadata().version);
     }

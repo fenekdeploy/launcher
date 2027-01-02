@@ -11,6 +11,7 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.state.PlayerRenderState;
 import net.minecraft.core.Direction;
 import to.fenek.skins.core.CapeWave;
+import to.fenek.skins.core.Looks;
 
 /**
  * A cape that waves (Minecraft 1.21.5 to 1.21.8, as mc-26.3/screen's, drawn at once into the buffer as these
@@ -49,6 +50,11 @@ public final class WavyCape {
         if (!(model instanceof PlayerCapeModel)) {
             return false;
         }
+        return GlowLayer.draw(Looks.Part.CAPE, pose, () -> put(model, state, pose, buffer, light, overlay));
+    }
+
+    private static void put(Model model, PlayerRenderState state, PoseStack pose, VertexConsumer buffer, int light,
+            int overlay) {
         ModelPart root = model.root();
         ModelPart body = root.getChild("body");
         ModelPart part = body.getChild("cape");
@@ -68,6 +74,5 @@ public final class WavyCape {
         // The hem is the last strip's lower face, so it turns with that strip.
         HEM.compile(pose.last(), buffer, light, overlay, -1);
         pose.popPose();
-        return true;
     }
 }

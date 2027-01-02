@@ -36,6 +36,9 @@ export default tseslint.config(
     rules: {
       ...reactHooks.configs.recommended.rules,
       'react-refresh/only-export-components': ['error', { allowConstantExport: true }],
+      // A written type states what a value is meant to be and catches a change of it, so it
+      // stays even where TypeScript would infer the same.
+      '@typescript-eslint/no-unnecessary-type-annotations': 'off',
       // Rendering upstream or log text as HTML is forbidden by the security policy (doc 07).
       'no-restricted-syntax': [
         'error',

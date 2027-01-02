@@ -49,15 +49,22 @@ class GameLaunch(
   // A native patch (phone.rs, natives_home): libraries this game needs that the
   // APK lacks, every file checked by the core for this game (src-tauri/src/phone_natives.rs).
   val nativesHome: File? = null,
+  // A fix of the engine (phone.rs, engine_home), checked the same way: its files
+  // stand in for the APK's of the same names (src-tauri/src/phone_engine.rs).
+  val engineHome: File? = null,
   // Files of mods this process loads our Android builds for (phone.rs, mod_libraries),
   //a line each as android/game/host/libraries.c reads them.
   val modLibraries: String = "",
+  /** The buttons for the keys of this game's mods. */
+  val modKeys: List<ModKey> = listOf(),
   // What the game screen shows while the game starts (phone.rs, title, facts and cover):
   // the installation's name, its facts line and the picture the interface drew for it
   // (src-tauri/src/icons.rs, COVER_FILE), checked again by GameStart as it opens it.
   val title: String = "",
   val facts: String = "",
   val cover: File? = null,
+  /** The tips it may show meanwhile. */
+  val tips: List<StartTip> = listOf(),
   val dark: Boolean? = null,
   // Whether the launcher's screen closed while this game plays (phone.rs, leave_launcher):
   // the game screen opens it again when the game ends (MainActivity.leaveForGame).
@@ -65,6 +72,9 @@ class GameLaunch(
   // How MobileGlues sends the game's texture updates (phone.rs uploads): as
   // they come (empty) or one of UPLOADS. GameActivity's LAUNCHER_UPLOADS.
   val uploads: String = "",
+  // Whether MobileGlues gives the driver's work a thread of its own (phone.rs
+  // gl_thread): GameActivity's LAUNCHER_GL_THREAD.
+  val glThread: Boolean = false,
   // On a loader of modules, the LWJGL modules the game's own version has (phone.rs,
   // own_lwjgl): of the engine's only these go to the game. Null gives it all of them.
   val lwjglModules: Set<String>? = null,
@@ -84,6 +94,8 @@ class GameLaunch(
     // MAX_FILE_BYTES in src-tauri/src/phone_natives.rs.
     private const val LIBRARY_BYTES = 64L * 1024 * 1024
     private val LIBRARY = Regex("^lib[a-z0-9][a-z0-9_+.-]{0,57}\\.so$")
+    // name_ok in src-tauri/src/phone_engine.rs.
+    private val ENGINE = Regex("^(lib(gl4es|mobileglues|lwjgl(_[a-z0-9]+)*)\\.so|lwjgl(-[a-z0-9]+)*\\.jar)$")
     private const val MAX_BYTES = 1024 * 1024
     private const val MAX_ITEMS = 512
     private const val MAX_TEXT = 256 * 1024
@@ -100,7 +112,7 @@ class GameLaunch(
       "G1MixedGCLiveThresholdPercent", "SharedArchiveFile", "SharedClassListFile",
       "DumpLoadedClassList",
       "ArchiveClassesAtExit", "AOTCache", "AOTConfiguration", "HeapDump", "StartFlightRecording",
-      "FlightRecorder", "ErrorFile",
+      "FlightRecorder", "ErrorFile", "DisableExplicitGC",
     )
     private val REFUSED_D = listOf(
       "-Djava.", "-Djdk.", "-Djavax.", "-Dsun.", "-Djna.", "-Dorg.lwjgl.", "-Dext.",
@@ -310,7 +322,12 @@ class GameLaunch(
       check(nativesHome == null || nativesHomeOk(nativesHome, listOf(run, dir))) {
         "a native patch outside the launcher's runtimes"
       }
+      val engineHome = if (json.isNull("engine_home") || !json.has("engine_home")) null else own(context, json.getString("engine_home"))
+      check(engineHome == null || nativesHomeOk(engineHome, listOf(run, dir), ENGINE)) {
+        "a fix of the engine outside the launcher's runtimes"
+      }
       val modLibraries = modLibraries(json.optJSONArray("mod_libraries"), listOf(run, dir)) { own(context, it) }
+      val modKeys = ModKey.from(json.optJSONArray("mod_keys"), run) { own(context, it) }
       val title = shown(json.optString("title", ""))
       val facts = shown(json.optString("facts", ""))
       val cover =
@@ -319,9 +336,11 @@ class GameLaunch(
       val dark = if (json.isNull("dark") || !json.has("dark")) null else json.opt("dark") as? Boolean
       return GameLaunch(
         run, dir, jvm, classpath, modulePath, lwjgl2, main, strings(json.getJSONArray("args")), renderer, touch, hosts,
-        safeLinks, links, java, javaHome, resolution, pace, mesaHome, nativesHome, modLibraries, title, facts, cover, dark,
+        safeLinks, links, java, javaHome, resolution, pace, mesaHome, nativesHome, engineHome, modLibraries, modKeys, title, facts, cover,
+        StartTips.from(json.optJSONArray("tips")), dark,
         json.optBoolean("leave_launcher", false),
         json.optString("uploads", "").takeIf { it in UPLOADS } ?: "",
+        json.optBoolean("gl_thread", false),
         json.optJSONArray("lwjgl_modules")?.let { strings(it).toSet() },
       )
     }
@@ -391,15 +410,15 @@ class GameLaunch(
       return gameDirs.none { home.path.startsWith(it.path + File.separator) }
     }
 
-    // runtimes/app-natives/<key>, never inside a game's folders, holding plain library
-    // files only.
-    internal fun nativesHomeOk(home: File, gameDirs: List<File>): Boolean {
+    // runtimes/app-natives/<key>, never inside a game's folders, holding plain files with
+    // the names of libraries, or of the engine's files, only.
+    internal fun nativesHomeOk(home: File, gameDirs: List<File>, names: Regex = LIBRARY): Boolean {
       val dir = home.parentFile ?: return false
       if (!SHA256.matches(home.name) || dir.name != "app-natives" || dir.parentFile?.name != "runtimes") return false
       if (gameDirs.any { home.path.startsWith(it.path + File.separator) }) return false
       val files = home.listFiles() ?: return false
       return files.isNotEmpty() && files.size <= 8 &&
-        files.all { it.isFile && it.canonicalFile == it.absoluteFile && LIBRARY.matches(it.name) }
+        files.all { it.isFile && it.canonicalFile == it.absoluteFile && names.matches(it.name) }
     }
 
     // At most 128 files, each a size, a sum and our build in a folder of nativesHomeOk.

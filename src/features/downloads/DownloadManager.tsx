@@ -1,7 +1,9 @@
+import { ErrorLine } from '../../components/ErrorLine';
 import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useBackCloses } from '../../app/useBackCloses';
 import { Button } from '../../components/Button';
+import { HelpTip } from '../../components/HelpTip';
 import { Icon } from '../../components/Icon';
 import { InstanceTile } from '../../components/InstanceTile';
 import { ProgressBar } from '../../components/ProgressBar';
@@ -21,7 +23,14 @@ import { CloudMark } from '../sync/CloudMark';
 import { cloudName, speedText, unbroken } from '../sync/cloudName';
 import { useCloudTransfer } from '../sync/useCloudTransfer';
 import { isCopyFailure, withCopy } from '../undo/copyGuard';
-import { around, detailSentences, percentTail, resultLine, stateLine } from './operationText';
+import {
+  around,
+  detailSentences,
+  packNotes,
+  percentTail,
+  resultLine,
+  stateLine,
+} from './operationText';
 import styles from './DownloadManager.module.css';
 
 const t = strings.downloads;
@@ -624,15 +633,14 @@ export function DownloadManager({
                       label={strings.diagnostics.outcome[result.outcome]}
                       dot={false}
                     />
+                    {packNotes(result) !== '' && (
+                      <HelpTip label={strings.diagnostics.outcome[result.outcome]}>
+                        {packNotes(result)}
+                      </HelpTip>
+                    )}
                   </p>
-                  {/* A failure shows its whole reason: the row grows to hold it. */}
-                  <p
-                    className={[styles.hint, result.outcome !== 'failed' && styles.clamp]
-                      .filter(Boolean)
-                      .join(' ')}
-                  >
-                    {resultLine(result)}
-                  </p>
+                  {/* The whole reason: the row grows to hold it. */}
+                  <p className={styles.hint}>{resultLine(result)}</p>
                   {result.outcome === 'failed' &&
                     result.instanceId !== null &&
                     isCopyFailure(result.error) && (
@@ -655,21 +663,13 @@ export function DownloadManager({
           </ul>
         </div>
       )}
-      {cancel.error !== null && (
-        <p className={styles.error} role="alert">
-          {cancel.error}
-        </p>
-      )}
+      {cancel.error !== null && <ErrorLine className={styles.error}>{cancel.error}</ErrorLine>}
       {(cancelContent.error ?? retryContent.error ?? undoFav.error) !== null && (
-        <p className={styles.error} role="alert">
+        <ErrorLine className={styles.error}>
           {cancelContent.error ?? retryContent.error ?? undoFav.error}
-        </p>
+        </ErrorLine>
       )}
-      {faster.error !== null && (
-        <p className={styles.error} role="alert">
-          {faster.error}
-        </p>
-      )}
+      {faster.error !== null && <ErrorLine className={styles.error}>{faster.error}</ErrorLine>}
       {snapshot.settings.metered && <MeteredLine limitMib={snapshot.settings.monthlyLimitMib} />}
     </section>
   );

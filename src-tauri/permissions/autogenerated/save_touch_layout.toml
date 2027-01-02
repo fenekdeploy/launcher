@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-save-touch-layout"
+description = "Enables the save_touch_layout command without any pre-configured scope."
+commands.allow = ["save_touch_layout"]
+
+[[permission]]
+identifier = "deny-save-touch-layout"
+description = "Denies the save_touch_layout command without any pre-configured scope."
+commands.deny = ["save_touch_layout"]

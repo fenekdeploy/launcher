@@ -1,4 +1,4 @@
-import { useId, useRef, type Ref } from 'react';
+import { useId, useRef, useState, type Ref } from 'react';
 import { Button } from '../../components/Button';
 import { Field } from '../../components/Field';
 import { Icon } from '../../components/Icon';
@@ -9,11 +9,42 @@ import type { LocalWorld, WorldsRoom, WorldsState } from '../../lib/contracts';
 import { formatBytes, gameVersionName } from '../../lib/format';
 import { ipc } from '../../lib/ipc';
 import { onPhone } from '../../lib/phone';
+import { appStore } from '../../lib/store';
 import { strings } from '../../lib/strings';
+import { LeaveOwnWorld, ShortOfMemory, type OwnWorld } from './WorldDialogs';
+import { canJoin } from './useWorlds';
 import { useRoomActions, type RoomActionsApi, type RoomTarget } from './useRoomActions';
 import styles from './Worlds.module.css';
 
 const t = strings.worlds;
+
+/** The installation whose game plays in this room now. */
+function playingIn(room: string): string | null {
+  const state = appStore.getState();
+  if (state.status !== 'ready') return null;
+  const { currentRun, instances } = state.snapshot;
+  const id = currentRun?.kind === 'game' ? currentRun.instanceId : null;
+  return instances.some((i) => i.id === id && i.worldRoom === room) ? id : null;
+}
+
+/** Another game that runs or starts now: this one cannot start, nor its installation
+ * install, beside it. The player's own installation chosen for this room (`mine`) is this
+ * room's game, not another. */
+function otherGame(room: string, mine: string | null): OwnWorld | null {
+  const state = appStore.getState();
+  if (state.status !== 'ready') return null;
+  const { currentRun, activeOperation, instances } = state.snapshot;
+  const id =
+    currentRun?.kind === 'game'
+      ? currentRun.instanceId
+      : activeOperation?.kind === 'launch'
+        ? activeOperation.instanceId
+        : null;
+  if (id === null || id === mine) return null;
+  const instance = instances.find((i) => i.id === id);
+  if (instance === undefined || instance.worldRoom === room) return null;
+  return { kind: 'game', instanceId: instance.id, name: instance.displayName, guests: [] };
+}
 
 /** What can be pressed for a room while this computer neither hosts nor joins it. */
 export function RoomStartButtons({
@@ -21,17 +52,67 @@ export function RoomStartButtons({
   room,
   local,
   state,
+  hosted = null,
   size,
   startRef,
+  onPickGame,
+  onHandoff,
 }: {
   actions: RoomActionsApi;
   room: WorldsRoom;
   local: LocalWorld | null;
   state: WorldsState;
+  /** The room this computer hosts, when it is another one. */
+  hosted?: WorldsRoom | null;
   size?: 'small' | 'normal';
   /** Open for friends or Join: the focus goes there once the EULA is accepted. */
   startRef?: Ref<HTMLButtonElement> | undefined;
+  /** The installations, to play in a single-player world and call friends there. */
+  onPickGame?: (() => void) | undefined;
+  /** Give the world to a friend; absent when nobody can take it. */
+  onHandoff?: (() => void) | undefined;
 }) {
+  // Join was pressed beside the player's own open world: what closes first is asked.
+  const [leavingOwn, setLeavingOwn] = useState<{ own: OwnWorld; join: () => void } | null>(null);
+  const solo = state.solo ?? null;
+  const own = solo?.open ?? null;
+  const joinBy = (join: () => void) => () => {
+    if (actions.busy) return;
+    if (solo !== null && own !== null) {
+      setLeavingOwn({
+        own: {
+          kind: 'single',
+          instanceId: solo.instanceId,
+          name: solo.world?.folder === own.folder ? solo.world.name : own.folder,
+          guests: own.players,
+        },
+        join,
+      });
+      return;
+    }
+    const { hosting } = state;
+    if (hosting !== null) {
+      const modded = room.customMods === true || (room.pack ?? room.lastPack ?? null) !== null;
+      const stays = hosting.beside?.[modded ? 'modded' : 'plain'] !== false;
+      const instanceId = playingIn(hosting.room);
+      if (!stays || instanceId !== null) {
+        setLeavingOwn({
+          own: {
+            kind: stays ? 'stays' : 'closes',
+            instanceId,
+            name: hosted?.name ?? local?.name ?? '',
+            guests:
+              hosting.ended === null
+                ? hosting.players.filter((nick) => nick !== hosted?.ownerNick)
+                : [],
+          },
+          join,
+        });
+        return;
+      }
+    }
+    join();
+  };
   const inRoom = state.preparing !== null || state.hosting !== null || state.guest !== null;
   const owner = room.role === 'owner';
   const pending = actions.busy || undefined;
@@ -72,20 +153,52 @@ export function RoomStartButtons({
           {t.host}
         </Button>
       )}
-      {!owner && room.hosting && !inRoom && (
+      {!owner && room.hosting && canJoin(state) && (
         <Button
           ref={startRef ?? null}
           variant={variant}
           size={sized}
           disabled={state.maintenance}
           aria-disabled={pending}
-          onClick={actions.join}
+          onClick={joinBy(actions.join)}
         >
           {t.join}
         </Button>
       )}
+      {leavingOwn !== null && (
+        <LeaveOwnWorld
+          own={leavingOwn.own}
+          room={room.name}
+          open={own !== null}
+          onLeft={() => {
+            setLeavingOwn(null);
+            leavingOwn.join();
+          }}
+          onClose={() => {
+            setLeavingOwn(null);
+          }}
+        />
+      )}
+      {actions.short !== null && (
+        <ShortOfMemory
+          {...actions.short}
+          onSingle={() => {
+            actions.forgetShort();
+            onPickGame?.();
+          }}
+          onHandoff={
+            onHandoff === undefined
+              ? null
+              : () => {
+                  actions.forgetShort();
+                  onHandoff();
+                }
+          }
+          onClose={actions.forgetShort}
+        />
+      )}
       {/* A world kept open asleep: Join wakes it, then joins once it opens. */}
-      {!owner && !room.hosting && room.sleeping === true && !inRoom && (
+      {!owner && !room.hosting && room.sleeping === true && canJoin(state) && (
         <>
           <Button
             ref={startRef ?? null}
@@ -93,7 +206,7 @@ export function RoomStartButtons({
             size={sized}
             disabled={state.maintenance}
             aria-disabled={pending}
-            onClick={actions.wakeJoin}
+            onClick={joinBy(actions.wakeJoin)}
           >
             {actions.waking ? t.waking : t.join}
           </Button>
@@ -116,15 +229,20 @@ export function RoomStartButtons({
 export function RoomPlayButtons({
   actions,
   roomId,
+  roomName,
   state,
   playRef,
   describedBy,
   size = 'normal',
+  quiet = false,
 }: {
   actions: RoomActionsApi;
   roomId: string;
+  roomName: string;
   state: WorldsState;
   size?: 'small' | 'normal';
+  /** Another room's Play is the main one. */
+  quiet?: boolean;
   playRef?: Ref<HTMLButtonElement> | undefined;
   /** What Play plays, for assistive technology: the room's line. */
   describedBy?: string | undefined;
@@ -145,15 +263,20 @@ export function RoomPlayButtons({
       (actions.consent === null && (!actions.customMods || actions.chosenInstance !== null)));
   const playPending = actions.busy || actions.leaving || !canPlay || undefined;
   const leaving = actions.leaving || undefined;
+  const [other, setOther] = useState<OwnWorld | null>(null);
   const playButton = (
     <Button
       ref={playRef ?? null}
-      variant="primary"
+      variant={quiet ? 'secondary' : 'primary'}
       size={size}
       aria-disabled={playPending}
       aria-describedby={describedBy}
       onClick={() => {
-        if (canPlay) actions.play();
+        if (!canPlay || actions.busy || actions.leaving) return;
+        // The question speaks of a friend's world: the player's own room has none.
+        const running = hosting ? null : otherGame(roomId, actions.chosenInstance);
+        if (running === null) actions.play();
+        else setOther(running);
       }}
     >
       {size === 'normal' && <Icon name="play" size={18} />}
@@ -189,6 +312,21 @@ export function RoomPlayButtons({
         </Button>
       )}
       {actions.pin}
+      {other !== null && (
+        <LeaveOwnWorld
+          own={other}
+          room={roomName}
+          open={false}
+          onLeft={() => {
+            setOther(null);
+            // The world may have gone meanwhile: nothing to play in then.
+            if (canPlay && !actions.busy && !actions.leaving) actions.play();
+          }}
+          onClose={() => {
+            setOther(null);
+          }}
+        />
+      )}
     </>
   );
 }

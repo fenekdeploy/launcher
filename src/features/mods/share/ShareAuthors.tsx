@@ -15,7 +15,7 @@ import type {
   ModsShareAuthors,
   ModsShareMembers,
 } from '../../../lib/contracts';
-import { describeIpcError, ipc } from '../../../lib/ipc';
+import { describeIpcError, ipc, saidAs } from '../../../lib/ipc';
 import { strings } from '../../../lib/strings';
 import catalog from '../Catalog.module.css';
 import s from './ShareAuthors.module.css';
@@ -93,7 +93,8 @@ function AddDialog({
       (members) => {
         if (live) setFriends(members.friends.filter((f) => !taken.has(f.id)));
       },
-      () => {
+      (e: unknown) => {
+        saidAs(strings.mods.code.membersFailed, e);
         if (live) setFriends('failed');
       },
     );

@@ -142,6 +142,26 @@ fn the_agent_prints_the_words_the_launcher_reads() {
     assert!(source.contains(&format!("\"{AGENT_FAILED}: \"")));
 }
 
+/// A signed jar from before a part of the agent was added must not take the built-in
+/// one's place: every part that `Agent.java` starts is one the launcher asks for.
+#[test]
+fn a_signed_agent_holds_every_part_the_built_in_one_starts() {
+    let source = include_str!("../../../java/compat-agent/src/to/fenek/compat/Agent.java");
+    let mut parts = 0;
+    for line in source.lines().map(str::trim) {
+        let Some((part, _)) = line
+            .split_once(".install(")
+            .or_else(|| line.split_once(".turnOff("))
+        else {
+            continue;
+        };
+        parts += 1;
+        let class = format!("to/fenek/compat/{part}.class");
+        assert!(AGENT_CLASSES.contains(&class.as_str()), "{class}");
+    }
+    assert!(parts >= 14, "{parts}");
+}
+
 #[test]
 fn the_closed_servers_go_through_the_agent() {
     let temp = tempfile::tempdir().unwrap();

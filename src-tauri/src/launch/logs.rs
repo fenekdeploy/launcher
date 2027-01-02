@@ -56,6 +56,42 @@ pub fn opens_game_window(text: &str) -> bool {
     shows_game_window(text) || WINDOW_OPEN_MARKERS.iter().any(|m| text.contains(m))
 }
 
+/// Whether a run is past its loading, for a game whose window stopped responding:
+/// closed before the main menu, a large pack was only still loading. Stricter than
+/// [`shows_game_window`], whose first lines come minutes before a pack's menu.
+#[derive(Debug, Default)]
+pub struct Loaded {
+    /// Forge up to 1.12.2 makes the textures before most of its mods load.
+    old_forge: bool,
+    done: bool,
+}
+
+impl Loaded {
+    /// Reads the next line; true once the game has its menu.
+    pub fn line(&mut self, text: &str) -> bool {
+        if self.done {
+            return true;
+        }
+        self.old_forge |= text.contains("Forge Mod Loader version ");
+        // A world or its chat, for the versions that never name their textures.
+        self.done = text.contains("Starting integrated minecraft server")
+            || text.contains("[CHAT]")
+            || if self.old_forge {
+                text.contains("Forge Mod Loader has successfully loaded")
+            } else {
+                // 1.7's last one is the items'.
+                [
+                    "minecraft:textures/atlas/",
+                    "textures-atlas",
+                    "textures/items-atlas",
+                ]
+                .iter()
+                .any(|atlas| text.contains(atlas))
+            };
+        self.done
+    }
+}
+
 /// When a game on LWJGL 2 on a Mac has its window. It logs "LWJGL Version:", one of the
 /// [`WINDOW_OPEN_MARKERS`], just before it makes the window, and macOS may end it right
 /// then: only what the game logs after that shows that the window is there.
@@ -286,6 +322,45 @@ mod tests {
             assert!(!entry(words), "{words}");
         }
         assert!(entry("Found 0 mods to load"));
+    }
+
+    #[test]
+    fn a_game_is_loaded_at_its_menu_and_not_at_its_window() {
+        let loaded = |lines: &[&str]| {
+            let mut game = Loaded::default();
+            lines.iter().fold(false, |_, line| game.line(line))
+        };
+        assert!(!loaded(&[]));
+        // The window is there, and the mods still load.
+        let window = [
+            "[main/INFO] [earlydisplay/]: GL info: NVIDIA GeForce RTX",
+            "[Render thread/INFO]: Backend library: LWJGL version 3.3.1+7",
+            "[Render thread/INFO]: Reloading ResourceManager: vanilla, mod_resources",
+        ];
+        assert!(!loaded(&window));
+        let atlas =
+            "[Render thread/INFO]: Created: 1024x1024x4 minecraft:textures/atlas/blocks.png-atlas";
+        assert!(loaded(&[window[2], atlas]));
+        // It stays loaded.
+        assert!(loaded(&[atlas, window[2]]));
+        let old = [
+            "[main/INFO] [FML]: Forge Mod Loader version 14.23.5.2859 for Minecraft 1.12.2 loading",
+            "[Client thread/INFO]: Created: 16x16 textures-atlas",
+        ];
+        assert!(!loaded(&old));
+        assert!(loaded(&old[1..]));
+        let blocks = "[Client thread/INFO]: Created: 512x256 textures/blocks-atlas";
+        let items = "[Client thread/INFO]: Created: 256x256 textures/items-atlas";
+        assert!(!loaded(&[blocks]));
+        assert!(loaded(&[blocks, items]));
+        assert!(!loaded(&[old[0], blocks, items]));
+        assert!(loaded(&[
+            old[0],
+            "[Client thread/INFO] [FML]: Forge Mod Loader has successfully loaded 142 mods",
+        ]));
+        assert!(loaded(&[
+            "[INFO] Starting integrated minecraft server version 1.5.2"
+        ]));
     }
 
     #[test]

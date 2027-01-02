@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-read-touch-code"
+description = "Enables the read_touch_code command without any pre-configured scope."
+commands.allow = ["read_touch_code"]
+
+[[permission]]
+identifier = "deny-read-touch-code"
+description = "Denies the read_touch_code command without any pre-configured scope."
+commands.deny = ["read_touch_code"]

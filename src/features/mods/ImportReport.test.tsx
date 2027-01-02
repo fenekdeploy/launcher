@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { mockIPC } from '@tauri-apps/api/mocks';
 import { describe, expect, it } from 'vitest';
 import type { ModsImportCheck } from '../../lib/contracts';
+import { strings } from '../../lib/strings';
 import { instanceFixture } from '../../test/fixtures';
 import { ImportBand } from './ImportReport';
 
@@ -82,5 +83,17 @@ describe('ImportBand', () => {
       expect(calls).toContain('mods_import_report');
     });
     expect(screen.queryByRole('region')).toBeNull();
+  });
+
+  it('counts each kind of what stays in a folder', async () => {
+    setup({
+      ...report,
+      from: 'folder',
+      missing: [
+        { path: 'mods/a.jar', title: 'Looked for', state: 'searching', offer: null },
+      ] as never,
+      left: { skins: 3, launcher: 4, programs: 5, logs: 6, other: 7, client: 0 },
+    });
+    expect(await screen.findByText(strings.mods.bringIn.report.bandFolder)).toBeVisible();
   });
 });

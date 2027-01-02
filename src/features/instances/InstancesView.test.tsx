@@ -10,6 +10,7 @@ import type {
   UserData,
 } from '../../lib/contracts';
 import { instanceFixture, snapshotFixture } from '../../test/fixtures';
+import { forgetMoods } from './moods/useMoods';
 import { InstancesView } from './InstancesView';
 
 const nothingInside: UserData = {
@@ -618,6 +619,36 @@ describe('InstancesView', () => {
       place: 'installs',
       refresh: false,
     });
+  });
+
+  it('leads to an installation by mood when there is none', async () => {
+    forgetMoods();
+    const mood = (key: string, title: string, icon: string) => ({
+      key,
+      titles: { en: title },
+      notes: {},
+      icon,
+      blocks: [],
+      preset: [],
+    });
+    mockIPC((cmd) => {
+      if (cmd === 'list_supported_versions') return versions;
+      if (cmd !== 'mods_moods') return null;
+      return {
+        games: [{ game: '1.21.1', loader: 'neoforge' }],
+        game: '1.21.1',
+        loader: 'neoforge',
+        base: { mods: 0, size: 0, projects: [] },
+        moods: [mood('adventure', 'Adventure', 'compass'), mood('tech', 'Machines', 'wrench')],
+        blocks: [],
+        apart: [],
+      };
+    });
+    render(<InstancesView snapshot={snapshot([])} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Machines' }));
+    expect(await screen.findByRole('heading', { name: 'Build by mood' })).toBeVisible();
+    expect(screen.getByRole('radio', { name: /^Machines/ })).toBeChecked();
+    forgetMoods();
   });
 
   it('asks for no server ads while the feed is switched off', async () => {

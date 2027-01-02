@@ -497,7 +497,8 @@ pub fn read_answer(
         200 => {}
         428 => return Step::Work,
         401 if signed_in => return Step::Token,
-        429 => return Step::Done(Helped::Limit { signed_in }),
+        // The hour's limit of an address is not the player's day.
+        429 if value["error"] == "day" => return Step::Done(Helped::Limit { signed_in }),
         422 => return Step::Done(Helped::Report),
         _ => return Step::Done(Helped::Busy),
     }

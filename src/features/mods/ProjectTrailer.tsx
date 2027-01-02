@@ -15,7 +15,7 @@ function ownFile(url: string | null): url is string {
 }
 
 /** Plays it: YouTube's video in the feed's player, else our own file in a window. */
-function usePlay(project: ModsProject, trailer: ModsTrailer) {
+function usePlay(project: ModsProject, trailer: ModsTrailer, wide = false) {
   const [own, setOwn] = useState<string | null>(null);
   const play = () => {
     if (trailer.youtube !== null) {
@@ -30,14 +30,20 @@ function usePlay(project: ModsProject, trailer: ModsTrailer) {
   const dialog =
     own === null ? null : (
       <Dialog
-        title={`${project.title} · ${strings.mods.project.trailer}`}
+        title={`${project.title} · ${wide ? strings.mods.project.videoReview : strings.mods.project.trailer}`}
         onClose={() => {
           setOwn(null);
         }}
         screen
         full
       >
-        <video className={styles.trailerVideo} src={own} controls autoPlay playsInline />
+        <video
+          className={wide ? styles.trailerVideoWide : styles.trailerVideo}
+          src={own}
+          controls
+          autoPlay
+          playsInline
+        />
       </Dialog>
     );
   return { play, dialog };
@@ -85,6 +91,79 @@ export function TrailerRow({ project, trailer }: { project: ModsProject; trailer
           <Poster trailer={trailer} />
         </span>
         <span className={styles.trailerRowWords}>{strings.mods.project.trailer}</span>
+      </button>
+      {dialog}
+    </>
+  );
+}
+
+/** "Watch, 5 minutes", or the plain words where the length is not known. */
+function watchWords(video: ModsTrailer): string {
+  const t = strings.mods.project;
+  return video.seconds === null
+    ? t.videoReview
+    : t.videoWatch({ count: Math.max(1, Math.round(video.seconds / 60)) });
+}
+
+/** The project's videos over the written review: the long one first, the short trailer beside
+ * it, each named, since they stand together. */
+export function VideoStrip({
+  project,
+  video,
+  trailer,
+}: {
+  project: ModsProject;
+  video: ModsTrailer;
+  trailer: ModsTrailer | null;
+}) {
+  return (
+    <ul className={styles.gallery}>
+      <NamedTile project={project} video={video} wide />
+      {trailer !== null && <NamedTile project={project} video={trailer} wide={false} />}
+    </ul>
+  );
+}
+
+function NamedTile({
+  project,
+  video,
+  wide,
+}: {
+  project: ModsProject;
+  video: ModsTrailer;
+  wide: boolean;
+}) {
+  const t = strings.mods.project;
+  const { play, dialog } = usePlay(project, video, wide);
+  return (
+    <li>
+      <button type="button" className={styles.videoTile} onClick={play}>
+        <span className={[styles.thumb, styles.trailerShot].join(' ')}>
+          <Poster trailer={video} />
+        </span>
+        <span className={styles.videoWords}>
+          <strong>{wide ? t.videoReview : t.trailer}</strong>
+          {wide && video.seconds !== null && <span>{watchWords(video)}</span>}
+        </span>
+      </button>
+      {dialog}
+    </li>
+  );
+}
+
+/** The long one as a row under the project's card on a phone. */
+export function VideoReviewRow({ project, video }: { project: ModsProject; video: ModsTrailer }) {
+  const { play, dialog } = usePlay(project, video, true);
+  return (
+    <>
+      <button type="button" className={styles.trailerRow} onClick={play}>
+        <span className={[styles.trailerRowShot, styles.trailerRowWide].join(' ')}>
+          <Poster trailer={video} />
+        </span>
+        <span className={styles.videoWords}>
+          <strong>{strings.mods.project.videoReview}</strong>
+          {video.seconds !== null && <span>{watchWords(video)}</span>}
+        </span>
       </button>
       {dialog}
     </>

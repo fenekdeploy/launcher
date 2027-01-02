@@ -1,0 +1,161 @@
+{
+  "about": "The versions of Forge's and NeoForge's own installer tools whose work the launcher does itself, each compared with the tool byte for byte. `like` names the habits it works by (src-tauri/src/loader/tools.rs). Add a line only after comparing that very version byte for byte, for the game and for a server: NeoForge declares no hash, so a wrong line would go unseen. A version that is not here stays with the installer's own tool; the nightly \"Loader builds\" check finds new ones. Taking a line out hands that version back to its tool.",
+  "tools": [
+    {
+      "tool": "net.minecraftforge:binarypatcher:1.0.5",
+      "like": "forge-patcher-1.0.5"
+    },
+    {
+      "tool": "net.minecraftforge:binarypatcher:1.0.6",
+      "like": "forge-patcher-1.0.6"
+    },
+    {
+      "tool": "net.minecraftforge:binarypatcher:1.0.7",
+      "like": "forge-patcher-1.0.7"
+    },
+    {
+      "tool": "net.minecraftforge:binarypatcher:1.0.12",
+      "like": "forge-patcher-1.0.7"
+    },
+    {
+      "tool": "net.minecraftforge:binarypatcher:1.1.1",
+      "like": "forge-patcher-1.0.7"
+    },
+    {
+      "tool": "net.minecraftforge:binarypatcher:1.2.0",
+      "like": "forge-patcher-1.2"
+    },
+    {
+      "tool": "net.minecraftforge:binarypatcher:1.3.0",
+      "like": "forge-patcher-1.3"
+    },
+    {
+      "tool": "net.minecraftforge:binarypatcher:1.3.1",
+      "like": "forge-patcher-1.3"
+    },
+    {
+      "tool": "net.minecraftforge:binarypatcher:1.3.4",
+      "like": "forge-patcher-1.3"
+    },
+    {
+      "tool": "net.neoforged.installertools:binarypatcher:2.1.1",
+      "like": "neoforge-patcher-2"
+    },
+    {
+      "tool": "net.neoforged.installertools:binarypatcher:2.1.2",
+      "like": "neoforge-patcher-2"
+    },
+    {
+      "tool": "net.neoforged.installertools:binarypatcher:2.1.2:fatjar",
+      "like": "neoforge-patcher-2"
+    },
+    {
+      "tool": "net.neoforged.installertools:binarypatcher:2.1.7:fatjar",
+      "like": "neoforge-patcher-2"
+    },
+    {
+      "tool": "net.neoforged.installertools:binarypatcher:3.0.5:fatjar",
+      "like": "neoforge-patcher-3"
+    },
+    {
+      "tool": "net.neoforged.installertools:binarypatcher:3.0.13:fatjar",
+      "like": "neoforge-patcher-3"
+    },
+    {
+      "tool": "net.neoforged.installertools:installertools:4.0.6:fatjar",
+      "like": "neoforge-bundle-4.0.6"
+    },
+    {
+      "tool": "net.neoforged.installertools:installertools:4.0.12:fatjar",
+      "like": "neoforge-bundle-4"
+    },
+    {
+      "tool": "net.neoforged.installertools:installertools:4.0.17:fatjar",
+      "like": "neoforge-bundle-4"
+    },
+    {
+      "tool": "net.minecraftforge:ForgeAutoRenamingTool:0.1.17:all",
+      "like": "renamer-0.1.17"
+    },
+    {
+      "tool": "net.minecraftforge:ForgeAutoRenamingTool:0.1.22:all",
+      "like": "renamer-0.1.17"
+    },
+    {
+      "tool": "net.minecraftforge:ForgeAutoRenamingTool:0.1.25:all",
+      "like": "renamer-0.1.25"
+    },
+    {
+      "tool": "net.minecraftforge:ForgeAutoRenamingTool:1.0.2:all",
+      "like": "renamer-1.0"
+    },
+    {
+      "tool": "net.minecraftforge:ForgeAutoRenamingTool:1.0.5:all",
+      "like": "renamer-1.0"
+    },
+    {
+      "tool": "net.minecraftforge:ForgeAutoRenamingTool:1.0.6",
+      "like": "renamer-1.0"
+    },
+    {
+      "tool": "net.neoforged:AutoRenamingTool:1.0.12:all",
+      "like": "renamer-1.0"
+    },
+    {
+      "tool": "net.neoforged:AutoRenamingTool:1.0.13:all",
+      "like": "renamer-1.0"
+    },
+    {
+      "tool": "net.neoforged:AutoRenamingTool:2.0.3:all",
+      "like": "renamer-1.0"
+    },
+    {
+      "tool": "net.neoforged:AutoRenamingTool:2.0.4:all",
+      "like": "renamer-1.0"
+    },
+    {
+      "tool": "net.neoforged:AutoRenamingTool:2.0.11:all",
+      "like": "renamer-2.0.11"
+    },
+    {
+      "tool": "net.minecraftforge:jarsplitter:1.1.4",
+      "like": "splitter-1.1.2"
+    },
+    {
+      "tool": "net.minecraftforge:installertools:1.4.0",
+      "like": "names-1"
+    },
+    {
+      "tool": "net.minecraftforge:installertools:1.4.3",
+      "like": "names-1"
+    },
+    {
+      "tool": "net.neoforged.installertools:jarsplitter:2.1.1",
+      "like": "splitter-1.1.2"
+    },
+    {
+      "tool": "net.neoforged.installertools:jarsplitter:2.1.2",
+      "like": "splitter-1.1.2"
+    },
+    {
+      "tool": "net.neoforged.installertools:jarsplitter:2.1.7",
+      "like": "splitter-1.1.2"
+    },
+    {
+      "tool": "net.neoforged.installertools:jarsplitter:3.0.5",
+      "like": "splitter-1.1.2"
+    },
+    {
+      "tool": "net.neoforged.installertools:jarsplitter:3.0.13",
+      "like": "splitter-1.1.2"
+    },
+    {
+      "tool": "net.minecraftforge:jarsplitter:1.1.0",
+      "like": "splitter-1.1.0"
+    },
+    {
+      "tool": "net.minecraftforge:jarsplitter:1.1.2",
+      "like": "splitter-1.1.2"
+    }
+  ]
+}

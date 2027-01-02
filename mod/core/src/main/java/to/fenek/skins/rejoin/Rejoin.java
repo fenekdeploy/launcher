@@ -56,6 +56,11 @@ public final class Rejoin {
 
     private Rejoin() {}
 
+    /** Whether the launcher shares a folder with this game at all. */
+    static boolean shared() {
+        return Invite.folder(System.getProperty(Invite.PROPERTY)) != null;
+    }
+
     /** What the launcher wrote now; {@link #NONE} without the shared folder or the file. */
     public static Word word() {
         Path folder = Invite.folder(System.getProperty(Invite.PROPERTY));

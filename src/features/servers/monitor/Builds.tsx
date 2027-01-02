@@ -253,7 +253,7 @@ export function Countdown({
     <section className={styles.countdown} aria-live="polite" aria-label={b.joinNow}>
       <ServerIcon name={serverName} icon={icon} size="large" />
       <div className={styles.countdownText}>
-        <span>
+        <span className={styles.countdownWords}>
           <strong>{b.countdown({ seconds: left })}</strong>{' '}
           <span className={styles.countdownWhat}>
             <bdi>{serverName}</bdi> · <bdi>{buildName}</bdi>
@@ -263,9 +263,6 @@ export function Countdown({
           <span className={styles.countdownFill} />
         </span>
       </div>
-      <Button variant="secondary" size="large" onClick={onCancel}>
-        {b.cancel}
-      </Button>
       <Button
         variant="primary"
         size="large"
@@ -277,6 +274,9 @@ export function Countdown({
       >
         <Icon name="play" size={18} />
         {b.joinNow}
+      </Button>
+      <Button variant="secondary" size="large" onClick={onCancel}>
+        {b.cancel}
       </Button>
     </section>
   );

@@ -12,6 +12,9 @@ import to.fenek.skins.core.SkinImage;
 import to.fenek.skins.core.Skins;
 import to.fenek.skins.core.Texture;
 import to.fenek.skins.probe.Probe;
+import to.fenek.skins.probe.WorldOpener;
+import to.fenek.skins.rejoin.RejoinWatch;
+import to.fenek.skins.touch.Cover;
 import to.fenek.skins.touch.Touch;
 import com.mojang.authlib.GameProfile;
 import com.mojang.blaze3d.platform.NativeImage;
@@ -28,6 +31,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.events.ContainerEventHandler;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Overlay;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
@@ -96,15 +101,24 @@ public final class FenekSkins implements Skins.Sink {
     public static synchronized void start(Path gameDir, String version) {
         if (instance == null) {
             instance = new FenekSkins(gameDir, version);
-            // "Find the culprit in this world": the world's ticks, if the launcher asks.
+            // "Find the culprit in this world": the world's ticks, if the launcher asks,
+            // and opening it before 1.20, which has no Quick Play.
             Probe.world(() -> {
                 IntegratedServer server = Minecraft.getInstance().getSingleplayerServer();
                 return server == null ? -1 : server.getTickCount();
-            });
+            }, folder -> Minecraft.getInstance().execute(() -> {
+                try {
+                    WorldOpener.open(Minecraft.getInstance(), Screen.class, folder);
+                } catch (ReflectiveOperationException e) {
+                    // The menu stays, and the launcher asks the player.
+                }
+            }));
             // "Find the culprit": says when the menu is shown, if the launcher asks.
             Probe.start(Minecraft::getInstance, Screen.class, Overlay.class, TitleScreen.class);
             // Parental control: the minutes left above the hotbar, then the game closes.
             SafeLine.start();
+            // "Connection to the world lost": a room's world is waited for and joined again.
+            RejoinWatch.start(new RestartWatch());
             // Buttons by the player's state on a phone (stage 4), if the launcher asks.
             Touch.start(new Touch.Look() {
                 @Override
@@ -148,6 +162,17 @@ public final class FenekSkins implements Skins.Sink {
                     // A screen's size is the menus' size; the window's getter came in 1.15.
                     Screen screen = Minecraft.getInstance().screen;
                     return screen == null ? null : new int[] {screen.width, screen.height};
+                }
+
+                // What the open menu has to press, for the phone's own keys to step aside.
+                @Override
+                public Object screen() {
+                    return Minecraft.getInstance().screen;
+                }
+
+                @Override
+                public void parts(Object screen, List<Cover.Part> into) {
+                    Cover.read(screen, GuiEventListener.class, ContainerEventHandler.class, into);
                 }
 
                 @Override
@@ -366,11 +391,11 @@ public final class FenekSkins implements Skins.Sink {
             registered.remove(texture.key());
             for (ResourceLocation frame : known.frames) {
                 glows.remove(frame);
-                Minecraft.getInstance().getTextureManager().release(frame);
+                forget(frame);
             }
             for (ResourceLocation glow : known.glows) {
                 if (glow != null) {
-                    Minecraft.getInstance().getTextureManager().release(glow);
+                    forget(glow);
                 }
             }
         }
@@ -423,10 +448,10 @@ public final class FenekSkins implements Skins.Sink {
             // The frames registered before it failed go too.
             for (int f = 0; f < frames.length; f++) {
                 if (frames[f] != null) {
-                    Minecraft.getInstance().getTextureManager().release(frames[f]);
+                    forget(frames[f]);
                 }
                 if (glows[f] != null) {
-                    Minecraft.getInstance().getTextureManager().release(glows[f]);
+                    forget(glows[f]);
                 }
             }
             return null;
@@ -436,6 +461,20 @@ public final class FenekSkins implements Skins.Sink {
     /** NativeImage keeps pixels as ABGR; the same swap turns ARGB back. */
     private static int abgrToArgb(int pixel) {
         return (pixel & 0xFF00FF00) | (pixel & 0x00FF0000) >>> 16 | (pixel & 0x000000FF) << 16;
+    }
+
+    /**
+     * Frees a texture. Until 1.16.5 the game's own release frees only the number the graphics
+     * driver gave it and keeps the texture on its list, and registering the same name again
+     * frees that number once more, by then another texture's: a hat turned white, or wore the
+     * picture of a bag. Closed here, the old one holds no number any more.
+     */
+    private static void forget(ResourceLocation id) {
+        Object texture = Minecraft.getInstance().getTextureManager().getTexture(id);
+        Minecraft.getInstance().getTextureManager().release(id);
+        if (texture instanceof DynamicTexture) {
+            ((DynamicTexture) texture).close();
+        }
     }
 
     private static void register(ResourceLocation id, NativeImage image) {

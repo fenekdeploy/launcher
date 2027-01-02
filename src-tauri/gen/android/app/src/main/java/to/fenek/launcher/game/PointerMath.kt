@@ -96,6 +96,18 @@ class GameSlots(val width: Int, val height: Int, val corners: IntArray) {
   override fun equals(other: Any?) =
     other is GameSlots && other.width == width && other.height == height && other.corners.contentEquals(corners)
 
+  // Whether a slot is inside a rectangle of a view `across` by `down`.
+  fun hits(left: Float, top: Float, right: Float, bottom: Float, across: Float, down: Float): Boolean {
+    if (across <= 0f || down <= 0f) return false
+    val x = width / across
+    val y = height / down
+    for (i in 0 until corners.size - 1 step 2) {
+      val inX = corners[i] < right * x && corners[i] + SLOT > left * x
+      if (inX && corners[i + 1] < bottom * y && corners[i + 1] + SLOT > top * y) return true
+    }
+    return false
+  }
+
   override fun hashCode() = width + 31 * height + 961 * corners.contentHashCode()
 
   companion object {

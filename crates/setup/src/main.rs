@@ -23,7 +23,7 @@
 //!
 //! With `--uninstall` it removes the launcher instead (`remove`, `uninstall`): 0
 //! removed, 1 bad command line, 2 the folders cannot be found, 7 the window could not
-//! open, 10 the player closed the window, 11 the NSIS package's uninstaller failed,
+//! open, 10 the player closed the window, 11 `launcher.exe` could not be removed,
 //! 12 no launcher in this program's folder, 14 another installer is already running,
 //! 15 the game the launcher started still runs (`--silent`: nothing was removed).
 #![cfg_attr(windows, windows_subsystem = "windows")]
@@ -195,6 +195,7 @@ fn main() -> ExitCode {
             // A creator's link named the file.
             args.creator = creator::of_this_program();
             args.link = creator::link_of_this_program();
+            args.invite = creator::invite_of_this_program();
             args.look = look::of_this_program();
             ExitCode::from(run(&args))
         }

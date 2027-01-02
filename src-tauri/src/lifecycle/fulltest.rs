@@ -25,10 +25,55 @@ pub const PORT_VARIABLE: &str = "LAUNCHER_FULLTEST_PORT";
 const WRY_ARGUMENTS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection \
      --autoplay-policy=no-user-gesture-required";
 
+/// The variable that names the folder the test's launcher takes for its own one
+/// (`location::app_folders`): the test of a move to another disk
+/// (.github/fulltest/move.ps1) needs a launcher with the default data folder, which
+/// on a person's computer is their own launcher's.
+pub const HOME_VARIABLE: &str = "LAUNCHER_FULLTEST_HOME";
+
+/// The launcher's own folder the test names. When it names one that will not do, the
+/// launcher ends here, before any data is opened: the usual folder is the owner's.
+pub fn home() -> Option<std::path::PathBuf> {
+    match folder_from(std::env::var_os(HOME_VARIABLE)) {
+        Ok(home) => home,
+        Err(refused) => {
+            eprintln!("{refused}");
+            std::process::exit(2);
+        }
+    }
+}
+
+/// None without the variable; otherwise a whole path of a folder that is there, or a refusal.
+fn folder_from(
+    value: Option<std::ffi::OsString>,
+) -> Result<Option<std::path::PathBuf>, &'static str> {
+    let Some(folder) = value.map(std::path::PathBuf::from) else {
+        return Ok(None);
+    };
+    if folder.is_absolute() && folder.is_dir() {
+        Ok(Some(folder))
+    } else {
+        Err("the test's folder for the launcher is not there")
+    }
+}
+
+/// The variable that names a folder the launcher takes for a second disk when the
+/// computer has none: a disk of the test's own would need an administrator's rights.
+pub const DISK_VARIABLE: &str = "LAUNCHER_FULLTEST_DISK";
+
+/// The folder that stands for a second disk, when the test names a whole one.
+pub fn second_disk() -> Option<std::path::PathBuf> {
+    folder_from(std::env::var_os(DISK_VARIABLE)).ok().flatten()
+}
+
 /// The main window's WebView2 arguments with the debugging port, and the data folder
-/// they need, when the variable names a port.
+/// they need, when the variable names a port. With [`home`] it is that folder, where a
+/// player's launcher keeps it.
 pub fn browser_arguments() -> Option<(String, std::path::PathBuf)> {
     let arguments = arguments_for(std::env::var(PORT_VARIABLE).ok().as_deref())?;
+    if let Some(home) = home() {
+        return Some((arguments, home));
+    }
     let beside = std::env::current_exe().ok()?.parent()?.to_path_buf();
     Some((
         arguments,
@@ -370,6 +415,18 @@ mod tests {
             std::fs::write(&file, text).unwrap();
             assert_eq!(free_from(&file), free, "{text:?}");
         }
+    }
+
+    #[test]
+    fn a_wrong_folder_is_refused_and_never_the_usual_one() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().to_path_buf();
+        assert_eq!(folder_from(None), Ok(None));
+        assert_eq!(folder_from(Some(path.clone().into())), Ok(Some(path)));
+        for junk in ["", "launcher-home", ".."] {
+            assert!(folder_from(Some(junk.into())).is_err(), "{junk:?}");
+        }
+        assert!(folder_from(Some(dir.path().join("not-there").into())).is_err());
     }
 
     #[test]

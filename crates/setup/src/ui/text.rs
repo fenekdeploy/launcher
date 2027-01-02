@@ -16,6 +16,7 @@ use std::sync::{LazyLock, OnceLock};
 
 use i18n_fmt::{Arg, fill};
 
+use super::layout::Code;
 use super::{Action, Span};
 use crate::found::{Found, Launcher};
 use crate::winpath::PathProblem;
@@ -1128,8 +1129,8 @@ pub fn kept_note(lang: Lang, bytes: u64) -> String {
     lang.say("un.kept_note", &[("size", Arg::Text(&size(lang, bytes)))])
 }
 
-/// "Couldn't finish uninstalling. Error code: 2. Close the launcher…".
-pub fn remove_failed(lang: Lang, code: Option<i32>) -> String {
+/// "Couldn't finish uninstalling. Error code: E-32. Close the launcher…".
+pub fn remove_failed(lang: Lang, code: Option<Code>) -> String {
     match code {
         Some(c) => lang.say("un.failed_code", &[("code", Arg::Text(&c.to_string()))]),
         None => lang.say("un.failed_plain", &[]),
@@ -1226,7 +1227,7 @@ mod tests {
         assert!(accounts.contains("Credential Manager"), "{accounts}");
         assert_ne!(accounts, removed(Lang::En, true, false, false, r"D:\Games"));
         assert!(removed(Lang::Ru, true, false, true, r"D:\Games").contains("диспетчере"));
-        assert!(remove_failed(Lang::En, Some(2)).contains(" 2"));
+        assert!(remove_failed(Lang::En, Some(Code('E', 32))).contains(" E-32"));
         assert!(!remove_failed(Lang::En, None).contains('{'));
     }
 

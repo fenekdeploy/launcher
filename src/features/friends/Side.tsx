@@ -1,3 +1,4 @@
+import { ErrorLine } from '../../components/ErrorLine';
 import { useId } from 'react';
 import { Button } from '../../components/Button';
 import { Icon } from '../../components/Icon';
@@ -102,11 +103,7 @@ export function OnlineFaces({
           );
         })}
       </ul>
-      {action.error !== null && (
-        <p className={styles.error} role="alert">
-          {action.error}
-        </p>
-      )}
+      {action.error !== null && <ErrorLine className={styles.error}>{action.error}</ErrorLine>}
     </div>
   );
 }
@@ -161,11 +158,7 @@ export function QuietFriends({
           </li>
         ))}
       </ul>
-      {action.error !== null && (
-        <p className={styles.error} role="alert">
-          {action.error}
-        </p>
-      )}
+      {action.error !== null && <ErrorLine className={styles.error}>{action.error}</ErrorLine>}
     </section>
   );
 }

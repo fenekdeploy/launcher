@@ -12,6 +12,8 @@
   "rejoin.back": "Jūs automātiski atgriezīsieties pasaulē. Nekas nav jāspiež.",
   "rejoin.closed": "Saimnieks aizvēra pasauli, vai arī tās serveris pārāk bieži avarēja. Varēsiet atgriezties, kad pasaule atkal būs atvērta.",
   "rejoin.closedTitle": "Pasaule ir slēgta",
+  "rejoin.lostTitle": "Pārtrūcis savienojums ar pasauli",
+  "rejoin.lostWhy": "Jums vai pasaules saimniekam pazuda interneta savienojums.",
   "rejoin.menu": "Uz izvēlni",
   "rejoin.title": "Pasaule tiek restartēta…",
   "rejoin.waited": "Gaidām {time}",

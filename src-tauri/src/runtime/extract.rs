@@ -121,9 +121,33 @@ enum Kind {
     Link,
 }
 
+/// Whether Windows has its own C library: always on Windows 10 and 11.
+fn windows_has_its_library() -> bool {
+    cfg!(windows)
+        && std::env::var_os("SystemRoot").is_some_and(|root| {
+            Path::new(&root)
+                .join("System32")
+                .join("ucrtbase.dll")
+                .is_file()
+        })
+}
+
+/// A library a Java package carries for a Windows that lacks it: its C library and the
+/// forwarders to it. Windows 10 and 11 use their own even when a program brings another.
+fn is_part_of_windows(parts: &[String]) -> bool {
+    let name = parts
+        .last()
+        .map_or_else(String::new, |n| n.to_ascii_lowercase());
+    name == "ucrtbase.dll" || (name.starts_with("api-ms-win-") && name.ends_with(".dll"))
+}
+
 struct Extractor<'a> {
     dest: &'a Path,
     limits: Limits,
+    /// Windows has its own C library, so the package's copy may be left out.
+    windows_has_own: bool,
+    /// How many of the package's files were left out for that.
+    left_out: usize,
     entries: usize,
     total: u64,
     /// Lowercased path → kind, for duplicate and case-collision checks.
@@ -158,14 +182,21 @@ fn file_error(error: &io::Error, parts: &[String]) -> LauncherError {
     }
 }
 
-/// `work`, tried again for a few seconds while another program holds the file (antivirus
-/// software opens a file it has just seen written, [`atomic::busy_pause`]).
+/// The system or a program on it said no to this file, as against a full or broken disk.
+fn is_refused(error: &io::Error) -> bool {
+    error.kind() == io::ErrorKind::PermissionDenied
+        || atomic::is_busy(error)
+        || crate::error::blocked_by_antivirus(error)
+}
+
+/// `work`, tried again for up to 15 seconds while another program holds the file (antivirus
+/// software opens a file it has just seen written, [`atomic::runtime_busy_pause`]).
 fn patient<T>(mut work: impl FnMut() -> io::Result<T>) -> io::Result<T> {
     let started = Instant::now();
     let mut tries = 0;
     loop {
         match work() {
-            Err(error) => match atomic::busy_pause(&error, started, tries) {
+            Err(error) => match atomic::runtime_busy_pause(&error, started, tries) {
                 Some(pause) => {
                     std::thread::sleep(pause);
                     tries += 1;
@@ -182,6 +213,8 @@ impl<'a> Extractor<'a> {
         Self {
             dest,
             limits,
+            windows_has_own: windows_has_its_library(),
+            left_out: 0,
             entries: 0,
             total: 0,
             seen: HashMap::new(),
@@ -243,18 +276,51 @@ impl<'a> Extractor<'a> {
             return Err(unsafe_archive("expanded size too large"));
         }
         let path = self.admit(parts, Kind::File)?;
-        let mut out = patient(|| OpenOptions::new().write(true).create_new(true).open(&path))
-            .map_err(|e| file_error(&e, parts))?;
-        let written = io::copy(&mut reader.take(declared + 1), &mut out)
-            .map_err(|e| file_error(&e, parts))?;
+        let spare = self.may_leave_out(parts);
+        let create = || OpenOptions::new().write(true).create_new(true).open(&path);
+        let copied = if spare { create() } else { patient(create) }.and_then(|mut out| {
+            let written = io::copy(&mut reader.take(declared + 1), &mut out)?;
+            out.flush()?;
+            drop(out);
+            if spare {
+                // Some programs let the file be written and refuse it from then on.
+                File::open(&path)?;
+            }
+            Ok(written)
+        });
+        let written = match copied {
+            Err(error) if spare && is_refused(&error) => return self.leave_out(parts, &error),
+            copied => copied.map_err(|e| file_error(&e, parts))?,
+        };
         if written != declared {
             return Err(unsafe_archive("entry size does not match its header"));
         }
-        out.flush().map_err(|e| io_error(&e))?;
-        drop(out);
         set_mode(&path, executable)?;
         self.total += declared;
         self.files.insert(parts.join("/"));
+        Ok(())
+    }
+
+    /// Whether Java works here without this file of its package.
+    fn may_leave_out(&self, parts: &[String]) -> bool {
+        self.windows_has_own && is_part_of_windows(parts)
+    }
+
+    /// Goes on without a library Windows has of its own. Security software on some
+    /// computers never lets a program write a file with such a name, and each install
+    /// ended there. The tree receipt is made from what is on the disk, so the Java counts
+    /// as whole, and it is started once before it is used.
+    fn leave_out(&mut self, parts: &[String], error: &io::Error) -> LauncherResult<()> {
+        let path = self.path(parts);
+        match fs::remove_file(&path) {
+            Err(e)
+                if e.kind() != io::ErrorKind::NotFound && fs::symlink_metadata(&path).is_ok() =>
+            {
+                return Err(file_error(error, parts));
+            }
+            _ => {}
+        }
+        self.left_out += 1;
         Ok(())
     }
 
@@ -348,13 +414,14 @@ fn utf8(bytes: &[u8]) -> LauncherResult<&str> {
     std::str::from_utf8(bytes).map_err(|_| unsafe_archive("path is not UTF-8"))
 }
 
-/// Extracts `archive` into the empty directory `dest`.
+/// Extracts `archive` into the empty directory `dest`. The number is how many files were
+/// left out because Windows has its own ([`Extractor::leave_out`]).
 pub fn extract(
     archive: &Path,
     format: ArchiveFormat,
     dest: &Path,
     limits: Limits,
-) -> LauncherResult<()> {
+) -> LauncherResult<usize> {
     let file = File::open(archive).map_err(|e| io_error(&e))?;
     let mut extractor = Extractor::new(dest, limits);
     match format {
@@ -364,7 +431,8 @@ pub fn extract(
             return Err(LauncherError::internal("The file list isn’t an archive."));
         }
     }
-    extractor.finish()
+    extractor.finish()?;
+    Ok(extractor.left_out)
 }
 
 /// One entry of a package delivered as a file list instead of an archive.
@@ -385,7 +453,7 @@ pub fn materialize<'a>(
     entries: impl IntoIterator<Item = (&'a str, Listed<'a>)>,
     dest: &Path,
     limits: Limits,
-) -> LauncherResult<()> {
+) -> LauncherResult<usize> {
     let mut extractor = Extractor::new(dest, limits);
     for (path, entry) in entries {
         let parts = normalize(path)?;
@@ -396,14 +464,26 @@ pub fn materialize<'a>(
                 size,
                 executable,
             } => {
-                let mut reader =
-                    patient(|| File::open(&source)).map_err(|e| file_error(&e, &parts))?;
+                let open = || File::open(&source);
+                let mut reader = match if extractor.may_leave_out(&parts) {
+                    open()
+                } else {
+                    patient(open)
+                } {
+                    Ok(reader) => reader,
+                    Err(error) if extractor.may_leave_out(&parts) && is_refused(&error) => {
+                        extractor.leave_out(&parts, &error)?;
+                        continue;
+                    }
+                    Err(error) => return Err(file_error(&error, &parts)),
+                };
                 extractor.file(&parts, size, executable, &mut reader)?;
             }
             Listed::Link(target) => extractor.symlink(&parts, target)?,
         }
     }
-    extractor.finish()
+    extractor.finish()?;
+    Ok(extractor.left_out)
 }
 
 fn unreadable() -> LauncherError {

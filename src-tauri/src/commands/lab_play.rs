@@ -22,8 +22,8 @@ pub const WORLD: &str = "lab";
 /// A fixed seed: every phone gets the same land.
 const SEED: i64 = 20_261_206;
 /// What Test Lab asked to try, by the words after `play` in the file (LabPlay), one bit a
-/// try: [`NEAR`], [`TWICE`], [`LATEST`], [`STEPS`], [`VULKAN`], [`OLD`]
-/// and [`ZINK`].
+/// try: [`NEAR`], [`TWICE`], [`LATEST`], [`STEPS`], [`VULKAN`], [`OLD`],
+/// [`ZINK`] and [`PACK`].
 static TRIES: AtomicU8 = AtomicU8::new(0);
 /// `near`: the game draws 2 chunks and simulates the fewest it can, 5.
 const NEAR: u8 = 1;
@@ -45,6 +45,12 @@ const OLD: u8 = 32;
 /// `zink`: the installation asks for zink, as a player's own choice in its settings does; a
 /// phone it is not offered on draws as usual, and its log has no zink context.
 const ZINK: u8 = 64;
+/// `pack`: the page installs [`PACK_VERSION`] from the catalog instead of a bare game, and
+/// plays [`LabGame::Packed`] in it.
+const PACK: u8 = 128;
+/// The catalog's version of the modpack [`PACK`] plays: Cobblemon Official Modpack 1.8.4
+/// (Fabric, 75 mods, Sodium among them), which the phone lab measured on its own phones.
+const PACK_VERSION: &str = "01a17e7e-5595-74b8-a7a9-2698aec97390";
 
 /// The games the lab plays, each with its own layout of the world's files: a game opens a
 /// world of an older one only after asking about a backup or not at all, and nobody
@@ -53,6 +59,8 @@ const ZINK: u8 = 64;
 pub enum LabGame {
     /// 1.16.5.
     Old,
+    /// 1.21.1, the game of the modpack [`PACK_VERSION`].
+    Packed,
     /// 1.21.4, the one played by default.
     Usual,
     /// 26.4.1, the newest release the lab knows.
@@ -60,7 +68,7 @@ pub enum LabGame {
 }
 
 impl LabGame {
-    const ALL: [Self; 3] = [Self::Old, Self::Usual, Self::Newest];
+    const ALL: [Self; 4] = [Self::Old, Self::Packed, Self::Usual, Self::Newest];
 
     /// The one whose layout the world of an installation of `version_id` gets.
     pub fn of(version_id: &str) -> Self {
@@ -71,7 +79,9 @@ impl LabGame {
     }
 
     fn asked(tries: u8) -> Self {
-        if tries & LATEST != 0 {
+        if tries & PACK != 0 {
+            Self::Packed
+        } else if tries & LATEST != 0 {
             Self::Newest
         } else if tries & OLD != 0 {
             Self::Old
@@ -83,6 +93,7 @@ impl LabGame {
     const fn version(self) -> &'static str {
         match self {
             Self::Old => "1.16.5",
+            Self::Packed => "1.21.1",
             Self::Usual => "1.21.4",
             Self::Newest => "26.4.1",
         }
@@ -91,6 +102,7 @@ impl LabGame {
     const fn data_version(self) -> i32 {
         match self {
             Self::Old => 2586,
+            Self::Packed => 3955,
             Self::Usual => 4189,
             Self::Newest => 5141,
         }
@@ -103,6 +115,8 @@ pub struct LabAsked {
     pub twice: bool,
     /// The game version the page installs and plays.
     pub version: &'static str,
+    /// The catalog's version of the modpack to install instead of the bare game.
+    pub pack: Option<&'static str>,
 }
 
 fn marker_places<R: Runtime>(app: &AppHandle<R>) -> Vec<PathBuf> {
@@ -152,11 +166,12 @@ pub fn lab_play_take<R: Runtime>(app: AppHandle<R>) -> Option<LabAsked> {
     taken.then_some(LabAsked {
         twice: tries & TWICE != 0,
         version: LabGame::asked(tries).version(),
+        pack: (tries & PACK != 0).then_some(PACK_VERSION),
     })
 }
 
 /// The tries the file's first line asks for: `play`, then any of `near`, `twice`,
-/// `latest`, `steps`, `vulkan`, `old` and `zink`.
+/// `latest`, `steps`, `vulkan`, `old`, `zink` and `pack`.
 fn tries_of(words: &[u8]) -> u8 {
     let line = words.split(|b| *b == b'\n').next().unwrap_or_default();
     let mut parts = line.split(|b| *b == b' ');
@@ -171,6 +186,7 @@ fn tries_of(words: &[u8]) -> u8 {
         b"vulkan" => tries | VULKAN,
         b"old" => tries | OLD,
         b"zink" => tries | ZINK,
+        b"pack" => tries | PACK,
         _ => tries,
     })
 }
@@ -345,6 +361,10 @@ fn write_pools(world: &Path, game: LabGame) -> std::io::Result<()> {
             br#"{"pack":{"description":"","pack_format":6}}"#,
             "functions",
         ),
+        LabGame::Packed => (
+            br#"{"pack":{"description":"","pack_format":48}}"#,
+            "function",
+        ),
         LabGame::Usual => (
             br#"{"pack":{"description":"","pack_format":61}}"#,
             "function",
@@ -374,6 +394,9 @@ fn write_pools(world: &Path, game: LabGame) -> std::io::Result<()> {
 /// Ends the launcher once the game was played: Test Lab's test ends with the app.
 #[tauri::command]
 pub fn lab_play_end() {
+    #[cfg(target_os = "android")]
+    crate::launch::android::end_own_process();
+    #[cfg(not(target_os = "android"))]
     std::process::exit(0);
 }
 
@@ -631,6 +654,7 @@ mod tests {
         assert_eq!(tries_of(b"play latest vulkan\n"), LATEST | VULKAN);
         assert_eq!(tries_of(b"play old\n"), OLD);
         assert_eq!(tries_of(b"play zink\n"), ZINK);
+        assert_eq!(tries_of(b"play near pack\n"), NEAR | PACK);
         assert_eq!(tries_of(b"play loud\n"), 0);
         assert_eq!(tries_of(b"stay near\n"), 0);
         assert_eq!(tries_of(b"\xff\x00near"), 0);
@@ -652,6 +676,12 @@ mod tests {
                 "1.16.5",
                 "\"pack_format\":6}",
                 "functions",
+                "doFireTick false",
+            ),
+            (
+                "1.21.1",
+                "\"pack_format\":48}",
+                "function",
                 "doFireTick false",
             ),
             (
@@ -689,6 +719,7 @@ mod tests {
         assert_eq!(LabGame::asked(0).version(), "1.21.4");
         assert_eq!(LabGame::asked(OLD).version(), "1.16.5");
         assert_eq!(LabGame::asked(LATEST | VULKAN).version(), "26.4.1");
+        assert_eq!(LabGame::asked(PACK).version(), "1.21.1");
         // Any other installation's world is the usual one.
         assert_eq!(LabGame::of("1.20.1"), LabGame::Usual);
     }

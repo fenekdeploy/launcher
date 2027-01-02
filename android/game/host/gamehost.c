@@ -14,6 +14,7 @@
 #include <android/log.h>
 #include <android/native_window.h>
 #include <android/native_window_jni.h>
+#include <dirent.h>
 #include <dlfcn.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -27,6 +28,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/resource.h>
 #include <sys/syscall.h>
 #include <time.h>
 #include <ucontext.h>
@@ -50,6 +52,8 @@
 #define MAIN_STACK (8u * 1024u * 1024u)
 // How long gamehost_window() waits for the activity's surface.
 #define WINDOW_WAIT_SECONDS 10
+// How long the activity waits for the game to let go of a surface that goes.
+#define WINDOW_LEAVE_SECONDS 1.0
 
 #define EXPORT __attribute__((visibility("default")))
 
@@ -63,6 +67,8 @@ static pthread_mutex_t state_lock = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t state_changed;
 static ANativeWindow *window;
 static uint32_t window_generation;
+// How many times the game holds a window it took (gamehost_window_wait) now.
+static unsigned window_taken;
 // A ring of the input not yet taken; when it is full, new input is dropped.
 #define EVENTS 1024
 static struct gamehost_event events[EVENTS];
@@ -86,6 +92,37 @@ static void set_window(ANativeWindow *next) {
   pthread_mutex_unlock(&state_lock);
   // Numbers only: each time the screen gives the game a window or takes it away.
   LOG("host: window %d, change %u", next != NULL, change);
+}
+
+static void deadline(struct timespec *until, double seconds) {
+  clock_gettime(CLOCK_MONOTONIC, until);
+  double whole = (double)(long)seconds;
+  until->tv_sec += (time_t)whole;
+  until->tv_nsec += (long)((seconds - whole) * 1e9);
+  if (until->tv_nsec >= 1000000000L) {
+    until->tv_sec += 1;
+    until->tv_nsec -= 1000000000L;
+  }
+}
+
+// The game draws on the window from a thread of its own, and Android takes the window's
+// buffers away once the activity's surfaceDestroyed returns: a frame begun by then ended
+// in the driver on a Galaxy S8 (libutils' RefBase::incStrong under glClear). So
+// that call waits here until the game lets go of it, which it does at the end of its frame,
+// but no longer than WINDOW_LEAVE_SECONDS: a game that loads may show no frame for minutes.
+static void wait_window_left(void) {
+  struct timespec from, until, now;
+  clock_gettime(CLOCK_MONOTONIC, &from);
+  deadline(&until, WINDOW_LEAVE_SECONDS);
+  pthread_mutex_lock(&state_lock);
+  while (window == NULL && window_taken > 0) {
+    if (pthread_cond_timedwait(&state_changed, &state_lock, &until) == ETIMEDOUT) break;
+  }
+  unsigned left = window_taken;
+  pthread_mutex_unlock(&state_lock);
+  clock_gettime(CLOCK_MONOTONIC, &now);
+  long waited = (now.tv_sec - from.tv_sec) * 1000 + (now.tv_nsec - from.tv_nsec) / 1000000;
+  LOG("host: window left in %ld ms, still held %u", waited, left);
 }
 
 static void push_event(const struct gamehost_event *event) {
@@ -119,17 +156,6 @@ __attribute__((constructor)) static void monotonic_waits(void) {
   pthread_condattr_destroy(&attr);
 }
 
-static void deadline(struct timespec *until, double seconds) {
-  clock_gettime(CLOCK_MONOTONIC, until);
-  double whole = (double)(long)seconds;
-  until->tv_sec += (time_t)whole;
-  until->tv_nsec += (long)((seconds - whole) * 1e9);
-  if (until->tv_nsec >= 1000000000L) {
-    until->tv_sec += 1;
-    until->tv_nsec -= 1000000000L;
-  }
-}
-
 // Whether this copy of the library is the one the game screen talks to: only that one
 // started the game. A second copy, which the linker loads for the game's stand-ins when it
 // takes them for a library apart from the app (Android 8 to 10 before LWJGL's dlopen was
@@ -153,7 +179,10 @@ EXPORT ANativeWindow *gamehost_window_wait(int wait_seconds) {
     if (pthread_cond_timedwait(&state_changed, &state_lock, &until) == ETIMEDOUT) break;
   }
   ANativeWindow *result = window;
-  if (result != NULL) ANativeWindow_acquire(result);
+  if (result != NULL) {
+    ANativeWindow_acquire(result);
+    window_taken++;
+  }
   pthread_mutex_unlock(&state_lock);
   return result;
 }
@@ -161,7 +190,12 @@ EXPORT ANativeWindow *gamehost_window_wait(int wait_seconds) {
 EXPORT ANativeWindow *gamehost_window(void) { return gamehost_window_wait(WINDOW_WAIT_SECONDS); }
 
 EXPORT void gamehost_window_release(ANativeWindow *taken) {
-  if (taken != NULL) ANativeWindow_release(taken);
+  if (taken == NULL) return;
+  ANativeWindow_release(taken);
+  pthread_mutex_lock(&state_lock);
+  if (window_taken > 0) window_taken--;
+  pthread_cond_broadcast(&state_changed);
+  pthread_mutex_unlock(&state_lock);
 }
 
 EXPORT uint32_t gamehost_window_generation(void) {
@@ -579,12 +613,16 @@ EXPORT void gamehost_frame_shown(int shown) {
 // two it allows now (none while the phone is very hot, or the update server turned them
 // off for this phone); this side does them on the drawing thread, where the frames are.
 
-// What the activity allows (GameHost.pace): the frame hint, the big cores.
+// What the activity allows (GameHost.pace): the frame hint, the big cores, the background
+// threads out of the way.
 #define GAMEHOST_PACE_HINT 1
 #define GAMEHOST_PACE_CORES 2
+#define GAMEHOST_PACE_THREADS 4
 
 static atomic_int refresh_hz = 60;
 static atomic_int pace_allowed;
+// The thread that drew the last frame.
+static atomic_int frames_thread;
 // When this frame's swap began, on the drawing thread; 0 when the stand-in never said.
 static _Atomic int64_t swapping_at;
 
@@ -700,9 +738,27 @@ static int big_cores(cpu_set_t *out) {
   return count;
 }
 
+// Every core the phone has, not the ones the asking thread may use now: a game hidden for a
+// moment is held on the small cores by Android.
+static int every_core(cpu_set_t *out) {
+  CPU_ZERO(out);
+  long cores = sysconf(_SC_NPROCESSORS_CONF);
+  for (int n = 0; n < 64 && n < cores; n++) CPU_SET(n, out);
+  return CPU_COUNT(out);
+}
+
+// Android refused the big cores: a hidden game's threads are held on others, so it is asked
+// again this many frames later, and no more than CORES_TRIES times.
+#define CORES_AGAIN 300
+#define CORES_TRIES 10
+
+// Android forgets the choice as the game leaves the screen and comes back, on the phones of
+// the lab (Android 9 and 14): every so many frames it is looked at and made again.
+#define CORES_LOOK 60
+
 // Only the drawing thread touches these.
-static int cores_pinned, cores_failed;
-static cpu_set_t cores_before;
+static int cores_pinned, cores_failed, cores_wait, cores_tried;
+static cpu_set_t cores_kept;
 
 static void drawing_seen(void);
 
@@ -710,26 +766,42 @@ static void cores_frame(int allowed) {
   if (!allowed) {
     if (cores_pinned) {
       cores_pinned = 0;
-      if (sched_setaffinity(0, sizeof cores_before, &cores_before) == 0) LOG("pace: any core");
+      cpu_set_t all;
+      if (every_core(&all) > 0 && sched_setaffinity(0, sizeof all, &all) == 0) LOG("pace: any core");
     }
     return;
   }
-  if (cores_pinned || cores_failed) return;
+  if (cores_failed) return;
+  if (cores_wait > 0) {
+    cores_wait--;
+    return;
+  }
+  if (cores_pinned) {
+    cores_wait = CORES_LOOK;
+    cpu_set_t now;
+    if (sched_getaffinity(0, sizeof now, &now) != 0 || CPU_EQUAL(&now, &cores_kept)) return;
+    cores_pinned = 0;
+  }
   cpu_set_t big;
   int count = big_cores(&big);
-  if (count == 0 || sched_getaffinity(0, sizeof cores_before, &cores_before) != 0) {
+  if (count == 0) {
     cores_failed = 1;
     LOG("pace: no big cores to keep to");
     return;
   }
-  CPU_AND(&big, &big, &cores_before);
-  if (CPU_COUNT(&big) == 0 || sched_setaffinity(0, sizeof big, &big) != 0) {
-    cores_failed = 1;
-    // Android may keep the thread to other cores (EINVAL) or forbid the call (EPERM).
-    LOG("pace: the big cores were refused, %d of them allowed, error %d", CPU_COUNT(&big), CPU_COUNT(&big) ? errno : 0);
+  if (sched_setaffinity(0, sizeof big, &big) != 0) {
+    int error = errno;
+    // EPERM: this Android forbids the call. EINVAL: it keeps the thread to other cores now.
+    if (error == EINVAL && ++cores_tried < CORES_TRIES) cores_wait = CORES_AGAIN;
+    else cores_failed = 1;
+    LOG("pace: the big cores were refused, error %d, %s", error, cores_failed ? "for good" : "asked again later");
     return;
   }
+  // What Android left of them, if not all.
+  if (sched_getaffinity(0, sizeof cores_kept, &cores_kept) != 0) cores_kept = big;
   cores_pinned = 1;
+  cores_wait = CORES_LOOK;
+  cores_tried = 0;
   unsigned long long mask = 0;
   for (int n = 0; n < 64; n++) {
     if (CPU_ISSET(n, &big)) mask |= 1ULL << n;
@@ -738,6 +810,7 @@ static void cores_frame(int allowed) {
 }
 
 static void pace_frame(int64_t now, int64_t last) {
+  atomic_store_explicit(&frames_thread, (int)gettid(), memory_order_relaxed);
   int allowed = atomic_load(&pace_allowed);
   int hz = atomic_load(&refresh_hz);
   int64_t began = atomic_exchange_explicit(&swapping_at, 0, memory_order_relaxed);
@@ -1352,6 +1425,131 @@ static void watch_native(void) {
   if (pthread_create(&watch, NULL, native_watch, NULL) == 0) pthread_detach(watch);
 }
 
+// ---------------------------------------------------------------------------------------
+// The game's background threads out of the drawing thread's way. On a weak phone
+// Java's compilers, the collector's concurrent threads and the chunk workers take the big
+// cores from the drawing thread for minutes. While the activity allows it they run at a
+// lower priority and, while the game is played, on the small cores; the drawing thread and
+// the world's own server run at a higher one, and the server on any core (it inherits the
+// big ones from the drawing thread that starts it). Loading screens and menus leave the
+// background every core: a world opens slower without them. An app may give its own
+// threads such priorities.
+
+#define THREADS_LOW 10
+#define THREADS_HIGH (-10)
+// Fewer small cores than this hold no background work: the chunks would wait.
+#define THREADS_SMALL_CORES 4
+#define THREADS_LOOK_SECONDS 2
+// How many looks in a row without the captured mouse are a menu, not the inventory.
+#define THREADS_MENU_LOOKS 5
+
+enum thread_kind { THREAD_OTHER, THREAD_BACKGROUND, THREAD_SERVER };
+
+static enum thread_kind thread_kind(const char *name) {
+  // Linux keeps 15 letters of a name.
+  static const char *const background[] = {"C1 Compiler", "C2 Compiler", "G1 Conc",
+                                           "G1 Main",     "G1 Refine",   "Worker-Main",
+                                           "Chunk Render",  // Sodium's chunk builders
+                                           NULL};
+  for (int i = 0; background[i] != NULL; i++) {
+    if (strncmp(name, background[i], strlen(background[i])) == 0) return THREAD_BACKGROUND;
+  }
+  return strncmp(name, "Server thread", 13) == 0 ? THREAD_SERVER : THREAD_OTHER;
+}
+
+// A thread starts with the priority of the one that makes it: what the drawing thread or
+// the server started (a mod's workers) would run as high as they do. Android's own threads
+// that high (its interface's drawing) and the driver's commands stay.
+static int inherited_high(int thread, const char *name) {
+  static const char *const stay[] = {"RenderThread", "hwui", "binder", "gl-commands", NULL};
+  if (thread == getpid()) return 0;
+  for (int i = 0; stay[i] != NULL; i++) {
+    if (strncmp(name, stay[i], strlen(stay[i])) == 0) return 0;
+  }
+  return getpriority(PRIO_PROCESS, (id_t)thread) == THREADS_HIGH;
+}
+
+// One look at every thread: new ones come all the time. `on` 0 puts them back.
+static void threads_look(int on, const cpu_set_t *all, const cpu_set_t *big, const cpu_set_t *background) {
+  int drawing = atomic_load_explicit(&frames_thread, memory_order_relaxed);
+  // What Android leaves of the big cores now (one may be switched off): the drawing thread's
+  // own choice, as it is read back.
+  cpu_set_t kept = *big, held, both;
+  if (drawing > 0 && sched_getaffinity(drawing, sizeof held, &held) == 0) {
+    CPU_AND(&both, &held, big);
+    if (CPU_COUNT(&held) > 0 && CPU_EQUAL(&both, &held)) kept = held;
+  }
+  DIR *tasks = opendir("/proc/self/task");
+  if (tasks == NULL) return;
+  for (struct dirent *task; (task = readdir(tasks)) != NULL;) {
+    int thread = atoi(task->d_name);
+    if (thread <= 0) continue;
+    char path[64], name[32];
+    snprintf(path, sizeof path, "/proc/self/task/%d/comm", thread);
+    int comm = open(path, O_RDONLY | O_CLOEXEC);
+    if (comm < 0) continue;
+    ssize_t length = read(comm, name, sizeof name - 1);
+    close(comm);
+    if (length <= 0) continue;
+    name[length] = 0;
+    // A thread that ended meanwhile, or a call the phone refuses, changes nothing.
+    enum thread_kind kind = thread_kind(name);
+    if (kind == THREAD_BACKGROUND) {
+      setpriority(PRIO_PROCESS, (id_t)thread, on ? THREADS_LOW : 0);
+      sched_setaffinity(thread, sizeof *background, background);
+    } else if (kind == THREAD_SERVER) {
+      setpriority(PRIO_PROCESS, (id_t)thread, on ? THREADS_HIGH : 0);
+      sched_setaffinity(thread, sizeof *all, all);
+    } else if (thread == drawing) {
+      setpriority(PRIO_PROCESS, (id_t)thread, on ? THREADS_HIGH : 0);
+    } else {
+      if (inherited_high(thread, name)) setpriority(PRIO_PROCESS, (id_t)thread, 0);
+      // The big cores are the drawing thread's own choice: what it started (the sound, the
+      // network, a mod's workers) has them from it.
+      cpu_set_t cores;
+      if (CPU_COUNT(&kept) > 0 && sched_getaffinity(thread, sizeof cores, &cores) == 0 && CPU_EQUAL(&cores, &kept)) {
+        sched_setaffinity(thread, sizeof *all, all);
+      }
+    }
+  }
+  closedir(tasks);
+}
+
+static void *threads_watch(void *arg) {
+  (void)arg;
+  cpu_set_t all, big, small;
+  if (every_core(&all) == 0) return NULL;
+  small = all;
+  CPU_ZERO(&big);
+  if (big_cores(&big) > 0) {
+    for (int n = 0; n < 64; n++) {
+      if (CPU_ISSET(n, &big)) CPU_CLR(n, &small);
+    }
+  }
+  if (CPU_COUNT(&small) < THREADS_SMALL_CORES) small = all;
+  int was_on = 0, was_played = 0, menu_looks = THREADS_MENU_LOOKS;
+  for (;;) {
+    struct timespec pause = {THREADS_LOOK_SECONDS, 0};
+    nanosleep(&pause, NULL);
+    int on = (atomic_load(&pace_allowed) & GAMEHOST_PACE_THREADS) != 0;
+    if (atomic_load(&grabbed)) menu_looks = 0;
+    else if (menu_looks < THREADS_MENU_LOOKS) menu_looks++;
+    int played = menu_looks < THREADS_MENU_LOOKS;
+    if (!on && !was_on) continue;
+    threads_look(on, &all, &big, on && played ? &small : &all);
+    if (on != was_on || played != was_played) {
+      LOG("pace: background threads %s", !on ? "as they are" : played ? "low, small cores" : "low");
+    }
+    was_on = on;
+    was_played = played;
+  }
+}
+
+static void watch_threads(void) {
+  pthread_t watch;
+  if (pthread_create(&watch, NULL, threads_watch, NULL) == 0) pthread_detach(watch);
+}
+
 typedef jint(JNICALL *create_vm_fn)(JavaVM **, void **, void *);
 
 // HotSpot keeps a fault handler it finds already in place and calls it before its own
@@ -1508,6 +1706,7 @@ static int run(struct launch *launch) {
   }
   watch_stacks(vm);
   watch_native();
+  watch_threads();
   register_android_open(env);
   refuse_programs(env);
   keep_awt_headless(env, launch);
@@ -1582,7 +1781,8 @@ static void *main_thread(void *arg) {
 static const char *const allowed_env[] = {"MG_DIR_PATH",     "HOME",            "TMPDIR",
                                           "LAUNCHER_GL",     "LIBGL_NOPSA",     "LAUNCHER_HIDDEN",
                                           "LAUNCHER_MESA",   "LAUNCHER_LWJGL2", "LAUNCHER_UPLOADS",
-                                          "LAUNCHER_ZINK_TILES",
+                                          "LAUNCHER_ZINK_TILES", "LAUNCHER_GL_LIBRARY",
+                                          "LAUNCHER_GL_THREAD",
                                           LIBRARIES_ENV,
                                           NULL};
 // gl4es takes other libraries and a shader archive's folder from these; Mesa and the
@@ -1759,6 +1959,7 @@ JNIEXPORT void JNICALL Java_to_fenek_launcher_game_GameHost_setSurface(JNIEnv *e
                                                                   jobject surface) {
   (void)clazz;
   set_window(surface != NULL ? ANativeWindow_fromSurface(env, surface) : NULL);
+  if (surface == NULL) wait_window_left();
 }
 
 // The player's input, from the activity's thread. Bounded here, whatever the activity sends.
@@ -1832,14 +2033,14 @@ JNIEXPORT void JNICALL Java_to_fenek_launcher_game_GameHost_frame(JNIEnv *env, j
   atomic_store(&frame_y, frame_part(y));
 }
 
-// The screen's refresh rate the activity asked for, and which of the frame hint and the
-// big cores it allows now. A rate outside 30 to 240 Hz is 60.
+// The screen's refresh rate the activity asked for, and which of the frame hint, the big
+// cores and the background threads' lower priority it allows now. A rate outside 30 to 240 Hz is 60.
 JNIEXPORT void JNICALL Java_to_fenek_launcher_game_GameHost_pace(JNIEnv *env, jclass clazz,
                                                             jint hz, jint allowed) {
   (void)env;
   (void)clazz;
   atomic_store(&refresh_hz, hz >= 30 && hz <= 240 ? (int)hz : 60);
-  atomic_store(&pace_allowed, (int)allowed & (GAMEHOST_PACE_HINT | GAMEHOST_PACE_CORES));
+  atomic_store(&pace_allowed, (int)allowed & (GAMEHOST_PACE_HINT | GAMEHOST_PACE_CORES | GAMEHOST_PACE_THREADS));
 }
 
 JNIEXPORT void JNICALL Java_to_fenek_launcher_game_GameHost_scroll(JNIEnv *env, jclass clazz,

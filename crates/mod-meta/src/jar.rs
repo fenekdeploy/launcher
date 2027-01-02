@@ -142,7 +142,7 @@ fn jarjar_paths<R: Read + Seek>(zip: &mut zip::ZipArchive<R>) -> Vec<String> {
     let Some(meta) = text(zip, "META-INF/jarjar/metadata.json") else {
         return Vec::new();
     };
-    let Ok(value) = serde_json::from_str::<Value>(&meta) else {
+    let Some(value) = crate::json::read(&meta) else {
         return Vec::new();
     };
     value["jars"]
@@ -249,22 +249,82 @@ fn libraries_in<R: Read + Seek>(
             return;
         }
         budget.jars -= 1;
-        let Some(jar) = bytes(zip, &path, MAX_LIBRARY_JAR.min(budget.bytes)) else {
+        let left = budget.bytes;
+        let Some(jar) = budget.bytes(zip, &path, MAX_LIBRARY_JAR) else {
             // Left closed for what others took: the answer is not the whole one.
-            if budget.bytes < MAX_LIBRARY_JAR
-                && zip
-                    .by_name(&path)
-                    .is_ok_and(|jar| jar.size() > budget.bytes)
-            {
+            if left < MAX_LIBRARY_JAR && zip.by_name(&path).is_ok_and(|jar| jar.size() > left) {
                 budget.bytes = 0;
             }
             continue;
         };
-        budget.bytes -= jar.len() as u64;
         if let Ok(mut inner) = crate::archive::open(Cursor::new(jar)) {
             libraries_in(&mut inner, depth + 1, budget, found);
         }
     }
+}
+
+/// The largest picture of itself a mod's jar is read for.
+pub const MAX_ICON: u64 = 512 * 1024;
+
+/// The picture a mod shows of itself in a list of mods, a PNG as its descriptor names it
+/// (`icon` of Fabric and Quilt, the smallest of at least 64 pixels where there are several;
+/// `logoFile` of Forge and NeoForge; `logoFile` of `mcmod.info`). None when it names none,
+/// or it is not a PNG, or it is too large.
+pub fn icon<R: Read + Seek>(jar: R) -> Option<Vec<u8>> {
+    let mut zip = crate::archive::open(jar).ok()?;
+    let path = icon_path(&mut zip)?;
+    let path = path.trim_start_matches("./").trim_start_matches('/');
+    let png = bytes(&mut zip, path, MAX_ICON)?;
+    png.starts_with(b"\x89PNG\r\n\x1a\n").then_some(png)
+}
+
+fn icon_path<R: Read + Seek>(zip: &mut zip::ZipArchive<R>) -> Option<String> {
+    let json = |zip: &mut zip::ZipArchive<R>, name: &str| crate::json::read(&text(zip, name)?);
+    let one = |icon: &Value| match icon {
+        Value::String(path) => Some(path.clone()),
+        Value::Object(sizes) => {
+            let mut sizes: Vec<(u32, &str)> = sizes
+                .iter()
+                .filter_map(|(size, path)| Some((size.parse().ok()?, path.as_str()?)))
+                .collect();
+            sizes.sort_unstable();
+            sizes
+                .iter()
+                .find(|(size, _)| *size >= 64)
+                .or(sizes.last())
+                .map(|(_, path)| (*path).to_owned())
+        }
+        _ => None,
+    };
+    if let Some(path) = json(zip, "fabric.mod.json").and_then(|m| one(&m["icon"])) {
+        return Some(path);
+    }
+    if let Some(path) =
+        json(zip, "quilt.mod.json").and_then(|m| one(&m["quilt_loader"]["metadata"]["icon"]))
+    {
+        return Some(path);
+    }
+    for name in ["META-INF/neoforge.mods.toml", "META-INF/mods.toml"] {
+        let Some(table) = text(zip, name).and_then(|t| toml::from_str::<toml::Table>(&t).ok())
+        else {
+            continue;
+        };
+        let logo = |of: &toml::Table| Some(of.get("logoFile")?.as_str()?.to_owned());
+        let own = table
+            .get("mods")
+            .and_then(toml::Value::as_array)
+            .and_then(|mods| mods.first()?.as_table())
+            .and_then(logo);
+        if let Some(path) = own.or_else(|| logo(&table)) {
+            return Some(path);
+        }
+    }
+    let info = json(zip, "mcmod.info")?;
+    let first = info
+        .as_array()
+        .or_else(|| info["modList"].as_array())?
+        .first()?;
+    first["logoFile"].as_str().map(str::to_owned)
 }
 
 fn module_of_file(path: &str) -> String {
@@ -314,10 +374,9 @@ fn read_jarjar_container<R: Read + Seek>(
             break;
         }
         budget.jars -= 1;
-        let Some(inner_bytes) = bytes(zip, &path, MAX_NESTED_SIZE.min(budget.bytes)) else {
+        let Some(inner_bytes) = budget.bytes(zip, &path, MAX_NESTED_SIZE) else {
             continue;
         };
-        budget.bytes -= inner_bytes.len() as u64;
         let Ok(mut inner) = crate::archive::open(Cursor::new(inner_bytes)) else {
             continue;
         };
@@ -399,6 +458,20 @@ impl Budget {
     pub fn spent(&self) -> bool {
         self.jars == 0 || self.bytes == 0
     }
+
+    /// A jar inside, of at most `most` bytes and what is left. What it unpacked to counts
+    /// also when it does not read to its end.
+    fn bytes<R: Read + Seek>(
+        &mut self,
+        zip: &mut zip::ZipArchive<R>,
+        name: &str,
+        most: u64,
+    ) -> Option<Vec<u8>> {
+        let mut out = Vec::new();
+        let whole = read_into(zip, name, most.min(self.bytes), &mut out);
+        self.bytes = self.bytes.saturating_sub(out.len() as u64);
+        whole.map(|()| out)
+    }
 }
 
 struct Reader<'a> {
@@ -443,6 +516,18 @@ fn text<R: Read + Seek>(zip: &mut zip::ZipArchive<R>, name: &str) -> Option<Stri
 }
 
 fn bytes<R: Read + Seek>(zip: &mut zip::ZipArchive<R>, name: &str, most: u64) -> Option<Vec<u8>> {
+    let mut out = Vec::new();
+    read_into(zip, name, most, &mut out).map(|()| out)
+}
+
+/// Reads an entry of at most `most` bytes into `out`, which keeps what was read when it is
+/// longer or broken.
+fn read_into<R: Read + Seek>(
+    zip: &mut zip::ZipArchive<R>,
+    name: &str,
+    most: u64,
+    out: &mut Vec<u8>,
+) -> Option<()> {
     if name.len() > MAX_PATH {
         return None;
     }
@@ -450,9 +535,8 @@ fn bytes<R: Read + Seek>(zip: &mut zip::ZipArchive<R>, name: &str, most: u64) ->
     if entry.size() > most {
         return None;
     }
-    let mut out = Vec::new();
-    entry.take(most + 1).read_to_end(&mut out).ok()?;
-    (out.len() as u64 <= most).then_some(out)
+    entry.take(most + 1).read_to_end(out).ok()?;
+    (out.len() as u64 <= most).then_some(())
 }
 
 /// A mod ID as the loaders accept it.
@@ -628,10 +712,9 @@ impl<'a> Reader<'a> {
                 return;
             }
             self.budget.jars -= 1;
-            let Some(inner) = bytes(zip, &path, MAX_NESTED_SIZE.min(self.budget.bytes)) else {
+            let Some(inner) = self.budget.bytes(zip, &path, MAX_NESTED_SIZE) else {
                 continue;
             };
-            self.budget.bytes -= inner.len() as u64;
             let Ok(mut inner) = crate::archive::open(Cursor::new(inner)) else {
                 continue;
             };
@@ -665,7 +748,7 @@ impl<'a> Reader<'a> {
         let Some(json) = text(zip, "fabric.mod.json") else {
             return false;
         };
-        let Ok(value) = serde_json::from_str::<Value>(&json) else {
+        let Some(value) = crate::json::read(&json) else {
             return false;
         };
         let Some(id) = value["id"].as_str().and_then(clean_id) else {
@@ -715,7 +798,7 @@ impl<'a> Reader<'a> {
         let Some(json) = text(zip, "quilt.mod.json") else {
             return false;
         };
-        let Ok(value) = serde_json::from_str::<Value>(&json) else {
+        let Some(value) = crate::json::read(&json) else {
             return false;
         };
         let meta = &value["quilt_loader"];
@@ -939,9 +1022,9 @@ impl<'a> Reader<'a> {
     /// the jar named itself nowhere else, so one without `mcmod.info` (or with one
     /// that names nothing readable) is the mods its annotations say.
     fn mcmod<R: Read + Seek>(&mut self, zip: &mut zip::ZipArchive<R>, bare: bool) -> bool {
-        let value = text(zip, "mcmod.info").map(|json| serde_json::from_str::<Value>(&json));
+        let value = text(zip, "mcmod.info").and_then(|json| crate::json::read(&json));
         let value = match value {
-            Some(Ok(value)) => value,
+            Some(value) => value,
             _ if bare => Value::Null,
             _ => return false,
         };

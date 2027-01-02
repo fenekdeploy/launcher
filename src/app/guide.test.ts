@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import helpGuide from '../../shared/help-guide.json';
 import { launcherName, wordHead } from './guide';
+import guidePresses from './guidePresses.json';
 import { launcherWay, wayWords } from './guideWords';
 
 describe('a guide’s button found by the start of its name', () => {
@@ -46,5 +48,13 @@ describe('a guide’s way in the launcher', () => {
     );
     expect(words.path).toEqual(['Settings']);
     expect(words.part).toBeTruthy();
+  });
+  it('has a way to what draws the game on a phone', () => {
+    const { open, rings } = helpGuide.screens['instance-settings-renderer'];
+    expect(launcherWay(open, guidePresses.presses)).toHaveLength(3);
+    expect(wayWords(open, rings.renderer, launcherName)).toEqual({
+      path: ['Installations', 'Installation settings'],
+      part: 'OpenGL renderer',
+    });
   });
 });

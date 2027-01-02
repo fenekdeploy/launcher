@@ -43,8 +43,17 @@ export function syncText(sync: SaveSync | null): string | null {
   }
 }
 
-/** "Survival · 41 h · today · in the cloud": what is known of a world, in one line. */
+/** "Survival · 41 h · today · in the cloud": what is known of a world, in one line. What
+ * needs a look before a press (open elsewhere, a second copy) stands alone, and a world kept
+ * here says so first, so a narrow row never cuts it. */
 export function saveLine(world: SaveSummary, sync: SaveSync | null, now = Date.now()): string {
+  const first = sync?.state === 'openElsewhere' || sync?.state === 'copy';
+  // A row has room for that alone; the rest is in the world's own window.
+  if (first) return syncText(sync) ?? '';
+  if (sync?.state === 'hereOnly')
+    return [syncText(sync), world.lastPlayed === null ? null : whenText(world.lastPlayed, now)]
+      .filter((part) => part !== null)
+      .join(' · ');
   return [
     world.mode === null ? null : t.modes[world.mode],
     world.playedTicks === null ? null : playedText(world.playedTicks),

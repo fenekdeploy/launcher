@@ -1,5 +1,6 @@
 package to.fenek.launcher.game
 
+import android.content.Context
 import android.util.Base64
 import android.util.Log
 import android.view.KeyEvent
@@ -7,6 +8,7 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.zip.Deflater
 import java.util.zip.Inflater
+import kotlin.math.roundToInt
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -60,9 +62,15 @@ class TouchLayout {
   // player changed it. The launcher's card shows it and the anonymous counts take it.
   var preset = 0
 
+  // Whether a mod this layout does not name goes where the controls put it: a layout that
+  // came from elsewhere (a friend, a file, the one for every installation) does not know
+  // this game's mods. Once the player changes it by hand every mod is named (keepMods).
+  var autoMods = false
+
   fun copy(): TouchLayout =
     TouchLayout().also { other ->
       other.preset = preset
+      other.autoMods = autoMods
       other.opacity = opacity
       other.scheme = scheme
       other.sensitivity = sensitivity
@@ -83,15 +91,15 @@ class TouchLayout {
     val controls = JSONObject()
     for ((id, p) in places) {
       // JSON has no NaN: a control left where the controls put it has no x and y.
-      val one = JSONObject().put("size", p.size.toDouble()).put("hidden", p.hidden)
-      if (p.opacity != 1f) one.put("opacity", p.opacity.toDouble())
-      if (!p.x.isNaN() && !p.y.isNaN()) one.put("x", p.x.toDouble()).put("y", p.y.toDouble())
+      val one = JSONObject().put("size", short(p.size)).put("hidden", p.hidden)
+      if (p.opacity != 1f) one.put("opacity", short(p.opacity))
+      if (!p.x.isNaN() && !p.y.isNaN()) one.put("x", short(p.x)).put("y", short(p.y))
       controls.put(id, one)
     }
     val list = JSONArray()
     for (k in keys) {
-      val one = JSONObject().put("key", k.codes.first()).put("x", k.x.toDouble()).put("y", k.y.toDouble()).put("size", k.size.toDouble())
-      if (k.opacity != 1f) one.put("opacity", k.opacity.toDouble())
+      val one = JSONObject().put("key", k.codes.first()).put("x", short(k.x)).put("y", short(k.y)).put("size", short(k.size))
+      if (k.opacity != 1f) one.put("opacity", short(k.opacity))
       if (k.mode != HOLD) one.put("mode", MODES[k.mode])
       k.label?.let { one.put("label", it) }
       // A launcher from before these reads the first key alone, in the world.
@@ -101,10 +109,11 @@ class TouchLayout {
     }
     val json = JSONObject().put("version", FORMAT)
     if (preset in 0 until PRESETS) json.put("preset", preset)
+    if (autoMods) json.put("autoMods", true)
     return json
-      .put("opacity", opacity.toDouble())
+      .put("opacity", short(opacity))
       .put("scheme", scheme)
-      .put("sensitivity", sensitivity.toDouble())
+      .put("sensitivity", short(sensitivity))
       .put("invertY", invertY)
       .put("holdMs", holdMs)
       .put("vibrate", vibrate)
@@ -118,22 +127,34 @@ class TouchLayout {
   companion object {
     private const val TAG = "LauncherGame"
     const val FILE = "launcher-touch.json"
+
+    // The layout for every installation without its own, in the app's own files.
+    fun forAll(context: Context) = File(context.filesDir, "launcher-touch-default.json")
+
     // Format 2 (stage 3) adds each control's opacity and the buttons of "More" on the
     // screen; format 1 is read as well.
     private const val FORMAT = 2
     private const val MAX_BYTES = 16 * 1024L
-    const val MAX_KEYS = 12
+    // Layouts of other launchers bring about twenty.
+    const val MAX_KEYS = 24
     const val MIN_SIZE = 0.6f
     const val MAX_SIZE = 1.8f
     const val MIN_OPACITY = 0.3f
 
     // The controls a file may name.
-    val IDS = setOf("pad", "jump", "sprint", "sneak", "attack", "use", "inventory", "chat", "view", "pause", "more")
+    val IDS = setOf("pad", "jump", "sprint", "sneak", "attack", "use", "inventory", "chat", "view", "pause", "more", "mods")
 
     // The buttons of "More", which a layout may also put on the screen by themselves, and the
     // gyroscope's (from the library only): they are there while their place says so
     // and is not hidden.
     val EXTRAS = setOf("drop", "swap", "players", "pick", "screenshot", "hideHud", "gyro")
+
+    // The button of a mod's key, by the mod's ID: on the screen by itself while its
+    // place is not hidden (where the controls put it when the place has no x and y), in the
+    // row of "Mods" when it is. A mod the file does not name goes where the controls put it.
+    const val MOD = "mod:"
+    private val MOD_ID = Regex("^mod:[a-z0-9_-]{1,64}$")
+    private const val MAX_MODS = 64
 
     // The schemes: the cross with taps on the world, a joystick with taps, and a joystick
     // with a crosshair and buttons to attack and to use.
@@ -220,7 +241,7 @@ class TouchLayout {
     // The layouts the editor offers (stage 3), in the order of TouchWords.presets:
     // the usual one, as in Bedrock, for fights, for building, large buttons, the fewest
     // buttons, and for the left hand. Each keeps how the player looks around (`from`'s
-    // sensitivity, inverted looking and buzz).
+    // sensitivity, inverted looking and buzz) and which mods' buttons are out.
     const val PRESETS = 7
     val PRESET_NAMES = listOf("usual", "bedrock", "fight", "build", "large", "minimal", "left")
 
@@ -230,6 +251,9 @@ class TouchLayout {
         layout.sensitivity = from.sensitivity
         layout.invertY = from.invertY
         layout.vibrate = from.vibrate
+        layout.autoMods = from.autoMods
+        // Which mods' buttons are out of the row of "Mods" is the player's, not the layout's.
+        for ((id, p) in from.places) if (id.startsWith(MOD)) layout.places[id] = Place(Float.NaN, Float.NaN, 1f, p.hidden)
         fun sized(id: String, size: Float) {
           layout.places[id] = Place(Float.NaN, Float.NaN, size, false)
         }
@@ -275,7 +299,8 @@ class TouchLayout {
       if (file == null) return TouchLayout()
       return try {
         if (!file.isFile || file.length() > MAX_BYTES) return TouchLayout()
-        parse(file.readText())
+        // The one for every installation knows nothing of this one's mods.
+        parse(file.readText()).also { if (file === fallback) it.autoMods = true }
       } catch (e: Exception) {
         Log.w(TAG, "touch controls: the layout file is not right, the usual one is used")
         TouchLayout()
@@ -311,10 +336,11 @@ class TouchLayout {
         look.sensitivity = bounded(json.optDouble("sensitivity", 1.0), MIN_SENSITIVITY, MAX_SENSITIVITY)
         look.invertY = json.optBoolean("invertY", false)
         look.vibrate = json.optBoolean("vibrate", true)
-        return preset(named, look)
+        return preset(named, look).also { it.autoMods = json.optBoolean("autoMods", false) }
       }
       val layout = TouchLayout()
       layout.preset = named ?: -1
+      layout.autoMods = json.optBoolean("autoMods", false)
       layout.opacity = bounded(json.optDouble("opacity", 1.0), MIN_OPACITY, 1f)
       layout.scheme = json.optString("scheme", JOYSTICK).takeIf { it in SCHEMES } ?: JOYSTICK
       layout.sensitivity = bounded(json.optDouble("sensitivity", 1.0), MIN_SENSITIVITY, MAX_SENSITIVITY)
@@ -330,6 +356,12 @@ class TouchLayout {
         val y = share(one.optDouble("y", Double.NaN))
         // A button of "More" on the screen needs a place of its own.
         if (id in EXTRAS && (x.isNaN() || y.isNaN())) continue
+        layout.places[id] = Place(x, y, size(one), one.optBoolean("hidden", false), fade(one))
+      }
+      for (id in controls.keys().asSequence().filter { MOD_ID.matches(it) }.take(MAX_MODS)) {
+        val one = controls.optJSONObject(id) ?: continue
+        val x = share(one.optDouble("x", Double.NaN))
+        val y = share(one.optDouble("y", Double.NaN))
         layout.places[id] = Place(x, y, size(one), one.optBoolean("hidden", false), fade(one))
       }
       val list = json.optJSONArray("keys") ?: JSONArray()
@@ -414,6 +446,9 @@ class TouchLayout {
       }
     }
 
+    // Four digits are a tenth of a pixel, and a code of a full layout still fits a message.
+    private fun short(value: Float): Double = (value * 10_000).roundToInt() / 10_000.0
+
     private fun size(one: JSONObject) = bounded(one.optDouble("size", 1.0), MIN_SIZE, MAX_SIZE)
 
     private fun fade(one: JSONObject) = bounded(one.optDouble("opacity", 1.0), MIN_OPACITY, 1f)
@@ -438,6 +473,12 @@ class TouchWords(
   val size: String = "Size",
   val seen: String = "Visible",
   val add: String = "Add",
+  // Back with changes: the question, its two answers, and what is said when the layout could
+  // not be written.
+  val leave: String = "Save the layout?",
+  val leaveDrop: String = "Don’t save",
+  val leaveKeep: String = "Save",
+  val notKept: String = "Couldn’t save the layout. Tap Done again",
   val blocked: String = "You can’t put the button here. It’ll go back to its place",
   val libraryHint: String = "Tap a button to put it on the screen. Green ones are there already",
   val addKey: String = "Add a key",
@@ -614,6 +655,8 @@ class TouchWords(
         "swimDown" to "Dive",
         "flyDown" to "Down",
         "dismount" to "Get off",
+        // The button that opens the row of mods' keys.
+        "mods" to "Mods",
       )
 
     fun from(json: JSONObject?): TouchWords {
@@ -640,6 +683,10 @@ class TouchWords(
         seen = word("seen", usual.seen),
         add = word("add", usual.add),
         blocked = long("blocked", usual.blocked),
+        leave = word("leave", usual.leave),
+        leaveDrop = word("leaveDrop", usual.leaveDrop),
+        leaveKeep = word("leaveKeep", usual.leaveKeep),
+        notKept = long("notKept", usual.notKept),
         libraryHint = long("libraryHint", usual.libraryHint),
         addKey = word("addKey", usual.addKey),
         keysMouse = word("keysMouse", usual.keysMouse),

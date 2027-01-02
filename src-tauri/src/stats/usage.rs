@@ -150,11 +150,28 @@ pub const WORLD_RTT: [&str; 5] = ["<50", "50-100", "100-150", "150-250", "250+"]
 pub const WORLD_JITTER: [&str; 4] = ["<15", "15-40", "40-100", "100+"];
 /// QUIC packet loss (%) buckets for a relayed guest visit.
 pub const WORLD_LOSS: [&str; 4] = ["<0.5", "0.5-2", "2-5", "5+"];
+/// Why a laggy guest visit was so: what went on at most of its round trips' spikes (the
+/// guest's `computer` was busy, the game was `joining`, the world's data kept the line
+/// `busy`, or it was `quiet`), a `far` way without spikes, `lost` packets or connections.
+pub const WORLD_LAGS: [&str; 6] = ["computer", "joining", "busy", "quiet", "far", "lost"];
 /// Whether `word` can be the city of a relay ([`crate::worlds::relays::city_code`]): the
 /// service knows which cities we have, so a new one needs no new launcher.
 pub fn relay_city_fine(word: &str) -> bool {
     word.len() == 3 && word.bytes().all(|b| b.is_ascii_lowercase())
 }
+/// What kept a computer from opening or joining a world (`APP_BUSY`): its `own_world` open
+/// from the game, a room it is `preparing`, `hosting` or a `guest` in, files of a world
+/// `changing`, the same `world_open` already, a taken `port`, or `other` work.
+pub const WORLD_BUSY: [&str; 8] = [
+    "own_world",
+    "preparing",
+    "hosting",
+    "guest",
+    "changing",
+    "world_open",
+    "port",
+    "other",
+];
 pub const WORLD_REFUSALS: [&str; 9] = [
     "bad_frame",
     "ticket_invalid",
@@ -390,6 +407,11 @@ pub const JAVA_CHECKS: [&str; 10] = [
 pub const LAUNCH_FAILS: [&str; 8] = [
     "java", "command", "screen", "away", "none", "silent", "unknown", "other",
 ];
+/// How a loader installer's step that the launcher can do itself went: done by the
+/// launcher; it could not, and the installer's own tool ran (`failed`); the tool's version
+/// was not compared yet, so it ran (`new`); or a later step failed and all ran again with
+/// the installer's tools (`again`).
+pub const LOADER_STEPS: [&str; 4] = ["done", "failed", "new", "again"];
 /// What refused an install (`PERMISSION_DENIED`): antivirus software, the system keeping
 /// Java from starting (`java_start`), or a file at one of the install's steps.
 pub const INSTALL_DENIALS: [&str; 10] = [
@@ -402,6 +424,24 @@ pub const INSTALL_DENIALS: [&str; 10] = [
     "java",
     "loader",
     "finish",
+    "other",
+];
+/// Why an update did not go in: the package could not write a program (`write`) or put it in
+/// place (`place`), did not start (`start`), a moved copy was not updated (`copy`), it was cut
+/// short or left no word (`cut`), the system refused the right (`denied`), no room (`disk`), a
+/// bad signature (`signature`), a phone's refusals (`blocked`, `conflict`), or `other`.
+pub const UPDATE_FAILS: [&str; 12] = [
+    "write",
+    "place",
+    "start",
+    "copy",
+    "hung",
+    "cut",
+    "denied",
+    "disk",
+    "signature",
+    "blocked",
+    "conflict",
     "other",
 ];
 /// How a mod loader's installer failed (`LOADER_INSTALL_FAILED`): a step ended with an
@@ -458,6 +498,30 @@ pub const ROOM_QUESTS: [&str; 3] = ["book", "progress", "shown"];
 /// Minecraft's own friends: the tab opened, a request sent or accepted on it,
 /// "Play together" pressed. Never a name, a profile id or a status.
 pub const MC_FRIENDS: [&str; 4] = ["opened", "requested", "accepted", "play_together"];
+/// A player's own invite link: its card shown with the link, the link copied,
+/// a phone's share sheet, the QR code, or the messenger pressed; and in the launcher of
+/// who came by one, the question shown, "Add as a friend" done or turned down. Never the
+/// code, a nick or a message.
+pub const INVITES: [&str; 18] = [
+    "shown",
+    "copied",
+    "sheet",
+    "qr",
+    "whatsapp",
+    "telegram",
+    "messenger",
+    "line",
+    "kakaotalk",
+    "zalo",
+    "vk",
+    "wechat",
+    "viber",
+    "qq",
+    "discord",
+    "asked",
+    "added",
+    "declined",
+];
 /// The way to our servers: a measurement moved it to an edge or back
 /// to Cloudflare, Cloudflare did not bring the probe, no way did, the way in
 /// use kept failing, the player picked Cloudflare, an edge or the launcher's
@@ -758,7 +822,7 @@ pub const FENEK_ACTS: [&str; 39] = [
 ];
 /// The areas whose keys are words, with what one launcher counts of each
 /// word in a day at most: a tab opened or a check's finding counts once.
-pub const EVENT_AREAS: [(&str, &[&str], u32); 80] = [
+pub const EVENT_AREAS: [(&str, &[&str], u32); 88] = [
     ("update", &UPDATES, 10),
     ("tab", &TABS, 1),
     ("pack", &PACKS, 20),
@@ -811,8 +875,13 @@ pub const EVENT_AREAS: [(&str, &[&str], u32); 80] = [
     ("install_denied", &INSTALL_DENIALS, 100),
     ("install_denied_os", &OSES, 100),
     // A mod loader's installer that failed: how, and on which system.
+    ("update_fail", &UPDATE_FAILS, 20),
+    ("update_fail_os", &OSES, 20),
     ("loader_fail", &LOADER_FAILS, 100),
     ("loader_fail_os", &OSES, 100),
+    // The launcher's own way through a loader installer's step, and where it did not go.
+    ("loader_step", &LOADER_STEPS, 100),
+    ("loader_step_os", &OSES, 100),
     // A Play refused because a game was already running: from where, and the system.
     ("launch_busy", &LAUNCH_BUSY, 100),
     ("launch_busy_os", &OSES, 100),
@@ -825,6 +894,7 @@ pub const EVENT_AREAS: [(&str, &[&str], u32); 80] = [
     ("favs", &FAVS, 50),
     ("room_quests", &ROOM_QUESTS, 20),
     ("mc_friends", &MC_FRIENDS, 20),
+    ("invite", &INVITES, 20),
     ("duplicate", &DUPLICATES, 50),
     ("keys", &KEYS, 20),
     ("crash_changes", &CRASH_CHANGES, 20),
@@ -844,6 +914,9 @@ pub const EVENT_AREAS: [(&str, &[&str], u32); 80] = [
     ("world_direct_rtt", &WORLD_RTT, 50),
     ("world_relay_jitter", &WORLD_JITTER, 50),
     ("world_relay_loss", &WORLD_LOSS, 50),
+    ("world_relay_lag", &WORLD_LAGS, 50),
+    ("world_direct_lag", &WORLD_LAGS, 50),
+    ("world_busy", &WORLD_BUSY, 50),
     ("fenek", &FENEK, 50),
     ("fenek_act", &FENEK_ACTS, 50),
 ];
@@ -1085,10 +1158,18 @@ pub enum Area {
     LaunchFail,
     /// The system it failed on (`OSES`).
     LaunchFailOs,
+    /// How the launcher's own step of a loader's installer went (`LOADER_STEPS`).
+    LoaderStep,
+    /// The system it did not go on.
+    LoaderStepOs,
     /// What refused an install (`INSTALL_DENIALS`).
     InstallDenied,
     /// The system it was refused on (`OSES`).
     InstallDeniedOs,
+    /// Why an update did not go in (`UPDATE_FAILS`).
+    UpdateFail,
+    /// The system it did not go in on.
+    UpdateFailOs,
     /// How a mod loader's installer failed (`LOADER_FAILS`).
     LoaderFail,
     /// The system it failed on (`OSES`).
@@ -1108,6 +1189,7 @@ pub enum Area {
     Favs,
     RoomQuests,
     McFriends,
+    Invite,
     Duplicate,
     Keys,
     CrashChanges,
@@ -1126,6 +1208,9 @@ pub enum Area {
     WorldDirectRtt,
     WorldRelayJitter,
     WorldRelayLoss,
+    WorldRelayLag,
+    WorldDirectLag,
+    WorldBusy,
     WorldRelayCity,
     WorldRelayCityLaggy,
     Fenek,
@@ -1189,6 +1274,10 @@ impl Area {
             Self::LaunchFailOs => "launch_fail_os",
             Self::InstallDenied => "install_denied",
             Self::InstallDeniedOs => "install_denied_os",
+            Self::LoaderStep => "loader_step",
+            Self::LoaderStepOs => "loader_step_os",
+            Self::UpdateFail => "update_fail",
+            Self::UpdateFailOs => "update_fail_os",
             Self::LoaderFail => "loader_fail",
             Self::LoaderFailOs => "loader_fail_os",
             Self::LaunchBusy => "launch_busy",
@@ -1204,6 +1293,7 @@ impl Area {
             Self::Favs => "favs",
             Self::RoomQuests => "room_quests",
             Self::McFriends => "mc_friends",
+            Self::Invite => "invite",
             Self::Duplicate => "duplicate",
             Self::Keys => "keys",
             Self::CrashChanges => "crash_changes",
@@ -1221,6 +1311,9 @@ impl Area {
             Self::WorldDirectRtt => "world_direct_rtt",
             Self::WorldRelayJitter => "world_relay_jitter",
             Self::WorldRelayLoss => "world_relay_loss",
+            Self::WorldRelayLag => "world_relay_lag",
+            Self::WorldDirectLag => "world_direct_lag",
+            Self::WorldBusy => "world_busy",
             Self::WorldRelayCity => "world_relay_city",
             Self::WorldRelayCityLaggy => "world_relay_city_laggy",
             Self::Fenek => "fenek",

@@ -19,6 +19,7 @@ fn report(text: &str) -> super::super::CrashDiagnosis {
         max_heap_mib: 4096,
         recommended_heap_mib: None,
         console_question: false,
+        loading: false,
         jvm_options: &[],
         sandbox: None,
     })

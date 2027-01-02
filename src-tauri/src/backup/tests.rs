@@ -591,6 +591,45 @@ fn a_friends_file_still_being_checked_comes_back_marked() {
 /// A held file wrote a jar and was removed by hand: the wall left is in the backup too,
 /// so the jar does not play outside it once restored.
 #[test]
+fn a_world_being_played_is_backed_up_before_friends_join() {
+    let (_dir, state, id) = setup();
+    let folder = world(&state, id, "Played", "v1");
+    // As the game holds it: on Windows nobody else can read a locked file.
+    std::fs::write(folder.join("session.lock"), "\u{2603}").unwrap();
+    let held = std::fs::File::options()
+        .read(true)
+        .write(true)
+        .open(folder.join("session.lock"))
+        .unwrap();
+    held.lock().unwrap();
+    std::fs::create_dir_all(folder.join("data")).unwrap();
+    for name in ["lod.sqlite", "lod.sqlite-wal", "lod.sqlite-shm"] {
+        std::fs::write(folder.join("data").join(name), name).unwrap();
+    }
+    let root = state.data_root().unwrap();
+    let instance = state.instance(id).unwrap();
+    let scope = || Scope::World {
+        name: "Played".into(),
+    };
+    let (made, _) = snapshot(&root, &instance, scope(), Reason::BeforeGuests).unwrap();
+    let kept = Store::new(root.path()).load(&made.id).unwrap();
+    let paths: Vec<_> = kept.files.iter().map(|f| f.path.as_str()).collect();
+    assert_eq!(
+        paths,
+        [
+            "data/lod.sqlite",
+            "data/lod.sqlite-wal",
+            "level.dat",
+            "region/r.0.0.mca"
+        ]
+    );
+    drop(held);
+    // A world nobody plays is kept whole.
+    let (whole, _) = snapshot(&root, &instance, scope(), Reason::Manual).unwrap();
+    assert_eq!(whole.file_count, 6);
+}
+
+#[test]
 fn the_wall_a_held_file_left_comes_back_with_a_backup() {
     let (_dir, state, id) = setup();
     world(&state, id, "Kept", "k");

@@ -34,6 +34,7 @@ pub mod achievements;
 pub mod content_drop;
 pub mod content_queue;
 pub mod favs;
+pub mod filming;
 pub mod keys;
 #[cfg(debug_assertions)]
 pub mod lab_play;
@@ -45,6 +46,7 @@ pub mod rtx;
 pub mod safety;
 pub mod saves;
 pub mod space;
+pub mod touch;
 pub mod transfer;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -623,38 +625,6 @@ pub fn instance_icon_extras(
     state: State<'_, AppState>,
 ) -> Vec<crate::state::dto::InstanceIconExtras> {
     state.instance_icon_extras()
-}
-
-/// The installation's touch controls on a phone (stage 5, "Touch controls on a
-/// phone"): which ready layout its game screen takes, or that it has its own.
-#[tauri::command(async)]
-pub async fn touch_layout(
-    state: State<'_, AppState>,
-    instance_id: crate::storage::paths::InstanceId,
-) -> LauncherResult<crate::touch_layout::TouchLayoutView> {
-    let (root, _) = crate::mods::content::instance_of(&state, instance_id)?;
-    let dir = root.game_dir(instance_id);
-    tauri::async_runtime::spawn_blocking(move || Ok(crate::touch_layout::read(&dir)))
-        .await
-        .map_err(|_| crate::error::LauncherError::internal("Couldn’t read the touch layout."))?
-}
-
-/// Puts a ready touch layout in an installation, or takes its own away (stage 5).
-/// Not while the installation plays or installs: the game screen writes the same file.
-#[tauri::command(async)]
-pub async fn set_touch_layout(
-    state: State<'_, AppState>,
-    request: MutationRequest<crate::state::dto::TouchLayoutPayload>,
-) -> LauncherResult<crate::touch_layout::TouchLayoutView> {
-    crate::state::ledger::validate_request_id(&request.request_id)?;
-    let id = request.payload.instance_id;
-    let (root, _) = crate::mods::content::instance_of(&state, id)?;
-    state.activity().ensure_instance_idle(id)?;
-    let preset = request.payload.preset;
-    let dir = root.game_dir(id);
-    tauri::async_runtime::spawn_blocking(move || crate::touch_layout::set(&dir, preset.as_deref()))
-        .await
-        .map_err(|_| crate::error::LauncherError::internal("Couldn’t save the touch layout."))?
 }
 
 /// The game's shared server list for "Favourites". Nothing of it is logged.
@@ -1543,6 +1513,7 @@ pub async fn recommend_memory<R: Runtime>(
         None => state.recommend_memory(
             version_id.as_deref().unwrap_or_default(),
             modded.unwrap_or(false),
+            0,
         ),
     })
     .await
@@ -1926,6 +1897,15 @@ pub fn stats_crash_changes(state: State<'_, AppState>, step: String) {
 pub fn stats_links(state: State<'_, AppState>, step: String) {
     if crate::stats::usage::LINKS.contains(&step.as_str()) {
         crate::stats::event(&state, crate::stats::Area::Links, &step);
+    }
+}
+
+/// A step of a player's invite link, theirs or a friend's: counted as a word of
+/// `usage::INVITES`; anything else is not counted.
+#[tauri::command(async)]
+pub fn stats_invite(state: State<'_, AppState>, step: String) {
+    if crate::stats::usage::INVITES.contains(&step.as_str()) {
+        crate::stats::event(&state, crate::stats::Area::Invite, &step);
     }
 }
 
@@ -2343,6 +2323,20 @@ pub fn set_instance_profile(
     state.set_instance_profile(request)
 }
 
+/// Starts the launcher again from the screen that stands when its data folder did not
+/// open: the folder is opened only at start. With the folder open it does
+/// nothing, so a restart never cuts off a game or a download.
+#[tauri::command]
+pub async fn restart_launcher<R: Runtime>(
+    app: AppHandle<R>,
+    state: State<'_, AppState>,
+) -> LauncherResult<()> {
+    if state.data_root().is_some() {
+        return Ok(());
+    }
+    app.restart()
+}
+
 /// Opens one of the fixed official destinations in the system browser.
 #[tauri::command(async)]
 pub fn open_external<R: Runtime>(app: AppHandle<R>, link: ExternalLink) -> LauncherResult<()> {
@@ -2431,7 +2425,7 @@ pub fn open_error_help<R: Runtime>(
 }
 
 /// Opens the site's help page on the phone's touch controls (stage 5, "How to
-/// use it" in "Touch controls on a phone"), in the launcher's language when the site
+/// use it" in "Touch controls"), in the launcher's language when the site
 /// has it.
 #[tauri::command(async)]
 pub fn open_touch_help<R: Runtime>(app: AppHandle<R>, language: String) -> LauncherResult<()> {
@@ -4632,11 +4626,11 @@ pub fn game_invite_take<R: Runtime>(app: AppHandle<R>) -> bool {
 }
 
 /// The website link that waits for the interface, once. On a phone a server's
-/// page on our site that opened the app comes first; a short name in it is asked
+/// page on our site or an invite that opened the app comes first; a short name in it is asked
 /// for the server's number.
 #[tauri::command]
 pub async fn site_link_take<R: Runtime>(app: AppHandle<R>) -> Option<crate::site_link::SiteLink> {
-    if let Some(text) = crate::launch::wanted_play().await {
+    if let Some(text) = crate::launch::wanted_site().await {
         let link = match crate::site_link::play_name(&text) {
             Some(name) => {
                 let monitor = Arc::clone(&app.state::<Arc<crate::monitor::Monitor>>());
@@ -4652,7 +4646,15 @@ pub async fn site_link_take<R: Runtime>(app: AppHandle<R>) -> Option<crate::site
                 .offer(link, std::time::Instant::now());
         }
     }
-    app.state::<crate::site_link::SiteLinks>().take()
+    let link = app.state::<crate::site_link::SiteLinks>().take();
+    if link
+        .as_ref()
+        .is_some_and(crate::site_link::SiteLink::is_invite)
+        && let Some(dir) = crate::setup_choices::folder(&app)
+    {
+        crate::setup_choices::invite_taken(&dir);
+    }
+    link
 }
 
 /// Whether to offer the application menu entry (Linux AppImage): `ask` when
@@ -5075,6 +5077,49 @@ pub async fn friends_request<R: Runtime>(app: AppHandle<R>, nick: String) -> Fri
     friends(&app).request(&app, nick.trim()).await
 }
 
+/// The player's own invite link with its numbers and the messengers to send it
+/// through; `renew` changes it.
+#[tauri::command]
+pub async fn friends_invite<R: Runtime>(
+    app: AppHandle<R>,
+    renew: bool,
+) -> FriendsResult<crate::friends::invite::Invite> {
+    let language = app
+        .state::<AppState>()
+        .settings()
+        .language
+        .as_str()
+        .to_owned();
+    friends(&app).invite(&app, renew, &language).await
+}
+
+/// Who invites by a code the player came with.
+#[tauri::command]
+pub async fn friends_invite_look<R: Runtime>(
+    app: AppHandle<R>,
+    code: String,
+) -> FriendsResult<crate::friends::invite::Host> {
+    friends(&app).invite_look(&app, &code).await
+}
+
+/// "Add as a friend" in the question of [`friends_invite_look`].
+#[tauri::command]
+pub async fn friends_invite_join<R: Runtime>(app: AppHandle<R>, code: String) -> FriendsResult<()> {
+    friends(&app).invite_join(&app, &code).await
+}
+
+/// Opens a messenger's own page with the invite written, or a phone's share sheet when
+/// no messenger is named. `text` is what the player reads as the message.
+#[tauri::command(async)]
+pub fn friends_invite_send<R: Runtime>(
+    app: AppHandle<R>,
+    code: String,
+    text: String,
+    place: Option<crate::friends::invite::Place>,
+) -> FriendsResult<()> {
+    crate::friends::invite::send(&app, &code, &text, place)
+}
+
 #[tauri::command]
 pub async fn friends_act<R: Runtime>(
     app: AppHandle<R>,
@@ -5262,6 +5307,12 @@ pub async fn fenek_suggest<R: Runtime>(
         crate::stats::event(&state, crate::stats::Area::Fenek, "suggest");
     }
     result
+}
+
+/// The player saw the team's replies to their complaints written up to `at`.
+#[tauri::command]
+pub async fn fenek_replies_seen<R: Runtime>(app: AppHandle<R>, at: i64) -> FenekResult<()> {
+    crate::fenek::replies_seen(&friends(&app), &app, at).await
 }
 
 /// The way to the launcher's screen one of Fenek's answers shows, and the part to ring
@@ -6311,11 +6362,10 @@ pub async fn mods_project<R: Runtime>(
             crate::mods::phone_word(state.physical_mib()),
         )
         .await?;
-    if let Some(fit) = &mut found.phone_fit
-        && let Some(memory) = state.pack_memory(fit.mods)
+    if let Some(pack) = &mut found.pack_needs
+        && let Some(memory) = state.pack_memory(pack.mods)
     {
-        fit.needs_mib = Some(memory.wanted_mib.unwrap_or(memory.mib));
-        fit.gets_mib = Some(memory.mib);
+        pack.weigh(&memory);
     }
     // A player's project the parent hid from the catalog opens no
     // page, even by a link.
@@ -9810,6 +9860,24 @@ async fn pending_setup<R: Runtime>(
                 launch_after: false,
             }))
         }
+        crate::mods::pending::PendingSetup::Filming {
+            slug,
+            place,
+            world_name,
+        } => {
+            let result = filming::set_up(
+                app,
+                &ctx,
+                &instance,
+                &claim.cancel,
+                (&slug, &place, &world_name),
+            )
+            .await;
+            drop(claim);
+            let prepared = result?;
+            crate::mods::pending::clear(&root, id);
+            Ok(Some(prepared))
+        }
         crate::mods::pending::PendingSetup::Import => {
             // What to bring in is known only to this run of the launcher: after a
             // restart the build is picked again, and the empty installation never
@@ -11181,52 +11249,18 @@ async fn share_installation<R: Runtime>(
         });
     }
     // The player's own mods first, as their own files for the same people.
-    let loader = instance.loader.as_ref().map(|l| l.kind.as_str());
+    let target_of = own_file::For {
+        dir: root.instance_dir(id),
+        game_dir: game_dir.clone(),
+        game: instance.version_id.clone(),
+        loader: instance.loader.as_ref().map(|l| l.kind.as_str()),
+    };
     for path in sorted.check.own.clone() {
-        let (file, kind, name) = own_file::resolve(&game_dir, &path)?;
-        let draft = {
-            let name = name.clone();
-            tauri::async_runtime::spawn_blocking(move || own_file::draft(file, kind, &name))
-                .await
-                .map_err(|_| crate::error::LauncherError::internal("Couldn’t read the file."))??
-        };
-        let title = if draft.title.chars().filter(|c| c.is_alphanumeric()).count() >= 2 {
-            draft.title.clone()
-        } else {
-            name.trim_end_matches(".jar").to_owned()
-        };
-        let share_form = own_file::ShareForm {
-            title: title.clone(),
-            summary: draft.summary.clone(),
-            who: who.to_owned(),
-            picture: draft.pictures.first().cloned(),
-            shots: Vec::new(),
-        };
-        let own_meta = own_file::meta(&share_form, kind, &instance.version_id, loader)?;
-        let picture = share_form
-            .picture
-            .as_deref()
-            .and_then(|p| own_file::picture_bytes(p).ok());
-        let (file, _, _) = own_file::resolve(&game_dir, &path)?;
-        let envelope = own_file::PartFile::unique(&root.instance_dir(id));
-        {
-            let out_path = envelope.path().to_path_buf();
-            let upload = own_file::upload_name(&name, kind);
-            tauri::async_runtime::spawn_blocking(move || {
-                own_file::envelope(
-                    &out_path,
-                    file,
-                    &upload,
-                    &own_meta,
-                    picture.as_ref().map(|(b, n)| (b.as_slice(), *n)),
-                    &[],
-                )
-            })
-            .await
-            .map_err(|_| crate::error::LauncherError::internal("Couldn’t prepare the file."))??;
-        }
-        if let own_file::Shared::Refused { code, paths } =
-            mods.client.share_own_file(app, envelope.path()).await?
+        let (title, shared) =
+            own_file::share_as_is(app, &mods.client, &target_of, &path, who, None, &|| true)
+                .await?;
+        if let Some(own_file::Uploaded::Answered(own_file::Shared::Refused { code, paths })) =
+            shared
         {
             return Ok(publish::Published::OwnRefused {
                 file: path,
@@ -14930,7 +14964,7 @@ pub async fn monitor_link_mod_upload<R: Runtime>(
             };
             let meta = own_file::meta(&form, "mod", &game, Some(&loader))?;
             let upload = own_file::upload_name(&name, "mod");
-            own_file::envelope(&out, open()?, &upload, &meta, None, &[])
+            own_file::envelope(&out, open()?, &upload, &meta, None, &[]).map(drop)
         })
         .await
         .map_err(|_| crate::error::LauncherError::internal("Couldn’t prepare the file."))??;
@@ -15559,6 +15593,30 @@ pub async fn worlds_waiting_drop<R: Runtime>(app: AppHandle<R>, id: String) {
     worlds(&app).forget_waiting(&id);
 }
 
+/// "Pass the mod": sends the mods nobody has, of a waiting world (`id`) or of the game
+/// that runs now, to the player's friends with the world.
+#[tauri::command]
+pub async fn worlds_pass_mods<R: Runtime>(
+    app: AppHandle<R>,
+    mods: State<'_, Arc<crate::mods::Mods>>,
+    id: Option<String>,
+) -> LauncherResult<()> {
+    worlds(&app).pass_mods(&app, &mods, id.as_deref()).await
+}
+
+/// What kept this computer from a world, as a word of the statistics.
+fn busy_with(error: &LauncherError) -> &'static str {
+    let said = error
+        .safe_details
+        .as_ref()
+        .and_then(|d| d.get(crate::worlds::app::BUSY_WITH))
+        .map(ToString::to_string);
+    crate::stats::usage::WORLD_BUSY
+        .into_iter()
+        .find(|word| said.as_deref() == Some(*word))
+        .unwrap_or("other")
+}
+
 /// A world created, hosted or joined, or the code of why not (stage
 /// 3); never which world.
 fn count_world<T>(state: &AppState, result: &LauncherResult<T>, done: &str) {
@@ -15572,6 +15630,9 @@ fn count_world<T>(state: &AppState, result: &LauncherResult<T>, done: &str) {
                     code: error.code,
                 },
             );
+            if error.code == crate::error::ErrorCode::AppBusy {
+                crate::stats::event(state, crate::stats::Area::WorldBusy, busy_with(error));
+            }
         }
         Err(_) => {}
     }

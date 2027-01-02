@@ -5,16 +5,12 @@ import { Icon } from '../../../components/Icon';
 import { ipc } from '../../../lib/ipc';
 import { strings } from '../../../lib/strings';
 import own from './BuildsTab.module.css';
-import { serverQrSvg } from './qrPicture';
+import { serverQrSvg, svgUrl } from './qrPicture';
 
 const t = strings.monitor.mine.builds;
 
 /** The saved picture's side, in pixels: big enough to print on a poster. */
 const PICTURE = 1024;
-
-function svgUrl(svg: string): string {
-  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-}
 
 /** Draws the code into a PNG (base64, without the data: prefix). */
 function pngOf(svg: string): Promise<string> {

@@ -213,7 +213,10 @@ export function UpdateFromComputer({
     );
   } else if (error !== null) {
     body = (
-      <Notice tone={error.notFound ? 'warning' : 'danger'}>
+      <Notice
+        tone={error.notFound ? 'warning' : 'danger'}
+        error={error.notFound ? null : error.text}
+      >
         <p id={leadId}>{error.text}</p>
       </Notice>
     );
@@ -418,7 +421,10 @@ export function WorldToComputer({
     <Dialog title={t.back} describedBy={leadId} onClose={close}>
       {body}
       {error !== null && (
-        <Notice tone={error.notFound ? 'warning' : 'danger'}>
+        <Notice
+          tone={error.notFound ? 'warning' : 'danger'}
+          error={error.notFound ? null : error.text}
+        >
           <p>{error.text}</p>
         </Notice>
       )}

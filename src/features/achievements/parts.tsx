@@ -1,8 +1,9 @@
 // The pieces the achievements are drawn with: a launcher achievement's
 // badge, its progress and its card.
-import { useContext } from 'react';
+import { useContext, useRef } from 'react';
 import type { AchievementItem, DecorItem } from '../../lib/contracts';
 import { strings } from '../../lib/strings';
+import { useSeen } from '../../lib/useSeen';
 import { Icon } from '../../components/Icon';
 import { ProgressBar } from '../../components/ProgressBar';
 import { badgeUrl } from './icons';
@@ -10,6 +11,7 @@ import {
   TrophyLooksContext,
   rewardName,
   slotName,
+  PICTURES_AHEAD,
   useDecorPreview,
   useReward,
   useTrophyPicture,
@@ -69,9 +71,11 @@ export function Card({ item, onOpen }: { item: AchievementItem; onOpen: () => vo
 
 /** The cosmetic a card's achievement brings: small, with a key while it is closed. */
 export function CardReward({ item, earned }: { item: DecorItem; earned: boolean }) {
-  const src = useDecorPreview(item);
+  const card = useRef<HTMLSpanElement>(null);
+  const src = useDecorPreview(useSeen(card, PICTURES_AHEAD) ? item : undefined);
   return (
     <span
+      ref={card}
       className={[styles.cardReward, !earned && styles.cardRewardLocked].filter(Boolean).join(' ')}
       title={`${strings.achievements.rewards.reward}: ${rewardName(item)} · ${slotName(item)}`}
     >

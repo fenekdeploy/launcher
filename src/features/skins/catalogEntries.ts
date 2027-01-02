@@ -122,10 +122,16 @@ function isSent(value: unknown): value is SentEntry {
  * that do not read as the core's are left out. */
 export function sentListOf(value: unknown): SentEntry[] | null {
   if (!Array.isArray(value)) return null;
-  return value
-    .slice(0, SENT_MAX)
-    .filter(isSent)
-    .map((e) => ({ ...e, skin: e.skin ?? null, cape: e.cape ?? null, license: e.license ?? null }));
+  const sent = value.slice(0, SENT_MAX).filter(isSent);
+  // isSent lets the service leave the three out.
+  /* eslint-disable @typescript-eslint/no-unnecessary-condition */
+  return sent.map((e) => ({
+    ...e,
+    skin: e.skin ?? null,
+    cape: e.cape ?? null,
+    license: e.license ?? null,
+  }));
+  /* eslint-enable @typescript-eslint/no-unnecessary-condition */
 }
 
 /** Waiting ones first (what the player follows), then newest first. */

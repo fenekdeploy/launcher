@@ -245,7 +245,6 @@
         "empty": "Belum ada video. Unggah video dengan tautan kamu di deskripsi, lalu tambahkan di sini.",
         "open": "Buka",
         "recheck": "Periksa Lagi",
-        "recheckAt": "Periksa lagi setelah {time}",
         "views": "{count, plural, other {# penayangan}}",
         "earned": "didapat {amount}",
         "window": "Masa Penghitungan",
@@ -716,11 +715,16 @@
     },
     "bootstrap": {
       "loading": "Memuat Launcher…",
-      "errorTitle": "Gagal terhubung ke inti Launcher",
+      "errorTitle": "Launcher tidak merespons",
       "retry": "Coba lagi",
-      "unavailableTitle": "Data Launcher tidak tersedia",
+      "unavailableTitle": "Folder Launcher tidak bisa dibuka",
       "noResponse": "Inti Launcher tidak merespons.",
-      "refused": "Gagal karena ada kesalahan pada Launcher. Mulai ulang Launcher dan coba lagi, atau perbarui Launcher."
+      "refused": "Gagal karena ada kesalahan pada Launcher. Mulai ulang Launcher dan coba lagi, atau perbarui Launcher.",
+      "errorText": "Coba lagi. Kalau masih gagal, tutup Launcher lalu buka kembali.",
+      "unavailableText": "Kalau foldernya ada di drive eksternal, hubungkan drive lalu mulai ulang Launcher.",
+      "lockedTitle": "Launcher sudah terbuka",
+      "lockedText": "Folder game milikmu sedang digunakan Launcher lain yang masih terbuka. Tutup Launcher itu lalu mulai ulang Launcher ini.",
+      "restart": "Mulai ulang"
     },
     "accountView": {
       "signInAgain": "Masuk lagi",
@@ -770,7 +774,7 @@
       "nameLabel": "Nama Pemain",
       "nameHint": "3–16 huruf Latin, angka, atau garis bawah.",
       "addProfile": "Tambah",
-      "pendingSignOut": "{name}: data masuk yang tersimpan belum berhasil dihapus dari komputer ini.",
+      "pendingSignOut": "{name}: data login yang tersimpan belum berhasil dihapus dari komputer ini.",
       "retryRemove": "Coba hapus lagi",
       "microsoftLabel": "{name} (Microsoft)",
       "notokenLabel": "{name}",
@@ -796,7 +800,7 @@
       "launcherLabel": "{name} (Akun Launcher)",
       "launcherCheck": "Periksa lagi",
       "launcherChecking": "Memeriksa…",
-      "launcherNowConfirmed": "Email terkonfirmasi: teman dan obrolan kini bisa diakses.",
+      "launcherNowConfirmed": "Email terkonfirmasi. Sekarang kamu bisa menambahkan teman dan mengobrol.",
       "launcherStillNotConfirmed": "Belum terkonfirmasi. Buka tautan di email, lalu periksa lagi.",
       "playMode": "Mode peluncuran",
       "modeDemo": "Demo",
@@ -821,13 +825,13 @@
       "gameFull": "Game lengkap",
       "installs": "{count, plural, =0 {Tidak ada Instalasi} other {# Instalasi}}",
       "defaultFor": "Pemain bawaan: {name}",
-      "defaultNote": "Instalasi tanpa pemain khusus akan dijalankan sebagai pemain yang ditandai. Saat ini, pemainnya adalah {name}.",
-      "defaultNoneNote": "Belum ada pemain yang ditandai. Instalasi tanpa pemain khusus tidak bisa dijalankan sampai kamu menandai seorang pemain.",
+      "defaultNote": "Jika kamu belum memilih pemain untuk suatu Instalasi, game akan menggunakan pemain default. Saat ini, pemain defaultnya adalah {name}.",
+      "defaultNoneNote": "Kamu belum memilih pemain default. Instalasi yang belum ditentukan pemainnya tidak bisa dijalankan sampai kamu memilih pemain default.",
       "rowActions": "Tindakan lainnya: {name}",
       "removeFromLauncher": "Hapus dari Launcher",
       "removeName": "Hapus nama",
       "removeQuestion": "Hapus {name} dari Launcher?",
-      "removeExplain": "Data masuk yang tersimpan akan dihapus dari komputer ini. Akun Microsoft dan game kamu tidak terpengaruh.",
+      "removeExplain": "Data login yang tersimpan akan dihapus dari komputer ini. Akun Microsoft dan game kamu tidak terpengaruh.",
       "removeNameQuestion": "Hapus nama {name}?",
       "removeAction": "Hapus",
       "signOutMenuHint": "Teman dan obrolan tidak bisa diakses sampai kamu masuk lagi",
@@ -835,7 +839,7 @@
       "newNameAs": "Akan bermain: {mode}",
       "namePlaceholder": "Misalnya, Steve",
       "signingInTitle": "Masuk ke Microsoft…",
-      "launcherConfirmHint": "Buka tautan di email. Teman dan obrolan belum bisa diakses sampai email kamu dikonfirmasi.",
+      "launcherConfirmHint": "Buka tautan di email. Teman dan obrolan belum bisa diakses sampai kamu mengonfirmasi email.",
       "launcherConfirmedButton": "Sudah dikonfirmasi",
       "launcherSignInEnded": "Masuk lagi",
       "launcherSignInAgain": "Masuk lagi",
@@ -846,7 +850,7 @@
       "launcherDeleteMenuHint": "Membuka halaman Server akun yang memerlukan kata sandimu",
       "modeTitle": "Main tanpa Microsoft",
       "modeWhat": "Apa artinya",
-      "modeExplain": "Akun Launcher dan nama tanpa akun bermain dengan cara ini. Demo: lima hari dalam game, tanpa multipemain. Luring: game lengkap tanpa pemeriksaan akun, tetapi hanya selama Akun Microsoft yang memiliki game ada di komputer ini.",
+      "modeExplain": "Kamu bisa menggunakan kedua mode ini dengan Akun Fenek atau cukup dengan Nama Pemain tanpa akun. Demo: lima hari dalam game, tanpa multipemain. Luring: game lengkap tanpa pemeriksaan akun, tetapi hanya selama Akun Microsoft yang memiliki game ada di komputer ini.",
       "modeAddMicrosoft": "Tambah Akun Microsoft",
       "helpTitle": "Bantuan",
       "firstIntro": "Pilih siapa yang bermain. Game bisa dijalankan setelah kamu menambahkan Akun Microsoft, Akun Launcher, atau nama.",
@@ -1081,7 +1085,6 @@
             "set": "Tidak ada lagi tempat untuk set di lemari. Hapus salah satu untuk menyimpan yang baru.",
             "skin": "Lemari sudah tidak muat untuk Skin lagi. Hapus satu agar bisa menyimpan yang baru."
           },
-          "retry": "Coba lagi",
           "noPicture": "Gambar gagal dimuat.",
           "trying": {
             "label": "Mencoba",
@@ -1095,7 +1098,8 @@
             "more": "Tindakan lain",
             "noSkin": "Set ini tidak berisi Skin, jadi Skin yang sedang kamu pakai akan dilepas."
           },
-          "byNick": "Ambil Skin lewat Nama Pemain"
+          "byNick": "Ambil Skin lewat Nama Pemain",
+          "signedOutTitle": "Masuk kembali"
         },
         "newSkin": {
           "back": "Lemari",
@@ -1901,7 +1905,7 @@
           "historyHint": "10 Skin terakhir yang dipakai Akun ini di Minecraft disimpan di komputer ini.",
           "changed": "Skin diubah lewat minecraft.net atau Launcher lain.",
           "noAccount": "Tambahkan Akun Microsoft yang memiliki Minecraft di “Akun” agar kamu bisa memakai Skin di Minecraft itu sendiri.",
-          "separate": "Skin Launcher dan Skin Minecraft kamu terpisah. Skin Launcher terlihat oleh pemain dengan Mod Launcher, sedangkan Skin Minecraft terlihat oleh semua pemain."
+          "separate": "Kalau kamu bermain dengan akun Fenek, pemain yang punya mod kami bisa melihat skin yang kamu pilih di launcher. Kalau kamu memakai akun Microsoft, semua orang bisa melihat skin Minecraft-mu."
         },
         "viewOptions": "Pose, tampilan, dan latar",
         "skin": "Skin",
@@ -2087,7 +2091,10 @@
             "flower_pauldron": "Pelindung bahu berbunga",
             "photo_camera": "Kamera tua",
             "ribbon_bow": "Pita besar",
-            "jousting_pennant": "Panji kesatria"
+            "jousting_pennant": "Panji kesatria",
+            "lightning_wings": "Sayap petir",
+            "storm_crown": "Mahkota badai",
+            "storm_cub": "Anak naga badai"
           }
         },
         "guest": {
@@ -2218,12 +2225,25 @@
       "launcherEmailSave": "Simpan",
       "launcherEmailFixed": "Tautan sudah dikirim ke {email}. Buka tautannya untuk mengonfirmasi email kamu.",
       "launcherEmailBounced": "email tidak sampai",
-      "launcherBouncedHint": "Email gagal terkirim karena alamat emailnya tidak ada. Periksa dan perbaiki alamatnya, lalu kami akan mengirim email baru."
+      "launcherBouncedHint": "Email gagal terkirim karena alamat emailnya tidak ada. Periksa dan perbaiki alamatnya, lalu kami akan mengirim email baru.",
+      "launcherEmailFull": "kotak masuk penuh",
+      "launcherFullHint": "Email kami tidak bisa terkirim karena kotak masuk kamu penuh. Hapus beberapa email lalu tekan “Kirim ulang email”, atau gunakan alamat email lain."
     },
     "confirmEmail": {
       "resent": "Email terkirim. Periksa juga folder spam.",
-      "openAccounts": "Buka Akun",
-      "text": "Ini bisa dibuka setelah kamu mengonfirmasi email. Buka tautan di email yang kami kirim, lalu tekan “Periksa lagi”."
+      "text": "Ini akan terbuka setelah kamu mengonfirmasi email.",
+      "title": "Tinggal konfirmasi email",
+      "how": "Buka tautan di email, lalu tekan “Periksa lagi”.",
+      "late": "Saat ini email lebih lama sampai dari biasanya. Kadang perlu beberapa jam. Email kamu akan sampai sendiri, jadi tidak perlu dikirim ulang.",
+      "change": "Ubah",
+      "sending": "Mengirim…",
+      "sent": "Terkirim",
+      "changed": "Kami sudah mengirim tautan ke alamat baru.",
+      "bounced": "Email kami dikembalikan karena alamat email itu tidak ada. Periksa alamatnya.",
+      "notYet": "Belum dikonfirmasi. Buka tautan di email. Kalau tidak menemukannya, periksa folder spam.",
+      "again": "Kirim Ulang",
+      "notYetLate": "Belum dikonfirmasi: email masih dalam perjalanan.",
+      "full": "Kotak masukmu penuh sehingga email kami tidak sampai. Hapus beberapa email, lalu tekan “Kirim Ulang”."
     },
     "phoneSignIn": {
       "title": "Masuk lewat ponsel",
@@ -3131,6 +3151,11 @@
           "title": "Game mogok di luar Java pada ponsel",
           "cause": "Game mogok dalam kode native{module, select, none {} other { ({module})}}{signal, select, none {} other {, sinyal {signal}}}.",
           "fix": "Jalankan game lagi. Jika terus terjadi, kirim laporan kerusakan agar kami bisa mencari tahu penyebab masalah pada ponsel ini."
+        },
+        "not_responding": {
+          "title": "Game macet lalu ditutup",
+          "cause": "Jendela game berhenti merespons lalu ditutup. Biasanya game kekurangan memori atau komputer sedang sibuk menjalankan program lain.",
+          "fix": "Tutup program lain lalu jalankan game lagi. Kalau macet lagi, kurangi jarak render atau matikan Shader."
         }
       },
       "helper": {
@@ -3315,6 +3340,21 @@
         "title": "LabyMod dihentikan demi keamananmu",
         "cause": "File LabyMod berubah atau rusak, jadi Launcher tidak mengizinkannya berjalan.",
         "fix": "Tekan Perbaiki, lalu Launcher akan mengunduh ulang file tersebut."
+      },
+      "windowLoading": {
+        "title": "Game ditutup saat memuat",
+        "cause": "Jendela game macet lalu ditutup. Modpack besar sering macet selama beberapa menit saat dimulai. Itu normal, cukup tunggu.",
+        "fix": "Jalankan game lagi dan biarkan jendelanya, meskipun Windows mengatakan bahwa game tidak merespons. Tutup program lain dulu agar game lebih cepat dimuat."
+      },
+      "skinsLooks": {
+        "title": "Mod Fenek Skins kami bermasalah",
+        "cause": "Ini kesalahan kami, kamu tidak merusak apa pun. Kami sudah menonaktifkan jubah yang berkibar dan aksesori kosmetik di instalasi ini. Skin-mu tetap ada, jadi lanjutkan bermain.",
+        "fix": "Semuanya akan kembali sendiri saat Fenek Skins yang sudah diperbaiki dirilis atau saat kamu mengubah mod. Laporanmu membantu kami memperbaikinya lebih cepat."
+      },
+      "skinsAway": {
+        "title": "Mod Fenek Skins kami bermasalah",
+        "cause": "Ini kesalahan kami, kamu tidak merusak apa pun. Kami sudah menghapus Fenek Skins dari instalasi ini, jadi lanjutkan bermain. Mod ini akan kembali sendiri setelah kami memperbaikinya.",
+        "fix": "Semuanya akan kembali sendiri saat Fenek Skins yang sudah diperbaiki dirilis atau saat kamu mengubah mod. Laporanmu membantu kami memperbaikinya lebih cepat."
       }
     },
     "reports": {
@@ -3349,8 +3389,7 @@
       "tellMore": "Ceritakan lebih lanjut",
       "reportShown": "Laporkan kesalahan ini",
       "brokenTitle": "Layar ini tidak bisa ditampilkan",
-      "brokenBody": "Terjadi kesalahan di jendela Launcher, tetapi bagian Launcher lainnya masih berfungsi. Coba lagi, muat ulang jendela, atau kirim laporan.",
-      "tryAgain": "Coba lagi",
+      "brokenBody": "Bagian lain masih berfungsi. Coba lagi, dan kalau masih gagal, muat ulang jendela.",
       "reload": "Muat ulang jendela",
       "offerShort": "Kirim laporan",
       "refused": "Layanan menolak laporan ini, jadi kami belum menerimanya. Kalau masalah ini terjadi lagi, hubungi kami."
@@ -5066,7 +5105,10 @@
         "tooBig": "Modpack ini berisi {count, plural, other {# Mod}}. Memori yang dibutuhkan sekitar {needs} GB, tetapi di ponsel ini game hanya mendapat sekitar {gets} GB.",
         "forComputer": "Simpan untuk komputer",
         "savedForComputer": "Disimpan untuk komputer",
-        "installAnyway": "Tetap pasang"
+        "installAnyway": "Tetap pasang",
+        "tooBigPc": "Modpack ini membutuhkan sekitar {needs} GB memori, sementara game mendapat sekitar {gets} GB di komputer ini. Game bisa macet atau crash.",
+        "videoReview": "Ulasan video",
+        "videoWatch": "Tonton, {count, plural, other {# menit}}"
       },
       "add": {
         "title": "Tambah {title} ke {name}",
@@ -6364,7 +6406,7 @@
       "hosting": {
         "title": "{room} terbuka",
         "players": "{count, plural, =0 {Belum ada yang bermain} other {# pemain: {names}}}",
-        "health": "{tps} TPS, {ms} ms per tick",
+        "health": "{tps} TPS, {ms} ms tiap tick",
         "behind": "{count, plural, other {Server mengalami lag # kali dalam 10 menit terakhir}}",
         "ended": {
           "stopped": "Dunia telah ditutup dan disimpan.",
@@ -6548,7 +6590,7 @@
         "signed_out": "Masuk lagi ke Akun Launcher kamu.",
         "network": "Server Dunia kami tidak dapat dihubungi. Periksa koneksi kamu.",
         "server": "Server Dunia kami sedang tidak berfungsi. Coba lagi nanti.",
-        "too_many": "Terlalu banyak percobaan. Tunggu satu menit.",
+        "too_many": "Terlalu banyak percobaan. Coba lagi nanti.",
         "invalid": "Server Dunia kami tidak menerima permintaan ini.",
         "not_found": "Ruang ini sudah tidak ada.",
         "forbidden": "Hanya pemilik atau pengelola Ruang yang bisa melakukan ini.",
@@ -6821,7 +6863,7 @@
         "prepTitle": "Bersiap Lebih Awal",
         "prepText": "Unduh semuanya sekarang agar kamu bisa bergabung dalam hitungan detik saat Dunia dibuka.",
         "prepGame": "Minecraft {version}",
-        "prepWithMods": "Minecraft {version} dan {count, plural, other {# Mod Dunia}}",
+        "prepWithMods": "Minecraft {version} dan {count, plural, other {# Mod untuk Dunia ini}}",
         "prepWithSomeMods": "Minecraft {version} dan Mod Dunia",
         "prepNoteGame": "Game dan Java untuk versi ini.",
         "prepNoteMods": "Game, Java, dan Mod Dunia. Sebelum memasang Mod, Launcher akan menampilkan daftar Mod tersebut.",
@@ -6839,7 +6881,13 @@
         "missingMany": "Mod berikut tidak ditemukan. Kamu tetap bisa main bersama dengan Mod ini: minta temanmu memasangnya juga, lalu undang lewat Dunia pemain tunggalmu.",
         "stop": "Batal",
         "remove": "Hapus",
-        "play": "Buka Game"
+        "play": "Buka Game",
+        "passOne": "Mod {mod} tidak ada di katalog. Kami bisa mengirimkannya ke temanmu bersama Dunia ini.",
+        "passMany": "Mod berikut tidak ada di katalog. Kami bisa mengirimkannya ke temanmu bersama Dunia ini.",
+        "pass": "{count, plural, other {Kirim Mod}}",
+        "passed": "{count, plural, other {Kami sedang memeriksa Mod kamu. Dunia kamu akan dibuat otomatis setelah semuanya siap.}}",
+        "refusedOne": "Mod {mod} tidak lolos pemeriksaan. Hapus Mod ini dari Instalasi, lalu buat ulang Dunia.",
+        "refusedMany": "Mod berikut tidak lolos pemeriksaan. Hapus Mod tersebut dari Instalasi, lalu buat ulang Dunia."
       },
       "signedOut": {
         "ownTitle": "Dunia sendiri bersama teman",
@@ -6941,7 +6989,11 @@
         "missingMany": "{count, plural, other {# Mod tidak ditemukan}}",
         "missingHint": "{count, plural, other {Temanmu harus memasang Mod itu sendiri.}}",
         "failedTitle": "Gagal membuka Dunia untuk teman",
-        "again": "Coba lagi"
+        "again": "Coba lagi",
+        "checkOne": "Memeriksa {mod}",
+        "passHint": "{count, plural, other {Kami bisa mengirim Mod itu ke temanmu, jadi mereka tidak perlu memasang apa pun.}}",
+        "refusedOne": "{mod} tidak lolos pemeriksaan",
+        "refusedMany": "{count, plural, other {# Mod tidak lolos pemeriksaan}}"
       },
       "openCount": "Terbuka · {online} dari {max}",
       "playingCount": "{online} dari {max}",
@@ -6999,8 +7051,35 @@
           "searching": "Mencari",
           "checking": "Memeriksa",
           "ready": "Siap",
-          "not_found": "Tidak ditemukan"
+          "not_found": "Tidak ditemukan",
+          "refused": "Tidak lolos pemeriksaan"
         }
+      },
+      "openFailed": "Gagal membuka Dunia",
+      "leaveOwn": {
+        "title": "Masuk ke Dunia “{room}”?",
+        "text": "Duniamu “{world}” akan disimpan, game akan ditutup, lalu kamu masuk ke Dunia temanmu.",
+        "guests": "{count, plural, other {{names} sedang bermain di Duniamu. Dunia ini akan ditutup juga untuk pemain yang sedang bermain di sana.}}",
+        "yes": "Tutup Duniaku dan masuk",
+        "saving": "Menyimpan Duniamu…",
+        "no": "Tetap di Duniaku",
+        "stays": "Game akan ditutup dan kamu akan masuk ke Dunia temanmu. “{world}” tetap terbuka agar teman-temanmu bisa terus bermain di sana.",
+        "closes": "Memori komputer ini tidak cukup untuk dua Dunia sekaligus. “{world}” akan disimpan dan ditutup.",
+        "go": "Masuk ke Dunia teman",
+        "game": "“{world}” masih terbuka. Game akan disimpan lalu ditutup, kemudian kamu masuk ke Dunia temanmu.",
+        "closeGame": "Tutup game dan masuk",
+        "keep": "Lanjut bermain",
+        "closingGame": "Menutup game…"
+      },
+      "shortOfMemory": {
+        "title": "Memori tidak cukup untuk membuka Dunia ini",
+        "text": "Komputer ini memiliki memori {have} GB. Dunia dan game-mu membutuhkan setidaknya {need} GB secara keseluruhan.",
+        "single": "Undang teman ke Dunia pemain tunggal",
+        "singleHint": "Mereka langsung masuk ke game-mu, jadi memori yang dibutuhkan lebih sedikit.",
+        "singleAction": "Pilih game",
+        "handoff": "Serahkan Dunia ini kepada teman",
+        "handoffHint": "Teman dengan komputer yang lebih kuat bisa membukanya, lalu kamu ikut masuk.",
+        "handoffAction": "Pilih teman"
       }
     },
     "advancements": {
@@ -7946,8 +8025,8 @@
       "quiet": "Lebih lambat saat bermain",
       "faster": "Percepat",
       "fasterTitle": "Unduh dengan kecepatan penuh hingga unduhan saat ini selesai",
-      "preparingPack": "Disiapkan di katalog",
-      "preparingPackCount": "Disiapkan di katalog: {kept} dari {total}",
+      "preparingPack": "Katalog sedang menyiapkan Modpack",
+      "preparingPackCount": "Katalog sedang menyiapkan Modpack: {kept} dari {total}",
       "retryWithoutCopy": "Coba lagi tanpa salinan",
       "content": {
         "what": "{kind, select, mods {Menambahkan “{title}”} world {Menambahkan peta “{title}”} update_all {Memperbarui {total, plural, other {# file}}} mood_add {Menambahkan kelompok Mod “{title}”} fav_install {Memasang {total, plural, other {# proyek}} dari favorit} other {Memperbarui Mod suasana}}",
@@ -7958,7 +8037,11 @@
         "favSkipped": "{count, plural, other {# proyek gagal dipasang.}}",
         "removeNamed": "Hapus “{name}” dari Unduhan",
         "waiting": "{what}. Akan dimulai setelah proses saat ini selesai."
-      }
+      },
+      "operation": "{kind, select, repair {Memperbaiki} other {Memasang}}",
+      "inQueue": "Dalam antrean",
+      "toQueue": "Antrekan",
+      "waitsShort": "Menunggu internet"
     },
     "friends": {
       "open": "Teman dan chat",
@@ -8022,7 +8105,6 @@
       "you": "Kamu",
       "readOnly": "Kalian tidak lagi berteman. Kamu bisa membaca chat ini, tetapi tidak bisa mengirim pesan.",
       "online": "Online",
-      "playing": "Bermain {game}",
       "showOnline": "Tunjukkan ke teman saat aku online",
       "muted": "Moderator melarangmu mengirim pesan hingga {until}.",
       "mutedForGood": "Moderator melarangmu mengirim pesan.",
@@ -8030,7 +8112,7 @@
       "bannedForGood": "Moderator telah menonaktifkan fitur teman dan chat untukmu.",
       "spam": "Spam",
       "declineAll": "Tolak semua",
-      "emailNeeded": "Fitur teman dan chat akan terbuka setelah kamu mengonfirmasi email. Buka tautan di email yang kami kirim, lalu tekan “Periksa lagi”.",
+      "emailNeeded": "Fitur teman dan chat akan terbuka setelah kamu mengonfirmasi email.",
       "checking": "Memeriksa…",
       "loadingMessages": "Memuat pesan…",
       "connecting": "Menghubungkan…",
@@ -8126,11 +8208,11 @@
       "problems": {
         "signed_out": "Masuk lagi ke Akun Launcher kamu.",
         "network": "Server pertemanan kami tidak bisa dihubungi. Coba lagi nanti.",
-        "no_such_nick": "Tidak ada pemain dengan Nama Pemain itu.",
+        "no_such_nick": "Tidak ada yang memakai Nama Pemain itu. Tanyakan Nama Pemain temanmu di Fenek. Namanya bisa berbeda dari yang dipakai di Minecraft.",
         "yourself": "Itu kamu sendiri.",
         "you_blocked": "Kamu memblokir orang ini. Buka blokirnya dulu.",
         "limit": "Jumlah teman, permintaan pertemanan, atau grup kamu sudah mencapai batas.",
-        "too_many": "Terlalu cepat. Tunggu sebentar lalu coba lagi.",
+        "too_many": "Terlalu banyak percobaan. Coba lagi nanti.",
         "not_friends": "Ini hanya bisa dilakukan dengan teman.",
         "not_owner": "Hanya pemilik grup yang bisa melakukan ini.",
         "invalid": "Itu tidak bisa dilakukan.",
@@ -8138,7 +8220,8 @@
         "muted": "Moderator membisukan kamu. Untuk sementara, kamu tidak bisa mengirim pesan.",
         "banned": "Moderator menonaktifkan fitur teman dan obrolan untuk kamu.",
         "email_not_confirmed": "Fitur teman dan obrolan memerlukan email yang sudah dikonfirmasi. Buka email yang kami kirim, atau kirim ulang dari bagian Akun.",
-        "links_paused": "Tautan dinonaktifkan sementara karena tautan yang sama dikirim dari Akun kamu ke banyak teman. Jika bukan kamu yang melakukannya, ganti kata sandi Microsoft kamu. Tautan bisa digunakan lagi dalam beberapa jam."
+        "links_paused": "Tautan dinonaktifkan sementara karena tautan yang sama dikirim dari Akun kamu ke banyak teman. Jika bukan kamu yang melakukannya, ganti kata sandi Microsoft kamu. Tautan bisa digunakan lagi dalam beberapa jam.",
+        "no_such_invite": "Undangan ini sudah tidak berlaku. Minta tautan baru kepada temanmu."
       },
       "benefits": {
         "chats": {
@@ -8350,7 +8433,7 @@
       "fenek": {
         "name": "Fenek",
         "role": "Asisten AI Launcher",
-        "preview": "Aku bisa bantu soal Mod, game yang tiba-tiba tertutup, dan main bareng teman",
+        "preview": "Aku bisa bantu soal Mod dan game yang crash",
         "tip": "Fenek adalah asisten AI dan bisa salah. Jangan kirim kata sandi, alamat email, atau nomor telepon ke Fenek.",
         "tipOk": "Mengerti",
         "greeting": "Hai! Aku Fenek. Tanya aku soal Instalasi, Mod, main bareng teman, atau game yang tiba-tiba tertutup. Aku akan cari jawabannya di halaman bantuan kami.",
@@ -8382,7 +8465,7 @@
           "busy": "Banyak pemain sedang bertanya ke Fenek. Coba lagi semenit lagi.",
           "slow": "Fenek terlalu lama menjawab. Coba tanya lagi.",
           "muted": "Kamu sedang tidak bisa mengirim pesan di chat.",
-          "banned": "Akun kamu tidak bisa menggunakan chat.",
+          "banned": "Akunmu tidak bisa menggunakan chat.",
           "email_not_confirmed": "Konfirmasi email kamu untuk bertanya ke Fenek.",
           "invalid": "Pertanyaan ini tidak bisa dikirim. Coba tulis lebih singkat.",
           "server": "Ada yang bermasalah. Coba lagi."
@@ -8396,9 +8479,9 @@
         "crashAsk": "Tanya Fenek",
         "crashQuestion": "Gameku terhenti: {cause}.",
         "crashGame": "Minecraft {version}.",
-        "crashMods": "Sepertinya penyebabnya Mod ini: {mods}.",
+        "crashMods": "Mod ini mungkin menyebabkan game crash: {mods}.",
         "crashWhat": "Apa yang harus kulakukan?",
-        "suggest": "Usulkan untuk halaman bantuan",
+        "suggest": "Usulkan ini untuk Bantuan",
         "suggestHint": "Hanya pertanyaan ini yang dikirim ke tim, tanpa nama kamu atau isi chat lainnya. Tim akan menambahkan jawaban untuk pertanyaan seperti ini ke halaman bantuan.",
         "suggested": "Terima kasih! Tim akan melihat apa yang perlu ditambahkan ke halaman bantuan.",
         "suggestedMark": "Terkirim ke tim",
@@ -8420,15 +8503,15 @@
           "place": "Instalasi {name} · Minecraft {version}",
           "into": "Ke {name} · Minecraft {version}",
           "installDone": "{title} sudah terpasang",
-          "already": "Di sini sudah begitu",
+          "already": "Ini sudah diatur",
           "memory": "Memori untuk game: {amount}",
           "memoryAuto": "Memori dipilih oleh Launcher",
           "memoryDone": "Game mendapat memori {amount}",
-          "memoryAutoDone": "Launcher memilih memori secara otomatis",
-          "gamepadOn": "Aktifkan main dengan gamepad",
-          "gamepadOff": "Nonaktifkan main dengan gamepad",
-          "gamepadOnDone": "Main dengan gamepad aktif",
-          "gamepadOffDone": "Main dengan gamepad nonaktif",
+          "memoryAutoDone": "Launcher menentukan jumlah memori untuk game",
+          "gamepadOn": "Aktifkan dukungan gamepad",
+          "gamepadOff": "Nonaktifkan dukungan gamepad",
+          "gamepadOnDone": "Dukungan gamepad aktif",
+          "gamepadOffDone": "Dukungan gamepad nonaktif",
           "compatOn": "Aktifkan mode kompatibilitas",
           "compatOff": "Nonaktifkan mode kompatibilitas",
           "compatOnDone": "Mode kompatibilitas aktif",
@@ -8451,17 +8534,17 @@
           "chooseInstallation": "Pilih Instalasi",
           "installNoneFits": "{title} tidak cocok dengan Instalasi mana pun yang kamu punya",
           "noInstallations": "Kamu belum punya Instalasi",
-          "packWhere": "Akan dipasang sebagai Instalasi terpisah",
+          "packWhere": "Modpack mendapat Instalasi terpisah",
           "pageOpened": "Halamannya sudah terbuka",
-          "graphicsOpengl": "Tampilkan grafis game dengan OpenGL",
-          "graphicsVulkan": "Tampilkan grafis game dengan Vulkan",
-          "graphicsGame": "Biarkan game memilih cara menampilkan grafis",
-          "graphicsDone": "Game menampilkan grafis dengan {name}",
-          "graphicsGameDone": "Game memilih sendiri cara menampilkan grafis",
+          "graphicsOpengl": "Gunakan OpenGL untuk grafis",
+          "graphicsVulkan": "Gunakan Vulkan untuk grafis",
+          "graphicsGame": "Biarkan game memilih antara OpenGL dan Vulkan",
+          "graphicsDone": "Game kini menggunakan {name} untuk grafis",
+          "graphicsGameDone": "Game kini memilih sendiri antara OpenGL dan Vulkan",
           "graphicsNotOffered": "Ini hanya bisa diubah di Minecraft 26.2 atau yang lebih baru",
           "updateMods": "Perbarui Mod",
           "updateModsDone": "Mod diperbarui: {count}",
-          "updateModsSome": "Diperbarui: {count}. Gagal: {failed}. Lihat Mod yang gagal diperbarui di halaman Mod",
+          "updateModsSome": "Diperbarui: {count}. Gagal: {failed}. Buka halaman Mod untuk melihat Mod mana saja yang dimaksud",
           "updateModsNone": "Semua Mod sudah versi terbaru",
           "copy": "Buat salinan Instalasi",
           "copyDone": "Salinan siap: {name}",
@@ -8477,9 +8560,9 @@
           "padOff": "Nonaktifkan kontrol Launcher dengan gamepad",
           "padOnDone": "Launcher bisa dikontrol dengan gamepad",
           "padOffDone": "Gamepad tidak lagi mengontrol Launcher",
-          "crash": "Buka jendela saat game terakhir kali tiba-tiba tertutup",
+          "crash": "Buka jendela crash terakhir",
           "noCrash": "Belakangan ini game tidak pernah tiba-tiba tertutup",
-          "memoryTooMuch": "Komputer ini bisa memberi game memori maksimal {amount}",
+          "memoryTooMuch": "Di komputer ini, kamu bisa mengalokasikan memori hingga {amount} untuk game",
           "newGame": "Minecraft {version}",
           "newGameWith": "Minecraft {version} dengan {loader}",
           "fullscreenOn": "Mulai game dalam layar penuh",
@@ -8501,23 +8584,23 @@
           "duringGame": "Saat kamu main: {how}",
           "during": {
             "keep_open": "biarkan Launcher terbuka",
-            "unload_and_return": "sembunyikan Launcher dan tampilkan lagi setelah selesai",
+            "unload_and_return": "sembunyikan Launcher dan tampilkan lagi setelah kamu keluar dari game",
             "close_launcher": "tutup Launcher"
           },
           "startOn": "Jalankan Launcher saat komputer menyala",
           "startOff": "Jangan jalankan Launcher saat komputer menyala",
-          "startOnDone": "Launcher berjalan saat komputer menyala",
-          "startOffDone": "Launcher tidak lagi berjalan otomatis saat komputer menyala",
+          "startOnDone": "Launcher terbuka saat komputer dinyalakan",
+          "startOffDone": "Launcher tidak lagi terbuka otomatis saat komputer dinyalakan",
           "discordOn": "Tampilkan game yang kamu mainkan di Discord",
           "discordOff": "Jangan tampilkan game yang kamu mainkan di Discord",
           "discordOnDone": "Discord menampilkan game yang kamu mainkan",
           "discordOffDone": "Discord tidak lagi menampilkan game yang kamu mainkan",
           "meteredOn": "Tanya dulu sebelum mengunduh file besar",
           "meteredOff": "Jangan tanya sebelum mengunduh file besar",
-          "meteredOnDone": "Launcher akan bertanya dulu sebelum mengunduh file besar",
-          "meteredOffDone": "Launcher tidak lagi bertanya sebelum mengunduh file besar",
-          "launcherUpdate": "Periksa versi terbaru Launcher",
-          "launcherUpdateFound": "Versi {version} sudah tersedia: lihat tawaran pembaruan di bagian atas Launcher",
+          "meteredOnDone": "Launcher akan meminta izin sebelum memulai unduhan besar",
+          "meteredOffDone": "Launcher tidak akan meminta izin sebelum memulai unduhan besar",
+          "launcherUpdate": "Periksa apakah ada versi baru Launcher",
+          "launcherUpdateFound": "Versi {version} tersedia. Kamu bisa memperbaruinya di bagian atas Launcher",
           "launcherUpdateNone": "Kamu sudah memakai versi terbaru",
           "backup": "Buat Cadangan Instalasi beserta Dunianya",
           "backupDone": "Cadangan sudah dibuat",
@@ -8525,12 +8608,12 @@
           "packCode": "Buat kode untuk membagikan Instalasi ini ke teman",
           "packCodeDone": "Kode untuk teman: {code}",
           "bringIn": "Pindahkan Instalasi dari Launcher lain",
-          "diagnostics": "Simpan file tentang Launcher untuk tim",
+          "diagnostics": "Simpan laporan Launcher untuk tim",
           "diagnosticsDone": "File sudah disimpan",
           "wear": "Pakai {name}",
           "wearDone": "Kamu memakai {name}",
           "cosmeticMissing": "Tidak ada kosmetik bernama {name}",
-          "cosmeticLocked": "{name} belum terbuka untuk kamu",
+          "cosmeticLocked": "{name} belum terbuka untukmu",
           "capeMissing": "Kamu tidak punya Jubah bernama {name}",
           "backupWorld": "Buat Cadangan Dunia {name}",
           "backupWorldDone": "Cadangan Dunia {name} sudah dibuat",
@@ -8549,12 +8632,77 @@
           },
           "again": "Coba jawaban lain",
           "askAgain": "Itu tidak membantu. Coba beri jawaban lain."
+        },
+        "team": {
+          "name": "Tim Fenek",
+          "role": "Balasan atas keluhanmu",
+          "people": "Ditulis oleh manusia, bukan bot",
+          "preview": "Tim Fenek: {text}"
         }
       },
       "safetyTipShort": "Jangan pernah beri tahu siapa pun kata sandi atau kode dari email dan SMS, bahkan temanmu.",
       "askTitle": "Masuk untuk tanya Fenek",
       "askSignedOut": "Pertanyaanmu sudah disimpan. Setelah masuk, kamu bisa melihatnya di sini. Akunnya gratis.",
-      "askFirst": "Bisa membantu kamu soal Mod, game yang tiba-tiba keluar, dan main bareng teman. Akunnya gratis."
+      "askFirst": "Bisa membantu kamu soal Mod, game yang tiba-tiba keluar, dan main bareng teman. Akunnya gratis.",
+      "bring": {
+        "title": "Temanmu belum ada di Fenek?",
+        "text": "Kirim undangan. Begitu dia memasang Launcher, dia akan masuk ke daftar temanmu.",
+        "noneTitle": "Tidak ada Nama Pemain {nick} di Fenek",
+        "noneText": "Tanyakan Nama Pemain temanmu di sini karena bisa berbeda dengan Nama Pemain di Minecraft. Kalau dia belum ada di Fenek, undang dia.",
+        "copy": "Salin",
+        "copied": "Disalin",
+        "copiedHint": "Sekarang tempel undangan itu di chat mana saja dengan temanmu.",
+        "send": "Kirim ke teman",
+        "qr": "Kode QR",
+        "qrHint": "Temanmu ada di dekatmu? Minta dia mengarahkan kamera ponselnya ke sini.",
+        "message": "Ayo main Minecraft bareng! Pasang Fenek lewat tautan ini dan kita langsung jadi teman: {url}",
+        "came": "{opened} orang membuka tautan, {friends} orang jadi teman",
+        "more": "Lainnya",
+        "fresh": "Ganti tautan",
+        "askTitle": "{nick} ingin bermain denganmu",
+        "askText": "Kamu masuk lewat undangannya. Kalau sudah berteman, kalian bisa melihat game yang dimainkan satu sama lain dan saling mengunjungi Dunia.",
+        "askYes": "Tambah teman",
+        "askNo": "Nanti saja",
+        "places": {
+          "vk": "VK",
+          "telegram": "Telegram",
+          "whatsapp": "WhatsApp",
+          "line": "LINE",
+          "viber": "Viber",
+          "messenger": "Messenger",
+          "kakaotalk": "KakaoTalk",
+          "zalo": "Zalo",
+          "wechat": "WeChat",
+          "qq": "QQ",
+          "discord": "Discord"
+        },
+        "pasteHint": "Undangan disalin. Tempel di chat dengan temanmu di {app}.",
+        "failed": "Gagal mendapatkan tautan undanganmu.",
+        "retry": "Coba lagi",
+        "renewed": "Tautan telah diganti. Tautan lama sudah tidak berlaku.",
+        "friendsAlready": "Kamu dan {nick} sudah berteman.",
+        "badTitle": "Undangan ini tidak berlaku",
+        "ok": "Mengerti",
+        "copyFailed": "Gagal menyalin. Coba lagi.",
+        "rewardFirst": "Saat teman pertamamu bermain",
+        "rewardMore": "Jika {count} teman sudah bermain",
+        "tryOn": "Coba pakai",
+        "rewardsTitle": "Hadiah karena mengundang teman",
+        "rewardNeed": "{count, plural, other {# teman}}",
+        "rewardGot": "Sudah jadi milikmu",
+        "rewardsNote": "Teman dihitung setelah datang melalui tautanmu dan bermain untuk pertama kalinya.",
+        "rewardPlayed": "{played} dari {count} sudah bermain",
+        "rewardOf": "{played} dari {count}",
+        "rewardsOpen": "Hadiah",
+        "copyInvite": "Salin undangan",
+        "guestsTitle": "Datang lewat tautanmu",
+        "guestStates": {
+          "counted": "Sudah bermain",
+          "waits": "Belum bermain",
+          "known": "Sudah punya Fenek"
+        },
+        "guestsAll": "Tampilkan semua ({count})"
+      }
     },
     "voice": {
       "call": "Telepon",
@@ -8634,18 +8782,18 @@
         "pushKeyChoose": "Pilih tombol",
         "pushKeyChange": "Ganti",
         "pushKeyListening": "Tekan tombol keyboard atau mouse… Tekan Esc untuk batal.",
-        "pushKeyHint": "Tahan tombol untuk bicara, bahkan saat bermain. Game juga akan menerima penekanan tombol itu.",
+        "pushKeyHint": "Tahan tombol untuk bicara, bahkan saat bermain. Game juga tetap merespons tombol yang kamu tekan.",
         "pushKeyMac": "Di macOS, sistem akan meminta kamu memberi izin Aksesibilitas untuk Launcher. Tanpa izin ini, tombol hanya berfungsi di jendela Launcher.",
         "pushKeyNone": "Pilih tombol dulu. Mikrofon tidak akan menyala sebelum tombol dipilih.",
         "keyWindowOnly": "Sistem tidak mengizinkan Launcher mendeteksi penekanan tombol di jendela lain, jadi tombol hanya berfungsi di sini. Di macOS, beri izin untuk Launcher di Pengaturan Sistem → Privasi & Keamanan → Aksesibilitas.",
         "thresholdValue": "{value} dB",
         "autoGain": "Volume otomatis",
-        "autoGainHint": "Perlahan memperkeras suara mikrofon yang pelan dan meredam teriakan mendadak.",
+        "autoGainHint": "Perlahan memperkeras suara yang pelan dan meredam teriakan mendadak.",
         "hotkeys": "Pintasan",
         "muteKey": "Matikan mikrofon",
         "deafenKey": "Matikan suara",
         "keyClear": "Hapus",
-        "hotkeysHint": "Tekan untuk menyalakan atau mematikan saat menelepon, bahkan saat bermain. Tombol yang kamu tekan juga tetap diterima oleh game."
+        "hotkeysHint": "Tekan tombol untuk menyalakan atau mematikan mikrofon dan suara saat menelepon, bahkan saat bermain. Game juga tetap merespons tombol yang kamu tekan."
       },
       "keys": {
         "left": "{key} (kiri)",
@@ -9454,22 +9602,12 @@
       "createButton": "Buat"
     },
     "touch": {
-      "title": "Kontrol sentuh ponsel",
-      "intro": "Ini tombol-tombol di atas tampilan game dalam Instalasi ini. Untuk memindahkannya, buka menu di dalam game lalu ketuk “Tata Letak”.",
-      "none": "Instalasi ini tidak punya tata letak sendiri, jadi game akan memakai tata letak yang kamu simpan untuk semua Instalasi, atau tata letak standar.",
-      "preset": "Tata letak siap pakai “{name}”.",
-      "own": "Tata letak khusus Instalasi ini, diubah di dalam game: {scheme}.",
-      "broken": "File tata letak tidak bisa dibaca, jadi game akan memakai tata letak standar.",
+      "title": "Kontrol sentuh",
+      "intro": "Tombol-tombol ini muncul di atas tampilan game. Kamu bisa mengaturnya di sini atau langsung di game: buka menu dalam game lalu ketuk “Tata Letak”.",
+      "broken": "File tata letak rusak, jadi tata letak standar sedang digunakan.",
       "loading": "Membaca tata letak…",
       "presets": "Siap Pakai",
-      "next": "Berlaku saat game dijalankan lagi.",
-      "busy": "Tata letak tidak bisa diubah saat game berjalan atau sedang dipasang.",
-      "replace": "Ganti tata letak khusus Instalasi ini dengan “{name}”? Posisi tombol yang kamu atur akan hilang.",
-      "replaceYes": "Ganti",
-      "cancel": "Batal",
-      "drop": "Hapus tata letak Instalasi ini",
-      "dropOwn": "Hapus tata letak khusus Instalasi ini? Game akan memakai tata letak bersama atau standar.",
-      "dropYes": "Hapus",
+      "drop": "Kembali ke tata letak standar",
       "help": "Cara pakai",
       "schemes": {
         "pad": "D-pad dan ketuk",
@@ -9493,6 +9631,61 @@
         "large": "Semua 1,3 kali lebih besar",
         "minimal": "Hanya tombol utama, lebih transparan",
         "left": "Joystick di kanan"
+      },
+      "arrange": "Atur tombol",
+      "share": "Bagikan",
+      "load": "Muat",
+      "more": "Lainnya",
+      "forAll": "Gunakan untuk semua Instalasi",
+      "running": "Game sedang berjalan. Untuk saat ini, pindahkan tombol langsung di dalam game: menu → “Tata Letak”.",
+      "done": "Tata letak diterapkan",
+      "undo": "Urungkan",
+      "saveFailed": "Gagal menyimpan tata letak. Tata letak lama masih digunakan.",
+      "ownKeys": "{count, plural, =0 {Tidak ada tombol kustom} other {# tombol kustom}}",
+      "facts": "{scheme} · {keys}",
+      "shareWindow": {
+        "title": "Bagikan tata letak",
+        "lead": "Ke chat teman",
+        "send": "Kirim",
+        "sendTo": "Kirim tata letak ke {name}",
+        "signedOut": "Masuk ke Akun Launcher untuk mengirim tata letak ke temanmu.",
+        "noFriends": "Belum ada teman. Tambahkan teman atau kirim tata letak sebagai file.",
+        "nothing": "Tidak ada yang memakai Nama Pemain itu.",
+        "file": "Sebagai file",
+        "saved": "Disimpan",
+        "code": "Salin kode",
+        "copied": "Disalin",
+        "tooLong": "Tata letak ini terlalu besar untuk pesan chat. Kirim sebagai file.",
+        "message": "Tata letak kontrol sentuhku"
+      },
+      "loadWindow": {
+        "title": "Muat tata letak",
+        "text": "File atau kode Fenek, atau tata letak dari Zalith Launcher, PojavLauncher, Amethyst, MojoLauncher, atau FCL.",
+        "pick": "Pilih file",
+        "paste": "Tempel kode",
+        "wrongFile": "File ini tidak berisi tata letak tombol. Pilih file yang disimpan oleh Launcher-mu.",
+        "wrongCode": "Yang kamu salin bukan kode tata letak. Salin seluruh kode lalu tempel kembali.",
+        "newer": "Tata letak ini dibuat di versi {launcher} yang lebih baru. Fenek belum bisa membacanya."
+      },
+      "got": {
+        "from": "Tata letak dari {name}",
+        "lost": "{count, plural, other {# tombol tidak berhasil dipindahkan}}",
+        "lostNames": "{names}: Fenek punya cara sendiri untuk mengontrolnya.",
+        "where": "Gunakan di mana",
+        "all": "Semua Instalasi",
+        "put": "Gunakan tata letak ini",
+        "running": "Game sedang berjalan. Tutup game agar tata letak ini bisa digunakan.",
+        "failed": "Gagal mengganti tata letak. Tata letak lama masih digunakan.",
+        "again": "Coba lagi",
+        "fromLauncher": "Tata letak dari {launcher}"
+      },
+      "chat": {
+        "yours": "Kamu membagikan tata letak",
+        "look": "Lihat",
+        "phone": "Kamu bisa menggunakannya di ponsel.",
+        "broken": "Tata letak rusak",
+        "brokenText": "Minta temanmu mengirimnya lagi.",
+        "preview": "Tata letak tombol"
       }
     },
     "undoChange": {
@@ -9993,7 +10186,11 @@
         "catalogProject": "Dari katalog Mod",
         "pushMessage": "Teman mengirim pesan untukmu",
         "pushCall": "Teman sedang meneleponmu",
-        "pushChannel": "Pesan dari teman"
+        "pushChannel": "Pesan dari teman",
+        "inviteJoined": "sekarang menjadi temanmu: dia datang lewat tautanmu",
+        "inviteReward": "Item kosmetik baru",
+        "pushJoined": "Seorang teman datang lewat undanganmu",
+        "pushReward": "Temanmu sudah bermain dan kamu mendapat item kosmetik"
       },
       "worlds": {
         "open": "Dunia terbuka",
@@ -10095,7 +10292,11 @@
         "whereGame": "Dalam game",
         "whereMenus": "Di menu",
         "whereBoth": "Keduanya",
-        "keyTogether": "Tombol yang ditekan"
+        "keyTogether": "Tombol yang ditekan",
+        "leave": "Simpan tata letak?",
+        "leaveDrop": "Jangan simpan",
+        "leaveKeep": "Simpan",
+        "notKept": "Gagal menyimpan tata letak. Ketuk “Selesai” lagi"
       },
       "phoneControls": {
         "pause": "Jeda",
@@ -10125,7 +10326,8 @@
         "pointer": "Penunjuk",
         "swimDown": "Menyelam",
         "flyDown": "Turun",
-        "dismount": "Turun"
+        "dismount": "Turun",
+        "mods": "Mod"
       },
       "phoneSettings": {
         "settings": "Pengaturan",
@@ -10307,6 +10509,41 @@
         "noBrowser": "Tidak ada browser di HP ini untuk membuka tautan.",
         "help": "Bantuan",
         "close": "Tutup"
+      },
+      "phoneMods": {
+        "zoom": "Zoom",
+        "card": "Kartu",
+        "chests": "Peti",
+        "runes": "Rune",
+        "backpack": "Ransel",
+        "lights": "Cahaya",
+        "physics": "Fisika",
+        "health": "Kesehatan",
+        "shaders": "Shader",
+        "nemesis": "Nemesis",
+        "elytra": "Elitra",
+        "eating": "Makan",
+        "sounds": "Efek Suara",
+        "christmas": "Natal",
+        "ledger": "Log Dunia",
+        "map": "Peta",
+        "voice": "Suara",
+        "emotes": "Emote",
+        "roll": "Berguling"
+      },
+      "phoneTips": {
+        "slowStart": "Game mungkin sedikit tersendat pada menit-menit pertama di Dunia saat ponselmu membentuk medan sekitar. Setelah itu game akan lebih lancar.",
+        "slowGame": "Game terasa lambat? Jeda game, ketuk tombol “{controls}” milik Fenek, lalu turunkan resolusi game.",
+        "fastScreen": "Layarmu mendukung {hz} Hz. Jeda game, ketuk tombol “{controls}” milik Fenek, lalu atur “{rate}” ke “{max}”.",
+        "gyro": "Kamu bisa melihat sekeliling dengan memutar ponsel. Jeda game, ketuk tombol “{controls}” milik Fenek, lalu “{gyro}”.",
+        "gamepad": "Kamu bisa mengubah fungsi tombol gamepad. Jeda game, ketuk tombol “{controls}” milik Fenek, lalu “{gamepad}”.",
+        "mods": "Fenek mengelompokkan tombol dari Mod-mu di “{mods}”. Jeda game lalu ketuk “{layout}” untuk meletakkan tombol favoritmu di layar.",
+        "friends": "Mau teman masuk ke Duniamu? Jeda game lalu ketuk tombol “{invite}” milik Fenek. Temanmu akan masuk lewat internet.",
+        "layout": "Tombol sentuh bisa dipindah dan diubah ukurannya. Jeda game lalu ketuk tombol “{layout}” milik Fenek.",
+        "bedrock": "Terbiasa dengan Bedrock? Jeda game, ketuk tombol “{controls}” milik Fenek, lalu “{layouts}” dan pilih “{bedrock}”.",
+        "stack": "Di dalam peti, aktifkan tombol “{shift}” milik Fenek agar sekali ketuk langsung memindahkan seluruh tumpukan item.",
+        "scroll": "Gulir daftar di menu game dengan dua jari.",
+        "fps": "Mau melihat FPS? Jeda game, ketuk tombol “{controls}” milik Fenek, lalu aktifkan “{fps}”."
       }
     },
     "accountSafety": {
@@ -10314,15 +10551,15 @@
       "menu": "Perlindungan Akun",
       "menuHint": "Pulihkan Akun tanpa email",
       "title": "Perlindungan Akun",
-      "help": "Jika Anda lupa kata sandi dan tidak bisa mengakses email, cara-cara ini bisa membantu memulihkan Akun Anda.",
+      "help": "Jika kamu lupa kata sandi dan tidak bisa mengakses email, cara-cara ini bisa membantu memulihkan Akun kamu. Launcher otomatis mengingat perangkat kamu, jadi tidak perlu mengatur apa pun.",
       "adult": "Email orang dewasa",
       "adultNone": "Belum ditambahkan",
-      "adultWaiting": "{email}, belum dikonfirmasi",
-      "adultLeaving": "{email}, dihapus pada {date}",
+      "adultWaiting": "Belum dikonfirmasi: {email}",
+      "adultLeaving": "{email} akan dihapus pada {date}",
       "adultAdd": "Tambah",
       "adultField": "Email orang tua atau orang dewasa lainnya",
       "adultSend": "Kirim tautan",
-      "adultSent": "Kami sudah mengirim tautan ke {email}. Email akan ditambahkan setelah orang dewasa tersebut membuka tautannya.",
+      "adultSent": "Kami sudah mengirim tautan ke {email}. Alamat email akan ditambahkan setelah orang dewasa tersebut membuka tautannya.",
       "adultRemove": "Hapus",
       "adultRemoveHint": "Dihapus setelah 7 hari. Kami akan memberi tahu pemilik email lebih dulu.",
       "code": "Kode pemulihan",
@@ -10348,10 +10585,10 @@
       "forget": "Lupakan",
       "forgetHint": "Perangkat ini tidak bisa lagi digunakan untuk memulihkan Akun",
       "askTitle": "Ada yang mencoba memulihkan Akun Anda",
-      "askLead": "Jika Anda tidak menghentikannya, orang itu akan mendapat kata sandi baru dan Anda akan keluar dari Akun di semua perangkat.",
+      "askLead": "Jika kamu tidak menghentikan pemulihan ini, orang itu akan mendapat kata sandi baru dan kamu akan keluar dari Akun di semua perangkat.",
       "askFrom": "Dari",
       "askDevice": "Perangkat",
-      "askEnds": "Waktu",
+      "askEnds": "Tanggal pemulihan",
       "askStop": "Hentikan, bukan saya",
       "askMine": "Itu saya",
       "askStopped": "Sudah dihentikan. Akun Anda tetap aman di tangan Anda. Jika ada yang tahu kata sandi Anda, gantilah.",
@@ -10415,7 +10652,7 @@
       "noneGame": "Kemajuan akan muncul di sini setelah kamu memasang versi 1.12 atau yang lebih baru.",
       "noneMods": "Mainkan Mod yang punya kemajuan sendiri, lalu kemajuannya akan muncul di sini.",
       "noneHere": "Belum ada apa-apa di sini.",
-      "failed": "Gagal memuat pencapaian.",
+      "failed": "Gagal memuat pencapaianmu",
       "earned": "Diraih",
       "place": "“{world}” · {instance} · {date}",
       "toastAll": "Semua pencapaian",
@@ -10516,13 +10753,25 @@
         "artist": {
           "name": "Seniman",
           "how": "Diberikan oleh tim Fenek untuk karya seni yang dibuat untuk Fenek"
+        },
+        "invite_friend": {
+          "name": "Makin ramai, makin seru",
+          "how": "Undang teman ke Fenek dan tunggu sampai dia bermain untuk pertama kalinya"
+        },
+        "invite_friends_3": {
+          "name": "Tim sendiri",
+          "how": "Ajak {count, plural, other {# teman}} bermain lewat Fenek menggunakan tautanmu"
+        },
+        "invite_friends_5": {
+          "name": "Bintang tongkrongan",
+          "how": "Ajak {count, plural, other {# teman}} bermain lewat Fenek menggunakan tautanmu"
         }
       },
       "byNick": "Tampilkan di samping Nama Pemain",
       "byNickHint": "Teman bisa melihat hingga tiga lencana di samping Nama Pemain kamu di Teman dan obrolan.",
       "byNickFull": "Sudah ada tiga lencana yang dipilih. Lepas satu untuk menampilkan yang ini.",
       "byNickFailed": "Gagal menyimpan. Coba lagi satu menit lagi.",
-      "byNickEmail": "Lencana di samping Nama Pemain kamu akan terlihat oleh teman setelah kamu mengonfirmasi email. Buka tautan di email yang kami kirim, lalu tekan “Periksa lagi”.",
+      "byNickEmail": "Lencana di samping nama pemainmu akan terlihat oleh teman setelah kamu mengonfirmasi email.",
       "badgesLabel": "Lencana: {names}",
       "rewards": {
         "title": "Hadiah",
@@ -10559,7 +10808,8 @@
         "controlsHint": "Seret untuk memutar · seret dengan klik kanan untuk menggeser · gulir untuk memperbesar atau memperkecil · klik dua kali untuk mengatur ulang",
         "signInWear": "Masuk dan pakai"
       },
-      "helpTip": "Pencapaian dibagi menjadi tiga tab: Launcher, Minecraft, dan Mod. Klik hadiah atau trofi mana saja untuk mencobanya dalam 3D. Kamu bisa memakai hingga 3 trofi dan menampilkan hingga 3 lencana di samping Nama Pemain kamu."
+      "helpTip": "Pencapaian dibagi menjadi tiga tab: Launcher, Minecraft, dan Mod. Klik hadiah atau trofi mana saja untuk mencobanya dalam 3D. Kamu bisa memakai hingga 3 trofi dan menampilkan hingga 3 lencana di samping Nama Pemain kamu.",
+      "failedText": "Coba lagi. Kalau masih gagal, mulai ulang Launcher."
     },
     "space": {
       "title": "Ruang tidak cukup",
@@ -10683,6 +10933,40 @@
       "setupNickText": "Kamu sudah punya gamenya, tapi game tidak bisa dijalankan tanpa Nama Pemain.",
       "setupXbox": "Tinggal buat profil Xbox",
       "savedRestrictedText": "Minta orang dewasa mengizinkan main online di pengaturan keluarga Microsoft."
+    },
+    "filming": {
+      "title": "Buat dunia syuting",
+      "text": "Semua adegan di dunia baru ini sudah dibuat. Pilih satu dari daftar dan mulai merekam.",
+      "worlds": "Mau syuting di mana?",
+      "others": "Tempat lain",
+      "facts": "{scenes} adegan · Minecraft {game} · {loader}",
+      "finding": "Mencari lokasi syuting…",
+      "picture": "Memuat gambar…",
+      "noPlaces": "Lokasi syuting gagal dimuat. Tunggu sebentar, lalu coba lagi.",
+      "making": "Memasang mod dan membuat dunia…",
+      "failed": "Gagal membuat dunia syuting.",
+      "create": "Buat",
+      "ready": "Dunia syutingmu siap",
+      "installation": "Syuting: {mod}",
+      "place": "Dunia: {name}",
+      "readyText": "Daftar adegan akan terbuka sendiri di dalam game. Setelah itu, tekan kompas di inventarismu.",
+      "play": "Main",
+      "cancel": "Batal",
+      "close": "Tutup",
+      "lands": {
+        "badlands": "Badlands",
+        "cherry": "Bukit sakura",
+        "desert": "Gurun",
+        "forest": "Hutan gelap",
+        "jungle": "Hutan rimba",
+        "meadow": "Padang rumput",
+        "mushroom": "Pulau jamur",
+        "peaks": "Puncak bersalju",
+        "rocks": "Tebing berbatu",
+        "savanna": "Sabana",
+        "snow": "Dataran bersalju",
+        "taiga": "Taiga"
+      }
     }
   },
   "errors": {
@@ -11279,7 +11563,6 @@
     "Couldn’t find the system settings folder.": "Lokasi folder pengaturan sistem tidak diketahui.",
     "The system's random number generator failed.": "Generator angka acak sistem gagal.",
     "Couldn’t start the test process.": "Proses pengujian tidak dapat dijalankan.",
-    "Couldn’t read the touch layout.": "Tata letak kontrol sentuh tidak dapat dibaca.",
     "Couldn’t save the touch layout.": "Tata letak kontrol sentuh tidak dapat disimpan.",
     "The transfer was stopped.": "Pemindahan dihentikan.",
     "Couldn’t set up the tunnel.": "Terowongan tidak dapat dikonfigurasi.",
@@ -11383,7 +11666,7 @@
     "This pack code no longer works. Ask for a new one.": "Kode ini sudah tidak mengarah ke Modpack. Minta kode baru.",
     "This code is now for a different version of the pack. Enter the code again.": "Kode ini sekarang mengarah ke versi Modpack yang berbeda. Buka kodenya lagi.",
     "Couldn’t find this collection. Only public collections can be read, so check that it isn’t private.": "Koleksi ini tidak ditemukan. Hanya koleksi publik yang bisa dibaca: pastikan koleksi ini tidak privat.",
-    "This computer has {physicalMib} MiB of memory. The game ({gameMib} MiB), the world server ({serverMib} MiB) and the system ({reserveMib} MiB) need more. Give the server or the game less memory.": "Komputer ini memiliki memori {physicalMib} MiB. Game ({gameMib} MiB), Server Dunia ({serverMib} MiB), dan sistem ({reserveMib} MiB) membutuhkan lebih dari itu. Kurangi alokasi memori untuk Server atau game.",
+    "This computer has {physicalMib} MiB of memory. An open world needs at least {neededMib} MiB: {gameMib} for the game, {serverMib} for the world and {reserveMib} for the system.": "Komputer ini memiliki memori {physicalMib} MiB. Dunia yang dibuka membutuhkan setidaknya {neededMib} MiB: {gameMib} untuk game, {serverMib} untuk Dunia, dan {reserveMib} untuk sistem.",
     "This computer is already in a room. Leave it first.": "Komputer ini sudah berada di sebuah Ruang. Keluar dulu dari Ruang tersebut.",
     "This computer isn’t connected to a home network.": "Komputer ini tidak terhubung ke jaringan rumah.",
     "This computer reports {physicalMib} MiB of memory, which leaves less than {minHeapMib} MiB for the game after memory is set aside for the system.": "Komputer ini melaporkan memori sebesar {physicalMib} MiB. Setelah sebagian disisihkan untuk sistem, tersisa kurang dari {minHeapMib} MiB untuk game.",
@@ -11806,6 +12089,18 @@
     "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "Modpack Ruang ini tidak bisa dipasang karena berisi Mod yang tidak tercantum dalam daftarnya. Minta pemiliknya membuka ulang Dunia dengan Mod.",
     "Your device’s clock is wrong. Set the right date and time, then try again.": "Jam di perangkat kamu tidak tepat. Atur tanggal dan waktu yang benar, lalu coba lagi.",
     "There’s nothing to bring in here. Choose another launcher’s folder, a mods folder or a zip with a world.": "Tidak ada yang bisa dipindahkan dari sini. Pilih folder Launcher lain, folder berisi Mod, atau file zip berisi Dunia.",
-    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "Dunia ini berasal dari Minecraft untuk ponsel atau konsol (Bedrock Edition). Java Edition tidak bisa membukanya."
+    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "Dunia ini berasal dari Minecraft untuk ponsel atau konsol (Bedrock Edition). Java Edition tidak bisa membukanya.",
+    "Your account has already shared 15 new files today. Try again tomorrow.": "Akun kamu sudah membagikan 15 file baru hari ini. Coba lagi besok.",
+    "Couldn’t open the layout editor.": "Gagal membuka editor tata letak.",
+    "Couldn’t save the file.": "Gagal menyimpan file.",
+    "This is not a touch layout.": "Ini bukan tata letak kontrol sentuh.",
+    "This layout change can’t be undone anymore.": "Perubahan tata letak ini sudah tidak bisa diurungkan.",
+    "Touch controls are only on a phone.": "Kontrol sentuh hanya tersedia di ponsel.",
+    "Couldn’t load this place’s picture.": "Gagal memuat gambar tempat ini.",
+    "The mod couldn’t be added to this installation.": "Mod gagal ditambahkan ke instalasi ini.",
+    "The mod has no version for this Minecraft version yet.": "Mod ini belum tersedia untuk versi Minecraft ini.",
+    "This filming world is no longer there.": "Dunia syuting ini sudah tidak ada.",
+    "This filming world needs a different Minecraft version or mod loader than this installation has.": "Dunia syuting ini memerlukan versi Minecraft atau mod loader yang berbeda dari yang dipakai di instalasi ini.",
+    "This mod has no filming world.": "Mod ini tidak punya dunia syuting."
   }
 }

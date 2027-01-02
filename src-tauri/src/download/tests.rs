@@ -30,6 +30,12 @@ pub(crate) enum Reply {
         first: usize,
         wait: Duration,
     },
+    /// Sends `chunk` bytes at a time with `wait` after each.
+    Crawl {
+        body: Vec<u8>,
+        chunk: usize,
+        wait: Duration,
+    },
     Redirect(String),
     /// Answers a `Range: bytes=<n>-` with `206` and the rest, as a CDN does.
     Ranged(Vec<u8>),
@@ -203,6 +209,16 @@ async fn send(
             tokio::time::sleep(wait).await;
             stream.write_all(&body[first..]).await?;
         }
+        Reply::Crawl { body, chunk, wait } => {
+            stream
+                .write_all(head(200, body.len(), "").as_bytes())
+                .await?;
+            for part in body.chunks(chunk) {
+                stream.write_all(part).await?;
+                stream.flush().await?;
+                tokio::time::sleep(wait).await;
+            }
+        }
         Reply::Redirect(location) => {
             let extra = format!("Location: {location}\r\n");
             stream.write_all(head(302, 0, &extra).as_bytes()).await?;
@@ -286,6 +302,7 @@ pub(crate) fn fast_config() -> ExecutorConfig {
         stall_timeout: Duration::from_secs(5),
         progress_interval: Duration::from_millis(20),
         space_probe: |_| None,
+        more_small: 0,
         ..ExecutorConfig::default()
     }
 }
@@ -616,13 +633,15 @@ async fn cancel_keeps_verified_files_and_retry_reuses_them() {
     }));
     let cancel = CancelToken::new();
     let job = Uuid::new_v4();
+    let speeds = Arc::new(Speeds::default());
     let task = tokio::spawn({
-        let (executor, cancel, requests) = (
+        let (executor, cancel, requests, speeds) = (
             Arc::clone(&executor),
             cancel.clone(),
             vec![rs.clone(), rb.clone()],
+            Arc::clone(&speeds),
         );
-        async move { executor.run(job, requests, &cancel, &NoProgress).await }
+        async move { executor.run(job, requests, &cancel, &*speeds).await }
     });
     // Wait until the big transfer has started streaming.
     while f.server.hits("/big") == 0 {
@@ -639,6 +658,12 @@ async fn cancel_keeps_verified_files_and_retry_reuses_them() {
     assert!(f.file(&rs).exists(), "verified file retained");
     assert!(!f.file(&rb).exists(), "partial content never marked ready");
     assert!(!f.root.download_staging(job).exists());
+    // The log says how fast it was for a cancelled run too, the unfinished file counted.
+    let told = std::mem::take(&mut *speeds.0.lock().unwrap());
+    assert_eq!(told.len(), 1);
+    assert_eq!(told[0].sources, BTreeMap::from([("origin", (1, 500))]));
+    assert!((500..64 * 1024).contains(&told[0].received), "{told:?}");
+    assert!(told[0].took >= Duration::from_millis(100));
 
     let report = f.run(fast_config(), vec![rs, rb.clone()]).await.unwrap();
     assert_eq!((report.reused_files, report.downloaded_files), (1, 1));
@@ -762,6 +787,31 @@ async fn existing_corrupt_files_are_replaced_and_sha256_is_supported() {
     let report = f.run(fast_config(), vec![r]).await.unwrap();
     assert_eq!(report.downloaded_files, 1);
     assert_eq!(std::fs::read(path).unwrap(), body);
+}
+
+/// How fast each run was, as told at its end.
+#[derive(Default)]
+struct Speeds(Mutex<Vec<Speed>>);
+
+impl ProgressSink for Speeds {
+    fn progress(&self, _progress: &DownloadProgress) {}
+
+    fn speed(&self, speed: &Speed) {
+        self.0.lock().unwrap().push(speed.clone());
+    }
+}
+
+#[test]
+fn a_speed_reads_as_one_line_of_the_log() {
+    let speed = Speed {
+        took: Duration::from_secs(400),
+        received: 200 << 20,
+        sources: BTreeMap::from([("origin", (2, 1 << 20)), ("mirror", (7, 3 << 20))]),
+    };
+    assert_eq!(
+        speed.to_string(),
+        "200.0 MiB came in 400.0 s (0.5 MiB/s), mirror: 7 file(s), 3.0 MiB, origin: 2 file(s), 1.0 MiB"
+    );
 }
 
 #[derive(Default)]
@@ -1046,9 +1096,10 @@ async fn deleted_or_corrupt_files_come_from_the_mirror() {
     let routing = f.routing(DownloadSource::Automatic);
     let gone = request_at(&f.server, "/gone.jar", &body, "gone");
     let corrupt = request_at(&f.server, "/bad.jar", &good, "bad");
-    f.run_with(&routing, vec![gone.clone(), corrupt.clone()])
-        .await
-        .unwrap();
+    // One at a time: of two at once either may start at the mirror.
+    for file in [&gone, &corrupt] {
+        f.run_with(&routing, vec![file.clone()]).await.unwrap();
+    }
     assert_eq!(std::fs::read(f.file(&gone)).unwrap(), body);
     assert_eq!(std::fs::read(f.file(&corrupt)).unwrap(), good);
     assert_eq!(
@@ -1193,22 +1244,27 @@ async fn a_very_slow_origin_brings_the_file_when_the_mirror_cannot() {
 
 #[tokio::test]
 async fn a_slow_origin_of_small_files_is_compared_and_handed_to_a_faster_mirror() {
-    use crate::mirror::{DownloadSource, Route, SPEED_MIN_FILES, TRIAL_FILES};
+    use crate::mirror::{DownloadSource, ENOUGH, FIRST_PROBES, Route};
     let f = Fixture::new().await;
     let routing = f.routing(DownloadSource::Automatic);
     let mut requests = Vec::new();
     let mut paths = Vec::new();
-    for i in 0..12u8 {
+    for i in 0..60u8 {
         let body = content(i, 2000);
         let path = format!("/small{i}.png");
         let slow = body.clone();
-        // Each file waits 300 ms at the origin; the mirror answers at once.
+        // Each file waits 600 ms at the origin; the mirror takes 50 ms.
         f.server.route(&path, move |_| Reply::Stall {
             body: slow.clone(),
             first: 1000,
-            wait: Duration::from_millis(300),
+            wait: Duration::from_millis(600),
         });
-        f.server.serve(&copy(&path), &body);
+        let quick = body.clone();
+        f.server.route(&copy(&path), move |_| Reply::Stall {
+            body: quick.clone(),
+            first: 1000,
+            wait: Duration::from_millis(50),
+        });
         requests.push(request_at(&f.server, &path, &body, &format!("s{i}")));
         paths.push(path);
     }
@@ -1216,7 +1272,7 @@ async fn a_slow_origin_of_small_files_is_compared_and_handed_to_a_faster_mirror(
         HttpTransport::loopback_with(Arc::clone(&routing)),
         f.root.clone(),
         ExecutorConfig {
-            concurrency: 1,
+            concurrency: 8,
             ..fast_config()
         },
     )
@@ -1225,16 +1281,152 @@ async fn a_slow_origin_of_small_files_is_compared_and_handed_to_a_faster_mirror(
     report.unwrap();
     let origin: usize = paths.iter().map(|p| f.server.hits(p)).sum();
     let mirror: usize = paths.iter().map(|p| f.server.hits(&copy(p))).sum();
-    // Four to judge, then turns until each side has its files, then the mirror.
-    assert_eq!(
-        (origin, mirror),
-        (
-            SPEED_MIN_FILES + TRIAL_FILES,
-            12 - SPEED_MIN_FILES - TRIAL_FILES
-        )
+    assert_eq!(origin + mirror, 60, "each file once");
+    // The origin gets its streams until its first files came, then one at a time.
+    let streams = 8 - FIRST_PROBES;
+    assert!(
+        (ENOUGH[0]..=3 * streams).contains(&origin),
+        "{origin} files from the slow origin"
     );
     assert_eq!(routing.first("127.0.0.1"), Route::Mirror);
     assert_eq!(routing.mirrored(), ["127.0.0.1"]);
+}
+
+/// Some networks let a connection to the mirror open and then cut it: what was asked of
+/// it for the comparison goes back to the origin in seconds, small files and big ones.
+#[tokio::test]
+async fn a_mirror_that_is_cut_off_holds_nothing_up() {
+    use crate::mirror::DownloadSource;
+    let f = Fixture::new().await;
+    let routing = f.routing(DownloadSource::Automatic);
+    let mut requests = Vec::new();
+    for i in 0..40u8 {
+        let body = content(i, if i < 10 { 200_000 } else { 30_000 });
+        let path = format!("/c{i}");
+        f.server.serve(&path, &body);
+        let cut = body.clone();
+        f.server.route(&copy(&path), move |_| Reply::Stall {
+            body: cut.clone(),
+            first: 16 * 1024,
+            wait: Duration::from_secs(60),
+        });
+        requests.push(request_at(&f.server, &path, &body, &format!("c{i}")));
+    }
+    let started = Instant::now();
+    let config = ExecutorConfig {
+        stall_timeout: Duration::from_secs(60),
+        ..fast_config()
+    };
+    Executor::new(
+        HttpTransport::loopback_with(Arc::clone(&routing)),
+        f.root.clone(),
+        config,
+    )
+    .run(Uuid::new_v4(), requests, &CancelToken::new(), &NoProgress)
+    .await
+    .unwrap();
+    assert!(
+        started.elapsed() < Duration::from_secs(10),
+        "{:?}",
+        started.elapsed()
+    );
+}
+
+/// A mirror that fails while it is only compared gets no retries: the origin brings the
+/// file at once.
+#[tokio::test]
+async fn a_failing_mirror_hands_its_files_back_at_once() {
+    use crate::mirror::DownloadSource;
+    let f = Fixture::new().await;
+    let routing = f.routing(DownloadSource::Automatic);
+    let mut requests = Vec::new();
+    for i in 0..20u8 {
+        let body = content(i, 3000);
+        let path = format!("/e{i}");
+        f.server.serve(&path, &body);
+        f.server.route(&copy(&path), |_| Reply::Status(502, vec![]));
+        requests.push(request_at(&f.server, &path, &body, &format!("e{i}")));
+    }
+    f.run_with(&routing, requests).await.unwrap();
+    let asked: usize = (0..20u8)
+        .map(|i| f.server.hits(&copy(&format!("/e{i}"))))
+        .sum();
+    assert!((1..=4).contains(&asked), "{asked} asked of the mirror");
+}
+
+/// A big file that crawls from one side goes on from the other, and nothing counts as
+/// a failure.
+#[tokio::test]
+async fn a_big_file_far_behind_goes_on_from_the_faster_side() {
+    use crate::mirror::{DownloadSource, ENOUGH};
+    let f = Fixture::new().await;
+    let routing = f.routing(DownloadSource::Automatic);
+    for _ in 0..ENOUGH[1] {
+        routing.mirror_served("127.0.0.1", 1024 * 1024, Duration::from_millis(100));
+    }
+    let body = content(7, 4_000_000);
+    let crawl = body.clone();
+    f.server.route("/big.jar", move |_| Reply::Crawl {
+        body: crawl.clone(),
+        chunk: 8192,
+        wait: Duration::from_millis(100),
+    });
+    f.server.serve(&copy("/big.jar"), &body);
+    let request = request(&f.server, "/big.jar", &body);
+    let started = Instant::now();
+    f.run_with(&routing, vec![request.clone()]).await.unwrap();
+    assert!(started.elapsed() < Duration::from_secs(8));
+    assert_eq!(std::fs::read(f.file(&request)).unwrap(), body);
+    assert_eq!(f.server.hits(&copy("/big.jar")), 1);
+    assert!(routing.mirrored().is_empty(), "one slow file is no failure");
+}
+
+/// Small files go more at once, and big ones do not wait for all of them.
+#[tokio::test]
+async fn small_files_get_more_streams_and_big_ones_start_with_them() {
+    let f = Fixture::new().await;
+    let mut requests = Vec::new();
+    for i in 0..60u8 {
+        let body = content(i, if i < 6 { 100_000 } else { 1000 });
+        let path = format!("/f{i}");
+        f.server.route(&path, {
+            let body = body.clone();
+            move |_| Reply::Stall {
+                body: body.clone(),
+                first: 1,
+                wait: Duration::from_millis(100),
+            }
+        });
+        requests.push(DownloadRequest {
+            path: format!("shared/libraries/f{i}"),
+            ..request(&f.server, &path, &body)
+        });
+    }
+    let config = ExecutorConfig {
+        concurrency: 4,
+        more_small: 8,
+        ..fast_config()
+    };
+    let recorder = Recorder::default();
+    f.executor(config)
+        .run(Uuid::new_v4(), requests, &CancelToken::new(), &recorder)
+        .await
+        .unwrap();
+    let peak = f.server.peak.load(Ordering::SeqCst);
+    assert!((9..=12).contains(&peak), "{peak} at once");
+    let events = recorder.0.lock().unwrap();
+    let first = events
+        .iter()
+        .find(|(_, p)| !p.current_files.is_empty())
+        .unwrap();
+    let big = |names: &[String]| {
+        names
+            .iter()
+            .filter(|n| n[1..].parse::<u8>().is_ok_and(|i| i < 6))
+            .count()
+    };
+    assert_eq!(big(&first.1.current_files), 2, "half of the usual streams");
+    assert!(events.iter().all(|(_, p)| big(&p.current_files) <= 4));
 }
 
 // continuing broken transfers.

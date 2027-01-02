@@ -11,6 +11,7 @@ use std::process::{Child, Command};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use crate::choices;
+use crate::outcome;
 use crate::payload::PACKAGE;
 use crate::plan::{Env, FolderState, Folders, LAUNCHER_EXE, PRODUCT_DIR, Plan};
 use crate::remove;
@@ -179,7 +180,9 @@ pub fn start_package(plan: &Plan) -> Result<Running, Failure> {
     }
     // NSIS takes the folder unquoted, as the last argument.
     command.raw_arg(format!("/D={}", plan.program_dir));
-    let child = command.spawn().map_err(|_| Failure::Package(None))?;
+    let child = command
+        .spawn()
+        .map_err(|e| Failure::Package(e.raw_os_error()))?;
     Ok(Running {
         child,
         plan_dir: plan.program_dir.clone(),
@@ -196,7 +199,7 @@ impl Running {
                 if Path::new(&self.plan_dir).join(LAUNCHER_EXE).is_file() {
                     Some(Ok(()))
                 } else {
-                    Some(Err(Failure::Package(None)))
+                    Some(Err(Failure::Package(Some(outcome::PACKAGE_GONE))))
                 }
             }
             Ok(Some(status)) => Some(Err(Failure::Package(status.code()))),
@@ -300,11 +303,31 @@ fn write_choices(plan: &Plan) -> Result<(), Failure> {
     Ok(())
 }
 
+/// Before the second try to open a launcher that showed no window: whoever looks at its new
+/// file gets a moment to finish.
+const OPEN_AGAIN: Duration = Duration::from_secs(2);
+
 /// Opens the launcher and waits until its window shows, so the installer closes
 /// with no gap between the two. With the game look's version it opens that version's
 /// new installation (`look.rs`).
-pub fn open_launcher(plan: &Plan) -> bool {
-    open_and_wait(&plan.program_dir, plan.open_link.as_deref().as_slice()).is_ok()
+/// Once more when no window came: Windows or an antivirus may still have been looking at
+/// the new file, and a slow start comes forward at the second. `Err` is [`open_and_wait`]'s.
+pub fn open_launcher(plan: &Plan) -> Result<(), u32> {
+    let exe = Path::new(&plan.program_dir).join(LAUNCHER_EXE);
+    let mut code = 0;
+    for again in [false, true] {
+        if again {
+            std::thread::sleep(OPEN_AGAIN);
+        }
+        match open_and_wait(&plan.program_dir, plan.open_link.as_deref().as_slice()) {
+            Ok(()) => return Ok(()),
+            // One already open came forward and shows no window of its own.
+            Err(_) if sys::other_launcher_window_open(&exe, 0) => return Ok(()),
+            Err(number) => code = number,
+        }
+        crate::log::line(&format!("open err={code}"));
+    }
+    Err(code)
 }
 
 /// Opens the launcher in `dir` with `args` and waits for its window.
@@ -360,7 +383,7 @@ pub fn install(plan: &Plan) -> Result<(), Failure> {
     start_package(plan)?.wait()?;
     finish(plan)?;
     if plan.run {
-        open_launcher(plan);
+        let _ = open_launcher(plan);
     }
     Ok(())
 }

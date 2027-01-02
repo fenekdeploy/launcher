@@ -141,8 +141,7 @@ impl Remover {
                 }
                 *s = Stage::Working(RemovePhase::Program);
             }
-            // Nothing of the launcher's things goes before its NSIS uninstaller is
-            // known to be there to remove the program too.
+            // Nothing of the launcher's things goes before it is known to be ours to remove.
             if let Err(f) = uninstall::removable(&target.program) {
                 set(Stage::Failed(f));
                 return;

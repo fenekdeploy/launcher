@@ -1,5 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ErrorLine } from '../components/ErrorLine';
+import { FailedCard } from '../components/LoadFailed';
 import { Notice } from '../components/Notice';
 import { ErrorHelp } from '../features/diagnostics/ErrorHelp';
 import { onOpenReview, type ReviewPrefill } from '../features/reviews/openReview';
@@ -43,7 +45,12 @@ describe('shown errors', () => {
       message: 'No network.',
       diagnosticId: 'd-1',
     });
-    expect(shownError(text)).toEqual({ diagnosticId: 'd-1', category: 'install', subcategory: '' });
+    expect(shownError(text)).toEqual({
+      diagnosticId: 'd-1',
+      category: 'install',
+      subcategory: '',
+      code: 'NETWORK_ERROR',
+    });
     expect(shownError(text, Date.now() + 2 * 60 * 60 * 1000)).toBeNull();
     // A text the window wrote itself is never offered.
     expect(shownError('Name is too long')).toBeNull();
@@ -136,6 +143,39 @@ describe('Report this error', () => {
         <Notice tone="danger">Something the window says itself.</Notice>
       </>,
     );
+    expect(screen.queryByRole('button', { name: strings.reports.reportShown })).toBeNull();
+  });
+
+  it('shows under a warning only when our own service failed', () => {
+    const opened = listen();
+    render(<Notice tone="warning">{strings.accounts.skins.problems.server}</Notice>);
+    fireEvent.click(screen.getByRole('button', { name: strings.reports.reportShown }));
+    expect(opened[0]).toMatchObject({ category: 'skins', logs: true });
+  });
+
+  it('follows an error line of ours, and no refusal of what was typed', () => {
+    const opened = listen();
+    rememberShown('The friend was not added.', 'd-8', 'INTERNAL');
+    rememberShown('Choose another name.', 'd-9', 'INVALID_INPUT');
+    render(
+      <>
+        <ErrorLine>The friend was not added.</ErrorLine>
+        <ErrorLine>Choose another name.</ErrorLine>
+      </>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: strings.reports.reportShown }));
+    expect(opened[0]).toMatchObject({ diagnosticId: 'd-8' });
+  });
+
+  it('stands on a failed screen, but not without internet', () => {
+    const card = (
+      <FailedCard title="No" text="Own words." report={{ category: 'feed' }} actions={null} />
+    );
+    const { unmount } = render(card);
+    expect(screen.getByRole('button', { name: strings.reports.reportShown })).toBeVisible();
+    unmount();
+    noteOffline(true);
+    render(card);
     expect(screen.queryByRole('button', { name: strings.reports.reportShown })).toBeNull();
   });
 

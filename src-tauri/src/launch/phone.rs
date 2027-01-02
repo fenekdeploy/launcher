@@ -68,10 +68,16 @@ pub struct PhoneLaunch {
     /// file for this game: `runtimes/app-natives/<key>`. The game process finds its
     /// libraries before the APK's own.
     pub natives_home: Option<PathBuf>,
+    /// The fix of the engine the game takes (`crate::phone_engine`), checked file by
+    /// file for this game: `runtimes/app-natives/<key>`. The game process takes its files
+    /// in place of the APK's of the same names.
+    pub engine_home: Option<PathBuf>,
     /// Files of mods the game process loads our Android builds for
     /// (`crate::phone_mod_libraries::have`), each checked for this game in
     /// `runtimes/app-natives/<key>/`.
     pub mod_libraries: Vec<crate::phone_mod_libraries::Swap>,
+    /// The buttons for the keys of this game's mods (`crate::mod_keys`).
+    pub mod_keys: Vec<crate::mod_keys::Button>,
     /// The game's resolution, percent of each side: the game screen draws a frame
     /// this much of the screen and stretches it over the whole screen. 50 to 100 in steps
     /// of 5; the game screen takes 100 for anything else.
@@ -84,6 +90,8 @@ pub struct PhoneLaunch {
     pub title: String,
     pub facts: String,
     pub cover: Option<PathBuf>,
+    /// The tips it shows meanwhile (`crate::start_tips`).
+    pub tips: Vec<crate::start_tips::Tip>,
     /// The launcher's chosen theme for the start screen (`Some(true)` dark, `Some(false)`
     /// light, `None` to follow the phone's system theme).
     pub dark: Option<bool>,
@@ -94,11 +102,24 @@ pub struct PhoneLaunch {
     /// How MobileGlues sends the game's texture updates
     /// (`crate::phone_pace::uploads`, `LAUNCHER_UPLOADS` in `GameActivity.kt`).
     pub uploads: crate::phone_pace::Uploads,
+    /// Whether MobileGlues gives the driver's work a thread of its own
+    /// (`crate::phone_pace::gl_thread`, `LAUNCHER_GL_THREAD` in `GameActivity.kt`).
+    pub gl_thread: bool,
     /// Whether launchwrapper opens the game as an applet ([`applet`]): its Java 8 must
     /// carry Caciocavallo. The game process gives every Java 8 game that AWT, so it is
     /// not sent.
     #[serde(skip)]
     pub applet: bool,
+}
+
+/// `dir` when it is a folder of `runtimes/app-natives/` named by a sum.
+fn natives_dir(dir: PathBuf, runtimes: &Path) -> LauncherResult<PathBuf> {
+    let shaped = dir.parent() == Some(&runtimes.join(crate::phone_natives::DIR))
+        && dir
+            .file_name()
+            .and_then(|n| n.to_str())
+            .is_some_and(|n| crate::storage::paths::Sha256::parse(n).is_ok());
+    shaped.then_some(dir).ok_or_else(invalid)
 }
 
 impl PhoneLaunch {
@@ -121,15 +142,13 @@ impl PhoneLaunch {
     /// The game takes the native patch in `dir` (`crate::phone_natives::have`), a folder
     /// of this data root's `runtimes/app-natives/`.
     pub fn with_natives(mut self, dir: PathBuf, runtimes: &Path) -> LauncherResult<Self> {
-        let shaped = dir.parent() == Some(&runtimes.join(crate::phone_natives::DIR))
-            && dir
-                .file_name()
-                .and_then(|n| n.to_str())
-                .is_some_and(|n| crate::storage::paths::Sha256::parse(n).is_ok());
-        if !shaped {
-            return Err(invalid());
-        }
-        self.natives_home = Some(dir);
+        self.natives_home = Some(natives_dir(dir, runtimes)?);
+        Ok(self)
+    }
+
+    /// The game takes the engine's fix in `dir` ([`Self::with_natives`]).
+    pub fn with_engine(mut self, dir: PathBuf, runtimes: &Path) -> LauncherResult<Self> {
+        self.engine_home = Some(natives_dir(dir, runtimes)?);
         Ok(self)
     }
 
@@ -197,6 +216,12 @@ pub struct TouchWords {
     /// Said while a control is dragged where it would cover the hotbar, the crosshair or
     /// another control; let go there, it goes back.
     pub blocked: &'static str,
+    /// Back with changes: the question and its two answers; and what is said when the
+    /// layout could not be written.
+    pub leave: &'static str,
+    pub leave_drop: &'static str,
+    pub leave_keep: &'static str,
+    pub not_kept: &'static str,
     pub library_hint: &'static str,
     pub add_key: &'static str,
     /// «Add a key»: its groups, the mouse's buttons and wheel in the order of
@@ -386,6 +411,8 @@ pub struct TouchNames {
     pub swim_down: &'static str,
     pub fly_down: &'static str,
     pub dismount: &'static str,
+    /// The button that opens the row of mods' keys.
+    pub mods: &'static str,
 }
 
 /// The keys of `ui.native.phoneLinks` the game screen's link windows take
@@ -482,6 +509,10 @@ impl TouchWords {
             seen: t("phoneEditor.seen"),
             add: t("phoneEditor.add"),
             blocked: t("phoneEditor.blocked"),
+            leave: t("phoneEditor.leave"),
+            leave_drop: t("phoneEditor.leaveDrop"),
+            leave_keep: t("phoneEditor.leaveKeep"),
+            not_kept: t("phoneEditor.notKept"),
             library_hint: t("phoneEditor.libraryHint"),
             add_key: t("phoneEditor.addKey"),
             keys_mouse: t("phoneEditor.keysMouse"),
@@ -555,6 +586,7 @@ impl TouchWords {
                 swim_down: t("phoneControls.swimDown"),
                 fly_down: t("phoneControls.flyDown"),
                 dismount: t("phoneControls.dismount"),
+                mods: t("phoneControls.mods"),
             },
             settings: t("phoneSettings.settings"),
             schemes: [
@@ -1248,7 +1280,9 @@ const ALLOWED_X: &[&str] = &["-Xmx", "-Xms", "-Xss", "-Xmn"];
 /// `-XX:` options, by their name after `+` or `-`, that run programs (`OnError`,
 /// `OnOutOfMemoryError`), read option files, load class archives, unlock more options, or
 /// write the game's memory (which holds the access token) or its crash report to a path
-/// of their choice: heap dumps, Flight Recorder, `ErrorFile`.
+/// of their choice: heap dumps, Flight Recorder, `ErrorFile`. `DisableExplicitGC`, common in
+/// pasted tips, would take away the collections that keep a large old pack below the
+/// system's number of memory pieces (`MemoryPieces.java`).
 const REFUSED_XX: &[&str] = &[
     "On",
     "Flags",
@@ -1267,6 +1301,7 @@ const REFUSED_XX: &[&str] = &[
     "StartFlightRecording",
     "FlightRecorder",
     "ErrorFile",
+    "DisableExplicitGC",
 ];
 
 /// System properties the game process sets or that change how Java loads code and whom
@@ -1697,15 +1732,19 @@ pub fn prepare_with(
             java_home: None,
             mesa_home: None,
             natives_home: None,
+            engine_home: None,
             mod_libraries: Vec::new(),
+            mod_keys: Vec::new(),
             resolution: crate::phone_resolution::MAX_PERCENT,
             pace: crate::phone_pace::PhonePace::default(),
             title: String::new(),
             facts: String::new(),
             cover: None,
+            tips: Vec::new(),
             dark: None,
             leave_launcher: false,
             uploads: crate::phone_pace::Uploads::Direct,
+            gl_thread: false,
             applet: false,
         },
         left_out,
@@ -2254,6 +2293,7 @@ mod tests {
             "-XX:StartFlightRecording=filename=/sdcard/x.jfr",
             "-XX:FlightRecorderOptions=repository=/sdcard",
             "-XX:ErrorFile=/sdcard/hs_err.log",
+            "-XX:+DisableExplicitGC",
             "-XX:-UnlockDiagnosticVMOptions",
             "-XX:+UnlockExperimentalVMOptions",
             "-XX:G1NewSizePercent=30",
@@ -2411,7 +2451,9 @@ mod tests {
                 "java_home": null,
                 "mesa_home": null,
                 "natives_home": null,
+                "engine_home": null,
                 "mod_libraries": [],
+                "mod_keys": [],
                 "dir": "/data/game",
                 "jvm": ENGINE_PROPERTIES,
                 "classpath": ["/d/client.jar"],
@@ -2429,9 +2471,11 @@ mod tests {
                 "title": "",
                 "facts": "",
                 "cover": null,
+                "tips": [],
                 "dark": null,
                 "leave_launcher": false,
                 "uploads": "",
+                "gl_thread": false,
             })
         );
     }
@@ -3138,10 +3182,11 @@ mod tests {
                 "swimDown",
                 "flyDown",
                 "dismount",
+                "mods",
             ] {
                 assert!(names.contains_key(id), "{language} names {id}");
             }
-            assert_eq!(names.len(), 28, "{language}");
+            assert_eq!(names.len(), 29, "{language}");
             // TouchWords.from takes these lists only when they are as long as the choices.
             assert_eq!(
                 object["gyroModes"].as_array().unwrap().len(),

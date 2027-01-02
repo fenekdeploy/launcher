@@ -27,6 +27,7 @@ import type {
 } from '../../lib/contracts';
 import { ipc } from '../../lib/ipc';
 import { PAGE_SCROLL_ID } from '../../lib/pageScroll';
+import { onPhone } from '../../lib/phone';
 import { isolate, joinList, strings } from '../../lib/strings';
 import { shortWhen } from '../../lib/time';
 import { earnShown, loadEarn, putEarn, useEarn } from './earnStore';
@@ -82,6 +83,7 @@ export function EarnView({ network, account, update, appVersion, onOpenAccounts 
         <LoadFailed
           network={network}
           text={strings.earn.unreachable}
+          report={{ category: 'launcher' }}
           busy={loading}
           onRetry={() => {
             void loadEarn(true);
@@ -306,7 +308,7 @@ function Welcome({
               </Button>
             ) : (
               <Button variant="primary" size="large" onClick={onOpenAccounts}>
-                {strings.earn.signIn}
+                {onPhone() ? strings.accounts.launcherSignIn : strings.earn.signIn}
               </Button>
             )}
             <Button onClick={onStart}>{strings.earn.rules}</Button>
@@ -511,7 +513,7 @@ function RulesPage({
       {cabinet === null ? (
         <div className={styles.actions}>
           <Button variant="primary" onClick={onOpenAccounts}>
-            {strings.earn.signIn}
+            {onPhone() ? strings.accounts.launcherSignIn : strings.earn.signIn}
           </Button>
         </div>
       ) : (

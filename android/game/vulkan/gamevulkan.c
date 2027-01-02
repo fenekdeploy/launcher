@@ -106,6 +106,22 @@ static void vk_pause(void) {
   nanosleep(&pause, NULL);
 }
 
+// The game's frame is over and its window gone: the host's screen waits for the window to be
+// let go of before it closes (`wait_window_left` in gamehost.c). A game that draws on never
+// asks about its surface meanwhile, so `vk_current` alone would hold it until the next one.
+// The driver's surface keeps a hold of its own until it goes.
+static void vk_leave_window(void) {
+  pthread_mutex_lock(&vk.lock);
+  uint32_t generation = gamehost_window_generation();
+  for (int i = 0; i < VK_SURFACES; i++) {
+    vk_surface *s = &vk.surfaces[i];
+    if (!s->used || s->native == NULL || s->generation == generation) continue;
+    gamehost_window_release(s->native);
+    s->native = NULL;
+  }
+  pthread_mutex_unlock(&vk.lock);
+}
+
 // One of ours, or NULL for a handle we never gave (the driver then answers for it).
 static vk_surface *vk_ours(VkSurfaceKHR handle) {
   for (int i = 0; i < VK_SURFACES; i++) {
@@ -462,6 +478,7 @@ static VKAPI_ATTR VkResult VKAPI_CALL vk_acquire(VkDevice device, VkSwapchainKHR
     // The window changed or went: a new swapchain, once there is one to make it on.
     int there = vk_window_there(0);
     if (!there) {
+      vk_leave_window();
       gamehost_frame_shown(0);
       vk_pause();
     }

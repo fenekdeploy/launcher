@@ -1,3 +1,4 @@
+import { ErrorLine } from '../../components/ErrorLine';
 import { useEffect, useState } from 'react';
 import type { MenuItem } from '../../app/MoreMenu';
 import { Button } from '../../components/Button';
@@ -31,11 +32,7 @@ interface Common {
 }
 
 function Problem({ text }: { text: string | null }) {
-  return text === null ? null : (
-    <p className={styles.problem} role="alert">
-      {text}
-    </p>
-  );
+  return text === null ? null : <ErrorLine className={styles.problem}>{text}</ErrorLine>;
 }
 
 /**

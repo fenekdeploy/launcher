@@ -14,6 +14,8 @@ import net.minecraft.client.renderer.entity.RenderPlayer;
 import net.minecraft.client.renderer.entity.layers.LayerRenderer;
 import net.minecraft.client.renderer.entity.model.ModelPlayer;
 import net.minecraft.util.ResourceLocation;
+import org.lwjgl.opengl.GL11;
+import to.fenek.skins.core.Looks;
 
 /**
  * What glows in the dark for Forge 1.13.2, in MCP names, as 1.14's (which draws
@@ -69,10 +71,24 @@ public final class GlowLayer implements LayerRenderer<AbstractClientPlayer> {
         }
         ResourceLocation glow = FenekSkins.glow(player.getLocationSkin());
         if (glow != null) {
-            lit(glow);
-            renderer.getMainModel().render(player, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch,
-                    scale);
-            unlit(player);
+            Looks.draw(Looks.Part.GLOW, () -> {
+                // Another mod's part of the model can fail halfway: its moves are taken back.
+                int depth = GL11.glGetInteger(GL11.GL_MODELVIEW_STACK_DEPTH);
+                boolean drawn = false;
+                lit(glow);
+                try {
+                    renderer.getMainModel().render(player, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch,
+                            scale);
+                    drawn = true;
+                } finally {
+                    unlit(player);
+                    if (!drawn) {
+                        for (int i = GL11.glGetInteger(GL11.GL_MODELVIEW_STACK_DEPTH); i > depth; i--) {
+                            GlStateManager.popMatrix();
+                        }
+                    }
+                }
+            });
         }
         // The cosmetics, on the parts as the model just stood.
         DecorLayer.render(renderer.getMainModel(), player, scale);
@@ -83,14 +99,24 @@ public final class GlowLayer implements LayerRenderer<AbstractClientPlayer> {
         return false;
     }
 
-    /** The cape layer's draw of the cape: the cape as always, then again in its glow if it has one. */
+    /** Told as the cape's layer starts: how fast the player walks and its age, which the cape waves by. */
+    public static void moves(float limbSwingAmount, float ageInTicks) {
+        WavyCape.moves(limbSwingAmount, ageInTicks);
+    }
+
+    /** The cape layer's draw of the cape: the cape waving, then again in its glow if it has one. */
     public static void cape(ModelPlayer model, float scale, AbstractClientPlayer player) {
-        model.renderCape(scale);
+        WavyCape.render(model, scale);
         ResourceLocation glow = FenekSkins.glow(player.getLocationCape());
-        if (glow != null) {
-            lit(glow);
-            model.renderCape(scale);
-            unlit(player);
+        if (glow != null && Looks.on(Looks.Part.CAPE)) {
+            Looks.draw(Looks.Part.GLOW, () -> {
+                lit(glow);
+                try {
+                    WavyCape.again(model, scale);
+                } finally {
+                    unlit(player);
+                }
+            });
         }
     }
 

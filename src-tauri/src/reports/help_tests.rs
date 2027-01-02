@@ -219,19 +219,14 @@ fn an_answer_is_checked_again() {
 fn statuses_mean_what_the_window_shows() {
     let ids = BTreeSet::new();
     let read = |status: u16, signed_in: bool| read_answer(status, b"{}", "en", &ids, signed_in);
+    let day = |signed_in: bool| read_answer(429, br#"{"error":"day"}"#, "en", &ids, signed_in);
     assert_eq!(read(428, false), Step::Work);
     assert_eq!(read(401, true), Step::Token);
     assert_eq!(read(401, false), Step::Done(Helped::Busy));
-    assert_eq!(
-        read(429, false),
-        Step::Done(Helped::Limit { signed_in: false })
-    );
-    assert_eq!(
-        read(429, true),
-        Step::Done(Helped::Limit { signed_in: true })
-    );
+    assert_eq!(day(false), Step::Done(Helped::Limit { signed_in: false }));
+    assert_eq!(day(true), Step::Done(Helped::Limit { signed_in: true }));
     assert_eq!(read(422, false), Step::Done(Helped::Report));
-    for status in [503, 500, 404, 302] {
+    for status in [429, 503, 500, 404, 302] {
         assert_eq!(read(status, false), Step::Done(Helped::Busy));
     }
 }

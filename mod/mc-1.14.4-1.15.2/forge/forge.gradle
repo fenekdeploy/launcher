@@ -28,6 +28,13 @@ sourceSets.main {
     java.exclude 'to/fenek/skins/mixin/**'
     // What glows in the dark: the layer for the release's way of drawing (`glow`).
     java.srcDir "${rootDir}/${glow}"
+    // "Stop the broken thing", on only with -Dfenekskins.guard: a coremod swaps in
+    // the calls the agent for the game with no loader does (fenekskins-guard.js).
+    java.srcDir "${rootDir}/guard/mojang/java"
+    java.srcDir "${rootDir}/guard/agent-tickable/java"
+    java.srcDir "${rootDir}/guard/type-dimension/java"
+    java.exclude 'to/fenek/skins/guard/GuardPlugin.java', 'to/fenek/skins/agent/**'
+    java.exclude { it.file == file("${rootDir}/guard/mojang/java/to/fenek/skins/game/GuardDimension.java") }
     java.srcDir "${layer}/forge/src/main/java"
     java.srcDir "${projectDir}/../src/main/java"
     resources.srcDir "${layer}/forge/src/main/resources"

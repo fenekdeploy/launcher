@@ -8,6 +8,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * The touch controls' buttons by the player's state (stage 4): with
@@ -24,11 +26,14 @@ import java.nio.file.StandardOpenOption;
  *
  * <p>Beside it, {@code slots} says where an open container's slots are ({@link Slots}), so
  * the arrow in the menus stops in a slot's middle; an empty line when none is open.
+ * {@code menu} says where the open menu has something to press ({@link Cover}), so the
+ * phone's own keys step aside only when a menu reaches them; an empty line without a menu.
  */
 public final class Touch {
     public static final String PROPERTY = "fenekskins.touch";
     static final String FILE = "touch";
     static final String SLOTS_FILE = "slots";
+    static final String MENU_FILE = "menu";
     static final long POLL_MS = 200;
     static final String[] WORDS = {"water", "fly", "ride", "mob"};
 
@@ -70,6 +75,14 @@ public final class Touch {
         default int[] slots(Object container) {
             return null;
         }
+
+        /** The menu open now, or {@code null}. A layer without it never says where menus are. */
+        default Object screen() {
+            return null;
+        }
+
+        /** Adds what can be pressed in the open menu ({@link Cover#read} from 1.14 on). */
+        default void parts(Object screen, List<Cover.Part> into) {}
     }
 
     private Touch() {}
@@ -105,6 +118,8 @@ public final class Touch {
     static void watch(Reader reader, Path file, long poll, long rounds) {
         String said = null;
         String slotsSaid = null;
+        String menuSaid = null;
+        Path menuFile = file.getParent().resolve(MENU_FILE);
         Path slotsFile = file.getParent().resolve(SLOTS_FILE);
         for (long i = 0; i < rounds; i++) {
             String now = reader.line();
@@ -114,6 +129,10 @@ public final class Touch {
             String slots = reader.slots();
             if (!slots.equals(slotsSaid) && write(slotsFile, slots)) {
                 slotsSaid = slots;
+            }
+            String menu = reader.menu();
+            if (!menu.equals(menuSaid) && write(menuFile, menu)) {
+                menuSaid = menu;
             }
             try {
                 Thread.sleep(poll);
@@ -139,6 +158,13 @@ public final class Touch {
         private boolean slotsBroken;
         private int slotsFailed;
         private String slotsLast = "";
+        /** Rounds between two looks at the same menu: a list scrolls, a tab changes. */
+        static final int MENU_ROUNDS = 3;
+        private boolean menuBroken;
+        private int menuFailed;
+        private int menuAge;
+        private Object menuOf;
+        private String menuLast = "";
 
         Reader(Look look) {
             this.look = look;
@@ -190,6 +216,44 @@ public final class Touch {
             slotsFailed = 0;
             slotsLast = line == null ? "" : line;
             return slotsLast;
+        }
+
+        /**
+         * Where the open menu can be pressed ({@link Cover#line}), empty when none is open. A
+         * new menu is read at once, the same one every {@link #MENU_ROUNDS} rounds. It fails
+         * the way the slots' look does.
+         */
+        String menu() {
+            if (menuBroken) {
+                return "";
+            }
+            try {
+                Object screen = look.screen();
+                if (screen != null && screen == menuOf && ++menuAge < MENU_ROUNDS) {
+                    return menuLast;
+                }
+                String line = null;
+                if (screen != null) {
+                    List<Cover.Part> parts = new ArrayList<Cover.Part>();
+                    look.parts(screen, parts);
+                    // A mod's chest is known by its slots, which go to their own file.
+                    boolean own = !Cover.foreign(screen) || look.container() == screen && !slotsLast.isEmpty();
+                    line = Cover.line(parts, look.gui(), !own);
+                }
+                menuOf = screen;
+                menuAge = 0;
+                menuFailed = 0;
+                menuLast = line == null ? "" : line;
+            } catch (LinkageError e) {
+                menuBroken = true;
+                return "";
+            } catch (RuntimeException e) {
+                if (++menuFailed >= SLOTS_TRIES) {
+                    menuBroken = true;
+                    return "";
+                }
+            }
+            return menuLast;
         }
 
         private boolean ask(int i) {

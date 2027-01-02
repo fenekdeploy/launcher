@@ -6,6 +6,7 @@ import android.util.Log
 import java.io.File
 import java.io.RandomAccessFile
 import java.security.MessageDigest
+import java.util.zip.ZipFile
 import org.json.JSONArray
 import org.json.JSONObject
 import to.fenek.launcher.BuildConfig
@@ -24,7 +25,11 @@ import to.fenek.launcher.BuildConfig
  */
 object GameCds {
   private const val TAG = "game"
-  private const val DIR = "cds"
+  // Launchers up to 1.3.0 kept theirs in [OLD_DIR]; those end the game on Java 17
+  // ([versioned]), so they go, and the compat agent turns them off there
+  // (`OldClassCache.java`), which knows that folder alone.
+  private const val DIR = "class-cache"
+  private const val OLD_DIR = "cds"
   private const val PENDING = "pending"
   private const val DUMPING = "dumping"
   private const val GAME_STARTS = "game-starts"
@@ -37,6 +42,9 @@ object GameCds {
   private const val JOB = "dump.json"
   private const val TRIES = "tries"
   private const val KEEP = 3
+  // The archive a game was started with and how many starts in a row did not draw.
+  private const val UNDRAWN = "undrawn"
+  private const val MAX_UNDRAWN = 2
   private const val MAX_TRIES = 3
   // A list of fewer classes is of a game that ended before its title screen.
   private const val MIN_LIST_BYTES = 128 * 1024L
@@ -45,6 +53,7 @@ object GameCds {
   // What Java writes first in a finished static archive (CDS_ARCHIVE_MAGIC); the dump
   // writes it last, so an archive whose dump was ended has none.
   private const val MAGIC = 0xf00baba2.toInt()
+  private const val VERSIONS = "META-INF/versions/"
 
   private fun root(context: Context) = File(context.noBackupFilesDir, DIR)
 
@@ -57,6 +66,7 @@ object GameCds {
   fun options(context: Context, javaHome: File, java: Int, classpath: String, modular: Boolean, cold: Boolean): List<String> {
     if (java < 17 || modular || cold) return listOf()
     return try {
+      File(context.noBackupFilesDir, OLD_DIR).deleteRecursively()
       val root = root(context).apply { mkdirs() }
       val dir = File(root, key(javaHome, classpath)).apply { mkdirs() }
       dir.setLastModified(System.currentTimeMillis())
@@ -66,7 +76,16 @@ object GameCds {
       if (part.isFile) {
         if (finished(part) && part.renameTo(archive)) File(dir, TRIES).delete() else part.delete()
       }
+      if (archive.isFile && finished(archive) && undrawn(root, dir.name) >= MAX_UNDRAWN) {
+        // The game did not get to its first frame with it, again: better without.
+        Log.w(TAG, "class cache: off, $MAX_UNDRAWN starts with it did not draw")
+        archive.delete()
+        File(root, UNDRAWN).delete()
+        File(dir, TRIES).writeText("$MAX_TRIES\n")
+        return listOf()
+      }
       if (archive.isFile && finished(archive)) {
+        File(root, UNDRAWN).writeText("${dir.name} ${undrawn(root, dir.name) + 1}\n")
         Log.i(TAG, "class cache: archive of ${archive.length() / (1024 * 1024)} MB used")
         return listOf("-XX:SharedArchiveFile=${archive.path}", "-Xshare:auto")
       }
@@ -94,6 +113,38 @@ object GameCds {
       Log.w(TAG, "class cache: not used, ${e.javaClass.simpleName}")
       listOf()
     }
+  }
+
+  /** The game drew its first frame: the archive it was started with is good. */
+  fun drawn(context: Context) {
+    File(root(context), UNDRAWN).delete()
+  }
+
+  private fun undrawn(root: File, name: String): Int {
+    val file = File(root, UNDRAWN).takeIf { it.isFile && it.length() < 100 } ?: return 0
+    val words = file.readText().trim().split(' ')
+    return if (words.size == 2 && words[0] == name) words[1].toIntOrNull() ?: 0 else 0
+  }
+
+  /**
+   * The classes a jar of the classpath keeps under `META-INF/versions/` (log4j has some).
+   * With an agent, and every game has the launcher's, Java reads an archived class again
+   * from its jar; Java 17 and 21 look for it among the plain entries only, and crash when
+   * it has none there: log4j has such classes, and the one of Java 17's games uses them.
+   * So no archive holds one.
+   */
+  private fun versioned(classpath: List<String>): Set<String> {
+    val found = HashSet<String>()
+    for (path in classpath) {
+      ZipFile(path).use { jar ->
+        for (entry in jar.entries()) {
+          val name = entry.name
+          if (!name.startsWith(VERSIONS) || !name.endsWith(".class")) continue
+          found.add(name.removePrefix(VERSIONS).substringAfter('/').removeSuffix(".class"))
+        }
+      }
+    }
+    return found
   }
 
   /** Whether a dump waits for the `:tool` process. */
@@ -131,10 +182,14 @@ object GameCds {
     // The lab's debug build keeps them when its `lab-lambdas` file asks, to measure again
     // what they cost and save.
     val lambdas = BuildConfig.DEBUG && File(context.filesDir, "lab-lambdas").isFile
+    val left = versioned(classpath)
     val classes = File(dir, CLASSES)
     list.bufferedReader().useLines { lines ->
       classes.bufferedWriter().use { out ->
-        for (line in lines) if (lambdas || !line.startsWith("@lambda-")) out.appendLine(line)
+        for (line in lines) {
+          if (line.startsWith("@lambda-") && !lambdas) continue
+          if (line.substringBefore(' ') !in left) out.appendLine(line)
+        }
       }
     }
     val options = listOf(
@@ -142,6 +197,8 @@ object GameCds {
       "-XX:SharedClassListFile=${classes.path}",
       "-XX:SharedArchiveFile=${File(dir, "$ARCHIVE.part").path}",
       "-Djava.class.path=${classpath.joinToString(":")}",
+      // A class of the list may bring in one of [versioned]: its plain entry then.
+      "-Djdk.util.jar.enableMultiRelease=false",
       // The game's own collector on a phone with two cores and more: only then does the
       // archive keep Java's own objects (its module graph, its strings) for the game.
       "-XX:+UseG1GC",

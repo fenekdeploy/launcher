@@ -5,7 +5,9 @@
 // NoSuchMethodError "java.nio.ByteBuffer.position(I)Ljava/nio/ByteBuffer;". This binds each
 // such call to Buffer's method, as `javac --release 8` does, and casts the answer back to
 // the buffer's own type. Classes under META-INF/versions (Java 9 and newer) stay as they
-// are; nothing else in a jar changes. Prints how many calls each jar had and fails on a
+// are. It also adds LWJGL 2's ALC10.alcGetCurrentContext(), which mods for 1.12.2 and older
+// call: LWJGL 3's has the same name and answers a long, so Java's source cannot hold both.
+// Nothing else in a jar changes. Prints how many calls each jar had and fails on a
 // jar it cannot read.
 //   java -cp asm.jar Java8Buffers.java <jar>...
 import java.io.ByteArrayOutputStream;
@@ -31,6 +33,9 @@ public final class Java8Buffers {
   private static final Set<String> WITH_INT = Set.of("position", "limit");
   private static final Set<String> WITHOUT = Set.of("flip", "clear", "mark", "reset", "rewind");
   private static final long MAX_ENTRY = 16L << 20;
+
+  private static final String ALC = "org/lwjgl/openal/ALC10";
+  private static final String CONTEXT = "()Lorg/lwjgl/openal/ALCcontext;";
 
   private static int calls;
 
@@ -82,6 +87,12 @@ public final class Java8Buffers {
     ClassWriter writer = new ClassWriter(reader, 0);
     reader.accept(new ClassVisitor(Opcodes.ASM9, writer) {
       @Override
+      public void visitEnd() {
+        if (reader.getClassName().equals(ALC)) addCurrentContext(cv);
+        super.visitEnd();
+      }
+
+      @Override
       public MethodVisitor visitMethod(
           int access, String name, String descriptor, String signature, String[] exceptions) {
         MethodVisitor method = super.visitMethod(access, name, descriptor, signature, exceptions);
@@ -108,5 +119,16 @@ public final class Java8Buffers {
       }
     }, 0);
     return writer.toByteArray();
+  }
+
+  // `currentContext` is in our LWJGL (android/engine/lwjgl-older-mods.diff).
+  private static void addCurrentContext(ClassVisitor alc) {
+    MethodVisitor method = alc.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC,
+        "alcGetCurrentContext", CONTEXT, null, null);
+    method.visitCode();
+    method.visitMethodInsn(Opcodes.INVOKESTATIC, ALC, "currentContext", CONTEXT, false);
+    method.visitInsn(Opcodes.ARETURN);
+    method.visitMaxs(1, 0);
+    method.visitEnd();
   }
 }

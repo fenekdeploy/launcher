@@ -14,6 +14,7 @@ import android.util.Log
 import android.view.Display
 import android.view.Surface
 import org.json.JSONObject
+import to.fenek.launcher.BuildConfig
 import java.io.File
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -48,7 +49,7 @@ class PacePlan(
   fun on(part: String) = part !in off
 
   companion object {
-    val PARTS = setOf(PaceRules.RATE, PaceRules.HINT, PaceRules.SUSTAINED, PaceRules.CORES)
+    val PARTS = setOf(PaceRules.RATE, PaceRules.HINT, PaceRules.SUSTAINED, PaceRules.CORES, PaceRules.THREADS)
 
     /** The launch's `pace`, each value bounded; the usual plan for anything not right. */
     fun from(json: JSONObject?): PacePlan {
@@ -91,6 +92,7 @@ object PaceRules {
   const val HINT = "hint"
   const val SUSTAINED = "sustained"
   const val CORES = "cores"
+  const val THREADS = "threads"
   // Why the screen is held at 60 Hz.
   const val HOT = "hot"
   const val SAVER = "saver"
@@ -234,6 +236,9 @@ class GamePace(private val activity: Activity, val plan: PacePlan, private val r
     apply()
   }
 
+  // The phone lab's `threads` test plays the same land without it too (debug only).
+  private val labThreadsOff = BuildConfig.DEBUG && File(activity.filesDir, "lab-threads-off").isFile
+
   fun stop() {
     if (!started) return
     started = false
@@ -258,6 +263,15 @@ class GamePace(private val activity: Activity, val plan: PacePlan, private val r
 
   /** Whether this screen has more than 60 Hz to offer: Controls shows its row only then. */
   fun offersMore(): Boolean = plan.on(PaceRules.RATE) && PaceRules.offersMore(modes().map { it.refreshRate }, plan.maxHz)
+
+  /** The rate "Maximum" would give, when this phone's "auto" keeps the screen at 60 Hz. */
+  fun leftHz(): Int? {
+    if (plan.strong || choice != PaceRules.AUTO || !plan.on(PaceRules.RATE)) return null
+    // Read once: a screen that folds or goes away in between leaves no modes the second time.
+    val rates = modes().map { it.refreshRate }
+    if (!PaceRules.offersMore(rates, plan.maxHz)) return null
+    return PaceRules.usable(rates, plan.maxHz).last().roundToInt()
+  }
 
   private fun display(): Display? =
     if (Build.VERSION.SDK_INT >= 30) activity.display else @Suppress("DEPRECATION") activity.windowManager.defaultDisplay
@@ -335,6 +349,9 @@ class GamePace(private val activity: Activity, val plan: PacePlan, private val r
     var allowed = 0
     if (plan.on(PaceRules.HINT)) allowed = allowed or ALLOW_HINT
     if (plan.on(PaceRules.CORES) && !veryHot) allowed = allowed or ALLOW_CORES
+    // The game's background threads out of the drawing thread's way: measured on
+    // weak phones only, so a strong one stays as it is.
+    if (plan.on(PaceRules.THREADS) && !plan.strong && !labThreadsOff) allowed = allowed or ALLOW_THREADS
     GameHost.pace(hz, allowed)
     if (hz > topHz) topHz = hz
     // Numbers and fixed words only, for the phone lab.
@@ -379,6 +396,7 @@ class GamePace(private val activity: Activity, val plan: PacePlan, private val r
     // GameHost.pace's bits (gamehost.c).
     private const val ALLOW_HINT = 1
     private const val ALLOW_CORES = 2
+    private const val ALLOW_THREADS = 4
     // PowerManager.THERMAL_STATUS_SEVERE.
     private const val SEVERE = 3
     // When the screen's real rate is looked at after a high one was asked for, and again.

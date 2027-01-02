@@ -45,6 +45,10 @@ const DATA_SUBFOLDER: &str = "FenekLauncher";
 /// are the folder itself, the cache and logs its `caches` and `logs`. A phone keeps the
 /// app's own folders.
 pub fn app_folders() -> tauri::utils::config::AppDirectoriesOverride {
+    #[cfg(all(desktop, feature = "fulltest"))]
+    if let Some(home) = crate::lifecycle::fulltest::home() {
+        return tauri::utils::config::AppDirectoriesOverride::Root(home);
+    }
     tauri::utils::config::AppDirectoriesOverride::Root(PathBuf::from("$LOCALDATA").join(OWN_FOLDER))
 }
 
@@ -345,8 +349,44 @@ pub fn check_target(current: &Path, target: &Path) -> LauncherResult<(DataRoot, 
 
 /// Top-level entries of a data folder that are not copied: the single-instance
 /// lock, job-owned download staging, and the record of an older folder a move left
-/// (it is the folder being copied's own, never the copy's).
-const NOT_COPIED: &[&str] = &["locks", "downloads", crate::data_place::MOVED_FROM_FILE];
+/// (it is the folder being copied's own, never the copy's). In the launcher's own
+/// folder on Windows also WebView2's profile, which stays there whatever the data
+/// folder is: WebView2 holds files in it while the window is open, so copying them
+/// failed every move out of the default folder. The pointer belongs to that folder too.
+const NOT_COPIED: &[&str] = &[
+    "locks",
+    "downloads",
+    crate::data_place::MOVED_FROM_FILE,
+    "EBWebView",
+    POINTER_FILE,
+];
+
+/// Copies one file, waiting a moment while another program holds it.
+fn copy_file(from: &Path, to: &Path) -> LauncherResult<u64> {
+    let started = std::time::Instant::now();
+    let mut tries = 0;
+    loop {
+        match fs::copy(from, to) {
+            Ok(bytes) => return Ok(bytes),
+            Err(error) => match atomic::busy_pause(&error, started, tries) {
+                Some(pause) => {
+                    std::thread::sleep(pause);
+                    tries += 1;
+                }
+                None => {
+                    // The log then says which file it was and what the system answered.
+                    let name = from.file_name().unwrap_or_default().to_string_lossy();
+                    let failed = LauncherError::from_io(&error, "Copying launcher data")
+                        .with_detail("file", name.into_owned());
+                    return Err(match error.raw_os_error() {
+                        Some(code) => failed.with_detail("osCode", code.to_string()),
+                        None => failed,
+                    });
+                }
+            },
+        }
+    }
+}
 
 /// Copies a data folder. Symbolic links are refused everywhere except internal
 /// relative links inside `runtimes/` created when extracting managed Java runtimes.
@@ -493,8 +533,7 @@ fn copy_dir(
             };
             copy_dir(&src, &target, false, child_runtimes, files, bytes, progress)?;
         } else {
-            *bytes += fs::copy(&src, &target)
-                .map_err(|e| LauncherError::from_io(&e, "Copying launcher data"))?;
+            *bytes += copy_file(&src, &target)?;
             *files += 1;
             if files.is_multiple_of(500) {
                 progress(*files, *bytes);
@@ -709,6 +748,8 @@ mod tests {
             ("locks/supervisor.lock", "lock"),
             ("downloads/job/part", "partial"),
             (crate::data_place::MOVED_FROM_FILE, r#"{"path":"/old"}"#),
+            ("EBWebView/Default/Network/Cookies", "held by the window"),
+            (POINTER_FILE, "{}"),
         ] {
             let file = from.join(path);
             fs::create_dir_all(file.parent().unwrap()).unwrap();
@@ -723,6 +764,8 @@ mod tests {
         assert!(to.join("instances/a/instance.json").is_file());
         assert!(!to.join("locks").exists());
         assert!(!to.join("downloads").exists());
+        assert!(!to.join("EBWebView").exists());
+        assert!(!to.join(POINTER_FILE).exists());
         // The old folder's record of an even older copy is not the new folder's.
         assert!(!to.join(crate::data_place::MOVED_FROM_FILE).exists());
         assert_eq!(seen.get(), (3, 7));
@@ -743,6 +786,34 @@ mod tests {
             copy_tree(&from, &to, &|_, _| {}).unwrap_err().code,
             ErrorCode::UnsafeArchive
         );
+    }
+
+    /// The window's profile in the default folder is held open by WebView2 while the
+    /// launcher runs; the data beside it still moves, and a held data file is named.
+    #[cfg(windows)]
+    #[test]
+    fn the_windows_held_profile_does_not_stop_the_copy() {
+        use std::os::windows::fs::OpenOptionsExt;
+        let dir = tempfile::tempdir().unwrap();
+        let (from, to) = (dir.path().join("from"), dir.path().join("to"));
+        fs::create_dir_all(from.join("EBWebView")).unwrap();
+        fs::write(from.join("EBWebView/Cookies"), "x").unwrap();
+        fs::write(from.join("settings.json"), "{}").unwrap();
+        let hold = |path: &str| {
+            fs::OpenOptions::new()
+                .read(true)
+                .share_mode(0)
+                .open(from.join(path))
+                .unwrap()
+        };
+        let _profile = hold("EBWebView/Cookies");
+        copy_tree(&from, &to, &|_, _| {}).unwrap();
+        assert!(to.join("settings.json").is_file());
+        let _data = hold("settings.json");
+        let refused = copy_tree(&from, &dir.path().join("again"), &|_, _| {}).unwrap_err();
+        let details = refused.safe_details.unwrap();
+        assert_eq!(details["file"].to_string(), "settings.json");
+        assert_eq!(details["osCode"].to_string(), "32");
     }
 
     /// A failed copy back into the launcher's own folder keeps its pointer and logs:

@@ -281,8 +281,13 @@ public final class DecorModel {
     private static final float[][] NORMALS = {
         {1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1},
     };
-    /** The order the corners are drawn in: round the face. */
-    private static final int[] LOOP = {0, 2, 3, 1};
+    /**
+     * The order the corners are drawn in: round the face, so that on the game's part (y down)
+     * the face's front looks out as the game's own boxes do. The game itself draws both sides,
+     * but Iris works a face's normal out of this order, and its shaders then light the item
+     * from the sun's side or from the other one.
+     */
+    private static final int[] LOOP = {0, 1, 3, 2};
 
     /**
      * Every face of the item at this moment ({@code seconds} since anything, looping), for

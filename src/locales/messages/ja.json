@@ -245,7 +245,6 @@
         "empty": "動画はまだありません。説明欄に自分のリンクを載せた動画を公開して、ここに追加してください。",
         "open": "開く",
         "recheck": "再確認",
-        "recheckAt": "{time}以降に再確認",
         "views": "{count, plural, other {#回視聴}}",
         "earned": "獲得額 {amount}",
         "window": "集計期間",
@@ -716,11 +715,16 @@
     },
     "bootstrap": {
       "loading": "ランチャーを読み込み中…",
-      "errorTitle": "ランチャーのコアに接続できませんでした",
+      "errorTitle": "ランチャーが応答していません",
       "retry": "再試行",
-      "unavailableTitle": "ランチャーのデータを利用できません",
+      "unavailableTitle": "ランチャーのフォルダーを開けません",
       "noResponse": "ランチャーのコアから応答がありませんでした。",
-      "refused": "ランチャーのエラーで処理できませんでした。ランチャーを再起動してもう一度試すか、アップデートしてください。"
+      "refused": "ランチャーのエラーで処理できませんでした。ランチャーを再起動してもう一度試すか、アップデートしてください。",
+      "errorText": "もう一度お試しください。それでも直らない場合は、ランチャーを閉じて開き直してください。",
+      "unavailableText": "外付けドライブにフォルダーがある場合は、ドライブを接続してからランチャーを再起動してください。",
+      "lockedTitle": "ランチャーがすでに開いています",
+      "lockedText": "別のランチャーが起動していて、ゲームフォルダーを使用しています。そのランチャーを閉じてから、こちらのランチャーを再起動してください。",
+      "restart": "再起動"
     },
     "accountView": {
       "signInAgain": "再サインイン",
@@ -796,7 +800,7 @@
       "launcherLabel": "{name} (ランチャーアカウント)",
       "launcherCheck": "再確認",
       "launcherChecking": "確認中…",
-      "launcherNowConfirmed": "メールアドレスを確認しました。フレンドとチャットが使えるようになりました。",
+      "launcherNowConfirmed": "メールアドレスを確認しました。フレンドの追加やチャットができるようになりました。",
       "launcherStillNotConfirmed": "まだ確認できていません。メール内のリンクを開いてから、もう一度確認してください。",
       "playMode": "起動モード",
       "modeDemo": "体験版",
@@ -822,8 +826,8 @@
       "gameFull": "製品版",
       "installs": "{count, plural, =0 {インスタンスなし} other {#個のインスタンス}}",
       "defaultFor": "既定のプレイヤー: {name}",
-      "defaultNote": "プレイヤーを個別に指定していないインスタンスは、選択済みのプレイヤー（現在は{name}）で起動します。",
-      "defaultNoneNote": "プレイヤーが選択されていません。プレイヤーを個別に指定していないインスタンスは、誰かを選択するまで起動できません。",
+      "defaultNote": "プレイヤーを個別に指定していないインスタンスは、既定のプレイヤーで起動します。現在は{name}です。",
+      "defaultNoneNote": "既定のプレイヤーが選択されていません。プレイヤーを個別に指定していないインスタンスは、既定のプレイヤーを選択するまで起動できません。",
       "rowActions": "その他の操作: {name}",
       "removeFromLauncher": "ランチャーから削除",
       "removeName": "名前を削除",
@@ -848,7 +852,7 @@
       "launcherDeleteMenuHint": "アカウントサーバーのページが開きます。パスワードが必要です",
       "modeTitle": "Microsoftなしでプレイ",
       "modeWhat": "モードについて",
-      "modeExplain": "ランチャーアカウントやアカウントなしの名前では、このモードで遊びます。体験版ではゲーム内で5日間遊べますが、マルチプレイはできません。オフラインではアカウント認証なしで製品版を遊べます。ただし、ゲームを購入済みのMicrosoftアカウントがこのパソコンに追加されている必要があります。",
+      "modeExplain": "これらのモードでは、Fenekアカウントを使うか、アカウントなしでプレイヤー名だけを指定して遊べます。体験版ではゲーム内で5日間遊べますが、マルチプレイはできません。オフラインではアカウント認証なしで製品版を遊べます。ただし、ゲームを購入済みのMicrosoftアカウントがこのパソコンに追加されている必要があります。",
       "modeAddMicrosoft": "Microsoftアカウントを追加",
       "helpTitle": "ヘルプ",
       "firstIntro": "使用するプレイヤーを選びましょう。Microsoftアカウント、ランチャーアカウント、または名前を追加すると、ゲームを起動できます。",
@@ -1092,7 +1096,6 @@
             "cape": "ワードローブのマントがいっぱいです。新しく保存するには、どれかを削除してください。",
             "set": "ワードローブのセットがいっぱいです。新しく保存するには、どれかを削除してください。"
           },
-          "retry": "再試行",
           "noPicture": "画像を読み込めませんでした。",
           "trying": {
             "label": "試着中",
@@ -1105,7 +1108,8 @@
             "noCape": "このセットにはマントがないため、着用中のマントは外されます。",
             "cancel": "キャンセル",
             "more": "その他の操作"
-          }
+          },
+          "signedOutTitle": "再ログインが必要です"
         },
         "newSkin": {
           "back": "ワードローブ",
@@ -1900,7 +1904,7 @@
           "noAccount": "Minecraft本体でスキンを着用するには、「アカウント」でMinecraftを所有しているMicrosoft アカウントを追加してください。",
           "loading": "Minecraftに問い合わせ中…",
           "retry": "再試行",
-          "separate": "ランチャーのスキンとMinecraftのスキンは別々です。ランチャーのスキンはランチャーのModを使っているプレイヤーに、Minecraftのスキンはすべてのプレイヤーに表示されます。",
+          "separate": "Fenekアカウントでプレイすると、私たちのModを使っているプレイヤーにはランチャーのスキンが表示されます。Microsoftアカウントでは、すべてのプレイヤーにMinecraftのスキンが表示されます。",
           "problems": {
             "no_account": "このMicrosoft アカウントはランチャーから削除されています。",
             "sign_in": "「アカウント」でMicrosoft アカウントにもう一度サインインしてください。",
@@ -2089,7 +2093,10 @@
             "flower_pauldron": "花咲く肩当て",
             "photo_camera": "古いカメラ",
             "ribbon_bow": "大きなリボン",
-            "jousting_pennant": "騎士の三角旗"
+            "jousting_pennant": "騎士の三角旗",
+            "lightning_wings": "稲妻の翼",
+            "storm_crown": "嵐の冠",
+            "storm_cub": "嵐の子ドラゴン"
           }
         },
         "guest": {
@@ -2218,12 +2225,25 @@
       "launcherEmailSave": "保存",
       "launcherEmailFixed": "{email} にリンクを送信しました。リンクを開いてメールアドレスの確認を完了してください。",
       "launcherEmailBounced": "メール未達",
-      "launcherBouncedHint": "メールアドレスが存在しないため、メールが届きませんでした。アドレスを確認して修正してください。新しいメールを送信します。"
+      "launcherBouncedHint": "メールアドレスが存在しないため、メールが届きませんでした。アドレスを確認して修正してください。新しいメールを送信します。",
+      "launcherEmailFull": "メールボックスがいっぱいです",
+      "launcherFullHint": "メールボックスの空き容量がないため、メールを届けられませんでした。不要なメールを削除して「メールを再送信」を押すか、別のメールアドレスを指定してください。"
     },
     "confirmEmail": {
       "resent": "メールを送信しました。迷惑メールフォルダーも確認してください。",
-      "openAccounts": "アカウントを開く",
-      "text": "メールアドレスを確認すると、ここを開けるようになります。届いたメールのリンクを開いてから、「もう一度確認」を押してください。"
+      "text": "メールアドレスを確認すると、この機能が使えるようになります。",
+      "title": "あとはメールアドレスの確認だけ",
+      "how": "届いたメールのリンクを開いてから、「再確認」を押してください。",
+      "late": "現在、メールの到着が通常より遅く、数時間かかることもあります。メールはそのまま届きますので、再送する必要はありません。",
+      "change": "変更",
+      "sending": "送信中…",
+      "sent": "送信済み",
+      "changed": "新しいメールアドレスにリンクを送信しました。",
+      "bounced": "そのメールアドレスは存在しないため、メールが戻ってきました。アドレスを確認してください。",
+      "notYet": "まだ確認されていません。届いたメールのリンクを開いてください。メールが見つからない場合は迷惑メールフォルダーも確認してください。",
+      "again": "再送信",
+      "notYetLate": "メールアドレスの確認はまだ済んでいません。メールは現在配信中です。",
+      "full": "メールボックスがいっぱいで、こちらからのメールが届きませんでした。メールを何通か削除してから、「再送信」を押してください。"
     },
     "phoneSignIn": {
       "title": "スマホでサインイン",
@@ -3132,6 +3152,11 @@
           "title": "スマホ上でJavaの外でゲームがクラッシュしました",
           "cause": "ネイティブコード内でゲームがクラッシュしました{module, select, none {} other {（{module}）}}{signal, select, none {} other {。シグナル：{signal}}}。",
           "fix": "ゲームをもう一度起動してください。繰り返し起きる場合は、クラッシュレポートを送ってください。このスマホで何が問題になっているかを調べる手がかりになります。"
+        },
+        "not_responding": {
+          "title": "ゲームがフリーズしたため終了しました",
+          "cause": "ゲームのウィンドウが応答しなくなったため、終了しました。多くの場合、ゲームのメモリが足りないか、ほかのプログラムでパソコンに負荷がかかっています。",
+          "fix": "ほかのプログラムを閉じて、ゲームを起動し直してください。またフリーズする場合は、描画距離を短くするか、シェーダーをオフにしてください。"
         }
       },
       "helper": {
@@ -3315,6 +3340,21 @@
         "title": "安全のためLabyModを停止しました",
         "cause": "LabyModのファイルが変更されたか壊れているため、ランチャーが起動をブロックしました。",
         "fix": "「修復」を押すと、ランチャーがこれらのファイルをダウンロードし直します。"
+      },
+      "windowLoading": {
+        "title": "読み込み中にゲームが終了しました",
+        "cause": "ゲームのウィンドウがフリーズしたため、終了しました。大規模なModパックは起動時に数分間フリーズすることがありますが、異常ではありません。そのままお待ちください。",
+        "fix": "ゲームを起動し直し、Windowsに「応答なし」と表示されてもウィンドウを操作せずにお待ちください。先にほかのプログラムを閉じておくと、読み込みが速くなります。"
+      },
+      "skinsLooks": {
+        "title": "私たちのMod「Fenek Skins」でエラーが発生しました",
+        "cause": "こちらのミスです。操作に問題はありません。このインスタンスでは、なびくマントと装飾アイテムをすでに無効にしました。スキンはそのまま使えますので、プレイを続けてください。",
+        "fix": "Fenek Skinsの修正版が公開されたときや、使っているModを変更したときに、すべて自動で元に戻ります。レポートを送っていただくと、より早く修正できます。"
+      },
+      "skinsAway": {
+        "title": "私たちのMod「Fenek Skins」でエラーが発生しました",
+        "cause": "こちらのミスです。操作に問題はありません。このインスタンスからFenek Skinsをすでに外しましたので、プレイを続けてください。修正が済むとModは自動で元に戻ります。",
+        "fix": "Fenek Skinsの修正版が公開されたときや、使っているModを変更したときに、すべて自動で元に戻ります。レポートを送っていただくと、より早く修正できます。"
       }
     },
     "reports": {
@@ -3349,8 +3389,7 @@
       "tellMore": "詳しく伝える",
       "reportShown": "このエラーを報告",
       "brokenTitle": "この画面を表示できません",
-      "brokenBody": "ランチャーのウィンドウでエラーが発生しましたが、ほかの機能は使えます。もう一度試すか、ウィンドウを再読み込みするか、レポートを送信してください。",
-      "tryAgain": "もう一度試す",
+      "brokenBody": "ほかの機能は使えます。もう一度試し、それでも直らない場合は、ウィンドウを再読み込みしてください。",
       "reload": "ウィンドウを再読み込み",
       "offerShort": "レポートを送信",
       "refused": "サービスがレポートを受け付けなかったため、開発者には届いていません。同じエラーがまた起きた場合は、お問い合わせください。"
@@ -5066,7 +5105,10 @@
         "tooBig": "このModパックには{count, plural, other {#個のMod}}が入っています。約{needs} GBのメモリが必要ですが、このスマホでゲームに使えるメモリは約{gets} GBです。",
         "forComputer": "パソコン用に保存",
         "savedForComputer": "パソコン用に保存済み",
-        "installAnyway": "そのままインストール"
+        "installAnyway": "そのままインストール",
+        "tooBigPc": "このModパックには約{needs} GBのメモリが必要ですが、このパソコンでゲームに割り当てられるのは約{gets} GBです。フリーズやクラッシュが起こる可能性があります。",
+        "videoReview": "動画レビュー",
+        "videoWatch": "視聴する（{count, plural, other {#分}}）"
       },
       "add": {
         "title": "{title}を{name}に追加",
@@ -6548,7 +6590,7 @@
         "signed_out": "ランチャーのアカウントにもう一度ログインしてください。",
         "network": "ワールドサーバーに接続できません。ネット接続を確認してください。",
         "server": "現在、ワールドサーバーが動作していません。時間をおいてもう一度お試しください。",
-        "too_many": "試行回数が多すぎます。1分ほどお待ちください。",
+        "too_many": "試行回数が多すぎます。しばらくしてからもう一度お試しください。",
         "invalid": "ワールドサーバーがこのリクエストを受け付けませんでした。",
         "not_found": "このルームはもう存在しません。",
         "forbidden": "この操作はルームのオーナーか管理者のみ行えます。",
@@ -6839,7 +6881,13 @@
         "missingMany": "これらのModが見つかりませんでした。これらのModを使って一緒に遊ぶことはできます。フレンドにも同じModをインストールしてもらい、シングルプレイのワールドから招待してください。",
         "stop": "キャンセル",
         "remove": "削除",
-        "play": "ゲームを開く"
+        "play": "ゲームを開く",
+        "passOne": "Mod {mod}はカタログにありません。ワールドと一緒にフレンドに送信できます。",
+        "passMany": "これらのModはカタログにありません。ワールドと一緒にフレンドに送信できます。",
+        "pass": "{count, plural, other {Modを送信}}",
+        "passed": "{count, plural, other {Modを確認しています。準備ができると、ワールドが自動で作成されます。}}",
+        "refusedOne": "Mod {mod}はチェックに通りませんでした。インスタンスから削除して、もう一度ワールドを作成してください。",
+        "refusedMany": "これらのModはチェックに通りませんでした。インスタンスから削除して、もう一度ワールドを作成してください。"
       },
       "signedOut": {
         "ownTitle": "自分のワールドで友達と遊ぼう",
@@ -6941,7 +6989,11 @@
         "missingMany": "{count, plural, other {#個のModが見つかりませんでした}}",
         "missingHint": "{count, plural, other {フレンドは見つからなかったModを自分でインストールする必要があります。}}",
         "failedTitle": "ワールドをフレンドに公開できませんでした",
-        "again": "再試行"
+        "again": "再試行",
+        "checkOne": "{mod}を確認中",
+        "passHint": "{count, plural, other {Modはフレンドに自動で送られるので、フレンドが自分でインストールする必要はありません。}}",
+        "refusedOne": "{mod}はチェックに通りませんでした",
+        "refusedMany": "{count, plural, other {#個のModがチェックに通りませんでした}}"
       },
       "openCount": "公開中 · {online}/{max}人",
       "playingCount": "{online}/{max}人",
@@ -6999,8 +7051,35 @@
           "searching": "検索中",
           "checking": "確認中",
           "ready": "完了",
-          "not_found": "見つかりません"
+          "not_found": "見つかりません",
+          "refused": "チェック不合格"
         }
+      },
+      "openFailed": "ワールドを開けませんでした",
+      "leaveOwn": {
+        "title": "「{room}」に参加しますか？",
+        "text": "あなたのワールド「{world}」を保存してゲームを終了し、フレンドのワールドに参加します。",
+        "guests": "{count, plural, other {現在、{names}があなたのワールドでプレイしています。ワールドを閉じると、そのプレイヤーの接続も切れます。}}",
+        "yes": "自分のワールドを閉じて参加",
+        "saving": "ワールドを保存中…",
+        "no": "自分のワールドに残る",
+        "stays": "ゲームを終了してフレンドのワールドに参加します。「{world}」は開いたままなので、フレンドは引き続き遊べます。",
+        "closes": "このパソコンには2つのワールドを同時に開くためのメモリが足りません。「{world}」を保存して閉じます。",
+        "go": "フレンドのワールドに参加",
+        "game": "「{world}」はまだ開いています。ゲームを保存して終了し、フレンドのワールドに参加します。",
+        "closeGame": "ゲームを終了して参加",
+        "keep": "プレイを続ける",
+        "closingGame": "ゲームを終了中…"
+      },
+      "shortOfMemory": {
+        "title": "このワールドを開くにはメモリが足りません",
+        "text": "このパソコンのメモリは{have} GBです。ワールドとゲームを合わせて最低{need} GBが必要です。",
+        "single": "シングルプレイのワールドにフレンドを招待",
+        "singleHint": "フレンドがあなたのゲームに直接参加するので、必要なメモリが少なくなります。",
+        "singleAction": "ゲームを選択",
+        "handoff": "ワールドをフレンドに引き渡す",
+        "handoffHint": "より高性能なパソコンを持つフレンドにワールドを開いてもらい、あなたがそこに参加します。",
+        "handoffAction": "フレンドを選択"
       }
     },
     "advancements": {
@@ -7946,8 +8025,8 @@
       "quiet": "プレイ中は速度を制限",
       "faster": "速度アップ",
       "fasterTitle": "現在のダウンロードが終わるまで最高速度でダウンロード",
-      "preparingPack": "カタログで準備中",
-      "preparingPackCount": "カタログで準備中: {total}中{kept}",
+      "preparingPack": "カタログでModパックを準備中",
+      "preparingPackCount": "カタログでModパックを準備中: {total}中{kept}",
       "retryWithoutCopy": "バックアップなしで再試行",
       "content": {
         "what": "{kind, select, mods {「{title}」を追加中} world {マップ「{title}」を追加中} update_all {{total, plural, other {#ファイル}}を更新中} mood_add {Modグループ「{title}」を追加中} fav_install {お気に入りから{total, plural, other {#件のプロジェクト}}をインストール中} other {ムードのModを更新中}}",
@@ -7958,7 +8037,11 @@
         "favSkipped": "{count, plural, other {#件のプロジェクトをインストールできませんでした。}}",
         "removeNamed": "「{name}」をダウンロードから取り除く",
         "waiting": "{what}。現在の処理が終わると開始します。"
-      }
+      },
+      "operation": "{kind, select, repair {修復中} other {インストール中}}",
+      "inQueue": "順番待ち",
+      "toQueue": "順番待ちに追加",
+      "waitsShort": "インターネット接続待ち"
     },
     "friends": {
       "open": "フレンドとチャット",
@@ -8022,7 +8105,6 @@
       "you": "自分",
       "readOnly": "フレンドではなくなったため、このチャットは読むことだけができます。メッセージは送れません。",
       "online": "オンライン",
-      "playing": "{game}をプレイ中",
       "showOnline": "オンライン状態をフレンドに表示",
       "muted": "モデレーターにより、{until}までメッセージの送信が制限されています。",
       "mutedForGood": "モデレーターにより、メッセージの送信が制限されています。",
@@ -8030,7 +8112,7 @@
       "bannedForGood": "モデレーターにより、フレンドとチャットの利用が停止されています。",
       "spam": "スパム",
       "declineAll": "すべて拒否",
-      "emailNeeded": "メールアドレスを確認すると、フレンドとチャットが使えるようになります。届いたメールのリンクを開いてから、「もう一度確認」を押してください。",
+      "emailNeeded": "メールアドレスを確認すると、フレンド機能とチャットが使えるようになります。",
       "checking": "確認中…",
       "loadingMessages": "メッセージを読み込み中…",
       "connecting": "接続中…",
@@ -8129,11 +8211,11 @@
       "problems": {
         "signed_out": "ランチャーのアカウントにもう一度サインインしてください。",
         "network": "フレンド用サーバーに接続できません。しばらくしてからもう一度お試しください。",
-        "no_such_nick": "そのプレイヤー名の人は見つかりません。",
+        "no_such_nick": "そのプレイヤー名の人は見つかりません。フェネックでのプレイヤー名をフレンドに確認してください。Minecraftでの名前とは異なる場合があります。",
         "yourself": "それはあなた自身です。",
         "you_blocked": "この人をブロックしています。先にブロックを解除してください。",
         "limit": "フレンド、申請、またはグループの数が上限に達しています。",
-        "too_many": "操作が速すぎます。少し待ってからもう一度お試しください。",
+        "too_many": "試行回数が多すぎます。しばらくしてからもう一度お試しください。",
         "not_friends": "これはフレンド同士でのみ行えます。",
         "not_owner": "グループのオーナーだけが行えます。",
         "invalid": "その操作はできません。",
@@ -8141,7 +8223,8 @@
         "muted": "モデレーターによりミュートされています。今はメッセージを送れません。",
         "banned": "モデレーターにより、フレンド機能とチャットの利用が停止されています。",
         "email_not_confirmed": "フレンド機能とチャットを使うには、メールアドレスの確認が必要です。届いた確認メールを開くか、「アカウント」から再送信してください。",
-        "links_paused": "あなたのアカウントから多くのフレンドに同じリンクが送られたため、リンクの送信を一時的に停止しています。心当たりがない場合は、Microsoftのパスワードを変更してください。数時間後にまたリンクを送れるようになります。"
+        "links_paused": "あなたのアカウントから多くのフレンドに同じリンクが送られたため、リンクの送信を一時的に停止しています。心当たりがない場合は、Microsoftのパスワードを変更してください。数時間後にまたリンクを送れるようになります。",
+        "no_such_invite": "この招待リンクはもう使えません。フレンドに新しいリンクを送ってもらってください。"
       },
       "benefits": {
         "chats": {
@@ -8350,7 +8433,7 @@
       "fenek": {
         "name": "フェネック",
         "role": "ランチャーのAIアシスタント",
-        "preview": "Modやクラッシュ、フレンドとのプレイをお手伝いします",
+        "preview": "Modやクラッシュのことならお手伝いできます",
         "tip": "フェネックはAIアシスタントなので、間違えることもあります。パスワードやメールアドレス、電話番号は送らないでください。",
         "tipOk": "わかりました",
         "greeting": "こんにちは！フェネックです。インスタンスやMod、フレンドとのプレイ、クラッシュについて質問してください。ヘルプをもとにお答えします。",
@@ -8396,9 +8479,9 @@
         "crashAsk": "フェネックに質問",
         "crashQuestion": "ゲームが停止しました：{cause}。",
         "crashGame": "Minecraft {version}。",
-        "crashMods": "原因の可能性があるMod：{mods}。",
+        "crashMods": "次のModがクラッシュの原因かもしれません：{mods}。",
         "crashWhat": "どうすればいいですか？",
-        "suggest": "ヘルプに追加を提案",
+        "suggest": "ヘルプへの追加を提案",
         "suggestHint": "この質問だけが運営に送信されます。名前や他の会話は送信されません。運営はこうした質問をもとに、ヘルプに回答を追加します。",
         "suggested": "ありがとうございます！ヘルプに追加する内容を運営が検討します。",
         "suggestedMark": "運営に送信済み",
@@ -8424,11 +8507,11 @@
           "memory": "ゲーム用メモリ：{amount}",
           "memoryAuto": "メモリ容量をランチャーに任せる",
           "memoryDone": "ゲームに{amount}を割り当てました",
-          "memoryAutoDone": "メモリ容量はランチャーが自動で決めます",
-          "gamepadOn": "ゲームパッドでのプレイをオンにする",
-          "gamepadOff": "ゲームパッドでのプレイをオフにする",
-          "gamepadOnDone": "ゲームパッドでのプレイをオンにしました",
-          "gamepadOffDone": "ゲームパッドでのプレイをオフにしました",
+          "memoryAutoDone": "ゲームに割り当てるメモリ容量はランチャーが決めます",
+          "gamepadOn": "ゲームパッド対応をオンにする",
+          "gamepadOff": "ゲームパッド対応をオフにする",
+          "gamepadOnDone": "ゲームパッド対応がオンになっています",
+          "gamepadOffDone": "ゲームパッド対応がオフになっています",
           "compatOn": "互換モードをオンにする",
           "compatOff": "互換モードをオフにする",
           "compatOnDone": "互換モードをオンにしました",
@@ -8449,19 +8532,19 @@
           "newInstallationDone": "作成画面を開きました",
           "installFailed": "{title}をインストールできませんでした。「Mod」画面で理由を確認できます",
           "chooseInstallation": "インスタンスを選ぶ",
-          "installNoneFits": "{title}に対応するインスタンスがありません",
+          "installNoneFits": "{title}はお使いのどのインスタンスでも動作しません",
           "noInstallations": "インスタンスがまだありません",
-          "packWhere": "専用のインスタンスにインストールされます",
+          "packWhere": "Modパック専用のインスタンスが作成されます",
           "pageOpened": "ページを開きました",
           "graphicsOpengl": "OpenGLで描画する",
           "graphicsVulkan": "Vulkanで描画する",
-          "graphicsGame": "描画方法をゲームに任せる",
-          "graphicsDone": "ゲームは{name}で描画します",
-          "graphicsGameDone": "描画方法はゲームが自動で選びます",
+          "graphicsGame": "OpenGLとVulkanのどちらを使うかゲームに任せる",
+          "graphicsDone": "現在、ゲームの描画には{name}を使っています",
+          "graphicsGameDone": "今後はゲームがOpenGLとVulkanのどちらを使うか自動で選びます",
           "graphicsNotOffered": "この設定を変更できるのはMinecraft 26.2以降のみです",
           "updateMods": "Modを更新する",
           "updateModsDone": "{count}個のModを更新しました",
-          "updateModsSome": "{count}個を更新しました。{failed}個は更新できませんでした。対象のModは「Mod」画面で確認できます",
+          "updateModsSome": "更新成功：{count}個、失敗：{failed}個。どのModが該当するかは「Mod」画面で確認できます",
           "updateModsNone": "すべてのModが最新です",
           "copy": "インスタンスをコピーする",
           "copyDone": "コピーを作成しました：{name}",
@@ -8501,36 +8584,36 @@
           "duringGame": "プレイ中：{how}",
           "during": {
             "keep_open": "ランチャーを開いたままにする",
-            "unload_and_return": "ランチャーを隠し、終了後に再表示する",
+            "unload_and_return": "ランチャーを隠し、ゲーム終了後に再表示する",
             "close_launcher": "ランチャーを閉じる"
           },
           "startOn": "パソコン起動時にランチャーを起動",
           "startOff": "パソコン起動時にランチャーを起動しない",
-          "startOnDone": "パソコン起動時にランチャーも起動するようにしました。",
-          "startOffDone": "ランチャーが自動で起動しないようにしました。",
+          "startOnDone": "パソコン起動時にランチャーも起動するようになりました",
+          "startOffDone": "パソコン起動時にランチャーが自動で起動しなくなりました",
           "discordOn": "プレイ中のゲームをDiscordに表示",
           "discordOff": "プレイ中のゲームをDiscordに表示しない",
           "discordOnDone": "プレイ中のゲームをDiscordに表示するようにしました。",
           "discordOffDone": "プレイ中のゲームをDiscordに表示しないようにしました。",
           "meteredOn": "大容量のダウンロード前に確認",
           "meteredOff": "大容量のダウンロード前に確認しない",
-          "meteredOnDone": "大容量のダウンロード前に確認するようにしました。",
-          "meteredOffDone": "大容量のダウンロード前に確認しないようにしました。",
+          "meteredOnDone": "大容量のデータをダウンロードする前に、ランチャーが確認を求めます",
+          "meteredOffDone": "大容量のデータをダウンロードする前に、ランチャーが確認を求めることはなくなります",
           "launcherUpdate": "ランチャーの更新を確認",
-          "launcherUpdateFound": "バージョン{version}が公開されています。ランチャーの上部に更新の案内が表示されます。",
+          "launcherUpdateFound": "バージョン{version}が公開されました。ランチャーの上部から更新できます",
           "launcherUpdateNone": "最新バージョンを使用しています。",
           "backup": "ワールドごとインスタンスをバックアップ",
-          "backupDone": "バックアップを作成しました。",
+          "backupDone": "バックアップを作成しました",
           "inviteFriends": "ワールドにフレンドを招待",
           "packCode": "フレンドにインスタンスを共有するコードを作成",
           "packCodeDone": "フレンドへの共有コード：{code}",
           "bringIn": "別のランチャーからインスタンスを移行",
-          "diagnostics": "運営に送るランチャーの情報ファイルを保存",
+          "diagnostics": "運営用にランチャーのレポートを保存",
           "diagnosticsDone": "ファイルを保存しました。",
           "wear": "{name}を着用",
           "wearDone": "{name}を着用しました。",
           "cosmeticMissing": "「{name}」というコスメティックはありません。",
-          "cosmeticLocked": "「{name}」はまだ使えるようになっていません。",
+          "cosmeticLocked": "「{name}」はまだアンロックされていません",
           "capeMissing": "「{name}」というマントは持っていません。",
           "backupWorld": "ワールド「{name}」をバックアップ",
           "backupWorldDone": "ワールド「{name}」のバックアップを作成しました。",
@@ -8549,12 +8632,77 @@
           },
           "again": "別の回答を試す",
           "askAgain": "役に立たなかった。別の答えを教えて。"
+        },
+        "team": {
+          "name": "Fenekチーム",
+          "role": "通報への返信",
+          "people": "ボットではなく人が書いています",
+          "preview": "Fenekチーム：{text}"
         }
       },
       "safetyTipShort": "パスワードやメール・SMSで届くコードは、フレンドにも絶対に教えないでください。",
       "askTitle": "フェネックに聞くにはログイン",
       "askSignedOut": "質問を保存しました。ログインすると、ここに表示されます。アカウントは無料です。",
-      "askFirst": "Modやクラッシュ、フレンドとのプレイで困ったときにサポートしてくれます。アカウントは無料です。"
+      "askFirst": "Modやクラッシュ、フレンドとのプレイで困ったときにサポートしてくれます。アカウントは無料です。",
+      "bring": {
+        "title": "まだFenekを使っていないフレンドがいますか？",
+        "text": "招待を送ってください。相手がランチャーをインストールすると、フレンドになります。",
+        "noneTitle": "Fenekに「{nick}」というプレイヤー名はありません",
+        "noneText": "フレンドにFenekでのプレイヤー名を確認してください。Minecraftでの名前とは異なる場合があります。まだFenekを使っていないなら、招待しましょう。",
+        "copy": "コピー",
+        "copied": "コピーしました",
+        "copiedHint": "好きなチャットに貼り付けて、フレンドに送信してください。",
+        "send": "フレンドに送る",
+        "qr": "QRコード",
+        "qrHint": "フレンドが近くにいる場合は、スマホのカメラでここを読み取ってもらってください。",
+        "message": "一緒にMinecraftで遊ぼう！このリンクからFenekをインストールすれば、すぐにフレンドになれるよ：{url}",
+        "came": "{opened}人が開き、{friends}人がフレンドになりました",
+        "more": "もっと見る",
+        "fresh": "リンクを変更",
+        "askTitle": "{nick}さんがあなたを遊びに誘っています",
+        "askText": "相手の招待でここに来ました。フレンドになると、お互いに何をプレイしているかがわかり、相手のワールドに参加できます。",
+        "askYes": "フレンドに追加",
+        "askNo": "今はしない",
+        "places": {
+          "vk": "VK",
+          "telegram": "Telegram",
+          "whatsapp": "WhatsApp",
+          "line": "LINE",
+          "viber": "Viber",
+          "messenger": "Messenger",
+          "kakaotalk": "KakaoTalk",
+          "zalo": "Zalo",
+          "wechat": "WeChat",
+          "qq": "QQ",
+          "discord": "Discord"
+        },
+        "pasteHint": "招待をコピーしました。{app}でフレンドとのチャットに貼り付けてください。",
+        "failed": "招待リンクを取得できませんでした。",
+        "retry": "再試行",
+        "renewed": "リンクを変更しました。古いリンクはもう使えません。",
+        "friendsAlready": "{nick}さんとはすでにフレンドです。",
+        "badTitle": "この招待は使えません",
+        "ok": "了解",
+        "copyFailed": "コピーできませんでした。もう一度お試しください。",
+        "rewardFirst": "最初のフレンドがプレイしたら",
+        "rewardMore": "フレンド{count}人がプレイしたら",
+        "tryOn": "試着",
+        "rewardsTitle": "フレンド招待特典",
+        "rewardNeed": "{count, plural, other {フレンド#人}}",
+        "rewardGot": "獲得済み",
+        "rewardsNote": "フレンドは、あなたのリンクからアクセスして初めてプレイした時点でカウントされます。",
+        "rewardPlayed": "{count}人中{played}人がプレイ済み",
+        "rewardOf": "{count}人中{played}人",
+        "rewardsOpen": "報酬",
+        "copyInvite": "招待をコピー",
+        "guestsTitle": "あなたのリンクから来た人",
+        "guestStates": {
+          "counted": "プレイ済み",
+          "waits": "未プレイ",
+          "known": "Fenekを利用済み"
+        },
+        "guestsAll": "すべて表示（{count}人）"
+      }
     },
     "voice": {
       "call": "通話",
@@ -8640,12 +8788,12 @@
         "keyWindowOnly": "システムが別のウィンドウでのキー入力の検出を許可していないため、このキーはランチャー内でのみ使えます。macOSでは「システム設定 → プライバシーとセキュリティ → アクセシビリティ」でランチャーを許可してください。",
         "thresholdValue": "{value} dB",
         "autoGain": "音量の自動調整",
-        "autoGainHint": "小さなマイク音声を自然に大きくし、突然の大声を抑えます。",
+        "autoGainHint": "小さな声を自然に大きくし、突然の大声を抑えます。",
         "hotkeys": "ショートカットキー",
         "muteKey": "マイクをオフ",
         "deafenKey": "音声をオフ",
         "keyClear": "解除",
-        "hotkeysHint": "通話中に押すと、ゲーム中でもオン・オフを切り替えられます。押したキーはゲームにも入力されます。"
+        "hotkeysHint": "通話中はゲーム中でも、キーを押してマイクや音声のオン・オフを切り替えられます。押したキーはゲームにも入力されます。"
       },
       "keys": {
         "left": "{key}（左）",
@@ -9454,22 +9602,12 @@
       "createButton": "作成"
     },
     "touch": {
-      "title": "スマホのタッチ操作",
-      "intro": "このインスタンスでゲーム画面に表示されるボタンです。動かすには、ゲーム内のメニューを開いて「レイアウト」をタップしてください。",
-      "none": "このインスタンス専用のレイアウトはありません。すべてのインスタンス用に保存したレイアウトか、標準のレイアウトが使われます。",
-      "preset": "プリセット「{name}」。",
-      "own": "ゲーム内で変更した、このインスタンス専用のレイアウト：{scheme}。",
-      "broken": "レイアウトファイルを読み込めないため、標準のレイアウトを使います。",
+      "title": "タッチ操作",
+      "intro": "ゲーム画面に重ねて表示されるボタンです。ここで配置を変えることも、ゲーム中にメニューを開いて「ボタン配置」をタップして変更することもできます。",
+      "broken": "配置ファイルが破損しているため、現在は初期配置が適用されています。",
       "loading": "レイアウトを読み込み中…",
       "presets": "プリセット",
-      "next": "次回のゲーム起動時から反映されます。",
-      "busy": "ゲームの実行中やインストール中はレイアウトを変更できません。",
-      "replace": "このインスタンス専用のレイアウトを「{name}」に置き換えますか？自分で設定したボタンの配置は失われます。",
-      "replaceYes": "置き換える",
-      "cancel": "キャンセル",
-      "drop": "専用レイアウトを削除",
-      "dropOwn": "このインスタンス専用のレイアウトを削除しますか？共通または標準のレイアウトが使われます。",
-      "dropYes": "削除",
+      "drop": "初期配置に戻す",
       "help": "使い方",
       "schemes": {
         "pad": "方向パッドとタップ",
@@ -9493,6 +9631,61 @@
         "large": "すべてのボタンが1.3倍の大きさ",
         "minimal": "基本のボタンだけを、薄く表示",
         "left": "ジョイスティックを右側に配置"
+      },
+      "arrange": "ボタンを配置",
+      "share": "共有",
+      "load": "読み込み",
+      "more": "その他",
+      "forAll": "すべてのインスタンスで使用",
+      "running": "ゲームが実行中です。今はゲーム内のメニュー →「ボタン配置」からボタンを移動してください。",
+      "done": "配置を適用しました",
+      "undo": "元に戻す",
+      "saveFailed": "配置を保存できませんでした。以前の配置が引き続き使われています。",
+      "ownKeys": "{count, plural, =0 {カスタムボタンなし} other {カスタムボタン#個}}",
+      "facts": "{scheme} · {keys}",
+      "shareWindow": {
+        "title": "ボタン配置を共有",
+        "lead": "フレンドとのチャットへ",
+        "send": "送信",
+        "sendTo": "{name}さんに配置を送信",
+        "signedOut": "フレンドにボタン配置を送るには、ランチャーのアカウントにログインしてください。",
+        "noFriends": "まだフレンドがいません。フレンドを追加するか、ボタン配置をファイルで送信してください。",
+        "nothing": "そのプレイヤー名の人は見つかりません。",
+        "file": "ファイルで共有",
+        "saved": "保存しました",
+        "code": "コードをコピー",
+        "copied": "コピーしました",
+        "tooLong": "この配置はチャットで送信するには大きすぎます。ファイルで送信してください。",
+        "message": "私のタッチボタン配置"
+      },
+      "loadWindow": {
+        "title": "ボタン配置を読み込む",
+        "text": "Fenekのファイルやコード、Zalith Launcher、PojavLauncher、Amethyst、MojoLauncher、FCLのボタン配置を読み込めます。",
+        "pick": "ファイルを選択",
+        "paste": "コードを貼り付け",
+        "wrongFile": "このファイルにはボタン配置が含まれていません。ランチャーで保存したファイルを選んでください。",
+        "wrongCode": "コピーしたものはボタン配置のコードではありません。コード全体をコピーして貼り付け直してください。",
+        "newer": "このボタン配置は{launcher}の新しいバージョンで作成されたもので、まだFenekでは読み込めません。"
+      },
+      "got": {
+        "from": "{name}さんのボタン配置",
+        "lost": "{count, plural, other {#個のボタンを引き継げませんでした}}",
+        "lostNames": "{names}：Fenekでは独自の操作方法があります。",
+        "where": "適用先",
+        "all": "すべてのインスタンス",
+        "put": "この配置を使用",
+        "running": "ゲームが実行中です。このボタン配置を使うには、ゲームを終了してください。",
+        "failed": "配置を変更できませんでした。以前の配置が引き続き使われています。",
+        "again": "再試行",
+        "fromLauncher": "{launcher}のボタン配置"
+      },
+      "chat": {
+        "yours": "ボタン配置を共有しました",
+        "look": "確認する",
+        "phone": "スマホで使えます。",
+        "broken": "破損したボタン配置",
+        "brokenText": "フレンドにもう一度送ってもらってください。",
+        "preview": "ボタン配置"
       }
     },
     "undoChange": {
@@ -9993,7 +10186,11 @@
         "catalogProject": "Modカタログから",
         "pushMessage": "フレンドからメッセージが届きました",
         "pushCall": "フレンドから着信中",
-        "pushChannel": "フレンドからのメッセージ"
+        "pushChannel": "フレンドからのメッセージ",
+        "inviteJoined": "さんがあなたのリンクから来て、フレンドになりました",
+        "inviteReward": "新しい装飾",
+        "pushJoined": "招待リンクからフレンドが来ました",
+        "pushReward": "フレンドがプレイしたので、装飾を獲得しました"
       },
       "worlds": {
         "open": "ワールドを公開しました",
@@ -10095,7 +10292,11 @@
         "whereGame": "ゲーム中",
         "whereMenus": "メニュー内",
         "whereBoth": "両方",
-        "keyTogether": "押すキー"
+        "keyTogether": "押すキー",
+        "leave": "配置を保存しますか？",
+        "leaveDrop": "保存しない",
+        "leaveKeep": "保存",
+        "notKept": "配置を保存できませんでした。「完了」をもう一度タップしてください"
       },
       "phoneControls": {
         "pause": "ポーズ",
@@ -10110,7 +10311,7 @@
         "sprint": "ダッシュ",
         "inventory": "インベントリ",
         "drop": "捨てる",
-        "swap": "持ち手を交換",
+        "swap": "オフハンドと交換",
         "players": "プレイヤー一覧",
         "pick": "ブロック選択",
         "screenshot": "スクリーンショット",
@@ -10125,7 +10326,8 @@
         "pointer": "ポインター",
         "swimDown": "潜る",
         "flyDown": "下降",
-        "dismount": "降りる"
+        "dismount": "降りる",
+        "mods": "Mod"
       },
       "phoneSettings": {
         "settings": "設定",
@@ -10307,6 +10509,41 @@
         "noBrowser": "このスマホにはリンクを開くブラウザーがないよ。",
         "help": "ヒント",
         "close": "閉じる"
+      },
+      "phoneMods": {
+        "zoom": "ズーム",
+        "card": "カード",
+        "chests": "チェスト",
+        "runes": "ルーン",
+        "backpack": "バックパック",
+        "lights": "明かり",
+        "physics": "物理演算",
+        "health": "体力",
+        "shaders": "シェーダー",
+        "nemesis": "ネメシス",
+        "elytra": "エリトラ",
+        "eating": "食事",
+        "sounds": "サウンド",
+        "christmas": "クリスマス",
+        "ledger": "ワールドログ",
+        "map": "地図",
+        "voice": "ボイス",
+        "emotes": "エモート",
+        "roll": "前転"
+      },
+      "phoneTips": {
+        "slowStart": "ワールドに入って最初の数分は、スマホが周囲の地形を生成するため、動きがカクつく場合があります。その後はスムーズになります。",
+        "slowGame": "ゲームが重いですか？一時停止して、フェネックの「{controls}」ボタンをタップし、ゲームの解像度を下げてください。",
+        "fastScreen": "お使いの画面は{hz} Hzに対応しています。一時停止して、フェネックの「{controls}」ボタンをタップし、「{rate}」を「{max}」に設定してください。",
+        "gyro": "スマホの向きを変えて周りを見渡せます。一時停止して、フェネックの「{controls}」ボタン、続いて「{gyro}」をタップしてください。",
+        "gamepad": "ゲームパッドのボタン割り当てを変更できます。一時停止して、フェネックの「{controls}」ボタン、続いて「{gamepad}」をタップしてください。",
+        "mods": "フェネックではModのボタンが「{mods}」にまとまっています。お気に入りのボタンを画面に出すには、一時停止して「{layout}」をタップしてください。",
+        "friends": "フレンドをワールドに招待しますか？一時停止してフェネックの「{invite}」ボタンをタップしてください。フレンドはインターネット経由で参加できます。",
+        "layout": "タッチボタンの位置や大きさを変更できます。一時停止してフェネックの「{layout}」ボタンをタップしてください。",
+        "bedrock": "Bedrockに慣れていますか？一時停止して、フェネックの「{controls}」ボタン、続いて「{layouts}」をタップし、「{bedrock}」を選択してください。",
+        "stack": "チェストでフェネックの「{shift}」ボタンをオンにすると、タップするだけでスタック全体を移動できます。",
+        "scroll": "ゲームのメニュー内のリストは、2本の指でスクロールできます。",
+        "fps": "FPSを表示しますか？一時停止してフェネックの「{controls}」ボタンをタップし、「{fps}」をオンにしてください。"
       }
     },
     "accountSafety": {
@@ -10314,7 +10551,7 @@
       "menu": "アカウントの保護",
       "menuHint": "メールが使えないときのアカウント復元方法",
       "title": "アカウントの保護",
-      "help": "パスワードを忘れてメールも使えなくなったときに、アカウントを取り戻すための方法です。",
+      "help": "パスワードを忘れてメールも使えなくなったときに、アカウントを取り戻すための方法です。端末はランチャーが自動で覚えるので、設定は必要ありません。",
       "adult": "保護者などのメールアドレス",
       "adultNone": "未追加",
       "adultWaiting": "{email}（未確認）",
@@ -10415,7 +10652,7 @@
       "noneGame": "1.12以降のバージョンをインストールすると、ここに進捗が表示されます。",
       "noneMods": "独自の進捗があるModで遊ぶと、ここに表示されます。",
       "noneHere": "まだ何もありません。",
-      "failed": "実績を読み込めませんでした。",
+      "failed": "実績を読み込めませんでした",
       "earned": "獲得済み",
       "place": "「{world}」 · {instance} · {date}",
       "toastAll": "すべての実績",
@@ -10516,13 +10753,25 @@
         "artist": {
           "name": "アーティスト",
           "how": "Fenekのために描いたイラストに対して、Fenekチームが授与"
+        },
+        "invite_friend": {
+          "name": "仲間が増えれば楽しさ倍増",
+          "how": "フレンドをフェネックに招待し、初めてプレイしてくれるのを待つ"
+        },
+        "invite_friends_3": {
+          "name": "チーム結成",
+          "how": "自分のリンクでフレンド{count, plural, other {#人}}を招待し、フェネックでプレイしてもらう"
+        },
+        "invite_friends_5": {
+          "name": "みんなの人気者",
+          "how": "自分のリンクでフレンド{count, plural, other {#人}}を招待し、フェネックでプレイしてもらう"
         }
       },
       "byNick": "プレイヤー名の横に表示",
       "byNickHint": "「フレンド」とチャットで、プレイヤー名の横に最大3個のバッジがフレンドに表示されます。",
       "byNickFull": "すでに3個のバッジが選ばれています。このバッジを表示するには、どれか1個の選択を解除してください。",
       "byNickFailed": "保存できませんでした。1分ほど待ってから、もう一度お試しください。",
-      "byNickEmail": "メールアドレスを確認すると、プレイヤー名の横のバッジがフレンドに表示されます。届いたメールのリンクを開いてから、「再確認」を押してください。",
+      "byNickEmail": "メールアドレスを確認すると、プレイヤー名の横のバッジがフレンドに表示されます。",
       "badgesLabel": "バッジ：{names}",
       "rewards": {
         "title": "報酬",
@@ -10559,7 +10808,8 @@
         "controlsHint": "ドラッグで回転 · 右ドラッグで移動 · スクロールで拡大・縮小 · ダブルクリックでリセット",
         "signInWear": "ログインして装着"
       },
-      "helpTip": "ランチャー、Minecraft、Modの実績を3つのタブで確認できます。報酬やトロフィーをクリックすると、3Dで試着できます。トロフィーは3つまで身につけられ、プレイヤー名の横にはバッジを3つまで表示できます。"
+      "helpTip": "ランチャー、Minecraft、Modの実績を3つのタブで確認できます。報酬やトロフィーをクリックすると、3Dで試着できます。トロフィーは3つまで身につけられ、プレイヤー名の横にはバッジを3つまで表示できます。",
+      "failedText": "もう一度試してください。それでも直らない場合は、ランチャーを再起動してください。"
     },
     "space": {
       "title": "空き容量が足りません",
@@ -10683,6 +10933,40 @@
       "setupNickText": "ゲームは購入済みですが、プレイヤー名を設定しないと起動できません。",
       "setupXbox": "あとはXboxプロフィールを作るだけ",
       "savedRestrictedText": "Microsoftのファミリー設定でオンラインプレイを許可するよう、大人の方にお願いしてください。"
+    },
+    "filming": {
+      "title": "撮影用ワールドを作成",
+      "text": "すべてのシーンがあらかじめ作られている新しいワールドです。リストからシーンを選んで、すぐに撮影を始められます。",
+      "worlds": "どこで撮る？",
+      "others": "その他の場所",
+      "facts": "{scenes}シーン · Minecraft {game} · {loader}",
+      "finding": "撮影場所を検索中…",
+      "picture": "画像を読み込み中…",
+      "noPlaces": "撮影場所を読み込めませんでした。少し待ってから、もう一度お試しください。",
+      "making": "Modをインストールし、ワールドを作成中…",
+      "failed": "撮影用ワールドを作成できませんでした。",
+      "create": "作成",
+      "ready": "撮影用ワールドが完成",
+      "installation": "撮影：{mod}",
+      "place": "ワールド：{name}",
+      "readyText": "ゲーム内でシーンのリストが自動で開きます。次からはインベントリにあるコンパスを押してください。",
+      "play": "プレイ",
+      "cancel": "キャンセル",
+      "close": "閉じる",
+      "lands": {
+        "badlands": "荒野",
+        "cherry": "桜の丘",
+        "desert": "砂漠",
+        "forest": "暗い森",
+        "jungle": "ジャングル",
+        "meadow": "草地",
+        "mushroom": "キノコ島",
+        "peaks": "雪の山頂",
+        "rocks": "岩の崖",
+        "savanna": "サバンナ",
+        "snow": "雪原",
+        "taiga": "タイガ"
+      }
     }
   },
   "errors": {
@@ -11279,7 +11563,6 @@
     "Couldn’t find the system settings folder.": "システムの設定フォルダーが不明です。",
     "The system's random number generator failed.": "システムの乱数生成に失敗しました。",
     "Couldn’t start the test process.": "テスト用プロセスを起動できませんでした。",
-    "Couldn’t read the touch layout.": "タッチ操作のレイアウトを読み込めませんでした。",
     "Couldn’t save the touch layout.": "タッチ操作のレイアウトを保存できませんでした。",
     "The transfer was stopped.": "転送が停止されました。",
     "Couldn’t set up the tunnel.": "トンネルを設定できませんでした。",
@@ -11383,7 +11666,7 @@
     "This pack code no longer works. Ask for a new one.": "このコードでModパックにアクセスすることはできなくなりました。新しいコードをもらってください。",
     "This code is now for a different version of the pack. Enter the code again.": "このコードが指すModパックのバージョンが変わりました。コードをもう一度開いてください。",
     "Couldn’t find this collection. Only public collections can be read, so check that it isn’t private.": "コレクションが見つかりませんでした。読み込めるのは公開コレクションのみです。非公開になっていないか確認してください。",
-    "This computer has {physicalMib} MiB of memory. The game ({gameMib} MiB), the world server ({serverMib} MiB) and the system ({reserveMib} MiB) need more. Give the server or the game less memory.": "このコンピューターのメモリは{physicalMib} MiBです。ゲーム（{gameMib} MiB）、ワールドのサーバー（{serverMib} MiB）、システム（{reserveMib} MiB）に必要な量がこれを超えています。サーバーかゲームへのメモリ割り当てを減らしてください。",
+    "This computer has {physicalMib} MiB of memory. An open world needs at least {neededMib} MiB: {gameMib} for the game, {serverMib} for the world and {reserveMib} for the system.": "このパソコンのメモリは{physicalMib} MiBです。ワールドを開くには、ゲームに{gameMib}、ワールドに{serverMib}、システムに{reserveMib}、合わせて最低{neededMib} MiBが必要です。",
     "This computer is already in a room. Leave it first.": "このコンピューターはすでにルームに参加しています。先に退出してください。",
     "This computer isn’t connected to a home network.": "このコンピューターはホームネットワークに接続されていません。",
     "This computer reports {physicalMib} MiB of memory, which leaves less than {minHeapMib} MiB for the game after memory is set aside for the system.": "このコンピューターのメモリは{physicalMib} MiBと報告されています。システム用のメモリを確保すると、ゲーム用には{minHeapMib} MiBも残りません。",
@@ -11806,6 +12089,18 @@
     "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "このルームのModパックにはリストにないModが含まれているため、インストールできません。Modを入れたワールドをもう一度開くよう、オーナーに頼んでください。",
     "Your device’s clock is wrong. Set the right date and time, then try again.": "このデバイスの時計がずれています。正しい日付と時刻に設定してから、もう一度試してください。",
     "There’s nothing to bring in here. Choose another launcher’s folder, a mods folder or a zip with a world.": "ここには取り込めるものがありません。別のランチャーのフォルダー、Modが入ったフォルダー、またはワールドが入ったzipファイルを選んでください。",
-    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "このワールドはスマートフォンやゲーム機向けのMinecraft（Bedrock Edition）のものです。Java Editionでは開けません。"
+    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "このワールドはスマートフォンやゲーム機向けのMinecraft（Bedrock Edition）のものです。Java Editionでは開けません。",
+    "Your account has already shared 15 new files today. Try again tomorrow.": "このアカウントは今日、すでに15個の新しいファイルを共有しています。明日もう一度お試しください。",
+    "Couldn’t open the layout editor.": "ボタン配置のエディターを開けませんでした。",
+    "Couldn’t save the file.": "ファイルを保存できませんでした。",
+    "This is not a touch layout.": "これはタッチ操作用のボタン配置ではありません。",
+    "This layout change can’t be undone anymore.": "この配置変更はもう元に戻せません。",
+    "Touch controls are only on a phone.": "タッチ操作のボタンはスマートフォンでのみ利用できます。",
+    "Couldn’t load this place’s picture.": "この場所の画像を読み込めませんでした。",
+    "The mod couldn’t be added to this installation.": "このインスタンスにModを追加できませんでした。",
+    "The mod has no version for this Minecraft version yet.": "このModは、現在のMinecraftのバージョンにはまだ対応していません。",
+    "This filming world is no longer there.": "この撮影用ワールドはもうありません。",
+    "This filming world needs a different Minecraft version or mod loader than this installation has.": "この撮影用ワールドには、現在のインスタンスで使っているものとは異なるMinecraftのバージョンまたはModローダーが必要です。",
+    "This mod has no filming world.": "このModには撮影用ワールドがありません。"
   }
 }

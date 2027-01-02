@@ -25,6 +25,7 @@ public final class GlowTargets {
 
     public static void cape(ModelBiped model, float scale, Object renderer, AbstractClientPlayer player,
             float partialTick) {
+        GlowLayer.moves(player, partialTick);
         GlowLayer.cape(model, scale, player);
     }
 

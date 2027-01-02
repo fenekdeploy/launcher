@@ -103,6 +103,10 @@
   white-space: nowrap;
 }
 
+.line::first-letter {
+  text-transform: uppercase;
+}
+
 .play {
   flex: none;
 }
@@ -358,4 +362,20 @@
   display: grid;
   gap: var(--space-3);
   margin-block-start: var(--space-3);
+}
+
+/* A phone: the four modes have long names, so they stand two by two. */
+:root[data-android] .modes {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-flow: row;
+}
+
+:root[data-android] .row {
+  gap: var(--space-2);
+}
+
+/* Two lines rather than a cut one: where the world is open has to be read. */
+:root[data-android] .line {
+  font-size: var(--font-size-xs);
+  white-space: normal;
 }

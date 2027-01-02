@@ -1,6 +1,6 @@
 [package]
 name = "launcher"
-version = "1.3.0"
+version = "1.3.1"
 description = "Independent desktop launcher for Minecraft: Java Edition"
 # The first author is the Linux package's maintainer, which Debian wants with a mail address.
 authors = ["Fenek Launcher contributors <support@fenek.to>"]
@@ -164,7 +164,7 @@ gio = "=0.18.4"
 # The Flatpak vault (auth/portal_vault.rs, audit NV-07): the Secret portal over D-Bus,
 # a key from its secret and the entries sealed with it. All three already in the tree
 # (notify-rust and single-instance, iroh, the keyring's secret service).
-zbus = "=5.19.1"
+zbus = "=5.19.3"
 hkdf = "=0.12.4"
 aes-gcm = { version = "=0.10.3", default-features = false, features = ["aes", "alloc"] }
 

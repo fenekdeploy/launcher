@@ -56,8 +56,8 @@ pub enum About {
         code: Option<i64>,
         log: String,
     },
-    /// A failed removal: its number and the log.
-    Removal { code: Option<i64>, log: String },
+    /// A failed removal: the code on the window, if there is one, and the log.
+    Removal { code: Option<String>, log: String },
     /// A launcher the uninstaller could not mend: the code on the window and the log.
     Mending { code: String, log: String },
     /// The uninstaller's answer.
@@ -222,7 +222,7 @@ pub fn body(id: &str, facts: &Facts, about: &About) -> String {
         ),
         About::Removal { code, log } => (
             "uninstall_failed",
-            format!("remove:{}", number(code)),
+            format!("remove:{}", code.as_deref().unwrap_or("none")),
             own_log(log).into_iter().collect(),
         ),
         About::Mending { code, log } => (
@@ -423,11 +423,11 @@ mod tests {
         assert_eq!(v["note"], "");
         assert_eq!(v["launcher"]["os"], "windows");
         let removal = About::Removal {
-            code: None,
+            code: Some("E-32".into()),
             log: String::new(),
         };
         let v: serde_json::Value = serde_json::from_str(&body(ID, &facts(), &removal)).unwrap();
-        assert_eq!(v["signature"], "remove:none");
+        assert_eq!(v["signature"], "remove:E-32");
         assert_eq!(v["files"], serde_json::json!([]));
         let mending = About::Mending {
             code: "P-32".into(),

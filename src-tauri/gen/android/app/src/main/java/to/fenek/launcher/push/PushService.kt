@@ -15,18 +15,25 @@ import com.google.firebase.messaging.RemoteMessage
 import to.fenek.launcher.MainActivity
 import to.fenek.launcher.R
 
-// A friend wrote or called while the launcher is closed (services/friends/src/push.rs).
-// The push says only which, `chat` or `call`: the words are the launcher's own, in its
+// A friend wrote or called, came by the invite link or brought a reward while the launcher
+// is closed (services/friends/src/push.rs). The push says only which: the words are the launcher's own, in its
 // language, kept by the core through PushPlugin. Nothing here is logged.
 class PushService : FirebaseMessagingService() {
   override fun onMessageReceived(message: RemoteMessage) {
-    val kind = message.data["kind"]
-    if (kind != KIND_CHAT && kind != KIND_CALL) return
+    // What its words are kept under, and the notification's own number.
+    val (words, id) =
+      when (message.data["kind"]) {
+        "chat" -> PushPlugin.CHAT to 7401
+        "call" -> PushPlugin.CALL to 7402
+        "joined" -> PushPlugin.JOINED to 7403
+        "reward" -> PushPlugin.REWARD to 7404
+        else -> return
+      }
     // In front, the launcher's live connection shows it already.
     if (inFront()) return
     val prefs = getSharedPreferences(PushPlugin.PREFS, Context.MODE_PRIVATE)
     if (!prefs.getBoolean(PushPlugin.ON, false)) return
-    val text = prefs.getString(if (kind == KIND_CALL) PushPlugin.CALL else PushPlugin.CHAT, null)
+    val text = prefs.getString(words, null)
     if (text.isNullOrEmpty()) return
     val manager = NotificationManagerCompat.from(this)
     if (!manager.areNotificationsEnabled()) return
@@ -50,11 +57,17 @@ class PushService : FirebaseMessagingService() {
         .setContentTitle(text)
         .setContentIntent(open)
         .setAutoCancel(true)
-        .setCategory(if (kind == KIND_CALL) NotificationCompat.CATEGORY_CALL else NotificationCompat.CATEGORY_MESSAGE)
+        .setCategory(
+          when (words) {
+            PushPlugin.CALL -> NotificationCompat.CATEGORY_CALL
+            PushPlugin.CHAT -> NotificationCompat.CATEGORY_MESSAGE
+            else -> NotificationCompat.CATEGORY_SOCIAL
+          },
+        )
         .setPriority(NotificationCompat.PRIORITY_HIGH)
         .build()
     try {
-      manager.notify(if (kind == KIND_CALL) ID_CALL else ID_CHAT, notification)
+      manager.notify(id, notification)
     } catch (e: SecurityException) {
       // The player did not allow notifications.
     }
@@ -68,10 +81,6 @@ class PushService : FirebaseMessagingService() {
     ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
 
   companion object {
-    private const val KIND_CHAT = "chat"
-    private const val KIND_CALL = "call"
     private const val CHANNEL = "friends-push"
-    private const val ID_CHAT = 7401
-    private const val ID_CALL = 7402
   }
 }

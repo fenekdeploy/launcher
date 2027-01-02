@@ -225,3 +225,50 @@
 .shortcut {
   justify-self: start;
 }
+
+/* A phone: what it joins on top, the two buttons side by side under it. */
+:root[data-android] .countdown {
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding-inline: var(--space-4);
+}
+
+:root[data-android] .countdownText {
+  flex: 1 0 calc(100% - 5rem);
+}
+
+:root[data-android] .countdown > button {
+  flex: 1 1 0;
+  min-inline-size: 0;
+  padding-inline: var(--space-2);
+  font-size: var(--font-size-md);
+  white-space: nowrap;
+}
+
+:root[data-android] .countdownWords {
+  display: grid;
+}
+
+:root[data-android] .countdownWhat {
+  overflow: hidden;
+  font-size: var(--font-size-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* On its side: one row beside the screens' column. */
+@media (min-width: 601px) and (max-width: 1000px) and (max-height: 500px) {
+  :root[data-android] .countdown {
+    inset-inline-start: var(--side-width);
+    flex-wrap: nowrap;
+  }
+
+  :root[data-android] .countdownText {
+    flex: 1;
+  }
+
+  :root[data-android] .countdown > button {
+    flex: none;
+    padding-inline: var(--space-4);
+  }
+}

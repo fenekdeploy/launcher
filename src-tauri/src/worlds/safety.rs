@@ -304,7 +304,8 @@ pub fn backup(
 /// Backs up the world while its server runs with saves held (a world kept
 /// open): an unchanged world makes none, the newest
 /// [`KEEP_WHILE_PLAYING`] of these are kept apart from the backups after
-/// play, and the server's `session.lock` stays out. The world's own record of
+/// play, and what the server keeps locked stays out ([`store::held_while_running`]). The
+/// world's own record of
 /// hosting is left as it is.
 pub fn backup_while_hosting(root: &DataRoot, id: WorldId) -> LauncherResult<Option<SnapshotInfo>> {
     let world = world::load(root, id)?;
@@ -324,7 +325,7 @@ fn backup_locked(
     let save = save_dir(root, world.id);
     let store = store(root);
     let previous = store.latest(owner(world.id), &scope());
-    let leave_out = |path: &str| running && path == "session.lock";
+    let leave_out = |path: &str| running && store::held_while_running(path);
     if matches!(reason, Reason::AfterPlay | Reason::WhilePlaying)
         && let Some(previous) = &previous
         && Store::unchanged_leaving_out(&save, previous, &leave_out)

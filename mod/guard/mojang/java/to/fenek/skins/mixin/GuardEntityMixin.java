@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
 /** An entity's tick through the guard: in fenekskins.guard.mixins.json. */
-@Mixin(Level.class)
+@Mixin(value = Level.class, priority = 500)
 abstract class GuardEntityMixin {
     @Redirect(method = "guardEntityTick",
         at = @At(value = "INVOKE", target = "Ljava/util/function/Consumer;accept(Ljava/lang/Object;)V"))

@@ -1,3 +1,4 @@
+import { strings } from '../../lib/strings';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { mockIPC } from '@tauri-apps/api/mocks';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -322,5 +323,24 @@ describe('pngSize', () => {
     ]) {
       expect(pngSize(junk)).toBeNull();
     }
+  });
+});
+
+describe('every refusal of Minecraft', () => {
+  it.each([
+    'no_account',
+    'network',
+    'no_minecraft',
+    'rate_limited',
+    'refused',
+    'not_a_skin',
+    'gone',
+    'server',
+  ] as const)('says it in its own words: %s', async (problem) => {
+    await wardrobe({ mc_skin_state: () => problem });
+    fireEvent.click(screen.getByRole('tab', { name: 'Microsoft' }));
+    expect(
+      (await screen.findAllByText(strings.accounts.skins.minecraft.problems[problem]))[0],
+    ).toBeVisible();
   });
 });

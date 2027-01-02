@@ -381,7 +381,7 @@ pub fn write_whitelist(root: &DataRoot, id: WorldId, members: &[Nick]) -> Launch
 /// Writes the files the server reads at start: `server.properties`,
 /// `whitelist.json` with the members' offline UUIDs, `ops.json` with `owner`
 /// when the world's commands are on ([`super::ops`]), `eula.txt`, for Forge
-/// before 1.13 a `config/forge.cfg` without the update check, for Forge 1.17.1
+/// before 1.13 a `config/forge.cfg` without the update check, for Forge 1.14.4
 /// to 1.20.1 a whole `config/fml.toml` ([`fml_toml::write_forge_settings`]), and
 /// for NeoForge 21.0 a `config/fml.toml` without the config watcher. Refuses before the
 /// player accepted the EULA.
@@ -457,6 +457,7 @@ mod tests {
             port: 41000,
             rcon_port: 41001,
             rcon_password: SecretString::new("pw"),
+            most_view_distance: None,
         }
     }
 

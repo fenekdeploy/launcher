@@ -144,3 +144,8 @@
 .button[aria-busy='true'] {
   cursor: progress;
 }
+
+/* A phone: less air at the sides, so two words stay on one line. */
+:root[data-android] .large {
+  padding-inline: var(--space-4);
+}

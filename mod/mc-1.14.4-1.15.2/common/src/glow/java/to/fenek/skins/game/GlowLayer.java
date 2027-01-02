@@ -13,6 +13,8 @@ import net.minecraft.client.renderer.entity.layers.CapeLayer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.resources.ResourceLocation;
+import org.lwjgl.opengl.GL11;
+import to.fenek.skins.core.Looks;
 
 /**
  * What glows in the dark for Minecraft 1.14 to 1.14.4, which draw with GL's own
@@ -40,9 +42,24 @@ public final class GlowLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
         }
         ResourceLocation glow = FenekSkins.glow(player.getSkinTextureLocation());
         if (glow != null) {
-            lit(glow);
-            getParentModel().render(player, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scale);
-            unlit(player);
+            Looks.draw(Looks.Part.GLOW, () -> {
+                // Another mod's part of the model can fail halfway: its moves are taken back.
+                int depth = GL11.glGetInteger(GL11.GL_MODELVIEW_STACK_DEPTH);
+                boolean drawn = false;
+                lit(glow);
+                try {
+                    getParentModel().render(player, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch,
+                            scale);
+                    drawn = true;
+                } finally {
+                    unlit(player);
+                    if (!drawn) {
+                        for (int i = GL11.glGetInteger(GL11.GL_MODELVIEW_STACK_DEPTH); i > depth; i--) {
+                            GlStateManager.popMatrix();
+                        }
+                    }
+                }
+            });
         }
         // The cosmetics, on the parts as the model just stood.
         DecorLayer.render(getParentModel(), player, scale);
@@ -53,20 +70,35 @@ public final class GlowLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
         return false;
     }
 
-    /** The cape just drawn by its layer, again in its glow if it has one, still in its place. */
-    public static void cape(PlayerModel<?> model, AbstractClientPlayer player, float scale) {
+    /** Before the cape layer draws the cape: it is drawn waving, and the game's own hidden. */
+    public static void before(PlayerModel<?> model, float limbSwingAmount, float ageInTicks) {
+        WavyCape.moves(limbSwingAmount, ageInTicks);
+        WavyCape.instead(model, SCALE);
+    }
+
+    /** After it: the cape again in its glow if it has one, still in its place. */
+    public static void after(PlayerModel<?> model, AbstractClientPlayer player) {
+        WavyCape.show();
         ResourceLocation glow = FenekSkins.glow(player.getCloakTextureLocation());
-        if (glow != null) {
-            lit(glow);
-            model.renderCloak(scale);
-            unlit(player);
+        if (glow != null && Looks.on(Looks.Part.CAPE)) {
+            Looks.draw(Looks.Part.GLOW, () -> {
+                lit(glow);
+                try {
+                    WavyCape.again(model, SCALE);
+                } finally {
+                    unlit(player);
+                }
+            });
         }
     }
 
-    /** The cape layer's draw, with its own arguments: what a jar with no Mixin calls after it. */
-    public static void cape(CapeLayer layer, AbstractClientPlayer player, float limbSwing, float limbSwingAmount,
-            float partialTick, float ageInTicks, float netHeadYaw, float headPitch, float scale) {
-        cape(layer.getParentModel(), player, SCALE);
+    /** What the draw of the cape becomes with no Mixin: its own arguments, then its layer's. */
+    public static void cape(PlayerModel<?> model, float size, CapeLayer layer, AbstractClientPlayer player,
+            float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw,
+            float headPitch, float scale) {
+        WavyCape.moves(limbSwingAmount, ageInTicks);
+        WavyCape.render(model, size);
+        after(model, player);
     }
 
     /**

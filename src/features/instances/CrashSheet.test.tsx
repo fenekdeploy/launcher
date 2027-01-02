@@ -94,4 +94,42 @@ describe('CrashSheet', () => {
     });
     expect(onClose).toHaveBeenCalled();
   });
+
+  it.each([
+    ['looks' as const, /already turned off the waving cape/],
+    ['all' as const, /already taken Fenek Skins out/],
+  ])('owns up to a crash of our skins mod, already eased: %s', (skinsEased, said) => {
+    const onPlay = vi.fn();
+    mockIPC(() => null);
+    render(
+      <CrashSheet
+        instance={instanceFixture({ id: 'i-1', displayName: 'Survival', versionId: '1.21.1' })}
+        run={{
+          ...run,
+          diagnosis: {
+            ...diagnosis,
+            kind: 'game_crash',
+            details: {},
+            actions: ['disable_mod', 'open_crash_reports'],
+            fix: { disable: 'fenekskins.jar' },
+            ours: true,
+            skinsEased,
+          },
+        }}
+        busy={false}
+        onEditSettings={() => undefined}
+        onOpenBackups={() => undefined}
+        onPlay={onPlay}
+        onSearch={() => undefined}
+        onClose={() => undefined}
+      />,
+    );
+    const window = screen.getByRole('dialog', { name: 'Our mod Fenek Skins failed' });
+    expect(within(window).getByText(said)).toBeVisible();
+    // Turning our mod off is never the way out offered.
+    expect(within(window).queryByRole('button', { name: /^Turn off/ })).toBeNull();
+    expect(within(window).getByRole('button', { name: 'Send a report' })).toBeVisible();
+    fireEvent.click(within(window).getByRole('button', { name: 'Play again' }));
+    expect(onPlay).toHaveBeenCalledWith('i-1');
+  });
 });

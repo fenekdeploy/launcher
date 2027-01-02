@@ -18,6 +18,33 @@ index 1507a39c..aac9c87d 100644
  
      protected final int nextGetIndex() {
          if (position < limit) {
+diff --git a/modules/lwjgl/core/src/main/java/org/lwjgl/system/MemoryUtil.java b/modules/lwjgl/core/src/main/java/org/lwjgl/system/MemoryUtil.java
+index 2281bfd9..aefdccf1 100644
+--- a/modules/lwjgl/core/src/main/java/org/lwjgl/system/MemoryUtil.java
++++ b/modules/lwjgl/core/src/main/java/org/lwjgl/system/MemoryUtil.java
+@@ -49,6 +49,9 @@ public final class MemoryUtil {
+     /** Alias for the null pointer address. */
+     public static final long NULL = 0L;
+ 
++    /** LWJGL 3.3 had it here too: mods read it by its name (Modern UI's Arc3D). */
++    @Deprecated static final sun.misc.Unsafe UNSAFE = Pointer.Default.UNSAFE;
++
+     /** The memory page size, in bytes. This value is always a power-of-two. */
+     public static final int PAGE_SIZE;
+ 
+@@ -461,6 +464,12 @@ public final class MemoryUtil {
+         }
+     }
+ 
++    /** LWJGL 3.2's own form of the next one: a mod built with it names it so. */
++    @Deprecated
++    public static void memFree(org.lwjgl.@Nullable PointerBuffer ptr) {
++        memFree((CustomBuffer<?>)ptr);
++    }
++
+     /** {@code CustomBuffer} version of {@link #memFree}. */
+     public static void memFree(@Nullable CustomBuffer<?> ptr) {
+         if (ptr != null) {
 diff --git a/modules/lwjgl/core/src/main/java/org/lwjgl/system/Pointer.java b/modules/lwjgl/core/src/main/java/org/lwjgl/system/Pointer.java
 index 5e42eb46..f7387393 100644
 --- a/modules/lwjgl/core/src/main/java/org/lwjgl/system/Pointer.java
@@ -188,3 +215,884 @@ index 938d1242..ecaaf5cf 100644
          protected final long address; // final in JDK 11+ version
  
          protected Default(long address) {
+diff --git a/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/ARBSync.java b/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/ARBSync.java
+index 026a8cd8..95e77767 100644
+--- a/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/ARBSync.java
++++ b/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/ARBSync.java
+@@ -68,6 +68,8 @@ public class ARBSync {
+ 
+     // --- [ glDeleteSync ] ---
+ 
++    @Deprecated public static void nglDeleteSync(long sync) { GL32C.glDeleteSync(sync); }
++
+     /** {@code void glDeleteSync(GLsync sync)} */
+     public static void glDeleteSync(@NativeType("GLsync") long sync) {
+         GL32C.glDeleteSync(sync);
+diff --git a/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/GL32.java b/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/GL32.java
+index b0ffa831..018e3b60 100644
+--- a/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/GL32.java
++++ b/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/GL32.java
+@@ -332,6 +332,8 @@ public class GL32 extends GL31 {
+ 
+     // --- [ glDeleteSync ] ---
+ 
++    @Deprecated public static void nglDeleteSync(long sync) { GL32C.glDeleteSync(sync); }
++
+     /** {@code void glDeleteSync(GLsync sync)} */
+     public static void glDeleteSync(@NativeType("GLsync") long sync) {
+         GL32C.glDeleteSync(sync);
+diff --git a/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/GL32C.java b/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/GL32C.java
+index 5538c8d3..4223971c 100644
+--- a/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/GL32C.java
++++ b/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/GL32C.java
+@@ -340,6 +340,8 @@ public class GL32C extends GL31C {
+ 
+     // --- [ glDeleteSync ] ---
+ 
++    @Deprecated public static void nglDeleteSync(long sync) { glDeleteSync(sync); }
++
+     /** {@code void glDeleteSync(GLsync sync)} */
+     public static native void glDeleteSync(@NativeType("GLsync") long sync);
+ 
+diff --git a/modules/lwjgl/core/src/main/java/org/lwjgl/PointerBuffer.java b/modules/lwjgl/core/src/main/java/org/lwjgl/PointerBuffer.java
+index 352c51a0..68876377 100644
+--- a/modules/lwjgl/core/src/main/java/org/lwjgl/PointerBuffer.java
++++ b/modules/lwjgl/core/src/main/java/org/lwjgl/PointerBuffer.java
+@@ -807,4 +807,61 @@ public class PointerBuffer extends CustomBuffer<PointerBuffer> implements Compar
+         return this.remaining() - that.remaining();
+     }
+ 
+-}
+\ No newline at end of file
++    // LWJGL 2's names, which mods for the older games call.
++
++    @Override
++    public PointerBuffer position(int position) {
++        return super.position(position);
++    }
++
++    @Override
++    public PointerBuffer limit(int limit) {
++        return super.limit(limit);
++    }
++
++    @Override
++    public PointerBuffer mark() {
++        return super.mark();
++    }
++
++    @Override
++    public PointerBuffer reset() {
++        return super.reset();
++    }
++
++    @Override
++    public PointerBuffer clear() {
++        return super.clear();
++    }
++
++    @Override
++    public PointerBuffer flip() {
++        return super.flip();
++    }
++
++    @Override
++    public PointerBuffer rewind() {
++        return super.rewind();
++    }
++
++    @Override
++    public PointerBuffer slice() {
++        return super.slice();
++    }
++
++    @Override
++    public PointerBuffer duplicate() {
++        return super.duplicate();
++    }
++
++    @Override
++    public PointerBuffer put(PointerBuffer src) {
++        return super.put(src);
++    }
++
++    @Override
++    public PointerBuffer compact() {
++        return super.compact();
++    }
++
++}
+diff --git a/modules/lwjgl/lwjglx/src/main/java/org/lwjgl/Sys.java b/modules/lwjgl/lwjglx/src/main/java/org/lwjgl/Sys.java
+index 2d6def8c..636697c9 100644
+--- a/modules/lwjgl/lwjglx/src/main/java/org/lwjgl/Sys.java
++++ b/modules/lwjgl/lwjglx/src/main/java/org/lwjgl/Sys.java
+@@ -35,6 +35,10 @@ public class Sys {
+ 			throw new IllegalStateException("Unable to initialize GLFW");
+ 	}
+ 
++	public static boolean is64Bit() {
++		return org.lwjgl.system.Pointer.BITS64;
++	}
++
+ 	/**
+ 	 * GLFW automatically recomputes the time via
+ 	 * {@link GLFW#glfwGetTimerValue()}, no need to divide the frequency
+diff --git a/modules/lwjgl/lwjglx/src/main/java/org/lwjgl/opengl/ContextCapabilities.java b/modules/lwjgl/lwjglx/src/main/java/org/lwjgl/opengl/ContextCapabilities.java
+index 06389872..eed67276 100644
+--- a/modules/lwjgl/lwjglx/src/main/java/org/lwjgl/opengl/ContextCapabilities.java
++++ b/modules/lwjgl/lwjglx/src/main/java/org/lwjgl/opengl/ContextCapabilities.java
+@@ -310,6 +310,22 @@ public class ContextCapabilities {
+     public boolean OpenGL42;
+     public boolean OpenGL43;
+     public boolean OpenGL44;
++    public boolean OpenGL45;
++    public boolean GL_ARB_ES3_1_compatibility;
++    public boolean GL_ARB_clip_control;
++    public boolean GL_ARB_conditional_render_inverted;
++    public boolean GL_ARB_cull_distance;
++    public boolean GL_ARB_derivative_control;
++    public boolean GL_ARB_direct_state_access;
++    public boolean GL_ARB_get_texture_sub_image;
++    public boolean GL_ARB_pipeline_statistics_query;
++    public boolean GL_ARB_shader_texture_image_samples;
++    public boolean GL_ARB_sparse_buffer;
++    public boolean GL_ARB_texture_barrier;
++    public boolean GL_ARB_transform_feedback_overflow_query;
++    public boolean GL_KHR_context_flush_control;
++    public boolean GL_KHR_robust_buffer_access_behavior;
++    public boolean GL_KHR_robustness;
+     public boolean GL_GREMEDY_frame_terminator;
+     public boolean GL_GREMEDY_string_marker;
+     public boolean GL_HP_occlusion_test;
+diff --git a/modules/lwjgl/lwjglx/src/main/java/org/lwjgl/opengl/Display.java b/modules/lwjgl/lwjglx/src/main/java/org/lwjgl/opengl/Display.java
+index 9aae787c..f7aef1a0 100644
+--- a/modules/lwjgl/lwjglx/src/main/java/org/lwjgl/opengl/Display.java
++++ b/modules/lwjgl/lwjglx/src/main/java/org/lwjgl/opengl/Display.java
+@@ -915,6 +915,10 @@ public class Display {
+         return displayFramebufferHeight;
+     }
+ 
++    public static float getPixelScaleFactor() {
++        return displayWidth > 0 ? (float) displayFramebufferWidth / displayWidth : 1.0f;
++    }
++
+     public static void setTitle(String title) {
+         windowTitle = title;
+     }
+diff --git a/modules/lwjgl/openal/src/generated/java/org/lwjgl/openal/AL10.java b/modules/lwjgl/openal/src/generated/java/org/lwjgl/openal/AL10.java
+index da45f079..5bebc79d 100644
+--- a/modules/lwjgl/openal/src/generated/java/org/lwjgl/openal/AL10.java
++++ b/modules/lwjgl/openal/src/generated/java/org/lwjgl/openal/AL10.java
+@@ -21,11 +21,10 @@ public class AL10 {
+     public static void alGetDouble(int p1, DoubleBuffer p2) {
+         alGetDoublev(p1, p2);
+     }
+-/*
+     public static int alGetEnumValue(String p1) {
+-        alGetEnumValue((CharSequence) p1);
++        return alGetEnumValue((CharSequence) p1);
+     }
+-*/
++
+     public static void alGetFloat(int p1, FloatBuffer p2) {
+         alGetFloatv(p1, p2);
+     }
+@@ -41,11 +40,10 @@ public class AL10 {
+     public static void alGetSource(int p1, int p2, FloatBuffer p3) {
+         alGetSourcefv(p1, p2, p3);
+     }
+-/*
+     public static boolean alIsExtensionPresent(String p1) {
+         return alIsExtensionPresent((CharSequence) p1);
+     }
+-*/
++
+     public static void alListener(int pname, FloatBuffer value) {
+         alListenerfv(pname, value);
+ 	}
+diff --git a/modules/lwjgl/openal/src/generated/java/org/lwjgl/openal/ALC10.java b/modules/lwjgl/openal/src/generated/java/org/lwjgl/openal/ALC10.java
+index 567191f7..4d9f23ae 100644
+--- a/modules/lwjgl/openal/src/generated/java/org/lwjgl/openal/ALC10.java
++++ b/modules/lwjgl/openal/src/generated/java/org/lwjgl/openal/ALC10.java
+@@ -26,12 +26,19 @@ public class ALC10 {
+         return alcContext;
+     }
+ 
+-    // FIXME if Minecraft 1.12.2 and below crashes here!
+-/*
+-    public static ALCcontext alcGetCurrentContext() {
++    // LWJGL 2's alcGetCurrentContext() differs from LWJGL 3's in what it returns alone, which
++    // Java's source cannot say: android/game/check/Java8Buffers.java adds it and calls this.
++    static @Nullable ALCcontext currentContext() {
++        long context = JNI.invokeP(ALC.getICD().alcGetCurrentContext);
++        if (context == NULL) {
++            return null;
++        }
++        if (alcContext == null || alcContext.context != context) {
++            alcContext = new ALCcontext(context);
++        }
+         return alcContext;
+     }
+-*/
++
+     public static ALCdevice alcGetContextsDevice(ALCcontext context) {
+         return AL.alcDevice;
+     }
+diff --git a/modules/lwjgl/openal/src/generated/java/org/lwjgl/openal/ALC11.java b/modules/lwjgl/openal/src/generated/java/org/lwjgl/openal/ALC11.java
+index 8c1813d2..7e1e2b5d 100644
+--- a/modules/lwjgl/openal/src/generated/java/org/lwjgl/openal/ALC11.java
++++ b/modules/lwjgl/openal/src/generated/java/org/lwjgl/openal/ALC11.java
+@@ -175,4 +175,29 @@ public class ALC11 extends ALC10 {
+         invokePPV(device, buffer, samples, __functionAddress);
+     }
+ 
+-}
+\ No newline at end of file
++    // LWJGL 2's names, which mods for the older games call.
++
++    public static @Nullable ALCdevice alcCaptureOpenDevice(@Nullable String deviceName, int frequency, int format, int samples) {
++        long device = alcCaptureOpenDevice((CharSequence)deviceName, frequency, format, samples);
++        return device == NULL ? null : new ALCdevice(device);
++    }
++
++    public static boolean alcCaptureCloseDevice(ALCdevice device) {
++        boolean closed = alcCaptureCloseDevice(device.device);
++        device.setInvalid();
++        return closed;
++    }
++
++    public static void alcCaptureStart(ALCdevice device) {
++        alcCaptureStart(device.device);
++    }
++
++    public static void alcCaptureStop(ALCdevice device) {
++        alcCaptureStop(device.device);
++    }
++
++    public static void alcCaptureSamples(ALCdevice device, ByteBuffer buffer, int samples) {
++        alcCaptureSamples(device.device, buffer, samples);
++    }
++
++}
+diff --git a/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/AMDDebugOutput.java b/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/AMDDebugOutput.java
+index 55845e3d..29a72e2e 100644
+--- a/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/AMDDebugOutput.java
++++ b/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/AMDDebugOutput.java
+@@ -137,4 +137,10 @@ public class AMDDebugOutput {
+         return callPPPPPI(count, remainingSafe(messageLog), categories, severities, ids, lengths, memAddressSafe(messageLog), __functionAddress);
+     }
+ 
+-}
+\ No newline at end of file
++    // LWJGL 2's names, which mods for the older games call.
++
++    public static void glDebugMessageCallbackAMD(AMDDebugOutputCallback callback) {
++        glDebugMessageCallbackAMD(callback == null ? null : callback.callback, 0L);
++    }
++
++}
+diff --git a/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/ARBDebugOutput.java b/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/ARBDebugOutput.java
+index 4e674778..d0cd654e 100644
+--- a/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/ARBDebugOutput.java
++++ b/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/ARBDebugOutput.java
+@@ -152,4 +152,10 @@ public class ARBDebugOutput {
+         return callPPPPPPI(count, remainingSafe(messageLog), sources, types, ids, severities, lengths, memAddressSafe(messageLog), __functionAddress);
+     }
+ 
+-}
+\ No newline at end of file
++    // LWJGL 2's names, which mods for the older games call.
++
++    public static void glDebugMessageCallbackARB(ARBDebugOutputCallback callback) {
++        glDebugMessageCallbackARB(callback == null ? null : callback.callback, 0L);
++    }
++
++}
+diff --git a/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/ARBFramebufferObject.java b/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/ARBFramebufferObject.java
+index 700af98d..0f9dd5a4 100644
+--- a/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/ARBFramebufferObject.java
++++ b/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/ARBFramebufferObject.java
+@@ -350,4 +350,22 @@ public class ARBFramebufferObject {
+         GL30C.glGetFramebufferAttachmentParameteriv(target, attachment, pname, params);
+     }
+ 
+-}
+\ No newline at end of file
++    // LWJGL 2's names, which mods for the older games call.
++
++    public static void glGetRenderbufferParameter(int a, int b, IntBuffer c) {
++        glGetRenderbufferParameteriv(a, b, c);
++    }
++
++    public static int glGetRenderbufferParameter(int a, int b) {
++        return glGetRenderbufferParameteri(a, b);
++    }
++
++    public static void glGetFramebufferAttachmentParameter(int a, int b, int c, IntBuffer d) {
++        glGetFramebufferAttachmentParameteriv(a, b, c, d);
++    }
++
++    public static int glGetFramebufferAttachmentParameter(int a, int b, int c) {
++        return glGetFramebufferAttachmentParameteri(a, b, c);
++    }
++
++}
+diff --git a/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/ARBOcclusionQuery.java b/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/ARBOcclusionQuery.java
+index f8c49a32..fe9c31a5 100644
+--- a/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/ARBOcclusionQuery.java
++++ b/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/ARBOcclusionQuery.java
+@@ -228,4 +228,22 @@ public class ARBOcclusionQuery {
+         callPV(id, pname, params, __functionAddress);
+     }
+ 
+-}
+\ No newline at end of file
++    // LWJGL 2's names, which mods for the older games call.
++
++    public static void glGetQueryARB(int a, int b, IntBuffer c) {
++        glGetQueryivARB(a, b, c);
++    }
++
++    public static int glGetQueryARB(int a, int b) {
++        return glGetQueryiARB(a, b);
++    }
++
++    public static void glGetQueryObjectARB(int a, int b, IntBuffer c) {
++        glGetQueryObjectivARB(a, b, c);
++    }
++
++    public static void glGetQueryObjectuARB(int a, int b, IntBuffer c) {
++        glGetQueryObjectuivARB(a, b, c);
++    }
++
++}
+diff --git a/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/ARBShaderObjects.java b/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/ARBShaderObjects.java
+index ca5b4697..bd6adb49 100644
+--- a/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/ARBShaderObjects.java
++++ b/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/ARBShaderObjects.java
+@@ -802,4 +802,28 @@ public class ARBShaderObjects {
+         callPPV(obj, source.remaining(), length, memAddress(source), __functionAddress);
+     }
+ 
+-}
+\ No newline at end of file
++    // LWJGL 2's names, which mods for the older games call.
++
++    public static String glGetActiveUniformARB(int program, int index, int maxLength) {
++        try (MemoryStack stack = MemoryStack.stackPush()) {
++            return glGetActiveUniformARB(program, index, maxLength, stack.mallocInt(1), stack.mallocInt(1));
++        }
++    }
++
++    public static int glGetActiveUniformSizeARB(int program, int index) {
++        try (MemoryStack stack = MemoryStack.stackPush()) {
++            IntBuffer size = stack.mallocInt(1);
++            glGetActiveUniformARB(program, index, 1, size, stack.mallocInt(1));
++            return size.get(0);
++        }
++    }
++
++    public static int glGetActiveUniformTypeARB(int program, int index) {
++        try (MemoryStack stack = MemoryStack.stackPush()) {
++            IntBuffer type = stack.mallocInt(1);
++            glGetActiveUniformARB(program, index, 1, stack.mallocInt(1), type);
++            return type.get(0);
++        }
++    }
++
++}
+diff --git a/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/ARBVertexProgram.java b/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/ARBVertexProgram.java
+index 15b41cbe..1a16adae 100644
+--- a/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/ARBVertexProgram.java
++++ b/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/ARBVertexProgram.java
+@@ -1043,4 +1043,18 @@ public class ARBVertexProgram {
+         ARBVertexShader.glGetVertexAttribivARB(index, pname, params);
+     }
+ 
+-}
+\ No newline at end of file
++    // LWJGL 2's names, which mods for the older games call.
++
++    public static void glGetVertexAttribARB(int a, int b, FloatBuffer c) {
++        glGetVertexAttribfvARB(a, b, c);
++    }
++
++    public static void glGetVertexAttribARB(int a, int b, DoubleBuffer c) {
++        glGetVertexAttribdvARB(a, b, c);
++    }
++
++    public static void glGetVertexAttribARB(int a, int b, IntBuffer c) {
++        glGetVertexAttribivARB(a, b, c);
++    }
++
++}
+diff --git a/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/ARBVertexShader.java b/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/ARBVertexShader.java
+index bd730824..13bbb2db 100644
+--- a/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/ARBVertexShader.java
++++ b/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/ARBVertexShader.java
+@@ -895,4 +895,40 @@ public class ARBVertexShader {
+         callPV(index, pname, params, __functionAddress);
+     }
+ 
+-}
+\ No newline at end of file
++    // LWJGL 2's names, which mods for the older games call.
++
++    public static void glGetVertexAttribARB(int a, int b, FloatBuffer c) {
++        glGetVertexAttribfvARB(a, b, c);
++    }
++
++    public static void glGetVertexAttribARB(int a, int b, DoubleBuffer c) {
++        glGetVertexAttribdvARB(a, b, c);
++    }
++
++    public static void glGetVertexAttribARB(int a, int b, IntBuffer c) {
++        glGetVertexAttribivARB(a, b, c);
++    }
++
++    public static String glGetActiveAttribARB(int program, int index, int maxLength) {
++        try (MemoryStack stack = MemoryStack.stackPush()) {
++            return glGetActiveAttribARB(program, index, maxLength, stack.mallocInt(1), stack.mallocInt(1));
++        }
++    }
++
++    public static int glGetActiveAttribSizeARB(int program, int index) {
++        try (MemoryStack stack = MemoryStack.stackPush()) {
++            IntBuffer size = stack.mallocInt(1);
++            glGetActiveAttribARB(program, index, 1, size, stack.mallocInt(1));
++            return size.get(0);
++        }
++    }
++
++    public static int glGetActiveAttribTypeARB(int program, int index) {
++        try (MemoryStack stack = MemoryStack.stackPush()) {
++            IntBuffer type = stack.mallocInt(1);
++            glGetActiveAttribARB(program, index, 1, stack.mallocInt(1), type);
++            return type.get(0);
++        }
++    }
++
++}
+diff --git a/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/EXTFramebufferObject.java b/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/EXTFramebufferObject.java
+index 945beb4e..791f788e 100644
+--- a/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/EXTFramebufferObject.java
++++ b/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/EXTFramebufferObject.java
+@@ -342,4 +342,22 @@ public class EXTFramebufferObject {
+         callPV(target, attachment, pname, params, __functionAddress);
+     }
+ 
+-}
+\ No newline at end of file
++    // LWJGL 2's names, which mods for the older games call.
++
++    public static void glGetRenderbufferParameterEXT(int a, int b, IntBuffer c) {
++        glGetRenderbufferParameterivEXT(a, b, c);
++    }
++
++    public static int glGetRenderbufferParameterEXT(int a, int b) {
++        return glGetRenderbufferParameteriEXT(a, b);
++    }
++
++    public static void glGetFramebufferAttachmentParameterEXT(int a, int b, int c, IntBuffer d) {
++        glGetFramebufferAttachmentParameterivEXT(a, b, c, d);
++    }
++
++    public static int glGetFramebufferAttachmentParameterEXT(int a, int b, int c) {
++        return glGetFramebufferAttachmentParameteriEXT(a, b, c);
++    }
++
++}
+diff --git a/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/GL11.java b/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/GL11.java
+index adacf04a..0ffbd2a6 100644
+--- a/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/GL11.java
++++ b/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/GL11.java
+@@ -5753,4 +5753,56 @@ public class GL11 {
+         callPV(coords, __functionAddress);
+     }
+ 
+-}
+\ No newline at end of file
++    // LWJGL 2's names, which mods for the older games call.
++
++    public static void glTexParameter(int a, int b, FloatBuffer c) {
++        glTexParameterfv(a, b, c);
++    }
++
++    public static void glTexParameter(int a, int b, IntBuffer c) {
++        glTexParameteriv(a, b, c);
++    }
++
++    public static void glDrawElements(int mode, int count, int type, ByteBuffer indices) {
++        if (CHECKS) {
++            check(indices, count);
++        }
++        nglDrawElements(mode, count, type, memAddress(indices));
++    }
++
++    // Client arrays of doubles (Numina's windows): OpenGL ES has none, so they go as floats.
++    // The copies stay here because the driver reads them at the draw call.
++    // Vertices, colors, normals, then the texture units' coordinates.
++    private static final FloatBuffer[] doubleArrays = new FloatBuffer[3 + 32];
++
++    private static FloatBuffer floats(int array, DoubleBuffer from) {
++        FloatBuffer to = doubleArrays[array];
++        if (to == null || to.capacity() < from.remaining()) {
++            to = doubleArrays[array] = BufferUtils.createFloatBuffer(from.remaining());
++        }
++        to.clear();
++        for (int i = from.position(); i < from.limit(); i++) {
++            to.put((float) from.get(i));
++        }
++        to.flip();
++        return to;
++    }
++
++    public static void glVertexPointer(int size, int stride, DoubleBuffer pointer) {
++        glVertexPointer(size, GL_FLOAT, stride / 2, floats(0, pointer));
++    }
++
++    public static void glColorPointer(int size, int stride, DoubleBuffer pointer) {
++        glColorPointer(size, GL_FLOAT, stride / 2, floats(1, pointer));
++    }
++
++    public static void glTexCoordPointer(int size, int stride, DoubleBuffer pointer) {
++        int unit = glGetInteger(GL13.GL_CLIENT_ACTIVE_TEXTURE) - GL13.GL_TEXTURE0;
++        glTexCoordPointer(size, GL_FLOAT, stride / 2, floats(3 + (unit & 31), pointer));
++    }
++
++    public static void glNormalPointer(int stride, DoubleBuffer pointer) {
++        glNormalPointer(GL_FLOAT, stride / 2, floats(2, pointer));
++    }
++
++}
+diff --git a/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/GL14.java b/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/GL14.java
+index 9eb6752e..6faeb36e 100644
+--- a/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/GL14.java
++++ b/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/GL14.java
+@@ -754,4 +754,14 @@ public class GL14 extends GL13 {
+         callPV(p, __functionAddress);
+     }
+ 
+-}
+\ No newline at end of file
++    // LWJGL 2's names, which mods for the older games call.
++
++    public static void glPointParameter(int a, IntBuffer b) {
++        glPointParameteriv(a, b);
++    }
++
++    public static void glPointParameter(int a, FloatBuffer b) {
++        glPointParameterfv(a, b);
++    }
++
++}
+diff --git a/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/GL15.java b/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/GL15.java
+index 6ab7529a..6ed332c0 100644
+--- a/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/GL15.java
++++ b/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/GL15.java
+@@ -561,4 +561,30 @@ public class GL15 extends GL14 {
+         GL15C.glGetQueryObjectuiv(id, pname, params);
+     }
+ 
+-}
+\ No newline at end of file
++    // LWJGL 2's names, which mods for the older games call.
++
++    public static void glGetBufferParameter(int a, int b, IntBuffer c) {
++        glGetBufferParameteriv(a, b, c);
++    }
++
++    public static int glGetBufferParameter(int a, int b) {
++        return glGetBufferParameteri(a, b);
++    }
++
++    public static void glGetQuery(int a, int b, IntBuffer c) {
++        glGetQueryiv(a, b, c);
++    }
++
++    public static int glGetQuery(int a, int b) {
++        return glGetQueryi(a, b);
++    }
++
++    public static void glGetQueryObject(int a, int b, IntBuffer c) {
++        glGetQueryObjectiv(a, b, c);
++    }
++
++    public static void glGetQueryObjectu(int a, int b, IntBuffer c) {
++        glGetQueryObjectuiv(a, b, c);
++    }
++
++}
+diff --git a/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/GL20.java b/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/GL20.java
+index 9a6896b2..373754c7 100644
+--- a/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/GL20.java
++++ b/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/GL20.java
+@@ -1654,4 +1654,57 @@ public class GL20 extends GL15 {
+         GL20C.glDrawBuffers(bufs);
+     }
+ 
+-}
+\ No newline at end of file
++    // LWJGL 2's names, which mods for the older games call.
++
++    public static String glGetActiveAttrib(int program, int index, int maxLength) {
++        try (MemoryStack stack = MemoryStack.stackPush()) {
++            return glGetActiveAttrib(program, index, maxLength, stack.mallocInt(1), stack.mallocInt(1));
++        }
++    }
++
++    public static int glGetActiveAttribSize(int program, int index) {
++        try (MemoryStack stack = MemoryStack.stackPush()) {
++            IntBuffer size = stack.mallocInt(1);
++            glGetActiveAttrib(program, index, 1, size, stack.mallocInt(1));
++            return size.get(0);
++        }
++    }
++
++    public static int glGetActiveAttribType(int program, int index) {
++        try (MemoryStack stack = MemoryStack.stackPush()) {
++            IntBuffer type = stack.mallocInt(1);
++            glGetActiveAttrib(program, index, 1, stack.mallocInt(1), type);
++            return type.get(0);
++        }
++    }
++
++    public static String glGetActiveUniform(int program, int index, int maxLength) {
++        try (MemoryStack stack = MemoryStack.stackPush()) {
++            return glGetActiveUniform(program, index, maxLength, stack.mallocInt(1), stack.mallocInt(1));
++        }
++    }
++
++    public static int glGetActiveUniformSize(int program, int index) {
++        try (MemoryStack stack = MemoryStack.stackPush()) {
++            IntBuffer size = stack.mallocInt(1);
++            glGetActiveUniform(program, index, 1, size, stack.mallocInt(1));
++            return size.get(0);
++        }
++    }
++
++    public static int glGetActiveUniformType(int program, int index) {
++        try (MemoryStack stack = MemoryStack.stackPush()) {
++            IntBuffer type = stack.mallocInt(1);
++            glGetActiveUniform(program, index, 1, stack.mallocInt(1), type);
++            return type.get(0);
++        }
++    }
++
++    public static void glGetVertexAttribPointer(int index, int pname, ByteBuffer pointer) {
++        if (Checks.CHECKS) {
++            Checks.check(pointer, Pointer.POINTER_SIZE);
++        }
++        nglGetVertexAttribPointerv(index, pname, MemoryUtil.memAddress(pointer));
++    }
++
++}
+diff --git a/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/GL30.java b/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/GL30.java
+index 2fc4190e..05bd1c51 100644
+--- a/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/GL30.java
++++ b/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/GL30.java
+@@ -1475,4 +1475,34 @@ public class GL30 extends GL21 {
+         GL30C.glGenVertexArrays(arrays);
+     }
+ 
+-}
+\ No newline at end of file
++    // LWJGL 2's names, which mods for the older games call.
++
++    public static void glClearBuffer(int a, int b, FloatBuffer c) {
++        glClearBufferfv(a, b, c);
++    }
++
++    public static void glClearBuffer(int a, int b, IntBuffer c) {
++        glClearBufferiv(a, b, c);
++    }
++
++    public static void glClearBufferu(int a, int b, IntBuffer c) {
++        glClearBufferuiv(a, b, c);
++    }
++
++    public static void glGetRenderbufferParameter(int a, int b, IntBuffer c) {
++        glGetRenderbufferParameteriv(a, b, c);
++    }
++
++    public static int glGetRenderbufferParameter(int a, int b) {
++        return glGetRenderbufferParameteri(a, b);
++    }
++
++    public static void glGetFramebufferAttachmentParameter(int a, int b, int c, IntBuffer d) {
++        glGetFramebufferAttachmentParameteriv(a, b, c, d);
++    }
++
++    public static int glGetFramebufferAttachmentParameter(int a, int b, int c) {
++        return glGetFramebufferAttachmentParameteri(a, b, c);
++    }
++
++}
+diff --git a/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/GL43.java b/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/GL43.java
+index 16966840..4aa4af63 100644
+--- a/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/GL43.java
++++ b/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/GL43.java
+@@ -1022,4 +1022,10 @@ public class GL43 extends GL42 {
+         GL43C.glGetProgramResourceiv(program, programInterface, index, props, length, params);
+     }
+ 
+-}
+\ No newline at end of file
++    // LWJGL 2's names, which mods for the older games call.
++
++    public static void glDebugMessageCallback(KHRDebugCallback callback) {
++        glDebugMessageCallback(callback == null ? null : callback.callback, 0L);
++    }
++
++}
+diff --git a/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/KHRDebug.java b/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/KHRDebug.java
+index 8a41c807..fcb3751c 100644
+--- a/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/KHRDebug.java
++++ b/modules/lwjgl/opengl/src/generated/java/org/lwjgl/opengl/KHRDebug.java
+@@ -260,4 +260,10 @@ public class KHRDebug {
+         GL43C.glGetObjectPtrLabel(ptr, length, label);
+     }
+ 
+-}
+\ No newline at end of file
++    // LWJGL 2's names, which mods for the older games call.
++
++    public static void glDebugMessageCallback(KHRDebugCallback callback) {
++        glDebugMessageCallback(callback == null ? null : callback.callback, 0L);
++    }
++
++}
+diff --git a/modules/lwjgl/opengl/src/main/java/org/lwjgl/opengl/AMDDebugOutputCallback.java b/modules/lwjgl/opengl/src/main/java/org/lwjgl/opengl/AMDDebugOutputCallback.java
+new file mode 100644
+index 00000000..1da80d9b
+--- /dev/null
++++ b/modules/lwjgl/opengl/src/main/java/org/lwjgl/opengl/AMDDebugOutputCallback.java
+@@ -0,0 +1,32 @@
++/*
++ * Copyright LWJGL. All rights reserved.
++ * License terms: https://www.lwjgl.org/license
++ */
++package org.lwjgl.opengl;
++
++/** LWJGL 2's callback of the driver's messages, which mods for the older games make. */
++public final class AMDDebugOutputCallback {
++
++    private final Handler handler;
++
++    final GLDebugMessageAMDCallback callback;
++
++    public AMDDebugOutputCallback() {
++        this((id, category, severity, message) -> System.err.println("[LWJGL] OpenGL message " + id + ": " + message));
++    }
++
++    public AMDDebugOutputCallback(Handler handler) {
++        this.handler = handler;
++        this.callback = GLDebugMessageAMDCallback.create((id, category, severity, length, message, userParam) ->
++            handler.handleMessage(id, category, severity, GLDebugMessageAMDCallback.getMessage(length, message)));
++    }
++
++    Handler getHandler() {
++        return handler;
++    }
++
++    public interface Handler {
++        void handleMessage(int id, int category, int severity, String message);
++    }
++
++}
+diff --git a/modules/lwjgl/opengl/src/main/java/org/lwjgl/opengl/ARBDebugOutputCallback.java b/modules/lwjgl/opengl/src/main/java/org/lwjgl/opengl/ARBDebugOutputCallback.java
+new file mode 100644
+index 00000000..550039d5
+--- /dev/null
++++ b/modules/lwjgl/opengl/src/main/java/org/lwjgl/opengl/ARBDebugOutputCallback.java
+@@ -0,0 +1,32 @@
++/*
++ * Copyright LWJGL. All rights reserved.
++ * License terms: https://www.lwjgl.org/license
++ */
++package org.lwjgl.opengl;
++
++/** LWJGL 2's callback of the driver's messages, which mods for the older games make. */
++public final class ARBDebugOutputCallback {
++
++    private final Handler handler;
++
++    final GLDebugMessageARBCallback callback;
++
++    public ARBDebugOutputCallback() {
++        this((source, type, id, severity, message) -> System.err.println("[LWJGL] OpenGL message " + id + ": " + message));
++    }
++
++    public ARBDebugOutputCallback(Handler handler) {
++        this.handler = handler;
++        this.callback = GLDebugMessageARBCallback.create((source, type, id, severity, length, message, userParam) ->
++            handler.handleMessage(source, type, id, severity, GLDebugMessageARBCallback.getMessage(length, message)));
++    }
++
++    Handler getHandler() {
++        return handler;
++    }
++
++    public interface Handler {
++        void handleMessage(int source, int type, int id, int severity, String message);
++    }
++
++}
+diff --git a/modules/lwjgl/opengl/src/main/java/org/lwjgl/opengl/EXTGpuShader4.java b/modules/lwjgl/opengl/src/main/java/org/lwjgl/opengl/EXTGpuShader4.java
+new file mode 100644
+index 00000000..bb81eddc
+--- /dev/null
++++ b/modules/lwjgl/opengl/src/main/java/org/lwjgl/opengl/EXTGpuShader4.java
+@@ -0,0 +1,14 @@
++/*
++ * Copyright LWJGL. All rights reserved.
++ * License terms: https://www.lwjgl.org/license
++ */
++package org.lwjgl.opengl;
++
++/** LWJGL 2's name of {@link EXTGPUShader4}, which mods for the older games call. */
++public final class EXTGpuShader4 extends EXTGPUShader4 {
++
++    private EXTGpuShader4() {
++        throw new UnsupportedOperationException();
++    }
++
++}
+diff --git a/modules/lwjgl/opengl/src/main/java/org/lwjgl/opengl/KHRDebugCallback.java b/modules/lwjgl/opengl/src/main/java/org/lwjgl/opengl/KHRDebugCallback.java
+new file mode 100644
+index 00000000..7af2fea1
+--- /dev/null
++++ b/modules/lwjgl/opengl/src/main/java/org/lwjgl/opengl/KHRDebugCallback.java
+@@ -0,0 +1,32 @@
++/*
++ * Copyright LWJGL. All rights reserved.
++ * License terms: https://www.lwjgl.org/license
++ */
++package org.lwjgl.opengl;
++
++/** LWJGL 2's callback of the driver's messages, which mods for the older games make. */
++public final class KHRDebugCallback {
++
++    private final Handler handler;
++
++    final GLDebugMessageCallback callback;
++
++    public KHRDebugCallback() {
++        this((source, type, id, severity, message) -> System.err.println("[LWJGL] OpenGL message " + id + ": " + message));
++    }
++
++    public KHRDebugCallback(Handler handler) {
++        this.handler = handler;
++        this.callback = GLDebugMessageCallback.create((source, type, id, severity, length, message, userParam) ->
++            handler.handleMessage(source, type, id, severity, GLDebugMessageCallback.getMessage(length, message)));
++    }
++
++    Handler getHandler() {
++        return handler;
++    }
++
++    public interface Handler {
++        void handleMessage(int source, int type, int id, int severity, String message);
++    }
++
++}

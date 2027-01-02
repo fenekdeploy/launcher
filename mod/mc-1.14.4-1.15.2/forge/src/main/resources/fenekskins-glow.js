@@ -1,7 +1,8 @@
 // What glows in the dark on Forge 1.14.2 to 1.16.4, which has no Mixin: each player
 // renderer adds GlowLayer at the end of its constructor, as the Mixin of 1.16.5 on does, and
-// the cape layer calls GlowLayer.cape with its own arguments right after it draws the cape.
-// Each rewrite only adds calls, never a branch. Methods are named by SRG name, which the game
+// the cape layer's draw of the cape becomes GlowLayer.cape, which also takes the layer's own
+// arguments and draws the cape waving, then its glow. Each rewrite only adds or swaps calls,
+// never a branch. Methods are named by SRG name, which the game
 // runs with; the jar's GlowLayer is the one for its release's way of drawing.
 var ASMAPI = Java.type('net.minecraftforge.coremod.api.ASMAPI');
 var Opcodes = Java.type('org.objectweb.asm.Opcodes');
@@ -87,7 +88,7 @@ function initializeCoreMod() {
             ) {
               continue;
             }
-            // GlowLayer.cape(this, and the layer's draw's own arguments).
+            // GlowLayer.cape(the draw's own model and arguments, this, and the layer's arguments).
             var args = Type.getArgumentTypes(method.desc);
             var call = new InsnList();
             call.add(new VarInsnNode(Opcodes.ALOAD, 0));
@@ -96,17 +97,19 @@ function initializeCoreMod() {
               call.add(new VarInsnNode(args[a].getOpcode(Opcodes.ILOAD), slot));
               slot += args[a].getSize();
             }
+            var own = insn.desc.substring(1, insn.desc.indexOf(')'));
             var params = method.desc.substring(1, method.desc.indexOf(')'));
             call.add(
               new MethodInsnNode(
                 Opcodes.INVOKESTATIC,
                 GLOW,
                 'cape',
-                '(L' + CAPE_LAYER + ';' + params + ')V',
+                '(L' + PLAYER_MODEL + ';' + own + 'L' + CAPE_LAYER + ';' + params + ')V',
                 false
               )
             );
-            method.instructions.insert(insn, call);
+            method.instructions.insertBefore(insn, call);
+            method.instructions.remove(insn);
             method.maxStack = method.maxStack + slot;
           }
         }

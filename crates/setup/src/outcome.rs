@@ -208,6 +208,27 @@ pub fn tries_range(tries: u32) -> &'static str {
     }
 }
 
+/// The package's exit codes of its own (`src-tauri/nsis/hooks.nsh`): a program's file
+/// could not be written. Its plain 2 is then Tauri's template giving up.
+pub const PACKAGE_WRITE: i32 = 101;
+/// The written file could not take the old one's place.
+#[cfg(test)]
+pub const PACKAGE_PLACE: i32 = 102;
+/// The package ended well and the launcher is not there: an antivirus took it. Said by
+/// this installer, not by the package.
+pub const PACKAGE_GONE: i32 = 103;
+/// Windows' `ERROR_DISK_FULL`.
+const DISK_FULL: i32 = 112;
+
+/// Why the package failed, as exactly as can be told: a file it could not write on a
+/// disk with less room than the launcher takes (`need`) is a full disk.
+pub fn package_code(code: Option<i32>, free: Option<u64>, need: Option<u64>) -> Option<i32> {
+    match (code, free, need) {
+        (Some(PACKAGE_WRITE), Some(free), Some(need)) if free < need => Some(DISK_FULL),
+        _ => code,
+    }
+}
+
 /// One run as it is sent.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Outcome {
@@ -260,6 +281,40 @@ pub fn sends(switch_on: bool, saved: &crate::reason::Saved) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_failed_package_says_why() {
+        let need = Some(50_000_000);
+        let full = package_code(Some(PACKAGE_WRITE), Some(4096), need);
+        assert_eq!(full, Some(112));
+        // Room enough: something holds the file.
+        let held = package_code(Some(PACKAGE_WRITE), Some(60_000_000), need);
+        assert_eq!(held, Some(PACKAGE_WRITE));
+        // Unknown room or size says nothing more.
+        assert_eq!(package_code(Some(PACKAGE_WRITE), None, need), Some(101));
+        assert_eq!(package_code(Some(PACKAGE_WRITE), Some(1), None), Some(101));
+        for other in [None, Some(2), Some(PACKAGE_PLACE), Some(PACKAGE_GONE)] {
+            assert_eq!(package_code(other, Some(1), need), other);
+        }
+    }
+
+    #[test]
+    fn the_package_ends_with_these_codes() {
+        let hooks = include_str!("../../../src-tauri/nsis/hooks.nsh");
+        for (name, code) in [
+            ("LAUNCHER_EXIT_WRITE", PACKAGE_WRITE),
+            ("LAUNCHER_EXIT_PLACE", PACKAGE_PLACE),
+        ] {
+            assert!(
+                hooks.contains(&format!("!define {name} {code}\n")),
+                "{name}"
+            );
+            assert!(
+                hooks.contains(&format!("SetErrorLevel ${{{name}}}\n")),
+                "{name}"
+            );
+        }
+    }
 
     fn outcome(ended: Ended) -> Outcome {
         Outcome {

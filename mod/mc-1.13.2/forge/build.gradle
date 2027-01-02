@@ -17,6 +17,8 @@ java {
 sourceSets.main.java.srcDir "${rootDir}/core/src/main/java"
 // The invite door and the menus' buttons, shared by the releases before 1.14.
 sourceSets.main.java.srcDir "${rootDir}/invite-legacy/java"
+// "Stop the broken thing": the calls fenekskins-guard.js swaps in, as the agent does.
+sourceSets.main.java.srcDir "${rootDir}/guard/agent-legacy/java"
 
 repositories {
     // MCP's mappings have no POM; Maven Central answers Forge's groups with 429s.

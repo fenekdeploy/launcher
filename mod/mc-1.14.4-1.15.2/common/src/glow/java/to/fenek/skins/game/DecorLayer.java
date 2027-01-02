@@ -1,9 +1,6 @@
 package to.fenek.skins.game;
 
 import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.Tesselator;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
@@ -13,7 +10,9 @@ import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Items;
+import org.lwjgl.opengl.GL11;
 import to.fenek.skins.core.DecorModel;
+import to.fenek.skins.core.Looks;
 
 /**
  * Cosmetics for Minecraft 1.14 to 1.14.4, which draw with GL's own state and no pose
@@ -25,10 +24,12 @@ import to.fenek.skins.core.DecorModel;
 public final class DecorLayer {
     private DecorLayer() {}
 
-    private static final int QUADS = 7;
-
     /** Draws the player's cosmetics on this model as it stands now, at the model's scale. */
     static void render(PlayerModel<?> model, AbstractClientPlayer player, float scale) {
+        Looks.draw(Looks.Part.DECOR, () -> put(model, player, scale));
+    }
+
+    private static void put(PlayerModel<?> model, AbstractClientPlayer player, float scale) {
         // A spectator shows only the head; the agents' body hook runs for them too.
         if (player.isSpectator()) {
             return;
@@ -45,24 +46,30 @@ public final class DecorLayer {
         GlStateManager.enableBlend();
         GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        for (WornDecor one : worn) {
-            if ((helmet && one.decor.onHead()) || (elytra && one.decor.onBack())) {
-                continue;
-            }
-            List<float[]> faces = faces(one.model, now / 1000.0);
-            ResourceLocation frame = one.frame(now);
-            Minecraft.getInstance().getTextureManager().bind(frame);
-            draw(parts, faces, scale);
-            ResourceLocation glow = FenekSkins.glow(frame);
-            if (glow != null) {
-                GlowLayer.lit(glow);
+        try {
+            for (WornDecor one : worn) {
+                if ((helmet && one.decor.onHead()) || (elytra && one.decor.onBack())) {
+                    continue;
+                }
+                List<float[]> faces = faces(one.model, now / 1000.0);
+                ResourceLocation frame = one.frame(now);
+                Minecraft.getInstance().getTextureManager().bind(frame);
                 draw(parts, faces, scale);
-                GlowLayer.unlit(player);
-                GlStateManager.enableBlend();
+                ResourceLocation glow = FenekSkins.glow(frame);
+                if (glow != null) {
+                    GlowLayer.lit(glow);
+                    try {
+                        draw(parts, faces, scale);
+                    } finally {
+                        GlowLayer.unlit(player);
+                    }
+                    GlStateManager.enableBlend();
+                }
             }
+        } finally {
+            GlStateManager.disableBlend();
+            GlStateManager.enableCull();
         }
-        GlStateManager.disableBlend();
-        GlStateManager.enableCull();
     }
 
     /** Every face of the item now: the part, four corners, four texture spots and a normal. */
@@ -82,25 +89,34 @@ public final class DecorLayer {
         return out;
     }
 
-    /** The faces, each on its part: item space is pixels with y up, the part's y runs down. */
+    /**
+     * The faces, each on its part: item space is pixels with y up, the part's y runs down.
+     * Straight to GL, since the game's own buffer drops a normal's fraction (Forge mends
+     * that), and a slanted face would come out dark.
+     */
     private static void draw(ModelPart[] parts, List<float[]> faces, float scale) {
         for (int p = 0; p < parts.length; p++) {
             GlStateManager.pushMatrix();
-            parts[p].translateTo(scale);
-            Tesselator tesselator = Tesselator.getInstance();
-            BufferBuilder buffer = tesselator.getBuilder();
-            buffer.begin(QUADS, DefaultVertexFormat.POSITION_TEX_NORMAL);
-            for (float[] f : faces) {
-                if ((int) f[0] != p) {
-                    continue;
+            try {
+                parts[p].translateTo(scale);
+                GL11.glBegin(GL11.GL_QUADS);
+                try {
+                    for (float[] f : faces) {
+                        if ((int) f[0] != p) {
+                            continue;
+                        }
+                        GL11.glNormal3f(f[21], -f[22], f[23]);
+                        for (int k = 0; k < 4; k++) {
+                            GL11.glTexCoord2f(f[13 + k * 2], f[14 + k * 2]);
+                            GL11.glVertex3f(f[1 + k * 3] * scale, -f[2 + k * 3] * scale, f[3 + k * 3] * scale);
+                        }
+                    }
+                } finally {
+                    GL11.glEnd();
                 }
-                for (int k = 0; k < 4; k++) {
-                    buffer.vertex(f[1 + k * 3] * scale, -f[2 + k * 3] * scale, f[3 + k * 3] * scale)
-                            .uv(f[13 + k * 2], f[14 + k * 2]).normal(f[21], -f[22], f[23]).endVertex();
-                }
+            } finally {
+                GlStateManager.popMatrix();
             }
-            tesselator.end();
-            GlStateManager.popMatrix();
         }
     }
 }

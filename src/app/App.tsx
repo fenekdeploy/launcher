@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState }
 import { Button } from '../components/Button';
 import { Icon } from '../components/Icon';
 import { Logo } from '../components/Logo';
+import { FailedCard, RetryButton } from '../components/LoadFailed';
 import { Notice } from '../components/Notice';
 import { StatusBadge } from '../components/StatusBadge';
 import { hasPlayer } from '../features/accounts/players';
@@ -24,6 +25,8 @@ import {
 import {
   instanceLinkOf,
   helpLinkOf,
+  filmLinkOf,
+  inviteLinkOf,
   isSiteLink,
   OPEN_SCREENS,
   openScreenOf,
@@ -58,6 +61,7 @@ import { useLanguage } from '../lib/useLanguage';
 import { mainActionOf } from '../features/instances/mainAction';
 import styles from './App.module.css';
 import { CommandPalette } from './CommandPalette';
+import { DataUnavailable, WriteToUs } from './DataUnavailable';
 import { LaunchBar, type LaunchRequest } from './LaunchBar';
 import { useBackCloses, usePhoneBack } from './useBackCloses';
 import { onPhone } from '../features/instances/onPhone';
@@ -100,7 +104,8 @@ import {
   WorldsView,
 } from './screens';
 import { StartBar, StartScreen } from './StartPlaceholder';
-import { isWinter, SnowProvider } from '../features/themes/winter';
+import { AppProviders } from './AppProviders';
+import { isWinter } from '../features/themes/winter';
 import { onOpenReview, type ReviewPrefill } from '../features/reviews/openReview';
 import { ErrorBoundary } from '../features/reports/ErrorBoundary';
 import { FailureOffer } from '../features/reports/FailureOffer';
@@ -112,6 +117,8 @@ import { DownloadManager } from '../features/downloads/DownloadManager';
 import { CreateSessionStore } from '../features/skins/createKit';
 import { FriendsCorner } from '../features/friends/FriendsCorner';
 import { FENEK } from '../features/friends/fenekStore';
+import { FilmingWorld } from '../features/filming/FilmingWorld';
+import { cameByInvite } from '../features/friends/cameBy';
 import { hideFriends, showChat, showFriends } from '../features/friends/showChat';
 import { LaunchCheck } from '../features/mods/LaunchCheck';
 import { LaunchSafetyCheck } from '../features/mods/LaunchSafetyCheck';
@@ -150,7 +157,6 @@ import {
   startViewOf,
   viewShown,
 } from './navigation';
-import { localizeError } from '../lib/strings';
 import { guardPlayers } from '../lib/launchCheck';
 import { InstanceIconsProvider } from '../features/instances/icons/InstanceIcons';
 import { PAGE_SCROLL_ID, scrollPageTo } from '../lib/pageScroll';
@@ -159,7 +165,6 @@ import { prefetchServerAds } from '../features/feed/useServerAds';
 import { StartChecklist, type StartTask } from '../features/welcome/StartChecklist';
 import { Welcome, type WelcomeNext } from '../features/welcome/Welcome';
 import { noteOnboarding, welcomeOpen } from '../lib/onboarding';
-import { ErrorHelp } from '../features/diagnostics/ErrorHelp';
 
 /**
  * Compact status of the running operation in the rail, visible on every screen. An
@@ -563,6 +568,8 @@ export function App() {
   // Direct3D 12 did not open the game in compatibility mode: LLVMpipe, at once.
   useCompatRetry(snapshot, playInstallation);
   // Play on the latest release while nothing is installed (the first-run board).
+  /** The Studio mod whose filming world is being made, by its slug. */
+  const [filming, setFilming] = useState<string | null>(null);
   const quickPlay = useQuickPlay(snapshot, chooseInstallation, setLaunchRequest);
   const latest = useLatestRelease(snapshot !== null && snapshot.instances.length === 0);
   // The welcome at the first start takes the whole window until it is gone through.
@@ -627,6 +634,7 @@ export function App() {
         return;
       }
       const instanceId =
+        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- the core may leave it out
         snapshot.currentRun?.instanceId ?? snapshot.settings.selectedInstanceId ?? null;
       if (instanceId === null) return;
       const [step, folder] = screen.split('-') as ['catalog' | 'add' | 'files', PhonePickFolder];
@@ -883,12 +891,16 @@ export function App() {
           const instance = instanceLinkOf(link);
           const version = versionLinkOf(link);
           const help = helpLinkOf(link);
+          const invite = inviteLinkOf(link);
+          const film = filmLinkOf(link);
           if (help !== null) openHelp.current(help);
           else if (instance !== null) openInstance.current(instance);
           else if (version !== null) openVersion.current(version);
           else if (server !== null) openServer.current(server, playLinkOf(link) ?? undefined);
           else if (share !== null) openShare.current(share);
           else if (screen !== null) openScreen.current(screen);
+          else if (invite !== null) cameByInvite(invite);
+          else if (film !== null) setFilming(film);
           else if (isSiteLink(link)) openLink.current(link);
         })
         .catch(() => undefined);
@@ -1344,7 +1356,7 @@ export function App() {
           navigate('skins');
         }}
       />
-      <SnowProvider value={snow}>
+      <AppProviders snow={snow} account={launcherAccount}>
         {welcome ? (
           <>
             {/* Kept while a review is open over it, with what was typed and chosen. */}
@@ -1673,27 +1685,16 @@ export function App() {
                         <StartScreen />
                       </>
                     ) : state.status === 'error' ? (
-                      <Notice tone="danger">
-                        <p>
-                          {strings.bootstrap.errorTitle}: {state.message}
-                        </p>
-                        <Button onClick={appStore.refresh}>{strings.bootstrap.retry}</Button>
-                      </Notice>
+                      <FailedCard
+                        whole
+                        title={strings.bootstrap.errorTitle}
+                        text={strings.bootstrap.errorText}
+                        detail={state.message}
+                        reportButton={<WriteToUs />}
+                        actions={<RetryButton onRetry={appStore.refresh} />}
+                      />
                     ) : state.snapshot.dataRoot.status === 'unavailable' ? (
-                      <Notice tone="danger">
-                        <p>
-                          <strong>{strings.bootstrap.unavailableTitle}</strong>
-                        </p>
-                        <p>
-                          {state.snapshot.dataRoot.error
-                            ? localizeError(state.snapshot.dataRoot.error)
-                            : null}
-                        </p>
-                        <ErrorHelp
-                          code={state.snapshot.dataRoot.error?.code}
-                          diagnosticId={state.snapshot.dataRoot.error?.diagnosticId}
-                        />
-                      </Notice>
+                      <DataUnavailable error={state.snapshot.dataRoot.error} />
                     ) : (
                       <>
                         <StorageIssues issues={state.snapshot.storageIssues} />
@@ -1966,6 +1967,9 @@ export function App() {
                               worldsCreate === null ? null : { source: worldsCreate.source }
                             }
                             snapshot={state.snapshot}
+                            onPickGame={() => {
+                              navigate('home');
+                            }}
                             onNeedMods={(way) => {
                               const known = state.snapshot.instances.map((i) => i.id);
                               if (way === 'create') {
@@ -2197,7 +2201,7 @@ export function App() {
                 </Suspense>
               )}
               {state.status === 'loading' && <StartBar />}
-              {snapshot !== null && (
+              {snapshot !== null && snapshot.dataRoot.status !== 'unavailable' && (
                 <LaunchBar
                   snapshot={snapshot}
                   request={launchRequest ?? undefined}
@@ -2324,6 +2328,21 @@ export function App() {
           />
         )}
         <WorldFromPhone />
+        {filming !== null && snapshot !== null && (
+          <FilmingWorld
+            key={filming}
+            slug={filming}
+            snapshot={snapshot}
+            onPlay={async (instanceId, world) => {
+              await chooseInstallation(instanceId);
+              await ipc.launchWorld(instanceId, world);
+              setFilming(null);
+            }}
+            onClose={() => {
+              setFilming(null);
+            }}
+          />
+        )}
         {linkCode !== null && snapshot !== null && (
           <ConfirmComputer
             key={linkCode}
@@ -2334,7 +2353,7 @@ export function App() {
             }}
           />
         )}
-      </SnowProvider>
+      </AppProviders>
     </InstanceIconsProvider>
   );
 }

@@ -12,6 +12,8 @@
   "rejoin.back": "Automatski ćete se vratiti u svijet. Ne morate ništa pritiskati.",
   "rejoin.closed": "Domaćin je zatvorio svijet ili se server prečesto rušio. Možete se vratiti kada se svijet ponovo otvori.",
   "rejoin.closedTitle": "Svijet je zatvoren",
+  "rejoin.lostTitle": "Veza sa svijetom je prekinuta",
+  "rejoin.lostWhy": "Tebi ili domaćinu svijeta je nestalo interneta.",
   "rejoin.menu": "U meni",
   "rejoin.title": "Svijet se ponovo pokreće…",
   "rejoin.waited": "Čekamo {time}",

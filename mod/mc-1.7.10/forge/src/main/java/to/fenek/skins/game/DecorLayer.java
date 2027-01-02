@@ -9,6 +9,7 @@ import net.minecraft.client.model.ModelRenderer;
 import net.minecraft.util.ResourceLocation;
 import org.lwjgl.opengl.GL11;
 import to.fenek.skins.core.DecorModel;
+import to.fenek.skins.core.Looks;
 
 /**
  * Cosmetics for Minecraft 1.7.10, in MCP names, as 1.12.2's (GL's own state,
@@ -23,6 +24,10 @@ public final class DecorLayer {
 
     /** Draws the player's cosmetics on this model as it stands now, at the model's scale. */
     static void render(ModelBiped model, AbstractClientPlayer player, float scale) {
+        Looks.draw(Looks.Part.DECOR, () -> put(model, player, scale));
+    }
+
+    private static void put(ModelBiped model, AbstractClientPlayer player, float scale) {
         List<WornDecor> worn = FenekSkins.decorOf(player.getGameProfile());
         if (worn.isEmpty()) {
             return;
@@ -34,24 +39,30 @@ public final class DecorLayer {
         GL11.glEnable(GL11.GL_BLEND);
         GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        for (WornDecor one : worn) {
-            if (helmet && one.decor.onHead()) {
-                continue;
-            }
-            List<float[]> faces = faces(one.model, now / 1000.0);
-            ResourceLocation frame = one.frame(now);
-            Minecraft.getMinecraft().getTextureManager().bindTexture(frame);
-            draw(parts, faces, scale);
-            ResourceLocation glow = FenekSkins.glow(frame);
-            if (glow != null) {
-                float[] light = GlowLayer.lit(glow);
+        try {
+            for (WornDecor one : worn) {
+                if (helmet && one.decor.onHead()) {
+                    continue;
+                }
+                List<float[]> faces = faces(one.model, now / 1000.0);
+                ResourceLocation frame = one.frame(now);
+                Minecraft.getMinecraft().getTextureManager().bindTexture(frame);
                 draw(parts, faces, scale);
-                GlowLayer.unlit(light);
-                GL11.glEnable(GL11.GL_BLEND);
+                ResourceLocation glow = FenekSkins.glow(frame);
+                if (glow != null) {
+                    float[] light = GlowLayer.lit(glow);
+                    try {
+                        draw(parts, faces, scale);
+                    } finally {
+                        GlowLayer.unlit(light);
+                    }
+                    GL11.glEnable(GL11.GL_BLEND);
+                }
             }
+        } finally {
+            GL11.glDisable(GL11.GL_BLEND);
+            GL11.glEnable(GL11.GL_CULL_FACE);
         }
-        GL11.glDisable(GL11.GL_BLEND);
-        GL11.glEnable(GL11.GL_CULL_FACE);
     }
 
     /** Every face of the item now: the part, four corners, four texture spots and a normal. */
@@ -75,20 +86,26 @@ public final class DecorLayer {
     private static void draw(ModelRenderer[] parts, List<float[]> faces, float scale) {
         for (int p = 0; p < parts.length; p++) {
             GL11.glPushMatrix();
-            parts[p].postRender(scale);
-            GL11.glBegin(GL11.GL_QUADS);
-            for (float[] f : faces) {
-                if ((int) f[0] != p) {
-                    continue;
+            try {
+                parts[p].postRender(scale);
+                GL11.glBegin(GL11.GL_QUADS);
+                try {
+                    for (float[] f : faces) {
+                        if ((int) f[0] != p) {
+                            continue;
+                        }
+                        GL11.glNormal3f(f[21], -f[22], f[23]);
+                        for (int k = 0; k < 4; k++) {
+                            GL11.glTexCoord2f(f[13 + k * 2], f[14 + k * 2]);
+                            GL11.glVertex3f(f[1 + k * 3] * scale, -f[2 + k * 3] * scale, f[3 + k * 3] * scale);
+                        }
+                    }
+                } finally {
+                    GL11.glEnd();
                 }
-                GL11.glNormal3f(f[21], -f[22], f[23]);
-                for (int k = 0; k < 4; k++) {
-                    GL11.glTexCoord2f(f[13 + k * 2], f[14 + k * 2]);
-                    GL11.glVertex3f(f[1 + k * 3] * scale, -f[2 + k * 3] * scale, f[3 + k * 3] * scale);
-                }
+            } finally {
+                GL11.glPopMatrix();
             }
-            GL11.glEnd();
-            GL11.glPopMatrix();
         }
     }
 }

@@ -1,3 +1,4 @@
+import { parseTouchShare } from '../../lib/touchShare';
 import { useSyncExternalStore } from 'react';
 import type {
   ChatMessage,
@@ -134,7 +135,9 @@ export function previewText(room: ChatRoom, me: RoomMember | null): string | nul
                     ? t.previewWorldAsk
                     : parseWorldOpen(last.body) !== null
                       ? t.previewWorldOpen
-                      : last.body;
+                      : parseTouchShare(last.body) !== null
+                        ? strings.touch.chat.preview
+                        : last.body;
   if (me !== null && last.sender === me.id) return `${t.you}: ${body}`;
   if (room.kind === 'direct') return body;
   return `${room.members.find((m) => m.id === last.sender)?.nick ?? '—'}: ${body}`;
@@ -156,6 +159,7 @@ export function replyPreviewText(message: Pick<ChatMessage, 'body' | 'kind'>): s
   if (message.kind === 'pack') return t.pack.preview;
   if (message.kind === 'emote') return `${emoteFallback(message.body)} ${t.emotes.stickerPreview}`;
   if (message.kind === 'call') return strings.voice.call;
+  if (parseTouchShare(message.body) !== null) return strings.touch.chat.preview;
   return message.body.replace(/\s+/g, ' ').trim();
 }
 
@@ -186,7 +190,7 @@ export function activityGameLabel(
   return loader === null ? game : `${game} · ${strings.loaders.names[loader]}`;
 }
 
-/** "In Our base", "On play.hypixel.net", "Playing Minecraft 1.21.4", "Do not disturb", "Online" or "Offline". */
+/** "In Our base", "On play.hypixel.net", "Minecraft 1.21.4", "Do not disturb", "Online" or "Offline". */
 export function presenceText(
   person: Pick<FriendPerson, 'online' | 'status' | 'playing' | 'activity'>,
 ): string {
@@ -202,11 +206,11 @@ export function presenceText(
       return t.presence.onServer({ server: shownServerAddress(activity.server) });
     }
     const game = activityGameLabel(activity);
-    if (game !== null) return t.playing({ game });
+    if (game !== null) return game;
   }
   if (person.playing !== null) {
     const world = worldOfPresence(person.playing);
-    return world === null ? t.playing({ game: person.playing }) : t.inWorld({ name: world });
+    return world === null ? person.playing : t.inWorld({ name: world });
   }
   return status === 'dnd' ? t.presence.dnd : t.online;
 }

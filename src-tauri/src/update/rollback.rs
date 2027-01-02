@@ -33,6 +33,9 @@ struct Pending {
     /// The first start of this attempt has made its own copy of the records.
     #[serde(default)]
     backed_up: bool,
+    /// The launcher that handed the update over: what stopped it is left under its number.
+    #[serde(default)]
+    by: u32,
 }
 
 /// Shown once by the version the launcher went back to.
@@ -59,6 +62,7 @@ pub enum Start {
     /// before, which never saw `to` start: it did not install.
     NotInstalled {
         to: String,
+        by: u32,
     },
     /// Install `to` again: `failed` did not start.
     GoBack {
@@ -97,6 +101,7 @@ pub fn before_install(dir: &Path, from: &str, to: &str, from_revoked: bool) -> s
             starts: 0,
             from_revoked,
             backed_up: false,
+            by: std::process::id(),
         },
     )
 }
@@ -121,7 +126,10 @@ pub fn on_start(dir: &Path, current: &str) -> Start {
         // Still the version it started from, with no start of the new one and no
         // return from it: the installer never put it in place.
         if pending.from == current && pending.starts == 0 && went_back(dir, current).is_none() {
-            return Start::NotInstalled { to: pending.to };
+            return Start::NotInstalled {
+                to: pending.to,
+                by: pending.by,
+            };
         }
         return Start::Normal;
     }
@@ -252,7 +260,10 @@ mod tests {
         before_install(dir, "0.2.0", "0.3.0", false).unwrap();
         assert_eq!(
             on_start(dir, "0.2.0"),
-            Start::NotInstalled { to: "0.3.0".into() }
+            Start::NotInstalled {
+                to: "0.3.0".into(),
+                by: std::process::id()
+            }
         );
         assert_eq!(on_start(dir, "0.2.0"), Start::Normal, "told once");
 
@@ -312,6 +323,7 @@ mod tests {
                 starts: 9,
                 from_revoked: false,
                 backed_up: true,
+                by: 0,
             },
         )
         .unwrap();

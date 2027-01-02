@@ -147,6 +147,8 @@ struct Sample {
     ms: Option<u32>,
     sent: u64,
     lost: u64,
+    /// Bytes that came over the connection so far.
+    came: u64,
 }
 
 /// What the connection check shows of a guest's tunnel.
@@ -187,6 +189,7 @@ fn sample_of(connection: &Connection) -> Sample {
             .filter(|ms| *ms <= super::relays::MAX_MS),
         sent: stats.sent_packets,
         lost: stats.lost_packets,
+        came: stats.udp_rx.bytes,
     }
 }
 
@@ -215,26 +218,76 @@ const MIN_VISIT_SAMPLES: usize = 15;
 /// Maximum RTT samples kept per path (~20 min at 2 s intervals).
 const MAX_VISIT_SAMPLES: usize = 600;
 
+/// The first looks of a visit (a minute): the game joins and loads its first chunks.
+const JOINING_LOOKS: usize = 30;
+/// Bytes between two looks (about 0.5 Mbit/s) from which the line was busy.
+const BUSY_BYTES: u64 = 128 * 1024;
+/// A look this much later than planned: this computer had no time for the launcher.
+const LATE_BY: Duration = Duration::from_millis(200);
+/// The usual round trip from which a visit is laggy by itself (ms).
+const OK_RTT: u32 = 160;
+/// A round trip this much above the visit's calm one is a spike (ms).
+const SPIKE: u32 = 60;
+
+/// What went on between two looks, the likelier cause of a spike first.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum During {
+    /// The look itself came late.
+    Computer,
+    Joining,
+    /// The world's data filled the line.
+    Busy,
+    /// Little data, on time: the network's own.
+    Quiet,
+}
+
+const DURING: [(During, &str); 4] = [
+    (During::Computer, "computer"),
+    (During::Joining, "joining"),
+    (During::Busy, "busy"),
+    (During::Quiet, "quiet"),
+];
+
 #[derive(Default)]
 struct PathAccum {
-    rtts: Vec<u32>,
+    /// Each round trip with what went on when it was read.
+    rtts: Vec<(u32, During)>,
     seen: usize,
     sent_delta: u64,
     lost_delta: u64,
 }
 
 impl PathAccum {
-    fn push(&mut self, ms: Option<u32>, d_sent: u64, d_lost: u64) {
+    fn push(&mut self, ms: Option<u32>, d_sent: u64, d_lost: u64, during: During) {
         self.sent_delta = self.sent_delta.saturating_add(d_sent);
         self.lost_delta = self.lost_delta.saturating_add(d_lost);
         let Some(ms) = ms else { return };
         self.seen += 1;
         if self.rtts.len() < MAX_VISIT_SAMPLES {
-            self.rtts.push(ms);
+            self.rtts.push((ms, during));
         } else {
             let slot = self.seen.wrapping_mul(2_654_435_761) % MAX_VISIT_SAMPLES;
-            self.rtts[slot] = ms;
+            self.rtts[slot] = (ms, during);
         }
+    }
+
+    /// Why the visit was laggy: what went on at most of its spikes, or `far` when the way
+    /// was long without them, or `lost` for lost packets and connections alone.
+    /// `sorted` are the round trips from the shortest.
+    fn cause(sorted: &[(u32, During)], p50: u32) -> &'static str {
+        let calm = sorted[sorted.len() / 10].0;
+        let spikes = || sorted.iter().filter(|(ms, _)| *ms >= calm + SPIKE);
+        let mut most = (0, if p50 >= OK_RTT { "far" } else { "lost" });
+        // One look in twenty or fewer does not make a visit laggy (its jitter is a p95).
+        if spikes().count() * 20 >= sorted.len() {
+            for (during, word) in DURING {
+                let count = spikes().filter(|(_, d)| *d == during).count();
+                if count > most.0 {
+                    most = (count, word);
+                }
+            }
+        }
+        most.1
     }
 }
 
@@ -246,13 +299,15 @@ struct VisitSummary {
     jitter: &'static str,
     loss: &'static str,
     city: String,
-    is_laggy: bool,
+    /// Why, for a laggy visit.
+    lag: Option<&'static str>,
 }
 
 struct VisitMetrics {
     relay: PathAccum,
     direct: PathAccum,
-    last_counters: Option<(u64, u64)>,
+    last_counters: Option<(u64, u64, u64)>,
+    looks: usize,
     reconnects: u32,
     ever_direct: bool,
     fell_back_relay: bool,
@@ -266,6 +321,7 @@ impl VisitMetrics {
             relay: PathAccum::default(),
             direct: PathAccum::default(),
             last_counters: None,
+            looks: 0,
             reconnects: 0,
             ever_direct: false,
             fell_back_relay: false,
@@ -274,9 +330,15 @@ impl VisitMetrics {
         }
     }
 
-    /// Records one 2-second connection sample. Returns `true` once if the
-    /// connection fell back from a direct path to a relay.
-    fn record(&mut self, path: Option<PathKind>, sample: Sample, relay_url: Option<&str>) -> bool {
+    /// Records one 2-second connection sample, `late` after its time. Returns `true`
+    /// once if the connection fell back from a direct path to a relay.
+    fn record(
+        &mut self,
+        path: Option<PathKind>,
+        sample: Sample,
+        late: Duration,
+        relay_url: Option<&str>,
+    ) -> bool {
         if relay_url.is_some() {
             self.relay_city = relays::city_code(relay_url);
         }
@@ -291,20 +353,30 @@ impl VisitMetrics {
             }
             _ => {}
         }
-        let (d_sent, d_lost) = match self.last_counters {
-            Some((prev_sent, prev_lost))
+        let (d_sent, d_lost, d_came) = match self.last_counters {
+            Some((prev_sent, prev_lost, prev_came))
                 if sample.sent >= prev_sent && sample.lost >= prev_lost =>
             {
                 let ds = sample.sent - prev_sent;
                 let dl = (sample.lost - prev_lost).min(ds);
-                (ds, dl)
+                (ds, dl, sample.came.saturating_sub(prev_came))
             }
-            _ => (0, 0),
+            _ => (0, 0, 0),
         };
-        self.last_counters = Some((sample.sent, sample.lost));
+        self.last_counters = Some((sample.sent, sample.lost, sample.came));
+        self.looks += 1;
+        let during = if late >= LATE_BY {
+            During::Computer
+        } else if self.looks <= JOINING_LOOKS {
+            During::Joining
+        } else if d_came >= BUSY_BYTES {
+            During::Busy
+        } else {
+            During::Quiet
+        };
         match path {
-            Some(PathKind::Relay) => self.relay.push(sample.ms, d_sent, d_lost),
-            Some(PathKind::Direct) => self.direct.push(sample.ms, d_sent, d_lost),
+            Some(PathKind::Relay) => self.relay.push(sample.ms, d_sent, d_lost, during),
+            Some(PathKind::Direct) => self.direct.push(sample.ms, d_sent, d_lost, during),
             None => {}
         }
         fell_back_now
@@ -330,8 +402,8 @@ impl VisitMetrics {
         }
         let mut sorted = acc.rtts.clone();
         sorted.sort_unstable();
-        let p50 = sorted[(sorted.len() - 1) / 2];
-        let p95 = sorted[(sorted.len() * 95).div_ceil(100).saturating_sub(1)];
+        let p50 = sorted[(sorted.len() - 1) / 2].0;
+        let p95 = sorted[(sorted.len() * 95).div_ceil(100).saturating_sub(1)].0;
         let jitter = p95.saturating_sub(p50);
         let loss_pct = if acc.sent_delta > 0 {
             (acc.lost_delta as f64 * 100.0) / (acc.sent_delta as f64)
@@ -339,7 +411,7 @@ impl VisitMetrics {
             0.0
         };
         let smooth = p50 < 100 && jitter < 30 && loss_pct < 1.0 && self.reconnects == 0;
-        let ok = p50 < 160 && jitter < 60 && loss_pct < 2.5 && self.reconnects <= 1;
+        let ok = p50 < OK_RTT && jitter < 60 && loss_pct < 2.5 && self.reconnects <= 1;
         let (quality, is_laggy) = match (is_relay, smooth, ok) {
             (true, true, _) => ("relay_smooth", false),
             (true, false, true) => ("relay_ok", false),
@@ -355,7 +427,7 @@ impl VisitMetrics {
             jitter: jitter_bucket(jitter),
             loss: loss_bucket(loss_pct),
             city: self.relay_city.clone(),
-            is_laggy,
+            lag: is_laggy.then(|| PathAccum::cause(&sorted, p50)),
         })
     }
 
@@ -449,11 +521,15 @@ impl Shared {
             count_area(crate::stats::Area::WorldRelayJitter, summary.jitter);
             count_area(crate::stats::Area::WorldRelayLoss, summary.loss);
             count_area(crate::stats::Area::WorldRelayCity, &summary.city);
-            if summary.is_laggy {
+            if let Some(lag) = summary.lag {
                 count_area(crate::stats::Area::WorldRelayCityLaggy, &summary.city);
+                count_area(crate::stats::Area::WorldRelayLag, lag);
             }
         } else {
             count_area(crate::stats::Area::WorldDirectRtt, summary.rtt);
+            if let Some(lag) = summary.lag {
+                count_area(crate::stats::Area::WorldDirectLag, lag);
+            }
         }
     }
 }
@@ -668,7 +744,9 @@ async fn watch(
     // Since when the service has said that no one hosts the room.
     let mut unhosted: Option<Instant> = None;
     loop {
+        let planned = Instant::now() + PATH_EVERY;
         tokio::time::sleep(PATH_EVERY).await;
+        let late = planned.elapsed();
         let current = lock(&connection).clone();
         if current.close_reason().is_none() {
             wait = RECONNECT_FIRST;
@@ -684,7 +762,7 @@ async fn watch(
                 samples.push_back(sample);
             }
             let relay_now = lock(&shared.relay).clone();
-            if lock(&shared.metrics).record(now, sample, relay_now.as_deref()) {
+            if lock(&shared.metrics).record(now, sample, late, relay_now.as_deref()) {
                 count_world("fell_back_relay");
             }
             let changed = std::mem::replace(&mut *lock(&shared.path), now) != now;
@@ -856,6 +934,10 @@ fn told(world: Option<World>, way: Way) -> super::rejoin::State {
         (Way::GivenUp, _) => State::Closed,
         (_, Some(World::Restarting)) => State::Restarting,
         (Way::Lost, _) => State::Away,
+        // The host's session ran out while its tunnel had not yet timed out: its
+        // internet is gone, and the broken way follows within the idle timeout. A
+        // host that closes the world ends the tunnel at once.
+        (Way::Open, Some(World::NotHosted)) => State::Away,
         (_, Some(World::NotHosted)) => State::Closed,
         (_, Some(World::Hosted) | None) => State::Open,
     }
@@ -996,10 +1078,13 @@ mod tests {
         let of = |way| worlds.map(|world| told(world, way));
         assert_eq!(
             of(Way::Open),
-            [State::Open, State::Closed, State::Restarting, State::Open]
+            [State::Open, State::Away, State::Restarting, State::Open]
         );
         // The host closed the world: closed once the service says so as well.
-        assert_eq!(of(Way::Ended), of(Way::Open));
+        assert_eq!(
+            of(Way::Ended),
+            [State::Open, State::Closed, State::Restarting, State::Open]
+        );
         // The host's internet is gone and its session ran out: not closed.
         assert_eq!(
             of(Way::Lost),
@@ -1014,6 +1099,7 @@ mod tests {
             ms: Some(40),
             sent,
             lost,
+            came: 0,
         };
         let mut samples = std::collections::VecDeque::new();
         assert_eq!(lost_tenths(&samples), None, "nothing looked at yet");
@@ -1105,7 +1191,9 @@ mod tests {
                     ms: Some(45),
                     sent: i * 100,
                     lost: 0,
+                    came: 0,
                 },
+                Duration::ZERO,
                 None,
             ));
         }
@@ -1118,7 +1206,9 @@ mod tests {
                 ms: Some(45),
                 sent: 2000,
                 lost: 0,
+                came: 0,
             },
+            Duration::ZERO,
             None,
         );
         let first = m.take_summary().unwrap();
@@ -1131,7 +1221,7 @@ mod tests {
                 jitter: "<15",
                 loss: "<0.5",
                 city: "ist".to_owned(),
-                is_laggy: false,
+                lag: None,
             }
         );
         assert_eq!(m.take_summary(), None, "second flush is a no-op");
@@ -1148,7 +1238,9 @@ mod tests {
                     ms: Some(35),
                     sent: i * 100,
                     lost: 0,
+                    came: 0,
                 },
+                Duration::ZERO,
                 None,
             ));
         }
@@ -1159,7 +1251,9 @@ mod tests {
                     ms: Some(70),
                     sent: 400,
                     lost: 0,
+                    came: 0,
                 },
+                Duration::ZERO,
                 None,
             ),
             "first Direct -> Relay transition signals fallback"
@@ -1173,7 +1267,9 @@ mod tests {
                         ms: Some(75),
                         sent: i * 200,
                         lost: i * 2, // ~1% post-reconnect loss -> ~0.96% overall
+                        came: 0,
                     },
+                    Duration::ZERO,
                     None,
                 ),
                 "fallback fires at most once per visit"
@@ -1185,7 +1281,7 @@ mod tests {
         assert_eq!(s.jitter, "<15");
         assert_eq!(s.loss, "0.5-2");
         assert_eq!(s.city, "ams");
-        assert!(!s.is_laggy);
+        assert_eq!(s.lag, None);
 
         // High RTT + jitter + loss classifies as relay_laggy.
         let mut laggy = VisitMetrics::new(Some("https://gru1.relay.lapi.sh"));
@@ -1197,7 +1293,9 @@ mod tests {
                     ms: Some(ms),
                     sent: i * 100,
                     lost: i * 6, // 6% loss
+                    came: 0,
                 },
+                Duration::ZERO,
                 None,
             );
         }
@@ -1207,7 +1305,7 @@ mod tests {
         assert_eq!(l.jitter, "100+");
         assert_eq!(l.loss, "5+");
         assert_eq!(l.city, "gru");
-        assert!(l.is_laggy);
+        assert_eq!(l.lag, Some("joining"));
 
         // Dominant direct visit emits direct_smooth.
         let mut direct = VisitMetrics::new(Some("https://relay.lapi.sh"));
@@ -1218,7 +1316,9 @@ mod tests {
                     ms: Some(25),
                     sent: i * 100,
                     lost: 0,
+                    came: 0,
                 },
+                Duration::ZERO,
                 None,
             );
         }
@@ -1226,6 +1326,42 @@ mod tests {
         assert!(!d.is_relay);
         assert_eq!(d.quality, "direct_smooth");
         assert_eq!(d.rtt, "<50");
-        assert!(!d.is_laggy);
+        assert_eq!(d.lag, None);
+    }
+    /// A relayed visit of 100 looks, `spikes` of them after the first minute at 300 ms.
+    fn visit(calm: u32, spikes: usize, came: u64, late: Duration) -> Option<&'static str> {
+        let mut m = VisitMetrics::new(Some("https://hkg1.relay.lapi.sh"));
+        let mut total = 0;
+        for i in 0..100 {
+            let spike = (JOINING_LOOKS..JOINING_LOOKS + spikes).contains(&i);
+            total += if spike { came } else { 1000 };
+            m.record(
+                Some(PathKind::Relay),
+                Sample {
+                    ms: Some(if spike { 300 } else { calm }),
+                    sent: i as u64 * 100,
+                    lost: 0,
+                    came: total,
+                },
+                if spike { late } else { Duration::ZERO },
+                None,
+            );
+        }
+        m.summarize().unwrap().lag
+    }
+
+    #[test]
+    fn a_laggy_visit_says_what_went_on_at_its_spikes() {
+        let on_time = Duration::ZERO;
+        assert_eq!(visit(70, 10, 1000, on_time), Some("quiet"));
+        assert_eq!(visit(70, 10, BUSY_BYTES, on_time), Some("busy"));
+        assert_eq!(visit(70, 10, BUSY_BYTES, LATE_BY), Some("computer"));
+        assert_eq!(visit(200, 0, 1000, on_time), Some("far"));
+        assert_eq!(
+            visit(200, 2, 1000, on_time),
+            Some("far"),
+            "two do not count"
+        );
+        assert_eq!(visit(70, 2, BUSY_BYTES, on_time), None, "not laggy");
     }
 }

@@ -11,6 +11,7 @@ import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.EquipmentSlot;
 import to.fenek.skins.core.CapeWave;
+import to.fenek.skins.core.Looks;
 
 /**
  * A cape that waves (Minecraft 1.20.2 to 1.21.1, as mc-26.3/screen's): the game's cape drawn
@@ -56,12 +57,15 @@ public final class WavyCape {
 
     /**
      * Draws the player's cape waving into {@code buffer}, where the game's {@code renderCloak}
-     * would draw it ({@code pose} already turned as the cape layer turns it).
+     * would draw it ({@code pose} already turned as the cape layer turns it). False when it is
+     * not drawn waving: then the caller draws the game's.
      */
-    public static void render(AbstractClientPlayer player, PoseStack pose, VertexConsumer buffer, int light,
+    public static boolean render(AbstractClientPlayer player, PoseStack pose, VertexConsumer buffer, int light,
             int overlay, float walk, float ticks) {
-        CapeWave.bends(walk, 0f, ticks, BENDS);
-        again(player, pose, buffer, light, overlay);
+        return GlowLayer.draw(Looks.Part.CAPE, pose, () -> {
+            CapeWave.bends(walk, 0f, ticks, BENDS);
+            again(player, pose, buffer, light, overlay);
+        });
     }
 
     /** The cape drawn last drawn again with the same bends: its glow. */

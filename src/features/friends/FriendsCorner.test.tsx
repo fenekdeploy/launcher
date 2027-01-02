@@ -2,15 +2,18 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { emit } from '@tauri-apps/api/event';
 import { mockIPC } from '@tauri-apps/api/mocks';
 import { describe, expect, it, vi } from 'vitest';
-import type {
-  AppSnapshot,
-  ChatMessage,
-  ChatRoom,
-  FriendsView,
-  McFriendsView,
+import {
+  type AppSnapshot,
+  type ChatMessage,
+  type ChatRoom,
+  FRIENDS_PROBLEMS,
+  type FriendsProblem,
+  type FriendsView,
+  type McFriendsView,
 } from '../../lib/contracts';
 import { Dialog } from '../../components/Dialog';
 import { addDialog, removeDialog } from '../../components/dialogStack';
+import { strings } from '../../lib/strings';
 import { instanceFixture, snapshotFixture } from '../../test/fixtures';
 import { iconPaths } from '../../test/icons';
 import { FENEK, FENEK_PICTURE } from './fenekStore';
@@ -571,7 +574,8 @@ describe('friends corner', () => {
     const input = within(panel).getByRole('textbox', { name: 'Add a friend by nick' });
     fireEvent.change(input, { target: { value: "x' OR 1=1; --" } });
     fireEvent.click(within(panel).getByRole('button', { name: 'Send request' }));
-    expect(await within(panel).findByRole('alert')).toHaveTextContent('No one has that nick.');
+    // No one has the nick: the invite says so and offers the player's own link.
+    expect(await within(panel).findByText("No one on Fenek is called x' OR 1=1; --")).toBeVisible();
     expect(calls.find((c) => c.cmd === 'friends_request')?.args).toEqual({ nick: "x' OR 1=1; --" });
     fireEvent.change(input, { target: { value: ' Alex ' } });
     fireEvent.click(within(panel).getByRole('button', { name: 'Send request' }));
@@ -716,7 +720,7 @@ describe('friends corner', () => {
     const panel = await openPanel();
     fireEvent.click(within(panel).getByRole('tab', { name: 'Friends' }));
     const list = within(panel).getByRole('tabpanel');
-    expect(within(list).getByText('Playing Minecraft 1.21.1 · Fabric')).toBeVisible();
+    expect(within(list).getByText('Minecraft 1.21.1 · Fabric')).toBeVisible();
     expect(within(list).queryAllByText('Online')).toHaveLength(0);
     const show = within(panel).getByRole('checkbox', { name: 'Let friends see when I’m online' });
     expect(show).toBeChecked();
@@ -860,7 +864,7 @@ describe('friends corner', () => {
     expect(within(panel).queryByText(/need a free launcher account/)).toBeNull();
     fireEvent.click(within(panel).getByRole('button', { name: 'Check again' }));
     expect(await within(panel).findByText(/Not confirmed yet/)).toBeVisible();
-    fireEvent.click(within(panel).getByRole('button', { name: 'Resend email' }));
+    fireEvent.click(within(panel).getByRole('button', { name: 'Send again' }));
     expect(await within(panel).findByText(/Email sent\. Check your spam/)).toBeVisible();
     expect(calls.map((c) => c.cmd)).toEqual(
       expect.arrayContaining(['launcher_account_recheck', 'launcher_account_resend_confirmation']),
@@ -1270,6 +1274,96 @@ describe('friends corner', () => {
     fireEvent.click(within(panel).getByRole('button', { name: 'Close' }));
     const again = await openPanel();
     expect(within(again).getByRole('list', { name: 'Alex' })).toBeVisible();
+  });
+
+  it('says every refusal in its own words', async () => {
+    let refusal: FriendsProblem = 'network';
+    setup(signedIn(), {
+      friends_request: () => {
+        // eslint-disable-next-line @typescript-eslint/only-throw-error -- the core's problem code, as IPC rejects
+        throw refusal;
+      },
+    });
+    const panel = await openPanel();
+    fireEvent.click(within(panel).getByRole('tab', { name: 'Friends' }));
+    const input = within(panel).getByRole('textbox', { name: 'Add a friend by nick' });
+    for (const problem of FRIENDS_PROBLEMS) {
+      refusal = problem;
+      fireEvent.change(input, { target: { value: 'Kira_7' } });
+      fireEvent.click(within(panel).getByRole('button', { name: 'Send request' }));
+      const words =
+        problem === 'no_such_nick'
+          ? strings.friends.bring.noneTitle({ nick: 'Kira_7' })
+          : strings.friends.problems[problem];
+      expect(await within(panel).findByText(words)).toBeVisible();
+    }
+  });
+
+  const until = Math.floor(Date.now() / 1000) + 86_400;
+  it.each([
+    [{ kind: 'mute', until }, 'A moderator has muted you. You can’t send messages until'],
+    [{ kind: 'ban', until }, 'A moderator has turned off friends and chats for you until'],
+    [{ kind: 'ban', until: 0 }, 'A moderator has blocked you from friends and chats.'],
+  ] as const)('says how long a moderator’s word holds: %o', async (sanction, start) => {
+    setup(signedIn({ sanction }));
+    const panel = await openPanel();
+    await waitFor(() => {
+      expect(panel).toHaveTextContent(start);
+    });
+  });
+
+  it('mutes a chat for a time', async () => {
+    setup(signedIn());
+    const panel = await openPanel();
+    fireEvent.click(within(panel).getByRole('button', { name: /^Alex/ }));
+    fireEvent.click(await within(panel).findByRole('button', { name: 'Chat actions' }));
+    fireEvent.click(within(panel).getByRole('menuitem', { name: 'Mute notifications' }));
+    expect(within(panel).getByRole('button', { name: '8 hours' })).toBeVisible();
+  });
+
+  it('offers to unmute a muted chat', async () => {
+    setup(signedIn({ rooms: [direct({ mutedUntil: -1 })] }));
+    const panel = await openPanel();
+    fireEvent.click(within(panel).getByRole('button', { name: /^Alex/ }));
+    fireEvent.click(await within(panel).findByRole('button', { name: 'Chat actions' }));
+    expect(
+      within(panel).getByRole('menuitem', { name: strings.friends.actions.unmuteRoom }),
+    ).toBeVisible();
+  });
+
+  it('answers, edits and deletes a message', async () => {
+    const t = strings.friends.actions;
+    setup(signedIn(), {
+      friends_messages: () => [
+        message(1, ME.id, 'See you at the castle'),
+        { ...message(2, ALEX.id, 'On my way'), replyTo: 9, reply: null },
+        {
+          ...message(3, ME.id, 'Bring torches'),
+          created: Math.floor(Date.now() / 1000),
+          editedAt: Math.floor(Date.now() / 1000),
+        },
+      ],
+    });
+    const panel = await openPanel();
+    fireEvent.click(within(panel).getByRole('button', { name: /^Alex/ }));
+    const list = await screen.findByRole('list', { name: 'Alex' });
+    await within(list).findByText('On my way');
+    const mine = within(list).getByText('Bring torches').closest('li') as HTMLElement;
+    const theirs = within(list).getByText('On my way').closest('li') as HTMLElement;
+    fireEvent.click(within(theirs).getByRole('button', { name: t.reply }));
+    expect(within(panel).getByText(t.replyingTo({ nick: 'Alex' }))).toBeVisible();
+    fireEvent.click(within(mine).getByRole('button', { name: t.edit }));
+    expect(within(panel).getByText(t.editing)).toBeVisible();
+    fireEvent.click(within(mine).getByRole('button', { name: t.delete }));
+    expect(within(panel).getByText(t.confirmDelete)).toBeVisible();
+  });
+
+  it('lists who is blocked and lets them back', async () => {
+    setup(signedIn({ blocked: [{ ...NOTCH, at: 1, online: false, playing: null }] }));
+    const panel = await openPanel();
+    fireEvent.click(within(panel).getByRole('tab', { name: 'Friends' }));
+    expect(within(panel).getByRole('button', { name: /Unblock/ })).toBeVisible();
+    expect(within(panel).getByText(strings.friends.blocked)).toBeVisible();
   });
 
   it('closes only the chat menu with Escape, and blocks after a question', async () => {

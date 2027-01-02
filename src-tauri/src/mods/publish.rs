@@ -693,6 +693,31 @@ pub fn lost() -> LauncherError {
     )
 }
 
+/// How often the catalog is asked again for a place while it takes in other players'
+/// packs, and how many times: five minutes in all, then the player is told.
+const PLACE_EVERY: std::time::Duration = std::time::Duration::from_secs(15);
+const PLACE_ASKS: u32 = 20;
+
+/// Whether to ask the catalog once more to take a pack in, after `asked` waits: every
+/// place there is taken now (`busy`), so the launcher waits in the player's stead. Then
+/// it returns once the wait is over.
+pub async fn waits_for_place(
+    (status, answer): (u16, &Value),
+    asked: u32,
+    cancel: &CancelToken,
+) -> LauncherResult<bool> {
+    if status != 429 || answer["error"] != "busy" || asked >= PLACE_ASKS {
+        return Ok(false);
+    }
+    tokio::select! {
+        () = tokio::time::sleep(PLACE_EVERY) => Ok(true),
+        () = cancel.cancelled() => Err(LauncherError::new(
+            ErrorCode::OperationCancelled,
+            "Publishing was cancelled.",
+        )),
+    }
+}
+
 pub fn problem(status: u16, code: &str) -> Option<LauncherError> {
     let error = match (status, code) {
         (409, "version_exists") => LauncherError::invalid_input(
@@ -713,6 +738,10 @@ pub fn problem(status: u16, code: &str) -> Option<LauncherError> {
         (429, "too_many_packs") => LauncherError::new(
             ErrorCode::RateLimited,
             "Your account has already published 5 new modpacks today. Try again tomorrow.",
+        ),
+        (429, "too_many_files") => LauncherError::new(
+            ErrorCode::RateLimited,
+            "Your account has already shared 15 new files today. Try again tomorrow.",
         ),
         (429, "too_many_versions") => LauncherError::new(
             ErrorCode::RateLimited,

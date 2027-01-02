@@ -29,6 +29,10 @@ const PROBE_TIMEOUT: Duration = Duration::from_secs(2);
 /// more than [`PROBE_TIMEOUT`] left once in a while, so they were never timed.
 /// It is not counted, so it may take longer.
 const FIRST_TIMEOUT: Duration = Duration::from_secs(8);
+/// A relay that answered once but was not timed yet is tried again until this.
+const PROBE_MOST: Duration = Duration::from_secs(10);
+/// Between two such tries, for a line that refuses at once.
+const PROBE_PAUSE: Duration = Duration::from_millis(250);
 /// A round trip longer than this is not counted.
 pub const MAX_MS: u32 = 10_000;
 /// "Check again" measures anew at most this often.
@@ -244,39 +248,56 @@ impl RelayTimes {
 
 /// The shortest of the later round trips of [`PROBES`] requests to the
 /// relay's `/ping`, in milliseconds (at least 1).
+///
+/// A line that stalls for a moment stops only a near relay's short requests: a far one
+/// is still at its first, which waits longer. So a relay that answered once is opened
+/// anew, until one round trip is counted or [`PROBE_MOST`] is over.
 async fn probe(http: &reqwest::Client, url: &str) -> Option<u32> {
     let ping = format!("{}/ping", url.trim_end_matches('/'));
+    let begun = Instant::now();
     let mut best: Option<Duration> = None;
-    for probe in 0..PROBES {
-        let started = Instant::now();
-        let wait = if probe == 0 {
-            FIRST_TIMEOUT
-        } else {
-            PROBE_TIMEOUT
-        };
-        let answered = async {
-            let answer = http.get(&ping).timeout(wait).send().await.ok()?;
-            if !answer.status().is_success() {
+    let mut answered = false;
+    while best.is_none() {
+        let first = FIRST_TIMEOUT.min(PROBE_MOST.saturating_sub(begun.elapsed()));
+        if !answers(http, &ping, first).await {
+            // Not there, or refuses; one that answered before gets the time left.
+            if !answered || begun.elapsed() >= PROBE_MOST {
                 return None;
             }
-            // The body is the relay's own few bytes.
-            let _ = answer.bytes().await;
-            Some(())
-        };
-        if answered.await.is_none() {
-            // A later request that failed ends the timing with what it has.
-            if probe == 0 {
-                return None;
-            }
-            break;
+            tokio::time::sleep(PROBE_PAUSE).await;
+            continue;
         }
-        if probe > 0 {
+        answered = true;
+        for _ in 1..PROBES {
+            let started = Instant::now();
+            // One that failed ends the timing with what it has.
+            if !answers(http, &ping, PROBE_TIMEOUT).await {
+                break;
+            }
             let took = started.elapsed();
             best = Some(best.map_or(took, |b| b.min(took)));
+        }
+        if best.is_none() {
+            if begun.elapsed() >= PROBE_MOST {
+                return None;
+            }
+            tokio::time::sleep(PROBE_PAUSE).await;
         }
     }
     let ms = u32::try_from(best?.as_millis()).ok()?.max(1);
     (ms <= MAX_MS).then_some(ms)
+}
+
+/// Whether `ping` answers well within `wait`.
+async fn answers(http: &reqwest::Client, ping: &str, wait: Duration) -> bool {
+    match http.get(ping).timeout(wait).send().await {
+        Ok(answer) if answer.status().is_success() => {
+            // The body is the relay's own few bytes.
+            let _ = answer.bytes().await;
+            true
+        }
+        _ => false,
+    }
 }
 
 #[cfg(test)]
@@ -464,5 +485,54 @@ mod tests {
             .await
             .unwrap();
         assert!((1..100).contains(&ms), "{ms}");
+    }
+
+    /// A relay `far` away on a line that carries nothing in `quiet`, counted from `start`.
+    async fn behind_a_stall(
+        far: Duration,
+        start: Instant,
+        quiet: std::ops::Range<Duration>,
+    ) -> String {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let address = listener.local_addr().unwrap();
+        tokio::spawn(async move {
+            while let Ok((mut socket, _)) = listener.accept().await {
+                let quiet = quiet.clone();
+                tokio::spawn(async move {
+                    let mut buffer = [0u8; 4096];
+                    while let Ok(read) = socket.read(&mut buffer).await {
+                        if read == 0 {
+                            break;
+                        }
+                        tokio::time::sleep(far).await;
+                        if quiet.contains(&start.elapsed()) {
+                            tokio::time::sleep(quiet.end.saturating_sub(start.elapsed())).await;
+                        }
+                        let answer = "HTTP/1.1 200 OK\r\ncontent-length: 0\r\n\r\n";
+                        if socket.write_all(answer.as_bytes()).await.is_err() {
+                            break;
+                        }
+                    }
+                });
+            }
+        });
+        format!("http://{address}")
+    }
+
+    /// The near relay is already past its first, patient request when the line stalls, the
+    /// far one is not: the near one alone went untimed, and friends side by side played
+    /// through another continent.
+    #[tokio::test]
+    async fn a_line_that_stalls_does_not_hide_the_near_relay() {
+        // Made first: reading the system's certificates takes longer than the near relay.
+        let times = RelayTimes::new("test").unwrap();
+        let start = Instant::now();
+        let quiet = Duration::from_millis(30)..Duration::from_millis(2_600);
+        let near = behind_a_stall(Duration::from_millis(20), start, quiet.clone()).await;
+        let far = behind_a_stall(Duration::from_millis(200), start, quiet).await;
+        let (near, far) = tokio::join!(probe(&times.http, &near), probe(&times.http, &far));
+        let (near, far) = (near.expect("the near relay is timed"), far.unwrap());
+        assert!((20..150).contains(&near), "{near}");
+        assert!(near < far, "{near} {far}");
     }
 }

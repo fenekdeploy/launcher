@@ -39,11 +39,9 @@
 }
 
 .state {
-  overflow: hidden;
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .actions {

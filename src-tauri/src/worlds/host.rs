@@ -409,6 +409,10 @@ pub fn start(
         port,
         rcon_port,
         rcon_password,
+        most_view_distance: memory::most_view_distance(
+            launch.server_heap_mib,
+            world.pack.is_some(),
+        ),
     };
     world::prepare_run(root, &world, &binding, launch.members, launch.owner)?;
     set_mutation(
@@ -886,7 +890,8 @@ impl HostedServer {
                 return Err(server_error(
                     ErrorCode::AppBusy,
                     "Another program is using the world's port. Start the world again.",
-                ));
+                )
+                .with_detail(super::app::BUSY_WITH, "port"));
             }
             Waited::EulaRequired => {
                 return Err(server_error(

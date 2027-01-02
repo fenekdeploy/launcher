@@ -167,6 +167,10 @@
   overflow-wrap: anywhere;
 }
 
+.nameLong {
+  font-size: var(--font-size-md);
+}
+
 .name:focus {
   outline: none;
 }
@@ -575,8 +579,52 @@ button.itemName:focus-visible {
   block-size: 14px;
   margin-inline-start: 2px;
 }
+.trailerRowWide {
+  inline-size: 7rem;
+  aspect-ratio: 16 / 9;
+}
 .trailerRowWords {
   font-weight: 600;
+}
+/* The long video review and the short trailer over the written review, each named. */
+.videoTile {
+  display: grid;
+  gap: var(--space-1);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.videoTile .thumb {
+  cursor: pointer;
+}
+.videoTile:hover .trailerPlay {
+  background: #f1f1f1;
+}
+.videoTile:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+  border-radius: var(--radius-sm);
+}
+.videoWords {
+  display: grid;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+.videoWords > span {
+  color: var(--color-accent-text);
+  font-size: var(--font-size-sm);
+}
+.trailerVideoWide {
+  display: block;
+  inline-size: 100%;
+  max-block-size: 70vh;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-sm);
+  background: #000;
 }
 .trailerVideo {
   display: block;

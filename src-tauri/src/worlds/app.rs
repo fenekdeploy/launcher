@@ -118,6 +118,17 @@ pub struct HostingView {
     /// What the owner can do after too many crashes, with the ending
     /// [`Ending::GaveUp`].
     pub rescue: Option<RescueView>,
+    /// Whether a game in a friend's world fits beside this one.
+    pub beside: Beside,
+}
+
+/// Whether this computer has the memory for a game in a friend's world beside its own open
+/// one, by whether that world has mods.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Beside {
+    pub plain: bool,
+    pub modded: bool,
 }
 
 /// Why the server restarted by itself.
@@ -441,6 +452,12 @@ struct Hosting {
     /// What a restart starts the server with again.
     java: install::ServerJava,
     server_heap_mib: u32,
+    physical_memory_bytes: u64,
+    /// The memory counted for the host's game beside the server (zero when it plays
+    /// nowhere here), the same for a restart.
+    game_heap_mib: u32,
+    /// Holds the host's game to its share of the memory until the world closes.
+    _game_limit: Vec<Arc<crate::state::RoomHeap>>,
     owner: Nick,
     restart: Mutex<Option<RestartView>>,
     rescue: Mutex<Option<RescueView>>,
@@ -466,6 +483,9 @@ struct Inner {
     cancel: Option<CancelToken>,
     hosting: Option<Arc<Hosting>>,
     guest: Option<Arc<RoomGuest>>,
+    /// Holds games to what the open world here leaves them while this computer is a guest
+    /// too; none once either ends.
+    guest_limit: Option<Arc<crate::state::RoomHeap>>,
     failed: Option<String>,
     told: Option<Instant>,
     /// A backup, restore, import or export runs ([`Worlds::claim`]).
@@ -558,11 +578,54 @@ pub struct Worlds {
     pub(super) waiting: super::waiting::Waiting,
 }
 
-pub(super) fn busy() -> LauncherError {
+/// The detail of a refusal that names what this computer is busy with, a word of
+/// [`crate::stats::usage::WORLD_BUSY`].
+pub const BUSY_WITH: &str = "busyWith";
+
+pub(super) fn busy(with: &str) -> LauncherError {
     LauncherError::new(
         ErrorCode::AppBusy,
         "This computer is already in a room. Leave it first.",
     )
+    .with_detail(BUSY_WITH, with)
+}
+
+/// The room this computer is in or getting ready for, or the change of a world's files
+/// that runs: why it cannot be in another one now.
+fn taken(inner: &Inner) -> Option<LauncherError> {
+    if inner.preparing.is_some() || inner.handoff_cancel.is_some() {
+        Some(busy("preparing"))
+    } else if inner.hosting.is_some() {
+        Some(busy("hosting"))
+    } else if inner.guest.is_some() {
+        Some(busy("guest"))
+    } else if inner.maintenance {
+        Some(changing())
+    } else {
+        None
+    }
+}
+
+/// Whether `stage` of `room` goes beside the room hosted here or the one this computer is a
+/// guest in: the player's own open world, whose server runs apart from the game, and one
+/// friend's world go together.
+fn goes_beside(stage: Stage, room: &str, hosting: Option<&str>, guest: Option<&str>) -> bool {
+    match (stage, hosting, guest) {
+        (Stage::Joining, Some(here), None) | (Stage::Server, None, Some(here)) => here != room,
+        _ => false,
+    }
+}
+
+/// Why this computer cannot begin `stage` for `room` now.
+fn in_the_way(inner: &Inner, room: &str, stage: Stage) -> Option<LauncherError> {
+    let hosting = inner.hosting.as_ref().map(|h| h.room.as_str());
+    let guest = inner.guest.as_ref().map(|g| g.room());
+    let idle = inner.preparing.is_none() && inner.handoff_cancel.is_none() && !inner.maintenance;
+    if idle && goes_beside(stage, room, hosting, guest) {
+        None
+    } else {
+        taken(inner)
+    }
 }
 
 pub(super) fn changing() -> LauncherError {
@@ -570,6 +633,7 @@ pub(super) fn changing() -> LauncherError {
         ErrorCode::AppBusy,
         "A world is being copied. Wait for it to finish.",
     )
+    .with_detail(BUSY_WITH, "changing")
 }
 
 pub(super) fn called_off() -> LauncherError {
@@ -584,6 +648,7 @@ fn hosted() -> LauncherError {
         ErrorCode::AppBusy,
         "This world is open right now. Close it first.",
     )
+    .with_detail(BUSY_WITH, "world_open")
 }
 
 /// Runs file work off the async threads.
@@ -868,18 +933,7 @@ impl Worlds {
     /// Why this computer cannot open a room now: it is in one, getting
     /// ready for one, or changing a world.
     pub(super) fn occupied(&self) -> Option<LauncherError> {
-        let inner = lock(&self.inner);
-        if inner.preparing.is_some()
-            || inner.hosting.is_some()
-            || inner.guest.is_some()
-            || inner.handoff_cancel.is_some()
-        {
-            Some(busy())
-        } else if inner.maintenance {
-            Some(changing())
-        } else {
-            None
-        }
+        taken(&lock(&self.inner))
     }
 
     pub(super) fn on_change(self: &Arc<Self>) -> Arc<dyn Fn() + Send + Sync> {
@@ -906,20 +960,15 @@ impl Worlds {
         let cancel = CancelToken::new();
         // The player's own world opened for friends is a room too.
         if self.solo.busy() {
-            return Err(busy());
+            return Err(busy("own_world"));
         }
         {
             let mut inner = lock(&self.inner);
-            if inner.preparing.is_some()
-                || inner.hosting.is_some()
-                || inner.starting.is_some()
-                || inner.guest.is_some()
-                || inner.handoff_cancel.is_some()
-            {
-                return Err(busy());
+            if let Some(error) = in_the_way(&inner, room, stage) {
+                return Err(error);
             }
-            if inner.maintenance {
-                return Err(changing());
+            if inner.starting.is_some() {
+                return Err(busy("preparing"));
             }
             inner.preparing = Some(Preparing {
                 room: room.to_owned(),
@@ -1336,7 +1385,9 @@ impl Worlds {
                 .activity()
                 .hold_instance(OperationKind::Backup, instance.id)?;
             let built = match &instance.loader {
-                Some(loader) => Some(build_pack(state, mods, &root, &instance, loader).await?),
+                Some(loader) => {
+                    Some(build_pack(&self.client, state, mods, &root, &instance, loader).await?)
+                }
                 None => None,
             };
             let root = root.clone();
@@ -1386,7 +1437,8 @@ impl Worlds {
                 let permit = state
                     .activity()
                     .hold_instance(OperationKind::Backup, instance.id)?;
-                let built = build_pack(state, mods, &root, &instance, &loader).await?;
+                let built =
+                    build_pack(&self.client, state, mods, &root, &instance, &loader).await?;
                 let (root, name) = (root.clone(), name.to_owned());
                 let created = blocking(move || {
                     let created = world::create(&root, &name, &instance.version_id, settings)?;
@@ -1508,7 +1560,7 @@ impl Worlds {
         let permit = state
             .activity()
             .hold_instance(OperationKind::Backup, instance.id)?;
-        let built = build_pack(state, mods, &root, &instance, &loader).await?;
+        let built = build_pack(&self.client, state, mods, &root, &instance, &loader).await?;
         let preview = blocking(move || update::preview(&root, &found, &built)).await;
         drop(permit);
         preview
@@ -1531,6 +1583,10 @@ impl Worlds {
         expected: &str,
         choices: std::collections::HashMap<String, update::Keep>,
     ) -> LauncherResult<()> {
+        // An update also tries the world on a second server: nothing else goes beside it.
+        if let Some(error) = self.occupied() {
+            return Err(error);
+        }
         let cancel = self.begin(room, Stage::Server)?;
         let result = self
             .update_inner(
@@ -1575,7 +1631,7 @@ impl Worlds {
             let permit = state
                 .activity()
                 .hold_instance(OperationKind::Backup, instance.id)?;
-            let built = build_pack(state, mods, &root, &instance, &loader).await?;
+            let built = build_pack(&self.client, state, mods, &root, &instance, &loader).await?;
             let (root, expected) = (root.clone(), expected.to_owned());
             let staged =
                 blocking(move || update::stage(&root, &current, built, &expected, &choices)).await;
@@ -1682,6 +1738,39 @@ impl Worlds {
             .map_or(0, |i| state.heap_for_launch(&i))
     }
 
+    /// The heap of the game this computer plays, or may start, as a guest of `room`: an
+    /// installation of the player's own, or one not made yet, counts as one with mods.
+    fn guest_game_heap(&self, state: &AppState, room: &str) -> u32 {
+        match self.room_game_heap(state, room) {
+            0 => u32::try_from(super::memory::LEAST_MODDED_GAME_HEAP.get()).unwrap_or(u32::MAX),
+            mib => mib,
+        }
+    }
+
+    /// Whether the player's own world could open on this computer now: also beside a
+    /// friend's world it is a guest in, where the memory is enough for both.
+    pub fn can_open(&self, state: &AppState) -> bool {
+        if !self.busy() {
+            return true;
+        }
+        let guest = {
+            let inner = lock(&self.inner);
+            if in_the_way(&inner, "", Stage::Server).is_some() {
+                return false;
+            }
+            inner.guest.as_ref().map(|g| g.room().to_owned())
+        };
+        guest.is_some_and(|room| {
+            !self.solo.busy()
+                && super::memory::server_beside(
+                    physical_memory(),
+                    self.guest_game_heap(state, &room),
+                    true,
+                )
+                .is_ok()
+        })
+    }
+
     /// Hosts `room` from its world on this computer: gets the server and Java
     /// ready, starts the server, then the room's session and the tunnel. A
     /// world with mods publishes its room pack with `publish` first, once per
@@ -1756,18 +1845,61 @@ impl Worlds {
                 .await?;
         }
         let physical = physical_memory();
-        let game_heap = self.room_game_heap(state, &room.id);
+        let modded = prepared.pack.is_some();
+        let guest = lock(&self.inner)
+            .guest
+            .as_ref()
+            .map(|g| g.room().to_owned());
+        // The memory counted for the host's game beside the server: a restart counts the
+        // same, and the game takes no more while the world is open.
+        let (share, game_counted) = match self.room_game_heap(state, &room.id) {
+            // A game in a friend's world has its memory already.
+            _ if let Some(guest) = &guest => {
+                let game = self.guest_game_heap(state, guest);
+                let server = super::memory::server_beside(physical, game, modded)?;
+                let share = super::memory::Share {
+                    game_heap_mib: 0,
+                    server_heap_mib: server,
+                };
+                (share, game)
+            }
+            // The room's installation is made when the host first plays: what such a game
+            // would get. Only a count that failed leaves the game out; too little memory is
+            // refused as on every later opening.
+            0 => {
+                let mods = prepared
+                    .pack
+                    .as_ref()
+                    .map_or(0, |p| u32::try_from(p.mods().count()).unwrap_or(u32::MAX));
+                let wish = state
+                    .recommend_memory(&room.minecraft, modded, mods)
+                    .map_or(0, |r| r.mib);
+                let share = super::memory::share(physical, wish, modded)?;
+                (share, share.game_heap_mib)
+            }
+            game => {
+                let share = super::memory::share(physical, game, modded)?;
+                (share, share.game_heap_mib)
+            }
+        };
+        // The host's game takes no more than its share while the world is open. Beside a
+        // friend's world it may be any game here (this room's, the friend's room's or one of
+        // no room), each up to all that is left beside the server.
+        let game_limit = match &guest {
+            Some(_) => vec![state.limit_room_heap(
+                None,
+                super::memory::left_for_game(physical, share.server_heap_mib),
+            )],
+            None if game_counted > 0 => vec![state.limit_room_heap(Some(&room.id), game_counted)],
+            None => Vec::new(),
+        };
         let members = [nick];
         let launch = host::Launch {
             root: &root,
             world_id,
             java: &java,
-            server_heap_mib: if prepared.pack.is_some() {
-                super::memory::DEFAULT_MODDED_SERVER_HEAP_MIB
-            } else {
-                super::memory::DEFAULT_SERVER_HEAP_MIB
-            },
-            game_heap_mib: game_heap,
+            server_heap_mib: share.server_heap_mib,
+            game_heap_mib: share.game_heap_mib,
             physical_memory_bytes: physical,
             members: &members,
             owner: Some(&members[0]),
@@ -1880,6 +2012,9 @@ impl Worlds {
             room: room.id.clone(),
             java: java.clone(),
             server_heap_mib: launch.server_heap_mib,
+            physical_memory_bytes: physical,
+            game_heap_mib: game_counted,
+            _game_limit: game_limit,
             owner: members[0].clone(),
             restart: Mutex::new(None),
             rescue: Mutex::new(None),
@@ -1938,6 +2073,7 @@ impl Worlds {
                     .is_some_and(|h| Arc::ptr_eq(h, &hosting))
                 {
                     inner.hosting = None;
+                    inner.guest_limit = None;
                 }
             }
             if back_up {
@@ -2079,7 +2215,7 @@ impl Worlds {
             world_id,
             java: &hosting.java,
             server_heap_mib: hosting.server_heap_mib,
-            game_heap_mib: self.room_game_heap(state, &hosting.room),
+            game_heap_mib: hosting.game_heap_mib,
             physical_memory_bytes: physical_memory(),
             members: &members,
             owner: Some(&members[0]),
@@ -2295,6 +2431,21 @@ impl Worlds {
         if !room.hosting {
             return Err(Problem::NotHosting.into());
         }
+        let hosting = lock(&self.inner).hosting.clone();
+        let limit = match hosting {
+            Some(hosting) => {
+                let left = super::memory::left_for_game(
+                    hosting.physical_memory_bytes,
+                    hosting.server_heap_mib,
+                );
+                let modded = room.custom_mods || room.pack.is_some();
+                if !super::memory::enough_for_game(left, modded) {
+                    return Err(busy("hosting"));
+                }
+                Some(state.limit_room_heap(None, left))
+            }
+            None => None,
+        };
         let (relays, times) = self.relays().await;
         let endpoint = bind(
             relay_reach(&relays, state.settings().worlds_relay_only),
@@ -2313,13 +2464,20 @@ impl Worlds {
             self.on_change(),
         )
         .await?;
-        lock(&self.inner).guest = Some(Arc::new(guest));
+        let mut inner = lock(&self.inner);
+        inner.guest = Some(Arc::new(guest));
+        // The own world may have closed meanwhile.
+        inner.guest_limit = limit.filter(|_| inner.hosting.is_some());
         Ok(())
     }
 
     /// Leaves the room this computer is a guest in.
     pub async fn disconnect(&self) {
-        let guest = lock(&self.inner).guest.take();
+        let guest = {
+            let mut inner = lock(&self.inner);
+            inner.guest_limit = None;
+            inner.guest.take()
+        };
         if let Some(guest) = guest {
             guest.leave().await;
         }
@@ -2416,7 +2574,7 @@ impl Worlds {
             }
             // The player's own world opened for friends is a room too.
             if self.solo.busy() {
-                return Err(busy());
+                return Err(busy("own_world"));
             }
             let root = self.root()?.clone();
             let room = self
@@ -2448,15 +2606,8 @@ impl Worlds {
             let cancel = CancelToken::new();
             {
                 let mut inner = lock(&self.inner);
-                if inner.preparing.is_some()
-                    || inner.hosting.is_some()
-                    || inner.guest.is_some()
-                    || inner.handoff_cancel.is_some()
-                {
-                    return Err(busy());
-                }
-                if inner.maintenance {
-                    return Err(changing());
+                if let Some(error) = taken(&inner) {
+                    return Err(error);
                 }
                 inner.handoff_cancel = Some(cancel.clone());
                 inner.handoff = Some(HandoffStatus {
@@ -2781,7 +2932,7 @@ impl Worlds {
             }
             // The player's own world opened for friends is a room too.
             if self.solo.busy() {
-                return Err(busy());
+                return Err(busy("own_world"));
             }
             let root = self.root()?.clone();
             let room = self
@@ -2800,15 +2951,8 @@ impl Worlds {
             let cancel = CancelToken::new();
             {
                 let mut inner = lock(&self.inner);
-                if inner.preparing.is_some()
-                    || inner.hosting.is_some()
-                    || inner.guest.is_some()
-                    || inner.handoff_cancel.is_some()
-                {
-                    return Err(busy());
-                }
-                if inner.maintenance {
-                    return Err(changing());
+                if let Some(error) = taken(&inner) {
+                    return Err(error);
                 }
                 inner.handoff_cancel = Some(cancel.clone());
                 inner.handoff = Some(HandoffStatus {
@@ -3114,6 +3258,7 @@ fn pick_handoff_gate(
 
 /// A generation of mods from an installation with a mod loader.
 async fn build_pack(
+    client: &WorldsClient,
     state: &AppState,
     mods: &crate::mods::Mods,
     root: &DataRoot,
@@ -3124,15 +3269,16 @@ async fn build_pack(
     mods.content.ensure_idle(instance.id)?;
     crate::mods::online(state)?;
     let harmful = mods.harmful().await?;
+    let catalog = client.catalog(&mods.client).await;
     let mut built = pack::build(
-        &mods.client,
+        &catalog,
         &harmful,
         &root.game_dir(instance.id),
         loader,
         pack::Settings::Kept,
     )
     .await?;
-    pack::check_server(&mods.client, &built, &instance.version_id).await?;
+    pack::check_server(&catalog, &built, &instance.version_id).await?;
     built.pack.source = Some(instance.id);
     Ok(built)
 }
@@ -3244,6 +3390,14 @@ fn view_of(
                     other => other,
                 },
                 rescue,
+                beside: {
+                    let left =
+                        super::memory::left_for_game(h.physical_memory_bytes, h.server_heap_mib);
+                    Beside {
+                        plain: super::memory::enough_for_game(left, false),
+                        modded: super::memory::enough_for_game(left, true),
+                    }
+                },
                 players: server.players,
                 paths: status.paths,
                 pings: status.pings,
@@ -3384,6 +3538,42 @@ mod tests {
             && host.len() > 3
         {
             assert!(!name.contains(&host), "{name}");
+        }
+    }
+
+    #[test]
+    fn a_refusal_names_what_keeps_this_computer_busy() {
+        let with = |error: LauncherError| error.safe_details.unwrap()[BUSY_WITH].to_string();
+        let mut inner = Inner::default();
+        assert!(taken(&inner).is_none());
+        inner.maintenance = true;
+        assert_eq!(with(taken(&inner).unwrap()), "changing");
+        inner.handoff_cancel = Some(CancelToken::new());
+        assert_eq!(with(taken(&inner).unwrap()), "preparing");
+        // Only a friend's world and an open one go together, and nothing else beside.
+        assert_eq!(
+            with(in_the_way(&inner, "r", Stage::Joining).unwrap()),
+            "preparing"
+        );
+        assert!(in_the_way(&Inner::default(), "r", Stage::Server).is_none());
+        for (stage, hosting, guest, together) in [
+            (Stage::Joining, Some("mine"), None, true),
+            (Stage::Server, None, Some("theirs"), true),
+            (Stage::Joining, Some("r"), None, false),
+            (Stage::Server, None, Some("r"), false),
+            (Stage::Joining, None, Some("theirs"), false),
+            (Stage::Server, Some("mine"), None, false),
+            (Stage::Joining, Some("mine"), Some("theirs"), false),
+            (Stage::Trying, None, Some("theirs"), false),
+        ] {
+            assert_eq!(
+                goes_beside(stage, "r", hosting, guest),
+                together,
+                "{stage:?}"
+            );
+        }
+        for word in [with(hosted()), with(busy("own_world"))] {
+            assert!(crate::stats::usage::WORLD_BUSY.contains(&word.as_str()));
         }
     }
 

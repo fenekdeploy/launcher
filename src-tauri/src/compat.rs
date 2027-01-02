@@ -172,8 +172,14 @@ const AGENT_CLASSES: &[&str] = &[
     "to/fenek/compat/SpawnLand.class",
     "to/fenek/compat/CatchUp.class",
     "to/fenek/compat/FlywheelLevel.class",
+    "to/fenek/compat/FlywheelShaders.class",
     "to/fenek/compat/LowFiles.class",
     "to/fenek/compat/MainThread.class",
+    // What the agent does with no option of its own.
+    "to/fenek/compat/OldClassCache.class",
+    "to/fenek/compat/ForgeNames.class",
+    "to/fenek/compat/PhosphorSlice.class",
+    "to/fenek/compat/MemoryPieces.class",
 ];
 
 /// The agent in use: the signed one from the update server while it holds and fits
@@ -489,8 +495,9 @@ pub fn catch_up_option(root: &DataRoot, ms: u16) -> Option<String> {
     Some(format!("-javaagent:{jar}=ticks={ms}{say}"))
 }
 
-/// Room for what Create's drawing library writes past its memory:
-/// `-javaagent:<agent>=flywheel` (`FlywheelLevel.java`). `None` when the agent cannot be
+/// Room for what Create's drawing library writes past its memory (`FlywheelLevel.java`), and
+/// with gl4es its way without shaders (`FlywheelShaders.java`):
+/// `-javaagent:<agent>=flywheel`. `None` when the agent cannot be
 /// written or its path does not fit an option.
 pub fn flywheel_option(root: &DataRoot) -> Option<String> {
     let jar = agent_jar(root).ok()?;

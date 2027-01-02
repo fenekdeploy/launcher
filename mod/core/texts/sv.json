@@ -12,6 +12,8 @@
   "rejoin.back": "Du kommer automatiskt tillbaka till världen. Du behöver inte trycka på något.",
   "rejoin.closed": "Värden har stängt världen, eller så kraschade servern för ofta. Du kan komma tillbaka när världen öppnar igen.",
   "rejoin.closedTitle": "Världen är stängd",
+  "rejoin.lostTitle": "Anslutningen till världen bröts",
+  "rejoin.lostWhy": "Du eller världens värd tappade internetanslutningen.",
   "rejoin.menu": "Till menyn",
   "rejoin.title": "Världen startas om…",
   "rejoin.waited": "Väntat i {time}",

@@ -6,15 +6,15 @@ use std::ffi::c_void;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-use windows::Win32::Foundation::{CloseHandle, ERROR_SUCCESS, HWND, LPARAM, STILL_ACTIVE};
+use windows::Win32::Foundation::{CloseHandle, ERROR_SUCCESS, HANDLE, HWND, LPARAM, STILL_ACTIVE};
 use windows::Win32::System::Com::CoTaskMemFree;
 use windows::Win32::System::Registry::{
     HKEY, HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE, REG_SZ, RRF_RT_REG_DWORD, RRF_RT_REG_SZ,
-    RegDeleteKeyValueW, RegGetValueW, RegSetKeyValueW,
+    RegDeleteKeyValueW, RegDeleteTreeW, RegGetValueW, RegSetKeyValueW,
 };
 use windows::Win32::System::Threading::{
     GetExitCodeProcess, OpenProcess, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION,
-    QueryFullProcessImageNameW,
+    PROCESS_TERMINATE, QueryFullProcessImageNameW, TerminateProcess,
 };
 use windows::Win32::UI::Shell::{
     FOLDERID_Desktop, FOLDERID_Documents, FOLDERID_Downloads, FOLDERID_LocalAppData,
@@ -27,6 +27,8 @@ use windows::Win32::UI::WindowsAndMessaging::{
     EnumWindows, GetWindowThreadProcessId, IsWindowVisible, MB_ICONINFORMATION, MB_OK, MessageBoxW,
 };
 use windows::core::{BOOL, GUID, HSTRING, PCWSTR, PWSTR};
+
+use crate::choices::{RUN_VALUE, run_command};
 
 /// WebView2 Runtime's client id in EdgeUpdate, as Microsoft documents it.
 const WEBVIEW2_CLIENT: &str =
@@ -142,6 +144,14 @@ pub fn shared_folders() -> Vec<String> {
     .collect()
 }
 
+/// Whether a folder as the registry has it (in quotes, any case) is `program`.
+fn same_folder(saved: &str, program: &str) -> bool {
+    let folder = |p: &str| crate::winpath::normalize(p.trim().trim_matches('"')).ok();
+    folder(saved)
+        .zip(folder(program))
+        .is_some_and(|(a, b)| crate::winpath::same(&a, &b))
+}
+
 fn reg_string(root: HKEY, key: &str, value: Option<&str>) -> Option<String> {
     let key = HSTRING::from(key);
     let value = value.map(HSTRING::from);
@@ -179,11 +189,98 @@ fn reg_string(root: HKEY, key: &str, value: Option<&str>) -> Option<String> {
 
 /// The NSIS package's entry in Windows' list of apps, removed with it.
 const UNINSTALL_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\Fenek Launcher";
+/// Its texts that Windows needs to show the entry and to start the removal.
+const ENTRY_TEXTS: [&str; 8] = [
+    "DisplayName",
+    "DisplayIcon",
+    "DisplayVersion",
+    "Publisher",
+    "InstallLocation",
+    "UninstallString",
+    "QuietUninstallString",
+    "MainBinaryName",
+];
+
+/// Whether Windows' list of apps has the launcher installed in `program`.
+pub fn listed(program: &str) -> bool {
+    reg_string(HKEY_CURRENT_USER, UNINSTALL_KEY, Some("InstallLocation"))
+        .is_some_and(|folder| same_folder(&folder, program))
+}
+
+/// The entry's texts, by name.
+pub fn app_entry() -> Vec<(&'static str, String)> {
+    ENTRY_TEXTS
+        .into_iter()
+        .filter_map(|name| {
+            Some((
+                name,
+                reg_string(HKEY_CURRENT_USER, UNINSTALL_KEY, Some(name))?,
+            ))
+        })
+        .collect()
+}
+
+/// Writes them back if the entry is gone.
+pub fn put_back_entry(texts: &[(&str, String)]) {
+    if app_entry().is_empty() {
+        for (name, text) in texts {
+            set_own_string(UNINSTALL_KEY, name, text);
+        }
+    }
+}
+
+/// Takes the launcher in `program` out of the player's registry, as the package's own
+/// uninstaller does: the entry in the list of apps, the `fenek://` links and the start
+/// with Windows, each only while it names this launcher. Its install key stays, as after
+/// the package's own: the next install reads its last folder there.
+pub fn forget_launcher(program: &str) {
+    const LINKS: &str = r"Software\Classes\fenek";
+    let same = |saved: Option<String>, own: Option<String>| {
+        saved
+            .zip(own)
+            .is_some_and(|(a, b)| crate::winpath::same(&a, &b))
+    };
+    let exe = crate::winpath::join(program, crate::plan::LAUNCHER_EXE);
+    let opened = reg_string(
+        HKEY_CURRENT_USER,
+        &format!(r"{LINKS}\shell\open\command"),
+        None,
+    );
+    if same(opened, Some(format!("\"{exe}\" \"%1\""))) {
+        delete_own_key(LINKS);
+    }
+    let starts = reg_string(HKEY_CURRENT_USER, RUN, Some(RUN_VALUE));
+    if same(starts, run_command(program)) {
+        delete_own_value(RUN, RUN_VALUE);
+    }
+    if listed(program) {
+        delete_own_key(UNINSTALL_KEY);
+    }
+}
+
+/// Removes one of the player's own keys (HKCU) with all inside.
+fn delete_own_key(key: &str) {
+    let key = HSTRING::from(key);
+    // SAFETY: the string lives through the call.
+    unsafe {
+        let _ = RegDeleteTreeW(HKEY_CURRENT_USER, &key);
+    }
+}
+
+fn delete_own_value(key: &str, name: &str) {
+    let (key, name) = (HSTRING::from(key), HSTRING::from(name));
+    // SAFETY: both strings live through the call.
+    unsafe {
+        let _ = RegDeleteKeyValueW(HKEY_CURRENT_USER, &key, &name);
+    }
+}
+
+/// What Windows starts when the player signs in.
+const RUN: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
 
 /// Writes the player's own `Run` value (HKCU, no administrator): what starts when
 /// they sign in to Windows. Whether Windows took it.
 pub fn set_run_value(name: &str, command: &str) -> bool {
-    const RUN: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
     set_own_string(RUN, name, command)
 }
 
@@ -199,11 +296,7 @@ pub fn mend_after_restart(command: &str) -> bool {
 
 /// Takes that back; nothing when there is none.
 pub fn forget_mend_after_restart() {
-    let (key, name) = (HSTRING::from(RUN_ONCE), HSTRING::from(MEND_VALUE));
-    // SAFETY: both strings live through the call.
-    unsafe {
-        let _ = RegDeleteKeyValueW(HKEY_CURRENT_USER, &key, &name);
-    }
+    delete_own_value(RUN_ONCE, MEND_VALUE);
 }
 
 /// Restarts Windows the way its own menu does: a program with unsaved work may still
@@ -351,12 +444,15 @@ fn has_window(pid: u32) -> bool {
     search.found
 }
 
-/// Waits until process `pid` shows a window, or `limit` passes.
+/// Waits until process `pid` shows a window, or it ends, or `limit` passes.
 pub fn wait_for_window(pid: u32, limit: Duration) -> bool {
     let start = Instant::now();
     while start.elapsed() < limit {
         if has_window(pid) {
             return true;
+        }
+        if !pid_alive(pid) {
+            return false;
         }
         std::thread::sleep(Duration::from_millis(200));
     }
@@ -398,9 +494,19 @@ pub fn old_windows_name() -> Option<&'static str> {
 
 /// The program a process runs, if it still runs.
 pub fn process_image(pid: u32) -> Option<String> {
-    // SAFETY: a query handle of our own, closed below; the buffer outlives the call.
+    // SAFETY: a query handle of our own, closed below.
     unsafe {
         let process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid).ok()?;
+        let image = image_of(process);
+        let _ = CloseHandle(process);
+        image
+    }
+}
+
+/// The same by a handle that may ask about the process.
+fn image_of(process: HANDLE) -> Option<String> {
+    // SAFETY: the caller holds the handle open; the buffer outlives the call.
+    unsafe {
         let mut code = 0u32;
         let alive = GetExitCodeProcess(process, &mut code).is_ok() && code == STILL_ACTIVE.0 as u32;
         let mut buf = vec![0u16; 1024];
@@ -412,7 +518,6 @@ pub fn process_image(pid: u32) -> Option<String> {
             &mut len,
         )
         .is_ok();
-        let _ = CloseHandle(process);
         (alive && named).then(|| String::from_utf16_lossy(&buf[..(len as usize).min(buf.len())]))
     }
 }
@@ -438,23 +543,51 @@ fn windowed_processes() -> Vec<u32> {
     pids
 }
 
-/// Whether the program `exe` runs now with a window, shown or hidden (the launcher
-/// keeps one while it sits in the tray).
-pub fn running(exe: &Path) -> bool {
+/// The processes with a window, shown or hidden (the launcher keeps one while it sits in
+/// the tray), that run the program `exe`.
+fn processes_of(exe: &Path) -> Vec<u32> {
     let Ok(wanted) = std::fs::canonicalize(exe) else {
-        return false;
+        return Vec::new();
     };
-    let name = exe.file_name();
-    windowed_processes().into_iter().any(|pid| {
-        process_image(pid).is_some_and(|image| {
-            let image = Path::new(&image);
-            image
-                .file_name()
-                .zip(name)
-                .is_some_and(|(a, b)| a.eq_ignore_ascii_case(b))
-                && std::fs::canonicalize(image).is_ok_and(|real| real == wanted)
-        })
-    })
+    let mut pids = windowed_processes();
+    pids.retain(|&pid| process_image(pid).is_some_and(|image| is_program(&image, exe, &wanted)));
+    pids
+}
+
+/// Whether `image`, the program a process runs, is `exe`, whose real path is `wanted`.
+fn is_program(image: &str, exe: &Path, wanted: &Path) -> bool {
+    let image = Path::new(image);
+    image
+        .file_name()
+        .zip(exe.file_name())
+        .is_some_and(|(a, b)| a.eq_ignore_ascii_case(b))
+        && std::fs::canonicalize(image).is_ok_and(|real| real == wanted)
+}
+
+/// Whether the program `exe` runs now.
+pub fn running(exe: &Path) -> bool {
+    !processes_of(exe).is_empty()
+}
+
+/// Ends the program `exe` where it runs, as the package does before it removes it.
+pub fn stop_program(exe: &Path) {
+    let Ok(wanted) = std::fs::canonicalize(exe) else {
+        return;
+    };
+    let access = PROCESS_TERMINATE | PROCESS_QUERY_LIMITED_INFORMATION;
+    for pid in processes_of(exe) {
+        // SAFETY: a handle of our own, closed below.
+        unsafe {
+            if let Ok(process) = OpenProcess(access, false, pid) {
+                // Asked again by the handle: the process found may have ended since, and
+                // its number gone to another program.
+                if image_of(process).is_some_and(|image| is_program(&image, exe, &wanted)) {
+                    let _ = TerminateProcess(process, 1);
+                }
+                let _ = CloseHandle(process);
+            }
+        }
+    }
 }
 
 /// Whether `pid` is still running.
@@ -475,20 +608,7 @@ pub fn pid_alive(pid: u32) -> bool {
 /// top-level window. Used by `--updating` to dismiss the splash the moment the updated
 /// launcher opens.
 pub fn other_launcher_window_open(exe: &Path, ignore_pid: u32) -> bool {
-    let Ok(wanted) = std::fs::canonicalize(exe) else {
-        return false;
-    };
-    let name = exe.file_name();
-    windowed_processes().into_iter().any(|pid| {
-        pid != ignore_pid
-            && has_window(pid)
-            && process_image(pid).is_some_and(|image| {
-                let image = Path::new(&image);
-                image
-                    .file_name()
-                    .zip(name)
-                    .is_some_and(|(a, b)| a.eq_ignore_ascii_case(b))
-                    && std::fs::canonicalize(image).is_ok_and(|real| real == wanted)
-            })
-    })
+    processes_of(exe)
+        .into_iter()
+        .any(|pid| pid != ignore_pid && has_window(pid))
 }

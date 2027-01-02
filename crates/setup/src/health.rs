@@ -4,7 +4,7 @@
 
 use std::fs::File;
 use std::io::{self, Read, Seek, SeekFrom};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 /// What keeps the launcher from opening.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -95,13 +95,17 @@ fn needs_bytes(file: &mut (impl Read + Seek)) -> io::Result<Option<u64>> {
         let part = u64::from(u32_at(&section, 20)) + u64::from(u32_at(&section, 16));
         end = end.max(part);
     }
-    // The signature lies after the sections; its place is the fifth data directory,
-    // which only a 64-bit program's header has at this offset.
-    const PE64: u16 = 0x20b;
-    const CERTIFICATES: usize = 112 + 4 * 8;
-    if optional.len() >= CERTIFICATES + 8 && u16_at(&optional, 0) == PE64 {
-        let part = u64::from(u32_at(&optional, CERTIFICATES))
-            + u64::from(u32_at(&optional, CERTIFICATES + 4));
+    // The signature lies after the sections; its place is the fifth data directory. The
+    // package's own uninstaller is a 32-bit program, whose directories start sooner.
+    let directories = match optional.get(..2) {
+        Some([0x0b, 0x01]) => Some(96),
+        Some([0x0b, 0x02]) => Some(112),
+        _ => None,
+    };
+    if let Some(at) = directories.map(|start| start + 4 * 8)
+        && optional.len() >= at + 8
+    {
+        let part = u64::from(u32_at(&optional, at)) + u64::from(u32_at(&optional, at + 4));
         end = end.max(part);
     }
     Ok(Some(end))
@@ -130,33 +134,53 @@ pub fn trouble(
 const MAX_SHORTCUTS: usize = 500;
 const MAX_SHORTCUT: u64 = 64 * 1024;
 
-/// Whether a shortcut in `folder` leads to `exe`, whatever the player named it.
-pub fn leads_here(folder: &Path, exe: &str) -> bool {
-    let Ok(entries) = std::fs::read_dir(folder) else {
-        return false;
-    };
-    entries
+/// The shortcuts in `folder` with their bytes.
+fn shortcuts(folder: &Path) -> impl Iterator<Item = (PathBuf, Vec<u8>)> {
+    std::fs::read_dir(folder)
+        .into_iter()
+        .flatten()
         .filter_map(Result::ok)
         .map(|e| e.path())
         .filter(|p| p.extension().is_some_and(|e| e.eq_ignore_ascii_case("lnk")))
         .take(MAX_SHORTCUTS)
-        .any(|p| {
+        .filter_map(|p| {
             let mut bytes = Vec::new();
-            File::open(&p)
-                .and_then(|f| f.take(MAX_SHORTCUT).read_to_end(&mut bytes))
-                .is_ok_and(|_| names(&bytes, exe))
+            let file = File::open(&p).ok()?;
+            file.take(MAX_SHORTCUT).read_to_end(&mut bytes).ok()?;
+            Some((p, bytes))
         })
+}
+
+/// Whether a shortcut in `folder` leads to `exe`, whatever the player named it.
+pub fn leads_here(folder: &Path, exe: &str) -> bool {
+    shortcuts(folder).any(|(_, bytes)| names(&bytes, exe))
+}
+
+/// The shortcuts in `folder` that lead to `exe` for certain, to be removed with it: its
+/// whole path is in them. One that only ends the same may be another program's.
+pub fn leading_here(folder: &Path, exe: &str) -> Vec<PathBuf> {
+    shortcuts(folder)
+        .filter(|(_, bytes)| holds(bytes, exe))
+        .map(|(path, _)| path)
+        .collect()
 }
 
 /// Whether a shortcut's bytes name `exe`: its path is written in them as text, one or
 /// two bytes a letter. In one byte, letters beyond ASCII depend on the computer's code
 /// page, so only the path after the last of them is looked for.
 fn names(shortcut: &[u8], exe: &str) -> bool {
-    let exe = exe.rsplit(|c: char| !c.is_ascii()).next().unwrap_or(exe);
+    holds(
+        shortcut,
+        exe.rsplit(|c: char| !c.is_ascii()).next().unwrap_or(exe),
+    )
+}
+
+/// Whether `text` is in a shortcut's bytes, one or two bytes a letter.
+fn holds(shortcut: &[u8], text: &str) -> bool {
     let lower = |b: &[u8]| b.to_ascii_lowercase();
     let shortcut = lower(shortcut);
-    let wide: Vec<u8> = exe.encode_utf16().flat_map(u16::to_le_bytes).collect();
-    [lower(exe.as_bytes()), lower(&wide)]
+    let wide: Vec<u8> = text.encode_utf16().flat_map(u16::to_le_bytes).collect();
+    [lower(text.as_bytes()), lower(&wide)]
         .iter()
         .any(|name| !name.is_empty() && shortcut.windows(name.len()).any(|w| w == name))
 }
@@ -170,6 +194,12 @@ mod tests {
     /// A small 64-bit program: a header, one section of `body` bytes at 0x200, and a
     /// signature of `cert` bytes after it.
     fn exe(body: u32, cert: u32) -> Vec<u8> {
+        built(0x20b, 144, body, cert)
+    }
+
+    /// The same of the kind `magic`, with the signature's place `signed` bytes into its
+    /// optional header.
+    fn built(magic: u16, signed: usize, body: u32, cert: u32) -> Vec<u8> {
         let mut b = vec![0u8; 0x200];
         b[..2].copy_from_slice(b"MZ");
         b[60] = 0x80;
@@ -177,8 +207,8 @@ mod tests {
         b[0x86] = 1;
         b[0x94] = 240;
         let optional = 0x98;
-        b[optional..optional + 2].copy_from_slice(&0x20bu16.to_le_bytes());
-        let at = optional + 144;
+        b[optional..optional + 2].copy_from_slice(&magic.to_le_bytes());
+        let at = optional + signed;
         if cert > 0 {
             b[at..at + 4].copy_from_slice(&(0x200 + body).to_le_bytes());
             b[at + 4..at + 8].copy_from_slice(&cert.to_le_bytes());
@@ -216,6 +246,23 @@ mod tests {
         // A failing disk leaves the right length and nothing inside.
         fs::write(&path, vec![0; whole.len()]).unwrap();
         assert_eq!(program(&path), Program::Damaged);
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn a_32_bit_program_cut_in_its_signature_is_damaged() {
+        let dir = folder("cut32");
+        let path = dir.join("uninstall.exe");
+        let whole = built(0x10b, 128, 3000, 500);
+        fs::write(&path, &whole).unwrap();
+        assert_eq!(program(&path), Program::Whole);
+        for cut in [2000, 3512, 4011] {
+            fs::write(&path, &whole[..cut]).unwrap();
+            assert_eq!(program(&path), Program::Damaged, "{cut}");
+        }
+        // One without a signature ends with its section.
+        fs::write(&path, built(0x10b, 128, 3000, 0)).unwrap();
+        assert_eq!(program(&path), Program::Whole);
         fs::remove_dir_all(dir).unwrap();
     }
 
@@ -277,6 +324,7 @@ mod tests {
         assert!(leads_here(&dir, exe));
         fs::write(&link, [b"L\0\0\0", exe.as_bytes()].concat()).unwrap();
         assert!(leads_here(&dir, exe));
+        assert_eq!(leading_here(&dir, exe), std::slice::from_ref(&link));
         // A user name of another alphabet, in a code page's single bytes.
         let named = "C:\\Users\\\u{410}\u{43b}\\AppData\\Local\\Fenek Launcher\\launcher.exe";
         let ansi = [
@@ -285,6 +333,10 @@ mod tests {
         ];
         fs::write(&link, ansi.concat()).unwrap();
         assert!(leads_here(&dir, named));
+        // That is enough to say one is there, not to remove it.
+        assert!(leading_here(&dir, named).is_empty());
+        fs::write(&link, wide(named)).unwrap();
+        assert_eq!(leading_here(&dir, named), [link]);
         fs::remove_dir_all(dir).unwrap();
     }
 }

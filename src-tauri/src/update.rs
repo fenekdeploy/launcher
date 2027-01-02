@@ -884,9 +884,9 @@ fn restore_before(root: &Path, failed: &str) -> std::io::Result<()> {
 /// What [`at_start`] found, for the launcher's log once it has one.
 pub struct StartNote {
     pub line: String,
-    /// An update that was handed to the installer and is not there: counted with the
+    /// Why an update that was handed to the installer is not there: counted with the
     /// installs that failed, which a silent installer would otherwise hide.
-    pub not_installed: bool,
+    pub why_not: Option<&'static str>,
 }
 
 /// At start, before the settings are read (stage 2): counts the start of
@@ -899,15 +899,15 @@ pub fn at_start<R: Runtime>(app: &AppHandle<R>, root: &Path) -> Option<StartNote
     let dir = root.join(WHATS_NEW_DIR);
     let problem = |line: String| StartNote {
         line,
-        not_installed: false,
+        why_not: None,
     };
     match rollback::on_start(&dir, &current) {
         rollback::Start::Normal => None,
-        rollback::Start::NotInstalled { to } => Some(StartNote {
+        rollback::Start::NotInstalled { to, by } => Some(StartNote {
             line: format!(
                 "Update: version {to} was handed to the installer and did not install; this is still {current}"
             ),
-            not_installed: true,
+            why_not: Some(staged::why_not(by)),
         }),
         rollback::Start::First { fresh } => if fresh {
             back_up_afresh(root, &current)
@@ -1156,6 +1156,33 @@ fn not_installing(state: &AppState) {
     }
 }
 
+/// An update that did not go in, and why, by a word of `stats::usage::UPDATE_FAILS`.
+pub(crate) fn count_failed_install(state: &AppState, why: &'static str) {
+    use crate::stats::{Area, event, usage};
+    event(state, Area::Update, "failed_install");
+    event(state, Area::UpdateFail, why);
+    event(state, Area::UpdateFailOs, usage::this_os());
+}
+
+/// Why the updater could not install, as a word of `stats::usage::UPDATE_FAILS`.
+fn install_error_word(error: &tauri_plugin_updater::Error) -> &'static str {
+    use tauri_plugin_updater::Error;
+    match error {
+        Error::Io(e) => match e.kind() {
+            std::io::ErrorKind::PermissionDenied => "denied",
+            std::io::ErrorKind::StorageFull => "disk",
+            _ => "other",
+        },
+        Error::AuthenticationFailed => "denied",
+        Error::Minisign(_)
+        | Error::SignatureUtf8(_)
+        | Error::Base64(_)
+        | Error::SignedVersionMismatch { .. }
+        | Error::MissingSignedVersion => "signature",
+        _ => "other",
+    }
+}
+
 /// What the player is told about an updater error; the details go to the log.
 fn failure(state: &AppState, what: &str, error: &tauri_plugin_updater::Error) -> UpdateError {
     state
@@ -1171,15 +1198,14 @@ fn failure(state: &AppState, what: &str, error: &tauri_plugin_updater::Error) ->
         _ => UpdateError::Network,
     };
     // The step and a bad signature, for the anonymous statistics.
-    let step = match what {
-        "checking" => "failed_check",
-        "downloading" => "failed_download",
+    match what {
+        "checking" => crate::stats::event(state, crate::stats::Area::Update, "failed_check"),
+        "downloading" => crate::stats::event(state, crate::stats::Area::Update, "failed_download"),
         _ => {
             not_installing(state);
-            "failed_install"
+            count_failed_install(state, install_error_word(error));
         }
-    };
-    crate::stats::event(state, crate::stats::Area::Update, step);
+    }
     if kind == UpdateError::Signature {
         crate::stats::event(state, crate::stats::Area::Update, "bad_signature");
     }
@@ -2068,14 +2094,34 @@ impl Updates {
                 .console()
                 .info(format!("Update: installing version {}", update.version));
             Self::watch(state, &update.version, from_revoked);
+            // On Windows the splash runs it, so a launcher opened meanwhile waits for it
+            // and what stopped it is known; the updater's own way is for a build without.
+            if update.verify(&bytes).is_ok()
+                && Self::hand_to_splash(state, &bytes, &update.version, staged::After::Closed)
+            {
+                return;
+            }
             if let Err(e) = update.restart_after_install(false).install(&bytes) {
                 state
                     .console()
                     .warn(format!("Update: installing failed: {e}"));
                 not_installing(state);
-                crate::stats::event(state, crate::stats::Area::Update, "failed_install");
+                count_failed_install(state, install_error_word(&e));
             }
         }
+    }
+
+    /// Windows: gives the package to the updating splash, which waits for this launcher to
+    /// end; `false` when it cannot take it, and always elsewhere.
+    #[cfg(not(target_os = "android"))]
+    fn hand_to_splash(state: &AppState, bytes: &[u8], version: &str, after: staged::After) -> bool {
+        let settings = state.settings();
+        let dark = match settings.theme {
+            crate::storage::models::Theme::Dark => Some(true),
+            crate::storage::models::Theme::Light => Some(false),
+            crate::storage::models::Theme::System => None,
+        };
+        staged::hand_to_updating_splash(bytes, version, settings.language.as_str(), dark, after)
     }
 
     /// Called when the player closes the main window into the tray/Dock while a
@@ -2107,17 +2153,25 @@ impl Updates {
                     return false;
                 }
             };
-            if let Some(root) = state.data_root() {
-                staged::mark_start_in_tray(root.path(), &update.version);
-            }
             state.console().info(format!(
                 "Update: installing version {} silently while closing to tray",
                 update.version
             ));
             Self::watch(&state, &update.version, from_revoked);
+            // On Windows: the splash opens it in the tray again, the old one when the
+            // package fails.
+            if update.verify(&bytes).is_ok()
+                && Self::hand_to_splash(&state, &bytes, &update.version, staged::After::Tray)
+            {
+                std::process::exit(0);
+            }
+            if let Some(root) = state.data_root() {
+                staged::mark_start_in_tray(root.path(), &update.version);
+            }
             match update.restart_after_install(true).install(&bytes) {
-                // Windows exits inside `install` and NSIS `/S /UPDATE /R` relaunches
-                // into the tray using the one-shot `start-in-tray` marker.
+                // Windows without the splash exits inside `install`, and NSIS
+                // `/S /UPDATE /R` relaunches into the tray by the one-shot `start-in-tray`
+                // marker.
                 Ok(()) => {
                     app.restart();
                 }
@@ -2196,18 +2250,7 @@ impl Updates {
             // On Windows the updating splash takes the package and runs it itself,
             // silently (`/S /UPDATE /R`), under its Workbench card: one installer
             // process until the updated launcher opens.
-            let settings = state.settings();
-            let dark = match settings.theme {
-                crate::storage::models::Theme::Dark => Some(true),
-                crate::storage::models::Theme::Light => Some(false),
-                crate::storage::models::Theme::System => None,
-            };
-            if staged::hand_to_updating_splash(
-                &bytes,
-                &update.version,
-                settings.language.as_str(),
-                dark,
-            ) {
+            if Self::hand_to_splash(&state, &bytes, &update.version, staged::After::Open) {
                 // As the updater does after starting its installer: the splash waits
                 // for this process to end before the package replaces its files.
                 std::process::exit(0);
@@ -2216,7 +2259,7 @@ impl Updates {
             // the installed folder, not this one.
             if !installed_here() {
                 not_installing(&state);
-                crate::stats::event(&state, crate::stats::Area::Update, "failed_install");
+                count_failed_install(&state, "start");
                 let download = Self::view(&state).download_url;
                 Self::set(&state, |v| {
                     v.phase = Phase::Failed;
@@ -2320,7 +2363,7 @@ impl Updates {
                     state
                         .console()
                         .warn(format!("Update: Android's installer refused the APK: {e}"));
-                    crate::stats::event(&state, crate::stats::Area::Update, "failed_install");
+                    count_failed_install(&state, "start");
                     Self::set(&state, |v| {
                         v.phase = Phase::Failed;
                         v.error = Some(UpdateError::Install);
@@ -2353,7 +2396,15 @@ impl Updates {
             state.console().warn(format!(
                 "Update: Android's installer refused the update ({error:?})"
             ));
-            crate::stats::event(state, crate::stats::Area::Update, "failed_install");
+            count_failed_install(
+                state,
+                match error {
+                    UpdateError::Storage => "disk",
+                    UpdateError::Blocked => "blocked",
+                    UpdateError::Conflict => "conflict",
+                    _ => "other",
+                },
+            );
             Self::set(state, |v| {
                 v.phase = Phase::Failed;
                 v.error = Some(error);

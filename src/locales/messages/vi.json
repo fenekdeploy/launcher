@@ -245,7 +245,6 @@
         "empty": "Chưa có video nào. Hãy đăng video có liên kết của bạn trong phần mô tả, rồi thêm vào đây.",
         "open": "Mở",
         "recheck": "Kiểm tra lại",
-        "recheckAt": "Kiểm tra lại sau {time}",
         "views": "{count, plural, other {# lượt xem}}",
         "earned": "đã kiếm được {amount}",
         "window": "Thời gian tính lượt xem",
@@ -716,11 +715,16 @@
     },
     "bootstrap": {
       "loading": "Đang tải trình khởi chạy…",
-      "errorTitle": "Không thể kết nối với lõi trình khởi chạy",
+      "errorTitle": "Trình khởi chạy không phản hồi",
       "retry": "Thử lại",
-      "unavailableTitle": "Dữ liệu trình khởi chạy không khả dụng",
+      "unavailableTitle": "Không mở được thư mục trình khởi chạy",
       "noResponse": "Lõi trình khởi chạy không phản hồi.",
-      "refused": "Không thực hiện được do lỗi của trình khởi chạy. Bạn hãy khởi động lại trình khởi chạy rồi thử lại, hoặc cập nhật trình khởi chạy."
+      "refused": "Không thực hiện được do lỗi của trình khởi chạy. Bạn hãy khởi động lại trình khởi chạy rồi thử lại, hoặc cập nhật trình khởi chạy.",
+      "errorText": "Hãy thử lại. Nếu vẫn không được, hãy đóng rồi mở lại trình khởi chạy.",
+      "unavailableText": "Nếu thư mục nằm trên ổ đĩa ngoài, hãy kết nối ổ đĩa rồi khởi động lại trình khởi chạy.",
+      "lockedTitle": "Trình khởi chạy đang mở",
+      "lockedText": "Một trình khởi chạy khác đang sử dụng thư mục trò chơi của bạn. Hãy đóng trình đó rồi khởi động lại trình này.",
+      "restart": "Khởi động lại"
     },
     "accountView": {
       "signInAgain": "Đăng nhập lại",
@@ -796,7 +800,7 @@
       "launcherLabel": "{name} (tài khoản trình khởi chạy)",
       "launcherCheck": "Kiểm tra lại",
       "launcherChecking": "Đang kiểm tra…",
-      "launcherNowConfirmed": "Email đã được xác nhận: bạn đã có thể dùng tính năng bạn bè và trò chuyện.",
+      "launcherNowConfirmed": "Email đã được xác nhận. Giờ bạn có thể thêm bạn bè và trò chuyện.",
       "launcherStillNotConfirmed": "Vẫn chưa được xác nhận. Hãy mở liên kết trong email rồi kiểm tra lại.",
       "playMode": "Chế độ khởi chạy",
       "modeDemo": "Chơi thử",
@@ -822,8 +826,8 @@
       "gameFull": "Bản đầy đủ",
       "installs": "{count, plural, =0 {Không có bản cài đặt} other {# bản cài đặt}}",
       "defaultFor": "Người chơi mặc định: {name}",
-      "defaultNote": "Bản cài đặt chưa chọn người chơi riêng sẽ dùng người chơi được đánh dấu, hiện là {name}.",
-      "defaultNoneNote": "Chưa đánh dấu người chơi nào, nên bản cài đặt chưa chọn người chơi riêng sẽ không thể khởi chạy cho đến khi bạn đánh dấu một người.",
+      "defaultNote": "Bản cài đặt chưa chọn người chơi riêng sẽ dùng người chơi mặc định, hiện là {name}.",
+      "defaultNoneNote": "Chưa chọn người chơi mặc định, nên bản cài đặt chưa có người chơi riêng sẽ không thể khởi chạy cho đến khi bạn chọn một người.",
       "rowActions": "Thao tác khác: {name}",
       "removeFromLauncher": "Gỡ khỏi trình khởi chạy",
       "removeName": "Gỡ tên",
@@ -831,7 +835,7 @@
       "removeExplain": "Thông tin đăng nhập đã lưu sẽ bị xóa khỏi máy tính này. Tài khoản Microsoft và trò chơi của bạn vẫn được giữ nguyên.",
       "removeNameQuestion": "Gỡ tên {name}?",
       "removeAction": "Gỡ",
-      "signOutMenuHint": "Bạn bè và trò chuyện sẽ không dùng được cho đến khi bạn đăng nhập lại",
+      "signOutMenuHint": "Bạn sẽ không thể dùng tính năng bạn bè và trò chuyện cho đến khi đăng nhập lại",
       "nameKeys": "Nhấn Enter để thêm, Esc để hủy.",
       "newNameAs": "Chơi ở chế độ: {mode}",
       "namePlaceholder": "Ví dụ: Steve",
@@ -848,7 +852,7 @@
       "launcherDeleteMenuHint": "Mở trang máy chủ tài khoản, nơi bạn cần nhập mật khẩu",
       "modeTitle": "Chơi không cần Microsoft",
       "modeWhat": "Giải thích",
-      "modeExplain": "Tài khoản trình khởi chạy và tên không có tài khoản sẽ chơi theo cách này. Chơi thử: năm ngày trong game, không có chế độ nhiều người chơi. Ngoại tuyến: chơi đầy đủ mà không kiểm tra tài khoản, nhưng chỉ khi máy tính này vẫn có tài khoản Microsoft đã mua trò chơi.",
+      "modeExplain": "Bạn có thể chơi các chế độ này bằng tài khoản Fenek hoặc chỉ dùng tên người chơi mà không cần tài khoản. Chơi thử: năm ngày trong game, không có chế độ nhiều người chơi. Ngoại tuyến: chơi đầy đủ mà không kiểm tra tài khoản, nhưng chỉ khi máy tính này vẫn có tài khoản Microsoft đã mua trò chơi.",
       "modeAddMicrosoft": "Thêm tài khoản Microsoft",
       "helpTitle": "Trợ giúp",
       "firstIntro": "Chọn người chơi. Bạn có thể khởi chạy trò chơi sau khi thêm tài khoản Microsoft, tài khoản trình khởi chạy hoặc tên.",
@@ -1092,7 +1096,6 @@
             "cape": "Tủ đồ đã hết chỗ cho áo choàng. Hãy xóa một áo choàng để lưu áo choàng mới.",
             "set": "Tủ đồ đã hết chỗ cho bộ. Hãy xóa một bộ để lưu bộ mới."
           },
-          "retry": "Thử lại",
           "noPicture": "Không tải được ảnh.",
           "trying": {
             "label": "Đang thử",
@@ -1105,7 +1108,8 @@
             "noCape": "Bộ này không có áo choàng, nên áo choàng bạn đang dùng sẽ bị cởi.",
             "cancel": "Hủy",
             "more": "Thao tác khác"
-          }
+          },
+          "signedOutTitle": "Hãy đăng nhập lại"
         },
         "newSkin": {
           "back": "Tủ đồ",
@@ -1900,7 +1904,7 @@
           "noAccount": "Thêm tài khoản Microsoft có Minecraft trong mục “Tài khoản” để dùng ngoại hình ngay trong Minecraft.",
           "loading": "Đang lấy dữ liệu từ Minecraft…",
           "retry": "Thử lại",
-          "separate": "Ngoại hình của trình khởi chạy và Minecraft là riêng biệt: người chơi có mod của trình khởi chạy thấy ngoại hình thứ nhất, còn mọi người đều thấy ngoại hình thứ hai.",
+          "separate": "Khi bạn chơi bằng tài khoản Fenek, những người có mod của chúng tôi sẽ thấy ngoại hình bạn dùng trong trình khởi chạy. Nếu chơi bằng tài khoản Microsoft, mọi người đều thấy ngoại hình Minecraft của bạn.",
           "problems": {
             "no_account": "Tài khoản Microsoft này không còn trong trình khởi chạy.",
             "sign_in": "Đăng nhập lại vào tài khoản Microsoft trong mục “Tài khoản”.",
@@ -2089,7 +2093,10 @@
             "flower_pauldron": "Giáp vai nở hoa",
             "photo_camera": "Máy ảnh cũ",
             "ribbon_bow": "Nơ ruy băng lớn",
-            "jousting_pennant": "Cờ đuôi nheo hiệp sĩ"
+            "jousting_pennant": "Cờ đuôi nheo hiệp sĩ",
+            "lightning_wings": "Cánh sấm sét",
+            "storm_crown": "Vương miện giông bão",
+            "storm_cub": "Rồng bão con"
           }
         },
         "guest": {
@@ -2218,12 +2225,25 @@
       "launcherEmailSave": "Lưu",
       "launcherEmailFixed": "Đã gửi liên kết đến {email}. Hãy mở liên kết để xác nhận email của bạn.",
       "launcherEmailBounced": "email không gửi được",
-      "launcherBouncedHint": "Email bị trả lại vì hộp thư không tồn tại. Hãy kiểm tra và sửa địa chỉ, chúng tôi sẽ gửi lại email mới."
+      "launcherBouncedHint": "Email bị trả lại vì hộp thư không tồn tại. Hãy kiểm tra và sửa địa chỉ, chúng tôi sẽ gửi lại email mới.",
+      "launcherEmailFull": "hộp thư đã đầy",
+      "launcherFullHint": "Không gửi được email vì hộp thư của bạn đã đầy. Hãy xóa bớt email rồi nhấn “Gửi lại email”, hoặc dùng địa chỉ email khác."
     },
     "confirmEmail": {
       "resent": "Đã gửi email. Hãy kiểm tra cả thư mục thư rác.",
-      "openAccounts": "Mở Tài khoản",
-      "text": "Mục này sẽ mở sau khi bạn xác nhận email. Hãy mở liên kết trong email chúng tôi đã gửi, rồi nhấn “Kiểm tra lại”."
+      "text": "Bạn có thể dùng tính năng này sau khi xác nhận email.",
+      "title": "Chỉ còn bước xác nhận email",
+      "how": "Mở liên kết trong email, rồi nhấn “Kiểm tra lại”.",
+      "late": "Hiện tại, email đến chậm hơn bình thường, đôi khi mất vài giờ. Email của bạn sẽ tự đến, không cần gửi lại.",
+      "change": "Thay đổi",
+      "sending": "Đang gửi…",
+      "sent": "Đã gửi",
+      "changed": "Chúng tôi đã gửi liên kết đến địa chỉ email mới.",
+      "bounced": "Email của chúng tôi bị trả lại vì địa chỉ này không tồn tại. Hãy kiểm tra địa chỉ.",
+      "notYet": "Email chưa được xác nhận. Hãy mở liên kết trong email. Nếu không tìm thấy thư, hãy kiểm tra thư mục thư rác.",
+      "again": "Gửi lại",
+      "notYetLate": "Email chưa được xác nhận. Thư vẫn đang trên đường đến hộp thư của bạn.",
+      "full": "Hộp thư của bạn đã đầy nên email của chúng tôi không đến được. Hãy xóa bớt email rồi nhấn “Gửi lại”."
     },
     "phoneSignIn": {
       "title": "Đăng nhập từ điện thoại",
@@ -3132,6 +3152,11 @@
           "title": "Lỗi ngoài Java trên điện thoại",
           "cause": "Trò chơi bị lỗi trong mã gốc{module, select, none {} other { ({module})}}{signal, select, none {} other {, tín hiệu {signal}}}.",
           "fix": "Chạy lại trò chơi. Nếu lỗi tiếp diễn, hãy gửi báo cáo lỗi để chúng tôi tìm nguyên nhân trên điện thoại này."
+        },
+        "not_responding": {
+          "title": "Trò chơi bị treo và đã đóng",
+          "cause": "Cửa sổ trò chơi ngừng phản hồi nên đã bị đóng. Nguyên nhân thường gặp là trò chơi thiếu bộ nhớ hoặc máy tính bận chạy các chương trình khác.",
+          "fix": "Hãy đóng các chương trình khác rồi mở lại trò chơi. Nếu trò chơi lại bị treo, hãy giảm khoảng cách kết xuất hoặc tắt shader."
         }
       },
       "helper": {
@@ -3315,6 +3340,21 @@
         "title": "LabyMod đã bị chặn để bảo vệ bạn",
         "cause": "Các tệp của LabyMod đã bị thay đổi hoặc hư hỏng, nên trình khởi chạy không cho phép chạy các tệp này.",
         "fix": "Hãy nhấn «Khôi phục», Trình khởi chạy sẽ tải lại các tệp đó."
+      },
+      "windowLoading": {
+        "title": "Trò chơi đã đóng khi đang tải",
+        "cause": "Cửa sổ trò chơi bị treo nên đã bị đóng. Các modpack lớn thường bị treo vài phút lúc mới mở. Đây là chuyện bình thường, bạn chỉ cần đợi.",
+        "fix": "Hãy mở lại trò chơi và đừng thao tác trên cửa sổ đó, kể cả khi Windows báo không phản hồi. Trước tiên, hãy đóng các chương trình khác để trò chơi tải nhanh hơn."
+      },
+      "skinsLooks": {
+        "title": "Mod Fenek Skins của chúng tôi gặp lỗi",
+        "cause": "Đây là lỗi của chúng tôi, bạn không làm hỏng gì cả. Chúng tôi đã tắt áo choàng bay phấp phới và các món đồ trang trí trong bản cài đặt này. Ngoại hình vẫn được giữ nguyên, bạn cứ chơi tiếp nhé.",
+        "fix": "Mọi thứ sẽ tự trở lại khi có bản Fenek Skins đã sửa lỗi hoặc khi bạn thay đổi mod. Báo cáo của bạn sẽ giúp chúng tôi sửa lỗi nhanh hơn."
+      },
+      "skinsAway": {
+        "title": "Mod Fenek Skins của chúng tôi gặp lỗi",
+        "cause": "Đây là lỗi của chúng tôi, bạn không làm hỏng gì cả. Chúng tôi đã gỡ Fenek Skins khỏi bản cài đặt này, bạn cứ chơi tiếp nhé. Mod sẽ tự trở lại sau khi chúng tôi sửa xong.",
+        "fix": "Mọi thứ sẽ tự trở lại khi có bản Fenek Skins đã sửa lỗi hoặc khi bạn thay đổi mod. Báo cáo của bạn sẽ giúp chúng tôi sửa lỗi nhanh hơn."
       }
     },
     "reports": {
@@ -3349,8 +3389,7 @@
       "tellMore": "Kể thêm",
       "reportShown": "Báo lỗi này",
       "brokenTitle": "Không thể hiển thị màn hình này",
-      "brokenBody": "Đã xảy ra lỗi trong cửa sổ trình khởi chạy, nhưng các chức năng khác vẫn hoạt động. Hãy thử lại, tải lại cửa sổ hoặc gửi báo cáo.",
-      "tryAgain": "Thử lại",
+      "brokenBody": "Các mục khác vẫn hoạt động. Hãy thử lại. Nếu vẫn không được, hãy tải lại cửa sổ.",
       "reload": "Tải lại cửa sổ",
       "offerShort": "Gửi báo cáo",
       "refused": "Dịch vụ không chấp nhận báo cáo này nên chúng tôi chưa nhận được. Nếu lỗi xảy ra lần nữa, bạn hãy liên hệ với chúng tôi."
@@ -5066,7 +5105,10 @@
         "tooBig": "Modpack này có {count, plural, other {# mod}}. Cần khoảng {needs} GB bộ nhớ, nhưng trên điện thoại này, trò chơi chỉ được cấp khoảng {gets} GB.",
         "forComputer": "Để dành cho máy tính",
         "savedForComputer": "Đã để dành cho máy tính",
-        "installAnyway": "Vẫn cài đặt"
+        "installAnyway": "Vẫn cài đặt",
+        "tooBigPc": "Modpack này cần khoảng {needs} GB bộ nhớ, nhưng trên máy tính này trò chơi chỉ được cấp khoảng {gets} GB. Trò chơi có thể bị treo hoặc tự thoát.",
+        "videoReview": "Video đánh giá",
+        "videoWatch": "Xem, {count, plural, other {# phút}}"
       },
       "add": {
         "title": "Thêm {title} vào {name}",
@@ -6548,7 +6590,7 @@
         "signed_out": "Hãy đăng nhập lại vào tài khoản trình khởi chạy.",
         "network": "Không thể kết nối với máy chủ thế giới của chúng tôi. Hãy kiểm tra kết nối mạng.",
         "server": "Máy chủ thế giới của chúng tôi hiện không hoạt động. Hãy thử lại sau.",
-        "too_many": "Bạn đã thử quá nhiều lần. Hãy chờ một phút.",
+        "too_many": "Bạn đã thử quá nhiều lần. Hãy thử lại sau.",
         "invalid": "Máy chủ thế giới của chúng tôi không chấp nhận yêu cầu này.",
         "not_found": "Phòng này không còn tồn tại.",
         "forbidden": "Chỉ chủ phòng hoặc người quản lý mới có thể làm việc này.",
@@ -6839,7 +6881,13 @@
         "missingMany": "Không tìm thấy các mod này. Bạn vẫn có thể chơi cùng bạn bè với các mod đó: hãy nhờ họ cài các mod này, rồi vào thế giới chơi đơn của bạn để mời họ.",
         "stop": "Hủy",
         "remove": "Gỡ bỏ",
-        "play": "Mở trò chơi"
+        "play": "Mở trò chơi",
+        "passOne": "Mod {mod} không có trong danh mục. Có thể gửi mod này cho bạn bè cùng với thế giới.",
+        "passMany": "Các mod này không có trong danh mục. Có thể gửi chúng cho bạn bè cùng với thế giới.",
+        "pass": "{count, plural, other {Gửi mod}}",
+        "passed": "{count, plural, other {Đang kiểm tra mod của bạn. Thế giới sẽ tự động được tạo khi mọi thứ sẵn sàng.}}",
+        "refusedOne": "Mod {mod} không vượt qua kiểm tra. Hãy gỡ mod này khỏi bản cài đặt rồi tạo lại thế giới.",
+        "refusedMany": "Các mod này không vượt qua kiểm tra. Hãy gỡ chúng khỏi bản cài đặt rồi tạo lại thế giới."
       },
       "signedOut": {
         "ownTitle": "Thế giới riêng cùng bạn bè",
@@ -6941,7 +6989,11 @@
         "missingMany": "{count, plural, other {Không tìm thấy # mod}}",
         "missingHint": "{count, plural, other {Bạn bè sẽ phải tự cài mod còn thiếu.}}",
         "failedTitle": "Không thể mở thế giới cho bạn bè",
-        "again": "Thử lại"
+        "again": "Thử lại",
+        "checkOne": "Đang kiểm tra mod {mod}",
+        "passHint": "{count, plural, other {Mod sẽ được gửi cho bạn bè nên họ không cần tự cài gì cả.}}",
+        "refusedOne": "Mod {mod} không vượt qua kiểm tra",
+        "refusedMany": "{count, plural, other {# mod không vượt qua kiểm tra}}"
       },
       "openCount": "Đang mở · {online}/{max}",
       "playingCount": "{online}/{max}",
@@ -6999,8 +7051,35 @@
           "searching": "Đang tìm",
           "checking": "Đang kiểm tra",
           "ready": "Sẵn sàng",
-          "not_found": "Không tìm thấy"
+          "not_found": "Không tìm thấy",
+          "refused": "Không vượt qua kiểm tra"
         }
+      },
+      "openFailed": "Không mở được thế giới này",
+      "leaveOwn": {
+        "title": "Tham gia “{room}”?",
+        "text": "Thế giới “{world}” của bạn sẽ được lưu, trò chơi sẽ đóng, rồi bạn sẽ vào thế giới của người bạn kia.",
+        "guests": "{count, plural, other {{names} đang chơi trong thế giới của bạn. Họ sẽ bị ngắt kết nối khi thế giới đóng.}}",
+        "yes": "Đóng thế giới của tôi và vào",
+        "saving": "Đang lưu thế giới của bạn…",
+        "no": "Ở lại thế giới của tôi",
+        "stays": "Trò chơi sẽ đóng và bạn sẽ vào chơi cùng người bạn kia. Thế giới “{world}” vẫn mở để bạn bè tiếp tục chơi ở đó.",
+        "closes": "Máy tính này không đủ bộ nhớ để mở hai thế giới cùng lúc. Thế giới “{world}” sẽ được lưu và đóng.",
+        "go": "Vào chơi cùng bạn bè",
+        "game": "“{world}” vẫn đang mở. Trò chơi sẽ được lưu rồi đóng, sau đó bạn sẽ vào thế giới của người bạn kia.",
+        "closeGame": "Đóng trò chơi và vào",
+        "keep": "Chơi tiếp",
+        "closingGame": "Đang đóng trò chơi…"
+      },
+      "shortOfMemory": {
+        "title": "Không đủ bộ nhớ để mở thế giới này",
+        "text": "Máy tính này có {have} GB bộ nhớ. Thế giới và trò chơi của bạn cần tổng cộng ít nhất {need} GB.",
+        "single": "Mời bạn bè vào thế giới chơi đơn",
+        "singleHint": "Bạn bè sẽ vào thẳng trò chơi của bạn nên tốn ít bộ nhớ hơn.",
+        "singleAction": "Chọn trò chơi",
+        "handoff": "Chuyển thế giới này cho một người bạn",
+        "handoffHint": "Người bạn có máy tính mạnh hơn sẽ mở thế giới trên máy của họ, còn bạn vào chơi cùng.",
+        "handoffAction": "Chọn một người bạn"
       }
     },
     "advancements": {
@@ -7946,8 +8025,8 @@
       "quiet": "Chậm hơn khi chơi",
       "faster": "Nhanh hơn",
       "fasterTitle": "Tải ở tốc độ tối đa cho đến khi các lượt tải hiện tại hoàn tất",
-      "preparingPack": "Đang chuẩn bị trên danh mục",
-      "preparingPackCount": "Đang chuẩn bị trên danh mục: {kept} trên {total}",
+      "preparingPack": "Danh mục đang chuẩn bị modpack",
+      "preparingPackCount": "Danh mục đang chuẩn bị modpack: {kept} trên {total}",
       "retryWithoutCopy": "Thử lại không tạo bản sao",
       "content": {
         "what": "{kind, select, mods {Đang thêm “{title}”} world {Đang thêm bản đồ “{title}”} update_all {Đang cập nhật {total, plural, other {# tệp}}} mood_add {Đang thêm nhóm mod “{title}”} fav_install {Đang cài {total, plural, other {# dự án}} từ mục yêu thích} other {Đang cập nhật các mod theo tâm trạng}}",
@@ -7958,7 +8037,11 @@
         "favSkipped": "{count, plural, other {Không cài được # dự án.}}",
         "removeNamed": "Bỏ “{name}” khỏi Tải xuống",
         "waiting": "{what}. Sẽ bắt đầu khi tác vụ hiện tại hoàn tất."
-      }
+      },
+      "operation": "{kind, select, repair {Đang sửa chữa} other {Đang cài đặt}}",
+      "inQueue": "Trong hàng đợi",
+      "toQueue": "Vào hàng đợi",
+      "waitsShort": "Đang chờ Internet"
     },
     "friends": {
       "open": "Bạn bè và trò chuyện",
@@ -8022,7 +8105,6 @@
       "you": "Bạn",
       "readOnly": "Hai người không còn là bạn bè. Bạn có thể đọc nhưng không thể nhắn trong cuộc trò chuyện này.",
       "online": "Trực tuyến",
-      "playing": "Đang chơi {game}",
       "showOnline": "Cho bạn bè biết khi tôi trực tuyến",
       "muted": "Kiểm duyệt viên đã cấm bạn nhắn tin. Bạn không thể gửi tin nhắn cho đến {until}.",
       "mutedForGood": "Kiểm duyệt viên đã cấm bạn nhắn tin. Bạn không thể gửi tin nhắn.",
@@ -8030,7 +8112,7 @@
       "bannedForGood": "Kiểm duyệt viên đã khóa tính năng bạn bè và trò chuyện của bạn.",
       "spam": "Tin rác",
       "declineAll": "Từ chối tất cả",
-      "emailNeeded": "Tính năng bạn bè và trò chuyện sẽ mở sau khi bạn xác nhận email. Hãy mở liên kết trong email chúng tôi đã gửi, rồi nhấn “Kiểm tra lại”.",
+      "emailNeeded": "Tính năng bạn bè và trò chuyện sẽ mở sau khi bạn xác nhận email.",
       "checking": "Đang kiểm tra…",
       "loadingMessages": "Đang tải tin nhắn…",
       "connecting": "Đang kết nối…",
@@ -8129,11 +8211,11 @@
       "problems": {
         "signed_out": "Hãy đăng nhập lại vào tài khoản trình khởi chạy.",
         "network": "Không thể kết nối với máy chủ bạn bè của chúng tôi. Hãy thử lại sau.",
-        "no_such_nick": "Không có ai dùng tên người chơi này.",
+        "no_such_nick": "Không có ai dùng tên người chơi này. Hãy hỏi người bạn đó xem họ dùng tên gì trên Fenek. Tên này có thể khác với tên trong Minecraft.",
         "yourself": "Đó là bạn mà.",
         "you_blocked": "Bạn đã chặn người này. Hãy bỏ chặn trước.",
         "limit": "Bạn đã đạt giới hạn số bạn bè, lời mời kết bạn hoặc nhóm.",
-        "too_many": "Bạn thao tác quá nhanh. Hãy đợi một lát rồi thử lại.",
+        "too_many": "Bạn đã thử quá nhiều lần. Hãy thử lại sau.",
         "not_friends": "Chỉ có thể làm việc này với bạn bè.",
         "not_owner": "Chỉ chủ nhóm mới có thể làm việc này.",
         "invalid": "Không thể làm vậy.",
@@ -8141,7 +8223,8 @@
         "muted": "Bạn đã bị kiểm duyệt viên tạm cấm nhắn tin.",
         "banned": "Kiểm duyệt viên đã chặn bạn sử dụng tính năng bạn bè và trò chuyện.",
         "email_not_confirmed": "Bạn cần xác nhận email để dùng tính năng bạn bè và trò chuyện. Hãy mở email chúng tôi đã gửi, hoặc gửi lại email trong mục Tài khoản.",
-        "links_paused": "Tính năng gửi liên kết đang tạm bị tắt vì tài khoản của bạn đã gửi cùng một liên kết cho nhiều bạn bè. Nếu không phải bạn gửi, hãy đổi mật khẩu Microsoft. Bạn sẽ gửi được liên kết trở lại sau vài giờ."
+        "links_paused": "Tính năng gửi liên kết đang tạm bị tắt vì tài khoản của bạn đã gửi cùng một liên kết cho nhiều bạn bè. Nếu không phải bạn gửi, hãy đổi mật khẩu Microsoft. Bạn sẽ gửi được liên kết trở lại sau vài giờ.",
+        "no_such_invite": "Lời mời này không còn hiệu lực. Hãy nhờ người bạn đó gửi liên kết mới."
       },
       "benefits": {
         "chats": {
@@ -8350,7 +8433,7 @@
       "fenek": {
         "name": "Fenek",
         "role": "Trợ lý AI của trình khởi chạy",
-        "preview": "Tôi có thể giúp về mod, lỗi văng game và chơi cùng bạn bè",
+        "preview": "Tôi có thể giúp bạn về mod và lỗi văng game",
         "tip": "Fenek là trợ lý AI và có thể trả lời sai. Bạn đừng gửi mật khẩu, địa chỉ email hay số điện thoại cho Fenek.",
         "tipOk": "Đã hiểu",
         "greeting": "Chào bạn! Tôi là Fenek. Bạn cứ hỏi về bản cài đặt, mod, chơi cùng bạn bè hay lỗi văng game, tôi sẽ tìm câu trả lời trong các trang trợ giúp của chúng tôi.",
@@ -8382,7 +8465,7 @@
           "busy": "Đang có rất nhiều người chơi hỏi Fenek. Bạn thử lại sau một phút nhé.",
           "slow": "Fenek chưa kịp trả lời. Bạn hỏi lại nhé.",
           "muted": "Hiện bạn không được phép nhắn tin trong các cuộc trò chuyện.",
-          "banned": "Tài khoản của bạn đã bị chặn sử dụng trò chuyện.",
+          "banned": "Tài khoản của bạn không được phép trò chuyện.",
           "email_not_confirmed": "Bạn hãy xác nhận email để hỏi Fenek.",
           "invalid": "Không gửi được câu hỏi này. Bạn hãy viết ngắn hơn.",
           "server": "Đã xảy ra lỗi. Bạn thử lại nhé."
@@ -8396,9 +8479,9 @@
         "crashAsk": "Hỏi Fenek",
         "crashQuestion": "Game của tôi đã dừng: {cause}.",
         "crashGame": "Minecraft {version}.",
-        "crashMods": "Có vẻ do các mod: {mods}.",
+        "crashMods": "Có thể các mod sau đã gây ra lỗi văng game: {mods}.",
         "crashWhat": "Tôi nên làm gì?",
-        "suggest": "Đề xuất cho trang trợ giúp",
+        "suggest": "Đề xuất thêm vào mục Trợ giúp",
         "suggestHint": "Chỉ câu hỏi này được gửi đến đội ngũ hỗ trợ, không kèm tên bạn hay phần còn lại của cuộc trò chuyện. Đội ngũ hỗ trợ sẽ dựa vào những câu hỏi như thế này để bổ sung câu trả lời vào các trang trợ giúp.",
         "suggested": "Cảm ơn bạn! Đội ngũ hỗ trợ sẽ xem cần bổ sung gì vào các trang trợ giúp.",
         "suggestedMark": "Đã gửi đến đội ngũ hỗ trợ",
@@ -8420,15 +8503,15 @@
           "place": "Bản cài đặt {name} · Minecraft {version}",
           "into": "Vào {name} · Minecraft {version}",
           "installDone": "Đã cài đặt {title}",
-          "already": "Ở đây đã thiết lập như vậy rồi",
+          "already": "Đã thiết lập như vậy rồi",
           "memory": "Bộ nhớ cho game: {amount}",
           "memoryAuto": "Trình khởi chạy tự chọn bộ nhớ",
           "memoryDone": "Đã cấp {amount} cho game",
-          "memoryAutoDone": "Trình khởi chạy tự chọn bộ nhớ",
-          "gamepadOn": "Bật chơi bằng tay cầm",
-          "gamepadOff": "Tắt chơi bằng tay cầm",
-          "gamepadOnDone": "Đã bật chơi bằng tay cầm",
-          "gamepadOffDone": "Đã tắt chơi bằng tay cầm",
+          "memoryAutoDone": "Trình khởi chạy quyết định dung lượng bộ nhớ cấp cho game",
+          "gamepadOn": "Bật hỗ trợ tay cầm",
+          "gamepadOff": "Tắt hỗ trợ tay cầm",
+          "gamepadOnDone": "Đã bật hỗ trợ tay cầm",
+          "gamepadOffDone": "Đã tắt hỗ trợ tay cầm",
           "compatOn": "Bật chế độ tương thích",
           "compatOff": "Tắt chế độ tương thích",
           "compatOnDone": "Đã bật chế độ tương thích",
@@ -8451,17 +8534,17 @@
           "chooseInstallation": "Chọn bản cài đặt",
           "installNoneFits": "{title} không tương thích với bản cài đặt nào của bạn",
           "noInstallations": "Bạn chưa có bản cài đặt nào",
-          "packWhere": "Sẽ được cài thành bản cài đặt riêng",
+          "packWhere": "Modpack sẽ có bản cài đặt riêng",
           "pageOpened": "Đã mở trang",
-          "graphicsOpengl": "Dùng OpenGL để hiển thị game",
-          "graphicsVulkan": "Dùng Vulkan để hiển thị game",
-          "graphicsGame": "Để game tự chọn cách hiển thị",
-          "graphicsDone": "Game dùng {name} để hiển thị",
-          "graphicsGameDone": "Game tự chọn cách hiển thị",
-          "graphicsNotOffered": "Chỉ Minecraft 26.2 trở lên mới đổi được tùy chọn này",
+          "graphicsOpengl": "Dùng OpenGL để xử lý đồ họa",
+          "graphicsVulkan": "Dùng Vulkan để xử lý đồ họa",
+          "graphicsGame": "Để game tự chọn giữa OpenGL và Vulkan",
+          "graphicsDone": "Game hiện dùng {name} để xử lý đồ họa",
+          "graphicsGameDone": "Game hiện tự chọn giữa OpenGL và Vulkan",
+          "graphicsNotOffered": "Bạn chỉ có thể đổi tùy chọn này trong Minecraft 26.2 trở lên",
           "updateMods": "Cập nhật mod",
           "updateModsDone": "Số mod đã cập nhật: {count}",
-          "updateModsSome": "Đã cập nhật: {count}. Không cập nhật được: {failed}. Bạn có thể xem các mod đó trong mục Mod",
+          "updateModsSome": "Đã cập nhật: {count}. Không cập nhật được: {failed}. Mở mục Mod để xem đó là những mod nào",
           "updateModsNone": "Tất cả mod đều đã là bản mới nhất",
           "copy": "Sao chép bản cài đặt",
           "copyDone": "Đã tạo bản sao: {name}",
@@ -8490,7 +8573,7 @@
           "consoleOff": "Không mở cửa sổ nhật ký game",
           "consoleOnDone": "Cửa sổ nhật ký sẽ mở cùng game",
           "consoleOffDone": "Cửa sổ nhật ký sẽ không tự mở nữa",
-          "ownOn": "Dùng cài đặt game riêng cho bản cài đặt",
+          "ownOn": "Dùng cài đặt game riêng cho bản cài đặt này",
           "ownOff": "Dùng cài đặt game chung",
           "ownOnDone": "Bản cài đặt sẽ dùng cài đặt game riêng",
           "ownOffDone": "Bản cài đặt sẽ dùng cài đặt game chung",
@@ -8501,23 +8584,23 @@
           "duringGame": "Khi chơi: {how}",
           "during": {
             "keep_open": "giữ trình khởi chạy mở",
-            "unload_and_return": "ẩn trình khởi chạy rồi hiện lại khi thoát game",
+            "unload_and_return": "ẩn trình khởi chạy rồi hiện lại khi bạn thoát game",
             "close_launcher": "đóng trình khởi chạy"
           },
-          "startOn": "Mở trình khởi chạy cùng máy tính",
-          "startOff": "Không mở trình khởi chạy cùng máy tính",
-          "startOnDone": "Trình khởi chạy sẽ mở cùng máy tính",
-          "startOffDone": "Trình khởi chạy sẽ không tự mở cùng máy tính nữa",
+          "startOn": "Mở trình khởi chạy khi máy tính khởi động",
+          "startOff": "Không mở trình khởi chạy khi máy tính khởi động",
+          "startOnDone": "Trình khởi chạy sẽ mở khi máy tính khởi động",
+          "startOffDone": "Trình khởi chạy sẽ không tự mở khi máy tính khởi động nữa",
           "discordOn": "Hiện game bạn đang chơi trên Discord",
           "discordOff": "Ẩn game bạn đang chơi trên Discord",
           "discordOnDone": "Discord sẽ hiện game bạn đang chơi",
           "discordOffDone": "Discord sẽ không hiện game bạn đang chơi nữa",
           "meteredOn": "Hỏi trước khi tải tệp lớn",
           "meteredOff": "Không hỏi trước khi tải tệp lớn",
-          "meteredOnDone": "Bạn sẽ được hỏi trước khi tải tệp lớn",
-          "meteredOffDone": "Bạn sẽ không được hỏi trước khi tải tệp lớn nữa",
-          "launcherUpdate": "Kiểm tra bản mới của trình khởi chạy",
-          "launcherUpdateFound": "Đã có phiên bản {version}: trình khởi chạy sẽ hiện thông báo cập nhật ở phía trên",
+          "meteredOnDone": "Trình khởi chạy sẽ hỏi bạn trước khi tải xuống lượng lớn dữ liệu",
+          "meteredOffDone": "Trình khởi chạy sẽ không hỏi bạn trước khi tải xuống lượng lớn dữ liệu",
+          "launcherUpdate": "Kiểm tra xem trình khởi chạy có bản mới không",
+          "launcherUpdateFound": "Đã có phiên bản {version}. Bạn có thể cập nhật ở phía trên cửa sổ trình khởi chạy",
           "launcherUpdateNone": "Bạn đang dùng phiên bản mới nhất",
           "backup": "Sao lưu bản cài đặt cùng các thế giới",
           "backupDone": "Đã tạo bản sao lưu",
@@ -8525,7 +8608,7 @@
           "packCode": "Tạo mã để bạn bè nhận bản cài đặt này",
           "packCodeDone": "Mã dành cho bạn bè: {code}",
           "bringIn": "Chuyển bản cài đặt từ trình khởi chạy khác",
-          "diagnostics": "Lưu tệp thông tin trình khởi chạy cho đội ngũ hỗ trợ",
+          "diagnostics": "Lưu báo cáo về trình khởi chạy cho đội ngũ hỗ trợ",
           "diagnosticsDone": "Đã lưu tệp",
           "wear": "Mặc {name}",
           "wearDone": "Đang mặc {name}",
@@ -8547,14 +8630,79 @@
             "not_worked": "Không hiệu quả",
             "unclear": "Khó hiểu"
           },
-          "again": "Thử trả lời khác",
+          "again": "Thử câu trả lời khác",
           "askAgain": "Câu trả lời này chưa giúp được tôi. Hãy thử trả lời theo cách khác."
+        },
+        "team": {
+          "name": "Đội ngũ Fenek",
+          "role": "Phản hồi về khiếu nại của bạn",
+          "people": "Do người thật viết, không phải bot",
+          "preview": "Đội ngũ Fenek: {text}"
         }
       },
       "safetyTipShort": "Đừng cho ai biết mật khẩu hay mã trong email và tin nhắn SMS, kể cả bạn bè.",
       "askTitle": "Đăng nhập để hỏi Fenek",
       "askSignedOut": "Câu hỏi của bạn đã được lưu. Bạn sẽ thấy câu hỏi ở đây sau khi đăng nhập. Tài khoản hoàn toàn miễn phí.",
-      "askFirst": "Trợ lý có thể giúp bạn cài mod, xử lý lỗi văng game và chơi cùng bạn bè. Tài khoản hoàn toàn miễn phí."
+      "askFirst": "Trợ lý có thể giúp bạn cài mod, xử lý lỗi văng game và chơi cùng bạn bè. Tài khoản hoàn toàn miễn phí.",
+      "bring": {
+        "title": "Bạn bè chưa dùng Fenek?",
+        "text": "Hãy gửi lời mời. Khi người đó cài xong trình khởi chạy, họ sẽ có tên trong danh sách bạn bè của bạn.",
+        "noneTitle": "Không có ai tên {nick} trên Fenek",
+        "noneText": "Hãy hỏi người bạn đó xem họ dùng tên gì ở đây vì tên này có thể khác với tên trong Minecraft. Nếu họ chưa dùng Fenek, hãy mời họ.",
+        "copy": "Sao chép",
+        "copied": "Đã sao chép",
+        "copiedHint": "Giờ bạn có thể dán nội dung vào bất kỳ cuộc trò chuyện nào để gửi cho bạn bè.",
+        "send": "Gửi cho bạn bè",
+        "qr": "Mã QR",
+        "qrHint": "Bạn bè đang ở cạnh bạn? Hãy bảo họ hướng camera điện thoại vào đây.",
+        "message": "Cùng chơi Minecraft nhé! Cài Fenek qua liên kết này là chúng mình sẽ trở thành bạn bè ngay: {url}",
+        "came": "{opened} người đã mở, {friends} người đã kết bạn",
+        "more": "Thêm",
+        "fresh": "Đổi liên kết",
+        "askTitle": "{nick} muốn chơi cùng bạn",
+        "askText": "Bạn đến đây qua lời mời của người này. Hãy kết bạn để biết người kia đang chơi gì và có thể vào thế giới của nhau.",
+        "askYes": "Kết bạn",
+        "askNo": "Để sau",
+        "places": {
+          "vk": "VK",
+          "telegram": "Telegram",
+          "whatsapp": "WhatsApp",
+          "line": "LINE",
+          "viber": "Viber",
+          "messenger": "Messenger",
+          "kakaotalk": "KakaoTalk",
+          "zalo": "Zalo",
+          "wechat": "WeChat",
+          "qq": "QQ",
+          "discord": "Discord"
+        },
+        "pasteHint": "Đã sao chép lời mời. Hãy dán vào {app} để gửi cho bạn bè.",
+        "failed": "Không lấy được liên kết mời của bạn.",
+        "retry": "Thử lại",
+        "renewed": "Đã đổi liên kết. Liên kết cũ không còn hiệu lực.",
+        "friendsAlready": "Bạn và {nick} đã là bạn bè.",
+        "badTitle": "Lời mời này không có hiệu lực",
+        "ok": "Đã hiểu",
+        "copyFailed": "Không sao chép được. Hãy thử lại.",
+        "rewardFirst": "Khi người bạn đầu tiên chơi",
+        "rewardMore": "Khi {count} người bạn đã chơi",
+        "tryOn": "Thử trang bị",
+        "rewardsTitle": "Phần thưởng mời bạn bè",
+        "rewardNeed": "{count, plural, other {# người bạn}}",
+        "rewardGot": "Của bạn",
+        "rewardsNote": "Một người bạn chỉ được tính khi họ đến qua liên kết của bạn và chơi lần đầu.",
+        "rewardPlayed": "{played}/{count} người đã chơi",
+        "rewardOf": "{played}/{count}",
+        "rewardsOpen": "Phần thưởng",
+        "copyInvite": "Sao chép lời mời",
+        "guestsTitle": "Đến qua liên kết của bạn",
+        "guestStates": {
+          "counted": "Đã chơi",
+          "waits": "Chưa chơi",
+          "known": "Đã dùng Fenek từ trước"
+        },
+        "guestsAll": "Xem tất cả ({count})"
+      }
     },
     "voice": {
       "call": "Gọi",
@@ -8634,18 +8782,18 @@
         "pushKeyChoose": "Chọn phím",
         "pushKeyChange": "Đổi",
         "pushKeyListening": "Nhấn một phím hoặc nút chuột… Nhấn Esc để hủy.",
-        "pushKeyHint": "Giữ phím để nói, kể cả trong trò chơi. Trò chơi vẫn nhận thao tác nhấn phím này.",
+        "pushKeyHint": "Giữ phím để nói, kể cả khi đang chơi. Trò chơi vẫn nhận thao tác nhấn phím này.",
         "pushKeyMac": "Trên macOS, hệ thống sẽ yêu cầu bạn cấp quyền Trợ năng cho trình khởi chạy. Nếu không cấp quyền, phím chỉ hoạt động trong cửa sổ trình khởi chạy.",
         "pushKeyNone": "Hãy chọn một phím. Micrô sẽ không bật cho đến khi bạn chọn.",
         "keyWindowOnly": "Hệ thống không cho phép trình khởi chạy nhận thao tác nhấn phím trong các cửa sổ khác, nên phím chỉ hoạt động ở đây. Trên macOS, hãy cấp quyền cho trình khởi chạy tại Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Trợ năng.",
         "thresholdValue": "{value} dB",
         "autoGain": "Tự động cân bằng âm lượng",
-        "autoGainHint": "Tăng nhẹ âm thanh từ micrô quá nhỏ và giảm tiếng hét đột ngột.",
+        "autoGainHint": "Tăng nhẹ âm lượng khi nói nhỏ và giảm âm lượng khi có tiếng hét bất ngờ.",
         "hotkeys": "Phím tắt",
         "muteKey": "Tắt micrô",
         "deafenKey": "Tắt âm thanh",
         "keyClear": "Xóa",
-        "hotkeysHint": "Nhấn để bật hoặc tắt trong cuộc gọi, kể cả khi đang chơi. Trò chơi vẫn nhận thao tác nhấn phím này."
+        "hotkeysHint": "Nhấn phím để bật hoặc tắt micrô và âm thanh trong cuộc gọi, kể cả khi đang chơi. Trò chơi vẫn nhận thao tác nhấn phím này."
       },
       "keys": {
         "left": "{key} (trái)",
@@ -9454,22 +9602,12 @@
       "createButton": "Tạo"
     },
     "touch": {
-      "title": "Điều khiển trên điện thoại",
-      "intro": "Đây là các nút hiển thị trên màn hình chơi của bản cài đặt này. Để di chuyển nút, mở menu trong trò chơi rồi nhấn “Bố cục”.",
-      "none": "Bản cài đặt này chưa có bố cục riêng. Trò chơi sẽ dùng bố cục bạn đã lưu cho tất cả bản cài đặt hoặc bố cục mặc định.",
-      "preset": "Bố cục có sẵn “{name}”.",
-      "own": "Bố cục riêng của bản cài đặt này, đã chỉnh trong trò chơi: {scheme}.",
-      "broken": "Không đọc được tệp bố cục. Trò chơi sẽ dùng bố cục mặc định.",
+      "title": "Điều khiển cảm ứng",
+      "intro": "Các nút này hiển thị trên màn hình khi chơi. Bạn có thể sắp xếp chúng ở đây hoặc ngay trong trò chơi bằng cách mở menu rồi nhấn “Bố cục”.",
+      "broken": "Tệp bố cục bị hỏng nên đang sử dụng bố cục mặc định.",
       "loading": "Đang đọc bố cục…",
       "presets": "Bố cục có sẵn",
-      "next": "Có hiệu lực từ lần mở trò chơi tiếp theo.",
-      "busy": "Không thể đổi bố cục khi trò chơi đang chạy hoặc đang cài đặt.",
-      "replace": "Thay bố cục riêng của bản cài đặt này bằng “{name}”? Vị trí nút bạn đã chỉnh sẽ bị mất.",
-      "replaceYes": "Thay thế",
-      "cancel": "Hủy",
-      "drop": "Xóa bố cục của bản cài đặt",
-      "dropOwn": "Xóa bố cục riêng của bản cài đặt này? Trò chơi sẽ dùng bố cục chung hoặc mặc định.",
-      "dropYes": "Xóa",
+      "drop": "Về bố cục mặc định",
       "help": "Cách sử dụng",
       "schemes": {
         "pad": "Phím hướng và chạm",
@@ -9493,6 +9631,61 @@
         "large": "Tất cả lớn gấp 1,3 lần",
         "minimal": "Chỉ giữ nút cơ bản, các nút trong suốt hơn",
         "left": "Cần điều khiển bên phải"
+      },
+      "arrange": "Sắp xếp nút",
+      "share": "Chia sẻ",
+      "load": "Tải",
+      "more": "Thêm",
+      "forAll": "Dùng cho mọi bản cài đặt",
+      "running": "Trò chơi đang chạy. Tạm thời, hãy di chuyển các nút ngay trong trò chơi bằng cách mở menu rồi chọn “Bố cục”.",
+      "done": "Đã áp dụng bố cục",
+      "undo": "Hoàn tác",
+      "saveFailed": "Không lưu được bố cục. Bố cục cũ vẫn được sử dụng.",
+      "ownKeys": "{count, plural, =0 {Không có nút tùy chỉnh} other {# nút tùy chỉnh}}",
+      "facts": "{scheme} · {keys}",
+      "shareWindow": {
+        "title": "Chia sẻ bố cục",
+        "lead": "Qua chat với bạn bè",
+        "send": "Gửi",
+        "sendTo": "Gửi bố cục cho {name}",
+        "signedOut": "Hãy đăng nhập tài khoản trình khởi chạy để gửi bố cục cho bạn bè.",
+        "noFriends": "Bạn chưa có bạn bè. Hãy thêm bạn bè hoặc gửi bố cục dưới dạng tệp.",
+        "nothing": "Không có ai mang tên này.",
+        "file": "Dưới dạng tệp",
+        "saved": "Đã lưu",
+        "code": "Sao chép mã",
+        "copied": "Đã sao chép",
+        "tooLong": "Bố cục này quá lớn để gửi qua tin nhắn. Hãy gửi dưới dạng tệp.",
+        "message": "Bố cục điều khiển cảm ứng của tôi"
+      },
+      "loadWindow": {
+        "title": "Tải bố cục",
+        "text": "Tệp hoặc mã của Fenek, hoặc bố cục từ Zalith Launcher, PojavLauncher, Amethyst, MojoLauncher hay FCL.",
+        "pick": "Chọn tệp",
+        "paste": "Dán mã",
+        "wrongFile": "Tệp này không chứa bố cục nút. Hãy chọn tệp do trình khởi chạy của bạn lưu.",
+        "wrongCode": "Nội dung bạn sao chép không phải mã bố cục. Hãy sao chép toàn bộ mã và dán lại.",
+        "newer": "Bố cục này được tạo bằng phiên bản {launcher} mới hơn. Fenek chưa đọc được bố cục đó."
+      },
+      "got": {
+        "from": "Bố cục của {name}",
+        "lost": "{count, plural, other {Không chuyển được # nút}}",
+        "lostNames": "{names}: Fenek có cách điều khiển riêng cho các chức năng này.",
+        "where": "Áp dụng ở đâu",
+        "all": "Mọi bản cài đặt",
+        "put": "Dùng bố cục này",
+        "running": "Trò chơi đang chạy. Hãy đóng trò chơi để sử dụng bố cục này.",
+        "failed": "Không đổi được bố cục. Bố cục cũ vẫn được sử dụng.",
+        "again": "Thử lại",
+        "fromLauncher": "Bố cục từ {launcher}"
+      },
+      "chat": {
+        "yours": "Bạn đã chia sẻ bố cục",
+        "look": "Xem thử",
+        "phone": "Bạn có thể dùng bố cục này trên điện thoại.",
+        "broken": "Bố cục bị hỏng",
+        "brokenText": "Hãy nhờ người bạn đó gửi lại.",
+        "preview": "Bố cục nút"
       }
     },
     "undoChange": {
@@ -9993,7 +10186,11 @@
         "catalogProject": "Từ danh mục mod",
         "pushMessage": "Một người bạn đã gửi tin nhắn cho bạn",
         "pushCall": "Một người bạn đang gọi cho bạn",
-        "pushChannel": "Tin nhắn từ bạn bè"
+        "pushChannel": "Tin nhắn từ bạn bè",
+        "inviteJoined": "đã vào qua liên kết mời của bạn và giờ đã là bạn bè với bạn",
+        "inviteReward": "Vật phẩm trang trí mới",
+        "pushJoined": "Một người bạn đã đến qua lời mời của bạn",
+        "pushReward": "Người bạn đó đã chơi và bạn nhận được một vật phẩm trang trí"
       },
       "worlds": {
         "open": "Thế giới đã mở",
@@ -10095,7 +10292,11 @@
         "whereGame": "Trong trò chơi",
         "whereMenus": "Trong menu",
         "whereBoth": "Cả hai",
-        "keyTogether": "Các phím được nhấn"
+        "keyTogether": "Các phím được nhấn",
+        "leave": "Lưu bố cục?",
+        "leaveDrop": "Không lưu",
+        "leaveKeep": "Lưu",
+        "notKept": "Không lưu được bố cục. Hãy nhấn “Xong” lần nữa"
       },
       "phoneControls": {
         "pause": "Tạm dừng",
@@ -10125,7 +10326,8 @@
         "pointer": "Con trỏ",
         "swimDown": "Lặn",
         "flyDown": "Xuống",
-        "dismount": "Xuống"
+        "dismount": "Xuống",
+        "mods": "Mod"
       },
       "phoneSettings": {
         "settings": "Cài đặt",
@@ -10307,6 +10509,41 @@
         "noBrowser": "Điện thoại này không có trình duyệt để mở liên kết.",
         "help": "Trợ giúp",
         "close": "Đóng"
+      },
+      "phoneMods": {
+        "zoom": "Thu phóng",
+        "card": "Thẻ",
+        "chests": "Rương",
+        "runes": "Chữ rune",
+        "backpack": "Ba lô",
+        "lights": "Ánh sáng",
+        "physics": "Vật lý",
+        "health": "Máu",
+        "shaders": "Shader",
+        "nemesis": "Nemesis",
+        "elytra": "Cánh cứng",
+        "eating": "Ăn uống",
+        "sounds": "Âm thanh",
+        "christmas": "Giáng sinh",
+        "ledger": "Nhật ký thế giới",
+        "map": "Bản đồ",
+        "voice": "Giọng nói",
+        "emotes": "Biểu cảm",
+        "roll": "Lộn nhào"
+      },
+      "phoneTips": {
+        "slowStart": "Trong vài phút đầu khi vào thế giới, trò chơi có thể hơi giật vì điện thoại đang tạo địa hình xung quanh bạn. Sau đó sẽ mượt hơn.",
+        "slowGame": "Trò chơi bị chậm? Hãy tạm dừng, nhấn nút “{controls}” của Fenek rồi giảm độ phân giải trò chơi.",
+        "fastScreen": "Màn hình của bạn hỗ trợ {hz} Hz. Hãy tạm dừng, nhấn nút “{controls}” của Fenek rồi đặt “{rate}” thành “{max}”.",
+        "gyro": "Bạn có thể xoay điện thoại để nhìn xung quanh. Hãy tạm dừng, nhấn nút “{controls}” của Fenek rồi chọn “{gyro}”.",
+        "gamepad": "Bạn có thể đổi chức năng của các nút trên tay cầm. Hãy tạm dừng, nhấn nút “{controls}” của Fenek rồi chọn “{gamepad}”.",
+        "mods": "Fenek gom các nút của mod vào mục “{mods}”. Hãy tạm dừng và nhấn “{layout}” để đưa các nút yêu thích lên màn hình.",
+        "friends": "Muốn bạn bè vào thế giới của mình? Hãy tạm dừng và nhấn nút “{invite}” của Fenek. Bạn bè sẽ tham gia qua Internet.",
+        "layout": "Bạn có thể di chuyển và đổi kích thước các nút cảm ứng. Hãy tạm dừng và nhấn nút “{layout}” của Fenek.",
+        "bedrock": "Bạn quen chơi Bedrock? Hãy tạm dừng, nhấn nút “{controls}” của Fenek, vào “{layouts}” rồi chọn “{bedrock}”.",
+        "stack": "Trong rương, hãy bật nút “{shift}” của Fenek. Chỉ cần chạm một lần là chuyển được cả chồng vật phẩm.",
+        "scroll": "Dùng hai ngón tay để cuộn danh sách trong các menu của trò chơi.",
+        "fps": "Muốn xem FPS? Hãy tạm dừng, nhấn nút “{controls}” của Fenek rồi bật “{fps}”."
       }
     },
     "accountSafety": {
@@ -10314,11 +10551,11 @@
       "menu": "Bảo vệ tài khoản",
       "menuHint": "Lấy lại tài khoản khi mất email",
       "title": "Bảo vệ tài khoản",
-      "help": "Nếu bạn quên mật khẩu và không vào được email, những cách này sẽ giúp bạn lấy lại tài khoản.",
+      "help": "Nếu bạn quên mật khẩu và không vào được email, những cách này sẽ giúp bạn lấy lại tài khoản. Trình khởi chạy tự ghi nhớ các thiết bị của bạn nên bạn không cần thiết lập gì cả.",
       "adult": "Email của người lớn",
       "adultNone": "Chưa thêm",
-      "adultWaiting": "{email}, chưa xác nhận",
-      "adultLeaving": "{email}, sẽ gỡ vào {date}",
+      "adultWaiting": "Chưa xác nhận: {email}",
+      "adultLeaving": "{email} sẽ được gỡ vào {date}",
       "adultAdd": "Thêm",
       "adultField": "Email của bố mẹ hoặc người lớn khác",
       "adultSend": "Gửi liên kết",
@@ -10351,7 +10588,7 @@
       "askLead": "Nếu bạn không ngăn lại, người đó sẽ nhận được mật khẩu mới và bạn sẽ bị đăng xuất trên mọi thiết bị.",
       "askFrom": "Từ đâu",
       "askDevice": "Thiết bị",
-      "askEnds": "Thời điểm",
+      "askEnds": "Thời điểm khôi phục",
       "askStop": "Ngăn lại, không phải tôi",
       "askMine": "Là tôi",
       "askStopped": "Đã ngăn lại. Tài khoản vẫn là của bạn. Nếu có người biết mật khẩu của bạn, hãy đổi mật khẩu.",
@@ -10415,7 +10652,7 @@
       "noneGame": "Thành tựu sẽ xuất hiện ở đây khi cài Minecraft phiên bản 1.12 trở lên.",
       "noneMods": "Hãy chơi với các mod có thành tựu riêng để xem thành tựu tại đây.",
       "noneHere": "Chưa có gì ở đây.",
-      "failed": "Không thể tải thành tựu.",
+      "failed": "Không tải được thành tựu của bạn",
       "earned": "Đã đạt",
       "place": "“{world}” · {instance} · {date}",
       "toastAll": "Tất cả thành tựu",
@@ -10516,13 +10753,25 @@
         "artist": {
           "name": "Họa sĩ",
           "how": "Được đội ngũ Fenek trao vì đã vẽ tranh cho Fenek"
+        },
+        "invite_friend": {
+          "name": "Đông bạn, thêm vui",
+          "how": "Mời một người bạn đến Fenek và đợi họ chơi lần đầu"
+        },
+        "invite_friends_3": {
+          "name": "Biệt đội của mình",
+          "how": "Mời {count, plural, other {# người bạn}} qua liên kết của bạn để họ chơi trên Fenek"
+        },
+        "invite_friends_5": {
+          "name": "Linh hồn của nhóm",
+          "how": "Mời {count, plural, other {# người bạn}} qua liên kết của bạn để họ chơi trên Fenek"
         }
       },
       "byNick": "Hiện cạnh tên người chơi",
       "byNickHint": "Bạn bè sẽ thấy tối đa ba huy hiệu cạnh tên người chơi của bạn trong mục Bạn bè và các cuộc trò chuyện.",
       "byNickFull": "Đã chọn ba huy hiệu. Hãy bỏ một huy hiệu để hiện huy hiệu này.",
       "byNickFailed": "Không thể lưu. Hãy thử lại sau một phút.",
-      "byNickEmail": "Bạn bè sẽ thấy huy hiệu cạnh tên người chơi của bạn sau khi bạn xác nhận email. Hãy mở liên kết trong email chúng tôi đã gửi, rồi nhấn “Kiểm tra lại”.",
+      "byNickEmail": "Bạn bè sẽ thấy huy hiệu cạnh tên người chơi của bạn sau khi bạn xác nhận email.",
       "badgesLabel": "Huy hiệu: {names}",
       "rewards": {
         "title": "Phần thưởng",
@@ -10559,7 +10808,8 @@
         "controlsHint": "Kéo chuột trái để xoay · kéo chuột phải để di chuyển · cuộn để thu phóng · nhấp đúp để đặt lại",
         "signInWear": "Đăng nhập và đeo"
       },
-      "helpTip": "Thành tựu được chia thành ba thẻ: Trình khởi chạy, Minecraft và Mod. Nhấn vào phần thưởng hoặc cúp bất kỳ để đeo thử trong 3D. Bạn có thể đeo tối đa 3 cúp và hiển thị tối đa 3 huy hiệu cạnh tên người chơi."
+      "helpTip": "Thành tựu được chia thành ba thẻ: Trình khởi chạy, Minecraft và Mod. Nhấn vào phần thưởng hoặc cúp bất kỳ để đeo thử trong 3D. Bạn có thể đeo tối đa 3 cúp và hiển thị tối đa 3 huy hiệu cạnh tên người chơi.",
+      "failedText": "Hãy thử lại. Nếu vẫn không được, hãy khởi động lại trình khởi chạy."
     },
     "space": {
       "title": "Không đủ dung lượng",
@@ -10683,6 +10933,40 @@
       "setupNickText": "Bạn đã mua trò chơi, nhưng cần có tên người chơi mới khởi động được.",
       "setupXbox": "Còn bước tạo hồ sơ Xbox",
       "savedRestrictedText": "Hãy nhờ người lớn cho phép chơi trực tuyến trong cài đặt gia đình Microsoft."
+    },
+    "filming": {
+      "title": "Tạo thế giới quay video",
+      "text": "Mọi cảnh quay trong thế giới mới này đều đã được dựng sẵn. Chọn một cảnh trong danh sách rồi bắt đầu quay.",
+      "worlds": "Quay ở đâu?",
+      "others": "Địa điểm khác",
+      "facts": "{scenes} cảnh quay · Minecraft {game} · {loader}",
+      "finding": "Đang tìm nơi quay video…",
+      "picture": "Đang tải ảnh…",
+      "noPlaces": "Không tải được các địa điểm quay. Thử lại sau một lát nhé.",
+      "making": "Đang cài mod và tạo thế giới…",
+      "failed": "Không tạo được thế giới quay video.",
+      "create": "Tạo",
+      "ready": "Thế giới quay video đã sẵn sàng",
+      "installation": "Quay: {mod}",
+      "place": "Thế giới: {name}",
+      "readyText": "Danh sách cảnh quay sẽ tự mở trong trò chơi. Sau đó, hãy nhấn vào la bàn trong túi đồ.",
+      "play": "Chơi",
+      "cancel": "Hủy",
+      "close": "Đóng",
+      "lands": {
+        "badlands": "Vùng đất xấu",
+        "cherry": "Đồi hoa anh đào",
+        "desert": "Sa mạc",
+        "forest": "Rừng tối",
+        "jungle": "Rừng rậm",
+        "meadow": "Đồng cỏ",
+        "mushroom": "Đảo nấm",
+        "peaks": "Đỉnh núi tuyết",
+        "rocks": "Vách đá",
+        "savanna": "Xavan",
+        "snow": "Đồng bằng tuyết",
+        "taiga": "Rừng taiga"
+      }
     }
   },
   "errors": {
@@ -11279,7 +11563,6 @@
     "Couldn’t find the system settings folder.": "Không xác định được thư mục cài đặt hệ thống.",
     "The system's random number generator failed.": "Bộ tạo số ngẫu nhiên của hệ thống gặp lỗi.",
     "Couldn’t start the test process.": "Không thể khởi động tiến trình kiểm tra.",
-    "Couldn’t read the touch layout.": "Không thể đọc bố cục điều khiển cảm ứng.",
     "Couldn’t save the touch layout.": "Không thể lưu bố cục điều khiển cảm ứng.",
     "The transfer was stopped.": "Đã dừng chuyển dữ liệu.",
     "Couldn’t set up the tunnel.": "Không thể cấu hình đường hầm kết nối.",
@@ -11383,7 +11666,7 @@
     "This pack code no longer works. Ask for a new one.": "Mã này không còn dẫn đến modpack nào. Hãy xin mã mới.",
     "This code is now for a different version of the pack. Enter the code again.": "Mã này hiện dẫn đến phiên bản khác của modpack. Hãy mở lại mã.",
     "Couldn’t find this collection. Only public collections can be read, so check that it isn’t private.": "Không tìm thấy bộ sưu tập này. Chỉ có thể đọc bộ sưu tập công khai: hãy kiểm tra xem nó có đang ở chế độ riêng tư không.",
-    "This computer has {physicalMib} MiB of memory. The game ({gameMib} MiB), the world server ({serverMib} MiB) and the system ({reserveMib} MiB) need more. Give the server or the game less memory.": "Máy tính này có {physicalMib} MiB bộ nhớ. Trò chơi ({gameMib} MiB), máy chủ thế giới ({serverMib} MiB) và hệ thống ({reserveMib} MiB) cần nhiều hơn mức đó. Hãy giảm bộ nhớ cấp cho máy chủ hoặc trò chơi.",
+    "This computer has {physicalMib} MiB of memory. An open world needs at least {neededMib} MiB: {gameMib} for the game, {serverMib} for the world and {reserveMib} for the system.": "Máy tính này có {physicalMib} MiB bộ nhớ. Để mở thế giới, cần ít nhất {neededMib} MiB: {gameMib} cho trò chơi, {serverMib} cho thế giới và {reserveMib} cho hệ thống.",
     "This computer is already in a room. Leave it first.": "Máy tính này đã ở trong một phòng. Hãy rời phòng đó trước.",
     "This computer isn’t connected to a home network.": "Máy tính này chưa kết nối với mạng gia đình.",
     "This computer reports {physicalMib} MiB of memory, which leaves less than {minHeapMib} MiB for the game after memory is set aside for the system.": "Máy tính báo có {physicalMib} MiB bộ nhớ. Sau khi dành bộ nhớ cho hệ thống, trò chơi còn chưa đến {minHeapMib} MiB.",
@@ -11806,6 +12089,18 @@
     "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "Không thể cài modpack của phòng này vì có mod không nằm trong danh sách. Hãy nhờ chủ phòng mở lại thế giới có mod.",
     "Your device’s clock is wrong. Set the right date and time, then try again.": "Đồng hồ trên thiết bị này đang sai. Hãy đặt lại ngày giờ cho đúng rồi thử lại.",
     "There’s nothing to bring in here. Choose another launcher’s folder, a mods folder or a zip with a world.": "Ở đây không có gì để nhập. Hãy chọn thư mục của trình khởi chạy khác, thư mục chứa mod hoặc tệp zip chứa thế giới.",
-    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "Thế giới này thuộc Minecraft dành cho điện thoại và máy chơi game (Bedrock Edition). Java Edition không mở được thế giới này."
+    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "Thế giới này thuộc Minecraft dành cho điện thoại và máy chơi game (Bedrock Edition). Java Edition không mở được thế giới này.",
+    "Your account has already shared 15 new files today. Try again tomorrow.": "Hôm nay tài khoản của bạn đã chia sẻ 15 tệp mới. Hãy thử lại vào ngày mai.",
+    "Couldn’t open the layout editor.": "Không mở được trình chỉnh sửa bố cục.",
+    "Couldn’t save the file.": "Không lưu được tệp.",
+    "This is not a touch layout.": "Đây không phải bố cục điều khiển cảm ứng.",
+    "This layout change can’t be undone anymore.": "Không thể hoàn tác thay đổi bố cục này nữa.",
+    "Touch controls are only on a phone.": "Điều khiển cảm ứng chỉ có trên điện thoại.",
+    "Couldn’t load this place’s picture.": "Không tải được ảnh của địa điểm này.",
+    "The mod couldn’t be added to this installation.": "Không thể thêm mod vào bản cài đặt này.",
+    "The mod has no version for this Minecraft version yet.": "Mod chưa có bản nào tương thích với phiên bản Minecraft này.",
+    "This filming world is no longer there.": "Thế giới quay video này không còn tồn tại.",
+    "This filming world needs a different Minecraft version or mod loader than this installation has.": "Thế giới quay video này cần phiên bản Minecraft hoặc trình tải mod khác với phiên bản hoặc trình tải mod đang dùng trong bản cài đặt này.",
+    "This mod has no filming world.": "Mod này không có thế giới quay video."
   }
 }

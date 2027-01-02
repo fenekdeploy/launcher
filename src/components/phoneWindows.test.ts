@@ -19,6 +19,7 @@ const OWN_WINDOWS: Readonly<Record<string, string>> = {
 const NOT_SHEETS: Readonly<Record<string, string>> = {
   'features/achievements/AchievementsScreen.tsx': 'the achievements are a screen',
   'features/feed/VideoLanguagesPicker.tsx': 'a list of every language with a search',
+  'features/friends/InviteRewards.tsx': 'the cosmetics on a large figure, and a long list',
   'features/friends/ShotCard.tsx': 'a picture',
   'features/gallery/GalleryView.tsx': 'pictures',
   'features/mods/PackUpdatePrompt.tsx': 'what changes in the pack, read before Play',

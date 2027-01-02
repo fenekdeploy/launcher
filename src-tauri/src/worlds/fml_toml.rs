@@ -1,6 +1,6 @@
 //! FML's `config/fml.toml`: on a world server of NeoForge 21.0 (Minecraft
-//! 1.21) it keeps the config file watcher off, and for Forge 1.17.1 to 1.20.1
-//! (build 47.0.3) the launcher writes it whole before the first start, on a
+//! 1.21) it keeps the config file watcher off, and for Forge 1.14.4 to 1.20.1
+//! (builds 28.0.22 to 47.0.3) the launcher writes it whole before the first start, on a
 //! world server and in a game folder alike ([`write_forge_settings`]).
 //!
 //! NeoForge 21.0 watches its config files with night-config 3.8.0. Once one of
@@ -32,7 +32,7 @@ const SET: &str = "disableConfigWatcher = true";
 const TURNED_OFF: &str = "# The launcher turns the config watcher off: on NeoForge 21.0 it can keep a stopped server running.\n\
 disableConfigWatcher = true\n";
 
-/// FML's own lines for Forge 1.17.1 to 1.19 build 41.0.86, and the line every
+/// FML's own lines for Forge 1.14.4 to 1.19 build 41.0.86, and the line every
 /// later build up to 1.20.1 build 47.0.3 adds.
 const FORGE_SETTINGS: &str = "# does the splashscreen run\nsplashscreen = true\n\
 # max threads for parallel loading : -1 uses Runtime#availableProcessors\nmaxThreads = -1\n\
@@ -42,19 +42,13 @@ const FORGE_DFU: &str = "# Disables Optimized DFU client-side.\ndisableOptimized
 const FORGE_DEFAULT_PATH: &str =
     "# Default config path for servers\ndefaultConfigPath = \"defaultconfigs\"\n";
 
-/// The whole `config/fml.toml` for a Forge build that starts from a file of its
-/// own without `defaultConfigPath`: Minecraft 1.17.1 (build 37) to 1.20.1 build
-/// 47.0.3. FML copies that file, finds the key missing and corrects it while
-/// night-config's watcher reloads the file just saved on a thread of its own;
-/// now and then the start ends at once in a `ConcurrentModificationException`
-/// (a nightly world server check, Forge 1.17.1-37.1.1). A file with exactly the
-/// keys FML defines needs no correction. Every build's own file and keys were
-/// read from its `fmlloader` jar: `disableOptimizedDFU` comes with 1.19 build
-/// 41.0.87, and from 47.0.4 FML's own file is complete and nothing is watched.
-pub fn forge_settings(loader: &LoaderChoice) -> Option<String> {
-    if loader.kind != LoaderKind::Forge {
-        return None;
-    }
+/// The first Forge build whose FML has `defaultConfigPath`, and the first whose own
+/// settings file is complete and has the early window's keys.
+const DEFAULT_PATH_SINCE: (u32, u32, u32) = (28, 0, 22);
+const EARLY_WINDOW_SINCE: (u32, u32, u32) = (47, 0, 4);
+
+/// The build of `1.16.5-36.2.42`: (36, 2, 42).
+fn forge_build(loader: &LoaderChoice) -> Option<(u32, u32, u32)> {
     let (_, build) = loader.version.rsplit_once('-')?;
     let mut parts = build.split('.').map(|part| part.parse::<u32>().ok());
     let (Some(major), Some(minor), Some(patch), None) =
@@ -62,10 +56,40 @@ pub fn forge_settings(loader: &LoaderChoice) -> Option<String> {
     else {
         return None;
     };
-    if !(37..=47).contains(&major) || (major == 47 && (minor, patch) > (0, 3)) {
+    Some((major, minor, patch))
+}
+
+/// Whether the loader opens a loading window of its own before the game's
+/// (`earlyWindowControl`): NeoForge, and Forge from 1.20.1 build 47.0.4. An older
+/// Forge does not know the key: FML takes it out of the file at every start, and that
+/// correction now and then ends the start ([`forge_settings`]).
+pub fn has_early_window(loader: &LoaderChoice) -> bool {
+    match loader.kind {
+        LoaderKind::NeoForge => true,
+        LoaderKind::Forge => forge_build(loader).is_some_and(|build| build >= EARLY_WINDOW_SINCE),
+        _ => false,
+    }
+}
+
+/// The whole `config/fml.toml` for a Forge build that starts from a file of its
+/// own without `defaultConfigPath`: Minecraft 1.14.4 build 28.0.22 to 1.20.1 build
+/// 47.0.3. FML copies that file, finds the key missing and corrects it while
+/// night-config's watcher reloads the file just saved on a thread of its own;
+/// now and then the start ends at once in a `ConcurrentModificationException`
+/// (a nightly world server check, Forge 1.17.1-37.1.1). A file with exactly the
+/// keys FML defines needs no correction. Every build's own file and keys were
+/// read from its `fmlloader` jar: `disableOptimizedDFU` comes with 1.19 build
+/// 41.0.87, and from 47.0.4 FML's own file is complete and nothing is watched. Before 28.0.22 there is
+/// no `defaultConfigPath`, and FML's own file is complete too.
+pub fn forge_settings(loader: &LoaderChoice) -> Option<String> {
+    if loader.kind != LoaderKind::Forge {
         return None;
     }
-    let dfu = major > 41 || (major == 41 && (minor, patch) >= (0, 87));
+    let build = forge_build(loader)?;
+    if !(DEFAULT_PATH_SINCE..EARLY_WINDOW_SINCE).contains(&build) {
+        return None;
+    }
+    let dfu = build >= (41, 0, 87);
     Some(format!(
         "{FORGE_SETTINGS}{}{FORGE_DEFAULT_PATH}",
         if dfu { FORGE_DFU } else { "" }
@@ -224,7 +248,7 @@ mod tests {
 
     /// The keys of each build's `FMLConfig`, read from its `fmlloader` jar.
     #[test]
-    fn forge_1_17_to_47_0_3_gets_every_key_it_defines() {
+    fn forge_28_0_22_to_47_0_3_gets_every_key_it_defines() {
         let base = [
             "splashscreen",
             "maxThreads",
@@ -232,6 +256,9 @@ mod tests {
             "defaultConfigPath",
         ];
         for (version, dfu) in [
+            ("1.14.4-28.0.22", false),
+            ("1.15.2-31.2.57", false),
+            ("1.16.5-36.2.42", false),
             ("1.17.1-37.0.0", false),
             ("1.17.1-37.1.1", false),
             ("1.18-38.0.17", false),
@@ -261,7 +288,8 @@ mod tests {
         for loader in [
             forge("1.20.1-47.0.4"),
             forge("1.20.1-47.4.10"),
-            forge("1.16.5-36.2.39"),
+            forge("1.14.4-28.0.21"),
+            forge("1.13.2-25.0.223"),
             forge("1.12.2-14.23.5.2860"),
             forge("1.21.1-52.1.0"),
             forge("1.17.1-37.1"),
@@ -273,6 +301,28 @@ mod tests {
             },
         ] {
             assert_eq!(forge_settings(&loader), None, "{}", loader.version);
+        }
+    }
+
+    #[test]
+    fn only_a_loader_with_an_early_window_is_told_about_it() {
+        for (kind, version, has) in [
+            (LoaderKind::Forge, "1.7.10-10.13.4.1614-1.7.10", false),
+            (LoaderKind::Forge, "1.12.2-14.23.5.2860", false),
+            (LoaderKind::Forge, "1.13.2-25.0.223", false),
+            (LoaderKind::Forge, "1.16.5-36.2.42", false),
+            (LoaderKind::Forge, "1.20.1-47.0.3", false),
+            (LoaderKind::Forge, "1.20.1-47.0.4", true),
+            (LoaderKind::Forge, "26.4-67.0.8", true),
+            (LoaderKind::NeoForge, "1.20.1-47.1.106", true),
+            (LoaderKind::NeoForge, "21.1.269", true),
+            (LoaderKind::Fabric, "0.16.14", false),
+        ] {
+            let loader = LoaderChoice {
+                kind,
+                version: version.into(),
+            };
+            assert_eq!(has_early_window(&loader), has, "{kind:?} {version}");
         }
     }
 

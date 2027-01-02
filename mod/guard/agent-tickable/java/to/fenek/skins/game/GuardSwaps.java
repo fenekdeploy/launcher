@@ -10,9 +10,10 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.TickableBlockEntity;
 
 /**
- * The calls the agent's guard swaps in ({@code GuardTargets}), 1.16 to 1.16.5: each
+ * The calls the agent's guard swaps in ({@code GuardTargets}), 1.14 to 1.16.5: each
  * takes what the game's call took and the object making it, and goes through
- * {@link GuardHooks} as the loaders' Mixins do.
+ * {@link GuardHooks} as the loaders' Mixins do. Forge's coremod for 1.14.2 to 1.16.4,
+ * which have no Mixin, swaps in the same calls.
  */
 public final class GuardSwaps {
     private GuardSwaps() {}

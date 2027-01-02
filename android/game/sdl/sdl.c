@@ -477,18 +477,14 @@ static int egl_failed(void) {
 
 static int load_egl(void) {
   if (sdl.egl != NULL) return 1;
-  // The game's OpenGL sits beside this library, in the app's own library folder:
-  // MobileGlues, which is its own EGL too, or gl4es, whose context is the system's EGL
-  // (LAUNCHER_GL, set by the game screen from the launcher's choice).
+  // The game's OpenGL (LAUNCHER_GL, set by the game screen from the launcher's choice):
+  // MobileGlues, which is its own EGL too, or gl4es, whose context is the system's EGL. Its
+  // full path is in the app's own library folder or in a fix of the engine that the core
+  // checked for this game (LAUNCHER_GL_LIBRARY).
   const char *gl = getenv("LAUNCHER_GL");
   sdl.gl4es = gl != NULL && strcmp(gl, "gl4es") == 0;
-  Dl_info info;
-  char path[PATH_MAX];
-  if (dladdr((void *)load_egl, &info) == 0 || info.dli_fname == NULL) return egl_failed();
-  const char *slash = strrchr(info.dli_fname, '/');
-  if (slash == NULL || (size_t)(slash - info.dli_fname) + 20 >= sizeof path) return egl_failed();
-  memcpy(path, info.dli_fname, (size_t)(slash - info.dli_fname));
-  strcpy(path + (slash - info.dli_fname), sdl.gl4es ? "/libgl4es.so" : "/libmobileglues.so");
+  const char *path = getenv("LAUNCHER_GL_LIBRARY");
+  if (path == NULL || path[0] != '/') return egl_failed();
   if (sdl.gl4es) {
     if (sdl.gl == NULL) sdl.gl = dlopen(path, RTLD_NOW | RTLD_LOCAL);
     if (sdl.gl == NULL) return egl_failed();

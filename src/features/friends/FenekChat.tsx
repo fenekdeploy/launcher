@@ -1,3 +1,4 @@
+import { ErrorLine } from '../../components/ErrorLine';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { type MenuItem, MoreMenu } from '../../app/MoreMenu';
 import { usePhoneBack } from '../../app/useBackCloses';
@@ -5,7 +6,13 @@ import { Button } from '../../components/Button';
 import { Confirm } from '../../components/Confirm';
 import { HelpTip } from '../../components/HelpTip';
 import { Icon } from '../../components/Icon';
-import type { FenekAction, FenekReason, FenekWay, InstanceSummary } from '../../lib/contracts';
+import type {
+  FenekAction,
+  FenekReason,
+  FenekReply,
+  FenekWay,
+  InstanceSummary,
+} from '../../lib/contracts';
 import { fenekProblem, ipc } from '../../lib/ipc';
 import { language, strings } from '../../lib/strings';
 import { isoTime, messageTime } from './chatTime';
@@ -23,6 +30,7 @@ import {
   MAX_QUESTION,
   putTipAway,
   saidLine,
+  shownLines,
   takeHanded,
   tipSeen,
 } from './fenekStore';
@@ -34,11 +42,22 @@ import { FenekPicks, FenekProjectCard } from './FenekProjects';
 import type { ActContext, ActHands } from './fenekActions';
 import { givesSecret } from './secrets';
 import { ShowButton } from './ShowButton';
+import { TeamCard } from './TeamCard';
 
 const t = strings.friends.fenek;
 
-/** Fenek's row, pinned first among the chats. */
-export function FenekRow({ chosen, onOpen }: { chosen: boolean; onOpen: () => void }) {
+/** Fenek's row, pinned first among the chats: with the team's newest unread reply, if any. */
+export function FenekRow({
+  chosen,
+  replies,
+  onOpen,
+}: {
+  chosen: boolean;
+  replies: readonly FenekReply[];
+  onOpen: () => void;
+}) {
+  const unread = replies.filter((r) => !r.seen);
+  const newest = unread.at(-1);
   return (
     <button
       type="button"
@@ -52,7 +71,17 @@ export function FenekRow({ chosen, onOpen }: { chosen: boolean; onOpen: () => vo
           <span className={styles.roomName}>{t.name}</span>
         </span>
         <span className={styles.roomLine}>
-          <span className={styles.preview}>{t.preview}</span>
+          <span className={styles.preview} dir="auto">
+            {newest === undefined ? t.preview : t.team.preview({ text: newest.text })}
+          </span>
+          {unread.length > 0 && (
+            <span
+              className={styles.count}
+              aria-label={strings.friends.unread({ count: unread.length })}
+            >
+              {unread.length}
+            </span>
+          )}
         </span>
       </span>
     </button>
@@ -157,6 +186,7 @@ function wordsOf(line: FenekLine): string {
  */
 export function FenekChat({
   account,
+  replies,
   onAction,
   onShow,
   actContext,
@@ -165,6 +195,8 @@ export function FenekChat({
   onBack,
 }: {
   account: string;
+  /** The team's replies to this account's complaints; opening the chat reads them. */
+  replies: readonly FenekReply[];
   /** One of the launcher's buttons an answer carried was pressed. */
   onAction: (action: FenekAction, question: string) => void;
   /** "Show me" was pressed: the way to the screen and the part to ring there. */
@@ -227,13 +259,20 @@ export function FenekChat({
     };
   }, [given]);
 
+  const shown = shownLines(conversation, replies);
+  // Replies on screen are read, on every device of the account.
+  const unreadTo = Math.max(0, ...replies.filter((r) => !r.seen).map((r) => r.at));
+  useEffect(() => {
+    if (unreadTo > 0) ipc.fenekRepliesSeen(unreadTo).catch(() => undefined);
+  }, [unreadTo]);
+
   // The newest line stays in sight, with what stands under it.
   const last = conversation.lines.at(-1);
   const toEnd = () => {
     const element = list.current;
     if (element !== null) element.scrollTop = element.scrollHeight;
   };
-  useLayoutEffect(toEnd, [conversation.lines.length, sending, last?.helped, last?.reported]);
+  useLayoutEffect(toEnd, [shown.length, sending, last?.helped, last?.reported]);
 
   /** Changes the conversation on the device, and on screen. */
   const keep = (change: (lines: FenekLine[]) => FenekLine[]) => {
@@ -394,7 +433,7 @@ export function FenekChat({
   };
 
   const entries: MenuItem[] = [];
-  if (conversation.lines.length > 0) {
+  if (shown.length > 0) {
     entries.push({
       kind: 'item',
       key: 'clear',
@@ -448,8 +487,7 @@ export function FenekChat({
           cancel={t.cancel}
           pending={false}
           onYes={() => {
-            clearConversation(account);
-            setConversation({ started: Date.now(), lines: [] });
+            setConversation(clearConversation(account, replies));
             setClearing(false);
             setNotice(null);
             box.current?.focus();
@@ -486,7 +524,26 @@ export function FenekChat({
           </p>
           <p className={styles.bubble}>{t.greeting}</p>
         </li>
-        {conversation.lines.map((line, index) => {
+        {shown.map((item) => {
+          if ('reply' in item) {
+            const { reply } = item;
+            return (
+              <li key={`reply ${String(reply.id)}`} className={styles.message}>
+                <p className={styles.meta}>
+                  <time dateTime={isoTime(reply.at)}>{messageTime(reply.at)}</time>
+                </p>
+                <TeamCard
+                  name={t.team.name}
+                  role={reply.report ? t.team.role : t.team.people}
+                  question={reply.question}
+                  text={reply.text}
+                >
+                  {reply.show !== null && <ShowButton shot={reply.show} onShow={onShow} short />}
+                </TeamCard>
+              </li>
+            );
+          }
+          const { line, index } = item;
           const mine = line.who === 'player';
           const time = messageTime(line.at / 1000);
           const context = { ...actContext, project: line.project };
@@ -624,11 +681,7 @@ export function FenekChat({
           {notice}
         </p>
       )}
-      {error !== null && (
-        <p className={styles.error} role="alert">
-          {error}
-        </p>
-      )}
+      {error !== null && <ErrorLine className={styles.error}>{error}</ErrorLine>}
 
       <form
         className={styles.composer}

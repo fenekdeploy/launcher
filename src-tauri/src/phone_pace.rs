@@ -22,8 +22,10 @@ use crate::signed_data::tuning::Knob;
 use crate::smooth::Tier;
 
 /// The parts the update server may turn off: the screen's rate, the frame hint, Android's
-/// sustained performance mode and the big cores (`PacePlan.PARTS` in `GamePace.kt`).
-pub const PARTS: [&str; 4] = ["rate", "hint", "sustained", "cores"];
+/// sustained performance mode, the big cores, and the game's background threads out of the
+/// drawing thread's way (phones that are not strong) (`PacePlan.PARTS` in
+/// `GamePace.kt`).
+pub const PARTS: [&str; 5] = ["rate", "hint", "sustained", "cores", "threads"];
 
 /// The highest refresh rate a game asks for.
 pub const MAX_HZ: Knob = Knob {
@@ -233,6 +235,9 @@ pub fn hint_in(data: Option<&serde_json::Value>, model: Option<&str>) -> (u8, u8
 pub const UPLOADS: &str = "uploads";
 /// `small_uploads`: many small updates, each on its own; off is [`Uploads::Batch`].
 pub const SMALL_UPLOADS: &str = "small_uploads";
+/// `gl_thread`: MobileGlues hands the driver's work to a thread of its own; off
+/// leaves it on the game's drawing thread ([`gl_thread`]).
+pub const GL_THREAD: &str = "gl_thread";
 /// The update server's file as the launcher was built, for when its signed copy is missing.
 const BUILT_IN: &str = include_str!("../../shared/phone-pace.json");
 
@@ -257,31 +262,47 @@ pub enum Uploads {
 /// server's (or the built-in copy, while the signed one is missing) turns one of the parts
 /// above off for it.
 pub fn uploads(phone: Phone<'_>) -> Uploads {
+    with_data(|data| uploads_in(data, phone)).unwrap_or_default()
+}
+
+/// Whether MobileGlues gives the driver's work a thread of its own (`LAUNCHER_GL_THREAD`,
+/// `gl/command_thread.cpp` in `android/engine/mobileglues.diff`): on a phone that is not
+/// strong, unless a rule turns [`GL_THREAD`] off for it.
+pub fn gl_thread(tier: Tier, phone: Phone<'_>) -> bool {
+    tier != Tier::Strong && with_data(|data| !part_off(data, GL_THREAD, phone)).unwrap_or(false)
+}
+
+/// What `read` finds in the update server's file, or in the built-in copy while the signed
+/// one is missing.
+fn with_data<T>(read: impl Fn(&serde_json::Value) -> T) -> Option<T> {
     match crate::signed_data::current(crate::signed_data::PHONE_PACE) {
-        Some(data) => uploads_in(&data, phone),
-        None => serde_json::from_str(BUILT_IN)
-            .map(|data| uploads_in(&data, phone))
-            .unwrap_or_default(),
+        Some(data) => Some(read(&data)),
+        None => serde_json::from_str(BUILT_IN).ok().map(|data| read(&data)),
     }
+}
+
+/// Whether a rule of `data` that holds for `phone` turns `part` off.
+fn part_off(data: &serde_json::Value, part: &str, phone: Phone<'_>) -> bool {
+    data.get("rules")
+        .and_then(serde_json::Value::as_array)
+        .is_some_and(|rules| {
+            rules.iter().take(MAX_RULES).any(|rule| {
+                holds(rule, phone)
+                    && rule
+                        .get("off")
+                        .and_then(serde_json::Value::as_array)
+                        .is_some_and(|off| {
+                            off.iter().take(MAX_OFF).any(|p| p.as_str() == Some(part))
+                        })
+            })
+        })
 }
 
 /// [`uploads`] from `data`: `{"rules": [{…, "off": ["uploads"]}]}`.
 pub fn uploads_in(data: &serde_json::Value, phone: Phone<'_>) -> Uploads {
-    let Some(rules) = data.get("rules").and_then(serde_json::Value::as_array) else {
-        return Uploads::Direct;
-    };
-    let off = |part: &str| {
-        rules.iter().take(MAX_RULES).any(|rule| {
-            holds(rule, phone)
-                && rule
-                    .get("off")
-                    .and_then(serde_json::Value::as_array)
-                    .is_some_and(|off| off.iter().take(MAX_OFF).any(|p| p.as_str() == Some(part)))
-        })
-    };
-    if off(UPLOADS) {
+    if part_off(data, UPLOADS, phone) {
         Uploads::Pitch
-    } else if off(SMALL_UPLOADS) {
+    } else if part_off(data, SMALL_UPLOADS, phone) {
         Uploads::Batch
     } else {
         Uploads::Direct
@@ -291,9 +312,9 @@ pub fn uploads_in(data: &serde_json::Value, phone: Phone<'_>) -> Uploads {
 /// The most rules, models in a rule and characters of a model the launcher reads.
 pub const MAX_RULES: usize = 64;
 /// The most entries of a rule's `off` read: [`PARTS`] and the launcher's own parts,
-/// `animations`, [`UPLOADS`] and [`SMALL_UPLOADS`] (`PACE_PARTS` on the update server, which
-/// refuses longer).
-pub const MAX_OFF: usize = PARTS.len() + 3;
+/// `animations`, [`UPLOADS`], [`SMALL_UPLOADS`] and [`GL_THREAD`] (`PACE_PARTS` on the update
+/// server, which refuses longer).
+pub const MAX_OFF: usize = PARTS.len() + 4;
 pub const MAX_MODELS: usize = 32;
 pub const MAX_MODEL_CHARS: usize = 64;
 
@@ -497,11 +518,38 @@ mod tests {
     }
 
     #[test]
+    fn the_driver_gets_a_thread_on_phones_that_are_not_strong() {
+        assert!(gl_thread(Tier::Light, MOTO));
+        assert!(gl_thread(Tier::Middle, MOTO));
+        assert!(!gl_thread(Tier::Strong, HONOR));
+        let data = json!({"rules": [{"models": ["Motorola Moto G23"], "off": ["gl_thread"]}]});
+        assert!(part_off(&data, GL_THREAD, MOTO));
+        assert!(!part_off(&data, GL_THREAD, HONOR));
+        assert!(!part_off(
+            &json!({"rules": [{"off": "gl_thread"}]}),
+            GL_THREAD,
+            MOTO
+        ));
+    }
+
+    #[test]
     fn the_built_in_copy_names_the_chips_whose_updates_go_another_way() {
         let data: serde_json::Value = serde_json::from_str(BUILT_IN).unwrap();
         assert_eq!(uploads_in(&data, OLD_ADRENO), Uploads::Pitch);
         assert_eq!(uploads_in(&data, PIXEL_11), Uploads::Batch);
         assert_eq!(uploads_in(&data, MOTO), Uploads::Direct);
+        assert_eq!(uploads_in(&data, HONOR), Uploads::Direct);
+        // An Xperia 10 II's chip: measured from Android 12 on.
+        let adreno_610 = |android| Phone {
+            model: None,
+            gpu: "adreno-6xx",
+            android,
+        };
+        assert_eq!(uploads_in(&data, adreno_610(31)), Uploads::Batch);
+        assert_eq!(uploads_in(&data, adreno_610(30)), Uploads::Direct);
+        // No PowerVR phone has played with the driver's own thread yet.
+        assert!(part_off(&data, GL_THREAD, PIXEL_11));
+        assert!(!part_off(&data, GL_THREAD, MOTO));
         // The words GameActivity.kt and MobileGlues know.
         assert_eq!(
             json!([Uploads::Direct, Uploads::Pitch, Uploads::Batch]),
@@ -534,9 +582,10 @@ mod tests {
 
     #[test]
     fn a_part_after_the_launchers_own_ones_still_turns_off() {
-        let data = json!({"rules": [{"off": ["animations", "uploads", "small_uploads", "rate", "hint", "sustained", "cores"]}]});
+        let data = json!({"rules": [{"off": ["animations", "uploads", "small_uploads", "gl_thread", "rate", "hint", "sustained", "cores", "threads"]}]});
         assert_eq!(off_in(&data, MOTO), PARTS);
         assert_eq!(uploads_in(&data, MOTO), Uploads::Pitch);
+        assert!(part_off(&data, GL_THREAD, MOTO));
     }
 
     #[test]

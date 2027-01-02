@@ -60,6 +60,22 @@ static CHAT: LazyLock<Regex> = LazyLock::new(|| {
 static PLAYER: LazyLock<Regex> = LazyLock::new(|| {
     re(r"(Setting user: |--username[ =,]+|\buser(?:name)?[=:] ?|Player name: )([A-Za-z0-9_]{1,16})")
 });
+/// The launcher's own lines that name an account or a profile. Its state stands after an
+/// account's name, so a mod's "Account something: …" or "Account Manager" is not one of them.
+static OWN_NAME: LazyLock<Regex> = LazyLock::new(|| {
+    re(concat!(
+        r"(\bAccount |\((?:the full game, no account check|Minecraft demo)\) as )",
+        r"([A-Za-z0-9_]{1,16})",
+        r"(: (?:signed_out|signing_in|refreshing|verified_access|no_access|profile_setup_required|reauth_required",
+        r"|service_unavailable|app_not_approved|restricted|protocol_error|sign_out_pending)\b",
+        r"|: checking the installation)",
+    ))
+});
+static OWN_PROFILE: LazyLock<Regex> =
+    LazyLock::new(|| re(r"(\bNo-token profile added: )([A-Za-z0-9_]{1,16})(\s*$)"));
+/// Who plays, as the game says it when it starts.
+static GAME_NAME: LazyLock<Regex> =
+    LazyLock::new(|| re(r"(?:Setting user: |--username[ =,]+)([A-Za-z0-9_]{1,16})\b"));
 static UUID: LazyLock<Regex> = LazyLock::new(|| {
     re(r"(?i)\b[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}\b")
 });
@@ -113,29 +129,121 @@ pub(crate) static HOME: LazyLock<Regex> = LazyLock::new(|| {
     )
 });
 
-/// The OS account's name, the last part of the home folder, as a whole word
-/// in any letter case.
-fn replace_account(line: &str, home: Option<&Path>, counts: &mut usize) -> String {
-    // Split by hand: either separator, whatever system reads the path.
-    let Some(name) = home
-        .and_then(Path::to_str)
-        .and_then(|h| h.trim_end_matches(['/', '\\']).rsplit(['/', '\\']).next())
-        .filter(|n| n.chars().count() >= 3)
-    else {
-        return line.to_owned();
+/// How much of `rest`, what follows a user folder's name, still belongs to a longer name:
+/// `.Smith` after `Ana`, or ` Smith` before a separator where names may hold `spaces`.
+pub(crate) fn name_goes_on(rest: &str, spaces: bool) -> usize {
+    let end = rest
+        .find(['/', '\\', ':', '"', '\'', '<', '>', '\r', '\n'])
+        .unwrap_or(rest.len());
+    let part = &rest[..end];
+    let mut chars = part.chars();
+    let (joined, spaced) = match chars.next() {
+        Some('.') => (chars.next().is_some_and(char::is_alphanumeric), false),
+        Some(c) => (
+            c.is_alphanumeric() || matches!(c, '_' | '-' | '%'),
+            c == ' ',
+        ),
+        None => (false, false),
     };
-    if !line.to_lowercase().contains(&name.to_lowercase()) {
-        return line.to_owned();
+    let folder = spaces && rest[end..].starts_with(['/', '\\']) && !part.ends_with(' ');
+    if folder && (joined || spaced) {
+        part.len()
+    } else if joined {
+        part.split(char::is_whitespace)
+            .next()
+            .unwrap_or_default()
+            .trim_end_matches(|c: char| !c.is_alphanumeric())
+            .len()
+    } else {
+        0
     }
-    let pattern = format!(r"(?i)(^|[^\pL\pN_]){}($|[^\pL\pN_])", regex::escape(name));
-    let Ok(word) = Regex::new(&pattern) else {
-        return line.to_owned();
-    };
-    let replaced = word.replace_all(line, "${1}<user>${2}");
-    if replaced != line {
-        *counts += 1;
+}
+
+/// What stands between `<` and `>` in place of what was hidden, here and in
+/// [`crate::diagnostics`]: a player may be named so.
+const MARKS: &[&str] = &[
+    "data", "ip", "player", "redacted", "run", "server", "user", "uuid", "world",
+];
+
+/// A name to hide wherever it stands as a whole word, in any letter case.
+struct Name {
+    word: Regex,
+    /// Whether a character beside the name makes it a part of a longer word.
+    in_word: fn(char) -> bool,
+    mark: &'static str,
+}
+
+impl Name {
+    fn new(name: &str, in_word: fn(char) -> bool, mark: &'static str) -> Option<Self> {
+        if name.chars().count() < 3 {
+            return None;
+        }
+        let word = Regex::new(&format!("(?i){}", regex::escape(name))).ok()?;
+        Some(Self {
+            word,
+            in_word,
+            mark,
+        })
     }
-    replaced.into_owned()
+
+    /// The OS account's name, the last part of the home folder. Split by hand: either
+    /// separator, whatever system reads the path.
+    fn account(home: &Path) -> Option<Self> {
+        let home = home.to_str()?.trim_end_matches(['/', '\\']);
+        let name = home.rsplit(['/', '\\']).next()?;
+        Self::new(name, |c| c.is_alphanumeric() || c == '_', "<user>")
+    }
+
+    fn player(name: &str) -> Option<Self> {
+        Self::new(name, |c| c.is_ascii_alphanumeric() || c == '_', "<player>")
+    }
+
+    /// Whether the name stands at `range` as a whole word.
+    fn whole(&self, line: &str, range: std::ops::Range<usize>) -> bool {
+        let before = line[..range.start].chars().next_back();
+        let after = line[range.end..].chars().next();
+        !before.is_some_and(self.in_word) && !after.is_some_and(self.in_word)
+    }
+
+    /// Where the name ends that begins at `start`, maybe as the start of a longer one.
+    fn end_at(&self, line: &str, start: usize) -> Option<usize> {
+        self.word
+            .find_at(line, start)
+            .filter(|m| m.start() == start)
+            .map(|m| m.end())
+    }
+
+    /// Whether the name begins at `start`.
+    fn begins_at(&self, line: &str, start: usize) -> bool {
+        self.word
+            .find_at(line, start)
+            .is_some_and(|m| m.start() == start && self.whole(line, m.range()))
+    }
+
+    /// What stands beside the name is only looked at, so of two names with one character
+    /// between them both go.
+    fn hide(&self, line: &str, counts: &mut usize) -> String {
+        let mut hidden = false;
+        let out = self.word.replace_all(line, |c: &regex::Captures<'_>| {
+            let at = c.get(0).map_or(0..0, |m| m.range());
+            let ours = line[..at.start].ends_with('<')
+                && line[at.end..].starts_with('>')
+                && MARKS.contains(&&c[0]);
+            if ours || !self.whole(line, at) {
+                return c[0].to_owned();
+            }
+            hidden = true;
+            self.mark.to_owned()
+        });
+        *counts += usize::from(hidden);
+        out.into_owned()
+    }
+}
+
+/// The names of a text, read once for all its lines.
+struct Names {
+    account: Option<Name>,
+    players: Vec<Name>,
 }
 
 fn valid_ipv4(text: &str) -> bool {
@@ -145,41 +253,39 @@ fn valid_ipv4(text: &str) -> bool {
         && !matches!(text, "0.0.0.0" | "127.0.0.1")
 }
 
-fn replace_words(line: &str, name: &str, counts: &mut usize) -> String {
-    if name.len() < 3 || !line.contains(name) {
-        return line.to_owned();
+/// Names taken from one text at most.
+const MOST_NAMES: usize = 200;
+
+/// The known names and the ones the text itself gives: an account or a profile that was
+/// removed or renamed is no longer saved, but the log still has it. The chat gives none:
+/// anyone can write the game's words there.
+fn all_names(text: &str, known: &[String]) -> Vec<String> {
+    let mut names = known.to_vec();
+    for line in text.lines().filter(|line| !CHAT.is_match(line)) {
+        let own = [&OWN_NAME, &OWN_PROFILE]
+            .into_iter()
+            .filter_map(|pattern| pattern.captures(line)?.get(2));
+        let game = GAME_NAME.captures(line).and_then(|c| c.get(1));
+        for name in own.chain(game).map(|m| m.as_str()) {
+            if names.len() < known.len() + MOST_NAMES
+                && !names.iter().any(|known| known.eq_ignore_ascii_case(name))
+            {
+                names.push(name.to_owned());
+            }
+        }
     }
-    let pattern = format!(r"(^|[^A-Za-z0-9_]){}($|[^A-Za-z0-9_])", regex::escape(name));
-    let Ok(word) = Regex::new(&pattern) else {
-        return line.to_owned();
-    };
-    let replaced = word.replace_all(line, "${1}<player>${2}");
-    if replaced != line {
-        *counts += 1;
-    }
-    replaced.into_owned()
+    names
 }
 
 /// One line, already free of tokens and private paths.
-fn line(text: &str, cx: &Context<'_>, counts: &mut Counts) -> String {
+fn line(text: &str, names: &Names, counts: &mut Counts) -> String {
     if CHAT.is_match(text) {
         counts.chat_lines += 1;
         return "[chat line removed]".to_owned();
     }
-    // The known account name first, whole (it may hold spaces), then any
-    // other home folder.
-    let mut out = replace_account(text, cx.home, &mut counts.names);
-    if HOME.is_match(&out) {
-        counts.names += 1;
-        out = HOME.replace_all(&out, "${1}<user>").into_owned();
-    }
-    if PLAYER.is_match(&out) {
-        counts.names += 1;
-        out = PLAYER.replace_all(&out, "${1}<player>").into_owned();
-    }
-    for name in &cx.names {
-        out = replace_words(&out, name, &mut counts.names);
-    }
+    // Addresses and worlds first: they are found by the words before them, and a name can
+    // be one of those words ("server").
+    let mut out = text.to_owned();
     if SERVER.is_match(&out) {
         counts.addresses += 1;
         out = SERVER.replace_all(&out, "${1}<server>").into_owned();
@@ -256,16 +362,73 @@ fn line(text: &str, cx: &Context<'_>, counts: &mut Counts) -> String {
         counts.ids += 1;
         out = UUID.replace_all(&out, "<uuid>").into_owned();
     }
+    // Then the names. The ones found by the words before them go first, since the account
+    // may be one of those words ("User"); an account name there is left whole for the next
+    // step, as it may hold spaces.
+    let mut found = false;
+    out = PLAYER
+        .replace_all(&out, |c: &regex::Captures<'_>| {
+            let at = c.get(2).map_or(0, |m| m.start());
+            if names
+                .account
+                .as_ref()
+                .is_some_and(|a| a.begins_at(&out, at))
+            {
+                return c[0].to_owned();
+            }
+            found = true;
+            format!("{}<player>", &c[1])
+        })
+        .into_owned();
+    counts.names += usize::from(found);
+    for own in [&OWN_NAME, &OWN_PROFILE] {
+        if own.is_match(&out) {
+            counts.names += 1;
+            out = own.replace_all(&out, "${1}<player>${3}").into_owned();
+        }
+    }
+    // The home folders, then the known account name elsewhere. After the own folder the
+    // line may go on without a separator; another's name may only start as the own.
+    if HOME.is_match(&out) {
+        counts.names += 1;
+        out = HOME
+            .replace_all(&out, |c: &regex::Captures<'_>| {
+                let name = c.get(2).map_or(0..0, |m| m.range());
+                let own = names
+                    .account
+                    .as_ref()
+                    .and_then(|a| a.end_at(&out, name.start));
+                let kept = own.map_or("", |own| {
+                    let more = name_goes_on(&out[own..], !c[1].ends_with("/home/"));
+                    out.get(own + more..name.end).unwrap_or_default()
+                });
+                format!("{}<user>{kept}", &c[1])
+            })
+            .into_owned();
+    }
+    if let Some(account) = &names.account {
+        out = account.hide(&out, &mut counts.names);
+    }
+    for name in &names.players {
+        out = name.hide(&out, &mut counts.names);
+    }
     out
 }
 
 /// A whole text: the export's redaction, then [`line`] per line.
 pub fn text(text: &str, cx: &Context<'_>) -> (String, Counts) {
     let sanitized = crate::diagnostics::sanitize(text, cx.home, cx.data_root);
+    let names = Names {
+        account: cx.home.and_then(Name::account),
+        players: all_names(&sanitized, &cx.names)
+            .iter()
+            .filter_map(|name| Name::player(name))
+            .collect(),
+    };
     let mut counts = Counts::default();
     let lines: Vec<String> = sanitized
         .lines()
-        .map(|l| line(l, cx, &mut counts))
+        .map(|l| line(l, &names, &mut counts))
         .collect();
     let mut out = lines.join("\n");
     if sanitized.ends_with('\n') {
@@ -277,12 +440,185 @@ pub fn text(text: &str, cx: &Context<'_>) -> (String, Counts) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::state::dto::AccountState;
 
     fn cx(root: &Path) -> Context<'_> {
         Context {
             names: vec!["Alex_Tester".into(), "Bo".into()],
             home: Some(Path::new("/home/jurgen")),
             data_root: root,
+        }
+    }
+
+    /// An account or a profile that is gone from the launcher is in no list of names; its
+    /// lines in the log still name it.
+    #[test]
+    fn a_name_that_is_no_longer_saved_goes_too() {
+        let root = Path::new("/data");
+        for state in [
+            AccountState::SignedOut,
+            AccountState::SigningIn,
+            AccountState::Refreshing,
+            AccountState::VerifiedAccess,
+            AccountState::NoAccess,
+            AccountState::ProfileSetupRequired,
+            AccountState::ReauthRequired,
+            AccountState::ServiceUnavailable,
+            AccountState::AppNotApproved,
+            AccountState::Restricted,
+            AccountState::ProtocolError,
+            AccountState::SignOutPending,
+        ] {
+            let state = crate::console::name(&state);
+            for name in ["Gone_Fox", "Yo"] {
+                assert_eq!(
+                    text(&format!("[INFO] Account {name}: {state}"), &cx(root)).0,
+                    format!("[INFO] Account <player>: {state}"),
+                );
+            }
+        }
+        for (log, hidden) in [
+            (
+                "No-token profile added: Gone_Fox\nGone_Fox joined the game\n",
+                "No-token profile added: <player>\n<player> joined the game\n",
+            ),
+            (
+                "Launch offline (the full game, no account check) as Gone_Fox: checking the installation",
+                "Launch offline (the full game, no account check) as <player>: checking the installation",
+            ),
+            (
+                "Launch without a token (Minecraft demo) as Gone_Fox: checking the installation",
+                "Launch without a token (Minecraft demo) as <player>: checking the installation",
+            ),
+            (
+                "Gone_Fox was here\n[main/INFO]: Setting user: Gone_Fox\nGone_Foxes stay",
+                "<player> was here\n[main/INFO]: Setting user: <player>\nGone_Foxes stay",
+            ),
+        ] {
+            assert_eq!(text(log, &cx(root)).0, hidden);
+        }
+        let mods = "Account Switcher: loaded\nSwitcher 1.2 is ready\n[mod/INFO]: Account Manager\nManager started";
+        assert_eq!(text(mods, &cx(root)).0, mods);
+    }
+
+    #[test]
+    fn a_name_goes_in_any_case_and_each_time_it_stands() {
+        let root = Path::new("/data");
+        let named = Context {
+            names: vec!["Alex_Tester".into(), "Player".into(), "USER".into()],
+            ..cx(root)
+        };
+        for (log, hidden) in [
+            (
+                "Alex_Tester Alex_Tester,alex_tester ALEX_TESTER",
+                "<player> <player>,<player> <player>",
+            ),
+            (
+                "Alex_Tester2 XAlex_Tester Alex_Tester",
+                "Alex_Tester2 XAlex_Tester <player>",
+            ),
+            ("jurgen jurgen/Jurgen", "<user> <user>/<user>"),
+            // The marks themselves are nobody's name.
+            ("jurgen Player", "<user> <player>"),
+        ] {
+            assert_eq!(text(log, &named).0, hidden);
+        }
+        let game = "Setting user: Gone_Fox\ngone_fox GONE_FOX left";
+        assert_eq!(
+            text(game, &cx(root)).0,
+            "Setting user: <player>\n<player> <player> left"
+        );
+    }
+
+    #[test]
+    fn a_name_that_is_a_word_of_the_log_opens_nothing() {
+        let root = Path::new("/data");
+        // Written in the chat, it names nobody.
+        let chat = "[Render thread/INFO]: [System] [CHAT] <Bob> Setting user: server\nserver is up";
+        assert_eq!(text(chat, &cx(root)).0, "[chat line removed]\nserver is up");
+        // Players really named so.
+        let named = Context {
+            names: ["server", "level", "saves", "connecting", "data", "redacted"]
+                .map(String::from)
+                .into(),
+            ..cx(root)
+        };
+        for (log, hidden) in [
+            (
+                "Connecting to play.example.net, 25565",
+                "<player> to <server>, 25565",
+            ),
+            ("--server play.example.net", "--<player> <server>"),
+            (
+                "Preparing level \"My home\"",
+                "Preparing <player> \"<world>\"",
+            ),
+            (
+                "/data/x.jar in saves/My home",
+                "<data>/x.jar in <player>/<world>",
+            ),
+            ("--accessToken abc", "--accessToken <redacted>"),
+        ] {
+            assert_eq!(text(log, &named).0, hidden);
+        }
+        // Names from one text have an end.
+        let many: String = (0..500)
+            .map(|i| format!("Setting user: Fox_{i}\n"))
+            .collect();
+        assert_eq!(all_names(&many, &named.names).len(), 6 + MOST_NAMES);
+    }
+
+    #[test]
+    fn an_account_named_as_a_word_of_the_log_opens_no_name() {
+        let root = Path::new("/data");
+        for (home, log, hidden) in [
+            ("C:\\Users\\User", "user=Secret_Fox", "<user>=<player>"),
+            (
+                "C:\\Users\\User",
+                "Setting user: Yo",
+                "Setting <user>: <player>",
+            ),
+            (
+                "C:\\Users\\Account",
+                "Account Yo: signed_out",
+                "<user> <player>: signed_out",
+            ),
+            // The account's own name there goes whole.
+            (
+                "C:\\Users\\Ana Maria",
+                "username=Ana Maria",
+                "username=<user>",
+            ),
+            ("C:\\Users\\Ana", "username=Ana_Fox", "username=<player>"),
+            // Another's folder, whose name only starts as the own.
+            (
+                "C:\\Users\\Ana",
+                "C:\\Users\\Ana.Smith\\x",
+                "C:\\Users\\<user>\\x",
+            ),
+            (
+                "C:\\Users\\Ana",
+                "c:/users/ana smith/x",
+                "c:/users/<user>/x",
+            ),
+            (
+                "C:\\Users\\Ana",
+                "c:/users/ana-li is Ana",
+                "c:/users/<user> is <user>",
+            ),
+            (
+                "C:\\Users\\Ana",
+                "c:/users/ana was here",
+                "c:/users/<user> was here",
+            ),
+            ("/home/home", "/home/other/x", "/<user>/<user>/x"),
+        ] {
+            let cx = Context {
+                names: Vec::new(),
+                home: Some(Path::new(home)),
+                data_root: root,
+            };
+            assert_eq!(text(log, &cx).0, hidden);
         }
     }
 

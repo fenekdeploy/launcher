@@ -1,3 +1,4 @@
+import { strings } from '../../lib/strings';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { mockIPC } from '@tauri-apps/api/mocks';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -426,5 +427,44 @@ describe('achievements', () => {
     expect(wholeDialog).toHaveTextContent('Complete every advancement in “Minecraft”.');
     expect(wholeDialog).toHaveTextContent('1 / 2');
     expect(wholeDialog).toHaveTextContent('Dragon wings');
+  });
+});
+
+describe('every achievement', () => {
+  it('names each one and how to get it, in its group', async () => {
+    const t = strings.achievements;
+    const ids = Object.keys(t.items) as (keyof typeof t.items)[];
+    const groups = Object.keys(t.groups);
+    const item = (id: string, i: number) => ({
+      id,
+      icon: 'fenek_party',
+      earnedAt: i % 2 === 0 ? NOW - 86_400 * i : null,
+      need: 5,
+      progress: i % 2 === 0 ? null : [2, 5],
+      trophy: null,
+    });
+    mockIPC((cmd) =>
+      cmd === 'achievements_view'
+        ? {
+            ...view,
+            groups: groups.map((id, g) => ({
+              id,
+              items: ids.map(item).filter((_, i) => i % groups.length === g),
+            })),
+          }
+        : null,
+    );
+    render(<AchievementsScreen />);
+    for (const id of ids)
+      expect((await screen.findAllByText(t.items[id].name))[0]).toBeInTheDocument();
+  });
+
+  it('says when they could not be read', async () => {
+    mockIPC((cmd) => {
+      if (cmd === 'achievements_view') throw new Error('The file is locked.');
+      return null;
+    });
+    render(<AchievementsScreen />);
+    expect(await screen.findByText(strings.achievements.failed)).toBeVisible();
   });
 });

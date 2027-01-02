@@ -51,6 +51,13 @@ pub enum PendingSetup {
         sha256: String,
         title: String,
     },
+    /// A Studio mod's filming world: the mod, one of its places and what the
+    /// world is called.
+    Filming {
+        slug: String,
+        place: String,
+        world_name: String,
+    },
 }
 
 pub fn path(root: &DataRoot, id: InstanceId) -> PathBuf {
@@ -119,6 +126,14 @@ mod tests {
         };
         save(&root, id, &room).unwrap();
         assert_eq!(load(&root, id), Some(room));
+
+        let filming = PendingSetup::Filming {
+            slug: "fenek-grapple".into(),
+            place: "badlands-1".into(),
+            world_name: "Badlands".into(),
+        };
+        save(&root, id, &filming).unwrap();
+        assert_eq!(load(&root, id), Some(filming));
 
         clear(&root, id);
         assert_eq!(load(&root, id), None);

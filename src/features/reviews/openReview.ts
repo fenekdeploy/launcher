@@ -1,4 +1,5 @@
 import type { ReviewKind } from '../../lib/contracts';
+import type { ReportTopic } from '../../lib/reportable';
 
 /** What a screen knows when it asks for a review. */
 export interface ReviewPrefill {
@@ -31,6 +32,17 @@ const EVENT = 'launcher:open-review';
 /** Opens the review screen from anywhere, with what the caller knows. */
 export function openReview(prefill: ReviewPrefill = {}): void {
   window.dispatchEvent(new CustomEvent<ReviewPrefill>(EVENT, { detail: prefill }));
+}
+
+/** Opens the review form about a failure, with its diagnostic ID and the logs. */
+export function reportShown({ category, subcategory = '', diagnosticId }: ReportTopic): void {
+  openReview({
+    kind: 'bug',
+    category,
+    ...(subcategory === '' ? {} : { subcategory }),
+    ...(diagnosticId === undefined ? {} : { diagnosticId }),
+    logs: true,
+  });
 }
 
 /** Calls `handler` whenever a screen asks for a review; returns the unsubscribe. */

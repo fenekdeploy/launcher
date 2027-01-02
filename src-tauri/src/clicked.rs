@@ -27,6 +27,8 @@ pub enum Target {
     Chat(String),
     /// The friend requests.
     Requests,
+    /// The list of friends, after one came by the invite link.
+    Friends,
     /// The chats (the tray's «Chats»).
     Chats,
     /// A room of worlds with friends.
@@ -52,6 +54,7 @@ impl Target {
             Self::Project(id) => return Self::project(id).is_some(),
             Self::Chat(id) | Self::World(id) => id,
             Self::Requests
+            | Self::Friends
             | Self::Chats
             | Self::Feed
             | Self::Minecraft
@@ -141,6 +144,7 @@ mod tests {
         for target in [
             Target::Chat("0b6f2c1e-5d4a-4f3b-9c2d-1e0f9a8b7c6d".into()),
             Target::Requests,
+            Target::Friends,
             Target::Chats,
             Target::World("7f1d3b8e-2c4a-4f7e-9b1a-0c2d3e4f5a6b".into()),
             Target::Project("world/sky_block-2".into()),

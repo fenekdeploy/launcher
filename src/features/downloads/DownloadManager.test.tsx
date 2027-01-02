@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { mockIPC } from '@tauri-apps/api/mocks';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { OperationProgress, OperationResult } from '../../lib/contracts';
@@ -456,7 +456,7 @@ describe('DownloadManager', () => {
     expect(button).toHaveTextContent('1');
     fireEvent.click(button);
     expect(screen.getByText('Prominence II')).toBeVisible();
-    expect(screen.getByText('Preparing on the catalog: 12 of 40')).toBeVisible();
+    expect(screen.getByText('The catalog is preparing the modpack: 12 of 40')).toBeVisible();
     expect(screen.getByRole('progressbar', { name: 'Download progress' })).toHaveAttribute(
       'value',
       '12',
@@ -511,11 +511,13 @@ describe('DownloadManager', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: 'Downloads' }));
     const recent = screen.getByRole('list', { name: '' });
-    expect(text(recent)).toContain('2 files you changed were left as is.');
-    expect(text(recent)).toContain(
+    expect(text(recent)).not.toContain('2 files you changed');
+    fireEvent.click(within(recent).getByRole('button', { name: /Succeeded/ }));
+    expect(text(document.body)).toContain('2 files you changed were left as is.');
+    expect(text(document.body)).toContain(
       '1 file was skipped: they aren’t for the game, or they’re somewhere the modpack isn’t allowed to write to.',
     );
-    expect(text(recent)).toContain('1 pinned file was not changed.');
+    expect(text(document.body)).toContain('1 pinned file was not changed.');
     fireEvent.click(screen.getByRole('button', { name: 'Try again without a copy' }));
     await waitFor(() => {
       expect(calls.find((c) => c.cmd === 'mods_retry_pack_without_copy')?.args).toMatchObject({

@@ -1,3 +1,4 @@
+import { FailedCard, RetryButton } from '../../../components/LoadFailed';
 import { useEffect, useId, useRef, useState } from 'react';
 import { usePhoneBack } from '../../../app/useBackCloses';
 import { Button } from '../../../components/Button';
@@ -188,13 +189,12 @@ export function RtxSetup({
         error === null ? (
           <Loading label={strings.loaders.loading} />
         ) : (
-          <div className={styles.problem}>
-            <Notice tone="danger">{t.failed}</Notice>
-            <Button onClick={retry}>
-              <Icon name="refresh" size={16} />
-              {strings.createForm.retry}
-            </Button>
-          </div>
+          <FailedCard
+            title={strings.loadFailed.title}
+            text={t.failed}
+            report={{ category: 'install' }}
+            actions={<RetryButton onRetry={retry} />}
+          />
         )
       ) : (
         <Offer

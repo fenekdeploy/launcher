@@ -43,6 +43,7 @@ use tauri::{AppHandle, Manager, Runtime};
 
 use crate::error::{ErrorCode, LauncherError, LauncherResult};
 use crate::launcher_account::{AccountProblem, LauncherAccount};
+use crate::signed_data::tuning::Knob;
 use crate::state::AppState;
 
 /// Where the catalog's files and pictures are served from our server.
@@ -113,7 +114,7 @@ fn base() -> String {
         .unwrap_or_else(|| crate::routes::base(crate::routes::Service::Mods))
 }
 
-fn network() -> LauncherError {
+pub(crate) fn network() -> LauncherError {
     LauncherError::new(
         ErrorCode::NetworkError,
         "Couldn’t reach the mod catalog. Check your internet connection.",
@@ -489,12 +490,17 @@ pub struct Hit {
 /// How a modpack suits a phone, in the catalog's words.
 const FITS: &[&str] = &["light", "heavy", "computer"];
 
-/// The catalog's `mods` and `fit`: both, or neither.
-fn pack_fit(value: &Value) -> Option<(u32, &'static str)> {
-    let mods = value["mods"]
+/// How many mods a modpack has, as the catalog says it.
+fn pack_mods(value: &Value) -> Option<u32> {
+    value["mods"]
         .as_u64()
         .and_then(|m| u32::try_from(m).ok())
-        .filter(|m| (1..=10_000).contains(m))?;
+        .filter(|m| (1..=10_000).contains(m))
+}
+
+/// The catalog's `mods` and `fit`: both, or neither.
+fn pack_fit(value: &Value) -> Option<(u32, &'static str)> {
+    let mods = pack_mods(value)?;
     let word = value["fit"].as_str()?;
     let fit = FITS.iter().find(|f| **f == word)?;
     Some((mods, *fit))
@@ -518,15 +524,55 @@ fn phone_word_for(tier: crate::smooth::Tier, physical_mib: Option<u64>) -> &'sta
     }
 }
 
-/// A modpack against this phone: its mods, how it suits it, and the memory such a
-/// pack asks for and the game gets here, in MiB.
+/// A modpack's page on a computer warns of too little memory for a pack with more
+/// mods than this, where the game gets at most this part of what the pack needs.
+pub const PACK_WARN_ABOVE_MODS: Knob = Knob {
+    name: "packWarnAboveMods",
+    built_in: 50,
+    min: 10,
+    max: 10_000,
+};
+pub const PACK_WARN_PERCENT: Knob = Knob {
+    name: "packWarnPercent",
+    built_in: 50,
+    min: 0,
+    max: 90,
+};
+
+/// A modpack against this device: its mods, on a phone how it suits it, and the
+/// memory such a pack asks for and the game gets here, in MiB.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
-pub struct PhoneFit {
+pub struct PackNeeds {
     pub mods: u32,
-    pub fit: &'static str,
+    pub fit: Option<&'static str>,
     pub needs_mib: Option<u32>,
     pub gets_mib: Option<u32>,
+    /// A computer that gives the game far less than the pack needs.
+    pub short: bool,
+}
+
+impl PackNeeds {
+    fn of(value: &Value) -> Option<Self> {
+        Some(Self {
+            mods: pack_mods(value)?,
+            fit: pack_fit(value).map(|(_, fit)| fit),
+            needs_mib: None,
+            gets_mib: None,
+            short: false,
+        })
+    }
+
+    /// Fills in the memory: what this device gives a pack of so many mods by itself.
+    pub fn weigh(&mut self, memory: &crate::validation::MemoryRecommendation) {
+        let (needs, gets) = (memory.wanted_mib.unwrap_or(memory.mib), memory.mib);
+        self.needs_mib = Some(needs);
+        self.gets_mib = Some(gets);
+        // A phone has words of its own for it.
+        self.short = !crate::smooth::PHONE
+            && u64::from(self.mods) > PACK_WARN_ABOVE_MODS.get()
+            && u64::from(gets) * 100 <= u64::from(needs) * PACK_WARN_PERCENT.get();
+    }
 }
 
 impl Hit {
@@ -664,8 +710,8 @@ pub struct Picture {
     pub description: String,
 }
 
-/// A project's short trailer in one language: its YouTube video where there is one,
-/// else our own file on the catalog's R2 host, with a tall poster.
+/// A project's video in one language, a short trailer or a long review: its YouTube
+/// video where there is one, else our own file on the catalog's R2 host, with a poster.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Trailer {
@@ -675,6 +721,9 @@ pub struct Trailer {
     /// `https://cdn-mods.lapi.sh/farm/<sha256>`.
     pub file: Option<String>,
     pub poster: String,
+    /// How long it is, and its own title in its language, where known.
+    pub seconds: Option<u32>,
+    pub title: Option<String>,
 }
 
 /// Where the catalog keeps trailers' own files.
@@ -716,6 +765,16 @@ fn trailers(value: &Value) -> Vec<Trailer> {
             youtube,
             file,
             poster,
+            seconds: t["seconds"]
+                .as_u64()
+                .and_then(|s| u32::try_from(s).ok())
+                .filter(|s| (1..=4 * 3600).contains(s)),
+            title: t["title"]
+                .as_str()
+                .map(str::trim)
+                .filter(|s| !s.is_empty() && s.chars().count() <= 200)
+                .filter(|s| !s.chars().any(char::is_control))
+                .map(str::to_owned),
         });
         if out.len() >= 80 {
             break;
@@ -754,14 +813,16 @@ pub struct Project {
     pub gallery: Vec<Picture>,
     /// Its short trailers, one per language, the source language first.
     pub trailers: Vec<Trailer>,
+    /// Its long video reviews, the same way.
+    pub videos: Vec<Trailer>,
     /// In the language asked for, when the catalog has one or is making it.
     pub translation: Option<Translation>,
     /// A modpack's graphics in 26.2+, as its author set them.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub graphics: Option<crate::graphics::PackGraphics>,
-    /// On a phone, how this modpack suits it.
+    /// What this modpack needs, against what this device gives.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub phone_fit: Option<PhoneFit>,
+    pub pack_needs: Option<PackNeeds>,
 }
 
 fn side(value: &Value) -> String {
@@ -840,13 +901,9 @@ impl Project {
                 })
                 .collect(),
             trailers: trailers(&value["trailers"]),
+            videos: trailers(&value["videos"]),
             translation: translation(value),
-            phone_fit: pack_fit(value).map(|(mods, fit)| PhoneFit {
-                mods,
-                fit,
-                needs_mib: None,
-                gets_mib: None,
-            }),
+            pack_needs: PackNeeds::of(value),
             graphics: {
                 let g = crate::graphics::PackGraphics::from_catalog(&value["graphics"]);
                 (g.pc.is_some() || g.phone.is_some()).then_some(g)
@@ -2524,15 +2581,22 @@ impl Client {
                 .await
                 .map_err(|_| LauncherError::internal("Couldn’t read the modpack."))??
         };
-        let token = self.token(app).await?;
-        let (status, value) = Self::answer(
-            self.http
-                .post(url)
-                .bearer_auth(token)
-                .json(&json!({ "size": size, "sha256": sha256 })),
-            MAX_ANSWER_BYTES,
-        )
-        .await?;
+        let mut asked = 0;
+        let (status, value) = loop {
+            let token = self.token(app).await?;
+            let (status, value) = Self::answer(
+                self.http
+                    .post(url.clone())
+                    .bearer_auth(token)
+                    .json(&json!({ "size": size, "sha256": sha256 })),
+                MAX_ANSWER_BYTES,
+            )
+            .await?;
+            if !publish::waits_for_place((status, &value), asked, cancel).await? {
+                break (status, value);
+            }
+            asked += 1;
+        };
         if status != 201 {
             return Err(publish_problem(status, &value));
         }
@@ -2788,6 +2852,163 @@ impl Client {
     }
 }
 
+/// The player who opens a world to friends: the catalog then names only files their room
+/// pack may carry, not a mod another player shared with friends alone.
+pub struct Host {
+    pub account: String,
+    pub token: crate::secrets::SecretString,
+}
+
+/// The catalog as it answers the host of a world; without an account, as it answers anyone.
+pub struct HostCatalog<'a> {
+    pub client: &'a Client,
+    pub host: Option<Host>,
+}
+
+impl Catalog for HostCatalog<'_> {
+    async fn version(&self, id: &str) -> LauncherResult<Version> {
+        self.client.version(id).await
+    }
+
+    async fn project(&self, id: &str) -> LauncherResult<Project> {
+        self.client.project(id).await
+    }
+
+    async fn versions(
+        &self,
+        project: &str,
+        game: Option<&str>,
+        loader: Option<&str>,
+    ) -> LauncherResult<Vec<Version>> {
+        self.client.versions(project, game, loader).await
+    }
+
+    async fn fetch(&self, id: &str) -> LauncherResult<()> {
+        self.client.fetch(id).await
+    }
+
+    async fn lookup(&self, hashes: &[String]) -> LauncherResult<Vec<Found>> {
+        self.client.lookup_as(hashes, self.host.as_ref()).await
+    }
+
+    async fn find(
+        &self,
+        files: &[(String, Option<u64>)],
+    ) -> LauncherResult<Vec<(String, FindState)>> {
+        self.client.find_as(files, self.host.as_ref()).await
+    }
+}
+
+fn signed(request: reqwest::RequestBuilder, host: Option<&Host>) -> reqwest::RequestBuilder {
+    match host {
+        Some(host) => request.bearer_auth(host.token.expose()),
+        None => request,
+    }
+}
+
+impl Client {
+    /// [`Catalog::lookup`], as `host` when there is one.
+    async fn lookup_as(
+        &self,
+        hashes: &[String],
+        host: Option<&Host>,
+    ) -> LauncherResult<Vec<Found>> {
+        if hashes.is_empty() {
+            return Ok(Vec::new());
+        }
+        let hashes: Vec<&String> = hashes
+            .iter()
+            .filter(|h| {
+                (h.len() == 40 || h.len() == 64)
+                    && h.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
+            })
+            .take(200)
+            .collect();
+        let value = self
+            .send(
+                signed(self.http.post(Self::url("/v1/lookup")), host)
+                    .json(&json!({ "hashes": hashes })),
+                MAX_ANSWER_BYTES,
+            )
+            .await?;
+        Ok(value["found"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|f| Found::from(f, &hashes))
+            .collect())
+    }
+
+    /// [`Catalog::find`], as `host` when there is one.
+    async fn find_as(
+        &self,
+        files: &[(String, Option<u64>)],
+        host: Option<&Host>,
+    ) -> LauncherResult<Vec<(String, FindState)>> {
+        let sha1 =
+            |h: &str| h.len() == 40 && h.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'));
+        // Another player hears another answer.
+        let key = |hash: &str| match host {
+            Some(host) => format!("{}:{hash}", host.account),
+            None => hash.to_owned(),
+        };
+        let mut out = Vec::new();
+        let mut ask = Vec::new();
+        {
+            let kept = crate::sync::lock(&self.finds);
+            for (hash, number) in files.iter().filter(|(h, _)| sha1(h)) {
+                match kept.get(&key(hash)) {
+                    Some((at, state)) if at.elapsed() < state.holds() => {
+                        out.push((hash.clone(), *state));
+                    }
+                    _ if ask.len() < 200 && !ask.iter().any(|(h, _)| h == hash) => {
+                        ask.push((
+                            hash.clone(),
+                            number.filter(|n| (1..=100_000_000).contains(n)),
+                        ));
+                    }
+                    _ => {}
+                }
+            }
+        }
+        if ask.is_empty() {
+            return Ok(out);
+        }
+        let body: Vec<Value> = ask
+            .iter()
+            .map(|(hash, number)| match number {
+                Some(n) => json!({ "sha1": hash, "curseforge": n }),
+                None => json!({ "sha1": hash }),
+            })
+            .collect();
+        let value = self
+            .send(
+                signed(self.http.post(Self::url("/v1/lookup/find")), host)
+                    .json(&json!({ "files": body })),
+                MAX_ANSWER_BYTES,
+            )
+            .await?;
+        let now = std::time::Instant::now();
+        let mut kept = crate::sync::lock(&self.finds);
+        if kept.len() > MAX_FINDS_KEPT {
+            kept.clear();
+        }
+        for answer in value["files"].as_array().into_iter().flatten() {
+            let (Some(hash), Some(state)) = (
+                answer["sha1"]
+                    .as_str()
+                    .filter(|h| ask.iter().any(|(x, _)| x == h)),
+                answer["state"].as_str().and_then(FindState::of),
+            ) else {
+                continue;
+            };
+            kept.insert(key(hash), (now, state));
+            out.push((hash.to_owned(), state));
+        }
+        Ok(out)
+    }
+}
+
 impl Catalog for Client {
     async fn lead(&self, code: &str) -> LauncherResult<Option<share::Share>> {
         Client::lead(self, code).await
@@ -2858,31 +3079,7 @@ impl Catalog for Client {
     }
 
     async fn lookup(&self, hashes: &[String]) -> LauncherResult<Vec<Found>> {
-        if hashes.is_empty() {
-            return Ok(Vec::new());
-        }
-        let hashes: Vec<&String> = hashes
-            .iter()
-            .filter(|h| {
-                (h.len() == 40 || h.len() == 64)
-                    && h.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
-            })
-            .take(200)
-            .collect();
-        let value = self
-            .send(
-                self.http
-                    .post(Self::url("/v1/lookup"))
-                    .json(&json!({ "hashes": hashes })),
-                MAX_ANSWER_BYTES,
-            )
-            .await?;
-        Ok(value["found"]
-            .as_array()
-            .into_iter()
-            .flatten()
-            .filter_map(|f| Found::from(f, &hashes))
-            .collect())
+        self.lookup_as(hashes, None).await
     }
 
     async fn batch_updates(
@@ -2957,63 +3154,7 @@ impl Catalog for Client {
         &self,
         files: &[(String, Option<u64>)],
     ) -> LauncherResult<Vec<(String, FindState)>> {
-        let sha1 =
-            |h: &str| h.len() == 40 && h.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'));
-        let mut out = Vec::new();
-        let mut ask = Vec::new();
-        {
-            let kept = crate::sync::lock(&self.finds);
-            for (hash, number) in files.iter().filter(|(h, _)| sha1(h)) {
-                match kept.get(hash) {
-                    Some((at, state)) if at.elapsed() < state.holds() => {
-                        out.push((hash.clone(), *state));
-                    }
-                    _ if ask.len() < 200 && !ask.iter().any(|(h, _)| h == hash) => {
-                        ask.push((
-                            hash.clone(),
-                            number.filter(|n| (1..=100_000_000).contains(n)),
-                        ));
-                    }
-                    _ => {}
-                }
-            }
-        }
-        if ask.is_empty() {
-            return Ok(out);
-        }
-        let body: Vec<Value> = ask
-            .iter()
-            .map(|(hash, number)| match number {
-                Some(n) => json!({ "sha1": hash, "curseforge": n }),
-                None => json!({ "sha1": hash }),
-            })
-            .collect();
-        let value = self
-            .send(
-                self.http
-                    .post(Self::url("/v1/lookup/find"))
-                    .json(&json!({ "files": body })),
-                MAX_ANSWER_BYTES,
-            )
-            .await?;
-        let now = std::time::Instant::now();
-        let mut kept = crate::sync::lock(&self.finds);
-        if kept.len() > MAX_FINDS_KEPT {
-            kept.clear();
-        }
-        for answer in value["files"].as_array().into_iter().flatten() {
-            let (Some(hash), Some(state)) = (
-                answer["sha1"]
-                    .as_str()
-                    .filter(|h| ask.iter().any(|(x, _)| x == h)),
-                answer["state"].as_str().and_then(FindState::of),
-            ) else {
-                continue;
-            };
-            kept.insert(hash.to_owned(), (now, state));
-            out.push((hash.to_owned(), state));
-        }
-        Ok(out)
+        self.find_as(files, None).await
     }
 
     async fn clashes(&self) -> LauncherResult<Vec<mod_meta::Clash>> {

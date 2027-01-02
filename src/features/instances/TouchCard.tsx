@@ -1,161 +1,120 @@
-import { HelpTip } from '../../components/HelpTip';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { MoreMenu } from '../../app/MoreMenu';
 import { Button } from '../../components/Button';
-import { Confirm } from '../../components/Confirm';
+import { HelpTip } from '../../components/HelpTip';
 import { Icon } from '../../components/Icon';
 import { Notice } from '../../components/Notice';
 import {
   TOUCH_PRESETS,
   type InstanceSummary,
+  type TouchLayoutFile,
   type TouchLayoutView,
   type TouchPreset,
 } from '../../lib/contracts';
 import { describeIpcError, ipc } from '../../lib/ipc';
 import { language, strings } from '../../lib/strings';
 import { useCommand } from '../../lib/useCommand';
+import { TouchPicture } from './TouchPicture';
+import { TouchLoadWindow, TouchSaid, TouchShareWindow } from './TouchWindows';
+import { useTouchPictures } from './useTouchPictures';
+import { useTouchUndo } from './useTouchUndo';
 import styles from './TouchCard.module.css';
 
-const t = strings.touch;
+/** The ready layouts as their files name them, by their place alone. */
+const READY: readonly TouchLayoutFile[] = TOUCH_PRESETS.map((_, preset) => ({
+  version: 2,
+  preset,
+}));
 
-/** A button of a preview: its middle and radius on a 64 × 30 screen. */
-interface Spot {
-  x: number;
-  y: number;
-  r: number;
-}
-
-/** Where a ready layout puts its buttons, roughly, as the game screen does (TouchLayout.kt
- * `preset`): enough to tell the layouts apart, not a picture of the game. */
-function spots(preset: TouchPreset) {
-  const scale = preset === 'large' ? 1.3 : 1;
-  const top = preset === 'minimal' ? [5] : [5, 10.5, 16, 21.5];
-  const round: Spot[] = [];
-  const square: Spot[] = top.map((x) => ({ x, y: 5, r: 2 * scale }));
-  round.push({ x: 55, y: 21, r: (preset === 'bedrock' ? 4.6 : 3.8) * scale });
-  round.push({ x: 55, y: 11.5, r: 2.4 * scale });
-  if (preset !== 'bedrock' && preset !== 'minimal') round.push({ x: 46.5, y: 24, r: 2.4 * scale });
-  if (preset === 'fight') {
-    round.push({ x: 45, y: 14, r: 3.6 }, { x: 47, y: 6.5, r: 2.8 });
-  }
-  if (preset === 'build') {
-    square.push({ x: 61, y: 11.5, r: 1.9 }, { x: 49, y: 11.5, r: 1.9 });
-  }
-  const mirror = preset === 'left';
-  const flip = (s: Spot): Spot => (mirror ? { ...s, x: 64 - s.x } : s);
-  return {
-    pad: flip({ x: 11, y: 21, r: 5.5 * scale }),
-    round: round.map(flip),
-    square,
-    crosshair: preset === 'fight',
-    faint: preset === 'minimal',
-  };
-}
-
-/** A small drawing of a ready layout on a phone's screen. */
-function TouchPreview({ preset }: { preset: TouchPreset }) {
-  const s = spots(preset);
-  return (
-    <svg
-      className={styles.preview}
-      viewBox="0 0 64 30"
-      aria-hidden="true"
-      focusable="false"
-      // The screen is the same for every language: the hands decide where buttons are.
-      direction="ltr"
-    >
-      <rect x="0.5" y="0.5" width="63" height="29" rx="3" className={styles.screen} />
-      <g className={styles.buttons} opacity={s.faint ? 0.6 : 1}>
-        <circle cx={s.pad.x} cy={s.pad.y} r={s.pad.r} className={styles.pad} />
-        <circle cx={s.pad.x} cy={s.pad.y} r={s.pad.r / 2.4} />
-        {s.round.map((b) => (
-          <circle key={`${String(b.x)}-${String(b.y)}`} cx={b.x} cy={b.y} r={b.r} />
-        ))}
-        {s.square.map((b) => (
-          <rect
-            key={`${String(b.x)}-${String(b.y)}`}
-            x={b.x - b.r}
-            y={b.y - b.r}
-            width={b.r * 2}
-            height={b.r * 2}
-            rx="0.6"
-          />
-        ))}
-      </g>
-      {s.crosshair && (
-        <path d="M32 12v6M29 15h6" className={styles.crosshair} strokeLinecap="square" />
-      )}
-    </svg>
-  );
-}
-
-function statusOf(view: TouchLayoutView | null): string {
-  if (view === null) return t.loading;
-  switch (view.state) {
-    case 'none':
-      return t.none;
-    case 'preset':
-      return view.preset === null ? t.none : t.preset({ name: t.names[view.preset] });
-    case 'own':
-      return t.own({ scheme: t.schemes[view.scheme ?? 'joystick'] });
-    case 'broken':
-      return t.broken;
-  }
-}
+/** What the card asks of the core: a ready layout or none, or this one for everyone. */
+type Change = { preset: TouchPreset | null } | { everywhere: TouchLayoutFile };
 
 /**
- * "Touch controls on a phone" on the installation page (stage 5): which touch layout
- * the game takes, the seven ready ones to choose from with a drawing each, and the
- * help's page. The game's own editor moves the buttons; this card only puts a ready
- * layout in, or takes the installation's own away.
+ * "Touch controls" on the installation page of a phone (stage 5): a picture of
+ * the buttons as the game will show them, the game screen's own editor over it, sharing
+ * and loading a layout, and the seven ready ones. While the game runs its own editor has
+ * the file, so nothing here changes it.
  */
 export function TouchCard({ instance }: { instance: InstanceSummary }) {
+  const t = strings.touch;
   const id = instance.id;
   const [view, setView] = useState<TouchLayoutView | null>(null);
-  const [readError, setReadError] = useState<string | null>(null);
-  const [asking, setAsking] = useState<TouchPreset | 'drop' | null>(null);
-  const [helpError, setHelpError] = useState<string | null>(null);
-  const [changed, setChanged] = useState(false);
-  const set = useCommand((requestId: string, preset: TouchPreset | null) =>
-    ipc.setTouchLayout({ instanceId: id, preset }, requestId),
+  const [error, setError] = useState<string | null>(null);
+  const [undo, setUndo] = useState<number | null>(null);
+  const [open, setOpen] = useState<'share' | 'load' | null>(null);
+  const [arranging, setArranging] = useState(false);
+  /** Raised when the file may have changed: the card reads it again. */
+  const [reads, setReads] = useState(0);
+  const change = useCommand(
+    useCallback(
+      (requestId: string, what: Change) =>
+        'everywhere' in what
+          ? ipc.putTouchLayout({ instanceId: null, layout: what.everywhere }, requestId)
+          : ipc.setTouchLayout({ instanceId: id, preset: what.preset }, requestId),
+      [id],
+    ),
   );
 
-  // Read again when the installation stops playing: its editor may have written.
+  // Read again when the installation stops playing: the game's editor may have written.
   const busy = instance.busy;
   useEffect(() => {
-    if (busy) return;
+    if (busy && reads > 0) return;
     let live = true;
     ipc
       .touchLayout(id)
       .then((next) => {
-        if (live) {
-          setView(next);
-          setReadError(null);
-        }
+        if (!live) return;
+        setView(next);
+        setError(null);
       })
       .catch((e: unknown) => {
-        if (live) setReadError(describeIpcError(e));
+        if (live) setError(describeIpcError(e));
       });
     return () => {
       live = false;
     };
-  }, [id, busy]);
+  }, [id, busy, reads]);
 
-  const locked = busy || set.pending || view === null;
-  const apply = (preset: TouchPreset | null) => {
-    setAsking(null);
-    void set.run(preset).then((next) => {
-      if (next !== undefined) {
-        setView(next);
-        setChanged(true);
-      }
+  const back = useTouchUndo();
+  const changed = (number: number | null) => {
+    back.reset();
+    change.reset();
+    setError(null);
+    setUndo(number);
+    setReads((n) => n + 1);
+  };
+  const apply = (what: Change) => {
+    setError(null);
+    void change.run(what).then((done) => {
+      if (done !== undefined) changed(done.undo);
     });
   };
-  const choose = (preset: TouchPreset) => {
-    if (locked || (view.state === 'preset' && view.preset === preset)) return;
-    if (view.state === 'own') setAsking(preset);
-    else apply(preset);
+  const arrange = () => {
+    setArranging(true);
+    setError(null);
+    change.reset();
+    ipc
+      .arrangeTouchLayout(id)
+      .then((kept) => {
+        if (kept) changed(null);
+      })
+      .catch((e: unknown) => {
+        setError(describeIpcError(e));
+      })
+      .finally(() => {
+        setArranging(false);
+      });
   };
-  const chosen = view?.state === 'preset' ? view.preset : null;
+
+  const { width, height, pictures } = useTouchPictures(
+    view === null ? null : id,
+    view === null ? [] : [view.layout, ...READY],
+  );
+  const locked = busy || change.pending || back.pending || arranging || view === null;
+  const chosen =
+    view === null || view.state === 'own'
+      ? null
+      : (TOUCH_PRESETS[view.layout.preset ?? -1] ?? null);
   const headingId = `touch-${id}`;
   const listId = `touch-presets-${id}`;
 
@@ -163,22 +122,101 @@ export function TouchCard({ instance }: { instance: InstanceSummary }) {
     <section className={styles.card} aria-labelledby={headingId}>
       <div className={styles.head}>
         <span className={styles.icon} aria-hidden="true">
-          <Icon name="phone" size={18} />
+          <Icon name="pointer" size={18} />
         </span>
-        <span className={styles.title}>
-          <strong id={headingId}>{t.title}</strong>
-        </span>
+        <strong id={headingId} className={styles.title}>
+          {t.title}
+        </strong>
         <HelpTip label={t.title}>{t.intro}</HelpTip>
+        <MoreMenu
+          label={t.more}
+          icon={<Icon name="more" />}
+          iconOnly
+          caret={false}
+          current={false}
+          buttonClassName={styles.more}
+          entries={[
+            ...(locked
+              ? []
+              : ([
+                  {
+                    kind: 'item',
+                    key: 'all',
+                    label: t.forAll,
+                    onSelect: () => {
+                      apply({ everywhere: view.layout });
+                    },
+                  },
+                ] as const)),
+            {
+              kind: 'item',
+              key: 'help',
+              label: t.help,
+              onSelect: () => {
+                ipc.openTouchHelp(language()).catch((e: unknown) => {
+                  setError(describeIpcError(e));
+                });
+              },
+            },
+            ...(locked || view.state === 'none'
+              ? []
+              : ([
+                  {
+                    kind: 'item',
+                    key: 'drop',
+                    label: t.drop,
+                    onSelect: () => {
+                      apply({ preset: null });
+                    },
+                  },
+                ] as const)),
+          ]}
+        />
       </div>
-      <p className={styles.status} role="status">
-        {statusOf(view)}
-        {changed && ` ${t.next}`}
-      </p>
+      <TouchPicture items={pictures[0] ?? null} width={width} height={height} />
+      {undo !== null && view?.undo === undo && (
+        <TouchSaid
+          undo={undo}
+          back={back}
+          held={locked}
+          onUndone={() => {
+            changed(null);
+          }}
+        />
+      )}
+      {view?.state === 'broken' && <Notice tone="warning">{t.broken}</Notice>}
+      {change.error !== null && <Notice tone="danger">{t.saveFailed}</Notice>}
+      {error !== null && <Notice tone="danger">{error}</Notice>}
+      {busy && <p className={styles.text}>{t.running}</p>}
+      <Button variant="primary" disabled={locked} onClick={arrange}>
+        <Icon name="edit" size={18} />
+        {t.arrange}
+      </Button>
+      <div className={styles.two}>
+        <Button
+          disabled={view === null}
+          onClick={() => {
+            setOpen('share');
+          }}
+        >
+          <Icon name="share" size={16} />
+          {t.share}
+        </Button>
+        <Button
+          disabled={locked}
+          onClick={() => {
+            setOpen('load');
+          }}
+        >
+          <Icon name="downloads" size={16} />
+          {t.load}
+        </Button>
+      </div>
       <span id={listId} className={styles.label}>
         {t.presets}
       </span>
       <div className={styles.presets} role="radiogroup" aria-labelledby={listId}>
-        {TOUCH_PRESETS.map((preset) => (
+        {TOUCH_PRESETS.map((preset, i) => (
           <label
             key={preset}
             className={styles.preset}
@@ -192,63 +230,35 @@ export function TouchCard({ instance }: { instance: InstanceSummary }) {
               checked={chosen === preset}
               disabled={locked}
               onChange={() => {
-                choose(preset);
+                apply({ preset });
               }}
             />
-            <TouchPreview preset={preset} />
+            <TouchPicture items={pictures[i + 1] ?? null} width={width} height={height} flat />
             <span className={styles.name}>{t.names[preset]}</span>
             <span className={styles.hint}>{t.hints[preset]}</span>
           </label>
         ))}
       </div>
-      {busy && <p className={styles.muted}>{t.busy}</p>}
-      {asking !== null && (
-        <Confirm
-          label={t.title}
-          text={asking === 'drop' ? t.dropOwn : t.replace({ name: t.names[asking] })}
-          action={asking === 'drop' ? t.dropYes : t.replaceYes}
-          actionVariant="danger"
-          cancel={t.cancel}
-          pending={set.pending}
-          held={busy}
-          onYes={() => {
-            apply(asking === 'drop' ? null : asking);
-          }}
-          onNo={() => {
-            setAsking(null);
+      {open === 'share' && view !== null && (
+        <TouchShareWindow
+          instanceId={id}
+          layout={view.layout}
+          onClose={() => {
+            setOpen(null);
           }}
         />
       )}
-      <div className={styles.actions}>
-        <Button
-          variant="ghost"
-          size="small"
-          onClick={() => {
-            setHelpError(null);
-            ipc.openTouchHelp(language()).catch((e: unknown) => {
-              setHelpError(describeIpcError(e));
-            });
+      {open === 'load' && (
+        <TouchLoadWindow
+          instance={instance}
+          onClose={() => {
+            setOpen(null);
           }}
-        >
-          <Icon name="help" size={16} />
-          {t.help}
-        </Button>
-        {view !== null && view.state !== 'none' && (
-          <Button
-            variant="ghost"
-            size="small"
-            disabled={locked}
-            onClick={() => {
-              if (view.state === 'own') setAsking('drop');
-              else apply(null);
-            }}
-          >
-            {t.drop}
-          </Button>
-        )}
-      </div>
-      {(set.error ?? readError ?? helpError) !== null && (
-        <Notice tone="danger">{set.error ?? readError ?? helpError}</Notice>
+          onPut={(done) => {
+            setOpen(null);
+            changed(done.undo);
+          }}
+        />
       )}
     </section>
   );

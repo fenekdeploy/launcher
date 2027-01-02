@@ -27,8 +27,9 @@ const PROBE_SUM: &str = "664951b921353ccc2e5ec8f58c07a564334e2ca88daae9febafe815
 /// kilobytes (16 KB on some networks).
 const PROBE_STALL: Duration = Duration::from_secs(8);
 const PROBE_LIMIT: Duration = Duration::from_secs(30);
-/// The thresholds of the mirror's trial.
-pub const FASTER_BY: u32 = crate::mirror::FASTER_BY as u32;
+/// An edge is chosen when it is this many times as fast as Cloudflare.
+pub const FASTER_BY: u32 = 2;
+/// The thresholds of a source that is down.
 pub const FAILURE_WINDOW: Duration = crate::mirror::FAILURE_WINDOW;
 pub const FAILURES: usize = crate::mirror::FAILURES_TO_DOWN;
 /// How often Cloudflare and the edges are measured again.

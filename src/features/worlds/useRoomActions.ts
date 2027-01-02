@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type {
   InstanceSummary,
   LocalWorld,
@@ -54,6 +54,8 @@ export function useRoomActions({
 }: Omit<RoomTarget, 'state'>) {
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
+  /** Opening the world was refused for this computer's memory: MiB it has and needs. */
+  const [short, setShort] = useState<{ have: number; need: number } | null>(null);
   const [busy, setBusy] = useState(false);
   const [leaving, setLeaving] = useState(false);
   /** "Join" on a sleeping world: waiting for it to wake. */
@@ -77,6 +79,7 @@ export function useRoomActions({
     setIntent('play');
     setPrepared(false);
     setPickedInstance('');
+    setShort(null);
   }
   // An install that failed while the room is on screen tells why there; what failed
   // before is not told again.
@@ -106,7 +109,9 @@ export function useRoomActions({
   // either changed is left undone.
   const rooms = useRef(0);
   const ways = useRef(0);
-  useEffect(() => {
+  // Before the room can be pressed: a press counted for no room would be left undone, and
+  // its button busy for good.
+  useLayoutEffect(() => {
     rooms.current += 1;
   }, [roomId]);
   // Download ahead is done already when the room's installation holds what it plays:
@@ -150,6 +155,13 @@ export function useRoomActions({
         if (stale()) return;
         setNote(null);
         if (again !== undefined && pin.asked(e, again)) return;
+        if (isLauncherError(e) && e.code === 'INSUFFICIENT_MEMORY') {
+          const [have, need] = [e.params?.['physicalMib'], e.params?.['neededMib']];
+          if (typeof have === 'number' && typeof need === 'number') {
+            setShort({ have, need });
+            return;
+          }
+        }
         // The state names a failed start, but not that the mods went back.
         if (said || worldsMarked(e, 'worldsRolledBack')) setError(worldsErrorText(e));
       })
@@ -230,6 +242,10 @@ export function useRoomActions({
     pin: pin.dialog,
     busy,
     leaving,
+    short,
+    forgetShort: () => {
+      setShort(null);
+    },
     consent,
     note,
     error,

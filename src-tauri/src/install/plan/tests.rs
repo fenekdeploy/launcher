@@ -1017,6 +1017,7 @@ fn optifine_builds_its_library_with_its_own_patcher() {
         cancel: &cancel,
         log: &log,
         quiet_limit: crate::loader::processors::QUIET_LIMIT,
+        own_step: true,
     })
     .unwrap_or_else(|e| panic!("{e:?} {:?}", lines.lock().unwrap()));
     let paths: Vec<_> = generated.iter().map(|a| a.path.as_str()).collect();

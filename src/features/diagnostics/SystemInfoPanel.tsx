@@ -26,7 +26,7 @@ export function SystemInfoPanel({ state, onRetry, level = 2, memoryMib }: System
     <Panel title={t.title} level={level}>
       {state.status === 'loading' && <Loading label={t.loading} />}
       {state.status === 'error' && (
-        <Notice tone="danger">
+        <Notice tone="danger" error={state.message}>
           <div className={styles.error}>
             <p>
               {t.errorPrefix} {state.message}

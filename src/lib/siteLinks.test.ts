@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   helpLinkOf,
   instanceLinkOf,
+  inviteLinkOf,
   isSiteLink,
   openScreenOf,
   playLinkOf,
@@ -269,6 +270,15 @@ describe('helpLinkOf', () => {
   it('has nothing for a topic without a place, and for other links', () => {
     for (const value of [null, { kind: 'help', slug: 'crash' }, { kind: 'open', slug: 'mods' }])
       expect(helpLinkOf(value)).toBeNull();
+  });
+});
+
+describe('inviteLinkOf', () => {
+  it("reads a friend's invite and nothing else", () => {
+    expect(inviteLinkOf({ kind: 'invite', slug: 'k7qm3xrp' })).toBe('k7qm3xrp');
+    for (const slug of ['K7QM3XRP', 'k7qm3xr', 'k7qm3xrp/', '<b>k7qm3', 'k7qm3xr0', null])
+      expect(inviteLinkOf({ kind: 'invite', slug })).toBeNull();
+    expect(inviteLinkOf({ kind: 'share', slug: 'k7qm3xrp' })).toBeNull();
   });
 });
 

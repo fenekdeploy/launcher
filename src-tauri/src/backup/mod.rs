@@ -387,7 +387,11 @@ pub(crate) fn snapshot(
                 (held, wall),
             )?
         } else {
-            store.create(&folder, origin, previous.as_ref())?
+            // Before guests join, the player's own game has the world open.
+            let running = reason == Reason::BeforeGuests;
+            store.create_leaving_out(&folder, origin, previous.as_ref(), &|path| {
+                running && store::held_while_running(path)
+            })?
         };
     Ok((snapshot.info, skipped))
 }

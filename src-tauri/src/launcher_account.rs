@@ -9,6 +9,7 @@
 //! credential vault, the access token (10 minutes) only in memory; who the
 //! account is (ID, nick) is kept in `accounts.json`.
 
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -249,14 +250,20 @@ pub struct AccountEmail {
     pub email: String,
     /// A letter to it came back: no such mailbox.
     pub bounced: bool,
+    /// The last letter did not fit: the mailbox is full. Another may be sent.
+    pub full: bool,
+    /// Letters take hours right now: the service's mail server takes none.
+    pub late: bool,
 }
 
-/// The address and its bounce mark from the service's `/v1/me`; a missing mark is no
-/// bounce.
+/// The address and its marks from the service's `/v1/me`; a missing mark is none.
 fn account_email(me: &serde_json::Value) -> Option<AccountEmail> {
+    let marked = |key: &str| me.get(key).and_then(serde_json::Value::as_bool) == Some(true);
     Some(AccountEmail {
         email: shown(me.get("email"), EMAIL_MAX)?,
-        bounced: me.get("emailBounced").and_then(serde_json::Value::as_bool) == Some(true),
+        bounced: marked("emailBounced"),
+        full: marked("emailFull"),
+        late: marked("emailLate"),
     })
 }
 
@@ -545,6 +552,9 @@ pub struct LauncherAccount {
     /// The access token; the lock also keeps two refreshes from racing (a
     /// refresh token works once, and a second use ends the session).
     access: tokio::sync::Mutex<Option<Access>>,
+    /// The log was told that the vault does not answer. A phone's answers only while the
+    /// launcher's screen is there, so each call during a game would write the line again.
+    vault_silent: AtomicBool,
     phone: Mutex<Option<PhoneAttempt>>,
     /// Cancels a system-browser OAuth handoff listener when superseded.
     handoff_cancel: Mutex<Option<tokio::sync::watch::Sender<bool>>>,
@@ -709,6 +719,7 @@ impl LauncherAccount {
             memory: Mutex::new(None),
             pending: Mutex::new(None),
             access: tokio::sync::Mutex::new(None),
+            vault_silent: AtomicBool::new(false),
             phone: Mutex::new(None),
             handoff_cancel: Mutex::new(None),
             device_unit: Duration::from_secs(1),
@@ -1607,11 +1618,19 @@ impl LauncherAccount {
             .launcher_account
             .map(|a| a.id)
             .unwrap_or_default();
-        let kept = self.refresh_token(&id).inspect_err(|_| {
-            state
-                .console()
-                .warn("Launcher account: the system credential store does not answer now");
-        })?;
+        let kept = self.refresh_token(&id);
+        if self.vault_silent.swap(kept.is_err(), Ordering::Relaxed) != kept.is_err() {
+            if kept.is_err() {
+                state
+                    .console()
+                    .warn("Launcher account: the system credential store does not answer now");
+            } else {
+                state
+                    .console()
+                    .info("Launcher account: the system credential store answers again");
+            }
+        }
+        let kept = kept?;
         let Some(refresh) = kept else {
             // Nothing kept (the vault refused it, or it lived in memory only):
             // the account stays listed and offers to sign in again.
@@ -1754,7 +1773,8 @@ impl LauncherAccount {
 
     /// The account's own address, to show it while it is being put right:
     /// never kept here or written to the log. `bounced` when a letter to it came
-    /// back as undeliverable, so the card asks to fix it instead of resending.
+    /// back as undeliverable, so the card asks to fix it instead of resending; `full` when
+    /// the mailbox had no room for it.
     pub async fn email(&self, state: &AppState) -> Result<AccountEmail, AccountProblem> {
         let token = self.access_token(state).await?;
         let answer = self
@@ -2743,13 +2763,15 @@ mod tests {
     }
 
     #[test]
-    fn the_address_comes_with_its_bounce_mark() {
+    fn the_address_comes_with_its_marks() {
         let read = |v: serde_json::Value| account_email(&v);
         assert_eq!(
             read(serde_json::json!({"email": "a@b.c", "emailBounced": true})),
             Some(AccountEmail {
                 email: "a@b.c".into(),
-                bounced: true
+                bounced: true,
+                full: false,
+                late: false
             })
         );
         // An older service without the mark, or junk in it: no bounce.
@@ -2757,14 +2779,36 @@ mod tests {
             read(serde_json::json!({"email": "a@b.c"})),
             Some(AccountEmail {
                 email: "a@b.c".into(),
-                bounced: false
+                bounced: false,
+                full: false,
+                late: false
             })
         );
         assert_eq!(
             read(serde_json::json!({"email": "a@b.c", "emailBounced": "yes"})),
             Some(AccountEmail {
                 email: "a@b.c".into(),
-                bounced: false
+                bounced: false,
+                full: false,
+                late: false
+            })
+        );
+        assert_eq!(
+            read(serde_json::json!({"email": "a@b.c", "emailBounced": false, "emailFull": true})),
+            Some(AccountEmail {
+                email: "a@b.c".into(),
+                bounced: false,
+                full: true,
+                late: false
+            })
+        );
+        assert_eq!(
+            read(serde_json::json!({"email": "a@b.c", "emailLate": true})),
+            Some(AccountEmail {
+                email: "a@b.c".into(),
+                bounced: false,
+                full: false,
+                late: true
             })
         );
         assert_eq!(read(serde_json::json!({"email": "a\nb"})), None);
@@ -2973,11 +3017,22 @@ mod tests {
             account.access_token(&state).await.err(),
             Some(AccountProblem::Server)
         );
+        // The log says it once, however often the vault is asked.
+        assert!(account.access_token(&state).await.is_err());
+        let said = |words: &str| {
+            let page = state.console().read(0);
+            page.entries
+                .iter()
+                .filter(|l| l.text.contains(words))
+                .count()
+        };
+        assert_eq!(said("does not answer now"), 1);
         assert!(!state.snapshot().account.launcher_account.needs_sign_in);
         vault.1.store(false, std::sync::atomic::Ordering::Relaxed);
         // Asked to sign in for another reason: a refresh that works takes it back.
         state.set_launcher_account_status(|s| s.needs_sign_in = true);
         assert!(account.access_token(&state).await.is_ok());
+        assert_eq!(said("answers again"), 1);
         assert!(!state.snapshot().account.launcher_account.needs_sign_in);
         LOCAL_SERVER.with(|s| s.set(None));
     }

@@ -127,6 +127,17 @@
         "game": { "text": "details.gameArguments", "up": "field" }
       }
     },
+    "instance-settings-renderer": {
+      "about": "What draws the game on a phone, in the advanced settings: our answers to reviews open it.",
+      "launcher": "installation-settings",
+      "open": [
+        { "nav": "home" },
+        { "button": "details.title" },
+        { "button": "instanceSettings.advancedOpen", "within": "toggleRow" }
+      ],
+      "scroll": "renderer",
+      "rings": { "renderer": { "text": "details.phoneRenderer", "up": "field" } }
+    },
     "new-install": {
       "launcher": "new-installation",
       "open": [{ "nav": "home" }, { "button": "instances.create" }],

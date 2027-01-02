@@ -984,6 +984,20 @@ impl WorldsClient {
         }
     }
 
+    /// The catalog as it answers the player signed in, who opens a world to friends.
+    pub async fn catalog<'a>(
+        &self,
+        client: &'a crate::mods::Client,
+    ) -> crate::mods::HostCatalog<'a> {
+        let host = self.token.token().await.ok().and_then(|token| {
+            Some(crate::mods::Host {
+                account: account_of(token.expose())?,
+                token,
+            })
+        });
+        crate::mods::HostCatalog { client, host }
+    }
+
     /// Registers the device key with the token's account, once per run and
     /// account (a new sign-in may be another account).
     async fn register(&self, token: &SecretString) -> Result<(), Problem> {

@@ -10,7 +10,7 @@ use regex::Regex;
 
 use crate::kinds::{
     CoreDiagnosis, CrashAction, CrashInput, CrashKind, CrashNote, ExitInfo, GraphicsBackend,
-    RunFile, closed_by_its_window, is_console_question,
+    RunFile, SkinsFault, closed_by_its_window, is_console_question,
 };
 
 pub const MAX_EVIDENCE: usize = 5;
@@ -125,6 +125,7 @@ struct Context {
     max_heap_mib: u32,
     recommended_heap_mib: Option<u32>,
     sandbox: Option<std::path::PathBuf>,
+    loading: bool,
 }
 
 impl Context {
@@ -190,6 +191,7 @@ fn diagnosis(kind: CrashKind, details: &[(&str, String)], lines: Vec<String>) ->
         notes: Vec::new(),
         signature: String::new(),
         ours: false,
+        skins_fault: None,
     }
 }
 
@@ -416,19 +418,39 @@ fn corrupt_files(cx: &Context) -> Option<CoreDiagnosis> {
     let path = cx
         .lines
         .iter()
-        .filter(|l| ZIP.is_match(l) || l.contains("Error analyzing") || l.contains("zero byte"))
+        .filter(|l| {
+            ZIP.is_match(l) || l.contains("Error analyzing") || l.contains("zero byte")
+            // Forge for 1.12.2 and older: "Unable to read the jar file x.jar - ignoring", or
+            // "problem reading the entry … in the jar x.jar - probably a corrupt zip". The
+            // second it also says of every whole jar with classes for a newer Java, such as
+            // a phone's LWJGL.
+            || l.contains("Unable to read the jar file")
+            || (l.contains("probably a corrupt zip")
+                && !l.contains("module-info.class")
+                && !l.contains("META-INF/versions/"))
+        })
         .find_map(|l| JAR.captures(l).map(|c| c[1].to_owned()));
+    // Forge's two lines name a mod without its folder.
+    let by_forge = path.as_deref().is_some_and(|p| {
+        !p.contains(['/', '\\'])
+            && cx.lines.iter().any(|l| {
+                l.contains(p)
+                    && (l.contains("Unable to read the jar file")
+                        || l.contains("probably a corrupt zip"))
+            })
+    });
     // NeoForge names no file when a jar breaks its scan of the mods folder.
     let in_mods = path.as_deref().is_some_and(|p| {
         p.contains("/mods/")
             || p.contains("\\mods\\")
             || p.starts_with("mods")
             || p.starts_with("<mods>")
-    }) || (path.is_none()
-        && cx
-            .lines
-            .iter()
-            .any(|l| l.contains("error occurred trying to setup the game directory")));
+    }) || by_forge
+        || (path.is_none()
+            && cx
+                .lines
+                .iter()
+                .any(|l| l.contains("error occurred trying to setup the game directory")));
     let mut d = diagnosis(
         CrashKind::CorruptModFile,
         &[
@@ -520,15 +542,16 @@ fn loader_dependencies(cx: &Context) -> Option<CoreDiagnosis> {
     // Fabric's `resolution.depends.*` messages. The other mod is "'Fabric API'
     // (fabric-api)" when some version of it is present, and only its ID
     // ("fabric-api") when it is missing; the version is a phrase such as
-    // "version 1.2 or later", "any version before 2" or "any 1.x version".
+    // "version 1.2 or later", "any version before 2" or "any 1.x version". A name may hold
+    // an apostrophe itself ("Mod 'Reese's Sodium Options'").
     static FABRIC: LazyLock<Regex> = LazyLock::new(|| {
         re(
-            r"Mod '([^']+)' \(([^)]+)\) (\S+) requires (.+?) of (?:(?:mod )?'([^']+)' \(([^)]+)\)|([^\s,']+)), (?:which is missing|but only the wrong versions? (?:is|are) present: (.+?)|(which is disabled for this environment|which can't be loaded due to other constraints)[^!]*)!",
+            r"Mod '(.+?)' \(([^)]+)\) (\S+) requires (.+?) of (?:(?:mod )?'(.+?)' \(([^)]+)\)|([^\s,']+)), (?:which is missing|but only the wrong versions? (?:is|are) present: (.+?)|(which is disabled for this environment|which can't be loaded due to other constraints)[^!]*)!",
         )
     });
     static FABRIC_BREAKS: LazyLock<Regex> = LazyLock::new(|| {
         re(
-            r"Mod '([^']+)' \(([^)]+)\) (\S+) is incompatible with (.+?) of (?:(?:mod )?'([^']+)' \(([^)]+)\)|([^\s,']+))",
+            r"Mod '(.+?)' \(([^)]+)\) (\S+) is incompatible with (.+?) of (?:(?:mod )?'(.+?)' \(([^)]+)\)|([^\s,']+))",
         )
     });
     // Quilt's `error.dep.*` and `error.break.*` titles: "<mod> requires
@@ -1050,7 +1073,7 @@ fn mods_at_runtime(cx: &Context) -> Option<CoreDiagnosis> {
     });
     static ENTRYPOINT: LazyLock<Regex> = LazyLock::new(|| {
         re(
-            r"Could not execute entrypoint stage '(\w+)' due to errors, provided by '([^']+)'|Failed to create mod instance\. ModID: ([^\s,]+)|(?:^|\s)(\S+) \((\S+)\) has failed to load correctly|Mod (\S+) has failed to load correctly|Caught exception from (.+?) \((\S+)\)",
+            r"Could not execute entrypoint stage '(\w+)' due to errors, provided by '([^']+)'|Failed to create mod instance\. ModID: ([^\s,]+)|(?:^|\s)(\S+) \((\S+)\) has failed to load correctly|Mod (\S+) has failed to load correctly|Caught exception from (.+?) \((\S+)\)|Failed to read (?:classTweaker|accessWidener) file from mod (\S+)",
         )
     });
     // OptiFine's own "(Reflector) Class not present" lines come in every run and name
@@ -1089,8 +1112,11 @@ fn mods_at_runtime(cx: &Context) -> Option<CoreDiagnosis> {
         d.actions = vec![CrashAction::OpenMods];
         return Some(d);
     }
+    if let Some(d) = forge_without_constructor_context(cx) {
+        return Some(d);
+    }
     if let Some((line, c)) = cx.find(&ENTRYPOINT) {
-        let mod_id = [2, 3, 5, 6, 8]
+        let mod_id = [2, 3, 5, 6, 8, 9]
             .iter()
             .find_map(|i| c.get(*i))
             .map_or_else(String::new, |m| m.as_str().to_owned());
@@ -1149,6 +1175,7 @@ fn memory_set_by_options(d: &mut CoreDiagnosis, cx: &Context, options: &[String]
         CrashKind::HeapUnavailable => !shown.is_empty(),
         // Only a maximum from the options explains running out.
         CrashKind::OutOfMemory => max.is_some(),
+        CrashKind::NotResponding => max.is_some() && !cx.loading,
         _ => false,
     };
     if !applies {
@@ -1164,6 +1191,13 @@ fn memory_set_by_options(d: &mut CoreDiagnosis, cx: &Context, options: &[String]
                 .unwrap_or(max.saturating_add(2048));
             d.details
                 .insert("suggested".to_owned(), suggested.to_string());
+        } else if d.kind == CrashKind::NotResponding {
+            d.details.remove("suggested");
+            // Enough memory already: nothing to change there.
+            if cx.recommended_heap_mib.is_none_or(|r| r <= max) {
+                d.actions.clear();
+                return;
+            }
         }
     }
     d.actions = vec![CrashAction::JavaSettings];
@@ -1236,18 +1270,22 @@ fn memory(cx: &Context) -> Option<CoreDiagnosis> {
     }
     // LWJGL's own allocation outside the Java heap: the error carries no message, its first
     // frame does (WaterMedia in a big pack on a phone, seen as "a mod failed to load").
+    // Forge names the module before the class (MC-BOOTSTRAP/org.lwjgl@3.3.1+7/).
     static BARE: LazyLock<Regex> =
         LazyLock::new(|| re(r"java\.lang\.OutOfMemoryError(?:: null)?\s*$"));
     static LWJGL: LazyLock<Regex> =
-        LazyLock::new(|| re(r"^\s*at org\.lwjgl\.system\.MemoryUtil\."));
-    let lwjgl = cx
-        .lines
-        .windows(3)
-        .find(|near| BARE.is_match(&near[0]) && near[1..].iter().any(|line| LWJGL.is_match(line)));
+        LazyLock::new(|| re(r"^\s*at (?:\S+/)?org\.lwjgl\.system\.MemoryUtil\."));
+    let lwjgl = cx.lines.iter().enumerate().find(|(at, line)| {
+        BARE.is_match(line)
+            && cx.lines[at + 1..]
+                .iter()
+                .take(2)
+                .any(|frame| LWJGL.is_match(frame))
+    });
     let native = cx
         .find(&NATIVE)
         .map(|(line, _)| line)
-        .or_else(|| lwjgl.map(|near| near[0].clone()));
+        .or_else(|| lwjgl.map(|(_, line)| line.clone()));
     if let Some(line) = native {
         let mut d = diagnosis(
             CrashKind::SystemMemory,
@@ -1308,6 +1346,22 @@ fn ran_on(cx: &Context) -> Option<GraphicsBackend> {
         .iter()
         .find_map(|line| REPORT_BACKEND.captures(line))
         .and_then(|c| GraphicsBackend::from_word(&c[1]))
+}
+
+/// Whether the cause itself is Vulkan's, for a game that ended before it said what it draws
+/// with: Vulkan's own error, a driver's file that serves only Vulkan, or the JVM's stack
+/// inside Vulkan (NVIDIA has one file for both).
+fn in_vulkan(cx: &Context, d: &CoreDiagnosis) -> bool {
+    static DRIVER: LazyLock<Regex> =
+        LazyLock::new(|| re(r"(?i)^(?:amdvlk|igvk|libvulkan|vulkan[-.]|libMoltenVK)"));
+    static STACK: LazyLock<Regex> = LazyLock::new(|| {
+        re(r"^[jJ]\s.*\b(?:org\.lwjgl\.vulkan\.VK|com\.mojang\.renderpearl\.backend\.vulkan\.)")
+    });
+    d.evidence.iter().any(|line| line.contains("VK_ERROR_"))
+        || d.details
+            .get("module")
+            .is_some_and(|module| DRIVER.is_match(module))
+        || (cx.jvm_error && cx.find(&STACK).is_some())
 }
 
 /// The line a phone's game screen writes when the player stops a start screen that
@@ -1372,6 +1426,54 @@ fn clean_library_name(raw: &str) -> String {
         .to_owned()
 }
 
+/// A shader of a resource pack, the player's (`file/Glow.zip`) or a server's.
+static PACK_SHADER: LazyLock<Regex> =
+    LazyLock::new(|| re(r"Couldn't compile (?:vertex|fragment) program \((?:file/|server[/,])"));
+
+/// The mod whose shader of its own did not compile (1.17 to 1.21.1 name it `mod:shader`),
+/// never the game or the loader: theirs say the card's OpenGL is too old. A resource pack's
+/// shader has the pack before its name, and is no mod's.
+fn shader_owner(line: &str) -> Option<&str> {
+    static OWNED: LazyLock<Regex> = LazyLock::new(|| {
+        re(
+            r"Couldn't compile (?:vertex|fragment) program \([^()]{1,200}, ([a-z0-9_.-]{1,64}):[a-z0-9_./-]{1,200}\)",
+        )
+    });
+    if PACK_SHADER.is_match(line) {
+        return None;
+    }
+    let owner = OWNED.captures(line)?.get(1)?.as_str();
+    (!matches!(owner, "minecraft" | "realms" | "forge" | "neoforge")).then_some(owner)
+}
+
+/// A mod's shader that ended the game: the phone's drawing layer or a card's driver refuses
+/// what the mod wrote, while the game's own shaders compile. In a crash report only its own
+/// lines count, since a game goes on after some such errors, and none when Java itself
+/// crashed.
+fn mod_shader(cx: &Context) -> Option<CoreDiagnosis> {
+    if cx.jvm_error {
+        return None;
+    }
+    let lines = if cx.report.is_empty() {
+        &cx.lines
+    } else {
+        &cx.report
+    };
+    lines
+        .iter()
+        .filter(|line| line.contains("Invalid shaders/") && !line.contains("[CHAT]"))
+        .find_map(|line| {
+            let owner = shader_owner(line)?;
+            let mut d = diagnosis(
+                CrashKind::ModFailedToLoad,
+                &[("modId", owner.to_owned())],
+                vec![line.clone()],
+            );
+            d.actions = vec![CrashAction::OpenMods];
+            Some(d)
+        })
+}
+
 /// The lines at the end of a log that can say why the program ended itself.
 const LAST_WORDS: usize = 5;
 
@@ -1416,9 +1518,18 @@ fn graphics(cx: &Context) -> Option<CoreDiagnosis> {
         LazyLock::new(|| re(r"Couldn't compile (?:vertex|fragment) program"));
     static PACKS: LazyLock<Regex> = LazyLock::new(|| re(r"Reloading ResourceManager: .*\bfile/"));
     let packs = cx.find(&PACKS).is_some();
-    let opengl = cx
-        .all(&OPENGL)
-        .find(|(line, _)| !VIDEO_MODE.is_match(line) && !(packs && SHADER.is_match(line)));
+    if let Some(d) = mod_shader(cx) {
+        return Some(d);
+    }
+    let opengl = cx.all(&OPENGL).find(|(line, _)| {
+        !VIDEO_MODE.is_match(line)
+            && !line.contains("[CHAT]")
+            // Java itself crashed later: the game went on after the shader.
+            && !(cx.jvm_error && SHADER.is_match(line))
+            && !(packs && SHADER.is_match(line))
+            && !PACK_SHADER.is_match(line)
+            && shader_owner(line).is_none()
+    });
     if let Some((line, c)) = opengl {
         let line = line.to_owned();
         let error = c.get(1).map_or_else(String::new, |m| m.as_str().to_owned());
@@ -1624,7 +1735,7 @@ fn mod_native_incompatible(cx: &Context) -> Option<CoreDiagnosis> {
     });
     static PLATFORM_NATIVE: LazyLock<Regex> = LazyLock::new(|| {
         re(
-            r"(?i)UnsatisfiedLinkError:[^\n]*[/\\]([^/\\\s:]+\.(?:dll|dylib|jnilib|so)):[^\n]*(?:not a valid Win32 application|wrong ELF class|cannot open shared object file|no suitable image found|incompatible architecture|invalid ELF header|cannot load[^\n]*bit)",
+            r"(?i)UnsatisfiedLinkError:[^\n]*[/\\]([^/\\\s:]+\.(?:dll|dylib|jnilib|so)):[^\n]*(?:\bWin32\b|wrong ELF class|cannot open shared object file|no suitable image found|incompatible architecture|invalid ELF header|can(?:no|')t load[^\n]*bit)",
         )
     });
 
@@ -1750,8 +1861,9 @@ pub fn driver_vendor(module: &str) -> Option<&'static str> {
                 "mali",
             ),
             (
+                // `_mtk`: what MediaTek's phones with this chip call the same driver.
                 re(
-                    r"(?i)^(libGLES\w*_POWERVR|libIMGegl|libsrv_um|libusc|libglslcompiler|vulkan\.powervr)",
+                    r"(?i)^(lib(EGL|GLES\w*)_(POWERVR|mtk)|libIMGegl|libsrv_um|libusc|libglslcompiler|vulkan\.powervr)",
                 ),
                 "powervr",
             ),
@@ -1856,6 +1968,45 @@ fn is_network_refusal(line: &str) -> bool {
         || line.contains("Permission denied: getsockopt")
 }
 
+/// A library that lies on the disk and Windows would not let the game load: Smart App
+/// Control, an administrator's rule, an antivirus. Java gives the file's path and then
+/// Windows' own words, which come in the player's language, so the rule goes by the shape
+/// of the line. Told apart are the refusals of another kind: a file for another processor
+/// ("Win32" in every language, or Java's "Can't load … on a … platform"), one that lacks
+/// another library, or one that failed as it started ("DLL" in every language).
+fn refused_library(lines: &[String]) -> Option<CoreDiagnosis> {
+    static REFUSED: LazyLock<Regex> = LazyLock::new(|| {
+        re(r"UnsatisfiedLinkError: ((?:[A-Za-z]:|\\)\\[^\n]+?\.(?i:dll)): (\S[^\n]*)")
+    });
+    const OTHER_CAUSES: &[&str] = &[
+        "Win32",
+        "DLL",
+        "Can't load",
+        "Can't find dependent libraries",
+        "specified procedure",
+        "specified module",
+    ];
+    lines
+        .iter()
+        .filter(|line| !line.trim_start().starts_with("Suppressed:"))
+        .find_map(|line| {
+            let c = REFUSED.captures(line)?;
+            (!OTHER_CAUSES.iter().any(|words| c[2].contains(words))).then(|| {
+                diagnosis(
+                    CrashKind::FileAccess,
+                    &[("file", file_name(&c[1]))],
+                    vec![line.clone()],
+                )
+            })
+        })
+}
+
+/// [`refused_library`] in the crash report, where it ended the game: before the rules that
+/// would call the library missing, or blame the mod that asked for it.
+fn refused_library_in_report(cx: &Context) -> Option<CoreDiagnosis> {
+    refused_library(&cx.report)
+}
+
 fn system(cx: &Context) -> Option<CoreDiagnosis> {
     static DISK: LazyLock<Regex> = LazyLock::new(|| {
         re(
@@ -1879,6 +2030,9 @@ fn system(cx: &Context) -> Option<CoreDiagnosis> {
     } else {
         &cx.report
     };
+    if let Some(d) = refused_library(search_lines) {
+        return Some(d);
+    }
     let found = search_lines.iter().find_map(|line| {
         if is_benign_access_warning(line) || is_network_refusal(line) {
             return None;
@@ -1963,6 +2117,15 @@ fn crash_report(cx: &Context) -> Option<CoreDiagnosis> {
             &[("seconds", seconds), ("description", description)],
             lines,
         )
+    } else if let Some(frame) = vulkan_failed(&cx.report) {
+        lines.push(frame);
+        let mut d = diagnosis(
+            CrashKind::GraphicsDriver,
+            &[("module", "Vulkan".to_owned()), ("vendor", String::new())],
+            lines,
+        );
+        d.details.insert("backend".to_owned(), "vulkan".to_owned());
+        d
     } else if lower.contains("ticking entity")
         || lower.contains("rendering entity")
         // The player's own tick: an item in their inventory or a mod's effect on them
@@ -2026,6 +2189,87 @@ fn crash_report(cx: &Context) -> Option<CoreDiagnosis> {
         diagnosis(CrashKind::GameCrash, &base, lines)
     };
     d.actions.push(CrashAction::OpenCrashReports);
+    Some(d)
+}
+
+/// The game's own Vulkan code at the top of an exception of the report: its frame. Or the
+/// line on why the game loaded its files again, where the card's memory ran out then and
+/// the game went on without its pictures ("atlas is not initialized", 26.4.1).
+fn vulkan_failed(report: &[String]) -> Option<String> {
+    if report
+        .iter()
+        .any(|l| l.contains("IllegalStateException: Tried to lookup sprite, but atlas is not"))
+        && let Some(line) = report
+            .iter()
+            .find(|l| l.trim_start().starts_with("Recovery reason:") && l.contains("VK_ERROR_"))
+    {
+        return Some(evidence(line));
+    }
+    let mut lines = report
+        .iter()
+        .skip_while(|l| !l.starts_with("Description:"))
+        .take_while(|l| !l.starts_with("A detailed walkthrough"));
+    let mut top = true;
+    lines.find_map(|line| {
+        let Some(frame) = line.trim_start().strip_prefix("at ") else {
+            top = true;
+            return None;
+        };
+        let code = frame.rsplit('/').next().unwrap_or(frame);
+        if frame.contains("java.base/") || code.starts_with("java.") || code.starts_with("jdk.") {
+            return None;
+        }
+        (std::mem::take(&mut top)
+            && frame
+                .split(['/', '(', ' '])
+                .any(|part| part.starts_with("com.mojang.renderpearl.backend.vulkan.")))
+        .then(|| evidence(line))
+    })
+}
+
+/// A Forge mod whose class takes the loader's context in its constructor, on a Forge from
+/// before it passed one (1.20.1: since 47.3.10): "NoSuchMethodException: a.Mod.<init>()".
+fn forge_without_constructor_context(cx: &Context) -> Option<CoreDiagnosis> {
+    const SINCE: (u32, u32) = (3, 10);
+    static FAILED: LazyLock<Regex> = LazyLock::new(|| {
+        re(r"Failed to create mod instance\. ModID: ([^\s,]+), class ([A-Za-z0-9_.$]+)")
+    });
+    static FORGE: LazyLock<Regex> = LazyLock::new(|| {
+        re(
+            r"javafmllanguage[-@]1\.20\.1-(47\.([0-9]+)\.([0-9]+)).*FMLModContainer\.constructMod|FMLModContainer\.constructMod.*javafmllanguage[-@]1\.20\.1-(47\.([0-9]+)\.([0-9]+))",
+        )
+    });
+    static NAME: LazyLock<Regex> =
+        LazyLock::new(|| re(r"Failure message: (.+) \(([^\s()]+)\) has failed to load correctly"));
+    let (_, forge) = cx.find(&FORGE)?;
+    let part = |a: usize, b: usize| forge.get(a).or(forge.get(b)).map(|m| m.as_str());
+    let found = part(1, 4)?.to_owned();
+    if (part(2, 5)?.parse().ok()?, part(3, 6)?.parse().ok()?) >= SINCE {
+        return None;
+    }
+    let (line, id) = cx.all(&FAILED).find_map(|(line, c)| {
+        let missing = format!("NoSuchMethodException: {}.<init>()", &c[2]);
+        cx.lines
+            .iter()
+            .any(|l| l.contains(&missing))
+            .then(|| (line.to_owned(), c[1].to_owned()))
+    })?;
+    let name = cx
+        .all(&NAME)
+        .find(|(_, c)| c[2] == id)
+        .map_or_else(|| id.clone(), |(_, c)| c[1].to_owned());
+    let mut d = diagnosis(
+        CrashKind::LoaderTooOld,
+        &[
+            ("mod", name),
+            ("modId", id),
+            ("dependency", "Forge".to_owned()),
+            ("required", format!("47.{}.{}+", SINCE.0, SINCE.1)),
+            ("found", found),
+        ],
+        vec![line],
+    );
+    d.actions = vec![CrashAction::OpenMods, CrashAction::LoaderSettings];
     Some(d)
 }
 
@@ -2206,6 +2450,17 @@ fn signed_patterns(cx: &Context, entries: &[CrashPattern]) -> Option<CoreDiagnos
 const SIGBUS: i32 = if cfg!(target_os = "macos") { 10 } else { 7 };
 const BUS_EXIT: i32 = 128 + SIGBUS;
 
+/// The game's own line that OpenGL is drawn over Direct3D 12 by Windows' basic driver.
+/// A chat line that quotes it does not count.
+fn is_basic_render(line: &str) -> bool {
+    static BASIC: LazyLock<Regex> = LazyLock::new(|| {
+        re(
+            r"(?:RenderSystem|LoadingScreenRenderer|OpenGL Renderer|GL info): (?:OpenGL Renderer: |GL info: )?D3D12 \(Microsoft Basic Render Driver\)",
+        )
+    });
+    BASIC.is_match(line) && !line.contains("[CHAT]")
+}
+
 /// What the exit code or signal alone says.
 fn exit_status(cx: &Context) -> CoreDiagnosis {
     let code = cx.exit.code;
@@ -2230,21 +2485,42 @@ fn exit_status(cx: &Context) -> CoreDiagnosis {
             _,
         ) => CrashKind::NativeCrash,
         (Some(-1_073_740_777), _) => CrashKind::Overlay,
-        (Some(-805_306_369), _) => CrashKind::OutOfMemory,
+        // 0xCFFFFFFF: a window that stopped responding, closed by the player or by Windows.
+        (Some(-805_306_369), _) => CrashKind::NotResponding,
         (Some(-1_073_741_515 | -2_147_483_645), _) => CrashKind::BrokenInstallation,
         _ => CrashKind::Unknown,
     };
+    // A Windows computer without its card's driver: Direct3D 12 there is drawn by the
+    // processor, and that drawing is what fell (a player's 1.21.11, 2026-12-31). LLVMpipe
+    // draws with the processor too, so nothing is lost by going on to it.
+    if kind == CrashKind::NativeCrash
+        && let Some(line) = cx.lines.iter().find(|line| is_basic_render(line))
+    {
+        return diagnosis(
+            CrashKind::GraphicsDriver,
+            &[("module", "d3d12".to_owned()), ("vendor", String::new())],
+            vec![line.clone()],
+        );
+    }
     let mut d = diagnosis(kind, &details, Vec::new());
     match kind {
         CrashKind::Overlay => {
             d.details.insert("program".to_owned(), "D3DGear".to_owned());
         }
-        CrashKind::OutOfMemory => {
+        // A large pack does not answer for minutes while it loads: more memory is no cure
+        // for a player who did not wait.
+        CrashKind::NotResponding if cx.loading => {
+            d.details.insert("area".to_owned(), "loading".to_owned());
+        }
+        // Too little memory freezes a game too, so more is offered where the installation
+        // has less than it should.
+        CrashKind::NotResponding => {
             d.details
                 .insert("memory".to_owned(), cx.max_heap_mib.to_string());
-            d.details
-                .insert("suggested".to_owned(), suggested_heap(cx).to_string());
-            d.actions = vec![CrashAction::MemorySettings];
+            if let Some(more) = cx.recommended_heap_mib.filter(|r| *r > cx.max_heap_mib) {
+                d.details.insert("suggested".to_owned(), more.to_string());
+                d.actions = vec![CrashAction::MemorySettings];
+            }
         }
         CrashKind::Killed => d.actions = vec![CrashAction::MemorySettings],
         CrashKind::BrokenInstallation => d.actions = vec![CrashAction::Repair],
@@ -2334,6 +2610,140 @@ fn ours(cx: &Context, d: &CoreDiagnosis) -> bool {
     framed || named
 }
 
+/// How far down the throwing trace our frame still counts as what threw: the game's own
+/// drawing calls stand above it.
+const FAULT_FRAMES: usize = 12;
+
+/// How many lines the game may still print after the trace that ended it, with no report.
+const FAULT_TAIL: usize = 40;
+
+/// Whether the skins mod itself ended the game: it is the mod that failed to load, or the
+/// first mod's code in the trace that did it is ours. [`ours`] is wider: our frame anywhere
+/// in the log, also far under another mod's. The guard and the probe stand around other
+/// mods' code, so their frames are passed by.
+fn skins_fault(cx: &Context, d: &CoreDiagnosis) -> Option<SkinsFault> {
+    if d.details.get("modId").is_some_and(|id| id == OUR_MOD) {
+        return Some(SkinsFault::Mod);
+    }
+    // Memory, the graphics card, a full disk and the like have a cause and a cure of their
+    // own, whoever's code they stopped.
+    if !matches!(
+        d.kind,
+        CrashKind::GameCrash
+            | CrashKind::Unknown
+            | CrashKind::MixinFailed
+            | CrashKind::ModFailedToLoad
+            | CrashKind::TickingEntity
+            | CrashKind::TickingBlockEntity
+    ) {
+        return None;
+    }
+    // The trace that did it: a crash report's own, without its "-- Head --" and the other
+    // parts, else the last one the game printed. Its last cause is the one that threw.
+    let trace: &[String] = if cx.report.is_empty() {
+        &cx.lines
+    } else {
+        let end = cx
+            .report
+            .iter()
+            .position(|l| l.starts_with("-- ") || l.starts_with("A detailed walkthrough"))
+            .unwrap_or(cx.report.len());
+        &cx.report[..end]
+    };
+    let is_frame = |line: &String| line.trim_start().starts_with("at ");
+    let last = trace.iter().rposition(is_frame)?;
+    // An error the game wrote long before its end was caught, and the game went on.
+    if cx.report.is_empty() && trace.len() - last > FAULT_TAIL {
+        return None;
+    }
+    let first = trace[..last]
+        .iter()
+        .rposition(|line| !is_frame(line))
+        .map_or(0, |i| i + 1);
+    for frame in trace[first..=last].iter().take(FAULT_FRAMES) {
+        // Without the note of the Mixins applied to the class.
+        let frame = frame.split(" {").next().unwrap_or(frame);
+        let handler = frame.contains(&format!("${OUR_MOD}$"));
+        if handler || frame.contains("to.fenek.skins.") {
+            if of_the_guard(frame)
+                || frame.contains("to.fenek.skins.probe.")
+                || frame.contains(&format!("${OUR_MOD}$guard"))
+            {
+                continue;
+            }
+            let looks = ["GlowLayer", "DecorLayer", "WavyCape", "CapeLayer"]
+                .iter()
+                .any(|class| frame.contains(class));
+            return Some(if looks {
+                SkinsFault::Looks
+            } else {
+                SkinsFault::Mod
+            });
+        }
+        if !of_the_game(frame) {
+            return None;
+        }
+    }
+    None
+}
+
+/// A frame of the guard's own classes, which several packages of ours hold: `GuardHooks`,
+/// `TickableGuard`, `GuardSwaps`, `GuardGame`, and the guard itself.
+fn of_the_guard(frame: &str) -> bool {
+    frame
+        .split_once("to.fenek.skins.")
+        .and_then(|(_, code)| code.split('.').nth(1))
+        .is_some_and(|class| class.starts_with("Guard") || class.starts_with("TickableGuard"))
+}
+
+/// A frame of the game, its loader, its libraries or Java, and not of a mod's handler merged
+/// into a class of theirs (`handler$abc000$somemod$draw`).
+fn of_the_game(frame: &str) -> bool {
+    const THEIRS: &[&str] = &[
+        "java.",
+        "javax.",
+        "jdk.",
+        "sun.",
+        "com.sun.",
+        "net.minecraft.",
+        "com.mojang.",
+        "org.lwjgl.",
+        "org.joml.",
+        "io.netty.",
+        "it.unimi.dsi.",
+        "com.google.",
+        "net.fabricmc.",
+        "net.minecraftforge.",
+        "net.neoforged.",
+        "org.spongepowered.",
+        "com.llamalad7.mixinextras.",
+        "cpw.mods.",
+    ];
+    let code = frame.trim_start().trim_start_matches("at ");
+    let code = code.split('(').next().unwrap_or(code);
+    // A module or a class loader before the class: `java.base/`, `knot//`, `TRANSFORMER/x@1/`.
+    let code = code.rsplit('/').next().unwrap_or(code);
+    let method = code.rsplit('.').next().unwrap_or(code);
+    // Before 1.17 the game's obfuscated classes have no package.
+    (THEIRS.iter().any(|p| code.starts_with(p)) || code.matches('.').count() == 1)
+        && ![
+            "handler$",
+            "redirect$",
+            "wrapOperation$",
+            "modify$",
+            "modifyExpressionValue$",
+            "modifyReturnValue$",
+            "modifyReceiver$",
+            "wrapMethod$",
+            "localvar$",
+            "args$",
+            "constant$",
+            "wrapWithCondition$",
+        ]
+        .iter()
+        .any(|merged| method.starts_with(merged))
+}
+
 /// Explains why a run ended, or `None` when it simply ended. A run that
 /// exited with code 0 counts only when it wrote a crash report (Forge's mod
 /// error screen ends that way when the player closes it), or printed a fatal
@@ -2361,6 +2771,7 @@ pub fn diagnose_with(input: &CrashInput<'_>, patterns: &[CrashPattern]) -> Optio
         max_heap_mib: input.max_heap_mib,
         recommended_heap_mib: input.recommended_heap_mib,
         sandbox: input.sandbox.map(std::path::Path::to_path_buf),
+        loading: input.loading,
     };
     // Without a crash report a broken settings file in the output may be one the game
     // caught and passed: what ended the game (memory, the driver) is asked first.
@@ -2369,11 +2780,12 @@ pub fn diagnose_with(input: &CrashInput<'_>, patterns: &[CrashPattern]) -> Optio
     } else {
         [config, memory, graphics, native]
     };
-    let rules: [fn(&Context) -> Option<CoreDiagnosis>; 12] = [
+    let rules: [fn(&Context) -> Option<CoreDiagnosis>; 13] = [
         labymod_guard,
         jvm_setup,
         java_version,
         loader_dependencies,
+        refused_library_in_report,
         corrupt_files,
         causes[0],
         causes[1],
@@ -2437,7 +2849,8 @@ pub fn diagnose_with(input: &CrashInput<'_>, patterns: &[CrashPattern]) -> Optio
         d.kind,
         CrashKind::OpenglUnsupported | CrashKind::GraphicsDriver
     ) && !d.details.contains_key("backend")
-        && let Some(backend) = ran_on(&cx)
+        && let Some(backend) =
+            ran_on(&cx).or_else(|| in_vulkan(&cx, &d).then_some(GraphicsBackend::Vulkan))
     {
         d.details
             .insert("backend".to_owned(), backend.word().to_owned());
@@ -2501,6 +2914,7 @@ pub fn diagnose_with(input: &CrashInput<'_>, patterns: &[CrashPattern]) -> Optio
         d.notes.push(note);
     }
     d.ours = ours(&cx, &d);
+    d.skins_fault = if d.ours { skins_fault(&cx, &d) } else { None };
     d.signature = d.compute_signature();
     Some(d)
 }
@@ -2612,6 +3026,7 @@ pub fn diagnose_text_with(text: &str, patterns: &[CrashPattern]) -> Option<CoreD
         max_heap_mib,
         recommended_heap_mib: None,
         console_question: false,
+        loading: false,
         jvm_options: &[],
         sandbox: None,
     };

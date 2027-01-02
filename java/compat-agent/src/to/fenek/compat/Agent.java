@@ -5,7 +5,9 @@ import java.io.File;
 /**
  * The launcher's own agent. Its option says what for: {@code servers=<file>} gives the
  * game the launcher's list of closed servers in place of Mojang's ({@link
- * ClosedServers}); {@code labymod=<file>} keeps LabyMod to what the launcher pinned
+ * ClosedServers}) and, with OptiFine on Forge, what OptiFine takes from Forge
+ * ({@link ForgeNames}), and lets an old mod start with a newer Mixin ({@link
+ * PhosphorSlice}); {@code labymod=<file>} keeps LabyMod to what the launcher pinned
  * ({@link LabyModGuard}); {@code world=<port>} lets only the launcher's marked
  * connections into a hosted world's server ({@link WorldGate}, a security review);
  * {@code low} gives Java's write check back to a game the Windows sandbox runs at Low
@@ -13,10 +15,12 @@ import java.io.File;
  * chunks on a weak phone ({@link SpawnChunks}); {@code ticks=<ms>} limits how
  * long a weak phone catches its world up before a frame ({@link CatchUp});
  * {@code flywheel} gives Create's drawing library room for all it writes on a phone
- * ({@link FlywheelLevel}); {@code low-files} keeps low file numbers for the window of a
+ * ({@link FlywheelLevel}) and has an older one draw without shaders where the phone's
+ * OpenGL cannot take them ({@link FlywheelShaders}); {@code low-files} keeps low file numbers for the window of a
  * large pack on Linux ({@link LowFiles}); {@code main-thread} keeps an old game's window
  * calls to macOS's main thread ({@link MainThread});
- * anything else is compatibility mode's.
+ * anything else is compatibility mode's. With any of them it keeps a phone's game below the
+ * system's number of memory pieces ({@link MemoryPieces}).
  *
  * <p>Compatibility mode: Mesa's OpenGL for a graphics card whose driver gives
  * the game too old an OpenGL, or none.
@@ -43,7 +47,13 @@ public final class Agent {
 
     public static void premain(String options, java.lang.instrument.Instrumentation inst) {
         onlyAtStart();
+        OldClassCache.turnOff();
+        MemoryPieces.install();
         if (options != null && options.startsWith(ClosedServers.OPTION)) {
+            // Every game of a launcher with the signed list has this option, once: the place
+            // for what no launcher has to ask for.
+            ForgeNames.install(inst);
+            PhosphorSlice.install(inst);
             ClosedServers.install(options.substring(ClosedServers.OPTION.length()), inst);
             return;
         }
@@ -69,6 +79,7 @@ public final class Agent {
         }
         if (FlywheelLevel.OPTION.equals(options)) {
             FlywheelLevel.install(inst);
+            FlywheelShaders.install(inst);
             return;
         }
         if (LowFiles.OPTION.equals(options)) {

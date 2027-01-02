@@ -245,7 +245,6 @@
         "empty": "Hələ video yoxdur. Təsvirində öz keçidiniz olan video yayımlayın, sonra buraya əlavə edin.",
         "open": "Aç",
         "recheck": "Yenidən yoxla",
-        "recheckAt": "{time} vaxtından sonra yoxla",
         "views": "{count, plural, one {# baxış} other {# baxış}}",
         "earned": "qazanılıb: {amount}",
         "window": "Sayım müddəti",
@@ -716,11 +715,16 @@
     },
     "bootstrap": {
       "loading": "Launcher yüklənir…",
-      "errorTitle": "Launcher-in nüvəsinə qoşulmaq olmadı",
+      "errorTitle": "Launcher cavab vermir",
       "retry": "Yenidən cəhd et",
-      "unavailableTitle": "Launcher məlumatları əlçatan deyil",
+      "unavailableTitle": "Launcher-in qovluğunu açmaq olmur",
       "noResponse": "Launcher-in nüvəsi cavab vermədi.",
-      "refused": "Launcher-dəki xəta səbəbindən alınmadı. Launcher-i yenidən başladıb bir də cəhd edin və ya yeniləyin."
+      "refused": "Launcher-dəki xəta səbəbindən alınmadı. Launcher-i yenidən başladıb bir də cəhd edin və ya yeniləyin.",
+      "errorText": "Yenidən cəhd edin. Alınmasa, Launcher-i bağlayıb yenidən açın.",
+      "unavailableText": "Qovluq xarici diskdədirsə, diski qoşub Launcher-i yenidən başladın.",
+      "lockedTitle": "Launcher artıq açıqdır",
+      "lockedText": "Açıq olan başqa bir Launcher oyun qovluğunuzdan istifadə edir. Onu bağlayıb bu Launcher-i yenidən başladın.",
+      "restart": "Yenidən başlat"
     },
     "accountView": {
       "signInAgain": "Yenidən daxil ol",
@@ -796,7 +800,7 @@
       "launcherLabel": "{name} (Launcher hesabı)",
       "launcherCheck": "Yenidən yoxla",
       "launcherChecking": "Yoxlanılır…",
-      "launcherNowConfirmed": "E-poçt təsdiqlənib: dostlar və söhbətlər artıq açıqdır.",
+      "launcherNowConfirmed": "E-poçt təsdiqləndi. Artıq dostlar əlavə edə və söhbət edə bilərsiniz.",
       "launcherStillNotConfirmed": "Hələ təsdiqlənməyib. Məktubdakı keçidi açın və yenidən yoxlayın.",
       "playMode": "Başlatma rejimi",
       "modeDemo": "Demo",
@@ -822,8 +826,8 @@
       "gameFull": "Tam oyun",
       "installs": "{count, plural, =0 {Oyun nüsxəsi yoxdur} one {# oyun nüsxəsi} other {# oyun nüsxəsi}}",
       "defaultFor": "Standart oyunçu: {name}",
-      "defaultNote": "Ayrıca oyunçu seçilməmiş oyun nüsxələri işarələnmiş oyunçu ilə başlayır. Hazırda bu, {name} oyunçusudur.",
-      "defaultNoneNote": "Heç bir oyunçu işarələnməyib. Birini işarələyənədək ayrıca oyunçu seçilməmiş oyun nüsxələri başlamayacaq.",
+      "defaultNote": "Ayrıca oyunçu seçilməmiş oyun nüsxələri standart oyunçu adı ilə başlayır. Hazırda bu, {name} oyunçusudur.",
+      "defaultNoneNote": "Standart oyunçu seçilməyib. Birini seçənədək ayrıca oyunçu seçilməmiş oyun nüsxələri başlamayacaq.",
       "rowActions": "Digər əməliyyatlar: {name}",
       "removeFromLauncher": "Launcher-dən sil",
       "removeName": "Adı sil",
@@ -831,12 +835,12 @@
       "removeExplain": "Yadda saxlanmış giriş məlumatları bu kompüterdən silinəcək. Microsoft hesabınız və oyun qalacaq.",
       "removeNameQuestion": "{name} adı silinsin?",
       "removeAction": "Sil",
-      "signOutMenuHint": "Yenidən daxil olanadək dostlar və söhbətlər bağlanacaq",
+      "signOutMenuHint": "Yenidən daxil olanadək dostlar və söhbətlər əlçatan olmayacaq",
       "nameKeys": "Əlavə etmək üçün Enter, ləğv etmək üçün Esc basın.",
       "newNameAs": "Oyun rejimi: {mode}",
       "namePlaceholder": "Məsələn, Steve",
       "signingInTitle": "Microsoft-a daxil olunur…",
-      "launcherConfirmHint": "Məktubdakı keçidi açın. E-poçt təsdiqlənənədək dostlar və söhbətlər bağlı qalacaq.",
+      "launcherConfirmHint": "Məktubdakı keçidi açın. E-poçtu təsdiqləyənədək dostlar və söhbətlər əlçatan olmayacaq.",
       "launcherConfirmedButton": "Təsdiqlədim",
       "launcherSignInEnded": "Yenidən daxil olun",
       "launcherSignInAgain": "Yenidən daxil ol",
@@ -848,7 +852,7 @@
       "launcherDeleteMenuHint": "Hesab serverinin səhifəsi açılacaq, orada şifrəniz lazım olacaq",
       "modeTitle": "Microsoft-suz oyun",
       "modeWhat": "Bu nə deməkdir?",
-      "modeExplain": "Launcher hesabları və hesabsız adlar bu rejimdə oynayır. Demo: çoxoyunçulu rejim olmadan beş oyun günü. Oflayn: hesab yoxlanmadan tam oyun, amma yalnız bu kompüterdə oyunu almış Microsoft hesabı olduğu müddətdə.",
+      "modeExplain": "Bu rejimlərdə Fenek hesabı ilə və ya sadəcə adla, hesabsız oynamaq olar. Demo: çoxoyunçulu rejim olmadan beş oyun günü. Oflayn: hesab yoxlanmadan tam oyun, amma yalnız oyunun alındığı Microsoft hesabı bu kompüterdə olduğu müddətdə.",
       "modeAddMicrosoft": "Microsoft hesabı əlavə et",
       "helpTitle": "Kömək",
       "firstIntro": "Oyunçu seçin. Microsoft hesabı, Launcher hesabı və ya ad əlavə etdikdən sonra oyunu başlada bilərsiniz.",
@@ -1092,7 +1096,6 @@
             "cape": "Qarderobda plaşlar üçün yer qalmayıb. Yenisini saxlamaq üçün birini silin.",
             "set": "Qarderobda dəstlər üçün yer qalmayıb. Yenisini saxlamaq üçün birini silin."
           },
-          "retry": "Yenidən cəhd et",
           "noPicture": "Şəkil yüklənmədi.",
           "trying": {
             "label": "Sınaq",
@@ -1105,7 +1108,8 @@
             "noCape": "Bu dəstdə plaş yoxdur, ona görə geyindiyiniz plaş çıxarılacaq.",
             "cancel": "Ləğv et",
             "more": "Digər əməliyyatlar"
-          }
+          },
+          "signedOutTitle": "Yenidən daxil olun"
         },
         "newSkin": {
           "back": "Qarderob",
@@ -1900,7 +1904,7 @@
           "noAccount": "Minecraft-ın özündə görünüşlərdən istifadə etmək üçün “Hesablar” bölməsində Minecraft-a sahib Microsoft hesabı əlavə edin.",
           "loading": "Minecraft-dan məlumat alınır…",
           "retry": "Yenidən sına",
-          "separate": "Launcher və Minecraft görünüşləri bir-birindən ayrıdır: birincini Launcher modu olan oyunçular, ikincini isə hamı görür.",
+          "separate": "Fenek hesabı ilə oynadıqda Launcher görünüşünüzü modumuz olan oyunçular görür. Microsoft hesabı ilə oynadıqda isə Minecraft görünüşünüzü hamı görür.",
           "problems": {
             "no_account": "Bu Microsoft hesabı artıq Launcher-də yoxdur.",
             "sign_in": "“Hesablar” bölməsində Microsoft hesabınıza yenidən daxil olun.",
@@ -2089,7 +2093,10 @@
             "flower_pauldron": "Çiçəkli çiyinlik",
             "photo_camera": "Köhnə fotoaparat",
             "ribbon_bow": "Böyük bant",
-            "jousting_pennant": "Cəngavər bayraqçığı"
+            "jousting_pennant": "Cəngavər bayraqçığı",
+            "lightning_wings": "Şimşək qanadları",
+            "storm_crown": "Fırtına tacı",
+            "storm_cub": "Fırtına əjdahası balası"
           }
         },
         "guest": {
@@ -2218,12 +2225,25 @@
       "launcherEmailSave": "Saxla",
       "launcherEmailFixed": "{email} ünvanına keçid göndərdik. E-poçtunuzu təsdiqləmək üçün həmin keçidi açın.",
       "launcherEmailBounced": "məktub çatmadı",
-      "launcherBouncedHint": "Məktub geri qayıtdı: belə bir e-poçt ünvanı yoxdur. Ünvanı yoxlayıb düzəldin, sonra yeni məktub göndərək."
+      "launcherBouncedHint": "Məktub geri qayıtdı: belə bir e-poçt ünvanı yoxdur. Ünvanı yoxlayıb düzəldin, sonra yeni məktub göndərək.",
+      "launcherEmailFull": "poçt qutusu doludur",
+      "launcherFullHint": "Poçt qutunuz dolu olduğu üçün məktubumuzu çatdıra bilmədik. Lazımsız məktubları silin və “Məktubu yenidən göndər” düyməsinə basın. Yaxud başqa e-poçt ünvanı göstərin."
     },
     "confirmEmail": {
       "resent": "Məktub göndərildi. Spam qovluğuna da baxın.",
-      "openAccounts": "Hesabları aç",
-      "text": "Bu bölmə e-poçt ünvanınızı təsdiqlədikdən sonra açılacaq. Sizə göndərdiyimiz məktubdakı keçidi açın, sonra «Yenidən yoxla» düyməsinə basın."
+      "text": "E-poçt ünvanınızı təsdiqlədikdən sonra bu bölmə açılacaq.",
+      "title": "Yalnız e-poçt ünvanınızı təsdiqləmək qalıb",
+      "how": "Məktubdakı keçidi açın, sonra «Yenidən yoxla» düyməsinə basın.",
+      "late": "Hazırda məktublar həmişəkindən gec çatır. Bəzən bu, bir neçə saat çəkir. Məktubunuz sizə çatacaq, onu yenidən göndərməyə ehtiyac yoxdur.",
+      "change": "Dəyiş",
+      "sending": "Göndərilir…",
+      "sent": "Göndərildi",
+      "changed": "Yeni ünvana keçid göndərdik.",
+      "bounced": "Məktubumuz geri qayıtdı: belə bir poçt qutusu yoxdur. Ünvanı yoxlayın.",
+      "notYet": "E-poçt hələ təsdiqlənməyib. Məktubdakı keçidi açın, məktubu tapa bilmirsinizsə, spam qovluğunu yoxlayın.",
+      "again": "Yenidən göndər",
+      "notYetLate": "E-poçt hələ təsdiqlənməyib: məktub hələ yoldadır.",
+      "full": "Poçt qutunuz dolub, buna görə məktubumuz çatmadı. Bir neçə məktubu silin, sonra «Yenidən göndər» düyməsinə basın."
     },
     "phoneSignIn": {
       "title": "Telefonla daxil olun",
@@ -3119,6 +3139,11 @@
           "title": "Oyun telefonda Java xaricində çökdü",
           "cause": "Oyun yerli kodda çökdü{module, select, none {} other { ({module})}}{signal, select, none {} other {, siqnal: {signal}}}.",
           "fix": "Oyunu yenidən başladın. Xəta təkrarlanırsa, bu telefonda nəyin problem yaratdığını öyrənə bilməyimiz üçün xəta hesabatını göndərin."
+        },
+        "not_responding": {
+          "title": "Oyun dondu və bağlandı",
+          "cause": "Oyun pəncərəsi cavab vermədi və bağlandı. Adətən oyuna yaddaş çatmır və ya kompüter başqa proqramlarla yüklənib.",
+          "fix": "Digər proqramları bağlayıb oyunu yenidən başladın. Oyun yenə donarsa, görüntüləmə məsafəsini azaldın və ya şeyderləri söndürün."
         }
       },
       "helper": {
@@ -3302,6 +3327,21 @@
         "title": "Təhlükəsizlik üçün LabyMod dayandırıldı",
         "cause": "LabyMod faylları dəyişdirilib və ya zədələnib. Buna görə Launcher onların işə salınmasına icazə vermədi.",
         "fix": "«Bərpa et» düyməsinə basın, Launcher həmin faylları yenidən yükləyəcək."
+      },
+      "windowLoading": {
+        "title": "Oyun yüklənərkən bağlandı",
+        "cause": "Oyun pəncərəsi dondu və bağlandı. Böyük mod paketləri işə düşəndə bir neçə dəqiqə donur. Bu normaldır, sadəcə gözləyin.",
+        "fix": "Oyunu yenidən başladın. Windows oyun pəncərəsinin cavab vermədiyini bildirsə belə, pəncərəyə toxunmayın. Oyun daha tez yüklənsin deyə əvvəlcə digər proqramları bağlayın."
+      },
+      "skinsLooks": {
+        "title": "Fenek Skins modumuzda xəta baş verdi",
+        "cause": "Bu bizim səhvimizdir, siz heç nəyi pozmamısınız. Bu oyun nüsxəsində dalğalanan plaşı və bəzəkləri artıq söndürmüşük. Görünüşünüz qalır, oynamağa davam edin.",
+        "fix": "Fenek Skins-in düzəldilmiş versiyası çıxanda və ya modlarınızı dəyişəndə hər şey öz-özünə geri qayıdacaq. Hesabatınız xətanı daha tez düzəltməyimizə kömək edəcək."
+      },
+      "skinsAway": {
+        "title": "Fenek Skins modumuzda xəta baş verdi",
+        "cause": "Bu bizim səhvimizdir, siz heç nəyi pozmamısınız. Fenek Skins-i artıq bu oyun nüsxəsindən çıxarmışıq, oynamağa davam edin. Modu düzəltdikdən sonra özü qayıdacaq.",
+        "fix": "Fenek Skins-in düzəldilmiş versiyası çıxanda və ya modlarınızı dəyişəndə hər şey öz-özünə geri qayıdacaq. Hesabatınız xətanı daha tez düzəltməyimizə kömək edəcək."
       }
     },
     "reports": {
@@ -3336,8 +3376,7 @@
       "tellMore": "Ətraflı danış",
       "reportShown": "Xətanı bildir",
       "brokenTitle": "Bu ekranı göstərmək olmadı",
-      "brokenBody": "Launcher pəncərəsində xəta baş verdi, amma Launcher-in digər funksiyaları hələ də işləyir. Yenidən cəhd edin, pəncərəni yeniləyin və ya hesabat göndərin.",
-      "tryAgain": "Yenidən cəhd et",
+      "brokenBody": "Digər bölmələr hələ də işləyir. Yenidən cəhd edin, alınmasa pəncərəni yeniləyin.",
       "reload": "Pəncərəni yenilə",
       "offerShort": "Hesabat göndər",
       "refused": "Xidmət bu hesabatı qəbul etmədi, ona görə də hesabat bizə çatmadı. Xəta təkrarlansa, bizə yazın."
@@ -5053,7 +5092,10 @@
         "tooBig": "Bu mod paketində {count, plural, one {# mod} other {# mod}} var. Ona təxminən {needs} GB yaddaş lazımdır, amma bu telefonda oyuna təxminən {gets} GB ayrılır.",
         "forComputer": "Kompüter üçün saxla",
         "savedForComputer": "Kompüter üçün saxlanıldı",
-        "installAnyway": "Yenə də quraşdır"
+        "installAnyway": "Yenə də quraşdır",
+        "tooBigPc": "Bu mod paketinə təxminən {needs} GB yaddaş lazımdır, amma bu kompüterdə oyuna təxminən {gets} GB ayrılır. Oyun dona və ya çökə bilər.",
+        "videoReview": "Videoicmal",
+        "videoWatch": "İzlə, {count, plural, one {# dəqiqə} other {# dəqiqə}}"
       },
       "add": {
         "title": "{title} → {name}: əlavə et",
@@ -6535,7 +6577,7 @@
         "signed_out": "Launcher hesabınıza yenidən daxil olun.",
         "network": "Dünya serverimizə qoşulmaq olmur. İnternet bağlantınızı yoxlayın.",
         "server": "Dünya serverimiz hazırda işləmir. Sonra yenidən cəhd edin.",
-        "too_many": "Həddindən çox cəhd etdiniz. Bir dəqiqə gözləyin.",
+        "too_many": "Həddindən çox cəhd. Daha sonra yenidən cəhd edin.",
         "invalid": "Dünya serverimiz bu sorğunu qəbul etmədi.",
         "not_found": "Bu otaq artıq mövcud deyil.",
         "forbidden": "Bunu yalnız otağın sahibi və ya idarəçisi edə bilər.",
@@ -6826,7 +6868,13 @@
         "missingMany": "Bu modlar tapılmadı. Bu modlarla yenə də birlikdə oynaya bilərsiniz: dostunuzdan da onları quraşdırmağı xahiş edin, sonra onu təkoyunçulu dünyanızdan dəvət edin.",
         "stop": "Ləğv et",
         "remove": "Sil",
-        "play": "Oyunu aç"
+        "play": "Oyunu aç",
+        "passOne": "{mod} modu kataloqda yoxdur. Onu dünya ilə birlikdə dostlarınıza göndərə bilərik.",
+        "passMany": "Bu modlar kataloqda yoxdur. Onları dünya ilə birlikdə dostlarınıza göndərə bilərik.",
+        "pass": "{count, plural, one {Modu göndər} other {Modları göndər}}",
+        "passed": "{count, plural, one {Modunuzu yoxlayırıq. Hər şey hazır olanda dünyanız avtomatik yaradılacaq.} other {Modlarınızı yoxlayırıq. Hər şey hazır olanda dünyanız avtomatik yaradılacaq.}}",
+        "refusedOne": "{mod} modu yoxlamadan keçmədi. Onu oyun nüsxəsindən silin və dünyanı yenidən yaradın.",
+        "refusedMany": "Bu modlar yoxlamadan keçmədi. Onları oyun nüsxəsindən silin və dünyanı yenidən yaradın."
       },
       "signedOut": {
         "ownTitle": "Dostlarla öz dünyan",
@@ -6916,7 +6964,7 @@
         "phoneWeakTitle": "Bu telefon dostlarla oynamaq üçün dünya işlədə bilmir",
         "phoneWeakHint": "Server və oyun bu telefonda birlikdə çox yavaş işləyir. Əvəzində dostlarınız sizi öz dünyalarına dəvət edə bilər.",
         "openAnyway": "Yenə də aç",
-        "tooManyInvites": "Bu dünyaya artıq 20 dəvət göndərilib, hələlik daha çox göndərmək olmaz. Hər dəvət 24 saat qüvvədə qalır. Bir az sonra yenidən cəhd edin.",
+        "tooManyInvites": "Bu dünya üçün artıq 20 aktiv dəvət var, hələlik daha çox göndərmək olmaz. Hər dəvət 24 saat qüvvədə qalır. Bir az sonra yenidən cəhd edin.",
         "phoneWeakShort": "Əvəzində dostlarınızdan sizi öz dünyalarına dəvət etmələrini istəyin.",
         "harmfulOne": "{mod} modu təhlükəlidir",
         "harmfulMany": "Təhlükəli modlar: {count, number}",
@@ -6928,7 +6976,11 @@
         "missingMany": "{count, plural, one {# mod tapılmadı} other {# mod tapılmadı}}",
         "missingHint": "{count, plural, one {Dostlarınız onu özləri quraşdırmalı olacaqlar.} other {Dostlarınız onları özləri quraşdırmalı olacaqlar.}}",
         "failedTitle": "Dünya dostlara açıla bilmədi",
-        "again": "Yenidən cəhd et"
+        "again": "Yenidən cəhd et",
+        "checkOne": "{mod} modu yoxlanılır",
+        "passHint": "{count, plural, one {Onu dostlarınıza göndərə bilərik, beləliklə onlar heç nə quraşdırmalı olmayacaqlar.} other {Onları dostlarınıza göndərə bilərik, beləliklə onlar heç nə quraşdırmalı olmayacaqlar.}}",
+        "refusedOne": "{mod} modu yoxlamadan keçmədi",
+        "refusedMany": "{count, plural, one {# mod yoxlamadan keçmədi} other {# mod yoxlamadan keçmədi}}"
       },
       "openCount": "Açıqdır · {online} / {max}",
       "playingCount": "{online} / {max}",
@@ -6986,8 +7038,35 @@
           "searching": "Axtarılır",
           "checking": "Yoxlanılır",
           "ready": "Hazırdır",
-          "not_found": "Tapılmadı"
+          "not_found": "Tapılmadı",
+          "refused": "Yoxlamadan keçmədi"
         }
+      },
+      "openFailed": "Bu dünyanı açmaq alınmadı",
+      "leaveOwn": {
+        "title": "«{room}» dünyasına qoşulmaq istəyirsiniz?",
+        "text": "«{world}» dünyanız saxlanacaq, oyununuz bağlanacaq və dostunuzun dünyasına qoşulacaqsınız.",
+        "guests": "{count, plural, one {Hazırda dünyanızda {names} oynayır. Dünya onun üçün bağlanacaq.} other {Hazırda dünyanızda {names} oynayır. Dünya onlar üçün bağlanacaq.}}",
+        "yes": "Dünyamı bağla və qoşul",
+        "saving": "Dünyanız saxlanılır…",
+        "no": "Dünyamda qal",
+        "stays": "Oyununuz bağlanacaq və dostunuza qoşulacaqsınız. «{world}» açıq qalacaq ki, dostlarınız orada oynamağa davam edə bilsinlər.",
+        "closes": "Bu kompüterin yaddaşı eyni vaxtda iki dünyaya çatmır. «{world}» saxlanacaq və bağlanacaq.",
+        "go": "Dostuma qoşul",
+        "game": "«{world}» hələ açıqdır. Oyun saxlanacaq və bağlanacaq, siz isə dostunuzun dünyasına qoşulacaqsınız.",
+        "closeGame": "Oyunu bağla və qoşul",
+        "keep": "Oynamağa davam et",
+        "closingGame": "Oyun bağlanır…"
+      },
+      "shortOfMemory": {
+        "title": "Bu dünyanı açmaq üçün yaddaş çatmır",
+        "text": "Bu kompüterdə {have} GB yaddaş var. Dünyaya və oyununuza birlikdə ən azı {need} GB lazımdır.",
+        "single": "Dostlarınızı təkoyunçulu dünyaya dəvət edin",
+        "singleHint": "Onlar birbaşa oyununuza qoşulacaqlar, beləliklə daha az yaddaş lazım olacaq.",
+        "singleAction": "Oyun seç",
+        "handoff": "Bu dünyanı dostunuza ötürün",
+        "handoffHint": "Kompüteri daha güclü olan dostunuz dünyanı açır, siz də ona qoşulursunuz.",
+        "handoffAction": "Dost seç"
       }
     },
     "advancements": {
@@ -7945,7 +8024,11 @@
         "favSkipped": "{count, plural, one {# layihə quraşdırıla bilmədi.} other {# layihə quraşdırıla bilmədi.}}",
         "removeNamed": "“{name}” yükləmələrdən çıxarılsın",
         "waiting": "{what}. Cari əməliyyat bitəndə başlayacaq."
-      }
+      },
+      "operation": "{kind, select, repair {Bərpa} other {Quraşdırma}}",
+      "inQueue": "Növbədə",
+      "toQueue": "Növbəyə",
+      "waitsShort": "İnternet gözlənilir"
     },
     "friends": {
       "open": "Dostlar və çatlar",
@@ -8009,7 +8092,6 @@
       "you": "Siz",
       "readOnly": "Artıq dost deyilsiniz: bu çatı oxuya bilərsiniz, amma yaza bilməzsiniz.",
       "online": "Onlayn",
-      "playing": "{game} oynayır",
       "showOnline": "Onlayn olduğumu dostlara göstər",
       "muted": "{until} vaxtına qədər mesaj göndərə bilməzsiniz: moderator sizə yazma məhdudiyyəti qoyub.",
       "mutedForGood": "Mesaj göndərə bilməzsiniz: moderator sizə yazma məhdudiyyəti qoyub.",
@@ -8017,7 +8099,7 @@
       "bannedForGood": "Moderator dostlar və çatlar bölməsini sizin üçün bağlayıb.",
       "spam": "Spam",
       "declineAll": "Hamısını rədd et",
-      "emailNeeded": "E-poçtunuzu təsdiqlədikdən sonra dostlar və çatlar açılacaq. Göndərdiyimiz məktubdakı keçidi açın, sonra “Yenidən yoxla” düyməsinə basın.",
+      "emailNeeded": "E-poçt ünvanınızı təsdiqlədikdən sonra dostlar və çatlar açılacaq.",
       "checking": "Yoxlanılır…",
       "loadingMessages": "Mesajlar yüklənir…",
       "connecting": "Bağlanılır…",
@@ -8116,11 +8198,11 @@
       "problems": {
         "signed_out": "Launcher hesabınıza yenidən daxil olun.",
         "network": "Dostlar serverimizə qoşulmaq olmur. Bir az sonra yenidən cəhd edin.",
-        "no_such_nick": "Bu niklə heç kim yoxdur.",
+        "no_such_nick": "Bu niklə heç kim yoxdur. Dostunuzdan Fenek-dəki nikini soruşun, Minecraft-dakı nikindən fərqli ola bilər.",
         "yourself": "Bu sizsiniz.",
         "you_blocked": "Bu şəxsi bloklamısınız. Əvvəlcə blokdan çıxarın.",
         "limit": "Dost, sorğu və ya qrup limitinə çatmısınız.",
-        "too_many": "Çox sürətli hərəkət edirsiniz. Bir az gözləyib yenidən cəhd edin.",
+        "too_many": "Hazırda cəhd sayı həddindən çoxdur. Daha sonra yenidən cəhd edin.",
         "not_friends": "Bunu yalnız dostlarla etmək olar.",
         "not_owner": "Bunu yalnız qrupun sahibi edə bilər.",
         "invalid": "Bunu etmək olmaz.",
@@ -8128,7 +8210,8 @@
         "muted": "Moderator mesaj yazmağınızı məhdudlaşdırıb. Hələlik mesaj göndərə bilməzsiniz.",
         "banned": "Moderator dostlara və çatlara girişinizi bloklayıb.",
         "email_not_confirmed": "Dostlar və çatlar üçün e-poçt ünvanınız təsdiqlənməlidir. Göndərdiyimiz məktubu açın və ya «Hesablar» bölməsindən yenidən göndərin.",
-        "links_paused": "Hesabınızdan eyni keçid çox sayda dosta göndərildiyi üçün keçidlər müvəqqəti söndürülüb. Bunu siz etməmisinizsə, Microsoft şifrənizi dəyişin. Bir-iki saatdan sonra keçidlər yenidən işləyəcək."
+        "links_paused": "Hesabınızdan eyni keçid çox sayda dosta göndərildiyi üçün keçidlər müvəqqəti söndürülüb. Bunu siz etməmisinizsə, Microsoft şifrənizi dəyişin. Bir-iki saatdan sonra keçidlər yenidən işləyəcək.",
+        "no_such_invite": "Bu dəvət artıq işləmir. Dostunuzdan yeni link istəyin."
       },
       "benefits": {
         "chats": {
@@ -8337,7 +8420,7 @@
       "fenek": {
         "name": "Fenek",
         "role": "Launcher-in süni intellekt köməkçisi",
-        "preview": "Modlar, oyunun çökməsi və dostlarla oynamaqla bağlı kömək edə bilərəm",
+        "preview": "Modlar və oyunun çökməsi ilə bağlı kömək edə bilərəm",
         "tip": "Fenek süni intellekt köməkçisidir və səhv edə bilər. Ona şifrələrinizi, e-poçt ünvanınızı və telefon nömrənizi göndərməyin.",
         "tipOk": "Aydındır",
         "greeting": "Salam! Mən Fenekəm. Oyun nüsxələri, modlar, dostlarla oynamaq və ya oyunun çökməsi barədə soruşun, kömək səhifələrimizdən cavab tapım.",
@@ -8383,9 +8466,9 @@
         "crashAsk": "Fenekdən soruş",
         "crashQuestion": "Oyun dayandı: {cause}.",
         "crashGame": "Minecraft {version}.",
-        "crashMods": "Görünür, problem bu modlardadır: {mods}.",
+        "crashMods": "Ola bilsin, oyun bu modlara görə çöküb: {mods}.",
         "crashWhat": "Nə edim?",
-        "suggest": "Kömək səhifələri üçün təklif edin",
+        "suggest": "Kömək səhifələri üçün təklif et",
         "suggestHint": "Komandaya yalnız bu sual göndəriləcək. Adınız və yazışmanın qalan hissəsi göndərilməyəcək. Komanda belə sualların cavablarını kömək səhifələrinə əlavə edir.",
         "suggested": "Təşəkkürlər! Komanda kömək səhifələrinə nə əlavə edə biləcəyinə baxacaq.",
         "suggestedMark": "Komandaya göndərildi",
@@ -8407,15 +8490,15 @@
           "place": "«{name}» oyun nüsxəsi · Minecraft {version}",
           "into": "«{name}» nüsxəsinə · Minecraft {version}",
           "installDone": "{title} quraşdırıldı",
-          "already": "Burada artıq belədir",
+          "already": "Artıq belə qurulub",
           "memory": "Oyun üçün yaddaş: {amount}",
           "memoryAuto": "Yaddaşı Launcher seçir",
           "memoryDone": "Oyuna {amount} ayrıldı",
-          "memoryAutoDone": "Yaddaşı Launcher seçir",
-          "gamepadOn": "Geympadla oyunu aktiv et",
-          "gamepadOff": "Geympadla oyunu söndür",
-          "gamepadOnDone": "Geympadla oyun aktivdir",
-          "gamepadOffDone": "Geympadla oyun söndürülüb",
+          "memoryAutoDone": "Oyuna nə qədər yaddaş ayrılacağını Launcher müəyyən edir",
+          "gamepadOn": "Geympad dəstəyini aktiv et",
+          "gamepadOff": "Geympad dəstəyini söndür",
+          "gamepadOnDone": "Geympad dəstəyi aktivdir",
+          "gamepadOffDone": "Geympad dəstəyi söndürülüb",
           "compatOn": "Uyğunluq rejimini aktiv et",
           "compatOff": "Uyğunluq rejimini söndür",
           "compatOnDone": "Uyğunluq rejimi aktivdir",
@@ -8438,17 +8521,17 @@
           "chooseInstallation": "Oyun nüsxəsi seç",
           "installNoneFits": "{title} oyun nüsxələrinizin heç birinə uyğun deyil",
           "noInstallations": "Hələ heç bir oyun nüsxəniz yoxdur",
-          "packWhere": "Ayrıca oyun nüsxəsi kimi quraşdırılacaq",
+          "packWhere": "Mod paketi üçün ayrıca oyun nüsxəsi yaradılacaq",
           "pageOpened": "Səhifə açıldı",
-          "graphicsOpengl": "Oyun qrafikasını OpenGL ilə göstər",
-          "graphicsVulkan": "Oyun qrafikasını Vulkan ilə göstər",
-          "graphicsGame": "Qrafika üsulunu oyun özü seçsin",
-          "graphicsDone": "Oyun qrafikanı {name} ilə göstərir",
-          "graphicsGameDone": "Qrafika üsulunu oyun özü seçir",
+          "graphicsOpengl": "Qrafika üçün OpenGL-dən istifadə et",
+          "graphicsVulkan": "Qrafika üçün Vulkan-dan istifadə et",
+          "graphicsGame": "OpenGL və Vulkan arasında seçimi oyun özü etsin",
+          "graphicsDone": "Oyun artıq qrafika üçün {name} texnologiyasından istifadə edir",
+          "graphicsGameDone": "Oyun artıq OpenGL və Vulkan arasında özü seçim edir",
           "graphicsNotOffered": "Bunu yalnız Minecraft 26.2 və daha yeni versiyalarda dəyişmək olar",
           "updateMods": "Modları yenilə",
           "updateModsDone": "Yenilənən modlar: {count}",
-          "updateModsSome": "Yeniləndi: {count}. Yenilənmədi: {failed}. Hansılar olduğunu «Modlar» bölməsində görə bilərsiniz",
+          "updateModsSome": "Yeniləndi: {count}. Yenilənmədi: {failed}. Hansı modların yenilənmədiyini «Modlar» bölməsində görə bilərsiniz",
           "updateModsNone": "Bütün modlar artıq son versiyadadır",
           "copy": "Oyun nüsxəsini kopyala",
           "copyDone": "Kopya hazırdır: {name}",
@@ -8464,9 +8547,9 @@
           "padOff": "Launcher-in geympadla idarəsini söndür",
           "padOnDone": "Launcher-i geympadla idarə etmək olar",
           "padOffDone": "Geympad artıq Launcher-i idarə etmir",
-          "crash": "Son çökmənin pəncərəsini aç",
+          "crash": "Oyunun son çökməsi barədə məlumatı göstər",
           "noCrash": "Oyun son vaxtlar çökməyib",
-          "memoryTooMuch": "Bu kompüter oyuna ən çox {amount} ayıra bilər",
+          "memoryTooMuch": "Bu kompüter oyuna ən çox {amount} yaddaş ayıra bilər",
           "newGame": "Minecraft {version}",
           "newGameWith": "Minecraft {version}, {loader} ilə",
           "fullscreenOn": "Oyunu tam ekranda başlat",
@@ -8477,7 +8560,7 @@
           "consoleOff": "Loq pəncərəsini açma",
           "consoleOnDone": "Loq pəncərəsi oyunla birlikdə açılır",
           "consoleOffDone": "Loq pəncərəsi artıq açılmır",
-          "ownOn": "Bu oyun nüsxəsi üçün ayrıca oyun ayarları istifadə et",
+          "ownOn": "Bu oyun nüsxəsi üçün ayrıca oyun ayarlarından istifadə et",
           "ownOff": "Ümumi oyun ayarlarını istifadə et",
           "ownOnDone": "Oyun nüsxəsinin ayrıca oyun ayarları var",
           "ownOffDone": "Oyun nüsxəsi ümumi oyun ayarlarından istifadə edir",
@@ -8488,23 +8571,23 @@
           "duringGame": "Oyun zamanı: {how}",
           "during": {
             "keep_open": "Launcher açıq qalır",
-            "unload_and_return": "Launcher gizlənir, oyundan sonra geri qayıdır",
+            "unload_and_return": "Launcher gizlənir, oyundan çıxanda yenidən görünür",
             "close_launcher": "Launcher bağlanır"
           },
           "startOn": "Kompüter açılanda Launcher-i başlat",
           "startOff": "Kompüter açılanda Launcher-i başlatma",
-          "startOnDone": "Kompüter açılanda Launcher də başlayır",
-          "startOffDone": "Launcher artıq özü başlamır",
+          "startOnDone": "Kompüter açılanda Launcher də işə düşür",
+          "startOffDone": "Kompüter açılanda Launcher artıq işə düşmür",
           "discordOn": "Nə oynadığınızı Discord-da göstər",
           "discordOff": "Nə oynadığınızı Discord-da göstərmə",
           "discordOnDone": "Discord nə oynadığınızı göstərir",
           "discordOffDone": "Discord artıq nə oynadığınızı göstərmir",
           "meteredOn": "Böyük faylları yükləməzdən əvvəl soruş",
           "meteredOff": "Böyük faylları yükləməzdən əvvəl soruşma",
-          "meteredOnDone": "Böyük fayllar yüklənməzdən əvvəl icazə istənilir",
-          "meteredOffDone": "Böyük fayllar yüklənməzdən əvvəl artıq icazə istənilmir",
-          "launcherUpdate": "Launcher-in yeni versiyasını yoxla",
-          "launcherUpdateFound": "{version} versiyası çıxıb: Launcher onu yuxarıda təklif edəcək",
+          "meteredOnDone": "Launcher böyük faylları yükləməzdən əvvəl icazə istəyəcək",
+          "meteredOffDone": "Launcher böyük faylları yükləməzdən əvvəl artıq icazə istəməyəcək",
+          "launcherUpdate": "Launcher-in yeni versiyasının olub-olmadığını yoxla",
+          "launcherUpdateFound": "{version} versiyası çıxıb. Launcher-i pəncərənin yuxarı hissəsindən yeniləyə bilərsiniz",
           "launcherUpdateNone": "Sizdə ən yeni versiyadır",
           "backup": "Oyun nüsxəsinin dünyalarla birlikdə ehtiyat nüsxəsini yarat",
           "backupDone": "Ehtiyat nüsxə yaradıldı",
@@ -8512,7 +8595,7 @@
           "packCode": "Dostların bu oyun nüsxəsini alması üçün kod yarat",
           "packCodeDone": "Dostlar üçün kod: {code}",
           "bringIn": "Başqa Launcher-dən oyun nüsxəsi köçür",
-          "diagnostics": "Komanda üçün Launcher haqqında fayl saxla",
+          "diagnostics": "Komanda üçün Launcher hesabatını saxla",
           "diagnosticsDone": "Fayl saxlanıldı",
           "wear": "Geyin: {name}",
           "wearDone": "Geyinilib: {name}",
@@ -8536,12 +8619,77 @@
           },
           "again": "Başqa cavab ver",
           "askAgain": "Bu, kömək etmədi. Başqa cavab ver."
+        },
+        "team": {
+          "name": "Fenek komandası",
+          "role": "Şikayətinizə cavab",
+          "people": "Bot deyil, insanlar yazır",
+          "preview": "Fenek komandası: {text}"
         }
       },
       "safetyTipShort": "Şifrənizi, e-poçt və SMS ilə gələn kodları heç kimə, hətta dostlarınıza da deməyin.",
       "askTitle": "Fenekdən soruşmaq üçün daxil olun",
       "askSignedOut": "Sualınızı yadda saxladıq. Hesabınıza daxil olduqdan sonra onu burada görəcəksiniz. Hesab pulsuzdur.",
-      "askFirst": "Modlarla və oyunun qəfil bağlanması ilə bağlı problemləri həll etməkdə, eləcə də dostlarınızla oynamaqda sizə kömək edə bilər. Hesab pulsuzdur."
+      "askFirst": "Modlarla və oyunun qəfil bağlanması ilə bağlı problemləri həll etməkdə, eləcə də dostlarınızla oynamaqda sizə kömək edə bilər. Hesab pulsuzdur.",
+      "bring": {
+        "title": "Dostunuz hələ Fenek-də deyil?",
+        "text": "Dəvət göndərin: Launcher-i quraşdırandan sonra dostlarınızın siyahısına əlavə olunacaq.",
+        "noneTitle": "Fenek-də {nick} nikli istifadəçi yoxdur",
+        "noneText": "Dostunuzdan buradakı nikini soruşun, Minecraft-dakı nikindən fərqli ola bilər. Hələ Fenek-də deyilsə, onu dəvət edin.",
+        "copy": "Kopyala",
+        "copied": "Kopyalandı",
+        "copiedHint": "İndi dəvəti dostunuzla istənilən çata yapışdırın.",
+        "send": "Dosta göndər",
+        "qr": "QR kod",
+        "qrHint": "Dostunuz yanınızdadır? Telefon kamerasını bura yönəltsin.",
+        "message": "Gəl birlikdə Minecraft oynayaq! Fenek-i bu linkdən quraşdıran kimi dost olacağıq: {url}",
+        "came": "{opened} nəfər açıb, {friends} nəfər dost olub",
+        "more": "Daha çox",
+        "fresh": "Linki dəyiş",
+        "askTitle": "{nick} sizinlə oynamaq istəyir",
+        "askText": "Onun dəvəti ilə gəlmisiniz. Dost olun ki, kimin nə oynadığını görə və bir-birinizin dünyasına qoşula biləsiniz.",
+        "askYes": "Dostlara əlavə et",
+        "askNo": "İndi yox",
+        "places": {
+          "vk": "VK",
+          "telegram": "Telegram",
+          "whatsapp": "WhatsApp",
+          "line": "LINE",
+          "viber": "Viber",
+          "messenger": "Messenger",
+          "kakaotalk": "KakaoTalk",
+          "zalo": "Zalo",
+          "wechat": "WeChat",
+          "qq": "QQ",
+          "discord": "Discord"
+        },
+        "pasteHint": "Dəvət kopyalandı. Onu {app} tətbiqində dostunuzla olan çata yapışdırın.",
+        "failed": "Dəvət linkinizi əldə etmək olmadı.",
+        "retry": "Yenidən cəhd et",
+        "renewed": "Link dəyişdi. Köhnə link artıq işləmir.",
+        "friendsAlready": "Siz və {nick} artıq dostsunuz.",
+        "badTitle": "Bu dəvət işləmir",
+        "ok": "Aydındır",
+        "copyFailed": "Kopyalamaq alınmadı. Yenidən cəhd edin.",
+        "rewardFirst": "İlk dostunuz oynayanda",
+        "rewardMore": "Oynayan {count} dost üçün",
+        "tryOn": "Sına",
+        "rewardsTitle": "Dost dəvətinə görə mükafatlar",
+        "rewardNeed": "{count, plural, one {# dost} other {# dost}}",
+        "rewardGot": "Sizindir",
+        "rewardsNote": "Dostunuz linkinizlə gəlib ilk dəfə oynayandan sonra hesablanır.",
+        "rewardPlayed": "{count} dostdan {played} nəfər oynayıb",
+        "rewardOf": "{count} nəfərdən {played} nəfər",
+        "rewardsOpen": "Mükafatlar",
+        "copyInvite": "Dəvəti kopyala",
+        "guestsTitle": "Linkinizlə gələnlər",
+        "guestStates": {
+          "counted": "Oynayıb",
+          "waits": "Hələ oynamayıb",
+          "known": "Əvvəldən Fenek-də olub"
+        },
+        "guestsAll": "Hamısını göstər ({count})"
+      }
     },
     "voice": {
       "call": "Zəng et",
@@ -8576,7 +8724,7 @@
       "hours": "{hours} saat {minutes} dəq",
       "problems": {
         "signed_out": "Launcher hesabınıza yenidən daxil olun.",
-        "network": "Zəng qoşulmur. İnternet bağlantınızı yoxlayıb yenidən cəhd edin.",
+        "network": "Zəngə qoşulmaq mümkün deyil. İnternet bağlantınızı yoxlayıb yenidən cəhd edin.",
         "not_friends": "Yalnız dostlar bir-birinə zəng edə bilər.",
         "muted": "Moderator sizə məhdudiyyət qoyub. Hələlik zəng edə bilməzsiniz.",
         "full": "Bu zəngdə boş yer yoxdur.",
@@ -8621,18 +8769,18 @@
         "pushKeyChoose": "Düymə seç",
         "pushKeyChange": "Dəyiş",
         "pushKeyListening": "Klaviatura və ya siçan düyməsinə basın… Ləğv etmək üçün Esc basın.",
-        "pushKeyHint": "Oyunda da danışmaq üçün düyməni basılı saxlayın. Oyun da bu düymənin basılmasını qeydə alacaq.",
+        "pushKeyHint": "Danışmaq üçün düyməni basılı saxlayın. Oyunda da işləyir, amma oyun da basdığınız düyməyə reaksiya verəcək.",
         "pushKeyMac": "macOS-da sistem Launcher üçün Əlçatanlıq ayarlarında icazə istəyəcək. Bu icazə olmadan düymə yalnız Launcher pəncərəsində işləyir.",
         "pushKeyNone": "Düymə seçin. Seçənədək mikrofon açılmayacaq.",
         "keyWindowOnly": "Sistem Launcher-ə digər pəncərələrdə düymə basılmasını qeydə almağa icazə vermir, ona görə düymə yalnız burada işləyir. macOS-da Launcher-ə bu bölmədə icazə verin: Sistem ayarları → Məxfilik və təhlükəsizlik → Əlçatanlıq.",
         "thresholdValue": "{value} dB",
         "autoGain": "Səsin avtomatik tənzimlənməsi",
-        "autoGainHint": "Zəif mikrofon səsini tədricən artırır, qəfil qışqırıq səslərini isə azaldır.",
+        "autoGainHint": "Zəif səsləri tədricən gücləndirir, qəfil qışqırıqları isə azaldır.",
         "hotkeys": "Qısayol düymələri",
         "muteKey": "Mikrofonu söndür",
         "deafenKey": "Səsi söndür",
         "keyClear": "Sil",
-        "hotkeysHint": "Zəng zamanı, hətta oyunda da söndürüb-yandırmaq üçün bu düymələri basın. Oyun da basdığınız düyməyə reaksiya verəcək."
+        "hotkeysHint": "Zəng zamanı mikrofonu və səsi açıb-söndürmək üçün bu düymələri basın. Oyunda da işləyir, amma oyun da basdığınız düyməyə reaksiya verəcək."
       },
       "keys": {
         "left": "{key} (sol)",
@@ -8642,7 +8790,7 @@
         "space": "Boşluq",
         "numpad": "Num {key}"
       },
-      "groupVoice": "Qrup səsli söhbəti",
+      "groupVoice": "Səsli söhbət",
       "voiceIn": "«{name}»: səsli söhbət",
       "join": "Söhbətə qoşul",
       "leave": "Çıx",
@@ -9441,22 +9589,12 @@
       "createButton": "Yarat"
     },
     "touch": {
-      "title": "Telefonda toxunma idarəsi",
-      "intro": "Bunlar bu oyun nüsxəsində oyunun üzərində görünən düymələrdir. Yerlərini dəyişmək üçün oyunda menyunu açıb “Düzülüş” düyməsinə toxunun.",
-      "none": "Bu oyun nüsxəsinin öz düzülüşü yoxdur. Oyun bütün oyun nüsxələri üçün saxladığınız düzülüşdən və ya adi düzülüşdən istifadə edəcək.",
-      "preset": "Hazır düzülüş: “{name}”.",
-      "own": "Bu oyun nüsxəsinin oyunda dəyişdirilmiş öz düzülüşü: {scheme}.",
-      "broken": "Düzülüş faylı oxunmur. Oyun adi düzülüşdən istifadə edəcək.",
+      "title": "Toxunma idarəsi",
+      "intro": "Bu düymələr oyunun üzərində görünür. Onları burada və ya oyunun özündə düzə bilərsiniz: oyun menyusunu açıb «Düzülüş» düyməsinə toxunun.",
+      "broken": "Düzülüş faylı zədələnib, ona görə standart düzülüş tətbiq edilib.",
       "loading": "Düzülüş oxunur…",
       "presets": "Hazır düzülüşlər",
-      "next": "Dəyişikliklər oyun növbəti dəfə açılanda qüvvəyə minəcək.",
-      "busy": "Oyun işləyərkən və ya quraşdırılarkən düzülüşü dəyişmək olmaz.",
-      "replace": "Bu oyun nüsxəsinin öz düzülüşü “{name}” ilə əvəz edilsin? Düymələrinizin indiki düzülüşü itəcək.",
-      "replaceYes": "Əvəz et",
-      "cancel": "Ləğv et",
-      "drop": "Oyun nüsxəsinin düzülüşünü sil",
-      "dropOwn": "Bu oyun nüsxəsinin öz düzülüşü silinsin? Oyun ümumi və ya adi düzülüşdən istifadə edəcək.",
-      "dropYes": "Sil",
+      "drop": "Standart düzülüşə qayıt",
       "help": "Necə istifadə etməli",
       "schemes": {
         "pad": "İstiqamət düymələri və toxunma",
@@ -9476,10 +9614,65 @@
         "usual": "Coystik, kənara çəkəndə qaçış",
         "bedrock": "İri tullanma düyməsi, qaçış düyməsi yoxdur",
         "fight": "Nişangah, iri “Vur” və “İstifadə et” düymələri",
-        "build": "“Bloku seç” və “Əlləri dəyiş” tullanma düyməsinin üstündədir",
+        "build": "“Bloku seç” və “Əllərdəki əşyaların yerini dəyiş” tullanma düyməsinin üstündədir",
         "large": "Hər şey 1,3 dəfə böyükdür",
         "minimal": "Yalnız əsas düymələr, daha şəffaf",
         "left": "Coystik sağda"
+      },
+      "arrange": "Düymələri düz",
+      "share": "Paylaş",
+      "load": "Yüklə",
+      "more": "Daha çox",
+      "forAll": "Bütün oyun nüsxələrində istifadə et",
+      "running": "Oyun açıqdır. Hələlik düymələrin yerini oyunda dəyişin: menyu → «Düzülüş».",
+      "done": "Düzülüş tətbiq edildi",
+      "undo": "Geri al",
+      "saveFailed": "Düzülüş saxlanmadı. Əvvəlki düzülüş qalır.",
+      "ownKeys": "{count, plural, =0 {Fərdi düymə yoxdur} one {# fərdi düymə} other {# fərdi düymə}}",
+      "facts": "{scheme} · {keys}",
+      "shareWindow": {
+        "title": "Düzülüşü paylaş",
+        "lead": "Dostun çatına",
+        "send": "Göndər",
+        "sendTo": "Düzülüşü {name} adlı dosta göndər",
+        "signedOut": "Düzülüşü dostunuza göndərmək üçün Launcher hesabınıza daxil olun.",
+        "noFriends": "Hələ dostunuz yoxdur. Dost əlavə edin və ya düzülüşü fayl kimi göndərin.",
+        "nothing": "Bu niklə heç kim yoxdur.",
+        "file": "Fayl kimi",
+        "saved": "Saxlanıldı",
+        "code": "Kodu kopyala",
+        "copied": "Kopyalandı",
+        "tooLong": "Bu düzülüş çat mesajı üçün çox böyükdür. Fayl kimi göndərin.",
+        "message": "Toxunma düymələrimin düzülüşü"
+      },
+      "loadWindow": {
+        "title": "Düzülüşü yüklə",
+        "text": "Fenek-dən fayl və ya kod, yaxud Zalith Launcher, PojavLauncher, Amethyst, MojoLauncher və ya FCL-dən düzülüş.",
+        "pick": "Fayl seç",
+        "paste": "Kodu yapışdır",
+        "wrongFile": "Bu faylda düymə düzülüşü yoxdur. Launcher-in saxladığı faylı seçin.",
+        "wrongCode": "Kopyaladığınız mətn düzülüş kodu deyil. Kodu bütöv kopyalayıb yenidən yapışdırın.",
+        "newer": "Bu düzülüş {launcher} proqramının daha yeni versiyasındandır. Fenek onu hələ oxuya bilmir."
+      },
+      "got": {
+        "from": "{name} tərəfindən göndərilən düzülüş",
+        "lost": "{count, plural, one {# düymə köçürülmədi} other {# düymə köçürülmədi}}",
+        "lostNames": "{names}: Fenek-də bunun üçün öz idarəetmə üsulu var.",
+        "where": "Harada istifadə edilsin",
+        "all": "Bütün oyun nüsxələri",
+        "put": "Bu düzülüşü tətbiq et",
+        "running": "Oyun işləyir. Bu düzülüşü tətbiq etmək üçün oyunu bağlayın.",
+        "failed": "Düzülüş dəyişmədi. Əvvəlki düzülüş qalır.",
+        "again": "Yenidən cəhd et",
+        "fromLauncher": "{launcher} proqramından düzülüş"
+      },
+      "chat": {
+        "yours": "Düzülüş paylaşdınız",
+        "look": "Bax",
+        "phone": "Bu düzülüşdən telefonunuzda istifadə edə bilərsiniz.",
+        "broken": "Zədələnmiş düzülüş",
+        "brokenText": "Dostunuzdan onu yenidən göndərməsini xahiş edin.",
+        "preview": "Düymə düzülüşü"
       }
     },
     "undoChange": {
@@ -9993,7 +10186,11 @@
         "catalogProject": "Mod kataloqundan",
         "pushMessage": "Dostunuz sizə mesaj göndərdi",
         "pushCall": "Dostunuz sizə zəng edir",
-        "pushChannel": "Dostlardan mesajlar"
+        "pushChannel": "Dostlardan mesajlar",
+        "inviteJoined": "artıq dostunuzdur: linkinizlə gəlib",
+        "inviteReward": "Yeni bəzək",
+        "pushJoined": "Dostunuz dəvətinizlə gəlib",
+        "pushReward": "Dostunuz oynadı və siz bəzək qazandınız"
       },
       "worlds": {
         "open": "Dünya açıqdır",
@@ -10095,7 +10292,11 @@
         "whereGame": "Oyunda",
         "whereMenus": "Menyularda",
         "whereBoth": "Hər ikisində",
-        "keyTogether": "Basdığı düymələr"
+        "keyTogether": "Basdığı düymələr",
+        "leave": "Düzülüş saxlanılsın?",
+        "leaveDrop": "Saxlama",
+        "leaveKeep": "Saxla",
+        "notKept": "Düzülüş saxlanmadı. Yenidən «Hazırdır» düyməsinə toxunun"
       },
       "phoneControls": {
         "pause": "Fasilə",
@@ -10110,7 +10311,7 @@
         "sprint": "Qaçış",
         "inventory": "İnventar",
         "drop": "At",
-        "swap": "Əli dəyiş",
+        "swap": "Əllərdəki əşyaların yerini dəyiş",
         "players": "Oyunçular",
         "pick": "Bloku götür",
         "screenshot": "Ekran görünüşü",
@@ -10125,7 +10326,8 @@
         "pointer": "Göstərici",
         "swimDown": "Dal",
         "flyDown": "Aşağı",
-        "dismount": "Düş"
+        "dismount": "Düş",
+        "mods": "Modlar"
       },
       "phoneSettings": {
         "settings": "Ayarlar",
@@ -10307,6 +10509,41 @@
         "noBrowser": "Bu telefonda keçidi açmaq üçün brauzer yoxdur.",
         "help": "İpucu",
         "close": "Bağla"
+      },
+      "phoneMods": {
+        "zoom": "Yaxınlaşdırma",
+        "card": "Kart",
+        "chests": "Sandıqlar",
+        "runes": "Runlar",
+        "backpack": "Bel çantası",
+        "lights": "İşıq",
+        "physics": "Fizika",
+        "health": "Sağlamlıq",
+        "shaders": "Şeyderlər",
+        "nemesis": "Nemesis",
+        "elytra": "Elitra",
+        "eating": "Yemək",
+        "sounds": "Səslər",
+        "christmas": "Milad",
+        "ledger": "Dünya jurnalı",
+        "map": "Xəritə",
+        "voice": "Səsli söhbət",
+        "emotes": "Emosiyalar",
+        "roll": "Mayallaq"
+      },
+      "phoneTips": {
+        "slowStart": "Telefonunuz ətrafınızdakı ərazini yaratdığı üçün dünyada ilk dəqiqələrdə oyun bir az ilişə bilər. Sonra daha rəvan işləyəcək.",
+        "slowGame": "Oyun ləngiyir? Oyuna fasilə verin, Fenek-in «{controls}» düyməsinə toxunun və oyunun ekran ayırdetməsini azaldın.",
+        "fastScreen": "Ekranınız {hz} Hz tezlikdə işləyə bilir. Oyuna fasilə verin, Fenek-in «{controls}» düyməsinə toxunun və «{rate}» ayarını «{max}» edin.",
+        "gyro": "Telefonu döndərərək ətrafa baxa bilərsiniz. Oyuna fasilə verin, Fenek-in «{controls}» düyməsinə, sonra «{gyro}» düyməsinə toxunun.",
+        "gamepad": "Geympad düymələrinin funksiyalarını dəyişə bilərsiniz. Oyuna fasilə verin, Fenek-in «{controls}» düyməsinə, sonra «{gamepad}» düyməsinə toxunun.",
+        "mods": "Fenek modlarınızın düymələrini «{mods}» altında toplayır. Sevimli düymələrinizi ekrana çıxarmaq üçün oyuna fasilə verib «{layout}» düyməsinə toxunun.",
+        "friends": "Dostunuzun dünyanıza girməsini istəyirsiniz? Oyuna fasilə verib Fenek-in «{invite}» düyməsinə toxunun. Dostunuz internet vasitəsilə qoşulacaq.",
+        "layout": "Toxunma düymələrinin yerini və ölçüsünü dəyişə bilərsiniz. Oyuna fasilə verib Fenek-in «{layout}» düyməsinə toxunun.",
+        "bedrock": "Bedrock-a öyrəşmisiniz? Oyuna fasilə verin, Fenek-in «{controls}» düyməsinə, sonra «{layouts}» düyməsinə toxunun və «{bedrock}» seçimini edin.",
+        "stack": "Sandıqda Fenek-in «{shift}» düyməsini aktiv edin və bir toxunuşla bütün yığını köçürün.",
+        "scroll": "Oyun menyusundakı siyahıları iki barmaqla sürüşdürün.",
+        "fps": "FPS-i görmək istəyirsiniz? Oyuna fasilə verin, Fenek-in «{controls}» düyməsinə toxunun və «{fps}» funksiyasını aktiv edin."
       }
     },
     "accountSafety": {
@@ -10314,15 +10551,15 @@
       "menu": "Hesabın qorunması",
       "menuHint": "E-poçtsuz hesabı bərpa etmək",
       "title": "Hesabın qorunması",
-      "help": "Şifrənizi unutsanız və e-poçtunuza daxil ola bilməsəniz, bunlar hesabınızı bərpa etməyə kömək edəcək.",
+      "help": "Şifrənizi unutsanız və e-poçtunuza daxil ola bilməsəniz, bunlar hesabınızı bərpa etməyə kömək edəcək. Launcher cihazlarınızı özü yadda saxlayır, heç nəyi ayarlamaq lazım deyil.",
       "adult": "Böyüyün e-poçtu",
       "adultNone": "Əlavə edilməyib",
-      "adultWaiting": "{email}, hələ təsdiqlənməyib",
+      "adultWaiting": "Təsdiqlənməyib: {email}",
       "adultLeaving": "{email}, {date} tarixində silinəcək",
       "adultAdd": "Əlavə et",
       "adultField": "Valideynin və ya başqa bir böyüyün e-poçtu",
       "adultSend": "Keçid göndər",
-      "adultSent": "{email} ünvanına keçid göndərdik. Böyük həmin keçidi açanda e-poçt əlavə ediləcək.",
+      "adultSent": "{email} ünvanına keçid göndərdik. Yetkin şəxs həmin keçidi açanda e-poçt ünvanı əlavə ediləcək.",
       "adultRemove": "Sil",
       "adultRemoveHint": "7 gündən sonra silinəcək. Əvvəlcə böyüyə xəbər verəcəyik.",
       "code": "Bərpa kodu",
@@ -10348,10 +10585,10 @@
       "forget": "Unut",
       "forgetHint": "Bu cihazdan hesabı bərpa etmək artıq mümkün olmayacaq",
       "askTitle": "Kimsə hesabınızı bərpa etməyə çalışır",
-      "askLead": "Bunun qarşısını almasanız, həmin şəxs yeni şifrə alacaq, bütün cihazlarda isə hesabınızdan çıxış ediləcək.",
+      "askLead": "Bərpanı dayandırmasanız, həmin şəxs yeni şifrə alacaq, siz isə bütün cihazlarda hesabınıza yenidən daxil olmalı olacaqsınız.",
       "askFrom": "Haradan",
       "askDevice": "Cihaz",
-      "askEnds": "Nə vaxt",
+      "askEnds": "Bərpa tarixi",
       "askStop": "Dayandır, bu mən deyiləm",
       "askMine": "Bu mənəm",
       "askStopped": "Dayandırıldı. Hesabınız sizdə qalır. Kimsə şifrənizi bilirsə, onu dəyişin.",
@@ -10415,7 +10652,7 @@
       "noneGame": "1.12 və ya daha yeni versiya quraşdırıldıqda nailiyyətlər burada görünəcək.",
       "noneMods": "Öz nailiyyətləri olan modlarla oynayın, nailiyyətlər burada görünəcək.",
       "noneHere": "Hələlik burada heç nə yoxdur.",
-      "failed": "Nailiyyətləri yükləmək mümkün olmadı.",
+      "failed": "Nailiyyətlərinizi yükləmək mümkün olmadı",
       "earned": "Qazanılıb",
       "place": "«{world}» · {instance} · {date}",
       "toastAll": "Bütün nailiyyətlər",
@@ -10516,13 +10753,25 @@
         "artist": {
           "name": "Rəssam",
           "how": "Fenek üçün çəkilən rəsmlərə görə Fenek komandası verir"
+        },
+        "invite_friend": {
+          "name": "Nə qədər çox, o qədər əyləncəli",
+          "how": "Bir dostunuzu Fenek-ə dəvət edin və onun ilk oyununu gözləyin"
+        },
+        "invite_friends_3": {
+          "name": "Öz komandamız",
+          "how": "Elə edin ki, {count, plural, one {# dostunuz} other {# dostunuz}} linkinizlə Fenek-də oynasın."
+        },
+        "invite_friends_5": {
+          "name": "Məclisin ruhu",
+          "how": "Elə edin ki, {count, plural, one {# dostunuz} other {# dostunuz}} linkinizlə Fenek-də oynasın."
         }
       },
       "byNick": "Nikimin yanında göstər",
       "byNickHint": "Dostlarınız «Dostlar» bölməsində və çatlarda nikinizin yanında üçədək nişan görəcəklər.",
       "byNickFull": "Artıq üç nişan seçilib. Bunu göstərmək üçün birini çıxarın.",
       "byNickFailed": "Yadda saxlamaq mümkün olmadı. Bir dəqiqə sonra yenidən cəhd edin.",
-      "byNickEmail": "E-poçt ünvanınızı təsdiqlədikdən sonra dostlarınız nikinizin yanındakı nişanları görəcəklər. Göndərdiyimiz məktubdakı keçidi açın, sonra «Yenidən yoxla» düyməsinə basın.",
+      "byNickEmail": "E-poçt ünvanınızı təsdiqlədikdən sonra dostlarınız nikinizin yanındakı nişanları görəcəklər.",
       "badgesLabel": "Nişanlar: {names}",
       "rewards": {
         "title": "Mükafatlar",
@@ -10559,7 +10808,8 @@
         "controlsHint": "Sol düymə ilə sürüklə — fırlat · sağ düymə ilə sürüklə — yerini dəyiş · çarx — miqyas · iki dəfə kliklə — sıfırla",
         "signInWear": "Daxil ol və tax"
       },
-      "helpTip": "Nailiyyətlər üç vərəqə bölünür: «Launcher», «Minecraft» və «Modlar». İstənilən mükafatın və ya kubokun üzərinə klikləyib onun üzərinizdə necə göründüyünə 3D-də baxın. 3-ə qədər kubok taxa və nikinizin yanında 3-ə qədər nişan göstərə bilərsiniz."
+      "helpTip": "Nailiyyətlər üç vərəqə bölünür: «Launcher», «Minecraft» və «Modlar». İstənilən mükafatın və ya kubokun üzərinə klikləyib onun üzərinizdə necə göründüyünə 3D-də baxın. 3-ə qədər kubok taxa və nikinizin yanında 3-ə qədər nişan göstərə bilərsiniz.",
+      "failedText": "Yenidən cəhd edin. Alınmasa, Launcher-i yenidən başladın."
     },
     "space": {
       "title": "Yer çatmır",
@@ -10683,6 +10933,40 @@
       "setupNickText": "Oyun alınıb, amma niksiz açılmayacaq.",
       "setupXbox": "Xbox profili yaratmaq qalıb",
       "savedRestrictedText": "Bir böyükdən Microsoft ailə ayarlarında onlayn oyuna icazə verməsini xahiş edin."
+    },
+    "filming": {
+      "title": "Çəkiliş dünyası yarat",
+      "text": "Bütün səhnələri əvvəlcədən qurulmuş yeni dünya. Siyahıdan səhnəni seç və video çəkməyə başla.",
+      "worlds": "Harada çəkirik?",
+      "others": "Başqa yerlər",
+      "facts": "Səhnə sayı: {scenes} · Minecraft {game} · {loader}",
+      "finding": "Çəkiliş yerləri axtarılır…",
+      "picture": "Şəkil yüklənir…",
+      "noPlaces": "Çəkiliş yerləri yüklənmədi. Bir az sonra yenidən cəhd et.",
+      "making": "Mod quraşdırılır və dünya yaradılır…",
+      "failed": "Çəkiliş dünyasını yaratmaq mümkün olmadı.",
+      "create": "Yarat",
+      "ready": "Çəkiliş dünyan hazırdır",
+      "installation": "Çəkiliş: {mod}",
+      "place": "Dünya: {name}",
+      "readyText": "Oyunda səhnələrin siyahısı özü açılacaq. Sonra inventarındakı kompasa bas.",
+      "play": "Oyna",
+      "cancel": "Ləğv et",
+      "close": "Bağla",
+      "lands": {
+        "badlands": "Kanyonlar",
+        "cherry": "Albalılı təpə",
+        "desert": "Səhra",
+        "forest": "Qaranlıq meşə",
+        "jungle": "Cəngəllik",
+        "meadow": "Çəmənlik",
+        "mushroom": "Göbələk adası",
+        "peaks": "Qarlı zirvələr",
+        "rocks": "Qayalı uçurumlar",
+        "savanna": "Savanna",
+        "snow": "Qarlı düzənlik",
+        "taiga": "Tayqa"
+      }
     }
   },
   "errors": {
@@ -11278,7 +11562,6 @@
     "Couldn’t find the system settings folder.": "Sistem ayarları qovluğu məlum deyil.",
     "The system's random number generator failed.": "Sistemin təsadüfi ədəd generatorunda xəta baş verdi.",
     "Couldn’t start the test process.": "Sınaq prosesini başlatmaq mümkün olmadı.",
-    "Couldn’t read the touch layout.": "Toxunma düymələrinin düzülüşünü oxumaq mümkün olmadı.",
     "Couldn’t save the touch layout.": "Toxunma düymələrinin düzülüşünü saxlamaq mümkün olmadı.",
     "The transfer was stopped.": "Köçürmə dayandırıldı.",
     "Couldn’t set up the tunnel.": "Tuneli sazlamaq mümkün olmadı.",
@@ -11382,7 +11665,7 @@
     "This pack code no longer works. Ask for a new one.": "Bu kod artıq mod paketinə aparmır. Yeni kod istəyin.",
     "This code is now for a different version of the pack. Enter the code again.": "Bu kod indi mod paketinin başqa versiyasına aparır. Kodu yenidən açın.",
     "Couldn’t find this collection. Only public collections can be read, so check that it isn’t private.": "Kolleksiya tapılmadı. Yalnız hər kəsə açıq kolleksiyalar oxuna bilər: onun məxfi olmadığını yoxlayın.",
-    "This computer has {physicalMib} MiB of memory. The game ({gameMib} MiB), the world server ({serverMib} MiB) and the system ({reserveMib} MiB) need more. Give the server or the game less memory.": "Bu kompüterdə {physicalMib} MiB yaddaş var. Oyuna ({gameMib} MiB), dünya serverinə ({serverMib} MiB) və sistemə ({reserveMib} MiB) daha çox yaddaş lazımdır. Serverə və ya oyuna daha az yaddaş ayırın.",
+    "This computer has {physicalMib} MiB of memory. An open world needs at least {neededMib} MiB: {gameMib} for the game, {serverMib} for the world and {reserveMib} for the system.": "Bu kompüterdə {physicalMib} MiB yaddaş var. Açıq dünyaya ən azı {neededMib} MiB lazımdır: oyun üçün {gameMib}, dünya üçün {serverMib}, sistem üçün isə {reserveMib}.",
     "This computer is already in a room. Leave it first.": "Bu kompüter artıq otaqdadır. Əvvəlcə həmin otaqdan çıxın.",
     "This computer isn’t connected to a home network.": "Bu kompüter ev şəbəkəsinə qoşulmayıb.",
     "This computer reports {physicalMib} MiB of memory, which leaves less than {minHeapMib} MiB for the game after memory is set aside for the system.": "Kompüterin bildirdiyinə görə, {physicalMib} MiB yaddaş var. Sistem üçün yaddaş ayrıldıqdan sonra oyuna {minHeapMib} MiB-dan az qalır.",
@@ -11806,6 +12089,18 @@
     "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "Bu otağın mod paketində siyahıda olmayan modlar var, ona görə də paketi quraşdırmaq olmaz. Sahibindən dünyanı modlarla yenidən açmasını xahiş edin.",
     "Your device’s clock is wrong. Set the right date and time, then try again.": "Bu cihazın saatı düzgün deyil. Tarix və saatı düzəldin, sonra yenidən cəhd edin.",
     "There’s nothing to bring in here. Choose another launcher’s folder, a mods folder or a zip with a world.": "Burada köçürüləcək heç nə yoxdur. Başqa Launcher-in qovluğunu, modlar olan qovluğu və ya dünya olan zip arxivini seçin.",
-    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "Bu dünya Minecraft-ın telefon və konsollar üçün versiyasındandır (Bedrock Edition). Java Edition onu aça bilmir."
+    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "Bu dünya Minecraft-ın telefon və konsollar üçün versiyasındandır (Bedrock Edition). Java Edition onu aça bilmir.",
+    "Your account has already shared 15 new files today. Try again tomorrow.": "Hesabınızdan bu gün artıq 15 yeni fayl paylaşılıb. Sabah yenidən cəhd edin.",
+    "Couldn’t open the layout editor.": "Düzülüş redaktorunu açmaq mümkün olmadı.",
+    "Couldn’t save the file.": "Faylı saxlamaq mümkün olmadı.",
+    "This is not a touch layout.": "Bu, toxunma düymələrinin düzülüşü deyil.",
+    "This layout change can’t be undone anymore.": "Düzülüşdəki bu dəyişikliyi artıq geri qaytarmaq olmur.",
+    "Touch controls are only on a phone.": "Toxunma idarəsi yalnız telefonda mövcuddur.",
+    "Couldn’t load this place’s picture.": "Bu yerin şəklini yükləmək mümkün olmadı.",
+    "The mod couldn’t be added to this installation.": "Modu bu oyun nüsxəsinə əlavə etmək mümkün olmadı.",
+    "The mod has no version for this Minecraft version yet.": "Modun bu Minecraft versiyasına uyğun versiyası hələ yoxdur.",
+    "This filming world is no longer there.": "Bu çəkiliş dünyası artıq yoxdur.",
+    "This filming world needs a different Minecraft version or mod loader than this installation has.": "Bu çəkiliş dünyası üçün hazırkı oyun nüsxəsindəkindən fərqli Minecraft versiyası və ya mod yükləyicisi lazımdır.",
+    "This mod has no filming world.": "Bu modun çəkiliş dünyası yoxdur."
   }
 }

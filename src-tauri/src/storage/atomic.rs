@@ -55,6 +55,12 @@ pub fn busy_pause(error: &io::Error, started: Instant, tries: u32) -> Option<Dur
     pause_within(error, started, tries, BUSY_WAIT)
 }
 
+/// [`busy_pause`] for a file of a Java runtime being unpacked: antivirus software on a
+/// slow computer looks at a library for longer than at a settings file.
+pub fn runtime_busy_pause(error: &io::Error, started: Instant, tries: u32) -> Option<Duration> {
+    pause_within(error, started, tries, FOLDER_BUSY_WAIT)
+}
+
 fn pause_within(
     error: &io::Error,
     started: Instant,

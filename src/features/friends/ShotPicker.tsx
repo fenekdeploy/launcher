@@ -1,3 +1,4 @@
+import { ErrorLine } from '../../components/ErrorLine';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Button } from '../../components/Button';
 import { Icon } from '../../components/Icon';
@@ -196,11 +197,7 @@ function Panel({
           {t.sending}
         </p>
       )}
-      {problem !== null && (
-        <p className={styles.error} role="alert">
-          {problem}
-        </p>
-      )}
+      {problem !== null && <ErrorLine className={styles.error}>{problem}</ErrorLine>}
     </div>
   );
 }

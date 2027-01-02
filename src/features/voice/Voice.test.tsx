@@ -211,7 +211,7 @@ describe('voice calls', () => {
   it('rings over any screen and takes or turns down the call', async () => {
     const { calls } = setup({ voice_calls: () => [call()] });
     const card = await screen.findByRole('region', { name: 'Call from Alex' });
-    expect(within(card).getByText('Playing Minecraft 1.21.1 · Fabric')).toBeVisible();
+    expect(within(card).getByText('Minecraft 1.21.1 · Fabric')).toBeVisible();
     fireEvent.click(within(card).getByRole('button', { name: /Accept/ }));
     await waitFor(() => {
       expect(calls.find((c) => c.cmd === 'voice_join')?.args).toEqual({ room: ROOM });

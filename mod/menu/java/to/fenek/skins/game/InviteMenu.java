@@ -136,6 +136,16 @@ public final class InviteMenu {
         }
     }
 
+    /** The first button of a screen gets other words. */
+    static void rename(Screen screen, String text) throws ReflectiveOperationException {
+        for (AbstractWidget widget : widgets(screen)) {
+            if (widget instanceof Button) {
+                say((Button) widget, text);
+                return;
+            }
+        }
+    }
+
     /** Whether a button's words are given as this: text before 1.16, a component from then on. */
     private static boolean words(Class<?> type) {
         return type == String.class || type == net.minecraft.network.chat.Component.class;

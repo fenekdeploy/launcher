@@ -2,6 +2,7 @@ package to.fenek.skins.invite;
 
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelFuture;
+import io.netty.channel.ServerChannel;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
@@ -126,12 +127,16 @@ final class Reflect {
         return false;
     }
 
-    /** The listener's bound channel on this port, or null. */
+    /**
+     * The listener's bound channel that takes connections on this port, or null. Mods keep
+     * others there too: Sable binds a UDP channel to the very same address before the game's. The
+     * game keeps the channels it has closed, and a new door can get an old one's port.
+     */
     static Channel bound(Object listener, int port) {
         for (Object item : items(listener)) {
             if (item instanceof ChannelFuture) {
                 Channel channel = ((ChannelFuture) item).channel();
-                if (Door.local(channel) == port) {
+                if (channel instanceof ServerChannel && channel.isOpen() && Door.local(channel) == port) {
                     return channel;
                 }
             }

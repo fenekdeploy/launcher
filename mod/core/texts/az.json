@@ -12,6 +12,8 @@
   "rejoin.back": "Dünyaya avtomatik qayıdacaqsınız. Heç nə basmaq lazım deyil.",
   "rejoin.closed": "Dünyanın sahibi onu bağlayıb, ya da server çox tez-tez çöküb. Dünya yenidən açılanda qayıda bilərsiniz.",
   "rejoin.closedTitle": "Dünya bağlıdır",
+  "rejoin.lostTitle": "Dünya ilə əlaqə kəsildi",
+  "rejoin.lostWhy": "Sizin və ya dünya sahibinin interneti kəsilib.",
   "rejoin.menu": "Menyuya",
   "rejoin.title": "Dünya yenidən başladılır…",
   "rejoin.waited": "{time} gözləyirik",

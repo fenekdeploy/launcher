@@ -45,6 +45,7 @@ export function InstanceIconsProvider({
             id: i.id,
             versionId: i.versionId,
             loader: i.loader,
+            // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- an older core sends none
             icon: i.icon ?? null,
             pack: extras.get(i.id)?.pack ?? null,
             packProject: extras.get(i.id)?.packProject ?? null,

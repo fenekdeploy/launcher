@@ -266,11 +266,16 @@ async fn give_way(
 
 async fn run_job<R: Runtime>(app: &AppHandle<R>, job: ContentJob) {
     let state = app.state::<AppState>();
+    // The installation is busy until the job ends: a report's log says with what.
+    let short: String = job.id.chars().take(8).collect();
+    let said = format!("content job {short} ({})", job.work.kind());
     give_way(state.activity(), job.instance_id, &job.cancel).await;
     if job.cancel.is_cancelled() {
+        state.console().info(format!("{said}: cancelled"));
         state.remove_content_job(&job.id);
         return;
     }
+    state.console().info(format!("{said}: started"));
     let mut view = waiting_view(&job);
     view.state = "running".to_owned();
     state.upsert_content_job(view.clone());
@@ -340,6 +345,15 @@ async fn run_job<R: Runtime>(app: &AppHandle<R>, job: ContentJob) {
         .into_inner()
         .unwrap_or_else(std::sync::PoisonError::into_inner);
     view.phase = None;
+    match &result {
+        Ok(()) => state.console().info(format!("{said}: done")),
+        Err(e) if e.code == ErrorCode::OperationCancelled => {
+            state.console().info(format!("{said}: cancelled"));
+        }
+        Err(e) => state
+            .console()
+            .warn(format!("{said}: failed — {}", e.message)),
+    }
     match result {
         Ok(()) => {
             view.state = "done".to_owned();

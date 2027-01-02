@@ -85,6 +85,7 @@ export function WorldsCloud({
 
   // A move that runs while this screen opens (it was left, or its window hidden)
   // comes back as a button; one that ends while nothing waits on it says so.
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- an older core sends none
   const running = view.moving ?? null;
   const [seenRunning, setSeenRunning] = useState<typeof running | undefined>(undefined);
   if (running !== seenRunning) {

@@ -38,7 +38,7 @@ function withSolo(solo: Partial<WorldsSolo>): WorldsState {
 }
 
 function missing(state: WorldsMissingMod['state'], ...names: string[]): WorldsMissingMod[] {
-  return names.map((name) => ({ name, state }));
+  return names.map((name) => ({ name, state, passed: false }));
 }
 
 type Call = { cmd: string; args: Record<string, unknown> };
@@ -222,9 +222,12 @@ describe('SoloBand', () => {
     });
   });
 
-  it('offers only to turn the launcher mod on when it is off', async () => {
+  it.each([
+    ['it is off', { launcherSkins: false }],
+    ['the launcher left it out after its crash', { launcherSkins: true, skinsAway: true }],
+  ])('offers only to turn the launcher mod on when %s', async (_why, skins) => {
     const calls = answer();
-    const off = { ...instance, launcherSkins: false };
+    const off = { ...instance, ...skins };
     render(<SoloBand state={withSolo({ reach: 'mod_off', world: null })} instances={[off]} />);
     expect(screen.getByText('You need the launcher mod to invite friends')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Invite friends' })).toBeNull();
@@ -262,7 +265,7 @@ describe('SoloBand', () => {
     );
     const band = screen.getByRole('region', { name: 'We couldn’t find 2 mods' });
     expect(band).toHaveTextContent('\u2068BelowLand\u2069, \u2068shaderfix\u2069');
-    expect(band).toHaveTextContent('Friends will have to install them themselves.');
+    expect(band).toHaveTextContent('so they won’t have to install anything.');
     expect(screen.queryByRole('button', { name: 'Invite friends' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'More' }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'Show files' }));
@@ -272,15 +275,57 @@ describe('SoloBand', () => {
       };
       expect(request.payload).toEqual({ instanceId: instance.id, folder: 'mods' });
     });
+    // One press sends them to friends with the world.
+    fireEvent.click(screen.getByRole('button', { name: 'Send the mods' }));
+    await waitFor(() => {
+      expect(called(calls, 'worlds_pass_mods')[0]?.args).toEqual({ id: null });
+    });
     // Opening anyway sends manualMods: true to worlds_solo_open.
-    fireEvent.click(screen.getByRole('button', { name: 'Open anyway' }));
+    fireEvent.click(screen.getByRole('button', { name: 'More' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Open anyway' }));
     expect(
       await screen.findByRole('dialog', { name: 'Invite friends to your world' }),
     ).toBeInTheDocument();
-    fireEvent.click(await screen.findByRole('button', { name: 'Invite Guest_One' }));
-    await waitFor(() => {
-      expect(called(calls, 'worlds_solo_open')[0]?.args).toEqual({ manualMods: true });
-    });
+    // A window that opened by itself takes no press for its first moment.
+    const inviteOne = await screen.findByRole('button', { name: 'Invite Guest_One' });
+    await waitFor(
+      () => {
+        fireEvent.click(inviteOne);
+        expect(called(calls, 'worlds_solo_open')[0]?.args).toEqual({ manualMods: true });
+      },
+      { timeout: 3000 },
+    );
+  });
+
+  it('offers a mod once: refused ones are to remove, the rest friends install', () => {
+    answer();
+    const one = { name: 'home-1.0.jar', passed: true };
+    const { rerender } = render(
+      <SoloBand
+        state={withSolo({ missingMods: [{ ...one, state: 'checking' }] })}
+        instances={[instance]}
+      />,
+    );
+    expect(screen.getByText('Checking \u2068home\u2069')).toBeInTheDocument();
+    rerender(
+      <SoloBand
+        state={withSolo({ missingMods: [{ ...one, state: 'refused' }] })}
+        instances={[instance]}
+      />,
+    );
+    const refused = screen.getByRole('region', { name: '\u2068home\u2069 didn’t pass our check' });
+    expect(refused).toHaveTextContent('Remove it to invite friends.');
+    within(refused).getByRole('button', { name: 'Show files' });
+    rerender(
+      <SoloBand
+        state={withSolo({ missingMods: [{ ...one, state: 'not_found' }] })}
+        instances={[instance]}
+      />,
+    );
+    const lost = screen.getByRole('region', { name: 'We couldn’t find \u2068home\u2069' });
+    expect(lost).toHaveTextContent('Friends will have to install it themselves.');
+    within(lost).getByRole('button', { name: 'Open anyway' });
+    expect(screen.queryByRole('button', { name: 'Send the mod' })).toBeNull();
   });
 
   it('counts the mods that came while the rest are looked for, and lists them all', () => {

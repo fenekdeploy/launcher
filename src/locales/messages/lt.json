@@ -245,7 +245,6 @@
         "empty": "Vaizdo įrašų dar nėra. Paskelbk vaizdo įrašą su savo nuoroda apraše ir pridėk jį čia.",
         "open": "Atidaryti",
         "recheck": "Tikrinti vėl",
-        "recheckAt": "Tikrinti vėl po {time}",
         "views": "{count, plural, one {# peržiūra} few {# peržiūros} many {# peržiūros} other {# peržiūrų}}",
         "earned": "uždirbta {amount}",
         "window": "Skaičiavimo laikotarpis",
@@ -716,11 +715,16 @@
     },
     "bootstrap": {
       "loading": "Įkeliamas paleidiklis…",
-      "errorTitle": "Nepavyko prisijungti prie paleidiklio branduolio",
+      "errorTitle": "Paleidiklis neatsako",
       "retry": "Bandyti dar kartą",
-      "unavailableTitle": "Paleidiklio duomenys nepasiekiami",
+      "unavailableTitle": "Nepavyksta atverti paleidiklio aplanko",
       "noResponse": "Paleidiklio branduolys neatsakė.",
-      "refused": "Nepavyko dėl paleidiklio klaidos. Paleisk jį iš naujo ir bandyk dar kartą arba atnaujink."
+      "refused": "Nepavyko dėl paleidiklio klaidos. Paleisk jį iš naujo ir bandyk dar kartą arba atnaujink.",
+      "errorText": "Bandyk dar kartą. Jei tai nepadės, užverk paleidiklį ir atverk jį iš naujo.",
+      "unavailableText": "Jei aplankas yra išoriniame diske, prijunk jį ir paleisk paleidiklį iš naujo.",
+      "lockedTitle": "Paleidiklis jau atvertas",
+      "lockedText": "Tavo žaidimų aplanką naudoja kitas atvertas paleidiklis. Užverk jį ir paleisk šį iš naujo.",
+      "restart": "Paleisti iš naujo"
     },
     "accountView": {
       "signInAgain": "Prisijungti vėl",
@@ -796,7 +800,7 @@
       "launcherLabel": "{name} (paleidiklio paskyra)",
       "launcherCheck": "Tikrinti dar kartą",
       "launcherChecking": "Tikrinama…",
-      "launcherNowConfirmed": "El. paštas patvirtintas: dabar gali naudotis draugais ir pokalbiais.",
+      "launcherNowConfirmed": "El. paštas patvirtintas. Dabar gali pridėti draugų ir bendrauti pokalbiuose.",
       "launcherStillNotConfirmed": "Dar nepatvirtinta. Atverk laiške esančią nuorodą ir patikrink dar kartą.",
       "playMode": "Paleidimo režimas",
       "modeDemo": "Bandomasis",
@@ -822,8 +826,8 @@
       "gameFull": "Visas žaidimas",
       "installs": "{count, plural, =0 {Nėra įdiegčių} one {# įdiegtis} few {# įdiegtys} many {# įdiegties} other {# įdiegčių}}",
       "defaultFor": "Numatytasis žaidėjas: {name}",
-      "defaultNote": "Įdiegtys, kurioms neparinktas atskiras žaidėjas, paleidžiamos pažymėto žaidėjo vardu. Dabar tai {name}.",
-      "defaultNoneNote": "Nepažymėtas joks žaidėjas. Įdiegtys, kurioms neparinktas atskiras žaidėjas, nepasileis, kol kurio nors nepažymėsi.",
+      "defaultNote": "Įdiegtys, kurioms neparinktas atskiras žaidėjas, paleidžiamos numatytojo žaidėjo vardu. Dabar tai {name}.",
+      "defaultNoneNote": "Numatytasis žaidėjas neparinktas. Įdiegtys, kurioms neparinktas atskiras žaidėjas, nepasileis, kol nepasirinksi numatytojo.",
       "rowActions": "Daugiau veiksmų: {name}",
       "removeFromLauncher": "Pašalinti iš paleidiklio",
       "removeName": "Pašalinti vardą",
@@ -848,7 +852,7 @@
       "launcherDeleteMenuHint": "Atsivers paskyrų serverio puslapis, kuriame reikės slaptažodžio",
       "modeTitle": "Žaisti be „Microsoft“",
       "modeWhat": "Ką tai reiškia",
-      "modeExplain": "Taip žaidžiama su paleidiklio paskyra arba vardu be paskyros. Bandomasis režimas: penkios žaidimo dienos be kelių žaidėjų režimo. Neprisijungus: visas žaidimas be paskyros patikros, bet tik kol šiame kompiuteryje yra „Microsoft“ paskyra su įsigytu žaidimu.",
+      "modeExplain": "Šiais režimais gali žaisti su „Fenek“ paskyra arba tiesiog įvedęs vardą, be paskyros. Bandomasis režimas: penkios žaidimo dienos be kelių žaidėjų režimo. Neprisijungus: visas žaidimas be paskyros patikros, bet tik kol šiame kompiuteryje yra „Microsoft“ paskyra su įsigytu žaidimu.",
       "modeAddMicrosoft": "Pridėti „Microsoft“ paskyrą",
       "helpTitle": "Pagalba",
       "firstIntro": "Pasirink, kuo žaisti: žaidimą galėsi paleisti pridėjęs „Microsoft“ paskyrą, paleidiklio paskyrą arba vardą.",
@@ -1092,7 +1096,6 @@
             "cape": "Garderobe nebėra vietos apsiaustams. Pašalinkite vieną, kad galėtumėte išsaugoti naują.",
             "set": "Garderobe nebėra vietos rinkiniams. Pašalinkite vieną, kad galėtumėte išsaugoti naują."
           },
-          "retry": "Bandyti vėl",
           "noPicture": "Paveikslėlio nepavyko įkelti.",
           "trying": {
             "label": "Matuojama",
@@ -1105,7 +1108,8 @@
             "noCape": "Šiame rinkinyje nėra apsiausto, todėl dabartinis apsiaustas bus nuimtas.",
             "cancel": "Atšaukti",
             "more": "Daugiau veiksmų"
-          }
+          },
+          "signedOutTitle": "Prisijunk iš naujo"
         },
         "newSkin": {
           "back": "Garderobas",
@@ -1900,7 +1904,7 @@
           "noAccount": "Skiltyje „Paskyros“ pridėkite Microsoft paskyrą su Minecraft, kad galėtumėte naudoti išvaizdas pačiame Minecraft.",
           "loading": "Kreipiamasi į Minecraft…",
           "retry": "Bandyti dar kartą",
-          "separate": "Paleidiklio ir Minecraft išvaizdos yra atskiros: pirmąją mato žaidėjai su paleidiklio modu, antrąją – visi.",
+          "separate": "Kai žaidi su Fenek paskyra, žaidėjai, turintys mūsų modą, mato tavo paleidiklyje pasirinktą išvaizdą. Kai žaidi su Microsoft paskyra, tavo Minecraft išvaizdą mato visi.",
           "problems": {
             "no_account": "Šios Microsoft paskyros paleidiklyje nebėra.",
             "sign_in": "Skiltyje „Paskyros“ vėl prisijunkite prie savo Microsoft paskyros.",
@@ -2089,7 +2093,10 @@
             "flower_pauldron": "Žydintis antpetis",
             "photo_camera": "Senas fotoaparatas",
             "ribbon_bow": "Didelis kaspinas",
-            "jousting_pennant": "Riterio gairelė"
+            "jousting_pennant": "Riterio gairelė",
+            "lightning_wings": "Žaibo sparnai",
+            "storm_crown": "Audros karūna",
+            "storm_cub": "Audros drakoniukas"
           }
         },
         "guest": {
@@ -2218,12 +2225,25 @@
       "launcherEmailSave": "Išsaugoti",
       "launcherEmailFixed": "Išsiuntėme nuorodą adresu {email}. Atverk ją, kad patvirtintum el. paštą.",
       "launcherEmailBounced": "laiškas nepristatytas",
-      "launcherBouncedHint": "Laiškas grįžo: tokios pašto dėžutės nėra. Patikrink ir pataisyk adresą – tada išsiųsime naują laišką."
+      "launcherBouncedHint": "Laiškas grįžo: tokios pašto dėžutės nėra. Patikrink ir pataisyk adresą – tada išsiųsime naują laišką.",
+      "launcherEmailFull": "pašto dėžutė pilna",
+      "launcherFullHint": "Nepavyko pristatyti laiško, nes tavo pašto dėžutė pilna. Ištrink nereikalingus laiškus ir paspausk „Siųsti laišką dar kartą“ arba nurodyk kitą el. pašto adresą."
     },
     "confirmEmail": {
       "resent": "Laiškas išsiųstas. Patikrink ir šlamšto aplanką.",
-      "openAccounts": "Atverti paskyras",
-      "text": "Tai galėsi atverti, kai patvirtinsi savo el. paštą. Atverk nuorodą mūsų atsiųstame laiške ir paspausk „Tikrinti dar kartą“."
+      "text": "Tai galėsi atverti, kai patvirtinsi el. paštą.",
+      "title": "Liko patvirtinti el. paštą",
+      "how": "Atverk laiške esančią nuorodą, tada paspausk „Tikrinti dar kartą“.",
+      "late": "Šiuo metu laiškai keliauja ilgiau nei įprastai, kartais net kelias valandas. Tavo laiškas ateis savaime, tad siųsti dar kartą nereikia.",
+      "change": "Keisti",
+      "sending": "Siunčiama…",
+      "sent": "Išsiųsta",
+      "changed": "Išsiuntėme nuorodą nauju adresu.",
+      "bounced": "Mūsų laiškas grįžo: tokios pašto dėžutės nėra. Patikrink adresą.",
+      "notYet": "Dar nepatvirtinta. Atverk laiške esančią nuorodą. Jei laiško nerandi, patikrink šlamšto aplanką.",
+      "again": "Siųsti vėl",
+      "notYetLate": "Dar nepatvirtinta: laiškas vis dar pakeliui.",
+      "full": "Tavo pašto dėžutė pilna, todėl mūsų laiškas netilpo. Ištrink nereikalingus laiškus ir paspausk „Siųsti vėl“."
     },
     "phoneSignIn": {
       "title": "Prisijungti telefonu",
@@ -3131,6 +3151,11 @@
           "title": "Žaidimas telefone užstrigo už Java ribų",
           "cause": "Žaidimas užstrigo vykdydamas savąjį kodą{module, select, none {} other { ({module})}}{signal, select, none {} other {, signalas {signal}}}.",
           "fix": "Paleiskite žaidimą iš naujo. Jei strigtis kartojasi, atsiųskite strigties ataskaitą, kad galėtume išsiaiškinti, kas neveikia šiame telefone."
+        },
+        "not_responding": {
+          "title": "Žaidimas užstrigo ir buvo užvertas",
+          "cause": "Žaidimo langas nustojo reaguoti ir buvo užvertas. Dažniausiai žaidimui trūksta atminties arba kompiuterį apkrauna kitos programos.",
+          "fix": "Užverk kitas programas ir paleisk žaidimą iš naujo. Jei jis vėl užstrigs, sumažink vaizdavimo nuotolį arba išjunk šeiderius."
         }
       },
       "helper": {
@@ -3315,6 +3340,21 @@
         "title": "LabyMod sustabdytas dėl saugumo",
         "cause": "LabyMod failai buvo pakeisti arba sugadinti, todėl paleidiklis neleido jų paleisti.",
         "fix": "Paspausk „Taisyti“, ir paleidiklis šiuos failus atsisiųs iš naujo."
+      },
+      "windowLoading": {
+        "title": "Žaidimas užvertas jį įkeliant",
+        "cause": "Žaidimo langas užstrigo ir buvo užvertas. Dideli modų paketai pradžioje kelioms minutėms užstringa: tai normalu, tiesiog palauk.",
+        "fix": "Paleisk žaidimą iš naujo ir neliesk jo lango, net jei Windows praneša, kad jis neatsako. Pirmiausia užverk kitas programas, kad žaidimas būtų įkeltas greičiau."
+      },
+      "skinsLooks": {
+        "title": "Sutriko mūsų modas Fenek Skins",
+        "cause": "Tai mūsų klaida, tu nieko nesugadinai. Šioje įdiegtyje jau išjungėme plazdantį apsiaustą ir puošmenas. Tavo išvaizda liks, tad žaisk toliau.",
+        "fix": "Viskas grįš savaime, kai pasirodys pataisyta Fenek Skins versija arba kai pakeisi modus. Tavo ataskaita padės mums greičiau sutaisyti modą."
+      },
+      "skinsAway": {
+        "title": "Sutriko mūsų modas Fenek Skins",
+        "cause": "Tai mūsų klaida, tu nieko nesugadinai. Iš šios įdiegties jau pašalinome Fenek Skins, tad žaisk toliau. Modas grįš savaime, kai jį sutaisysime.",
+        "fix": "Viskas grįš savaime, kai pasirodys pataisyta Fenek Skins versija arba kai pakeisi modus. Tavo ataskaita padės mums greičiau sutaisyti modą."
       }
     },
     "reports": {
@@ -3349,8 +3389,7 @@
       "tellMore": "Papasakoti daugiau",
       "reportShown": "Pranešti apie klaidą",
       "brokenTitle": "Šis langas nebeveikia",
-      "brokenBody": "Paleidiklio lange įvyko klaida, bet kitos paleidiklio funkcijos vis dar veikia. Bandyk dar kartą, įkelk langą iš naujo arba siųsk ataskaitą.",
-      "tryAgain": "Bandyti dar kartą",
+      "brokenBody": "Kiti skyriai veikia. Bandyk dar kartą. Jei tai nepadės, įkelk langą iš naujo.",
       "reload": "Įkelti langą iš naujo",
       "offerShort": "Siųsti ataskaitą",
       "refused": "Paslauga nepriėmė ataskaitos, todėl jos negavome. Jei klaida pasikartos, parašyk mums."
@@ -5066,7 +5105,10 @@
         "tooBig": "Šiame modų pakete yra {count, plural, one {# modas} few {# modai} many {# modo} other {# modų}}. Jam reikia apie {needs} GB atminties, o šiame telefone žaidimui tenka apie {gets} GB.",
         "forComputer": "Atidėti kompiuteriui",
         "savedForComputer": "Atidėta kompiuteriui",
-        "installAnyway": "Vis tiek įdiegti"
+        "installAnyway": "Vis tiek įdiegti",
+        "tooBigPc": "Šiam modų paketui reikia maždaug {needs} GB atminties, bet šiame kompiuteryje žaidimui teks maždaug {gets} GB. Žaidimas gali strigti arba netikėtai išsijungti.",
+        "videoReview": "Vaizdo apžvalga",
+        "videoWatch": "Žiūrėti, {count, plural, one {# minutė} few {# minutės} many {# minutės} other {# minučių}}"
       },
       "add": {
         "title": "Pridėti {title} į „{name}“",
@@ -6548,7 +6590,7 @@
         "signed_out": "Dar kartą prisijunkite prie savo paleidiklio paskyros.",
         "network": "Nepavyksta pasiekti mūsų pasaulių serverio. Patikrinkite interneto ryšį.",
         "server": "Mūsų pasaulių serveris šiuo metu neveikia. Bandykite vėliau.",
-        "too_many": "Per daug bandymų. Palaukite minutę.",
+        "too_many": "Per daug bandymų. Bandyk vėliau.",
         "invalid": "Mūsų pasaulių serveris nepriėmė šios užklausos.",
         "not_found": "Šio kambario nebėra.",
         "forbidden": "Tai gali padaryti tik kambario savininkas arba valdytojas.",
@@ -6839,7 +6881,13 @@
         "missingMany": "Nepavyko rasti šių modų. Su šiais modais vis tiek galite žaisti kartu: paprašyk draugo taip pat juos įsidiegti, tada pakviesk jį į savo vieno žaidėjo pasaulį.",
         "stop": "Atšaukti",
         "remove": "Pašalinti",
-        "play": "Atidaryti žaidimą"
+        "play": "Atidaryti žaidimą",
+        "passOne": "Modo {mod} kataloge nėra. Galime jį perduoti tavo draugams kartu su pasauliu.",
+        "passMany": "Šių modų kataloge nėra. Galime juos perduoti tavo draugams kartu su pasauliu.",
+        "pass": "{count, plural, =1 {Perduoti modą} one {Perduoti modus} few {Perduoti modus} many {Perduoti modus} other {Perduoti modus}}",
+        "passed": "{count, plural, =1 {Tikriname tavo modą. Tavo pasaulis bus sukurtas automatiškai, kai viskas bus paruošta.} one {Tikriname tavo modus. Tavo pasaulis bus sukurtas automatiškai, kai viskas bus paruošta.} few {Tikriname tavo modus. Tavo pasaulis bus sukurtas automatiškai, kai viskas bus paruošta.} many {Tikriname tavo modus. Tavo pasaulis bus sukurtas automatiškai, kai viskas bus paruošta.} other {Tikriname tavo modus. Tavo pasaulis bus sukurtas automatiškai, kai viskas bus paruošta.}}",
+        "refusedOne": "Modas {mod} nepraėjo patikros. Pašalink jį iš įdiegties ir sukurk pasaulį iš naujo.",
+        "refusedMany": "Šie modai nepraėjo patikros. Pašalink juos iš įdiegties ir sukurk pasaulį iš naujo."
       },
       "signedOut": {
         "ownTitle": "Tavo pasaulis su draugais",
@@ -6941,7 +6989,11 @@
         "missingMany": "{count, plural, one {Nepavyko rasti # modo} few {Nepavyko rasti # modų} many {Nepavyko rasti # modo} other {Nepavyko rasti # modų}}",
         "missingHint": "{count, plural, =1 {Draugams reikės jį įsidiegti patiems.} one {Draugams reikės juos įsidiegti patiems.} few {Draugams reikės juos įsidiegti patiems.} many {Draugams reikės juos įsidiegti patiems.} other {Draugams reikės juos įsidiegti patiems.}}",
         "failedTitle": "Nepavyko atverti pasaulio draugams",
-        "again": "Bandyti dar kartą"
+        "again": "Bandyti dar kartą",
+        "checkOne": "Tikrinamas modas {mod}",
+        "passHint": "{count, plural, =1 {Perduosime jį draugams, tad jiems nieko nereikės diegti.} one {Perduosime juos draugams, tad jiems nieko nereikės diegti.} few {Perduosime juos draugams, tad jiems nieko nereikės diegti.} many {Perduosime juos draugams, tad jiems nieko nereikės diegti.} other {Perduosime juos draugams, tad jiems nieko nereikės diegti.}}",
+        "refusedOne": "Modas {mod} nepraėjo patikros",
+        "refusedMany": "{count, plural, one {# modas nepraėjo patikros} few {# modai nepraėjo patikros} many {# modo nepraėjo patikros} other {# modų nepraėjo patikros}}"
       },
       "openCount": "Atviras · {online} iš {max}",
       "playingCount": "{online} iš {max}",
@@ -6999,8 +7051,35 @@
           "searching": "Ieškoma",
           "checking": "Tikrinama",
           "ready": "Paruošta",
-          "not_found": "Nerasta"
+          "not_found": "Nerasta",
+          "refused": "Nepraėjo patikros"
         }
+      },
+      "openFailed": "Nepavyko atverti pasaulio",
+      "leaveOwn": {
+        "title": "Prisijungti prie „{room}“?",
+        "text": "Tavo pasaulis „{world}“ bus išsaugotas, žaidimas užsivers ir prisijungsi prie draugo pasaulio.",
+        "guests": "{count, plural, one {Dabar tavo pasaulyje žaidžia {names}. Šiam žaidėjui pasaulis užsivers.} few {Dabar tavo pasaulyje žaidžia {names}. Jiems pasaulis užsivers.} many {Dabar tavo pasaulyje žaidžia {names}. Jiems pasaulis užsivers.} other {Dabar tavo pasaulyje žaidžia {names}. Jiems pasaulis užsivers.}}",
+        "yes": "Užverti mano pasaulį ir prisijungti",
+        "saving": "Išsaugomas tavo pasaulis…",
+        "no": "Likti savo pasaulyje",
+        "stays": "Tavo žaidimas užsivers ir prisijungsi prie draugo. Pasaulis „{world}“ liks atvertas, tad draugai galės jame žaisti toliau.",
+        "closes": "Šiame kompiuteryje nepakanka atminties dviem pasauliams vienu metu. „{world}“ bus išsaugotas ir užvertas.",
+        "go": "Prisijungti prie draugo",
+        "game": "„{world}“ vis dar atvertas. Žaidimas bus išsaugotas ir užvertas, o tu prisijungsi prie draugo pasaulio.",
+        "closeGame": "Užverti žaidimą ir prisijungti",
+        "keep": "Žaisti toliau",
+        "closingGame": "Žaidimas užveriamas…"
+      },
+      "shortOfMemory": {
+        "title": "Nepakanka atminties šiam pasauliui atverti",
+        "text": "Šiame kompiuteryje yra {have} GB atminties. Pasauliui ir tavo žaidimui kartu reikia bent {need} GB.",
+        "single": "Pakviesk draugus į vieno žaidėjo pasaulį",
+        "singleHint": "Jie prisijungs tiesiai prie tavo žaidimo, todėl reikės mažiau atminties.",
+        "singleAction": "Pasirinkti žaidimą",
+        "handoff": "Perduok šį pasaulį draugui",
+        "handoffHint": "Draugas atvers pasaulį savo galingesniame kompiuteryje, o tu prie jo prisijungsi.",
+        "handoffAction": "Pasirinkti draugą"
       }
     },
     "advancements": {
@@ -7946,8 +8025,8 @@
       "quiet": "Žaidžiant lėčiau",
       "faster": "Greičiau",
       "fasterTitle": "Siųstis visu greičiu, kol baigsis dabartiniai atsisiuntimai",
-      "preparingPack": "Ruošiama kataloge",
-      "preparingPackCount": "Ruošiama kataloge: {kept} iš {total}",
+      "preparingPack": "Kataloge ruošiamas modų paketas",
+      "preparingPackCount": "Kataloge ruošiamas modų paketas: {kept} iš {total}",
       "retryWithoutCopy": "Kartoti be kopijos",
       "content": {
         "what": "{kind, select, mods {Pridedama „{title}“} world {Pridedamas žemėlapis „{title}“} update_all {Atnaujinama {total, plural, one {# failas} few {# failai} many {# failo} other {# failų}}} mood_add {Pridedama modų grupė „{title}“} fav_install {Diegiama {total, plural, one {# projektas} few {# projektai} many {# projekto} other {# projektų}} iš mėgstamiausių} other {Atnaujinami nuotaikos modai}}",
@@ -7958,7 +8037,11 @@
         "favSkipped": "Nepavyko įdiegti {count, plural, one {# projekto} few {# projektų} many {# projekto} other {# projektų}}.",
         "removeNamed": "Pašalinti „{name}“ iš atsisiuntimų",
         "waiting": "{what}. Prasidės, kai baigsis dabartinis veiksmas."
-      }
+      },
+      "operation": "{kind, select, repair {Taisoma} other {Diegiama}}",
+      "inQueue": "Eilėje",
+      "toQueue": "Į eilę",
+      "waitsShort": "Laukiama interneto"
     },
     "friends": {
       "open": "Draugai ir pokalbiai",
@@ -8022,7 +8105,6 @@
       "you": "Tu",
       "readOnly": "Jūs nebe draugai: šį pokalbį gali skaityti, bet rašyti jame negali.",
       "online": "Prisijungęs",
-      "playing": "Žaidžia {game}",
       "showOnline": "Rodyti draugams, kad esu prisijungęs",
       "muted": "Negali siųsti žinučių iki {until}: moderatorius uždraudė tau rašyti.",
       "mutedForGood": "Negali siųsti žinučių: moderatorius uždraudė tau rašyti.",
@@ -8030,7 +8112,7 @@
       "bannedForGood": "Moderatorius uždraudė tau naudotis draugų ir pokalbių skiltimi.",
       "spam": "Šlamštas",
       "declineAll": "Atmesti visas",
-      "emailNeeded": "Draugai ir pokalbiai bus pasiekiami patvirtinus el. paštą. Atverk nuorodą mūsų atsiųstame laiške ir paspausk „Tikrinti dar kartą“.",
+      "emailNeeded": "Draugai ir pokalbiai bus pasiekiami, kai patvirtinsi el. paštą.",
       "checking": "Tikrinama…",
       "loadingMessages": "Įkeliamos žinutės…",
       "connecting": "Jungiamasi…",
@@ -8128,11 +8210,11 @@
       "problems": {
         "signed_out": "Dar kartą prisijunkite prie savo paleidiklio paskyros.",
         "network": "Mūsų draugų serveris nepasiekiamas. Bandykite vėliau.",
-        "no_such_nick": "Žaidėjo tokiu slapyvardžiu nėra.",
+        "no_such_nick": "Tokio slapyvardžio niekas neturi. Paklausk draugo, kokį slapyvardį jis naudoja paleidiklyje Fenek. Jis gali skirtis nuo Minecraft slapyvardžio.",
         "yourself": "Tai jūs.",
         "you_blocked": "Užblokavote šį žmogų. Pirmiausia jį atblokuokite.",
         "limit": "Pasiektas draugų, užklausų arba grupių limitas.",
-        "too_many": "Per greitai. Šiek tiek palaukite ir bandykite dar kartą.",
+        "too_many": "Kol kas per daug bandymų. Bandyk vėliau.",
         "not_friends": "Tai galima daryti tik su draugais.",
         "not_owner": "Tai gali padaryti tik grupės savininkas.",
         "invalid": "To padaryti negalima.",
@@ -8140,7 +8222,8 @@
         "muted": "Moderatorius laikinai uždraudė jums rašyti žinutes.",
         "banned": "Moderatorius uždraudė jums naudotis draugų ir pokalbių funkcijomis.",
         "email_not_confirmed": "Norint naudotis draugų ir pokalbių funkcijomis, reikia patvirtinti el. paštą. Atidarykite mūsų atsiųstą laišką arba skiltyje „Paskyros“ išsiųskite jį dar kartą.",
-        "links_paused": "Nuorodos laikinai išjungtos, nes iš jūsų paskyros ta pati nuoroda buvo išsiųsta daugeliui draugų. Jei tai padarėte ne jūs, pakeiskite „Microsoft“ slaptažodį. Po poros valandų nuorodos vėl veiks."
+        "links_paused": "Nuorodos laikinai išjungtos, nes iš jūsų paskyros ta pati nuoroda buvo išsiųsta daugeliui draugų. Jei tai padarėte ne jūs, pakeiskite „Microsoft“ slaptažodį. Po poros valandų nuorodos vėl veiks.",
+        "no_such_invite": "Šis kvietimas nebeveikia. Paprašyk draugo naujos nuorodos."
       },
       "benefits": {
         "chats": {
@@ -8350,7 +8433,7 @@
       "fenek": {
         "name": "Fenek",
         "role": "Paleidiklio DI pagalbininkas",
-        "preview": "Padėsiu su modais, žaidimo strigtimis ir žaidimu su draugais",
+        "preview": "Padėsiu su modais ir žaidimo strigtimis",
         "tip": "Fenek yra DI pagalbininkas ir gali klysti. Nesiųsk jam slaptažodžių, el. pašto adresų ar telefono numerių.",
         "tipOk": "Supratau",
         "greeting": "Labas! Aš Fenek. Klausk apie įdiegtis, modus, žaidimą su draugais ar žaidimo strigtis – atsakymą rasiu mūsų žinyne.",
@@ -8382,7 +8465,7 @@
           "busy": "Dabar labai daug žaidėjų klausinėja „Fenek“. Pabandyk po minutės.",
           "slow": "Fenek nespėjo atsakyti. Paklausk dar kartą.",
           "muted": "Šiuo metu negali rašyti pokalbiuose.",
-          "banned": "Tavo paskyrai uždrausta naudotis pokalbiais.",
+          "banned": "Su šia paskyra negali naudotis pokalbiais.",
           "email_not_confirmed": "Patvirtink savo el. pašto adresą, kad galėtum paklausti „Fenek“.",
           "invalid": "Šio klausimo išsiųsti nepavyks. Parašyk trumpiau.",
           "server": "Kažkas nepavyko. Pabandyk dar kartą."
@@ -8396,9 +8479,9 @@
         "crashAsk": "Paklausti „Fenek“",
         "crashQuestion": "Mano žaidimas nustojo veikti: {cause}.",
         "crashGame": "Minecraft {version}.",
-        "crashMods": "Panašu, kad kalti šie modai: {mods}.",
+        "crashMods": "Žaidimo strigtį galėjo sukelti šie modai: {mods}.",
         "crashWhat": "Ką daryti?",
-        "suggest": "Pasiūlyti žinynui",
+        "suggest": "Pasiūlyti šį klausimą žinynui",
         "suggestHint": "Komandai bus nusiųstas tik šis klausimas, be tavo vardo ir likusio pokalbio. Pagal tokius klausimus komanda papildo žinyną atsakymais.",
         "suggested": "Ačiū! Komanda pažiūrės, kuo papildyti žinyną.",
         "suggestedMark": "Nusiųsta komandai",
@@ -8424,11 +8507,11 @@
           "memory": "Atmintis žaidimui: {amount}",
           "memoryAuto": "Atmintį parenka paleidiklis",
           "memoryDone": "Žaidimui skirta {amount}",
-          "memoryAutoDone": "Atmintį parenka paleidiklis",
-          "gamepadOn": "Įjungti žaidimą valdikliu",
-          "gamepadOff": "Išjungti žaidimą valdikliu",
-          "gamepadOnDone": "Žaidimas valdikliu įjungtas",
-          "gamepadOffDone": "Žaidimas valdikliu išjungtas",
+          "memoryAutoDone": "Paleidiklis parenka, kiek atminties skirti žaidimui",
+          "gamepadOn": "Įjungti žaidimo valdiklio palaikymą",
+          "gamepadOff": "Išjungti žaidimo valdiklio palaikymą",
+          "gamepadOnDone": "Žaidimo valdiklio palaikymas įjungtas",
+          "gamepadOffDone": "Žaidimo valdiklio palaikymas išjungtas",
           "compatOn": "Įjungti suderinamumo režimą",
           "compatOff": "Išjungti suderinamumo režimą",
           "compatOnDone": "Suderinamumo režimas įjungtas",
@@ -8451,17 +8534,17 @@
           "chooseInstallation": "Pasirinkti įdiegtį",
           "installNoneFits": "„{title}“ netinka nė vienai tavo įdiegčiai",
           "noInstallations": "Dar neturi nė vienos įdiegties",
-          "packWhere": "Bus sukurta atskira įdiegtis",
+          "packWhere": "Modų paketui bus sukurta atskira įdiegtis",
           "pageOpened": "Puslapis atvertas",
-          "graphicsOpengl": "Atvaizduoti žaidimą per OpenGL",
-          "graphicsVulkan": "Atvaizduoti žaidimą per Vulkan",
-          "graphicsGame": "Leisti žaidimui pasirinkti atvaizdavimo būdą",
-          "graphicsDone": "Žaidimas atvaizduojamas per {name}",
-          "graphicsGameDone": "Žaidimas pats pasirenka atvaizdavimo būdą",
+          "graphicsOpengl": "Naudoti OpenGL žaidimo grafikai",
+          "graphicsVulkan": "Naudoti Vulkan žaidimo grafikai",
+          "graphicsGame": "Leisti žaidimui pasirinkti OpenGL arba Vulkan",
+          "graphicsDone": "Žaidimas dabar grafikai naudoja {name}",
+          "graphicsGameDone": "Dabar žaidimas pats pasirenka OpenGL arba Vulkan",
           "graphicsNotOffered": "Tai galima keisti tik Minecraft 26.2 ir naujesnėse versijose",
           "updateMods": "Atnaujinti modus",
           "updateModsDone": "Atnaujinta modų: {count}",
-          "updateModsSome": "Atnaujinta: {count}. Nepavyko atnaujinti: {failed}. Kurių – rasi skiltyje „Modai“",
+          "updateModsSome": "Atnaujinta: {count}. Nepavyko atnaujinti: {failed}. Atverk skiltį „Modai“ ir pamatysi, kurie tai modai",
           "updateModsNone": "Visi modai jau atnaujinti",
           "copy": "Sukurti įdiegties kopiją",
           "copyDone": "Kopija paruošta: {name}",
@@ -8501,23 +8584,23 @@
           "duringGame": "Žaidžiant: {how}",
           "during": {
             "keep_open": "palikti paleidiklį atvertą",
-            "unload_and_return": "paslėpti paleidiklį ir vėl parodyti baigus žaisti",
+            "unload_and_return": "paslėpti paleidiklį ir vėl parodyti išėjus iš žaidimo",
             "close_launcher": "užverti paleidiklį"
           },
-          "startOn": "Paleisti paleidiklį įjungus kompiuterį",
-          "startOff": "Nepaleisti paleidiklio įjungus kompiuterį",
-          "startOnDone": "Paleidiklis paleidžiamas įjungus kompiuterį",
-          "startOffDone": "Paleidiklis nebepaleidžiamas įjungus kompiuterį",
+          "startOn": "Atverti paleidiklį įjungus kompiuterį",
+          "startOff": "Neatverti paleidiklio įjungus kompiuterį",
+          "startOnDone": "Įjungus kompiuterį paleidiklis atsidaro",
+          "startOffDone": "Įjungus kompiuterį paleidiklis nebeatsidaro",
           "discordOn": "Rodyti „Discord“, ką žaidi",
           "discordOff": "Nerodyti „Discord“, ką žaidi",
           "discordOnDone": "„Discord“ rodo, ką žaidi",
           "discordOffDone": "„Discord“ neberodo, ką žaidi",
           "meteredOn": "Atsiklausti prieš atsisiunčiant didelius failus",
           "meteredOff": "Neatsiklausti prieš atsisiunčiant didelius failus",
-          "meteredOnDone": "Prieš atsisiunčiant didelius failus bus atsiklausiama",
-          "meteredOffDone": "Prieš atsisiunčiant didelius failus nebebus atsiklausiama",
+          "meteredOnDone": "Prieš atsisiųsdamas daug duomenų paleidiklis prašys leidimo",
+          "meteredOffDone": "Prieš atsisiųsdamas daug duomenų paleidiklis nebeprašys leidimo",
           "launcherUpdate": "Tikrinti, ar yra nauja paleidiklio versija",
-          "launcherUpdateFound": "Išleista versija {version}: paleidiklis ją pasiūlys viršuje",
+          "launcherUpdateFound": "Išleista versija {version}. Paleidiklį gali atnaujinti lango viršuje",
           "launcherUpdateNone": "Turi naujausią versiją",
           "backup": "Sukurti įdiegties ir jos pasaulių atsarginę kopiją",
           "backupDone": "Atsarginė kopija sukurta",
@@ -8525,12 +8608,12 @@
           "packCode": "Sukurti kodą įdiegčiai su draugais pasidalyti",
           "packCodeDone": "Kodas draugams: {code}",
           "bringIn": "Perkelti įdiegtį iš kito paleidiklio",
-          "diagnostics": "Išsaugoti komandai failą su paleidiklio duomenimis",
+          "diagnostics": "Išsaugoti paleidiklio ataskaitą komandai",
           "diagnosticsDone": "Failas išsaugotas",
           "wear": "Užsidėti „{name}“",
           "wearDone": "Dabar dėvi „{name}“",
           "cosmeticMissing": "Papuošimo „{name}“ nėra",
-          "cosmeticLocked": "„{name}“ tau dar neatrakinta",
+          "cosmeticLocked": "Dar neatrakinai „{name}“",
           "capeMissing": "Neturi apsiausto „{name}“",
           "backupWorld": "Sukurti pasaulio „{name}“ atsarginę kopiją",
           "backupWorldDone": "Pasaulio „{name}“ atsarginė kopija sukurta",
@@ -8547,14 +8630,79 @@
             "not_worked": "Nesuveikė",
             "unclear": "Neaišku"
           },
-          "again": "Atsakyk kitaip",
+          "again": "Bandyti kitą atsakymą",
           "askAgain": "Tai nepadėjo. Atsakyk kitaip."
+        },
+        "team": {
+          "name": "Fenek komanda",
+          "role": "Atsakymas į tavo skundą",
+          "people": "Rašo žmonės, ne robotas",
+          "preview": "Fenek komanda: {text}"
         }
       },
       "safetyTipShort": "Niekam neatskleisk savo slaptažodžio ar kodų iš el. laiškų ir SMS, net draugams.",
       "askTitle": "Prisijunk ir klausk Fenek",
       "askSignedOut": "Tavo klausimą išsaugojome. Prisijungęs jį matysi čia. Paskyra nemokama.",
-      "askFirst": "Jis gali padėti, jei kyla problemų dėl modų, žaidimas netikėtai išsijungia arba nepavyksta žaisti su draugais. Paskyra nemokama."
+      "askFirst": "Jis gali padėti, jei kyla problemų dėl modų, žaidimas netikėtai išsijungia arba nepavyksta žaisti su draugais. Paskyra nemokama.",
+      "bring": {
+        "title": "Draugas dar nesinaudoja Fenek?",
+        "text": "Nusiųsk kvietimą: draugas įsidiegs paleidiklį ir atsidurs tavo draugų sąraše.",
+        "noneTitle": "Fenek nėra žaidėjo slapyvardžiu {nick}",
+        "noneText": "Paklausk draugo, kokį slapyvardį jis čia naudoja. Jis gali skirtis nuo Minecraft slapyvardžio. Jei draugas dar nesinaudoja Fenek, pakviesk jį.",
+        "copy": "Kopijuoti",
+        "copied": "Nukopijuota",
+        "copiedHint": "Dabar įklijuok kvietimą draugui bet kuriame pokalbyje.",
+        "send": "Siųsti draugui",
+        "qr": "QR kodas",
+        "qrHint": "Draugas šalia? Tegul nukreipia telefono kamerą čia.",
+        "message": "Pažaiskime Minecraft kartu! Įsidiek Fenek iš šios nuorodos ir iškart tapsime draugais: {url}",
+        "came": "Atvėrė: {opened}, tapo draugais: {friends}",
+        "more": "Daugiau",
+        "fresh": "Pakeisti nuorodą",
+        "askTitle": "{nick} nori žaisti su tavimi",
+        "askText": "Čia patekai šio žaidėjo kvietimu. Susidraugauk su juo, kad matytumėte, kas ką žaidžia, ir galėtumėte prisijungti prie vienas kito pasaulių.",
+        "askYes": "Pridėti draugą",
+        "askNo": "Ne dabar",
+        "places": {
+          "vk": "VK",
+          "telegram": "Telegram",
+          "whatsapp": "WhatsApp",
+          "line": "LINE",
+          "viber": "Viber",
+          "messenger": "Messenger",
+          "kakaotalk": "KakaoTalk",
+          "zalo": "Zalo",
+          "wechat": "WeChat",
+          "qq": "QQ",
+          "discord": "Discord"
+        },
+        "pasteHint": "Kvietimas nukopijuotas. Įklijuok jį į pokalbį su draugu per {app}.",
+        "failed": "Nepavyko gauti tavo kvietimo nuorodos.",
+        "retry": "Bandyti dar kartą",
+        "renewed": "Nuoroda pakeista. Senoji nebeveikia.",
+        "friendsAlready": "Tu ir {nick} jau esate draugai.",
+        "badTitle": "Šis kvietimas neveikia",
+        "ok": "Supratau",
+        "copyFailed": "Nepavyko nukopijuoti. Bandyk dar kartą.",
+        "rewardFirst": "Kai pirmasis tavo draugas pažais",
+        "rewardMore": "Už pažaidusius draugus ({count})",
+        "tryOn": "Pasimatuoti",
+        "rewardsTitle": "Apdovanojimai už draugus",
+        "rewardNeed": "{count, plural, one {# draugas} few {# draugai} many {# draugo} other {# draugų}}",
+        "rewardGot": "Tavo",
+        "rewardsNote": "Draugas įskaitomas, kai pasinaudoja tavo nuoroda ir pirmą kartą pažaidžia.",
+        "rewardPlayed": "Pažaidė {played} iš {count}",
+        "rewardOf": "{played} iš {count}",
+        "rewardsOpen": "Apdovanojimai",
+        "copyInvite": "Kopijuoti kvietimą",
+        "guestsTitle": "Prisijungė per tavo nuorodą",
+        "guestStates": {
+          "counted": "Pažaidė",
+          "waits": "Dar nežaidė",
+          "known": "Jau turėjo Fenek"
+        },
+        "guestsAll": "Rodyti visus ({count})"
+      }
     },
     "voice": {
       "call": "Skambinti",
@@ -8589,7 +8737,7 @@
       "hours": "{hours} val. {minutes} min",
       "problems": {
         "signed_out": "Dar kartą prisijunkite prie paleidiklio paskyros.",
-        "network": "Nepavyksta sujungti skambučio. Patikrinkite interneto ryšį ir bandykite dar kartą.",
+        "network": "Nepavyksta sujungti skambučio. Patikrink interneto ryšį ir bandyk dar kartą.",
         "not_friends": "Skambinti vieni kitiems gali tik draugai.",
         "muted": "Moderatorius apribojo jūsų teises, todėl kol kas negalite skambinti.",
         "full": "Šiame pokalbyje nebėra vietų.",
@@ -8634,18 +8782,18 @@
         "pushKeyChoose": "Pasirinkti klavišą",
         "pushKeyChange": "Keisti",
         "pushKeyListening": "Paspauskite klavišą arba pelės mygtuką… Esc – atšaukti.",
-        "pushKeyHint": "Laikykite klavišą nuspaudę, kad galėtumėte kalbėti net žaidime. Į jo paspaudimą reaguos ir žaidimas.",
+        "pushKeyHint": "Laikyk klavišą nuspaudęs, kad galėtum kalbėti net žaidime. Į jo paspaudimą reaguos ir žaidimas.",
         "pushKeyMac": "„macOS“ paprašys suteikti paleidikliui leidimą pritaikymo neįgaliesiems nustatymuose. Be šio leidimo klavišas veiks tik paleidiklio lange.",
         "pushKeyNone": "Pasirinkite klavišą. Kol jo nepasirinksite, mikrofonas neįsijungs.",
         "keyWindowOnly": "Sistema neleidžia paleidikliui aptikti klavišo paspaudimų kituose languose, todėl jis veikia tik čia. „macOS“ suteikite paleidikliui leidimą: sistemos nustatymai → privatumas ir sauga → pritaikymas neįgaliesiems.",
         "thresholdValue": "{value} dB",
         "autoGain": "Automatinis garsumo reguliavimas",
-        "autoGainHint": "Tolygiai pagarsina tylų mikrofoną ir prislopina staigius šūksnius.",
+        "autoGainHint": "Tolygiai pagarsina tylų balsą ir prislopina staigius šūksnius.",
         "hotkeys": "Spartieji klavišai",
         "muteKey": "Išjungti mikrofoną",
         "deafenKey": "Išjungti garsą",
         "keyClear": "Pašalinti",
-        "hotkeysHint": "Paspauskite, kad pokalbio metu įjungtumėte arba išjungtumėte, net ir žaisdami. Į klavišo paspaudimą reaguos ir žaidimas."
+        "hotkeysHint": "Šiais klavišais pokalbio metu įjungsi arba išjungsi mikrofoną ir garsą, net ir žaisdamas. Į klavišo paspaudimą reaguos ir žaidimas."
       },
       "keys": {
         "left": "{key} (kairysis)",
@@ -8655,7 +8803,7 @@
         "space": "Tarpas",
         "numpad": "Num {key}"
       },
-      "groupVoice": "Grupės balso pokalbis",
+      "groupVoice": "Balso pokalbis",
       "voiceIn": "Balso pokalbis „{name}“",
       "join": "Prisijungti kalbėti",
       "leave": "Išeiti",
@@ -9454,22 +9602,12 @@
       "createButton": "Sukurti"
     },
     "touch": {
-      "title": "Valdymas telefone",
-      "intro": "Tai šios įdiegties mygtukai, rodomi virš žaidimo. Norėdami juos perkelti, žaidime atverkite meniu ir palieskite „Išdėstymas“.",
-      "none": "Ši įdiegtis neturi savo išdėstymo, todėl žaidime naudojamas visoms įdiegtims išsaugotas arba įprastas išdėstymas.",
-      "preset": "Paruoštas išdėstymas „{name}“.",
-      "own": "Šios įdiegties išdėstymas, pakeistas žaidime: {scheme}.",
-      "broken": "Nepavyko perskaityti išdėstymo failo, todėl žaidime bus naudojamas įprastas išdėstymas.",
+      "title": "Valdymas lietimu",
+      "intro": "Šie mygtukai rodomi virš žaidimo. Juos gali išdėstyti čia arba pačiame žaidime: atverk žaidimo meniu ir paliesk „Išdėstymas“.",
+      "broken": "Išdėstymo failas sugadintas, todėl naudojamas numatytasis išdėstymas.",
       "loading": "Įkeliamas išdėstymas…",
       "presets": "Paruošti išdėstymai",
-      "next": "Įsigalios kitą kartą paleidus žaidimą.",
-      "busy": "Negalima keisti išdėstymo, kol žaidimas paleistas arba diegiamas.",
-      "replace": "Pakeisti šios įdiegties išdėstymą į „{name}“? Jūsų nustatytos mygtukų vietos bus prarastos.",
-      "replaceYes": "Pakeisti",
-      "cancel": "Atšaukti",
-      "drop": "Pašalinti įdiegties išdėstymą",
-      "dropOwn": "Pašalinti šios įdiegties išdėstymą? Žaidime bus naudojamas bendras arba įprastas išdėstymas.",
-      "dropYes": "Pašalinti",
+      "drop": "Atkurti numatytąjį",
       "help": "Kaip naudotis",
       "schemes": {
         "pad": "Kryžmė ir lietimas",
@@ -9489,10 +9627,65 @@
         "usual": "Svirtelė, sprintas ties jos kraštu",
         "bedrock": "Didelis šuolio mygtukas, be sprinto mygtuko",
         "fight": "Taikiklis, dideli „Pulti“ ir „Naudoti“ mygtukai",
-        "build": "„Parinkti bloką“ ir „Sukeisti rankas“ virš šuolio",
+        "build": "„Parinkti bloką“ ir „Sukeisti daiktus rankose“ virš šuolio mygtuko",
         "minimal": "Tik būtiniausi mygtukai, didesnis skaidrumas",
         "left": "Svirtelė dešinėje",
         "large": "Visi mygtukai 1,3 karto didesni"
+      },
+      "arrange": "Išdėstyti mygtukus",
+      "share": "Dalytis",
+      "load": "Įkelti",
+      "more": "Daugiau",
+      "forAll": "Naudoti visose įdiegtyse",
+      "running": "Žaidimas paleistas. Kol kas perkelk mygtukus pačiame žaidime: meniu → „Išdėstymas“.",
+      "done": "Išdėstymas pritaikytas",
+      "undo": "Atšaukti",
+      "saveFailed": "Išdėstymo išsaugoti nepavyko. Liko ankstesnis.",
+      "ownKeys": "{count, plural, =0 {Savų mygtukų nėra} one {# savas mygtukas} few {# savi mygtukai} many {# savo mygtuko} other {# savų mygtukų}}",
+      "facts": "{scheme} · {keys}",
+      "shareWindow": {
+        "title": "Dalytis išdėstymu",
+        "lead": "Draugui į pokalbį",
+        "send": "Siųsti",
+        "sendTo": "Siųsti išdėstymą: {name}",
+        "signedOut": "Prisijunk prie paleidiklio paskyros, kad galėtum nusiųsti išdėstymą draugui.",
+        "noFriends": "Draugų dar nėra. Pridėk draugų arba nusiųsk išdėstymą kaip failą.",
+        "nothing": "Žaidėjo tokiu slapyvardžiu nėra.",
+        "file": "Kaip failą",
+        "saved": "Išsaugota",
+        "code": "Kopijuoti kodą",
+        "copied": "Nukopijuota",
+        "tooLong": "Šis išdėstymas per didelis pokalbio žinutei. Siųsk jį kaip failą.",
+        "message": "Mano lietimo mygtukų išdėstymas"
+      },
+      "loadWindow": {
+        "title": "Įkelti išdėstymą",
+        "text": "Fenek failas arba kodas, taip pat išdėstymas iš Zalith Launcher, PojavLauncher, Amethyst, MojoLauncher arba FCL.",
+        "pick": "Pasirinkti failą",
+        "paste": "Įklijuoti kodą",
+        "wrongFile": "Šiame faile nėra mygtukų išdėstymo. Pasirink failą, kurį išsaugojo tavo paleidiklis.",
+        "wrongCode": "Nukopijuotas tekstas nėra išdėstymo kodas. Nukopijuok visą kodą ir vėl jį įklijuok.",
+        "newer": "Šis išdėstymas sukurtas naujesnėje {launcher} versijoje. Fenek dar negali jo perskaityti."
+      },
+      "got": {
+        "from": "Išdėstymą atsiuntė {name}",
+        "lost": "{count, plural, one {Neperkeltas # mygtukas} few {Neperkelti # mygtukai} many {Neperkelta # mygtuko} other {Neperkelta # mygtukų}}",
+        "lostNames": "{names}: Fenek šias funkcijas valdo savaip.",
+        "where": "Kur naudoti",
+        "all": "Visose įdiegtyse",
+        "put": "Naudoti šį išdėstymą",
+        "running": "Žaidimas paleistas. Užverk jį, kad galėtum naudoti šį išdėstymą.",
+        "failed": "Išdėstymo pakeisti nepavyko. Liko ankstesnis.",
+        "again": "Bandyti dar kartą",
+        "fromLauncher": "Išdėstymas iš {launcher}"
+      },
+      "chat": {
+        "yours": "Pasidalijai išdėstymu",
+        "look": "Peržiūrėti",
+        "phone": "Gali naudoti jį telefone.",
+        "broken": "Sugadintas išdėstymas",
+        "brokenText": "Paprašyk draugo atsiųsti jį dar kartą.",
+        "preview": "Mygtukų išdėstymas"
       }
     },
     "undoChange": {
@@ -9993,7 +10186,11 @@
         "catalogProject": "Iš modų katalogo",
         "pushMessage": "Draugas atsiuntė tau žinutę",
         "pushCall": "Tau skambina draugas",
-        "pushChannel": "Draugų žinutės"
+        "pushChannel": "Draugų žinutės",
+        "inviteJoined": "prisijungė per tavo nuorodą ir dabar yra tavo draugas",
+        "inviteReward": "Naujas papuošalas",
+        "pushJoined": "Draugas prisijungė tavo kvietimu",
+        "pushReward": "Draugas pažaidė, o tu gavai papuošalą"
       },
       "worlds": {
         "open": "Pasaulis atvertas",
@@ -10095,7 +10292,11 @@
         "whereGame": "Žaidime",
         "whereMenus": "Meniu",
         "whereBoth": "Visur",
-        "keyTogether": "Paspaudžiami klavišai"
+        "keyTogether": "Paspaudžiami klavišai",
+        "leave": "Išsaugoti išdėstymą?",
+        "leaveDrop": "Neišsaugoti",
+        "leaveKeep": "Išsaugoti",
+        "notKept": "Nepavyko išsaugoti išdėstymo. Paliesk „Atlikta“ dar kartą"
       },
       "phoneControls": {
         "pause": "Pauzė",
@@ -10110,7 +10311,7 @@
         "sprint": "Bėgti",
         "inventory": "Inventorius",
         "drop": "Išmesti",
-        "swap": "Sukeisti rankas",
+        "swap": "Sukeisti daiktus rankose",
         "players": "Žaidėjai",
         "pick": "Paimti bloką",
         "screenshot": "Ekrano nuotrauka",
@@ -10125,7 +10326,8 @@
         "pointer": "Žymeklis",
         "swimDown": "Nerti",
         "flyDown": "Žemyn",
-        "dismount": "Nulipti"
+        "dismount": "Nulipti",
+        "mods": "Modai"
       },
       "phoneSettings": {
         "settings": "Nustatymai",
@@ -10307,6 +10509,41 @@
         "noBrowser": "Šiame telefone nėra naršyklės nuorodai atidaryti.",
         "help": "Pagalba",
         "close": "Uždaryti"
+      },
+      "phoneMods": {
+        "zoom": "Priartinimas",
+        "card": "Kortelė",
+        "chests": "Skrynios",
+        "runes": "Runos",
+        "backpack": "Kuprinė",
+        "lights": "Šviesa",
+        "physics": "Fizika",
+        "health": "Sveikata",
+        "shaders": "Šeideriai",
+        "nemesis": "Nemezidė",
+        "elytra": "Antsparniai",
+        "eating": "Valgymas",
+        "sounds": "Garsai",
+        "christmas": "Kalėdos",
+        "ledger": "Pasaulio žurnalas",
+        "map": "Žemėlapis",
+        "voice": "Balsas",
+        "emotes": "Emocijos",
+        "roll": "Kūlverstis"
+      },
+      "phoneTips": {
+        "slowStart": "Pirmąsias kelias minutes pasaulyje gali trūkčioti vaizdas, kol telefonas kuria aplinkui esančią vietovę. Paskui žaidimas veiks sklandžiau.",
+        "slowGame": "Žaidimas stringa? Pristabdyk jį, paliesk Fenek mygtuką „{controls}“ ir sumažink žaidimo skiriamąją gebą.",
+        "fastScreen": "Tavo ekranas gali veikti {hz} Hz dažniu. Pristabdyk žaidimą, paliesk Fenek mygtuką „{controls}“, tada skiltyje „{rate}“ pasirink „{max}“.",
+        "gyro": "Gali apsidairyti sukdamas telefoną. Pristabdyk žaidimą, paliesk Fenek mygtuką „{controls}“, tada „{gyro}“.",
+        "gamepad": "Gali keisti žaidimų valdiklio mygtukų paskirtį. Pristabdyk žaidimą, paliesk Fenek mygtuką „{controls}“, tada „{gamepad}“.",
+        "mods": "Fenek sudėjo tavo modų mygtukus po mygtuku „{mods}“. Pristabdyk žaidimą ir paliesk „{layout}“, kad mėgstamus mygtukus iškeltum į ekraną.",
+        "friends": "Nori pasikviesti draugą į savo pasaulį? Pristabdyk žaidimą ir paliesk Fenek mygtuką „{invite}“. Draugas prisijungs per internetą.",
+        "layout": "Gali perkelti lietimo mygtukus ir keisti jų dydį. Pristabdyk žaidimą ir paliesk Fenek mygtuką „{layout}“.",
+        "bedrock": "Pripratęs prie Bedrock? Pristabdyk žaidimą, paliesk Fenek mygtuką „{controls}“, tada „{layouts}“ ir pasirink „{bedrock}“.",
+        "stack": "Atvėręs skrynią, įjunk Fenek mygtuką „{shift}“: palietus persikels visa krūvelė.",
+        "scroll": "Žaidimo meniu sąrašus slink dviem pirštais.",
+        "fps": "Nori matyti FPS? Pristabdyk žaidimą, paliesk Fenek mygtuką „{controls}“ ir įjunk „{fps}“."
       }
     },
     "accountSafety": {
@@ -10314,11 +10551,11 @@
       "menu": "Paskyros apsauga",
       "menuHint": "Kaip atgauti paskyrą be el. pašto",
       "title": "Paskyros apsauga",
-      "help": "Jei pamiršite slaptažodį ir negalėsite prisijungti prie el. pašto, šios priemonės padės atgauti paskyrą.",
+      "help": "Jei pamirši slaptažodį ir negalėsi prisijungti prie el. pašto, šios priemonės padės atgauti paskyrą. Paleidiklis pats įsimena tavo įrenginius, tad nieko nustatyti nereikia.",
       "adult": "Suaugusiojo el. paštas",
       "adultNone": "Nepridėtas",
-      "adultWaiting": "{email}, dar nepatvirtintas",
-      "adultLeaving": "{email}, pašalinsime {date}",
+      "adultWaiting": "Nepatvirtintas: {email}",
+      "adultLeaving": "{email} pašalinsime {date}",
       "adultAdd": "Pridėti",
       "adultField": "Vieno iš tėvų ar kito suaugusiojo el. paštas",
       "adultSend": "Siųsti nuorodą",
@@ -10348,10 +10585,10 @@
       "forget": "Pamiršti",
       "forgetHint": "Šiuo įrenginiu nebebus galima atgauti paskyros",
       "askTitle": "Kažkas bando atgauti jūsų paskyrą",
-      "askLead": "Jei to nesustabdysite, šis asmuo gaus naują slaptažodį, o jūs būsite atjungti nuo paskyros visuose įrenginiuose.",
+      "askLead": "Jei nesustabdysi paskyros atkūrimo, šis žmogus gaus naują slaptažodį, o tu būsi atjungtas nuo paskyros visuose įrenginiuose.",
       "askFrom": "Iš kur",
       "askDevice": "Įrenginys",
-      "askEnds": "Kada",
+      "askEnds": "Atkūrimo data",
       "askStop": "Sustabdyti, tai ne aš",
       "askMine": "Tai aš",
       "askStopped": "Sustabdėme. Paskyra lieka jūsų. Jei kas nors žino jūsų slaptažodį, pakeiskite jį.",
@@ -10415,7 +10652,7 @@
       "noneGame": "Pasiekimai čia atsiras, kai įsidiegsi 1.12 ar naujesnę versiją.",
       "noneMods": "Pažaisk su modais, turinčiais savų pasiekimų, ir jie atsiras čia.",
       "noneHere": "Čia kol kas nieko nėra.",
-      "failed": "Nepavyko įkelti pasiekimų.",
+      "failed": "Nepavyko įkelti tavo pasiekimų",
       "earned": "Gauta",
       "place": "„{world}“ · {instance} · {date}",
       "toastAll": "Visi pasiekimai",
@@ -10516,13 +10753,25 @@
         "artist": {
           "name": "Dailininkas",
           "how": "Fenek komanda skiria už Fenek skirtus piešinius"
+        },
+        "invite_friend": {
+          "name": "Kuo daugiau, tuo smagiau",
+          "how": "Pakviesk draugą į Fenek ir palauk, kol jis pirmą kartą pažais"
+        },
+        "invite_friends_3": {
+          "name": "Sava komanda",
+          "how": "Nusiųsk savo nuorodą, kad Fenek išbandytų {count, plural, one {# draugas} few {# draugai} many {# draugo} other {# draugų}}"
+        },
+        "invite_friends_5": {
+          "name": "Kompanijos siela",
+          "how": "Nusiųsk savo nuorodą, kad Fenek išbandytų {count, plural, one {# draugas} few {# draugai} many {# draugo} other {# draugų}}"
         }
       },
       "byNick": "Rodyti prie slapyvardžio",
       "byNickHint": "Draugai matys iki trijų ženklelių šalia tavo slapyvardžio skiltyje „Draugai“ ir pokalbiuose.",
       "byNickFull": "Jau pasirinkti trys ženkleliai. Nuimk vieną, kad galėtum rodyti šį.",
       "byNickFailed": "Nepavyko išsaugoti. Po minutės bandyk dar kartą.",
-      "byNickEmail": "Draugai matys ženklelius prie tavo slapyvardžio, kai patvirtinsi el. paštą. Atverk nuorodą mūsų atsiųstame laiške ir paspausk „Tikrinti dar kartą“.",
+      "byNickEmail": "Kai patvirtinsi el. paštą, draugai matys ženklelius prie tavo slapyvardžio.",
       "badgesLabel": "Ženkleliai: {names}",
       "rewards": {
         "title": "Apdovanojimai",
@@ -10559,7 +10808,8 @@
         "controlsHint": "Vilk, kad pasuktum · vilk dešiniuoju mygtuku, kad pastumtum · slink ratuką, kad keistum mastelį · dukart spustelėk, kad atkurtum pradinį vaizdą",
         "signInWear": "Prisijunk ir užsidėk"
       },
-      "helpTip": "Pasiekimai suskirstyti į tris korteles: „Paleidiklis“, „Minecraft“ ir „Modai“. Spustelėk bet kurį apdovanojimą ar trofėjų ir pasimatuok jį 3D vaizde. Gali užsidėti iki 3 trofėjų, o prie slapyvardžio rodyti iki 3 ženklelių."
+      "helpTip": "Pasiekimai suskirstyti į tris korteles: „Paleidiklis“, „Minecraft“ ir „Modai“. Spustelėk bet kurį apdovanojimą ar trofėjų ir pasimatuok jį 3D vaizde. Gali užsidėti iki 3 trofėjų, o prie slapyvardžio rodyti iki 3 ženklelių.",
+      "failedText": "Bandyk dar kartą. Jei tai nepadės, paleisk paleidiklį iš naujo."
     },
     "space": {
       "title": "Trūksta vietos",
@@ -10683,6 +10933,40 @@
       "setupNickText": "Žaidimą turi, bet be slapyvardžio jis nepasileis.",
       "setupXbox": "Liko susikurti Xbox profilį",
       "savedRestrictedText": "Paprašyk suaugusiojo Microsoft šeimos parametruose leisti žaisti internetu."
+    },
+    "filming": {
+      "title": "Sukurti filmavimo pasaulį",
+      "text": "Naujas pasaulis, kuriame jau pastatytos visos scenos. Išsirink sceną iš sąrašo ir pradėk filmuoti.",
+      "worlds": "Kur filmuosime?",
+      "others": "Kitos vietos",
+      "facts": "Scenų: {scenes} · Minecraft {game} · {loader}",
+      "finding": "Ieškoma filmavimo vietų…",
+      "picture": "Įkeliama nuotrauka…",
+      "noPlaces": "Nepavyko įkelti filmavimo vietų. Po akimirkos bandyk dar kartą.",
+      "making": "Diegiamas modas, kuriamas pasaulis…",
+      "failed": "Nepavyko sukurti filmavimo pasaulio.",
+      "create": "Sukurti",
+      "ready": "Tavo filmavimo pasaulis paruoštas",
+      "installation": "Filmavimas: {mod}",
+      "place": "Pasaulis: {name}",
+      "readyText": "Žaidime scenų sąrašas atsivers savaime. Vėliau paspausk kompasą savo inventoriuje.",
+      "play": "Žaisti",
+      "cancel": "Atšaukti",
+      "close": "Užverti",
+      "lands": {
+        "badlands": "Uolėtieji tyrlaukiai",
+        "cherry": "Vyšnių kalva",
+        "desert": "Dykuma",
+        "forest": "Tamsusis miškas",
+        "jungle": "Džiunglės",
+        "meadow": "Pieva",
+        "mushroom": "Grybų sala",
+        "peaks": "Snieguotos viršūnės",
+        "rocks": "Uolų skardžiai",
+        "savanna": "Savana",
+        "snow": "Snieguotoji lyguma",
+        "taiga": "Taiga"
+      }
     }
   },
   "errors": {
@@ -11279,7 +11563,6 @@
     "Couldn’t find the system settings folder.": "Nežinoma sistemos nustatymų aplanko vieta.",
     "The system's random number generator failed.": "Sutriko sistemos atsitiktinių skaičių generatorius.",
     "Couldn’t start the test process.": "Nepavyko paleisti bandomojo proceso.",
-    "Couldn’t read the touch layout.": "Nepavyko perskaityti jutiklinio valdymo išdėstymo.",
     "Couldn’t save the touch layout.": "Nepavyko išsaugoti jutiklinio valdymo išdėstymo.",
     "The transfer was stopped.": "Perkėlimas sustabdytas.",
     "Couldn’t set up the tunnel.": "Nepavyko sukonfigūruoti tunelio.",
@@ -11383,7 +11666,7 @@
     "This pack code no longer works. Ask for a new one.": "Šis kodas nebeveda į modų paketą. Paprašykite naujo.",
     "This code is now for a different version of the pack. Enter the code again.": "Šis kodas dabar veda į kitą modų paketo versiją. Atverkite kodą dar kartą.",
     "Couldn’t find this collection. Only public collections can be read, so check that it isn’t private.": "Ši kolekcija nerasta. Galima skaityti tik viešas kolekcijas: patikrinkite, ar ji nėra privati.",
-    "This computer has {physicalMib} MiB of memory. The game ({gameMib} MiB), the world server ({serverMib} MiB) and the system ({reserveMib} MiB) need more. Give the server or the game less memory.": "Šiame kompiuteryje yra {physicalMib} MiB atminties. Žaidimui ({gameMib} MiB), pasaulio serveriui ({serverMib} MiB) ir sistemai ({reserveMib} MiB) reikia daugiau. Skirkite serveriui arba žaidimui mažiau atminties.",
+    "This computer has {physicalMib} MiB of memory. An open world needs at least {neededMib} MiB: {gameMib} for the game, {serverMib} for the world and {reserveMib} for the system.": "Šiame kompiuteryje yra {physicalMib} MiB atminties. Atvertam pasauliui reikia bent {neededMib} MiB: {gameMib} žaidimui, {serverMib} pasauliui ir {reserveMib} sistemai.",
     "This computer is already in a room. Leave it first.": "Šis kompiuteris jau yra kambaryje. Pirmiausia iš jo išeikite.",
     "This computer isn’t connected to a home network.": "Šis kompiuteris neprijungtas prie namų tinklo.",
     "This computer reports {physicalMib} MiB of memory, which leaves less than {minHeapMib} MiB for the game after memory is set aside for the system.": "Kompiuteris nurodo turintis {physicalMib} MiB atminties. Atidėjus atminties sistemai, žaidimui lieka mažiau nei {minHeapMib} MiB.",
@@ -11806,6 +12089,18 @@
     "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "Šio kambario modų paketo įdiegti negalima, nes jame yra į sąrašą neįtrauktų modų. Paprašyk savininko iš naujo atverti pasaulį su modais.",
     "Your device’s clock is wrong. Set the right date and time, then try again.": "Tavo įrenginio laikrodis rodo neteisingą laiką. Nustatyk teisingą datą ir laiką ir bandyk dar kartą.",
     "There’s nothing to bring in here. Choose another launcher’s folder, a mods folder or a zip with a world.": "Čia nėra ko perkelti. Pasirink kito paleidiklio aplanką, aplanką su modais arba zip failą su pasauliu.",
-    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "Šis pasaulis sukurtas telefonams ir konsolėms skirtoje „Minecraft“ versijoje (Bedrock Edition). Java Edition jo atidaryti negali."
+    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "Šis pasaulis sukurtas telefonams ir konsolėms skirtoje „Minecraft“ versijoje (Bedrock Edition). Java Edition jo atidaryti negali.",
+    "Your account has already shared 15 new files today. Try again tomorrow.": "Iš tavo paskyros šiandien jau išsiųsta 15 naujų failų. Bandyk dar kartą rytoj.",
+    "Couldn’t open the layout editor.": "Nepavyko atverti išdėstymo rengyklės.",
+    "Couldn’t save the file.": "Nepavyko išsaugoti failo.",
+    "This is not a touch layout.": "Tai ne lietimo mygtukų išdėstymas.",
+    "This layout change can’t be undone anymore.": "Šio išdėstymo pakeitimo atšaukti nebegalima.",
+    "Touch controls are only on a phone.": "Valdymas lietimu galimas tik telefone.",
+    "Couldn’t load this place’s picture.": "Nepavyko įkelti šios vietos nuotraukos.",
+    "The mod couldn’t be added to this installation.": "Nepavyko pridėti modo prie šios įdiegties.",
+    "The mod has no version for this Minecraft version yet.": "Šiai Minecraft versijai tinkamos modo versijos dar nėra.",
+    "This filming world is no longer there.": "Šio filmavimo pasaulio nebėra.",
+    "This filming world needs a different Minecraft version or mod loader than this installation has.": "Šiam filmavimo pasauliui reikia kitos Minecraft versijos arba kito modų įkėliklio nei šioje įdiegtyje.",
+    "This mod has no filming world.": "Šis modas neturi filmavimo pasaulio."
   }
 }

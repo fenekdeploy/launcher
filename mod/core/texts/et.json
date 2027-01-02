@@ -12,6 +12,8 @@
   "rejoin.back": "Liitute maailmaga automaatselt uuesti. Midagi pole vaja vajutada.",
   "rejoin.closed": "Maailma omanik sulges maailma või jooksis selle server liiga tihti kokku. Tagasi saab tulla, kui maailm taas avatakse.",
   "rejoin.closedTitle": "Maailm on suletud",
+  "rejoin.lostTitle": "Ühendus maailmaga katkes",
+  "rejoin.lostWhy": "Teie või maailma omaniku internetiühendus katkes.",
   "rejoin.menu": "Tagasi menüüsse",
   "rejoin.title": "Maailm taaskäivitub…",
   "rejoin.waited": "Ootame {time}",

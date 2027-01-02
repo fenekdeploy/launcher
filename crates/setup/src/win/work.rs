@@ -10,7 +10,7 @@ use std::time::{Duration, Instant};
 
 use crate::engine::{self, Disk, Failure as EngineFailure};
 use crate::found::{self, Bases, Found};
-use crate::outcome::Webview;
+use crate::outcome::{self, Webview};
 use crate::plan::{FolderState, Folders, Plan};
 use crate::sys;
 use crate::ui::layout::{Failure, Phase, WebviewProgress};
@@ -260,6 +260,13 @@ fn work(
         plan.choose_language(lang);
     }
     let plan = &plan;
+    let result = result.map_err(|e| match e {
+        EngineFailure::Package(code) => {
+            let free = super::shell::free_space(&plan.program_dir).map(|(_, free)| free);
+            EngineFailure::Package(outcome::package_code(code, free, expected))
+        }
+        other => other,
+    });
     if let Err(e) = result.and_then(|()| engine::finish(plan)) {
         return failed(shared, e);
     }
@@ -277,10 +284,12 @@ fn work(
     if !plan.run {
         return Stage::Done;
     }
-    if engine::open_launcher(plan) {
-        Stage::Done
-    } else {
-        Stage::NotOpened
+    match engine::open_launcher(plan) {
+        Ok(()) => Stage::Done,
+        Err(code) => {
+            lock(shared).code = Some(i64::from(code));
+            Stage::NotOpened
+        }
     }
 }
 
@@ -497,7 +506,12 @@ pub fn check_webview(arm64: bool, mirror: bool) -> u8 {
 
 /// Ends on an engine's failure, its number kept for the statistics.
 fn failed(shared: &Mutex<Shared>, e: EngineFailure) -> Stage {
-    lock(shared).code = code_of(&e);
+    let code = code_of(&e);
+    crate::log::line(&format!(
+        "install_failed code={}",
+        code.map_or_else(|| "none".to_owned(), |c| c.to_string())
+    ));
+    lock(shared).code = code;
     Stage::Failed(failure(e))
 }
 
@@ -533,16 +547,20 @@ pub fn is_fresh(plan: &Plan) -> bool {
 const WEBVIEW_INSTALL_LIMIT: Duration = Duration::from_secs(15 * 60);
 
 /// Waits for `child` at most `limit`; past it, ends it. Its exit code, if it ended.
-fn wait_bounded(mut child: std::process::Child, limit: Duration) -> Option<i32> {
+pub(super) fn wait_bounded(mut child: std::process::Child, limit: Duration) -> Option<i32> {
     let until = Instant::now() + limit;
     loop {
         match child.try_wait() {
             Ok(Some(status)) => return status.code(),
             Ok(None) if Instant::now() < until => std::thread::sleep(Duration::from_millis(250)),
             Ok(None) => {
-                crate::log::line("webview_install timeout");
+                crate::log::line("child timeout");
                 let _ = child.kill();
-                let _ = child.wait();
+                // Its files are free once it is gone; one stuck in Windows itself is left.
+                let gone = Instant::now() + Duration::from_secs(5);
+                while matches!(child.try_wait(), Ok(None)) && Instant::now() < gone {
+                    std::thread::sleep(Duration::from_millis(50));
+                }
                 return None;
             }
             Err(_) => return None,

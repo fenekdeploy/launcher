@@ -12,6 +12,8 @@
   "rejoin.back": "您会自动重新进入世界，无需点击任何按钮。",
   "rejoin.closed": "房主关闭了世界，或服务器崩溃过于频繁。请等世界重新开放后再回来。",
   "rejoin.closedTitle": "世界已关闭",
+  "rejoin.lostTitle": "与世界的连接已断开",
+  "rejoin.lostWhy": "您或房主的网络断开了。",
   "rejoin.menu": "返回菜单",
   "rejoin.title": "世界正在重启…",
   "rejoin.waited": "已等待 {time}",

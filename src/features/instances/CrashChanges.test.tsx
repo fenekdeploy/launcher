@@ -203,4 +203,82 @@ describe('CrashChanges', () => {
     fireEvent.click(screen.getByRole('button', { name: /world/i }));
     expect(onOpenBackups).toHaveBeenCalled();
   });
+
+  // Every kind of change in one list, as a long pause between two games leaves it.
+  it('names every kind of change, and puts back what it can', async () => {
+    mockIPC((cmd) => {
+      if (cmd === 'use_launcher_java') throw new Error('The disk is full.');
+      return null;
+    });
+    const rows: RunChange[] = [
+      { kind: 'modReplaced', name: 'Iris', from: '1.8.0', back: { project: 'iris', version: 'v' } },
+      { kind: 'modRemoved', name: 'JourneyMap' },
+      { kind: 'modOn', name: 'Jade' },
+      { kind: 'modOff', name: 'Lithium', file: 'mods/lithium.jar' },
+      { kind: 'loader', from: 'Fabric 0.16.9', to: 'Fabric 0.17.0' },
+      { kind: 'liteloader', from: '', to: '1.12.2' },
+      { kind: 'game', from: '1.21.1', to: '1.21.4' },
+      { kind: 'java', name: 'launcher>launcher', from: '17', to: '21' },
+      { kind: 'gameArgs' },
+      ...['graphics', 'compat', 'smooth', 'gamepad'].map((name): RunChange => ({
+        kind: 'switch',
+        name,
+        from: '',
+        to: 'on',
+      })),
+      { kind: 'packAdded', name: 'Faithful 64x' },
+      { kind: 'packRemoved', name: 'Bare Bones' },
+      { kind: 'packChanged', name: 'Fresh Animations' },
+      { kind: 'configAdded', name: 'config/sodium.json' },
+      { kind: 'configRemoved', name: 'config/iris.properties' },
+      { kind: 'configChanged', name: 'config/jade.json' },
+      { kind: 'launcher', from: '1.2.9', to: '1.3.0' },
+    ];
+    show({ ...base, changes: { since: '2026-11-12T18:00:00Z', items: rows } });
+    const list = screen.getAllByRole('listitem');
+    expect(list).toHaveLength(rows.length);
+    for (const row of list) expect(row.textContent).not.toMatch(/\{|undefined/);
+    fireEvent.click(screen.getByRole('button', { name: 'Turn on' }));
+    await waitFor(() => {
+      expect(screen.queryByRole('button', { name: 'Turn on' })).toBeNull();
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Java 17/ }));
+    expect(await screen.findByText(/disk is full/)).toBeVisible();
+  });
+
+  it('offers the mod’s update, and says the guard is on already', async () => {
+    mockIPC((cmd) =>
+      cmd === 'mods_fix'
+        ? {
+            modId: 'alexsmobs',
+            projectId: 'p',
+            title: 'Alex’s Mobs',
+            icon: null,
+            versionId: 'v2',
+            number: '2',
+            installed: 'mods/alexsmobs.jar',
+            replaces: null,
+          }
+        : null,
+    );
+    render(
+      <CrashChanges
+        instance={instanceFixture({ id: 'i-1', guard: true, guardOffered: true })}
+        diagnosis={{
+          ...base,
+          changes: { since: '2026-11-12T18:00:00Z', items: [] },
+          inWorld: {
+            world: 'Home',
+            folder: 'home',
+            mod: { id: 'alexsmobs', name: 'Alex’s Mobs', version: '1.22.9', by: 'thing' },
+          },
+        }}
+        busy={false}
+        onOpenBackups={vi.fn()}
+      />,
+    );
+    expect(await screen.findByRole('button', { name: /Update/ })).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: /^Help: / }));
+    expect(screen.getByRole('tooltip')).toBeVisible();
+  });
 });

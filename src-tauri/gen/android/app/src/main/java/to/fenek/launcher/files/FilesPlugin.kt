@@ -56,6 +56,11 @@ class PlaceArgs {
 }
 
 @InvokeArg
+class ShareTextArgs {
+  var text: String = ""
+}
+
+@InvokeArg
 class ShareArgs {
   var path: String = ""
   var type: String = "application/octet-stream"
@@ -322,17 +327,32 @@ class FilesPlugin(private val activity: Activity) : Plugin(activity) {
       send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
       val chooser = Intent.createChooser(send, null)
       chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-      // Started on the UI thread after this answer: a failure there would end the app.
-      activity.runOnUiThread {
-        try {
-          MainActivity.screen(activity).startActivity(chooser)
-        } catch (_: Exception) {
-          // Nothing on the phone shares (a work profile, a kiosk): nothing opens.
-        }
-      }
+      openShare(chooser)
       invoke.resolve(JSObject())
     } catch (_: Exception) {
       invoke.resolve(JSObject().put("problem", "failed"))
+    }
+  }
+
+  /** Android's share sheet for a few words of the core's: an invite to a friend. */
+  @Command
+  fun shareText(invoke: Invoke) {
+    val args = invoke.parseArgs(ShareTextArgs::class.java)
+    val send = Intent(Intent.ACTION_SEND)
+    send.type = "text/plain"
+    send.putExtra(Intent.EXTRA_TEXT, args.text)
+    openShare(Intent.createChooser(send, null))
+    invoke.resolve(JSObject())
+  }
+
+  // Started on the UI thread after the answer: a failure there would end the app.
+  private fun openShare(chooser: Intent) {
+    activity.runOnUiThread {
+      try {
+        MainActivity.screen(activity).startActivity(chooser)
+      } catch (_: Exception) {
+        // Nothing on the phone shares (a work profile, a kiosk): nothing opens.
+      }
     }
   }
 

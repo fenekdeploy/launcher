@@ -114,6 +114,11 @@ pub const KINDS: &[(&str, u64)] = &[
     // Loader builds this launcher would refuse to install:
     // `shared/refused-builds.json`.
     ("refused-builds", 128 * 1024),
+    // The loaders' installer tools whose steps the launcher does itself:
+    // `shared/loader-tools.json`.
+    ("loader-tools", 32 * 1024),
+    // The Studio mods' filming worlds, fetched only for their window ([`ON_DEMAND`]).
+    ("filming", 512 * 1024),
 ];
 /// The phone's Javas.
 pub const PHONE_RUNTIMES: &str = "phone-runtimes";
@@ -181,6 +186,13 @@ pub const BROKEN_MODS: &str = "broken-mods";
 pub const BROKEN_DRIVERS: &str = "broken-drivers";
 /// Loader builds the launcher would refuse to install.
 pub const REFUSED_BUILDS: &str = "refused-builds";
+/// The loaders' installer tools whose steps the launcher does itself.
+pub const LOADER_TOOLS: &str = "loader-tools";
+/// The Studio mods' filming worlds.
+pub const FILMING: &str = "filming";
+/// Kinds only a few people need: [`refresh`] leaves them out, and [`refresh_one`] asks for one
+/// when its window opens.
+const ON_DEMAND: &[&str] = &[FILMING];
 /// Where they are on the update server: `<PATH_PREFIX><kind>.json`.
 pub const PATH_PREFIX: &str = "/v1/signed/";
 /// The serial index on the update server (`{"serials": {"<kind>": <serial>}}`).
@@ -413,22 +425,26 @@ fn parse_index(bytes: &[u8]) -> Option<BTreeMap<String, u64>> {
     Some(parsed.serials)
 }
 
-/// Returns the platform-active `(kind, max_bytes)` entries whose index serial
-/// is newer than the active verified copy (or not yet loaded/expired).
+/// Whether the index names a serial of `kind` newer than the active verified copy, or that
+/// copy is missing or expired.
+fn is_newer(serials: &BTreeMap<String, u64>, kind: &str, at: u64) -> bool {
+    serials.get(kind).is_some_and(|&index_serial| {
+        index_serial > 0
+            && (current_at(kind, at).is_none()
+                || serial_in_use(kind).is_none_or(|in_use| index_serial > in_use))
+    })
+}
+
+/// The platform-active `(kind, max_bytes)` entries every launcher keeps up to date and that
+/// have something newer.
 fn kinds_to_fetch(serials: &BTreeMap<String, u64>, at: u64) -> Vec<(&'static str, u64)> {
     KINDS
         .iter()
         .copied()
         .filter(|(kind, _)| {
-            if !active_on_this_platform(kind) {
-                return false;
-            }
-            let Some(&index_serial) = serials.get(*kind) else {
-                return false;
-            };
-            index_serial > 0
-                && (current_at(kind, at).is_none()
-                    || serial_in_use(kind).is_none_or(|in_use| index_serial > in_use))
+            active_on_this_platform(kind)
+                && !ON_DEMAND.contains(kind)
+                && is_newer(serials, kind, at)
         })
         .collect()
 }
@@ -490,21 +506,45 @@ pub async fn refresh(
     };
     let mut out = Vec::new();
     for (kind, max) in kinds_to_fetch(&serials, now()) {
-        if let Some(bytes) = fetch(client, kind, max).await {
-            let root = root.clone();
-            let key = public_key.to_owned();
-            let taken = match bytes {
-                Some(bytes) => {
-                    tokio::task::spawn_blocking(move || take(&root, &key, kind, &bytes, now()))
-                        .await
-                        .unwrap_or(Taken::Same)
-                }
-                None => Taken::Refused,
-            };
+        if let Some(taken) = fetch_and_take(root, client, public_key, kind, max).await {
             out.push((kind, taken));
         }
     }
     out
+}
+
+/// Brings one kind of [`ON_DEMAND`] up to date, for the window that is about to read it.
+/// Without an answer the copy kept from the last time stays in use.
+pub async fn refresh_one(
+    root: &DataRoot,
+    client: &PublicClient,
+    public_key: &str,
+    kind: &'static str,
+) {
+    let Some(serials) = fetch_index(client).await else {
+        return;
+    };
+    if let Some(max) = max_bytes(kind).filter(|_| is_newer(&serials, kind, now())) {
+        fetch_and_take(root, client, public_key, kind, max).await;
+    }
+}
+
+async fn fetch_and_take(
+    root: &DataRoot,
+    client: &PublicClient,
+    public_key: &str,
+    kind: &'static str,
+    max: u64,
+) -> Option<Taken> {
+    let Some(bytes) = fetch(client, kind, max).await? else {
+        return Some(Taken::Refused);
+    };
+    let (root, key) = (root.clone(), public_key.to_owned());
+    Some(
+        tokio::task::spawn_blocking(move || take(&root, &key, kind, &bytes, now()))
+            .await
+            .unwrap_or(Taken::Same),
+    )
 }
 
 /// The file's bytes; `Some(None)` when it is larger than its bound.
@@ -840,13 +880,14 @@ pub mod phone_auto {
 /// tried only when the built-in rules found no cause beyond the crash report's category
 /// (`launch/crash.rs`).
 pub mod crash_patterns {
-    use crash_analyze::CrashPattern;
+    use crash_analyze::{CrashPattern, bundled_patterns};
 
-    /// The patterns in use, in order.
+    /// The patterns in use, in order: the launcher's own copy until the server's is here.
     pub fn entries() -> Vec<CrashPattern> {
-        super::current(super::CRASH_PATTERNS)
-            .map(|data| CrashPattern::read(&data))
-            .unwrap_or_default()
+        super::current(super::CRASH_PATTERNS).map_or_else(
+            || bundled_patterns().to_vec(),
+            |data| CrashPattern::read(&data),
+        )
     }
 }
 

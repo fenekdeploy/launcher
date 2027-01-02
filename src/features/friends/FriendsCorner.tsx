@@ -67,6 +67,7 @@ import {
   sanctionText,
   useFriends,
 } from './useFriends';
+import { InvitedBy } from './InvitedBy';
 import { FirstFriend, GhostRows, MyNick, SignedOut } from './Welcome';
 import { IncomingCall, RailCall } from '../voice/CallParts';
 import { usePushToTalk } from '../voice/pushKey';
@@ -254,7 +255,7 @@ export function FriendsCorner({
               ? { tab: 'chats', room: target.id, grouping: false }
               : target.kind === 'chats'
                 ? { tab: 'chats', room: null, grouping: false }
-                : { tab: 'requests', room: null, grouping: false },
+                : { tab: target.kind, room: null, grouping: false },
           );
           setOpen(true);
         })
@@ -351,6 +352,7 @@ export function FriendsCorner({
     .join(', ');
   return (
     <div ref={slot} className={styles.railSlot} data-sheet={open || undefined}>
+      <InvitedBy view={view} onSignIn={openFriends} />
       <VoiceCorner
         view={view}
         ring={settings.chatSound && myPresenceMode(view) !== 'dnd'}
@@ -679,7 +681,7 @@ function FriendsSheet({
 
   let body;
   if (unconfirmed) {
-    body = <ConfirmEmail text={strings.friends.emailNeeded} onOpenAccounts={onOpenAccounts} />;
+    body = <ConfirmEmail whole text={strings.friends.emailNeeded} />;
   } else if (!view.signedIn) {
     // Minecraft's own friends need no launcher account: with a Microsoft account
     // saved, the sheet is their list, under a word on what signing in adds.
@@ -772,6 +774,7 @@ function FriendsSheet({
                   <>
                     {ready && (
                       <FenekRow
+                        replies={view.fenekReplies ?? []}
                         chosen={fenekOpen}
                         onOpen={() => {
                           openRoom(FENEK);
@@ -787,6 +790,7 @@ function FriendsSheet({
                     <div className={styles.chatList}>
                       {ready && fenekShown && (
                         <FenekRow
+                          replies={view.fenekReplies ?? []}
                           chosen={fenekOpen}
                           onOpen={() => {
                             openRoom(FENEK);
@@ -829,6 +833,7 @@ function FriendsSheet({
                   <FenekChat
                     key={view.me.id}
                     account={view.me.id}
+                    replies={view.fenekReplies ?? []}
                     onBack={() => {
                       onPlace((current) => ({ ...current, room: null }));
                     }}

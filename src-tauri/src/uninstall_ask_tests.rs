@@ -84,6 +84,8 @@ fn played(crash: Option<CrashKind>) -> (tempfile::TempDir, AppState) {
             signature: "mixin_failed:x".into(),
             fix: Default::default(),
             ours: false,
+            skins_fault: None,
+            skins_eased: None,
             changes: None,
             in_world: None,
         }});

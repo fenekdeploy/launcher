@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -11,6 +12,7 @@ import static org.junit.jupiter.api.Assertions.fail;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import io.netty.bootstrap.Bootstrap;
 import io.netty.bootstrap.ServerBootstrap;
 import to.fenek.gametest.core.Visitor;
 import io.netty.buffer.ByteBuf;
@@ -21,9 +23,11 @@ import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelInboundHandlerAdapter;
 import io.netty.channel.ChannelInitializer;
 import io.netty.channel.EventLoopGroup;
+import io.netty.channel.ServerChannel;
 import io.netty.channel.local.LocalAddress;
 import io.netty.channel.local.LocalServerChannel;
 import io.netty.channel.nio.NioEventLoopGroup;
+import io.netty.channel.socket.nio.NioDatagramChannel;
 import io.netty.channel.socket.nio.NioServerSocketChannel;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -91,6 +95,8 @@ class InviteTest {
         final List<Connection> connections = Collections.synchronizedList(new ArrayList<Connection>());
         /** Whether a port it listens on is kept where no list shows it, as an unknown release might. */
         volatile boolean hides;
+        /** Whether a mod binds a UDP channel to the same port first, as Sable does. */
+        volatile boolean datagrams;
         final ChannelFuture[] hidden = new ChannelFuture[1];
 
         /** As the game does when it opens a world: its in-memory channel first. */
@@ -101,6 +107,11 @@ class InviteTest {
         }
 
         void listen(InetAddress address, int port) {
+            if (datagrams) {
+                channels.add(new Bootstrap().group(group).channel(NioDatagramChannel.class)
+                        .handler(new ChannelInboundHandlerAdapter()).localAddress(address, port).bind()
+                        .syncUninterruptibly());
+            }
             ChannelFuture future = new ServerBootstrap().group(group).channel(NioServerSocketChannel.class)
                     .childHandler(new ChannelInitializer<Channel>() {
                         @Override
@@ -441,6 +452,11 @@ class InviteTest {
         assertEquals(game.length + 3, connection.got().length);
 
         assertFalse(Invite.auth(true, new Login(connection)), "no Mojang check for a guest the gate passed");
+        assertTrue(Invite.auth(true), "no login is being checked on this thread");
+        Invite.login(new Login(connection));
+        assertFalse(Invite.auth(true), "the answer is for the login named on this thread");
+        Invite.login(null);
+        assertTrue(Invite.auth(true));
         assertFalse(Invite.op(true, "Friend"), "no rights for a guest");
         assertTrue(Invite.guest("Friend"));
         assertFalse(Invite.guest("Host"));
@@ -867,6 +883,39 @@ class InviteTest {
         JsonObject state = tick();
         assertEquals(7, state.get("done").getAsLong());
         assertTrue(state.get("open").isJsonObject());
+    }
+
+    @Test
+    void aModsDatagramChannelOnThePortIsNotTheDoor() throws Exception {
+        listener.datagrams = true;
+        int port = open("Friend");
+        assertTrue(Reflect.bound(listener, port) instanceof ServerChannel);
+        Socket socket = guest(port, "Friend");
+        assertFalse(closed(socket));
+    }
+
+    @Test
+    void anOldClosedDoorOnThePortIsNotTheDoor() throws Exception {
+        int port = open("Friend");
+        Channel old = Reflect.bound(listener, port);
+        old.close().syncUninterruptibly();
+        assertNull(Reflect.bound(listener, port));
+        listener.listen(InetAddress.getByName("127.0.0.1"), port);
+        Channel now = Reflect.bound(listener, port);
+        assertNotNull(now);
+        assertNotSame(old, now);
+    }
+
+    @Test
+    void aLoginThatEndedWithAnErrorIsForgotten() throws Exception {
+        int port = open("Friend");
+        byte[] game = Marks.join(Marks.handshake(774, "127.0.0.1", port, 2), Marks.login("Friend", 16));
+        Socket socket = connect(port, Marks.join(Marks.ascii(Marks.line("Friend", now)), game));
+        Connection connection = waitFor(port, socket, game.length);
+        Invite.login(new Login(connection));
+        assertFalse(Invite.auth(true));
+        connection.channel.close().syncUninterruptibly();
+        assertTrue(Invite.auth(true));
     }
 
     @Test

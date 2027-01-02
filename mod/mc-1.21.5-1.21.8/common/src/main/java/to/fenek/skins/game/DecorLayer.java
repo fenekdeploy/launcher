@@ -20,6 +20,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.Items;
 import to.fenek.skins.core.DecorModel;
+import to.fenek.skins.core.Looks;
 
 /**
  * Cosmetics for Minecraft 1.21.5 to 1.21.8, as 26.x's (mc-26.3/screen): each item a player
@@ -42,6 +43,11 @@ public final class DecorLayer extends RenderLayer<PlayerRenderState, PlayerModel
     /** The player's cosmetics, on this model as it stands for this state. */
     public static void render(PoseStack pose, MultiBufferSource buffers, int light, PlayerRenderState state,
             PlayerModel model) {
+        GlowLayer.draw(Looks.Part.DECOR, pose, () -> put(pose, buffers, light, state, model));
+    }
+
+    private static void put(PoseStack pose, MultiBufferSource buffers, int light, PlayerRenderState state,
+            PlayerModel model) {
         // A spectator shows only the head; the agents' body hook runs for them too.
         if (state.isInvisible || state.isSpectator) {
             return;
@@ -54,7 +60,9 @@ public final class DecorLayer extends RenderLayer<PlayerRenderState, PlayerModel
             at(pose, model, model.head), at(pose, model, model.body), at(pose, model, model.rightArm),
             at(pose, model, model.leftArm),
         };
-        boolean helmet = !state.headEquipment.isEmpty();
+        // headEquipment holds armour only: a pumpkin or a block is headItem, a skull wornHeadType.
+        boolean helmet = !state.headEquipment.isEmpty() || !state.headItem.isEmpty()
+            || state.wornHeadType != null;
         boolean elytra = state.chestEquipment.is(Items.ELYTRA);
         long now = System.currentTimeMillis();
         double seconds = now / 1000.0;

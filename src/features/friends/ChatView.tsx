@@ -1,3 +1,4 @@
+import { ErrorLine } from '../../components/ErrorLine';
 import { LoadingGrid } from '../../components/Loading';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { type MenuItem, MoreMenu } from '../../app/MoreMenu';
@@ -44,6 +45,8 @@ import { WorldInviteCard } from './WorldInviteCard';
 import { ServerShareCard } from './ServerShareCard';
 import { ProjectShareCard } from './ProjectShareCard';
 import { FolderShareCard } from './FolderShareCard';
+import { TouchShareCard } from './TouchShareCard';
+import { parseTouchShare } from '../../lib/touchShare';
 import { parseFolderShare } from '../../lib/folderShare';
 import { parseServerShare } from '../../lib/serverShare';
 import { parseProjectShare } from '../../lib/projectShare';
@@ -1163,6 +1166,7 @@ export function ChatView({
           const shared = serverShares.get(message.id);
           const sharedProject = projectShares.get(message.id);
           const sharedFolder = folderShares.get(message.id);
+          const sharedTouch = message.kind === undefined ? parseTouchShare(message.body) : null;
           const isShot = message.kind === 'shot';
           const isPack = message.kind === 'pack';
           const isEmote = message.kind === 'emote';
@@ -1174,6 +1178,7 @@ export function ChatView({
             shared === undefined &&
             sharedProject === undefined &&
             sharedFolder === undefined &&
+            sharedTouch === null &&
             invite === undefined &&
             worldCode === undefined &&
             worldOpen === undefined &&
@@ -1308,6 +1313,8 @@ export function ChatView({
                       from={sender}
                       onOpen={game.openShare}
                     />
+                  ) : sharedTouch !== null ? (
+                    <TouchShareCard code={sharedTouch} mine={mine} from={sender} />
                   ) : invite !== undefined ? (
                     <InviteCard invite={invite} mine={mine} game={game} from={sender} />
                   ) : worldCode !== undefined ? (
@@ -1526,16 +1533,12 @@ export function ChatView({
       </ol>
 
       {error !== null ? (
-        <p className={styles.error} role="alert">
-          {error}
-        </p>
+        <ErrorLine className={styles.error}>{error}</ErrorLine>
       ) : (
         !showStrip &&
         !showGroupStrip &&
         voice.failed?.room === room.id && (
-          <p className={styles.error} role="alert">
-            {voiceProblemText(voice.failed.problem)}
-          </p>
+          <ErrorLine className={styles.error}>{voiceProblemText(voice.failed.problem)}</ErrorLine>
         )
       )}
 

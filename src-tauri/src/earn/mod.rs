@@ -1370,17 +1370,9 @@ pub fn creator_code(text: &str) -> bool {
 /// the site's download page names it (a browser may add ` (1)` before the
 /// extension). `None` when there is none or it is not one.
 pub fn creator_in_name(name: &str) -> Option<String> {
-    if name.len() > 255 {
-        return None;
-    }
-    let (stem, _) = name.rsplit_once('.')?;
-    let stem = stem
-        .strip_suffix(')')
-        .and_then(|inner| inner.rsplit_once(" ("))
-        .filter(|(_, n)| (1..=3).contains(&n.len()) && n.bytes().all(|b| b.is_ascii_digit()))
-        .map_or(stem, |(before, _)| before);
-    let (_, code) = stem.rsplit_once(".r-")?;
-    creator_code(code).then(|| code.to_owned())
+    crate::setup_choices::mark_in_name(name, "r-")
+        .filter(|code| creator_code(code))
+        .map(str::to_owned)
 }
 
 #[cfg(test)]

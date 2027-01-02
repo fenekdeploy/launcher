@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  * An inventory item's tick through the guard, in fenekskins.guard.mixins.json: the
  * shape of 1.21.5 on, where an item ticks with its equipment slot.
  */
-@Mixin(Inventory.class)
+@Mixin(value = Inventory.class, priority = 500)
 abstract class GuardItemMixin {
     @Redirect(method = "tick", at = @At(value = "INVOKE",
         target = "Lnet/minecraft/world/item/ItemStack;inventoryTick(Lnet/minecraft/world/level/Level;"

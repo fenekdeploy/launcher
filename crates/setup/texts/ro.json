@@ -372,7 +372,7 @@
   "un.unseen.says": "Am citit jurnalul, dar nu reiese ce n-a mers. Scrie-mi în Launcher și aflăm împreună ce s-a întâmplat.",
   "un.unseen.title": "Nu am găsit cauza",
   "un.virus.changed.0": "Cineva a modificat acest fișier",
-  "un.virus.changed.1": "Nu este același Fenek pe care l-au verificat antivirusurile. Îl înlocuim cu o copie curată. Lumile și modurile tale rămân neatinse.",
+  "un.virus.changed.1": "Acesta nu este fișierul Fenek verificat de antivirusuri. Îl înlocuim cu o copie curată. Lumile și modurile tale rămân neatinse.",
   "un.virus.changed_fix": "Instalează o copie curată",
   "un.virus.checked.date": "Versiunea {version}, verificată: {date}",
   "un.virus.checked.today": "Versiunea {version}, verificată azi",

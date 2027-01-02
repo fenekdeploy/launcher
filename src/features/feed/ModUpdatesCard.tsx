@@ -1,3 +1,4 @@
+import { ErrorLine } from '../../components/ErrorLine';
 import { useState } from 'react';
 import { ProgressBar } from '../../components/ProgressBar';
 import type { MenuItem } from '../../app/MoreMenu';
@@ -227,11 +228,7 @@ export function ModUpdatesCard({ card, instance, held, ...actions }: Props) {
         {updated !== null && updated.failed > 0 && (
           <p className={styles.note}>{t.failedNote({ count: updated.failed })}</p>
         )}
-        {problem !== null && (
-          <p className={styles.problem} role="alert">
-            {problem}
-          </p>
-        )}
+        {problem !== null && <ErrorLine className={styles.problem}>{problem}</ErrorLine>}
         <div className={styles.actions}>
           <Button
             variant="primary"
@@ -284,11 +281,7 @@ export function ModUpdatesCard({ card, instance, held, ...actions }: Props) {
           </span>
         </div>
       )}
-      {problem !== null && (
-        <p className={styles.problem} role="alert">
-          {problem}
-        </p>
-      )}
+      {problem !== null && <ErrorLine className={styles.problem}>{problem}</ErrorLine>}
       <div className={styles.actions}>
         {updating ? (
           <Button disabled aria-busy>
@@ -374,11 +367,7 @@ export function PackUpdateCard({
         </>
       }
     >
-      {problem !== null && (
-        <p className={styles.problem} role="alert">
-          {problem}
-        </p>
-      )}
+      {problem !== null && <ErrorLine className={styles.problem}>{problem}</ErrorLine>}
       <div className={styles.actions}>
         <Button
           variant="primary"

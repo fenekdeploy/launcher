@@ -132,6 +132,16 @@ pub struct AppState {
     /// The current game for the console window, kept in step with `current_run`
     /// Taken only on its own or inside `inner`, never the other way round.
     game: Mutex<Option<GameMark>>,
+    /// The memory left to games beside the world this computer has open; each goes
+    /// once what keeps it drops it.
+    room_heaps: Mutex<Vec<std::sync::Weak<RoomHeap>>>,
+}
+
+/// While it is kept, the game of `room`'s installation, or any game without a room, gets
+/// at most `mib` of memory.
+pub struct RoomHeap {
+    room: Option<String>,
+    mib: u32,
 }
 
 impl AppState {
@@ -259,6 +269,7 @@ impl AppState {
             console: Console::default(),
             steps: crate::steps::Steps::default(),
             game: Mutex::new(None),
+            room_heaps: Mutex::default(),
         }
     }
 
@@ -1148,9 +1159,10 @@ impl AppState {
                     .get(&id)
                     .ok_or_else(LauncherError::instance_not_found)?;
                 activity.ensure_instance_idle(id)?;
-                if current.launcher_skins != payload.on {
+                let eased = payload.on && current.skins_eased.is_some();
+                if current.launcher_skins != payload.on || eased {
                     let mut updated = current.clone();
-                    updated.launcher_skins = payload.on;
+                    updated.turn_launcher_skins(payload.on);
                     store.save_instance(&updated)?;
                     data.instances.insert(id, updated);
                     changes.push(Change::Instance(id));
@@ -2051,14 +2063,39 @@ impl AppState {
 
     /// The memory a launch gives the game: chosen now from this computer and
     /// the mods in the game folder when the installation asks for that
-    /// else its own setting.
+    /// else its own setting. No more than its share beside the server of
+    /// its world, while that is open here ([`Self::limit_room_heap`]).
     pub fn heap_for_launch(&self, instance: &InstanceFile) -> u32 {
-        if instance.memory_auto
+        let mib = if instance.memory_auto
             && let Ok(recommended) = self.recommend_memory_for(instance.id)
         {
-            return recommended.mib;
-        }
-        instance.max_heap_mib
+            recommended.mib
+        } else {
+            instance.max_heap_mib
+        };
+        self.room_heaps
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .iter()
+            .filter_map(std::sync::Weak::upgrade)
+            .filter(|limit| limit.room.is_none() || limit.room == instance.world_room)
+            .fold(mib, |mib, limit| mib.min(limit.mib))
+    }
+
+    /// Gives the game of `room`'s installation, or any game without a room, at most `mib`
+    /// of memory while the answer is kept.
+    pub fn limit_room_heap(&self, room: Option<&str>, mib: u32) -> std::sync::Arc<RoomHeap> {
+        let limit = std::sync::Arc::new(RoomHeap {
+            room: room.map(str::to_owned),
+            mib,
+        });
+        let mut limits = self
+            .room_heaps
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        limits.retain(|old| old.strong_count() > 0);
+        limits.push(std::sync::Arc::downgrade(&limit));
+        limit
     }
 
     /// The memory recommended for a new installation of `version_id`.
@@ -2066,9 +2103,10 @@ impl AppState {
         &self,
         version_id: &str,
         modded: bool,
+        mods: u32,
     ) -> LauncherResult<validation::MemoryRecommendation> {
         let memory = self.memory.clone()?;
-        Ok(memory.recommend(validation::Workload::of(version_id, modded, 0)))
+        Ok(memory.recommend(validation::Workload::of(version_id, modded, mods)))
     }
 
     /// Puts the launcher settings back to their defaults. The language,
@@ -2206,7 +2244,7 @@ impl AppState {
                     updated.own_game_settings = own;
                 }
                 if let Some(skins) = payload.launcher_skins {
-                    updated.launcher_skins = skins;
+                    updated.turn_launcher_skins(skins);
                 }
                 if let Some(on) = payload.liteloader {
                     updated.liteloader = if on {
@@ -2275,6 +2313,7 @@ impl AppState {
                 // runs: it acts from the next start. Anything else waits.
                 let mut others = updated.clone();
                 others.launcher_skins = current.launcher_skins;
+                others.skins_eased = current.skins_eased.clone();
                 if others != *current {
                     activity.ensure_instance_idle(id)?;
                 }
@@ -3665,7 +3704,7 @@ fn record_interrupted(
 }
 
 /// The first block of an operation or run ID, enough to tell them apart.
-fn short(id: &str) -> &str {
+pub(crate) fn short(id: &str) -> &str {
     id.split('-').next().unwrap_or(id)
 }
 
@@ -3910,6 +3949,7 @@ fn new_instance(
         frames: None,
         guard: false,
         guarded: None,
+        skins_eased: None,
         graphics: Default::default(),
         // The shared compatibility mode, never on where it cannot run.
         compat: if data.settings.default_compat && crate::compat::OFFERED {

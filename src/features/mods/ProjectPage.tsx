@@ -15,11 +15,11 @@ import type {
 } from '../../lib/contracts';
 import { describeIpcError, ipc } from '../../lib/ipc';
 import { numberLocale, strings } from '../../lib/strings';
-import { cannotAdd, installKind, isolate, loaderOf, trailerOf } from './helpers';
+import { cannotAdd, installKind, isolate, loaderOf, trailerOf, videoOf } from './helpers';
 import { InstallationSelect } from '../instances/InstallationSelect';
 import { type Offer, ProjectCard } from './ProjectCard';
 import { ProjectDescription } from './ProjectDescription';
-import { TrailerRow } from './ProjectTrailer';
+import { TrailerRow, VideoReviewRow } from './ProjectTrailer';
 import { ProjectDependencies, ProjectSimilar } from './ProjectRelated';
 import { ProjectVersions, type VersionsSummary } from './ProjectVersions';
 import { bestPack, bestVersion, dependenciesOf, gameRange, pageOf, versionsFor } from './versions';
@@ -395,6 +395,7 @@ export function ProjectPage({
   const title = project.title || project.slug;
 
   const trailer = trailerOf(project);
+  const video = videoOf(project);
   return (
     <div className={styles.page}>
       {back}
@@ -418,6 +419,7 @@ export function ProjectPage({
               select.current?.focus();
             }}
           />
+          {video !== null && <VideoReviewRow project={project} video={video} />}
           {trailer !== null && <TrailerRow project={project} trailer={trailer} />}
           {depsOf !== null && dependencies.length > 0 && (
             <ProjectDependencies

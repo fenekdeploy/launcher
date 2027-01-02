@@ -914,6 +914,7 @@ impl App {
             check_webview: None,
             creator: self.base.creator.clone(),
             link: self.base.link.clone(),
+            invite: self.base.invite.clone(),
             look: self.base.look.clone(),
         }
     }
@@ -1057,7 +1058,9 @@ impl App {
             took,
             tries: self.run.tries,
             version: version::OURS.to_owned(),
-            code: matches!(ended, Ended::Failed(_)).then_some(code).flatten(),
+            code: matches!(ended, Ended::Failed(_) | Ended::NotOpened)
+                .then_some(code)
+                .flatten(),
             game_look: self.model.look.is_some(),
         });
         RECORD.with(|r| *r.borrow_mut() = record.map(Record::Install));
@@ -1389,7 +1392,7 @@ impl App {
                 unwork::Stage::Failed(f) => {
                     let (failure, code) = match f {
                         uninstall::Failure::NotInstalled => (layout::Failure::NotInstalled, 12),
-                        uninstall::Failure::Package(c) => (layout::Failure::Remove(c), 11),
+                        uninstall::Failure::Stayed(c) => (layout::Failure::Remove(c), 11),
                     };
                     r.waiting = false;
                     screen = Screen::Failed(failure);
@@ -1460,7 +1463,7 @@ impl App {
         match s.stage {
             Stage::Package | Stage::Opening => {}
             Stage::Done => self.ended(Ended::Done, None),
-            Stage::NotOpened => self.ended(Ended::NotOpened, None),
+            Stage::NotOpened => self.ended(Ended::NotOpened, s.code),
             Stage::Failed(f) => self.ended(Ended::Failed(step_of(f)), s.code),
             Stage::Canceled => self.ended(Ended::Canceled(step_at(s.phase)), None),
         }
@@ -1575,7 +1578,10 @@ impl App {
                     log,
                 }
             }
-            Some(layout::Failure::Remove(c)) => report::About::Removal { code: code(c), log },
+            Some(layout::Failure::Remove(c)) => report::About::Removal {
+                code: c.map(|c| c.to_string()),
+                log,
+            },
             Some(layout::Failure::NotInstalled) => return,
             Some(f) => {
                 let (step, c) = match f {
@@ -2169,6 +2175,10 @@ impl App {
                 self.model.present.waiting = false;
                 self.focus = None;
                 self.relayout();
+            }
+            // The second press of a double click on "Install".
+            Action::Cancel if layout::cancel_too_soon(self.started.elapsed()) => {
+                log::line("cancel too_soon");
             }
             Action::Cancel => {
                 if let Some(worker) = &self.worker {

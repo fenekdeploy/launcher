@@ -54,6 +54,10 @@ fn a_library_out_of_shape_is_left_out_and_junk_refuses_the_list() {
         parse(&json!({"about": "x", "libraries": [library]}).to_string()).map(|l| l.len())
     };
     assert_eq!(read(good.clone()), Some(1));
+    // A fix of the engine (`crate::phone_engine`) is no library, and costs no other entry.
+    let fix = json!({"id": "engine-1", "engine": 1, "java": [8], "files": [good["file"]]});
+    let both = json!({"libraries": [fix, good]}).to_string();
+    assert_eq!(parse(&both).unwrap().len(), 1);
     for (pointer, value) in [
         ("/id", json!("../x")),
         ("/file/name", json!("../libx.so")),

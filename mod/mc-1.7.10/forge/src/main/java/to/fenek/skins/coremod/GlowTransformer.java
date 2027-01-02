@@ -89,6 +89,15 @@ public final class GlowTransformer implements IClassTransformer {
                 swapped++;
             }
         }
+        if (swapped > 0) {
+            // The player and the frame's part of a tick, while the arguments are all still there.
+            InsnList moves = new InsnList();
+            moves.add(new VarInsnNode(Opcodes.ALOAD, 1));
+            moves.add(new VarInsnNode(Opcodes.FLOAD, 2));
+            moves.add(new MethodInsnNode(Opcodes.INVOKESTATIC, GLOW, "moves", "(" + PLAYER + "F)V", false));
+            method.instructions.insert(moves);
+            method.maxStack = Math.max(method.maxStack, 2);
+        }
         return swapped;
     }
 

@@ -34,7 +34,7 @@ public final class GlowTransformer implements IClassTransformer {
         }
         ClassNode node = new ClassNode();
         new ClassReader(basicClass).accept(node, ClassReader.EXPAND_FRAMES);
-        int swapped = 0;
+        boolean changed = false;
         // Forge 1.8.9's ASM has no generic types: its lists are raw.
         for (Object member : node.methods) {
             MethodNode method = (MethodNode) member;
@@ -42,6 +42,7 @@ public final class GlowTransformer implements IClassTransformer {
             if (!method.desc.startsWith("(" + PLAYER)) {
                 continue;
             }
+            int swapped = 0;
             for (AbstractInsnNode insn : method.instructions.toArray()) {
                 if (insn.getOpcode() != Opcodes.INVOKEVIRTUAL) {
                     continue;
@@ -61,8 +62,18 @@ public final class GlowTransformer implements IClassTransformer {
                 keepPlayer(method);
                 swapped++;
             }
+            if (swapped > 0) {
+                changed = true;
+                // How fast the player walks and its age, while the arguments are all still there.
+                InsnList moves = new InsnList();
+                moves.add(new VarInsnNode(Opcodes.FLOAD, 3));
+                moves.add(new VarInsnNode(Opcodes.FLOAD, 5));
+                moves.add(new MethodInsnNode(Opcodes.INVOKESTATIC, GLOW, "moves", "(FF)V", false));
+                method.instructions.insert(moves);
+                method.maxStack = Math.max(method.maxStack, 2);
+            }
         }
-        if (swapped == 0) {
+        if (!changed) {
             return basicClass;
         }
         ClassWriter writer = new ClassWriter(0);

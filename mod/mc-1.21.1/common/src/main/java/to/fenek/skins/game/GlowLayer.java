@@ -11,6 +11,7 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
+import to.fenek.skins.core.Looks;
 
 /**
  * What glows in the dark for Minecraft 1.20.2 to 1.21.1: the player drawn again over
@@ -41,33 +42,57 @@ public final class GlowLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
             return;
         }
         DecorLayer.render(model, player, pose, buffers, light);
-        VertexConsumer buffer = buffer(buffers, player.getSkin().texture());
-        if (buffer != null) {
-            for (ModelPart part : new ModelPart[] {model.head, model.hat, model.body, model.rightArm, model.leftArm,
-                    model.rightLeg, model.leftLeg, model.jacket, model.rightSleeve, model.leftSleeve, model.rightPants,
-                    model.leftPants}) {
-                part.render(pose, buffer, FenekSkins.FULL_LIGHT, OverlayTexture.NO_OVERLAY);
+        draw(Looks.Part.GLOW, pose, () -> {
+            VertexConsumer buffer = buffer(buffers, player.getSkin().texture());
+            if (buffer != null) {
+                for (ModelPart part : new ModelPart[] {model.head, model.hat, model.body, model.rightArm,
+                        model.leftArm, model.rightLeg, model.leftLeg, model.jacket, model.rightSleeve,
+                        model.leftSleeve, model.rightPants, model.leftPants}) {
+                    part.render(pose, buffer, FenekSkins.FULL_LIGHT, OverlayTexture.NO_OVERLAY);
+                }
             }
-        }
+        });
     }
 
-    /** The cape itself, waving: what the agents' cape hook calls before its glow. */
+    /** The cape itself, waving, or the game's own where that is off: what the cape hooks call before its glow. */
     public static void cloak(PlayerModel<?> model, AbstractClientPlayer player, PoseStack pose,
             VertexConsumer buffer, int light, int overlay, float walk, float ticks) {
-        WavyCape.render(player, pose, buffer, light, overlay, walk, ticks);
+        if (!WavyCape.render(player, pose, buffer, light, overlay, walk, ticks)) {
+            model.renderCloak(pose, buffer, light, overlay);
+        }
     }
 
     /** The cape just drawn by its layer, again in its glow if it has one, waving as it does. */
     public static void cape(PlayerModel<?> model, AbstractClientPlayer player, PoseStack pose,
             MultiBufferSource buffers) {
-        VertexConsumer buffer = buffer(buffers, player.getSkin().capeTexture());
-        if (buffer != null) {
-            WavyCape.again(player, pose, buffer, FenekSkins.FULL_LIGHT, OverlayTexture.NO_OVERLAY);
+        if (!Looks.on(Looks.Part.CAPE)) {
+            return;
         }
+        draw(Looks.Part.GLOW, pose, () -> {
+            VertexConsumer buffer = buffer(buffers, player.getSkin().capeTexture());
+            if (buffer != null) {
+                WavyCape.again(player, pose, buffer, FenekSkins.FULL_LIGHT, OverlayTexture.NO_OVERLAY);
+            }
+        });
     }
 
     private static VertexConsumer buffer(MultiBufferSource buffers, ResourceLocation texture) {
         ResourceLocation glow = FenekSkins.glow(texture);
         return glow == null ? null : buffers.getBuffer(RenderType.entityTranslucent(glow));
+    }
+
+    /**
+     * Draws one of our parts ({@link Looks}): false when it is off or failed, and a failed one
+     * leaves the pose where it found it, which the game checks at the end of the frame.
+     */
+    static boolean draw(Looks.Part part, PoseStack pose, Looks.Draw draw) {
+        PoseStack.Pose at = pose.last();
+        if (Looks.draw(part, draw)) {
+            return true;
+        }
+        for (int i = 0; i < 64 && pose.last() != at; i++) {
+            pose.popPose();
+        }
+        return false;
     }
 }

@@ -458,6 +458,16 @@ pub fn other_disks(root: &DataRoot) -> Vec<OtherDisk> {
     found.sort_by(|a, b| b.free.cmp(&a.free).then(a.mount.cmp(&b.mount)));
     found.dedup_by(|a, b| a.mount == b.mount);
     found.truncate(8);
+    #[cfg(feature = "fulltest")]
+    if found.is_empty()
+        && let Some(folder) = crate::lifecycle::fulltest::second_disk()
+    {
+        found.push(OtherDisk {
+            mount: folder.to_string_lossy().into_owned(),
+            name: "Test".to_owned(),
+            free: crate::download::available_space(&folder).unwrap_or(0),
+        });
+    }
     found
 }
 

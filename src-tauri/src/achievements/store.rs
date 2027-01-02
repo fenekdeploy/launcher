@@ -70,6 +70,8 @@ pub struct Store {
     pub sent: BTreeMap<String, i64>,
     /// Achievement id to when the team gave it by hand, as the account says.
     pub granted: BTreeMap<String, i64>,
+    /// Of those given for invited friends, the ones whose reward was shown.
+    pub told: BTreeSet<String>,
     /// What the account brought here over this computer's own: account key
     /// (`earned/<id>`, `taken/<id>`, `fact/<name>`, `seen`) to what this
     /// computer had itself (null: nothing). It goes back to that when the
@@ -231,6 +233,7 @@ impl Store {
         self.rev = 0;
         self.sent.clear();
         self.granted.clear();
+        self.told.clear();
     }
 
     /// Adds names to a set the facts count; how many it holds.
@@ -319,6 +322,7 @@ impl Store {
     fn sound(&self) -> bool {
         self.earned.len() <= MAX_ENTRIES
             && self.granted.len() <= MAX_ENTRIES
+            && self.told.len() <= MAX_ENTRIES
             && self.facts.len() <= MAX_ENTRIES
             && self.events.len() <= MAX_ENTRIES
             && self.seen.len() <= MAX_ENTRIES

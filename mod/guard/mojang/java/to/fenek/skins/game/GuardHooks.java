@@ -18,12 +18,13 @@ import org.apache.logging.log4j.Logger;
  * game's own server (a singleplayer world or one opened to LAN): the client's copies of
  * things on any server tick as before.
  *
- * <p>Mojang names that 1.16.5 to 26.x share; the block entity's and the item's Mixins
+ * <p>Mojang names that 1.14 to 26.x share; the block entity's and the item's Mixins
  * differ by release (block entities: {@code guard/bound} from 1.17, {@code guard/tickable}
- * in 1.16.5; items: {@code guard/slot} from 1.21.5, {@code guard/index} before).
+ * before; items: {@code guard/slot} from 1.21.5, {@code guard/index} before), and so does
+ * the dimension's name ({@code GuardDimension}, {@code guard/type-dimension} before 1.16).
  */
 public final class GuardHooks {
-    // Log4j, which every release from 1.16 to 26.x has: 1.16 has no SLF4J.
+    // Log4j, which every release from 1.14 to 26.x has: SLF4J came with 1.17.
     private static final Logger LOG = LogManager.getLogger("Fenek Skins");
 
     private GuardHooks() {}
@@ -45,7 +46,7 @@ public final class GuardHooks {
         } catch (Throwable error) {
             String id = String.valueOf(EntityType.getKey(entity.getType()));
             if (!Guard.stoppable(error) || !guard.stop(Guard.Kind.ENTITY, entity.getUUID(), id,
-                    Guard.dimension(level.dimension()), entity.getX(), entity.getY(), entity.getZ(), error)) {
+                    GuardDimension.of(level), entity.position().x, entity.position().y, entity.position().z, error)) {
                 throw Guard.rethrow(error);
             }
             LOG.warn("Stopped a broken entity instead of crashing: {} ({})", id, Guard.cause(error));
@@ -70,7 +71,7 @@ public final class GuardHooks {
         } catch (Throwable error) {
             String name = String.valueOf(id.get());
             if (!Guard.stoppable(error) || !guard.stop(Guard.Kind.BLOCK, Guard.place(level, pos.asLong()),
-                    name, Guard.dimension(level.dimension()), pos.getX(), pos.getY(), pos.getZ(), error)) {
+                    name, GuardDimension.of(level), pos.getX(), pos.getY(), pos.getZ(), error)) {
                 throw Guard.rethrow(error);
             }
             LOG.warn("Stopped a broken block entity instead of crashing: {} ({})", name, Guard.cause(error));
@@ -94,8 +95,8 @@ public final class GuardHooks {
             tick.run();
         } catch (Throwable error) {
             String id = Guard.idOf(stack.getItem().getDescriptionId());
-            if (!Guard.stoppable(error) || !guard.stop(Guard.Kind.ITEM, stack, id, Guard.dimension(level.dimension()),
-                    holder.getX(), holder.getY(), holder.getZ(), error)) {
+            if (!Guard.stoppable(error) || !guard.stop(Guard.Kind.ITEM, stack, id, GuardDimension.of(level),
+                    holder.position().x, holder.position().y, holder.position().z, error)) {
                 throw Guard.rethrow(error);
             }
             LOG.warn("Stopped a broken item instead of crashing: {} ({})", id, Guard.cause(error));

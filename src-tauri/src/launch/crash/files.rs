@@ -1,6 +1,7 @@
 //! The files a stopped run left in its game folder: the crash report and the
 //! JVM's fatal-error file (`hs_err_pid*.log`).
 
+use std::borrow::Cow;
 use std::collections::HashMap;
 use std::ffi::OsString;
 use std::fs;
@@ -14,6 +15,11 @@ use crate::storage::{atomic, plain};
 const MAX_READ_BYTES: u64 = 2 * 1024 * 1024;
 /// A JVM error file is a few hundred kilobytes; one past this is not redacted.
 const MAX_REDACT_BYTES: u64 = 16 * 1024 * 1024;
+/// What the run's logs keep of such a file. The reports, reviews and exports that send the
+/// copy cut a longer one to its newest part, and a phone's JVM error file ends in hundreds of
+/// kilobytes of memory maps: the crash's own stack and registers were what was cut.
+const KEPT_HEAD_BYTES: usize = 384 * 1024;
+const KEPT_TAIL_BYTES: usize = 64 * 1024;
 /// Clocks and file systems round modification times.
 const CLOCK_SLACK: Duration = Duration::from_secs(2);
 
@@ -156,6 +162,19 @@ fn read(game_dir: &Path, relative: &Path, redactor: &Redactor) -> Option<(String
     let text: Vec<String> = text.lines().map(|l| redactor.redact(l)).collect();
     let name = relative.file_name()?.to_string_lossy().into_owned();
     Some((name, text.join("\n")))
+}
+
+/// The start and the end of a long file, whole lines only: the cause is near the top, the
+/// system's facts at the end, the memory maps between.
+pub fn kept(text: &str) -> Cow<'_, str> {
+    if text.len() <= KEPT_HEAD_BYTES + KEPT_TAIL_BYTES {
+        return Cow::Borrowed(text);
+    }
+    let head = &text[..text.floor_char_boundary(KEPT_HEAD_BYTES)];
+    let head = head.rfind('\n').map_or(head, |end| &head[..end]);
+    let tail = &text[text.ceil_char_boundary(text.len() - KEPT_TAIL_BYTES)..];
+    let tail = tail.find('\n').map_or(tail, |end| &tail[end + 1..]);
+    Cow::Owned(format!("{head}\n[… the middle left out]\n{tail}"))
 }
 
 /// Takes the secrets out of a JVM error file in the game folder. The file is read
@@ -382,6 +401,25 @@ mod tests {
     }
 
     // Sparse files take no disk on Unix only.
+
+    #[test]
+    fn a_long_error_file_keeps_its_stack_and_its_end() {
+        let short = "# SIGSEGV\nStack: [0x1,0x2]";
+        assert_eq!(kept(short), short);
+        let maps = "7000000000-7000001000 rw-p \u{448}\n".repeat(40_000);
+        let long = format!("# SIGSEGV\nStack: [0x1,0x2]\n{maps}OS:\nMemTotal: 5 kB");
+        let cut = kept(&long);
+        assert!(cut.len() <= KEPT_HEAD_BYTES + KEPT_TAIL_BYTES + 64);
+        assert!(cut.starts_with("# SIGSEGV\nStack: [0x1,0x2]\n"));
+        assert!(cut.ends_with("OS:\nMemTotal: 5 kB"));
+        assert_eq!(cut.matches("left out").count(), 1);
+        assert!(
+            cut.lines()
+                .all(|l| l.contains("left out") || long.contains(l)),
+            "whole lines only"
+        );
+    }
+
     #[cfg(unix)]
     #[test]
     fn a_huge_file_is_read_only_at_its_start() {

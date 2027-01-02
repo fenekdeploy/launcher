@@ -1,0 +1,195 @@
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.thumb {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 48px;
+  block-size: 48px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+
+.words {
+  display: grid;
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.name {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.window {
+  display: flex;
+  min-inline-size: 0;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* On a phone the figure takes all the room the rest leaves. */
+:root[data-android] .window {
+  min-block-size: calc(100dvh - 5rem);
+}
+
+:root[data-android] .window > .stage {
+  flex-basis: 260px;
+  block-size: auto;
+}
+
+.stage {
+  display: grid;
+  flex: 1 0 auto;
+  block-size: 230px;
+  place-items: center;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+  overflow: hidden;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.step {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: inherit;
+  font: inherit;
+  font-size: var(--font-size-sm);
+  text-align: center;
+  cursor: pointer;
+}
+
+.step:hover {
+  background: var(--color-surface-sunken);
+}
+
+.step[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+}
+
+.need {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+button.row {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+button.row svg {
+  flex: none;
+}
+
+.need[data-got] {
+  color: var(--color-accent-text);
+}
+
+:root[data-android] .window > button {
+  min-height: 2.75rem;
+}
+
+.guests {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+.guestsTitle {
+  margin: 0;
+  font-size: var(--font-size-sm);
+}
+
+.list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: 2.75rem;
+  border-block-start: 1px solid var(--color-border);
+}
+
+.list li > .need {
+  flex: none;
+}
+
+.list li > .name {
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--font-size-sm);
+}
+
+.guestsTitle span {
+  margin-inline-start: var(--space-1);
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+.everyone {
+  max-block-size: min(60vh, 30rem);
+  overflow-y: auto;
+}
+
+:root[data-android] .everyone {
+  max-block-size: none;
+  block-size: calc(100dvh - 5rem);
+}
+
+/* A phone on its side: the figure stays beside the rest. */
+@media (max-height: 500px) {
+  :root[data-android] .window {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-content: start;
+    min-block-size: 0;
+  }
+
+  :root[data-android] .window > * {
+    grid-column: 2;
+  }
+
+  :root[data-android] .window > .stage {
+    position: sticky;
+    inset-block-start: 0;
+    grid-row: 1 / span 9;
+    grid-column: 1;
+    align-self: start;
+    block-size: calc(100dvh - 5rem);
+  }
+}

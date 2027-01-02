@@ -1,3 +1,4 @@
+import { ErrorLine } from '../../components/ErrorLine';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Button } from '../../components/Button';
 import { Icon } from '../../components/Icon';
@@ -404,9 +405,7 @@ export function CallStrip({
         </div>
       )}
       {shown !== null && (
-        <p className={styles.problem} role="alert">
-          {voiceProblemText(shown)}
-        </p>
+        <ErrorLine className={styles.problem}>{voiceProblemText(shown)}</ErrorLine>
       )}
     </div>
   );
@@ -454,9 +453,7 @@ export function GroupStrip({
       </div>
       <Controls room={call.room} state={state} rail={false} group onProblem={setProblem} />
       {shown !== null && (
-        <p className={styles.problem} role="alert">
-          {voiceProblemText(shown)}
-        </p>
+        <ErrorLine className={styles.problem}>{voiceProblemText(shown)}</ErrorLine>
       )}
     </div>
   );
@@ -515,9 +512,7 @@ export function IncomingCall({
         </div>
       </div>
       {problem !== null && (
-        <p className={styles.problem} role="alert">
-          {voiceProblemText(problem)}
-        </p>
+        <ErrorLine className={styles.problem}>{voiceProblemText(problem)}</ErrorLine>
       )}
       <div className={styles.actions}>
         <Button

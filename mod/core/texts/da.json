@@ -12,6 +12,8 @@
   "rejoin.back": "Du kommer automatisk ind i verdenen igen. Du behøver ikke trykke på noget.",
   "rejoin.closed": "Værten har lukket verdenen, eller serveren er gået ned for ofte. Du kan komme tilbage, når verdenen åbner igen.",
   "rejoin.closedTitle": "Verdenen er lukket",
+  "rejoin.lostTitle": "Forbindelsen til verdenen blev afbrudt",
+  "rejoin.lostWhy": "Du eller værten har mistet internetforbindelsen.",
   "rejoin.menu": "Til menuen",
   "rejoin.title": "Verdenen genstarter…",
   "rejoin.waited": "Har ventet {time}",

@@ -43,7 +43,7 @@ function Waiting({ label }: { label: string }) {
 export function SignInNotice({ error }: { error: unknown }) {
   const signedOut = isLauncherError(error) && error.code === 'AUTH_REAUTH_REQUIRED';
   return (
-    <Notice tone="danger">
+    <Notice tone="danger" error={signedOut ? null : describeIpcError(error)}>
       <p>{describeIpcError(error)}</p>
       {signedOut && (
         <Button

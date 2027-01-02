@@ -242,6 +242,11 @@ public final class SafeLine {
         return click != null || hover != null || style.getInsertion() != null;
     }
 
+    /** Plain words as this release's component. */
+    static Object words(String text) {
+        return new ChatComponentText(text);
+    }
+
     /** The game's language, as its options keep it. */
     static String lang() {
         return Minecraft.getMinecraft().gameSettings.language;

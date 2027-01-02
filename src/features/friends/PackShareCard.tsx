@@ -60,7 +60,7 @@ function facts(pack: SharedPack): string {
     mods == null ? null : t.mods({ count: mods }),
   ]
     .filter((part) => part !== null)
-    .join(' · ');
+    .join('\u00a0· ');
 }
 
 /** Whose and what a player's own file is. */
@@ -136,7 +136,7 @@ export function PackShareCard({
         />
         <span className={styles.serverName}>
           <bdi>{name}</bdi>
-          {detail !== '' && <span className={styles.serverAddress}>{detail}</span>}
+          {detail !== '' && <span className={styles.packFacts}>{detail}</span>}
         </span>
       </div>
       {file !== undefined && file.summary !== '' && (

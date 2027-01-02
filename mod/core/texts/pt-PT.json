@@ -12,6 +12,8 @@
   "rejoin.back": "Vai voltar ao mundo automaticamente. Não precisa de carregar em nada.",
   "rejoin.closed": "O anfitrião fechou o mundo ou o servidor falhou demasiadas vezes. Pode voltar quando o mundo abrir de novo.",
   "rejoin.closedTitle": "O mundo está fechado",
+  "rejoin.lostTitle": "Ligação ao mundo perdida",
+  "rejoin.lostWhy": "A tua ligação à Internet ou a do anfitrião foi abaixo.",
   "rejoin.menu": "Voltar ao menu",
   "rejoin.title": "O mundo está a reiniciar…",
   "rejoin.waited": "À espera há {time}",

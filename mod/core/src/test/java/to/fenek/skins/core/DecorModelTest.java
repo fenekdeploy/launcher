@@ -52,6 +52,25 @@ class DecorModelTest {
         assertEquals(4f / 256f, uvs.get(0)[4], 1e-6);
     }
 
+    /** Iris works a face's normal out of its corners' order, as the game's own boxes give it. */
+    @Test
+    void everyFaceLooksOutOnceItHangsOnThePart() {
+        DecorModel m = model("");
+        m.emit(0, null, (part, xyz, uv, normal) -> {
+            // The part's y runs down, which turns the order round.
+            float[] a = new float[3];
+            float[] b = new float[3];
+            for (int i = 0; i < 3; i++) {
+                float sign = i == 1 ? -1f : 1f;
+                a[i] = sign * (xyz[3 + i] - xyz[i]);
+                b[i] = sign * (xyz[6 + i] - xyz[3 + i]);
+            }
+            float out = (a[1] * b[2] - a[2] * b[1]) * normal[0] - (a[2] * b[0] - a[0] * b[2]) * normal[1]
+                    + (a[0] * b[1] - a[1] * b[0]) * normal[2];
+            assertTrue(out > 0f);
+        });
+    }
+
     @Test
     void animationsTurnBonesAndLoop() {
         DecorModel m = model(",\"anim\":{\"length\":2,\"tracks\":[{\"bone\":0,\"ch\":\"rot\","

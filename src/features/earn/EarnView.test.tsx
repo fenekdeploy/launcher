@@ -1,4 +1,5 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { strings } from '../../lib/strings';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { mockIPC } from '@tauri-apps/api/mocks';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type {
@@ -463,9 +464,8 @@ describe('Earn videos', () => {
     // The views of the counting videos in the totals.
     expect(screen.getByText('12,500')).toBeInTheDocument();
     // A check again only once its hour is over.
-    const checks = screen.getAllByRole('button', { name: /Check again/ });
-    expect(checks[0]).toBeEnabled();
-    expect(checks[1]).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Check again' })).toBeEnabled();
+    expect(screen.getByText(/^You can check again after/)).toBeInTheDocument();
   });
 
   it('adds a video and says why one is refused', async () => {
@@ -725,5 +725,105 @@ describe('Earn payouts', () => {
     await waitFor(() => {
       expect(calls.find((c) => c.cmd === 'earn_open_tx')?.args).toEqual({ url });
     });
+  });
+});
+
+describe('every refusal of Earn', () => {
+  const screenOf = (cabinetNow: EarnCabinet, answers: Record<string, unknown> = {}) => {
+    mock({ earn_view: view({ cabinet: cabinetNow }), ...answers });
+    render(
+      <EarnView
+        network="online"
+        update={UPDATE}
+        appVersion="1.0.7"
+        account="a"
+        onOpenAccounts={() => undefined}
+      />,
+    );
+  };
+
+  it('says what is wrong with each video', async () => {
+    const p = strings.earn.videos.problem;
+    const fixes = {
+      'link-channel': p.linkChannel,
+      'too-many-channels': p.tooManyChannels,
+      gone: p.gone,
+      'not-yours': p.notYours,
+      forwarded: p.forwarded,
+      'before-joining': p.beforeJoining,
+      'not-joined': p.notJoined,
+    };
+    screenOf({
+      ...creator,
+      videos: [
+        ...Object.keys(fixes).map((problem, i) =>
+          video({ id: 20 + i, title: `Video ${String(i)}`, state: 'fix', problem }),
+        ),
+        video({ id: 40, title: 'Checked now', state: 'checking' }),
+        video({ id: 41, title: 'With a person', state: 'review' }),
+        video({ id: 42, title: 'Too late', state: 'rejected', problem: 'window-over' }),
+        video({ id: 43, title: 'Done', state: 'closed' }),
+      ],
+    });
+    for (const text of [...Object.values(fixes), p.review, p.checking, p.windowOver])
+      expect((await screen.findAllByText(text))[0]).toBeInTheDocument();
+  });
+
+  it('says why a video was not taken', async () => {
+    const d = strings.earn.videos.done;
+    let result = 'later';
+    screenOf(creator, { earn_add_video: () => ({ result }) });
+    const input = await screen.findByLabelText('Link to your video');
+    for (const word of [
+      'later',
+      'taken',
+      'tooMany',
+      'notReady',
+      'platform',
+      'missing',
+      'closed',
+      'notJoined',
+      'blocked',
+      'unreachable',
+    ] as const) {
+      result = word;
+      fireEvent.change(input, { target: { value: 'https://youtu.be/dQw4w9WgXcQ' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Add' }));
+      expect(await screen.findByText(d[word])).toBeInTheDocument();
+    }
+  });
+
+  it('says why a payout was not taken', async () => {
+    const p = strings.earn.payout.problem;
+    let result = 'rail';
+    screenOf(
+      { ...creator, balanceMicro: 30_000_000, availableMicro: 30_000_000 },
+      { earn_payout: () => ({ result }) },
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Withdraw' }));
+    const address = await screen.findByLabelText('Wallet address');
+    for (const word of [
+      'memo',
+      'rail',
+      'open',
+      'terms',
+      'tooMany',
+      'closed',
+      'notJoined',
+      'blocked',
+      'held',
+      'missing',
+      'unreachable',
+    ] as const) {
+      result = word;
+      fireEvent.change(address, { target: { value: 'TJRabPrwbZy45sbavfcjinPJC18kjpRTv8' } });
+      fireEvent.click(screen.getByRole('button', { name: /^Withdraw .*30\.00/ }));
+      expect(await screen.findByText(p[word])).toBeInTheDocument();
+    }
+    const amount = screen.getByLabelText('How much, in dollars');
+    fireEvent.change(amount, { target: { value: 'many' } });
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /^Withdraw/ }));
+    fireEvent.change(amount, { target: { value: '2' } });
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /^Withdraw/ }));
   });
 });

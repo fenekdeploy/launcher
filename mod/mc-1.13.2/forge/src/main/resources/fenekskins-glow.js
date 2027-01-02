@@ -101,6 +101,12 @@ function initializeCoreMod() {
             method.instructions.insertBefore(insn, call);
             method.instructions.remove(insn);
             method.maxStack = method.maxStack + 1;
+            // How fast the player walks and its age, as the draw starts with them.
+            var moves = new InsnList();
+            moves.add(new VarInsnNode(Opcodes.FLOAD, 3));
+            moves.add(new VarInsnNode(Opcodes.FLOAD, 5));
+            moves.add(new MethodInsnNode(Opcodes.INVOKESTATIC, GLOW, 'moves', '(FF)V', false));
+            method.instructions.insert(moves);
           }
         }
         return node;

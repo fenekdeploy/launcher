@@ -12,6 +12,8 @@
   "rejoin.back": "자동으로 세계에 다시 접속돼요. 아무것도 누르지 않아도 돼요.",
   "rejoin.closed": "방장이 세계를 닫았거나 서버가 너무 자주 멈췄어요. 세계가 다시 열리면 돌아올 수 있어요.",
   "rejoin.closedTitle": "세계가 닫혔어요",
+  "rejoin.lostTitle": "세계와 연결이 끊겼어요",
+  "rejoin.lostWhy": "플레이어나 방장의 인터넷 연결이 끊겼어요.",
   "rejoin.menu": "메뉴로",
   "rejoin.title": "세계 다시 시작 중…",
   "rejoin.waited": "{time} 동안 기다리는 중",

@@ -330,8 +330,9 @@ describe('LaunchBar', () => {
         onOpenInstallations={vi.fn()}
       />,
     );
-    expect(within(bar()).getByRole('button', { name: 'Add to queue' })).toBeDisabled();
-    expect(within(bar()).getByRole('status')).toHaveTextContent(/Queued: starts when/);
+    expect(within(bar()).queryByRole('button', { name: 'Add to queue' })).toBeNull();
+    expect(within(bar()).getByRole('status')).toHaveTextContent('In the queue');
+    expect(within(bar()).getByTitle(/Queued: starts when/)).toBeVisible();
   });
 
   it('offline, plays installed versions and queues downloads for the connection', () => {
@@ -349,8 +350,8 @@ describe('LaunchBar', () => {
         onOpenInstallations={vi.fn()}
       />,
     );
-    expect(within(bar()).getByRole('button', { name: 'Add to queue' })).toBeDisabled();
-    expect(within(bar()).getByText('Waiting for an internet connection')).toBeVisible();
+    expect(within(bar()).queryByRole('button', { name: 'Add to queue' })).toBeNull();
+    expect(within(bar()).getByRole('status')).toHaveTextContent('Waiting for internet');
   });
 
   it('shows the running game and its own install as a status, not as a button', () => {
@@ -514,7 +515,9 @@ describe('LaunchBar', () => {
     expect(within(bar).getByText('Creative')).toBeVisible();
     expect(within(bar).getByRole('status')).toHaveTextContent('Installation: downloading');
     expect(bar).toHaveTextContent('Installation: downloading, 44%');
-    expect(bar).toHaveTextContent('203.0 MiB of 460.0 MiB, 12.0 MiB/s. 1,240 of 3,120 files.');
+    expect(bar).toHaveTextContent('203.0 MiB of 460.0 MiB, 12.0 MiB/s.');
+    // How many files is in Downloads: here it was cut.
+    expect(bar).not.toHaveTextContent('3,120 files');
     expect(within(bar).getByRole('progressbar', { name: 'Download progress' })).toHaveAttribute(
       'value',
       '44',

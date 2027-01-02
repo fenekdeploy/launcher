@@ -209,6 +209,27 @@
   gap: var(--space-2);
 }
 
+/* What to do when the memory is short: a picture, words and a button in a row. */
+.memoryWays {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.memoryWay {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.memoryWords {
+  display: grid;
+  gap: var(--space-1);
+}
+
 .ways {
   display: flex;
   flex-wrap: wrap;

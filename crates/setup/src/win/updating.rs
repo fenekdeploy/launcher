@@ -8,14 +8,24 @@
 //! [`MAX_WAIT`] after the package ended). A package that fails or cannot start
 //! brings the old launcher back, which counts the failed install.
 //!
+//! An update behind a closed window (`--behind`) goes the same way with no card.
+//! Opened meanwhile, the old launcher would be closed by the package under the player's
+//! hands, so it leaves a word in [`WAIT_FILE`] and ends; the card then shows, and the new
+//! launcher opens after the install.
+//!
+//! What stopped a package is left in a small file beside it ([`leave_word`]) for the
+//! launcher's anonymous statistics.
+//!
 //! The package installs where the registry says the launcher is, so it runs only for
 //! that very launcher. A copy elsewhere (moved, or portable) is updated in its own
 //! folder instead, without the package's installer ([`crate::moved`]).
 
+use std::io::{Read, Seek, SeekFrom, Write};
+use std::os::windows::fs::OpenOptionsExt;
 use std::os::windows::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command};
-use std::sync::{Arc, OnceLock};
+use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 use std::time::{Duration, Instant};
 
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, RECT, WPARAM};
@@ -36,7 +46,8 @@ use windows::core::{HSTRING, PCWSTR, w};
 
 use super::render::Renderer;
 use super::shell::{self, Taskbar};
-use crate::args::{Args, Updating};
+use super::work::wait_bounded;
+use crate::args::{Args, Behind, Updating};
 use crate::compat;
 use crate::plan::LAUNCHER_EXE;
 use crate::sys;
@@ -50,9 +61,19 @@ const FRAME_MS: u32 = 50;
 /// Hard cap after the package ended, so the splash can never linger if the updated
 /// launcher exits or starts in tray.
 const MAX_WAIT: Duration = Duration::from_secs(45);
-/// Longest a package may run with the card shown; past it the card goes and the
-/// splash waits for the package with no window.
-const MAX_INSTALL: Duration = Duration::from_secs(10 * 60);
+/// Longest a package may run: a whole one takes seconds. One that hangs (an antivirus) is
+/// ended, which leaves whole programs at any moment, and the launcher opens again.
+const MAX_INSTALL: Duration = Duration::from_secs(5 * 60);
+/// In the temporary folder while an update goes in behind a closed window. The launcher
+/// that starts meanwhile writes into it (`src-tauri/src/update/staged.rs`).
+const WAIT_FILE: &str = "fenek-updating.wait";
+/// What the process leaves in [`WAIT_FILE`] as it lets go: a launcher that comes this late
+/// starts as usual.
+const OVER: &[u8] = b"over";
+/// Opens the launcher in the tray (`src-tauri/src/autostart.rs`).
+const BACKGROUND: &str = "--background";
+/// `FILE_FLAG_DELETE_ON_CLOSE`: the file goes with this process, however it ends.
+const DELETE_ON_CLOSE: u32 = 0x0400_0000;
 /// `CREATE_NO_WINDOW`: the package is silent and gets no console either.
 const NO_WINDOW: u32 = 0x0800_0000;
 /// If the old launcher PID is somehow still alive after this long, start watching for the new one anyway.
@@ -107,9 +128,10 @@ pub(super) fn registered_here(exe: &Path) -> bool {
 }
 
 /// Starts the package silently; the caller has checked it with [`our_package`].
-fn start_package(path: &Path) -> Option<Child> {
+fn start_package(path: &Path, opens: bool) -> Option<Child> {
     Command::new(path)
-        .args(["/S", "/UPDATE", "/R"])
+        .args(["/S", "/UPDATE"])
+        .args(opens.then_some("/R"))
         .creation_flags(NO_WINDOW)
         .spawn()
         .ok()
@@ -165,10 +187,12 @@ fn update_in_place(package: &Path, exe: &Path, old_pid: u32) -> bool {
     true
 }
 
-/// Brings the launcher that was there back when the update did not go in.
-fn reopen(target: Option<&Path>) {
+/// Opens the launcher `target`: the one that was there when the update did not go in, or
+/// the new one after an update behind a closed window.
+fn open(target: Option<&Path>, args: &[String]) {
     if let Some(exe) = target {
         let mut command = Command::new(exe);
+        command.args(args);
         if let Some(dir) = exe.parent() {
             command.current_dir(dir);
         }
@@ -212,7 +236,7 @@ impl Splash {
 
         let too_long = match self.done.get() {
             Some(at) => at.elapsed() >= MAX_WAIT,
-            None => self.started.elapsed() >= MAX_INSTALL,
+            None => self.started.elapsed() >= MAX_INSTALL + MAX_WAIT,
         };
         if too_long {
             self.close();
@@ -365,6 +389,10 @@ pub fn run(args: &Args, updating: &Updating) -> u8 {
         .filter(|exe| exe.is_file())
         .or_else(|| sys::process_image(updating.pid).map(PathBuf::from))
         .or_else(|| sys::installed_dir().map(|dir| PathBuf::from(dir).join(LAUNCHER_EXE)));
+    if let Some(behind) = updating.behind {
+        run_behind(args, updating, behind, target_exe);
+        return 0;
+    }
     let done = Arc::new(OnceLock::new());
     let worker = {
         let (pid, package) = (updating.pid, PathBuf::from(&updating.package));
@@ -376,9 +404,139 @@ pub fn run(args: &Args, updating: &Updating) -> u8 {
     0
 }
 
-/// Waits for the old launcher to end, runs the package and removes it; brings the old
-/// launcher back when the package fails or cannot start.
+/// Installs behind a closed window: no card until the player opens the launcher.
+fn run_behind(args: &Args, updating: &Updating, behind: Behind, target: Option<PathBuf>) {
+    let wait = WaitFile::create().map(Arc::new);
+    let done = Arc::new(OnceLock::new());
+    let worker = {
+        let (pid, package) = (updating.pid, PathBuf::from(&updating.package));
+        let (target, done, wait) = (target.clone(), Arc::clone(&done), wait.clone());
+        std::thread::spawn(move || {
+            put_in(pid, &package, target.as_deref(), false);
+            // Gone before a launcher starts, or that one would wait for this update too.
+            let asked = wait.as_ref().and_then(|w| w.end());
+            match asked {
+                Some(args) => open(target.as_deref(), &args),
+                None if behind == Behind::Tray => {
+                    open(target.as_deref(), &[BACKGROUND.to_owned()]);
+                }
+                None => {}
+            }
+            let _ = done.set(Instant::now());
+        })
+    };
+    while !worker.is_finished() {
+        if wait.as_ref().is_some_and(|w| w.wants_window()) {
+            show(args, updating, target, done);
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(100));
+    }
+    let _ = worker.join();
+}
+
+/// [`WAIT_FILE`], held open while the update goes in.
+struct WaitFile(Mutex<Option<std::fs::File>>);
+
+impl WaitFile {
+    fn create() -> Option<Self> {
+        let file = std::fs::File::options()
+            .read(true)
+            .write(true)
+            .create(true)
+            .truncate(true)
+            .custom_flags(DELETE_ON_CLOSE)
+            .open(std::env::temp_dir().join(WAIT_FILE))
+            .ok()?;
+        Some(Self(Mutex::new(Some(file))))
+    }
+
+    fn file(&self) -> std::sync::MutexGuard<'_, Option<std::fs::File>> {
+        self.0.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// Whether the player opened the launcher meanwhile.
+    fn wants_window(&self) -> bool {
+        let asked = self.file().as_mut().and_then(left_in);
+        asked.is_some_and(|args| !args.iter().any(|arg| arg == BACKGROUND))
+    }
+
+    /// Lets the file go and says what a launcher left in it. Both under the file's lock, so
+    /// a launcher either leaves its word before this reads it, or finds [`OVER`].
+    fn end(&self) -> Option<Vec<String>> {
+        let mut file = self.file().take()?;
+        file.lock().ok()?;
+        let asked = read_word(&mut file);
+        let _ = file.set_len(0);
+        let _ = file.seek(SeekFrom::Start(0));
+        let _ = file.write_all(OVER);
+        let _ = file.unlock();
+        asked
+    }
+}
+
+fn left_in(file: &mut std::fs::File) -> Option<Vec<String>> {
+    if file.metadata().ok()?.len() == 0 {
+        return None;
+    }
+    file.lock().ok()?;
+    let asked = read_word(file);
+    let _ = file.unlock();
+    asked
+}
+
+fn read_word(file: &mut std::fs::File) -> Option<Vec<String>> {
+    let mut word = Vec::new();
+    file.seek(SeekFrom::Start(0)).ok()?;
+    file.take(MAX_WORD as u64 + 1).read_to_end(&mut word).ok()?;
+    asked(&word)
+}
+
+/// Longer words are not read.
+const MAX_WORD: usize = 4096;
+
+/// What a launcher started while an update went in was started with: the new one is opened
+/// the same way. The launcher's word is `open` and each argument on a line of its own; junk
+/// opens its window alone.
+fn asked(word: &[u8]) -> Option<Vec<String>> {
+    if word.is_empty() {
+        return None;
+    }
+    let plain = || {
+        let word = std::str::from_utf8(word)
+            .ok()
+            .filter(|_| word.len() <= MAX_WORD)?;
+        let args: Vec<String> = word
+            .strip_prefix("open")?
+            .split('\n')
+            .map(str::to_owned)
+            .collect();
+        let (first, args) = args.split_first()?;
+        let clean = first.is_empty() && !args.iter().any(|arg| arg.chars().any(char::is_control));
+        clean.then(|| args.to_vec())
+    };
+    Some(plain().unwrap_or_default())
+}
+
+/// What stopped the package, beside it as `fenek-update-<pid>.why`: the package's own exit
+/// code, `start` when it did not start, `hung` when it was ended after [`MAX_INSTALL`], `copy` when a moved copy could not be updated.
+/// The launcher counts it at its next start (`update/staged.rs` `why_not`).
+fn leave_word(package: &Path, word: &str) {
+    let _ = std::fs::write(package.with_extension("why"), word);
+}
+
+/// Installs for "Restart now": the package opens the new launcher; the old one comes back
+/// when the package fails or cannot start.
 fn install(pid: u32, package: &Path, target: Option<&Path>, done: &OnceLock<Instant>) {
+    if !put_in(pid, package, target, true) {
+        open(target, &[]);
+    }
+    let _ = done.set(Instant::now());
+}
+
+/// Waits for the old launcher to end, runs the package and removes it. `true` once the new
+/// programs are in place; `opens` has the package open the new launcher.
+fn put_in(pid: u32, package: &Path, target: Option<&Path>, opens: bool) -> bool {
     let start = Instant::now();
     while sys::pid_alive(pid) && start.elapsed() < OLD_PID_GRACE {
         std::thread::sleep(Duration::from_millis(100));
@@ -390,21 +548,26 @@ fn install(pid: u32, package: &Path, target: Option<&Path>, done: &OnceLock<Inst
     // recorded, is updated in its own folder.
     let here = target.is_some_and(registered_here);
     crate::log::line(&format!("updating registered_here={here}"));
-    let installed = match target {
-        _ if !ours => false,
-        _ if here => start_package(package)
-            .and_then(|mut child| child.wait().ok())
-            .is_some_and(|status| status.success()),
-        Some(exe) => update_in_place(package, exe, pid),
-        None => false,
+    let stopped = match target {
+        _ if !ours => return false,
+        _ if here => match start_package(package, opens) {
+            Some(child) => match wait_bounded(child, MAX_INSTALL) {
+                Some(0) => None,
+                Some(code) => Some(code.to_string()),
+                None => Some("hung".to_owned()),
+            },
+            None => Some("start".to_owned()),
+        },
+        // A copy updated in place opens by itself, so never behind a closed window.
+        Some(exe) if opens && update_in_place(package, exe, pid) => None,
+        _ => Some("copy".to_owned()),
     };
-    if ours {
-        let _ = std::fs::remove_file(package);
+    let _ = std::fs::remove_file(package);
+    if let Some(word) = &stopped {
+        crate::log::line(&format!("updating failed {word}"));
+        leave_word(package, word);
     }
-    if !installed {
-        reopen(target);
-    }
-    let _ = done.set(Instant::now());
+    stopped.is_none()
 }
 
 /// The card itself, until the updated launcher opens or [`MAX_WAIT`] after the install.
@@ -525,5 +688,52 @@ fn show(
             let _ = TranslateMessage(&msg);
             DispatchMessageW(&msg);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_launcher_that_waited_opens_as_it_was_started() {
+        let args = |list: &[&str]| Some(list.iter().map(|arg| (*arg).to_owned()).collect());
+        assert_eq!(asked(b""), None);
+        assert_eq!(asked(b"open"), args(&[]));
+        assert_eq!(asked(b"open\n--background"), args(&["--background"]));
+        assert_eq!(
+            asked(b"open\n--help-with\na b"),
+            args(&["--help-with", "a b"])
+        );
+        // Junk opens the launcher with nothing.
+        let long = format!("open\n{}", "a".repeat(MAX_WORD));
+        for junk in [
+            &b"opened\na"[..],
+            b"--a",
+            b"open\na\0b",
+            b"open\n\xff",
+            long.as_bytes(),
+        ] {
+            assert_eq!(asked(junk), args(&[]));
+        }
+    }
+
+    #[test]
+    fn a_package_that_hangs_is_ended() {
+        let run = |script: &str, limit: u64| {
+            // An open input with nothing in it: `pause` ends at once on a closed one, as
+            // a CI runner gives it.
+            let child = Command::new("cmd")
+                .args(["/C", script])
+                .stdin(std::process::Stdio::piped())
+                .spawn()
+                .unwrap();
+            wait_bounded(child, Duration::from_millis(limit))
+        };
+        assert_eq!(run("exit 0", 60_000), Some(0));
+        assert_eq!(run("exit 101", 60_000), Some(101));
+        let start = Instant::now();
+        assert_eq!(run("pause >nul", 300), None);
+        assert!(start.elapsed() < Duration::from_secs(30));
     }
 }

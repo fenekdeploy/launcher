@@ -1,3 +1,4 @@
+import { ErrorLine } from '../../components/ErrorLine';
 import {
   useCallback,
   useEffect,
@@ -451,11 +452,7 @@ function FavoritePlay({
             {strings.feed.gameRunning}
           </p>
         )}
-        {view.error !== null && (
-          <p className={styles.error} role="alert">
-            {view.error}
-          </p>
-        )}
+        {view.error !== null && <ErrorLine className={styles.error}>{view.error}</ErrorLine>}
       </div>
       {server.kind === 'listing' && (
         <div className={styles.cardEnd}>
@@ -731,11 +728,7 @@ function GameCard({
         {copied ? s.copied : ''}
       </p>
       <GameFacts status={status} />
-      {failed && (
-        <p className={styles.error} role="alert">
-          {t.gameFailed}
-        </p>
-      )}
+      {failed && <ErrorLine className={styles.error}>{t.gameFailed}</ErrorLine>}
       <div className={styles.playArea}>
         {choices.length === 0 ? (
           <p className={styles.note}>{t.gameNoInstallation}</p>
@@ -793,11 +786,7 @@ function GameCard({
             {strings.feed.gameRunning}
           </p>
         )}
-        {view.error !== null && (
-          <p className={styles.error} role="alert">
-            {view.error}
-          </p>
-        )}
+        {view.error !== null && <ErrorLine className={styles.error}>{view.error}</ErrorLine>}
       </div>
     </aside>
   );

@@ -16,7 +16,8 @@
 //!   (`runtimes/app-natives/<key>`, the key a sum over the patch's files);
 //! - before every game the folder must hold exactly the patch's files with their sums:
 //!   anything else means no patch for that game, and the next one downloads it again;
-//! - the libraries of mods (`crate::phone_mod_libraries`) are had the same way;
+//! - the libraries of mods (`crate::phone_mod_libraries`) and the engine's fixes
+//!   (`crate::phone_engine`) are had the same way;
 //! - the game process takes the folder only in that shape (`GameLaunch.kt`) and finds it
 //!   before the APK's libraries (`java.library.path`, `org.lwjgl.librarypath`,
 //!   `jna.boot.library.path`).
@@ -136,6 +137,11 @@ pub fn url_of(patch: &Patch, file: &NativeFile) -> String {
 /// A patch as the launcher takes it: its id, games and launcher version in shape, one to
 /// [`MAX_FILES`] files of distinct library names with real sums, within the bounds.
 pub fn patch_ok(patch: &Patch) -> bool {
+    shape_ok(patch, name_ok)
+}
+
+/// [`patch_ok`] for files whose names `name_ok` takes.
+pub(crate) fn shape_ok(patch: &Patch, name_ok: fn(&str) -> bool) -> bool {
     let mut total = 0u64;
     let files_ok = (1..=MAX_FILES).contains(&patch.files.len())
         && patch.files.iter().enumerate().all(|(i, file)| {
@@ -186,21 +192,27 @@ pub fn for_game<'a>(
     loader: Option<LoaderKind>,
     launcher: &str,
 ) -> Option<&'a Patch> {
-    let launcher = numbers(launcher)?;
+    list.iter()
+        .find(|patch| patch_ok(patch) && fits(patch, game, loader, launcher))
+}
+
+/// Whether a patch is for `game` with the mod loader `loader`, on a launcher of version
+/// `launcher`.
+pub(crate) fn fits(patch: &Patch, game: &str, loader: Option<LoaderKind>, launcher: &str) -> bool {
+    let Some(launcher) = numbers(launcher) else {
+        return false;
+    };
     let with_loader = loader.map(|kind| format!("{game}-{}", kind.as_str()));
-    list.iter().find(|patch| {
-        patch_ok(patch)
-            && (patch.games.is_empty()
-                || patch
-                    .games
-                    .iter()
-                    .any(|g| g == game || with_loader.as_ref() == Some(g)))
-            && patch
-                .below
-                .as_deref()
-                .and_then(numbers)
-                .is_none_or(|below| launcher < below)
-    })
+    (patch.games.is_empty()
+        || patch
+            .games
+            .iter()
+            .any(|g| g == game || with_loader.as_ref() == Some(g)))
+        && patch
+            .below
+            .as_deref()
+            .and_then(numbers)
+            .is_none_or(|below| launcher < below)
 }
 
 /// The folder name of a patch: a sum over its id and files, so a patch republished with
@@ -262,7 +274,8 @@ pub async fn have(
     in_use: &[String],
     cancel: &CancelToken,
 ) -> Option<PathBuf> {
-    if !patch_ok(patch) {
+    // The engine's fixes (`crate::phone_engine`) bring LWJGL's jars too.
+    if !patch_ok(patch) && !shape_ok(patch, crate::phone_engine::name_ok) {
         return None;
     }
     let dir = patch_dir(root, patch);
@@ -304,18 +317,17 @@ pub async fn have(
         let _ = tokio::fs::remove_dir_all(&staging).await;
         return None;
     }
-    let mods = crate::phone_mod_libraries::list();
-    let keep: Vec<String> = list()
-        .iter()
-        .map(key)
-        .chain(mods.iter().map(|library| key(&library.patch())))
-        .chain(in_use.iter().cloned())
-        .chain([key(patch)])
-        .collect();
+    let in_use = in_use.to_vec();
     let (place_patch, place_staging, place_dir) = (patch.clone(), staging.clone(), dir.clone());
     let placed = tokio::task::spawn_blocking(move || {
         if !verified(&place_staging, &place_patch) {
             return false;
+        }
+        // One at a time: another start may be placing the same patch, or already runs on it.
+        static PLACING: std::sync::Mutex<()> = std::sync::Mutex::new(());
+        let _placing = PLACING.lock().unwrap_or_else(|e| e.into_inner());
+        if verified(&place_dir, &place_patch) {
+            return true;
         }
         // A damaged folder of the same patch goes first.
         if std::fs::symlink_metadata(&place_dir).is_ok() {
@@ -330,6 +342,17 @@ pub async fn have(
         {
             return false;
         }
+        // The lists as they are now, not as they were before the wait for the lock: what
+        // another start placed meanwhile by a newer list stays.
+        let mods = crate::phone_mod_libraries::list();
+        let keep: Vec<String> = list()
+            .iter()
+            .map(key)
+            .chain(mods.iter().map(|library| key(&library.patch())))
+            .chain(crate::phone_engine::keys())
+            .chain(in_use)
+            .chain([key(&place_patch)])
+            .collect();
         tidy(parent, &keep);
         true
     })

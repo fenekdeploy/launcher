@@ -245,7 +245,6 @@
         "empty": "Još nema snimaka. Objavi snimak sa svojim linkom u opisu, pa ga dodaj ovde.",
         "open": "Otvori",
         "recheck": "Proveri ponovo",
-        "recheckAt": "Proveri ponovo posle {time}",
         "views": "{count, plural, one {# pregled} few {# pregleda} other {# pregleda}}",
         "earned": "zarađeno {amount}",
         "window": "Period brojanja",
@@ -716,11 +715,16 @@
     },
     "bootstrap": {
       "loading": "Učitavanje launchera…",
-      "errorTitle": "Nije uspelo povezivanje sa jezgrom launchera",
+      "errorTitle": "Launcher ne odgovara",
       "retry": "Pokušaj ponovo",
-      "unavailableTitle": "Podaci launchera nisu dostupni",
+      "unavailableTitle": "Nije moguće otvoriti fasciklu launchera",
       "noResponse": "Jezgro launchera nije odgovorilo.",
-      "refused": "Nije uspelo zbog greške u launcheru. Ponovo pokreni launcher i pokušaj opet ili ga ažuriraj."
+      "refused": "Nije uspelo zbog greške u launcheru. Ponovo pokreni launcher i pokušaj opet ili ga ažuriraj.",
+      "errorText": "Pokušaj ponovo. Ako to ne pomogne, zatvori launcher pa ga ponovo otvori.",
+      "unavailableText": "Ako je fascikla na spoljnom disku, priključi disk i ponovo pokreni launcher.",
+      "lockedTitle": "Launcher je već otvoren",
+      "lockedText": "Drugi otvoreni launcher koristi tvoju fasciklu sa igrama. Zatvori ga, pa ponovo pokreni ovaj.",
+      "restart": "Pokreni ponovo"
     },
     "accountView": {
       "signInAgain": "Prijavi se ponovo",
@@ -770,7 +774,7 @@
       "nameLabel": "Ime igrača",
       "nameHint": "Od 3 do 16 latiničnih slova, cifara ili donjih crta.",
       "addProfile": "Dodaj",
-      "pendingSignOut": "{name}: sačuvana prijava još nije mogla da se ukloni sa ovog računara.",
+      "pendingSignOut": "{name}: sačuvani podaci za prijavu još nisu mogli da se uklone sa ovog računara.",
       "retryRemove": "Ponovo ukloni",
       "microsoftLabel": "{name} (Microsoft)",
       "notokenLabel": "{name}",
@@ -796,7 +800,7 @@
       "launcherLabel": "{name} (nalog Launchera)",
       "launcherCheck": "Proveri ponovo",
       "launcherChecking": "Proveravam…",
-      "launcherNowConfirmed": "Imejl je potvrđen: prijatelji i ćaskanja su sada dostupni.",
+      "launcherNowConfirmed": "Imejl je potvrđen. Sada možeš da dodaješ prijatelje i ćaskaš.",
       "launcherStillNotConfirmed": "Još nije potvrđen. Otvori vezu iz imejl poruke, pa proveri ponovo.",
       "playMode": "Režim pokretanja",
       "modeDemo": "Demo",
@@ -822,21 +826,21 @@
       "gameFull": "Cela igra",
       "installs": "{count, plural, =0 {Nema instalacija} one {# instalacija} few {# instalacije} other {# instalacija}}",
       "defaultFor": "Podrazumevani igrač: {name}",
-      "defaultNote": "Instalacije bez svog igrača pokreću se sa označenim igračem. Trenutno je to {name}.",
-      "defaultNoneNote": "Nijedan igrač nije označen, pa se instalacije bez svog igrača neće pokrenuti dok nekog ne označiš.",
+      "defaultNote": "Instalacije bez svog igrača koriste podrazumevanog igrača. Trenutno je to {name}.",
+      "defaultNoneNote": "Podrazumevani igrač nije izabran, pa se instalacije bez svog igrača neće pokrenuti dok ga ne izabereš.",
       "rowActions": "Još radnji: {name}",
       "removeFromLauncher": "Ukloni iz Launchera",
       "removeName": "Ukloni ime",
       "removeQuestion": "Ukloniti {name} iz Launchera?",
-      "removeExplain": "Sačuvana prijava će biti obrisana sa ovog računara. Tvoj Microsoft nalog i igra ostaju.",
+      "removeExplain": "Sačuvani podaci za prijavu biće obrisani sa ovog računara. Tvoj Microsoft nalog i igra ostaju.",
       "removeNameQuestion": "Ukloniti ime {name}?",
       "removeAction": "Ukloni",
-      "signOutMenuHint": "Prijatelji i ćaskanja neće biti dostupni do sledeće prijave",
+      "signOutMenuHint": "Prijatelji i ćaskanja neće biti dostupni dok se ponovo ne prijaviš",
       "nameKeys": "Pritisni Enter za dodavanje ili Esc za otkazivanje.",
       "newNameAs": "Igraće u režimu: {mode}",
       "namePlaceholder": "Na primer, Steve",
       "signingInTitle": "Prijavljivanje na Microsoft…",
-      "launcherConfirmHint": "Otvori vezu iz imejl poruke. Prijatelji i ćaskanja nisu dostupni dok ne potvrdiš imejl adresu.",
+      "launcherConfirmHint": "Otvori vezu iz imejl poruke. Prijatelji i ćaskanja neće biti dostupni dok ne potvrdiš imejl adresu.",
       "launcherConfirmedButton": "Potvrđeno",
       "launcherSignInEnded": "Prijavi se ponovo",
       "launcherSignInAgain": "Prijavi se ponovo",
@@ -848,7 +852,7 @@
       "launcherDeleteMenuHint": "Otvara stranicu servera za naloge, gde će ti trebati lozinka",
       "modeTitle": "Igra bez Microsofta",
       "modeWhat": "Šta ovo znači",
-      "modeExplain": "Ovako se igra sa nalogom Launchera i imenima bez naloga. Demo: pet dana u igri, bez igre za više igrača. Oflajn: cela igra bez provere naloga, ali samo dok na ovom računaru postoji Microsoft nalog sa kupljenom igrom.",
+      "modeExplain": "U ovim režimima igraš sa Fenek nalogom ili samo pod imenom, bez naloga. Demo: pet dana u igri, bez igre za više igrača. Oflajn: cela igra bez provere naloga, ali samo dok na ovom računaru postoji Microsoft nalog sa kupljenom igrom.",
       "modeAddMicrosoft": "Dodaj Microsoft nalog",
       "helpTitle": "Pomoć",
       "firstIntro": "Izaberi ko igra. Igru možeš da pokreneš kada dodaš Microsoft nalog, nalog Launchera ili ime.",
@@ -1092,7 +1096,6 @@
             "cape": "U garderobi više nema mesta za plašteve. Ukloni neki da sačuvaš novi.",
             "set": "U garderobi više nema mesta za komplete. Ukloni neki da sačuvaš novi."
           },
-          "retry": "Pokušaj ponovo",
           "noPicture": "Slika nije učitana.",
           "trying": {
             "label": "Isprobavanje",
@@ -1105,7 +1108,8 @@
             "noCape": "Ovaj komplet nema plašt, pa će plašt koji trenutno nosiš biti skinut.",
             "cancel": "Otkaži",
             "more": "Još radnji"
-          }
+          },
+          "signedOutTitle": "Prijavi se ponovo"
         },
         "newSkin": {
           "back": "Garderoba",
@@ -1900,7 +1904,7 @@
           "noAccount": "Dodajte Microsoft nalog koji ima Minecraft u odeljku „Nalozi“ da koristite izglede i u samom Minecraftu.",
           "loading": "Provera u Minecraftu…",
           "retry": "Pokušaj ponovo",
-          "separate": "Izgled u Launcheru i izgled u Minecraftu su odvojeni: prvi vide igrači sa modom Launchera, a drugi vide svi.",
+          "separate": "Kada igraš preko Fenek naloga, izgled iz Launchera vide igrači koji imaju naš mod. Uz Microsoft nalog svi vide tvoj izgled iz Minecrafta.",
           "problems": {
             "no_account": "Ovaj Microsoft nalog više nije u Launcheru.",
             "sign_in": "Ponovo se prijavite na Microsoft nalog u odeljku „Nalozi“.",
@@ -2089,7 +2093,10 @@
             "flower_pauldron": "Procvetali naramenik",
             "photo_camera": "Stari fotoaparat",
             "ribbon_bow": "Velika mašna",
-            "jousting_pennant": "Viteški barjačić"
+            "jousting_pennant": "Viteški barjačić",
+            "lightning_wings": "Krila munje",
+            "storm_crown": "Kruna oluje",
+            "storm_cub": "Mladunče olujnog zmaja"
           }
         },
         "guest": {
@@ -2218,12 +2225,25 @@
       "launcherEmailSave": "Sačuvaj",
       "launcherEmailFixed": "Poslali smo vezu na {email}. Otvori je da potvrdiš imejl adresu.",
       "launcherEmailBounced": "imejl nije stigao",
-      "launcherBouncedHint": "Imejl poruka je vraćena: to poštansko sanduče ne postoji. Proveri i ispravi adresu, pa ćemo poslati novu poruku."
+      "launcherBouncedHint": "Imejl poruka je vraćena: to poštansko sanduče ne postoji. Proveri i ispravi adresu, pa ćemo poslati novu poruku.",
+      "launcherEmailFull": "poštansko sanduče je puno",
+      "launcherFullHint": "Nismo mogli da ti dostavimo poruku jer ti je poštansko sanduče puno. Obriši neke poruke i pritisni „Ponovo pošalji imejl“ ili unesi drugu imejl adresu."
     },
     "confirmEmail": {
       "resent": "Imejl je poslat. Proveri i fasciklu za neželjenu poštu.",
-      "openAccounts": "Otvori naloge",
-      "text": "Ovo će se otvoriti kada potvrdiš imejl. Otvori link iz imejla koji smo ti poslali, pa pritisni „Proveri ponovo“."
+      "text": "Ovo će se otvoriti kada potvrdiš imejl.",
+      "title": "Još samo potvrdi imejl-adresu",
+      "how": "Otvori link iz imejla, pa pritisni „Proveri ponovo“.",
+      "late": "Imejlovi sada stižu sporije nego inače, ponekad tek za nekoliko sati. Tvoj će stići sam, ne moraš ponovo da ga šalješ.",
+      "change": "Promeni",
+      "sending": "Slanje…",
+      "sent": "Poslato",
+      "changed": "Poslali smo link na novu adresu.",
+      "bounced": "Naš imejl se vratio: takvo poštansko sanduče ne postoji. Proveri adresu.",
+      "notYet": "Imejl još nije potvrđen. Otvori link iz poruke, a ako je ne nalaziš, pogledaj i folder sa neželjenom poštom.",
+      "again": "Pošalji ponovo",
+      "notYetLate": "Imejl još nije potvrđen: poruka je još na putu.",
+      "full": "Tvoje poštansko sanduče je puno, pa naša poruka nije stigla. Obriši nekoliko poruka i pritisni „Pošalji ponovo“."
     },
     "phoneSignIn": {
       "title": "Prijava preko telefona",
@@ -3132,6 +3152,11 @@
           "title": "Igra se srušila van Jave na telefonu",
           "cause": "Igra se srušila u izvornom kodu{module, select, none {} other { ({module})}}{signal, select, none {} other {, signal {signal}}}.",
           "fix": "Pokreni igru ponovo. Ako se pad ponavlja, pošalji izveštaj o padu da bismo otkrili šta ne radi na ovom telefonu."
+        },
+        "not_responding": {
+          "title": "Igra se ukočila i zatvorena je",
+          "cause": "Prozor igre je prestao da odgovara i zatvoren je. Najčešće igri nedostaje memorija ili drugi programi opterećuju računar.",
+          "fix": "Zatvori druge programe i ponovo pokreni igru. Ako se opet ukoči, smanji udaljenost iscrtavanja ili isključi šejdere."
         }
       },
       "helper": {
@@ -3315,6 +3340,21 @@
         "title": "LabyMod je zaustavljen radi tvoje bezbednosti",
         "cause": "Datoteke za LabyMod su izmenjene ili oštećene, pa Launcher nije dozvolio da se pokrenu.",
         "fix": "Klikni na „Popravi“ i Launcher će ponovo preuzeti te datoteke."
+      },
+      "windowLoading": {
+        "title": "Igra je zatvorena tokom učitavanja",
+        "cause": "Prozor igre se ukočio i zatvoren je. Veliki modpakovi se pri pokretanju ukoče na nekoliko minuta. To je normalno, samo sačekaj.",
+        "fix": "Ponovo pokreni igru i ne diraj njen prozor, čak i ako Windows javlja da ne odgovara. Prvo zatvori druge programe da bi se brže učitala."
+      },
+      "skinsLooks": {
+        "title": "Greška u našem modu Fenek Skins",
+        "cause": "Ovo je naša greška, nisi ništa pokvario. Već smo isključili plašt koji se vijori i kozmetičke dodatke u ovoj instalaciji. Tvoj izgled ostaje, slobodno nastavi da igraš.",
+        "fix": "Sve će se automatski vratiti kad izađe popravljena verzija moda Fenek Skins ili kad promeniš svoje modove. Tvoj izveštaj pomaže nam da ga brže popravimo."
+      },
+      "skinsAway": {
+        "title": "Greška u našem modu Fenek Skins",
+        "cause": "Ovo je naša greška, nisi ništa pokvario. Već smo uklonili Fenek Skins iz ove instalacije, slobodno nastavi da igraš. Mod će se vratiti sam čim ga popravimo.",
+        "fix": "Sve će se automatski vratiti kad izađe popravljena verzija moda Fenek Skins ili kad promeniš svoje modove. Tvoj izveštaj pomaže nam da ga brže popravimo."
       }
     },
     "reports": {
@@ -3349,8 +3389,7 @@
       "tellMore": "Reci nam više",
       "reportShown": "Prijavi grešku",
       "brokenTitle": "Ovaj ekran ne radi",
-      "brokenBody": "Došlo je do greške u prozoru Launchera, ali ostatak Launchera i dalje radi. Pokušaj ponovo, ponovo učitaj prozor ili pošalji izveštaj.",
-      "tryAgain": "Pokušaj ponovo",
+      "brokenBody": "Ostali odeljci i dalje rade. Pokušaj ponovo, a ako ne pomogne, ponovo učitaj prozor.",
       "reload": "Ponovo učitaj prozor",
       "offerShort": "Pošalji izveštaj",
       "refused": "Usluga nije prihvatila ovaj izveštaj, pa nije stigao do nas. Ako se greška ponovi, piši nam."
@@ -5066,7 +5105,10 @@
         "tooBig": "Ovaj modpak ima {count, plural, one {# mod} few {# moda} other {# modova}}. Potrebno mu je oko {needs} GB memorije, a na ovom telefonu igra dobija oko {gets} GB.",
         "forComputer": "Sačuvaj za računar",
         "savedForComputer": "Sačuvano za računar",
-        "installAnyway": "Ipak instaliraj"
+        "installAnyway": "Ipak instaliraj",
+        "tooBigPc": "Ovom modpaku treba oko {needs} GB memorije, a na ovom računaru igra dobija oko {gets} GB. Igra može da se ukoči ili sruši.",
+        "videoReview": "Video-recenzija",
+        "videoWatch": "Pogledaj, {count, plural, one {# minut} few {# minuta} other {# minuta}}"
       },
       "add": {
         "title": "Dodaj {title} u {name}",
@@ -6548,7 +6590,7 @@
         "signed_out": "Ponovo se prijavi na svoj nalog u Launcheru.",
         "network": "Naš server za svetove nije dostupan. Proveri vezu.",
         "server": "Naš server za svetove trenutno ne radi. Pokušaj kasnije.",
-        "too_many": "Previše pokušaja. Sačekaj minut.",
+        "too_many": "Previše pokušaja. Pokušaj kasnije.",
         "invalid": "Naš server za svetove nije prihvatio ovaj zahtev.",
         "not_found": "Ova soba više ne postoji.",
         "forbidden": "To može samo vlasnik sobe ili upravnik.",
@@ -6839,7 +6881,13 @@
         "missingMany": "Nismo pronašli ove modove. I dalje možete da igrate zajedno s ovim modovima: zamoli prijatelja da ih i on instalira, pa ga pozovi iz svog sveta za jednog igrača.",
         "stop": "Otkaži",
         "remove": "Ukloni",
-        "play": "Otvori igru"
+        "play": "Otvori igru",
+        "passOne": "Mod {mod} nije u katalogu. Možemo da ga pošaljemo prijateljima zajedno sa svetom.",
+        "passMany": "Ovi modovi nisu u katalogu. Možemo da ih pošaljemo prijateljima zajedno sa svetom.",
+        "pass": "{count, plural, =1 {Pošalji mod} one {Pošalji modove} few {Pošalji modove} other {Pošalji modove}}",
+        "passed": "{count, plural, =1 {Proveravamo tvoj mod. Tvoj svet će se automatski napraviti čim sve bude spremno.} one {Proveravamo tvoje modove. Tvoj svet će se automatski napraviti čim sve bude spremno.} few {Proveravamo tvoje modove. Tvoj svet će se automatski napraviti čim sve bude spremno.} other {Proveravamo tvoje modove. Tvoj svet će se automatski napraviti čim sve bude spremno.}}",
+        "refusedOne": "Mod {mod} nije prošao proveru. Ukloni ga iz instalacije i ponovo napravi svet.",
+        "refusedMany": "Ovi modovi nisu prošli proveru. Ukloni ih iz instalacije i ponovo napravi svet."
       },
       "signedOut": {
         "ownTitle": "Tvoj svet s prijateljima",
@@ -6941,7 +6989,11 @@
         "missingMany": "{count, plural, one {Nije pronađen # mod} few {Nisu pronađena # moda} other {Nije pronađeno # modova}}",
         "missingHint": "{count, plural, =1 {Prijatelji će morati sami da ga instaliraju.} one {Prijatelji će morati sami da ih instaliraju.} few {Prijatelji će morati sami da ih instaliraju.} other {Prijatelji će morati sami da ih instaliraju.}}",
         "failedTitle": "Otvaranje sveta za prijatelje nije uspelo",
-        "again": "Pokušaj ponovo"
+        "again": "Pokušaj ponovo",
+        "checkOne": "Proveravamo mod {mod}",
+        "passHint": "{count, plural, =1 {Poslaćemo ga prijateljima, pa neće morati ništa da instaliraju.} one {Poslaćemo ih prijateljima, pa neće morati ništa da instaliraju.} few {Poslaćemo ih prijateljima, pa neće morati ništa da instaliraju.} other {Poslaćemo ih prijateljima, pa neće morati ništa da instaliraju.}}",
+        "refusedOne": "Mod {mod} nije prošao proveru",
+        "refusedMany": "{count, plural, one {# mod nije prošao proveru} few {# moda nisu prošla proveru} other {# modova nije prošlo proveru}}"
       },
       "openCount": "Otvoren · {online} od {max}",
       "playingCount": "{online} od {max}",
@@ -6999,8 +7051,35 @@
           "searching": "Traženje",
           "checking": "Provera",
           "ready": "Spremno",
-          "not_found": "Nije pronađen"
+          "not_found": "Nije pronađen",
+          "refused": "Nije prošao proveru"
         }
+      },
+      "openFailed": "Nije uspelo otvaranje sveta",
+      "leaveOwn": {
+        "title": "Ući u „{room}“?",
+        "text": "Tvoj svet „{world}“ će se sačuvati, igra će se zatvoriti i ući ćeš u svet prijatelja.",
+        "guests": "{count, plural, one {{names} trenutno igra u tvom svetu. Za tog igrača svet će se zatvoriti.} few {{names} trenutno igraju u tvom svetu. Za njih će se svet zatvoriti.} other {{names} trenutno igraju u tvom svetu. Za njih će se svet zatvoriti.}}",
+        "yes": "Zatvori moj svet i uđi",
+        "saving": "Čuvanje tvog sveta…",
+        "no": "Ostani u svom svetu",
+        "stays": "Tvoja igra će se zatvoriti i pridružićeš se prijatelju. Svet „{world}“ ostaje otvoren, pa tvoji prijatelji mogu da nastave da igraju u njemu.",
+        "closes": "Ovaj računar nema dovoljno memorije za dva sveta istovremeno. Svet „{world}“ će se sačuvati i zatvoriti.",
+        "go": "Pridruži se prijatelju",
+        "game": "Svet „{world}“ je još otvoren. Igra će se sačuvati i zatvoriti, a ti ćeš ući u svet prijatelja.",
+        "closeGame": "Zatvori igru i uđi",
+        "keep": "Nastavi da igraš",
+        "closingGame": "Zatvaranje igre…"
+      },
+      "shortOfMemory": {
+        "title": "Nema dovoljno memorije za otvaranje sveta",
+        "text": "Ovaj računar ima {have} GB memorije. Svetu i tvojoj igri je ukupno potrebno bar {need} GB.",
+        "single": "Pozovi prijatelje u svet za jednog igrača",
+        "singleHint": "Ući će direktno u tvoju igru, pa je potrebno manje memorije.",
+        "singleAction": "Izaberi igru",
+        "handoff": "Predaj ovaj svet prijatelju",
+        "handoffHint": "Prijatelj sa jačim računarom ga otvara kod sebe, a ti mu se pridružuješ.",
+        "handoffAction": "Izaberi prijatelja"
       }
     },
     "advancements": {
@@ -7946,8 +8025,8 @@
       "quiet": "Sporije tokom igre",
       "faster": "Brže",
       "fasterTitle": "Preuzimaj punom brzinom dok se trenutna preuzimanja ne završe",
-      "preparingPack": "Priprema u katalogu",
-      "preparingPackCount": "Priprema u katalogu: {kept} od {total}",
+      "preparingPack": "Katalog priprema modpak",
+      "preparingPackCount": "Katalog priprema modpak: {kept} od {total}",
       "retryWithoutCopy": "Pokušaj ponovo bez kopije",
       "content": {
         "what": "{kind, select, mods {Dodavanje „{title}”} world {Dodavanje mape „{title}”} update_all {Ažuriranje {total, plural, one {# datoteke} few {# datoteke} other {# datoteka}}} mood_add {Dodavanje grupe modova „{title}”} fav_install {Instaliranje {total, plural, one {# projekta} few {# projekta} other {# projekata}} iz omiljenih} other {Ažuriranje modova raspoloženja}}",
@@ -7958,7 +8037,11 @@
         "favSkipped": "{count, plural, one {# projekat nije mogao da se instalira.} few {# projekta nisu mogla da se instaliraju.} other {# projekata nije moglo da se instalira.}}",
         "removeNamed": "Ukloni „{name}” iz preuzimanja",
         "waiting": "{what}. Počeće kad se trenutna radnja završi."
-      }
+      },
+      "operation": "{kind, select, repair {Popravka} other {Instalacija}}",
+      "inQueue": "Na čekanju",
+      "toQueue": "U red",
+      "waitsShort": "Čeka se internet"
     },
     "friends": {
       "open": "Prijatelji i ćaskanja",
@@ -8022,7 +8105,6 @@
       "you": "Ti",
       "readOnly": "Više niste prijatelji: možeš da čitaš ovo ćaskanje, ali ne i da pišeš u njemu.",
       "online": "Na mreži",
-      "playing": "Igra {game}",
       "showOnline": "Pokaži prijateljima da sam na mreži",
       "muted": "Ne možeš da šalješ poruke do {until}: moderator ti je zabranio pisanje.",
       "mutedForGood": "Ne možeš da šalješ poruke: moderator ti je zabranio pisanje.",
@@ -8030,7 +8112,7 @@
       "bannedForGood": "Moderator ti je onemogućio pristup prijateljima i ćaskanjima.",
       "spam": "Neželjene poruke",
       "declineAll": "Odbij sve",
-      "emailNeeded": "Prijatelji i ćaskanja biće dostupni kad potvrdiš imejl adresu. Otvori vezu iz imejla koji smo ti poslali, pa pritisni „Proveri ponovo“.",
+      "emailNeeded": "Prijatelji i ćaskanja biće dostupni kad potvrdiš imejl-adresu.",
       "checking": "Provera…",
       "loadingMessages": "Učitavanje poruka…",
       "connecting": "Povezivanje…",
@@ -8128,11 +8210,11 @@
       "problems": {
         "signed_out": "Ponovo se prijavi na svoj nalog u Launcheru.",
         "network": "Naš server za prijatelje nije dostupan. Pokušaj kasnije.",
-        "no_such_nick": "Nema nikoga sa tim nadimkom.",
+        "no_such_nick": "Nema nikoga s tim nadimkom. Pitaj prijatelja za njegov nadimak u Feneku: može da se razlikuje od nadimka u Minecraftu.",
         "yourself": "To si ti.",
         "you_blocked": "Ova osoba je na tvojoj listi blokiranih. Prvo je odblokiraj.",
         "limit": "Dostignut je najveći broj prijatelja, zahteva ili grupa.",
-        "too_many": "Prebrzo. Sačekaj malo pa pokušaj ponovo.",
+        "too_many": "Trenutno ima previše pokušaja. Pokušaj kasnije.",
         "not_friends": "Ovo je moguće samo sa prijateljima.",
         "not_owner": "Ovo može samo vlasnik grupe.",
         "invalid": "To nije moguće.",
@@ -8140,7 +8222,8 @@
         "muted": "Moderator ti je privremeno zabranio slanje poruka.",
         "banned": "Moderator ti je onemogućio pristup prijateljima i ćaskanju.",
         "email_not_confirmed": "Za prijatelje i ćaskanje je potrebna potvrđena imejl adresa. Otvori poruku koju smo ti poslali ili je pošalji ponovo u odeljku Nalozi.",
-        "links_paused": "Linkovi su privremeno onemogućeni jer je sa tvog naloga isti link poslat mnogim prijateljima. Ako to nije tvoje delo, promeni lozinku za Microsoft nalog. Linkovi će ponovo raditi za par sati."
+        "links_paused": "Linkovi su privremeno onemogućeni jer je sa tvog naloga isti link poslat mnogim prijateljima. Ako to nije tvoje delo, promeni lozinku za Microsoft nalog. Linkovi će ponovo raditi za par sati.",
+        "no_such_invite": "Ovaj poziv više ne važi. Zamoli prijatelja da ti pošalje novi link."
       },
       "benefits": {
         "chats": {
@@ -8350,7 +8433,7 @@
       "fenek": {
         "name": "Fenek",
         "role": "AI pomoćnik Launchera",
-        "preview": "Pomažem ti oko modova, rušenja igre i igranja s prijateljima",
+        "preview": "Mogu da ti pomognem oko modova i kad se igra sruši",
         "tip": "Fenek je AI pomoćnik i može da pogreši. Ne šalji mu lozinke, imejl adrese ni brojeve telefona.",
         "tipOk": "Jasno",
         "greeting": "Ćao! Ja sam Fenek. Pitaj me o instalacijama, modovima, igranju s prijateljima ili rušenju igre, a ja ću potražiti odgovor u našim stranicama za pomoć.",
@@ -8382,7 +8465,7 @@
           "busy": "Mnogo igrača trenutno postavlja pitanja Feneku. Pokušaj ponovo za minut.",
           "slow": "Fenek nije odgovorio na vreme. Pitaj ponovo.",
           "muted": "Trenutno ne možeš da pišeš u ćaskanjima.",
-          "banned": "Tvom nalogu je zabranjeno ćaskanje.",
+          "banned": "Sa ovog naloga ne možeš da ćaskaš.",
           "email_not_confirmed": "Potvrdi svoju imejl adresu da pitaš Feneka.",
           "invalid": "Ovo pitanje ne može da se pošalje. Skrati ga.",
           "server": "Nešto je pošlo naopako. Pokušaj ponovo."
@@ -8396,9 +8479,9 @@
         "crashAsk": "Pitaj Feneka",
         "crashQuestion": "Igra mi je stala: {cause}.",
         "crashGame": "Minecraft {version}.",
-        "crashMods": "Izgleda da je problem u modovima: {mods}.",
+        "crashMods": "Ovi modovi su možda izazvali rušenje igre: {mods}.",
         "crashWhat": "Šta da radim?",
-        "suggest": "Predloži za pomoć",
+        "suggest": "Predloži pitanje za „Pomoć“",
         "suggestHint": "Tim dobija samo ovo pitanje, bez tvog imena i ostatka razgovora. Na osnovu ovakvih pitanja tim dodaje odgovore na stranice za pomoć.",
         "suggested": "Hvala! Tim će pogledati šta da doda na stranice za pomoć.",
         "suggestedMark": "Poslato timu",
@@ -8420,15 +8503,15 @@
           "place": "Instalacija „{name}“ · Minecraft {version}",
           "into": "U „{name}“ · Minecraft {version}",
           "installDone": "{title}: instalirano",
-          "already": "Ovde je već tako",
+          "already": "Ovde je već tako podešeno",
           "memory": "Memorija za igru: {amount}",
           "memoryAuto": "Launcher bira količinu memorije",
           "memoryDone": "Igri je dodeljeno {amount}",
-          "memoryAutoDone": "Launcher bira količinu memorije",
-          "gamepadOn": "Uključi igranje gejmpedom",
-          "gamepadOff": "Isključi igranje gejmpedom",
-          "gamepadOnDone": "Igranje gejmpedom je uključeno",
-          "gamepadOffDone": "Igranje gejmpedom je isključeno",
+          "memoryAutoDone": "Launcher određuje koliko će memorije igra dobiti",
+          "gamepadOn": "Uključi podršku za gejmped",
+          "gamepadOff": "Isključi podršku za gejmped",
+          "gamepadOnDone": "Podrška za gejmped je uključena",
+          "gamepadOffDone": "Podrška za gejmped je isključena",
           "compatOn": "Uključi režim kompatibilnosti",
           "compatOff": "Isključi režim kompatibilnosti",
           "compatOnDone": "Režim kompatibilnosti je uključen",
@@ -8447,21 +8530,21 @@
           "opened": "Otvoreno",
           "newInstallation": "Napravi novu instalaciju",
           "newInstallationDone": "Obrazac je otvoren",
-          "installFailed": "Instaliranje nije uspelo: {title}. U modovima možeš da vidiš zašto",
+          "installFailed": "Instaliranje nije uspelo: {title}. Razlog možeš da vidiš u odeljku „Modovi“",
           "chooseInstallation": "Izaberi instalaciju",
-          "installNoneFits": "{title} ne odgovara nijednoj tvojoj instalaciji",
+          "installNoneFits": "{title} ne radi ni sa jednom tvojom instalacijom",
           "noInstallations": "Još nemaš nijednu instalaciju",
-          "packWhere": "Dobiće zasebnu instalaciju",
+          "packWhere": "Modpak će dobiti zasebnu instalaciju",
           "pageOpened": "Stranica je otvorena",
-          "graphicsOpengl": "Prikazuj igru uz OpenGL",
-          "graphicsVulkan": "Prikazuj igru uz Vulkan",
-          "graphicsGame": "Prepusti igri da izabere način prikaza",
-          "graphicsDone": "Igra za prikaz koristi {name}",
-          "graphicsGameDone": "Igra sama bira način prikaza",
-          "graphicsNotOffered": "Ovo može da se menja samo u Minecraft 26.2 i novijim verzijama",
+          "graphicsOpengl": "Koristi OpenGL za grafiku",
+          "graphicsVulkan": "Koristi Vulkan za grafiku",
+          "graphicsGame": "Neka igra bira da li će koristiti OpenGL ili Vulkan",
+          "graphicsDone": "Igra sada koristi {name} za grafiku",
+          "graphicsGameDone": "Igra sada sama bira da li će koristiti OpenGL ili Vulkan",
+          "graphicsNotOffered": "Ovo možeš da promeniš samo u igri Minecraft od verzije 26.2 nadalje",
           "updateMods": "Ažuriraj modove",
           "updateModsDone": "Ažurirano modova: {count}",
-          "updateModsSome": "Ažurirano: {count}. Nije ažurirano: {failed}. Koji modovi nisu ažurirani možeš da vidiš u odeljku Modovi",
+          "updateModsSome": "Ažurirano: {count}. Neuspešno: {failed}. Otvori odeljak „Modovi“ da vidiš koji su to modovi",
           "updateModsNone": "Svi modovi su već ažurirani",
           "copy": "Napravi kopiju instalacije",
           "copyDone": "Kopija je spremna: {name}",
@@ -8477,7 +8560,7 @@
           "padOff": "Isključi upravljanje Launcherom gejmpedom",
           "padOnDone": "Launcherom može da se upravlja gejmpedom",
           "padOffDone": "Gejmped više ne upravlja Launcherom",
-          "crash": "Otvori prozor poslednjeg rušenja igre",
+          "crash": "Prikaži poslednje rušenje igre",
           "noCrash": "Igra se u poslednje vreme nije rušila",
           "memoryTooMuch": "Ovaj računar može da dodeli igri najviše {amount}",
           "newGame": "Minecraft {version}",
@@ -8486,7 +8569,7 @@
           "fullscreenOff": "Pokreći igru u prozoru",
           "fullscreenOnDone": "Igra se pokreće preko celog ekrana",
           "fullscreenOffDone": "Igra se pokreće u prozoru",
-          "consoleOn": "Otvaraj prozor evidencije uz igru",
+          "consoleOn": "Otvaraj prozor dnevnika kad se igra pokrene",
           "consoleOff": "Ne otvaraj prozor evidencije igre",
           "consoleOnDone": "Prozor evidencije se otvara uz igru",
           "consoleOffDone": "Prozor evidencije se više ne otvara",
@@ -8501,23 +8584,23 @@
           "duringGame": "Tokom igre: {how}",
           "during": {
             "keep_open": "Launcher ostaje otvoren",
-            "unload_and_return": "Launcher se skriva i vraća nakon igre",
+            "unload_and_return": "Launcher se skriva i ponovo pojavljuje kad izađeš iz igre",
             "close_launcher": "Launcher se zatvara"
           },
-          "startOn": "Pokreći Launcher uz računar",
-          "startOff": "Ne pokreći Launcher uz računar",
-          "startOnDone": "Launcher se pokreće uz računar",
-          "startOffDone": "Launcher se više ne pokreće uz računar",
+          "startOn": "Pokreći Launcher kad se računar uključi",
+          "startOff": "Ne pokreći Launcher kad se računar uključi",
+          "startOnDone": "Launcher se pokreće kad se računar uključi",
+          "startOffDone": "Launcher se više ne pokreće kad se računar uključi",
           "discordOn": "Prikazuj u Discordu šta igraš",
           "discordOff": "Ne prikazuj u Discordu šta igraš",
           "discordOnDone": "Discord prikazuje šta igraš",
           "discordOffDone": "Discord više ne prikazuje šta igraš",
           "meteredOn": "Pitaj pre velikih preuzimanja",
           "meteredOff": "Ne pitaj pre velikih preuzimanja",
-          "meteredOnDone": "Pre velikih preuzimanja traži se potvrda",
-          "meteredOffDone": "Pre velikih preuzimanja više se ne traži potvrda",
+          "meteredOnDone": "Launcher će tražiti potvrdu pre velikih preuzimanja",
+          "meteredOffDone": "Launcher više neće tražiti potvrdu pre velikih preuzimanja",
           "launcherUpdate": "Proveri ima li nove verzije Launchera",
-          "launcherUpdateFound": "Izašla je verzija {version}: Launcher je nudi pri vrhu",
+          "launcherUpdateFound": "Izašla je verzija {version}. Launcher možeš da ažuriraš pri vrhu prozora",
           "launcherUpdateNone": "Imaš najnoviju verziju",
           "backup": "Napravi rezervu instalacije sa svetovima",
           "backupDone": "Rezerva je napravljena",
@@ -8525,12 +8608,12 @@
           "packCode": "Napravi kôd da prijatelji preuzmu ovu instalaciju",
           "packCodeDone": "Kôd za prijatelje: {code}",
           "bringIn": "Prenesi instalaciju iz drugog Launchera",
-          "diagnostics": "Sačuvaj datoteku o Launcheru za tim",
+          "diagnostics": "Sačuvaj izveštaj o Launcheru za tim",
           "diagnosticsDone": "Datoteka je sačuvana",
           "wear": "Stavi {name}",
           "wearDone": "Nosiš {name}",
           "cosmeticMissing": "Ne postoji ukras pod nazivom {name}",
-          "cosmeticLocked": "Još nemaš otključan ukras {name}",
+          "cosmeticLocked": "„{name}“ ti još nije otključano",
           "capeMissing": "Nemaš plašt pod nazivom {name}",
           "backupWorld": "Napravi rezervu sveta {name}",
           "backupWorldDone": "Rezerva sveta {name} je napravljena",
@@ -8547,14 +8630,79 @@
             "not_worked": "Nije uspelo",
             "unclear": "Nejasno"
           },
-          "again": "Odgovori drugačije",
+          "again": "Pokušaj s drugim odgovorom",
           "askAgain": "Ovo nije pomoglo. Odgovori drugačije."
+        },
+        "team": {
+          "name": "Tim Fenek",
+          "role": "Odgovor na tvoju prijavu",
+          "people": "Pišu ljudi, ne bot",
+          "preview": "Tim Fenek: {text}"
         }
       },
       "safetyTipShort": "Nikome ne otkrivaj lozinku ni kodove iz imejlova i SMS poruka, čak ni prijateljima.",
       "askTitle": "Prijavi se da pitaš Feneka",
       "askSignedOut": "Sačuvali smo tvoje pitanje. Biće ovde kada se prijaviš. Nalog je besplatan.",
-      "askFirst": "Može da ti pomogne oko modova, rušenja igre i igranja s prijateljima. Nalog je besplatan."
+      "askFirst": "Može da ti pomogne oko modova, rušenja igre i igranja s prijateljima. Nalog je besplatan.",
+      "bring": {
+        "title": "Tvoj prijatelj još nije na Feneku?",
+        "text": "Pošalji mu poziv: čim instalira launcher, biće na tvojoj listi prijatelja.",
+        "noneTitle": "Na Feneku nema nikoga s nadimkom {nick}",
+        "noneText": "Pitaj prijatelja kako mu glasi nadimak ovde: možda se razlikuje od onog u Minecraftu. Ako još nije na Feneku, pozovi ga.",
+        "copy": "Kopiraj",
+        "copied": "Kopirano",
+        "copiedHint": "Sada nalepi poziv u bilo koji čet sa prijateljem.",
+        "send": "Pošalji prijatelju",
+        "qr": "QR kod",
+        "qrHint": "Prijatelj je pored tebe? Neka usmeri kameru telefona ovamo.",
+        "message": "Hajde da igramo Minecraft zajedno! Preuzmi Fenek preko ovog linka i odmah ćemo biti prijatelji: {url}",
+        "came": "Otvorilo link: {opened}, dodato prijatelja: {friends}",
+        "more": "Još",
+        "fresh": "Promeni link",
+        "askTitle": "{nick} želi da igra s tobom",
+        "askText": "Došao si na poziv tog igrača. Postanite prijatelji da biste videli ko šta igra i ulazili jedno drugom u svetove.",
+        "askYes": "Dodaj prijatelja",
+        "askNo": "Ne sada",
+        "places": {
+          "vk": "VK",
+          "telegram": "Telegram",
+          "whatsapp": "WhatsApp",
+          "line": "LINE",
+          "viber": "Viber",
+          "messenger": "Messenger",
+          "kakaotalk": "KakaoTalk",
+          "zalo": "Zalo",
+          "wechat": "WeChat",
+          "qq": "QQ",
+          "discord": "Discord"
+        },
+        "pasteHint": "Poziv je kopiran. Nalepi ga u razgovor sa prijateljem u aplikaciji {app}.",
+        "failed": "Nije uspelo preuzimanje tvog linka za poziv.",
+        "retry": "Pokušaj ponovo",
+        "renewed": "Link je promenjen. Stari više ne važi.",
+        "friendsAlready": "Ti i {nick} ste već prijatelji.",
+        "badTitle": "Ovaj poziv ne važi",
+        "ok": "Razumem",
+        "copyFailed": "Kopiranje nije uspelo. Pokušaj ponovo.",
+        "rewardFirst": "Kada tvoj prvi prijatelj zaigra",
+        "rewardMore": "Za {count, plural, one {# prijatelja koji zaigra} few {# prijatelja koji zaigraju} other {# prijatelja koji zaigraju}}",
+        "tryOn": "Isprobaj",
+        "rewardsTitle": "Nagrade za prijatelje",
+        "rewardNeed": "{count, plural, one {# prijatelj} few {# prijatelja} other {# prijatelja}}",
+        "rewardGot": "Tvoje",
+        "rewardsNote": "Prijatelj se računa čim dođe preko tvog linka i prvi put zaigra.",
+        "rewardPlayed": "Igralo je {played} od {count}",
+        "rewardOf": "{played} od {count}",
+        "rewardsOpen": "Nagrade",
+        "copyInvite": "Kopiraj poziv",
+        "guestsTitle": "Došli preko tvog linka",
+        "guestStates": {
+          "counted": "Igrao",
+          "waits": "Još nije igrao",
+          "known": "Već je imao Fenek"
+        },
+        "guestsAll": "Prikaži sve ({count})"
+      }
     },
     "voice": {
       "call": "Pozovi",
@@ -8634,18 +8782,18 @@
         "pushKeyChoose": "Izaberi taster",
         "pushKeyChange": "Promeni",
         "pushKeyListening": "Pritisni taster ili dugme miša… Esc za odustajanje.",
-        "pushKeyHint": "Drži ga da govoriš, čak i u igri. I igra će registrovati pritisak.",
+        "pushKeyHint": "Drži taster da govoriš, čak i u igri. I igra će reagovati na pritisak tastera.",
         "pushKeyMac": "Na macOS-u sistem će tražiti da dozvoliš Launcheru pristup u podešavanjima pristupačnosti. Bez toga taster radi samo u prozoru Launchera.",
         "pushKeyNone": "Izaberi taster. Dok ga ne izabereš, mikrofon se neće uključivati.",
         "keyWindowOnly": "Sistem ne dozvoljava Launcheru da prepozna pritisak tastera u drugim prozorima, pa on radi samo ovde. Na macOS-u dozvoli Launcheru pristup: System Settings → Privacy & Security → Accessibility.",
         "thresholdValue": "{value} dB",
         "autoGain": "Automatsko ujednačavanje zvuka",
-        "autoGainHint": "Postepeno pojačava tih mikrofon i prigušuje iznenadne povike.",
+        "autoGainHint": "Postepeno pojačava tihe glasove i prigušuje iznenadne povike.",
         "hotkeys": "Prečice",
         "muteKey": "Isključi mikrofon",
         "deafenKey": "Isključi zvuk",
         "keyClear": "Ukloni",
-        "hotkeysHint": "Pritisnite da uključite ili isključite tokom poziva, čak i u igri. Igra će takođe registrovati taj pritisak na taster."
+        "hotkeysHint": "Pritisni tastere da uključiš ili isključiš mikrofon i zvuk tokom poziva, čak i u igri. I igra će reagovati na pritisak tastera."
       },
       "keys": {
         "left": "{key} (levo)",
@@ -8655,7 +8803,7 @@
         "space": "Razmak",
         "numpad": "Num {key}"
       },
-      "groupVoice": "Grupni razgovor",
+      "groupVoice": "Grupni glasovni razgovor",
       "voiceIn": "Razgovor u „{name}”",
       "join": "Pridruži se",
       "leave": "Izađi",
@@ -9454,22 +9602,12 @@
       "createButton": "Napravi"
     },
     "touch": {
-      "title": "Kontrole na telefonu",
-      "intro": "Ovo su dugmad koja se prikazuju preko igre u ovoj instalaciji. Da ih pomeriš, otvori meni u igri i dodirni „Raspored“.",
-      "none": "Ova instalacija nema svoj raspored, pa igra koristi onaj koji si sačuvao za sve instalacije ili uobičajeni.",
-      "preset": "Gotov raspored „{name}“.",
-      "own": "Sopstveni raspored ove instalacije, izmenjen u igri: {scheme}.",
-      "broken": "Datoteka rasporeda ne može da se pročita, pa će igra koristiti uobičajeni raspored.",
+      "title": "Kontrole na dodir",
+      "intro": "Ova dugmad se prikazuju preko igre. Možeš da ih rasporediš ovde ili u samoj igri: otvori meni u igri i dodirni „Raspored“.",
+      "broken": "Datoteka rasporeda je oštećena, pa je postavljen podrazumevani raspored.",
       "loading": "Učitavanje rasporeda…",
       "presets": "Šabloni",
-      "next": "Važi od sledećeg pokretanja igre.",
-      "busy": "Ne možeš da menjaš raspored dok je igra pokrenuta ili se instalira.",
-      "replace": "Zameniti sopstveni raspored ove instalacije rasporedom „{name}“? Tvoj razmeštaj dugmadi će biti izgubljen.",
-      "replaceYes": "Zameni",
-      "cancel": "Otkaži",
-      "drop": "Ukloni raspored instalacije",
-      "dropOwn": "Ukloniti sopstveni raspored ove instalacije? Igra će koristiti zajednički ili uobičajeni raspored.",
-      "dropYes": "Ukloni",
+      "drop": "Vrati podrazumevani raspored",
       "help": "Kako se koristi",
       "schemes": {
         "pad": "Strelice i dodir",
@@ -9489,10 +9627,65 @@
         "usual": "Džojstik, sprint na ivici",
         "bedrock": "Veliko dugme za skok, bez dugmeta za sprint",
         "fight": "Nišan, velika dugmad „Napadni“ i „Upotrebi“",
-        "build": "„Izaberi blok“ i „Zameni ruke“ iznad skoka",
+        "build": "„Izaberi blok“ i „Zameni predmete u rukama“ iznad skoka",
         "large": "Sve je 1,3 puta veće",
         "minimal": "Samo osnovno, prozirnija dugmad",
         "left": "Džojstik desno"
+      },
+      "arrange": "Rasporedi dugmad",
+      "share": "Podeli",
+      "load": "Učitaj",
+      "more": "Još",
+      "forAll": "Koristi za sve instalacije",
+      "running": "Igra je pokrenuta. Za sada pomeraj dugmad u samoj igri: meni → „Raspored“.",
+      "done": "Raspored je postavljen",
+      "undo": "Opozovi",
+      "saveFailed": "Raspored nije sačuvan. Stari je i dalje u upotrebi.",
+      "ownKeys": "{count, plural, =0 {Nema sopstvenih dugmadi} one {# sopstveno dugme} few {# sopstvena dugmeta} other {# sopstvenih dugmadi}}",
+      "facts": "{scheme} · {keys}",
+      "shareWindow": {
+        "title": "Podeli raspored",
+        "lead": "U čet sa prijateljem",
+        "send": "Pošalji",
+        "sendTo": "Pošalji raspored igraču {name}",
+        "signedOut": "Prijavi se na svoj nalog u launcheru da bi prijatelju poslao raspored.",
+        "noFriends": "Još nemaš prijatelje. Dodaj ih ili pošalji raspored kao datoteku.",
+        "nothing": "Nema nikoga s tim nadimkom.",
+        "file": "Kao datoteku",
+        "saved": "Sačuvano",
+        "code": "Kopiraj kod",
+        "copied": "Kopirano",
+        "tooLong": "Ovaj raspored je prevelik za poruku u četu. Pošalji ga kao datoteku.",
+        "message": "Moj raspored kontrola na dodir"
+      },
+      "loadWindow": {
+        "title": "Učitaj raspored",
+        "text": "Datoteka ili kod iz Feneka, ili raspored iz nekog od launchera: Zalith Launcher, PojavLauncher, Amethyst, MojoLauncher ili FCL.",
+        "pick": "Izaberi datoteku",
+        "paste": "Nalepi kod",
+        "wrongFile": "U ovoj datoteci nema rasporeda dugmadi. Izaberi datoteku koju je tvoj launcher sačuvao.",
+        "wrongCode": "To što si kopirao nije kod rasporeda. Kopiraj ceo kod i nalepi ga ponovo.",
+        "newer": "Raspored je napravljen u novijoj verziji launchera {launcher}. Fenek još ne može da ga pročita."
+      },
+      "got": {
+        "from": "Raspored od igrača {name}",
+        "lost": "{count, plural, one {# dugme nije preneto} few {# dugmeta nisu preneta} other {# dugmadi nije preneto}}",
+        "lostNames": "{names}: Fenek za to ima svoje kontrole.",
+        "where": "Gde da se koristi",
+        "all": "Sve instalacije",
+        "put": "Koristi ovaj raspored",
+        "running": "Igra je pokrenuta. Zatvori je da bi koristio ovaj raspored.",
+        "failed": "Raspored nije promenjen. Stari je i dalje u upotrebi.",
+        "again": "Pokušaj ponovo",
+        "fromLauncher": "Raspored iz launchera {launcher}"
+      },
+      "chat": {
+        "yours": "Podelio si raspored",
+        "look": "Pogledaj",
+        "phone": "Možeš da ga koristiš na telefonu.",
+        "broken": "Oštećen raspored",
+        "brokenText": "Zamoli prijatelja da ga pošalje ponovo.",
+        "preview": "Raspored dugmadi"
       }
     },
     "undoChange": {
@@ -9993,7 +10186,11 @@
         "screenshot": "Poslao je snimak ekrana",
         "pushMessage": "Prijatelj ti je poslao poruku",
         "pushCall": "Prijatelj te zove",
-        "pushChannel": "Poruke od prijatelja"
+        "pushChannel": "Poruke od prijatelja",
+        "inviteJoined": "je sada tvoj prijatelj: stigao je preko tvog linka",
+        "inviteReward": "Novi ukras",
+        "pushJoined": "Prijatelj je stigao na tvoj poziv",
+        "pushReward": "Tvoj prijatelj je zaigrao, a ti si dobio ukras"
       },
       "worlds": {
         "open": "Svet je otvoren",
@@ -10095,7 +10292,11 @@
         "whereGame": "U igri",
         "whereMenus": "U menijima",
         "whereBoth": "Svuda",
-        "keyTogether": "Koje tastere pritiska"
+        "keyTogether": "Koje tastere pritiska",
+        "leave": "Sačuvati raspored?",
+        "leaveDrop": "Ne čuvaj",
+        "leaveKeep": "Sačuvaj",
+        "notKept": "Čuvanje rasporeda nije uspelo. Ponovo dodirni „Gotovo“"
       },
       "phoneControls": {
         "pause": "Pauza",
@@ -10110,7 +10311,7 @@
         "sprint": "Trčanje",
         "inventory": "Inventar",
         "drop": "Baci",
-        "swap": "Zameni ruke",
+        "swap": "Zameni predmete u rukama",
         "players": "Igrači",
         "pick": "Uzmi blok",
         "hideHud": "Sakrij interfejs",
@@ -10125,7 +10326,8 @@
         "swimDown": "Zaroni",
         "flyDown": "Dole",
         "dismount": "Sjaši",
-        "screenshot": "Snimak ekrana"
+        "screenshot": "Snimak ekrana",
+        "mods": "Modovi"
       },
       "phoneSettings": {
         "settings": "Podešavanja",
@@ -10307,6 +10509,41 @@
         "noBrowser": "Na ovom telefonu nema pregledača za otvaranje linka.",
         "help": "Pomoć",
         "close": "Zatvori"
+      },
+      "phoneMods": {
+        "zoom": "Zum",
+        "card": "Kartica",
+        "chests": "Kovčezi",
+        "runes": "Rune",
+        "backpack": "Ranac",
+        "lights": "Svetlo",
+        "physics": "Fizika",
+        "health": "Zdravlje",
+        "shaders": "Šejderi",
+        "nemesis": "Nemeza",
+        "elytra": "Elitra",
+        "eating": "Jelo",
+        "sounds": "Zvukovi",
+        "christmas": "Božić",
+        "ledger": "Dnevnik sveta",
+        "map": "Mapa",
+        "voice": "Glas",
+        "emotes": "Gestovi",
+        "roll": "Kolut"
+      },
+      "phoneTips": {
+        "slowStart": "Prvih nekoliko minuta u svetu igra može da secka dok telefon stvara teren oko tebe. Posle će raditi glatkije.",
+        "slowGame": "Igra secka? Pauziraj je, dodirni Fenekovo dugme „{controls}“ i smanji rezoluciju igre.",
+        "fastScreen": "Tvoj ekran podržava {hz} Hz. Pauziraj igru, dodirni Fenekovo dugme „{controls}“ i u opciji „{rate}“ izaberi „{max}“.",
+        "gyro": "Možeš da gledaš oko sebe okretanjem telefona. Pauziraj igru, dodirni Fenekovo dugme „{controls}“, pa „{gyro}“.",
+        "gamepad": "Možeš da promeniš funkcije dugmadi na gejmpedu. Pauziraj igru, dodirni Fenekovo dugme „{controls}“, pa „{gamepad}“.",
+        "mods": "Fenek je dugmad tvojih modova smestio pod „{mods}“. Pauziraj igru i dodirni „{layout}“ da bi omiljenu dugmad stavio na ekran.",
+        "friends": "Želiš prijatelja u svom svetu? Pauziraj igru i dodirni Fenekovo dugme „{invite}“. Prijatelj će se pridružiti preko interneta.",
+        "layout": "Dugmad na dodir možeš da pomeraš i menjaš im veličinu. Pauziraj igru i dodirni Fenekovo dugme „{layout}“.",
+        "bedrock": "Navikao si na Bedrock? Pauziraj igru, dodirni Fenekovo dugme „{controls}“, zatim „{layouts}“ i izaberi „{bedrock}“.",
+        "stack": "U sanduku uključi Fenekovo dugme „{shift}“ i dodirom ćeš premestiti čitavu gomilu predmeta.",
+        "scroll": "Liste u menijima igre pomeraj pomoću dva prsta.",
+        "fps": "Želiš da vidiš FPS? Pauziraj igru, dodirni Fenekovo dugme „{controls}“ i uključi „{fps}“."
       }
     },
     "accountSafety": {
@@ -10314,11 +10551,11 @@
       "menu": "Zaštita naloga",
       "menuHint": "Kako da vratite nalog bez pristupa e-pošti",
       "title": "Zaštita naloga",
-      "help": "Ako zaboravite lozinku i ne možete da pristupite e-pošti, ovo će vam pomoći da vratite nalog.",
+      "help": "Ako zaboraviš lozinku i ne možeš da pristupiš e-pošti, ove opcije će ti pomoći da vratiš nalog. Launcher automatski pamti tvoje uređaje, pa ne moraš ništa da podešavaš.",
       "adult": "E-pošta odrasle osobe",
       "adultNone": "Nije dodata",
-      "adultWaiting": "{email}, još nije potvrđena",
-      "adultLeaving": "{email}, uklanjamo {date}",
+      "adultWaiting": "Nije potvrđena: {email}",
+      "adultLeaving": "Adresa {email} biće uklonjena {date}.",
       "adultAdd": "Dodaj",
       "adultField": "E-adresa roditelja ili druge odrasle osobe",
       "adultSend": "Pošalji link",
@@ -10348,7 +10585,7 @@
       "forget": "Zaboravi",
       "forgetHint": "Sa ovog uređaja više neće moći da se vrati nalog",
       "askTitle": "Neko pokušava da vrati vaš nalog",
-      "askLead": "Ako ovo ne zaustavite, ta osoba će dobiti novu lozinku, a vi ćete biti odjavljeni sa svih uređaja.",
+      "askLead": "Ako ne zaustaviš oporavak naloga, ta osoba će dobiti novu lozinku, a ti ćeš biti odjavljen sa svih uređaja.",
       "askFrom": "Odakle",
       "askDevice": "Uređaj",
       "askEnds": "Kada",
@@ -10415,7 +10652,7 @@
       "noneGame": "Dostignuća će se pojaviti ovde kad instaliraš verziju 1.12 ili noviju.",
       "noneMods": "Igraj sa modovima koji imaju svoja dostignuća i ona će se pojaviti ovde.",
       "noneHere": "Ovde još nema ničega.",
-      "failed": "Učitavanje dostignuća nije uspelo.",
+      "failed": "Učitavanje tvojih dostignuća nije uspelo",
       "earned": "Osvojeno",
       "place": "„{world}“ · {instance} · {date}",
       "toastAll": "Sva dostignuća",
@@ -10516,13 +10753,25 @@
         "artist": {
           "name": "Umetnik",
           "how": "Dodeljuje Fenek tim za crteže napravljene za Fenek"
+        },
+        "invite_friend": {
+          "name": "Što više, to veselije",
+          "how": "Pozovi prijatelja u Fenek i sačekaj da prvi put zaigra"
+        },
+        "invite_friends_3": {
+          "name": "Okupi ekipu",
+          "how": "Neka {count, plural, one {# prijatelj zaigra} few {# prijatelja zaigraju} other {# prijatelja zaigra}} u Feneku preko tvog linka"
+        },
+        "invite_friends_5": {
+          "name": "Duša društva",
+          "how": "Neka {count, plural, one {# prijatelj zaigra} few {# prijatelja zaigraju} other {# prijatelja zaigra}} u Feneku preko tvog linka"
         }
       },
       "byNick": "Prikaži uz nadimak",
       "byNickHint": "Prijatelji vide do tri značke uz tvoj nadimak u odeljku Prijatelji i u ćaskanjima.",
       "byNickFull": "Već su izabrane tri značke. Ukloni jednu da prikažeš ovu.",
       "byNickFailed": "Čuvanje nije uspelo. Pokušaj ponovo za minut.",
-      "byNickEmail": "Prijatelji će videti značke uz tvoj nadimak kad potvrdiš imejl adresu. Otvori link iz poruke koju smo ti poslali, pa pritisni „Proveri ponovo“.",
+      "byNickEmail": "Prijatelji će videti značke uz tvoj nadimak kad potvrdiš imejl-adresu.",
       "badgesLabel": "Značke: {names}",
       "rewards": {
         "title": "Nagrade",
@@ -10559,7 +10808,8 @@
         "controlsHint": "Prevuci da okreneš · prevuci desnim tasterom da pomeriš · okreći točkić za zumiranje · dvoklik za početni prikaz",
         "signInWear": "Prijavi se i stavi"
       },
-      "helpTip": "Dostignuća su podeljena na tri kartice: Launcher, Minecraft i Modovi. Klikni na bilo koju nagradu ili trofej da ih isprobaš u 3D prikazu. Možeš da nosiš do 3 trofeja i prikažeš do 3 značke uz svoj nadimak."
+      "helpTip": "Dostignuća su podeljena na tri kartice: Launcher, Minecraft i Modovi. Klikni na bilo koju nagradu ili trofej da ih isprobaš u 3D prikazu. Možeš da nosiš do 3 trofeja i prikažeš do 3 značke uz svoj nadimak.",
+      "failedText": "Pokušaj ponovo. Ako to ne pomogne, ponovo pokreni launcher."
     },
     "space": {
       "title": "Nema dovoljno prostora",
@@ -10683,6 +10933,40 @@
       "setupNickText": "Imaš kupljenu igru, ali bez nadimka ne može da se pokrene.",
       "setupXbox": "Još samo napravi Xbox profil",
       "savedRestrictedText": "Zamoli odraslu osobu da dozvoli igranje na mreži u porodičnim podešavanjima Microsoft naloga."
+    },
+    "filming": {
+      "title": "Napravi svet za snimanje",
+      "text": "Novi svet sa svim već izgrađenim scenama. Izaberi scenu sa spiska i počni da snimaš.",
+      "worlds": "Gde snimamo?",
+      "others": "Druga mesta",
+      "facts": "Scena: {scenes} · Minecraft {game} · {loader}",
+      "finding": "Tražimo mesta za snimanje…",
+      "picture": "Učitavamo sliku…",
+      "noPlaces": "Mesta za snimanje nisu učitana. Pokušaj ponovo malo kasnije.",
+      "making": "Instaliramo mod i pravimo svet…",
+      "failed": "Nismo uspeli da napravimo svet za snimanje.",
+      "create": "Napravi",
+      "ready": "Tvoj svet za snimanje je spreman",
+      "installation": "Snimanje: {mod}",
+      "place": "Svet: {name}",
+      "readyText": "Spisak scena će se sam otvoriti u igri. Kasnije pritisni kompas u inventaru.",
+      "play": "Igraj",
+      "cancel": "Otkaži",
+      "close": "Zatvori",
+      "lands": {
+        "badlands": "Kanjoni",
+        "cherry": "Brdo s trešnjama",
+        "desert": "Pustinja",
+        "forest": "Mračna šuma",
+        "jungle": "Džungla",
+        "meadow": "Livada",
+        "mushroom": "Ostrvo pečuraka",
+        "peaks": "Snežni vrhovi",
+        "rocks": "Stenovite litice",
+        "savanna": "Savana",
+        "snow": "Snežna ravnica",
+        "taiga": "Tajga"
+      }
     }
   },
   "errors": {
@@ -11276,7 +11560,6 @@
     "Couldn’t find the system settings folder.": "Lokacija fascikle sistemskih podešavanja nije poznata.",
     "The system's random number generator failed.": "Greška sistemskog generatora nasumičnih brojeva.",
     "Couldn’t start the test process.": "Nije moguće pokrenuti probni proces.",
-    "Couldn’t read the touch layout.": "Nije moguće pročitati raspored kontrola na dodir.",
     "Couldn’t save the touch layout.": "Nije moguće sačuvati raspored kontrola na dodir.",
     "The transfer was stopped.": "Prenos je zaustavljen.",
     "Couldn’t set up the tunnel.": "Nije moguće podesiti tunel.",
@@ -11380,7 +11663,7 @@
     "This pack code no longer works. Ask for a new one.": "Ovaj kod više ne vodi do modpaka. Zatraži novi.",
     "This code is now for a different version of the pack. Enter the code again.": "Ovaj kod sada vodi do druge verzije modpaka. Ponovo otvori kod.",
     "Couldn’t find this collection. Only public collections can be read, so check that it isn’t private.": "Kolekcija nije pronađena. Mogu da se učitaju samo javne kolekcije: proveri da nije privatna.",
-    "This computer has {physicalMib} MiB of memory. The game ({gameMib} MiB), the world server ({serverMib} MiB) and the system ({reserveMib} MiB) need more. Give the server or the game less memory.": "Ovaj računar ima {physicalMib} MiB memorije. Igri ({gameMib} MiB), serveru sveta ({serverMib} MiB) i sistemu ({reserveMib} MiB) potrebno je više. Dodeli manje memorije serveru ili igri.",
+    "This computer has {physicalMib} MiB of memory. An open world needs at least {neededMib} MiB: {gameMib} for the game, {serverMib} for the world and {reserveMib} for the system.": "Ovaj računar ima {physicalMib} MiB memorije. Otvorenom svetu je potrebno bar {neededMib} MiB: {gameMib} za igru, {serverMib} za svet i {reserveMib} za sistem.",
     "This computer is already in a room. Leave it first.": "Ovaj računar je već u sobi. Prvo izađi iz nje.",
     "This computer isn’t connected to a home network.": "Ovaj računar nije povezan na kućnu mrežu.",
     "This computer reports {physicalMib} MiB of memory, which leaves less than {minHeapMib} MiB for the game after memory is set aside for the system.": "Računar prijavljuje {physicalMib} MiB memorije. Kada se odvoji memorija za sistem, igri ostaje manje od {minHeapMib} MiB.",
@@ -11806,6 +12089,18 @@
     "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "Modpak ove sobe ne može da se instalira jer sadrži modove kojih nema na njegovom spisku. Zamoli vlasnika da ponovo otvori svet sa modovima.",
     "Your device’s clock is wrong. Set the right date and time, then try again.": "Sat na tvom uređaju nije tačan. Podesi tačan datum i vreme, pa pokušaj ponovo.",
     "There’s nothing to bring in here. Choose another launcher’s folder, a mods folder or a zip with a world.": "Ovde nema ničega za prenos. Izaberi fasciklu drugog Launchera, fasciklu sa modovima ili zip datoteku sa svetom.",
-    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "Ovaj svet je iz Minecrafta za telefone i konzole (Bedrock Edition). Java Edition ne može da ga otvori."
+    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "Ovaj svet je iz Minecrafta za telefone i konzole (Bedrock Edition). Java Edition ne može da ga otvori.",
+    "Your account has already shared 15 new files today. Try again tomorrow.": "Sa tvog naloga je danas već podeljeno 15 novih datoteka. Pokušaj ponovo sutra.",
+    "Couldn’t open the layout editor.": "Nije moguće otvoriti uređivač rasporeda.",
+    "Couldn’t save the file.": "Nije moguće sačuvati datoteku.",
+    "This is not a touch layout.": "Ovo nije raspored kontrola na dodir.",
+    "This layout change can’t be undone anymore.": "Ova promena rasporeda više ne može da se opozove.",
+    "Touch controls are only on a phone.": "Kontrole na dodir postoje samo na telefonu.",
+    "Couldn’t load this place’s picture.": "Slika ovog mesta nije mogla da se učita.",
+    "The mod couldn’t be added to this installation.": "Mod nije mogao da se doda u ovu instalaciju.",
+    "The mod has no version for this Minecraft version yet.": "Mod još nema izdanje za ovu verziju Minecrafta.",
+    "This filming world is no longer there.": "Ovaj svet za snimanje više ne postoji.",
+    "This filming world needs a different Minecraft version or mod loader than this installation has.": "Ovaj svet za snimanje zahteva drugu verziju Minecrafta ili drugi učitavač modova od onog u instalaciji.",
+    "This mod has no filming world.": "Ovaj mod nema svet za snimanje."
   }
 }

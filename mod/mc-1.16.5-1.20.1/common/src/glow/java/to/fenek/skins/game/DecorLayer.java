@@ -17,6 +17,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Items;
 import to.fenek.skins.core.DecorModel;
+import to.fenek.skins.core.Looks;
 
 /**
  * Cosmetics for Minecraft 1.15 to 1.20.1, as 1.21.1's: each item a player wears,
@@ -41,17 +42,21 @@ public final class DecorLayer {
     private static Field[] numbers;
     /** JOML keeps a matrix by columns, the game's own class by rows. */
     private static boolean byColumns;
-    private static boolean broken;
 
     /** Draws the player's cosmetics, on this model as it stands now. */
     static void render(PlayerModel<?> model, AbstractClientPlayer player, PoseStack pose,
+            MultiBufferSource buffers, int light) {
+        GlowLayer.draw(Looks.Part.DECOR, pose, () -> put(model, player, pose, buffers, light));
+    }
+
+    private static void put(PlayerModel<?> model, AbstractClientPlayer player, PoseStack pose,
             MultiBufferSource buffers, int light) {
         // A spectator shows only the head; the agents' body hook runs for them too.
         if (player.isSpectator()) {
             return;
         }
         List<WornDecor> worn = FenekSkins.decorOf(player.getGameProfile());
-        if (worn.isEmpty() || broken) {
+        if (worn.isEmpty()) {
             return;
         }
         try {
@@ -71,9 +76,10 @@ public final class DecorLayer {
                     draw(buffers.getBuffer(RenderType.entityTranslucent(glow)), at, faces, FenekSkins.FULL_LIGHT);
                 }
             }
-        } catch (ReflectiveOperationException | RuntimeException e) {
-            // A release this was not made for: no cosmetics, never a crash.
-            broken = true;
+        } catch (ReflectiveOperationException e) {
+            // A release this was not made for: no cosmetics, never a crash. Every error goes to
+            // {@link GlowLayer#draw}, which also takes back the pose steps left behind.
+            throw new IllegalStateException(e);
         }
     }
 
@@ -101,7 +107,7 @@ public final class DecorLayer {
     }
 
     /** The pose's matrix as sixteen numbers by rows: x' = m[0]x + m[1]y + m[2]z + m[3]. */
-    private static float[] rows(Object last) throws ReflectiveOperationException {
+    static float[] rows(Object last) throws ReflectiveOperationException {
         if (matrix == null) {
             for (Field field : last.getClass().getDeclaredFields()) {
                 List<Field> floats = new ArrayList<>();

@@ -4,7 +4,9 @@ import styles from './PictureCard.module.css';
 interface Props {
   picture: ReactNode;
   title: string;
-  text: string;
+  text: ReactNode;
+  /** The launcher's own words for what failed, small and gray under the line. */
+  detail?: string | undefined;
   /** The buttons: the first one primary, at most two. */
   actions: ReactNode;
   /** Read out at once: the card took the place of what a player asked for. */
@@ -17,7 +19,15 @@ interface Props {
  * A screen with nothing to show: the picture beside a heading, one line and the next
  * step; on a narrow column the picture on top.
  */
-export function PictureCard({ picture, title, text, actions, alert = false, children }: Props) {
+export function PictureCard({
+  picture,
+  title,
+  text,
+  detail,
+  actions,
+  alert = false,
+  children,
+}: Props) {
   const titleId = useId();
   return (
     <div className={styles.wrap}>
@@ -28,6 +38,7 @@ export function PictureCard({ picture, title, text, actions, alert = false, chil
             {title}
           </h3>
           <p className={styles.lead}>{text}</p>
+          {detail !== undefined && <p className={styles.detail}>{detail}</p>}
           <div className={styles.actions}>{actions}</div>
         </div>
       </section>

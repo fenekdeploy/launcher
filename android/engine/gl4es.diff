@@ -1,0 +1,517 @@
+diff --git a/src/gl/buffers.c b/src/gl/buffers.c
+index 4ea062cb..81cb8507 100644
+--- a/src/gl/buffers.c
++++ b/src/gl/buffers.c
+@@ -39,6 +39,10 @@ glbuffer_t** BUFF(GLenum target) {
+      case GL_PIXEL_UNPACK_BUFFER:
+         return &glstate->vao->unpack;
+         break;
++     case GL_COPY_READ_BUFFER:
++        return &glstate->copy_read;
++     case GL_COPY_WRITE_BUFFER:
++        return &glstate->copy_write;
+      default:
+        LOGD("Warning, unknown buffer target 0x%04X\n", target);
+  }
+@@ -81,9 +85,17 @@ int buffer_target(GLenum target) {
+ 		return 1;
+ 	if (target==GL_PIXEL_UNPACK_BUFFER)
+ 		return 1;
++	if (target==GL_COPY_READ_BUFFER || target==GL_COPY_WRITE_BUFFER)
++		return 1;
+ 	return 0;
+ }
+ 
++// The binding point of the driver for a buffer bound to "target": OpenGL ES 2 has none for the
++// copy targets, and a mesh made there is drawn as a vertex buffer.
++static GLenum real_target(GLenum target) {
++    return (target==GL_COPY_READ_BUFFER || target==GL_COPY_WRITE_BUFFER)?GL_ARRAY_BUFFER:target;
++}
++
+ void rebind_real_buff_arrays(int old_buffer, int new_buffer) {
+     for (int j = 0; j < hardext.maxvattrib; j++) {
+         if (glstate->vao->vertexattrib[j].real_buffer == old_buffer) {
+@@ -118,6 +130,9 @@ void APIENTRY_GL4ES gl4es_glGenBuffers(GLsizei n, GLuint * buffers) {
+         buff->size = 0;
+         buff->access = GL_READ_WRITE;
+         buff->mapped = 0;
++        buff->ranged = 0;
++        buff->offset = 0;
++        buff->length = 0;
+         buff->real_buffer = 0;
+     }
+ }
+@@ -137,7 +152,8 @@ void APIENTRY_GL4ES gl4es_glBindBuffer(GLenum target, GLuint buffer) {
+     // if buffer = 0 => unbind buffer!
+     if (buffer == 0) {
+         // unbind buffer
+-        bindBuffer(target, 0);
++        if(real_target(target)==target)
++            bindBuffer(target, 0);
+         unbind_buffer(target);
+     } else {
+         // search for an existing buffer
+@@ -147,22 +163,46 @@ void APIENTRY_GL4ES gl4es_glBindBuffer(GLenum target, GLuint buffer) {
+             k = kh_put(buff, list, buffer, &ret);
+             buff = kh_value(list, k) = malloc(sizeof(glbuffer_t));
+             buff->buffer = buffer;
+-            buff->type = target;
++            buff->type = real_target(target);
+             buff->data = NULL;
+             buff->usage = GL_STATIC_DRAW;
+             buff->size = 0;
+             buff->access = GL_READ_WRITE;
+             buff->mapped = 0;
++            buff->ranged = 0;
++            buff->offset = 0;
++            buff->length = 0;
+             buff->real_buffer = 0;
+         } else {
+             buff = kh_value(list, k);
+-            buff->type = target;    //TODO: check if old binding?
++            if(real_target(target)==target || !buff->type)  // a copy target leaves the buffer what it is
++                buff->type = real_target(target);    //TODO: check if old binding?
+         }
+         bind_buffer(target, buff);
+     }
+     noerrorShim();
+ }
+ 
++// The usage OpenGL ES 2 takes for a real VBO: it has the _DRAW ones alone, and a VBO made with
++// GL_DYNAMIC_COPY is drawn from all the same. 0 if there is none.
++static GLenum real_usage(GLenum usage) {
++    switch(usage) {
++        case GL_STREAM_DRAW:
++        case GL_STREAM_READ:
++        case GL_STREAM_COPY:
++            return GL_STREAM_DRAW;
++        case GL_STATIC_DRAW:
++        case GL_STATIC_READ:
++        case GL_STATIC_COPY:
++            return GL_STATIC_DRAW;
++        case GL_DYNAMIC_DRAW:
++        case GL_DYNAMIC_READ:
++        case GL_DYNAMIC_COPY:
++            return GL_DYNAMIC_DRAW;
++    }
++    return 0;
++}
++
+ void APIENTRY_GL4ES gl4es_glBufferData(GLenum target, GLsizeiptr size, const GLvoid * data, GLenum usage) {
+     DBG(printf("glBufferData(%s, %zi, %p, %s)\n", PrintEnum(target), size, data, PrintEnum(usage));)
+ 	if (!buffer_target(target)) {
+@@ -175,12 +215,13 @@ void APIENTRY_GL4ES gl4es_glBufferData(GLenum target, GLsizeiptr size, const GLv
+         LOGE("Warning, null buffer for target=0x%04X for glBufferData\n", target);
+         return;
+     }
++    target = real_target(target);
+     if(target==GL_ARRAY_BUFFER)
+         VaoSharedClear(glstate->vao);
+     
+     int go_real = 0;
+     if(     (target==GL_ARRAY_BUFFER || target==GL_ELEMENT_ARRAY_BUFFER) 
+-         && (usage==GL_STREAM_DRAW || usage==GL_STATIC_DRAW || usage==GL_DYNAMIC_DRAW) && globals4es.usevbo)
++         && real_usage(usage) && globals4es.usevbo)
+         go_real = 1;
+     
+     if(buff->real_buffer && !go_real) {
+@@ -198,7 +239,7 @@ void APIENTRY_GL4ES gl4es_glBufferData(GLenum target, GLsizeiptr size, const GLv
+         LOAD_GLES(glBufferData);
+         LOAD_GLES(glBindBuffer);
+         bindBuffer(target, buff->real_buffer);
+-        gles_glBufferData(target, size, data, usage);
++        gles_glBufferData(target, size, data, real_usage(usage));
+         DBG(printf(" => real VBO %d\n", buff->real_buffer);)
+     }
+         
+@@ -239,7 +280,7 @@ void APIENTRY_GL4ES gl4es_glNamedBufferData(GLuint buffer, GLsizeiptr size, cons
+     }
+     int go_real = 0;
+     if(     (buff->type==GL_ARRAY_BUFFER || buff->type==GL_ELEMENT_ARRAY_BUFFER) 
+-         && (usage==GL_STREAM_DRAW || usage==GL_STATIC_DRAW || usage==GL_DYNAMIC_DRAW) && globals4es.usevbo)
++         && real_usage(usage) && globals4es.usevbo)
+         go_real = 1;
+     
+     if(buff->real_buffer && !go_real) {
+@@ -255,7 +296,7 @@ void APIENTRY_GL4ES gl4es_glNamedBufferData(GLuint buffer, GLsizeiptr size, cons
+         LOAD_GLES(glBufferData);
+         LOAD_GLES(glBindBuffer);
+         bindBuffer(buff->type, buff->real_buffer);
+-        gles_glBufferData(buff->type, size, data, usage);
++        gles_glBufferData(buff->type, size, data, real_usage(usage));
+     }
+ 
+     buff->size = size;
+@@ -288,6 +329,7 @@ void APIENTRY_GL4ES gl4es_glBufferSubData(GLenum target, GLintptr offset, GLsize
+         return;
+     }
+ 
++    target = real_target(target);
+     if(target==GL_ARRAY_BUFFER)
+         VaoSharedClear(glstate->vao);
+ 
+@@ -359,6 +401,10 @@ void APIENTRY_GL4ES gl4es_glDeleteBuffers(GLsizei n, const GLuint * buffers) {
+                         glstate->vao->pack = NULL;
+                     if (glstate->vao->unpack == buff)
+                         glstate->vao->unpack = NULL;
++                    if (glstate->copy_read == buff)
++                        glstate->copy_read = NULL;
++                    if (glstate->copy_write == buff)
++                        glstate->copy_write = NULL;
+                     for (int j = 0; j < hardext.maxvattrib; j++)
+                         if (glstate->vao->vertexattrib[j].buffer == buff) {
+                             glstate->vao->vertexattrib[j].buffer = NULL;
+@@ -673,7 +719,6 @@ void APIENTRY_GL4ES gl4es_glFlushMappedBufferRange(GLenum target, GLintptr offse
+ void APIENTRY_GL4ES gl4es_glCopyBufferSubData(GLenum readTarget, GLenum writeTarget, GLintptr readOffset, GLintptr writeOffset, GLsizeiptr size)
+ {
+     DBG(printf("glCopyBufferSubData(%s, %s, %p, %p, %zd)\n", PrintEnum(readTarget), PrintEnum(writeTarget), (void*)readOffset, (void*)writeOffset, size);)
+-    //TODO: Add GL_COPY_READ_BUFFER and GL_COPY_WRITE_BUFFER (and GL_QUERY_BUFFER?)
+ 	glbuffer_t *readbuff = getbuffer_buffer(readTarget);
+ 	glbuffer_t *writebuff = getbuffer_buffer(writeTarget);
+     if(!readbuff || !writebuff) {
+@@ -684,9 +729,22 @@ void APIENTRY_GL4ES gl4es_glCopyBufferSubData(GLenum readTarget, GLenum writeTar
+         errorShim(GL_INVALID_OPERATION);
+         return;
+     }
+-    // TODO: check memory overlap and overread/overwrite
+-    memcpy((char*)writebuff->data+writeOffset, (char*)readbuff->data+readOffset, size);
+-    if(writebuff->real_buffer && (writebuff->type==GL_ARRAY_BUFFER || writebuff->type==GL_ELEMENT_ARRAY_BUFFER) && writebuff->mapped && (writebuff->access==GL_WRITE_ONLY || writebuff->access==GL_READ_WRITE)) {
++    if(readOffset<0 || writeOffset<0 || size<0 || size>readbuff->size-readOffset || size>writebuff->size-writeOffset) {
++        errorShim(GL_INVALID_VALUE);
++        return;
++    }
++    if(!size) {
++        noerrorShim();
++        return;
++    }
++    if(!readbuff->data || !writebuff->data) {
++        errorShim(GL_OUT_OF_MEMORY);
++        return;
++    }
++    if(writebuff->type==GL_ARRAY_BUFFER)
++        VaoSharedClear(glstate->vao);
++    memmove((char*)writebuff->data+writeOffset, (char*)readbuff->data+readOffset, size);
++    if(writebuff->real_buffer && (writebuff->type==GL_ARRAY_BUFFER || writebuff->type==GL_ELEMENT_ARRAY_BUFFER)) {
+         LOAD_GLES(glBufferSubData);
+         bindBuffer(writebuff->type, writebuff->real_buffer);
+         gles_glBufferSubData(writebuff->type, writeOffset, size, (char*)writebuff->data+writeOffset);
+@@ -742,6 +800,17 @@ void deleteSingleBuffer(GLuint buffer) {
+    else if(glstate->bind_buffer.want_index == buffer) glstate->bind_buffer.want_index = 0;
+    else if(glstate->bind_buffer.array == buffer) glstate->bind_buffer.array = 0;
+    gles_glDeleteBuffers(1, &buffer);
++   // OpenGL ES takes a deleted buffer off the attributes that read it, and the next buffer may get
++   // its name: what was sent for them no longer stands, or a draw reads from address 0.
++   if(buffer && glstate->gleshard)
++      for (int j = 0; j < hardext.maxvattrib; j++) {
++         vertexattrib_t *v = &glstate->gleshard->vertexattrib[j];
++         if(v->real_buffer == buffer) {
++            v->real_buffer = 0;
++            v->pointer = NULL;
++            v->size = 0;
++         }
++      }
+ }
+ 
+ void unboundBuffers()
+diff --git a/src/gl/const.h b/src/gl/const.h
+index 3d9563c3..f8397ce9 100644
+--- a/src/gl/const.h
++++ b/src/gl/const.h
+@@ -589,6 +589,8 @@
+ #define GL_DEPTH_STENCIL                  0x84F9
+ #define GL_UNSIGNED_INT_24_8              0x84FA
+ #define GL_DEPTH24_STENCIL8               0x88F0
++#define GL_DEPTH32F_STENCIL8              0x8CAD
++#define GL_FLOAT_32_UNSIGNED_INT_24_8_REV 0x8DAD
+ #define GL_TEXTURE_STENCIL_SIZE           0x88F1
+ #define GL_TEXTURE_RED_TYPE               0x8C10
+ #define GL_TEXTURE_GREEN_TYPE             0x8C11
+diff --git a/src/gl/drawing.c b/src/gl/drawing.c
+index b3de0a9b..6b83b3cc 100644
+--- a/src/gl/drawing.c
++++ b/src/gl/drawing.c
+@@ -454,6 +454,72 @@ if(count>500000) return;
+     }
+ }
+ 
++// GL_QUADS from "first" on, as triangles.
++static void draw_quads(GLint first, GLsizei count, int instancecount) {
++    // TODO: move those static in glstate
++    static GLushort *indices = NULL;
++    static int indcnt = 0;
++    static int indfirst = 0;
++    static GLuint *wide = NULL;
++    static int widecnt = 0;
++    GLushort *sindices = NULL;
++    GLuint *iindices = NULL;
++    if(first>65536-count && hardext.elementuint) {
++        // 16 bits do not reach these vertices (many meshes in one VBO)
++        if(widecnt < count) {
++            free(wide);
++            wide = (GLuint*)malloc(sizeof(GLuint)*(count*3/2));
++            widecnt = (wide)?count:0;
++            if(!wide) {
++                errorShim(GL_OUT_OF_MEMORY);
++                return;
++            }
++        }
++        GLuint *p = wide;
++        for (int i=0; i+3<count; i+=4) {
++            GLuint j = (GLuint)first + i;
++            *(p++) = j + 0;
++            *(p++) = j + 1;
++            *(p++) = j + 2;
++
++            *(p++) = j + 0;
++            *(p++) = j + 2;
++            *(p++) = j + 3;
++        }
++        iindices = wide;
++    } else {
++        int realfirst = ((first%4)==0)?0:first;
++        int realcount = count + (first-realfirst);
++        if((indcnt < realcount) || (indfirst!=realfirst)) {
++            if(indcnt < realcount) {
++                indcnt = realcount;
++                if (indices) free(indices);
++                indices = (GLushort*)malloc(sizeof(GLushort)*(indcnt*3/2));
++                if(!indices) {
++                    indcnt = 0;
++                    errorShim(GL_OUT_OF_MEMORY);
++                    return;
++                }
++            }
++            indfirst = realfirst;
++            GLushort *p = indices;
++            for (int i=0, j=indfirst; i+3<indcnt; i+=4, j+=4) {
++                *(p++) = j + 0;
++                *(p++) = j + 1;
++                *(p++) = j + 2;
++
++                *(p++) = j + 0;
++                *(p++) = j + 2;
++                *(p++) = j + 3;
++            }
++        }
++        sindices = indices+(first-indfirst)*3/2;
++    }
++    GLuint old_buffer = wantBufferIndex(0);
++    glDrawElementsCommon(GL_TRIANGLES, 0, count*3/2, count, sindices, iindices, instancecount);
++    wantBufferIndex(old_buffer);
++}
++
+ #define MIN_BATCH  globals4es.minbatch
+ #define MAX_BATCH  globals4es.maxbatch
+ 
+@@ -689,7 +755,7 @@ void APIENTRY_GL4ES gl4es_glDrawArrays(GLenum mode, GLint first, GLsizei count)
+         int cnt = 4*8000;
+         for (int i=0; i<count; i+=4*8000) {
+             if (i+cnt>count) cnt = count-i;
+-            gl4es_glDrawArrays(mode, i, cnt);
++            gl4es_glDrawArrays(mode, first+i, cnt);
+         }
+         return;
+     }
+@@ -736,33 +802,7 @@ void APIENTRY_GL4ES gl4es_glDrawArrays(GLenum mode, GLint first, GLsizei count)
+         free_renderlist(list);
+     } else {
+         if (mode==GL_QUADS) {
+-            // TODO: move those static in glstate
+-            static GLushort *indices = NULL;
+-            static int indcnt = 0;
+-            static int indfirst = 0;
+-            int realfirst = ((first%4)==0)?0:first;
+-            int realcount = count + (first-realfirst);
+-            if((indcnt < realcount) || (indfirst!=realfirst)) {
+-                if(indcnt < realcount) {
+-                    indcnt = realcount;
+-                    if (indices) free(indices);
+-                    indices = (GLushort*)malloc(sizeof(GLushort)*(indcnt*3/2));
+-                }
+-                indfirst = realfirst;
+-                GLushort *p = indices;
+-                for (int i=0, j=indfirst; i+3<indcnt; i+=4, j+=4) {
+-                        *(p++) = j + 0;
+-                        *(p++) = j + 1;
+-                        *(p++) = j + 2;
+-
+-                        *(p++) = j + 0;
+-                        *(p++) = j + 2;
+-                        *(p++) = j + 3;
+-                }
+-            }
+-            GLuint old_buffer = wantBufferIndex(0);
+-            glDrawElementsCommon(GL_TRIANGLES, 0, count*3/2, count, indices+(first-indfirst)*3/2, NULL, 1);
+-            wantBufferIndex(old_buffer);
++            draw_quads(first, count, 1);
+             return;
+         }
+ 
+@@ -846,33 +886,7 @@ void APIENTRY_GL4ES gl4es_glMultiDrawArrays(GLenum mode, const GLint *firsts, co
+                 list = arrays_to_renderlist(NULL, mode, first, count+first);
+         } else {
+             if (mode==GL_QUADS) {
+-                // TODO: move those static in glstate
+-                static GLushort *indices = NULL;
+-                static int indcnt = 0;
+-                static int indfirst = 0;
+-                int realfirst = ((first%4)==0)?0:first;
+-                int realcount = count + (first-realfirst);
+-                if((indcnt < realcount) || (indfirst!=realfirst)) {
+-                    if(indcnt < realcount) {
+-                        indcnt = realcount;
+-                        if (indices) free(indices);
+-                        indices = (GLushort*)malloc(sizeof(GLushort)*(indcnt*3/2));
+-                    }
+-                    indfirst = realfirst;
+-                    GLushort *p = indices;
+-                    for (int k=0, j=indfirst; k+3<indcnt; k+=4, k+=4) {
+-                            *(p++) = j + 0;
+-                            *(p++) = j + 1;
+-                            *(p++) = j + 2;
+-
+-                            *(p++) = j + 0;
+-                            *(p++) = j + 2;
+-                            *(p++) = j + 3;
+-                    }
+-                }
+-                GLuint old_index = wantBufferIndex(0);
+-                glDrawElementsCommon(GL_TRIANGLES, 0, count*3/2, count, indices+(first-indfirst)*3/2, NULL, 1);
+-                wantBufferIndex(old_index);
++                draw_quads(first, count, 1);
+                 continue;
+             }
+ 
+@@ -1343,7 +1357,7 @@ void APIENTRY_GL4ES gl4es_glDrawArraysInstanced(GLenum mode, GLint first, GLsize
+         int cnt = 4*8000;
+         for (int i=0; i<count; i+=4*8000) {
+             if (i+cnt>count) cnt = count-i;
+-            gl4es_glDrawArrays(mode, i, cnt);
++            gl4es_glDrawArraysInstanced(mode, first+i, cnt, primcount);
+         }
+         return;
+     }
+@@ -1385,33 +1399,7 @@ void APIENTRY_GL4ES gl4es_glDrawArraysInstanced(GLenum mode, GLint first, GLsize
+         free_renderlist(list);
+     } else {
+         if (mode==GL_QUADS) {
+-            // TODO: move those static in glstate
+-            static GLushort *indices = NULL;
+-            static int indcnt = 0;
+-            static int indfirst = 0;
+-            int realfirst = ((first%4)==0)?0:first;
+-            int realcount = count + (first-realfirst);
+-            if((indcnt < realcount) || (indfirst!=realfirst)) {
+-                if(indcnt < realcount) {
+-                    indcnt = realcount;
+-                    if (indices) free(indices);
+-                    indices = (GLushort*)malloc(sizeof(GLushort)*(indcnt*3/2));
+-                }
+-                indfirst = realfirst;
+-                GLushort *p = indices;
+-                for (int i=0, j=indfirst; i+3<indcnt; i+=4, j+=4) {
+-                        *(p++) = j + 0;
+-                        *(p++) = j + 1;
+-                        *(p++) = j + 2;
+-
+-                        *(p++) = j + 0;
+-                        *(p++) = j + 2;
+-                        *(p++) = j + 3;
+-                }
+-            }
+-            GLuint old_buffer = wantBufferIndex(0);
+-            glDrawElementsCommon(GL_TRIANGLES, 0, count*3/2, count, indices+(first-indfirst)*3/2, NULL, primcount);
+-            wantBufferIndex(old_buffer);
++            draw_quads(first, count, primcount);
+             return;
+         }
+ 
+diff --git a/src/gl/getter.c b/src/gl/getter.c
+index b26d28b9..83190402 100644
+--- a/src/gl/getter.c
++++ b/src/gl/getter.c
+@@ -311,6 +311,25 @@ static int getter_scissor4(GLfloat *params) {
+ 
+ int gl4es_commonGet(GLenum pname, GLfloat *params) {
+     switch (pname) {
++        // The switches OpenGL ES 2 does not know.
++        case GL_ALPHA_TEST:
++            *params = glstate->enable.alpha_test;
++            break;
++        case GL_COLOR_MATERIAL:
++            *params = glstate->enable.color_material;
++            break;
++        case GL_FOG:
++            *params = glstate->enable.fog;
++            break;
++        case GL_NORMALIZE:
++            *params = glstate->enable.normalize;
++            break;
++        case GL_RESCALE_NORMAL:
++            *params = glstate->enable.normal_rescale;
++            break;
++        case GL_TEXTURE_2D:
++            *params = (glstate->enable.texture[glstate->texture.active]&(1<<ENABLED_TEX2D))?1:0;
++            break;
+         case GL_MAJOR_VERSION:
+             *params = globals4es.gl/10;
+             break;
+@@ -522,6 +541,12 @@ int gl4es_commonGet(GLenum pname, GLfloat *params) {
+         case  GL_ELEMENT_ARRAY_BUFFER_BINDING:
+             *params=(glstate->vao->elements)?glstate->vao->elements->buffer:0;
+             break;
++        case  GL_COPY_READ_BUFFER_BINDING:
++            *params=(glstate->copy_read)?glstate->copy_read->buffer:0;
++            break;
++        case  GL_COPY_WRITE_BUFFER_BINDING:
++            *params=(glstate->copy_write)?glstate->copy_write->buffer:0;
++            break;
+         case  GL_PIXEL_PACK_BUFFER_BINDING:
+             *params=(glstate->vao->pack)?glstate->vao->pack->buffer:0;
+             break;
+diff --git a/src/gl/gl4es.c b/src/gl/gl4es.c
+index 8a2f4e70..dc60cae9 100644
+--- a/src/gl/gl4es.c
++++ b/src/gl/gl4es.c
+@@ -63,7 +63,7 @@ int adjust_vertices(GLenum mode, int nb) {
+ #define clone_gl_pointer(t, s, n)\
+     t.size = s; t.type = type; t.stride = stride; t.pointer = (void*)((char*)pointer + (uintptr_t)((glstate->vao->vertex)?glstate->vao->vertex->data:0));\
+     t.real_buffer=(glstate->vao->vertex)?glstate->vao->vertex->real_buffer:0; t.real_pointer=(glstate->vao->vertex)?pointer:0;   \
+-    t.normalized=n; t.divisor=0
++    t.buffer=NULL; t.normalized=n; t.divisor=0
+ #define break_lockarrays(t)\
+     if(glstate->vao->vertexattrib[t].real_buffer && glstate->vao->locked_mapped[t]) {    \
+         glstate->vao->vertexattrib[t].real_buffer = 0; \
+diff --git a/src/gl/glstate.h b/src/gl/glstate.h
+index 3d19ca92..b9294a14 100644
+--- a/src/gl/glstate.h
++++ b/src/gl/glstate.h
+@@ -106,6 +106,9 @@ struct glstate_s {
+     int                 merger_indice_cap;
+     GLushort*           merger_indices;
+     int                 merger_used;
++    // GL_COPY_READ_BUFFER and GL_COPY_WRITE_BUFFER
++    glbuffer_t*         copy_read;
++    glbuffer_t*         copy_write;
+     // scratch VBO
+     GLuint              scratch_vertex;
+     GLsizei             scratch_vertex_size;
+diff --git a/src/gl/texture.c b/src/gl/texture.c
+index c0d479a8..a9ff5409 100644
+--- a/src/gl/texture.c
++++ b/src/gl/texture.c
+@@ -915,6 +915,14 @@ void APIENTRY_GL4ES gl4es_glTexImage2D(GLenum target, GLint level, GLint interna
+ 
+     if(data==NULL && (internalformat == GL_RED || internalformat == GL_RGB))
+         internal2format_type(internalformat, &format, &type);
++
++    // Forge's framebuffer with a stencil (1.16.5, Create asks for one): ES 2 has no such float
++    // format, and the texture became RGBA, then depth, then stencil, never both.
++    if(data==NULL && (internalformat==GL_DEPTH32F_STENCIL8 || type==GL_FLOAT_32_UNSIGNED_INT_24_8_REV)) {
++        internalformat = GL_DEPTH24_STENCIL8;
++        format = GL_DEPTH_STENCIL;
++        type = GL_UNSIGNED_INT_24_8;
++    }
+     
+     // proxy case
+     const GLuint itarget = what_target(target);

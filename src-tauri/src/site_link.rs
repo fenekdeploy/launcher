@@ -13,7 +13,10 @@
 //! as `--instance <id>` does from a Linux shortcut or a Steam tile;
 //! `fenek://version/<id>` opens the new-installation form with that game version chosen,
 //! as the site's "Almost there!" after a version's download asks (its id as in Mojang's
-//! list; the form picks it only when the version list has it).
+//! list; the form picks it only when the version list has it);
+//! `fenek://invite/<code>` opens who invites the player by their own link, with
+//! "Add as a friend" to press;
+//! `fenek://film/<slug>` opens the window that makes a Studio mod's filming world.
 //!
 //! Any web page, chat or letter can hold such a link, so a link is input from a
 //! stranger: it only opens a screen. Installing, starting the game or changing anything
@@ -88,6 +91,11 @@ pub struct SiteLink {
 }
 
 impl SiteLink {
+    /// A friend's invite to the launcher.
+    pub fn is_invite(&self) -> bool {
+        self.kind == INVITE
+    }
+
     pub(crate) fn new(kind: &'static str, slug: String) -> Self {
         Self {
             kind,
@@ -120,6 +128,12 @@ pub const INSTANCE: &str = "instance";
 pub const HELP: &str = "help";
 /// The kind of a game version's link: the new-installation form with it chosen.
 const VERSION: &str = "version";
+/// The kind of a player's invite link: the code of `fenek.to/i/<code>`. It opens
+/// a question, never adds anyone.
+const INVITE: &str = "invite";
+/// The kind of a Studio mod's filming world link: the window that makes one, with
+/// its button to press.
+const FILM: &str = "film";
 /// Where a link to play says it was put (shared/server-builds.json `froms`).
 const FROMS: &[&str] = &["site", "discord", "youtube", "telegram", "vk", "qr"];
 /// A play started from the command line: a shortcut or the owner's own button.
@@ -328,12 +342,18 @@ pub fn parse(text: &str) -> Option<SiteLink> {
     if kind == SHARE {
         return crate::mods::share::read_code(name).map(|code| SiteLink::new(SHARE, code));
     }
+    if kind == INVITE {
+        return crate::friends::invite::read_code(name).map(|code| SiteLink::new(INVITE, code));
+    }
     if kind == OPEN {
         let screen = SCREENS.iter().find(|screen| **screen == name)?;
         return Some(SiteLink::new(OPEN, (*screen).to_owned()));
     }
     if kind == SERVER {
         return server_number(name).then(|| SiteLink::new(SERVER, name.to_owned()));
+    }
+    if kind == FILM {
+        return slug(name).then(|| SiteLink::new(FILM, name.to_owned()));
     }
     if kind == VERSION {
         return version_id(name).then(|| SiteLink::new(VERSION, name.to_owned()));
@@ -429,6 +449,12 @@ impl SiteLinks {
             }
             Err(_) => false,
         }
+    }
+
+    /// The friend's invite the player came to the launcher by, from the name of the
+    /// file they downloaded: it waits as its link would.
+    pub fn came_by(&self, code: String) {
+        self.offer(SiteLink::new(INVITE, code), Instant::now());
     }
 
     /// The waiting link, once.
@@ -609,6 +635,23 @@ mod tests {
     }
 
     #[test]
+    fn reads_a_filming_worlds_link() {
+        assert_eq!(
+            parse("fenek://film/fenek-grapple"),
+            link("film", "fenek-grapple")
+        );
+        for bad in [
+            "fenek://film/",
+            "fenek://film/../x",
+            "fenek://film/a/b",
+            "fenek://film/fenek-grapple?place=x",
+            "fenek://film/Fenek",
+        ] {
+            assert_eq!(parse(bad), None, "{bad}");
+        }
+    }
+
+    #[test]
     fn reads_a_link_to_play_with_a_build() {
         assert_eq!(parse("fenek://play/4812"), play_link("4812", None, None));
         assert_eq!(parse("fenek://play/4812/"), play_link("4812", None, None));
@@ -767,6 +810,26 @@ mod tests {
         ] {
             assert_eq!(parse(bad), None, "{bad:?}");
         }
+    }
+
+    #[test]
+    fn reads_an_invite() {
+        assert_eq!(parse("fenek://invite/k7qm3xrp"), link("invite", "k7qm3xrp"));
+        assert_eq!(
+            parse("fenek://invite/K7QM3XRP/"),
+            link("invite", "k7qm3xrp")
+        );
+        for bad in [
+            "fenek://invite/",
+            "fenek://invite/k7qm3xr0",
+            "fenek://invite/k7qm3xrpp",
+            "fenek://invite/k7qm-3xrp",
+            "fenek://invite/k7qm3xrp/join",
+            "fenek://invite/k7qm3xrp?join=1",
+        ] {
+            assert_eq!(parse(bad), None, "{bad}");
+        }
+        assert_eq!(of_section("invite", "k7qm3xrp"), None);
     }
 
     #[test]

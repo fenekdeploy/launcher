@@ -37,14 +37,19 @@ here=$(cd "$(dirname "$0")" && pwd)
 # makes a Vulkan surface itself from a window that would have to be Android's own, while
 # upstream's asks GLFW, which here is our stand-in (android/game/glfw).
 # android/engine/lwjgl-older-mods.diff gives the core back what LWJGL's modules of 3.3 and
-# older call in it (Pointer's UNSAFE and wrap): mods bring such modules. The result is checked against the tree of
-# a merge of 3.4.3 into the fork's branch, made and read by hand.
+# older call in it (Pointer's UNSAFE and wrap), since mods bring such modules, and the few
+# names that mods themselves still use: MemoryUtil's UNSAFE and nglDeleteSync (Modern UI
+# 3.10 to 3.12) and memFree of a PointerBuffer (Physics Mod for 1.18.2). It also gives back
+# LWJGL 2's names that the fork lacks and mods for 1.7.10 to 1.12.2 call (RenderLib, Hammer
+# Core, Sound Physics), only where gl4es has the OpenGL function behind them. The result is
+# checked against the tree of a merge of 3.4.3 into the fork's branch, made and read by
+# hand.
 LWJGL_UPSTREAM=https://github.com/LWJGL/lwjgl3
 LWJGL_UPSTREAM_COMMIT=30fac9b95f99cda97312232be25ba55297bf9951 # tag 3.4.3
 LWJGL_UPSTREAM_BASE=b800ccffab14396fc529ddb6c931b7c5c5226763 # tag 3.4.1
 LWJGL_REPO=https://github.com/AngelAuraMC/lwjgl3
 LWJGL_COMMIT=702c2102a2876cdf67d1d57f6819fa2d458217d9 # branch wip/rebase_3.4.1
-LWJGL_TREE=893a7badba2fd927e811820f040a801026b11f6d
+LWJGL_TREE=2c625771752aa19b08f53eb79ecc317f4533b76f
 LWJGL_VERSION=3.4.3
 LIBFFI_URL=https://github.com/libffi/libffi/releases/download/v3.8.0/libffi-3.8.0.tar.gz
 LIBFFI_SHA256=7da3e2d9a171eb0a038f592ecad3ff2bb2550f3496d87b3b29ad0cf4430c0db4
@@ -195,6 +200,8 @@ done
 # LAUNCHER_UPLOADS=pitch (Adreno 5xx); off unless that variable is set.
 # With LAUNCHER_UPLOADS=batch (PowerVR behind ANGLE) the many small updates of
 # animated sprites go to the driver as a few large ones (gl/upload_batch.cpp).
+# With LAUNCHER_GL_THREAD=on the driver works on a thread of its own (gl/command_thread.cpp),
+# with =times it says which of its functions the time goes to; a phone lab try for now.
 # And a shader the driver has refused is tried once more with its matrices spelled out,
 # for old PowerVR compilers.
 # For mods' own graphics (Cosmic Horizons stopped at the title screen): a shader's macros
@@ -293,6 +300,17 @@ printf '{\n  global: spvc_*;\n  local: *;\n};\n' > "$work/spvc.map"
 # lib<name>.so only, and the name must never be the system's libGL.
 echo "gl4es ${GL4ES_COMMIT:0:12}"
 checkout "$GL4ES_REPO" "$GL4ES_COMMIT" "$work/gl4es"
+# Our fixes (gl4es.diff, every hunk must apply), found with a mod that draws chunks by its own
+# shaders (Nothirium): a client array set after a buffer's attribute kept that buffer and read
+# past it, quads far into a large buffer took 16-bit indices or began at its start, and the
+# fog and the other switches ES 2 does not know were asked of the driver. A buffer made with
+# a _COPY or _READ usage stayed in the game's memory, and Adreno's driver copied all of it for
+# every draw (3 GB of graphics memory, 1 fps). A new buffer that got a deleted one's name was
+# drawn from address 0, and so was a buffer filled through GL_COPY_WRITE_BUFFER, which gl4es did
+# not know: a mod's mesh buffer that grew ended the game. A copy between buffers without memory is
+# an OpenGL error, not a crash, and arrays shared for the next draw are dropped after it. Forge's framebuffer with a stencil, which Create
+# for 1.16.5 asks for at the start, was never complete (GL_DEPTH32F_STENCIL8).
+git -c core.hooksPath=/dev/null -C "$work/gl4es" apply --whitespace=nowarn "$here/gl4es.diff"
 sed -i 's/set_target_properties(GL PROPERTIES SUFFIX ".so.1")/set_target_properties(GL PROPERTIES OUTPUT_NAME gl4es)/' \
   "$work/gl4es/src/CMakeLists.txt"
 grep -q 'OUTPUT_NAME gl4es)' "$work/gl4es/src/CMakeLists.txt" || {
@@ -465,10 +483,11 @@ echo "LWJGL: mallocStack and callocStack in $structs structs and $buffers buffer
 # LWJGL 3.4's stb resizes with stb_image_resize 2, whose calls differ from version 1's.
 # Every game on LWJGL 3.3 or older (Minecraft 1.13 to 1.21) resizes its screenshots and
 # world icons with version 1's `nstbir_resize_uint8`, and stopped there with
-# NoSuchMethodError. It comes back as version 2's linear resize: the same filter,
-# colour space and edges, with 1 to 4 channels and no alpha of their own, as version 1's
-# simple call had. The game always gives the place for the result; without one it fails,
-# as version 1 would have, instead of version 2 making one that nothing frees.
+# NoSuchMethodError; JourneyMap calls `nstbir_resize_uint8_generic` itself. Both come back
+# over version 2's resize. Version 1 counted its edges from 1, version 2 from 0; the filters
+# have the same numbers. The simple call has 1 to 4 channels and no alpha of their own.
+# The game always gives the place for the result; without one it fails, as version 1 would
+# have, instead of version 2 making one that nothing frees.
 resize="$src/modules/lwjgl/stb/src/generated/java/org/lwjgl/stb/STBImageResize.java"
 perl -0pi -e '
   s{(\n    // --- \[ stbir_resize_uint8_linear \] ---\n)}{
@@ -476,16 +495,23 @@ perl -0pi -e '
 
     \@Deprecated
     public static int nstbir_resize_uint8(long input_pixels, int input_w, int input_h, int input_stride_in_bytes, long output_pixels, int output_w, int output_h, int output_stride_in_bytes, int num_channels) {
+        return nstbir_resize_uint8_generic(input_pixels, input_w, input_h, input_stride_in_bytes, output_pixels, output_w, output_h, output_stride_in_bytes, num_channels, -1, 0, 1, 0, 0, NULL);
+    }
+
+    \@Deprecated
+    public static int nstbir_resize_uint8_generic(long input_pixels, int input_w, int input_h, int input_stride_in_bytes, long output_pixels, int output_w, int output_h, int output_stride_in_bytes, int num_channels, int alpha_channel, int flags, int edge_wrap_mode, int filter, int space, long alloc_context) {
+        boolean premultiplied = (flags & 1) != 0;
         int layout;
         switch (num_channels) {
             case 1: layout = STBIR_1CHANNEL; break;
-            case 2: layout = STBIR_2CHANNEL; break;
+            case 2: layout = alpha_channel == 1 ? premultiplied ? STBIR_RA_PM : STBIR_RA : STBIR_2CHANNEL; break;
             case 3: layout = STBIR_RGB; break;
-            case 4: layout = STBIR_4CHANNEL; break;
+            case 4: layout = alpha_channel == 3 ? premultiplied ? STBIR_RGBA_PM : STBIR_RGBA : STBIR_4CHANNEL; break;
             default: return 0;
         }
-        if (input_pixels == NULL || output_pixels == NULL) return 0;
-        return nstbir_resize_uint8_linear(input_pixels, input_w, input_h, input_stride_in_bytes, output_pixels, output_w, output_h, output_stride_in_bytes, layout) == NULL ? 0 : 1;
+        if (input_pixels == NULL || output_pixels == NULL || edge_wrap_mode < 1 || edge_wrap_mode > 4 || filter < 0 || filter > 5) return 0;
+        int type = space != 1 ? STBIR_TYPE_UINT8 : (flags & 2) != 0 ? STBIR_TYPE_UINT8_SRGB_ALPHA : STBIR_TYPE_UINT8_SRGB;
+        return nstbir_resize(input_pixels, input_w, input_h, input_stride_in_bytes, output_pixels, output_w, output_h, output_stride_in_bytes, layout, type, edge_wrap_mode - 1, filter) == NULL ? 0 : 1;
     }
 $1}' "$resize"
 grep -q 'public static int nstbir_resize_uint8(long input_pixels' "$resize" || {
@@ -592,6 +618,33 @@ javap -cp "$jars/lwjgl-glfw.jar" org.lwjgl.glfw.GLFWImage |
 javap -cp "$jars/lwjgl-stb.jar" org.lwjgl.stb.STBImageResize |
   grep 'public static int nstbir_resize_uint8(long, int, int, int, long, int, int, int, int)' >/dev/null || {
   echo "::error::LWJGL's stb lost stb_image_resize 1's nstbir_resize_uint8" >&2
+  exit 1
+}
+# The names that mods take from LWJGL 3.3 and older (lwjgl-older-mods.diff).
+javap -p -cp "$jars/lwjgl.jar" org.lwjgl.system.MemoryUtil |
+  grep 'static final sun.misc.Unsafe UNSAFE;' >/dev/null || {
+  echo "::error::LWJGL's MemoryUtil has no UNSAFE" >&2
+  exit 1
+}
+javap -cp "$jars/lwjgl-opengl.jar" org.lwjgl.opengl.GL32C |
+  grep 'public static void nglDeleteSync(long)' >/dev/null || {
+  echo "::error::LWJGL's GL32C has no nglDeleteSync" >&2
+  exit 1
+}
+# The names that mods for 1.7.10 to 1.12.2 take from LWJGL 2 (the same diff).
+javap -cp "$jars/lwjgl-opengl.jar" org.lwjgl.opengl.GL20 |
+  grep 'public static java.lang.String glGetActiveUniform(int, int, int);' >/dev/null || {
+  echo "::error::LWJGL's GL20 has no glGetActiveUniform of LWJGL 2" >&2
+  exit 1
+}
+javap -cp "$jars/lwjgl-opengl.jar" org.lwjgl.opengl.KHRDebug |
+  grep 'glDebugMessageCallback(org.lwjgl.opengl.KHRDebugCallback)' >/dev/null || {
+  echo "::error::LWJGL's KHRDebug does not take LWJGL 2's callback" >&2
+  exit 1
+}
+javap -cp "$jars/lwjgl-opengl.jar" org.lwjgl.opengl.GL11 |
+  grep 'glVertexPointer(int, int, java.nio.DoubleBuffer)' >/dev/null || {
+  echo "::error::LWJGL's GL11 takes no client arrays of doubles" >&2
   exit 1
 }
 javap -cp "$jars/lwjgl-tinyfd.jar" org.lwjgl.util.tinyfd.TinyFileDialogs |
@@ -712,7 +765,7 @@ cp "$jars"/*.jar "$pack/lwjgl/"
     read -r path url commit <<< "$submodule"
     echo "mobileglues-$(basename "$path") - $url $commit"
   done
-  echo "gl4es - $GL4ES_REPO $GL4ES_COMMIT"
+  echo "gl4es - $GL4ES_REPO $GL4ES_COMMIT patch:android/engine/gl4es.diff:sha256:$(sha256sum "$here/gl4es.diff" | cut -d' ' -f1)"
   echo "shaderc $SHADERC_TAG $SHADERC_REPO $SHADERC_COMMIT"
   for dep in "${SHADERC_DEPS[@]}"; do
     read -r name url commit <<< "$dep"

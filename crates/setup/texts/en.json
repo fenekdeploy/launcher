@@ -402,7 +402,7 @@
   "un.virus.clean_open": "Open VirusTotal",
   "un.virus.doubt_open": "Open the report",
   "un.virus.changed.0": "Someone changed this file",
-  "un.virus.changed.1": "This isn’t the Fenek the antiviruses scanned. We’ll replace it with a clean copy. Your worlds and mods stay as they are.",
+  "un.virus.changed.1": "This isn’t the Fenek file the antiviruses scanned. We’ll replace it with a clean copy. Your worlds and mods stay as they are.",
   "un.virus.changed_fix": "Get a clean copy",
   "un.virus.signed.0": "This is the real Fenek",
   "un.virus.signed.1": "We just checked the file’s signature: it’s ours, and nobody has changed the file.",

@@ -155,7 +155,7 @@ export function ShareFilePage({
   const [shotBad, setShotBad] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [confirm, setConfirm] = useState<string | null>(null);
+  const [confirm, setConfirm] = useState(false);
 
   useEffect(() => {
     let live = true;
@@ -205,7 +205,7 @@ export function ShareFilePage({
     if (draft === null) return;
     setSending(true);
     setError(null);
-    setConfirm(null);
+    setConfirm(false);
     ipc
       .modsOwnFileShare({
         instanceId: instance.id,
@@ -217,7 +217,7 @@ export function ShareFilePage({
         setStep({ step: 'answer', draft, shared });
       })
       .catch((e: unknown) => {
-        if (emailNotConfirmed(e)) setConfirm(describeIpcError(e));
+        if (emailNotConfirmed(e)) setConfirm(true);
         else setError(describeIpcError(e));
       })
       .finally(() => {
@@ -340,7 +340,7 @@ export function ShareFilePage({
                 />
               )}
               {error !== null && <Notice tone="danger">{error}</Notice>}
-              {confirm !== null && <ConfirmEmail text={confirm} onConfirmed={send} />}
+              {confirm && <ConfirmEmail onConfirmed={send} />}
             </WhoCard>
           </section>
         </div>

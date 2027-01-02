@@ -193,17 +193,21 @@ export function Catalog({ tried, onTry, mine = false }: Props) {
       </div>
 
       {problem !== null && (
-        <div className={styles.catalogProblem}>
-          <Notice tone="warning">{s.problems[problem]}</Notice>
-          <Button
-            size="small"
-            onClick={() => {
-              setAttempt((n) => n + 1);
-            }}
-          >
-            {c.retry}
-          </Button>
-        </div>
+        <Notice
+          tone="warning"
+          actions={
+            <Button
+              size="small"
+              onClick={() => {
+                setAttempt((n) => n + 1);
+              }}
+            >
+              {c.retry}
+            </Button>
+          }
+        >
+          {s.problems[problem]}
+        </Notice>
       )}
 
       {found !== null && (

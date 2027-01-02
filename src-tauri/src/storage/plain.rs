@@ -347,7 +347,15 @@ mod imp {
             io::copy(from, &mut file)?;
             file.sync_all()?;
             let now = final_path(&held).ok_or_else(super::refused)?;
-            rename_to(&file, &now.join(name))?;
+            // The reader of the file (the game, an antivirus) may hold it a moment.
+            let started = std::time::Instant::now();
+            let mut tries = 0;
+            while let Err(error) = rename_to(&file, &now.join(name)) {
+                let pause =
+                    crate::storage::atomic::busy_pause(&error, started, tries).ok_or(error)?;
+                std::thread::sleep(pause);
+                tries += 1;
+            }
             let landed = final_path(&file)
                 .zip(final_path(&held))
                 .is_some_and(|(at, now)| at.parent().is_some_and(|p| same(p, &now)));

@@ -245,7 +245,6 @@
         "empty": "아직 동영상이 없어요. 설명에 내 링크를 넣어 동영상을 게시한 뒤 여기에 추가해 주세요.",
         "open": "열기",
         "recheck": "다시 확인",
-        "recheckAt": "{time} 이후 다시 확인",
         "views": "{count, plural, other {조회수 #회}}",
         "earned": "수익 {amount}",
         "window": "집계 기간",
@@ -716,11 +715,16 @@
     },
     "bootstrap": {
       "loading": "런처 불러오는 중…",
-      "errorTitle": "런처 코어에 연결할 수 없음",
+      "errorTitle": "런처가 응답하지 않아요",
       "retry": "다시 시도",
-      "unavailableTitle": "런처 데이터를 사용할 수 없음",
+      "unavailableTitle": "런처 폴더를 열 수 없어요",
       "noResponse": "런처 코어가 응답하지 않아요.",
-      "refused": "런처 자체 오류로 실패했어요. 런처를 다시 시작한 뒤 다시 시도하거나 업데이트해 주세요."
+      "refused": "런처 자체 오류로 실패했어요. 런처를 다시 시작한 뒤 다시 시도하거나 업데이트해 주세요.",
+      "errorText": "다시 시도해 주세요. 그래도 안 되면 런처를 닫았다가 다시 열어 주세요.",
+      "unavailableText": "외장 드라이브에 폴더가 있다면 드라이브를 연결한 뒤 런처를 다시 시작해 주세요.",
+      "lockedTitle": "런처가 이미 열려 있어요",
+      "lockedText": "다른 런처가 열려 있어 게임 폴더를 사용 중이에요. 그 런처를 닫고 이 런처를 다시 시작해 주세요.",
+      "restart": "다시 시작"
     },
     "accountView": {
       "signInAgain": "다시 로그인",
@@ -796,7 +800,7 @@
       "launcherLabel": "{name} (런처 계정)",
       "launcherCheck": "다시 확인",
       "launcherChecking": "확인 중…",
-      "launcherNowConfirmed": "이메일이 인증됐어요. 이제 친구와 채팅 기능을 사용할 수 있어요.",
+      "launcherNowConfirmed": "이메일이 인증됐어요. 이제 친구를 추가하고 채팅할 수 있어요.",
       "launcherStillNotConfirmed": "아직 인증되지 않았어요. 이메일의 링크를 연 뒤 다시 확인하세요.",
       "playMode": "실행 모드",
       "modeDemo": "체험판",
@@ -848,7 +852,7 @@
       "launcherDeleteMenuHint": "계정 서버 페이지가 열려요. 비밀번호가 필요해요",
       "modeTitle": "Microsoft 없이 플레이",
       "modeWhat": "모드 안내",
-      "modeExplain": "런처 계정이나 계정 없이 추가한 이름은 이 모드로 플레이해요. 체험판은 게임 시간으로 5일 동안 플레이할 수 있고, 멀티플레이는 지원하지 않아요. 오프라인 모드는 계정 확인 없이 전체 게임을 즐길 수 있지만, 게임을 구매한 Microsoft 계정이 이 컴퓨터에 추가되어 있어야 해요.",
+      "modeExplain": "이 모드에서는 Fenek 계정으로 플레이하거나 계정 없이 닉네임만으로 플레이할 수 있어요. 체험판은 게임 시간으로 5일 동안 플레이할 수 있고, 멀티플레이는 지원하지 않아요. 오프라인 모드는 계정 확인 없이 전체 게임을 즐길 수 있지만, 게임을 구매한 Microsoft 계정이 이 컴퓨터에 추가되어 있어야 해요.",
       "modeAddMicrosoft": "Microsoft 계정 추가",
       "helpTitle": "도움말",
       "firstIntro": "플레이어를 선택하세요. Microsoft 계정, 런처 계정 또는 이름을 추가하면 게임을 실행할 수 있어요.",
@@ -1092,7 +1096,6 @@
             "cape": "옷장에 망토를 보관할 공간이 없어요. 새 망토를 저장하려면 기존 망토를 하나 삭제해 주세요.",
             "set": "옷장에 세트를 보관할 공간이 없어요. 새 세트를 저장하려면 기존 세트를 하나 삭제해 주세요."
           },
-          "retry": "다시 시도",
           "noPicture": "이미지를 불러오지 못했어요.",
           "trying": {
             "label": "입어보는 중",
@@ -1105,7 +1108,8 @@
             "noCape": "이 세트에는 망토가 없어 현재 착용한 망토가 해제돼요.",
             "cancel": "취소",
             "more": "추가 작업"
-          }
+          },
+          "signedOutTitle": "다시 로그인해 주세요"
         },
         "newSkin": {
           "back": "옷장",
@@ -1900,7 +1904,7 @@
           "noAccount": "Minecraft에서 스킨을 착용하려면 ‘계정’에서 Minecraft를 보유한 Microsoft 계정을 추가해 주세요.",
           "loading": "Minecraft에 확인 중…",
           "retry": "다시 시도",
-          "separate": "런처 스킨과 Minecraft 스킨은 별개예요. 런처 스킨은 런처 모드를 쓰는 플레이어에게, Minecraft 스킨은 모든 플레이어에게 보여요.",
+          "separate": "Fenek 계정으로 플레이하면 우리 모드를 사용하는 플레이어에게 런처 스킨이 보여요. Microsoft 계정으로 플레이하면 모든 플레이어에게 Minecraft 스킨이 표시돼요.",
           "problems": {
             "no_account": "이 Microsoft 계정은 더 이상 런처에 없어요.",
             "sign_in": "‘계정’에서 Microsoft 계정에 다시 로그인해 주세요.",
@@ -2089,7 +2093,10 @@
             "flower_pauldron": "꽃핀 어깨 보호대",
             "photo_camera": "오래된 사진기",
             "ribbon_bow": "커다란 리본",
-            "jousting_pennant": "마상 시합 깃발"
+            "jousting_pennant": "마상 시합 깃발",
+            "lightning_wings": "번개의 날개",
+            "storm_crown": "폭풍의 왕관",
+            "storm_cub": "새끼 폭풍 드래곤"
           }
         },
         "guest": {
@@ -2218,12 +2225,25 @@
       "launcherEmailSave": "저장",
       "launcherEmailFixed": "{email} 주소로 링크를 보냈어요. 링크를 열어 이메일을 인증하세요.",
       "launcherEmailBounced": "메일 전송 실패",
-      "launcherBouncedHint": "존재하지 않는 이메일 주소라 메일이 반송됐어요. 주소를 확인하고 수정하면 새 메일을 보내 드릴게요."
+      "launcherBouncedHint": "존재하지 않는 이메일 주소라 메일이 반송됐어요. 주소를 확인하고 수정하면 새 메일을 보내 드릴게요.",
+      "launcherEmailFull": "메일함 용량 초과",
+      "launcherFullHint": "메일함이 가득 차서 인증 메일을 보내지 못했어요. 불필요한 메일을 삭제하고 ‘메일 다시 보내기’를 누르거나 다른 이메일 주소를 사용하세요."
     },
     "confirmEmail": {
       "resent": "이메일을 보냈어요. 스팸 메일함도 확인해 보세요.",
-      "openAccounts": "계정 열기",
-      "text": "이메일 인증을 마치면 이용할 수 있어요. 보내드린 이메일의 링크를 연 다음 ‘다시 확인’을 눌러 주세요."
+      "text": "이메일을 인증하면 이 기능을 이용할 수 있어요.",
+      "title": "이메일 인증만 하면 돼요",
+      "how": "이메일에 있는 링크를 연 다음 ‘다시 확인’을 누르세요.",
+      "late": "현재 이메일이 평소보다 늦게 도착하고 있어요. 몇 시간씩 걸리는 경우도 있어요. 이메일은 다시 보내지 않아도 도착할 거예요.",
+      "change": "변경",
+      "sending": "전송 중…",
+      "sent": "전송 완료",
+      "changed": "새 이메일 주소로 링크를 보냈어요.",
+      "bounced": "존재하지 않는 메일함이라 이메일이 반송됐어요. 주소를 확인해 주세요.",
+      "notYet": "아직 인증되지 않았어요. 이메일의 링크를 열어 주세요. 이메일을 찾을 수 없다면 스팸 메일함도 확인해 보세요.",
+      "again": "다시 보내기",
+      "notYetLate": "아직 이메일 인증이 끝나지 않았어요. 인증 메일은 전송 중이에요.",
+      "full": "메일함이 가득 차서 저희가 보낸 이메일이 도착하지 않았어요. 이메일을 몇 개 삭제한 다음 ‘다시 보내기’를 누르세요."
     },
     "phoneSignIn": {
       "title": "휴대폰으로 로그인",
@@ -3132,6 +3152,11 @@
           "title": "휴대전화에서 Java 외부 게임 충돌",
           "cause": "네이티브 코드에서 게임이 충돌했어요{module, select, none {} other { ({module})}}{signal, select, none {} other {, 신호 {signal}}}.",
           "fix": "게임을 다시 실행하세요. 계속 충돌한다면 이 휴대전화에서 어떤 문제가 생기는지 확인할 수 있도록 충돌 보고서를 보내 주세요."
+        },
+        "not_responding": {
+          "title": "게임이 멈춰서 종료됐어요",
+          "cause": "게임 창이 응답하지 않아 종료됐어요. 대개 게임에 쓸 메모리가 부족하거나 다른 프로그램이 컴퓨터 자원을 많이 쓰기 때문이에요.",
+          "fix": "다른 프로그램을 닫고 게임을 다시 시작해 주세요. 또 멈추면 렌더 거리를 줄이거나 셰이더를 꺼 주세요."
         }
       },
       "helper": {
@@ -3315,6 +3340,21 @@
         "title": "보안을 위해 LabyMod 실행이 차단됐어요",
         "cause": "LabyMod 파일이 변경되거나 손상되어 런처가 실행을 차단했어요.",
         "fix": "‘복구’를 누르면 런처가 해당 파일을 다시 다운로드해요."
+      },
+      "windowLoading": {
+        "title": "게임을 불러오다가 종료됐어요",
+        "cause": "게임 창이 멈춰서 종료됐어요. 큰 모드팩은 처음에 몇 분 동안 멈춰 있을 수 있어요. 정상적인 현상이니 기다려 주세요.",
+        "fix": "게임을 다시 시작하고, Windows에서 응답하지 않는다고 표시해도 창을 건드리지 마세요. 다른 프로그램을 먼저 닫으면 더 빨리 불러올 수 있어요."
+      },
+      "skinsLooks": {
+        "title": "우리 모드 Fenek Skins에 오류가 발생했어요",
+        "cause": "저희 실수예요. 플레이어님은 아무것도 망가뜨리지 않았어요. 이 설치본에서 펄럭이는 망토와 꾸미기 아이템을 이미 꺼 두었어요. 스킨은 그대로 남으니 계속 플레이하세요.",
+        "fix": "Fenek Skins 수정 버전이 나오거나 사용 중인 모드를 바꾸면 모든 것이 자동으로 돌아와요. 오류 보고서는 문제를 더 빨리 고치는 데 도움이 돼요."
+      },
+      "skinsAway": {
+        "title": "우리 모드 Fenek Skins에 오류가 발생했어요",
+        "cause": "저희 실수예요. 플레이어님은 아무것도 망가뜨리지 않았어요. 이 설치본에서 Fenek Skins를 이미 제거했으니 계속 플레이하세요. 수정이 완료되면 모드는 자동으로 돌아와요.",
+        "fix": "Fenek Skins 수정 버전이 나오거나 사용 중인 모드를 바꾸면 모든 것이 자동으로 돌아와요. 오류 보고서는 문제를 더 빨리 고치는 데 도움이 돼요."
       }
     },
     "reports": {
@@ -3349,8 +3389,7 @@
       "tellMore": "자세히 알려주기",
       "reportShown": "이 오류 신고",
       "brokenTitle": "화면을 표시할 수 없어요",
-      "brokenBody": "런처 창에서 오류가 발생했지만 다른 기능은 정상적으로 작동해요. 다시 시도하거나, 창을 새로고침하거나, 보고서를 보내 주세요.",
-      "tryAgain": "다시 시도",
+      "brokenBody": "다른 기능은 정상적으로 작동해요. 다시 시도하고, 그래도 안 되면 창을 새로고침해 주세요.",
       "reload": "창 새로고침",
       "offerShort": "보고서 보내기",
       "refused": "서비스에서 보고서를 받지 못해 저희에게 전달되지 않았어요. 같은 오류가 다시 발생하면 저희에게 연락해 주세요."
@@ -5066,7 +5105,10 @@
         "tooBig": "이 모드팩에는 모드가 {count, plural, other {#개}} 있어요. 메모리가 약 {needs}GB 필요하지만, 이 휴대폰에서 게임이 쓸 수 있는 메모리는 약 {gets}GB예요.",
         "forComputer": "컴퓨터용으로 저장",
         "savedForComputer": "컴퓨터용으로 저장됨",
-        "installAnyway": "그래도 설치"
+        "installAnyway": "그래도 설치",
+        "tooBigPc": "이 모드팩에는 약 {needs} GB의 메모리가 필요하지만, 이 컴퓨터에서는 게임에 약 {gets} GB만 할당돼요. 게임이 멈추거나 비정상 종료될 수 있어요.",
+        "videoReview": "영상 리뷰",
+        "videoWatch": "시청하기, {count, plural, other {#분}}"
       },
       "add": {
         "title": "{name}에 {title} 추가",
@@ -6548,7 +6590,7 @@
         "signed_out": "런처 계정에 다시 로그인하세요.",
         "network": "세계 서버에 연결할 수 없어요. 인터넷 연결을 확인하세요.",
         "server": "지금은 세계 서버가 작동하지 않아요. 나중에 다시 시도하세요.",
-        "too_many": "너무 많이 시도했어요. 1분만 기다려 주세요.",
+        "too_many": "너무 많이 시도했어요. 나중에 다시 시도해 주세요.",
         "invalid": "세계 서버가 이 요청을 받아들이지 않았어요.",
         "not_found": "이 방은 더 이상 존재하지 않아요.",
         "forbidden": "방 소유자나 관리자만 할 수 있어요.",
@@ -6839,7 +6881,13 @@
         "missingMany": "이 모드들을 찾지 못했어요. 그래도 이 모드들로 함께 플레이할 수 있어요. 친구에게도 이 모드들을 설치해 달라고 한 뒤, 싱글플레이 세계에서 친구를 초대하세요.",
         "stop": "취소",
         "remove": "제거",
-        "play": "게임 열기"
+        "play": "게임 열기",
+        "passOne": "{mod} 모드가 카탈로그에 없어요. 세계와 함께 친구들에게 보내 줄 수 있어요.",
+        "passMany": "이 모드들은 카탈로그에 없어요. 세계와 함께 친구들에게 보내 줄 수 있어요.",
+        "pass": "{count, plural, other {모드 보내기}}",
+        "passed": "{count, plural, other {보내 주신 모드를 확인하고 있어요. 준비가 끝나면 세계가 자동으로 생성돼요.}}",
+        "refusedOne": "{mod} 모드가 검사를 통과하지 못했어요. 설치본에서 이 모드를 제거하고 세계를 다시 만드세요.",
+        "refusedMany": "이 모드들은 검사를 통과하지 못했어요. 설치본에서 이 모드들을 제거하고 세계를 다시 만드세요."
       },
       "signedOut": {
         "ownTitle": "친구와 함께하는 나만의 세계",
@@ -6941,7 +6989,11 @@
         "missingMany": "{count, plural, other {모드 #개를 찾지 못했어요}}",
         "missingHint": "{count, plural, other {친구가 해당 모드를 직접 설치해야 해요.}}",
         "failedTitle": "친구에게 세계를 공개하지 못했어요",
-        "again": "다시 시도"
+        "again": "다시 시도",
+        "checkOne": "{mod} 모드 확인 중",
+        "passHint": "{count, plural, other {해당 모드를 친구에게 보내 줄 수 있어 친구가 따로 설치할 필요가 없어요.}}",
+        "refusedOne": "{mod} 모드가 검사를 통과하지 못했어요",
+        "refusedMany": "{count, plural, other {모드 #개가 검사를 통과하지 못했어요}}"
       },
       "openCount": "열림 · {max}명 중 {online}명",
       "playingCount": "{max}명 중 {online}명",
@@ -6999,8 +7051,35 @@
           "searching": "찾는 중",
           "checking": "확인 중",
           "ready": "완료",
-          "not_found": "찾지 못함"
+          "not_found": "찾지 못함",
+          "refused": "검사 통과 못함"
         }
+      },
+      "openFailed": "이 세계를 열 수 없어요",
+      "leaveOwn": {
+        "title": "‘{room}’에 접속할까요?",
+        "text": "내 세계 ‘{world}’를 저장한 뒤 게임을 종료하고 친구의 세계에 접속해요.",
+        "guests": "{count, plural, other {지금 {names} 님이 내 세계에서 플레이하고 있어요. 세계를 닫으면 해당 플레이어도 접속이 끊겨요.}}",
+        "yes": "내 세계를 닫고 접속",
+        "saving": "내 세계를 저장하는 중…",
+        "no": "내 세계에 남기",
+        "stays": "내 게임을 종료하고 친구의 세계에 접속해요. ‘{world}’는 계속 열려 있으므로 친구들은 그곳에서 계속 플레이할 수 있어요.",
+        "closes": "이 컴퓨터는 세계 두 개를 동시에 열기에는 메모리가 부족해요. ‘{world}’를 저장하고 닫아요.",
+        "go": "친구의 세계에 접속",
+        "game": "‘{world}’가 아직 열려 있어요. 게임을 저장하고 종료한 뒤 친구의 세계에 접속해요.",
+        "closeGame": "게임을 종료하고 접속",
+        "keep": "계속 플레이",
+        "closingGame": "게임을 종료하는 중…"
+      },
+      "shortOfMemory": {
+        "title": "이 세계를 열기에 메모리가 부족해요",
+        "text": "이 컴퓨터에는 {have} GB의 메모리가 있어요. 세계와 내 게임을 함께 실행하려면 최소 {need} GB가 필요해요.",
+        "single": "싱글플레이 세계에 친구 초대하기",
+        "singleHint": "친구가 내 게임에 바로 접속하므로 필요한 메모리가 줄어요.",
+        "singleAction": "게임 선택",
+        "handoff": "친구에게 세계 넘기기",
+        "handoffHint": "성능이 더 좋은 컴퓨터를 쓰는 친구가 이 세계를 열면 그 세계에 접속하세요.",
+        "handoffAction": "친구 선택"
       }
     },
     "advancements": {
@@ -7946,8 +8025,8 @@
       "quiet": "게임 중에는 느리게",
       "faster": "더 빠르게",
       "fasterTitle": "현재 다운로드가 끝날 때까지 최대 속도로 다운로드",
-      "preparingPack": "카탈로그에서 준비 중",
-      "preparingPackCount": "카탈로그에서 준비 중: {total}개 중 {kept}개",
+      "preparingPack": "카탈로그에서 모드팩 준비 중",
+      "preparingPackCount": "카탈로그에서 모드팩 준비 중: {total}개 중 {kept}개",
       "retryWithoutCopy": "복사본 없이 재시도",
       "content": {
         "what": "{kind, select, mods {‘{title}’ 추가 중} world {‘{title}’ 맵 추가 중} update_all {파일 {total, plural, other {#개}} 업데이트 중} mood_add {‘{title}’ 모드 묶음 추가 중} fav_install {즐겨찾기에서 프로젝트 {total, plural, other {#개}} 설치 중} other {분위기의 모드 업데이트 중}}",
@@ -7958,7 +8037,11 @@
         "favSkipped": "{count, plural, other {프로젝트 #개를 설치하지 못했어요.}}",
         "removeNamed": "다운로드에서 ‘{name}’ 제거",
         "waiting": "{what}. 현재 작업이 끝나면 시작해요."
-      }
+      },
+      "operation": "{kind, select, repair {복구 중} other {설치 중}}",
+      "inQueue": "대기 중",
+      "toQueue": "대기열에 추가",
+      "waitsShort": "인터넷 연결 대기 중"
     },
     "friends": {
       "open": "친구 및 채팅",
@@ -8022,7 +8105,6 @@
       "you": "나",
       "readOnly": "더 이상 친구가 아니에요. 이 채팅을 읽을 수는 있지만 메시지를 보낼 수는 없어요.",
       "online": "온라인",
-      "playing": "{game} 플레이 중",
       "showOnline": "친구에게 내 온라인 상태 표시",
       "muted": "운영자가 채팅을 제한했어요. {until}까지 메시지를 보낼 수 없어요.",
       "mutedForGood": "운영자가 채팅을 제한하여 메시지를 보낼 수 없어요.",
@@ -8030,7 +8112,7 @@
       "bannedForGood": "운영자가 친구 및 채팅 기능 이용을 제한했어요.",
       "spam": "스팸",
       "declineAll": "모두 거절",
-      "emailNeeded": "이메일을 인증하면 친구 및 채팅 기능을 사용할 수 있어요. 보내드린 이메일의 링크를 연 다음 ‘다시 확인’을 누르세요.",
+      "emailNeeded": "이메일을 인증하면 친구 및 채팅 기능을 사용할 수 있어요.",
       "checking": "확인 중…",
       "loadingMessages": "메시지 불러오는 중…",
       "connecting": "연결 중…",
@@ -8129,11 +8211,11 @@
       "problems": {
         "signed_out": "런처 계정에 다시 로그인해 주세요.",
         "network": "친구 서버에 연결할 수 없어요. 나중에 다시 시도해 주세요.",
-        "no_such_nick": "이 닉네임을 쓰는 사람이 없어요.",
+        "no_such_nick": "이 닉네임을 쓰는 사람이 없어요. 친구에게 페넥에서 사용하는 닉네임을 물어보세요. Minecraft 닉네임과 다를 수 있어요.",
         "yourself": "본인이에요.",
         "you_blocked": "차단한 사람이에요. 먼저 차단을 해제해 주세요.",
         "limit": "친구, 요청 또는 그룹 수가 한도에 도달했어요.",
-        "too_many": "너무 자주 시도했어요. 잠시 기다렸다가 다시 시도해 주세요.",
+        "too_many": "너무 많이 시도했어요. 나중에 다시 시도해 주세요.",
         "not_friends": "친구 사이에서만 할 수 있어요.",
         "not_owner": "그룹 소유자만 할 수 있어요.",
         "invalid": "그렇게 할 수 없어요.",
@@ -8141,7 +8223,8 @@
         "muted": "관리자가 채팅을 제한했어요. 당분간 메시지를 보낼 수 없어요.",
         "banned": "관리자가 친구와 채팅 기능을 이용하지 못하도록 제한했어요.",
         "email_not_confirmed": "친구와 채팅 기능을 이용하려면 이메일 인증이 필요해요. 저희가 보낸 이메일을 열거나 계정 메뉴에서 인증 메일을 다시 보내 주세요.",
-        "links_paused": "계정에서 같은 링크가 여러 친구에게 전송되어 링크 전송이 일시적으로 제한됐어요. 직접 보낸 게 아니라면 Microsoft 비밀번호를 바꿔 주세요. 두어 시간 후에 다시 링크를 보낼 수 있어요."
+        "links_paused": "계정에서 같은 링크가 여러 친구에게 전송되어 링크 전송이 일시적으로 제한됐어요. 직접 보낸 게 아니라면 Microsoft 비밀번호를 바꿔 주세요. 두어 시간 후에 다시 링크를 보낼 수 있어요.",
+        "no_such_invite": "이 초대는 더는 이용할 수 없어요. 친구에게 새 링크를 보내 달라고 해 주세요."
       },
       "benefits": {
         "chats": {
@@ -8350,7 +8433,7 @@
       "fenek": {
         "name": "페넥",
         "role": "런처 AI 도우미",
-        "preview": "모드, 게임 튕김, 친구와 함께하는 플레이를 도와드려요",
+        "preview": "모드가 궁금하거나 게임이 튕길 때 도와드려요",
         "tip": "페넥은 AI 도우미라 틀릴 수도 있어요. 비밀번호, 이메일 주소, 전화번호는 보내지 마세요.",
         "tipOk": "알겠어요",
         "greeting": "안녕하세요! 저는 페넥이에요. 설치본, 모드, 친구와 함께하는 플레이, 게임 튕김에 대해 물어보세요. 도움말에서 답을 찾아드릴게요.",
@@ -8396,9 +8479,9 @@
         "crashAsk": "페넥에게 묻기",
         "crashQuestion": "게임이 멈췄어요: {cause}.",
         "crashGame": "Minecraft {version}.",
-        "crashMods": "문제가 있는 것으로 보이는 모드: {mods}.",
+        "crashMods": "다음 모드 때문에 게임이 튕겼을 수 있어요: {mods}.",
         "crashWhat": "어떻게 해야 하나요?",
-        "suggest": "도움말에 제안하기",
+        "suggest": "도움말에 이 내용을 추가하자고 제안하기",
         "suggestHint": "이 질문만 이름이나 다른 대화 내용 없이 팀에 전달돼요. 팀에서는 이런 질문을 바탕으로 도움말에 답을 추가해요.",
         "suggested": "감사해요! 팀에서 도움말에 어떤 내용을 추가할지 살펴볼게요.",
         "suggestedMark": "팀에 전달됨",
@@ -8424,11 +8507,11 @@
           "memory": "게임 메모리: {amount}",
           "memoryAuto": "런처가 메모리를 자동으로 정해요",
           "memoryDone": "게임에 {amount}의 메모리를 할당했어요",
-          "memoryAutoDone": "런처가 메모리를 자동으로 정해요",
-          "gamepadOn": "게임패드 플레이 켜기",
-          "gamepadOff": "게임패드 플레이 끄기",
-          "gamepadOnDone": "게임패드 플레이를 켰어요",
-          "gamepadOffDone": "게임패드 플레이를 껐어요",
+          "memoryAutoDone": "런처가 게임에 할당할 메모리 용량을 정해요",
+          "gamepadOn": "게임패드 지원 켜기",
+          "gamepadOff": "게임패드 지원 끄기",
+          "gamepadOnDone": "게임패드 지원이 켜져 있어요",
+          "gamepadOffDone": "게임패드 지원이 꺼져 있어요",
           "compatOn": "호환 모드 켜기",
           "compatOff": "호환 모드 끄기",
           "compatOnDone": "호환 모드를 켰어요",
@@ -8447,21 +8530,21 @@
           "opened": "열었어요",
           "newInstallation": "새 설치본 만들기",
           "newInstallationDone": "설치본 만들기 화면을 열었어요",
-          "installFailed": "{title} 설치에 실패했어요. 모드 화면에서 이유를 확인해 보세요",
+          "installFailed": "{title} 설치에 실패했어요. 모드 화면에서 이유를 확인할 수 있어요",
           "chooseInstallation": "설치본 선택",
-          "installNoneFits": "{title}: 호환되는 설치본이 없어요",
+          "installNoneFits": "보유한 설치본 중 {title}에 맞는 것이 없어요",
           "noInstallations": "아직 설치본이 없어요",
-          "packWhere": "별도의 설치본으로 설치돼요",
+          "packWhere": "모드팩 전용 설치본이 만들어져요",
           "pageOpened": "페이지를 열었어요",
           "graphicsOpengl": "OpenGL로 게임 화면 표시",
           "graphicsVulkan": "Vulkan으로 게임 화면 표시",
-          "graphicsGame": "게임이 화면 표시 방식 선택",
-          "graphicsDone": "게임 화면을 {name}(으)로 표시해요",
-          "graphicsGameDone": "게임이 화면 표시 방식을 자동으로 선택해요",
+          "graphicsGame": "게임이 OpenGL과 Vulkan 중에서 선택하도록 설정",
+          "graphicsDone": "이제 게임 화면을 {name}(으)로 표시해요",
+          "graphicsGameDone": "이제 게임이 OpenGL과 Vulkan 중에서 자동으로 선택해요",
           "graphicsNotOffered": "Minecraft 26.2 이상에서만 변경할 수 있어요",
           "updateMods": "모드 업데이트",
           "updateModsDone": "모드 {count}개를 업데이트했어요",
-          "updateModsSome": "{count}개를 업데이트했어요. 실패한 모드 {failed}개는 모드 화면에서 확인해 보세요",
+          "updateModsSome": "업데이트 성공: {count}개, 실패: {failed}개. 모드 화면을 열어 어떤 모드인지 확인해 보세요",
           "updateModsNone": "모든 모드가 이미 최신 버전이에요",
           "copy": "설치본 복사하기",
           "copyDone": "복사본을 만들었어요: {name}",
@@ -8477,9 +8560,9 @@
           "padOff": "게임패드로 런처 조작 끄기",
           "padOnDone": "게임패드로 런처를 조작할 수 있어요",
           "padOffDone": "이제 게임패드로 런처를 조작할 수 없어요",
-          "crash": "최근 게임 튕김 창 열기",
+          "crash": "마지막으로 게임이 튕겼을 때의 정보 보기",
           "noCrash": "최근에 게임이 튕긴 적이 없어요",
-          "memoryTooMuch": "이 컴퓨터에서 게임에 할당할 수 있는 메모리는 최대 {amount}예요",
+          "memoryTooMuch": "이 컴퓨터에서는 게임에 메모리를 최대 {amount}까지 할당할 수 있어요",
           "newGame": "Minecraft {version}",
           "newGameWith": "Minecraft {version} + {loader}",
           "fullscreenOn": "게임을 전체 화면으로 시작",
@@ -8490,7 +8573,7 @@
           "consoleOff": "게임 로그 창 열지 않기",
           "consoleOnDone": "게임과 함께 로그 창이 열려요.",
           "consoleOffDone": "이제 로그 창이 열리지 않아요.",
-          "ownOn": "이 설치본에 개별 게임 설정 사용",
+          "ownOn": "이 설치본에 별도의 게임 설정 사용",
           "ownOff": "공통 게임 설정 사용",
           "ownOnDone": "이 설치본은 개별 게임 설정을 사용해요.",
           "ownOffDone": "이 설치본은 공통 게임 설정을 사용해요.",
@@ -8501,36 +8584,36 @@
           "duringGame": "게임 중: {how}",
           "during": {
             "keep_open": "런처를 열어 두기",
-            "unload_and_return": "런처를 숨겼다가 게임 종료 후 다시 표시",
+            "unload_and_return": "런처를 숨겼다가 게임을 종료하면 다시 표시",
             "close_launcher": "런처 닫기"
           },
           "startOn": "컴퓨터를 켤 때 런처 시작",
           "startOff": "컴퓨터를 켤 때 런처 시작 안 함",
-          "startOnDone": "컴퓨터를 켜면 런처가 시작돼요.",
-          "startOffDone": "이제 컴퓨터를 켜도 런처가 자동으로 시작되지 않아요.",
+          "startOnDone": "컴퓨터를 켜면 런처가 시작돼요",
+          "startOffDone": "이제 컴퓨터를 켜도 런처가 자동으로 시작되지 않아요",
           "discordOn": "Discord에 플레이 중인 게임 표시",
           "discordOff": "Discord에 플레이 중인 게임 숨기기",
           "discordOnDone": "Discord에 플레이 중인 게임이 표시돼요.",
           "discordOffDone": "이제 Discord에 플레이 중인 게임이 표시되지 않아요.",
           "meteredOn": "대용량 다운로드 전에 묻기",
           "meteredOff": "대용량 다운로드 전에 묻지 않기",
-          "meteredOnDone": "대용량 다운로드를 시작하기 전에 물어봐요.",
-          "meteredOffDone": "이제 대용량 다운로드를 시작하기 전에 묻지 않아요.",
+          "meteredOnDone": "대용량 다운로드를 시작하기 전에 런처가 물어봐요",
+          "meteredOffDone": "대용량 다운로드를 시작하기 전에 런처가 더 이상 묻지 않아요",
           "launcherUpdate": "런처 새 버전 확인",
-          "launcherUpdateFound": "{version} 버전이 나왔어요. 런처 상단에 업데이트 안내가 표시돼요.",
+          "launcherUpdateFound": "{version} 버전이 나왔어요. 런처 상단에서 업데이트할 수 있어요",
           "launcherUpdateNone": "최신 버전을 사용 중이에요.",
           "backup": "세계를 포함해 설치본 백업",
-          "backupDone": "백업을 만들었어요.",
+          "backupDone": "백업을 만들었어요",
           "inviteFriends": "내 세계에 친구 초대",
           "packCode": "친구에게 설치본을 공유할 코드 만들기",
           "packCodeDone": "친구에게 보낼 코드: {code}",
-          "bringIn": "다른 런처에서 설치본 가져오기",
-          "diagnostics": "팀에 보낼 런처 정보 파일 저장",
+          "bringIn": "다른 런처에서 설치본 이전하기",
+          "diagnostics": "팀에 전달할 런처 보고서 저장",
           "diagnosticsDone": "파일을 저장했어요.",
           "wear": "{name} 착용",
           "wearDone": "착용 중: {name}",
           "cosmeticMissing": "‘{name}’ 장식이 없어요.",
-          "cosmeticLocked": "‘{name}’ 장식은 아직 사용할 수 없어요.",
+          "cosmeticLocked": "아직 ‘{name}’ 잠금을 해제하지 않았어요",
           "capeMissing": "‘{name}’ 망토를 가지고 있지 않아요.",
           "backupWorld": "‘{name}’ 세계 백업",
           "backupWorldDone": "‘{name}’ 세계를 백업했어요.",
@@ -8549,12 +8632,77 @@
           },
           "again": "다른 답변 받기",
           "askAgain": "도움이 안 됐어. 다르게 답해 줘."
+        },
+        "team": {
+          "name": "Fenek 팀",
+          "role": "신고에 대한 답변",
+          "people": "봇이 아닌 사람이 작성해요",
+          "preview": "Fenek 팀: {text}"
         }
       },
       "safetyTipShort": "비밀번호나 이메일·문자로 받은 코드는 친구에게도 절대 알려주지 마세요.",
       "askTitle": "로그인하고 페넥에게 질문하기",
       "askSignedOut": "질문을 저장했어요. 로그인하면 여기에서 다시 볼 수 있어요. 계정은 무료예요.",
-      "askFirst": "모드를 사용하거나 게임이 갑자기 꺼지는 문제를 해결할 때, 친구와 함께 플레이할 때 도움을 받을 수 있어요. 계정은 무료예요."
+      "askFirst": "모드를 사용하거나 게임이 갑자기 꺼지는 문제를 해결할 때, 친구와 함께 플레이할 때 도움을 받을 수 있어요. 계정은 무료예요.",
+      "bring": {
+        "title": "친구가 아직 Fenek을 이용하지 않나요?",
+        "text": "친구에게 초대를 보내세요. 친구가 런처를 설치하면 내 친구 목록에 추가돼요.",
+        "noneTitle": "Fenek에서 {nick} 닉네임을 쓰는 사람이 없어요",
+        "noneText": "친구에게 여기서 사용하는 닉네임을 물어보세요. Minecraft 닉네임과 다를 수 있어요. 아직 Fenek을 이용하지 않는다면 초대해 보세요.",
+        "copy": "복사",
+        "copied": "복사했어요",
+        "copiedHint": "이제 아무 채팅에서나 붙여넣어 친구에게 보내세요.",
+        "send": "친구에게 보내기",
+        "qr": "QR 코드",
+        "qrHint": "친구가 옆에 있나요? 휴대폰 카메라로 여기 있는 코드를 비춰 달라고 하세요.",
+        "message": "같이 Minecraft 하자! 이 링크로 Fenek을 설치하면 바로 친구가 될 수 있어: {url}",
+        "came": "{opened}명이 열었고, {friends}명이 친구가 됐어요",
+        "more": "더 보기",
+        "fresh": "링크 변경",
+        "askTitle": "{nick} 님이 함께 플레이하자고 해요",
+        "askText": "친구의 초대로 찾아왔군요. 서로 친구가 되면 누가 어떤 게임을 하는지 확인하고 서로의 세계에 접속할 수 있어요.",
+        "askYes": "친구 추가",
+        "askNo": "나중에",
+        "places": {
+          "vk": "VK",
+          "telegram": "Telegram",
+          "whatsapp": "WhatsApp",
+          "line": "LINE",
+          "viber": "Viber",
+          "messenger": "Messenger",
+          "kakaotalk": "KakaoTalk",
+          "zalo": "Zalo",
+          "wechat": "WeChat",
+          "qq": "QQ",
+          "discord": "Discord"
+        },
+        "pasteHint": "초대를 복사했어요. {app}에서 친구와의 채팅에 붙여넣으세요.",
+        "failed": "초대 링크를 가져오지 못했어요.",
+        "retry": "다시 시도",
+        "renewed": "링크를 변경했어요. 이전 링크는 더는 사용할 수 없어요.",
+        "friendsAlready": "{nick} 님과 이미 친구예요.",
+        "badTitle": "유효하지 않은 초대예요",
+        "ok": "확인",
+        "copyFailed": "복사하지 못했어요. 다시 시도해 주세요.",
+        "rewardFirst": "첫 번째 친구가 플레이하면",
+        "rewardMore": "친구 {count}명이 플레이하면",
+        "tryOn": "착용해 보기",
+        "rewardsTitle": "친구 초대 보상",
+        "rewardNeed": "{count, plural, other {친구 #명}}",
+        "rewardGot": "획득 완료",
+        "rewardsNote": "친구는 내 링크로 들어와 처음 플레이한 뒤에 집계돼요.",
+        "rewardPlayed": "{count}명 중 {played}명이 플레이했어요",
+        "rewardOf": "{count}명 중 {played}명",
+        "rewardsOpen": "보상",
+        "copyInvite": "초대 복사",
+        "guestsTitle": "내 링크로 온 사람",
+        "guestStates": {
+          "counted": "플레이 완료",
+          "waits": "아직 플레이하지 않음",
+          "known": "이미 Fenek 이용 중"
+        },
+        "guestsAll": "모두 보기 ({count}명)"
+      }
     },
     "voice": {
       "call": "통화",
@@ -8634,18 +8782,18 @@
         "pushKeyChoose": "키 선택",
         "pushKeyChange": "변경",
         "pushKeyListening": "키나 마우스 버튼을 누르세요… 취소하려면 Esc를 누르세요.",
-        "pushKeyHint": "게임 중에도 누르고 있으면 말할 수 있어요. 누른 키는 게임에도 입력돼요.",
+        "pushKeyHint": "말하려면 키를 누르고 있어 주세요. 게임 중에도 쓸 수 있지만, 같은 키 입력이 게임에도 전달돼요.",
         "pushKeyMac": "macOS에서는 시스템이 런처에 손쉬운 사용 권한을 허용해 달라고 요청해요. 허용하지 않으면 런처 창에서만 키가 작동해요.",
         "pushKeyNone": "키를 선택해 주세요. 선택하기 전에는 마이크가 켜지지 않아요.",
         "keyWindowOnly": "시스템에서 런처가 다른 창의 키 입력을 감지하지 못하게 해서, 여기에서만 키가 작동해요. macOS에서는 시스템 설정 → 개인정보 보호 및 보안 → 손쉬운 사용에서 런처에 권한을 허용해 주세요.",
         "thresholdValue": "{value} dB",
         "autoGain": "자동 음량 조절",
-        "autoGainHint": "작은 마이크 소리는 부드럽게 키우고 갑자기 지르는 소리는 줄여 줘요.",
+        "autoGainHint": "작은 목소리는 부드럽게 키우고 갑자기 지르는 소리는 줄여 줘요.",
         "hotkeys": "단축키",
         "muteKey": "마이크 끄기",
         "deafenKey": "소리 끄기",
         "keyClear": "해제",
-        "hotkeysHint": "통화 중에 누르면 켜거나 끌 수 있어요. 게임 중에도 쓸 수 있지만, 같은 키 입력이 게임에도 전달돼요."
+        "hotkeysHint": "통화 중에 누르면 마이크와 소리를 켜거나 끌 수 있어요. 게임 중에도 쓸 수 있지만, 같은 키 입력이 게임에도 전달돼요."
       },
       "keys": {
         "left": "{key} (왼쪽)",
@@ -9454,22 +9602,12 @@
       "createButton": "만들기"
     },
     "touch": {
-      "title": "휴대폰 터치 조작",
-      "intro": "이 설치본에서 게임 화면 위에 표시되는 버튼이에요. 위치를 옮기려면 게임 안에서 메뉴를 열고 ‘배치’를 누르세요.",
-      "none": "이 설치본만의 버튼 배치가 없어요. 모든 설치본에 공통으로 저장한 배치가 있으면 그 배치를, 없으면 기본 배치를 사용해요.",
-      "preset": "미리 설정된 ‘{name}’ 배치예요.",
-      "own": "게임 안에서 수정한 이 설치본만의 배치: {scheme}.",
-      "broken": "배치 파일을 읽을 수 없어 기본 배치를 사용해요.",
+      "title": "터치 조작",
+      "intro": "이 버튼들은 게임 화면 위에 표시돼요. 여기에서 배치하거나 게임 안의 메뉴를 열어 ‘버튼 배치’를 눌러 설정할 수 있어요.",
+      "broken": "배치 파일이 손상되어 현재 기본 배치를 사용 중이에요.",
       "loading": "배치 읽는 중…",
       "presets": "추천 배치",
-      "next": "다음에 게임을 실행할 때부터 적용돼요.",
-      "busy": "게임 실행 중이거나 설치 중일 때는 배치를 바꿀 수 없어요.",
-      "replace": "이 설치본의 배치를 ‘{name}’ 배치로 바꿀까요? 직접 정한 버튼 위치는 사라져요.",
-      "replaceYes": "바꾸기",
-      "cancel": "취소",
-      "drop": "이 설치본의 배치 삭제",
-      "dropOwn": "이 설치본만의 배치를 삭제할까요? 공통 배치가 있으면 그 배치를, 없으면 기본 배치를 사용해요.",
-      "dropYes": "삭제",
+      "drop": "기본 배치로 복원",
       "help": "사용 방법",
       "schemes": {
         "pad": "방향 패드와 터치",
@@ -9489,10 +9627,65 @@
         "usual": "조이스틱을 끝까지 밀면 달리기",
         "bedrock": "큰 점프 버튼, 달리기 버튼 없음",
         "fight": "조준점, 큰 공격·사용 버튼",
-        "build": "점프 위에 블록 선택·손 바꾸기 버튼",
+        "build": "점프 버튼 위에 블록 선택·손 바꾸기 버튼",
         "large": "모든 버튼이 1.3배 크게",
         "minimal": "필수 버튼만 더 투명하게",
         "left": "조이스틱이 오른쪽에"
+      },
+      "arrange": "버튼 배치하기",
+      "share": "공유",
+      "load": "불러오기",
+      "more": "더 보기",
+      "forAll": "모든 설치본에 사용",
+      "running": "게임이 실행 중이에요. 지금은 게임 안에서 버튼을 옮겨 주세요: 메뉴 → ‘버튼 배치’.",
+      "done": "배치 적용 완료",
+      "undo": "실행 취소",
+      "saveFailed": "배치를 저장하지 못했어요. 이전 배치가 그대로 적용되어 있어요.",
+      "ownKeys": "{count, plural, =0 {사용자 지정 버튼 없음} other {사용자 지정 버튼 #개}}",
+      "facts": "{scheme} · {keys}",
+      "shareWindow": {
+        "title": "버튼 배치 공유",
+        "lead": "친구와의 채팅으로",
+        "send": "보내기",
+        "sendTo": "{name} 님에게 배치 보내기",
+        "signedOut": "친구에게 배치를 보내려면 런처 계정에 로그인해 주세요.",
+        "noFriends": "아직 친구가 없어요. 친구를 추가하거나 배치를 파일로 보내세요.",
+        "nothing": "이 닉네임을 쓰는 사람이 없어요.",
+        "file": "파일로 보내기",
+        "saved": "저장했어요",
+        "code": "코드 복사",
+        "copied": "복사했어요",
+        "tooLong": "이 배치는 채팅 메시지로 보내기에는 너무 커요. 파일로 보내세요.",
+        "message": "내 터치 조작 버튼 배치"
+      },
+      "loadWindow": {
+        "title": "버튼 배치 불러오기",
+        "text": "Fenek의 파일이나 코드, 또는 Zalith Launcher, PojavLauncher, Amethyst, MojoLauncher, FCL의 배치를 불러올 수 있어요.",
+        "pick": "파일 선택",
+        "paste": "코드 붙여넣기",
+        "wrongFile": "이 파일에는 버튼 배치가 없어요. 런처에서 저장한 파일을 선택해 주세요.",
+        "wrongCode": "복사한 내용이 배치 코드가 아니에요. 코드 전체를 복사해 다시 붙여넣어 주세요.",
+        "newer": "이 배치는 {launcher}의 더 최신 버전에서 만들었어요. 아직 Fenek에서 읽을 수 없어요."
+      },
+      "got": {
+        "from": "{name} 님의 버튼 배치",
+        "lost": "{count, plural, other {버튼 #개를 가져오지 못했어요}}",
+        "lostNames": "{names}: Fenek에는 이 기능을 쓰는 별도의 조작법이 있어요.",
+        "where": "적용할 곳",
+        "all": "모든 설치본",
+        "put": "이 배치 사용",
+        "running": "게임이 실행 중이에요. 이 배치를 사용하려면 게임을 종료해 주세요.",
+        "failed": "배치를 변경하지 못했어요. 이전 배치가 그대로 적용되어 있어요.",
+        "again": "다시 시도",
+        "fromLauncher": "{launcher}의 버튼 배치"
+      },
+      "chat": {
+        "yours": "버튼 배치를 공유했어요",
+        "look": "살펴보기",
+        "phone": "휴대폰에서 사용할 수 있어요.",
+        "broken": "손상된 배치",
+        "brokenText": "친구에게 다시 보내 달라고 해 주세요.",
+        "preview": "버튼 배치"
       }
     },
     "undoChange": {
@@ -9993,7 +10186,11 @@
         "catalogProject": "모드 목록에서",
         "pushMessage": "친구가 메시지를 보냈어요",
         "pushCall": "친구에게 전화가 왔어요",
-        "pushChannel": "친구 메시지"
+        "pushChannel": "친구 메시지",
+        "inviteJoined": "님이 내 링크로 들어와 이제 친구가 됐어요",
+        "inviteReward": "새 꾸미기 아이템",
+        "pushJoined": "내 초대로 친구가 들어왔어요",
+        "pushReward": "친구가 플레이해 꾸미기 아이템을 받았어요"
       },
       "worlds": {
         "open": "세계가 열렸어요",
@@ -10095,7 +10292,11 @@
         "whereGame": "게임에서",
         "whereMenus": "메뉴에서",
         "whereBoth": "모두",
-        "keyTogether": "누를 키"
+        "keyTogether": "누를 키",
+        "leave": "배치를 저장할까요?",
+        "leaveDrop": "저장 안 함",
+        "leaveKeep": "저장",
+        "notKept": "배치를 저장하지 못했어요. ‘완료’를 다시 눌러 주세요"
       },
       "phoneControls": {
         "pause": "일시 정지",
@@ -10125,7 +10326,8 @@
         "pointer": "포인터",
         "swimDown": "잠수",
         "flyDown": "하강",
-        "dismount": "내리기"
+        "dismount": "내리기",
+        "mods": "모드"
       },
       "phoneSettings": {
         "settings": "설정",
@@ -10307,6 +10509,41 @@
         "noBrowser": "이 휴대폰에는 링크를 열 브라우저가 없어.",
         "help": "도움말",
         "close": "닫기"
+      },
+      "phoneMods": {
+        "zoom": "확대",
+        "card": "카드",
+        "chests": "상자",
+        "runes": "룬",
+        "backpack": "배낭",
+        "lights": "조명",
+        "physics": "물리 효과",
+        "health": "체력",
+        "shaders": "셰이더",
+        "nemesis": "네메시스",
+        "elytra": "겉날개",
+        "eating": "먹기",
+        "sounds": "소리",
+        "christmas": "크리스마스",
+        "ledger": "세계 기록",
+        "map": "지도",
+        "voice": "음성",
+        "emotes": "감정 표현",
+        "roll": "구르기"
+      },
+      "phoneTips": {
+        "slowStart": "세계에 처음 들어가면 휴대폰이 주변 지형을 생성하느라 몇 분간 끊길 수 있어요. 그 뒤에는 더 부드러워져요.",
+        "slowGame": "게임이 느린가요? 일시 정지하고 페넥의 ‘{controls}’ 버튼을 눌러 게임 해상도를 낮춰 보세요.",
+        "fastScreen": "화면이 {hz} Hz를 지원해요. 일시 정지하고 페넥의 ‘{controls}’ 버튼을 누른 뒤 ‘{rate}’를 ‘{max}’로 설정해 주세요.",
+        "gyro": "휴대폰을 돌려 주변을 둘러볼 수 있어요. 일시 정지하고 페넥의 ‘{controls}’ 버튼을 누른 뒤 ‘{gyro}’를 눌러 주세요.",
+        "gamepad": "게임패드 버튼의 기능을 변경할 수 있어요. 일시 정지하고 페넥의 ‘{controls}’ 버튼을 누른 뒤 ‘{gamepad}’를 눌러 보세요.",
+        "mods": "페넥은 모드의 버튼을 ‘{mods}’ 아래에 모아 두었어요. 좋아하는 버튼을 화면에 꺼내 놓으려면 일시 정지한 뒤 ‘{layout}’을 눌러 주세요.",
+        "friends": "친구를 내 세계에 초대할까요? 일시 정지하고 페넥의 ‘{invite}’ 버튼을 눌러 주세요. 친구가 인터넷으로 접속할 수 있어요.",
+        "layout": "터치 버튼의 위치와 크기를 변경할 수 있어요. 일시 정지하고 페넥의 ‘{layout}’ 버튼을 눌러 주세요.",
+        "bedrock": "Bedrock에 익숙한가요? 일시 정지하고 페넥의 ‘{controls}’ 버튼, ‘{layouts}’를 차례로 누른 뒤 ‘{bedrock}’을 선택해 주세요.",
+        "stack": "상자에서 페넥의 ‘{shift}’ 버튼을 켜 두면 한 번만 눌러도 아이템 한 묶음을 통째로 옮길 수 있어요.",
+        "scroll": "게임 메뉴의 목록은 손가락 두 개로 스크롤할 수 있어요.",
+        "fps": "FPS를 보고 싶나요? 일시 정지하고 페넥의 ‘{controls}’ 버튼을 누른 뒤 ‘{fps}’를 켜 주세요."
       }
     },
     "accountSafety": {
@@ -10314,7 +10551,7 @@
       "menu": "계정 보호",
       "menuHint": "이메일 없이 계정을 되찾는 방법",
       "title": "계정 보호",
-      "help": "비밀번호를 잊고 이메일에도 접속할 수 없을 때, 아래 방법으로 계정을 되찾을 수 있어요.",
+      "help": "비밀번호를 잊고 이메일에도 접속할 수 없을 때, 아래 방법으로 계정을 되찾을 수 있어요. 런처가 기기를 자동으로 기억하니 따로 설정할 필요는 없어요.",
       "adult": "어른의 이메일",
       "adultNone": "추가 안 됨",
       "adultWaiting": "{email}, 아직 확인되지 않음",
@@ -10348,7 +10585,7 @@
       "forget": "기기 삭제",
       "forgetHint": "이 기기로는 더 이상 계정을 복구할 수 없어요",
       "askTitle": "누군가 계정을 복구하려고 해요",
-      "askLead": "중단하지 않으면 그 사람이 새 비밀번호를 받게 되고, 모든 기기에서 로그아웃돼요.",
+      "askLead": "복구를 중단하지 않으면 그 사람이 새 비밀번호를 받게 돼요. 그러면 모든 기기에서 계정에 다시 로그인하셔야 해요.",
       "askFrom": "접속 위치",
       "askDevice": "기기",
       "askEnds": "복구 예정일",
@@ -10415,7 +10652,7 @@
       "noneGame": "1.12 이상 버전을 설치하면 발전 과제가 여기에 표시돼요.",
       "noneMods": "자체 발전 과제가 있는 모드로 플레이하면 여기에 표시돼요.",
       "noneHere": "아직 아무것도 없어요.",
-      "failed": "도전 과제를 불러오지 못했어요.",
+      "failed": "도전 과제를 불러오지 못했어요",
       "earned": "달성",
       "place": "“{world}” · {instance} · {date}",
       "toastAll": "모든 도전 과제",
@@ -10516,13 +10753,25 @@
         "artist": {
           "name": "아티스트",
           "how": "Fenek을 위한 그림을 그리면 Fenek 팀이 수여해요"
+        },
+        "invite_friend": {
+          "name": "함께하면 더 즐거워",
+          "how": "친구를 페넥에 초대하고 친구가 처음 플레이할 때까지 기다리기"
+        },
+        "invite_friends_3": {
+          "name": "우리 팀 결성",
+          "how": "내 링크로 친구 {count, plural, other {#명}}을 초대해 페넥에서 플레이하게 하기"
+        },
+        "invite_friends_5": {
+          "name": "모임의 인기 스타",
+          "how": "내 링크로 친구 {count, plural, other {#명}}을 초대해 페넥에서 플레이하게 하기"
         }
       },
       "byNick": "닉네임 옆에 표시",
       "byNickHint": "친구들이 친구 목록과 채팅에서 내 닉네임 옆에 있는 배지를 최대 3개까지 볼 수 있어요.",
       "byNickFull": "이미 배지 3개를 선택했어요. 이 배지를 표시하려면 하나를 해제해 주세요.",
       "byNickFailed": "저장하지 못했어요. 잠시 후 다시 시도해 주세요.",
-      "byNickEmail": "이메일을 인증하면 친구들이 내 닉네임 옆의 배지를 볼 수 있어요. 보내드린 이메일의 링크를 열고 ‘다시 확인’을 눌러 주세요.",
+      "byNickEmail": "이메일을 인증하면 친구들이 내 닉네임 옆의 배지를 볼 수 있어요.",
       "badgesLabel": "배지: {names}",
       "rewards": {
         "title": "보상",
@@ -10559,7 +10808,8 @@
         "controlsHint": "드래그로 회전 · 우클릭 드래그로 이동 · 스크롤로 확대/축소 · 더블 클릭으로 초기화",
         "signInWear": "로그인하고 착용"
       },
-      "helpTip": "런처, Minecraft, 모드 도전 과제를 세 탭에서 확인할 수 있어요. 보상이나 트로피를 누르면 3D로 착용해 볼 수 있어요. 트로피는 최대 3개까지 착용하고, 닉네임 옆에는 배지를 최대 3개까지 표시할 수 있어요."
+      "helpTip": "런처, Minecraft, 모드 도전 과제를 세 탭에서 확인할 수 있어요. 보상이나 트로피를 누르면 3D로 착용해 볼 수 있어요. 트로피는 최대 3개까지 착용하고, 닉네임 옆에는 배지를 최대 3개까지 표시할 수 있어요.",
+      "failedText": "다시 시도해 주세요. 그래도 안 되면 런처를 다시 시작해 주세요."
     },
     "space": {
       "title": "공간 부족",
@@ -10683,6 +10933,40 @@
       "setupNickText": "게임은 구매했지만, 닉네임이 없으면 실행할 수 없어요.",
       "setupXbox": "Xbox 프로필만 만들면 돼요",
       "savedRestrictedText": "어른에게 Microsoft 가족 설정에서 온라인 플레이를 허용해 달라고 부탁해 주세요."
+    },
+    "filming": {
+      "title": "촬영용 세계 만들기",
+      "text": "모든 촬영 장면이 미리 만들어진 새로운 세계예요. 목록에서 장면을 골라 바로 촬영을 시작해 보세요.",
+      "worlds": "어디서 촬영할까요?",
+      "others": "다른 장소",
+      "facts": "장면 {scenes}개 · Minecraft {game} · {loader}",
+      "finding": "촬영 장소를 찾는 중…",
+      "picture": "이미지를 불러오는 중…",
+      "noPlaces": "촬영 장소를 불러오지 못했어요. 잠시 후 다시 시도해 보세요.",
+      "making": "모드를 설치하고 세계를 만드는 중…",
+      "failed": "촬영용 세계를 만들지 못했어요.",
+      "create": "만들기",
+      "ready": "촬영용 세계가 준비됐어요",
+      "installation": "촬영: {mod}",
+      "place": "세계: {name}",
+      "readyText": "게임에 들어가면 장면 목록이 자동으로 열려요. 그다음부터는 인벤토리의 나침반을 누르세요.",
+      "play": "플레이",
+      "cancel": "취소",
+      "close": "닫기",
+      "lands": {
+        "badlands": "악지",
+        "cherry": "벚나무 언덕",
+        "desert": "사막",
+        "forest": "어두운 숲",
+        "jungle": "정글",
+        "meadow": "목초지",
+        "mushroom": "버섯섬",
+        "peaks": "눈 덮인 봉우리",
+        "rocks": "바위 절벽",
+        "savanna": "사바나",
+        "snow": "눈 덮인 평원",
+        "taiga": "타이가"
+      }
     }
   },
   "errors": {
@@ -11279,7 +11563,6 @@
     "Couldn’t find the system settings folder.": "시스템 설정 폴더의 위치를 알 수 없어요.",
     "The system's random number generator failed.": "시스템 난수 생성기에 오류가 발생했어요.",
     "Couldn’t start the test process.": "테스트 프로세스를 시작하지 못했어요.",
-    "Couldn’t read the touch layout.": "터치 버튼 배치를 읽지 못했어요.",
     "Couldn’t save the touch layout.": "터치 버튼 배치를 저장하지 못했어요.",
     "The transfer was stopped.": "이동이 중지되었어요.",
     "Couldn’t set up the tunnel.": "터널을 설정하지 못했어요.",
@@ -11383,7 +11666,7 @@
     "This pack code no longer works. Ask for a new one.": "이 코드는 더 이상 모드팩으로 연결되지 않아요. 새 코드를 요청하세요.",
     "This code is now for a different version of the pack. Enter the code again.": "이제 이 코드는 모드팩의 다른 버전으로 연결돼요. 코드를 다시 여세요.",
     "Couldn’t find this collection. Only public collections can be read, so check that it isn’t private.": "컬렉션을 찾지 못했어요. 공개 컬렉션만 불러올 수 있으니 비공개로 설정되어 있지 않은지 확인하세요.",
-    "This computer has {physicalMib} MiB of memory. The game ({gameMib} MiB), the world server ({serverMib} MiB) and the system ({reserveMib} MiB) need more. Give the server or the game less memory.": "이 컴퓨터의 메모리는 {physicalMib} MiB예요. 게임({gameMib} MiB), 세계 서버({serverMib} MiB), 시스템({reserveMib} MiB)에 필요한 메모리의 합이 이보다 커요. 서버나 게임에 할당한 메모리를 줄이세요.",
+    "This computer has {physicalMib} MiB of memory. An open world needs at least {neededMib} MiB: {gameMib} for the game, {serverMib} for the world and {reserveMib} for the system.": "이 컴퓨터에는 {physicalMib} MiB의 메모리가 있어요. 세계를 열려면 최소 {neededMib} MiB가 필요해요. 게임에 {gameMib}, 세계에 {serverMib}, 시스템에 {reserveMib}가 필요해요.",
     "This computer is already in a room. Leave it first.": "이 컴퓨터는 이미 방에 참여 중이에요. 먼저 방에서 나가세요.",
     "This computer isn’t connected to a home network.": "이 컴퓨터가 홈 네트워크에 연결되어 있지 않아요.",
     "This computer reports {physicalMib} MiB of memory, which leaves less than {minHeapMib} MiB for the game after memory is set aside for the system.": "이 컴퓨터에서 확인된 메모리는 {physicalMib} MiB예요. 시스템용 메모리를 남겨 두면 게임에 쓸 수 있는 메모리가 {minHeapMib} MiB보다 적어요.",
@@ -11806,6 +12089,18 @@
     "You can’t install this room’s pack because it has mods that aren’t on its list. Ask the owner to open the world with mods again.": "이 방의 모드팩에 목록에 없는 모드가 포함되어 있어 설치할 수 없어요. 방 주인에게 모드를 적용한 세계를 다시 열어 달라고 해 주세요.",
     "Your device’s clock is wrong. Set the right date and time, then try again.": "이 기기의 날짜와 시간이 맞지 않아요. 올바른 날짜와 시간으로 설정한 뒤 다시 시도해 주세요.",
     "There’s nothing to bring in here. Choose another launcher’s folder, a mods folder or a zip with a world.": "여기에는 가져올 항목이 없어요. 다른 런처의 폴더, 모드가 들어 있는 폴더 또는 세계가 들어 있는 zip 파일을 선택해 주세요.",
-    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "이 세계는 휴대폰이나 콘솔용 Minecraft(Bedrock Edition)에서 만든 세계예요. Java Edition에서는 열 수 없어요."
+    "This world is from Minecraft on a phone or console (Bedrock Edition). Java Edition can’t open it.": "이 세계는 휴대폰이나 콘솔용 Minecraft(Bedrock Edition)에서 만든 세계예요. Java Edition에서는 열 수 없어요.",
+    "Your account has already shared 15 new files today. Try again tomorrow.": "이 계정은 오늘 이미 새 파일 15개를 공유했어요. 내일 다시 시도하세요.",
+    "Couldn’t open the layout editor.": "배치 편집기를 열지 못했어요.",
+    "Couldn’t save the file.": "파일을 저장하지 못했어요.",
+    "This is not a touch layout.": "터치 버튼 배치가 아니에요.",
+    "This layout change can’t be undone anymore.": "이 배치 변경은 더 이상 실행 취소할 수 없어요.",
+    "Touch controls are only on a phone.": "터치 조작은 휴대폰에서만 사용할 수 있어요.",
+    "Couldn’t load this place’s picture.": "이 장소의 이미지를 불러오지 못했어요.",
+    "The mod couldn’t be added to this installation.": "이 설치본에 모드를 추가하지 못했어요.",
+    "The mod has no version for this Minecraft version yet.": "이 Minecraft 버전에 맞는 모드 버전이 아직 없어요.",
+    "This filming world is no longer there.": "이 촬영용 세계는 더 이상 없어요.",
+    "This filming world needs a different Minecraft version or mod loader than this installation has.": "이 촬영용 세계에는 현재 설치본에서 쓰는 것과 다른 Minecraft 버전이나 모드 로더가 필요해요.",
+    "This mod has no filming world.": "이 모드에는 촬영용 세계가 없어요."
   }
 }

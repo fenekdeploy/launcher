@@ -12,6 +12,8 @@
   "rejoin.back": "Powrót do świata nastąpi automatycznie. Nie trzeba nic naciskać.",
   "rejoin.closed": "Gospodarz zamknął świat lub jego serwer zbyt często ulegał awarii. Powrót będzie możliwy, gdy świat znów zostanie otwarty.",
   "rejoin.closedTitle": "Świat jest zamknięty",
+  "rejoin.lostTitle": "Utracono połączenie ze światem",
+  "rejoin.lostWhy": "Połączenie z internetem zostało przerwane po Państwa stronie lub po stronie gospodarza świata.",
   "rejoin.menu": "Do menu",
   "rejoin.title": "Świat uruchamia się ponownie…",
   "rejoin.waited": "Czekamy {time}",

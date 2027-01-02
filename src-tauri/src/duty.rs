@@ -487,8 +487,8 @@ async fn stand_by<R: Runtime>(
     standby: &mut Standby,
     now: Instant,
 ) {
-    if worlds.busy() {
-        // Playing in a friend's world or changing one: nothing to wake here, and
+    if !worlds.can_open(&app.state::<AppState>()) {
+        // Changing a world, or no memory beside a friend's: nothing to wake here, and
         // the service stops showing the world asleep.
         if let Some(old) = standby.target.take() {
             let _ = worlds.client.end_standby(&old.room).await;

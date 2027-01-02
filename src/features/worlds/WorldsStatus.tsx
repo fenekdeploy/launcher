@@ -13,7 +13,7 @@ import { RoomMessages, RoomPlayButtons } from './RoomActions';
 import type { RoomActionsApi } from './useRoomActions';
 import { BandPicture, BandRow, StateBand } from './StateBand';
 import { ReportDialog } from '../reports/ReportDialog';
-import { activeRoom, failedText, worldsErrorText } from './useWorlds';
+import { failedText, roomsHere, worldsErrorText } from './useWorlds';
 import styles from './Worlds.module.css';
 
 const t = strings.worlds;
@@ -36,31 +36,32 @@ function hostingTitle(hosting: NonNullable<WorldsState['hosting']>, name: string
 interface Props {
   state: WorldsState;
   rooms: WorldsRoom[];
-  /** What was pressed for the room this computer is in (the view keeps it, so it goes
+  /** What was pressed for the rooms this computer is in (the view keeps it, so it goes
    * on between the list and a room's page). */
-  actions: RoomActionsApi;
+  actions: { own: RoomActionsApi; visit: RoomActionsApi };
   /** The band, to take the focus when the button that had it went with a state. */
   bandRef: RefObject<HTMLElement | null>;
-  /** Play and the way out are in the band, or in the head of that room's page. */
-  buttons?: boolean;
+  /** The room whose page this is on: its Play and the way out are in the page's head. */
+  head?: string | null;
   /** Play, wherever it is: the focus goes there when a state takes what had it. */
   playRef?: RefObject<HTMLButtonElement | null> | undefined;
 }
 
 /**
  * Getting ready, hosting or being a guest: what this computer does now, as one quiet card
- * over the rooms, with Play and the way out of that room.
+ * over the rooms, with Play and the way out of each room. The player's own open
+ * world and a friend's have a row each.
  */
-export function WorldsStatus({ state, rooms, actions, bandRef, buttons = true, playRef }: Props) {
+export function WorldsStatus({ state, rooms, actions, bandRef, head = null, playRef }: Props) {
   const { preparing, hosting, guest, failed } = state;
-  const roomId = activeRoom(state);
-  const room = rooms.find((r) => r.id === roomId) ?? null;
+  const { own: ownRoom, visit } = roomsHere(state);
+  const both = hosting !== null && guest !== null;
   const titleId = useId();
   const own = useRef<HTMLButtonElement>(null);
   const play = playRef ?? own;
   const accept = useRef<HTMLButtonElement>(null);
   // Play asked the mods question: its first answer takes the focus Play had.
-  const asked = actions.consent;
+  const asked = actions.visit.consent;
   useEffect(() => {
     if (asked === null) return;
     if (document.activeElement === play.current || focusLost()) accept.current?.focus();
@@ -68,14 +69,15 @@ export function WorldsStatus({ state, rooms, actions, bandRef, buttons = true, p
   // A button that went with a state (Close the world, Not now) hands the focus on.
   useFocusBack(
     [
-      roomId,
+      ownRoom,
+      visit,
       preparing?.stage,
       hosting?.phase,
       hosting?.ended,
       hosting?.reopening,
       guest?.connected,
       guest?.reconnecting,
-      actions.consent === null,
+      actions.visit.consent === null,
     ].join(':'),
     play,
     bandRef,
@@ -84,20 +86,26 @@ export function WorldsStatus({ state, rooms, actions, bandRef, buttons = true, p
   const failedNotice = failed !== null && preparing === null && (
     <Notice tone="danger">{failedText(failed)}</Notice>
   );
-  if (roomId === null) return failedNotice;
+  if (ownRoom === null && visit === null) return failedNotice;
 
-  const name = room === null ? null : isolate(room.name);
-  const picture = <BandPicture room={room} />;
-  const roomButtons = (
-    <RoomPlayButtons
-      actions={actions}
-      roomId={roomId}
-      state={state}
-      playRef={play}
-      describedBy={titleId}
-      size="small"
-    />
-  );
+  const roomOf = (id: string | null | undefined) => rooms.find((r) => r.id === id) ?? null;
+  const nameOf = (room: WorldsRoom | null) => (room === null ? null : isolate(room.name));
+  const hostedRoom = roomOf(hosting?.room);
+  const guestRoom = roomOf(guest?.room);
+  // The friend's world is where this computer plays now: its Play is the main one.
+  const buttonsOf = (id: string, which: RoomActionsApi, main: boolean) =>
+    id === head ? undefined : (
+      <RoomPlayButtons
+        actions={which}
+        roomId={id}
+        roomName={roomOf(id)?.name ?? ''}
+        state={state}
+        playRef={main && head === null ? play : undefined}
+        describedBy={main ? titleId : undefined}
+        size="small"
+        quiet={!main}
+      />
+    );
 
   return (
     <>
@@ -105,7 +113,7 @@ export function WorldsStatus({ state, rooms, actions, bandRef, buttons = true, p
         {preparing !== null && (
           // The stage is read out when it changes; the bytes are not, at each step.
           <BandRow
-            picture={picture}
+            picture={<BandPicture room={roomOf(preparing.room)} />}
             title={t.stages[preparing.stage]}
             progress={
               preparing.totalBytes > 0
@@ -138,37 +146,42 @@ export function WorldsStatus({ state, rooms, actions, bandRef, buttons = true, p
           (hosting.ended !== null && !hosting.reopening ? (
             <Closed
               hosting={hosting}
-              picture={picture}
-              title={hostingTitle(hosting, name)}
-              titleId={titleId}
-              onClose={buttons ? actions.stopHosting : null}
-              closing={actions.leaving}
+              picture={<BandPicture room={hostedRoom} />}
+              title={hostingTitle(hosting, nameOf(hostedRoom))}
+              titleId={both ? undefined : titleId}
+              onClose={hosting.room === head ? null : actions.own.stopHosting}
+              closing={actions.own.leaving}
             />
           ) : (
             <Hosting
               hosting={hosting}
-              picture={picture}
-              title={hostingTitle(hosting, name)}
-              titleId={titleId}
-              actions={buttons ? roomButtons : undefined}
+              picture={<BandPicture room={hostedRoom} />}
+              title={hostingTitle(hosting, nameOf(hostedRoom))}
+              titleId={both ? undefined : titleId}
+              actions={buttonsOf(hosting.room, actions.own, !both)}
             />
           ))}
         {guest !== null && (
           <Guest
             guest={guest}
-            name={name}
-            single={room?.kind === 'single'}
-            picture={picture}
-            titleId={hosting === null ? titleId : undefined}
-            actions={buttons && hosting === null ? roomButtons : undefined}
+            name={nameOf(guestRoom)}
+            single={guestRoom?.kind === 'single'}
+            picture={<BandPicture room={guestRoom} />}
+            titleId={titleId}
+            actions={buttonsOf(guest.room, actions.visit, true)}
           />
         )}
-        {(actions.consent !== null ||
-          actions.note !== null ||
-          actions.error !== null ||
-          (guest !== null && actions.customMods)) && (
+        {(actions.own.note !== null || actions.own.error !== null) && (
           <div className={styles.bandWide}>
-            <RoomMessages actions={actions} acceptRef={accept} />
+            <RoomMessages actions={actions.own} />
+          </div>
+        )}
+        {(actions.visit.consent !== null ||
+          actions.visit.note !== null ||
+          actions.visit.error !== null ||
+          (guest !== null && actions.visit.customMods)) && (
+          <div className={styles.bandWide}>
+            <RoomMessages actions={actions.visit} acceptRef={accept} />
           </div>
         )}
       </StateBand>
@@ -358,7 +371,7 @@ function Closed({
   hosting: NonNullable<WorldsState['hosting']>;
   picture: ReactNode;
   title: string;
-  titleId: string;
+  titleId: string | undefined;
   /** Null on the room's own page, whose head has the button. */
   onClose: (() => void) | null;
   closing: boolean;

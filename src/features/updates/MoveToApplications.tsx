@@ -4,7 +4,7 @@ import { Dialog } from '../../components/Dialog';
 import dialog from '../../components/Dialog.module.css';
 import { Notice } from '../../components/Notice';
 import type { AppPlace, MovedToApplications } from '../../lib/contracts';
-import { ipc } from '../../lib/ipc';
+import { ipc, saidAs } from '../../lib/ipc';
 import { strings } from '../../lib/strings';
 
 const t = strings.moveToApplications;
@@ -59,7 +59,8 @@ export function Question({ place, onClose }: { place: AppPlace; onClose: () => v
         if (moved === 'notMisplaced') onClose();
         else setFailure(moved);
       })
-      .catch(() => {
+      .catch((e: unknown) => {
+        saidAs(t.copyFailed, e);
         setPending(false);
         setFailure('copyFailed');
       });

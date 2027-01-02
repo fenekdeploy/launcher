@@ -1,3 +1,4 @@
+import { ErrorLine } from '../../components/ErrorLine';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Switch } from '../../components/Switch';
 import { Button } from '../../components/Button';
@@ -230,11 +231,7 @@ export function RoomWaiting({ room, members, join, open, feed }: Props) {
           <p className={styles.live} role="status">
             {asked && !open.open ? t.asked({ owner }) : ''}
           </p>
-          {action.error !== null && (
-            <p className={styles.error} role="alert">
-              {action.error}
-            </p>
-          )}
+          {action.error !== null && <ErrorLine className={styles.error}>{action.error}</ErrorLine>}
         </div>
       )}
     </section>

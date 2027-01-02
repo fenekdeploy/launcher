@@ -31,7 +31,7 @@ import { WorldsWelcome } from './WorldsWelcome';
 import { roomFailure, roomInstall } from './roomInstall';
 import { useRoomActions } from './useRoomActions';
 import { SoloBand } from './Solo';
-import { ROOMS_EVERY_MS, activeRoom, useWorldsState, worldsErrorText } from './useWorlds';
+import { ROOMS_EVERY_MS, roomsHere, useWorldsState, worldsErrorText } from './useWorlds';
 import styles from './Worlds.module.css';
 
 interface Props {
@@ -46,6 +46,8 @@ interface Props {
   /** A new installation with a mod loader, or the catalog's modpacks, asked for from
    * Create a world; it comes back once one is ready. */
   onNeedMods?: ((way: 'create' | 'pack') => void) | undefined;
+  /** The installations, to call friends into a single-player world. */
+  onPickGame?: (() => void) | undefined;
 }
 
 type Dialog =
@@ -63,6 +65,7 @@ export function WorldsView({
   initialCreate = null,
   inviteAsked = false,
   onNeedMods,
+  onPickGame,
 }: Props) {
   const t = strings.worlds;
   const me = snapshot.account.launcherAccount.id;
@@ -74,6 +77,8 @@ export function WorldsView({
   const [saves, setSaves] = useState<WorldsImportable[] | null>(null);
   const [savesError, setSavesError] = useState<string | null>(null);
   const [room, setRoom] = useState<string | null>(initialRoom);
+  /** The room opened to give its world to a friend. */
+  const [handingOff, setHandingOff] = useState<string | null>(null);
   const [dialog, setDialog] = useState<Dialog | null>(
     initialCreate === null ? null : { kind: 'create', source: initialCreate.source },
   );
@@ -83,11 +88,11 @@ export function WorldsView({
   const [refreshes, setRefreshes] = useState(0);
   const heading = useRef<HTMLHeadingElement>(null);
   const band = useRef<HTMLElement>(null);
-  const active = activeRoom(state);
+  const { own, visit } = roomsHere(state);
   // The list or a room page takes the place of the button pressed: the title has the
   // focus. A room this computer starts, or stops, hands it to the band, or the title.
   useFocusBack(room, heading);
-  useFocusBack(active, band, heading);
+  useFocusBack([own, visit].join(':'), band, heading);
 
   const onLocal = (world: LocalWorld) => {
     setLocal((current) =>
@@ -96,17 +101,23 @@ export function WorldsView({
         : [...current, world],
     );
   };
-  // What was pressed for the room this computer is in goes on between the list and a
+  // What was pressed for the rooms this computer is in goes on between the list and a
   // room's page: Play waiting for the mods, the mods question, what failed.
-  const activeEntry = rooms?.find((r) => r.id === active) ?? null;
-  const bandActions = useRoomActions({
-    roomId: active ?? '',
-    room: activeEntry,
-    local: local.find((w) => w.id === activeEntry?.world) ?? null,
-    instances: snapshot.instances,
-    failure: active === null ? null : roomFailure(snapshot, active),
-    onLocal,
-  });
+  const target = (id: string | null) => {
+    const entry = rooms?.find((r) => r.id === id) ?? null;
+    return {
+      roomId: id ?? '',
+      room: entry,
+      local: local.find((w) => w.id === entry?.world) ?? null,
+      instances: snapshot.instances,
+      failure: id === null ? null : roomFailure(snapshot, id),
+      onLocal,
+    };
+  };
+  const ownActions = useRoomActions(target(own));
+  const visitActions = useRoomActions(target(visit));
+  const bandActions = { own: ownActions, visit: visitActions };
+  const hosted = rooms?.find((r) => r.id === state.hosting?.room) ?? null;
 
   // Resolves once both answers are in (Refresh waits for it).
   const load = useCallback(async () => {
@@ -231,7 +242,10 @@ export function WorldsView({
         bandRef={band}
         headingRef={heading}
         onLocal={onLocal}
+        onPickGame={onPickGame}
+        handingOff={handingOff === room}
         onBack={() => {
+          setHandingOff(null);
           setCameFrom(room);
           setRoom(null);
           void load();
@@ -370,11 +384,17 @@ export function WorldsView({
                         room={item}
                         local={local.find((w) => w.id === item.world) ?? null}
                         state={state}
-                        active={item.id === active}
+                        active={item.id === own || item.id === visit}
+                        hosted={hosted}
                         cameFrom={item.id === cameFrom}
                         failure={roomFailure(snapshot, item.id)}
                         onLocal={onLocal}
                         onOpen={() => {
+                          setRoom(item.id);
+                        }}
+                        onPickGame={onPickGame}
+                        onHandoff={() => {
+                          setHandingOff(item.id);
                           setRoom(item.id);
                         }}
                       />

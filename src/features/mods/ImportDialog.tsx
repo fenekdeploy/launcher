@@ -150,8 +150,6 @@ export function ImportDialog({
   onClose: () => void;
   /** The new installation, once queued into Downloads. */
   onDone: (instanceId: string) => void;
-  /** Kept for caller compatibility; play starts from the installation once Downloads finishes. */
-  onPlay?: ((instanceId: string) => void) | undefined;
 }) {
   const t = strings.mods.bringIn;
   const tp = t.phone;
@@ -268,10 +266,11 @@ export function ImportDialog({
           setStage({ step: 'choose' });
           return;
         }
-        // An older core and the tests' answers send none.
-        setFree(batch.freeBytes ?? null);
+        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- an older core and the tests' answers send none
+        const freeBytes = batch.freeBytes ?? null;
+        setFree(freeBytes);
         if (batch.found.length > 1) {
-          const fitted = fitTicks(rowsOf(batch.found, existing), batch.freeBytes ?? null);
+          const fitted = fitTicks(rowsOf(batch.found, existing), freeBytes);
           const listed = fitted.rows;
           setCut(fitted.cut);
           setRows(listed);

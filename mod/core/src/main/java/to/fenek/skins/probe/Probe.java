@@ -34,6 +34,9 @@ import java.util.regex.Pattern;
  * {@code world} once the game's own server has run {@code s} seconds of ticks in it, then
  * ends the game. Ticks, not time: a paused game does not count. A game layer that can tell
  * the server's ticks passes them through {@link #world}; without them there is no answer.
+ * A game that cannot open a world from its command line (before 1.20) is told which with
+ * {@code -Dfenekskins.probe.open=<folder>}: once the menu has stayed as above, the layer's
+ * {@link Opener} opens it.
  */
 public final class Probe {
     public static final String PROPERTY = "fenekskins.probe";
@@ -47,6 +50,9 @@ public final class Probe {
     static final long GIVE_UP_MS = 60L * 60 * 1000;
     /** Seconds of the world's ticks to play: the launcher's word, within these bounds. */
     public static final String WORLD_PROPERTY = "fenekskins.probe.world";
+    /** The folder in {@code saves/} to open from the menu, before 1.20. */
+    public static final String OPEN_PROPERTY = "fenekskins.probe.open";
+    static final int OPEN_MAX = 64;
     static final String WORLD = "world";
     static final int WORLD_MIN = 10;
     static final int WORLD_MAX = 1800;
@@ -55,6 +61,8 @@ public final class Probe {
 
     private static boolean started;
     private static Ticks ticks;
+    private static Opener opener;
+    private static End end = () -> Runtime.getRuntime().halt(0);
 
     /** The game object (the client), or {@code null} while it is not there yet. */
     public interface Game {
@@ -72,8 +80,13 @@ public final class Probe {
         long now();
     }
 
-    /** What ends the game. Only tests pass another. */
-    interface End {
+    /** Opens a saved world by its folder, from any thread, for games before 1.20. */
+    public interface Opener {
+        void open(String folder);
+    }
+
+    /** What ends the game at once, with exit code 0. */
+    public interface End {
         void now();
     }
 
@@ -87,6 +100,42 @@ public final class Probe {
         if (!started) {
             ticks = from;
         }
+    }
+
+    /** Like {@link #world(Ticks)}, for a layer that also opens the world. */
+    public static synchronized void world(Ticks from, Opener with) {
+        if (!started) {
+            ticks = from;
+            opener = with;
+        }
+    }
+
+    /**
+     * Another way to end the game, for a loader that stops {@code Runtime.halt} in mods
+     * (Forge up to 1.12.2 throws from it, and the game would stay open): called before
+     * {@link #start}.
+     */
+    public static synchronized void endWith(End with) {
+        if (!started) {
+            end = with;
+        }
+    }
+
+    /**
+     * The world's folder to open, or {@code null} unless it is a plain name of the
+     * launcher's own: small letters, digits and dashes.
+     */
+    static String folder(String value) {
+        if (value == null || value.isEmpty() || value.length() > OPEN_MAX) {
+            return null;
+        }
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            if ((c < 'a' || c > 'z') && (c < '0' || c > '9') && c != '-') {
+                return null;
+            }
+        }
+        return value;
     }
 
     /** The seconds to play a world for, or 0 unless the value is plain digits in bounds. */
@@ -124,12 +173,7 @@ public final class Probe {
             return;
         }
         final Path file = out;
-        final End halt = new End() {
-            @Override
-            public void now() {
-                Runtime.getRuntime().halt(0);
-            }
-        };
+        final End halt = end;
         int seconds;
         try {
             seconds = worldSeconds(System.getProperty(WORLD_PROPERTY));
@@ -143,9 +187,29 @@ public final class Probe {
                 return;
             }
             final long need = (long) seconds * TICKS_PER_SECOND;
+            final String world;
+            try {
+                world = folder(System.getProperty(OPEN_PROPERTY));
+            } catch (RuntimeException e) {
+                return;
+            }
+            final Opener with = opener;
+            final Watch menu = world == null || with == null || game == null || screen == null || menus.length == 0
+                ? null
+                : new Watch(game, screen, overlay, menus);
             daemon(new Runnable() {
                 @Override
                 public void run() {
+                    if (menu != null) {
+                        if (!stays(menu, POLL_MS, STEADY_MS, GIVE_UP_MS)) {
+                            return;
+                        }
+                        try {
+                            with.open(world);
+                        } catch (RuntimeException | LinkageError e) {
+                            return;
+                        }
+                    }
                     played(from, file, halt, need, POLL_MS, GIVE_UP_MS);
                 }
             });
@@ -274,8 +338,15 @@ public final class Probe {
         return path;
     }
 
-    /** Polls until the menu has stayed for {@code steady} ms, then writes and ends. */
+    /** Waits until the menu has stayed for {@code steady} ms, then writes and ends. */
     static void watch(Look look, Path file, End end, long poll, long steady, long giveUp) {
+        if (stays(look, poll, steady, giveUp) && write(file)) {
+            end.now();
+        }
+    }
+
+    /** Polls until the menu has stayed for {@code steady} ms; {@code false} when it cannot tell. */
+    static boolean stays(Look look, long poll, long steady, long giveUp) {
         long began = System.nanoTime();
         long since = -1;
         while ((System.nanoTime() - began) / 1_000_000 < giveUp) {
@@ -283,7 +354,7 @@ public final class Probe {
             try {
                 menu = look.onMenu();
             } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
-                return;
+                return false;
             }
             long now = System.nanoTime();
             if (!menu) {
@@ -291,18 +362,16 @@ public final class Probe {
             } else if (since < 0) {
                 since = now;
             } else if ((now - since) / 1_000_000 >= steady) {
-                if (write(file)) {
-                    end.now();
-                }
-                return;
+                return true;
             }
             try {
                 Thread.sleep(poll);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
-                return;
+                return false;
             }
         }
+        return false;
     }
 
     /** Writes {@code menu} through a file beside it, moved in place at once. */

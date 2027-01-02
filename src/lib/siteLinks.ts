@@ -198,6 +198,29 @@ export function shareLinkOf(value: unknown): string | null {
   return kind === 'share' && typeof slug === 'string' && SHARE_CODE.test(slug) ? slug : null;
 }
 
+/** The Studio mod whose filming world a link from the core makes (`fenek://film/<slug>`),
+ *or null. */
+export function filmLinkOf(value: unknown): string | null {
+  const raw = asRawSiteLink(value);
+  return raw !== null && raw.kind === 'film' && typeof raw.slug === 'string' && SLUG.test(raw.slug)
+    ? raw.slug
+    : null;
+}
+
+/** A friend's invite as the core passes it (`friends::invite`). */
+const INVITE_CODE = /^[2-9a-hjkmnp-z]{8}$/;
+
+/** The code of the invite a link from the core opens (`fenek://invite/<code>`), or null. */
+export function inviteLinkOf(value: unknown): string | null {
+  const raw = asRawSiteLink(value);
+  return raw !== null &&
+    raw.kind === 'invite' &&
+    typeof raw.slug === 'string' &&
+    INVITE_CODE.test(raw.slug)
+    ? raw.slug
+    : null;
+}
+
 /** A code as the player types or pastes it, as kept; null for anything else. */
 export function readShareCode(text: string): string | null {
   const trimmed = text.trim();

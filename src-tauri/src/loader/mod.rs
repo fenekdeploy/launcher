@@ -19,18 +19,28 @@
 //! under its SHA-1, which the install lock names, so Repair and launch re-derive
 //! the exact same plan without the network.
 
+pub mod binpatch;
+mod classfile;
 pub mod coordinate;
+pub mod deflate;
+mod jar;
 pub mod jarmods;
 pub mod labymod;
 pub mod legacy_forge;
 pub mod liteloader;
 pub mod lwjgl3ify;
+pub mod lzma;
 pub mod manifest;
 pub mod meta;
 pub mod modloader;
+mod names;
 pub mod optifine;
+mod pool;
 pub mod processors;
 pub mod refused;
+mod renamer;
+mod splitter;
+pub mod tools;
 
 use std::cmp::Ordering;
 

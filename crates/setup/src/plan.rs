@@ -132,7 +132,7 @@ impl Plan {
     /// in it, and the plan's other choices stay.
     pub fn choose_language(&mut self, lang: crate::ui::text::Lang) {
         self.language = Some(lang);
-        if let Some(new) = choices::choices_json(Some(lang.tag()), false, false, None, None) {
+        if let Some(new) = choices::choices_json(Some(lang.tag()), false, false, None, None, None) {
             self.choices = Some(choices::merge(self.choices.as_deref(), &new));
         }
     }
@@ -410,6 +410,7 @@ pub fn plan(args: &Args, env: &Env, folders: &dyn Folders) -> Result<Plan, PlanE
             args.autostart,
             args.creator.as_deref(),
             args.link.as_deref(),
+            args.invite.as_deref(),
         ),
         run: args.run || !args.silent,
         open_link: args.look.as_ref().and_then(crate::look::Look::link),

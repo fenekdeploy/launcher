@@ -34,12 +34,19 @@ pub enum Failure {
     Refused(LauncherError),
     /// The origin is very slow; the mirror may be faster.
     Slow(LauncherError),
+    /// The other side of the comparison would bring the file much sooner.
+    Behind,
     /// Retrying cannot help (policy violation, local storage failure).
     Fatal(LauncherError),
     Cancelled,
 }
 
 impl Failure {
+    /// The source said it is asked too much (429).
+    pub fn too_many(&self) -> bool {
+        matches!(self, Self::Transient { error, .. } if error.code == crate::error::ErrorCode::RateLimited)
+    }
+
     pub fn transient(error: LauncherError) -> Self {
         Self::Transient {
             error: Box::new(error),
@@ -84,6 +91,8 @@ impl HttpTransport {
             SourcePolicy::RtxRemix,
             // Our natives for desktop Linux ARM's LWJGL 2.
             SourcePolicy::LinuxArm,
+            // A Studio mod's filming world.
+            SourcePolicy::Filming,
         ] {
             clients.insert(policy, PublicClient::new(policy, app_version)?);
         }
@@ -443,6 +452,8 @@ mod tests {
             SourcePolicy::ExtraVersions,
             SourcePolicy::RtxRemix,
             SourcePolicy::LinuxArm,
+            // A Studio mod's filming world.
+            SourcePolicy::Filming,
         ] {
             // A URL the source refuses: the answer is its refusal, not a missing client.
             let result = transport

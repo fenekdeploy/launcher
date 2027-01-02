@@ -1,3 +1,4 @@
+import { ErrorLine } from '../../components/ErrorLine';
 import { useId, useState, type PointerEvent, type SyntheticEvent } from 'react';
 import { Button } from '../../components/Button';
 import { Field } from '../../components/Field';
@@ -97,9 +98,9 @@ export function GameAddForm({
           )}
         </Field>
         {error !== null && (
-          <p id={errorId} className={styles.error} role="alert">
+          <ErrorLine id={errorId} className={styles.error}>
             {error}
-          </p>
+          </ErrorLine>
         )}
         <Field label={t.gameAddName} hint={t.gameAddNameHint}>
           {(props) => (

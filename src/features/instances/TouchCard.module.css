@@ -1,4 +1,5 @@
-/* "Touch controls on a phone" on the installation page (stage 5), beside "Gamepad". */
+/* "Touch controls" on the installation page of a phone (stage 5) and the
+ * windows and the chat card a layout is shown in. */
 .card {
   display: grid;
   gap: var(--space-3);
@@ -28,27 +29,100 @@
 }
 
 .title {
-  display: grid;
   flex: 1;
-  gap: 2px;
   min-inline-size: 0;
-}
-
-.title strong {
   font-size: var(--font-size-md);
   font-weight: 600;
 }
 
-.muted,
-.status {
+.more {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text);
+}
+
+.text {
   margin: 0;
-  color: var(--color-text-muted);
+  color: var(--color-text-2);
   font-size: var(--font-size-sm);
   overflow-wrap: anywhere;
 }
 
-.status {
-  color: var(--color-text-2);
+.picture,
+.preview {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  border-radius: var(--radius-md);
+}
+
+.preview {
+  border-radius: var(--radius-sm);
+}
+
+.two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+
+.said {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--color-success-text);
+  font-size: var(--font-size-sm);
+}
+
+.said > span {
+  flex: 1;
+}
+
+.said > button {
+  margin-inline-end: calc(-1 * var(--space-2));
+}
+
+.body {
+  display: grid;
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+
+.where {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.lost summary {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lost p {
+  margin-block-start: var(--space-1);
+}
+
+.chat {
+  inline-size: 17rem;
+  max-inline-size: 100%;
+  gap: var(--space-2);
+}
+
+/* A phone held sideways: the picture on one side, the rest on the other. */
+@media (orientation: landscape) and (max-height: 30rem) {
+  .beside {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
 }
 
 .label {
@@ -56,15 +130,19 @@
   font-weight: 600;
 }
 
+/* One row of layouts that scrolls sideways. */
 .presets {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  display: flex;
   gap: var(--space-2);
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
 .preset {
   position: relative;
   display: grid;
+  flex: none;
+  inline-size: 8.5rem;
   gap: var(--space-1);
   align-content: start;
   min-inline-size: 0;
@@ -105,48 +183,6 @@
   cursor: inherit;
 }
 
-.preview {
-  display: block;
-  inline-size: 100%;
-  block-size: auto;
-  aspect-ratio: 64 / 30;
-}
-
-.screen {
-  fill: var(--color-surface-sunken);
-  stroke: var(--color-border);
-  stroke-width: 1;
-}
-
-.buttons {
-  fill: var(--color-text-muted);
-}
-
-.preset[data-chosen] .buttons {
-  fill: var(--color-accent-text);
-}
-
-.pad {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1;
-  color: inherit;
-}
-
-.preset .pad {
-  stroke: var(--color-text-muted);
-}
-
-.preset[data-chosen] .pad {
-  stroke: var(--color-accent-text);
-}
-
-.crosshair {
-  fill: none;
-  stroke: var(--color-text);
-  stroke-width: 1;
-}
-
 .name {
   font-size: var(--font-size-sm);
   font-weight: 600;
@@ -157,22 +193,4 @@
   color: var(--color-text-muted);
   font-size: var(--font-size-xs);
   overflow-wrap: anywhere;
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-/* One row of layouts that scrolls sideways. */
-.presets {
-  display: flex;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.presets > .preset {
-  flex: none;
-  inline-size: 8.5rem;
 }

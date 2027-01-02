@@ -391,6 +391,8 @@ export interface InstanceSummary {
   phoneResolution: PhoneResolution;
   /** Fenek Skins is added to the game where a jar exists for it. */
   launcherSkins: boolean;
+  /** The launcher leaves the mod out after its crash, though it is on. */
+  skinsAway?: boolean;
   /** "Stop the broken thing" (variant C): the guard is on for this installation. */
   guard: boolean;
   /** Whether this game and loader can have the guard now. */
@@ -892,6 +894,93 @@ export interface TouchLayoutView {
   state: 'none' | 'preset' | 'own' | 'broken';
   preset: TouchPreset | null;
   scheme: TouchScheme | null;
+  /** The layout the game plays with. */
+  layout: TouchLayoutFile;
+  /** The last change of a layout while it can be undone: not once the game wrote it. */
+  undo: number | null;
+}
+
+/** A control of a layout: its middle as a share of the screen's safe area (where the game
+ * puts it without one), its size against the usual one, how well it is seen. */
+export interface TouchPlaceFile {
+  x?: number;
+  y?: number;
+  size?: number;
+  hidden?: boolean;
+  opacity?: number;
+}
+
+/** A button of the player's own: the key it presses, those pressed with it, its word. */
+export interface TouchKeyFile extends TouchPlaceFile {
+  key: number;
+  with?: number[];
+  label?: string;
+}
+
+/** A layout as its file has it, cleaned by the core (`touch_layout::clean`): only what its
+ * picture needs is named here. */
+export interface TouchLayoutFile {
+  version: number;
+  preset?: number;
+  scheme?: TouchScheme;
+  opacity?: number;
+  leftHanded?: boolean;
+  /** The mods it does not name go where the game puts them. */
+  autoMods?: boolean;
+  controls?: Readonly<Record<string, TouchPlaceFile>>;
+  keys?: readonly TouchKeyFile[];
+}
+
+/** A layout from a file, a code or a friend's message. */
+export interface TouchFound {
+  layout: TouchLayoutFile;
+  scheme: TouchScheme;
+  preset: TouchPreset | null;
+  /** How many buttons of the player's own it has. */
+  keys: number;
+}
+
+/** What "Load a layout" read (`load_touch_layout`). */
+export type TouchLoaded =
+  | { kind: 'nothing' }
+  | { kind: 'not_a_layout' }
+  | { kind: 'newer'; launcher: string }
+  | (TouchFound & {
+      kind: 'found';
+      launcher: string;
+      /** The words on the buttons that have nothing like them here. */
+      lost: string[];
+    });
+
+/** A control in a layout's picture, in shares of the phone's screen (`GamePreview.Item`). */
+export interface TouchItem {
+  kind: 'key' | 'base' | 'cross';
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  seen: number;
+  /** An icon of `TouchIcons.kt`, or the word on the button. */
+  icon?: string;
+  word?: string;
+}
+
+/** Pictures of layouts as the phone's game screen places them, its size in dp. */
+export interface TouchPictures {
+  width: number;
+  height: number;
+  pictures: TouchItem[][];
+}
+
+export interface PutTouchLayoutPayload {
+  /** null: every installation. */
+  instanceId: string | null;
+  layout: TouchLayoutFile;
+}
+
+/** A change of a layout: the number its "Undo" gives back. */
+export interface TouchChanged {
+  undo: number;
 }
 
 export interface TouchLayoutPayload {
@@ -1428,6 +1517,10 @@ export interface LauncherAccountEmail {
   email: string;
   /** A letter to it came back: no such mailbox. */
   bounced: boolean;
+  /** The last letter did not fit: the mailbox is full. */
+  full: boolean;
+  /** Letters take hours right now. */
+  late: boolean;
 }
 
 /** The launcher account at oauth.lapi.sh. Never contains tokens. */
@@ -1534,6 +1627,7 @@ export type FriendsProblem =
   | 'signed_out'
   | 'network'
   | 'no_such_nick'
+  | 'no_such_invite'
   | 'yourself'
   | 'you_blocked'
   | 'limit'
@@ -1551,6 +1645,7 @@ export const FRIENDS_PROBLEMS: readonly FriendsProblem[] = [
   'signed_out',
   'network',
   'no_such_nick',
+  'no_such_invite',
   'yourself',
   'you_blocked',
   'limit',
@@ -1564,6 +1659,45 @@ export const FRIENDS_PROBLEMS: readonly FriendsProblem[] = [
   'invalid',
   'server',
 ];
+
+/** The messengers an invite goes through (`src-tauri/src/friends/invite.rs` `Place`). */
+export type InvitePlace =
+  | 'vk'
+  | 'telegram'
+  | 'whatsapp'
+  | 'line'
+  | 'viber'
+  | 'messenger'
+  | 'kakaotalk'
+  | 'zalo'
+  | 'wechat'
+  | 'qq';
+
+/** The player's own invite link. */
+export interface FriendInvite {
+  code: string;
+  link: string;
+  /** How often its page opened, and how many who came by it are friends now. */
+  opened: number;
+  joined: number;
+  /** How many of them count for the rewards so far. */
+  played: number;
+  /** The achievements they bring, and how many friends each takes. */
+  rewards: { id: string; need: number }[];
+  /** Who came by it, the newest first: counted for the rewards, yet to play, or not new
+   * to Fenek. */
+  guests: { nick: string; state: 'counted' | 'waits' | 'known' }[];
+  /** The messengers of the player's country; `opens`: with the message written, else the
+   * invite is copied to paste there. */
+  places: { place: InvitePlace; opens: boolean }[];
+}
+
+/** Who invites the player by the link they came with. */
+export interface InviteHost {
+  id: string;
+  nick: string;
+  friends: boolean;
+}
 
 /** What went wrong asking Fenek, the AI helper in Friends. */
 export type FenekProblem =
@@ -2000,6 +2134,25 @@ export interface FriendsView {
   problem: FriendsProblem | null;
   /** The achievements this account shows its friends by the nick; older cores omit it. */
   badges?: string[];
+  /** What the team wrote to this account in Fenek's chat, oldest first; the unread ones are
+   * counted in `unread`. */
+  fenekReplies?: FenekReply[];
+}
+
+/** The team's reply to a complaint about one of Fenek's answers, or a message the
+ * team sent first. */
+export interface FenekReply {
+  id: number;
+  /** It answers a complaint. */
+  report: boolean;
+  /** The player's question the answer was for, or empty. */
+  question: string;
+  text: string;
+  /** The place its "Show me" button opens, or null. */
+  show: FenekShot | null;
+  /** When it was written (Unix seconds). */
+  at: number;
+  seen: boolean;
 }
 
 export type FriendAction = 'accept' | 'decline' | 'cancel' | 'remove' | 'block' | 'unblock';
@@ -2681,7 +2834,8 @@ export type ExternalLink =
   | 'privacy'
   | 'public_mirror'
   | 'discord'
-  | 'reddit';
+  | 'reddit'
+  | 'contact';
 
 /** Result of `export_diagnostics`. */
 export interface ExportResult {
@@ -3025,6 +3179,7 @@ export type CrashKind =
   | 'server_hang'
   | 'debug_crash'
   | 'game_crash'
+  | 'not_responding'
   | 'terminated'
   | 'console_question'
   | 'phone_memory'
@@ -3102,6 +3257,9 @@ export interface CrashDiagnosis {
   fix?: CrashFix;
   /** Our own code is in the failure (the skins mod, its agents, the frames counter). */
   ours?: boolean;
+  /** Our skins mod broke the game and the launcher has already eased it for the next start
+   * without its cape, glow and cosmetics, or without the mod. */
+  skinsEased?: 'looks' | 'all';
   /** What changed since the installation's last good game; absent without a
    *  record of both launches, empty items when nothing changed. */
   changes?: RunChanges;
@@ -3441,6 +3599,21 @@ export interface OperationResult {
   networkBytes: number;
   reusedFiles: number;
   pack?: PackOutcome | null;
+}
+
+/** A place to film in: the land is a word of `filming.lands`. */
+export interface FilmingPlace {
+  id: string;
+  land: string;
+}
+
+/** A Studio mod with filming worlds (`src-tauri/src/filming.rs`). */
+export interface FilmedMod {
+  title: string;
+  game: string;
+  loader: 'fabric' | 'neoforge';
+  scenes: number;
+  places: FilmingPlace[];
 }
 
 export interface ModsPackQueued {
@@ -4675,7 +4848,7 @@ export interface SiteLink {
 
 /** Every link kind emitted by the core (`src-tauri/src/site_link.rs`). */
 export type CoreSiteLinkKind =
-  ModsKind | 'server' | 'share' | 'open' | 'play' | 'instance' | 'version' | 'help';
+  ModsKind | 'server' | 'share' | 'open' | 'play' | 'instance' | 'version' | 'help' | 'film';
 
 /** Raw link returned by `site_link_take` (`src-tauri/src/site_link.rs::SiteLink`). */
 export interface CoreSiteLink {
@@ -4979,31 +5152,39 @@ export interface ModsProject {
   gallery: { url: string; thumb: string | null; title: string; description: string }[];
   /** Its short trailers, one per language, the source language first. */
   trailers?: ModsTrailer[];
+  /** Its long video reviews, the same way. */
+  videos?: ModsTrailer[];
   /** In the interface's language, when the catalog has one or is making it. */
   translation?: ModsTranslation | null;
   /** A modpack's graphics in 26.2+, as its author set them. */
   graphics?: PackGraphics;
-  /** On a phone, how this modpack suits it. */
-  phoneFit?: ModsPhoneFit;
+  /** What this modpack needs, against what this device gives. */
+  packNeeds?: ModsPackNeeds;
 }
 
-/** A modpack against this phone (`mods::PhoneFit`): the memory such a pack asks for and the
+/** A modpack against this device (`mods::PackNeeds`): the memory such a pack asks for and the
  * game gets here by itself, in MiB. */
-export interface ModsPhoneFit {
+export interface ModsPackNeeds {
   mods: number;
-  fit: PackFit;
+  /** On a phone, how the pack suits it. */
+  fit: PackFit | null;
   needsMib: number | null;
   getsMib: number | null;
+  /** This computer gives the game far less than the pack needs. */
+  short: boolean;
 }
 
-/** A project's short trailer in one language (`mods::Trailer`): its YouTube video
- * where there is one, else our own file (`https://cdn-mods.lapi.sh/farm/<sha256>`). */
+/** A project's video in one language (`mods::Trailer`), a short trailer or a long
+ * review: its YouTube video where there is one, else our own file (`https://cdn-mods.lapi.sh/farm/<sha256>`). */
 export interface ModsTrailer {
   lang: string;
   youtube: string | null;
   file: string | null;
-  /** A tall poster on files-mods.lapi.sh. */
+  /** A poster of its shape on files-mods.lapi.sh. */
   poster: string;
+  /** How long it is, and its own title in its language, where known. */
+  seconds: number | null;
+  title: string | null;
 }
 
 /** Our released review of a project (`mods::review::Review`), in the interface's
@@ -5372,6 +5553,11 @@ export interface ModsLinks {
   needs: ModLink[];
   neededBy: ModLink[];
 }
+
+/** A step of an invite link counted anonymously, as `usage::INVITES` names it: the
+ * card shown, how the link was sent, and what who came by one answered. */
+export type InviteStep =
+  InvitePlace | 'discord' | 'shown' | 'copied' | 'sheet' | 'qr' | 'asked' | 'added' | 'declined';
 
 /** A step of the "Links" dialog counted anonymously. */
 export type LinksStep = 'open' | 'step' | 'more' | 'turn_on' | 'add';
@@ -7463,10 +7649,13 @@ export interface WorldsHandoffStatus {
 export type WorldsRoomKind = 'world' | 'single';
 
 /** A mod jar the catalog lacked, and where its search stands: looked for, found
- * and being checked, in the catalog now, or nowhere to be found. */
+ * and being checked, in the catalog now, nowhere to be found, or refused by the check
+ * after the player passed it to friends. */
 export interface WorldsMissingMod {
   name: string;
-  state: 'searching' | 'checking' | 'ready' | 'not_found';
+  state: 'searching' | 'checking' | 'ready' | 'not_found' | 'refused';
+  /** The player passed it to friends with the world: it is asked once. */
+  passed: boolean;
 }
 
 /** A new world waiting for its mods: made by itself once the catalog has them. */
@@ -7920,6 +8109,9 @@ export interface WorldsState {
     restart?: WorldsRestart | null;
     /** Set with the ending `gave_up`. */
     rescue?: WorldsRescue | null;
+    /** Whether a game in a friend's world fits in the memory beside this one, by whether
+     * that world has mods. */
+    beside?: { plain: boolean; modded: boolean };
   } | null;
   guest: {
     room: string;
@@ -8029,6 +8221,8 @@ export interface WorldsDevice {
 export type NotificationTarget =
   | { kind: 'chat'; id: string }
   | { kind: 'requests' }
+  /** The friends, after one came by the invite link. */
+  | { kind: 'friends' }
   | { kind: 'chats' }
   | { kind: 'world'; id: string }
   | { kind: 'feed' }

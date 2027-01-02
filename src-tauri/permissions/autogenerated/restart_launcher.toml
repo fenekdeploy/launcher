@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-restart-launcher"
+description = "Enables the restart_launcher command without any pre-configured scope."
+commands.allow = ["restart_launcher"]
+
+[[permission]]
+identifier = "deny-restart-launcher"
+description = "Denies the restart_launcher command without any pre-configured scope."
+commands.deny = ["restart_launcher"]

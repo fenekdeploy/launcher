@@ -395,3 +395,19 @@
     inline-size: 5rem;
   }
 }
+
+/* A phone has no Ctrl and Enter to hint at: the action takes their room. */
+:root[data-android] .shortcut {
+  display: none;
+}
+
+:root[data-android] .end {
+  max-inline-size: 50%;
+}
+
+.quickSquare {
+  justify-content: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  padding: 0;
+}

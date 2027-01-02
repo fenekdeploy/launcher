@@ -55,7 +55,6 @@ sourceSets.main.java {
     // "Stop the broken thing", on only with -Dfenekskins.guard: the Forge jar's
     // guard hooks (in the game layer), what they need that a release names otherwise
     // (`tick_layer`), and the swaps of the release's shape (`guard_agent`, under mod/).
-    // 1.13.2 has none: its game ticks things otherwise.
     if (findProperty('guard_agent')) {
         srcDir "${rootDir}/guard/agent-legacy/java"
         srcDir "${rootDir}/${guard_agent}"
@@ -66,8 +65,8 @@ sourceSets.main.java {
     // The Forge jar's entry point and coremod stay out. The classes under
     // net/minecraft only name protected methods for the agent and are never loaded.
     include 'to/fenek/skins/core/**', 'to/fenek/skins/game/**', 'to/fenek/skins/agent/**',
-            'to/fenek/skins/invite/**', 'to/fenek/skins/shot/**', 'to/fenek/skins/probe/**', 'to/fenek/skins/parental/**',
-            'to/fenek/skins/texts/**',
+            'to/fenek/skins/invite/**', 'to/fenek/skins/shot/**', 'to/fenek/skins/probe/**', 'to/fenek/skins/rejoin/**', 'to/fenek/skins/parental/**',
+            'to/fenek/skins/texts/**', 'to/fenek/skins/touch/**',
             'to/fenek/skins/guard/**', 'net/minecraft/client/gui/MenuTargets.java',
             'net/minecraft/server/integrated/TickTargets.java'
 }

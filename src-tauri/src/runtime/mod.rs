@@ -89,6 +89,8 @@ pub struct InstalledRuntime {
     pub reused: bool,
     /// Transfer report of the archive download when the runtime was (re)built.
     pub archive_download: Option<crate::download::DownloadReport>,
+    /// How many of its files this computer refused, where Windows has its own.
+    pub left_out: usize,
 }
 
 impl InstalledRuntime {
@@ -194,6 +196,7 @@ fn check_installed(
         receipt,
         reused: true,
         archive_download: None,
+        left_out: 0,
     })))
 }
 
@@ -573,9 +576,9 @@ fn install_from_archive(
     fs::create_dir(&staging).map_err(|e| io_error(&e))?;
     let _guard = DirGuard(Some(staging.clone()));
 
-    extract::extract(archive, package.archive_format, &staging, limits)?;
+    let left_out = extract::extract(archive, package.archive_format, &staging, limits)?;
     let top = extract::single_root(&staging)?;
-    finish_install(root, package, &top, timeout, cancel)
+    finish_install(root, package, &top, left_out, timeout, cancel)
 }
 
 /// Copies the files of the Java installed at `dir` that `entries` also list into
@@ -648,8 +651,8 @@ fn install_from_listing(
         };
         (entry.path.as_str(), item)
     });
-    extract::materialize(listed, &top, limits)?;
-    finish_install(root, package, &top, timeout, cancel)
+    let left_out = extract::materialize(listed, &top, limits)?;
+    finish_install(root, package, &top, left_out, timeout, cancel)
 }
 
 /// Describes, verifies, probes and promotes an extracted tree at `top`.
@@ -657,6 +660,7 @@ fn finish_install(
     root: &DataRoot,
     package: &RuntimePackage,
     top: &Path,
+    left_out: usize,
     timeout: Duration,
     cancel: &CancelToken,
 ) -> LauncherResult<InstalledRuntime> {
@@ -708,6 +712,7 @@ fn finish_install(
         receipt,
         reused: false,
         archive_download: None,
+        left_out,
     })
 }
 

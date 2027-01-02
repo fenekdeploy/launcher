@@ -8,6 +8,8 @@ import { setLanguage } from '../lib/strings';
 import { SIDEWAYS } from '../lib/phoneScreen';
 import { App } from './App';
 import { openCrashSheet } from '../features/instances/crashSheetOpen';
+import { openBigScreen } from '../features/gamepad/bigscreen/request';
+import { setPadMode } from '../features/gamepad/mode/padMode';
 import { openReview } from '../features/reviews/openReview';
 
 // Test-only fake backend. Production code always talks to the real Rust core.
@@ -430,7 +432,36 @@ describe('App', () => {
       }),
     );
     render(<App />);
-    expect(await screen.findByRole('alert')).toHaveTextContent('Another running launcher');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Another open launcher');
+  });
+
+  it('offers a restart when the launcher folder is away, and no Play', async () => {
+    const calls = fakeBackend(
+      snapshotFixture({
+        dataRoot: {
+          status: 'unavailable',
+          path: null,
+          error: {
+            code: 'STORAGE_UNAVAILABLE',
+            message: 'Can’t access the launcher data.',
+            retryable: false,
+            diagnosticId: 'd',
+          },
+        },
+      }),
+    );
+    render(<App />);
+    expect(await screen.findByRole('alert')).toHaveTextContent('external drive');
+    expect(screen.queryByRole('button', { name: /^Play/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Restart' }));
+    await waitFor(() => {
+      expect(calls.some((c) => c.cmd === 'restart_launcher')).toBe(true);
+    });
+    // The review form needs that folder too: the site's page for writing to us opens.
+    fireEvent.click(screen.getByRole('button', { name: 'Report this error' }));
+    await waitFor(() => {
+      expect(calls.find((c) => c.cmd === 'open_external')?.args).toEqual({ link: 'contact' });
+    });
   });
 
   it('keeps Quit in the rail when the core cannot be reached', async () => {
@@ -1530,5 +1561,39 @@ describe('App', () => {
       'aria-selected',
       'true',
     );
+  });
+
+  it('shows the gamepad’s buttons at the foot of the window, for where the focus is', async () => {
+    const instance = instanceFixture();
+    fakeBackend(snapshotFixture({ instances: [instance] }));
+    render(<App />);
+    await screen.findAllByText(instance.displayName);
+    try {
+      act(() => {
+        setPadMode({ on: true, layout: 'xbox' });
+      });
+      const note = await screen.findByRole('note', { name: 'Gamepad buttons' });
+      expect(note).toHaveTextContent('Sections');
+      expect(note).toHaveTextContent('Big screen');
+      act(() => {
+        openBigScreen();
+      });
+      await waitFor(() => {
+        expect(document.querySelector('[data-big-screen]')).not.toBeNull();
+      });
+      act(() => {
+        setPadMode({ on: true, layout: 'playstation' });
+      });
+      fireEvent.focusIn(document.body);
+      await waitFor(() => {
+        expect(screen.getByRole('note', { name: 'Gamepad buttons' })).toHaveTextContent(
+          'Normal view',
+        );
+      });
+    } finally {
+      act(() => {
+        setPadMode({ on: false, layout: 'xbox' });
+      });
+    }
   });
 });

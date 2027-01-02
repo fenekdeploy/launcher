@@ -7,12 +7,14 @@ import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.DashPathEffect
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PointF
+import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -24,6 +26,7 @@ import android.text.InputType
 import android.util.Log
 import android.util.TypedValue
 import android.view.Choreographer
+import android.view.DisplayCutout
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.InputDevice
@@ -64,9 +67,16 @@ import kotlin.math.roundToInt
 @SuppressLint("ViewConstructor")
 class TouchControls(
   context: Context,
+  // What takes the input: the game, or nothing in the launcher's editor (TouchEditor).
+  private val game: ControlsGame = RunningGame,
   // A mouse's own events go to the game as a mouse.
   private val mouse: (MotionEvent) -> Boolean,
 ) : View(context) {
+  // The editor by itself, opened in the launcher with no game behind it: it opens as soon
+  // as the view has its size, and says when it is closed.
+  private val alone = game === NoGame
+  var onEditorClosed: ((Boolean) -> Unit)? = null
+
   private val dp = resources.displayMetrics.density
 
   // The game's options.txt, once the launch is known: its GUI scale says where the hotbar is,
@@ -74,12 +84,13 @@ class TouchControls(
   var options: File? = null
     set(value) {
       field = value
-      layout = TouchLayout.load(value?.parentFile, File(context.filesDir, FOR_ALL))
+      layout = TouchLayout.load(value?.parentFile, TouchLayout.forAll(context))
       gamepad?.dir = value?.parentFile
       onLayout?.invoke(usedWord())
       gyro.reload()
       ownKeys = keysOf(layout)
       guiScale = readGuiScale()
+      readModKeys()
       place()
       invalidate()
     }
@@ -88,6 +99,13 @@ class TouchControls(
   private val gyro = GyroLook(context)
   // The game's mouse sensitivity (options.txt), which says how far a pixel turns the view.
   private var mouseSensitivity = 0.5f
+
+  /** The mods of this game whose keys get a button, set before [options]. */
+  var modKeys: List<ModKey> = listOf()
+    set(value) {
+      field = value
+      modButtons = value.map { Button(0, null, HOLD, TouchLayout.MOD + it.id, it.name).apply { picture = it.picture } }
+    }
 
   // The editor's words, in the launcher's language.
   var words = TouchWords()
@@ -119,6 +137,7 @@ class TouchControls(
       if (field == value) return
       field = value
       if (value && !grabbed) saidInvite()
+      foldMenuKeys()
       invalidate()
     }
 
@@ -147,6 +166,8 @@ class TouchControls(
     // where it is on the screen. Empty for a control of ours, which has its one key.
     var codes: List<Int> = listOf()
     var where = TouchLayout.IN_GAME
+    // A mod's own picture, on the button of its key.
+    var picture: Bitmap? = null
   }
 
   private val jump = Button(KeyEvent.KEYCODE_SPACE, TouchIcons.path("jump"), HOLD)
@@ -171,6 +192,14 @@ class TouchControls(
   private val gyroButton = Button(0, TouchIcons.path("gyro"), GYRO, "gyro")
   private var gyroDownAt = 0L
   private var trayOpen = false
+  // The keys of mods: one or two of them, and every held one, are buttons of their
+  // own beside "More"; the others are in the row "Mods" opens. The player moves any of them
+  // out of the row and back in the editor.
+  private val mods = Button(0, TouchIcons.path("catalog"), TAP)
+  private var modButtons: List<Button> = listOf()
+  private var modsOut: List<Button> = listOf()
+  private var modsIn: List<Button> = listOf()
+  private var modsOpen = false
   private val keyboard = Button(0, TouchIcons.path("keyboard"), TAP)
   private val invite = Button(0, TouchIcons.path("invite"), TAP)
   // In the game's menus: while on, a finger is the right button (half a stack, a villager's
@@ -198,7 +227,7 @@ class TouchControls(
   private val sneakButton = Button(KeyEvent.KEYCODE_SHIFT_LEFT, TouchIcons.path("sneak"), TOGGLE)
   private val attack = Button(0, TouchIcons.path("attack"), MOUSE)
   private val use = Button(1, TouchIcons.path("use"), MOUSE)
-  private val allButtons = listOf(jump, sprint, sneakButton, attack, use, inventory, chat, view, pause, more)
+  private val allButtons = listOf(jump, sprint, sneakButton, attack, use, inventory, chat, view, pause, more, mods)
   // The buttons of the scheme in use (place() keeps it).
   private var fixedButtons = allButtons
   private val ids =
@@ -213,6 +242,7 @@ class TouchControls(
       view to "view",
       pause to "pause",
       more to "more",
+      mods to "mods",
     )
   private val trayIds =
     mapOf(
@@ -236,7 +266,7 @@ class TouchControls(
     get() {
       // The editor shows those of the menus too: they are moved and changed there.
       val own = ownKeys.filter { editing || it.where != TouchLayout.IN_MENUS }
-      val shown = fixedButtons + placedExtras + (if (trayOpen) tray else listOf()) + own
+      val shown = fixedButtons + placedExtras + modsOut + (if (trayOpen) tray else listOf()) + (if (modsOpen) modsIn else listOf()) + own
       if (!down.visible) return shown
       // The state's button takes the sneak button's place while it is there.
       return (if (downTookSneak) shown - sneakButton else shown) + down
@@ -249,11 +279,78 @@ class TouchControls(
   private var downTookSneak = false
   private var downSince = 0L
 
-  /** The words the skins mod says hold now (`water fly ride mob`), only those known. */
   // Where an open container's slots are, from the skins mod; null when none is open
   // or the mod is not there. The arrow stops in a slot's middle as the finger lets go.
   var slots: GameSlots? = null
+    set(value) {
+      field = value
+      foldMenuKeys()
+    }
 
+  // ----- the menus' keys step aside -----
+
+  // Where the open menu has something to press, from the skins mod; null in the world, or
+  // when the mod is not there. When the menu reaches any of our keys they all go behind a
+  // small tab at the screen's edge, and come back when it does not. A tap on the tab brings
+  // them out over the menu until one is used or the tab is tapped again.
+  var cover: MenuCover? = null
+    set(value) {
+      field = value
+      foldMenuKeys()
+    }
+  private var folded = false
+  private var unfolded = false
+  private val tab = RectF()
+  private val menuKeysShown get() = !folded || unfolded
+
+  private fun menuRects(): List<RectF> {
+    val fixed = arrayListOf(keyboard, rightClick, shiftClick, pointerKey)
+    if (options != null) fixed += listOf(edit, controlsButton)
+    if (invitable) fixed += invite
+    return (fixed + menuKeys).map { it.rect }
+  }
+
+  private fun foldMenuKeys() {
+    val menu = cover
+    val now =
+      menu != null &&
+        (menu.unknown ||
+          menuRects().any { r ->
+            menu.hits(r.left, r.top, r.right, r.bottom, width.toFloat(), height.toFloat()) ||
+              slots?.hits(r.left, r.top, r.right, r.bottom, width.toFloat(), height.toFloat()) == true
+          })
+    if (now == folded) return
+    folded = now
+    unfolded = false
+    saidTab()
+    invalidate()
+  }
+
+  // Whether a finger that came down at a place takes the tab. The tab is thinner than a
+  // finger, so it is taken from beside it too, but only where the menu has nothing.
+  private fun onTab(x: Float, y: Float): Boolean {
+    if (x < tab.right && y > tab.top && y < tab.bottom) return true
+    val menu = cover ?: return false
+    val beside = (if (menu.unknown) TAB_REACH_BLIND else TAB_REACH) * dp
+    if (x > tab.right + beside || y < tab.top || y > tab.bottom) return false
+    val r = 2 * dp
+    val w = width.toFloat()
+    val h = height.toFloat()
+    return !menu.hits(x - r, y - r, x + r, y + r, w, h) && slots?.hits(x - r, y - r, x + r, y + r, w, h) != true
+  }
+
+  // A key of the menus was used, or the tab was tapped: the keys go back behind it.
+  private fun tuck(open: Boolean = false) {
+    if (!folded || unfolded == open) return
+    unfolded = open
+    saidTab()
+    invalidate()
+  }
+
+  private fun saidTab() =
+    Log.i(TAG, "touch menu: tab ${tab.centerX().roundToInt()} ${tab.centerY().roundToInt()} ${if (!folded) "gone" else if (unfolded) "open" else "closed"}")
+
+  /** The words the skins mod says hold now (`water fly ride mob`), only those known. */
   var state: Set<String> = emptySet()
     set(value) {
       val known = value.intersect(STATES)
@@ -299,8 +396,8 @@ class TouchControls(
     for (code in if (down) button.codes else button.codes.reversed()) {
       if (!down && heldBesides(button, code)) continue
       when (code) {
-        TouchLayout.WHEEL_UP -> if (down) GameHost.scroll(0f, 1f)
-        TouchLayout.WHEEL_DOWN -> if (down) GameHost.scroll(0f, -1f)
+        TouchLayout.WHEEL_UP -> if (down) game.scroll(0f, 1f)
+        TouchLayout.WHEEL_DOWN -> if (down) game.scroll(0f, -1f)
         in TouchLayout.MOUSE -> if (grabbed) click(TouchLayout.MOUSE.indexOf(code), down) else menuClick(TouchLayout.MOUSE.indexOf(code), down)
         else -> key(code, down)
       }
@@ -310,7 +407,7 @@ class TouchControls(
   // Whether another control holds this key too: a button that lets go then leaves it down.
   // A finger that hits by holding still on the world holds the left mouse button.
   private fun heldBesides(button: Button?, code: Int): Boolean =
-    (allButtons + tray + extras + ownKeys + down).any {
+    (allButtons + tray + extras + modButtons + ownKeys + down).any {
       it !== button && (it.on || (it.pressed && (it.kind == HOLD || it.kind == MOUSE))) && code in pressedBy(it)
     } ||
       (code == KeyEvent.KEYCODE_SHIFT_LEFT && ((shiftClick !== button && shiftClick.on) || sneaking)) ||
@@ -325,7 +422,7 @@ class TouchControls(
   // A mouse button in the menus: where the arrow points, or where a finger last was.
   private fun menuClick(button: Int, down: Boolean) {
     val arrow = arrowOn()
-    GameHost.pointer(if (down) 0 else 1, 1, button, if (arrow) arrowX else pointerX, if (arrow) arrowY else pointerY)
+    game.pointer(if (down) 0 else 1, 1, button, if (arrow) arrowX else pointerX, if (arrow) arrowY else pointerY)
   }
 
   // A finger on a button of the player's own, in the world and in the menus.
@@ -474,7 +571,7 @@ class TouchControls(
   // Follows the game: the play buttons come and go with the cursor it holds.
   private val frame = object : Choreographer.FrameCallback {
     override fun doFrame(frameTimeNanos: Long) {
-      val now = GameHost.grabbed()
+      val now = game.grabbed()
       if (now != grabbed) {
         if (editing) stopEditing(false)
         letGo()
@@ -482,7 +579,9 @@ class TouchControls(
         if (grabbed) {
           hideKeyboard()
           guiScale = readGuiScale()
+          readModKeys()
           place()
+          saidMods()
         } else {
           // The game puts its cursor in the middle as a menu opens.
           arrowX = width / 2f
@@ -499,7 +598,7 @@ class TouchControls(
       holdCheck()
       gyroFrame()
       if (!grabbed && (pointer.arrow || padCursor != null)) {
-        val shape = GameHost.cursorShape()
+        val shape = game.cursorShape()
         if (shape != arrowShape) {
           arrowShape = shape
           invalidate()
@@ -530,6 +629,7 @@ class TouchControls(
       Log.i(TAG, "touch menu: keyboard ${keyboard.rect.centerX().roundToInt()} ${keyboard.rect.centerY().roundToInt()}")
       if (invitable) saidInvite()
       saidMenuKeys()
+      if (folded) saidTab()
       return
     }
     val unit = (pad.width() / 3).roundToInt()
@@ -545,6 +645,7 @@ class TouchControls(
 
   override fun onAttachedToWindow() {
     super.onAttachedToWindow()
+    if (alone) return
     Choreographer.getInstance().postFrameCallback(frame)
     if (fpsOn) startFps()
   }
@@ -569,6 +670,7 @@ class TouchControls(
     super.onSizeChanged(w, h, oldw, oldh)
     guiScale = readGuiScale()
     place()
+    if (alone && isAttachedToWindow && options != null && w > 0 && h > 0) startEditing()
   }
 
   // The cut-out moves to the other side when the phone turns over (landscape to the
@@ -590,10 +692,11 @@ class TouchControls(
     if (w <= 0 || h <= 0) return
     val cutout = if (Build.VERSION.SDK_INT >= 28) rootWindowInsets?.displayCutout else null
     // The screen past its cut-outs, and the safe area 14 dp in from it.
-    val left = (cutout?.safeInsetLeft ?: 0).toFloat()
-    val right = w - (cutout?.safeInsetRight ?: 0)
-    val top = (cutout?.safeInsetTop ?: 0).toFloat()
-    val bottom = h - (cutout?.safeInsetBottom ?: 0)
+    val past = pictureCut ?: Rect(cutout?.safeInsetLeft ?: 0, cutout?.safeInsetTop ?: 0, cutout?.safeInsetRight ?: 0, cutout?.safeInsetBottom ?: 0)
+    val left = past.left.toFloat()
+    val right = w - past.right
+    val top = past.top.toFloat()
+    val bottom = h - past.bottom
     safe = RectF(left + EDGE * dp, top + EDGE * dp, right - EDGE * dp, bottom - EDGE * dp)
     // The sizes and places of the design, drawn for a phone of 888 by 400 dp: each
     // control keeps its distance from the nearer edges.
@@ -665,8 +768,12 @@ class TouchControls(
     at(pointerKey.rect, column, menuRow - 5 * (finger + gap), finger)
     pointerKey.on = pointer.arrow
     at(invite.rect, safe.right - finger / 2, menuRow, finger)
+    placeTab(cutout, menuRow - 2.5f * (finger + gap), gap)
     arrange(now, main)
-    placeTray(small, finger, gap)
+    placeMods(now, small, finger, gap, row, if (now.leftHanded) left + right else null)
+    placeRow(tray, tray.size, more, 0, small, finger, gap)
+    placeRow(modsIn, MODS_ACROSS, mods, 2, small, finger, gap)
+    if (trying == null) foldMenuKeys()
     if (trying == null) placeDown(right, bottom, main, if (now.leftHanded) left + right else null)
   }
 
@@ -707,16 +814,134 @@ class TouchControls(
     }
   }
 
-  // The row "More" opens: from its own column to the right (to the left past the safe
-  // area), below it when it sits in the screen's upper half and above it otherwise.
-  private fun placeTray(small: Float, finger: Float, gap: Float) {
+  // The row a button opens, `most` across: from `before` columns to its left on to the
+  // right (to the left past the safe area), below it when it sits in the screen's upper
+  // half and above it otherwise.
+  private fun placeRow(row: List<Button>, most: Int, from: Button, before: Int, small: Float, finger: Float, gap: Float) {
     val step = finger + gap
-    val across = step * tray.size - gap
-    val y = if (more.rect.centerY() < height / 2f) more.rect.centerY() + step else more.rect.centerY() - step
-    var left = more.rect.centerX() - finger / 2
+    val across = step * min(row.size, most) - gap
+    val down = if (from.rect.centerY() < height / 2f) step else -step
+    var left = from.rect.centerX() - finger / 2 - before * step
     if (left + across > safe.right) left = safe.right - across
     left = max(left, safe.left)
-    for ((i, button) in tray.withIndex()) at(button.rect, left + finger / 2 + i * step, y, small)
+    for ((i, button) in row.withIndex()) {
+      button.visible = true
+      button.alpha = 1f
+      at(button.rect, left + finger / 2 + (i % most) * step, from.rect.centerY() + down * (1 + i / most), small)
+    }
+  }
+
+  // Whether a mod's button is on the screen by itself: as the layout says, and where it says
+  // nothing of any mod, one or two of them and those that are held.
+  private fun modOut(button: Button, with: TouchLayout, usable: List<Button>): Boolean {
+    with.places[button.id]?.let { return !it.hidden }
+    if (!with.autoMods && with.places.keys.any { it.startsWith(TouchLayout.MOD) }) return false
+    if (usable.size <= MODS_ALONE) return true
+    val held = modKeys.filter { it.hold }.map { TouchLayout.MOD + it.id }
+    return button.id in held && usable.filter { it.id in held }.indexOf(button) < MODS_ALONE
+  }
+
+  // Mods' buttons, those with a key now: the ones by themselves beside "More", then "Mods",
+  // each in the next place along the top that nothing else of the player's takes.
+  private fun placeMods(with: TouchLayout, small: Float, finger: Float, gap: Float, row: Float, mirror: Float?) {
+    val usable = modButtons.filter { it.codes.isNotEmpty() }
+    val out = usable.filter { modOut(it, with, usable) }
+    val taken = ArrayList<RectF>()
+    if (!padHidden) taken.add(pad)
+    for (button in fixedButtons + placedExtras + ownKeys) if (button !== mods && button.visible) taken.add(button.rect)
+    var column = 4
+    fun next(rect: RectF): Boolean {
+      while (true) {
+        val x = safe.left + finger * (column + 0.5f) + gap * column
+        if (x + finger / 2 > safe.right) return false
+        column++
+        at(rect, if (mirror == null) x else mirror - x, row, finger)
+        if (taken.none { RectF.intersects(it, rect) }) break
+      }
+      at(rect, rect.centerX(), rect.centerY(), small)
+      return true
+    }
+    val shown = ArrayList<Button>()
+    for (button in out) {
+      val p = with.places[button.id]
+      val placed = p != null && !p.x.isNaN() && !p.y.isNaN()
+      if (placed) {
+        at(button.rect, 0f, 0f, small)
+      } else if (!next(button.rect)) {
+        // No room along the top: one the player asked for goes to the middle, to be dragged.
+        if (p == null) continue
+        at(button.rect, safe.left + (0.38f + 0.07f * shown.size).coerceAtMost(0.8f) * safe.width(), safe.top + 0.45f * safe.height(), small)
+      }
+      p?.let { fit(button.rect, it) }
+      button.visible = true
+      button.alpha = p?.opacity ?: 1f
+      taken.add(button.rect)
+      shown.add(button)
+    }
+    modsOut = shown
+    modsIn = usable - shown.toSet()
+    if (modsIn.isEmpty()) {
+      modsOpen = false
+      mods.on = false
+      fixedButtons = fixedButtons - mods
+      return
+    }
+    val p = with.places["mods"]
+    if (p == null || p.x.isNaN() || p.y.isNaN()) {
+      if (!next(mods.rect)) at(mods.rect, more.rect.centerX(), more.rect.centerY() + finger + gap, small)
+      p?.let { fit(mods.rect, it) }
+    }
+  }
+
+  // The keys mods' buttons press now, from the game's settings.
+  private fun readModKeys() {
+    if (modButtons.isEmpty()) return
+    val lines =
+      try {
+        options?.takeIf { it.isFile && it.length() <= 256 * 1024 }?.readLines() ?: listOf()
+      } catch (e: Exception) {
+        listOf()
+      }
+    for ((button, key) in modButtons.zip(modKeys)) button.codes = ModKey.codes(lines, key.key, key.usual)
+  }
+
+  // A layout the player changes by hand keeps every mod's button as it is now, so a mod or a
+  // list that comes later moves none of them.
+  private fun keepMods(of: TouchLayout) {
+    if (!of.autoMods && of.places.keys.any { it.startsWith(TouchLayout.MOD) }) return
+    val usable = modButtons.filter { it.codes.isNotEmpty() }
+    val out = usable.filter { modOut(it, of, usable) }
+    for (button in usable) if (button.id !in of.places) of.places[button.id] = TouchLayout.Place(Float.NaN, Float.NaN, 1f, button !in out)
+    of.autoMods = false
+  }
+
+  /**
+   * Someone else's layout made fit for this game and this player: how the view turns and the
+   * buzz stay the player's; the buttons of mods this game does not have go; a key alone that
+   * a mod here is pressed with becomes that mod's button; and the mods the layout does not
+   * name go where the controls put them, a hidden one staying hidden.
+   */
+  fun received(of: TouchLayout): TouchLayout {
+    readModKeys()
+    val next = of.copy()
+    next.sensitivity = layout.sensitivity
+    next.invertY = layout.invertY
+    next.vibrate = layout.vibrate
+    val here = modButtons.map { it.id }
+    next.places.keys.removeAll { it.startsWith(TouchLayout.MOD) && it !in here }
+    for (button in modButtons) {
+      if (button.id in next.places) continue
+      val key = next.keys.firstOrNull { it.codes == button.codes && it.where != TouchLayout.IN_MENUS && it.mode != TouchLayout.TOGGLE }
+      if (key != null) {
+        next.keys.remove(key)
+        val size = (key.size * MAIN / SMALL).coerceIn(TouchLayout.MIN_SIZE, TouchLayout.MAX_SIZE)
+        next.places[button.id] = TouchLayout.Place(key.x, key.y, size, false, key.opacity)
+      } else if (layout.places[button.id]?.hidden == true) {
+        next.places[button.id] = TouchLayout.Place(Float.NaN, Float.NaN, 1f, true)
+      }
+    }
+    next.autoMods = true
+    return next
   }
 
   // The layout in use: the editor's draft while it is open, or one placed for its picture
@@ -782,6 +1007,7 @@ class TouchControls(
       val x = safe.left + k.x * safe.width()
       val y = safe.top + k.y * safe.height()
       button.rect.set(x - half, y - half, x + half, y + half)
+      keepSafe(button.rect)
       button.alpha = k.opacity
     }
   }
@@ -794,6 +1020,11 @@ class TouchControls(
     val hw = rect.width() / 2 * p.size
     val hh = rect.height() / 2 * p.size
     rect.set(cx - hw, cy - hh, cx + hw, cy + hh)
+    keepSafe(rect)
+  }
+
+  // Moves a control back inside the safe area: past it, it would lie on the menus' tab.
+  private fun keepSafe(rect: RectF) {
     val dx = max(0f, safe.left - rect.left) - max(0f, rect.right - safe.right)
     val dy = max(0f, safe.top - rect.top) - max(0f, rect.bottom - safe.bottom)
     rect.offset(dx, dy)
@@ -848,42 +1079,60 @@ class TouchControls(
     return true
   }
 
+  // One of the menus' keys under a finger that came down, or null when none is there.
+  private fun menuKey(x: Float, y: Float): Owner? {
+    if (!menuKeysShown) return null
+    val owner = pressMenuKey(x, y)
+    if (owner != null) tuck()
+    return owner
+  }
+
+  private fun pressMenuKey(x: Float, y: Float): Owner? {
+    if (reach(keyboard).contains(x, y)) {
+      toggleKeyboard()
+      return Owner.None
+    }
+    if (reach(edit).contains(x, y) && options != null) {
+      post { startEditing() }
+      return Owner.None
+    }
+    if (reach(controlsButton).contains(x, y) && options != null) {
+      post { openSettings() }
+      return Owner.None
+    }
+    if (invitable && reach(invite).contains(x, y)) {
+      post { onInvite?.invoke() }
+      return Owner.None
+    }
+    if (reach(rightClick).contains(x, y)) {
+      rightClick.on = !rightClick.on
+      invalidate()
+      return Owner.None
+    }
+    if (reach(shiftClick).contains(x, y)) {
+      shiftClick.on = !shiftClick.on
+      send(shiftClick, shiftClick.on)
+      invalidate()
+      return Owner.None
+    }
+    if (reach(pointerKey).contains(x, y)) {
+      keepPointer(pointer.with(arrow = !pointer.arrow))
+      if (pointer.arrow) sayInMenus(words.pointerHint)
+      return Owner.None
+    }
+    menuKeys.lastOrNull { reach(it).contains(x, y) }?.let { return pressOwn(it) }
+    return null
+  }
+
   private fun down(x: Float, y: Float): Owner {
-    if (fpsOn && fpsTouched(x, y)) return Owner.None
+    if (fpsOn && (grabbed || !folded) && fpsTouched(x, y)) return Owner.None
     if (!grabbed) {
-      if (reach(keyboard).contains(x, y)) {
-        toggleKeyboard()
+      // On the tab itself it goes first: a small key at the edge takes a finger past its side.
+      if (!folded || !tab.contains(x, y)) menuKey(x, y)?.let { return it }
+      if (folded && onTab(x, y)) {
+        tuck(open = !unfolded)
         return Owner.None
       }
-      if (reach(edit).contains(x, y) && options != null) {
-        post { startEditing() }
-        return Owner.None
-      }
-      if (reach(controlsButton).contains(x, y) && options != null) {
-        post { openSettings() }
-        return Owner.None
-      }
-      if (invitable && reach(invite).contains(x, y)) {
-        post { onInvite?.invoke() }
-        return Owner.None
-      }
-      if (reach(rightClick).contains(x, y)) {
-        rightClick.on = !rightClick.on
-        invalidate()
-        return Owner.None
-      }
-      if (reach(shiftClick).contains(x, y)) {
-        shiftClick.on = !shiftClick.on
-        send(shiftClick, shiftClick.on)
-        invalidate()
-        return Owner.None
-      }
-      if (reach(pointerKey).contains(x, y)) {
-        keepPointer(pointer.with(arrow = !pointer.arrow))
-        if (pointer.arrow) sayInMenus(words.pointerHint)
-        return Owner.None
-      }
-      menuKeys.lastOrNull { reach(it).contains(x, y) }?.let { return pressOwn(it) }
       // A second finger: the first one lets go where it is, and the two scroll.
       if (owners.values.any { it is Owner.Pointer || it is Owner.Scroll || it is Owner.Arrow }) {
         for (entry in owners.entries) {
@@ -903,15 +1152,15 @@ class TouchControls(
       pointerX = x
       pointerY = y
       val right = rightClick.on
-      if (right) GameHost.pointer(0, 1, 1, x, y) else GameHost.pointer(0, 0, 0, x, y)
+      if (right) game.pointer(0, 1, 1, x, y) else game.pointer(0, 0, 0, x, y)
       return Owner.Pointer(right)
     }
     if (reach(more).contains(x, y) && more.visible) {
-      trayOpen = !trayOpen
-      more.on = trayOpen
-      if (!trayOpen) letGoTray()
-      place()
-      invalidate()
+      openRow(tray = !trayOpen)
+      return Owner.None
+    }
+    if (mods in fixedButtons && mods.visible && reach(mods).contains(x, y)) {
+      openRow(ofMods = !modsOpen)
       return Owner.None
     }
     for (button in playButtons) {
@@ -961,7 +1210,7 @@ class TouchControls(
     if (owners.values.any { it is Owner.Look }) return Owner.None
     lookX = x
     lookY = y
-    GameHost.pointer(0, 0, 0, lookX, lookY)
+    game.pointer(0, 0, 0, lookX, lookY)
     return Owner.Look(x, y, SystemClock.uptimeMillis())
   }
 
@@ -970,7 +1219,7 @@ class TouchControls(
       is Owner.Pointer -> {
         pointerX = x
         pointerY = y
-        GameHost.pointer(2, if (owner.right) 1 else 0, if (owner.right) 1 else 0, x, y)
+        game.pointer(2, if (owner.right) 1 else 0, if (owner.right) 1 else 0, x, y)
       }
       is Owner.Arrow -> {
         val now = SystemClock.uptimeMillis()
@@ -984,18 +1233,18 @@ class TouchControls(
         if (nx != arrowX || ny != arrowY) {
           arrowX = nx
           arrowY = ny
-          GameHost.pointer(2, 1, owner.button, arrowX, arrowY)
+          game.pointer(2, 1, owner.button, arrowX, arrowY)
           invalidate()
         }
       }
       is Owner.Scroll -> {
         val step = 24 * dp
         while (y - owner.y >= step) {
-          GameHost.scroll(0f, 1f)
+          game.scroll(0f, 1f)
           owner.y += step
         }
         while (owner.y - y >= step) {
-          GameHost.scroll(0f, -1f)
+          game.scroll(0f, -1f)
           owner.y -= step
         }
       }
@@ -1010,7 +1259,7 @@ class TouchControls(
         lookY += (y - owner.lastY) * now.sensitivity * (if (now.invertY) -1f else 1f)
         owner.lastX = x
         owner.lastY = y
-        GameHost.pointer(2, 0, 0, lookX, lookY)
+        game.pointer(2, 0, 0, lookX, lookY)
       }
       else -> {}
     }
@@ -1025,8 +1274,8 @@ class TouchControls(
         } else if (PointerMath.tap(SystemClock.uptimeMillis() - owner.time, (x - owner.x) / dp, (y - owner.y) / dp)) {
           // A tap clicks where the arrow points, with the right button while that is on.
           val button = if (rightClick.on) 1 else 0
-          GameHost.pointer(0, 1, button, arrowX, arrowY)
-          GameHost.pointer(1, 1, button, arrowX, arrowY)
+          game.pointer(0, 1, button, arrowX, arrowY)
+          game.pointer(1, 1, button, arrowX, arrowY)
         }
       }
       is Owner.Pointer -> {
@@ -1048,7 +1297,7 @@ class TouchControls(
         invalidate()
       }
       is Owner.Look -> {
-        GameHost.pointer(1, 0, 0, lookX, lookY)
+        game.pointer(1, 0, 0, lookX, lookY)
         if (owner.hitting) {
           // The attack button may be held by another finger.
           owner.hitting = false
@@ -1079,7 +1328,7 @@ class TouchControls(
           // Held still: the button goes down where the arrow is, and the arrow drags.
           owner.holding = true
           owner.button = if (rightClick.on) 1 else 0
-          GameHost.pointer(0, 1, owner.button, arrowX, arrowY)
+          game.pointer(0, 1, owner.button, arrowX, arrowY)
           performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
         }
       }
@@ -1130,14 +1379,14 @@ class TouchControls(
       // A finger looks: the gyroscope adds to its way, through the same cursor.
       lookX += way[0]
       lookY += way[1]
-      GameHost.pointer(2, 0, 0, lookX, lookY)
+      game.pointer(2, 0, 0, lookX, lookY)
     } else {
       // No finger looks: a finger's move with no finger down only sets where the next way
       // is counted from (the GLFW and SDL stand-ins), then the mouse moves by the way.
       val x = width / 2f
       val y = height / 2f
-      GameHost.pointer(2, 0, 0, x, y)
-      GameHost.pointer(2, 1, 0, x + way[0], y + way[1])
+      game.pointer(2, 0, 0, x, y)
+      game.pointer(2, 1, 0, x + way[0], y + way[1])
     }
   }
 
@@ -1238,14 +1487,14 @@ class TouchControls(
     key(KeyEvent.KEYCODE_1 + chosen, false)
   }
 
-  private fun key(code: Int, down: Boolean) = GameHost.key(code, if (down) 0 else 1, 0)
+  private fun key(code: Int, down: Boolean) = game.key(code, if (down) 0 else 1, 0)
 
   // Where the menus' finger is, so it lets go of its button there.
   private var pointerX = 0f
   private var pointerY = 0f
 
   private fun pointerUp(owner: Owner.Pointer) =
-    if (owner.right) GameHost.pointer(1, 1, 1, pointerX, pointerY) else GameHost.pointer(1, 0, 0, pointerX, pointerY)
+    if (owner.right) game.pointer(1, 1, 1, pointerX, pointerY) else game.pointer(1, 0, 0, pointerX, pointerY)
 
   // The arrow is drawn and moved by the fingers in the menus: not while a mouse of
   // its own is in use, nor in the editor.
@@ -1259,14 +1508,14 @@ class TouchControls(
     if (x == arrowX && y == arrowY) return
     arrowX = x
     arrowY = y
-    GameHost.pointer(2, if (down) 1 else 0, button, arrowX, arrowY)
+    game.pointer(2, if (down) 1 else 0, button, arrowX, arrowY)
     invalidate()
   }
 
   private fun arrowUp(owner: Owner.Arrow) {
     if (!owner.holding) return
     owner.holding = false
-    GameHost.pointer(1, 1, owner.button, arrowX, arrowY)
+    game.pointer(1, 1, owner.button, arrowX, arrowY)
   }
 
   private fun keepPointer(next: PointerSettings) {
@@ -1309,22 +1558,44 @@ class TouchControls(
     wordsAt(canvas, line, box.centerX(), box.centerY(), keyText)
   }
 
-  // The row of "More" closes: whatever of it is held lets go.
-  private fun letGoTray() {
+  // Opens the row of "More" or of "Mods", one at a time, or closes both.
+  private fun openRow(tray: Boolean = false, ofMods: Boolean = false) {
+    if (trayOpen && !tray) letGoRow(this.tray)
+    if (modsOpen && !ofMods) letGoRow(modsIn)
+    trayOpen = tray
+    more.on = tray
+    modsOpen = ofMods
+    mods.on = ofMods
+    place()
+    saidMods()
+    invalidate()
+  }
+
+  // Where mods' buttons are, for the phone lab.
+  private fun saidMods() {
+    if (modsOut.isEmpty() && modsIn.isEmpty()) return
+    fun said(what: String, r: RectF) = Log.i(TAG, "touch mods: $what ${r.centerX().roundToInt()} ${r.centerY().roundToInt()}")
+    for (button in modsOut) said(button.id.removePrefix(TouchLayout.MOD), button.rect)
+    if (modsIn.isNotEmpty()) said(if (modsOpen) "row open" else "row", mods.rect)
+    if (modsOpen) for (button in modsIn) said(button.id.removePrefix(TouchLayout.MOD), button.rect)
+  }
+
+  // A row closes: whatever of it is held lets go.
+  private fun letGoRow(row: List<Button>) {
     for (entry in owners.entries) {
       val owner = entry.value
-      if (owner is Owner.Press && owner.button in tray) {
+      if (owner is Owner.Press && owner.button in row) {
         owner.button.pressed = false
         if (owner.button.kind == HOLD) send(owner.button, false)
         if (owner.button.kind == MOUSE && !heldBesides(owner.button, pressedBy(owner.button).first())) click(owner.button.key, false)
         entry.setValue(Owner.None)
       }
     }
-    for (button in tray) button.pressed = false
+    for (button in row) button.pressed = false
   }
 
   // A mouse button where the looking finger is, so the cursor does not jump.
-  private fun click(button: Int, down: Boolean) = GameHost.pointer(if (down) 0 else 1, 1, button, lookX, lookY)
+  private fun click(button: Int, down: Boolean) = game.pointer(if (down) 0 else 1, 1, button, lookX, lookY)
 
   // Lets go of everything the controls hold, when the game takes or gives back the cursor
   // and when the system takes the touch away.
@@ -1334,7 +1605,7 @@ class TouchControls(
         is Owner.Pointer -> pointerUp(owner)
         is Owner.Arrow -> arrowUp(owner)
         is Owner.Look -> {
-          GameHost.pointer(1, 0, 0, lookX, lookY)
+          game.pointer(1, 0, 0, lookX, lookY)
           if (owner.hitting) click(0, false)
           owner.hitting = false
         }
@@ -1349,10 +1620,11 @@ class TouchControls(
     }
     owners.clear()
     trayOpen = false
+    modsOpen = false
     if (edgeSprint && !sprint.on) key(sprint.key, false)
     edgeSprint = false
     knob.set(0f, 0f)
-    for (button in allButtons + tray + extras + ownKeys + down) {
+    for (button in allButtons + tray + extras + modButtons + ownKeys + down) {
       button.pressed = false
       if (button.on && button.kind == TOGGLE) send(button, false)
       button.on = false
@@ -1377,12 +1649,37 @@ class TouchControls(
 
   fun editingNow() = editing
 
-  fun cancelEditing() = stopEditing(false)
+  /** Back in the editor: closed at once when nothing changed, else asked about. */
+  fun leaveEditing() {
+    if (!editing) return
+    endSlide()
+    if (sameControls(draft, layout)) {
+      stopEditing(false)
+      return
+    }
+    val window = GameWindow(context, words.leave)
+    window.narrow = true
+    val drop = GameButton(context, words.leaveDrop, null)
+    drop.setOnClickListener {
+      window.dismiss()
+      stopEditing(false)
+    }
+    val keep = GameButton(context, words.leaveKeep, "check", ok = true)
+    keep.setOnClickListener {
+      window.dismiss()
+      stopEditing(true)
+    }
+    window.footEnd.addView(drop)
+    window.footEnd.addView(keep)
+    saidWhere(keep, "keepLayout")
+    window.show()
+  }
 
   private fun startEditing() {
     if (editing || grabbed) return
     hideKeyboard()
     letGo()
+    readModKeys()
     draft = layout.copy()
     ownKeys = keysOf(draft)
     chosen = null
@@ -1401,11 +1698,10 @@ class TouchControls(
   // Ends the editor: what was moved is kept (and written) or dropped.
   private fun stopEditing(keep: Boolean) {
     if (!editing) return
-    val slide = sliding
-    sliding = null
-    slide?.cancel()
+    endSlide()
     editing = false
-    if (keep && !keepLayout(draft)) {
+    if (keep && draft.json() != layout.json()) keepMods(draft)
+    if (keep && !keepLayout(draft, editingNow = true)) {
       // Not written: the editor stays open with the player's changes and their undos;
       // "Done" can be pressed again.
       editing = true
@@ -1423,23 +1719,32 @@ class TouchControls(
     place()
     saidMenuKeys()
     invalidate()
+    onEditorClosed?.invoke(keep)
   }
+
+  // How many controls a layout moves or changes: a mod's button that only stays where it was
+  // (`keepMods`) is none.
+  private fun moved(of: TouchLayout) = of.places.count { (id, p) -> !id.startsWith(TouchLayout.MOD) || !p.x.isNaN() }
 
   // Keeps a layout as this installation's and writes it: the editor's «Done», the
   // settings' and the layouts' windows.
   // False when it could not be written: the layout in use stays as it was, and the
   // player is told.
-  private fun keepLayout(next: TouchLayout): Boolean {
+  private fun keepLayout(next: TouchLayout, editingNow: Boolean = false): Boolean {
     val dir = options?.parentFile
     try {
       if (dir != null) TouchLayout.save(dir, next)
     } catch (e: Exception) {
       Log.w(TAG, "touch controls: the layout was not written")
+      if (editingNow) {
+        tell(words.notKept, bad = true)
+        return false
+      }
       android.widget.Toast.makeText(context, words.gamepadNotKept, android.widget.Toast.LENGTH_LONG).show()
       return false
     }
     layout = next
-    Log.i(TAG, "touch controls: layout kept, ${layout.places.size} moved, ${layout.keys.size} keys")
+    Log.i(TAG, "touch controls: layout kept, ${moved(layout)} moved, ${layout.keys.size} keys")
     onLayout?.invoke(usedWord())
     if (!editing) {
       ownKeys = keysOf(layout)
@@ -1453,7 +1758,7 @@ class TouchControls(
   // and the pad.
   private fun controlAt(x: Float, y: Float): Pair<String, RectF>? {
     for (button in ownKeys.reversed()) if (button.rect.contains(x, y)) return button.id to button.rect
-    for (button in placedExtras) if (reach(button).contains(x, y)) return button.id to button.rect
+    for (button in modsOut + placedExtras) if (reach(button).contains(x, y)) return button.id to button.rect
     for (button in fixedButtons) if (reach(button).contains(x, y)) return ids.getValue(button) to button.rect
     if (pad.contains(x, y)) return "pad" to pad
     return null
@@ -1464,6 +1769,7 @@ class TouchControls(
       id == "pad" -> pad
       id.startsWith("key:") -> ownKeys.firstOrNull { it.id == id }?.rect
       id in TouchLayout.EXTRAS -> placedExtras.firstOrNull { it.id == id }?.rect
+      id.startsWith(TouchLayout.MOD) -> modsOut.firstOrNull { it.id == id }?.rect
       else -> fixedButtons.firstOrNull { ids[it] == id }?.rect
     }
 
@@ -1471,7 +1777,7 @@ class TouchControls(
   private fun shownRects(except: String?): List<RectF> {
     val list = ArrayList<RectF>()
     if (!padHidden && except != "pad") list.add(pad)
-    for (button in fixedButtons + placedExtras + ownKeys) {
+    for (button in fixedButtons + placedExtras + modsOut + ownKeys) {
       if (button.visible && idOf(button) != except) list.add(button.rect)
     }
     return list
@@ -1659,6 +1965,15 @@ class TouchControls(
     Log.i(TAG, "touch controls: editing, slid back")
   }
 
+  // Left while a control slides back: it is back at once, never kept over another one.
+  private fun endSlide() {
+    val slide = sliding ?: return
+    sliding = null
+    slide.cancel()
+    undos.removeLastOrNull()?.let { swapDraft(it) }
+    place()
+  }
+
   // Where «Done» and «Add» are now, numbers only, for the phone lab (play.mjs).
   private fun saidEditing() {
     placeBar()
@@ -1679,8 +1994,10 @@ class TouchControls(
     )
   }
 
-  private fun placeOf(id: String): TouchLayout.Place =
-    draft.places.getOrPut(id) { TouchLayout.Place(Float.NaN, Float.NaN, 1f, false) }
+  private fun placeOf(id: String): TouchLayout.Place {
+    if (id.startsWith(TouchLayout.MOD)) keepMods(draft)
+    return draft.places.getOrPut(id) { TouchLayout.Place(Float.NaN, Float.NaN, 1f, false) }
+  }
 
   private fun keyOf(id: String): TouchLayout.Key? =
     id.removePrefix("key:").toIntOrNull()?.let { draft.keys.getOrNull(it) }
@@ -1797,6 +2114,8 @@ class TouchControls(
       draft.places[id]?.hidden == false
     } else if (id in TouchLayout.EXTRAS) {
       draft.places[id]?.let { !it.hidden && !it.x.isNaN() && !it.y.isNaN() } ?: false
+    } else if (id.startsWith(TouchLayout.MOD)) {
+      modsOut.any { it.id == id }
     } else {
       draft.places[id]?.hidden != true
     }
@@ -1816,13 +2135,20 @@ class TouchControls(
     if (id == "pause") return
     val was = onScreen(id)
     placeOf(id).hidden = was
+    if (was && chosen == id) chosen = null
   }
 
   // Attack and use, in a scheme with taps: off the screen until the library puts them there.
   private fun offTillPut(id: String): Boolean = (id == "attack" || id == "use") && draft.scheme != TouchLayout.CROSSHAIR
 
+  private fun faceOf(id: String, size: Float): KeyFace {
+    val mod = modButtons.firstOrNull { it.id == id } ?: return KeyFace(context, iconOf(id), size)
+    return KeyFace(context, null, size, mod.label.take(2), mod.picture)
+  }
+
   private fun iconOf(id: String): String? =
     when (id) {
+      "mods" -> "catalog"
       "pad" -> if (cross()) "dpad-up" else "pad"
       "hideHud" -> "hide-hud"
       else -> id
@@ -1841,16 +2167,17 @@ class TouchControls(
     val note = window.caption(words.libraryHint)
     val tiles = ArrayList<View>()
     // Every control a scheme may have, attack and use too (they go beside the taps).
-    val offered = allButtons.filter { it !== pause && (it !== sneakButton || draft.scheme != TouchLayout.PAD) }
+    val offered = allButtons.filter { it !== pause && (it !== mods || modsIn.isNotEmpty()) && (it !== sneakButton || draft.scheme != TouchLayout.PAD) }
     val list = listOf("pad") + offered.map { ids.getValue(it) } +
-      extras.filter { it !== gyroButton || gyro.present }.map { it.id }
+      extras.filter { it !== gyroButton || gyro.present }.map { it.id } +
+      modButtons.filter { it.codes.isNotEmpty() }.map { it.id }
     // A phone held across has about 360 dp of height: smaller faces keep the rows and the
     // foot in sight. A third row (with the gyroscope's tile) takes them on any phone held
     // across: the lab's 423 dp one cut the last row's names.
     val rows = (list.size + 1 + 7) / 8
     val face = if (resources.displayMetrics.heightPixels / dp < 420f + (rows - 2).coerceAtLeast(0) * 100f) 36f else 48f
     for (id in list) {
-      val tile = GameChoice(context, KeyFace(context, iconOf(id), face), name(id))
+      val tile = GameChoice(context, faceOf(id, face), name(id))
       oneLine(tile.label)
       tile.chosen = onScreen(id)
       tile.setOnClickListener {
@@ -1962,7 +2289,7 @@ class TouchControls(
           // Each new key a little apart from the last ones, so two added in a row never
           // lie on each other (one drawn on top, the other taking the touch).
           val n = draft.keys.size
-          draft.keys.add(TouchLayout.Key(listOf(code), 0.38f + 0.07f * (n % 6), 0.3f + 0.15f * ((n / 6) % 3), 1f, mode = mode))
+          draft.keys.add(TouchLayout.Key(listOf(code), 0.38f + 0.07f * (n % 6), 0.3f + 0.15f * ((n / 6) % 4), 1f, mode = mode))
           ownKeys = keysOf(draft)
           screen.chosen = "key:${draft.keys.size - 1}"
           place()
@@ -1989,8 +2316,11 @@ class TouchControls(
     if (w <= 0 || h <= 0) return listOf()
     val keep = ownKeys
     val items = ArrayList<GamePreview.Item>()
-    fun add(r: RectF, kind: Int) = items.add(GamePreview.Item(RectF(r.left / w, r.top / h, r.right / w, r.bottom / h), kind))
+    fun add(r: RectF, kind: Int, icon: String? = null, word: String? = null, seen: Float = 1f) =
+      items.add(GamePreview.Item(RectF(r.left / w, r.top / h, r.right / w, r.bottom / h), kind, icon, word, seen * of.opacity))
     trying = of
+    // Its own words too: as many buttons as the layout in use has are still others.
+    ownKeys = keysOf(of)
     try {
       place()
       if (!padHidden) {
@@ -1998,16 +2328,21 @@ class TouchControls(
           val gap = 10 * dp * (pad.width() / (PAD * dp))
           val cell = (pad.width() - 2 * gap) / 3
           val step = cell + gap
-          for ((c, r) in listOf(1 to 0, 0 to 1, 2 to 1, 1 to 2, 1 to 1)) {
-            add(RectF(pad.left + c * step, pad.top + r * step, pad.left + c * step + cell, pad.top + r * step + cell), GamePreview.KEY)
+          for ((at, icon) in listOf((1 to 0) to "dpad-up", (0 to 1) to "dpad-left", (2 to 1) to "dpad-right", (1 to 2) to "dpad-down", (1 to 1) to "sneak")) {
+            val (c, r) = at
+            add(RectF(pad.left + c * step, pad.top + r * step, pad.left + c * step + cell, pad.top + r * step + cell), GamePreview.KEY, icon, seen = padAlpha)
           }
         } else {
-          add(pad, GamePreview.BASE)
+          add(pad, GamePreview.BASE, seen = padAlpha)
           val half = KNOB * dp * (pad.width() / (STICK * dp)) / 2
-          add(RectF(pad.centerX() - half, pad.centerY() - half, pad.centerX() + half, pad.centerY() + half), GamePreview.KEY)
+          add(RectF(pad.centerX() - half, pad.centerY() - half, pad.centerX() + half, pad.centerY() + half), GamePreview.KEY, seen = padAlpha)
         }
       }
-      for (button in fixedButtons + placedExtras + ownKeys) if (button.visible) add(button.rect, GamePreview.KEY)
+      for (button in fixedButtons + placedExtras + modsOut + ownKeys) {
+        if (!button.visible) continue
+        val worded = button in ownKeys || button in modsOut
+        add(button.rect, GamePreview.KEY, if (worded) null else iconOf(idOf(button)), if (worded) button.label else null, button.alpha)
+      }
       if (of.scheme == TouchLayout.CROSSHAIR) add(RectF(w / 2, h / 2, w / 2, h / 2), GamePreview.CROSS)
     } finally {
       trying = null
@@ -2015,6 +2350,18 @@ class TouchControls(
       place()
     }
     return items
+  }
+
+  // The cut-outs a picture is placed by, for a view in no window (pictures()).
+  private var pictureCut: Rect? = null
+
+  /** Pictures of layouts as this phone's game screen, `cut` its cut-outs, places them: for
+   * the launcher, from a view that is in no window. */
+  internal fun pictures(of: List<TouchLayout?>, wide: Int, tall: Int, cut: Rect): List<List<GamePreview.Item>> {
+    pictureCut = cut
+    layout(0, 0, wide, tall)
+    // None: the layout this game would take now.
+    return of.map { picture(it ?: layout) }
   }
 
   // The line under the screen's rate: what the screen runs at now, and why it is
@@ -2632,7 +2979,7 @@ class TouchControls(
       if (pasted == null) {
         say(words.notCode)
       } else {
-        keepLayout(pasted)
+        keepLayout(received(pasted))
         cards.forEachIndexed { j, other -> other.chosen = j == pasted.preset }
       }
     }
@@ -2662,9 +3009,11 @@ class TouchControls(
   // What the editor says under its keys instead of the hint, for a few seconds.
   private var told: String? = null
   private var toldUntil = 0L
+  private var toldBad = false
 
-  private fun tell(word: String) {
+  private fun tell(word: String, bad: Boolean = false) {
     told = word
+    toldBad = bad
     toldUntil = SystemClock.uptimeMillis() + 4000
     postInvalidateDelayed(4100)
   }
@@ -2673,8 +3022,8 @@ class TouchControls(
   // files; what to say after.
   private fun keepForAll(of: TouchLayout): String =
     try {
-      TouchLayout.saveFallback(File(context.filesDir, FOR_ALL), of)
-      Log.i(TAG, "touch controls: layout kept for all, ${of.places.size} moved, ${of.keys.size} keys")
+      TouchLayout.saveFallback(TouchLayout.forAll(context), of)
+      Log.i(TAG, "touch controls: layout kept for all, ${moved(of)} moved, ${of.keys.size} keys")
       words.keptForAll
     } catch (e: Exception) {
       Log.w(TAG, "touch controls: the layout for all was not written")
@@ -2759,8 +3108,17 @@ class TouchControls(
     val tall = TOUCH * dp
     val widths = list.map { k -> if (k.word == null) tall else 28 * dp + 24 * dp + keyText.measureText(k.word) }
     val across = 2 * inner + widths.sum() + gap * (list.size - 1)
-    val left = (safe.left + safe.right) / 2 - across / 2
     val top = safe.top
+    // In the middle, or further right where mods' buttons beside "More" would lie under it. It
+    // stays put while a control is dragged.
+    var left = (safe.left + safe.right) / 2 - across / 2
+    if (dragging && !bar.isEmpty) {
+      left = bar.left
+    } else {
+      val low = top + tall + 2 * inner
+      val clear = (modsOut + mods).filter { it.visible && (it !== mods || mods in fixedButtons) && it.rect.top < low && it.rect.centerX() < width / 2f }
+      clear.maxOfOrNull { it.rect.right + gap }?.let { left = max(left, min(it, safe.right - across)) }
+    }
     bar.set(left, top, left + across, top + tall + 2 * inner)
     var x = left + inner
     val rtl = layoutDirection == LAYOUT_DIRECTION_RTL
@@ -2922,8 +3280,10 @@ class TouchControls(
   // The line under the bar: the hint, what was just done, or red while a control would
   // cover something.
   private fun drawHint(canvas: Canvas) {
-    val danger = dragging && blocking.isNotEmpty()
-    val line = if (danger) words.blocked else told?.takeIf { SystemClock.uptimeMillis() < toldUntil } ?: words.hint
+    val said = told?.takeIf { SystemClock.uptimeMillis() < toldUntil }
+    val covers = dragging && blocking.isNotEmpty()
+    val danger = covers || (said != null && toldBad)
+    val line = if (covers) words.blocked else said ?: words.hint
     keyText.textSize = 13 * dp
     keyText.textAlign = Paint.Align.CENTER
     val w = min(keyText.measureText(line) + 24 * dp, safe.width())
@@ -3193,34 +3553,74 @@ class TouchControls(
       return
     }
     drawControls(canvas)
-    if (fpsOn) drawFps(canvas)
+    // Over a menu that reaches the keys the counter would cover it as well.
+    if (fpsOn && (grabbed || !folded)) drawFps(canvas)
+  }
+
+  private fun drawMenuKeys(canvas: Canvas) {
+    // The player's own under the launcher's, which take the tap where they overlap.
+    for (button in menuKeys) drawButton(canvas, button, button.alpha)
+    drawButton(canvas, keyboard, 1f)
+    if (options != null) {
+      drawButton(canvas, edit, 1f)
+      drawButton(canvas, controlsButton, 1f)
+    }
+    drawButton(canvas, rightClick, 1f)
+    drawButton(canvas, shiftClick, 1f)
+    drawButton(canvas, pointerKey, 1f)
+    if (invitable) drawButton(canvas, invite, 1f)
+    if (touring()) {
+      val list = arrayListOf(Label(keyboard.rect, name("keyboard"), beside = true))
+      if (options != null) {
+        list.add(Label(edit.rect, name("edit"), beside = true))
+        list.add(Label(controlsButton.rect, name("controls"), beside = true))
+      }
+      list.add(Label(rightClick.rect, name("rightClick"), beside = true))
+      list.add(Label(shiftClick.rect, name("shiftClick"), beside = true))
+      list.add(Label(pointerKey.rect, name("pointer"), beside = true))
+      if (invitable) list.add(Label(invite.rect, name("invite")))
+      drawLabels(canvas, list)
+    }
+  }
+
+  // The tab that hides the menus' keys: at the screen's very edge, also beside a cut-out,
+  // where the margin is wider, at the middle of their column. A camera that sits there moves
+  // it below, or above when there is no room.
+  private fun placeTab(cutout: DisplayCutout?, middle: Float, gap: Float) {
+    val wide = EDGE * dp
+    val high = TAB_HIGH * dp
+    tab.set(0f, middle - high / 2, wide, middle + high / 2)
+    if (cutout == null || Build.VERSION.SDK_INT < 28) return
+    val camera = cutout.boundingRects.firstOrNull { it.left < wide && it.top < tab.bottom + gap && it.bottom > tab.top - gap } ?: return
+    val below = camera.bottom + gap
+    val above = camera.top - gap - high
+    if (below + high + gap <= height) tab.offsetTo(0f, below) else if (above >= gap) tab.offsetTo(0f, above)
+  }
+
+  // The tab: a key in the margin with an arrow the way the keys go, lit while a switch
+  // behind it is on.
+  private fun drawTab(canvas: Canvas) {
+    val on = !unfolded && (rightClick.on || shiftClick.on || menuKeys.any { it.on })
+    drawKey(canvas, tab, null, if (on) ON else IDLE, 1f, TAB_LOOK)
+    val cell = max(1f, (1.34f * dp).roundToInt().toFloat())
+    val half = cell * TouchIcons.GRID / 2
+    cells.color = TEXT
+    cells.alpha = (255 * opacity()).roundToInt().coerceIn(0, 255)
+    canvas.save()
+    canvas.translate((tab.centerX() - half).roundToInt().toFloat(), (tab.centerY() - half).roundToInt().toFloat())
+    canvas.scale(cell, cell)
+    canvas.drawPath(TouchIcons.path(if (unfolded) "back" else "next"), cells)
+    canvas.restore()
+    cells.alpha = 255
   }
 
   private fun drawControls(canvas: Canvas) {
     if (!grabbed) {
-      // The player's own under the launcher's, which take the tap where they overlap.
-      for (button in menuKeys) drawButton(canvas, button, button.alpha)
-      drawButton(canvas, keyboard, 1f)
-      if (options != null) {
-        drawButton(canvas, edit, 1f)
-        drawButton(canvas, controlsButton, 1f)
-      }
-      drawButton(canvas, rightClick, 1f)
-      drawButton(canvas, shiftClick, 1f)
-      drawButton(canvas, pointerKey, 1f)
-      if (invitable) drawButton(canvas, invite, 1f)
-      if (touring()) {
-        val list = arrayListOf(Label(keyboard.rect, name("keyboard"), beside = true))
-        if (options != null) {
-          list.add(Label(edit.rect, name("edit"), beside = true))
-          list.add(Label(controlsButton.rect, name("controls"), beside = true))
-        }
-        list.add(Label(rightClick.rect, name("rightClick"), beside = true))
-        list.add(Label(shiftClick.rect, name("shiftClick"), beside = true))
-        list.add(Label(pointerKey.rect, name("pointer"), beside = true))
-        if (invitable) list.add(Label(invite.rect, name("invite")))
-        drawLabels(canvas, list)
-      }
+      if (folded) drawTab(canvas)
+      // Over a menu they are not see-through: its words would show between their strips.
+      solid = folded
+      if (menuKeysShown) drawMenuKeys(canvas)
+      solid = false
       // The gamepad's pointer and the finger's arrow, in the shape the game asks for.
       padCursor?.let { at -> PointerArt.draw(canvas, arrowShape, at.x, at.y, pointer.size, dp) }
       if (padCursor == null && arrowOn()) PointerArt.draw(canvas, arrowShape, arrowX, arrowY, pointer.size, dp)
@@ -3232,18 +3632,20 @@ class TouchControls(
     // The state's button says its name for a few seconds each time it comes.
     val downNamed = down.visible && SystemClock.uptimeMillis() - downSince < DOWN_NAMED_MS
     if (captionsOn) {
-      drawCaptions(canvas)
+      drawCaptions(canvas, playButtons)
     } else if (touring() || downNamed) {
       val list = ArrayList<Label>()
       val touring = touring()
       for (button in playButtons) {
-        if (!button.visible || button in tray || button in ownKeys) continue
+        if (!button.visible || button in tray || button in modsIn || button in ownKeys) continue
         if (touring || button === down) list.add(Label(button.rect, name(idOf(button))))
       }
       if (touring && trayOpen) for (button in tray) list.add(Label(button.rect, name(trayIds.getValue(button))))
       if (touring && !padHidden) list.add(Label(pad, name("pad")))
       drawLabels(canvas, list)
     }
+    // The pictures of mods alone do not say what they are: the open row has its words always.
+    if (modsOpen && !captionsOn) drawCaptions(canvas, modsIn)
   }
 
   // ----- the first-run questions -----
@@ -3257,7 +3659,7 @@ class TouchControls(
     if (wizard != null || editing || options == null || tours.getBoolean(WIZARD, false)) return
     val dir = options?.parentFile
     if (dir != null && File(dir, TouchLayout.FILE).exists()) return
-    if (File(context.filesDir, FOR_ALL).exists()) return
+    if (TouchLayout.forAll(context).exists()) return
     post { openWizard() }
   }
 
@@ -3352,7 +3754,7 @@ class TouchControls(
       // The game paused when the window took the focus: back to the world.
       postDelayed(
         {
-          if (wizard == null && !editing && !GameHost.grabbed()) {
+          if (wizard == null && !editing && !game.grabbed()) {
             key(KeyEvent.KEYCODE_ESCAPE, true)
             key(KeyEvent.KEYCODE_ESCAPE, false)
           }
@@ -3383,7 +3785,8 @@ class TouchControls(
     } else {
       val games = tours.getInt(GAMES_KEY, 0)
       captionsOn = games < TOURS
-      if (captionsOn) tours.edit().putInt(GAMES_KEY, games + 1).apply()
+      // Drawn for the launcher it is no game played.
+      if (captionsOn && !alone) tours.edit().putInt(GAMES_KEY, games + 1).apply()
     }
   }
 
@@ -3402,17 +3805,17 @@ class TouchControls(
   // Each shown control's name under it, or over it where another control or the screen's
   // foot is under it (jump stands right over sneak), in small white letters with a dark
   // shadow; a long name gets smaller letters to stay near its control.
-  private fun drawCaptions(canvas: Canvas) {
+  private fun drawCaptions(canvas: Canvas, named: List<Button>) {
     val list = ArrayList<Pair<RectF, String>>()
     val shown = ArrayList<RectF>()
     for (button in playButtons) {
       if (!button.visible) continue
       shown.add(button.rect)
-      if (button in ownKeys) continue
+      if (button in ownKeys || button !in named) continue
       list.add(button.rect to name(trayIds[button] ?: idOf(button)))
     }
     if (!padHidden) {
-      list.add(pad to name("pad"))
+      if (captionsOn) list.add(pad to name("pad"))
       shown.add(pad)
     }
     val size = 10 * dp
@@ -3549,7 +3952,8 @@ class TouchControls(
 
   private fun touring() = SystemClock.uptimeMillis() < tourUntil
 
-  private fun name(id: String): String = words.names[id] ?: TouchWords.NAMES[id] ?: id
+  private fun name(id: String): String =
+    modButtons.firstOrNull { it.id == id }?.label ?: words.names[id] ?: TouchWords.NAMES[id] ?: id
 
   private val labelText = Paint(Paint.ANTI_ALIAS_FLAG).apply {
     textAlign = Paint.Align.CENTER
@@ -3676,6 +4080,10 @@ class TouchControls(
     val state = if (button.pressed) PRESSED else if (button.on) ON else IDLE
     drawKey(canvas, button.rect, button.icon, state, dim)
     if (button.icon != null) return
+    button.picture?.let {
+      drawPicture(canvas, button.rect, it, state, dim)
+      return
+    }
     // A key of the player's own: its name on the button.
     val sink = if (state == PRESSED) 3 * dp * button.rect.height() / (MAIN * dp) else 0f
     text.color = if (state == PRESSED) ON_ACCENT else TEXT
@@ -3702,8 +4110,21 @@ class TouchControls(
     text.alpha = 255
   }
 
+  // A mod's own picture on its key, as large as the design has it.
+  private fun drawPicture(canvas: Canvas, r: RectF, picture: Bitmap, state: Int, dim: Float) {
+    val half = r.height() * KeyFace.PICTURE / 2
+    val sink = if (state == PRESSED) 3 * dp * r.height() / (MAIN * dp) else 0f
+    pictures.alpha = (255 * PICTURE_SEEN * min(1f, dim * opacity() / USUAL_OPACITY)).roundToInt().coerceIn(0, 255)
+    canvas.drawBitmap(picture, null, RectF(r.centerX() - half, r.centerY() + sink - half, r.centerX() + half, r.centerY() + sink + half), pictures)
+  }
+
+  private val pictures = Paint(Paint.FILTER_BITMAP_FLAG)
+
   // How see-through the controls are: the design's 70 %, times the player's choice.
-  private fun opacity(): Float = USUAL_OPACITY * current().opacity
+  private fun opacity(): Float = if (solid) 1f else USUAL_OPACITY * current().opacity
+
+  // The menus' keys brought out over a menu that reaches them.
+  private var solid = false
 
   // The cut-corner outline of a key, `inset` in from its rect, into `shape`.
   private fun outline(r: RectF, corner: Float, inset: Float, top: Float = r.top) {
@@ -3727,8 +4148,8 @@ class TouchControls(
   // outline, a light strip along the top and a dark one along the bottom like a block's
   // edges. Pressed it sinks and turns the accent; on (a toggle) it is dark green with a
   // mark in its corner. The whole key is see-through as one, as the player chose.
-  private fun drawKey(canvas: Canvas, r: RectF, icon: Path?, state: Int, dim: Float) {
-    val k = min(r.width(), r.height()) / (MAIN * dp)
+  private fun drawKey(canvas: Canvas, r: RectF, icon: Path?, state: Int, dim: Float, look: Float = 1f) {
+    val k = min(r.width(), r.height()) / (MAIN * dp) * look
     val alpha = (255 * opacity() * dim).roundToInt().coerceIn(0, 255)
     if (alpha == 0) return
     val layer = canvas.saveLayerAlpha(r.left - 2 * dp, r.top - 2 * dp, r.right + 2 * dp, r.bottom + 2 * dp, alpha)
@@ -3800,7 +4221,7 @@ class TouchControls(
     outAttrs.imeOptions = EditorInfo.IME_FLAG_NO_FULLSCREEN or EditorInfo.IME_FLAG_NO_EXTRACT_UI
     return object : BaseInputConnection(this, false) {
       override fun commitText(text: CharSequence?, newCursorPosition: Int): Boolean {
-        text?.codePoints()?.limit(256)?.forEach { GameHost.text(it) }
+        text?.codePoints()?.limit(256)?.forEach { game.text(it) }
         return true
       }
 
@@ -3858,6 +4279,18 @@ class TouchControls(
     const val GYRO = 4
     const val GYRO_TAP_MS = 300L
     const val GYRO_OFF = 0.5f
+    // Mods' buttons: how many are by themselves, how many across the row of the
+    // others, and how well a mod's picture is seen on its key.
+    const val MODS_ALONE = 2
+    const val MODS_ACROSS = 6
+    const val PICTURE_SEEN = 0.92f
+    // The tab of the menus' keys, in dp: its height, how far beside it a finger still takes
+    // it (less over a menu that says nothing of itself), and its edges beside a key's of
+    // the same width.
+    const val TAB_HIGH = 52f
+    const val TAB_REACH = 34f
+    const val TAB_REACH_BLIND = 14f
+    const val TAB_LOOK = 1.7f
     // The words of the skins mod's state file (stage 4).
     val STATES = setOf("water", "fly", "ride", "mob")
     const val DOWN_NAMED_MS = 3000L
@@ -3925,8 +4358,6 @@ class TouchControls(
     val MUTED = Color.rgb(0x9d, 0xb3, 0xa6)
     val DANGER = Color.rgb(0xf0, 0x8a, 0x7a)
     val DANGER_ZONE = Color.argb(46, 0xf0, 0x8a, 0x7a)
-    // The layout for every installation without its own, in the app's own files.
-    const val FOR_ALL = "launcher-touch-default.json"
     const val TOURS = 3
     // The first-run questions, asked once on a phone, and their three button sizes.
     const val WIZARD = "wizard"

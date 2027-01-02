@@ -1,3 +1,4 @@
+import { ErrorLine } from '../../components/ErrorLine';
 import { LoadingGrid } from '../../components/Loading';
 import {
   Fragment,
@@ -667,7 +668,13 @@ export function SearchSection({
         aria-labelledby={tabId}
         className={[styles.panel, styles.alone].join(' ')}
       >
-        <LoadFailed asksItself network={network} text={error} onRetry={again} />
+        <LoadFailed
+          asksItself
+          network={network}
+          text={error}
+          report={{ category: 'mods', subcategory: 'catalog' }}
+          onRetry={again}
+        />
       </div>
     );
 
@@ -765,9 +772,9 @@ export function SearchSection({
             </div>
           )}
           {badGame && (
-            <p id={gameErrorId} className={styles.fieldError} role="alert">
+            <ErrorLine id={gameErrorId} className={styles.fieldError}>
               {c.badGame}
-            </p>
+            </ErrorLine>
           )}
         </form>
         {!phone && <div className={styles.filters}>{loaderPills}</div>}
@@ -877,7 +884,13 @@ export function SearchSection({
             {!phone && sortField}
           </div>
           {error !== null && page === null && (
-            <LoadFailed asksItself network={network} text={error} onRetry={again} />
+            <LoadFailed
+              asksItself
+              network={network}
+              text={error}
+              report={{ category: 'mods', subcategory: 'catalog' }}
+              onRetry={again}
+            />
           )}
           {error !== null && page !== null && (
             <Notice

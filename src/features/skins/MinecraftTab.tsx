@@ -156,17 +156,22 @@ export function MinecraftTab({ account, accounts, onChoose, changes, onDone, onS
         {problem === null ? (
           <Loading label={m.loading} />
         ) : (
-          <div className={styles.mcProblem}>
-            <Notice tone="warning">{mcProblemText(problem)}</Notice>
-            <Button
-              onClick={() => {
-                setProblem(null);
-                setAttempt((n) => n + 1);
-              }}
-            >
-              {m.retry}
-            </Button>
-          </div>
+          <Notice
+            tone="warning"
+            actions={
+              <Button
+                size="small"
+                onClick={() => {
+                  setProblem(null);
+                  setAttempt((n) => n + 1);
+                }}
+              >
+                {m.retry}
+              </Button>
+            }
+          >
+            {mcProblemText(problem)}
+          </Notice>
         )}
       </div>
     );

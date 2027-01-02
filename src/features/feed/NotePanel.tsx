@@ -217,7 +217,7 @@ export function NotePanel({
           </div>
         )}
         {view?.stale === true && <Notice tone="warning">{t.noteStale}</Notice>}
-        <div className={styles.noteBody} lang={note?.lang ?? undefined}>
+        <div className={styles.noteBody} lang={note?.lang}>
           {framed && (
             <div
               className={styles.notePicture}

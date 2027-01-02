@@ -77,9 +77,12 @@ impl From<crate::friends::FriendsProblem> for VoiceProblem {
             F::Muted => Self::Muted,
             F::Full => Self::Full,
             F::TooMany | F::Limit => Self::TooMany,
-            F::Invalid | F::NoSuchNick | F::Yourself | F::NotOwner | F::LinksPaused => {
-                Self::Invalid
-            }
+            F::Invalid
+            | F::NoSuchNick
+            | F::NoSuchInvite
+            | F::Yourself
+            | F::NotOwner
+            | F::LinksPaused => Self::Invalid,
             F::Server => Self::Server,
         }
     }

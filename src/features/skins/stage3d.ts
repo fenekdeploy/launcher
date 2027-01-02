@@ -170,6 +170,20 @@ function animationOf(lib: Library, id: BodyAnimation): PlayerAnimation {
   }
 }
 
+/** The neck's height over the middle of skinview3d's character. */
+const NECK = 8;
+/** How high an item may reach before the usual camera would cut it. */
+const ROOM = 22;
+
+/** Where the camera looks and half of what it must show, so that a crown floating over the
+ * head is whole, with the feet over the stage's buttons as they always are. */
+export function framingOf(top: number | null): { y: number; half: number } {
+  const high = (top ?? 0) + NECK;
+  if (high <= ROOM) return { y: 0, half: 0 };
+  const seen = (high + 16) / 0.8;
+  return { y: high + 0.03 * seen - seen / 2, half: seen / 2 };
+}
+
 /** One character on one canvas. */
 export class Stage3D {
   private readonly lib: Library;
@@ -179,6 +193,8 @@ export class Stage3D {
   private view: ViewAngle = 'spin';
   private zoom = 0.7;
   private focus: StageFocus | null = null;
+  /** What a tall hat needs in sight (`framingOf`). */
+  private framing = framingOf(null);
   private solo = false;
   private soloKey = '';
   private hovered = false;
@@ -267,7 +283,13 @@ export class Stage3D {
       before?.back !== next.back ||
       before.animation !== next.animation ||
       before.cape?.key !== next.cape?.key;
-    if (before?.decor !== next.decor) this.decor.set(next.decor ?? []);
+    if (before?.decor !== next.decor) {
+      this.decor.set(next.decor ?? []);
+      const framed = this.framing;
+      this.framing = framingOf(this.decor.top());
+      if (!this.solo && this.focus === null && framed.half !== this.framing.half)
+        this.applyCamera(false);
+    }
     this.showFrames(forceSkin, forceCape);
     if (this.solo) {
       this.applySoloBody(true);
@@ -405,8 +427,13 @@ export class Stage3D {
   private applyCamera(resetYaw: boolean) {
     const v = this.viewer;
     const focus = this.focus;
-    const target: [number, number, number] = focus?.target ?? [0, 0, 0];
-    const distance = focus?.distance ?? this.distanceForZoom(this.zoom);
+    const target: [number, number, number] = focus?.target ?? [0, this.framing.y, 0];
+    const distance =
+      focus?.distance ??
+      Math.max(
+        this.distanceForZoom(this.zoom),
+        this.framing.half / Math.tan(((v.fov / 180) * Math.PI) / 2),
+      );
     const pitch = focus?.pitch ?? 0;
     v.controls.minDistance = focus === null ? 8 : 6;
     v.controls.target.set(target[0], target[1], target[2]);
